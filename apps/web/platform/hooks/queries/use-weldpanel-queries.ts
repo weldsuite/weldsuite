@@ -124,10 +124,11 @@ export const LIVE_POLL_MS = 15_000;
 export const QUERY_STALE_MS = 60_000;
 
 /**
- * Whether this deployment serves WeldPanel's analytics (queries, live
- * visitors, usage, server keys). The Kubernetes editions don't
- * (`panel-analytics`): their routes answer 404, so these hooks never ask,
- * whichever component mounts them.
+ * Whether this install serves WeldPanel's analytics (queries, live
+ * visitors, usage, server keys): only with its panel bucket
+ * (`panel-analytics`, `S3_BUCKET_PANEL`). Without it the query and live
+ * routes answer 503, so these hooks never ask, whichever component mounts
+ * them.
  */
 function analyticsServed(): boolean {
   return isFeatureAvailable('panel-analytics');

@@ -61,7 +61,7 @@ export function InstallTab({ project }: Readonly<{ project: PanelProjectDto }>) 
         </div>
       )}
 
-      {/* Custom domains: Cloudflare for SaaS on Global, cert-manager on the Kubernetes editions (ADR PANEL-014); the section says when neither is set up. */}
+      {/* Custom domains through cert-manager (ADR PANEL-014); the section says when the install hasn't set them up. */}
       {canManage && isFeatureAvailable('panel-analytics') && <DomainsSection projectId={project.id} />}
       {current && (
         <>

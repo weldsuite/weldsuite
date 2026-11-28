@@ -1,5 +1,5 @@
 /**
- * App-API WeldPanel analysis client (panel-api): root cause of a change and
+ * App-API WeldPanel analysis client (`rust/modules/panel`): root cause of a change and
  * metric tree values. Queries themselves stay on `domains/weldpanel.ts`
  * (`query`). Shapes: `schemas/weldpanel-analysis.ts`.
  */

@@ -1,6 +1,6 @@
 /**
  * App-API WeldPanel group analytics client — group types and group profiles
- * (panel-api). Shapes: `schemas/weldpanel-groups.ts`.
+ * (`rust/modules/panel`). Shapes: `schemas/weldpanel-groups.ts`.
  *
  * Permissions: group types read with `panel_reports:read` and change with
  * `panel_reports:create|update|delete`; groups read with `panel_people:read`

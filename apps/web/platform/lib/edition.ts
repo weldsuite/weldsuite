@@ -166,8 +166,8 @@ export const EDITION_FEATURES = [
   /**
    * WeldPanel's analytics pages: web analytics, insights, funnels, retention, flows,
    * reports, dashboards, cohorts, lexicon, users, recordings, heatmaps and frustration.
-   * Global queries Basin; a Kubernetes install queries its own Iceberg tables (ADR
-   * EVT-019) and lists this as unavailable while it has no panel bucket
+   * The install queries its own Iceberg tables (ADR EVT-019) and lists this as
+   * unavailable while it has no panel bucket
    * (`S3_BUCKET_PANEL`, the chart's `config.panel.bucket`). Projects and the install
    * instructions stay available; the other pages are hidden and redirect to them.
    */
