@@ -113,6 +113,11 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             {{- end }}
+            {{- /* A shop with a WeldPanel project key loads the script from the server's collector, unless its site names its own. */}}
+            {{- with include "weldsuite.panelCollectorUrl" . }}
+            - name: PANEL_COLLECTOR_URL
+              value: {{ . | quote }}
+            {{- end }}
           startupProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 2
