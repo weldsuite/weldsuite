@@ -447,10 +447,26 @@ interface AssigneeAvatarProps {
 
 /**
  * Single shared assignee-avatar renderer for the task detail panel —
- * everywhere a user pill is shown (the assigned-row trigger and the picker
- * dropdown items) routes through this so the styling can never drift.
+ * everywhere a workspace member pill is shown (the assigned-row trigger and
+ * the picker dropdown items) routes through this so the styling can never drift.
  */
 function AssigneeAvatar({ id, name, avatar, className }: Readonly<AssigneeAvatarProps>) {
+  const seed = id || name || '?';
+  const bg = assigneeFallbackColor(seed);
+  return (
+    <MemberAvatar
+      userId={id}
+      name={name}
+      picture={avatar}
+      className={cn('h-5 w-5', className)}
+      fallbackClassName="text-[10px] text-white font-medium"
+      fallbackStyle={{ backgroundColor: bg }}
+    />
+  );
+}
+
+/** The avatar of a linked CRM record (company or person): not a workspace member, so no live member picture. */
+function RecordAvatar({ id, name, avatar, className }: Readonly<AssigneeAvatarProps>) {
   const seed = id || name || '?';
   const bg = assigneeFallbackColor(seed);
   const initial = (name || '?').charAt(0).toUpperCase();
@@ -1140,7 +1156,7 @@ export function TaskDetailContent({
   // row, so the two rows are identical (size, rounding, colored fallback).
   const linkedRecordChip = linkedRecord ? (
     <>
-      <AssigneeAvatar
+      <RecordAvatar
         id={linkedRecord.id}
         name={linkedRecord.name}
         avatar={linkedRecord.avatar}
@@ -1409,7 +1425,7 @@ export function TaskDetailContent({
                                 setCompanyPopoverOpen(false);
                               }}
                             >
-                              <AssigneeAvatar id={company.id} name={company.name} avatar={company.avatar} />
+                              <RecordAvatar id={company.id} name={company.name} avatar={company.avatar} />
                               <span className="truncate">{company.name}</span>
                               <PickerCheck selected={task.linkedCompany?.id === company.id} />
                             </CommandItem>
@@ -1427,7 +1443,7 @@ export function TaskDetailContent({
                                 setCompanyPopoverOpen(false);
                               }}
                             >
-                              <AssigneeAvatar id={person.id} name={person.name} avatar={person.avatar} />
+                              <RecordAvatar id={person.id} name={person.name} avatar={person.avatar} />
                               <span className="truncate">{person.name}</span>
                               <PickerCheck selected={task.linkedPerson?.id === person.id} />
                             </CommandItem>

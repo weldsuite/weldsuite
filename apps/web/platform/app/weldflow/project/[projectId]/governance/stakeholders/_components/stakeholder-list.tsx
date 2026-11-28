@@ -32,7 +32,7 @@ function StakeholderPerson({ row, avatar }: Readonly<{ row: Stakeholder; avatar:
   const name = stakeholderName(row);
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <PersonAvatar name={name || '?'} avatar={avatar} className="size-5" />
+      <PersonAvatar name={name || '?'} avatar={avatar} userId={row.kind === 'member' ? row.memberId : null} className="size-5" />
       <span className="min-w-0 truncate text-sm font-medium text-gray-900 dark:text-foreground">{name || '—'}</span>
     </div>
   );

@@ -17,7 +17,7 @@ import {
   CommandList,
 } from '@weldsuite/ui/components/command';
 import { ClearPickerItem, PickerCheck, PickerFooter, PickerScrollArea } from '@weldsuite/ui/components/picker-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 
@@ -83,17 +83,15 @@ interface AssigneeAvatarProps {
 function AssigneeAvatar({ id, name, picture, className }: Readonly<AssigneeAvatarProps>) {
   const seed = id || name || '?';
   const bg = assigneeFallbackColor(seed);
-  const initial = (name || '?').charAt(0).toUpperCase();
   return (
-    <Avatar className={cn('h-5 w-5', className)}>
-      {picture && <AvatarImage src={picture} />}
-      <AvatarFallback
-        className="text-[10px] text-white font-medium"
-        style={{ backgroundColor: bg }}
-      >
-        {initial}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={id}
+      name={name}
+      picture={picture}
+      className={cn('h-5 w-5', className)}
+      fallbackClassName="text-[10px] text-white font-medium"
+      fallbackStyle={{ backgroundColor: bg }}
+    />
   );
 }
 

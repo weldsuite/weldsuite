@@ -40,7 +40,8 @@ import {
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrLeaveBalance, HrSelfOverview, HrSelfProfile } from '@weldsuite/app-api-client/domains/weldhr';
 import type { HrGeoPointInput } from '@weldsuite/app-api-client/schemas/weldhr';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
+import { useAuth } from '@/lib/auth';
 import { Button } from '@weldsuite/ui/components/button';
 import { EntityDetailView } from '@weldsuite/ui/components/entity-detail-view';
 import { ObjectPanelTabs } from '@/components/object-panel';
@@ -81,13 +82,16 @@ function formatSince(since: string, timeFormat: TimeFormat): string {
 // ─── Header ────────────────────────────────────────────────────────────────
 
 function SelfAvatar({ employee }: Readonly<{ employee: HrSelfProfile }>) {
+  // This is the signed-in user's own HR record, so their account picture applies.
+  const { userId } = useAuth();
   return (
-    <Avatar className="size-[22px]">
-      {employee.avatarUrl && <AvatarImage src={employee.avatarUrl} alt={employee.displayName} className="object-cover" />}
-      <AvatarFallback className="bg-muted text-[10px] font-medium">
-        {(employee.displayName.trim()[0] ?? '#').toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={userId}
+      name={employee.displayName}
+      picture={employee.avatarUrl}
+      className="size-[22px]"
+      fallbackClassName="bg-muted text-[10px] font-medium"
+    />
   );
 }
 

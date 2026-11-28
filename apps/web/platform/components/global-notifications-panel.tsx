@@ -1,6 +1,6 @@
 
 import { useMemo } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Check, CheckCheck, Trash2, X, Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CountBadge } from '@weldsuite/ui/components/count-badge';
@@ -35,6 +35,8 @@ interface DisplayNotification {
   read: boolean;
   href?: string;
   actorName?: string;
+  /** The actor's user id, when a workspace member triggered it (not a contact). */
+  actorUserId?: string;
   actorImageUrl?: string;
   /** Set on access_request notifications once any admin has resolved them. */
   resolvedStatus?: 'approved' | 'denied';
@@ -91,6 +93,7 @@ function transformNotification(notification: UnifiedNotification): DisplayNotifi
     // Edition flags (4.F3): no link into a module this deployment doesn't serve.
     href: href && isHrefOffered(href) ? href : undefined,
     actorName: actor?.name,
+    actorUserId: actor?.type === 'user' ? (actor.id ?? undefined) : undefined,
     actorImageUrl: actor?.imageUrl ?? undefined,
     resolvedStatus,
   };
@@ -100,19 +103,16 @@ function transformNotification(notification: UnifiedNotification): DisplayNotifi
 function NotificationActorAvatar({ notification }: Readonly<{ notification: DisplayNotification }>) {
   const displayName = notification.actorName || notification.title;
   const avatarSeed = displayName || '?';
-  const initial = (avatarSeed.charAt(0) || '?').toUpperCase();
   return (
-    <Avatar className="w-7 h-7">
-      {notification.actorImageUrl && (
-        <AvatarImage src={notification.actorImageUrl} alt={displayName} />
-      )}
-      <AvatarFallback
-        className="text-white font-semibold text-xs"
-        style={{ backgroundColor: getAvatarColor(avatarSeed) }}
-      >
-        {initial}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={notification.actorUserId}
+      name={displayName}
+      picture={notification.actorImageUrl}
+      className="w-7 h-7"
+      fallbackClassName="text-white font-semibold text-xs"
+      fallbackStyle={{ backgroundColor: getAvatarColor(avatarSeed) }}
+      alt={displayName}
+    />
   );
 }
 

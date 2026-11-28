@@ -8,7 +8,7 @@ import type { HTMLAttributes, Ref } from 'react';
 import { GripVertical, EllipsisVertical } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { ContextMenu, ContextMenuTrigger } from '@weldsuite/ui/components/context-menu';
@@ -20,11 +20,6 @@ import { epicPageHref } from '@/components/weldflow/agile/task-agile-fields';
 import type { BacklogItem } from '@/app/weldflow/lib/backlog';
 import { BacklogItemMenu } from './backlog-item-menu';
 import { useBacklogEnv } from './backlog-context';
-
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
-}
 
 /** The points as a pill; a dashed one when the item is not estimated. */
 export function PointsChip({ points }: Readonly<{ points: number | null }>) {
@@ -112,16 +107,21 @@ function RowBody({ item, handle, interactive = true }: Readonly<BodyProps>) {
           {epic.title}
         </Link>
       ) : null}
-      <Avatar
+      <span
         role="img"
         aria-label={item.assigneeName ? format(copy.assignedTo, { name: item.assigneeName }) : copy.unassigned}
-        className={cn('size-6 flex-none', !item.assigneeName && 'border border-dashed border-muted-foreground/60')}
+        className="flex-none"
       >
-        {item.assigneeAvatar ? <AvatarImage src={item.assigneeAvatar} alt="" /> : null}
-        <AvatarFallback className="bg-secondary text-[10px] font-semibold">
-          {item.assigneeName ? initialsOf(item.assigneeName) : ''}
-        </AvatarFallback>
-      </Avatar>
+        <MemberAvatar
+          aria-hidden
+          userId={item.assigneeId}
+          name={item.assigneeName}
+          picture={item.assigneeAvatar}
+          className={cn('size-6', !item.assigneeName && 'border border-dashed border-muted-foreground/60')}
+          fallbackClassName="bg-secondary text-[10px] font-semibold"
+          fallback={item.assigneeName ? undefined : ''}
+        />
+      </span>
       <PointsChip points={item.storyPoints} />
       {interactive ? (
         <Button

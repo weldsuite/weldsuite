@@ -275,7 +275,6 @@ export function CustomerDetailClient({ customerData }: Readonly<CustomerDetailCl
     <PersonDetailLayout
       header={{
         name: customerData.name,
-        avatar: customerData.avatar,
         backUrl: '/welddesk/contacts',
         backLabel: tc.backToContacts,
         primaryAction: {

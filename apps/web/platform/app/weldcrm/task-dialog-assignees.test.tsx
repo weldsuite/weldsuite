@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { TaskDialog } from './task-dialog';
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/hooks/use-file-upload', () => ({
   useFileUpload: () => ({
     uploadFile: vi.fn(),

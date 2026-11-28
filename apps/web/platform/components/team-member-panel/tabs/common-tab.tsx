@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useCommonConcepts } from '@/hooks/queries/use-team-queries';
 import type { CommonConceptsResponse } from '@weldsuite/core-api-client/schemas/member-profile';
@@ -95,7 +95,7 @@ export function CommonTab({ userId, isSelf }: Readonly<CommonTabProps>) {
             to={`/weldchat/c/${c.id}`}
             label={c.type === 'dm' ? c.name : `# ${c.name}`}
             hint={t(c.memberCount === 1 ? 'sweep.shared.memberCountOne' : 'sweep.shared.memberCountOther', { count: c.memberCount })}
-            leading={channelLeading(c.type, c.name, c.memberCount)}
+            leading={channelLeading(c.type, c.name, c.memberCount, userId)}
           />
         ))}
       </Section>
@@ -229,10 +229,16 @@ function Row({
   );
 }
 
-function channelLeading(type: 'public' | 'private' | 'dm', name: string, memberCount: number): React.ReactNode {
+/** `memberUserId` is the member this tab is about: a one-to-one DM the two share is a DM with them. */
+function channelLeading(
+  type: 'public' | 'private' | 'dm',
+  name: string,
+  memberCount: number,
+  memberUserId: string,
+): React.ReactNode {
   if (type !== 'dm') return <ChannelAvatar type={type} />;
   if (memberCount > 2) return <GroupDmAvatar name={name} />;
-  return <DmAvatar name={name} />;
+  return <DmAvatar name={name} userId={memberUserId} />;
 }
 
 function ChannelAvatar({ type }: Readonly<{ type: 'public' | 'private' | 'dm' }>) {
@@ -277,15 +283,8 @@ function ProjectAvatar({ color }: Readonly<{ color?: string | null }>) {
   );
 }
 
-function DmAvatar({ name, picture }: Readonly<{ name: string; picture?: string }>) {
-  return (
-    <Avatar className="h-5 w-5">
-      {picture && <AvatarImage src={picture} />}
-      <AvatarFallback className="text-[9px]">
-        {(name || '?')[0]!.toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
+function DmAvatar({ name, userId }: Readonly<{ name: string; userId: string }>) {
+  return <MemberAvatar userId={userId} name={name} className="h-5 w-5" fallbackClassName="text-[9px]" />;
 }
 
 /** A group DM shows two overlapping avatars: the first member in front, the second behind. */
@@ -302,14 +301,12 @@ function GroupDmAvatar({ name }: Readonly<{ name: string }>) {
   return (
     <div className="relative h-5 w-5 flex-shrink-0">
       {GROUP_DM_AVATAR_SLOTS.map(({ slot, position }, i) => (
-        <Avatar
+        <MemberAvatar
           key={slot}
+          name={visible[i]}
           className={cn('h-[13px] w-[13px] absolute border border-background', position)}
-        >
-          <AvatarFallback className="text-[7px]">
-            {(visible[i]?.[0] || '?').toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+          fallbackClassName="text-[7px]"
+        />
       ))}
     </div>
   );

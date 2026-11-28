@@ -46,7 +46,7 @@ export function PersonValue({ userId, memberOf }: Readonly<{ userId: string | nu
   const name = memberName(userId);
   return (
     <span className="inline-flex max-w-full items-center gap-2">
-      <PersonAvatar name={name} avatar={member?.avatar} className="size-5" />
+      <PersonAvatar name={name} avatar={member?.avatar} userId={userId} className="size-5" />
       <span className="truncate">{name}</span>
     </span>
   );

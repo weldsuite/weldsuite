@@ -5,7 +5,7 @@ import {
   type ProjectTabRole,
   type ProjectTabSettings,
 } from '@weldsuite/app-api-client/schemas/project-tabs';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import {
@@ -160,10 +160,14 @@ export function TabsSection({ projectId, isAdmin, members }: Readonly<TabsSectio
                 return (
                   <div key={member.userId} className="flex items-center justify-between gap-4 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <Avatar className="h-6 w-6">
-                        {member.user?.avatar && <AvatarImage src={member.user.avatar} alt={name} />}
-                        <AvatarFallback className="text-xs">{name[0]?.toUpperCase()}</AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={member.userId}
+                        name={member.user?.name}
+                        email={member.user?.email}
+                        picture={member.user?.avatar}
+                        className="h-6 w-6"
+                        fallbackClassName="text-xs"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
                           {name} <span className="font-normal text-muted-foreground">· {roleLabel(member.role)}</span>

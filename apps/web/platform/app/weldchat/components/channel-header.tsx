@@ -1,12 +1,11 @@
 import { Hash, Lock, Phone } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { useWeldChatCall } from '@/contexts/weldchat-call-context';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useObjectPanel } from '@/components/object-panel';
 import { useRouter } from '@/lib/router';
 import { useUser } from '@/lib/auth';
-import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { ActiveCallBanner } from './active-call-banner';
 import { weldchatKeys } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatChannelMember } from '@/hooks/queries/use-weldchat-queries';
@@ -47,7 +46,7 @@ interface ChannelHeaderChannel extends ChatChannel {
   otherMembers?: ChatChannelMember[];
 }
 
-type DmPerson = Pick<ChatChannelMember, 'name' | 'email' | 'picture'>;
+type DmPerson = Pick<ChatChannelMember, 'name' | 'email' | 'picture'> & { userId?: string | null };
 
 /**
  * Who a DM is with: the other member, or yourself in a DM with yourself (the
@@ -127,11 +126,10 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
   const isDm = channel.type === 'dm';
   const isRecordChat = channel.type === 'entity';
   const { user } = useUser();
-  const selfAvatar = useCurrentUserAvatar();
   const self: DmPerson = {
+    userId: user?.id,
     name: user?.fullName ?? undefined,
     email: user?.primaryEmailAddress?.emailAddress,
-    picture: selfAvatar,
   };
   const dmOther = isDm ? dmCounterpart(channel, self) : null;
 
@@ -182,12 +180,14 @@ export function ChannelHeader({ channel, onOpenMemberPanel }: Readonly<ChannelHe
               disabled={!openPanel}
               title={t.weldchat.channelHeader.showMemberDetails}
             >
-              <Avatar className="h-[26px] w-[26px] flex-shrink-0">
-                {dmOther?.picture && <AvatarImage src={dmOther.picture} />}
-                <AvatarFallback className="text-[11px]">
-                  {(dmOther?.name || dmOther?.email || '?')[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                userId={dmOther?.userId}
+                name={dmOther?.name}
+                email={dmOther?.email}
+                picture={dmOther?.picture}
+                className="h-[26px] w-[26px] flex-shrink-0"
+                fallbackClassName="text-[11px]"
+              />
               <span data-testid="chat-channel-name" className="font-semibold truncate">
                 {dmOther?.name || dmOther?.email || channel.name}
               </span>

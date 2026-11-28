@@ -1,7 +1,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useBlocker } from '@tanstack/react-router';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { Trans } from '@/lib/i18n/trans';
 import { ChevronLeft, X, Clock, Link2, Globe, CalendarClock, AlertTriangle, Settings2 } from 'lucide-react';
@@ -21,8 +22,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { useParams } from '@/lib/router';
-import { useUser, useOrganization } from '@/lib/auth';
-import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
+import { useAuth, useUser, useOrganization } from '@/lib/auth';
 import { useBookingPage, useUpdateBookingPage, useCreateBookingPage, type BookingPage, type BookingQuestion } from '@/hooks/queries/use-calendar-queries';
 import { getBookingPortalUrl } from '@/lib/weldcalendar/booking-portal-url';
 import { useSetAtom } from 'jotai';
@@ -194,7 +194,7 @@ export default function BookingPageDetailPage() {
   // Guests book through the public booking portal, never through the platform origin.
   const bookingPortalUrl = getBookingPortalUrl();
   const userName = user?.fullName || user?.firstName || 'User';
-  const userAvatar = useCurrentUserAvatar();
+  const { userId: selfUserId } = useAuth();
 
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
@@ -667,12 +667,12 @@ export default function BookingPageDetailPage() {
                 <p className="text-xs text-muted-foreground">{tc.bookingDetail.bookingPagePhotoNameHint}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Avatar className="h-6 w-6 shrink-0">
-                  {userAvatar && <AvatarImage src={userAvatar} alt={userName} />}
-                  <AvatarFallback className="bg-primary/80 text-[10px] font-semibold text-primary-foreground">
-                    {userName.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={selfUserId}
+                  name={userName}
+                  className="h-6 w-6 shrink-0"
+                  fallbackClassName="bg-primary/80 text-[10px] font-semibold text-primary-foreground"
+                />
                 <p className="text-sm font-medium">{userName}</p>
               </div>
               <p className="text-xs text-muted-foreground">

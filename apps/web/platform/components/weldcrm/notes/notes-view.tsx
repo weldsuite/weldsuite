@@ -20,6 +20,7 @@ import { useObjectPanel } from '@/components/object-panel';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { useUser } from '@/lib/auth';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { usePinnedNote } from '@/contexts/pinned-note-context';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter, type RowHandlers } from '@/components/entity-list';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -41,6 +42,8 @@ interface Note {
   recordAvatar?: string;
   authorName?: string;
   authorAvatar?: string;
+  /** The author's user id, for their live picture. */
+  authorId?: string;
 }
 
 interface NotesViewProps {
@@ -226,6 +229,7 @@ export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
       recordAvatar: record.avatarUrl,
       authorName: user?.fullName || user?.firstName || user?.primaryEmailAddress?.emailAddress || t('sweep.weldcrm.notesView.you'),
       authorAvatar: selfAvatar,
+      authorId: user?.id,
     };
     setSelectedNote(newNote);
     setShowEditor(true);
@@ -414,14 +418,13 @@ export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
         <div className={cn("w-[150px]", NOTES_HIDE_AUTHOR)}>
           {note.authorName ? (
             <div className="flex items-center gap-1.5 min-w-0">
-              <Avatar className="h-[18px] w-[18px] flex-shrink-0">
-                {note.authorAvatar && (
-                  <AvatarImage src={note.authorAvatar} alt={note.authorName} />
-                )}
-                <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                  {note.authorName.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                userId={note.authorId}
+                name={note.authorName}
+                picture={note.authorAvatar}
+                className="h-[18px] w-[18px] flex-shrink-0"
+                fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+              />
               <span className="text-sm text-foreground/80 truncate min-w-0">
                 {note.authorName}
               </span>

@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -358,20 +358,22 @@ const OUTBOUND_STATUS_KEYS: Record<NonNullable<ReachMessage['status']>, string> 
 };
 
 /** Who wrote a message and to whom: the prospect for replies, our mailbox for the steps we sent. */
-function messageParties(message: ReachMessage, parties: Parties): { from: string; to: string } {
+function messageParties(message: ReachMessage, parties: Parties): { from: string; fromAddress: string | null; to: string } {
   if (message.direction === 'out') {
-    return { from: message.fromEmail, to: message.toEmail || parties.prospectEmail || parties.prospectLabel };
+    return { from: message.fromEmail, fromAddress: message.fromEmail, to: message.toEmail || parties.prospectEmail || parties.prospectLabel };
   }
-  return { from: parties.prospectLabel, to: message.toEmail || parties.mailbox };
+  return { from: parties.prospectLabel, fromAddress: parties.prospectEmail, to: message.toEmail || parties.mailbox };
 }
 
-function SenderAvatar({ name }: Readonly<{ name: string }>) {
+function SenderAvatar({ name, email }: Readonly<{ name: string; email: string | null }>) {
   return (
-    <Avatar className="size-6 flex-shrink-0">
-      <AvatarFallback className="text-xs font-semibold text-white" style={{ backgroundColor: getAvatarColor(name) }}>
-        {(name || '?').charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      name={name}
+      email={email}
+      className="size-6 flex-shrink-0"
+      fallbackClassName="text-xs font-semibold text-white"
+      fallbackStyle={{ backgroundColor: getAvatarColor(name) }}
+    />
   );
 }
 
@@ -398,13 +400,13 @@ function MessageBadges({ message }: Readonly<{ message: ReachMessage }>) {
 function MessageHeading({ message, parties }: Readonly<{ message: ReachMessage; parties: Parties }>) {
   const t = useTranslations();
   const format = useReachFormat();
-  const { from, to } = messageParties(message, parties);
+  const { from, fromAddress, to } = messageParties(message, parties);
   const when = message.receivedAt ?? message.sentAt;
 
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <SenderAvatar name={from} />
+        <SenderAvatar name={from} email={fromAddress} />
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="truncate text-[14.5px] font-semibold text-gray-900 dark:text-foreground">{from}</span>
           <span className="text-[14.5px] text-gray-500 dark:text-muted-foreground">
@@ -451,7 +453,7 @@ function EarlierMessage({
   onToggle,
 }: Readonly<{ message: ReachMessage; parties: Parties; isExpanded: boolean; onToggle: () => void }>) {
   const format = useReachFormat();
-  const { from } = messageParties(message, parties);
+  const { from, fromAddress } = messageParties(message, parties);
   const when = message.receivedAt ?? message.sentAt;
 
   return (
@@ -463,7 +465,7 @@ function EarlierMessage({
         className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-4"
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <SenderAvatar name={from} />
+          <SenderAvatar name={from} email={fromAddress} />
           <span className="truncate text-sm font-medium text-foreground">{from}</span>
           <MessageBadges message={message} />
         </span>

@@ -10,7 +10,7 @@ import {
   useRemoveChannelMember,
   type ChatChannelMember,
 } from '@/hooks/queries/use-weldchat-queries';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -247,14 +247,14 @@ export function ChannelPeopleTab({ channelId }: Readonly<ChannelPeopleTabProps>)
           className={`group/member flex items-center gap-2.5 px-4 py-2.5 hover:bg-muted/60 transition-colors cursor-pointer ${isOffline ? 'opacity-60' : ''}`}
         >
           <div className="relative flex-shrink-0">
-            <Avatar className="h-7 w-7">
-              {r.picture && <AvatarImage src={r.picture} />}
-              <AvatarFallback className="text-[9px]">
-                {isAgent
-                  ? r.agentIcon || (r.name[0] ?? '?').toUpperCase()
-                  : (r.name[0] ?? '?').toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              userId={isAgent ? null : r.userId}
+              name={r.name}
+              picture={r.picture}
+              className="h-7 w-7"
+              fallbackClassName="text-[9px]"
+              fallback={(isAgent && r.agentIcon) || undefined}
+            />
             <StatusDot
               status={isAgent ? 'online' : presenceMap[r.userId]?.status}
               showTooltip

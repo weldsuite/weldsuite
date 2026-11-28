@@ -75,7 +75,7 @@ import {
   CommandItem,
   CommandList,
 } from '@weldsuite/ui/components/command';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 
 import {
   AlertDialog,
@@ -4975,17 +4975,15 @@ function AttendeeAvatar({
 }>) {
   const seed = email || name || '?';
   const bg = attendeeFallbackColor(seed);
-  const initial = (name || email || '?').charAt(0).toUpperCase();
   return (
-    <Avatar className={cn('h-5 w-5', className)}>
-      <AvatarImage src={avatar} />
-      <AvatarFallback
-        className="text-[10px] text-white font-medium"
-        style={{ backgroundColor: bg }}
-      >
-        {initial}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      name={name}
+      email={email}
+      picture={avatar}
+      className={cn('h-5 w-5', className)}
+      fallbackClassName="text-[10px] text-white font-medium"
+      fallbackStyle={{ backgroundColor: bg }}
+    />
   );
 }
 

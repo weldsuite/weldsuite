@@ -12,7 +12,7 @@ import { useOptionalBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useCompanies } from '@/components/objects/company/use-company-data';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import {
   DropdownMenu,
@@ -491,15 +491,14 @@ type TaskAssigneeEntry = NonNullable<Task['assignees']>[number];
 
 function AssigneeStackAvatar({ assignee, src, multiple }: Readonly<{ assignee: TaskAssigneeEntry; src: string | undefined; multiple: boolean }>) {
   const avatar = (
-    <Avatar
+    <MemberAvatar
+      userId={assignee.id}
+      name={assignee.name}
+      picture={src}
       className="h-[18px] w-[18px] ring-1 ring-background"
+      fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
       title={multiple ? undefined : assignee.name}
-    >
-      {src && <AvatarImage src={src} alt={assignee.name} />}
-      <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-        {assignee.name.charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    />
   );
   if (!multiple) return avatar;
   return (
@@ -551,14 +550,13 @@ function TaskAssigneeTriggerContent({ task, projectMembers }: Readonly<{ task: T
     : undefined;
   return (
     <div className="flex items-center gap-1.5">
-      <Avatar className="h-5 w-5">
-        {memberAvatar && (
-          <AvatarImage src={memberAvatar} alt={task.assignee} />
-        )}
-        <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-          {task.assignee.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={task.assigneeId}
+        name={task.assignee}
+        picture={memberAvatar}
+        className="h-5 w-5"
+        fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+      />
       <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
         {task.assignee.split(' ')[0]}
       </span>
@@ -677,17 +675,13 @@ function TaskAssigneeOptions({
             className="flex items-center justify-between w-full px-2 py-1.5 text-sm text-left hover:bg-muted rounded gap-4"
           >
             <span className="flex items-center gap-2">
-              <Avatar className="h-5 w-5">
-                {member.user?.avatar && (
-                  <AvatarImage
-                    src={member.user.avatar}
-                    alt={member.user!.name}
-                  />
-                )}
-                <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                  {member.user!.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                userId={member.userId}
+                name={member.user!.name}
+                picture={member.user?.avatar}
+                className="h-5 w-5"
+                fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+              />
               <span>{member.user!.name}</span>
             </span>
             {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
@@ -1571,22 +1565,19 @@ export function TasksClient({
     if (groupBy === 'assignee') {
       const memberGroups: GroupConfig<Task>[] = projectMembers.map((m, i) => {
         const name = m.user?.name || t.common.labels.unknown;
-        const initials = name
-          .split(' ')
-          .map(part => part[0])
-          .filter(Boolean)
-          .slice(0, 2)
-          .join('')
-          .toUpperCase();
         return {
           id: `assignee-${m.userId}`,
           label: name,
           sortOrder: i + 1,
           leadingContent: (
-            <Avatar className="h-4 w-4 -translate-y-px">
-              {m.user?.avatar && <AvatarImage src={m.user.avatar} alt={name} />}
-              <AvatarFallback className="text-[8px] font-medium">{initials || '?'}</AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              userId={m.userId}
+              name={m.user?.name}
+              email={m.user?.email}
+              picture={m.user?.avatar}
+              className="h-4 w-4 -translate-y-px"
+              fallbackClassName="text-[8px] font-medium"
+            />
           ),
           filter: (t: Task) => getTaskAssigneeIds(t).includes(m.userId),
         };

@@ -12,7 +12,7 @@ import type {
   DeskSlaMetric,
 } from '@/hooks/queries/use-desk-queries';
 import type { DeskWorkspaceMember } from '@/hooks/queries/use-desk-workspace-members';
-import { Avatar as UiAvatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { formatFileSize } from './attachments';
 import { MessageTranslation } from './translation/message-translation';
 import { LinkifiedText } from './linkified-text';
@@ -264,17 +264,24 @@ function shortAgo(date: Date, now: number, t: Strings): string {
   return format(date, 'd MMM');
 }
 
-function Avatar({ label, picture, isBot }: Readonly<{ label: string; picture?: string | null; isBot?: boolean }>) {
+/** A message's author: an agent (staff) resolves to their live picture by id; visitors and bots carry none. */
+function MessageAvatar({
+  label,
+  agentId,
+  picture,
+  isBot,
+}: Readonly<{ label: string; agentId?: string | null; picture?: string | null; isBot?: boolean }>) {
   return (
-    <UiAvatar className="w-6 h-6 flex-shrink-0" title={label}>
-      {picture && <AvatarImage src={picture} alt={label} />}
-      <AvatarFallback
-        className="text-white font-semibold text-[10px]"
-        style={{ backgroundColor: getAvatarColor(label) }}
-      >
-        {isBot ? <Bot className="h-3 w-3" /> : label.slice(0, 1).toUpperCase()}
-      </AvatarFallback>
-    </UiAvatar>
+    <MemberAvatar
+      userId={agentId}
+      name={label}
+      picture={picture}
+      title={label}
+      className="w-6 h-6 flex-shrink-0"
+      fallbackClassName="text-white font-semibold text-[10px]"
+      fallbackStyle={{ backgroundColor: getAvatarColor(label) }}
+      fallback={isBot ? <Bot className="h-3 w-3" /> : undefined}
+    />
   );
 }
 
@@ -398,7 +405,12 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
               {showDay && <DaySeparator date={created} />}
               {/* One bubble per message, its avatar beside it and the time inside it (Intercom's inbox). */}
               <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
-                <Avatar label={label} picture={isVisitor ? null : member?.picture} isBot={isBot} />
+                <MessageAvatar
+                  label={label}
+                  agentId={isVisitor || isBot ? null : message.authorId}
+                  picture={isVisitor ? null : member?.picture}
+                  isBot={isBot}
+                />
                 <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>
                   <div
                     className={cn(

@@ -80,7 +80,7 @@ function PersonValue({ row, avatar }: Readonly<{ row: Stakeholder; avatar: strin
       onClick={() => personId && open({ type: row.kind === 'member' ? TEAM_MEMBER_PANEL_TYPE : CRM_PERSON_PANEL_TYPE, id: personId, stack: true })}
       className="-ml-2 h-7 max-w-full justify-start gap-2 px-2 text-[13px] font-normal"
     >
-      <PersonAvatar name={name} avatar={avatar} className="size-5" />
+      <PersonAvatar name={name} avatar={avatar} userId={row.kind === 'member' ? row.memberId : null} className="size-5" />
       <span className="truncate">{name}</span>
     </Button>
   );

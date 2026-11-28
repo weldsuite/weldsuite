@@ -36,7 +36,7 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -56,8 +56,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@/lib/utils';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
-import { useUser } from '@/lib/auth';
-import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
+import { useAuth, useUser } from '@/lib/auth';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
@@ -664,22 +663,24 @@ function DraftReplyCard({ draft, className, deleteButtonClassName, onOpen, onDel
   );
 }
 
-function SenderAvatar({ avatarUrl, sender, fallbackChar, fallbackClassName }: Readonly<{
-  avatarUrl: string | undefined;
+function SenderAvatar({ userId, email, avatarUrl, sender, fallbackClassName }: Readonly<{
+  userId?: string | null;
+  email?: string | null;
+  avatarUrl?: string;
   sender: string;
-  fallbackChar: string;
   fallbackClassName: string;
 }>) {
   return (
-    <Avatar className="size-7 flex-shrink-0">
-      {avatarUrl && <AvatarImage src={avatarUrl} alt={extractName(sender)} />}
-      <AvatarFallback
-        className={fallbackClassName}
-        style={{ backgroundColor: getAvatarColor(sender) }}
-      >
-        {(sender || fallbackChar).charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={userId}
+      email={email}
+      name={extractName(sender)}
+      picture={avatarUrl}
+      className="size-7 flex-shrink-0"
+      fallbackClassName={fallbackClassName}
+      fallbackStyle={{ backgroundColor: getAvatarColor(sender) }}
+      alt={extractName(sender)}
+    />
   );
 }
 
@@ -746,7 +747,6 @@ function RecipientsPopover({ allRecipients, open, onOpenChange, onSelect }: Read
         <div className="p-2 space-y-1">
           {allRecipients.map((recipient, index) => {
             const name = emailToDisplayName(recipient.email);
-            const initials = name.split(' ').map((n: string) => n[0]).join('').substring(0, 2);
             return (
               <Button
                 variant="ghost"
@@ -754,11 +754,13 @@ function RecipientsPopover({ allRecipients, open, onOpenChange, onSelect }: Read
                 onClick={() => onSelect(recipient.email, name)}
                 className="flex items-center gap-3 w-full text-left hover:bg-gray-100 px-2 py-1.5 rounded-md"
               >
-                <Avatar className="h-7 w-7">
-                  <AvatarFallback className="text-xs text-white" style={{ backgroundColor: RECIPIENT_COLORS[index % RECIPIENT_COLORS.length] }}>
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  name={name}
+                  email={recipient.email}
+                  className="h-7 w-7"
+                  fallbackClassName="text-xs text-white"
+                  fallbackStyle={{ backgroundColor: RECIPIENT_COLORS[index % RECIPIENT_COLORS.length] }}
+                />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{name}</div>
                   <div className="text-xs text-gray-500 flex items-center gap-1">
@@ -894,9 +896,9 @@ function ThreadMessageCard({
           className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
         <SenderAvatar
+          email={senderEmail}
           avatarUrl={getSenderAvatarUrl(threadMsg)}
           sender={sender}
-          fallbackChar="U"
           fallbackClassName="text-white text-sm font-medium"
         />
         <div className="min-w-0 flex-1 pointer-events-none">
@@ -1137,7 +1139,7 @@ function messageActionLabels(
 export function MessageDetail({ message, thread = [], accountId, folder, availableLabels = [], onLabelsChange, threadId, drafts = [], onClose }: Readonly<MessageDetailProps>) {
   const { t, plural } = useI18n();
   const { user } = useUser();
-  const selfAvatar = useCurrentUserAvatar();
+  const { userId: selfUserId } = useAuth();
   const notifySendError = useNotifySendError();
   const router = useRouter();
   const pathname = usePathname();
@@ -2070,9 +2072,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     return (
       <div className="flex items-start gap-3 px-3 md:px-4 pt-2 pb-4">
         <SenderAvatar
-          avatarUrl={selfAvatar}
+          userId={selfUserId}
+          email={accountEmail}
           sender={user?.fullName || accountEmail || ''}
-          fallbackChar="?"
           fallbackClassName="text-white text-sm font-medium"
         />
         <ComposeSurface
@@ -2476,9 +2478,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         <div className="px-3 md:px-4 pt-5 pb-2">
           <div className="flex items-center gap-3">
             <SenderAvatar
+              email={senderAddressOf(newestMessage)}
               avatarUrl={getSenderAvatarUrl(newestMessage)}
               sender={fromDisplayString(newestMessage.from)}
-              fallbackChar="?"
               fallbackClassName="text-white font-semibold text-sm"
             />
             <div className="min-w-0 flex-1">

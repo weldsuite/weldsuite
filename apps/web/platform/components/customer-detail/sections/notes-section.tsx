@@ -12,12 +12,15 @@ import type { Member } from '@weldsuite/core-api-client/schemas/members';
 import { useUser } from '@/lib/auth';
 import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from '@/components/entity-list';
 import type { NotesSectionProps, Activity } from '../types';
 import { useCustomerDetailContext } from '../customer-detail-provider';
-import { NoteEditorDialog, getNoteTitle, type Note } from '../note-editor-dialog';
+import { NoteEditorDialog, getNoteTitle, type Note as EditorNote } from '../note-editor-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
+
+/** A note with its author's user id, for their live picture. */
+type Note = EditorNote & { authorId?: string };
 
 // Helper to format date for display
 function formatNoteDate(date: Date, t: (key: string) => string): string {
@@ -49,6 +52,7 @@ function activityToNote(
     customerName,
     authorName: member?.name,
     authorAvatar: member?.picture,
+    authorId: activity.assignedToId || undefined,
   } as Note;
 }
 
@@ -246,6 +250,7 @@ export function NotesSection({ customer, activities }: Readonly<NotesSectionProp
         customerName,
         authorName: currentAuthorName,
         authorAvatar: selfAvatar,
+        authorId: user?.id,
       } as Note;
       setNotes([newNote, ...notes]);
       setSelectedNote(newNote);
@@ -347,14 +352,14 @@ export function NotesSection({ customer, activities }: Readonly<NotesSectionProp
           <div className="flex items-center gap-1.5 w-[140px] flex-shrink-0">
             {note.authorName && (
               <>
-                <Avatar className="h-5 w-5 flex-shrink-0" title={note.authorName}>
-                  {note.authorAvatar && (
-                    <AvatarImage src={note.authorAvatar} alt={note.authorName} />
-                  )}
-                  <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                    {note.authorName.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={note.authorId}
+                  name={note.authorName}
+                  picture={note.authorAvatar}
+                  title={note.authorName}
+                  className="h-5 w-5 flex-shrink-0"
+                  fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                />
                 <span className="text-sm text-muted-foreground truncate min-w-0">{note.authorName}</span>
               </>
             )}

@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({ clock: vi.fn(), navigate: vi.fn(), toastError:
 
 let overview: HrSelfOverview | undefined;
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
+vi.mock('@/lib/auth', async (importOriginal) => ({ ...(await importOriginal<object>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
     <a href={to} className={className}>
@@ -280,10 +282,10 @@ describe('MyHrRecord', () => {
     expect(screen.getByText('E-17')).toBeInTheDocument();
   });
 
-  it('falls back to a # avatar for a nameless profile', () => {
+  it('falls back to a ? avatar for a nameless profile', () => {
     renderRecord(true, false, { ...employee, displayName: ' ', avatarUrl: null });
 
-    expect(screen.getByText('#')).toBeInTheDocument();
+    expect(screen.getByText('?')).toBeInTheDocument();
   });
 
   it('shows the date and time of a clock-in from an earlier day', () => {

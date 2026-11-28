@@ -6,6 +6,7 @@ import DeskAssignmentSettingsPage from './page';
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => {} }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 
 let settings: DeskAssignmentSettings;
 

@@ -16,7 +16,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { Paperclip, Plus, Star } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { MailMessageRow } from '@weldsuite/app-api-client/domains/mail-messages';
@@ -164,12 +164,13 @@ export function EmailsTab({ entityEmail, entityKind, entityAvatar }: Readonly<Em
     return (
       <TabListRow key={m.id} label={m.subject || t('sweep.entities.noSubject')} onOpen={() => setOpenMessageId(m.id)}>
         <div className={cn(COLUMN.from, 'flex items-center gap-2')}>
-          <Avatar className="h-[18px] w-[18px] flex-shrink-0">
-            {avatarUrl && <AvatarImage src={avatarUrl} alt={m.senderName} className="object-cover" />}
-            <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-              {(m.senderName.trim()[0] ?? '?').toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            name={m.senderName}
+            email={m.from?.email}
+            picture={avatarUrl}
+            className="h-[18px] w-[18px] flex-shrink-0"
+            fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+          />
           <span className={cn('truncate text-sm', m.isRead ? 'text-foreground/80' : 'font-medium text-foreground')}>
             {m.senderName}
           </span>

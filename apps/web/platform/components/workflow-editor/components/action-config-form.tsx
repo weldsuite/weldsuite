@@ -33,7 +33,7 @@ import {
 } from '@weldsuite/ui/components/command';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Badge } from '@weldsuite/ui/components/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Info,
   Plus,
@@ -2417,9 +2417,6 @@ function CreateTaskForm({
   const projects = projectsData?.data ?? [];
   const selectedAssigneeIds: string[] = (config.assigneeIds as string[] | undefined) || [];
 
-  const getInitials = (name: string) =>
-    name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-
   const toggleAssignee = (userId: string) => {
     const next = selectedAssigneeIds.includes(userId)
       ? selectedAssigneeIds.filter((id) => id !== userId)
@@ -2505,10 +2502,14 @@ function CreateTaskForm({
                       <CommandItem key={member.id} value={`${member.name} ${member.email}`} onSelect={() => toggleAssignee(member.id)}>
                         <div className="flex items-center gap-3 w-full">
                           <Checkbox checked={isSelected} />
-                          <Avatar className="h-6 w-6">
-                            <AvatarImage src={member.avatar} alt={member.name} />
-                            <AvatarFallback className="text-xs">{getInitials(member.name)}</AvatarFallback>
-                          </Avatar>
+                          <MemberAvatar
+                            userId={member.id}
+                            name={member.name}
+                            email={member.email}
+                            picture={member.avatar}
+                            className="h-6 w-6"
+                            fallbackClassName="text-xs"
+                          />
                           <div className="flex flex-col flex-1 min-w-0">
                             <span className="text-sm font-medium truncate">{member.name}</span>
                             <span className="text-xs text-muted-foreground truncate">{member.email}</span>
@@ -3253,15 +3254,6 @@ function SendNotificationForm({
     onChange({ ...config, userIds: newUserIds });
   };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   return (
     <div className="space-y-4">
       <FormField label={acf.title} required>
@@ -3396,12 +3388,14 @@ function SendNotificationForm({
                             >
                               <div className="flex items-center gap-3 w-full">
                                 <Checkbox checked={isSelected} />
-                                <Avatar className="h-6 w-6">
-                                  <AvatarImage src={member.avatar} alt={member.name} />
-                                  <AvatarFallback className="text-xs">
-                                    {getInitials(member.name)}
-                                  </AvatarFallback>
-                                </Avatar>
+                                <MemberAvatar
+                                  userId={member.id}
+                                  name={member.name}
+                                  email={member.email}
+                                  picture={member.avatar}
+                                  className="h-6 w-6"
+                                  fallbackClassName="text-xs"
+                                />
                                 <div className="flex flex-col flex-1 min-w-0">
                                   <span className="text-sm font-medium truncate">{member.name}</span>
                                   <span className="text-xs text-muted-foreground truncate">{member.email}</span>
@@ -3466,12 +3460,14 @@ function SendNotificationForm({
                         >
                           <div className="flex items-center gap-3 w-full">
                             <Checkbox checked={isSelected} />
-                            <Avatar className="h-6 w-6">
-                              <AvatarImage src={member.avatar} alt={member.name} />
-                              <AvatarFallback className="text-xs">
-                                {getInitials(member.name)}
-                              </AvatarFallback>
-                            </Avatar>
+                            <MemberAvatar
+                              userId={member.id}
+                              name={member.name}
+                              email={member.email}
+                              picture={member.avatar}
+                              className="h-6 w-6"
+                              fallbackClassName="text-xs"
+                            />
                             <div className="flex flex-col flex-1 min-w-0">
                               <span className="text-sm font-medium truncate">{member.name}</span>
                               <span className="text-xs text-muted-foreground truncate">{member.email}</span>
@@ -4451,9 +4447,6 @@ function ManualStepForm({
   const [approversOpen, setApproversOpen] = useState(false);
   const approverIds = approverIdsOf(config);
 
-  const getInitials = (name: string) =>
-    name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-
   const toggleApprover = (userId: string) => {
     const next = approverIds.includes(userId)
       ? approverIds.filter((id) => id !== userId)
@@ -4520,10 +4513,14 @@ function ManualStepForm({
                       <CommandItem key={member.id} value={`${member.name} ${member.email}`} onSelect={() => toggleApprover(member.id)}>
                         <div className="flex items-center gap-3 w-full">
                           <Checkbox checked={isSelected} />
-                          <Avatar className="h-6 w-6">
-                            <AvatarImage src={member.avatar} alt={member.name} />
-                            <AvatarFallback className="text-xs">{getInitials(member.name)}</AvatarFallback>
-                          </Avatar>
+                          <MemberAvatar
+                            userId={member.id}
+                            name={member.name}
+                            email={member.email}
+                            picture={member.avatar}
+                            className="h-6 w-6"
+                            fallbackClassName="text-xs"
+                          />
                           <div className="flex flex-col flex-1 min-w-0">
                             <span className="text-sm font-medium truncate">{member.name}</span>
                             <span className="text-xs text-muted-foreground truncate">{member.email}</span>

@@ -1,7 +1,7 @@
 
 import { useRouter } from '@/lib/router';
 import { ChevronLeft, ChevronDown } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -15,8 +15,12 @@ import { useTranslations } from '@weldsuite/i18n/client';
 export interface PersonDetailHeaderProps {
   /** Display name/title */
   name: string;
-  /** Avatar initials or image URL */
-  avatar: string;
+  /** A workspace member's user id: their account picture, as everywhere else. */
+  userId?: string | null;
+  /** Their email, to find a member by when there is no user id. */
+  email?: string | null;
+  /** A picture the page has for the person, shown when no member picture is found. */
+  picture?: string | null;
   /** Back button URL */
   backUrl: string;
   /** Back button label */
@@ -38,7 +42,9 @@ export interface PersonDetailHeaderProps {
 
 export function PersonDetailHeader({
   name,
-  avatar,
+  userId,
+  email,
+  picture,
   backUrl,
   backLabel,
   primaryAction,
@@ -73,11 +79,14 @@ export function PersonDetailHeader({
           <div className={cn("py-2 md:py-4", className)}>
             <div className="flex flex-row justify-between items-center gap-3">
               <div className="flex gap-3 items-center min-w-0">
-                <Avatar className="h-9 w-9 md:h-11 md:w-11 flex-shrink-0">
-                  <AvatarFallback className="bg-primary/10 text-primary text-xs md:text-sm font-semibold">
-                    {avatar}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={userId}
+                  name={name}
+                  email={email}
+                  picture={picture}
+                  className="h-9 w-9 md:h-11 md:w-11 flex-shrink-0"
+                  fallbackClassName="bg-primary/10 text-primary text-xs md:text-sm font-semibold"
+                />
                 <h1 className="text-xl md:text-3xl font-semibold tracking-tight truncate">
                   #{name}
                 </h1>

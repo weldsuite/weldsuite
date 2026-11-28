@@ -29,6 +29,7 @@ const directory = vi.hoisted(() => ({
   permissions: new Set<string>(),
 }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api, useAppApiClient: () => ({ getClient: async () => ({ post: directory.resolve }) }) }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/edition', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/edition')>()),

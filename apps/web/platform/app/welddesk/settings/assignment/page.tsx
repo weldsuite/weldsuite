@@ -17,7 +17,7 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group';
 import { Switch } from '@weldsuite/ui/components/switch';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { getTranslations } from '@/lib/i18n';
@@ -219,10 +219,14 @@ export default function DeskAssignmentSettingsPage() {
                         onCheckedChange={(on) => toggleMember(member.userId, on === true)}
                         data-testid="desk-assignment-member"
                       />
-                      <Avatar className="h-7 w-7">
-                        {member.picture && <AvatarImage src={member.picture} />}
-                        <AvatarFallback className="text-xs">{member.name.slice(0, 1).toUpperCase()}</AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={member.userId}
+                        name={member.name}
+                        email={member.email}
+                        picture={member.picture}
+                        className="h-7 w-7"
+                        fallbackClassName="text-xs"
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{member.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{member.email}</span>

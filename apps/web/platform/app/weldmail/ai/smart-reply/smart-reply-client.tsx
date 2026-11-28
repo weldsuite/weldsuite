@@ -18,7 +18,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -238,9 +238,7 @@ export function SmartReplyClient({ emails, suggestedReplies: initialReplies, sta
                     onClick={() => handleSelectEmail(email)}
                   >
                     <span className="flex items-start gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback>{email.from[0]?.toUpperCase()}</AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar name={email.from} email={email.from} className="h-8 w-8" />
                       <span className="block flex-1 min-w-0">
                         <span className="flex items-center justify-between">
                           <span className="text-sm font-medium">{email.from}</span>

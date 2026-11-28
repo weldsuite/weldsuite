@@ -46,7 +46,7 @@ describe('MemberAvatar', () => {
     avatar.resolve.mockReturnValue('https://cdn.test/avatars/ada.png');
     render(<MemberAvatar userId="user_ada" name="Ada Lovelace" picture="https://cdn.test/old.png" alt="Ada" className="size-6" />);
 
-    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', 'https://cdn.test/old.png');
+    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', 'https://cdn.test/old.png', undefined);
     expect(screen.getByRole('img', { name: 'Ada' })).toHaveAttribute('src', 'https://cdn.test/avatars/ada.png');
     expect(screen.getByTestId('fallback')).toHaveTextContent('AL');
     expect(screen.getByTestId('avatar')).toHaveClass('size-6');
@@ -57,6 +57,13 @@ describe('MemberAvatar', () => {
     render(<MemberAvatar userId="user_ada" name="Ada Lovelace" />);
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByTestId('fallback')).toHaveTextContent('AL');
+  });
+
+  it('looks a person up by email and takes the initials from it without a name', () => {
+    avatar.resolve.mockReturnValue(undefined);
+    render(<MemberAvatar email="grace@example.com" picture="https://cdn.test/row.png" />);
+    expect(avatar.resolve).toHaveBeenCalledWith(undefined, 'https://cdn.test/row.png', 'grace@example.com');
+    expect(screen.getByTestId('fallback')).toHaveTextContent(/^G$/);
   });
 
   it('uses the fallback it is given instead of the initials', () => {
@@ -75,7 +82,7 @@ describe('CommentAuthorAvatar', () => {
         message={{ authorId: 'user_grace', authorName: 'Grace Hopper', authorAvatar: 'https://cdn.test/old.png' }}
       />,
     );
-    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', 'https://cdn.test/old.png');
+    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', 'https://cdn.test/old.png', undefined);
     expect(screen.getByTestId('fallback')).toHaveTextContent('GH');
   });
 });
@@ -88,7 +95,7 @@ describe('BookmarkAuthorAvatar', () => {
         bookmark={{ messageAuthorId: 'user_ada', messageAuthorName: 'ada', messageAuthorAvatar: null }}
       />,
     );
-    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', null);
+    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', null, undefined);
     expect(screen.getByTestId('fallback')).toHaveTextContent(/^A$/);
   });
 

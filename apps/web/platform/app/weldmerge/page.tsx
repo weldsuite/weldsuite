@@ -31,7 +31,7 @@ import {
   PullRequestStateIcon,
   ReviewDecisionBadge,
   MarkdownBody,
-  MemberAvatar,
+  MergeMemberAvatar,
   useMemberName,
 } from './components/primitives';
 import { fill, relativeTime } from './lib/format';
@@ -338,7 +338,7 @@ function InboxPreview({ item, onBack }: Readonly<{ item: MergeInboxItem; onBack:
               </dd>
               <dt className="text-muted-foreground">{tm.issue.assignee}</dt>
               <dd className="flex items-center gap-2">
-                {issue.assigneeUserId ? <MemberAvatar userId={issue.assigneeUserId} /> : null}
+                {issue.assigneeUserId ? <MergeMemberAvatar userId={issue.assigneeUserId} /> : null}
                 {assigneeName ?? tm.unassigned}
               </dd>
               <dt className="text-muted-foreground">{tm.pullRequests.columns.updated}</dt>

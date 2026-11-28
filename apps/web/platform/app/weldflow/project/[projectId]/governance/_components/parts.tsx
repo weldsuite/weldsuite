@@ -170,7 +170,7 @@ export function MemberLabel({
   const name = member?.name ?? userId;
   return (
     <span className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}>
-      <PersonAvatar name={name} avatar={member?.avatar} />
+      <PersonAvatar name={name} avatar={member?.avatar} userId={userId} />
       <span className="max-w-[10rem] truncate">{name}</span>
     </span>
   );

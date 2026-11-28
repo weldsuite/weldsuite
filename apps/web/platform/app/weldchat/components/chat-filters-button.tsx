@@ -24,7 +24,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@weldsuite/ui/components/select';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
@@ -57,14 +57,14 @@ export function ChatFiltersButton() {
   const [fromQuery, setFromQuery] = useState('');
   const { data: membersData } = useWorkspaceMembers();
   const members = (() => {
-    type RawMember = { name?: string; email?: string; picture?: string };
+    type RawMember = { userId?: string; name?: string; email?: string; picture?: string };
     const seen = new Set<string>();
-    const list: { label: string; avatar?: string }[] = [];
+    const list: { label: string; userId?: string; avatar?: string }[] = [];
     for (const m of (membersData?.data ?? []) as RawMember[]) {
       const label = m.name || m.email;
       if (!label || seen.has(label)) continue;
       seen.add(label);
-      list.push({ label, avatar: m.picture });
+      list.push({ label, userId: m.userId, avatar: m.picture });
     }
     return list.sort((a, b) => a.label.localeCompare(b.label));
   })();
@@ -198,14 +198,13 @@ export function ChatFiltersButton() {
                         variant="secondary"
                         className="gap-1.5 pl-1 pr-1.5 py-1 !rounded-md"
                       >
-                        <Avatar className="h-[18px] w-[18px]">
-                          {m?.avatar && (
-                            <AvatarImage src={m.avatar} alt={name} />
-                          )}
-                          <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                            {name.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <MemberAvatar
+                          userId={m?.userId}
+                          name={name}
+                          picture={m?.avatar}
+                          className="h-[18px] w-[18px]"
+                          fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                        />
                         {name}
                         <Button
                           type="button"
@@ -273,12 +272,13 @@ export function ChatFiltersButton() {
                               onClick={() => togglePerson(m.label)}
                               className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-left"
                             >
-                              <Avatar className="h-5 w-5">
-                                {m.avatar && <AvatarImage src={m.avatar} />}
-                                <AvatarFallback className="text-[9px]">
-                                  {m.label[0]?.toUpperCase() ?? '?'}
-                                </AvatarFallback>
-                              </Avatar>
+                              <MemberAvatar
+                                userId={m.userId}
+                                name={m.label}
+                                picture={m.avatar}
+                                className="h-5 w-5"
+                                fallbackClassName="text-[9px]"
+                              />
                               <span className="truncate">{m.label}</span>
                               <Check
                                 className={cn(

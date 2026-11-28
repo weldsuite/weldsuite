@@ -1,5 +1,6 @@
 import type { Peer } from '@weldsuite/sheets-engine';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useI18n } from '@/lib/i18n/provider';
 
@@ -28,12 +29,15 @@ export function PeerAvatars({ peers, onSelect }: { peers: Peer[]; onSelect: (pee
                   aria-label={label}
                   className="rounded-[32%]"
                 >
-                  <Avatar className="size-7 border-2 border-background" style={{ boxShadow: `0 0 0 2px ${peer.color}` }}>
-                    {peer.picture && <AvatarImage src={peer.picture} alt="" />}
-                    <AvatarFallback className="text-[10px] font-medium text-white" style={{ backgroundColor: peer.color }}>
-                      {initials(peer.name)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <MemberAvatar
+                    userId={peer.userId}
+                    name={peer.name}
+                    picture={peer.picture}
+                    className="size-7 border-2 border-background"
+                    style={{ boxShadow: `0 0 0 2px ${peer.color}` }}
+                    fallbackClassName="text-[10px] font-medium text-white"
+                    fallbackStyle={{ backgroundColor: peer.color }}
+                  />
                 </button>
               </TooltipTrigger>
               <TooltipContent>{label}</TooltipContent>
@@ -48,10 +52,4 @@ export function PeerAvatars({ peers, onSelect }: { peers: Peer[]; onSelect: (pee
       </div>
     </TooltipProvider>
   );
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? [parts[0]![0], parts.at(-1)![0]] : [parts[0]?.[0]];
-  return letters.join('').toUpperCase() || '?';
 }

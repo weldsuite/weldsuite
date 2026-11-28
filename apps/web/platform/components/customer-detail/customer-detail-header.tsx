@@ -32,6 +32,7 @@ import {
  Hash, Lock, Users as UsersIcon } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Input } from '@weldsuite/ui/components/input';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
@@ -1073,6 +1074,8 @@ interface ShareTarget {
   rawId: string;
   name: string;
   picture?: string;
+  /** The person's user id (kind `user`), for their live picture. */
+  userId?: string;
   kind: 'user' | 'channel' | 'private' | 'group';
 }
 
@@ -1201,12 +1204,13 @@ function channelShareKind(ch: ChatChannel): 'private' | 'group' | 'channel' {
 function ShareTargetChipIcon({ target }: Readonly<{ target: ShareTarget }>) {
   if (target.kind === 'user') {
     return (
-      <Avatar className="h-3.5 w-3.5">
-        {target.picture && <AvatarImage src={target.picture} alt={target.name} />}
-        <AvatarFallback className="text-[8px] font-medium bg-gray-200 dark:bg-background text-gray-600 dark:text-muted-foreground">
-          {(target.name || '?').charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={target.userId}
+        name={target.name}
+        picture={target.picture}
+        className="h-3.5 w-3.5"
+        fallbackClassName="text-[8px] font-medium bg-gray-200 dark:bg-background text-gray-600 dark:text-muted-foreground"
+      />
     );
   }
   if (target.kind === 'group') return <UsersIcon className="h-3 w-3" />;
@@ -1320,6 +1324,7 @@ function ShareDialog({
           rawId: dm.id,
           name: displayName,
           picture: other?.picture,
+          userId: other?.userId,
           kind: 'user',
         });
       }
@@ -1337,6 +1342,7 @@ function ShareDialog({
         rawId: m.userId || m.id,
         name: m.name || getMemberEmail(m) || '',
         picture: m.picture || undefined,
+        userId: m.userId || m.id,
         kind: 'user' as const,
       }));
 

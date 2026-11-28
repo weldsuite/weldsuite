@@ -5,7 +5,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { compareByBoardOrder } from '../lib/board';
 import { relativeTime } from '../lib/format';
-import { IssueStatusIcon, LabelChip, MemberAvatar, PriorityBars } from './primitives';
+import { IssueStatusIcon, LabelChip, MergeMemberAvatar, PriorityBars } from './primitives';
 
 /** Issues as rows grouped by status, in board order inside each group. */
 export function IssueList({
@@ -89,7 +89,7 @@ export function IssueList({
       id: 'assignee',
       header: '',
       width: 'w-[2rem]',
-      cell: (issue) => <MemberAvatar userId={issue.assigneeUserId} />,
+      cell: (issue) => <MergeMemberAvatar userId={issue.assigneeUserId} />,
     },
     {
       id: 'updated',

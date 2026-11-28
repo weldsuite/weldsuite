@@ -17,10 +17,17 @@ export interface MemberAvatarProps {
   userId?: string | null;
   /** Their name, for the initials and the image's alt text. */
   name?: string | null;
+  /**
+   * Their email, for rows without a user id (a mail recipient, an attendee):
+   * finds a member by it, and gives the initials when there is no name.
+   */
+  email?: string | null;
   /** A picture the row carries (e.g. a message's `authorAvatar`), shown until the live one loads. */
   picture?: string | null;
   /** Sizes the avatar (`size-6`, `h-8 w-8`, ...); leave the radius to the component. */
   className?: string;
+  /** Inline style for the avatar itself, e.g. a co-editor's colored ring. */
+  style?: CSSProperties;
   fallbackClassName?: string;
   fallbackStyle?: CSSProperties;
   /** Replaces the initials, e.g. with an icon. */
@@ -32,15 +39,19 @@ export interface MemberAvatarProps {
 }
 
 /**
- * A workspace member's avatar with their current picture: the one they set in
- * profile settings, looked up by user id (see `useMemberAvatar`). Use it for
- * any teammate or for the signed-in user, instead of a picture from the row.
+ * A person's avatar with their current picture: for a workspace member, the
+ * one they set in profile settings, looked up by user id or email (see
+ * `useMemberAvatar`); for anyone else, the picture the row carries. Use it for
+ * every avatar of a person (teammates, the signed-in user, mail and meeting
+ * participants), never the raw `Avatar` with a picture from the row.
  */
 export function MemberAvatar({
   userId,
   name,
+  email,
   picture,
   className,
+  style,
   fallbackClassName,
   fallbackStyle,
   fallback,
@@ -48,12 +59,12 @@ export function MemberAvatar({
   title,
   'aria-hidden': ariaHidden,
 }: Readonly<MemberAvatarProps>) {
-  const src = useMemberAvatar(userId, picture);
+  const src = useMemberAvatar(userId, picture, email);
   return (
-    <Avatar className={className} title={title} aria-hidden={ariaHidden}>
+    <Avatar className={className} style={style} title={title} aria-hidden={ariaHidden}>
       {src && <AvatarImage src={src} alt={alt} />}
       <AvatarFallback className={fallbackClassName} style={fallbackStyle}>
-        {fallback ?? memberInitials(name)}
+        {fallback ?? memberInitials(name || email)}
       </AvatarFallback>
     </Avatar>
   );

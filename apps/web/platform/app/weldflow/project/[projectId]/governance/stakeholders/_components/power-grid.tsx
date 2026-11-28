@@ -58,7 +58,7 @@ export function PowerGrid({ rows, selectedId, avatarOf, onOpen }: Readonly<Power
                     onClick={() => onOpen(row.id)}
                     className={cn('size-8 rounded-[32%] p-0 hover:bg-transparent hover:opacity-80', row.id === selectedId && 'ring-2 ring-foreground')}
                   >
-                    <PersonAvatar name={stakeholderName(row) || '?'} avatar={avatarOf(row)} className="size-8 text-xs" />
+                    <PersonAvatar name={stakeholderName(row) || '?'} avatar={avatarOf(row)} userId={row.kind === 'member' ? row.memberId : null} className="size-8 text-xs" />
                   </Button>
                 ))}
               </div>

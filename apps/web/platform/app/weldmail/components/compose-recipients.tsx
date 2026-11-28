@@ -6,7 +6,7 @@
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ChevronDown, CircleAlert, PanelRight, User, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -305,12 +305,15 @@ function RecipientAvatar({
   compact?: boolean;
 }>) {
   return (
-    <Avatar className={cn('flex-shrink-0', compact ? 'h-4 w-4' : 'h-5 w-5')}>
-      {avatarUrl && <AvatarImage src={avatarUrl} alt={name} />}
-      <AvatarFallback className={'bg-gray-200 dark:bg-muted-foreground/25'}>
-        <User className="size-2.5" />
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      email={name}
+      name={name}
+      picture={avatarUrl}
+      className={cn('flex-shrink-0', compact ? 'h-4 w-4' : 'h-5 w-5')}
+      fallbackClassName="bg-gray-200 dark:bg-muted-foreground/25"
+      fallback={<User className="size-2.5" />}
+      alt={name}
+    />
   );
 }
 

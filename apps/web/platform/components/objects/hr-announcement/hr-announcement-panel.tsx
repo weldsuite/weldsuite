@@ -62,6 +62,7 @@ interface ReadRow {
   employeeName: string;
   departmentName: string;
   avatarUrl: string | null;
+  userId: string | null;
   readAt: string | null;
 }
 
@@ -107,7 +108,7 @@ function ReadsTab({ rows, showReadOn, emptyTitle }: Readonly<{ rows: ReadRow[]; 
     (row: ReadRow) => (
       <TabListRow key={row.id} label={row.employeeName} onOpen={() => open({ type: HR_EMPLOYEE_PANEL_TYPE, id: row.id, stack: true })}>
         <div className={`${READ_COLUMN.name} flex items-center gap-2`}>
-          <EmployeeAvatar name={row.employeeName} src={row.avatarUrl} className="h-[18px] w-[18px] shrink-0 text-[9px]" />
+          <EmployeeAvatar name={row.employeeName} src={row.avatarUrl} userId={row.userId} className="h-[18px] w-[18px] shrink-0 text-[9px]" />
           <span className="truncate text-sm font-medium text-foreground">{row.employeeName}</span>
         </div>
         <div className={`${READ_COLUMN.department} min-w-0`}>
@@ -174,6 +175,7 @@ export function HrAnnouncementPanel(props: Readonly<ObjectPanelComponentProps>) 
         employeeName: item.employeeName,
         departmentName: employee?.departmentName ?? '',
         avatarUrl: employee?.avatarUrl ?? null,
+        userId: employee?.userId ?? null,
         readAt: item.readAt,
       };
     });

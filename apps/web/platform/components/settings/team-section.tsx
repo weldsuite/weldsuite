@@ -14,7 +14,7 @@ import {
   ArrowUpRight,
 } from "lucide-react"
 import { Button } from "@weldsuite/ui/components/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@weldsuite/ui/components/avatar"
+import { MemberAvatar } from "@/components/member-avatar"
 import { StatusDot } from "@weldsuite/ui/components/status-dot"
 import { usePresence } from "@/contexts/presence-context"
 import {
@@ -69,17 +69,14 @@ function MemberAvatarWithPresence({ user }: Readonly<{ user: TeamMember }>) {
   const presence = user.userId ? getStatus(user.userId) : undefined;
   return (
     <div className="relative inline-flex">
-      <Avatar className="h-[22px] w-[22px]">
-        {user.picture && (
-          <AvatarImage
-            src={user.picture}
-            alt={user.name || user.email}
-          />
-        )}
-        <AvatarFallback className="text-xs">
-          {(user.name?.[0] || user.email?.[0] || '?').toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={user.userId ?? user.id}
+        name={user.name}
+        email={user.email}
+        picture={user.picture}
+        className="h-[22px] w-[22px]"
+        fallbackClassName="text-xs"
+      />
       {user.userId ? (
         <span className="absolute -bottom-0.5 -right-0.5">
           <StatusDot status={presence?.status ?? 'offline'} size="sm" showTooltip />

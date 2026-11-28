@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({
   providerImage: 'https://img.provider.test/me.png',
   profile: undefined as { picture: string } | undefined,
   profileError: false,
-  members: undefined as Array<{ id?: string; userId: string; picture?: string | null }> | undefined,
+  members: undefined as Array<{ id?: string; userId: string; email?: string; picture?: string | null }> | undefined,
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -81,6 +81,29 @@ describe('useMemberAvatar', () => {
     state.members = [{ userId: 'user_me', picture: 'https://cdn.test/avatars/me_1.png' }];
     const { result } = renderHook(() => useMemberAvatar('user_me', 'https://cdn.test/avatars/me_0.png'));
     expect(result.current).toBe('https://cdn.test/avatars/me_2.png');
+  });
+
+  it('finds a member by email when the row has no id, ignoring case', () => {
+    state.members = [{ userId: 'user_ada', email: 'ada@example.com', picture: 'https://cdn.test/avatars/ada.png' }];
+    const { result } = renderHook(() => useMemberAvatar(null, 'https://cdn.test/sender.png', ' Ada@Example.com '));
+    expect(result.current).toBe('https://cdn.test/avatars/ada.png');
+  });
+
+  it('prefers the id over the email, and falls back to the email for an unknown id', () => {
+    state.members = [
+      { userId: 'user_ada', email: 'ada@example.com', picture: 'https://cdn.test/avatars/ada.png' },
+      { userId: 'user_bob', email: 'bob@example.com', picture: 'https://cdn.test/avatars/bob.png' },
+    ];
+    const { result: byId } = renderHook(() => useMemberAvatar('user_bob', undefined, 'ada@example.com'));
+    expect(byId.current).toBe('https://cdn.test/avatars/bob.png');
+    const { result: byEmail } = renderHook(() => useMemberAvatar('emp_1', undefined, 'ada@example.com'));
+    expect(byEmail.current).toBe('https://cdn.test/avatars/ada.png');
+  });
+
+  it("keeps the row's picture for an email that is no member", () => {
+    state.members = [{ userId: 'user_ada', email: 'ada@example.com', picture: 'https://cdn.test/avatars/ada.png' }];
+    const { result } = renderHook(() => useMemberAvatar(undefined, 'https://cdn.test/outsider.png', 'someone@else.test'));
+    expect(result.current).toBe('https://cdn.test/outsider.png');
   });
 
   it('returns nothing without a picture anywhere, so initials show', () => {

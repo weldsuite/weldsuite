@@ -1,6 +1,6 @@
 
 import type { ReactNode } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { format } from 'date-fns';
 import { Link } from '@tanstack/react-router';
 import { LogIn, LogOut, Phone, Timer, Video, UserCircle2, ExternalLink } from 'lucide-react';
@@ -172,14 +172,13 @@ export function MeetingDetailsTab({ call, mediaType = 'video', videoDuration }: 
               return (
                 <div key={`${participant.userId}-${participant.firstJoinedAt ?? participant.joinedAt}`} className="py-1">
                   <div className="flex items-center gap-2">
-                    <Avatar className="w-[22px] h-[22px] flex-shrink-0">
-                      {participant.userAvatar && (
-                        <AvatarImage src={participant.userAvatar} alt={participant.userName} />
-                      )}
-                      <AvatarFallback className={cn("text-[10px] leading-none font-semibold text-white", participantColor)}>
-                        <span>{participant.userName.charAt(0).toUpperCase()}</span>
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={participant.userId}
+                      name={participant.userName}
+                      picture={participant.userAvatar}
+                      className="w-[22px] h-[22px] flex-shrink-0"
+                      fallbackClassName={cn("text-[10px] leading-none font-semibold text-white", participantColor)}
+                    />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">
                         {participant.userName}
@@ -290,7 +289,6 @@ function keyByIdentity(participants: readonly MeetingAttendeeDetail[]): { partic
 function ParticipantRow({ participant, index }: Readonly<{ participant: MeetingAttendeeDetail; index: number }>) {
   const t = useTranslations();
   const label = participant.name || participant.email || t('sweep.weldcrm.meetingDetailsTab.unknown');
-  const initials = (participant.name?.[0] ?? participant.email?.[0] ?? '?').toUpperCase();
   const color = PARTICIPANT_COLORS[index % PARTICIPANT_COLORS.length];
 
   let linkBadge: ReactNode = null;
@@ -312,12 +310,14 @@ function ParticipantRow({ participant, index }: Readonly<{ participant: MeetingA
 
   const inner = (
     <>
-      <Avatar className="w-[22px] h-[22px] flex-shrink-0">
-        {participant.avatar && <AvatarImage src={participant.avatar} alt={label} />}
-        <AvatarFallback className={cn('text-[10px] leading-none font-semibold text-white', color)}>
-          <span>{initials}</span>
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={participant.workspaceMemberId}
+        name={participant.name}
+        email={participant.email}
+        picture={participant.avatar}
+        className="w-[22px] h-[22px] flex-shrink-0"
+        fallbackClassName={cn('text-[10px] leading-none font-semibold text-white', color)}
+      />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">{label}</p>
