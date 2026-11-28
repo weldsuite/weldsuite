@@ -21,6 +21,7 @@
 //! tag's own origin is a collector, at the root of every host.
 
 mod bundles;
+mod geoip;
 mod ip_filter;
 mod limits;
 mod project;
@@ -62,6 +63,7 @@ use weldsuite_ports::{
 use weldsuite_schema::master::{panel_project_registry as registry, plans, workspaces};
 
 pub use bundles::{Bundles, ScriptBundle};
+pub use geoip::GeoDatabase;
 pub use limits::{CacheRateLimiter, Limit, RateLimiter};
 pub use replays_store::PanelBucketReplays;
 pub use visitor::{CacheSalt, CacheUsage};
@@ -72,6 +74,7 @@ use crate::domain::{
 };
 use crate::js::{Js, number_value};
 use crate::project_state::{PanelProjectState, ProjectRef};
+use geoip::GeoLookup;
 use limits::rate_limited;
 use project::ProjectCaches;
 use proxy::{Addresses, Edge, request_addresses};
@@ -215,6 +218,10 @@ pub struct CollectorState {
     /// visitor's address is the first hop, which a site's own proxy sets
     /// (`proxy::request_addresses`).
     pub trusted_proxies: usize,
+    /// Where `POST /e` looks the client address up when no proxy sent geo
+    /// headers (`proxy::request_geo`); without it such events have no
+    /// country, region or city.
+    geoip: Option<Arc<dyn GeoLookup>>,
     seen: Arc<SeenThrottle>,
     /// The group types and live view touches this process keeps.
     project_caches: Arc<ProjectCaches>,
@@ -238,9 +245,17 @@ impl CollectorState {
             environment,
             bundles,
             trusted_proxies,
+            geoip: None,
             seen: Arc::new(SeenThrottle::default()),
             project_caches: Arc::new(ProjectCaches::default()),
         }
+    }
+
+    /// With a geo database for events that come without geo headers.
+    #[must_use]
+    pub fn with_geoip(mut self, geoip: Option<GeoDatabase>) -> Self {
+        self.geoip = geoip.map(|database| Arc::new(database) as Arc<dyn GeoLookup>);
+        self
     }
 }
 
@@ -254,6 +269,7 @@ impl std::fmt::Debug for CollectorState {
             .field("replays", &self.ports.replays.is_some())
             .field("limits", &self.ports.limits.is_some())
             .field("project_state", &self.ports.project_state.is_some())
+            .field("geoip", &self.geoip.is_some())
             .field("bundles", &self.bundles)
             .finish_non_exhaustive()
     }
@@ -799,13 +815,17 @@ async fn events(
         return StatusCode::NO_CONTENT.into_response();
     }
 
+    // In conformance the harness plays Cloudflare's edge, which has no geo
+    // database here.
+    let geoip = state.geoip.as_deref().filter(|_| !ctx.conformance());
+    let geo = proxy::request_geo(&headers, &ip, geoip);
     let accepted = Accepted {
         project,
         batch,
         received_at: ctx.now_ms(),
         ip,
         user_agent,
-        geo: proxy::request_geo(&headers),
+        geo,
     };
     let cache = ctx.cache(&state);
     let seen = Arc::clone(&state.seen);

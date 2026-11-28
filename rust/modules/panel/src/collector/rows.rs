@@ -82,9 +82,10 @@ pub(crate) struct RowSource<'a> {
     pub(crate) cookieless_id: Option<String>,
 }
 
-/// Country, region and city of the request, from a proxy's geo headers
-/// (`proxy::request_geo`); null without them (Global also reads
-/// Cloudflare's `request.cf`, which nothing in front of this server sets).
+/// Country, region and city of the request, from a proxy's geo headers,
+/// else from the client address in the geo database
+/// (`proxy::request_geo`); null without either (Global read Cloudflare's
+/// `request.cf` where this server looks the address up).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Geo {
     pub(crate) country: Option<String>,

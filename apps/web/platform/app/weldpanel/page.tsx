@@ -292,6 +292,12 @@ function LocationsCard({ result, loading, tab, onTabChange, filters, onToggle }:
         rowLabel={to.filterRow}
         emptyText={t.weldpanel.analytics.common.noData}
       />
+      {/* The server places visitors with DB-IP's free City Lite database (CC BY 4.0), which asks for this link. */}
+      <p className="mt-3 text-xs text-muted-foreground">
+        <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+          {tx.geoAttribution}
+        </a>
+      </p>
     </ChartCard>
   );
 }

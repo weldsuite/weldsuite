@@ -140,8 +140,9 @@ use weldsuite_ports::{DynCache, DynRealtimePublisher, DynSystemMail, OutboundHtt
 
 pub use analysis_routes::{insights_router, metric_tree_values_router, usage_router};
 pub use collector::{
-    Bundles, BusSink, CacheRateLimiter, CacheSalt, CacheUsage, CollectorState, EventSink, Limit,
-    PanelBucketReplays, RateLimiter, RequestCollector, SaltSource, ScriptBundle, UsageCounter,
+    Bundles, BusSink, CacheRateLimiter, CacheSalt, CacheUsage, CollectorState, EventSink,
+    GeoDatabase, Limit, PanelBucketReplays, RateLimiter, RequestCollector, SaltSource,
+    ScriptBundle, UsageCounter,
 };
 pub use domain::plan_replay_tier;
 pub use engine::{AnalyticsSql, BasinSql};
