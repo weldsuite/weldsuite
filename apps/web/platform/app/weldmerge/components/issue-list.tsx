@@ -7,6 +7,14 @@ import { compareByBoardOrder } from '../lib/board';
 import { relativeTime } from '../lib/format';
 import { IssueStatusIcon, LabelChip, MergeMemberAvatar, PriorityBars } from './primitives';
 
+/** The assignee's avatar column; it needs nothing from the list, so it is defined once, outside it. */
+const ASSIGNEE_COLUMN: ListTableColumn<MergeIssueDto> = {
+  id: 'assignee',
+  header: '',
+  width: 'w-[2rem]',
+  cell: (issue) => <MergeMemberAvatar userId={issue.assigneeUserId} />,
+};
+
 /** Issues as rows grouped by status, in board order inside each group. */
 export function IssueList({
   issues,
@@ -85,12 +93,7 @@ export function IssueList({
           </span>
         ) : null,
     },
-    {
-      id: 'assignee',
-      header: '',
-      width: 'w-[2rem]',
-      cell: (issue) => <MergeMemberAvatar userId={issue.assigneeUserId} />,
-    },
+    ASSIGNEE_COLUMN,
     {
       id: 'updated',
       header: '',
