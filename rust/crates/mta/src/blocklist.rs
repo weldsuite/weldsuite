@@ -278,7 +278,18 @@ impl Lookup for Resolver {
 
 /// Where the targets of a round come from.
 pub trait Targets: Send + Sync {
-    fn targets(&self) -> BoxFuture<'_, Vec<Target>>;
+    fn targets(&self) -> BoxFuture<'_, RoundTargets>;
+}
+
+/// A round's targets, and whether the sending domains among them are all of
+/// them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoundTargets {
+    pub targets: Vec<Target>,
+    /// False when the MTA's database could not list the sending domains: the
+    /// domains an earlier round knew are then kept, marked not checked,
+    /// instead of being forgotten as removed.
+    pub domains_complete: bool,
 }
 
 /// This node's targets: its source IPv4, the sending domains of its pools
@@ -293,7 +304,7 @@ pub struct NodeTargets {
 }
 
 impl NodeTargets {
-    pub async fn collect(&self) -> Vec<Target> {
+    pub async fn collect(&self) -> RoundTargets {
         let mut targets = Vec::new();
         if let Some(ip) = self.source_ip {
             targets.push(Target::Ip(ip));
@@ -303,29 +314,38 @@ impl NodeTargets {
             .iter()
             .map(|d| Target::domain(d))
             .collect();
-        match self.store.domains().await {
-            Ok(rows) => domains.extend(
-                rows.iter()
-                    .filter(|row| {
-                        self.pools.is_empty()
-                            || row.pools.is_empty()
-                            || row.pools.iter().any(|p| self.pools.contains(p))
-                    })
-                    .map(|row| Target::domain(&row.domain)),
-            ),
-            Err(error) => tracing::warn!(%error, "blocklists: could not list the sending domains"),
-        }
+        let domains_complete = match self.store.domains().await {
+            Ok(rows) => {
+                domains.extend(
+                    rows.iter()
+                        .filter(|row| {
+                            self.pools.is_empty()
+                                || row.pools.is_empty()
+                                || row.pools.iter().any(|p| self.pools.contains(p))
+                        })
+                        .map(|row| Target::domain(&row.domain)),
+                );
+                true
+            }
+            Err(error) => {
+                tracing::warn!(%error, "blocklists: could not list the sending domains");
+                false
+            }
+        };
         for domain in domains {
             if !targets.contains(&domain) {
                 targets.push(domain);
             }
         }
-        targets
+        RoundTargets {
+            targets,
+            domains_complete,
+        }
     }
 }
 
 impl Targets for NodeTargets {
-    fn targets(&self) -> BoxFuture<'_, Vec<Target>> {
+    fn targets(&self) -> BoxFuture<'_, RoundTargets> {
         Box::pin(self.collect())
     }
 }
@@ -378,8 +398,16 @@ impl Checker {
             .any(|list| list.kind == Kind::Domain && list.zone(self.dqs_key.as_deref()).is_some())
     }
 
-    /// Checks every target against every list that applies to it.
+    /// Checks every target against every list that applies to it; `targets`
+    /// is the whole set, so a target an earlier round had is forgotten.
     pub async fn round(&self, targets: &[Target]) -> Vec<Finding> {
+        self.round_with(targets, true).await
+    }
+
+    /// [`Self::round`], where `domains_complete` false (the sending domains
+    /// could not be listed) keeps the domains an earlier round had instead of
+    /// forgetting them.
+    pub async fn round_with(&self, targets: &[Target], domains_complete: bool) -> Vec<Finding> {
         metrics::gauge!(BLOCKLIST_DQS_METRIC, "pool" => self.pool.clone())
             .set(f64::from(u8::from(self.dqs_key.is_some())));
         let mut findings = Vec::new();
@@ -398,7 +426,7 @@ impl Checker {
                 });
             }
         }
-        self.forget_missing(&findings);
+        self.forget_missing(&findings, domains_complete);
         metrics::gauge!(BLOCKLIST_LAST_CHECK_METRIC, "pool" => self.pool.clone())
             .set(unix_seconds());
         findings
@@ -459,8 +487,11 @@ impl Checker {
     }
 
     /// Targets that left (a domain removed): their series go quiet instead of
-    /// holding a stale value forever.
-    fn forget_missing(&self, findings: &[Finding]) {
+    /// holding a stale value forever. With `domains_complete` false a missing
+    /// domain may still be there: it keeps its last verdict (a listing stays
+    /// listed, and isn't logged as new when it shows up again) and is marked
+    /// not checked.
+    fn forget_missing(&self, findings: &[Finding], domains_complete: bool) {
         let seen: std::collections::HashSet<Key> = findings
             .iter()
             .map(|f| (f.target.clone(), f.list))
@@ -472,6 +503,10 @@ impl Checker {
             .cloned()
             .collect();
         for key in gone {
+            if !domains_complete && key.0.kind() == Kind::Domain {
+                self.set_gauges(&key.0, key.1, None, true);
+                continue;
+            }
             last.remove(&key);
             self.set_gauges(&key.0, key.1, Some(false), false);
         }
@@ -493,7 +528,10 @@ impl Checker {
             }
             tokio::select! {
                 () = shutdown.cancelled() => return,
-                findings = async { self.round(&targets.targets().await).await } => {
+                findings = async {
+                    let round = targets.targets().await;
+                    self.round_with(&round.targets, round.domains_complete).await
+                } => {
                     let listed = findings
                         .iter()
                         .filter(|f| matches!(f.verdict, Verdict::Listed(_)))
@@ -770,6 +808,38 @@ mod tests {
         // The domain is gone from the pool.
         let findings = checker.round(&[]).await;
         assert_eq!(findings.len(), 0);
+        assert!(checker.last.lock().expect("lock").is_empty());
+    }
+
+    #[tokio::test]
+    async fn keeps_known_domains_when_the_domain_list_fails() {
+        let fake = Arc::new(Fake::default());
+        let checker = Checker::new(
+            Arc::clone(&fake) as Arc<dyn Lookup>,
+            "customer",
+            Some("k3y".into()),
+        );
+        let domain = Target::domain("example.eu");
+        fake.set(
+            "example.eu.k3y.dbl.dq.spamhaus.net",
+            Ok(vec![Ipv4Addr::new(127, 0, 1, 2)]),
+        );
+        checker.round(std::slice::from_ref(&domain)).await;
+        // The MTA's database could not list the domains this round.
+        let findings = checker.round_with(&[], false).await;
+        assert_eq!(findings.len(), 0);
+        assert_eq!(
+            checker.last.lock().expect("lock")[&(domain.clone(), "spamhaus_dbl")],
+            State::Listed
+        );
+        // Listed again next round: still the same listing, not a new one.
+        checker.round(std::slice::from_ref(&domain)).await;
+        assert_eq!(
+            checker.last.lock().expect("lock")[&(domain.clone(), "spamhaus_dbl")],
+            State::Listed
+        );
+        // A complete list without it: removed.
+        checker.round_with(&[], true).await;
         assert!(checker.last.lock().expect("lock").is_empty());
     }
 

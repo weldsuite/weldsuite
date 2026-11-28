@@ -212,6 +212,11 @@ async fn blocklists(store: &Store) -> Result<ExitCode, Box<dyn std::error::Error
     if source_ip.is_none() {
         println!("no public IPv4 found (set MTA_SOURCE_IP): the IP is not checked");
     }
+    if !targets.domains_complete {
+        println!(
+            "the sending domains could not be read from the MTA database: they are not checked"
+        );
+    }
     let checker = Checker::new(
         Arc::new(resolver),
         &pools.join(","),
@@ -222,7 +227,7 @@ async fn blocklists(store: &Store) -> Result<ExitCode, Box<dyn std::error::Error
             "MTA_SPAMHAUS_DQS_KEY is not set: Spamhaus and the sending domains are not checked"
         );
     }
-    let findings = checker.round(&targets).await;
+    let findings = checker.round(&targets.targets).await;
     print!("{}", weldsuite_mta::blocklist::table(&findings));
     let listed = findings
         .iter()
