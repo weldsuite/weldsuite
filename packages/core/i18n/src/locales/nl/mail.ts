@@ -972,6 +972,13 @@ export const mail = {
       emptyUnsubscribed: 'Je hebt je nog nergens voor afgemeld',
       noResults: 'Geen afzenders gevonden voor je zoekopdracht',
       noAccount: 'Koppel een e-mailaccount om abonnementen te beheren.',
+      columns: {
+        sender: 'Afzender',
+        latestSubject: 'Laatste onderwerp',
+        emails: 'E-mails',
+        lastReceived: 'Laatst ontvangen',
+        action: 'Actie',
+      },
     },
 
     sidebar: {
