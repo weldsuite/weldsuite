@@ -381,8 +381,10 @@ impl<S: Send + Sync> FromRequestParts<S> for Ctx {
 }
 
 /// The collector answers any site: the request's own `Origin` is echoed
-/// back (`*` without one), never with credentials. A preflight is 204.
-async fn cors(request: Request, next: Next) -> Response {
+/// back (`*` without one), never with credentials. A preflight is 204. The
+/// public share routes, served beside the collector outside the server's
+/// first-party CORS, answer with it too ([`crate::public_share_router`]).
+pub(crate) async fn cors(request: Request, next: Next) -> Response {
     let origin = request
         .headers()
         .get("origin")

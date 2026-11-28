@@ -1234,7 +1234,8 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
         bundles,
         state.trusted_proxies,
     );
-    // panel-api's public share routes (`/public/panel/share`) sit beside the collector's.
+    // panel-api's public share routes (`/public/panel/share`) sit beside the
+    // collector's, outside `api_cors()`: they answer CORS themselves.
     let prefixed = weldsuite_panel::collector::router(collector.clone())
         .merge(weldsuite_panel::public_share_router(panel_state(state)));
     #[cfg(feature = "conformance")]
