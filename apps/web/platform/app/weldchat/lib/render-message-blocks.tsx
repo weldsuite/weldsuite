@@ -285,7 +285,8 @@ function parseBlocks(lines: string[], depth: number): MessageBlock[] {
       continue;
     }
     if (blank) flush();
-    else paragraph.push(line.trim());
+    // Leading whitespace stays (pasted traces, aligned text); the paragraph keeps it with pre-wrap.
+    else paragraph.push(line.trimEnd());
     i++;
   }
   flush();
