@@ -959,10 +959,11 @@ impl TestApp {
     }
 }
 
-/// The `data` of a 200.
+/// The `data` of a 200. The message leaves the path out: it can carry a
+/// session id.
 pub(crate) async fn read(app: &TestApp, path: &str) -> Value {
     let (status, body) = app.get(path).await;
-    assert_eq!(status, StatusCode::OK, "{path}: {body}");
+    assert_eq!(status, StatusCode::OK, "GET answered {status}: {body}");
     body["data"].clone()
 }
 

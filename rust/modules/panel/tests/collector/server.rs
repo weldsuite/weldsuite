@@ -110,14 +110,16 @@ async fn only_a_valid_live_key_is_let_in() {
     let project = Project::new();
     let body = server_batch(&[server_event("1", &iso_now(0), &json!({}))]);
     let unknown = secret_key();
-    for secret in [
+    // No secret in the messages: case numbers name the attempt.
+    let attempts = [
         None,
         Some("wps_short"),
         Some("wpk_0123456789abcdef0123456789abcdef"),
         Some(unknown.as_str()),
-    ] {
+    ];
+    for (case, secret) in attempts.into_iter().enumerate() {
         let answered = post(&collector, "/public/panel/v1/track", secret, &body).await;
-        assert_eq!(answered.status, StatusCode::UNAUTHORIZED, "{secret:?}");
+        assert_eq!(answered.status, StatusCode::UNAUTHORIZED, "case {case}");
         assert_eq!(answered.body["error"]["code"], "unauthorized");
     }
     // A key of a paused project answers like a blocked quota: nothing accepted.

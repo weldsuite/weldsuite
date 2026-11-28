@@ -43,7 +43,10 @@ async fn a_key_is_shown_once_registered_and_revoked() {
     let key_id = created["id"].as_str().expect("id").to_owned();
     let secret = created["key"].as_str().expect("the key, once").to_owned();
     assert!(key_id.starts_with("pnk_"), "{key_id}");
-    assert!(secret.len() == 36 && secret.starts_with("wps_"), "{secret}");
+    assert!(
+        secret.len() == 36 && secret.starts_with("wps_"),
+        "a wps_ key of 36 characters"
+    );
     assert_eq!(created["prefix"], format!("{}…", &secret[..8]));
     assert_eq!(created["projectId"], project_id.as_str());
     assert_eq!(created["name"], "Backend");
