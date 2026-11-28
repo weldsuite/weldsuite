@@ -3578,5 +3578,20 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
             outbound: deployment_outbound(state),
             doh: Some(weldsuite_mail::send::reqwest_doh()),
         },
+        // `/v1/panel` (ADR PANEL-013): WeldPanel's read API, run in process
+        // where WeldPanel is served ([`panel_read_api`]).
+        panel: panel_read_api(state),
     }
+}
+
+/// WeldPanel's read API (`/internal/panel/v1/:workspaceId/*`) for the
+/// public API's `/v1/panel` and the MCP server's `weldpanel_*` tools, which
+/// run the public API in process. On Global external-api reached panel-api
+/// over a service binding; module crates don't depend on each other, so the
+/// server hands the router over here: the platform's own read handlers
+/// behind the allow-list, with WeldPanel's state and permission gate. Never
+/// on the listener. `None` where WeldPanel is not served.
+fn panel_read_api(state: &AppState) -> Option<Router> {
+    mounts("panel")
+        .then(|| weldsuite_panel::internal_v1_router(panel_state(state), &state.permissions))
 }

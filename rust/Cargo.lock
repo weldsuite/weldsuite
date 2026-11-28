@@ -9358,6 +9358,7 @@ dependencies = [
  "tracing",
  "weldsuite-auth",
  "weldsuite-db",
+ "weldsuite-events",
  "weldsuite-external-api",
  "weldsuite-kit",
  "weldsuite-permissions",

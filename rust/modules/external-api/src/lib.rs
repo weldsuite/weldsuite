@@ -53,6 +53,7 @@ mod list;
 mod mail;
 mod oauth;
 mod odata;
+mod panel;
 mod project_sheets;
 mod schemas;
 #[rustfmt::skip]
@@ -111,6 +112,11 @@ pub struct ExternalApiState {
     /// WeldMail's sending: customer mail and the outbound guard's ledgers,
     /// and the MX lookups' DNS-over-HTTPS client.
     pub mail: MailBindings,
+    /// WeldPanel's read API for `/v1/panel` (ADR PANEL-013): the router of
+    /// `/internal/panel/v1` (`weldsuite_panel::internal_v1_router`), which
+    /// the server hands over where WeldPanel is served, as panel-api's
+    /// service binding (`PANEL_INTERNAL`) was on Global. `None` answers 503.
+    pub panel: Option<Router>,
 }
 
 /// What `/v1/mail-*` sends through (`SEND_EMAIL`, `OUTBOUND_LEDGER`, …):
@@ -127,6 +133,7 @@ impl std::fmt::Debug for ExternalApiState {
         f.debug_struct("ExternalApiState")
             .field("events", &self.events)
             .field("cache", &self.cache.is_some())
+            .field("panel", &self.panel.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -251,6 +258,11 @@ where
     };
     let router = if mounts("mail") {
         mail::routes(router)
+    } else {
+        router
+    };
+    let router = if mounts("panel") {
+        panel::routes(router)
     } else {
         router
     };
