@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { useParams } from '@/lib/router';
-import { useAuth, useUser, useOrganization } from '@/lib/auth';
+import { useUser, useOrganization } from '@/lib/auth';
 import { useBookingPage, useUpdateBookingPage, useCreateBookingPage, type BookingPage, type BookingQuestion } from '@/hooks/queries/use-calendar-queries';
 import { getBookingPortalUrl } from '@/lib/weldcalendar/booking-portal-url';
 import { useSetAtom } from 'jotai';
@@ -194,7 +194,6 @@ export default function BookingPageDetailPage() {
   // Guests book through the public booking portal, never through the platform origin.
   const bookingPortalUrl = getBookingPortalUrl();
   const userName = user?.fullName || user?.firstName || 'User';
-  const { userId: selfUserId } = useAuth();
 
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
@@ -668,7 +667,7 @@ export default function BookingPageDetailPage() {
               </div>
               <div className="flex items-center gap-2">
                 <MemberAvatar
-                  userId={selfUserId}
+                  userId={user?.id}
                   name={userName}
                   className="h-6 w-6 shrink-0"
                   fallbackClassName="bg-primary/80 text-[10px] font-semibold text-primary-foreground"

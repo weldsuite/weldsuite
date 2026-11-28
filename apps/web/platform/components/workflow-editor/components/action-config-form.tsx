@@ -33,13 +33,12 @@ import {
 } from '@weldsuite/ui/components/command';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Badge } from '@weldsuite/ui/components/badge';
-import { MemberAvatar } from '@/components/member-avatar';
+import { MemberPickRow, type PickableMember } from './member-pick-row';
 import {
   Info,
   Plus,
   X,
   ChevronsUpDown,
-  Check,
   Hash,
   Lock,
   Github,
@@ -90,12 +89,7 @@ interface WorkflowVariable {
   type?: string;
 }
 
-interface WorkspaceMember {
-  id: string;
-  name: string;
-  email: string;
-  avatar?: string;
-}
+type WorkspaceMember = PickableMember;
 
 /** Props shared by the step forms that offer workflow variables. */
 type StepFormProps = Readonly<{
@@ -2500,22 +2494,7 @@ function CreateTaskForm({
                     const isSelected = selectedAssigneeIds.includes(member.id);
                     return (
                       <CommandItem key={member.id} value={`${member.name} ${member.email}`} onSelect={() => toggleAssignee(member.id)}>
-                        <div className="flex items-center gap-3 w-full">
-                          <Checkbox checked={isSelected} />
-                          <MemberAvatar
-                            userId={member.id}
-                            name={member.name}
-                            email={member.email}
-                            picture={member.avatar}
-                            className="h-6 w-6"
-                            fallbackClassName="text-xs"
-                          />
-                          <div className="flex flex-col flex-1 min-w-0">
-                            <span className="text-sm font-medium truncate">{member.name}</span>
-                            <span className="text-xs text-muted-foreground truncate">{member.email}</span>
-                          </div>
-                          {isSelected && <Check className="h-4 w-4 text-primary" />}
-                        </div>
+                        <MemberPickRow member={member} isSelected={isSelected} />
                       </CommandItem>
                     );
                   })}
@@ -3386,22 +3365,7 @@ function SendNotificationForm({
                               value={`${member.name} ${member.email}`}
                               onSelect={() => handleToggleUser(member.id)}
                             >
-                              <div className="flex items-center gap-3 w-full">
-                                <Checkbox checked={isSelected} />
-                                <MemberAvatar
-                                  userId={member.id}
-                                  name={member.name}
-                                  email={member.email}
-                                  picture={member.avatar}
-                                  className="h-6 w-6"
-                                  fallbackClassName="text-xs"
-                                />
-                                <div className="flex flex-col flex-1 min-w-0">
-                                  <span className="text-sm font-medium truncate">{member.name}</span>
-                                  <span className="text-xs text-muted-foreground truncate">{member.email}</span>
-                                </div>
-                                {isSelected && <Check className="h-4 w-4 text-primary" />}
-                              </div>
+                              <MemberPickRow member={member} isSelected={isSelected} />
                             </CommandItem>
                           );
                         })}
@@ -3458,22 +3422,7 @@ function SendNotificationForm({
                           value={`${member.name} ${member.email}`}
                           onSelect={() => handleToggleUser(member.id)}
                         >
-                          <div className="flex items-center gap-3 w-full">
-                            <Checkbox checked={isSelected} />
-                            <MemberAvatar
-                              userId={member.id}
-                              name={member.name}
-                              email={member.email}
-                              picture={member.avatar}
-                              className="h-6 w-6"
-                              fallbackClassName="text-xs"
-                            />
-                            <div className="flex flex-col flex-1 min-w-0">
-                              <span className="text-sm font-medium truncate">{member.name}</span>
-                              <span className="text-xs text-muted-foreground truncate">{member.email}</span>
-                            </div>
-                            {isSelected && <Check className="h-4 w-4 text-primary" />}
-                          </div>
+                          <MemberPickRow member={member} isSelected={isSelected} />
                         </CommandItem>
                       );
                     })}
@@ -4511,22 +4460,7 @@ function ManualStepForm({
                     const isSelected = approverIds.includes(member.id);
                     return (
                       <CommandItem key={member.id} value={`${member.name} ${member.email}`} onSelect={() => toggleApprover(member.id)}>
-                        <div className="flex items-center gap-3 w-full">
-                          <Checkbox checked={isSelected} />
-                          <MemberAvatar
-                            userId={member.id}
-                            name={member.name}
-                            email={member.email}
-                            picture={member.avatar}
-                            className="h-6 w-6"
-                            fallbackClassName="text-xs"
-                          />
-                          <div className="flex flex-col flex-1 min-w-0">
-                            <span className="text-sm font-medium truncate">{member.name}</span>
-                            <span className="text-xs text-muted-foreground truncate">{member.email}</span>
-                          </div>
-                          {isSelected && <Check className="h-4 w-4 text-primary" />}
-                        </div>
+                        <MemberPickRow member={member} isSelected={isSelected} />
                       </CommandItem>
                     );
                   })}

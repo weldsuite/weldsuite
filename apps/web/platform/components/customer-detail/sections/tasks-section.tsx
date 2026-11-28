@@ -43,6 +43,7 @@ import { useCustomerDetailContext } from '../customer-detail-provider';
 import type { TasksSectionProps } from '../types';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
+import { membersByName } from './members-by-name';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 function repeatBadgeLabel(repeat: NonNullable<Task['repeat']>): string {
@@ -92,13 +93,7 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
   const { data: membersData } = useWorkspaceMembers(1, 100);
   // Lookup map: name → member id and picture. The assignee picker only knows
   // names (CRM Task type carries name/id, not avatar), so the id is found here.
-  const memberByName = useMemo(() => {
-    const map = new Map<string, { userId?: string; picture?: string }>();
-    for (const m of (membersData?.data ?? []) as Member[]) {
-      if (m?.name) map.set(m.name, { userId: m.userId || m.id, picture: m.picture || undefined });
-    }
-    return map;
-  }, [membersData]);
+  const memberByName = useMemo(() => membersByName(membersData?.data as Member[] | undefined), [membersData]);
   const createTaskMutation = useCreateTask();
   const toggleTaskMutation = useToggleTask();
   const updateTaskMutation = useUpdateTask();

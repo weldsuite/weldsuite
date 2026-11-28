@@ -24,7 +24,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@weldsuite/ui/components/button';
 import { Plus, Calendar, Search, Flag, Tag, Clock, CalendarClock } from 'lucide-react';
-import { MemberAvatar } from '@/components/member-avatar';
+import { PipelineAssigneeAvatar } from './pipeline-assignee-avatar';
 import { cn } from '@/lib/utils';
 import { LabelOverflowList } from '../lib/label-overflow-list';
 import { TaskNumberBadge } from '@/components/weldflow/task-number-badge';
@@ -226,17 +226,7 @@ function TaskCard({ task, availableLabels = [], priorityConfig, unassignedLabel,
 
       {/* Assignee */}
       <div className="flex items-center gap-2 mt-2">
-        <MemberAvatar
-          userId={task.assignee ? (task.assigneeId ?? task.assignees?.[0]?.id) : undefined}
-          name={task.assignee}
-          picture={task.assignee ? task.assignees?.[0]?.avatar : undefined}
-          className="h-4 w-4"
-          fallbackClassName={
-            task.assignee
-              ? 'text-[9px] bg-cyan-500 text-white'
-              : 'text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground'
-          }
-        />
+        <PipelineAssigneeAvatar task={task} />
         <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
           {task.assignee || unassignedLabel}
         </span>
@@ -595,13 +585,7 @@ export function MyTasksPipeline({
                   <span className="text-sm font-medium text-gray-900 dark:text-foreground truncate block">{activeTask.title}</span>
                   {activeTask.assignee && (
                     <div className="flex items-center gap-2 mt-2">
-                      <MemberAvatar
-                        userId={activeTask.assigneeId ?? activeTask.assignees?.[0]?.id}
-                        name={activeTask.assignee}
-                        picture={activeTask.assignees?.[0]?.avatar}
-                        className="h-4 w-4"
-                        fallbackClassName="text-[9px] bg-cyan-500 text-white"
-                      />
+                      <PipelineAssigneeAvatar task={activeTask} />
                       <span className="text-sm text-gray-600 dark:text-muted-foreground">{activeTask.assignee}</span>
                     </div>
                   )}

@@ -171,7 +171,6 @@ function ChatHistoryMessage({ message, compact }: Readonly<{ message: MeetingCha
             picture={message.authorAvatar}
             className="h-6 w-6 flex-shrink-0 mt-0.5"
             fallbackClassName="text-[8px]"
-            fallback={(message.authorName || '?')[0].toUpperCase()}
           />
         )}
         <div className="flex-1 min-w-0">

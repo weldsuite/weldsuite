@@ -53,7 +53,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'components/objects/_shared/simple-object-panel.tsx': "record title's initial",
   'components/objects/editable-entity-avatar.tsx': 'uploadable company or contact picture',
   'components/objects/opportunity/opportunity-panel.tsx': 'opportunity, company and contact chips',
-  'components/task-detail/task-detail-content.tsx': 'linked CRM company or person',
+  'components/task-detail/task-avatars.tsx': 'linked CRM company or person',
   'components/weldcrm/notes/note-editor-surface.tsx': 'linked record chip',
   'components/weldcrm/notes/notes-view.tsx': 'linked record',
   'components/shared/minimized-dock-button.tsx': 'dock badge for a mail recipient or a record',

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { format, isSameDay } from 'date-fns';
-import { ArrowDown, Bot, Lock, Paperclip } from 'lucide-react';
+import { ArrowDown, Lock, Paperclip } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type {
@@ -12,7 +12,7 @@ import type {
   DeskSlaMetric,
 } from '@/hooks/queries/use-desk-queries';
 import type { DeskWorkspaceMember } from '@/hooks/queries/use-desk-workspace-members';
-import { MemberAvatar } from '@/components/member-avatar';
+import { MessageAvatar } from './message-avatar';
 import { formatFileSize } from './attachments';
 import { MessageTranslation } from './translation/message-translation';
 import { LinkifiedText } from './linkified-text';
@@ -73,18 +73,6 @@ function AttachmentList({
 function memberLabel(members: DeskWorkspaceMember[], userId: string | null | undefined): string | null {
   if (!userId) return null;
   return members.find((m) => m.userId === userId)?.name ?? null;
-}
-
-function getAvatarColor(name: string): string {
-  const colors = [
-    '#4F46E5', '#7C3AED', '#EC4899', '#EF4444', '#F97316',
-    '#EAB308', '#22C55E', '#14B8A6', '#06B6D4', '#3B82F6',
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.codePointAt(i)! + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
 }
 
 function displayValue(value: unknown, t: ReturnType<typeof getTranslations<'deskInbox2'>>): string {
@@ -264,27 +252,6 @@ function shortAgo(date: Date, now: number, t: Strings): string {
   return format(date, 'd MMM');
 }
 
-/** A message's author: an agent (staff) resolves to their live picture by id; visitors and bots carry none. */
-function MessageAvatar({
-  label,
-  agentId,
-  picture,
-  isBot,
-}: Readonly<{ label: string; agentId?: string | null; picture?: string | null; isBot?: boolean }>) {
-  return (
-    <MemberAvatar
-      userId={agentId}
-      name={label}
-      picture={picture}
-      title={label}
-      className="w-6 h-6 flex-shrink-0"
-      fallbackClassName="text-white font-semibold text-[10px]"
-      fallbackStyle={{ backgroundColor: getAvatarColor(label) }}
-      fallback={isBot ? <Bot className="h-3 w-3" /> : undefined}
-    />
-  );
-}
-
 function DaySeparator({ date }: Readonly<{ date: Date }>) {
   return (
     <div className="flex items-center gap-3 px-4 py-3">
@@ -407,8 +374,9 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
               <div className={cn('flex items-end gap-2 px-4 pt-3', isVisitor ? 'flex-row' : 'flex-row-reverse')}>
                 <MessageAvatar
                   label={label}
-                  agentId={isVisitor || isBot ? null : message.authorId}
-                  picture={isVisitor ? null : member?.picture}
+                  authorId={message.authorId}
+                  memberPicture={member?.picture}
+                  isVisitor={isVisitor}
                   isBot={isBot}
                 />
                 <div className={cn('flex flex-col max-w-[70%] min-w-0', isVisitor ? 'items-start' : 'items-end')}>

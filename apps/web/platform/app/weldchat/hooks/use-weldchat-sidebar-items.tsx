@@ -1,46 +1,13 @@
 import * as React from 'react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { Hash, Lock, User, FolderPlus, Trash2, Pencil, SquarePen, Plus, BellOff, Bell, Archive, ArchiveRestore, Settings, AtSign, BookUser, Bookmark, ExternalLink, UserMinus, EyeOff, MoreHorizontal, MessagesSquare } from 'lucide-react';
-import { MemberAvatar } from '@/components/member-avatar';
+import { createDmAvatarIcon, createGroupDmAvatarIcon } from '../components/dm-avatar-icons';
 
 /** Hook point for decorating a sidebar group label; currently the identity. */
 function decorateLabel(label: string): string {
   return label;
 }
 
-function createDmAvatarIcon(userId: string | null, name: string, picture?: string) {
-  return function DmAvatar() {
-    return (
-      <MemberAvatar userId={userId} name={name} picture={picture} className="h-5 w-5" fallbackClassName="text-[9px]" />
-    );
-  };
-}
-
-function createGroupDmAvatarIcon(
-  members: Array<{ id: string; userId?: string; name?: string | null; email?: string | null; picture?: string | null }>,
-) {
-  const visible = members.slice(0, 2);
-  return function GroupDmAvatar() {
-    return (
-      <div className="relative h-5 w-5 flex-shrink-0">
-        {visible.map((m, i) => (
-          <MemberAvatar
-            key={m.id}
-            userId={m.userId}
-            name={m.name}
-            email={m.email}
-            picture={m.picture}
-            className={
-              'h-[13px] w-[13px] absolute border border-background ' +
-              (i === 0 ? 'top-0 left-0 z-10' : 'bottom-0 right-0')
-            }
-            fallbackClassName="text-[7px]"
-          />
-        ))}
-      </div>
-    );
-  };
-}
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useChannels, useDmChannels, useDeleteChannel, useMuteChannel, useArchiveChannel, useUnarchiveChannel, useCreateSection as useCreateSectionMutation, useRecordChatSummary, useUnfollowRecordChat, useMuteRecordChatsByType } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatChannelMember, RecordChatListItem } from '@/hooks/queries/use-weldchat-queries';

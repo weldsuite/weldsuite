@@ -56,7 +56,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@/lib/utils';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
-import { useAuth, useUser } from '@/lib/auth';
+import { useUser } from '@/lib/auth';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
@@ -1139,7 +1139,6 @@ function messageActionLabels(
 export function MessageDetail({ message, thread = [], accountId, folder, availableLabels = [], onLabelsChange, threadId, drafts = [], onClose }: Readonly<MessageDetailProps>) {
   const { t, plural } = useI18n();
   const { user } = useUser();
-  const { userId: selfUserId } = useAuth();
   const notifySendError = useNotifySendError();
   const router = useRouter();
   const pathname = usePathname();
@@ -2072,7 +2071,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     return (
       <div className="flex items-start gap-3 px-3 md:px-4 pt-2 pb-4">
         <SenderAvatar
-          userId={selfUserId}
+          userId={user?.id}
           email={accountEmail}
           sender={user?.fullName || accountEmail || ''}
           fallbackClassName="text-white text-sm font-medium"

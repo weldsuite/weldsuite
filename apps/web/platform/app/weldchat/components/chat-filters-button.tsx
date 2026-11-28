@@ -24,7 +24,8 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@weldsuite/ui/components/select';
-import { MemberAvatar } from '@/components/member-avatar';
+import { FilterMemberAvatar } from './filter-member-avatar';
+import { filterMembers } from '../lib/filter-members';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
@@ -56,18 +57,7 @@ export function ChatFiltersButton() {
   const [fromOpen, setFromOpen] = useState(false);
   const [fromQuery, setFromQuery] = useState('');
   const { data: membersData } = useWorkspaceMembers();
-  const members = (() => {
-    type RawMember = { userId?: string; name?: string; email?: string; picture?: string };
-    const seen = new Set<string>();
-    const list: { label: string; userId?: string; avatar?: string }[] = [];
-    for (const m of (membersData?.data ?? []) as RawMember[]) {
-      const label = m.name || m.email;
-      if (!label || seen.has(label)) continue;
-      seen.add(label);
-      list.push({ label, userId: m.userId, avatar: m.picture });
-    }
-    return list.sort((a, b) => a.label.localeCompare(b.label));
-  })();
+  const members = filterMembers(membersData?.data);
 
   const activeFilterCount =
     (filters.type !== 'all' ? 1 : 0) +
@@ -198,13 +188,7 @@ export function ChatFiltersButton() {
                         variant="secondary"
                         className="gap-1.5 pl-1 pr-1.5 py-1 !rounded-md"
                       >
-                        <MemberAvatar
-                          userId={m?.userId}
-                          name={name}
-                          picture={m?.avatar}
-                          className="h-[18px] w-[18px]"
-                          fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
-                        />
+                        <FilterMemberAvatar name={name} member={m} variant="chip" />
                         {name}
                         <Button
                           type="button"
@@ -272,13 +256,7 @@ export function ChatFiltersButton() {
                               onClick={() => togglePerson(m.label)}
                               className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-left"
                             >
-                              <MemberAvatar
-                                userId={m.userId}
-                                name={m.label}
-                                picture={m.avatar}
-                                className="h-5 w-5"
-                                fallbackClassName="text-[9px]"
-                              />
+                              <FilterMemberAvatar name={m.label} member={m} variant="option" />
                               <span className="truncate">{m.label}</span>
                               <Check
                                 className={cn(

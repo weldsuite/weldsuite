@@ -155,7 +155,6 @@ function ForwardedMessage({
           picture={forwardedFrom.authorAvatar}
           className="h-5 w-5 flex-shrink-0 mt-0.5"
           fallbackClassName="text-[9px]"
-          fallback={(forwardedFrom.authorName || '?')[0].toUpperCase()}
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
@@ -759,7 +758,6 @@ function MessageAvatar({
         picture={message.authorAvatar}
         className="h-7 w-7"
         fallbackClassName="text-[9px]"
-        fallback={(message.authorName || '?')[0].toUpperCase()}
       />
     </Button>
   );
@@ -873,7 +871,6 @@ export function MessageItem({
                 picture={replyToMessage.authorAvatar}
                 className="h-4 w-4"
                 fallbackClassName="text-[8px]"
-                fallback={(replyToMessage.authorName || '?')[0]}
               />
             )
           }

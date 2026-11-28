@@ -1,6 +1,6 @@
 import type { BoardPeer } from '@weldsuite/board-engine';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
-import { MemberAvatar } from '@/components/member-avatar';
+import { CollabPeerAvatar } from '@/components/collab-peer-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
@@ -22,15 +22,7 @@ export function PeerAvatars({ controller: c, peers }: { controller: BoardControl
         <DropdownMenu key={peer.userId}>
           <DropdownMenuTrigger asChild>
             <button type="button" aria-label={peer.name} className="rounded-[32%]">
-              <MemberAvatar
-                userId={peer.userId}
-                name={peer.name}
-                picture={peer.picture}
-                className="size-7 border-2 border-background"
-                style={{ boxShadow: `0 0 0 2px ${peer.color}` }}
-                fallbackClassName="text-[10px] font-medium text-white"
-                fallbackStyle={{ backgroundColor: peer.color }}
-              />
+              <CollabPeerAvatar peer={peer} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
