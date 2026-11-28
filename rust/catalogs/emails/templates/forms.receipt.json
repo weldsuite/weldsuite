@@ -25,9 +25,9 @@
         "preview": "A copy of what you sent in \"{{ title }}\".",
         "subject": "Your answers to \"{{ title }}\"",
         "text": {
-          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "number": {
@@ -36,9 +36,9 @@
         "preview": "A copy of what you sent in \"{{ title }}\".",
         "subject": "Your answers to \"{{ title }}\"",
         "text": {
-          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows": {
@@ -47,9 +47,9 @@
         "preview": "A copy of what you sent in \"{{ title }}\".",
         "subject": "Your answers to \"{{ title }}\"",
         "text": {
-          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows+number": {
@@ -58,9 +58,9 @@
         "preview": "A copy of what you sent in \"{{ title }}\".",
         "subject": "Your answers to \"{{ title }}\"",
         "text": {
-          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nThanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Thanks for your response\n\n{{ title|collapse }}\n\nHere is a copy of your answers.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nResponse #{{ number|collapse }}\n\nYou get this copy because you verified this address on the form.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -71,9 +71,9 @@
         "preview": "Een kopie van wat je hebt ingestuurd bij \"{{ title }}\".",
         "subject": "Je antwoorden op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "number": {
@@ -82,9 +82,9 @@
         "preview": "Een kopie van wat je hebt ingestuurd bij \"{{ title }}\".",
         "subject": "Je antwoorden op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows": {
@@ -93,9 +93,9 @@
         "preview": "Een kopie van wat je hebt ingestuurd bij \"{{ title }}\".",
         "subject": "Je antwoorden op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows+number": {
@@ -104,9 +104,9 @@
         "preview": "Een kopie van wat je hebt ingestuurd bij \"{{ title }}\".",
         "subject": "Je antwoorden op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nBedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Bedankt voor je reactie\n\n{{ title|collapse }}\n\nHier is een kopie van je antwoorden.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nReactie #{{ number|collapse }}\n\nJe krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

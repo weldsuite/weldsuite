@@ -36,6 +36,7 @@ use weldsuite_mail_domain::outbound::{
     CheckOutboundInput, DenialDetails, OutboundBindings, OutboundDenied, OutboundKind,
     SendEmailParams, send_email,
 };
+use weldsuite_mail_domain::send::{SendError, ensure_sender_domain_verified};
 use weldsuite_ports::{
     BoxFuture, DynCache, DynRealtimePublisher, Job, JobContext, JobError, RealtimeMessage,
     StepRetry, step,
@@ -730,6 +731,14 @@ impl ExecuteSequenceJob {
                 .into());
         };
         let email = text_of(account.get("email"));
+        // The mailbox's domain must have a verified DKIM record, as in the UI
+        // and the API; the step fails like any failed send.
+        match ensure_sender_domain_verified(db, &email).await {
+            Ok(()) => {}
+            Err(SendError::Mail { message, .. } | SendError::Internal(message)) => {
+                return Err(ActionError::Failed(message));
+            }
+        }
         let from = if truthy(account.get("displayName")) {
             format!("{} <{email}>", text_of(account.get("displayName")))
         } else {
@@ -1789,6 +1798,52 @@ impl Job for ExecuteSequenceJob {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A sequence step sending from a mailbox on a domain with no verified
+    /// DKIM record fails like any failed send. Needs
+    /// `WELDSUITE_TEST_TENANT_URL`; returns early without it.
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+    async fn a_step_from_an_unverified_domain_is_refused() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            return;
+        };
+        let db = PgPool::connect(&url).await.expect("tenant database");
+        sqlx::raw_sql(
+            "delete from mail_accounts where id = 'mail_seqg';
+             delete from mail_domains where domain_name = 'seqg.test';
+             insert into mail_accounts (id, name, email, status, is_default)
+                 values ('mail_seqg', 'Seq', 'tom@seqg.test', 'active', true);
+             insert into mail_domains (id, domain_name, is_active, dns_status, dkim_verified, catch_all_enabled, created_at, updated_at)
+                 values ('mdom_seqg', 'seqg.test', true, 'pending', false, false, now(), now());",
+        )
+        .execute(&db)
+        .await
+        .expect("seed");
+        let job = ExecuteSequenceJob {
+            tenants: Arc::new(|_| Box::pin(async { Err("unused".to_owned()) })),
+            outbound: OutboundBindings {
+                transport: Some(Arc::new(weldsuite_ports::RecordingMailTransport::new())),
+                ..OutboundBindings::default()
+            },
+            master: None,
+            cache: None,
+            realtime: None,
+        };
+        let inputs = map(&[
+            ("to", json!("anna@example.test")),
+            ("subject", json!("Hi")),
+            ("body", json!("<p>Hi</p>")),
+        ]);
+        let refused = job.send_email_step(&db, "org_seqg", &inputs).await;
+        match refused {
+            Err(ActionError::Failed(message)) => assert!(message.contains("verified DKIM")),
+            _ => panic!("the step should fail on the unverified domain"),
+        }
+    }
     use weldsuite_mail_domain::outbound::DenialCode;
 
     fn map(pairs: &[(&str, Value)]) -> Map<String, Value> {

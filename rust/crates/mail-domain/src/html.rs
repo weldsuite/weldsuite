@@ -706,9 +706,44 @@ pub fn sanitize_email_html(html: Option<&str>) -> String {
     out
 }
 
+/// The HTML as a whole document for sending: a fragment (`<p>Hi</p>`) is put
+/// in `<!doctype html><html><head><meta charset="utf-8"></head><body>…</body></html>`,
+/// since a message with no `<html>` or `<body>` is scored as spam
+/// (`SpamAssassin`'s `HTML_MIME_NO_HTML_TAG`). A document is left as it is, so
+/// it is never wrapped twice.
+pub fn wrap_html_document(html: &str) -> std::borrow::Cow<'_, str> {
+    let lower = html.to_ascii_lowercase();
+    if lower.trim_start().starts_with("<!doctype") || lower.contains("<html") {
+        return std::borrow::Cow::Borrowed(html);
+    }
+    std::borrow::Cow::Owned(format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>{html}</body></html>"
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fragment_becomes_a_document_and_a_document_stays_one() {
+        assert_eq!(
+            wrap_html_document("<p>Hi</p>"),
+            "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><p>Hi</p></body></html>"
+        );
+        for document in [
+            "<!DOCTYPE html><html><body>x</body></html>",
+            "  
+<!doctype html>
+<p>no html tag</p>",
+            "<HTML lang=\"nl\"><BODY>x</BODY></HTML>",
+        ] {
+            assert_eq!(wrap_html_document(document), document);
+            assert_eq!(wrap_html_document(&wrap_html_document(document)), document);
+        }
+        let once = wrap_html_document("<p>Hi</p>").into_owned();
+        assert_eq!(wrap_html_document(&once), once);
+    }
 
     /// Each input as `sanitizeEmailHtml` answers it in TypeScript.
     #[test]

@@ -14,9 +14,9 @@
         "preview": "Your sign-in code is {{ code }}.",
         "subject": "Your WeldSuite sign-in code: {{ code }}",
         "text": {
-          "weldsuite": "Your sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nYour sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Your sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Your sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nYour sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Your sign-in code\n\nSign in to WeldSuite\n\nEnter this code to finish signing in:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't try to sign in, someone may know your password. Change it as soon as you can.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -27,9 +27,9 @@
         "preview": "Je inlogcode is {{ code }}.",
         "subject": "Je inlogcode voor WeldSuite: {{ code }}",
         "text": {
-          "weldsuite": "Je inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nJe inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Je inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Je inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nJe inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Je inlogcode\n\nInloggen bij WeldSuite\n\nVul deze code in om het inloggen af te ronden:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nProbeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

@@ -331,12 +331,32 @@ async fn rows(db: &PgPool, query: &str) -> Value {
 /// generator's driver: pglite answers `numeric` as text and timestamps as
 /// dates, which the queries avoid.
 async fn run_case(db: &PgPool, clear: &[Value], case: &Value) -> Value {
+    run_case_with(db, clear, case, true).await
+}
+
+/// `verified_domain`: whether `acme.test`, the domain the fixtures' mailboxes
+/// are on, has a verified DKIM record (a send needs it; the TypeScript
+/// engine the fixtures come from had no such rule).
+async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_domain: bool) -> Value {
     let input = &case["input"];
     for statement in clear.iter().chain(input["seed"].as_array().unwrap()) {
         sqlx::raw_sql(sqlx::AssertSqlSafe(statement.as_str().unwrap().to_owned()))
             .execute(db)
             .await
             .unwrap();
+    }
+    sqlx::raw_sql("delete from mail_domains where domain_name = 'acme.test'")
+        .execute(db)
+        .await
+        .unwrap();
+    if verified_domain {
+        sqlx::raw_sql(
+            "insert into mail_domains (id, domain_name, is_active, dns_status, dkim_verified, catch_all_enabled, created_at, updated_at)
+             values ('mdom_parity', 'acme.test', true, 'pending', true, false, now(), now())",
+        )
+        .execute(db)
+        .await
+        .unwrap();
     }
     let realtime = Arc::new(RecordingRealtime::new());
     let http = Arc::new(StubHttp {
@@ -446,6 +466,39 @@ async fn run_case(db: &PgPool, clear: &[Value], case: &Value) -> Value {
         }),
         "",
     )
+}
+
+/// A workflow's `send_email` from a mailbox whose domain has no verified DKIM
+/// record is refused and recorded as a failed step; nothing is sent.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_workflow_email_from_an_unverified_domain_is_refused() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
+        return;
+    };
+    let db = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&url)
+        .await
+        .unwrap();
+    let fixture = fixture("engine_runs");
+    let clear = fixture["clear"].as_array().unwrap().clone();
+    let case = fixture["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| {
+            let output = case["output"].to_string();
+            output.contains("sales@acme.test")
+                && case["input"]["seed"].to_string().contains("mac_1")
+        })
+        .expect("a fixture case sends from sales@acme.test");
+    let refused = run_case_with(&db, &clear, case, false).await;
+    assert_eq!(refused["mail"], json!([]), "nothing was sent");
+    assert!(
+        refused.to_string().contains("verified DKIM"),
+        "the refusal is recorded: {refused}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

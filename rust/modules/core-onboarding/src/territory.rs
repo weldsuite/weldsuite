@@ -282,7 +282,9 @@ impl RequestNotice {
             html,
             text,
             attachments: Vec::new(),
-            headers: Vec::new(),
+            // Sent by the platform, not typed by a person (RFC 3834), like
+            // every system email.
+            headers: vec![("Auto-Submitted".to_owned(), "auto-generated".to_owned())],
         };
         if let Err(error) = mail.send_boxed(outgoing).await {
             tracing::error!(%error, "onboarding: partner request notification failed");

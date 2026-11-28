@@ -206,7 +206,12 @@ pub fn build_rfc5322(message: &MimeMessage) -> Result<BuiltEmail, MimeError> {
     }
 
     let text = message.text.as_deref().filter(|t| !t.is_empty());
-    let html = message.html.as_deref().filter(|h| !h.is_empty());
+    let document = message
+        .html
+        .as_deref()
+        .filter(|h| !h.is_empty())
+        .map(crate::html::wrap_html_document);
+    let html = document.as_deref();
     let body: Option<MultiPart> = match (text, html) {
         (Some(text), Some(html)) => Some(
             MultiPart::alternative()
@@ -301,6 +306,24 @@ mod tests {
         assert!(text.contains("filename=\"a.pdf\""));
         assert!(text.contains("Date: "));
         assert!(text.contains("<p@x>"));
+    }
+
+    #[test]
+    fn html_goes_out_as_a_document_once() {
+        let mut message = base();
+        message.attachments = Vec::new();
+        message.html = Some("<p>Hi</p>".to_owned());
+        // The long first line is quoted-printable: undo it before looking.
+        let text = raw(&message).replace("=\r\n", "").replace("=3D", "=");
+        assert!(text.contains(
+            "<!doctype html><html><head><meta charset=\"utf-8\"></head><body><p>Hi</p></body></html>"
+        ));
+
+        // A document is sent as it is, not wrapped again.
+        message.html = Some("<!doctype html><html><body><p>Hi</p></body></html>".to_owned());
+        let text = raw(&message);
+        assert_eq!(text.matches("<html").count(), 1);
+        assert_eq!(text.matches("<body").count(), 1);
     }
 
     #[test]

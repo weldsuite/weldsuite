@@ -28,9 +28,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description": {
@@ -39,9 +39,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+event_url": {
@@ -50,9 +50,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting": {
@@ -61,9 +61,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+event_url": {
@@ -72,9 +72,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+weldmeet": {
@@ -83,9 +83,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+weldmeet+event_url": {
@@ -94,9 +94,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+weldmeet": {
@@ -105,9 +105,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+weldmeet+event_url": {
@@ -116,9 +116,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "event_url": {
@@ -127,9 +127,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting": {
@@ -138,9 +138,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+event_url": {
@@ -149,9 +149,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+weldmeet": {
@@ -160,9 +160,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+weldmeet+event_url": {
@@ -171,9 +171,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "weldmeet": {
@@ -182,9 +182,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "weldmeet+event_url": {
@@ -193,9 +193,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where": {
@@ -204,9 +204,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description": {
@@ -215,9 +215,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+event_url": {
@@ -226,9 +226,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting": {
@@ -237,9 +237,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+event_url": {
@@ -248,9 +248,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+weldmeet": {
@@ -259,9 +259,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+weldmeet+event_url": {
@@ -270,9 +270,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+weldmeet": {
@@ -281,9 +281,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+weldmeet+event_url": {
@@ -292,9 +292,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+event_url": {
@@ -303,9 +303,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting": {
@@ -314,9 +314,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+event_url": {
@@ -325,9 +325,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin video meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+weldmeet": {
@@ -336,9 +336,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+weldmeet+event_url": {
@@ -347,9 +347,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nJoin WeldMeet meeting {{ meeting_url|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nOr open this link: {{ meeting_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+weldmeet": {
@@ -358,9 +358,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+weldmeet+event_url": {
@@ -369,9 +369,9 @@
         "preview": "{{ organizer_name }} updated {{ title }}",
         "subject": "Updated: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} updated an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nView in WeldCalendar {{ event_url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -382,9 +382,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description": {
@@ -393,9 +393,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+event_url": {
@@ -404,9 +404,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting": {
@@ -415,9 +415,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+event_url": {
@@ -426,9 +426,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+weldmeet": {
@@ -437,9 +437,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+meeting+weldmeet+event_url": {
@@ -448,9 +448,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+weldmeet": {
@@ -459,9 +459,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "description+weldmeet+event_url": {
@@ -470,9 +470,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "event_url": {
@@ -481,9 +481,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting": {
@@ -492,9 +492,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+event_url": {
@@ -503,9 +503,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+weldmeet": {
@@ -514,9 +514,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "meeting+weldmeet+event_url": {
@@ -525,9 +525,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "weldmeet": {
@@ -536,9 +536,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "weldmeet+event_url": {
@@ -547,9 +547,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where": {
@@ -558,9 +558,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description": {
@@ -569,9 +569,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+event_url": {
@@ -580,9 +580,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting": {
@@ -591,9 +591,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+event_url": {
@@ -602,9 +602,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+weldmeet": {
@@ -613,9 +613,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+meeting+weldmeet+event_url": {
@@ -624,9 +624,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+weldmeet": {
@@ -635,9 +635,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+description+weldmeet+event_url": {
@@ -646,9 +646,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\n{{ description|text_lines }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+event_url": {
@@ -657,9 +657,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting": {
@@ -668,9 +668,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+event_url": {
@@ -679,9 +679,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan videovergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+weldmeet": {
@@ -690,9 +690,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+meeting+weldmeet+event_url": {
@@ -701,9 +701,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nDeelnemen aan WeldMeet-vergadering {{ meeting_url|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nOf open deze link: {{ meeting_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+weldmeet": {
@@ -712,9 +712,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where+weldmeet+event_url": {
@@ -723,9 +723,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} gewijzigd",
         "subject": "Gewijzigd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak gewijzigd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nBekijken in WeldCalendar {{ event_url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

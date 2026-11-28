@@ -1408,7 +1408,7 @@ export const mail = {
         partiallySent: 'The message reached {sent} but not {failed}.',
         partiallySentHelp: 'It is saved in Sent. Remove the people who already have it before you send again, or they will get it twice.',
         dailyLimitReached: 'This mailbox has reached its daily sending limit.',
-        senderDomainNotVerified: 'The domain of this address is not verified yet. Check its DNS records in WeldHost, or send from another address.',
+        senderDomainNotVerified: 'This address cannot send yet: its domain needs a published, verified DKIM record. Verify it in Settings › Apps › WeldMail › Domains, or send from another address.',
         invalidRecipients: 'One or more recipient addresses are invalid.',
         invalidRecipientsNamed: 'These recipient addresses cannot be used: {recipients}.',
         emailTooLarge: 'This email is too large to send. Remove attachments or shorten the message.',
