@@ -468,6 +468,10 @@ async fn run_case_with(db: &PgPool, clear: &[Value], case: &Value, verified_doma
     )
 }
 
+/// The tests here seed and clear the same rows of the one test tenant
+/// database; they take turns.
+static TENANT_DB: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// A workflow's `send_email` from a mailbox whose domain has no verified DKIM
 /// record is refused and recorded as a failed step; nothing is sent.
 #[tokio::test(flavor = "multi_thread")]
@@ -476,6 +480,7 @@ async fn a_workflow_email_from_an_unverified_domain_is_refused() {
         eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
         return;
     };
+    let _turn = TENANT_DB.lock().await;
     let db = sqlx::postgres::PgPoolOptions::new()
         .max_connections(2)
         .connect(&url)
@@ -507,6 +512,7 @@ async fn engine_runs_match_typescript() {
         eprintln!("WELDSUITE_TEST_TENANT_URL is not set; skipping");
         return;
     };
+    let _turn = TENANT_DB.lock().await;
     let db = sqlx::postgres::PgPoolOptions::new()
         .max_connections(2)
         .connect(&url)

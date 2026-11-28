@@ -1812,8 +1812,11 @@ mod tests {
             return;
         };
         let db = PgPool::connect(&url).await.expect("tenant database");
+        // The test tenant database is shared with other test binaries: clear
+        // their mailboxes (as the connect parity fixture does) so the step
+        // can only pick this one.
         sqlx::raw_sql(
-            "delete from mail_accounts where id = 'mail_seqg';
+            "truncate mail_accounts cascade;
              delete from mail_domains where domain_name = 'seqg.test';
              insert into mail_accounts (id, name, email, status, is_default)
                  values ('mail_seqg', 'Seq', 'tom@seqg.test', 'active', true);
@@ -1835,6 +1838,7 @@ mod tests {
         };
         let inputs = map(&[
             ("to", json!("anna@example.test")),
+            ("from", json!("tom@seqg.test")),
             ("subject", json!("Hi")),
             ("body", json!("<p>Hi</p>")),
         ]);
