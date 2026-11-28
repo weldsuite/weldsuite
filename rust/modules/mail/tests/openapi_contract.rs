@@ -293,9 +293,10 @@ async fn seed(master: &PgPool, tenant: &PgPool) {
     .execute(master)
     .await
     .expect("membership");
+    // DKIM verified: a mailbox on it may send (ADR MAIL-016).
     sqlx::query(
-        "insert into mail_domains (id, domain_name, is_active, created_at, updated_at) \
-         values ('mdom_mail_native', $1, true, now(), now())",
+        "insert into mail_domains (id, domain_name, is_active, dkim_verified, created_at, updated_at) \
+         values ('mdom_mail_native', $1, true, true, now(), now())",
     )
     .bind(DOMAIN)
     .execute(tenant)
