@@ -1,0 +1,61 @@
+# The MTA's DNS blocklist checks (rust/crates/mta, blocklist.rs): each mail
+# node checks its own IPv4, and with a Spamhaus DQS key its pool's sending
+# domains and the bounce domain, every few hours. Warnings: a listing costs
+# deliverability, not availability, and waits for the morning. What to do:
+# ALERTS.md. Nothing matches on a cluster without the MTA.
+#
+# The gauges keep their value between checks (MTA_BLOCKLIST_INTERVAL, 6h by
+# default), so a delisting shows up at the next check; the `for` of
+# MtaBlocklistCheckFailing and the age in MtaBlocklistCheckStale assume that
+# default and need raising with a longer interval.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: weldsuite-mta-blocklists
+  namespace: monitoring
+spec:
+  groups:
+    - name: weldsuite-mta-blocklists
+      rules:
+        - alert: MtaBlocklisted
+          expr: max by (pool, kind, target, list) (weldsuite_mta_blocklist_listed) == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'The MTA {{ $labels.kind }} {{ $labels.target }} (pool {{ $labels.pool }}) is listed on {{ $labels.list }}'
+            description: >-
+              Mail from this {{ $labels.kind }} may land in spam folders or be
+              refused by receivers that use {{ $labels.list }}. Find out why it
+              was listed and fix that first, then ask the list to remove it.
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#mtablocklisted
+        # A list that gave no verdict at two checks in a row: a timeout, a
+        # SERVFAIL, or a refusal (Spamhaus' 127.255.255.x for a shared
+        # resolver, a rate limit or a bad key). Not checked is not clean.
+        - alert: MtaBlocklistCheckFailing
+          expr: max by (pool, kind, target, list) (weldsuite_mta_blocklist_unchecked) == 1
+          for: 7h
+          labels:
+            severity: warning
+          annotations:
+            summary: 'The MTA could not check {{ $labels.kind }} {{ $labels.target }} (pool {{ $labels.pool }}) against {{ $labels.list }}'
+            description: >-
+              The last two checks of {{ $labels.list }} gave no answer that
+              means listed or clear. Until it does, a listing there goes
+              unseen. The MTA's log says why (blocklist not checked).
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#mtablocklistcheckfailing
+        # The checker runs every 6h; three missed rounds. Absent while the
+        # monitoring is off (MTA_BLOCKLIST_INTERVAL=off) or before the first
+        # round, which no alert covers.
+        - alert: MtaBlocklistCheckStale
+          expr: time() - max by (pool, instance) (weldsuite_mta_blocklist_last_check_timestamp_seconds) > 18 * 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'The MTA on {{ $labels.instance }} (pool {{ $labels.pool }}) has not checked its blocklists for {{ $value | humanizeDuration }}'
+            description: >-
+              No round finished for three intervals: the MTA pods restarted
+              repeatedly, the checker task stopped, or the pods are gone.
+              Listings go unseen meanwhile.
+            runbook_url: https://github.com/weldsuite/weldsuite/blob/main/rust/deploy/flux/infrastructure/monitoring-config/ALERTS.md#mtablocklistcheckstale

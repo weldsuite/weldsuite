@@ -512,6 +512,8 @@ config:
 #   MTA_SUBMISSION_PASSWORD_<POOL>  one per mta.pools entry (…_SYSTEM, …_CUSTOMER): the pool's
 #                                submission password, its username the pool's name. Hex, it goes
 #                                into an smtp:// URL (`openssl rand -hex 32`; with mta.enabled)
+#   MTA_SPAMHAUS_DQS_KEY         optional (with mta.enabled): a Spamhaus Data Query Service key; it
+#                                turns on Spamhaus and sending-domain blocklist checks (mta.blocklist)
 #   SIGN_SESSION_SECRET         WeldSign: keys signer sessions and access-code hashes (the workers' value)
 #   SIGN_PORTAL_SECRET           shared by the server and the sign portal (required with signPortal.enabled)
 #   FORMS_PORTAL_SECRET          shared by the server and the forms portal (required with formsPortal.enabled)
@@ -1556,6 +1558,17 @@ mta:
   warmupSoftPools: []
   # A hard-bounced recipient is refused at submission for this many days.
   suppressDays: 30
+  # DNS blocklist monitoring: each node checks its own IPv4 against SpamCop,
+  # UCEPROTECT level 1, PSBL and Mailspike, and alerts the operator
+  # (weldsuite_mta_blocklist_*, monitoring-config's MtaBlocklisted). With the
+  # Secret key MTA_SPAMHAUS_DQS_KEY (Spamhaus' Data Query Service, optional)
+  # it also checks the IP against Spamhaus ZEN and the pool's sending domains
+  # and the bounce domain against Spamhaus DBL; without it the domains are not
+  # checked. Lookups use the MTA's resolver (extraEnv MTA_RESOLVER: a resolver
+  # of your own, since the lists refuse big shared ones).
+  blocklist:
+    # Time between checks (6h, 90m): empty is 6h, "off" stops the monitoring.
+    interval: ""
   # Point the server, consume and the cron jobs at the MTA: SMTP_URL (pool
   # system) and MAIL_SMTP_URL (pool customer) on the submission Service, and
   # MTA_API_URL / MTA_API_SECRET for the mail domain routes, which register

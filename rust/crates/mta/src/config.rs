@@ -43,6 +43,8 @@ pub struct Config {
     /// out, counted and logged (`MTA_WARMUP_SOFT_POOLS`).
     pub warmup_soft_pools: Vec<String>,
     pub suppress_days: u32,
+    /// Blocklist monitoring ([`crate::blocklist`]).
+    pub blocklist: BlocklistSettings,
     pub tlsrpt_from: Option<String>,
     pub nats: Option<NatsSettings>,
     pub events_subject: String,
@@ -162,6 +164,41 @@ pub fn warmup(lookup: &dyn Fn(&str) -> Option<String>) -> Result<Warmup, ConfigE
     Ok(Warmup {
         schedule,
         advance_percent,
+    })
+}
+
+pub use crate::blocklist::Settings as BlocklistSettings;
+
+/// `MTA_BLOCKLIST_INTERVAL` (`6h` when unset, `off` for none) and the
+/// optional `MTA_SPAMHAUS_DQS_KEY`: what `weldsuite mta run` monitors with
+/// and `weldsuite mta blocklists` checks with.
+pub fn blocklist(
+    lookup: &dyn Fn(&str) -> Option<String>,
+) -> Result<BlocklistSettings, ConfigError> {
+    let interval =
+        match non_empty(lookup, "MTA_BLOCKLIST_INTERVAL") {
+            None => Some(crate::blocklist::DEFAULT_INTERVAL),
+            Some(value) if value.eq_ignore_ascii_case("off") => None,
+            Some(value) => Some(parse_duration(&value).ok_or_else(|| {
+                ConfigError(format!("MTA_BLOCKLIST_INTERVAL is not valid: {value}"))
+            })?),
+        };
+    // The key becomes a DNS label: letters and digits only.
+    let spamhaus_dqs_key = non_empty(lookup, "MTA_SPAMHAUS_DQS_KEY")
+        .map(|key| key.to_ascii_lowercase())
+        .map(|key| {
+            if key.len() <= 63 && key.chars().all(|c| c.is_ascii_alphanumeric()) {
+                Ok(key)
+            } else {
+                Err(ConfigError(
+                    "MTA_SPAMHAUS_DQS_KEY must be letters and digits only".into(),
+                ))
+            }
+        })
+        .transpose()?;
+    Ok(BlocklistSettings {
+        interval,
+        spamhaus_dqs_key,
     })
 }
 
@@ -335,6 +372,7 @@ impl Config {
             warmup: warmup(lookup)?,
             warmup_soft_pools,
             suppress_days: parse(lookup, "MTA_SUPPRESS_DAYS", 30u32)?,
+            blocklist: blocklist(lookup)?,
             tlsrpt_from,
             nats,
             events_subject: non_empty(lookup, "MTA_EVENTS_SUBJECT")
@@ -416,6 +454,36 @@ mod tests {
         assert_eq!(parse_warmup("off"), Ok(vec![]));
         assert_eq!(parse_warmup("10, 20"), Ok(vec![10, 20]));
         assert!(parse_warmup("10,0").is_err());
+    }
+
+    #[test]
+    fn reads_the_blocklist_settings() {
+        let config = env(&minimal()).expect("config");
+        assert_eq!(
+            config.blocklist.interval,
+            Some(crate::blocklist::DEFAULT_INTERVAL)
+        );
+        assert_eq!(config.blocklist.spamhaus_dqs_key, None);
+
+        let mut vars = minimal();
+        vars.push(("MTA_BLOCKLIST_INTERVAL", "90m"));
+        vars.push(("MTA_SPAMHAUS_DQS_KEY", " AbC123 "));
+        let config = env(&vars).expect("config");
+        assert_eq!(config.blocklist.interval, Some(Duration::from_mins(90)));
+        assert_eq!(config.blocklist.spamhaus_dqs_key.as_deref(), Some("abc123"));
+
+        let mut vars = minimal();
+        vars.push(("MTA_BLOCKLIST_INTERVAL", "off"));
+        assert_eq!(env(&vars).expect("config").blocklist.interval, None);
+
+        for (name, bad) in [
+            ("MTA_BLOCKLIST_INTERVAL", "soon"),
+            ("MTA_SPAMHAUS_DQS_KEY", "a.b"),
+        ] {
+            let mut vars = minimal();
+            vars.push((name, bad));
+            assert!(env(&vars).is_err(), "{name}={bad}");
+        }
     }
 
     #[test]
