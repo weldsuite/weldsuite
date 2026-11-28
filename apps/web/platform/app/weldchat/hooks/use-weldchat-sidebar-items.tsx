@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { Hash, Lock, User, FolderPlus, Trash2, Pencil, SquarePen, Plus, BellOff, Bell, Archive, ArchiveRestore, Settings, AtSign, BookUser, Bookmark, ExternalLink, UserMinus, EyeOff, MoreHorizontal, MessagesSquare } from 'lucide-react';
-import { createDmAvatarIcon, createGroupDmAvatarIcon } from '../components/dm-avatar-icons';
+import { createGroupDmAvatarIcon, oneToOneDmIcon } from '../components/dm-avatar-icons';
 
 /** Hook point for decorating a sidebar group label; currently the identity. */
 function decorateLabel(label: string): string {
@@ -412,10 +412,7 @@ function buildDmItems(dms: DmChannel[], handlers: DmActionHandlers): MenuItemPro
 
     if (seenDmUsers.has(target.key)) continue;
     seenDmUsers.add(target.key);
-    const other = otherMembers[0];
-    let avatar: RowIcon = User;
-    if (target.isSelf) avatar = createDmAvatarIcon(self.id, self.name || dmLabel);
-    else if (other) avatar = createDmAvatarIcon(other.userId, dmLabel, other.picture);
+    const avatar: RowIcon = oneToOneDmIcon(target.isSelf, self, otherMembers[0], dmLabel, User);
     dmItems.push({
       ...rowProps,
       href: `/weldchat/dm/${target.key}`,

@@ -18,6 +18,22 @@ export function createDmAvatarIcon(userId: string | null, name: string, picture?
   };
 }
 
+/**
+ * The icon of a one-to-one DM row: your own avatar in a DM with yourself, the
+ * other person's otherwise, and `fallback` while the other member is unknown.
+ */
+export function oneToOneDmIcon<F>(
+  isSelf: boolean,
+  self: { id: string | null; name: string },
+  other: DmIconMember | undefined,
+  label: string,
+  fallback: F,
+): F | ReturnType<typeof createDmAvatarIcon> {
+  if (isSelf) return createDmAvatarIcon(self.id, self.name || label);
+  if (other) return createDmAvatarIcon(other.userId ?? null, label, other.picture ?? undefined);
+  return fallback;
+}
+
 /** The sidebar icon of a group DM: the first two members' avatars, overlapping. */
 export function createGroupDmAvatarIcon(members: readonly DmIconMember[]) {
   const visible = members.slice(0, 2);

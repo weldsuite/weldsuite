@@ -3,7 +3,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { PersonAvatar } from '../../../raid/_components/raid-parts';
-import { QUADRANTS, quadrantOf, stakeholderName } from './stakeholder-model';
+import { QUADRANTS, quadrantOf, stakeholderMemberId, stakeholderName } from './stakeholder-model';
 
 /** An axis bar of the grid: the page background with the small uppercase title, as the risk matrix draws its axes. */
 const AXIS_BAR = 'flex items-center justify-center bg-background text-[11px] font-semibold uppercase tracking-wider text-foreground';
@@ -58,7 +58,7 @@ export function PowerGrid({ rows, selectedId, avatarOf, onOpen }: Readonly<Power
                     onClick={() => onOpen(row.id)}
                     className={cn('size-8 rounded-[32%] p-0 hover:bg-transparent hover:opacity-80', row.id === selectedId && 'ring-2 ring-foreground')}
                   >
-                    <PersonAvatar name={stakeholderName(row) || '?'} avatar={avatarOf(row)} userId={row.kind === 'member' ? row.memberId : null} className="size-8 text-xs" />
+                    <PersonAvatar name={stakeholderName(row) || '?'} avatar={avatarOf(row)} userId={stakeholderMemberId(row)} className="size-8 text-xs" />
                   </Button>
                 ))}
               </div>

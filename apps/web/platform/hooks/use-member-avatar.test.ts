@@ -100,6 +100,24 @@ describe('useMemberAvatar', () => {
     expect(byEmail.current).toBe('https://cdn.test/avatars/ada.png');
   });
 
+  it('ignores a blank email, and looks the signed-in user up by their profile even with an email', () => {
+    state.members = [{ userId: 'user_ada', email: 'ada@example.com', picture: 'https://cdn.test/avatars/ada.png' }];
+    const { result: blank } = renderHook(() => useMemberAvatar(null, 'https://cdn.test/row.png', '   '));
+    expect(blank.current).toBe('https://cdn.test/row.png');
+
+    state.profile = { picture: 'https://cdn.test/avatars/me.png' };
+    const { result: self } = renderHook(() => useMemberAvatar('user_me', undefined, 'ada@example.com'));
+    expect(self.current).toBe('https://cdn.test/avatars/me.png');
+  });
+
+  it("keeps the row's picture, or none, for a member found by email who has no picture", () => {
+    state.members = [{ userId: 'user_ada', email: 'ada@example.com', picture: null }];
+    const { result: withRow } = renderHook(() => useMemberAvatar(null, 'https://cdn.test/row.png', 'ada@example.com'));
+    expect(withRow.current).toBe('https://cdn.test/row.png');
+    const { result: bare } = renderHook(() => useMemberAvatar(null, null, 'ada@example.com'));
+    expect(bare.current).toBeUndefined();
+  });
+
   it("keeps the row's picture for an email that is no member", () => {
     state.members = [{ userId: 'user_ada', email: 'ada@example.com', picture: 'https://cdn.test/avatars/ada.png' }];
     const { result } = renderHook(() => useMemberAvatar(undefined, 'https://cdn.test/outsider.png', 'someone@else.test'));

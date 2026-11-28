@@ -13,6 +13,7 @@ import {
   type UnifiedNotification,
 } from '@/contexts/unified-notification-context';
 import { useNotificationStore } from '@/lib/notifications/notification-store';
+import { notificationActorUserId } from '@/lib/notifications/actor-user-id';
 import { Link } from '@/lib/router';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useResolveAccessRequest } from '@/hooks/queries/use-access-requests-queries';
@@ -93,7 +94,7 @@ function transformNotification(notification: UnifiedNotification): DisplayNotifi
     // Edition flags (4.F3): no link into a module this deployment doesn't serve.
     href: href && isHrefOffered(href) ? href : undefined,
     actorName: actor?.name,
-    actorUserId: actor?.type === 'user' ? (actor.id ?? undefined) : undefined,
+    actorUserId: notificationActorUserId(actor),
     actorImageUrl: actor?.imageUrl ?? undefined,
     resolvedStatus,
   };

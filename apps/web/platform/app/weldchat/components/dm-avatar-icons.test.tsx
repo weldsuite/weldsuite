@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 const avatar = vi.hoisted(() => ({ resolve: vi.fn() }));
 
@@ -16,7 +16,7 @@ vi.mock('@weldsuite/ui/components/avatar', () => ({
   AvatarFallback: ({ children }: { children: ReactNode }) => <span data-testid="fallback">{children}</span>,
 }));
 
-import { createDmAvatarIcon, createGroupDmAvatarIcon } from './dm-avatar-icons';
+import { createDmAvatarIcon, createGroupDmAvatarIcon, oneToOneDmIcon } from './dm-avatar-icons';
 
 beforeEach(() => {
   avatar.resolve.mockReset();
@@ -32,6 +32,48 @@ describe('createDmAvatarIcon', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn.test/user_ada.png');
     expect(screen.getByTestId('fallback')).toHaveTextContent('AL');
     expect(screen.getByTestId('avatar')).toHaveClass('h-5', 'w-5');
+  });
+});
+
+describe('oneToOneDmIcon', () => {
+  const Fallback = () => <span data-testid="fallback-icon" />;
+  const me = { id: 'user_me', name: 'Me Myself' };
+
+  it('shows your own avatar in a DM with yourself', () => {
+    const Icon = oneToOneDmIcon(true, me, undefined, 'Notes to self', Fallback) as ComponentType;
+    render(<Icon />);
+    expect(avatar.resolve).toHaveBeenCalledWith('user_me', undefined, undefined);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('MM');
+  });
+
+  it('names a DM with yourself after the row while your name loads', () => {
+    const Icon = oneToOneDmIcon(true, { id: null, name: '' }, undefined, 'Notes to self', Fallback) as ComponentType;
+    render(<Icon />);
+    expect(avatar.resolve).toHaveBeenCalledWith(null, undefined, undefined);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('NT');
+  });
+
+  it("shows the other person's avatar by user id, with the picture the row carries", () => {
+    const Icon = oneToOneDmIcon(
+      false,
+      me,
+      { id: 'mbr_1', userId: 'user_ada', picture: 'https://cdn.test/old.png' },
+      'Ada Lovelace',
+      Fallback,
+    ) as ComponentType;
+    render(<Icon />);
+    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', 'https://cdn.test/old.png', undefined);
+  });
+
+  it('copes with a member row without a user id or picture', () => {
+    const Icon = oneToOneDmIcon(false, me, { id: 'mbr_2' }, 'Grace Hopper', Fallback) as ComponentType;
+    render(<Icon />);
+    expect(avatar.resolve).toHaveBeenCalledWith(null, undefined, undefined);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('GH');
+  });
+
+  it('keeps the fallback icon while the other member is unknown', () => {
+    expect(oneToOneDmIcon(false, me, undefined, 'Ada Lovelace', Fallback)).toBe(Fallback);
   });
 });
 

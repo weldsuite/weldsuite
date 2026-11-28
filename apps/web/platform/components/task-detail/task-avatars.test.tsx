@@ -49,6 +49,17 @@ describe('AssigneeAvatar', () => {
     expect(screen.getByTestId('fallback')).toHaveTextContent('AL');
     expect(screen.getByTestId('fallback').style.backgroundColor).not.toBe('');
   });
+
+  it('colors by name without an id, and by a placeholder without either', () => {
+    avatar.resolve.mockReturnValue(undefined);
+    const { unmount } = render(<AssigneeAvatar name="Grace Hopper" />);
+    expect(screen.getByTestId('fallback').style.backgroundColor).not.toBe('');
+    unmount();
+
+    render(<AssigneeAvatar />);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('?');
+    expect(screen.getByTestId('fallback').style.backgroundColor).not.toBe('');
+  });
 });
 
 describe('RecordAvatar', () => {
@@ -57,5 +68,14 @@ describe('RecordAvatar', () => {
     expect(avatar.resolve).not.toHaveBeenCalled();
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://cdn.test/acme.png');
     expect(screen.getByTestId('fallback')).toHaveTextContent('A');
+  });
+
+  it('shows a question mark for a record without a name', () => {
+    const { unmount } = render(<RecordAvatar name="Initech" />);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('I');
+    unmount();
+
+    render(<RecordAvatar />);
+    expect(screen.getByTestId('fallback')).toHaveTextContent('?');
   });
 });
