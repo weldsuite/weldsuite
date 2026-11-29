@@ -1,5 +1,5 @@
 export const projects = {
-  "title": "[TRANSLATE] Projects",
+  "title": "WeldFlow",
   "description": "[TRANSLATE] Manage projects, tasks, and timelines",
   "dashboard": {
     "title": "[TRANSLATE] Dashboard",

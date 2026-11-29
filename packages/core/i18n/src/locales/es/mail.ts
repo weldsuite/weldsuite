@@ -396,7 +396,7 @@ export const mail = {
 
     // Mail header breadcrumbs
     header: {
-      mail: 'Correo',
+      mail: 'WeldMail',
       ai: 'IA',
       smartReply: 'Respuesta inteligente',
       summary: 'Resumen',
@@ -999,7 +999,7 @@ export const mail = {
     inboxPage: {
       noEmailAccount: 'Sin cuenta de correo',
       noEmailAccountDescription: 'Por favor, añade una cuenta de correo en la configuración para empezar a usar el correo.',
-      mailBreadcrumb: 'Correo',
+      mailBreadcrumb: 'WeldMail',
       inboxBreadcrumb: 'Bandeja de entrada',
       emailStarred: 'Correo destacado',
       emailUnstarred: 'Destacado quitado del correo',

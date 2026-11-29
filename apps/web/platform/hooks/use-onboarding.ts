@@ -2,6 +2,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isAppOffered, offeredModules } from '@/lib/edition';
+import { getAppName } from '@/lib/apps/app-registry';
 
 const onboardingKeys = {
   all: ['onboarding'] as const,
@@ -101,7 +102,9 @@ export function useAvailableApps() {
     queryFn: async () => {
       const client = await getClient();
       const result = await client.get<{ data: AppDefinition[] }>('/onboarding/available-apps');
-      return result.data || [];
+      // The fallback catalog still names apps "CRM", "Helpdesk", "Mail": show
+      // each app's product name instead.
+      return (result.data || []).map((app) => ({ ...app, name: getAppName(app.code, app.name) }));
     },
     // Global offers every module: no filtering, the cached array as-is.
     select: offeredModules() ? selectOfferedApps : undefined,

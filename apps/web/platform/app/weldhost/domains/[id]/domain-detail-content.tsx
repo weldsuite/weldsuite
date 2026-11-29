@@ -64,6 +64,7 @@ import { DomainVerificationCard } from '@/components/objects/domain/domain-verif
 import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldreach';
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { asText } from '@weldsuite/text';
+import { getAppName } from '@/lib/apps/app-registry';
 
 type DomainContact = Partial<ContactInput>;
 
@@ -352,7 +353,7 @@ export function DomainDetailContent({
     } else if (primarySystemLock?.source === 'weldmail') {
       lockBadgeLabel = td.usedByEmail;
     } else if (primarySystemLock) {
-      lockBadgeLabel = td.usedBy.replace('{source}', primarySystemLock.source);
+      lockBadgeLabel = td.usedBy.replace('{source}', getAppName(primarySystemLock.source, primarySystemLock.source));
     }
 
     return (

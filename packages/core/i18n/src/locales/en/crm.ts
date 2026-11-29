@@ -442,7 +442,7 @@ export const crm = {
       searchPlaceholder: 'Search opportunities...',
       filterButton: 'Filter',
       noOpportunitiesFound: 'No opportunities found',
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Opportunities',
       fieldValue: 'Value',
       fieldCloseDate: 'Close Date',
@@ -789,7 +789,7 @@ export const crm = {
           uploaded: 'Call recording uploaded successfully!',
         },
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Calls',
       breadcrumbRecording: 'Call Recording',
     },
@@ -872,7 +872,7 @@ export const crm = {
         enrollContact: 'Enroll Contact',
         viewAnalytics: 'View Analytics'
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbSequences: 'Sequences',
       searchPlaceholder: 'Search sequences...',
       newSequence: 'New sequence',
@@ -946,7 +946,7 @@ export const crm = {
     },
 
     breadcrumb: {
-      crm: 'CRM',
+      crm: 'WeldCRM',
       customers: 'Customers',
       leads: 'Leads',
       contacts: 'Contacts',
@@ -1371,7 +1371,7 @@ export const crm = {
     },
 
     customerDeals: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Customers',
       breadcrumbCustomer: 'Customer',
       breadcrumbDeals: 'Deals',
@@ -1414,7 +1414,7 @@ export const crm = {
     },
 
     customerActivities: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Customers',
       breadcrumbCustomer: 'Customer',
       breadcrumbActivities: 'Activities',
@@ -1441,7 +1441,7 @@ export const crm = {
     },
 
     customerContacts: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Customers',
       breadcrumbContacts: 'Contacts',
       title: 'Contacts',
@@ -1475,7 +1475,7 @@ export const crm = {
     },
 
     customerOverview: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Customers',
       breadcrumbOverview: 'Overview',
       unnamedCompany: 'Unnamed Company',
@@ -1501,7 +1501,7 @@ export const crm = {
     },
 
     leadDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbLeads: 'Leads',
       unnamedLead: 'Unnamed Lead',
       convertButton: 'Convert',
@@ -1589,7 +1589,7 @@ export const crm = {
     },
 
     activityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbActivities: 'Activities',
       breadcrumbDetail: 'Activity Details',
       overdue: 'Overdue',
@@ -1623,7 +1623,7 @@ export const crm = {
     },
 
     customerDocuments: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Customers',
       breadcrumbCustomer: 'Customer',
       breadcrumbDocuments: 'Documents',
@@ -1740,15 +1740,15 @@ export const crm = {
         sourcesLegend: 'Add people from',
         sources: {
           email: {
-            label: 'Email',
+            label: 'WeldMail',
             description: 'People you email, and people who reply to an email you sent.',
           },
           meetings: {
-            label: 'Meetings',
+            label: 'WeldMeet',
             description: 'People outside your workspace you invite to a WeldMeet meeting.',
           },
           helpdesk: {
-            label: 'Helpdesk',
+            label: 'WeldDesk',
             description: 'Customers an agent has replied to in WeldDesk.',
           },
         },
@@ -1918,7 +1918,7 @@ export const crm = {
     },
 
     opportunityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Opportunities',
       editButton: 'Edit',
       deleteButton: 'Delete',
@@ -2184,7 +2184,7 @@ export const crm = {
     },
 
     botSessionDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Calls',
       breadcrumbBotSession: 'Bot Session',
       meetingRecordingFallback: 'Meeting Recording',

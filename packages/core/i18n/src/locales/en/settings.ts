@@ -2326,7 +2326,7 @@ export const settings = {
     },
 
     weldmail: {
-      title: 'Email Accounts',
+      title: 'WeldMail',
       description: 'Manage your email accounts and create new ones',
       tabs: {
         accounts: 'Accounts',
@@ -2884,7 +2884,7 @@ export const settings = {
           },
         },
         crm: {
-          title: 'CRM',
+          title: 'WeldCRM',
           rows: {
             customerManagementB2bB2c: 'Customer management (B2B/B2C)',
             contacts: 'Contacts',
@@ -2900,7 +2900,7 @@ export const settings = {
           },
         },
         helpdesk: {
-          title: 'Helpdesk (WeldDesk)',
+          title: 'WeldDesk',
           rows: {
             tickets: 'Tickets',
             liveChat: 'Live chat',
@@ -2917,7 +2917,7 @@ export const settings = {
           },
         },
         mail: {
-          title: 'Mail (WeldMail)',
+          title: 'WeldMail',
           rows: {
             customEmailDomain: 'Custom email domain',
             emailAccounts: 'Email accounts',
@@ -2934,7 +2934,7 @@ export const settings = {
           },
         },
         projects: {
-          title: 'Projects (WeldFlow)',
+          title: 'WeldFlow',
           rows: {
             projects: 'Projects',
             tasksAndSubtasks: 'Tasks & subtasks',
@@ -2955,7 +2955,7 @@ export const settings = {
           },
         },
         taskAutomation: {
-          title: 'Task Automation (WeldConnect)',
+          title: 'WeldConnect',
           rows: {
             visualWorkflowBuilder: 'Visual workflow builder',
             templates: 'Templates',
@@ -2970,7 +2970,7 @@ export const settings = {
           },
         },
         host: {
-          title: 'Host (WeldHost)',
+          title: 'WeldHost',
           rows: {
             domainRegistration: 'Domain registration',
             externalDomains: 'External domains',
@@ -2986,10 +2986,10 @@ export const settings = {
           title: 'Mobile App',
           rows: {
             iosAndAndroid: 'iOS & Android',
-            crmMobile: 'CRM mobile',
-            helpdeskMobile: 'Helpdesk mobile',
-            mailMobile: 'Mail mobile',
-            projectsMobile: 'Projects mobile',
+            crmMobile: 'WeldCRM mobile',
+            helpdeskMobile: 'WeldDesk mobile',
+            mailMobile: 'WeldMail mobile',
+            projectsMobile: 'WeldFlow mobile',
             pushNotifications: 'Push notifications',
           },
         },
@@ -3007,15 +3007,15 @@ export const settings = {
         moreApps: {
           title: 'More apps',
           rows: {
-            chat: 'Chat (WeldChat)',
-            drive: 'Drive (WeldDrive)',
-            calendar: 'Calendar (WeldCalendar)',
-            meet: 'Meetings (WeldMeet)',
-            calls: 'Calls (WeldCall, phone numbers billed separately)',
-            hr: 'People (WeldHR)',
-            knowledge: 'Knowledge (WeldKnow)',
-            secrets: 'Secrets (WeldPass)',
-            accounting: 'Accounting (WeldBooks)',
+            chat: 'WeldChat',
+            drive: 'WeldDrive',
+            calendar: 'WeldCalendar',
+            meet: 'WeldMeet',
+            calls: 'WeldCall (phone numbers billed separately)',
+            hr: 'WeldHR',
+            knowledge: 'WeldKnow',
+            secrets: 'WeldPass',
+            accounting: 'WeldBooks',
           },
         },
       },
@@ -3091,16 +3091,16 @@ export const settings = {
 
     apiKeyPermissions: {
       groups: {
-        crm: 'CRM',
-        projects: 'Projects',
-        helpdesk: 'Helpdesk',
+        crm: 'WeldCRM',
+        projects: 'WeldFlow',
+        helpdesk: 'WeldDesk',
         files: 'Files',
-        calendar: 'Calendar',
+        calendar: 'WeldCalendar',
         weldmail: 'WeldMail',
         weldreach: 'WeldReach',
-        chat: 'Chat',
-        host: 'Host',
-        automation: 'Automation',
+        chat: 'WeldChat',
+        host: 'WeldHost',
+        automation: 'WeldConnect',
         weldbooks: 'WeldBooks',
         weldpanel: 'WeldPanel',
         settings: 'Settings',

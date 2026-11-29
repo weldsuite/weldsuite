@@ -32,6 +32,12 @@ const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   // WeldSocial's app code (`/settings/apps/social`).
   social: 'WeldSocial',
   weldcalendar: 'WeldCalendar',
+  weldcommerce: 'WeldCommerce',
+  weldads: 'WeldAds',
+  welddata: 'WeldData',
+  weldknow: 'WeldKnow',
+  welddrive: 'WeldDrive',
+  weldcall: 'WeldCall',
 };
 
 // The translated `t.settings.menu` titles the breadcrumbs reuse.

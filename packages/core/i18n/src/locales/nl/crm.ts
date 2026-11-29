@@ -443,7 +443,7 @@ export const crm = {
       searchPlaceholder: 'Kansen zoeken...',
       filterButton: 'Filteren',
       noOpportunitiesFound: 'Geen kansen gevonden',
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Kansen',
       fieldValue: 'Waarde',
       fieldCloseDate: 'Sluitdatum',
@@ -790,7 +790,7 @@ export const crm = {
           uploaded: 'Gespreksopname succesvol geüpload!',
         },
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Gesprekken',
       breadcrumbRecording: 'Gespreksopname',
     },
@@ -873,7 +873,7 @@ export const crm = {
         enrollContact: 'Contact Inschrijven',
         viewAnalytics: 'Analytics Bekijken'
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbSequences: 'Sequenties',
       searchPlaceholder: 'Sequenties zoeken...',
       newSequence: 'Nieuwe sequentie',
@@ -947,7 +947,7 @@ export const crm = {
     },
 
     breadcrumb: {
-      crm: 'CRM',
+      crm: 'WeldCRM',
       customers: 'Klanten',
       leads: 'Leads',
       contacts: 'Contacten',
@@ -1372,7 +1372,7 @@ export const crm = {
     },
 
     customerDeals: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Klanten',
       breadcrumbCustomer: 'Klant',
       breadcrumbDeals: 'Deals',
@@ -1415,7 +1415,7 @@ export const crm = {
     },
 
     customerActivities: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Klanten',
       breadcrumbCustomer: 'Klant',
       breadcrumbActivities: 'Activiteiten',
@@ -1442,7 +1442,7 @@ export const crm = {
     },
 
     customerContacts: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Klanten',
       breadcrumbContacts: 'Contacten',
       title: 'Contacten',
@@ -1476,7 +1476,7 @@ export const crm = {
     },
 
     customerOverview: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Klanten',
       breadcrumbOverview: 'Overzicht',
       unnamedCompany: 'Naamloos bedrijf',
@@ -1502,7 +1502,7 @@ export const crm = {
     },
 
     leadDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbLeads: 'Leads',
       unnamedLead: 'Naamloze lead',
       convertButton: 'Converteren',
@@ -1590,7 +1590,7 @@ export const crm = {
     },
 
     activityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbActivities: 'Activiteiten',
       breadcrumbDetail: 'Activiteitsdetails',
       overdue: 'Te laat',
@@ -1624,7 +1624,7 @@ export const crm = {
     },
 
     customerDocuments: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Klanten',
       breadcrumbCustomer: 'Klant',
       breadcrumbDocuments: 'Documenten',
@@ -1741,15 +1741,15 @@ export const crm = {
         sourcesLegend: 'Personen toevoegen uit',
         sources: {
           email: {
-            label: 'E-mail',
+            label: 'WeldMail',
             description: 'Mensen die u mailt, en mensen die antwoorden op een e-mail die u stuurde.',
           },
           meetings: {
-            label: 'Vergaderingen',
+            label: 'WeldMeet',
             description: 'Mensen buiten uw werkruimte die u uitnodigt voor een WeldMeet-vergadering.',
           },
           helpdesk: {
-            label: 'Helpdesk',
+            label: 'WeldDesk',
             description: 'Klanten aan wie een medewerker in WeldDesk heeft geantwoord.',
           },
         },
@@ -1919,7 +1919,7 @@ export const crm = {
     },
 
     opportunityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Kansen',
       editButton: 'Bewerken',
       deleteButton: 'Verwijderen',
@@ -2185,7 +2185,7 @@ export const crm = {
     },
 
     botSessionDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Gesprekken',
       breadcrumbBotSession: 'Botsessie',
       meetingRecordingFallback: 'Vergaderopname',

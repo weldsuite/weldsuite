@@ -1,5 +1,5 @@
 export const host = {
-    title: 'Dominio y Alojamiento',
+    title: 'WeldHost',
     description: 'Gestiona dominios, certificados SSL y alojamiento',
 
     // Not installed screen
@@ -446,7 +446,7 @@ export const host = {
       filterLocked: 'Bloqueado',
       filterUnlocked: 'Desbloqueado',
       ttlAuto: 'Auto',
-      usedByEmail: 'Usado por Correo',
+      usedByEmail: 'Usado por WeldMail',
       usedBy: 'Usado por {source}',
       nameserversTitle: 'Servidores de nombres de WeldSuite',
       nameserversExternal: 'Establece estos servidores de nombres en {registrar} para terminar de conectar {domain}. La propagación suele tardar entre 10 minutos y unas pocas horas.',
@@ -608,7 +608,7 @@ export const host = {
 
     // Domains list page (domains-client.tsx)
     domainsList: {
-      breadcrumbHost: 'Host',
+      breadcrumbHost: 'WeldHost',
       breadcrumbDomains: 'Dominios',
       columnDomain: 'Dominio',
       columnTld: 'TLD',
@@ -661,7 +661,7 @@ export const host = {
 
     // Add external domain wizard (external-domain-client.tsx)
     externalDomain: {
-      breadcrumbHost: 'Host',
+      breadcrumbHost: 'WeldHost',
       breadcrumbDomains: 'Dominios',
       breadcrumbAdd: 'Añadir dominio externo',
       addButton: 'Añadir dominio externo',
