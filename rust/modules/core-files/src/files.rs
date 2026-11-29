@@ -776,6 +776,10 @@ pub(crate) async fn write_content(
         async {
             let opened = open_file(&caller, &id, true).await?;
             let row = &opened.row;
+            // A record's file is changed through its module, never over Drive.
+            if is_module_row(row) {
+                return Err(ApiError::bad_request(DRIVE_MODULE_FILE).into());
+            }
             let Some(stores) = caller.files(&state) else {
                 return Err(ApiError::internal()
                     .with_message("Storage is not configured")
