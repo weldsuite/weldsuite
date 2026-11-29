@@ -219,12 +219,15 @@ interface TaskDialogProps {
 }
 
 /**
- * Convert markdown image/link syntax to HTML for contentEditable display. A description is also
- * written by the API, the MCP server and synced GitHub issues, so it is escaped before the syntax
- * becomes tags and the result goes through the description allowlist (no handlers, no
- * `javascript:` URLs). The field's own classes style the images and links.
+ * Convert a stored description to HTML for contentEditable display. A description is also written
+ * by the API, the MCP server, synced GitHub issues and the task detail panel (which saves HTML),
+ * so it never reaches the field as written: HTML keeps its formatting through the description
+ * allowlist (no handlers, no `javascript:` URLs), as `descriptionToHtml` does, and plain or
+ * markdown text is escaped before its image/link syntax becomes tags. The field's own classes
+ * style the images and links.
  */
 function markdownToHtml(md: string): string {
+  if (/<[a-z][^>]*>/i.test(md)) return sanitizeDescriptionHtml(md);
   const html = escapeHtml(md)
     // Images: ![alt](url) → <img>
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')

@@ -90,11 +90,8 @@ export function filterInlineStyle(css: string, extra: Record<string, RegExp[]> =
     if (colon < 1) continue;
     const property = declaration.slice(0, colon).trim().toLowerCase();
     const value = declaration.slice(colon + 1).trim();
-    const patterns = Object.hasOwn(SAFE_STYLES, property)
-      ? SAFE_STYLES[property]
-      : Object.hasOwn(extra, property)
-        ? extra[property]
-        : undefined;
+    const table = Object.hasOwn(SAFE_STYLES, property) ? SAFE_STYLES : extra;
+    const patterns = Object.hasOwn(table, property) ? table[property] : undefined;
     if (patterns?.some((pattern) => pattern.test(value))) kept.push(`${property}: ${value}`);
   }
   return kept.join('; ');

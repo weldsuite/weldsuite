@@ -240,26 +240,37 @@ describe('TaskDialog editing', () => {
 });
 
 describe('TaskDialog showing a stored description', () => {
-  it('shows markup as text and keeps only safe links and images', async () => {
-    const task = {
-      id: 'task_4',
-      title: 'Synced issue',
-      description:
-        '<img src=x onerror="alert(1)"> see [docs](https://example.com/a?b=1&c=2) ' +
-        '[run](javascript:alert(1)) ![shot](x" onerror="alert(1))',
-      status: 'todo',
-      priority: null,
-      labels: [],
-    } as unknown as Task;
+  /** Opens a task with `description` and returns the field once the dialog has filled it. */
+  async function shown(description: string, filled: string) {
+    const task = { id: 'task_4', title: 'Synced issue', description, status: 'todo', priority: null, labels: [] } as unknown as Task;
     renderDialog({ editingTask: task, hideRecord: false });
-
-    const description = screen.getByRole('textbox', { name: 'Add description...' });
+    const field = screen.getByRole('textbox', { name: 'Add description...' });
     // The dialog fills the field once it has opened.
-    await waitFor(() => expect(description.textContent).toContain('<img src=x onerror="alert(1)">'));
-    expect(description.querySelector('[onerror]')).toBeNull();
-    const links = Array.from(description.querySelectorAll('a'));
+    await waitFor(() => expect(field.textContent).toContain(filled));
+    return field;
+  }
+
+  it('keeps the formatting of an HTML description and drops handlers and script URLs', async () => {
+    const field = await shown(
+      '<p>Hello <b>world</b></p><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">run</a>',
+      'Hello world',
+    );
+    expect(field.textContent).not.toContain('<p>');
+    expect(field.querySelector('b')?.textContent).toBe('world');
+    expect(field.querySelector('[onerror]')).toBeNull();
+    expect(field.querySelector('img')?.getAttribute('src')).toBe('x');
+    expect(field.querySelector('a')?.hasAttribute('href')).toBe(false);
+  });
+
+  it('shows plain text as written and keeps only safe markdown links and images', async () => {
+    const field = await shown(
+      '1 < 2 & see [docs](https://example.com/a?b=1&c=2) [run](javascript:alert(1)) ![shot](x" onerror="alert(1))',
+      '1 < 2 & see',
+    );
+    expect(field.querySelector('[onerror]')).toBeNull();
+    const links = Array.from(field.querySelectorAll('a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.com/a?b=1&c=2', null]);
-    const image = description.querySelector('img');
+    const image = field.querySelector('img');
     // The quote stays inside the attribute: nothing breaks out of it.
     expect(image?.getAttribute('src')).toBe('x" onerror="alert(1');
     expect(image?.getAttributeNames().sort()).toEqual(['alt', 'src']);
