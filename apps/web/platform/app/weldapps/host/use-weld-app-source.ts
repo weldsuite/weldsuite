@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useInstalledUserApps, useUserAppDevSession } from '@/hooks/queries/use-user-apps-queries';
-import { getBundleOrigin, isolateCommunityApps } from './frame-src';
+import { bundleSharesPlatformOrigin, getBundleOrigin, isolateCommunityApps } from './frame-src';
 import { acceptPreviewSession, iframeSandbox, iframeTargetOrigin, type FrameKind } from './preview';
 import { useUserAppBundleLink } from './use-bundle-link';
 
@@ -34,13 +34,16 @@ export function useWeldAppSource(appCode: string | undefined, options: { pollDev
    * community apps go through the scoped gateway to external-api.
    */
   const usesPlatformSession = app?.publisherType === 'weldsuite';
-  // A community bundle shares its origin with the others (and the API) unless
-  // every app has its own, so it may be rendered in an opaque origin.
+  const bundleOrigin = appCode ? getBundleOrigin(appCode) : null;
+  const platformOrigin = typeof window === 'undefined' ? undefined : window.location.origin;
+  // Every bundle runs in an opaque origin unless it has a dedicated origin
+  // apart from the platform's; a community bundle on a shared dedicated
+  // origin may be too, so it can't reach the other apps there.
   const isolated =
     kind === 'bundle' &&
-    !usesPlatformSession &&
-    isolateCommunityApps() &&
-    !(appCode ? getBundleOrigin(appCode).perApp : false);
+    (bundleOrigin === null ||
+      bundleSharesPlatformOrigin(bundleOrigin, platformOrigin) ||
+      (!usesPlatformSession && isolateCommunityApps() && !bundleOrigin.perApp));
 
   return useMemo(
     () => ({

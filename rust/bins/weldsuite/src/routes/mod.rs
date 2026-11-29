@@ -382,7 +382,8 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             deps: weldsuite_connect::engine::EngineDeps {
                 tenants: tenant_databases(state),
                 realtime: state.infra.realtime.clone(),
-                http: shared_outbound(),
+                // Workflows call URLs their authors choose.
+                http: connect_http(),
                 // Expo push for the actions' notifications (chat mentions,
                 // task assignments, inbox notices); none in conformance builds.
                 push_http: (!cfg!(feature = "conformance"))
@@ -546,7 +547,8 @@ pub(crate) fn cron_core_integrations_state(
         events: infra.events.clone(),
         cache: infra.cache.clone(),
         master: Some(workspaces.master().clone()),
-        http: shared_outbound(),
+        // Connectors call store and server URLs members type.
+        http: connect_http(),
         tenants: Some(tenants),
         env: Arc::new(env),
         webhooks: integrations_webhook_http(),
@@ -573,7 +575,8 @@ pub(crate) fn core_integrations_state(
             state.infra.cache.clone()
         },
         master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance { None } else { shared_outbound() },
+        // Connectors call store and server URLs members type.
+        http: if conformance { None } else { connect_http() },
         tenants: Some(workspace_tenants(state)),
         env: Arc::clone(ENV.get_or_init(|| {
             let mut env = weldsuite_core_integrations::env_from_process();
@@ -1478,8 +1481,35 @@ fn data(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.merge(weldsuite_data::router(data, &state.permissions))
 }
 
+/// The HTTP client for hosts a workspace chooses (30 s): WeldConnect's
+/// workflow steps (HTTP Request, webhooks, the providers) and the
+/// connectors whose store or server URL a member types (WooCommerce,
+/// Shopify, MCP servers). It connects only to public addresses, on every
+/// redirect too, so a workflow can't reach the cluster's own services
+/// (Restate, NATS, the cloud's metadata endpoint) by a service name, a DNS
+/// name for a private address or a redirect. `CONNECT_ALLOW_PRIVATE_NETWORKS=true`
+/// lifts that for a self-hosted install that automates its own network.
+pub(crate) fn connect_http() -> Option<weldsuite_ports::OutboundHttp> {
+    static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
+    HTTP.get_or_init(|| {
+        let timeout = std::time::Duration::from_secs(30);
+        let allow_private =
+            std::env::var("CONNECT_ALLOW_PRIVATE_NETWORKS").is_ok_and(|value| value == "true");
+        let client = if allow_private {
+            weldsuite_adapters_oss::ReqwestOutbound::new(timeout)
+        } else {
+            weldsuite_adapters_oss::ReqwestOutbound::public_only(timeout)
+        };
+        client
+            .ok()
+            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))
+    })
+    .clone()
+}
+
 /// The third-party HTTP client the ported modules share (30 s), or none
-/// when it cannot be built.
+/// when it cannot be built. Never for a URL a workspace chooses: that is
+/// [`connect_http`].
 pub(crate) fn shared_outbound() -> Option<weldsuite_ports::OutboundHttp> {
     static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
     HTTP.get_or_init(|| {

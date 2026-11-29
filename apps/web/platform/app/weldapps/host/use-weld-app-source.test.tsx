@@ -52,7 +52,9 @@ describe('useWeldAppSource', () => {
     expect(s.kind).toBe('bundle');
     expect(s.iframeSrc).toBe(BUNDLE);
     expect(s.targetOrigin).toBe('https://app-api.test');
-    expect(s.sandbox).toBe(R2_SANDBOX);
+    // No dedicated bundle origin: the bundle only ever runs in an opaque origin.
+    expect(s.isolated).toBe(true);
+    expect(s.sandbox).toBe(ISOLATED_SANDBOX);
     expect(s.previewUrl).toBeNull();
     expect(s.usesPlatformSession).toBe(false);
   });
@@ -115,9 +117,39 @@ describe('useWeldAppSource', () => {
     expect(s.bundleError).toBe(false);
   });
 
+  describe('without a dedicated bundle origin', () => {
+    it('renders every bundle in an opaque origin, official apps too', () => {
+      for (const publisherType of ['community', 'weldsuite'] as const) {
+        state.installed = [{ appCode: 'demo', publisherType }];
+        const s = source();
+        expect(s.isolated).toBe(true);
+        expect(s.sandbox).toBe(ISOLATED_SANDBOX);
+      }
+    });
+
+    it('isolates a bundle origin that is the platform origin', () => {
+      vi.stubEnv('VITE_USER_APP_BUNDLE_ORIGIN', window.location.origin);
+      state.installed = [{ appCode: 'demo', publisherType: 'weldsuite' }];
+      expect(source().isolated).toBe(true);
+    });
+
+    it('leaves previews on their own origin', () => {
+      state.devSession = { url: 'http://localhost:5173/', origin: 'http://localhost:5173', expiresAt: '2030-01-01T00:00:00Z' };
+      const preview = source();
+      expect(preview.isolated).toBe(false);
+      expect(preview.sandbox).toBe(PREVIEW_SANDBOX);
+    });
+  });
+
   describe('isolating community apps (VITE_USER_APP_ISOLATE_COMMUNITY_APPS)', () => {
-    it('keeps allow-same-origin by default', () => {
-      expect(source().isolated).toBe(false);
+    beforeEach(() => {
+      vi.stubEnv('VITE_USER_APP_BUNDLE_ORIGIN', 'https://weldappcontent.net');
+    });
+
+    it('keeps allow-same-origin on a dedicated origin by default', () => {
+      const s = source();
+      expect(s.isolated).toBe(false);
+      expect(s.sandbox).toBe(R2_SANDBOX);
     });
 
     it('renders community bundles in an opaque origin when enabled', () => {

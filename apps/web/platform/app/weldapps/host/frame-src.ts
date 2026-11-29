@@ -25,6 +25,12 @@ export interface BundleOrigin {
   origin: string;
   /** True when the template gives every app its own origin (`https://{code}.…`). */
   perApp: boolean;
+  /**
+   * True for a configured bundle origin; false for the API origin fallback,
+   * which is often the platform's own. The server sandboxes a bundle served
+   * there into an opaque origin, so its frame must be isolated too.
+   */
+  dedicated: boolean;
 }
 
 /**
@@ -32,7 +38,8 @@ export interface BundleOrigin {
  *
  * `template` is `VITE_USER_APP_BUNDLE_ORIGIN`: a plain origin
  * (`https://weldappcontent.net`) or a per-app one (`https://{code}.weldappcontent.net`).
- * Unset (or unusable) keeps today's behaviour: the API origin. Like the API url,
+ * Unset (or unusable) falls back to the API origin, where bundles only run
+ * sandboxed (see `bundleSharesPlatformOrigin`). Like the API url,
  * a localhost value is ignored on a hosted SPA, so a stray `.env.local` cannot
  * leak into a deployed build. Must mirror app-api's `USER_APP_BUNDLE_ORIGIN`.
  */
@@ -43,7 +50,7 @@ export function resolveBundleOrigin(params: {
   /** `window.location.hostname` of the SPA, when known. */
   spaHost?: string;
 }): BundleOrigin {
-  const fallback: BundleOrigin = { origin: apiOrigin(params.apiBase), perApp: false };
+  const fallback: BundleOrigin = { origin: apiOrigin(params.apiBase), perApp: false, dedicated: false };
   const template = params.template?.trim();
   if (!template) return fallback;
   const perApp = template.includes('{code}');
@@ -58,7 +65,18 @@ export function resolveBundleOrigin(params: {
   const secure = url.protocol === 'https:' || (url.protocol === 'http:' && local);
   const bare = url.pathname === '/' && !url.search && !url.hash && !url.username && !url.password;
   if (!secure || !bare) return fallback;
-  return { origin: url.origin, perApp };
+  return { origin: url.origin, perApp, dedicated: true };
+}
+
+/**
+ * Whether `code`'s bundle must run in an opaque origin whatever kind of app it
+ * is: without a dedicated bundle origin it is served from the API's origin,
+ * where the server sandboxes it (CSP `sandbox`, no `allow-same-origin`) so it
+ * can never act as the platform; and a "dedicated" origin that is the
+ * platform's own gets the same treatment in the frame.
+ */
+export function bundleSharesPlatformOrigin(bundle: BundleOrigin, platformOrigin: string | undefined): boolean {
+  return !bundle.dedicated || bundle.origin === platformOrigin;
 }
 
 /** The bundle origin of `code` for this build. */
@@ -72,13 +90,14 @@ export function getBundleOrigin(code: string): BundleOrigin {
 }
 
 /**
- * Community apps share one origin with every other bundle (and, without a
- * dedicated bundle origin, with the API), so a sibling frame could reach into
- * them. Setting `VITE_USER_APP_ISOLATE_COMMUNITY_APPS=true` renders such frames
- * in an opaque origin (no `allow-same-origin`): no shared storage and no
- * cross-frame DOM access, at the price of `localStorage` / `IndexedDB` /
- * cookies being unavailable to those apps. Off by default; irrelevant once
- * every app has its own origin (`{code}` in the bundle origin).
+ * On a shared dedicated bundle origin, community apps share that origin with
+ * every other bundle, so a sibling frame could reach into them. Setting
+ * `VITE_USER_APP_ISOLATE_COMMUNITY_APPS=true` renders such frames in an opaque
+ * origin (no `allow-same-origin`): no shared storage and no cross-frame DOM
+ * access, at the price of `localStorage` / `IndexedDB` / cookies being
+ * unavailable to those apps. Off by default; irrelevant once every app has its
+ * own origin (`{code}` in the bundle origin), and without a dedicated origin
+ * every bundle is isolated anyway (`bundleSharesPlatformOrigin`).
  */
 export function isolateCommunityApps(): boolean {
   return publicEnv('VITE_USER_APP_ISOLATE_COMMUNITY_APPS') === 'true';

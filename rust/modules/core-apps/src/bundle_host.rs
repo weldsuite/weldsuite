@@ -10,7 +10,10 @@
 //!
 //! Responses never set `X-Frame-Options`; they carry `frame-ancestors` for
 //! the platform origins only, `nosniff`, and `Access-Control-Allow-Origin: *`
-//! so sandboxed iframes can load sibling assets. Service worker scripts are
+//! so sandboxed iframes can load sibling assets. Off the dedicated bundle
+//! origin (`USER_APP_BUNDLE_ORIGIN`) they also carry a CSP `sandbox` without
+//! `allow-same-origin`: there the bundle shares the API's origin, often the
+//! platform's own, and must never run with it. Service worker scripts are
 //! refused.
 
 use aws_lc_rs::digest;
@@ -27,7 +30,7 @@ use weldsuite_kit::ApiError;
 use crate::CoreAppsState;
 use crate::access::{Public, now_ms};
 use crate::bundle_access::{
-    LinkRefusal, bundle_frame_ancestors, is_bundle_host_request, split_bundle_path,
+    LinkRefusal, bundle_content_security_policy, is_bundle_host_request, split_bundle_path,
     verify_bundle_capability, workspace_may_use_bundle_cached,
 };
 use crate::code_routes::decode_uri_component;
@@ -158,7 +161,8 @@ async fn serve(
             "Service workers are not available for WeldApps",
         ));
     }
-    if !is_bundle_host_request(env, code, &request_origin(headers)) {
+    let origin = request_origin(headers);
+    if !is_bundle_host_request(env, code, &origin) {
         return Ok(app_not_found(code));
     }
     let (token, asset_path) = split_bundle_path(rest);
@@ -258,10 +262,11 @@ async fn serve(
     };
     set(CONTENT_TYPE, &content_type);
     set(ETAG, &etag);
-    // Embedding is the point, but only by the platform.
+    // Embedding is the point, but only by the platform; off the dedicated
+    // bundle origin, only in an opaque origin.
     set(
         http::header::CONTENT_SECURITY_POLICY,
-        &bundle_frame_ancestors(env),
+        &bundle_content_security_policy(env, &origin),
     );
     set(http::header::X_CONTENT_TYPE_OPTIONS, "nosniff");
     set(http::header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
