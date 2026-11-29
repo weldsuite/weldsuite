@@ -867,7 +867,7 @@ describe('Notifications', () => {
     replies['notifications:list'] = () =>
       ok({
         items: [
-          notification('n1', { actionUrl: '/weldpass/passwords', body: 'Ada shared a login', createdAt: minutesAgo(5) }),
+          notification('n1', { actionUrl: '/weldpass', body: 'Ada shared a login', createdAt: minutesAgo(5) }),
           notification('n2', { actionUrl: 'https://evil.example/', isRead: true, createdAt: minutesAgo(180) }),
           notification('n3', { title: null, actionUrl: 'http://[', isRead: true, createdAt: minutesAgo(60 * 24 * 3) }),
           notification('n4', { isRead: true, createdAt: minutesAgo(60 * 24 * 30) }),
@@ -892,7 +892,7 @@ describe('Notifications', () => {
 
     await click(buttonStartingWith('Notification n1'));
     expect(sent('notifications:read')).toEqual([{ type: 'notifications:read', id: 'n1' }]);
-    expect(createTab).toHaveBeenLastCalledWith({ url: 'https://app.weldsuite.eu/weldpass/passwords' });
+    expect(createTab).toHaveBeenLastCalledWith({ url: 'https://app.weldsuite.eu/weldpass' });
     createTab.mockClear();
     // Another site's link, or one that isn't a link, opens nothing; read ones aren't marked again.
     await click(buttonStartingWith('Notification n2'));
@@ -954,7 +954,7 @@ describe('Tools', () => {
     expect(issues[1]).toMatch(/Figma—Old/);
 
     await click(button('Fix in WeldSuite'));
-    expect(createTab).toHaveBeenCalledWith({ url: 'https://app.weldsuite.eu/weldpass/passwords/health' });
+    expect(createTab).toHaveBeenCalledWith({ url: 'https://app.weldsuite.eu/weldpass/health' });
   });
 
   it('says when nothing is checked or all is healthy, and retries a failure', async () => {

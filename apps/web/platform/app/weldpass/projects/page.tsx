@@ -1,5 +1,5 @@
 /**
- * WeldPass projects — the developer-secrets list, and the module's landing page.
+ * WeldPass projects — the developer-secrets list, at `/weldpass/projects`.
  * The list is the whole page: its top bar carries search and "New project",
  * and the breadcrumb is the title.
  *
@@ -32,18 +32,18 @@ import {
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { formatDateTime } from '@/lib/utils';
-import { emptyIcon, usePassBreadcrumbs } from './components/page-kit';
-import { errorMessage } from './components/shared';
+import { emptyIcon, usePassBreadcrumbs } from '../components/page-kit';
+import { errorMessage } from '../components/shared';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
-export default function WeldPassLandingPage() {
+export default function WeldPassProjectsRoute() {
   const { can, isLoading } = usePermissions();
 
   // The project query needs secrets:read, so it must not mount for a member
   // who only has the password manager.
   if (isLoading) return <PageLoader fullScreen={false} />;
   if (!can('secrets:read') && can('passwords:use')) {
-    return <Navigate to="/weldpass/passwords" replace />;
+    return <Navigate to="/weldpass" replace />;
   }
   return <WeldPassProjectsPage />;
 }
@@ -79,7 +79,7 @@ function WeldPassProjectsPage() {
           {project.environments.map((environment) => (
             <Link
               key={environment.id}
-              to="/weldpass/$projectId"
+              to="/weldpass/projects/$projectId"
               params={{ projectId: project.id }}
               search={{ env: environment.id }}
               // The badge opens its own environment; the row opens the first.
@@ -113,7 +113,7 @@ function WeldPassProjectsPage() {
         error={error}
         columns={columns}
         onRowClick={(project) =>
-          void navigate({ to: '/weldpass/$projectId', params: { projectId: project.id } })
+          void navigate({ to: '/weldpass/projects/$projectId', params: { projectId: project.id } })
         }
         searchFields={['name', 'slug', 'description']}
         searchPlaceholder={t('weldpass.projectList.searchPlaceholder')}

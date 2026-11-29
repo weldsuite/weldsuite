@@ -56,7 +56,7 @@ export default function WeldPassPasswordHealthPage() {
 function HealthReport() {
   const tp = usePasswordsT();
   usePassBreadcrumbs(
-    { label: tp('title'), href: '/weldpass/passwords' },
+    { label: tp('title'), href: '/weldpass' },
     { label: tp('health.title') },
   );
 
@@ -170,14 +170,14 @@ function HealthReport() {
       columns={columns}
       groups={groups}
       onRowClick={(entry) =>
-        void navigate({ to: '/weldpass/passwords', search: { item: entry.id } })
+        void navigate({ to: '/weldpass', search: { item: entry.id } })
       }
       searchFields={['title']}
       searchPlaceholder={tp('toolbar.search')}
       leftActionButtons={<span className="text-sm font-medium">{tp('health.attentionTitle')}</span>}
       actionButtons={
         <Button asChild variant="outline" size="sm" className="h-8">
-          <Link to="/weldpass/passwords">{tp('health.goToPasswords')}</Link>
+          <Link to="/weldpass">{tp('health.goToPasswords')}</Link>
         </Button>
       }
       emptyState={emptyState}

@@ -35,7 +35,7 @@ vi.mock('@/hooks/queries/use-weldpass-queries', () => ({
   useDeleteWeldPassCredential: () => mutation,
 }));
 
-vi.mock('../../components/page-kit', () => ({
+vi.mock('../../../components/page-kit', () => ({
   usePassBreadcrumbs: () => undefined,
   TabsPage: ({ tabs, children }: { tabs: { id: string; label: string }[]; children: ReactNode }) => (
     <div>
@@ -78,7 +78,7 @@ describe('WeldPass Sync page', () => {
   it('sends you back to the secrets on the EU edition', () => {
     setRuntimeConfig(EU);
     render(<WeldPassSyncPage />);
-    expect(screen.getByTestId('navigate').textContent).toBe('/weldpass/wpp_1');
+    expect(screen.getByTestId('navigate').textContent).toBe('/weldpass/projects/wpp_1');
   });
 
   it('opens where the edition offers sync', () => {

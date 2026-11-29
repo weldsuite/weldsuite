@@ -29,8 +29,8 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { TabBody } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
-import { TimeAgo, errorMessage, statusTone } from '../../components/shared';
-import { CredentialDialog, TargetDialog, describeConfig } from '../../components/sync-dialogs';
+import { TimeAgo, errorMessage, statusTone } from '../../../components/shared';
+import { CredentialDialog, TargetDialog, describeConfig } from '../../../components/sync-dialogs';
 import { ProjectPage } from '../components/project-page';
 
 /** A target or API token waiting on its "are you sure". */
@@ -40,7 +40,7 @@ export default function WeldPassSyncPage() {
   const { projectId } = useParams() as { projectId: string };
   // Pushing secrets to Cloudflare and Vercel is off on some editions.
   if (!isFeatureAvailable('weldpass-sync')) {
-    return <Navigate to="/weldpass/$projectId" params={{ projectId }} />;
+    return <Navigate to="/weldpass/projects/$projectId" params={{ projectId }} />;
   }
   return <SyncTargets projectId={projectId} />;
 }

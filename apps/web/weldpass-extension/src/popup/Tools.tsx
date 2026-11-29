@@ -131,7 +131,7 @@ export function HealthView({ api, serverOrigin }: Readonly<{ api: PopupApi; serv
           <Button
             variant="outline"
             className="h-8 w-full text-sm shadow-none"
-            onClick={() => openTab(new URL('/weldpass/passwords/health', serverOrigin).href)}
+            onClick={() => openTab(new URL('/weldpass/health', serverOrigin).href)}
           >
             {t('healthFixInWebApp')}
           </Button>

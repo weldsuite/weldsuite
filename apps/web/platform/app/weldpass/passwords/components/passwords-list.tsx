@@ -109,8 +109,8 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
   );
 
   usePassBreadcrumbs(
-    { label: tp('title'), href: scopedVaultId ? '/weldpass/passwords' : undefined },
-    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/passwords/vaults' } : null,
+    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
+    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
     scopedVault && { label: vaultLabel(scopedVault) },
   );
 
@@ -120,13 +120,13 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
       const replace = options.replace ?? true;
       if (scopedVaultId) {
         void navigate({
-          to: '/weldpass/passwords/vaults/$vaultId',
+          to: '/weldpass/vaults/$vaultId',
           params: { vaultId: scopedVaultId },
           search: merge,
           replace,
         });
       } else {
-        void navigate({ to: '/weldpass/passwords', search: merge, replace });
+        void navigate({ to: '/weldpass', search: merge, replace });
       }
     },
     [navigate, scopedVaultId],
@@ -289,7 +289,7 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
 
   // A vault that is gone (deleted, left, or a stale link) has no inside to show.
   if (scopedVaultId && vaultsQuery.isSuccess && !scopedVault) {
-    return <Navigate to="/weldpass/passwords/vaults" replace />;
+    return <Navigate to="/weldpass/vaults" replace />;
   }
 
   // The server can't open vaults at all (its root key): say so, not "failed to load".
@@ -324,7 +324,7 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
               size="icon"
               className="order-first h-8 w-8 shadow-none text-muted-foreground"
             >
-              <Link to="/weldpass/passwords/vaults" aria-label={t('common.actions.back')}>
+              <Link to="/weldpass/vaults" aria-label={t('common.actions.back')}>
                 <ChevronLeft className="h-4 w-4" />
               </Link>
             </Button>
