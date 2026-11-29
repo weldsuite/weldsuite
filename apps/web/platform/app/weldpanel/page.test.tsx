@@ -219,6 +219,13 @@ describe('WeldPanel home', () => {
       expect(lastSpec().filters).toEqual([]);
     });
 
+    it('credits DB-IP under the locations, as its licence asks', () => {
+      setData();
+      render(<WeldPanelHome />);
+      const credit = screen.getByRole('link', { name: en.weldpanel.explore.overview.geoAttribution });
+      expect(credit.getAttribute('href')).toBe('https://db-ip.com');
+    });
+
     it('does not filter on the direct (empty) referrer', async () => {
       setData();
       render(<WeldPanelHome />);

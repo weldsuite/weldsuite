@@ -250,6 +250,29 @@ config:
     # missing one); without it, change an existing stream by hand:
     # nats stream edit PANEL_EVENTS --max-age 7d.
     eventsMaxAgeDays: 7
+    # Visitor geo (country, region, city) for events that come without a
+    # proxy's geo headers (X-WeldPanel-Country/-Region/-City, Vercel's
+    # x-vercel-ip-*): the server looks the client address up in a MaxMind DB
+    # file and never stores the address (ADR PANEL-006). The image ships
+    # DB-IP's IP to City Lite (CC BY 4.0, https://db-ip.com), the release of
+    # the month the image was built, so each release brings the data of its
+    # month; WeldPanel shows the attribution DB-IP asks for. Read only while
+    # analytics is on (bucket above), into each server pod's memory: about
+    # 125 MB.
+    geoip:
+      enabled: true
+      # Another file in the City layout: a newer DB-IP City Lite
+      # (https://db-ip.com/db/download/ip-to-city-lite, gunzipped), or
+      # MaxMind's GeoLite2 or GeoIP2 City under your own MaxMind licence
+      # (show its attribution yourself). Its path inside `volume`, which is
+      # mounted at /srv/geoip-local, e.g. /srv/geoip-local/dbip-city-lite.mmdb.
+      # Empty: the image's file.
+      file: ""
+      # The volume holding `file`: any pod volume source, mounted read-only,
+      # e.g. a PersistentVolumeClaim a CronJob refreshes monthly:
+      #   persistentVolumeClaim: { claimName: weldsuite-geoip }
+      # The server reads the file at start: restart it after an update.
+      volume: {}
     # Collection on a customer's own host name (ADR PANEL-014): a project adds
     # stats.example.com, the customer points its CNAME at collectorHost, and
     # once it resolves the server (and the panel-schedule job's sweep, every
@@ -1233,12 +1256,14 @@ collabRooms:
     limits:
       memory: 2Gi
 
+# With WeldPanel analytics on (config.panel.bucket), the server also holds its
+# geo database, about 125 MB (config.panel.geoip).
 resources:
   requests:
     cpu: 100m
     memory: 128Mi
   limits:
-    memory: 512Mi
+    memory: 768Mi
 
 terminationGracePeriodSeconds: 30
 

@@ -517,6 +517,8 @@ export const weldpanelExplore = {
     countries: 'Countries',
     regions: 'Regions',
     cities: 'Cities',
+    /** The credit DB-IP's free database asks for, linked to db-ip.com. */
+    geoAttribution: 'IP geolocation by DB-IP',
     screenSizes: 'Screen sizes',
     channelNames: {
       'Paid Search': 'Paid search',
