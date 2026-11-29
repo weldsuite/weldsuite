@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, picture?: string | null) => picture ?? undefined }));
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DndContext } from '@dnd-kit/core';

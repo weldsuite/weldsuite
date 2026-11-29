@@ -32,6 +32,11 @@ static HTML_TAG: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)&(#x[0-9a-f]+|#[0-9]+|[a-z]+);"));
+static MEDIA_TAG: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"(?is)<(img|a){B}[^>]*>")));
+static ALT_ATTR: LazyLock<Regex> =
+    LazyLock::new(|| re(&format!(r#"(?is){B}alt\s*=\s*(?:"([^"]*)"|'([^']*)')"#)));
+static HREF_ATTR: LazyLock<Regex> =
+    LazyLock::new(|| re(&format!(r#"(?is){B}href\s*=\s*(?:"([^"]*)"|'([^']*)')"#)));
 static TRAILING_SPACE: LazyLock<Regex> = LazyLock::new(|| re(r"[ \t]+\n"));
 static BLANK_LINES: LazyLock<Regex> = LazyLock::new(|| re(r"\n{3,}"));
 
@@ -105,6 +110,43 @@ pub fn html_to_text(html: &str) -> String {
     let text = TRAILING_SPACE.replace_all(&text, "\n");
     let text = BLANK_LINES.replace_all(&text, "\n\n");
     js_trim(&text).to_owned()
+}
+
+/// What an HTML body with no text of its own still says: the alt text of its
+/// images and the addresses of its links, one per line, in document order. The
+/// text/plain part of an image-only message (a banner, a linked logo), so it
+/// is not sent as a lone text/html part. Empty when there is none.
+pub fn html_media_text(html: &str) -> String {
+    let attribute = |pattern: &Regex, tag: &str| -> Option<String> {
+        let caps = pattern.captures(tag)?;
+        let value = caps.get(1).or_else(|| caps.get(2))?.as_str();
+        let value = collapse(&decode_entities(value));
+        (!value.is_empty()).then_some(value)
+    };
+    let mut lines: Vec<String> = Vec::new();
+    for tag in MEDIA_TAG.captures_iter(html) {
+        let line = if tag[1].eq_ignore_ascii_case("img") {
+            attribute(&ALT_ATTR, &tag[0])
+        } else {
+            attribute(&HREF_ATTR, &tag[0]).filter(|href| {
+                let href = href.to_ascii_lowercase();
+                href.starts_with("http://")
+                    || href.starts_with("https://")
+                    || href.starts_with("mailto:")
+            })
+        };
+        if let Some(line) = line
+            && lines.last() != Some(&line)
+        {
+            lines.push(line);
+        }
+    }
+    lines.join("\n")
+}
+
+/// Runs of white space as one space, trimmed.
+fn collapse(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// JavaScript's `String.prototype.trim` (Unicode white space and line
@@ -205,6 +247,13 @@ mod tests {
         assert_eq!(plain_text_body(Some("  "), None).as_deref(), Some("  "));
         assert!(looks_like_html("x <div class=a>"));
         assert!(!looks_like_html("a < b and <3"));
+    }
+
+    #[test]
+    fn media_text_reads_attributes_however_they_are_written() {
+        let html = "<a href = 'https://acme.test/sale'><img alt =\n\"Summer sale\" src=\"b.png\"></a>\
+                    <img altss=\"not an alt\"><a href=\"javascript:void(0)\">x</a>";
+        assert_eq!(html_media_text(html), "https://acme.test/sale\nSummer sale");
     }
 
     #[test]

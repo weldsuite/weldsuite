@@ -1,11 +1,11 @@
 /**
- * Block-level markdown for agent-authored WeldChat messages.
+ * Block-level markdown for WeldChat messages.
  *
- * Agents answer in markdown: paragraphs, `-` / `1.` lists (nested too), `#`
- * headings, fenced code, quotes and `|` tables. People write plain text in the composer, so
- * only agent messages go through this; `renderMessageContent` keeps rendering
- * everything *inside* a block (mention chips, record chips, links, **bold**,
- * `code`), so an agent message reads exactly like any other one, with lists.
+ * Messages are written in markdown: paragraphs, `-` / `1.` lists (nested too),
+ * `#` headings, fenced code, quotes and `|` tables. Agents answer that way, and
+ * people type or paste it (or post it through the MCP server).
+ * `renderMessageContent` keeps rendering everything *inside* a block (mention
+ * chips, record chips, links, **bold**, `code`).
  *
  * Output is built from React elements and strings only (never HTML), so message
  * text cannot inject markup. A message that is a single plain paragraph is
@@ -285,7 +285,8 @@ function parseBlocks(lines: string[], depth: number): MessageBlock[] {
       continue;
     }
     if (blank) flush();
-    else paragraph.push(line.trim());
+    // Leading whitespace stays (pasted traces, aligned text); the paragraph keeps it with pre-wrap.
+    else paragraph.push(line.trimEnd());
     i++;
   }
   flush();
@@ -317,7 +318,7 @@ function renderInline(text: string, ctx: RenderContext): ReactNode {
 
 function renderListItem(blocks: MessageBlock[], ctx: RenderContext, key: string): ReactNode {
   return (
-    <li key={key} className="[&>*+*]:mt-0.5">
+    <li key={key} className="[&>*+*]:mt-1">
       {blocks.map((block, i) =>
         block.kind === 'paragraph' ? (
           <div key={`${key}.${i}`} className="whitespace-pre-wrap">
@@ -330,6 +331,13 @@ function renderListItem(blocks: MessageBlock[], ctx: RenderContext, key: string)
     </li>
   );
 }
+
+/** `#` reads clearly bigger than the text, `##` a step down, `###` bold at text size. */
+const HEADING_SIZE: Record<1 | 2 | 3, string> = {
+  1: 'text-xl',
+  2: 'text-lg',
+  3: '',
+};
 
 const ALIGN_CLASS: Record<'left' | 'center' | 'right', string> = {
   left: 'text-left',
@@ -383,31 +391,34 @@ function renderBlock(block: MessageBlock, ctx: RenderContext, key: string): Reac
       );
     case 'heading':
       return (
-        <p key={key} className={cn('font-semibold', block.level === 1 && 'text-base')}>
+        <p key={key} className={cn('font-bold leading-snug', HEADING_SIZE[block.level])}>
           {renderInline(block.text, ctx)}
         </p>
       );
     case 'list': {
       const items = block.items.map((item, i) => renderListItem(item, ctx, `${key}.${i}`));
       return block.ordered ? (
-        <ol key={key} start={block.start} className="list-decimal space-y-0.5 pl-5 marker:text-muted-foreground">
+        <ol key={key} start={block.start} className="list-decimal space-y-1 pl-5 marker:text-muted-foreground">
           {items}
         </ol>
       ) : (
-        <ul key={key} className="list-disc space-y-0.5 pl-5 marker:text-muted-foreground">
+        <ul key={key} className="list-disc space-y-1 pl-4 marker:text-muted-foreground [&_ul]:list-[circle]">
           {items}
         </ul>
       );
     }
     case 'code':
       return (
-        <pre key={key} className="overflow-x-auto whitespace-pre rounded-md bg-muted px-3 py-2 font-mono text-[13px]">
+        <pre key={key} className="overflow-x-auto whitespace-pre rounded-md border border-border/70 bg-muted px-3 py-2 font-mono text-[0.9em]">
           {block.text}
         </pre>
       );
     case 'quote':
       return (
-        <blockquote key={key} className="space-y-1.5 border-l-2 border-muted-foreground/30 pl-3 text-muted-foreground">
+        <blockquote
+          key={key}
+          className="relative pl-3 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-full before:bg-muted-foreground/35 [&>*+*]:mt-3"
+        >
           {block.blocks.map((inner, i) => renderBlock(inner, ctx, `${key}.${i}`))}
         </blockquote>
       );
@@ -431,5 +442,6 @@ export function renderMessageBlocks(
   if (!hasBlockMarkup(blocks)) return renderMessageContent(text, members, files);
 
   const ctx: RenderContext = { members, files };
-  return <div className="space-y-1.5">{blocks.map((block, i) => renderBlock(block, ctx, `b${i}`))}</div>;
+  // A blank line's worth between blocks; a list hugs the sentence that introduces it.
+  return <div className="[&>*+*]:mt-4 [&>p+ol]:mt-1 [&>p+ul]:mt-1">{blocks.map((block, i) => renderBlock(block, ctx, `b${i}`))}</div>;
 }

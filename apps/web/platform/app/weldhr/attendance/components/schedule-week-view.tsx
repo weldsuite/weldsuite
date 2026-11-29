@@ -286,7 +286,7 @@ export function ScheduleWeekView({
                     className="sticky left-0 z-10 flex min-w-0 items-center gap-2.5 border-b border-r border-border bg-background px-4"
                     style={{ height: ROW_HEIGHT }}
                   >
-                    <EmployeeAvatar name={employee.name} src={employee.avatarUrl} className="h-7 w-7 shrink-0" />
+                    <EmployeeAvatar name={employee.name} src={employee.avatarUrl} userId={employee.userId} className="h-7 w-7 shrink-0" />
                     <div className="min-w-0">
                       <Link
                         to="/weldhr/employees/$employeeId"

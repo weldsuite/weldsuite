@@ -13,6 +13,7 @@ let pendingMembers: Array<{ email: string }> = [];
 let available: Array<{ userId: string; name: string; email: string }> = [];
 let profile: { name: string; email: string; picture: string | null } | undefined = { name: 'Ann Archer', email: 'ann@example.com', picture: null };
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@/components/object-panel', () => import('@/components/objects/_shared/object-panel-test-mock'));
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => permissions.has(permission) }),

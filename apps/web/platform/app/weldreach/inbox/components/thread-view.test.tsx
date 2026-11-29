@@ -14,6 +14,7 @@ const reach = vi.hoisted(() => ({
   reply: vi.fn(),
   addToCrm: vi.fn(),
 }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({ reach }) }));
 vi.mock('@/hooks/use-user-idle', () => ({ useIdleAwareRefetchInterval: () => false }));
 vi.mock('@/lib/router', () => ({

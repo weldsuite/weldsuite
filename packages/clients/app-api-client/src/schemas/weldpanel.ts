@@ -1,5 +1,5 @@
 /**
- * WeldPanel — the contract between panel-api and the platform. Zod v3.
+ * WeldPanel — the contract between the Rust `panel` module and the platform. Zod v3.
  *
  * Phase 1 (weldsuite-documentation/plans/weldpanel.md): projects, their token and settings, and
  * the install check. Reports, recordings and people build on the same module.
@@ -105,7 +105,7 @@ export interface PanelProjectDto {
 export interface PanelInstallInfo {
   projectId: string;
   token: string;
-  /** Collector origin for this environment, e.g. `https://pnl.weldsuite.org`. */
+  /** Collector origin for this install (`PANEL_COLLECTOR_URL`), e.g. `https://app.weldsuite.eu`. */
   collectorUrl: string;
   /**
    * Ready to paste before `</head>`: a one-line stub that queues calls made

@@ -250,6 +250,29 @@ config:
     # missing one); without it, change an existing stream by hand:
     # nats stream edit PANEL_EVENTS --max-age 7d.
     eventsMaxAgeDays: 7
+    # Visitor geo (country, region, city) for events that come without a
+    # proxy's geo headers (X-WeldPanel-Country/-Region/-City, Vercel's
+    # x-vercel-ip-*): the server looks the client address up in a MaxMind DB
+    # file and never stores the address (ADR PANEL-006). The image ships
+    # DB-IP's IP to City Lite (CC BY 4.0, https://db-ip.com), the release of
+    # the month the image was built, so each release brings the data of its
+    # month; WeldPanel shows the attribution DB-IP asks for. Read only while
+    # analytics is on (bucket above), into each server pod's memory: about
+    # 125 MB.
+    geoip:
+      enabled: true
+      # Another file in the City layout: a newer DB-IP City Lite
+      # (https://db-ip.com/db/download/ip-to-city-lite, gunzipped), or
+      # MaxMind's GeoLite2 or GeoIP2 City under your own MaxMind licence
+      # (show its attribution yourself). Its path inside `volume`, which is
+      # mounted at /srv/geoip-local, e.g. /srv/geoip-local/dbip-city-lite.mmdb.
+      # Empty: the image's file.
+      file: ""
+      # The volume holding `file`: any pod volume source, mounted read-only,
+      # e.g. a PersistentVolumeClaim a CronJob refreshes monthly:
+      #   persistentVolumeClaim: { claimName: weldsuite-geoip }
+      # The server reads the file at start: restart it after an update.
+      volume: {}
     # Collection on a customer's own host name (ADR PANEL-014): a project adds
     # stats.example.com, the customer points its CNAME at collectorHost, and
     # once it resolves the server (and the panel-schedule job's sweep, every
@@ -512,6 +535,8 @@ config:
 #   MTA_SUBMISSION_PASSWORD_<POOL>  one per mta.pools entry (…_SYSTEM, …_CUSTOMER): the pool's
 #                                submission password, its username the pool's name. Hex, it goes
 #                                into an smtp:// URL (`openssl rand -hex 32`; with mta.enabled)
+#   MTA_SPAMHAUS_DQS_KEY         optional (with mta.enabled): a Spamhaus Data Query Service key; it
+#                                turns on Spamhaus and sending-domain blocklist checks (mta.blocklist)
 #   SIGN_SESSION_SECRET         WeldSign: keys signer sessions and access-code hashes (the workers' value)
 #   SIGN_PORTAL_SECRET           shared by the server and the sign portal (required with signPortal.enabled)
 #   FORMS_PORTAL_SECRET          shared by the server and the forms portal (required with formsPortal.enabled)
@@ -1233,12 +1258,14 @@ collabRooms:
     limits:
       memory: 2Gi
 
+# With WeldPanel analytics on (config.panel.bucket), the server also holds its
+# geo database, about 125 MB (config.panel.geoip).
 resources:
   requests:
     cpu: 100m
     memory: 128Mi
   limits:
-    memory: 512Mi
+    memory: 768Mi
 
 terminationGracePeriodSeconds: 30
 
@@ -1556,6 +1583,17 @@ mta:
   warmupSoftPools: []
   # A hard-bounced recipient is refused at submission for this many days.
   suppressDays: 30
+  # DNS blocklist monitoring: each node checks its own IPv4 against SpamCop,
+  # UCEPROTECT level 1, PSBL and Mailspike, and alerts the operator
+  # (weldsuite_mta_blocklist_*, monitoring-config's MtaBlocklisted). With the
+  # Secret key MTA_SPAMHAUS_DQS_KEY (Spamhaus' Data Query Service, optional)
+  # it also checks the IP against Spamhaus ZEN and the pool's sending domains
+  # and the bounce domain against Spamhaus DBL; without it the domains are not
+  # checked. Lookups use the MTA's resolver (extraEnv MTA_RESOLVER: a resolver
+  # of your own, since the lists refuse big shared ones).
+  blocklist:
+    # Time between checks (6h, 90m): empty is 6h, "off" stops the monitoring.
+    interval: ""
   # Point the server, consume and the cron jobs at the MTA: SMTP_URL (pool
   # system) and MAIL_SMTP_URL (pool customer) on the submission Service, and
   # MTA_API_URL / MTA_API_SECRET for the mail domain routes, which register

@@ -9,7 +9,7 @@ Acme Studio
 
 The scheduled deletion of Acme Studio has been cancelled. The workspace is active again.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'admin.workspace-deletion' / 'cancelled' / 'nl' > matches the text snapshot 1`] = `
@@ -21,7 +21,7 @@ Acme Studio
 
 De geplande verwijdering van Acme Studio is geannuleerd. De werkruimte is weer actief.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'admin.workspace-deletion' / 'scheduled' / 'en' > matches the text snapshot 1`] = `
@@ -37,7 +37,7 @@ Reason: Unpaid invoices
 
 If you believe this is a mistake, contact WeldSuite support before that date. After it, the workspace and all its data are removed for good.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'admin.workspace-deletion' / 'scheduled' / 'nl' > matches the text snapshot 1`] = `
@@ -53,7 +53,7 @@ Reden: Unpaid invoices
 
 Is dit een vergissing? Neem dan vóór die datum contact op met WeldSuite-support. Daarna worden de werkruimte en alle gegevens definitief verwijderd.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'ai.provider-enabled' / 'ownKey' / 'en' > matches the text snapshot 1`] = `
@@ -81,7 +81,7 @@ Open AI settings https://app.acme.example/settings/ai
 
 Or open this link: https://app.acme.example/settings/ai
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'ai.provider-enabled' / 'ownKey' / 'nl' > matches the text snapshot 1`] = `
@@ -109,7 +109,7 @@ AI-instellingen openen https://app.acme.example/settings/ai
 
 Of open deze link: https://app.acme.example/settings/ai
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'ai.provider-enabled' / 'weldsuiteAccount' / 'en' > matches the text snapshot 1`] = `
@@ -137,7 +137,7 @@ Open AI settings https://app.acme.example/settings/ai
 
 Or open this link: https://app.acme.example/settings/ai
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'ai.provider-enabled' / 'weldsuiteAccount' / 'nl' > matches the text snapshot 1`] = `
@@ -165,7 +165,7 @@ AI-instellingen openen https://app.acme.example/settings/ai
 
 Of open deze link: https://app.acme.example/settings/ai
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.password-reset' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -189,7 +189,7 @@ The link and code expire in 60 minutes.
 
 If you didn't ask for this, you can ignore this email. Your password stays the same.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.password-reset' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -213,7 +213,7 @@ De link en code verlopen over 60 minuten.
 
 Heb je hier niet om gevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft hetzelfde.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.sign-in-code' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -231,7 +231,7 @@ The code expires in 5 minutes.
 
 If you didn't try to sign in, someone may know your password. Change it as soon as you can.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.sign-in-code' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -249,7 +249,7 @@ De code verloopt over 5 minuten.
 
 Probeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.verify-email' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -273,7 +273,7 @@ The link and code expire in 60 minutes.
 
 If you didn't create a WeldSuite account, you can ignore this email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'auth.verify-email' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -297,7 +297,7 @@ De link en code verlopen over 60 minuten.
 
 Heb je geen WeldSuite-account aangemaakt? Dan kun je deze e-mail negeren.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'ended' / 'en' > matches the text snapshot 1`] = `
@@ -315,7 +315,7 @@ Choose a plan https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'ended' / 'nl' > matches the text snapshot 1`] = `
@@ -333,7 +333,7 @@ Kies een abonnement https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'failed' / 'en' > matches the text snapshot 1`] = `
@@ -359,7 +359,7 @@ Pay now https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'failed' / 'nl' > matches the text snapshot 1`] = `
@@ -385,7 +385,7 @@ Nu betalen https://app.weldsuite.eu/public/billing/pay/token
 
 Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'failedNoMethod' / 'en' > matches the text snapshot 1`] = `
@@ -411,7 +411,7 @@ Pay and add payment method https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'failedNoMethod' / 'nl' > matches the text snapshot 1`] = `
@@ -437,7 +437,7 @@ Betalen en betaalmethode toevoegen https://app.weldsuite.eu/public/billing/pay/t
 
 Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'reminder' / 'en' > matches the text snapshot 1`] = `
@@ -463,7 +463,7 @@ Pay now https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'reminder' / 'nl' > matches the text snapshot 1`] = `
@@ -489,7 +489,7 @@ Nu betalen https://app.weldsuite.eu/public/billing/pay/token
 
 Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'reminderNoMethod' / 'en' > matches the text snapshot 1`] = `
@@ -515,7 +515,7 @@ Pay and add payment method https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'reminderNoMethod' / 'nl' > matches the text snapshot 1`] = `
@@ -541,7 +541,7 @@ Betalen en betaalmethode toevoegen https://app.weldsuite.eu/public/billing/pay/t
 
 Of open deze link: https://app.weldsuite.eu/public/billing/pay/token
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'upcoming' / 'en' > matches the text snapshot 1`] = `
@@ -565,7 +565,7 @@ Add payment method https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.dunning' / 'upcoming' / 'nl' > matches the text snapshot 1`] = `
@@ -589,7 +589,7 @@ Betaalmethode toevoegen https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'charged' / 'en' > matches the text snapshot 1`] = `
@@ -617,7 +617,7 @@ Open billing https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'charged' / 'nl' > matches the text snapshot 1`] = `
@@ -645,7 +645,7 @@ Open facturering https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'outside' / 'en' > matches the text snapshot 1`] = `
@@ -673,7 +673,7 @@ Open billing https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'outside' / 'nl' > matches the text snapshot 1`] = `
@@ -701,7 +701,7 @@ Open facturering https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'reverse' / 'en' > matches the text snapshot 1`] = `
@@ -731,7 +731,7 @@ Open billing https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'billing.invoice' / 'reverse' / 'nl' > matches the text snapshot 1`] = `
@@ -761,7 +761,7 @@ Open facturering https://app.weldsuite.eu/settings/billing
 
 Of open deze link: https://app.weldsuite.eu/settings/billing
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'cancelled' / 'en' > matches the text snapshot 1`] = `
@@ -783,7 +783,7 @@ Host: Mark Visser (Acme Studio)
 
 Was this a mistake, or would you like to book again? Reply to this email to reach Mark Visser.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'cancelled' / 'nl' > matches the text snapshot 1`] = `
@@ -805,7 +805,7 @@ Organisator: Mark Visser (Acme Studio)
 
 Was dit een vergissing, of wil je opnieuw boeken? Beantwoord deze e-mail om Mark Visser te bereiken.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'confirmed' / 'en' > matches the text snapshot 1`] = `
@@ -838,7 +838,7 @@ Please have your project brief ready.
 
 Need to make a change? You can reschedule https://book.weldsuite.org/manage/abc?action=reschedule or cancel https://book.weldsuite.org/manage/abc?action=cancel this booking, or reply to this email to reach Mark Visser.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'confirmed' / 'nl' > matches the text snapshot 1`] = `
@@ -871,7 +871,7 @@ Please have your project brief ready.
 
 Iets wijzigen? Je kunt deze afspraak verplaatsen https://book.weldsuite.org/manage/abc?action=reschedule of annuleren https://book.weldsuite.org/manage/abc?action=cancel, of beantwoord deze e-mail om Mark Visser te bereiken.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'confirmedInPersonWithLogo' / 'en' > matches the text snapshot 1`] = `
@@ -893,7 +893,7 @@ Location: Keizersgracht 123, Amsterdam
 
 Need to make a change? Reply to this email to reach Acme Studio.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'confirmedInPersonWithLogo' / 'nl' > matches the text snapshot 1`] = `
@@ -915,7 +915,7 @@ Locatie: Keizersgracht 123, Amsterdam
 
 Iets wijzigen? Beantwoord deze e-mail om Acme Studio te bereiken.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'guest' / 'en' > matches the text snapshot 1`] = `
@@ -943,7 +943,7 @@ Or open this link: https://meet.weldsuite.org/r/xyz-abcd-efg
 
 Questions? Reply to this email to reach Mark Visser.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'guest' / 'nl' > matches the text snapshot 1`] = `
@@ -971,7 +971,7 @@ Of open deze link: https://meet.weldsuite.org/r/xyz-abcd-efg
 
 Vragen? Beantwoord deze e-mail om Mark Visser te bereiken.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'rescheduled' / 'en' > matches the text snapshot 1`] = `
@@ -995,7 +995,7 @@ Phone: +31 20 123 4567
 
 Need to make a change? You can reschedule https://book.weldsuite.org/manage/abc?action=reschedule or cancel https://book.weldsuite.org/manage/abc?action=cancel this booking, or reply to this email to reach Mark Visser.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'rescheduled' / 'nl' > matches the text snapshot 1`] = `
@@ -1019,7 +1019,7 @@ Telefoon: +31 20 123 4567
 
 Iets wijzigen? Je kunt deze afspraak verplaatsen https://book.weldsuite.org/manage/abc?action=reschedule of annuleren https://book.weldsuite.org/manage/abc?action=cancel, of beantwoord deze e-mail om Mark Visser te bereiken.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'allDayUpdate' / 'en' > matches the text snapshot 1`] = `
@@ -1035,7 +1035,7 @@ Where: Utrecht
 
 View in WeldCalendar https://app.weldsuite.org/weldcalendar
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'allDayUpdate' / 'nl' > matches the text snapshot 1`] = `
@@ -1051,7 +1051,7 @@ Waar: Utrecht
 
 Bekijken in WeldCalendar https://app.weldsuite.org/weldcalendar
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'cancel' / 'en' > matches the text snapshot 1`] = `
@@ -1063,7 +1063,7 @@ Quarterly planning
 
 When: Monday, October 12, 2026 at 3:00 PM – 4:30 PM GMT+2
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'cancel' / 'nl' > matches the text snapshot 1`] = `
@@ -1075,7 +1075,7 @@ Quarterly planning
 
 Wanneer: maandag 12 oktober 2026 om 15:00 – 16:30 CEST
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'invite' / 'en' > matches the text snapshot 1`] = `
@@ -1102,7 +1102,7 @@ Or open this link: https://meet.weldsuite.org/r/abc-defg-hij
 
 If you didn't expect this invitation, you can ignore this email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'invite' / 'nl' > matches the text snapshot 1`] = `
@@ -1129,7 +1129,7 @@ Of open deze link: https://meet.weldsuite.org/r/abc-defg-hij
 
 Had je deze uitnodiging niet verwacht? Dan kun je deze e-mail negeren.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'removed' / 'en' > matches the text snapshot 1`] = `
@@ -1141,7 +1141,7 @@ Quarterly planning
 
 When: Monday, October 12, 2026 at 3:00 PM – 4:30 PM GMT+2
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'removed' / 'nl' > matches the text snapshot 1`] = `
@@ -1153,7 +1153,7 @@ Quarterly planning
 
 Wanneer: maandag 12 oktober 2026 om 15:00 – 16:30 CEST
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'reschedule' / 'en' > matches the text snapshot 1`] = `
@@ -1169,7 +1169,7 @@ Join video meeting https://zoom.us/j/123456789
 
 Or open this link: https://zoom.us/j/123456789
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'reschedule' / 'nl' > matches the text snapshot 1`] = `
@@ -1185,7 +1185,7 @@ Deelnemen aan videovergadering https://zoom.us/j/123456789
 
 Of open deze link: https://zoom.us/j/123456789
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'restored' / 'en' > matches the text snapshot 1`] = `
@@ -1203,7 +1203,7 @@ View in WeldCalendar https://app.weldsuite.org/weldcalendar
 
 Or open this link: https://meet.weldsuite.org/r/abc-defg-hij
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'calendar.event' / 'restored' / 'nl' > matches the text snapshot 1`] = `
@@ -1221,7 +1221,7 @@ Bekijken in WeldCalendar https://app.weldsuite.org/weldcalendar
 
 Of open deze link: https://meet.weldsuite.org/r/abc-defg-hij
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'approved' / 'en' > matches the text snapshot 1`] = `
@@ -1248,7 +1248,7 @@ Or open this link: https://shop.acme.example/pay/ORD-10043
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'approved' / 'nl' > matches the text snapshot 1`] = `
@@ -1275,7 +1275,7 @@ Of open deze link: https://shop.acme.example/pay/ORD-10043
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'approvedMinimal' / 'en' > matches the text snapshot 1`] = `
@@ -1291,7 +1291,7 @@ Your order ORD-10043 at Acme Wholesale for EUR 1250.00 was approved.
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'approvedMinimal' / 'nl' > matches the text snapshot 1`] = `
@@ -1307,7 +1307,7 @@ Je bestelling ORD-10043 bij Acme Wholesale van EUR 1250.00 is goedgekeurd.
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'rejected' / 'en' > matches the text snapshot 1`] = `
@@ -1329,7 +1329,7 @@ This is over budget. Order the smaller set.
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'rejected' / 'nl' > matches the text snapshot 1`] = `
@@ -1351,7 +1351,7 @@ This is over budget. Order the smaller set.
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'rejectedMinimal' / 'en' > matches the text snapshot 1`] = `
@@ -1367,7 +1367,7 @@ Your order ORD-10043 at Acme Wholesale for EUR 1250.00 was rejected. It will not
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'rejectedMinimal' / 'nl' > matches the text snapshot 1`] = `
@@ -1383,7 +1383,7 @@ Je bestelling ORD-10043 bij Acme Wholesale van EUR 1250.00 is afgewezen. Hij wor
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-requested' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -1405,7 +1405,7 @@ Or open this link: https://shop.acme.example/approvals/ORD-10043
 
 You get this because you can approve orders at Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-requested' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -1427,7 +1427,7 @@ Of open deze link: https://shop.acme.example/approvals/ORD-10043
 
 Je krijgt dit omdat je bestellingen bij Acme Wholesale kunt goedkeuren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-requested' / 'minimal' / 'en' > matches the text snapshot 1`] = `
@@ -1445,7 +1445,7 @@ The total is above your company's approval threshold.
 
 You get this because you can approve orders at Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-requested' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -1463,7 +1463,7 @@ Het totaal is hoger dan de goedkeuringsgrens van je bedrijf.
 
 Je krijgt dit omdat je bestellingen bij Acme Wholesale kunt goedkeuren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'admin' / 'en' > matches the text snapshot 1`] = `
@@ -1479,7 +1479,7 @@ Jansen Bouw BV has given you access to order for it at Acme Wholesale as an admi
 
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'admin' / 'nl' > matches the text snapshot 1`] = `
@@ -1495,7 +1495,7 @@ Jansen Bouw BV heeft je toegang gegeven om namens het bedrijf te bestellen bij A
 
 Dit bericht is verstuurd namens Acme Wholesale. Verwachtte je het niet? Dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'approver' / 'en' > matches the text snapshot 1`] = `
@@ -1517,7 +1517,7 @@ Or open this link: https://shop.acme.example/
 
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'approver' / 'nl' > matches the text snapshot 1`] = `
@@ -1539,7 +1539,7 @@ Of open deze link: https://shop.acme.example/
 
 Dit bericht is verstuurd namens Acme Wholesale. Verwachtte je het niet? Dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -1561,7 +1561,7 @@ Or open this link: https://shop.acme.example/
 
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -1583,7 +1583,7 @@ Of open deze link: https://shop.acme.example/
 
 Dit bericht is verstuurd namens Acme Wholesale. Verwachtte je het niet? Dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'awaitingApproval' / 'en' > matches the text snapshot 1`] = `
@@ -1615,7 +1615,7 @@ Or open this link: https://shop.acme.example/orders/ORD-10043
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'awaitingApproval' / 'nl' > matches the text snapshot 1`] = `
@@ -1647,7 +1647,7 @@ Of open deze link: https://shop.acme.example/orders/ORD-10043
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -1681,7 +1681,7 @@ Or open this link: https://shop.acme.example/orders/ORD-10042
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -1715,7 +1715,7 @@ Of open deze link: https://shop.acme.example/orders/ORD-10042
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'minimal' / 'en' > matches the text snapshot 1`] = `
@@ -1741,7 +1741,7 @@ Total: EUR 18.14
 
 This message was sent on behalf of Acme Wholesale.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -1767,7 +1767,7 @@ Totaal: EUR 18.14
 
 Dit bericht is verstuurd namens Acme Wholesale.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'overview' / 'en' > matches the text snapshot 1`] = `
@@ -1813,7 +1813,7 @@ The numbers are attached as a CSV file.
 
 Sanne Jansen scheduled this report ("Weekly team report") in WeldDesk. To stop it, turn the schedule off under Reports.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'overview' / 'nl' > matches the text snapshot 1`] = `
@@ -1859,7 +1859,7 @@ De cijfers zitten als CSV-bestand in de bijlage.
 
 Sanne Jansen heeft dit rapport ("Weekly team report") ingepland in WeldDesk. Zet het schema uit onder Rapporten om te stoppen.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'overviewQuiet' / 'en' > matches the text snapshot 1`] = `
@@ -1895,7 +1895,7 @@ Open the report https://app.weldsuite.org/welddesk/reports
 
 This report is sent by the schedule "Daily check" in WeldDesk. To stop it, turn the schedule off under Reports.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'overviewQuiet' / 'nl' > matches the text snapshot 1`] = `
@@ -1931,7 +1931,7 @@ Het rapport openen https://app.weldsuite.org/welddesk/reports
 
 Dit rapport wordt verstuurd door het schema "Daily check" in WeldDesk. Zet het schema uit onder Rapporten om te stoppen.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'saved' / 'en' > matches the text snapshot 1`] = `
@@ -1965,7 +1965,7 @@ The numbers are attached as a CSV file.
 
 Sanne Jansen scheduled this report ("Monthly volume") in WeldDesk. To stop it, turn the schedule off under Reports.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'desk.report' / 'saved' / 'nl' > matches the text snapshot 1`] = `
@@ -1999,7 +1999,7 @@ De cijfers zitten als CSV-bestand in de bijlage.
 
 Sanne Jansen heeft dit rapport ("Monthly volume") ingepland in WeldDesk. Zet het schema uit onder Rapporten om te stoppen.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.digest' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -2031,7 +2031,7 @@ View all tasks https://app.weldsuite.org/weldflow/my-tasks
 
 You're receiving this as a member of Acme Studio. · Digest settings https://app.weldsuite.org/settings/notifications
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.digest' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2063,7 +2063,7 @@ Alle taken bekijken https://app.weldsuite.org/weldflow/my-tasks
 
 Je ontvangt deze e-mail als lid van Acme Studio. · Instellingen overzicht https://app.weldsuite.org/settings/notifications
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.portal-invitation' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -2087,7 +2087,7 @@ Or open this link: https://projects.weldsuite.org/ws_acme/projects/proj_1
 
 This invitation was sent on behalf of Acme Studio. If you didn't expect it, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.portal-invitation' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -2111,7 +2111,7 @@ Of open deze link: https://projects.weldsuite.org/ws_acme/projects/proj_1
 
 Deze uitnodiging is verstuurd namens Acme Studio. Verwachtte u hem niet? Dan kunt u deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.portal-invitation' / 'minimal' / 'en' > matches the text snapshot 1`] = `
@@ -2135,7 +2135,7 @@ Or open this link: https://projects.weldsuite.org/ws_acme/projects/proj_1
 
 This invitation was sent on behalf of Acme Studio. If you didn't expect it, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.portal-invitation' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -2159,7 +2159,7 @@ Of open deze link: https://projects.weldsuite.org/ws_acme/projects/proj_1
 
 Deze uitnodiging is verstuurd namens Acme Studio. Verwachtte u hem niet? Dan kunt u deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'amber' / 'en' > matches the text snapshot 1`] = `
@@ -2183,7 +2183,7 @@ Or open this link: https://projects.weldsuite.org/ws_acme/projects/proj_1/report
 
 You're receiving this because you follow Customer Portal Relaunch.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'amber' / 'nl' > matches the text snapshot 1`] = `
@@ -2207,7 +2207,7 @@ Of open deze link: https://projects.weldsuite.org/ws_acme/projects/proj_1/report
 
 U ontvangt deze e-mail omdat u Customer Portal Relaunch volgt.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'green' / 'en' > matches the text snapshot 1`] = `
@@ -2232,7 +2232,7 @@ Or open this link: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/
 
 You're receiving this because you follow Customer Portal Relaunch.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'green' / 'nl' > matches the text snapshot 1`] = `
@@ -2257,7 +2257,7 @@ Of open deze link: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/
 
 U ontvangt deze e-mail omdat u Customer Portal Relaunch volgt.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'redNoName' / 'en' > matches the text snapshot 1`] = `
@@ -2281,7 +2281,7 @@ Or open this link: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/
 
 You're receiving this because you follow Customer Portal Relaunch.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.status-report' / 'redNoName' / 'nl' > matches the text snapshot 1`] = `
@@ -2305,7 +2305,7 @@ Of open deze link: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/
 
 U ontvangt deze e-mail omdat u Customer Portal Relaunch volgt.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.code' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -2325,7 +2325,7 @@ The code expires in 10 minutes.
 
 If you didn't ask for this code, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.code' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2345,7 +2345,7 @@ De code verloopt over 10 minuten.
 
 Heb je deze code niet aangevraagd, dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.digest' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -2371,7 +2371,7 @@ See all responses https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=
 
 You get this daily digest from Acme Staffing because you follow this form.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.digest' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2397,7 +2397,7 @@ Bekijk alle reacties https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?t
 
 Je krijgt dit dagelijkse overzicht van Acme Staffing omdat je dit formulier volgt.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'plain' / 'en' > matches the text snapshot 1`] = `
@@ -2415,7 +2415,7 @@ Or open this link: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
 
 This link is personal. Please do not forward it.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'plain' / 'nl' > matches the text snapshot 1`] = `
@@ -2433,7 +2433,7 @@ Of open deze link: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
 
 Deze link is persoonlijk. Stuur hem liever niet door.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'reminder' / 'en' > matches the text snapshot 1`] = `
@@ -2451,7 +2451,7 @@ Or open this link: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
 
 This link is personal. Please do not forward it.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'reminder' / 'nl' > matches the text snapshot 1`] = `
@@ -2469,7 +2469,7 @@ Of open deze link: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
 
 Deze link is persoonlijk. Stuur hem liever niet door.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'withMessage' / 'en' > matches the text snapshot 1`] = `
@@ -2494,7 +2494,7 @@ The form closes on Monday, November 23, 2026.
 
 This link is personal. Please do not forward it.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'withMessage' / 'nl' > matches the text snapshot 1`] = `
@@ -2519,7 +2519,7 @@ Het formulier sluit op maandag 23 november 2026.
 
 Deze link is persoonlijk. Stuur hem liever niet door.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.quota' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -2539,7 +2539,7 @@ View plans https://app.weldsuite.org/settings/billing
 
 You get this because you are an admin of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.quota' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -2559,7 +2559,7 @@ Bekijk abonnementen https://app.weldsuite.org/settings/billing
 
 Je krijgt dit omdat je beheerder van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.quota' / 'near' / 'en' > matches the text snapshot 1`] = `
@@ -2579,7 +2579,7 @@ View plans https://app.weldsuite.org/settings/billing
 
 You get this because you are an admin of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.quota' / 'near' / 'nl' > matches the text snapshot 1`] = `
@@ -2599,7 +2599,7 @@ Bekijk abonnementen https://app.weldsuite.org/settings/billing
 
 Je krijgt dit omdat je beheerder van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.receipt' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -2623,7 +2623,7 @@ Response #42
 
 You get this copy because you verified this address on the form.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.receipt' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2647,7 +2647,7 @@ Reactie #42
 
 Je krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.response' / 'linkOnly' / 'en' > matches the text snapshot 1`] = `
@@ -2663,7 +2663,7 @@ Open the response https://app.weldsuite.org/w/org_1/weldforms/frm_2/results?tab=
 
 You get this because you follow this form. Change it in the form's notification settings.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.response' / 'linkOnly' / 'nl' > matches the text snapshot 1`] = `
@@ -2679,7 +2679,7 @@ Open de reactie https://app.weldsuite.org/w/org_1/weldforms/frm_2/results?tab=re
 
 Je krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.response' / 'withAnswers' / 'en' > matches the text snapshot 1`] = `
@@ -2697,7 +2697,7 @@ Open the response https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=
 
 You get this because you follow this form. Change it in the form's notification settings.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.response' / 'withAnswers' / 'nl' > matches the text snapshot 1`] = `
@@ -2715,7 +2715,7 @@ Open de reactie https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=re
 
 Je krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'hr.bank-changed' / 'byHr' / 'en' > matches the text snapshot 1`] = `
@@ -2733,7 +2733,7 @@ If you didn't expect this, tell HR right away, before the next pay run.
 
 For your privacy, the account number is never sent by email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'hr.bank-changed' / 'byHr' / 'nl' > matches the text snapshot 1`] = `
@@ -2751,7 +2751,7 @@ Verwachtte je dit niet? Meld het dan direct bij HR, voordat de volgende salarisr
 
 Uit privacyoverwegingen sturen we het rekeningnummer nooit per e-mail.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'hr.bank-changed' / 'byYouWhiteLabel' / 'en' > matches the text snapshot 1`] = `
@@ -2807,7 +2807,7 @@ Or open this link: https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
 
 For your privacy, pay details are never sent by email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'hr.payslip-ready' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2827,7 +2827,7 @@ Of open deze link: https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
 
 Uit privacyoverwegingen sturen we nooit loongegevens per e-mail.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'hr.payslip-ready' / 'noLinkWhiteLabel' / 'en' > matches the text snapshot 1`] = `
@@ -2895,7 +2895,7 @@ Review request https://admin.weldsuite.org/access-requests
 
 Or open this link: https://admin.weldsuite.org/access-requests
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.app-access-requested' / 'consentCountriesBoughtList' / 'nl' > matches the text snapshot 1`] = `
@@ -2931,7 +2931,7 @@ Aanvraag beoordelen https://admin.weldsuite.org/access-requests
 
 Of open deze link: https://admin.weldsuite.org/access-requests
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.app-access-requested' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -2968,7 +2968,7 @@ Review request https://admin.weldsuite.org/access-requests
 
 Or open this link: https://admin.weldsuite.org/access-requests
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.app-access-requested' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -3005,7 +3005,7 @@ Aanvraag beoordelen https://admin.weldsuite.org/access-requests
 
 Of open deze link: https://admin.weldsuite.org/access-requests
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.enterprise-inquiry' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -3038,7 +3038,7 @@ Need SSO and EU data residency.
 
 Reply to this email to answer Hank Scorpio directly.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.enterprise-inquiry' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -3071,7 +3071,7 @@ Need SSO and EU data residency.
 
 Beantwoord deze e-mail om Hank Scorpio direct te bereiken.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'coldOutreach' / 'en' > matches the text snapshot 1`] = `
@@ -3109,7 +3109,7 @@ Open in the admin console https://admin.weldsuite.org/outbound-mail
 
 Or open this link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'coldOutreach' / 'nl' > matches the text snapshot 1`] = `
@@ -3147,7 +3147,7 @@ Openen in de beheerconsole https://admin.weldsuite.org/outbound-mail
 
 Of open deze link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'phishing' / 'en' > matches the text snapshot 1`] = `
@@ -3181,7 +3181,7 @@ Open in the admin console https://admin.weldsuite.org/outbound-mail
 
 Or open this link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'phishing' / 'nl' > matches the text snapshot 1`] = `
@@ -3215,7 +3215,7 @@ Openen in de beheerconsole https://admin.weldsuite.org/outbound-mail
 
 Of open deze link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'platformBudget' / 'en' > matches the text snapshot 1`] = `
@@ -3233,7 +3233,7 @@ Open in the admin console https://admin.weldsuite.org/outbound-mail
 
 Or open this link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'internal.outbound-abuse-alert' / 'platformBudget' / 'nl' > matches the text snapshot 1`] = `
@@ -3251,7 +3251,7 @@ Openen in de beheerconsole https://admin.weldsuite.org/outbound-mail
 
 Of open deze link: https://admin.weldsuite.org/outbound-mail
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'meet.invitation' / 'instant' / 'en' > matches the text snapshot 1`] = `
@@ -3269,7 +3269,7 @@ No account needed. The link opens the meeting in your browser.
 
 If you didn't expect this invitation, you can ignore this email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'meet.invitation' / 'instant' / 'nl' > matches the text snapshot 1`] = `
@@ -3287,7 +3287,7 @@ Je hebt geen account nodig. De link opent de vergadering in je browser.
 
 Had je deze uitnodiging niet verwacht? Dan kun je deze e-mail negeren.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'meet.invitation' / 'scheduled' / 'en' > matches the text snapshot 1`] = `
@@ -3309,7 +3309,7 @@ No account needed. The link opens the meeting in your browser.
 
 If you didn't expect this invitation, you can ignore this email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'meet.invitation' / 'scheduled' / 'nl' > matches the text snapshot 1`] = `
@@ -3331,7 +3331,7 @@ Je hebt geen account nodig. De link opent de vergadering in je browser.
 
 Had je deze uitnodiging niet verwacht? Dan kun je deze e-mail negeren.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'notification' / 'mention' / 'en' > matches the text snapshot 1`] = `
@@ -3347,7 +3347,7 @@ Or open this link: https://app.weldsuite.org/weldchat
 
 You're receiving this because email notifications are on. · Notification settings https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'notification' / 'mention' / 'nl' > matches the text snapshot 1`] = `
@@ -3363,7 +3363,7 @@ Of open deze link: https://app.weldsuite.org/weldchat
 
 Je ontvangt deze e-mail omdat e-mailmeldingen aan staan. · Meldingsinstellingen https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'notification' / 'taskAssigned' / 'en' > matches the text snapshot 1`] = `
@@ -3379,7 +3379,7 @@ Or open this link: https://app.weldsuite.org/weldflow/tasks/123
 
 You're receiving this because email notifications are on. · Notification settings https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'notification' / 'taskAssigned' / 'nl' > matches the text snapshot 1`] = `
@@ -3395,7 +3395,7 @@ Of open deze link: https://app.weldsuite.org/weldflow/tasks/123
 
 Je ontvangt deze e-mail omdat e-mailmeldingen aan staan. · Meldingsinstellingen https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'change' / 'en' > matches the text snapshot 1`] = `
@@ -3423,7 +3423,7 @@ Open alert https://app.weldsuite.org/weldpanel/alerts?alert=pnal_3
 
 You get this because you are a recipient of this WeldPanel alert.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'change' / 'nl' > matches the text snapshot 1`] = `
@@ -3451,7 +3451,7 @@ Open melding https://app.weldsuite.org/weldpanel/alerts?alert=pnal_3
 
 Je krijgt dit omdat je ontvanger bent van deze WeldPanel-melding.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'fired' / 'en' > matches the text snapshot 1`] = `
@@ -3479,7 +3479,7 @@ Open alert https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
 
 You get this because you are a recipient of this WeldPanel alert.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'fired' / 'nl' > matches the text snapshot 1`] = `
@@ -3507,7 +3507,7 @@ Open melding https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
 
 Je krijgt dit omdat je ontvanger bent van deze WeldPanel-melding.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'resolved' / 'en' > matches the text snapshot 1`] = `
@@ -3535,7 +3535,7 @@ Open alert https://app.weldsuite.org/weldpanel/alerts?alert=pnal_2
 
 You get this because you are a recipient of this WeldPanel alert.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'resolved' / 'nl' > matches the text snapshot 1`] = `
@@ -3563,7 +3563,7 @@ Open melding https://app.weldsuite.org/weldpanel/alerts?alert=pnal_2
 
 Je krijgt dit omdat je ontvanger bent van deze WeldPanel-melding.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'test' / 'en' > matches the text snapshot 1`] = `
@@ -3585,7 +3585,7 @@ Open alert https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
 
 You get this because you are a recipient of this WeldPanel alert.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.alert' / 'test' / 'nl' > matches the text snapshot 1`] = `
@@ -3607,7 +3607,7 @@ Open melding https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
 
 Je krijgt dit omdat je ontvanger bent van deze WeldPanel-melding.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.export-failing' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -3625,7 +3625,7 @@ Open exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
 
 You get this because you set up this export.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.export-failing' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -3643,7 +3643,7 @@ Open exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
 
 Je krijgt dit omdat je deze export hebt ingesteld.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.export-failing' / 'noError' / 'en' > matches the text snapshot 1`] = `
@@ -3659,7 +3659,7 @@ Open exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
 
 You get this because you set up this export.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.export-failing' / 'noError' / 'nl' > matches the text snapshot 1`] = `
@@ -3675,7 +3675,7 @@ Open exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
 
 Je krijgt dit omdat je deze export hebt ingesteld.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.report-digest' / 'dashboard' / 'en' > matches the text snapshot 1`] = `
@@ -3717,7 +3717,7 @@ Open in WeldPanel https://app.weldsuite.org/weldpanel/dashboards/pnd_1
 
 You get this because you are a recipient of the scheduled report Weekly product health.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.report-digest' / 'dashboard' / 'nl' > matches the text snapshot 1`] = `
@@ -3759,7 +3759,7 @@ Open in WeldPanel https://app.weldsuite.org/weldpanel/dashboards/pnd_1
 
 Je krijgt dit omdat je ontvanger bent van de geplande rapportage Weekly product health.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.report-digest' / 'report' / 'en' > matches the text snapshot 1`] = `
@@ -3789,7 +3789,7 @@ Open in WeldPanel https://app.weldsuite.org/weldpanel?report=pnr_1
 
 You get this because you are a recipient of the scheduled report Monday traffic.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.report-digest' / 'report' / 'nl' > matches the text snapshot 1`] = `
@@ -3819,7 +3819,7 @@ Open in WeldPanel https://app.weldsuite.org/weldpanel?report=pnr_1
 
 Je krijgt dit omdat je ontvanger bent van de geplande rapportage Monday traffic.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'eventsBlocked' / 'en' > matches the text snapshot 1`] = `
@@ -3841,7 +3841,7 @@ View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'eventsBlocked' / 'nl' > matches the text snapshot 1`] = `
@@ -3863,7 +3863,7 @@ Bekijk gebruik https://app.weldsuite.org/settings/apps/weldpanel
 
 Je krijgt dit omdat je eigenaar van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -3885,7 +3885,7 @@ View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -3907,7 +3907,7 @@ Bekijk gebruik https://app.weldsuite.org/settings/apps/weldpanel
 
 Je krijgt dit omdat je eigenaar van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'near' / 'en' > matches the text snapshot 1`] = `
@@ -3929,7 +3929,7 @@ View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'near' / 'nl' > matches the text snapshot 1`] = `
@@ -3951,7 +3951,7 @@ Bekijk gebruik https://app.weldsuite.org/settings/apps/weldpanel
 
 Je krijgt dit omdat je eigenaar van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'replayBlocked' / 'en' > matches the text snapshot 1`] = `
@@ -3973,7 +3973,7 @@ View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'panel.usage' / 'replayBlocked' / 'nl' > matches the text snapshot 1`] = `
@@ -3995,7 +3995,7 @@ Bekijk gebruik https://app.weldsuite.org/settings/apps/weldpanel
 
 Je krijgt dit omdat je eigenaar van de werkruimte bent.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'finalWarning' / 'en' > matches the text snapshot 1`] = `
@@ -4021,7 +4021,7 @@ Pay invoice https://invoice.stripe.com/i/acct_1/test_abc
 
 If you have already paid, no action is needed: the status updates when the payment arrives.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'finalWarning' / 'nl' > matches the text snapshot 1`] = `
@@ -4047,7 +4047,7 @@ Factuur betalen https://invoice.stripe.com/i/acct_1/test_abc
 
 Heb je al betaald, dan hoef je niets te doen: de status wordt bijgewerkt zodra de betaling binnen is.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'pastDue' / 'en' > matches the text snapshot 1`] = `
@@ -4071,7 +4071,7 @@ Pay invoice https://invoice.stripe.com/i/acct_1/test_abc
 
 If you have already paid, no action is needed: the status updates when the payment arrives.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'pastDue' / 'nl' > matches the text snapshot 1`] = `
@@ -4095,7 +4095,7 @@ Factuur betalen https://invoice.stripe.com/i/acct_1/test_abc
 
 Heb je al betaald, dan hoef je niets te doen: de status wordt bijgewerkt zodra de betaling binnen is.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'suspendedNoInvoiceLink' / 'en' > matches the text snapshot 1`] = `
@@ -4121,7 +4121,7 @@ Open partner portal https://partner.weldsuite.org/statements
 
 If you have already paid, no action is needed: the status updates when the payment arrives.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.dunning' / 'suspendedNoInvoiceLink' / 'nl' > matches the text snapshot 1`] = `
@@ -4147,7 +4147,7 @@ Partnerportaal openen https://partner.weldsuite.org/statements
 
 Heb je al betaald, dan hoef je niets te doen: de status wordt bijgewerkt zodra de betaling binnen is.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.invitation' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4165,7 +4165,7 @@ Or open this link: https://partner.weldsuite.org
 
 This invitation was sent to ana@andes.example.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'partner.invitation' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4183,7 +4183,7 @@ Of open deze link: https://partner.weldsuite.org
 
 Deze uitnodiging is verstuurd naar ana@andes.example.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'code' / 'en' > matches the text snapshot 1`] = `
@@ -4203,7 +4203,7 @@ The code expires in 15 minutes.
 
 If you didn't try to sign in, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'code' / 'nl' > matches the text snapshot 1`] = `
@@ -4223,7 +4223,7 @@ De code verloopt over 15 minuten.
 
 Heb je niet geprobeerd in te loggen? Dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'linkAndCode' / 'en' > matches the text snapshot 1`] = `
@@ -4247,7 +4247,7 @@ The link and code expire in 15 minutes.
 
 If you didn't try to sign in, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'linkAndCode' / 'nl' > matches the text snapshot 1`] = `
@@ -4271,7 +4271,7 @@ De link en code verlopen over 15 minuten.
 
 Heb je niet geprobeerd in te loggen? Dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-approved' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4293,7 +4293,7 @@ Or open this link: https://app.weldsuite.org/weldreach
 
 Sending stays subject to the terms you accepted: business addresses only, your identity and an opt-out in every email, and opt-outs honoured for good. WeldSuite can pause sending if complaints or bounces get high.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-approved' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4315,7 +4315,7 @@ Of open deze link: https://app.weldsuite.org/weldreach
 
 Verzenden blijft onderhevig aan de voorwaarden die je hebt geaccepteerd: alleen zakelijke adressen, je identiteit en een afmeldlink in elke e-mail, en afmeldingen blijvend respecteren. WeldSuite kan het verzenden pauzeren bij veel klachten of bounces.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-approved' / 'noNameNoLimits' / 'en' > matches the text snapshot 1`] = `
@@ -4335,7 +4335,7 @@ Or open this link: https://app.weldsuite.org/weldreach
 
 Sending stays subject to the terms you accepted: business addresses only, your identity and an opt-out in every email, and opt-outs honoured for good. WeldSuite can pause sending if complaints or bounces get high.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-approved' / 'noNameNoLimits' / 'nl' > matches the text snapshot 1`] = `
@@ -4355,7 +4355,7 @@ Of open deze link: https://app.weldsuite.org/weldreach
 
 Verzenden blijft onderhevig aan de voorwaarden die je hebt geaccepteerd: alleen zakelijke adressen, je identiteit en een afmeldlink in elke e-mail, en afmeldingen blijvend respecteren. WeldSuite kan het verzenden pauzeren bij veel klachten of bounces.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-rejected' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4378,7 +4378,7 @@ If your situation changes, you can request access again from the app store. For 
 
 Open the app store https://app.weldsuite.org/appstore/weldreach
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-rejected' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4401,7 +4401,7 @@ Verandert je situatie, dan kun je in de appstore opnieuw toegang aanvragen. Vrag
 
 De appstore openen https://app.weldsuite.org/appstore/weldreach
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-rejected' / 'noNameNoLink' / 'en' > matches the text snapshot 1`] = `
@@ -4421,7 +4421,7 @@ Outreach to consumers is not supported.
 
 If your situation changes, you can request access again from the app store. For questions, contact WeldSuite support.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'reach.access-rejected' / 'noNameNoLink' / 'nl' > matches the text snapshot 1`] = `
@@ -4441,7 +4441,7 @@ Outreach to consumers is not supported.
 
 Verandert je situatie, dan kun je in de appstore opnieuw toegang aanvragen. Vragen? Neem contact op met WeldSuite-support.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.code' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4461,7 +4461,7 @@ The code expires in 10 minutes.
 
 If you didn't open a signing link just now, you can ignore this email.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.code' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4481,7 +4481,7 @@ De code verloopt over 10 minuten.
 
 Heb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'attachedForSigner' / 'en' > matches the text snapshot 1`] = `
@@ -4503,7 +4503,7 @@ Or open this link: https://sign.weldsuite.org/r/abc123
 
 Keep this email or the PDF as your copy of the signed document.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'attachedForSigner' / 'nl' > matches the text snapshot 1`] = `
@@ -4525,7 +4525,7 @@ Of open deze link: https://sign.weldsuite.org/r/abc123
 
 Bewaar deze e-mail of de pdf als jouw exemplaar van het ondertekende document.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'forSender' / 'en' > matches the text snapshot 1`] = `
@@ -4543,7 +4543,7 @@ Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
 Keep this email or the PDF as your copy of the signed document.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'forSender' / 'nl' > matches the text snapshot 1`] = `
@@ -4561,7 +4561,7 @@ Het verzoek openen https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
 Bewaar deze e-mail of de pdf als jouw exemplaar van het ondertekende document.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'linkOnly' / 'en' > matches the text snapshot 1`] = `
@@ -4583,7 +4583,7 @@ Or open this link: https://sign.weldsuite.org/r/def456
 
 Keep this email or the PDF as your copy of the signed document.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.completed' / 'linkOnly' / 'nl' > matches the text snapshot 1`] = `
@@ -4605,7 +4605,7 @@ Of open deze link: https://sign.weldsuite.org/r/def456
 
 Bewaar deze e-mail of de pdf als jouw exemplaar van het ondertekende document.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.declined' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4623,7 +4623,7 @@ The request is closed; nobody else can sign it. You can send a new request once 
 
 Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.declined' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4641,7 +4641,7 @@ Het verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een ni
 
 Het verzoek openen https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.expired' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4657,7 +4657,7 @@ Not signed by: Bob Smith
 
 Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.expired' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4673,7 +4673,7 @@ Niet getekend door: Bob Smith
 
 Het verzoek openen https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'plain' / 'en' > matches the text snapshot 1`] = `
@@ -4691,7 +4691,7 @@ Or open this link: https://sign.weldsuite.org/r/def456
 
 The link in this email is personal. Do not forward it: anyone with it can open and sign the document as you.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'plain' / 'nl' > matches the text snapshot 1`] = `
@@ -4709,7 +4709,7 @@ Of open deze link: https://sign.weldsuite.org/r/def456
 
 De link in deze e-mail is persoonlijk. Stuur hem niet door: iedereen met de link kan het document openen en als jou ondertekenen.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'reminder' / 'en' > matches the text snapshot 1`] = `
@@ -4729,7 +4729,7 @@ Sign before Monday, November 23, 2026. After that the link stops working.
 
 The link in this email is personal. Do not forward it: anyone with it can open and sign the document as you.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'reminder' / 'nl' > matches the text snapshot 1`] = `
@@ -4749,7 +4749,7 @@ Onderteken voor maandag 23 november 2026. Daarna werkt de link niet meer.
 
 De link in deze e-mail is persoonlijk. Stuur hem niet door: iedereen met de link kan het document openen en als jou ondertekenen.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'withMessage' / 'en' > matches the text snapshot 1`] = `
@@ -4774,7 +4774,7 @@ Sign before Monday, November 23, 2026. After that the link stops working.
 
 The link in this email is personal. Do not forward it: anyone with it can open and sign the document as you.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'withMessage' / 'nl' > matches the text snapshot 1`] = `
@@ -4799,7 +4799,7 @@ Onderteken voor maandag 23 november 2026. Daarna werkt de link niet meer.
 
 De link in deze e-mail is persoonlijk. Stuur hem niet door: iedereen met de link kan het document openen en als jou ondertekenen.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.voided' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4817,7 +4817,7 @@ We sent the wrong version. A corrected agreement follows today.
 
 You do not need to sign it any more, and the signing link has stopped working.
 
-Sent via WeldSuite https://weldsuite.org"
+Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.voided' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4835,7 +4835,7 @@ We sent the wrong version. A corrected agreement follows today.
 
 Je hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.
 
-Verzonden via WeldSuite https://weldsuite.org"
+Verzonden via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'task.assigned' / 'full' / 'en' > matches the text snapshot 1`] = `
@@ -4857,7 +4857,7 @@ View task https://app.weldsuite.org/weldflow/tasks/123
 
 You're receiving this because email notifications are on. · Notification settings https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'task.assigned' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -4879,7 +4879,7 @@ Taak bekijken https://app.weldsuite.org/weldflow/tasks/123
 
 Je ontvangt deze e-mail omdat e-mailmeldingen aan staan. · Meldingsinstellingen https://app.weldsuite.org/settings/notifications
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'task.assigned' / 'minimal' / 'en' > matches the text snapshot 1`] = `
@@ -4893,7 +4893,7 @@ View task https://app.weldsuite.org/weldflow/tasks/124
 
 You're receiving this because email notifications are on.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'task.assigned' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -4907,7 +4907,7 @@ Taak bekijken https://app.weldsuite.org/weldflow/tasks/124
 
 Je ontvangt deze e-mail omdat e-mailmeldingen aan staan.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'workspace.invitation' / 'default' / 'en' > matches the text snapshot 1`] = `
@@ -4925,7 +4925,7 @@ Or open this link: https://accounts.weldsuite.org/accept?ticket=abc
 
 This invitation was sent to tom@example.com. If you didn't expect it, you can ignore this email.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'workspace.invitation' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -4943,5 +4943,5 @@ Of open deze link: https://accounts.weldsuite.org/accept?ticket=abc
 
 Deze uitnodiging is verstuurd naar tom@example.com. Had je hem niet verwacht? Dan kun je deze e-mail negeren.
 
-WeldSuite https://weldsuite.org"
+WeldSuite https://www.weldsuite.eu"
 `;

@@ -21,7 +21,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
@@ -245,9 +245,7 @@ export function SummaryClient({ initialSummary }: Readonly<SummaryClientProps>) 
                       <span className="text-lg font-bold text-muted-foreground w-6">
                         {index + 1}
                       </span>
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback>{sender.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar name={sender.name} email={sender.email} className="h-8 w-8" />
                       <div className="flex-1">
                         <p className="text-sm font-medium">{sender.name}</p>
                         <p className="text-xs text-muted-foreground">{sender.email}</p>

@@ -65,7 +65,7 @@ export function RaidItems({ items }: Readonly<{ items: readonly CloseRaidItem[] 
                   </span>
                   {item.ownerId ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <PersonAvatar name={ownerName} avatar={owner?.avatar} className="size-5" />
+                      <PersonAvatar name={ownerName} avatar={owner?.avatar} userId={item.ownerId} className="size-5" />
                       {format(copy.owner, { name: ownerName })}
                     </span>
                   ) : (

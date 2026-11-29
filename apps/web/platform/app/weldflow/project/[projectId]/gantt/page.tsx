@@ -38,7 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -1280,12 +1280,12 @@ const GanttPage = () => {
                             {feature.name}
                           </p>
                           {feature.owner && (
-                            <Avatar className="h-4 w-4">
-                              <AvatarImage src={feature.owner.image} />
-                              <AvatarFallback>
-                                {feature.owner.name?.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
+                            <MemberAvatar
+                              userId={feature.owner.id || undefined}
+                              name={feature.owner.name}
+                              picture={feature.owner.image}
+                              className="h-4 w-4"
+                            />
                           )}
                         </GanttFeatureItem>
                       </Button>

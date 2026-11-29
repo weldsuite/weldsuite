@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useWeldChatCallOptional } from '@/contexts/weldchat-call-context';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Phone, PhoneOff, Video } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
@@ -39,12 +39,13 @@ export function IncomingCallToast() {
     >
       {/* The caller: closer together than the buttons are to them. */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <Avatar className="size-9 shrink-0">
-          {incomingCall.callerAvatar && <AvatarImage src={incomingCall.callerAvatar} />}
-          <AvatarFallback className="text-sm font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-            {incomingCall.callerName[0]?.toUpperCase() ?? '?'}
-          </AvatarFallback>
-        </Avatar>
+        {/* The ring carries the caller's account picture, the one MemberAvatar would look up. */}
+        <MemberAvatar
+          name={incomingCall.callerName}
+          picture={incomingCall.callerAvatar}
+          className="size-9 shrink-0"
+          fallbackClassName="text-sm font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+        />
         <div className="grid min-w-0 flex-1 gap-1">
           <p id={nameId} className="truncate text-sm leading-none font-medium">
             {incomingCall.callerName}

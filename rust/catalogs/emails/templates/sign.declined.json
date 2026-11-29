@@ -18,9 +18,9 @@
         "preview": "{{ declined_by }} declined to sign.",
         "subject": "{{ declined_by }} declined to sign \"{{ title }}\"",
         "text": {
-          "weldsuite": "{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ declined_by|collapse }} declined to sign\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nThe request is closed; nobody else can sign it. You can send a new request once you have sorted it out.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -31,9 +31,9 @@
         "preview": "{{ declined_by }} heeft geweigerd te ondertekenen.",
         "subject": "{{ declined_by }} heeft geweigerd \"{{ title }}\" te ondertekenen",
         "text": {
-          "weldsuite": "{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ declined_by|collapse }} heeft geweigerd te ondertekenen\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nHet verzoek is gesloten; niemand anders kan het nog ondertekenen. Je kunt een nieuw verzoek sturen zodra het is opgelost.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

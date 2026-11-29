@@ -186,7 +186,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     let router = if mounts("pass") {
         router.nest(
             "/weldpass",
-            weldsuite_pass::router(pass_state(), &state.permissions),
+            weldsuite_pass::router(pass_state(state.trusted_proxies), &state.permissions),
         )
     } else {
         router
@@ -1225,6 +1225,13 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
             &bundle("PANEL_VITALS_FILE", "/srv/panel/panel-vitals.global.js"),
         )
     };
+    // Visitor geo only where analytics is on (the panel bucket): elsewhere
+    // the rows are never written, and the database costs about 125 MB a pod.
+    let geoip = if conformance || state.infra.panel_files.is_none() {
+        None
+    } else {
+        panel_geoip()
+    };
     let collector = weldsuite_panel::CollectorState::new(
         state.infra.events.clone(),
         cache,
@@ -1233,7 +1240,8 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
         state.environment.clone(),
         bundles,
         state.trusted_proxies,
-    );
+    )
+    .with_geoip(geoip);
     // panel-api's public share routes (`/public/panel/share`) sit beside the collector's.
     let prefixed = weldsuite_panel::collector::router(collector.clone())
         .merge(weldsuite_panel::public_share_router(panel_state(state)));
@@ -1245,6 +1253,39 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
     Router::new()
         .nest("/public/panel", prefixed)
         .merge(weldsuite_panel::collector::root_router(collector))
+}
+
+/// The image's copy of DB-IP's IP to City Lite (CC BY 4.0), the default of
+/// `PANEL_GEOIP_FILE`.
+const PANEL_GEOIP_FILE: &str = "/srv/geoip/dbip-city-lite.mmdb";
+
+/// The collector's geo database: the MaxMind DB file `PANEL_GEOIP_FILE`
+/// names (a City layout: DB-IP's City Lite, MaxMind's GeoLite2 or GeoIP2
+/// City), the image's DB-IP file by default, none with `off`. Without one,
+/// events that come without a proxy's geo headers have no country, region
+/// or city.
+fn panel_geoip() -> Option<weldsuite_panel::GeoDatabase> {
+    let configured = std::env::var("PANEL_GEOIP_FILE")
+        .ok()
+        .map(|path| path.trim().to_owned())
+        .filter(|path| !path.is_empty());
+    if configured.as_deref() == Some("off") {
+        tracing::info!("PANEL_GEOIP_FILE is off: WeldPanel looks no visitor up");
+        return None;
+    }
+    let path = configured.as_deref().unwrap_or(PANEL_GEOIP_FILE);
+    match weldsuite_panel::GeoDatabase::open(path) {
+        Ok(database) => {
+            tracing::info!("WeldPanel visitor geo: {} ({path})", database.describe());
+            Some(database)
+        }
+        Err(error) => {
+            tracing::warn!(
+                "WeldPanel visitor geo is off: {path}: {error}. Events without a proxy's geo headers get no country, region or city"
+            );
+            None
+        }
+    }
 }
 
 /// WeldSocial (`weldsuite-social`): social-api's `/api/social-*`.
@@ -2283,13 +2324,15 @@ fn flow_tenants(state: &AppState) -> weldsuite_flow::TenantDatabases {
 
 /// WeldPass: the root keys (`WELDPASS_ROOT_KEY`, `WELDPASS_ROOT_KEY_V2`)
 /// from the environment and one HTTP client for the deploy targets, made
-/// once per process. Conformance builds take the test's keys and its
-/// `fetch` stub per request instead.
-fn pass_state() -> weldsuite_pass::PassState {
+/// once per process, and `TRUSTED_PROXIES` for the addresses in its trails.
+/// Conformance builds take the test's keys and its `fetch` stub per request
+/// instead.
+fn pass_state(trusted_proxies: usize) -> weldsuite_pass::PassState {
     static STATE: OnceLock<weldsuite_pass::PassState> = OnceLock::new();
     STATE
         .get_or_init(|| {
             let mut state = weldsuite_pass::PassState::from_env();
+            state.trusted_proxies = trusted_proxies;
             // The hosted EU install pushes no secrets to Cloudflare or Vercel
             // for now (weldsuite-documentation `plans/weldpass-eu.md`,
             // decision 3); `/config.json` lists `weldpass-sync` as
@@ -3576,5 +3619,20 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
             outbound: deployment_outbound(state),
             doh: Some(weldsuite_mail::send::reqwest_doh()),
         },
+        // `/v1/panel` (ADR PANEL-013): WeldPanel's read API, run in process
+        // where WeldPanel is served ([`panel_read_api`]).
+        panel: panel_read_api(state),
     }
+}
+
+/// WeldPanel's read API (`/internal/panel/v1/:workspaceId/*`) for the
+/// public API's `/v1/panel` and the MCP server's `weldpanel_*` tools, which
+/// run the public API in process. On Global external-api reached panel-api
+/// over a service binding; module crates don't depend on each other, so the
+/// server hands the router over here: the platform's own read handlers
+/// behind the allow-list, with WeldPanel's state and permission gate. Never
+/// on the listener. `None` where WeldPanel is not served.
+fn panel_read_api(state: &AppState) -> Option<Router> {
+    mounts("panel")
+        .then(|| weldsuite_panel::internal_v1_router(panel_state(state), &state.permissions))
 }

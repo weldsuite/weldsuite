@@ -277,8 +277,9 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
     ],
   },
   // WeldPanel (product analytics and session recordings). The analysis pages
-  // need Basin, which only Global has: the Kubernetes editions list just the
-  // projects (and their install page). Users, Recordings, Heatmaps and
+  // need the install's analytics store (`panel-analytics`, its panel bucket):
+  // without it the sidebar lists just the projects (and their install page).
+  // Users, Recordings, Heatmaps and
   // Frustration are separate pages gated on their own permissions
   // (weldsuite-documentation/plans/weldpanel.md, "Permissions").
   weldpanel: {

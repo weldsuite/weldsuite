@@ -3,8 +3,8 @@
  * opens the domain's DNS records and snippet in place): add a host name of the
  * customer's own, show the DNS records to add (with copy buttons), its
  * status, check now, remove. Off ("not available yet") where the API answers
- * 503: no provider is set up there (Cloudflare for SaaS on Global,
- * cert-manager on the Kubernetes editions, ADR PANEL-014).
+ * 503: the install hasn't turned on custom domains (cert-manager, the
+ * chart's `config.panel.customDomains`, ADR PANEL-014).
  * `panel_projects:manage` only.
  */
 

@@ -317,7 +317,9 @@ export default function MemberDetailPage() {
       <PersonDetailLayout
         header={{
           name: member.user?.name || t.projects.members.unknown,
-          avatar: member.user?.name?.slice(0, 2).toUpperCase() || '??',
+          userId: member.userId,
+          email: member.user?.email,
+          picture: member.user?.avatar,
           backUrl: `/weldflow/project/${projectId}/members`,
           backLabel: t.projects.members.backToMembers,
           primaryAction: member.user?.email ? {

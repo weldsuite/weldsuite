@@ -69,6 +69,13 @@ config:
   # are on by default.
   panel:
     bucket: "${FILES_BUCKET_PANEL:=}"
+    # Visitor geo for events that come straight to app.${DOMAIN} (or
+    # pnl.weldsuite.org) without a proxy's geo headers, which Cloudflare gave
+    # on Global: the image's DB-IP City Lite (CC BY 4.0), as of the month the
+    # build ran; every green main build brings the newest release. About
+    # 125 MB of each server pod (resources below).
+    geoip:
+      enabled: true
     # Collection on a customer's own host name (ADR PANEL-014): customers
     # point a CNAME at collect.${DOMAIN} (collect.weldsuite.eu in
     # production), and the server creates a cert-manager Certificate
@@ -470,10 +477,12 @@ autoscaling:
   maxReplicas: 6
   targetCPUUtilizationPercentage: 70
 
+# The memory request includes WeldPanel's geo database (config.panel.geoip,
+# about 125 MB once the panel bucket is set).
 resources:
   requests:
     cpu: 250m
-    memory: 256Mi
+    memory: 384Mi
   limits:
     memory: 1Gi
 

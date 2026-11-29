@@ -49,7 +49,7 @@ Visitors who have not consented are counted with an id that changes daily, so th
 
 ## How fresh the data is
 
-A badge shows **Data as of** and the time. New events show up one to two minutes after they happen, and results are kept for two minutes. Click **Refresh** for the latest numbers.
+A badge shows **Data as of** and the time. New events show up within about five minutes of happening, and results are kept for two minutes. Click **Refresh** for the latest numbers.
 
 When you pick a period longer than your plan keeps events, the badge says **Shortened to what your plan keeps**. See [Usage and billing](/weldpanel/usage-and-billing#how-long-data-is-kept).
 

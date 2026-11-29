@@ -43,12 +43,6 @@ export default function MemberDetailPage() {
   const agent = agentResult.data;
   const tickets = ticketsResult?.data || [];
 
-  // Helper function to get initials
-  const getInitials = (name: string) => {
-    const parts = name.split(' ');
-    return parts.map(part => part.charAt(0).toUpperCase()).join('').slice(0, 2);
-  };
-
   // Helper function to format response time
   const formatResponseTime = (minutes?: number) => {
     if (!minutes) return '0h';
@@ -70,7 +64,8 @@ export default function MemberDetailPage() {
     id: agent.id,
     name: agent.name,
     email: agent.email,
-    avatar: getInitials(agent.name),
+    userId: agent.userId,
+    picture: agent.avatar,
     role: (agent.role || 'agent').replace('_', ' '),
     status: getAgentStatus(agent),
     activeTickets: agent.currentActiveTickets || 0,

@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { cn } from '@/lib/utils';
 import { formatTaskNumber } from '@/lib/task-number';
 import { formatHoursDecimalAsHm } from '@/lib/format-hours';
@@ -44,7 +44,6 @@ import { Label } from '@weldsuite/ui/components/label';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { dailyLoad, loadCategory, spreadTaskLoad } from './workload-math';
-import { initials } from '@/components/record-comments/comment-parts';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
 
 // Internal types derived from API data
@@ -242,6 +241,7 @@ const TeamMemberSidebarItem = memo(({
 
   return (
     <MemberSidebarRow
+      userId={member.id}
       name={member.name ?? ''}
       image={member.image}
       subtitle={member.role}
@@ -1231,10 +1231,7 @@ export function WorkloadView({ initialData, error, projectId, leading }: Readonl
                         <ChevronRight className="h-3.5 w-3.5" />
                       )}
                     </span>
-                    <Avatar className="h-6 w-6">
-                      {member.image && <AvatarImage src={member.image} />}
-                      <AvatarFallback className="text-[10px]">{initials(member.name)}</AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar userId={member.id} name={member.name} picture={member.image} className="h-6 w-6" fallbackClassName="text-[10px]" />
                     <span className="text-sm font-medium flex-1 truncate">{member.name}</span>
                     <span className={cn(
                       "text-xs font-medium",

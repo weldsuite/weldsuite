@@ -27,13 +27,14 @@ use crate::contacts::{ContactAddress, upsert_mail_contacts};
 use crate::html::sanitize_email_html;
 use crate::outbound::clock::{iso, now_ms, timestamp};
 use crate::outbound::content_screen::ScreenAttachment;
+use crate::outbound::limits::is_shared_weldmail_domain;
 use crate::outbound::{
     CheckOutboundInput, MimeAttachment, OutboundGuard, OutboundKind, OutboundReservation, Refusal,
     SendEmailParams, SubjectInput, TransmitError, check_outbound, commit_outbound,
     release_outbound, send_email, trip_platform_breaker,
 };
 use crate::recipients::{MxLookup, validate_recipients};
-use crate::text::{looks_like_html, plain_text_body, utf16_prefix};
+use crate::text::{html_media_text, looks_like_html, plain_text_body, utf16_prefix};
 
 /// 5 MiB total: body and attachments.
 pub const MAX_EMAIL_SIZE_BYTES: usize = 5 * 1024 * 1024;
@@ -139,7 +140,11 @@ pub trait AfterSend: Send + Sync {
 }
 
 /// `SendOptions.outbound` (and the source/kind a reply or forward sets).
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "independent send policies, each opt in or out"
+)]
 pub struct SendOptions {
     pub source: Option<String>,
     pub kind: Option<OutboundKind>,
@@ -159,9 +164,31 @@ pub struct SendOptions {
     pub enforce_daily_limit: bool,
     /// `requireVerifiedDomain`: refuse an address that is not on a verified
     /// WeldMail domain of the workspace (`SENDER_DOMAIN_NOT_VERIFIED`), so
-    /// mail from `@gmail.com` never goes out failing SPF and DMARC. The
-    /// public API sets it.
+    /// mail from `@gmail.com`, or from a custom domain whose DNS is not
+    /// published yet, never goes out failing SPF, DKIM and DMARC. On by
+    /// default, so a new send path is gated until someone opts out; the free
+    /// WeldMail addresses (`<name>.weldmail.eu`) have no domain row and are
+    /// always allowed.
     pub require_verified_domain: bool,
+    /// Whether a free WeldMail address (`<name>.weldmail.eu`) may send. True
+    /// for the platform and the other in-app paths; the public API sets it
+    /// false (ADR MAIL-005: API callers on a shared address cannot send).
+    pub allow_shared_domain: bool,
+}
+
+impl Default for SendOptions {
+    fn default() -> Self {
+        Self {
+            source: None,
+            kind: None,
+            workspace_id: None,
+            extra_attachments: Vec::new(),
+            as_workspace: false,
+            enforce_daily_limit: false,
+            require_verified_domain: true,
+            allow_shared_domain: true,
+        }
+    }
 }
 
 impl SendOptions {
@@ -181,6 +208,7 @@ impl SendOptions {
             as_workspace: self.as_workspace,
             enforce_daily_limit: self.enforce_daily_limit,
             require_verified_domain: self.require_verified_domain,
+            allow_shared_domain: self.allow_shared_domain,
         }
     }
 }
@@ -293,6 +321,50 @@ async fn count_sent_since(db: &PgPool, account_id: &str, since_ms: i64) -> Resul
         .map_err(|error| SendError::Internal(error.to_string()))
 }
 
+/// Refuse a sender whose domain can't send yet (`SENDER_DOMAIN_NOT_VERIFIED`):
+/// its DKIM record must be published and checked (the MX may still be elsewhere),
+/// since DKIM, SPF and DMARC only line up once the domain's records are published,
+/// and mail sent before that lands in spam or is rejected. Free WeldMail
+/// addresses (`<name>.weldmail.eu`) are signed with WeldSuite's own domain and
+/// have no `mail_domains` row, so they pass.
+///
+/// # Errors
+///
+/// [`SendError::Mail`] `SENDER_DOMAIN_NOT_VERIFIED`, or [`SendError::Internal`]
+/// when the domains can't be read.
+pub async fn ensure_sender_domain_verified(db: &PgPool, email: &str) -> Result<(), SendError> {
+    ensure_sender_domain_ready(db, email, true).await
+}
+
+/// [`ensure_sender_domain_verified`] with the free-address exemption chosen by
+/// the caller (`allow_shared_domain`: false refuses a shared WeldMail address).
+///
+/// # Errors
+///
+/// As [`ensure_sender_domain_verified`].
+pub async fn ensure_sender_domain_ready(
+    db: &PgPool,
+    email: &str,
+    allow_shared_domain: bool,
+) -> Result<(), SendError> {
+    let domain = crate::accounts::email_domain(email);
+    if allow_shared_domain && is_shared_weldmail_domain(&domain) {
+        return Ok(());
+    }
+    let verified = crate::accounts::is_sender_domain_verified(db, email)
+        .await
+        .map_err(|error| SendError::Internal(error.to_string()))?;
+    if verified {
+        return Ok(());
+    }
+    Err(SendError::mail(
+        "SENDER_DOMAIN_NOT_VERIFIED",
+        format!(
+            "{email} can't send mail yet: its domain ({domain}) has no verified DKIM record. Publish it and verify it in Settings › Apps › WeldMail › Domains, then try again."
+        ),
+    ))
+}
+
 /// `assertSendPolicy(db, store, account, opts)`: the opt-in policies, after
 /// the idempotency short-circuit so a replay of a send that went out never
 /// fails on the limit.
@@ -301,18 +373,8 @@ async fn assert_send_policy(
     account: &Account,
     opts: &SendOptions,
 ) -> Result<(), SendError> {
-    if opts.require_verified_domain
-        && !crate::accounts::is_sender_domain_verified(db, &account.email)
-            .await
-            .map_err(|error| SendError::Internal(error.to_string()))?
-    {
-        return Err(SendError::mail(
-            "SENDER_DOMAIN_NOT_VERIFIED",
-            format!(
-                "This account's address ({}) is not on a verified WeldMail domain, so it can't send through the API.",
-                account.email
-            ),
-        ));
+    if opts.require_verified_domain {
+        ensure_sender_domain_ready(db, &account.email, opts.allow_shared_domain).await?;
     }
     if opts.enforce_daily_limit {
         let limit = account.daily_send_limit.unwrap_or(500);
@@ -379,10 +441,15 @@ pub fn prepare_body(data: &SendInput) -> (Option<String>, Option<String>) {
             .map(str::to_owned)
     });
     let html = Some(sanitize_email_html(raw_html.as_deref())).filter(|h| !h.is_empty());
-    (
-        html,
-        plain_text_body(data.body.as_deref(), data.html_body.as_deref()),
-    )
+    // A body with no text (a banner, a linked logo) still gets a text part,
+    // made of its images' alt texts and its links; with nothing at all to say
+    // the message keeps its single HTML part.
+    let text = plain_text_body(data.body.as_deref(), data.html_body.as_deref()).or_else(|| {
+        html.as_deref()
+            .map(html_media_text)
+            .filter(|text| !text.is_empty())
+    });
+    (html, text)
 }
 
 /// `outboundKindOf(db, accountId, data)`.
@@ -1380,6 +1447,36 @@ mod tests {
         });
         assert_eq!(html.as_deref(), Some("<p>Hi <b>there</b></p>"));
         assert_eq!(text.as_deref(), Some("Hi there"));
+    }
+
+    #[test]
+    fn an_image_only_body_gets_a_text_part_from_alt_texts_and_links() {
+        let (html, text) = prepare_body(&SendInput {
+            html_body: Some(
+                "<a href=\"https://acme.test/sale?a=1&amp;b=2\"><img src=\"https://acme.test/b.png\" alt=\"Summer sale: 20% off\"></a>"
+                    .to_owned(),
+            ),
+            ..SendInput::default()
+        });
+        assert!(html.is_some());
+        assert_eq!(
+            text.as_deref(),
+            Some("https://acme.test/sale?a=1&b=2\nSummer sale: 20% off")
+        );
+
+        // Nothing to say at all: no text part, as before.
+        let (_, text) = prepare_body(&SendInput {
+            html_body: Some("<img src=\"https://acme.test/b.png\">".to_owned()),
+            ..SendInput::default()
+        });
+        assert_eq!(text, None);
+
+        // A body with text of its own keeps it.
+        let (_, text) = prepare_body(&SendInput {
+            html_body: Some("<p>Hello</p><img alt=\"Logo\" src=\"x\">".to_owned()),
+            ..SendInput::default()
+        });
+        assert_eq!(text.as_deref(), Some("Hello"));
     }
 
     fn response(delivered: &[(&str, &str)]) -> crate::outbound::SendEmailResponse {

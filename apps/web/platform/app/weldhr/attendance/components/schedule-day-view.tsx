@@ -170,7 +170,7 @@ export function ScheduleDayView({
                 className="sticky z-20 flex min-w-0 items-center gap-2 border-b border-r border-border bg-background px-3 last:border-r-0"
                 style={{ gridRow: headerRows, gridColumn: index + 3, top: employeeHeaderTop, height: EMPLOYEE_ROW_HEIGHT }}
               >
-                <EmployeeAvatar name={employee.name} src={employee.avatarUrl} className="h-7 w-7 shrink-0" />
+                <EmployeeAvatar name={employee.name} src={employee.avatarUrl} userId={employee.userId} className="h-7 w-7 shrink-0" />
                 <div className="min-w-0">
                   <Link
                     to="/weldhr/employees/$employeeId"

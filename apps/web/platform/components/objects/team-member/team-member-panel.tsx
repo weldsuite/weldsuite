@@ -35,7 +35,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import { EntityDetailView } from '@weldsuite/ui/components/entity-detail-view';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { DrawerFieldSettings } from '@weldsuite/ui/components/drawer-field-settings';
 import { StatusDot } from '@weldsuite/ui/components/status-dot';
 import {
@@ -86,7 +86,7 @@ function displayNameOf(p: MemberProfile | undefined, fallback: string): string {
   return p.name || p.email || fallback;
 }
 
-function MemberAvatar({ profile }: Readonly<{ profile?: MemberProfile }>) {
+function MemberHeaderAvatar({ profile }: Readonly<{ profile?: MemberProfile }>) {
   const t = useTranslations();
   const { getStatus } = usePresence();
 
@@ -99,16 +99,15 @@ function MemberAvatar({ profile }: Readonly<{ profile?: MemberProfile }>) {
   // wrapper taller than the avatar, which stretched the whole header row.
   return (
     <div className="relative flex">
-      {/* 22×22 rounded square, muted initial fallback. No border, so the
+      {/* 22×22 rounded square, muted initials fallback. No border, so the
           picture itself is the full 22px. */}
-      <Avatar className="size-[22px]">
-        {profile.picture && (
-          <AvatarImage src={profile.picture} alt={name} className="object-cover" />
-        )}
-        <AvatarFallback className="bg-muted text-[10px] font-medium">
-          {(name.trim()[0] ?? '#').toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={profile.userId}
+        name={name}
+        picture={profile.picture}
+        className="size-[22px]"
+        fallbackClassName="bg-muted text-[10px] font-medium"
+      />
       <span className="absolute -bottom-0.5 -right-0.5">
         <StatusDot status={presence?.status ?? 'offline'} size="sm" showTooltip />
       </span>
@@ -319,7 +318,7 @@ export function TeamMemberPanel(props: Readonly<ObjectPanelComponentProps>) {
   return (
     <EntityDetailView
       {...shell.entityDetailViewProps}
-      avatar={<MemberAvatar profile={profile} />}
+      avatar={<MemberHeaderAvatar profile={profile} />}
       title={<MemberTitle profile={profile} />}
       actions={<MemberActions profile={profile} />}
       tabs={

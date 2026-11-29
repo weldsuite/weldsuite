@@ -15,6 +15,7 @@ import {
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Command,
   CommandEmpty,
@@ -807,12 +808,13 @@ function AssigneesButtonContent({ selected }: Readonly<{ selected: AssigneeOptio
     const a = selected[0];
     return (
       <>
-        <Avatar className="size-[18px]">
-          {a.avatar && <AvatarImage src={a.avatar} alt={a.name} />}
-          <AvatarFallback className="text-[10px] font-medium bg-blue-200/60 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300">
-            {a.name.charAt(0).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <MemberAvatar
+          userId={a.id}
+          name={a.name}
+          picture={a.avatar}
+          className="size-[18px]"
+          fallbackClassName="text-[10px] font-medium bg-blue-200/60 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300"
+        />
         <span className="truncate">{a.name}</span>
       </>
     );
@@ -822,12 +824,14 @@ function AssigneesButtonContent({ selected }: Readonly<{ selected: AssigneeOptio
     <>
       <span className="flex -space-x-1">
         {shown.map((a) => (
-          <Avatar key={a.id} className="size-[18px] ring-1 ring-blue-100 dark:ring-blue-900/30">
-            {a.avatar && <AvatarImage src={a.avatar} alt={a.name} />}
-            <AvatarFallback className="text-[10px] font-medium bg-blue-200/60 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300">
-              {a.name.charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            key={a.id}
+            userId={a.id}
+            name={a.name}
+            picture={a.avatar}
+            className="size-[18px] ring-1 ring-blue-100 dark:ring-blue-900/30"
+            fallbackClassName="text-[10px] font-medium bg-blue-200/60 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300"
+          />
         ))}
       </span>
       <span>{tCrm.taskDialog.assigneeCount.replace('{count}', String(selected.length))}</span>
@@ -883,12 +887,13 @@ function AssigneesPopover({
                   if (departed && !isSelected) return null;
                   return (
                     <CommandItem key={id} value={`${name} ${id}`} onSelect={() => onChange(toggleValue(assigneeList, id))}>
-                      <Avatar className="size-5">
-                        {avatar && <AvatarImage src={avatar} alt={name} />}
-                        <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                          {name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={id}
+                        name={name}
+                        picture={avatar}
+                        className="size-5"
+                        fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                      />
                       <span className="truncate">{name}</span>
                       <PickerCheck selected={isSelected} />
                     </CommandItem>

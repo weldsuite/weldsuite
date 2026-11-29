@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { formatDistanceToNow, type Locale } from 'date-fns';
 import { nl } from 'date-fns/locale';
+import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
 import { Loader2, MailX, RefreshCw } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
@@ -103,11 +103,12 @@ function SenderCell({ sub, lastReceived }: Readonly<{ sub: MailSubscription; las
   const sender = senderLabel(sub);
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar className="size-8 shrink-0">
-        <AvatarFallback className="bg-muted text-xs font-semibold uppercase text-muted-foreground">
-          {sender.charAt(0)}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        name={sender}
+        email={sub.senderEmail}
+        className="size-8 shrink-0"
+        fallbackClassName="bg-muted text-xs font-semibold uppercase text-muted-foreground"
+      />
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{sender}</p>
         {sub.senderName && <p className="truncate text-xs text-muted-foreground">{sub.senderEmail}</p>}

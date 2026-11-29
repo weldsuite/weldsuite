@@ -1,17 +1,12 @@
 import type { BoardPeer } from '@weldsuite/board-engine';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { CollabPeerAvatar } from '@/components/collab-peer-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
 import type { BoardController } from '../editor/model/board-controller';
 
 const MAX_SHOWN = 5;
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? [parts[0]![0], parts.at(-1)![0]] : [parts[0]?.[0]];
-  return letters.join('').toUpperCase() || '?';
-}
 
 /** The others on the board, one avatar per person; each one's menu goes to them or follows them. */
 export function PeerAvatars({ controller: c, peers }: { controller: BoardController; peers: BoardPeer[] }) {
@@ -27,12 +22,7 @@ export function PeerAvatars({ controller: c, peers }: { controller: BoardControl
         <DropdownMenu key={peer.userId}>
           <DropdownMenuTrigger asChild>
             <button type="button" aria-label={peer.name} className="rounded-[32%]">
-              <Avatar className="size-7 border-2 border-background" style={{ boxShadow: `0 0 0 2px ${peer.color}` }}>
-                {peer.picture && <AvatarImage src={peer.picture} alt="" />}
-                <AvatarFallback className="text-[10px] font-medium text-white" style={{ backgroundColor: peer.color }}>
-                  {initials(peer.name)}
-                </AvatarFallback>
-              </Avatar>
+              <CollabPeerAvatar peer={peer} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

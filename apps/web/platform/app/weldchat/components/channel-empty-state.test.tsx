@@ -16,9 +16,9 @@ vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useWorkspaceMembers: () => ({ data: { data: mocks.members } }),
 }));
 vi.mock('@/components/member-avatar', () => ({
-  MemberAvatar: ({ userId, fallback }: { userId?: string; fallback: string }) => (
+  MemberAvatar: ({ userId, name }: { userId?: string; name?: string }) => (
     <span data-testid="avatar" data-user-id={userId}>
-      {fallback}
+      {name}
     </span>
   ),
 }));
@@ -95,7 +95,8 @@ describe('ChannelEmptyState, a DM', () => {
 
     expect(screen.getByRole('heading', { name: 'Bob Baker' })).toBeTruthy();
     expect(screen.getByTestId('avatar').dataset.userId).toBe('user_bob');
-    expect(screen.getByTestId('avatar').textContent).toBe('B');
+    // MemberAvatar makes the initials from the name, as everywhere else.
+    expect(screen.getByTestId('avatar').textContent).toBe('Bob Baker');
     expect(intro()).toBe(`Ann Archer ${ces.dmStarted} ${ces.channelCreatedOn} November 21, 2026.`);
   });
 

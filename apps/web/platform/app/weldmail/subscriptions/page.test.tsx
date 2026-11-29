@@ -34,6 +34,7 @@ vi.mock('@/lib/i18n/provider', async () => {
 });
 
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('sonner', () => ({ toast: state.toast }));
 
 import SubscriptionsPage from './page';

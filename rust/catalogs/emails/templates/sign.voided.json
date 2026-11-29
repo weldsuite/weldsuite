@@ -17,9 +17,9 @@
         "preview": "{{ sender_name }} cancelled this signing request.",
         "subject": "\"{{ title }}\" was cancelled",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} cancelled this signing request\n\n{{ title|collapse }}\n\nTheir reason\n\n{{ reason|text_lines }}\n\nYou do not need to sign it any more, and the signing link has stopped working.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -30,9 +30,9 @@
         "preview": "{{ sender_name }} heeft dit ondertekenverzoek ingetrokken.",
         "subject": "\"{{ title }}\" is ingetrokken",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} heeft dit ondertekenverzoek ingetrokken\n\n{{ title|collapse }}\n\nDe reden\n\n{{ reason|text_lines }}\n\nJe hoeft het niet meer te ondertekenen, en de ondertekenlink werkt niet meer.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

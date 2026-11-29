@@ -16,6 +16,7 @@ use weldsuite_mail_domain::outbound::{
     SendEmailParams, SubjectInput, TransmitError, bare_address, guarded_send,
     send_email as transmit,
 };
+use weldsuite_mail_domain::send::{SendError, ensure_sender_domain_verified};
 use weldsuite_schema::tenant::enums::MailAccountStatus;
 use weldsuite_schema::tenant::mail_accounts;
 
@@ -219,6 +220,29 @@ pub(super) async fn send_email(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>)
         .one(&orm(ctx.db))
         .await
         .map_err(|e| ActionError::database(&e))?;
+    // A mailbox on a custom domain sends only once the domain's DKIM record
+    // is verified, as in the UI and the API; the run records the refusal as a
+    // failed send.
+    if owned.is_some() {
+        match ensure_sender_domain_verified(ctx.db, &sender).await {
+            Ok(()) => {}
+            Err(SendError::Mail { message, .. }) => {
+                return Err(internal_api_failure(
+                    "Email send",
+                    422,
+                    &failure_text(&message),
+                ));
+            }
+            Err(SendError::Internal(message)) => {
+                tracing::error!(%message, "[Internal] Send email: sender domain check failed");
+                return Err(internal_api_failure(
+                    "Email send",
+                    500,
+                    &failure_text(&message),
+                ));
+            }
+        }
+    }
     let bindings = &ctx.deps.outbound;
     let guard = bindings.guard(ctx.deps.master.clone(), None);
     let mut input = CheckOutboundInput::new(

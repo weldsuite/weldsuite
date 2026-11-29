@@ -1,6 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
 import { Star, Pin, Paperclip, Flag, Clock } from 'lucide-react';
@@ -71,15 +71,14 @@ function useLabelDrop(onLabelDrop: LabelDropHandler) {
 function ItemAvatar({ item, showUnreadDot }: Readonly<{ item: ConversationItem; showUnreadDot: boolean }>) {
   return (
     <div className="relative flex-shrink-0 mt-[3px]">
-      <Avatar className="w-7 h-7">
-        {item.avatarUrl && <AvatarImage src={item.avatarUrl} alt={item.name || ''} />}
-        <AvatarFallback
-          className="text-white font-semibold text-xs"
-          style={{ backgroundColor: getAvatarColor(item.name || '') }}
-        >
-          {(item.name || '?').charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        name={item.name}
+        email={item.email}
+        picture={item.avatarUrl}
+        className="w-7 h-7"
+        fallbackClassName="text-white font-semibold text-xs"
+        fallbackStyle={{ backgroundColor: getAvatarColor(item.name || '') }}
+      />
       {showUnreadDot && (
         <div className="absolute top-1/2 -translate-y-1/2 -left-2.5 w-1.5 h-1.5 rounded-full bg-blue-600" />
       )}

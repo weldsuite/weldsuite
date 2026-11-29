@@ -1,7 +1,7 @@
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useMemo, useState, useTransition } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import { MemberDetailPanel } from '@/components/settings/member-detail-panel';
@@ -169,16 +169,16 @@ function buildEmailAccountColumns({
           <div className="flex -space-x-1.5">
             {visible.map((u) => {
               const avatar = (
-                <Avatar
+                <MemberAvatar
                   key={u.userId}
+                  userId={u.userId}
+                  name={u.name}
+                  picture={u.avatar}
                   className="h-5 w-5 ring-1 ring-background"
+                  fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
                   title={u.name}
-                >
-                  {u.avatar && <AvatarImage src={u.avatar} alt={u.name} />}
-                  <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                    {u.name.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                  alt={u.name}
+                />
               );
               return (
                 <Tooltip key={u.userId} delayDuration={150}>

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { NewTaskModal } from './new-task-modal';
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
 import {
@@ -110,11 +110,6 @@ function getStatusLabel(status: string | undefined, st: Translate) {
     default:
       return null;
   }
-}
-
-function getInitials(name: string) {
-  if (!name) return '?';
-  return name.charAt(0).toUpperCase();
 }
 
 type Translate = ReturnType<typeof useTranslations>;
@@ -224,12 +219,13 @@ function TaskItem({ task, availableLabels, onOpen, onToggle, onDelete, st }: Rea
         {/* Assignee - fixed width */}
         <div className="w-6">
           {task.assignee && (
-            <Avatar className="h-6 w-6">
-              <AvatarImage src={task.assignee.avatarUrl} />
-              <AvatarFallback className="text-[9px] bg-gray-100 dark:bg-secondary">
-                {getInitials(task.assignee.name)}
-              </AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              userId={task.assignee.id}
+              name={task.assignee.name}
+              picture={task.assignee.avatarUrl}
+              className="h-6 w-6"
+              fallbackClassName="text-[9px] bg-gray-100 dark:bg-secondary"
+            />
           )}
         </div>
 

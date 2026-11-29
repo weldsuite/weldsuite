@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Phone, Video, MessageSquare, Clock } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
@@ -63,12 +63,14 @@ export function TeamMemberPanelHeader({ profile, onClose, isSelf }: Readonly<Tea
     <div className="border-b px-6 pt-6 pb-4">
       <div className="flex items-start gap-4">
         <div className="relative shrink-0">
-          <Avatar className="h-16 w-16">
-            {profile.picture && <AvatarImage src={profile.picture} alt={profile.name ?? ''} />}
-            <AvatarFallback className="bg-muted text-xl font-medium uppercase">
-              {(profile.name ?? '?').charAt(0)}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            userId={profile.userId}
+            name={profile.name}
+            email={profile.email}
+            picture={profile.picture}
+            className="h-16 w-16"
+            fallbackClassName="bg-muted text-xl font-medium uppercase"
+          />
           <StatusDot
             status={status}
             size="lg"

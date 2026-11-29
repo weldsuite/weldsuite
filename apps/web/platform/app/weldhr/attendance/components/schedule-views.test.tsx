@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   absences: [] as HrAbsence[],
 }));
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
     <a href={to} className={className}>

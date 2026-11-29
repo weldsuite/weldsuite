@@ -27,7 +27,7 @@ A mail account is one WeldMail mailbox. Every message, thread, label, folder and
   <Property name="syncStatus" type="string">One of `idle`, `syncing`, `completed`, `error`, `paused`.</Property>
   <Property name="lastSyncAt" type="timestamp">When the mailbox last synced, or `null`.</Property>
   <Property name="dailySendLimit" type="integer">Messages the account may send per UTC day through the API. When `null`, the limit is 500.</Property>
-  <Property name="canSendViaApi" type="boolean">Whether the API will send from this account. `true` only when the account's address is on a verified WeldMail domain of the workspace.</Property>
+  <Property name="canSendViaApi" type="boolean">Whether the API will send from this account. `true` only when the account's address is on a WeldMail domain of the workspace whose DKIM record is verified. Free WeldMail addresses can't send through the API.</Property>
   <Property name="createdAt" type="timestamp">When the account was added.</Property>
   <Property name="updatedAt" type="timestamp">When the account was last updated.</Property>
 </Properties>
@@ -212,7 +212,7 @@ Credentials (OAuth tokens, passwords, provider API keys) are never returned.
     {
       "error": {
         "code": "SENDER_DOMAIN_NOT_VERIFIED",
-        "message": "This account's address (team@gmail.com) is not on a verified WeldMail domain, so it can't send through the API."
+        "message": "team@gmail.com can't send mail yet: its domain (gmail.com) has no verified DKIM record. Publish it and verify it in Settings › Apps › WeldMail › Domains, then try again."
       }
     }
     ```

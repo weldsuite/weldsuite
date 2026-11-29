@@ -360,7 +360,6 @@ export function ForwardMessageDialog({
                 picture={originalAuthorAvatar}
                 className="h-7 w-7 flex-shrink-0"
                 fallbackClassName="text-xs bg-primary/10 text-primary font-semibold"
-                fallback={(originalAuthor || '?')[0].toUpperCase()}
               />
               <div className="min-w-0 flex-1 leading-snug">
                 <div className="text-sm font-semibold text-foreground">{originalAuthor}</div>

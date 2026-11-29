@@ -19,9 +19,9 @@
         "preview": "A new payslip from {{ employer_name }} is ready to read.",
         "subject": "Your payslip from {{ employer_name }} is ready",
         "text": {
-          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "name": {
@@ -30,9 +30,9 @@
         "preview": "A new payslip from {{ employer_name }} is ready to read.",
         "subject": "Your payslip from {{ employer_name }} is ready",
         "text": {
-          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "name+url": {
@@ -41,9 +41,9 @@
         "preview": "A new payslip from {{ employer_name }} is ready to read.",
         "subject": "Your payslip from {{ employer_name }} is ready",
         "text": {
-          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi {{ recipient_name|collapse }},\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "url": {
@@ -52,9 +52,9 @@
         "preview": "A new payslip from {{ employer_name }} is ready to read.",
         "subject": "Your payslip from {{ employer_name }} is ready",
         "text": {
-          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nPayslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Payslip\n\nYour payslip is ready\n\nHi,\n\nYour payslip from {{ employer_name|collapse }} for the payment on {{ pay_date|collapse }} is ready. You can read and download it in My HR.\n\nOpen my payslip {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nFor your privacy, pay details are never sent by email.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -65,9 +65,9 @@
         "preview": "Er staat een nieuwe loonstrook van {{ employer_name }} voor je klaar.",
         "subject": "Je loonstrook van {{ employer_name }} staat klaar",
         "text": {
-          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "name": {
@@ -76,9 +76,9 @@
         "preview": "Er staat een nieuwe loonstrook van {{ employer_name }} voor je klaar.",
         "subject": "Je loonstrook van {{ employer_name }} staat klaar",
         "text": {
-          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "name+url": {
@@ -87,9 +87,9 @@
         "preview": "Er staat een nieuwe loonstrook van {{ employer_name }} voor je klaar.",
         "subject": "Je loonstrook van {{ employer_name }} staat klaar",
         "text": {
-          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi {{ recipient_name|collapse }},\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "url": {
@@ -98,9 +98,9 @@
         "preview": "Er staat een nieuwe loonstrook van {{ employer_name }} voor je klaar.",
         "subject": "Je loonstrook van {{ employer_name }} staat klaar",
         "text": {
-          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nLoonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Loonstrook\n\nJe loonstrook staat klaar\n\nHoi,\n\nJe loonstrook van {{ employer_name|collapse }} voor de betaling van {{ pay_date|collapse }} staat klaar. Je kunt hem lezen en downloaden in Mijn HR.\n\nMijn loonstrook openen {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nUit privacyoverwegingen sturen we nooit loongegevens per e-mail.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

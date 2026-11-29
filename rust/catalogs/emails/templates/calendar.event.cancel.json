@@ -24,9 +24,9 @@
         "preview": "{{ organizer_name }} cancelled {{ title }}",
         "subject": "Cancelled: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where": {
@@ -35,9 +35,9 @@
         "preview": "{{ organizer_name }} cancelled {{ title }}",
         "subject": "Cancelled: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} cancelled an event.\n\n{{ title|collapse }}\n\nWhen: {{ when|collapse }}\n\nWhere: {{ where|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -48,9 +48,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} geannuleerd",
         "subject": "Geannuleerd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "where": {
@@ -59,9 +59,9 @@
         "preview": "{{ organizer_name }} heeft {{ title }} geannuleerd",
         "subject": "Geannuleerd: {{ title }}",
         "text": {
-          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ organizer_name|collapse }} heeft een afspraak geannuleerd.\n\n{{ title|collapse }}\n\nWanneer: {{ when|collapse }}\n\nWaar: {{ where|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

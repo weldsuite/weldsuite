@@ -335,6 +335,11 @@ jobs:
           fi
           echo "Cargo profile: $profile"
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
+      # The image's geo database (rust/Dockerfile's geoip stage) is fetched
+      # again once a day, which picks up DB-IP's monthly release.
+      - name: Date the geo database
+        id: geoip
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       # Its post step, which removes the builder and its gigabytes of layers,
       # took two to three minutes; the runner is thrown away anyway.
       - uses: docker/setup-buildx-action@v3
@@ -347,7 +352,9 @@ jobs:
           file: rust/Dockerfile
           load: true
           tags: weldsuite:dev
-          build-args: CARGO_PROFILE=${{ steps.profile.outputs.profile }}
+          build-args: |
+            CARGO_PROFILE=${{ steps.profile.outputs.profile }}
+            GEOIP_DATE=${{ steps.geoip.outputs.date }}
           cache-from: type=gha,scope=rust-image
           cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=rust-image' || '' }}
       - name: Build the sign portal's image

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
-import { initials } from '@/components/record-comments/comment-parts';
+import { MemberAvatar } from '@/components/member-avatar';
 
 export interface MemberSidebarRowProps {
+  /** The member's user id, for their live picture. */
+  userId?: string | null;
   name: string;
   image?: string | null;
   /** The line under the name: the role on the timeline, the skills on capacity. */
@@ -25,6 +26,7 @@ export interface MemberSidebarRowProps {
  * chevron, avatar, name and figures. Clicking the row opens what the member carries.
  */
 export function MemberSidebarRow({
+  userId,
   name,
   image,
   subtitle,
@@ -48,11 +50,7 @@ export function MemberSidebarRow({
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground transition-colors hover:bg-black/5 dark:hover:bg-white/5">
           {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
         </span>
-        <Avatar className="-ml-1 h-[30px] w-[30px]">
-          {image ? <AvatarImage src={image} /> : null}
-          {/* The initials of the first two words, as the other avatars show them ("Ann Lee" → "AL"). */}
-          <AvatarFallback className="text-xs">{initials(name)}</AvatarFallback>
-        </Avatar>
+        <MemberAvatar userId={userId} name={name} picture={image} className="-ml-1 h-[30px] w-[30px]" fallbackClassName="text-xs" />
         <span className="-ml-1 block min-w-0 flex-1 -space-y-px">
           <span className="block truncate text-sm font-medium">{name}</span>
           {subtitle ? <span className="block truncate text-xs text-muted-foreground">{subtitle}</span> : null}

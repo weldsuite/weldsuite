@@ -6,6 +6,7 @@ import { I18nProvider } from '@weldsuite/i18n/provider';
 import type { Task } from '@/hooks/use-crm-tasks';
 import { TaskDialog } from './task-dialog';
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/hooks/use-file-upload', () => ({
   useFileUpload: () => ({ uploadFile: vi.fn(), isUploading: false, progress: 0, currentFileName: '' }),
 }));

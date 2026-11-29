@@ -81,8 +81,8 @@ function ProjectView({ projectId }: Readonly<{ projectId: string }>) {
   }
 
   const showDanger = canManage || canDelete;
-  // Secret keys feed server-side ingest (`/v1/track`, `/v1/import`), which comes with the analytics
-  // store: the Kubernetes editions serve neither (`panel-analytics`).
+  // Secret keys feed server-side ingest (`/v1/track`, `/v1/import`), which only counts where the
+  // install has its analytics store (`panel-analytics`): without it nothing reads what they send.
   const showKeys = canManage && isFeatureAvailable('panel-analytics');
   // A tab can disappear (permissions load after the first render); fall back rather than show nothing.
   const activeTab: TabId = (tab === 'danger' && !showDanger) || (tab === 'keys' && !showKeys) ? 'install' : tab;

@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -226,12 +226,14 @@ function MembersTab({ channelId, onDone }: Readonly<{ channelId: string; onDone:
                     onSelect={() => toggle(m.userId)}
                     className="flex items-center gap-2.5 py-2.5"
                   >
-                    <Avatar className="h-7 w-7 shrink-0">
-                      {m.picture && <AvatarImage src={m.picture} />}
-                      <AvatarFallback className="text-[9px]">
-                        {(m.name || m.email || '?')[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={m.userId}
+                      name={m.name}
+                      email={m.email}
+                      picture={m.picture}
+                      className="h-7 w-7 shrink-0"
+                      fallbackClassName="text-[9px]"
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium truncate">{m.name || m.email}</div>
                       {m.name && m.email && (

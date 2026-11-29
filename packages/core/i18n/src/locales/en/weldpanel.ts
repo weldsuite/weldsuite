@@ -121,10 +121,10 @@ export const weldpanel = {
     search: 'Search projects',
     noMatchTitle: 'No projects match',
     noMatchDescription: 'Try another search or filter.',
-    // Where the deployment has no analytics store (the `panel-analytics` edition feature).
-    editionNoticeTitle: 'Collection only on this edition',
+    // Where the install has no analytics store (the `panel-analytics` feature: no panel bucket).
+    editionNoticeTitle: 'Analytics not set up on this server',
     editionNotice:
-      "WeldPanel collects page views and events from your sites and apps here. The analytics views (traffic, funnels, retention, recordings and heatmaps) and server-side tracking aren't available on this edition yet.",
+      "You can create projects and install the snippet, but this server has no analytics store yet, so the analytics views (traffic, funnels, retention, recordings and heatmaps) and server-side tracking aren't available. Your administrator turns them on by giving WeldPanel a storage bucket.",
   },
 
   project: {

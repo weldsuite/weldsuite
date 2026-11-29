@@ -15,7 +15,7 @@ import type {
   DriveShareRole,
 } from '@weldsuite/core-api-client/schemas/drive-shares';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useDriveItemSharing } from '@/hooks/queries/use-drive-queries';
@@ -36,32 +36,20 @@ export const GENERAL_ACCESS_ICON: Record<DriveGeneralAccess, typeof Lock> = {
   restricted: Lock,
 };
 
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .substring(0, 2)
-    .toUpperCase();
-}
-
 export function personLabel(person: Pick<DriveSharePerson, 'name' | 'email' | 'userId'>): string {
   return person.name || person.email || person.userId;
 }
 
 export function PersonAvatar({ person, className }: Readonly<{ person: Pick<DriveSharePerson, 'picture' | 'name' | 'email' | 'userId'>; className?: string }>) {
-  const name = personLabel(person);
-  if (person.picture) {
-    return (
-      <Avatar className={cn('size-[22px] shrink-0', className)}>
-        <AvatarImage src={person.picture} alt="" />
-      </Avatar>
-    );
-  }
   return (
-    <Avatar className={cn('size-[22px] shrink-0', className)}>
-      <AvatarFallback className="bg-muted text-muted-foreground text-[10px] font-semibold">{initials(name)}</AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={person.userId}
+      name={personLabel(person)}
+      email={person.email}
+      picture={person.picture}
+      className={cn('size-[22px] shrink-0', className)}
+      fallbackClassName="bg-muted text-muted-foreground text-[10px] font-semibold"
+    />
   );
 }
 

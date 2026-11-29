@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { MoreVertical, RefreshCw, X } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import {
@@ -105,11 +105,12 @@ export function PendingInvitationsSection({
                 <TableRow key={member.id} className="group h-10 hover:bg-muted/50">
                   <TableCell className="py-2">
                     <div className="flex items-center gap-2">
-                      <Avatar className="h-[22px] w-[22px]">
-                        <AvatarFallback className="text-[11px] font-mono leading-none">
-                          {(member.name?.[0] || email?.[0] || '?').toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        name={member.name}
+                        email={email}
+                        className="h-[22px] w-[22px]"
+                        fallbackClassName="text-[11px] font-mono leading-none"
+                      />
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{member.name || st('sweep.settings.team.unknown')}</span>
                         {member.memberType === 'EXTERNAL_GUEST' && (

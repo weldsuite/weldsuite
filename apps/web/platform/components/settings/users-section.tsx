@@ -15,7 +15,7 @@ import { Input } from "@weldsuite/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@weldsuite/ui/components/select"
 import { Card } from "@weldsuite/ui/components/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@weldsuite/ui/components/table"
-import { Avatar, AvatarFallback } from "@weldsuite/ui/components/avatar"
+import { MemberAvatar } from "@/components/member-avatar"
 import { Badge } from "@weldsuite/ui/components/badge"
 import { Checkbox } from "@weldsuite/ui/components/checkbox"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@weldsuite/ui/components/dropdown-menu"
@@ -96,9 +96,7 @@ export function UsersSection() {
                 </TableCell>
                 <TableCell className="py-2">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback>{user.avatar}</AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar name={user.name} email={user.email} className="h-8 w-8" />
                     <div>
                       <div className="font-medium">{user.name}</div>
                       <div className="text-sm text-muted-foreground">{user.email}</div>

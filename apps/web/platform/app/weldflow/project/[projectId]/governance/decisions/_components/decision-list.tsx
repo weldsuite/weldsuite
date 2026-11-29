@@ -159,7 +159,7 @@ export function DecisionList({
       width: 'hidden w-[150px] @3xl:flex',
       render: (decision) => {
         const id = deciderOf(decision);
-        return id ? <ListPerson name={memberName(id)} avatar={memberOf(id)?.avatar} /> : <ListText text={null} />;
+        return id ? <ListPerson name={memberName(id)} avatar={memberOf(id)?.avatar} userId={id} /> : <ListText text={null} />;
       },
     },
     {

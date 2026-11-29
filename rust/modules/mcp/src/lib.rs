@@ -48,6 +48,8 @@ mod rpc;
 pub mod selection;
 pub mod transport;
 mod user_apps;
+#[cfg(test)]
+mod weldpanel_tests;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;

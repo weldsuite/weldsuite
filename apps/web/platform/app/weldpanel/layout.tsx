@@ -13,7 +13,7 @@ import { UsageBanner } from './components/usage-banner';
 
 const PROJECTS_PATH = '/weldpanel/projects';
 
-/** The Projects pages (list, a project's settings and install) are all a Kubernetes edition serves. */
+/** The Projects pages (list, a project's settings and install): all an install without its analytics store serves. */
 export function isProjectsPath(pathname: string): boolean {
   return pathname === PROJECTS_PATH || pathname.startsWith(`${PROJECTS_PATH}/`);
 }
@@ -22,8 +22,9 @@ export function isProjectsPath(pathname: string): boolean {
  * WeldPanel layout: breadcrumb root → `AppHeader` → usage banner → `ModuleContent`,
  * with the project picked in the sidebar (`WeldPanelProjectSwitcher`),
  * gated on the app being installed and the `panel_projects:read` permission.
- * Where analytics aren't available (the Kubernetes editions), every page but
- * the projects redirects to the projects list.
+ * Where analytics aren't available (an install without its panel bucket,
+ * `panel-analytics`), every page but the projects redirects to the projects
+ * list.
  */
 export default function WeldPanelLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { t } = useI18n();

@@ -188,7 +188,20 @@ spec:
             - name: MTA_WARMUP_SOFT_POOLS
               value: {{ join "," . | quote }}
             {{- end }}
+            {{- with .blocklist.interval }}
+            - name: MTA_BLOCKLIST_INTERVAL
+              value: {{ . | toString | quote }}
             {{- end }}
+            {{- end }}
+            # Spamhaus' Data Query Service key: optional, so a Secret without
+            # it (off) starts the pod. With it Spamhaus and the sending
+            # domains are checked too.
+            - name: MTA_SPAMHAUS_DQS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secret }}
+                  key: MTA_SPAMHAUS_DQS_KEY
+                  optional: true
             {{- range list "MTA_DATABASE_URL" "MTA_KEY" "MTA_API_SECRET" }}
             - name: {{ . }}
               valueFrom:

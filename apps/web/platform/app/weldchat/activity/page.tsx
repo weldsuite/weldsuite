@@ -297,7 +297,6 @@ export default function ActivityPage() {
               picture={actorAvatar}
               className="h-6 w-6"
               fallbackClassName="text-[10px]"
-              fallback={(actorName || '?')[0]?.toUpperCase()}
             />
             <span className="absolute -bottom-0.5 -right-0.5 h-[12px] w-[12px] rounded-full bg-background flex items-center justify-center">
               <CategoryIcon className="h-2.5 w-2.5 text-foreground" />

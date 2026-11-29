@@ -24,7 +24,8 @@
 //! - [`events`]: delivery events in Cloudflare Email Sending's shape, from
 //!   the outbox to NATS.
 //! - [`api`]: the HTTP API (domains, queue, health).
-//! - [`monitoring`]: the Prometheus metrics (deliveries, the database pool).
+//! - [`monitoring`]: the Prometheus metrics (deliveries, the database pool,
+//!   blocklists); [`blocklist`]: the DNS blocklist checks behind the last.
 //! - [`config`], [`run`]: settings and the process.
 
 #![allow(
@@ -33,6 +34,7 @@
 )]
 
 pub mod api;
+pub mod blocklist;
 pub mod config;
 pub mod crypto;
 pub mod delivery;

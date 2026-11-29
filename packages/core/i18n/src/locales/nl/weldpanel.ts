@@ -122,9 +122,9 @@ export const weldpanel = {
     noMatchTitle: 'Geen projecten gevonden',
     noMatchDescription: 'Probeer een andere zoekterm of filter.',
     // Waar de omgeving geen analyse-opslag heeft (de editiefunctie `panel-analytics`).
-    editionNoticeTitle: 'Alleen verzamelen in deze editie',
+    editionNoticeTitle: 'Analytics niet ingesteld op deze server',
     editionNotice:
-      'WeldPanel verzamelt hier paginaweergaven en events van je sites en apps. De analyses (verkeer, funnels, retentie, opnames en heatmaps) en server-side tracking zijn in deze editie nog niet beschikbaar.',
+      'Je kunt projecten maken en het fragment installeren, maar deze server heeft nog geen opslag voor analytics. De analyses (verkeer, funnels, retentie, opnames en heatmaps) en server-side tracking zijn daarom niet beschikbaar. Je beheerder zet ze aan door WeldPanel een opslagbucket te geven.',
   },
 
   project: {
