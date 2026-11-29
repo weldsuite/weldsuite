@@ -24,6 +24,8 @@ mod record;
 
 use std::collections::HashSet;
 
+use sea_orm::ColumnTrait;
+use sea_orm::sea_query::{Expr, Func, Query, SimpleExpr};
 use serde_json::Value;
 
 pub use backing::{BackingFile, backing_files};
@@ -40,6 +42,19 @@ pub fn unique_ids(ids: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// `column in (select jsonb_array_elements_text($ids))`: the ids travel as
+/// one JSON array, so the statement binds one parameter however many ids it
+/// reads. `is_in` binds one per id, and Postgres takes at most 65,535 per
+/// statement, which a workspace's visible records can exceed.
+pub fn in_ids<C: ColumnTrait>(column: C, ids: &[String]) -> SimpleExpr {
+    let list = Value::Array(ids.iter().cloned().map(Value::String).collect());
+    column.in_subquery(
+        Query::select()
+            .expr(Func::cust("jsonb_array_elements_text").arg(Expr::val(list)))
+            .to_owned(),
+    )
+}
+
 /// A `jsonb` string array (`string[] | null`) as a list.
 pub fn string_list(value: &Value) -> Vec<String> {
     value
@@ -51,4 +66,30 @@ pub fn string_list(value: &Value) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use sea_orm::{DbBackend, EntityTrait, QueryFilter, QuerySelect, QueryTrait};
+    use weldsuite_schema::tenant::files;
+
+    use super::in_ids;
+
+    #[test]
+    fn any_number_of_ids_binds_one_parameter() {
+        let ids: Vec<String> = (0..70_000).map(|i| format!("cmp_{i}")).collect();
+        let statement = files::Entity::find()
+            .select_only()
+            .column(files::Column::Id)
+            .filter(in_ids(files::Column::EntityId, &ids))
+            .build(DbBackend::Postgres);
+        assert!(
+            statement
+                .sql
+                .ends_with(r#""entity_id" IN (SELECT jsonb_array_elements_text($1))"#),
+            "{}",
+            statement.sql
+        );
+        assert_eq!(statement.values.map(|values| values.0.len()), Some(1));
+    }
 }

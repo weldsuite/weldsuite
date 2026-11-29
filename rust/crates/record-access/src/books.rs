@@ -21,7 +21,7 @@ use weldsuite_schema::tenant::{
     bank_transactions, bills, documents, invoices, parties, vat_returns,
 };
 
-use crate::{Can, RecordType};
+use crate::{Can, RecordType, in_ids};
 
 /// The live records among `ids` the member may see, narrowed to the records
 /// of the entities `within` allows (the request's legal entity, for a list of
@@ -44,7 +44,7 @@ pub async fn visible_in(
         let live: Vec<String> = parties::Entity::find()
             .select_only()
             .column(parties::Column::Id)
-            .filter(parties::Column::Id.is_in(ids.iter().map(String::as_str)))
+            .filter(in_ids(parties::Column::Id, ids))
             .filter(parties::Column::DeletedAt.is_null())
             .into_tuple()
             .all(&orm)
@@ -55,13 +55,12 @@ pub async fn visible_in(
         return Ok(HashSet::new());
     };
     let scope = weldbooks_entity_scope(db, user_id, resolved).await?;
-    let ids = ids.iter().map(String::as_str);
     let found: Vec<String> = match kind {
         RecordType::Invoice => {
             invoices::Entity::find()
                 .select_only()
                 .column(invoices::Column::Id)
-                .filter(invoices::Column::Id.is_in(ids))
+                .filter(in_ids(invoices::Column::Id, ids))
                 .filter(invoices::Column::DeletedAt.is_null())
                 .filter(scope.condition(invoices::Column::EntityId))
                 .filter(within.condition(invoices::Column::EntityId))
@@ -73,7 +72,7 @@ pub async fn visible_in(
             bills::Entity::find()
                 .select_only()
                 .column(bills::Column::Id)
-                .filter(bills::Column::Id.is_in(ids))
+                .filter(in_ids(bills::Column::Id, ids))
                 .filter(bills::Column::DeletedAt.is_null())
                 .filter(scope.condition(bills::Column::EntityId))
                 .filter(within.condition(bills::Column::EntityId))
@@ -85,7 +84,7 @@ pub async fn visible_in(
             bank_transactions::Entity::find()
                 .select_only()
                 .column(bank_transactions::Column::Id)
-                .filter(bank_transactions::Column::Id.is_in(ids))
+                .filter(in_ids(bank_transactions::Column::Id, ids))
                 .filter(bank_transactions::Column::DeletedAt.is_null())
                 .filter(scope.condition(bank_transactions::Column::EntityId))
                 .filter(within.condition(bank_transactions::Column::EntityId))
@@ -99,7 +98,7 @@ pub async fn visible_in(
             documents::Entity::find()
                 .select_only()
                 .column(documents::Column::Id)
-                .filter(documents::Column::Id.is_in(ids))
+                .filter(in_ids(documents::Column::Id, ids))
                 .filter(documents::Column::DeletedAt.is_null())
                 .filter(scope.condition(documents::Column::EntityId))
                 .filter(within.condition(documents::Column::EntityId))
@@ -111,7 +110,7 @@ pub async fn visible_in(
             vat_returns::Entity::find()
                 .select_only()
                 .column(vat_returns::Column::Id)
-                .filter(vat_returns::Column::Id.is_in(ids))
+                .filter(in_ids(vat_returns::Column::Id, ids))
                 .filter(vat_returns::Column::DeletedAt.is_null())
                 .filter(scope.condition(vat_returns::Column::EntityId))
                 .filter(within.condition(vat_returns::Column::EntityId))

@@ -13,7 +13,7 @@ use weldsuite_core_domain::drive_access::{
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{docs, files, sheets, whiteboards};
 
-use crate::{Can, RecordType, flow, unique_ids};
+use crate::{Can, RecordType, flow, in_ids, unique_ids};
 
 /// A sheet, document or board and its live Drive file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,28 +99,27 @@ pub async fn backing_files(
         return Ok(Vec::new());
     }
     let db = orm(db);
-    let ids = ids.iter().map(String::as_str);
     let rows: Vec<FileRow> = match kind {
         RecordType::Board => {
             with_live_file::<whiteboards::Entity>(
                 whiteboards::Column::Id,
                 whiteboards::Column::FileId,
             )
-            .filter(whiteboards::Column::Id.is_in(ids))
+            .filter(in_ids(whiteboards::Column::Id, ids))
             .into_tuple()
             .all(&db)
             .await?
         }
         RecordType::Sheet => {
             with_live_file::<sheets::Entity>(sheets::Column::Id, sheets::Column::FileId)
-                .filter(sheets::Column::Id.is_in(ids))
+                .filter(in_ids(sheets::Column::Id, ids))
                 .into_tuple()
                 .all(&db)
                 .await?
         }
         RecordType::Doc => {
             with_live_file::<docs::Entity>(docs::Column::Id, docs::Column::FileId)
-                .filter(docs::Column::Id.is_in(ids))
+                .filter(in_ids(docs::Column::Id, ids))
                 .filter(docs::Column::SnapshotKey.is_not_null())
                 .into_tuple()
                 .all(&db)

@@ -23,7 +23,7 @@ use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{files, project_documents, project_whiteboards};
 
-use crate::{Can, RecordType, visible_records};
+use crate::{Can, RecordType, in_ids, visible_records};
 
 /// The record a record file belongs to, by its `entity_type`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -278,13 +278,15 @@ impl ReadableRecordFiles {
         }
         let mut types: Vec<_> = self.records.iter().collect();
         types.sort_by(|a, b| a.0.cmp(b.0));
+        // One JSON array per type: the statement binds a parameter per type,
+        // not per record, so it never runs into Postgres's limit.
         for (entity_type, ids) in types {
-            let mut ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+            let mut ids: Vec<String> = ids.iter().cloned().collect();
             ids.sort_unstable();
             any = any.add(
                 Condition::all()
                     .add(files::Column::EntityType.eq(entity_type.as_str()))
-                    .add(files::Column::EntityId.is_in(ids)),
+                    .add(in_ids(files::Column::EntityId, &ids)),
             );
         }
         any
@@ -309,7 +311,7 @@ async fn visible_ids(
                     project_documents::Column::Id,
                     project_documents::Column::ProjectId,
                 ])
-                .filter(project_documents::Column::Id.is_in(ids.iter().map(String::as_str)))
+                .filter(in_ids(project_documents::Column::Id, ids))
                 .filter(project_documents::Column::DeletedAt.is_null())
                 .into_tuple::<(String, String)>()
                 .all(&orm(db))
@@ -322,7 +324,7 @@ async fn visible_ids(
                     project_whiteboards::Column::Id,
                     project_whiteboards::Column::ProjectId,
                 ])
-                .filter(project_whiteboards::Column::Id.is_in(ids.iter().map(String::as_str)))
+                .filter(in_ids(project_whiteboards::Column::Id, ids))
                 .filter(project_whiteboards::Column::DeletedAt.is_null())
                 .into_tuple::<(String, String)>()
                 .all(&orm(db))

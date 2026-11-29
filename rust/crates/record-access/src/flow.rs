@@ -9,7 +9,7 @@ use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::{project_members, projects, tasks};
 
-use crate::{Can, string_list, unique_ids};
+use crate::{Can, in_ids, string_list, unique_ids};
 
 /// Live projects the user may open: `projects:scope:all`, the manager, or an
 /// active member.
@@ -32,7 +32,7 @@ async fn live_projects(
     projects::Entity::find()
         .select_only()
         .columns([projects::Column::Id, projects::Column::ProjectManagerId])
-        .filter(projects::Column::Id.is_in(project_ids.iter().map(String::as_str)))
+        .filter(in_ids(projects::Column::Id, project_ids))
         .filter(projects::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))
@@ -48,7 +48,7 @@ async fn member_of_projects(
     project_members::Entity::find()
         .select_only()
         .column(project_members::Column::ProjectId)
-        .filter(project_members::Column::ProjectId.is_in(project_ids.iter().map(String::as_str)))
+        .filter(in_ids(project_members::Column::ProjectId, project_ids))
         .filter(project_members::Column::UserId.eq(user_id))
         .filter(project_members::Column::IsActive.eq(true))
         .filter(project_members::Column::DeletedAt.is_null())
@@ -107,7 +107,7 @@ pub(crate) async fn visible_tasks(
             tasks::Column::Watchers,
             tasks::Column::ProjectId,
         ])
-        .filter(tasks::Column::Id.is_in(entity_ids.iter().map(String::as_str)))
+        .filter(in_ids(tasks::Column::Id, entity_ids))
         .filter(tasks::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))

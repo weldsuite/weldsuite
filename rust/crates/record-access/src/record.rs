@@ -10,7 +10,7 @@ use weldsuite_schema::tenant::{
     hr_employees, people, products,
 };
 
-use crate::{Can, backing, books, flow, unique_ids};
+use crate::{Can, backing, books, flow, in_ids, unique_ids};
 
 /// A record type with a read rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -277,7 +277,7 @@ async fn live<E: EntityTrait>(
     let found: Vec<String> = E::find()
         .select_only()
         .column(id)
-        .filter(id.is_in(ids.iter().map(String::as_str)))
+        .filter(in_ids(id, ids))
         .filter(deleted_at.is_null())
         .into_tuple()
         .all(&orm(db))
@@ -297,7 +297,7 @@ async fn owner_scoped<E: EntityTrait>(
     let mut find = E::find()
         .select_only()
         .column(id)
-        .filter(id.is_in(ids.iter().map(String::as_str)))
+        .filter(in_ids(id, ids))
         .filter(deleted_at.is_null());
     if !scope_all {
         find = find.filter(owner_id.eq(user_id));
