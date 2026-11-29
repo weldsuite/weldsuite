@@ -22,11 +22,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { WeldPassProject } from '@weldsuite/app-api-client/domains/weldpass';
 import {
   useCreateWeldPassProject,
+  useDeleteWeldPassProject,
   useWeldPassProjects,
 } from '@/hooks/queries/use-weldpass-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
@@ -55,7 +58,19 @@ function WeldPassProjectsPage() {
   const { can } = usePermissions();
   const { data: projects, isLoading, error } = useWeldPassProjects();
   const [creating, setCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<WeldPassProject | null>(null);
+  const deleteProject = useDeleteWeldPassProject();
 
+  const canDelete = can('secrets:delete') || can('secrets:manage');
+  async function removeProject(project: WeldPassProject) {
+    try {
+      await deleteProject.mutateAsync(project.id);
+      toast.success(t('weldpass.projectList.delete.deleted', { name: project.name }));
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(errorMessage(err, t('weldpass.projectList.delete.failed')));
+    }
+  }
   const canCreate = can('secrets:create') || can('secrets:manage');
   const createButton = canCreate
     ? { label: t('weldpass.projectList.newProject'), onClick: () => setCreating(true) }
@@ -115,6 +130,7 @@ function WeldPassProjectsPage() {
         onRowClick={(project) =>
           void navigate({ to: '/weldpass/projects/$projectId', params: { projectId: project.id } })
         }
+        onDelete={canDelete ? setDeleteTarget : undefined}
         searchFields={['name', 'slug', 'description']}
         searchPlaceholder={t('weldpass.projectList.searchPlaceholder')}
         createButton={createButton}
@@ -133,6 +149,18 @@ function WeldPassProjectsPage() {
       />
 
       {creating && <CreateProjectDialog onClose={() => setCreating(false)} />}
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title={t('weldpass.projectList.delete.title', { name: deleteTarget?.name ?? '' })}
+        description={t('weldpass.projectList.delete.description')}
+        confirmLabel={t('weldpass.projectList.delete.confirm')}
+        cancelLabel={t('weldpass.projectList.delete.cancel')}
+        variant="destructive"
+        loading={deleteProject.isPending}
+        onConfirm={() => (deleteTarget ? removeProject(deleteTarget) : undefined)}
+      />
     </>
   );
 }

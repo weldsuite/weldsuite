@@ -9,6 +9,7 @@ import {
   CREATE_ACTIONS,
   actionCommands,
   agentNavigationCommands,
+  appHref,
   createCommands,
   navigationCommandsForApps,
   pagesForModule,
@@ -405,6 +406,21 @@ describe('pages of modules whose sidebar is built by a hook', () => {
     const hrefs = commands.map((command) => command.href);
     expect(hrefs).toContain('/weldflow/workload');
     expect(hrefs).not.toContain('/weldflow/intake');
+  });
+
+  it('does not list the rail-only WeldAgent app at a dead /weldagent link', () => {
+    const commands = navigationCommandsForApps(
+      [
+        { appCode: 'weldagent', name: 'WeldAgent', appType: 'system' },
+        { appCode: 'weldflow', name: 'WeldFlow', appType: 'system' },
+      ],
+      (code) => pagesForModule(code, en),
+      () => icon,
+      () => true,
+    );
+    expect(commands.map((command) => command.href)).not.toContain('/weldagent');
+    expect(commands.some((command) => command.id === 'nav:weldagent')).toBe(false);
+    expect(appHref({ appCode: 'weldagent', name: 'WeldAgent' })).toBe('/agents');
   });
 
   it('lists WeldAgent next to the installed apps', () => {

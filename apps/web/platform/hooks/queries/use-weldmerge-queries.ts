@@ -11,7 +11,8 @@
  * once and roll back if the write fails.
  */
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type Query, type QueryClient } from '@tanstack/react-query';
+import { keyMentions } from '@/lib/refresh-after-delete';
 import { useAppApi } from '@/lib/api/use-app-api';
 import type {
   AddMergeRepositoryInput,
@@ -262,12 +263,13 @@ function restoreIssues(queryClient: QueryClient, snapshot: IssueListSnapshot | u
 }
 
 /** Everything an issue change can alter: the issue views, the inbox, team and cycle counts, linked pull requests. */
-function invalidateIssueViews(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.issues() });
-  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.inbox() });
-  void queryClient.invalidateQueries({ queryKey: [...weldmergeKeys.all, 'teams'] });
-  void queryClient.invalidateQueries({ queryKey: [...weldmergeKeys.all, 'cycles'] });
-  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.pullRequests() });
+function invalidateIssueViews(queryClient: QueryClient, skip?: (query: Query) => boolean) {
+  const predicate = skip && ((query: Query) => !skip(query));
+  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.issues(), predicate });
+  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.inbox(), predicate });
+  void queryClient.invalidateQueries({ queryKey: [...weldmergeKeys.all, 'teams'], predicate });
+  void queryClient.invalidateQueries({ queryKey: [...weldmergeKeys.all, 'cycles'], predicate });
+  void queryClient.invalidateQueries({ queryKey: weldmergeKeys.pullRequests(), predicate });
 }
 
 // ---------------------------------------------------------------------------
@@ -424,8 +426,14 @@ export function useDeleteMergeIssue() {
   const { weldmerge } = useAppApi();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => weldmerge.issues.remove(id),
-    onSuccess: () => invalidateIssueViews(queryClient),
+    // `key` is the identifier (ENG-12) the open detail page is cached under next to the id.
+    mutationFn: ({ id }: { id: string; key?: string }) => weldmerge.issues.remove(id),
+    onSuccess: (_data, { id, key }) => {
+      // The issue is gone: refetching its detail or comments would answer 404.
+      const skip = (query: Query) => keyMentions(query.queryKey, id) || (key !== undefined && keyMentions(query.queryKey, key));
+      invalidateIssueViews(queryClient, skip);
+      queryClient.removeQueries({ predicate: skip, type: 'inactive' });
+    },
   });
 }
 

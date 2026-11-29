@@ -23,6 +23,7 @@ import { useTopic } from '@weldsuite/realtime/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { invalidateOnboardingChecklist } from '@/hooks/queries/use-onboarding-checklist';
 import { buildQueryString, isApiError } from '@weldsuite/api-client';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import type {
   Company,
   CreateCompanyInput,
@@ -172,7 +173,8 @@ function useCompanyLiveSync(): void {
       if (action === 'deleted') {
         patchListsInPlace(qc, id, () => null);
         qc.removeQueries({ queryKey: companyKeys.detail(id) });
-        qc.invalidateQueries({ queryKey: companyKeys.people(id) });
+        // Only the deleted company names these: drop the unused ones, refetch none.
+        qc.removeQueries({ queryKey: companyKeys.people(id), type: 'inactive' });
       }
     },
     [qc],
@@ -342,8 +344,9 @@ export function useDeleteCompany() {
       const client = await getClient();
       return client.delete<void>(`/companies/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: companyKeys.all });
+    onSuccess: (_data, id) => {
+      // Not `companyKeys.all`: it would refetch the deleted company's still-mounted detail and chat channel.
+      refreshAfterDelete(qc, id, [companyKeys.all]);
     },
     onError: (err) => {
       console.error('[Companies] delete failed:', err);

@@ -13,6 +13,9 @@ import {
 } from '@weldsuite/ui/components/select';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { Plus } from 'lucide-react';
+import type { ComponentProps } from 'react';
+import { Link } from '@/lib/router';
+import { stripWorkspacePrefix } from '@/lib/workspace-url';
 import { useI18n } from '@/lib/i18n/provider';
 import type { CustomFieldDefinition } from '@/hooks/queries/use-settings-queries';
 import { getFieldSpec } from './registry';
@@ -152,6 +155,26 @@ function CustomFieldInput<T extends FieldValues>({
 }
 
 /**
+ * A tab link into Settings through the router (no page reload) that remembers
+ * the page, so the Settings back button returns to this dialog's page.
+ */
+function SettingsTabLink(props: ComponentProps<typeof Link>) {
+  return (
+    <Link
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        try {
+          sessionStorage.setItem('settings-return-url', stripWorkspacePrefix(globalThis.location.pathname) || '/');
+        } catch {
+          // Storage blocked: the Settings back button falls back to its default.
+        }
+      }}
+    />
+  );
+}
+
+/**
  * Renders the template-aware portion of a quick-add dialog:
  *   1. An Attio-style horizontal tab strip at the top — "Default" tab plus
  *      one tab per template (only rendered when ≥1 template exists).
@@ -196,6 +219,7 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
         tabs={tabs}
         activeTab={activeTab}
         onTabChange={(id) => setTemplateId(id === 'none' ? '' : id)}
+        linkComponent={SettingsTabLink}
         className="mb-5"
       />
 

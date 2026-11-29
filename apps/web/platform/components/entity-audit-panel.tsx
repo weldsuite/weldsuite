@@ -1,13 +1,15 @@
 import { useEntityAuditLogs } from '@/hooks/queries/use-audit-log-queries';
 import { AuditTimeline, AuditTimelineSkeleton } from '@weldsuite/ui/components/audit-timeline';
-import type { AuditLogEntry } from '@weldsuite/ui/components/audit-timeline';
+import type { AuditLogEntry, AuditValueFormatter } from '@weldsuite/ui/components/audit-timeline';
 
 interface EntityAuditPanelProps {
   entityType: string;
   entityId: string;
+  /** Words a changed value in the record's own terms (see `AuditTimeline`). */
+  formatValue?: AuditValueFormatter;
 }
 
-export function EntityAuditPanel({ entityType, entityId }: Readonly<EntityAuditPanelProps>) {
+export function EntityAuditPanel({ entityType, entityId, formatValue }: Readonly<EntityAuditPanelProps>) {
   const { data, isLoading } = useEntityAuditLogs(entityType, entityId);
 
   if (isLoading) {
@@ -30,7 +32,7 @@ export function EntityAuditPanel({ entityType, entityId }: Readonly<EntityAuditP
 
   return (
     <div className="px-4 py-6">
-      <AuditTimeline logs={logs} />
+      <AuditTimeline logs={logs} formatValue={formatValue} />
     </div>
   );
 }

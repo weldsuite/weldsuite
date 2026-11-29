@@ -61,6 +61,7 @@ vi.mock('@/hooks/queries/use-weldpass-queries', () => ({
     error: null,
   }),
   useCreateWeldPassProject: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteWeldPassProject: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 // Every row is a button that opens it, followed by its cells.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
@@ -240,6 +240,11 @@ export function DetailPanel({ requestId, settings, canScore, canChange, nameOf, 
   const remove = useDeleteProjectRequest();
   const [confirming, setConfirming] = useState(false);
 
+  // The dialog belongs to one request: never carry it over to the next one that is selected.
+  useEffect(() => {
+    setConfirming(false);
+  }, [requestId]);
+
   if (!requestId) return <p className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground">{copy.select}</p>;
   if (isLoading) return <div className="h-64 animate-pulse rounded-lg border bg-muted/30" />;
   if (isError || !request) return <p role="alert" className="rounded-lg border bg-card p-6 text-sm text-destructive">{t.flowPortfolio.common.loadFailed}</p>;
@@ -279,6 +284,7 @@ export function DetailPanel({ requestId, settings, canScore, canChange, nameOf, 
         variant="destructive"
         onConfirm={async () => {
           await remove.mutateAsync(request.id);
+          setConfirming(false);
           onDeleted();
         }}
       />

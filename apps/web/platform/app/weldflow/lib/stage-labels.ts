@@ -19,7 +19,10 @@ const DEFAULT_STAGE_NAMES: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
-type TaskLabels = TranslationsType['projects']['tasks'];
+type TaskLabels = Pick<
+  TranslationsType['projects']['tasks'],
+  'statusBacklog' | 'statusTodo' | 'statusInProgress' | 'statusInReview' | 'statusTesting' | 'statusDone' | 'statusCancelled'
+>;
 
 function labelForSystemStatus(systemStatus: string, labels: TaskLabels): string | undefined {
   switch (systemStatus) {

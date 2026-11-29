@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Pipeline, PipelineStage } from '@/lib/api/domains/weldcrm';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 export type { Pipeline, PipelineStage } from '@/lib/api/domains/weldcrm';
 
@@ -33,9 +34,10 @@ function usePipelineLiveSync(): void {
   const handler = useCallback(
     (event: { event: string; data: PipelineRealtimePayload }) => {
       const id = event.data?.id;
-      qc.invalidateQueries({ queryKey: pipelineKeys.all });
       if (event.event === 'deleted' && id) {
-        qc.removeQueries({ queryKey: pipelineKeys.detail(id) });
+        refreshAfterDelete(qc, id, [pipelineKeys.all]);
+      } else {
+        void qc.invalidateQueries({ queryKey: pipelineKeys.all });
       }
     },
     [qc],
@@ -135,8 +137,8 @@ export function useDeletePipeline() {
       const client = await getClient();
       await client.delete<void>(`/pipelines/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: pipelineKeys.all });
+    onSuccess: (_data, id) => {
+      refreshAfterDelete(qc, id, [pipelineKeys.all]);
     },
   });
 }

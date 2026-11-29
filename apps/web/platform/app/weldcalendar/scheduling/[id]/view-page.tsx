@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { useParams } from '@/lib/router';
 import { useBookingPage, useCalendarEventsRange, useUserCalendars } from '@/hooks/queries/use-calendar-queries';
-import type { CalendarEvent, WeeklyAvailability, TimeRange } from '@/hooks/queries/use-calendar-queries';
+import type { CalendarEvent, TimeRange } from '@/hooks/queries/use-calendar-queries';
 import { FilterPills } from '@/components/entity-list';
 import type { ActiveFilter, FilterConfig } from '@/components/entity-list';
 import {
@@ -33,6 +33,7 @@ import { getCalendarDateRange } from '@/app/weldcalendar/lib/date-range';
 import { timedEventsForDay } from '@/app/weldcalendar/lib/event-days';
 import { applyEventFilters } from '@/app/weldcalendar/lib/event-filters';
 import { bookingConflictEvents } from '@/app/weldcalendar/lib/booking-conflicts';
+import { bookableRangesForDay } from '@/app/weldcalendar/lib/booking-availability';
 import { buildEventFilterConfigs } from '@/app/weldcalendar/lib/event-filter-configs';
 import type { TimedSegment } from '@/app/weldcalendar/lib/event-days';
 import { EVENT_TYPE_COLORS } from '@/app/weldcalendar/lib/event-form-schema';
@@ -204,10 +205,10 @@ export default function BookingPageViewPage() {
   }, [events, weekDays]);
   useObjectPanelNavigationSource({ type: 'task', ids: panelTaskIds });
 
+  // What a guest could still book: nothing in the past, and the page's notice, advance window and adjusted dates apply.
   const getAvailabilityBlocks = (dayDate: Date): TimeRange[] => {
     if (!bookingPage?.availability) return [];
-    const dayName = format(dayDate, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
-    return bookingPage.availability[dayName] || [];
+    return bookableRangesForDay(bookingPage, dayDate);
   };
 
   if (isLoading) return <div className="flex items-center justify-center py-12 text-muted-foreground">{t.bookingView.loadingBookingPage}</div>;

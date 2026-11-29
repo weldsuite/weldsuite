@@ -50,7 +50,7 @@ import { DriveFileCard, DriveRestrictedIcon, canOpenInWeldSheets, downloadFile, 
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
 import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
-import { driveFileToUnified, driveItemLink, driveListParams, driveSourceKey, driveSourceLabel, isDriveUpload } from './drive-utils';
+import { driveFileToUnified, driveItemLink, driveListParams, driveSourceKey, driveSourceLabel, isUploadedFile } from './drive-utils';
 import { copyText } from '@/lib/clipboard';
 import {
   DropdownMenu,
@@ -261,8 +261,10 @@ function applyDriveFilter(items: DriveItem[], filter: ActiveFilter): DriveItem[]
 interface DriveRowMenuActions {
   restoreFileMutation: ReturnType<typeof useRestoreDriveFile>;
   restoreFolderMutation: ReturnType<typeof useRestoreDriveFolder>;
-  permanentDeleteFileMutation: ReturnType<typeof usePermanentDeleteDriveFile>;
-  permanentDeleteFolderMutation: ReturnType<typeof usePermanentDeleteDriveFolder>;
+  /** Asks first; the item is deleted for good once the person confirms. */
+  onDeletePermanently: (item: DriveItem) => void;
+  /** Drops an item the menu acted on from the selection. */
+  forgetItem: (id: string) => void;
   openDocument: (id: string) => void;
   onToggleStar: (file: UnifiedFile) => void;
   onRename: (file: UnifiedFile) => void;
@@ -292,30 +294,24 @@ function TrashRowMenuContent({ item, actions, align = 'end' }: Readonly<Omit<Dri
   const handleRestore = () => {
     if (item.kind === 'file' && item._file) {
       actions.restoreFileMutation.mutate(item._file.id, {
-        onSuccess: () => toast.success(t.welddrive.toasts.fileRestored),
+        onSuccess: () => {
+          actions.forgetItem(item.id);
+          toast.success(t.welddrive.toasts.fileRestored);
+        },
         onError: () => toast.error(t.welddrive.toasts.failedToRestoreFile),
       });
     } else if (item.kind === 'folder' && item._folder) {
       actions.restoreFolderMutation.mutate(item._folder.id, {
-        onSuccess: () => toast.success(t.welddrive.toasts.folderRestored),
+        onSuccess: () => {
+          actions.forgetItem(item.id);
+          toast.success(t.welddrive.toasts.folderRestored);
+        },
         onError: () => toast.error(t.welddrive.toasts.failedToRestoreFolder),
       });
     }
   };
 
-  const handleDeletePermanently = () => {
-    if (item.kind === 'file' && item._file) {
-      actions.permanentDeleteFileMutation.mutate(item._file.id, {
-        onSuccess: () => toast.success(t.welddrive.toasts.filePermanentlyDeleted),
-        onError: () => toast.error(t.welddrive.toasts.failedToDeleteFile),
-      });
-    } else if (item.kind === 'folder' && item._folder) {
-      actions.permanentDeleteFolderMutation.mutate(item._folder.id, {
-        onSuccess: () => toast.success(t.welddrive.toasts.folderPermanentlyDeleted),
-        onError: () => toast.error(t.welddrive.toasts.failedToDeleteFolder),
-      });
-    }
-  };
+  const handleDeletePermanently = () => actions.onDeletePermanently(item);
 
   return (
     <DropdownMenuContent align={align} className="w-48" sideOffset={4}>
@@ -646,6 +642,8 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const handleShareFolder = useCallback((folder: DriveFolder) => setShareTarget({ kind: 'folder', folder }), []);
   const [contextMenu, setContextMenu] = useState<{ item: DriveItem; x: number; y: number } | null>(null);
   const [confirmPurgeSelection, setConfirmPurgeSelection] = useState(false);
+  // The trash row the person chose "Delete permanently" on, until they confirm.
+  const [purgeItem, setPurgeItem] = useState<DriveItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [fileComments, setFileComments] = useState<Record<string, TaskComment[]>>({});
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
@@ -655,6 +653,15 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const clearSelection = useCallback(() => {
     setSelectedIds(new Set());
     lastSelectedIdRef.current = null;
+  }, []);
+
+  const forgetItem = useCallback((id: string) => {
+    setSelectedIds(prev => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   }, []);
 
   // Escape to deselect
@@ -856,9 +863,9 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     }
 
     if (sidebarView === 'uploads') {
-      // Files uploaded to Drive itself, newest first: not the sheets and
-      // documents a module (WeldFlow) keeps in Drive for its records.
-      result = result.filter(isDriveUpload);
+      // Files uploaded to Drive itself, newest first: not the documents,
+      // sheets and boards the apps keep in Drive, nor a module's records.
+      result = result.filter(isUploadedFile);
       result = [...result].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
 
@@ -1150,6 +1157,17 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }, [items, sortState]);
   sortedItemsRef.current = sortedItems;
 
+  // Drop ids that left the list (restored, trashed, deleted, filtered out): the
+  // selection bar must only count what is still there.
+  useEffect(() => {
+    setSelectedIds(prev => {
+      if (prev.size === 0) return prev;
+      const present = new Set(sortedItems.map(i => i.id));
+      const next = new Set([...prev].filter(id => present.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [sortedItems]);
+
   // Header columns
   const headerColumns: HeaderColumn[] = useMemo(() => [
     { id: 'name', header: t.welddrive.page.columns.name, width: 'min-w-[200px] flex-1', sortable: true },
@@ -1289,6 +1307,27 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
     });
   }, [deleteFile, deleteMutation, t]);
 
+  const handlePurgeItemConfirm = useCallback(() => {
+    const item = purgeItem;
+    if (!item) return;
+    const finish = (message: string) => {
+      forgetItem(item.id);
+      setPurgeItem(null);
+      toast.success(message);
+    };
+    if (item.kind === 'file' && item._file) {
+      permanentDeleteFileMutation.mutate(item._file.id, {
+        onSuccess: () => finish(t.welddrive.toasts.filePermanentlyDeleted),
+        onError: () => toast.error(t.welddrive.toasts.failedToDeleteFile),
+      });
+    } else if (item.kind === 'folder' && item._folder) {
+      permanentDeleteFolderMutation.mutate(item._folder.id, {
+        onSuccess: () => finish(t.welddrive.toasts.folderPermanentlyDeleted),
+        onError: () => toast.error(t.welddrive.toasts.failedToDeleteFolder),
+      });
+    }
+  }, [purgeItem, forgetItem, permanentDeleteFileMutation, permanentDeleteFolderMutation, t]);
+
   const handleDuplicateFolder = useCallback((folder: DriveFolder) => {
     createFolderMutation.mutate(
       { name: t.welddrive.folderActions.copyNameSuffix.replace('{name}', folder.name), parentId: folder.parentId || undefined, color: folder.color || undefined },
@@ -1303,8 +1342,8 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   const rowMenuActions = useMemo<DriveRowMenuActions>(() => ({
     restoreFileMutation,
     restoreFolderMutation,
-    permanentDeleteFileMutation,
-    permanentDeleteFolderMutation,
+    onDeletePermanently: setPurgeItem,
+    forgetItem,
     openDocument,
     onToggleStar: handleToggleStar,
     onRename: handleRename,
@@ -1321,8 +1360,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
   }), [
     restoreFileMutation,
     restoreFolderMutation,
-    permanentDeleteFileMutation,
-    permanentDeleteFolderMutation,
+    forgetItem,
     openDocument,
     handleToggleStar,
     handleRename,
@@ -1912,6 +1950,18 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
       />
 
       <ConfirmDialog
+        open={!!purgeItem}
+        onOpenChange={(open) => { if (!open) setPurgeItem(null); }}
+        title={t.welddrive.confirmDialog.deletePermanently.title}
+        description={t.welddrive.confirmDialog.deletePermanently.descriptionOne}
+        confirmLabel={t.welddrive.confirmDialog.deletePermanently.confirmLabel}
+        variant="destructive"
+        // A second click while the delete runs would send it twice (the second 404s).
+        loading={permanentDeleteFileMutation.isPending || permanentDeleteFolderMutation.isPending}
+        onConfirm={handlePurgeItemConfirm}
+      />
+
+      <ConfirmDialog
         open={!!deleteFolder}
         onOpenChange={(open) => { if (!open) setDeleteFolder(null); }}
         title={t.welddrive.confirmDialog.moveToTrash.title}
@@ -1958,7 +2008,7 @@ export function DrivePage({ view = 'my-drive', typeFilter, sourceFilter, folderI
 
       {/* Selection action bar */}
       <DriveSelectionBar
-        selectedCount={selectedIds.size}
+        selectedCount={selectedFiles.length + selectedFolders.length}
         selectedFiles={selectedFiles}
         selectedFolders={selectedFolders}
         isTrashView={isTrashView}

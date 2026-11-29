@@ -27,6 +27,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { isFeatureAvailable } from '@/lib/edition';
 import { expectPanelResult } from '@weldsuite/app-api-client/domains/weldpanel';
 import type {
@@ -232,8 +233,8 @@ export function useDeleteWeldPanelProject() {
   return useMutation({
     mutationFn: (id: string) => weldpanel.projects.remove(id),
     onSuccess: (_void, id) => {
-      queryClient.removeQueries({ queryKey: weldpanelKeys.project(id) });
-      void queryClient.invalidateQueries({ queryKey: weldpanelKeys.projectList() });
+      // Not the project itself: the page is still mounted and its refetch would answer 404.
+      refreshAfterDelete(queryClient, id, [weldpanelKeys.projectList()]);
     },
   });
 }

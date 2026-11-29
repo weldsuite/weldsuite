@@ -1565,7 +1565,7 @@ export const common = {
             description: 'Beschrijving',
             descriptionPlaceholder: 'Eén regel over wat deze agent doet',
             model: 'Model',
-            modelHint: 'Het Claude-model waarop deze agent draait. Grotere modellen redeneren beter; kleinere zijn sneller en goedkoper.',
+            modelHint: 'Het AI-model waarop deze agent draait. Grotere modellen redeneren beter; kleinere zijn sneller en goedkoper.',
             instructions: 'Instructies',
             instructionsHint: 'Wat de agent doet, wanneer hij in actie komt en hoe een goed resultaat eruitziet. De instellingschat schrijft deze voor je.',
             instructionsPlaceholder:

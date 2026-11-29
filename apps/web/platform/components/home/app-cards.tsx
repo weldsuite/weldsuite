@@ -2038,7 +2038,10 @@ export type WorkflowRow = {
   id?: string;
   name: string;
   description: string;
+  /** Picks the icon. */
   trigger: TriggerType;
+  /** The trigger's own name, when it is more than the three `trigger` kinds (entity event, no trigger yet). */
+  triggerLabel?: string;
   steps: number;
   executions: number;
   successRate: number;
@@ -2118,7 +2121,7 @@ export function WorkflowsCard({
             {/* Trigger — icon + label */}
             <div className="w-[100px] flex items-center gap-1.5">
               <TrigIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="text-sm text-foreground truncate">{tc.trigger[w.trigger]}</span>
+              <span className="text-sm text-foreground truncate" title={w.triggerLabel}>{w.triggerLabel ?? tc.trigger[w.trigger]}</span>
             </div>
 
             {/* Steps — number, right aligned */}

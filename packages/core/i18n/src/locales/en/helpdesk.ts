@@ -2451,7 +2451,7 @@ export const helpdesk = {
       folder: 'Folder',
       noFolder: 'No folder (root level)',
       selectFolder: 'Select a folder...',
-      noFoldersAvailable: 'No folders available. Create folders in the Knowledge Base first.',
+      noFoldersAvailable: 'No folders available. Create one with New Folder on the Articles page first.',
       addTagPlaceholder: 'Add tag and press Enter',
       lastEdited: 'Last edited',
       creatingArticle: 'Creating article...',

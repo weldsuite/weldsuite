@@ -8,6 +8,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import type { SocialPlatform } from '@weldsuite/app-api-client/domains/social';
 
 // =============================================================================
@@ -229,8 +230,8 @@ export function useDeleteSocialCampaign() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => social.campaigns.remove(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.campaigns() });
+    onSuccess: (_data, id) => {
+      refreshAfterDelete(qc, id, [socialKeys.campaigns()]);
     },
   });
 }

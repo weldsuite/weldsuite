@@ -15,6 +15,7 @@ import type {
   DnsRecordLock,
 } from '@weldsuite/core-api-client/schemas/dns-records';
 import type { DnsZone } from '@weldsuite/core-api-client/schemas/dns-zones';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 // =============================================================================
 // Query Keys
@@ -133,7 +134,19 @@ export function useDnsRecords(domainId: string, enabled = true) {
       qc.invalidateQueries({ queryKey: hostKeys.domains() });
     },
   });
-}interface ExternalDomainReserveResponse {
+}/** Remove a domain from the workspace (the backend refuses one a WeldReach mailbox still uses). */
+export function useDeleteDomain() {
+  const { domains } = useAppApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (domainId: string) => domains.delete(domainId),
+    onSuccess: (_data, domainId) => {
+      refreshAfterDelete(qc, domainId, [hostKeys.domains(), hostKeys.dashboard()]);
+    },
+  });
+}
+
+interface ExternalDomainReserveResponse {
   data: {
     id: string;
     fullDomain: string;

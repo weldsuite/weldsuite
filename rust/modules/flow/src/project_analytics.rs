@@ -3,11 +3,11 @@
 //! `services/project-kpi-summary.ts`) and the analytics reports and charts
 //! of the `projects` app.
 //!
-//! Chart data (`POST /reports/:id/charts-data`) is read from Cloudflare's
+//! Chart data (`POST /reports/:id/charts-data`) was read from Cloudflare's
 //! analytics store (R2 SQL over the R2 Data Catalog) on Global. The
-//! Kubernetes editions have no such store, so every chart answers no points,
-//! as the TypeScript worker does without `R2_SQL_API_TOKEN`; the access
-//! checks and validation are the same.
+//! Kubernetes editions have no such store, so the points are computed from
+//! the live tenant tables (`project_chart_data`), scoped to the projects the
+//! caller can access; the access checks and validation are the same.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -40,6 +40,7 @@ use weldsuite_schema::tenant::{
     analytics_charts, analytics_reports, projects, tasks, time_entries,
 };
 
+use crate::project_chart_data::{ChartQuery, Point, chart_points, resolve_scope};
 use crate::projects::normalize_project_status;
 use crate::{
     Caller, FlowState, Query, Refusal, json_rows, reply, row_json, validate, validate_value,
@@ -50,7 +51,7 @@ const REPORT_OWNER_ONLY: &str = "Only the report owner or a workspace admin can 
 
 /// The KPI queries' project scope on `col`: all projects (a project, and a
 /// live one), else the ids given.
-fn project_scope<C: ColumnTrait + Copy>(col: C, all: bool, ids: &[String]) -> Condition {
+pub(crate) fn project_scope<C: ColumnTrait + Copy>(col: C, all: bool, ids: &[String]) -> Condition {
     if all {
         // `not exists (select 1 from projects where id = col and deleted_at is
         // not null)`, as `col not in` the deleted projects' ids (never null).
@@ -1206,14 +1207,15 @@ const CHART_ENTITIES: [&str; 8] = [
 ];
 
 /// `chartDataQuerySchema`: the chart id and its project, if any.
-fn read_chart_query(
-    issues: &mut Issues,
-    f: &Map<String, Value>,
-) -> Option<(String, Option<String>)> {
+fn read_chart_query(issues: &mut Issues, f: &Map<String, Value>) -> Option<ChartRequest> {
     let chart = issues.text(f, "chartId", Presence::Required, Some(1), Some(64));
-    issues.choice(f, "entity", Presence::Required, &CHART_ENTITIES);
+    let entity = issues
+        .choice(f, "entity", Presence::Required, &CHART_ENTITIES)
+        .into_option();
     // `.regex(/^[a-z_]+$/).max(64)`: in that order.
-    issues.text(f, "metric", Presence::Required, None, None);
+    let metric = issues
+        .text(f, "metric", Presence::Required, None, None)
+        .into_option();
     if let Some(Value::String(metric)) = f.get("metric") {
         if metric.is_empty() || !metric.bytes().all(|b| b.is_ascii_lowercase() || b == b'_') {
             issues.issue_at(
@@ -1225,11 +1227,18 @@ fn read_chart_query(
             issues.string_too_big("metric", 64, "String must contain at most 64 character(s)");
         }
     }
-    issues.text(f, "timeRange", Presence::Optional, None, Some(32));
-    issues.text(f, "groupBy", Presence::Optional, None, Some(32));
-    issues.text(f, "aggregation", Presence::Optional, None, Some(16));
-    issues.text(f, "sortOrder", Presence::Optional, None, Some(8));
-    issues.whole_number(
+    // The schema's defaults: `last_30_days`, `day`, `sum` and `asc`.
+    let mut text = |key: &str, max: usize, default: &str| {
+        issues
+            .text(f, key, Presence::Optional, None, Some(max))
+            .into_option()
+            .unwrap_or_else(|| default.to_owned())
+    };
+    let time_range = text("timeRange", 32, "last_30_days");
+    let group_by = text("groupBy", 32, "day");
+    let aggregation = text("aggregation", 16, "sum");
+    let sort_order = text("sortOrder", 8, "asc");
+    let limit = issues.whole_number(
         f,
         "limit",
         Presence::Nullish,
@@ -1243,10 +1252,31 @@ fn read_chart_query(
     let project = issues
         .text(f, "projectId", Presence::Nullish, Some(1), Some(64))
         .into_option();
-    chart.into_option().map(|chart| (chart, project))
+    Some(ChartRequest {
+        chart: chart.into_option()?,
+        project,
+        query: ChartQuery {
+            entity: entity?,
+            metric: metric?,
+            time_range,
+            group_by,
+            aggregation,
+            sort_order,
+            limit: limit
+                .into_option()
+                .and_then(|limit| usize::try_from(limit).ok()),
+        },
+    })
 }
 
-fn read_charts_data(issues: &mut Issues, f: &Map<String, Value>) -> Vec<(String, Option<String>)> {
+/// One validated entry of the `charts-data` body.
+struct ChartRequest {
+    chart: String,
+    project: Option<String>,
+    query: ChartQuery,
+}
+
+fn read_charts_data(issues: &mut Issues, f: &Map<String, Value>) -> Vec<ChartRequest> {
     issues
         .list(
             f,
@@ -1280,8 +1310,8 @@ async fn charts_data(
             }
             // A project the caller cannot see is refused, not emptied.
             let mut requested: Vec<&str> = Vec::new();
-            for (_, project) in &charts {
-                if let Some(project) = project.as_deref()
+            for request in &charts {
+                if let Some(project) = request.project.as_deref()
                     && !requested.contains(&project)
                 {
                     requested.push(project);
@@ -1292,15 +1322,17 @@ async fn charts_data(
                     return Err(Refusal::forbidden(PROJECT_DENIED));
                 }
             }
-            if !charts.is_empty() {
-                tracing::warn!(
-                    "[Analytics] No analytics store on this deployment: returning empty data"
+            let accessible = caller.accessible_project_ids().await?;
+            let now = OffsetDateTime::now_utc();
+            let mut data: Map<String, Value> = Map::new();
+            for request in charts {
+                let scope = resolve_scope(accessible.clone(), request.project.as_deref());
+                let points = chart_points(&caller.db, &request.query, &scope, now).await?;
+                data.insert(
+                    request.chart,
+                    Value::Array(points.iter().map(Point::to_json).collect()),
                 );
             }
-            let data: Map<String, Value> = charts
-                .into_iter()
-                .map(|(chart, _)| (chart, Value::Array(Vec::new())))
-                .collect();
             Ok(Data(Value::Object(data)).into_response())
         }
         .await,

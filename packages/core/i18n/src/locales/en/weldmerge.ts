@@ -403,7 +403,7 @@ export const weldmerge = {
       color: 'Colour',
       create: 'Create team',
       save: 'Save team',
-      openIssues: '{count} open issues',
+      openIssues: { one: '{count} open issue', other: '{count} open issues' },
       deleteTitle: 'Delete this team?',
       deleteDescription: 'A team can only be deleted while it has no issues.',
       deleteBlocked: 'This team still has issues. Move or delete them first.',

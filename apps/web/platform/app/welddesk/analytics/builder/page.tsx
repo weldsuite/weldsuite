@@ -2,7 +2,9 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
-import { useCreateAnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
+import { useCreateAnalyticsChart, useAnalyticsChartPreview, type AnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
+import { renderChart, displayPoints } from '../[id]/_components/report-view-client';
+import { isCategoryMetric } from '../lib/report-labels';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -155,6 +157,61 @@ const entityIcons: Record<string, React.ComponentType<{ className?: string }>> =
   satisfaction: Star,
 };
 
+/** The builder settings a live preview needs. */
+interface LivePreviewSettings {
+  chartType: string;
+  entity: string;
+  metric: string;
+  title: string;
+  color: string;
+  smoothCurve: boolean;
+  fillArea: boolean;
+  showDataLabels: boolean;
+  showLegend: boolean;
+  timeRange: string;
+  groupBy: string;
+  aggregation: string;
+  sortOrder: string;
+  limit?: number;
+}
+
+/** Once a metric is picked, the preview shows the real numbers, not the sample. */
+function LiveChartPreview({ settings }: Readonly<{ settings: LivePreviewSettings }>) {
+  const { t } = useI18n();
+  const ta = t.helpdesk.analyticsReports;
+  const { chartType, title, color, smoothCurve, fillArea, showDataLabels, showLegend, ...query } = settings;
+  const preview = useAnalyticsChartPreview(query, Boolean(query.entity && query.metric));
+  const points = displayPoints(preview.data, query.metric, t.helpdesk.reports);
+  if (preview.isLoading) {
+    return <div className="py-16 text-center text-sm text-muted-foreground">{ta.loadingData}</div>;
+  }
+  if (!points || points.length === 0) {
+    return <div className="py-16 text-center text-sm text-muted-foreground">{ta.noDataAvailable}</div>;
+  }
+  const chart: AnalyticsChart = {
+    id: 'preview',
+    reportId: '',
+    title,
+    description: null,
+    chartType,
+    ...query,
+    color,
+    smoothCurve,
+    fillArea,
+    showDataLabels,
+    showLegend,
+    limit: query.limit ?? null,
+    compareWith: null,
+    layout: { x: 0, y: 0, w: 1, h: 1 },
+    sortIndex: 0,
+  };
+  return (
+    <ChartContainer config={{ value: { label: title || t.helpdesk.analyticsBuilderPreview.value, color } } satisfies ChartConfig} className="relative z-10 overflow-visible">
+      {renderChart(chart, points, ta.total)}
+    </ChartContainer>
+  );
+}
+
 export default function HelpdeskAnalyticsBuilderPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -254,6 +311,11 @@ export default function HelpdeskAnalyticsBuilderPage() {
   const [sortOrder, setSortOrder] = useState('asc');
   const [limit, setLimit] = useState('10');
 
+  // "Maximum items" caps a breakdown by category. A date-grouped series always
+  // shows its whole range, so the control is hidden and no limit is saved for it.
+  const categoryMetric = isCategoryMetric(selectedMetric);
+  const effectiveLimit = categoryMetric && limit !== 'All' ? Number.parseInt(limit, 10) : undefined;
+
   // Dynamic chart config based on selected color
   const chartConfig = {
     desktop: {
@@ -309,7 +371,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
         compareWith: compareWith || undefined,
         aggregation,
         sortOrder,
-        limit: limit === 'All' ? undefined : Number.parseInt(limit, 10),
+        limit: effectiveLimit,
         color: chartColor,
         smoothCurve: smoothLines,
         fillArea,
@@ -380,6 +442,26 @@ export default function HelpdeskAnalyticsBuilderPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="relative overflow-visible">
+                    {selectedMetric ? (
+                      <LiveChartPreview
+                        settings={{
+                          chartType: selectedChart.id,
+                          entity: selectedEntity,
+                          metric: selectedMetric,
+                          title: chartTitle,
+                          color: chartColor,
+                          smoothCurve: smoothLines,
+                          fillArea,
+                          showDataLabels: showDataPoints,
+                          showLegend,
+                          timeRange,
+                          groupBy,
+                          aggregation,
+                          sortOrder,
+                          limit: effectiveLimit,
+                        }}
+                      />
+                    ) : (
                     <ChartContainer config={chartConfig} className="relative z-10 overflow-visible">
                       {selectedChart.id === 'area-chart' && (
                         <AreaChart
@@ -678,6 +760,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                         </RadialBarChart>
                       )}
                     </ChartContainer>
+                    )}
                   </CardContent>
                 </Card>
             </div>
@@ -1148,6 +1231,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                   </DropdownMenu>
                 </div>
 
+                {categoryMetric && (
                 <div>
                   <Label className="text-xs font-medium text-gray-700 dark:text-muted-foreground mb-1.5 block">{t.helpdesk.analyticsReports.maximumItems}</Label>
                   <DropdownMenu>
@@ -1170,6 +1254,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+                )}
               </div>
             </div>
           </div>

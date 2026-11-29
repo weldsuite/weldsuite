@@ -25,6 +25,15 @@ export const weldpass = {
       environments: 'Environments',
       updated: 'Updated',
     },
+    delete: {
+      title: 'Delete "{name}"?',
+      description:
+        'The project and all of its secrets, in every environment, can no longer be opened or synced. Secrets that were already pushed to Cloudflare or Vercel stay there.',
+      confirm: 'Delete project',
+      cancel: 'Cancel',
+      deleted: 'Project "{name}" deleted',
+      failed: 'Could not delete the project.',
+    },
     create: {
       title: 'New project',
       name: 'Name',
@@ -199,6 +208,27 @@ export const weldpass = {
       actor: 'By',
       ip: 'IP address',
       when: 'When',
+    },
+    actions: {
+      project: { created: 'created the project', updated: 'updated the project', deleted: 'deleted the project' },
+      environment: { created: 'created an environment', updated: 'updated an environment', deleted: 'deleted an environment' },
+      secret: {
+        created: 'created a secret',
+        updated: 'updated a secret',
+        deleted: 'deleted a secret',
+        restored: 'restored a secret',
+        revealed: 'revealed a secret',
+        exported: 'exported secrets',
+      },
+      secrets: { imported: 'imported secrets' },
+      credential: {
+        created: 'added a credential',
+        updated: 'updated a credential',
+        deleted: 'deleted a credential',
+        verified: 'verified a credential',
+      },
+      sync_target: { created: 'added a sync target', updated: 'updated a sync target', deleted: 'deleted a sync target' },
+      sync: { pushed: 'pushed secrets to a sync target', failed: 'failed to push secrets to a sync target' },
     },
   },
 

@@ -22,6 +22,7 @@ import { TabListRow, TabListScope } from '@/components/objects/_shared/tab-list-
 import { PANEL_ROW } from './editor-frame';
 import { DriveFilePickerDialog } from '@/app/welddrive/components/drive-file-picker-dialog';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
+import { formatFileSize } from '@/lib/format-file-size';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { targetOf, useSignDocumentMutations } from '@/hooks/queries/use-weldsign-queries';
@@ -338,7 +339,7 @@ function DocumentRow({ docs, doc, onOpen, className }: Readonly<{ docs: Document
   );
 }
 
-const sizeOf = (doc: SignDocumentDto) => `${(doc.sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
+const sizeOf = (doc: SignDocumentDto) => formatFileSize(doc.sizeBytes);
 
 /**
  * The documents in a side panel: the standard list, in signing order, a click

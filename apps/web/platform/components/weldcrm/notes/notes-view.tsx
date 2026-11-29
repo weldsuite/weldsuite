@@ -29,6 +29,7 @@ import { RowOverlayButton } from '@/components/shared/row-overlay-button';
 import { noteRecordKey, useNoteRecordAvatars } from './use-note-record-avatars';
 import { NotePopupDialog } from './note-popup-dialog';
 import { getNoteTitle } from './note-title';
+import { useSyncedList } from './use-synced-list';
 
 interface Note {
   id: string;
@@ -80,7 +81,10 @@ function getRecordName(note: { recordName?: string }): string | undefined {
   return note.recordName;
 }
 
-export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
+// One empty list for every render: `useSyncedList` follows a new array as new data.
+const NO_NOTES: Note[] = [];
+
+export function NotesView({ initialNotes = NO_NOTES }: Readonly<NotesViewProps>) {
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -92,7 +96,8 @@ export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
   const updateNoteMutation = useUpdateNote();
   const deleteNoteMutation = useDeleteNote();
   const toggleFavoriteMutation = useToggleNoteFavorite();
-  const [notes, setNotes] = useState<Note[]>(initialNotes);
+  // Follows the query data; a note created here stays until the refetch lists it.
+  const [notes, setNotes] = useSyncedList<Note>(initialNotes, (n) => [...draftIdsRef.current.values()].includes(n.id));
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const recordAvatars = useNoteRecordAvatars(notes);
   const recordAvatarOf = useCallback(
@@ -289,7 +294,7 @@ export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
     } catch {
       toast.error(t('sweep.weldcrm.notesView.failedToDeleteNote'));
     }
-  }, [deleteNoteMutation, t]);
+  }, [deleteNoteMutation, setNotes, t]);
 
   // All delete entry points (row menu, bulk/list delete, the editor dialog's
   // delete action) go through this instead of calling handleDelete directly,
@@ -325,7 +330,7 @@ export function NotesView({ initialNotes = [] }: Readonly<NotesViewProps>) {
       );
       toast.error(t('sweep.weldcrm.notesView.failedToUpdateFavorite'));
     }
-  }, [notes, toggleFavoriteMutation, t]);
+  }, [notes, setNotes, toggleFavoriteMutation, t]);
 
   const handleRecordSelect = (record: SelectableRecord) => {
     setShowRecordSelection(false);

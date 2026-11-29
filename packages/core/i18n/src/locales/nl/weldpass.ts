@@ -25,6 +25,15 @@ export const weldpass = {
       environments: 'Omgevingen',
       updated: 'Bijgewerkt',
     },
+    delete: {
+      title: '"{name}" verwijderen?',
+      description:
+        'Het project en al zijn secrets, in elke omgeving, kunnen niet meer worden geopend of gesynchroniseerd. Secrets die al naar Cloudflare of Vercel zijn gepusht, blijven daar staan.',
+      confirm: 'Project verwijderen',
+      cancel: 'Annuleren',
+      deleted: 'Project "{name}" verwijderd',
+      failed: 'Het project kon niet worden verwijderd.',
+    },
     create: {
       title: 'Nieuw project',
       name: 'Naam',
@@ -201,6 +210,27 @@ export const weldpass = {
       actor: 'Door',
       ip: 'IP-adres',
       when: 'Wanneer',
+    },
+    actions: {
+      project: { created: 'heeft het project aangemaakt', updated: 'heeft het project bijgewerkt', deleted: 'heeft het project verwijderd' },
+      environment: { created: 'heeft een omgeving aangemaakt', updated: 'heeft een omgeving bijgewerkt', deleted: 'heeft een omgeving verwijderd' },
+      secret: {
+        created: 'heeft een secret aangemaakt',
+        updated: 'heeft een secret bijgewerkt',
+        deleted: 'heeft een secret verwijderd',
+        restored: 'heeft een secret hersteld',
+        revealed: 'heeft een secret getoond',
+        exported: 'heeft secrets geëxporteerd',
+      },
+      secrets: { imported: 'heeft secrets geïmporteerd' },
+      credential: {
+        created: 'heeft een inloggegeven toegevoegd',
+        updated: 'heeft een inloggegeven bijgewerkt',
+        deleted: 'heeft een inloggegeven verwijderd',
+        verified: 'heeft een inloggegeven gecontroleerd',
+      },
+      sync_target: { created: 'heeft een synchronisatiedoel toegevoegd', updated: 'heeft een synchronisatiedoel bijgewerkt', deleted: 'heeft een synchronisatiedoel verwijderd' },
+      sync: { pushed: 'heeft secrets naar een synchronisatiedoel gepusht', failed: 'kon secrets niet naar een synchronisatiedoel pushen' },
     },
   },
 

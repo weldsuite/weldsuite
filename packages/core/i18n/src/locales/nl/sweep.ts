@@ -3565,7 +3565,8 @@ export const sweep = {
       "subtitle": "Aangepaste groeperingen van bedrijven — VIP's, prospects, segmenten, enz.",
       "newList": "Nieuwe lijst",
       "emptyState": "Nog geen lijsten. Maak er een aan om bedrijven te groeperen.",
-      "memberCount": "{count} leden",
+      "memberCountOne": "{count} lid",
+      "memberCountOther": "{count} leden",
       "deleteConfirm": "Lijst \"{name}\" verwijderen?",
       "deleteSuccess": "Lijst verwijderd",
       "dialogTitle": "Nieuwe bedrijfslijst",
@@ -3800,6 +3801,7 @@ export const sweep = {
     },
     "noteEditorDialog": {
       "editNote": "Notitie bewerken",
+      "newNote": "Nieuwe notitie",
       "pinToScreen": "Vastzetten op scherm"
     },
     "notesView": {

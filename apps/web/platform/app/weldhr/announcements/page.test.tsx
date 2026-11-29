@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: (p: string) => state.permissions.has(p) }) }));
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/components/panel-entity-list', () => import('@/components/panel-entity-list-test-mock'));
 vi.mock('@/components/object-panel', () => ({
@@ -73,6 +73,7 @@ beforeEach(() => {
   state.openPanel.mockReset();
   state.urlSync.mockReset();
   vi.mocked(toast.error).mockReset();
+  vi.mocked(toast.success).mockReset();
   state.data = [
     announcement({ id: 'a_pinned', title: 'Office move', pinned: true, notifiedAt: '2026-11-20T09:05:00Z', departmentNames: ['Sales', 'Support'], createdByName: 'Eva' }),
     announcement({ id: 'a_plain', title: 'Lunch menu' }),
@@ -223,6 +224,7 @@ describe('WeldHrAnnouncementsPage', () => {
     expect(within(dialog).getByText('Delete "Lunch menu"? Employees will no longer see it.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: en.weldhr.common.delete }));
     await waitFor(() => expect(state.remove).toHaveBeenCalledWith('a_plain'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(en.weldhr.announcements.delete.done));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

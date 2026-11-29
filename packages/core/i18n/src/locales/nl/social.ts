@@ -200,6 +200,8 @@ export const social = {
       createCampaign: 'Campagne Maken',
       editCampaign: 'Campagne Bewerken',
       deleteCampaign: 'Campagne Verwijderen',
+      deleteCampaignTitle: '"{name}" verwijderen?',
+      deleteCampaignDescription: 'De campagne wordt verwijderd. Dit kan niet ongedaan worden gemaakt.',
       campaignName: 'Campagnenaam',
       startDate: 'Startdatum',
       endDate: 'Einddatum',
@@ -239,6 +241,9 @@ export const social = {
 
     messages: {
       postCreated: 'Bericht succesvol aangemaakt',
+      postUpdated: 'Bericht succesvol bijgewerkt',
+      campaignDeleted: 'Campagne verwijderd',
+      campaignDeleteFailed: 'De campagne kon niet worden verwijderd',
       postScheduled: 'Bericht succesvol gepland',
       postPublished: 'Bericht succesvol gepubliceerd',
       postDeleted: 'Bericht succesvol verwijderd',

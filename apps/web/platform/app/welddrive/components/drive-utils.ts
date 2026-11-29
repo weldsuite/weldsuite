@@ -31,6 +31,22 @@ export function isDriveUpload(file: Pick<UnifiedFile, 'source' | 'entityType'>):
   return file.source === 'drive' && !file.entityType;
 }
 
+/** Editor routes of the apps that keep their documents in Drive (WeldSheets, WeldDocs, WeldBoard). */
+const APP_DOCUMENT_ROUTES = ['/weldsheets/', '/welddocs/', '/weldboard/'];
+
+/**
+ * A file someone uploaded to Drive, for the Uploads view. Documents the apps
+ * create (a WeldDocs document, a WeldSheets spreadsheet, a WeldBoard board)
+ * are Drive rows too, but nobody uploaded them: they open in their editor.
+ */
+export function isUploadedFile(
+  file: Pick<UnifiedFile, 'source' | 'entityType' | 'isWeldDoc' | 'navigateTo'>,
+): boolean {
+  if (!isDriveUpload(file)) return false;
+  if (file.isWeldDoc) return false;
+  return !APP_DOCUMENT_ROUTES.some((route) => file.navigateTo?.startsWith(route));
+}
+
 /**
  * The in-app link to an item, for "Copy link" and Share: it opens the file
  * where clicking it in the list does (its editor or module page, else the

@@ -3030,6 +3030,10 @@ pub(crate) fn account(state: &AppState) -> Router<AppState> {
     }
     let team = core_team_state(state);
     let router = router
+        .nest(
+            "/partner",
+            weldsuite_core_onboarding::partner_router(state.workspaces.master().clone()),
+        )
         .nest("/account", weldsuite_core_team::account(team.clone()))
         .nest(
             "/invitations",

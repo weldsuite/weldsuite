@@ -1,5 +1,5 @@
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState } from 'react';
 import { Link, useRouter } from '@/lib/router';
 import {
   MoreVertical,
@@ -7,6 +7,7 @@ import {
   Settings,
   RefreshCcw,
   ExternalLink,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -32,6 +33,9 @@ import { isFeatureAvailable } from '@/lib/edition';
 import { useToggleAutoRenew } from '@/hooks/queries/use-host-queries';
 import { isExternalDomainRegistrar, publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
 import { UsedByWeldReachBadge } from '../components/used-by-weldreach-badge';
+import { RemoveDomainDialog } from '../components/remove-domain-dialog';
+import { canRemoveDomain } from '../lib/domain-removal';
+import { usePermissions } from '@weldsuite/permissions/react';
 
 interface DomainsClientProps {
   domains: HostDomain[];
@@ -53,7 +57,7 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
   // The domain detail lives in the shared object panel (registered as type
   // 'domain'), rendered by the global <ObjectPanelHost /> that WeldHost's
   // layout already mounts. Same shell as WeldCRM companies/people.
-  const { open: openPanel } = useObjectPanel();
+  const { open: openPanel, closeAll: closePanels } = useObjectPanel();
   // Two-way sync: open/expand writes `?stack=domain:<id>[:fullscreen][:tab=…]`
   // onto `/weldhost/domains`, and landing on that URL reopens the panel.
   useObjectPanelUrlSync('/weldhost/domains');
@@ -72,6 +76,9 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
   const domainWidth = panelOpen ? 'flex-1 min-w-0' : 'flex-1 min-w-[200px]';
   const canPurchase = isFeatureAvailable('domain-purchase');
   const toggleAutoRenew = useToggleAutoRenew();
+  const { can, isOwner } = usePermissions();
+  const mayDelete = isOwner || can('domains:delete');
+  const [removeTarget, setRemoveTarget] = useState<HostDomain | null>(null);
   const disableAutoRenew = useCallback((domain: HostDomain) => {
     toggleAutoRenew.mutate(
       { domainId: domain.id, enabled: false },
@@ -283,14 +290,24 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
                   {tdl.disableAutoRenew}
                 </DropdownMenuItem>
               )}
+              {mayDelete && canRemoveDomain(domain) && (
+                <DropdownMenuItem
+                  className="flex items-center text-destructive focus:text-destructive"
+                  onSelect={() => setRemoveTarget(domain)}
+                >
+                  <Trash2 className="h-4 w-4 mr-0.5" />
+                  {t.host.domainDetail.removeDomain}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
     );
-  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending]);
+  }, [selectedDomainId, openPanel, tdl, t, domainWidth, wideOnly, disableAutoRenew, toggleAutoRenew.isPending, mayDelete]);
 
   return (
+    <>
     <EntityList<HostDomain>
       items={domains}
       onDisplayedItemsChange={reportDisplayedDomains}
@@ -343,5 +360,12 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
         description: tdl.noResultsDescription,
       }}
     />
+    <RemoveDomainDialog
+      domain={removeTarget}
+      onOpenChange={(open) => { if (!open) setRemoveTarget(null); }}
+      // The removed domain may be the one open beside the list: close its panel too.
+      onRemoved={() => { if (removeTarget && removeTarget.id === selectedDomainId) closePanels(); }}
+    />
+    </>
   );
 }

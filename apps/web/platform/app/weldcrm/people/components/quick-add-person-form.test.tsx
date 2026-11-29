@@ -4,6 +4,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 const mutateAsync = vi.fn();
 const openPanel = vi.fn();
 
+// The "Add template" tab is a router link into Settings.
+vi.mock('@/lib/router', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
+}));
+
 vi.mock('@/components/object-panel/use-object-panel', () => ({
   useObjectPanel: () => ({ open: openPanel }),
 }));

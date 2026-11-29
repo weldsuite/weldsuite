@@ -180,11 +180,11 @@ interface MinimizedNoteBarProps {
   isSaving: boolean;
 }
 
-function MinimizedNoteBar({ customerName, title, isSaving }: Readonly<MinimizedNoteBarProps>) {
+function MinimizedNoteBar({ customerName, title, isSaving, isNew }: Readonly<MinimizedNoteBarProps & { isNew: boolean }>) {
   const t = useTranslations();
   return (
     <div className="flex items-center h-full px-4">
-      <DialogTitle className="sr-only">{t('sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>
+      <DialogTitle className="sr-only">{t(isNew ? 'sweep.weldcrm.noteEditorDialog.newNote' : 'sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>
       <div className="flex items-center gap-2 flex-1 min-w-0">
         {customerName && (
           <div className="flex items-center gap-1.5">
@@ -200,12 +200,12 @@ function MinimizedNoteBar({ customerName, title, isSaving }: Readonly<MinimizedN
   );
 }
 
-function NoteDialogHeader({ customerName }: Readonly<{ customerName?: string }>) {
+function NoteDialogHeader({ customerName, isNew }: Readonly<{ customerName?: string; isNew: boolean }>) {
   const t = useTranslations();
   return (
     <DialogHeader className="p-4 pr-32 border-b flex-row items-center justify-between space-y-0 min-h-[44px]">
       <div className="flex items-center gap-2">
-        <DialogTitle className="sr-only">{t('sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>
+        <DialogTitle className="sr-only">{t(isNew ? 'sweep.weldcrm.noteEditorDialog.newNote' : 'sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>
         {customerName && (
           <div className="flex items-center gap-1.5 px-2 py-1 bg-muted rounded-md">
             <div className="w-4 h-4 rounded flex items-center justify-center bg-primary/10">
@@ -525,10 +525,10 @@ export function NoteEditorDialog({
           style={getDialogStyle(isMinimized, isPinned)}
         >
         {isMinimized ? (
-          <MinimizedNoteBar customerName={note?.customerName} title={title} isSaving={isSaving} />
+          <MinimizedNoteBar customerName={note?.customerName} title={title} isSaving={isSaving} isNew={!!note?.id.startsWith('draft-')} />
         ) : (
           <>
-            <NoteDialogHeader customerName={note?.customerName} />
+            <NoteDialogHeader customerName={note?.customerName} isNew={!!note?.id.startsWith('draft-')} />
 
             {!isPinned && <FormatToolbar className="px-4 py-2 border-b flex items-center gap-1" {...toolbarProps} />}
 

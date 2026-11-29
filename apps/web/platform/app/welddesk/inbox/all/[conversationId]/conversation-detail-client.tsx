@@ -45,6 +45,7 @@ import { decrementHelpdeskBadge } from '@/hooks/use-sidebar-badges';
 import { CannedResponsePicker } from '@/components/welddesk/canned-response-picker';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { buildSavedReplyVariables } from '@/app/welddesk/lib/saved-reply-variables';
 
 /** Flat (non-`{ data }`-wrapped) response from `/storage/generate-upload-url`. */
 interface GenerateUploadUrlResponse {
@@ -954,14 +955,12 @@ function ReplyComposer({
             <img src="/assets/images/weldagent/logo-light.png" alt="WeldAgent" className="h-[18px] w-[18px]" />
           </Button>
           <CannedResponsePicker
-            variables={{
-              customer: {
-                name: conversation.customerName || '',
-                email: conversation.customerEmail || '',
-              },
-              agent: { name: userName || '' },
-              conversation: { id: conversation.id },
-            }}
+            variables={buildSavedReplyVariables({
+              customerName: conversation.customerName,
+              customerEmail: conversation.customerEmail,
+              agentName: userName,
+              conversationId: conversation.id,
+            })}
             onSelect={(result) => {
               onSelectCannedResponse(result.content);
               // Macro actions (result.actions) are executed via existing

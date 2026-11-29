@@ -36,6 +36,7 @@ mod my_tasks;
 mod notify;
 mod personal;
 mod project_analytics;
+mod project_chart_data;
 mod project_files;
 mod projects;
 pub mod purge;

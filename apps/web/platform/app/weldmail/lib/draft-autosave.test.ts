@@ -325,6 +325,32 @@ describe('DraftAutosaver', () => {
       persistence.remove.mockRejectedValueOnce(new Error('nope'));
       await expect(saver.discard()).resolves.toBe('failed');
     });
+
+    it('keeps saving after a failed delete, so later edits are not lost', async () => {
+      const { saver, persistence } = setup({ draftId: 'draft_open' });
+      saver.schedule(typed('a'));
+      persistence.remove.mockRejectedValueOnce(new Error('nope'));
+      await expect(saver.discard()).resolves.toBe('failed');
+      expect(saver.isClosed).toBe(false);
+
+      saver.schedule(typed('ab'));
+      await vi.advanceTimersByTimeAsync(DEBOUNCE);
+      expect(persistence.update).toHaveBeenLastCalledWith('draft_open', typed('ab'));
+
+      await expect(saver.save(typed('abc'))).resolves.toBe(true);
+      expect(persistence.update).toHaveBeenLastCalledWith('draft_open', typed('abc'));
+    });
+
+    it('still saves the edits a failed delete had cancelled', async () => {
+      const { saver, persistence } = setup({ draftId: 'draft_open' });
+      saver.schedule(typed('a'));
+      saver.schedule(typed('ab'));
+      persistence.remove.mockRejectedValueOnce(new Error('nope'));
+      await expect(saver.discard()).resolves.toBe('failed');
+
+      await vi.advanceTimersByTimeAsync(DEBOUNCE);
+      expect(persistence.update).toHaveBeenCalledWith('draft_open', typed('ab'));
+    });
   });
 });
 

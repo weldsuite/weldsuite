@@ -3565,7 +3565,8 @@ export const sweep = {
       "subtitle": "Custom groupings of companies — VIPs, prospects, segments, etc.",
       "newList": "New list",
       "emptyState": "No lists yet. Create one to group companies together.",
-      "memberCount": "{count} members",
+      "memberCountOne": "{count} member",
+      "memberCountOther": "{count} members",
       "deleteConfirm": "Delete list \"{name}\"?",
       "deleteSuccess": "List deleted",
       "dialogTitle": "New company list",
@@ -3800,6 +3801,7 @@ export const sweep = {
     },
     "noteEditorDialog": {
       "editNote": "Edit Note",
+      "newNote": "New note",
       "pinToScreen": "Pin to screen"
     },
     "notesView": {

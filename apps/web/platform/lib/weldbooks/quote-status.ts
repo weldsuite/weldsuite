@@ -25,6 +25,11 @@ export function canEditQuote(quote: Pick<QuoteDetail, 'status'>): boolean {
   return quote.status !== 'accepted' && quote.status !== 'invoiced';
 }
 
+/** A quote is deleted until the customer accepted it or an invoice was made from it (the server refuses otherwise, 409). */
+export function canDeleteQuote(quote: Pick<QuoteDetail, 'status' | 'invoices'>): boolean {
+  return canEditQuote(quote) && quote.invoices.length === 0;
+}
+
 /** An invoice can be made from a quote the customer has not turned down and that has not run out. */
 export function canInvoiceQuote(quote: Pick<QuoteDetail, 'status'>): boolean {
   return quote.status !== 'declined' && quote.status !== 'expired';

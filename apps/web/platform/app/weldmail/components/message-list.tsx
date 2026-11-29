@@ -53,6 +53,7 @@ import { ConversationList, type ConversationItem } from '@/components/shared/con
 import {
   useArchiveThread,
   useTrashThread,
+  useDeleteMailDraft,
   useMarkThreadAsRead,
   useMarkThreadAsSpam,
   useUpdateThreadLabels,
@@ -123,6 +124,16 @@ function outgoingRowFields(recipients: readonly RowRecipient[], text: RowText) {
     name: summary?.names ?? text.noRecipient,
     avatarUrl: summary?.avatarUrl,
   };
+}
+
+/**
+ * The WeldMail draft a row stands for. Only an account's own Drafts view lists
+ * draft records (rows with a `draftId`); the unified Drafts view lists
+ * ordinary threads.
+ */
+export function draftIdOf(thread: ThreadSummary): string | undefined {
+  const draftId = (thread as ThreadSummary & { draftId?: unknown }).draftId;
+  return typeof draftId === 'string' && draftId ? draftId : undefined;
 }
 
 function toRowRecipients(list: EmailMessage['to']): RowRecipient[] {
@@ -413,6 +424,7 @@ export function MessageList({
   const selectedMessageId = (params?.messageId as string) || propSelectedMessageId;
   const archiveThread = useArchiveThread();
   const trashThread = useTrashThread();
+  const deleteDraft = useDeleteMailDraft();
   const markThreadAsRead = useMarkThreadAsRead();
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const markThreadAsSpam = useMarkThreadAsSpam();
@@ -679,10 +691,26 @@ export function MessageList({
       .join('\n\n'),
   });
 
+  const getDraftContextMenu = (draftId: string) => (
+    <ContextMenuItem onClick={() => {
+      deleteDraft.mutate(draftId, {
+        onSuccess: () => toast.success(t.mail.messageList.draftDeleted),
+        onError: () => toast.error(t.mail.messageList.failedToDeleteDraft),
+      });
+    }}>
+      <Trash2 className="h-4 w-4 mr-0.5" />
+      {t.mail.messageList.delete}
+    </ContextMenuItem>
+  );
+
   // Context menu for threads
   const getThreadContextMenu = (item: ConversationItem) => {
     const thread = threadMap.get(item.id);
     if (!thread) return null;
+    // A draft record is not a message: it has no thread to trash, reply to or
+    // snooze, only to open and delete.
+    const draftId = draftIdOf(thread);
+    if (draftId) return getDraftContextMenu(draftId);
     const pinned = thread.labels?.includes('PINNED') ?? false;
     const starred = thread.isStarred;
     const hasUnread = thread.unreadCount > 0;

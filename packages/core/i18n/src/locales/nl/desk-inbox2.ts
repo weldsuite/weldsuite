@@ -148,6 +148,7 @@ export const deskInbox2 = {
     fileTooLarge: '{name} is groter dan 10 MB',
     tooManyFiles: 'Je kunt maximaal {max} bestanden bijvoegen',
     uploadError: 'Uploaden van {name} mislukt',
+    savedReplyPlaceholders: 'Vul in voor het verzenden: {placeholders} kon niet worden ingevuld.',
     savedReplies: 'Opgeslagen antwoorden',
     savedRepliesSearch: 'Zoek opgeslagen antwoorden…',
     savedRepliesEmpty: 'Geen opgeslagen antwoorden gevonden.',

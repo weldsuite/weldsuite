@@ -20,6 +20,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
 import { invalidateOnboardingChecklist } from '@/hooks/queries/use-onboarding-checklist';
 import { buildQueryString, isApiError } from '@weldsuite/api-client';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import type {
   Person,
   CreatePersonInput,
@@ -169,7 +170,8 @@ function usePersonLiveSync(): void {
       if (action === 'deleted') {
         patchPersonListsInPlace(qc, id, () => null);
         qc.removeQueries({ queryKey: personKeys.detail(id) });
-        qc.invalidateQueries({ queryKey: personKeys.companies(id) });
+        // Only the deleted person names these: drop the unused ones, refetch none.
+        qc.removeQueries({ queryKey: personKeys.companies(id), type: 'inactive' });
       }
     },
     [qc],
@@ -377,8 +379,9 @@ export function useDeletePerson() {
       const client = await getClient();
       return client.delete<void>(`/people/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: personKeys.all });
+    onSuccess: (_data, id) => {
+      // Not `personKeys.all`: it would refetch the deleted person's still-mounted detail and chat channel.
+      refreshAfterDelete(qc, id, [personKeys.all]);
     },
     onError: (err) => {
       console.error('[People] delete failed:', err);

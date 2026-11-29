@@ -21,6 +21,7 @@
 
 mod caller;
 mod onboard;
+mod partner_me;
 mod provision;
 mod routes;
 mod slug;
@@ -84,6 +85,15 @@ impl std::fmt::Debug for OnboardingState {
             .field("workspace_service", &self.workspace_service.is_some())
             .finish_non_exhaustive()
     }
+}
+
+/// `/api/partner` (`GET /me`): the partners the user belongs to. Behind the
+/// session layer only, like [`router`]: it is about the user, not a workspace.
+pub fn partner_router<S>(master: PgPool) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    partner_me::router().with_state(master)
 }
 
 /// `/api/onboarding`: behind the session layer only.

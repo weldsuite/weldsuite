@@ -6,6 +6,7 @@ import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { runsPollInterval, runsWatchAtom } from './agent-runs-watch';
 import type {
   CreateWorkspaceAgentInput,
@@ -218,8 +219,8 @@ export function useDeleteAgent() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.workspaceAgents.delete(id),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: agentKeys.all });
+    onSuccess: (_data, id) => {
+      refreshAfterDelete(qc, id, [agentKeys.all]);
     },
   });
 }

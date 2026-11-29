@@ -35,6 +35,7 @@ import {
 } from './attachments';
 import { TranslateDraftButton } from './translation/translate-draft-button';
 import { KnowledgeButton } from './knowledge-panel';
+import { remainingPlaceholders } from '../lib/saved-reply-variables';
 
 type ComposerTab = 'reply' | 'note';
 
@@ -183,6 +184,9 @@ export function Composer({
     }
     setBody((prev) => (slashQuery(prev) === null && prev.trim() ? `${prev.trimEnd()}\n${content}` : content));
     textareaRef.current?.focus();
+    // A variable we have no value for stays as written: say so, so it is filled in before sending.
+    const left = remainingPlaceholders(content);
+    if (left.length > 0) toast.warning(t.composer.savedReplyPlaceholders.replace('{placeholders}', left.join(', ')));
   };
 
   const insertText = (text: string) => {

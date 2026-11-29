@@ -121,7 +121,15 @@ export function LeaveRequestDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="hr-leave-start">{t('weldhr.leave.requests.form.startDate')}</Label>
-              <HrDateInput id="hr-leave-start" value={startDate} onChange={setStartDate} />
+              <HrDateInput
+                id="hr-leave-start"
+                value={startDate}
+                onChange={(value) => {
+                  setStartDate(value);
+                  // An end before the new start moves up to it, so the range stays valid.
+                  if (value && endDate < value) setEndDate(value);
+                }}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="hr-leave-end">{t('weldhr.leave.requests.form.endDate')}</Label>

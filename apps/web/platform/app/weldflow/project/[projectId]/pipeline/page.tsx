@@ -1521,7 +1521,7 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
         availableAssignees={projectMembers.filter(m => m.user?.name).map(m => ({ id: m.userId, name: m.user!.name }))}
         availableCompanies={[]}
         availableLabels={availableLabels}
-        availableStatuses={columns.map(c => ({ id: c.id, label: stageLabel(c.name, c.systemStatus), color: c.color }))}
+        availableStatuses={columns.map(c => ({ id: c.id, label: stageLabel(c.name, c.systemStatus), color: c.color, systemStatus: c.systemStatus }))}
         onCreateLabel={handleCreateLabel}
         hideRecord
         onSave={handleTaskDialogSave}

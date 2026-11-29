@@ -200,6 +200,8 @@ export const social = {
       createCampaign: 'Create Campaign',
       editCampaign: 'Edit Campaign',
       deleteCampaign: 'Delete Campaign',
+      deleteCampaignTitle: 'Delete "{name}"?',
+      deleteCampaignDescription: 'The campaign will be deleted. This cannot be undone.',
       campaignName: 'Campaign Name',
       startDate: 'Start Date',
       endDate: 'End Date',
@@ -239,6 +241,9 @@ export const social = {
 
     messages: {
       postCreated: 'Post created successfully',
+      postUpdated: 'Post updated successfully',
+      campaignDeleted: 'Campaign deleted',
+      campaignDeleteFailed: 'The campaign could not be deleted',
       postScheduled: 'Post scheduled successfully',
       postPublished: 'Post published successfully',
       postDeleted: 'Post deleted successfully',

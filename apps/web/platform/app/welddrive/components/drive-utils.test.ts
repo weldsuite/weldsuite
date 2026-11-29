@@ -6,6 +6,7 @@ import {
   driveSourceLabel,
   fileKindLabel,
   isDriveUpload,
+  isUploadedFile,
   isTextPreviewable,
   recentDateFrom,
   splitExtension,
@@ -124,6 +125,17 @@ describe('isDriveUpload', () => {
     expect(isDriveUpload(file())).toBe(true);
     expect(isDriveUpload(file({ entityType: 'project' }))).toBe(false);
     expect(isDriveUpload(file({ source: 'mail' }))).toBe(false);
+  });
+});
+
+describe('isUploadedFile', () => {
+  it('leaves out documents, sheets and boards the apps keep in Drive', () => {
+    expect(isUploadedFile(file())).toBe(true);
+    expect(isUploadedFile(file({ isWeldDoc: true }))).toBe(false);
+    expect(isUploadedFile(file({ navigateTo: '/weldsheets/sht_1' }))).toBe(false);
+    expect(isUploadedFile(file({ navigateTo: '/welddocs/doc_1' }))).toBe(false);
+    expect(isUploadedFile(file({ navigateTo: '/weldboard/brd_1' }))).toBe(false);
+    expect(isUploadedFile(file({ entityType: 'project' }))).toBe(false);
   });
 });
 

@@ -106,6 +106,7 @@ describe('LeaveRequestDialog', () => {
 
     await pickType(user, 'Annual leave');
     fireEvent.change(screen.getByLabelText('startDate'), { target: { value: '2026-12-21' } });
+    await waitFor(() => expect(screen.getByLabelText('endDate')).toHaveValue('2026-12-21'));
     fireEvent.change(screen.getByLabelText('endDate'), { target: { value: '2026-12-01' } });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled());
     expect(screen.getByLabelText('endDate')).toHaveAttribute('min', '2026-12-21');
@@ -115,6 +116,18 @@ describe('LeaveRequestDialog', () => {
     await waitFor(() => expect(submit).toBeEnabled());
     await user.click(submit);
     await waitFor(() => expect(mocks.request).toHaveBeenCalledWith(expect.objectContaining({ reason: null })));
+  });
+
+  it('moves the end date up when the start date is picked after it', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await pickType(user, 'Annual leave');
+    fireEvent.change(screen.getByLabelText('endDate'), { target: { value: '2026-12-22' } });
+    fireEvent.change(screen.getByLabelText('startDate'), { target: { value: '2026-12-28' } });
+
+    await waitFor(() => expect(screen.getByLabelText('endDate')).toHaveValue('2026-12-28'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Submit request' })).toBeEnabled());
   });
 
   it('says so when the request overlaps another, and shows other failures as they are', async () => {

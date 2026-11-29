@@ -36,6 +36,7 @@ import type {
   TrialBalanceReport,
 } from '@/lib/weldbooks/report-types';
 import { invalidateOnboardingChecklist } from '@/hooks/queries/use-onboarding-checklist';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 // ============================================================================
 // Query Keys
@@ -585,7 +586,8 @@ export function useDeleteAccountingCustomer() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => accountingApi.deleteCustomer(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: accountingKeys.customers.all }); },
+    // The contact's own queries (detail, summary, defaults, timeline) answer 404 now: not refetched.
+    onSuccess: (_, id) => { refreshAfterDelete(qc, id, [accountingKeys.customers.all]); },
   });
 }
 
@@ -664,8 +666,7 @@ export function useDeleteInvoice() {
   return useMutation({
     mutationFn: (id: string) => accountingApi.deleteInvoice(id),
     onSuccess: (_, id) => {
-      void qc.invalidateQueries({ queryKey: accountingKeys.invoices.all });
-      qc.removeQueries({ queryKey: accountingKeys.invoices.detail(id) });
+      refreshAfterDelete(qc, id, [accountingKeys.invoices.all]);
       void qc.invalidateQueries({ queryKey: accountingKeys.dashboard() });
     },
   });
@@ -811,8 +812,7 @@ export function useDeleteBill() {
   return useMutation({
     mutationFn: (id: string) => accountingApi.deleteBill(id),
     onSuccess: (_, id) => {
-      void qc.invalidateQueries({ queryKey: accountingKeys.bills.all });
-      qc.removeQueries({ queryKey: accountingKeys.bills.detail(id) });
+      refreshAfterDelete(qc, id, [accountingKeys.bills.all]);
       void qc.invalidateQueries({ queryKey: accountingKeys.dashboard() });
     },
   });
@@ -906,8 +906,7 @@ export function useDeleteJournalEntry() {
   return useMutation({
     mutationFn: (id: string) => accountingApi.deleteJournalEntry(id),
     onSuccess: (_, id) => {
-      void qc.invalidateQueries({ queryKey: accountingKeys.journalEntries.all });
-      qc.removeQueries({ queryKey: accountingKeys.journalEntries.detail(id) });
+      refreshAfterDelete(qc, id, [accountingKeys.journalEntries.all]);
     },
   });
 }

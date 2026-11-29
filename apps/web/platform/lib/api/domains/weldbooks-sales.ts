@@ -346,6 +346,8 @@ export const salesApi = {
   createQuote: (input: QuoteInput) => weldbooksApi.post<DataEnvelope<QuoteDetail>>('/accounting-quotes', input),
   updateQuote: (id: string, input: QuoteInput) =>
     weldbooksApi.put<DataEnvelope<QuoteDetail>>(`/accounting-quotes/${encodeURIComponent(id)}`, input),
+  deleteQuote: (id: string) =>
+    weldbooksApi.delete<DataEnvelope<{ message: string }>>(`/accounting-quotes/${encodeURIComponent(id)}`),
   emailQuote: (id: string, input: SendEmailInput) =>
     weldbooksApi.post<DataEnvelope<SentQuote>>(`/accounting-quotes/${encodeURIComponent(id)}/email`, input),
   revokeQuoteLink: (id: string) =>

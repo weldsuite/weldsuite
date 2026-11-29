@@ -54,8 +54,8 @@ use weldsuite_legal_entities::{
 };
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{
-    bills, companies, documents, entities, form_1099_filing_lines, invoices, journal_lines,
-    parties, payment_runs, payments, people, recurring_invoices, tax_id_reveals,
+    bills, companies, crm_quotes, documents, entities, form_1099_filing_lines, invoices,
+    journal_lines, parties, payment_runs, payments, people, recurring_invoices, tax_id_reveals,
 };
 
 pub(crate) use body::hook_message;
@@ -1204,7 +1204,7 @@ async fn update_contact(
 // ── DELETE /:id, archive ────────────────────────────────────────────────────
 
 /// `LABELS` of `services/contact-usage`, in its order.
-const USAGE: [(&str, &str, &str); 7] = [
+const USAGE: [(&str, &str, &str); 8] = [
     ("invoices", "invoice", "invoices"),
     ("bills", "bill", "bills"),
     ("payments", "payment", "payments"),
@@ -1216,6 +1216,7 @@ const USAGE: [(&str, &str, &str); 7] = [
     ("paymentRuns", "payment run", "payment runs"),
     ("form1099Lines", "1099 filing line", "1099 filing lines"),
     ("journalLines", "journal entry line", "journal entry lines"),
+    ("quotes", "quote", "quotes"),
 ];
 
 /// `getContactUsage(db, id)`.
@@ -1274,6 +1275,13 @@ async fn contact_usage(db: &PgPool, id: &str) -> Result<Vec<(&'static str, i64)>
                 .add(journal_lines::Column::ContactId.eq(id))
                 .add(journal_lines::Column::DeletedAt.is_null()),
         ))
+        // A quote written in WeldBooks keeps the party in `customer_id`.
+        .expr(counted(
+            crm_quotes::Entity,
+            Condition::all()
+                .add(crm_quotes::Column::CustomerId.eq(id))
+                .add(crm_quotes::Column::DeletedAt.is_null()),
+        ))
         .to_owned();
     let row = orm(db)
         .query_one(&usage)
@@ -1288,6 +1296,7 @@ async fn contact_usage(db: &PgPool, id: &str) -> Result<Vec<(&'static str, i64)>
         ("paymentRuns", count(4)?),
         ("form1099Lines", count(5)?),
         ("journalLines", count(6)?),
+        ("quotes", count(7)?),
     ])
 }
 
@@ -1763,6 +1772,11 @@ mod tests {
         assert_eq!(
             describe_usage(&[("invoices", 2), ("bills", 1), ("journalLines", 3)]),
             "2 invoices, 1 bill and 3 journal entry lines"
+        );
+        assert_eq!(describe_usage(&[("quotes", 1)]), "1 quote");
+        assert_eq!(
+            describe_usage(&[("invoices", 1), ("quotes", 2)]),
+            "1 invoice and 2 quotes"
         );
     }
 

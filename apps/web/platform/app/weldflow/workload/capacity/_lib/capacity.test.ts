@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MemberCapacity } from '@weldsuite/app-api-client/domains/flow-portfolio';
-import { addDays, allSkills, bandOf, dayOfMonth, groupBySkill, monthSpans, percentOf, rangeOf, splitSkills } from './capacity';
+import { addDays, allSkills, bandOf, dayOfMonth, groupBySkill, monthSpans, mondayOf, percentOf, rangeOf, splitSkills } from './capacity';
 
 const member = (memberId: string, skills: string[], hours: number[], weeklyHours = 40): MemberCapacity => ({
   memberId,
@@ -27,6 +27,17 @@ describe('capacity helpers', () => {
   it('computes ranges of whole weeks', () => {
     expect(addDays('2026-11-30', 1)).toBe('2026-12-01');
     expect(rangeOf('2026-11-02', 2)).toEqual({ from: '2026-11-02', to: '2026-11-15' });
+  });
+
+  it('starts a range on the Monday of its week, so N weeks are N ISO week columns', () => {
+    // 2026-11-29 is a Sunday: the week of Mon 23 Nov, not the one after.
+    expect(mondayOf('2026-11-29')).toBe('2026-11-23');
+    expect(mondayOf('2026-11-30')).toBe('2026-11-30');
+    expect(mondayOf('2026-11-25')).toBe('2026-11-23');
+    const range = rangeOf('2026-11-29', 14);
+    expect(range).toEqual({ from: '2026-11-23', to: '2027-02-28' });
+    const days = (Date.parse(range.to) - Date.parse(range.from)) / 86_400_000 + 1;
+    expect(days).toBe(14 * 7);
   });
 
   it('reads skills typed as text', () => {

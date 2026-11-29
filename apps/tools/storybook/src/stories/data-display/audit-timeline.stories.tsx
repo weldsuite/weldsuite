@@ -82,3 +82,25 @@ export const Loading: Story = {
     </div>
   ),
 };
+
+/** The app words a changed value itself, e.g. a project that calls its statuses "Ready" and "Doing". */
+export const CustomValueWording: Story = {
+  args: {
+    logs: [
+      {
+        id: 'w',
+        action: 'updated',
+        description: 'Updated the task',
+        changes: { status: { from: 'todo', to: 'in_progress' } },
+        createdAt: new Date(Date.now() - 1000 * 60 * 20).toISOString(),
+      },
+    ],
+    formatValue: (key, value) =>
+      key === 'status' ? ({ todo: 'Ready', in_progress: 'Doing' } as Record<string, string>)[String(value)] : undefined,
+  },
+  render: (args) => (
+    <div className="max-w-md">
+      <AuditTimeline {...args} />
+    </div>
+  ),
+};

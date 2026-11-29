@@ -396,7 +396,7 @@ async fn load_agent(caller: &Caller, agent_id: &str) -> Result<Value, Response> 
             .with_message("Missing permission: weldagent:use")
             .into_response());
     }
-    let not_found = || ApiError::not_found("Agent not found", None).into_response();
+    let not_found = || ApiError::not_found("Agent", None).into_response();
     let agent = get_agent(&caller.db, agent_id)
         .await
         .map_err(|e| failed(&e, CONTEXT, "Failed to load the agent"))?

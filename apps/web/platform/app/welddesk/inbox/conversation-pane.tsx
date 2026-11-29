@@ -19,6 +19,7 @@ import { useUnifiedNotifications } from '@/contexts/unified-notification-context
 import { ConversationHeader } from './conversation-header';
 import { MessagesTimeline } from './messages-timeline';
 import { Composer } from './composer';
+import { buildSavedReplyVariables } from '../lib/saved-reply-variables';
 import { CustomerPanel } from './customer-panel';
 import { useTakeDraftTranslation } from './translation/translation-state';
 
@@ -102,16 +103,16 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   );
 
   const savedReplyVariables = useMemo(
-    () => ({
-      customer: {
-        name: conversation?.name ?? '',
-        firstName: conversation?.name?.split(/\s+/)[0] ?? '',
-        email: conversation?.email ?? '',
-      },
-      conversation: { number: conversation?.conversationNumber ?? '' },
-      agent: { name: user?.fullName ?? '', firstName: user?.firstName ?? '' },
-    }),
-    [conversation?.name, conversation?.email, conversation?.conversationNumber, user?.fullName, user?.firstName],
+    () =>
+      buildSavedReplyVariables({
+        customerName: conversation?.name,
+        customerEmail: conversation?.email,
+        agentName: user?.fullName,
+        agentFirstName: user?.firstName,
+        conversationId: conversation?.id,
+        conversationNumber: conversation?.conversationNumber,
+      }),
+    [conversation?.name, conversation?.email, conversation?.id, conversation?.conversationNumber, user?.fullName, user?.firstName],
   );
 
   if (isLoading) {

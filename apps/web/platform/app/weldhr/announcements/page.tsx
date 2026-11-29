@@ -178,6 +178,7 @@ export default function WeldHrAnnouncementsPage() {
           if (!deleteTarget) return;
           try {
             await deleteAnnouncement.mutateAsync(deleteTarget.id);
+            toast.success(t('weldhr.announcements.delete.done'));
             setDeleteTarget(null);
           } catch (err) {
             toast.error(errorMessage(err, t('weldhr.announcements.delete.failed')));

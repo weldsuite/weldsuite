@@ -4,6 +4,7 @@ import { useTopic } from '@weldsuite/realtime/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Opportunity, OpportunityFilters } from '@/lib/api/domains/weldcrm';
 import { asText } from '@weldsuite/text';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 export type { Opportunity, OpportunityFilters } from '@/lib/api/domains/weldcrm';
 
@@ -51,9 +52,10 @@ function useOpportunityLiveSync(): void {
   const handler = useCallback(
     (event: { event: string; data: OpportunityRealtimePayload }) => {
       const id = event.data?.id;
-      qc.invalidateQueries({ queryKey: opportunityKeys.all });
       if (event.event === 'deleted' && id) {
-        qc.removeQueries({ queryKey: opportunityKeys.detail(id) });
+        refreshAfterDelete(qc, id, [opportunityKeys.all]);
+      } else {
+        void qc.invalidateQueries({ queryKey: opportunityKeys.all });
       }
     },
     [qc],
@@ -210,8 +212,8 @@ export function useDeleteOpportunity() {
       const client = await getClient();
       await client.delete<void>(`/opportunities/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: opportunityKeys.all });
+    onSuccess: (_data, id) => {
+      refreshAfterDelete(qc, id, [opportunityKeys.all]);
     },
   });
 }

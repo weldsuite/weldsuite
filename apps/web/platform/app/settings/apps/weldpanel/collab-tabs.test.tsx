@@ -6,10 +6,12 @@ import { en } from '@weldsuite/i18n/locales/en';
 import type { PanelExportDto } from '@weldsuite/app-api-client/schemas/weldpanel-monitor';
 import { resetCurrentProjectChoice } from '@/app/weldpanel/lib/use-current-project';
 import { makeProject } from '@/app/weldpanel/test-fixtures';
+import { setRuntimeConfig } from '@/lib/runtime-config';
 import { parseSettingsSearch } from './search';
 import WeldPanelSettingsPage from './page';
 
 const state = vi.hoisted(() => ({
+  apiUrl: 'https://api.example.test/' as string | undefined,
   search: {} as Record<string, unknown>,
   exports: [] as unknown[],
   create: vi.fn(),
@@ -29,7 +31,10 @@ vi.mock('@tanstack/react-router', () => ({ useSearch: () => state.search }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => true }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
 vi.mock('sonner', () => ({ toast: state.toast }));
-vi.mock('@/lib/runtime-config', () => ({ publicEnv: () => 'https://api.example.test/' }));
+vi.mock('@/lib/runtime-config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/runtime-config')>()),
+  publicEnv: () => state.apiUrl,
+}));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
@@ -154,5 +159,19 @@ describe('WeldPanel settings: data export and API access', () => {
     expect(screen.getByText('panel:read')).toBeTruthy();
     expect(screen.getByText('weldpanel_get_report_results')).toBeTruthy();
     expect(screen.getByRole('link', { name: en.weldpanel.collab.api.createKey }).getAttribute('href')).toBe('/settings/api-keys');
+  });
+
+  it('hides the API tab where the edition has no public API', () => {
+    state.apiUrl = undefined;
+    setRuntimeConfig({ backend: 'rust', modules: ['core', 'panel'] });
+    try {
+      state.search = { tab: 'api' };
+      render(<WeldPanelSettingsPage />);
+      expect(screen.queryByRole('tab', { name: en.weldpanel.collab.api.tab })).toBeNull();
+      expect(screen.queryByRole('link', { name: en.weldpanel.collab.api.createKey })).toBeNull();
+    } finally {
+      setRuntimeConfig(null);
+      state.apiUrl = 'https://api.example.test/';
+    }
   });
 });

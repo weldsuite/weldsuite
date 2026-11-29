@@ -7,6 +7,9 @@ import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { WorkflowsCard, type WorkflowRow, type WorkflowStatus, type TriggerType } from '@/components/home/app-cards';
 import type { Workflow } from '@/lib/api/domains/weldconnect';
+import type { Translations } from '@weldsuite/i18n/locales';
+import { getTriggerLabel } from '@/app/weldconnect/trigger-labels';
+import { SEQUENCE_WORKFLOW_TAG } from '@/app/weldconnect/mvp';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldconnectWorkflowsSchema = z.object({
@@ -20,15 +23,25 @@ function mapStatus(s: Workflow['status']): WorkflowStatus {
   return 'draft';
 }
 
-function mapTrigger(triggers: Workflow['triggers']): TriggerType {
+/**
+ * The trigger a row shows: WeldConnect's own name for it (the label the
+ * workflows list uses), and the icon kind. A workflow with no trigger yet is
+ * "No trigger configured", not a webhook; an entity event keeps its own name.
+ */
+export function mapTrigger(
+  triggers: Workflow['triggers'],
+  t: Translations,
+): { trigger: TriggerType; triggerLabel: string } {
   const first = Array.isArray(triggers) ? triggers[0] : undefined;
   const type = (first?.type ?? first?.kind ?? '').toLowerCase();
-  if (type.includes('schedule') || type.includes('cron')) return 'schedule';
-  if (type.includes('manual')) return 'manual';
-  return 'webhook';
+  if (!type) return { trigger: 'manual', triggerLabel: t.weldconnect.workflowsClient.noTrigger };
+  const triggerLabel = getTriggerLabel(t, type);
+  if (type.includes('schedule') || type.includes('cron')) return { trigger: 'schedule', triggerLabel };
+  if (type.includes('manual')) return { trigger: 'manual', triggerLabel };
+  return { trigger: 'webhook', triggerLabel };
 }
 
-function mapWorkflow(api: Workflow): WorkflowRow {
+export function mapWorkflow(api: Workflow, t: Translations): WorkflowRow {
   const executions = api.executionCount ?? 0;
   const success = api.successCount ?? 0;
   const successRate = executions > 0 ? Math.round((success / executions) * 100) : 0;
@@ -36,7 +49,7 @@ function mapWorkflow(api: Workflow): WorkflowRow {
     id: api.id,
     name: api.name,
     description: api.description ?? '',
-    trigger: mapTrigger(api.triggers),
+    ...mapTrigger(api.triggers, t),
     steps: Array.isArray(api.steps) ? api.steps.length : 0,
     executions,
     successRate,
@@ -46,9 +59,15 @@ function mapWorkflow(api: Workflow): WorkflowRow {
 
 function Render({ settings }: Readonly<{ settings: WeldconnectWorkflowsSettings }>) {
   const router = useRouter();
-  const res = useWorkflows({ pageSize: settings.maxCount });
+  const { t } = useI18n();
+  // The same list as WeldConnect's Workflows page: CRM sequences share the table and stay out.
+  const res = useWorkflows({
+    category: 'workflow',
+    excludeTags: SEQUENCE_WORKFLOW_TAG,
+    limit: settings.maxCount,
+  });
   const apiRows = ((res.data as { data?: Workflow[] } | undefined)?.data ?? []) as Workflow[];
-  const rows = apiRows.map(mapWorkflow).slice(0, settings.maxCount);
+  const rows = apiRows.map((workflow) => mapWorkflow(workflow, t)).slice(0, settings.maxCount);
   return (
     <WorkflowsCard
       rows={rows}

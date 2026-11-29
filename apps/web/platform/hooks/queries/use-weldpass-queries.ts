@@ -9,6 +9,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import type {
   WeldPassCredential,
   WeldPassProject,
@@ -78,8 +79,8 @@ export function useDeleteWeldPassProject() {
 
   return useMutation<void, Error, string>({
     mutationFn: (projectId) => weldpass.deleteProject(projectId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: weldpassKeys.projects() });
+    onSuccess: (_data, projectId) => {
+      refreshAfterDelete(qc, projectId, [weldpassKeys.projects()]);
     },
   });
 }

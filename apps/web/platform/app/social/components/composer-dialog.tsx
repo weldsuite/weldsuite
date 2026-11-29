@@ -234,7 +234,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
       } else {
         await createPost.mutateAsync(buildPostData('draft'));
       }
-      toast.success(t.social.messages.postCreated);
+      toast.success(editPost ? t.social.messages.postUpdated : t.social.messages.postCreated);
       onOpenChange(false);
     } catch (err) {
       toastError(t.social.messages.draftSaveFailed, err);

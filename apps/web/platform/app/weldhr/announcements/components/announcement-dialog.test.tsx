@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { HrAnnouncement } from '@weldsuite/app-api-client/domains/weldhr';
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const state = vi.hoisted(() => ({
   create: vi.fn(),
@@ -85,6 +88,7 @@ describe('AnnouncementDialog', () => {
       await waitFor(() => expect(state.create).toHaveBeenCalledTimes(1));
       expect(state.create.mock.calls[0]![0]).toMatchObject({ title: 'Hello', body: 'World', pinned: true, notify: true, departmentIds: [] });
       await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(toast.success).toHaveBeenCalledWith(t.form.created);
     });
 
     it('shows why posting failed and stays open', async () => {

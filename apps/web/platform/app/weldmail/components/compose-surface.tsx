@@ -31,6 +31,7 @@ import {
   IndentIncrease,
   RemoveFormatting,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import { format, addDays, startOfDay } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
@@ -329,6 +330,13 @@ export interface ComposeSurfaceProps {
   hideMinimizeOnMobile?: boolean;
   onExpand?: () => void;
   onClose: () => void;
+  /**
+   * Deletes the mail and its saved draft. The header shows the Discard button
+   * only when this is given; it asks first when `discardNeedsConfirm`.
+   */
+  onDiscard?: () => void | Promise<void>;
+  /** The mail holds something worth keeping, so discarding it asks first. */
+  discardNeedsConfirm?: boolean;
   /** Tooltip of the close button, when closing does more than close (saves a draft). */
   closeTitle?: string;
 
@@ -405,6 +413,8 @@ export function ComposeSurface({
   hideMinimizeOnMobile = false,
   onExpand,
   onClose,
+  onDiscard,
+  discardNeedsConfirm = false,
   closeTitle,
   toRecipients,
   setToRecipients,
@@ -602,6 +612,7 @@ export function ComposeSurface({
   // Nothing fills `{{placeholders}}` in at send time: a mail that still has
   // some asks before it goes, since the recipient would read them as written.
   const [unfilled, setUnfilled] = useState<string[]>([]);
+  const [discardOpen, setDiscardOpen] = useState(false);
 
   const handleSend = () => {
     if (!hasRecipient) {
@@ -629,6 +640,19 @@ export function ComposeSurface({
   // Minimize / pop out / full screen / close: in the header, or at the end of the To row.
   const headerActions = (
     <div className="flex items-center gap-0.5 flex-shrink-0">
+      {onDiscard && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={TOOL_BUTTON}
+          data-testid={`${testIdPrefix}-discard-btn`}
+          onClick={() => (discardNeedsConfirm ? setDiscardOpen(true) : void onDiscard())}
+          title={t.mail.floatingCompose.deleteDraft}
+          aria-label={t.mail.floatingCompose.deleteDraft}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
       {onMinimize && (
         <Button
           variant="ghost"
@@ -1240,6 +1264,18 @@ export function ComposeSurface({
         onConfirm={() => {
           setUnfilled([]);
           onSend();
+        }}
+      />
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title={t.mail.compose.discardDraftTitle}
+        description={t.mail.compose.discardDraftDescription}
+        confirmLabel={t.mail.floatingCompose.deleteDraft}
+        variant="destructive"
+        onConfirm={async () => {
+          await onDiscard?.();
+          setDiscardOpen(false);
         }}
       />
     </div>

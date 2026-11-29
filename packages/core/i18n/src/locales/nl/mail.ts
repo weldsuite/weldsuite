@@ -92,6 +92,10 @@ export const mail = {
       unfilledPlaceholdersDescription: '{placeholders} wordt precies zo verzonden: niets vult dit in. Ga terug om het te vervangen, of verzend toch.',
       sendAnyway: 'Toch verzenden',
       goBack: 'Terug',
+      discardDraftTitle: 'Dit concept verwijderen?',
+      discardDraftDescription: 'Het bericht en het concept dat ervan is opgeslagen worden verwijderd. Dit kan niet ongedaan worden gemaakt.',
+      draftDiscarded: 'Concept verwijderd',
+      failedToDiscardDraft: 'Verwijderen van het concept mislukt',
     },
 
     // The AI island at the bottom of the composer
@@ -841,6 +845,8 @@ export const mail = {
       movedToInbox: 'Verplaatst naar Inbox',
       markedAsSpam: 'Gemarkeerd als spam',
       movedToTrashSingle: 'Verplaatst naar prullenbak',
+      draftDeleted: 'Concept verwijderd',
+      failedToDeleteDraft: 'Verwijderen van concept mislukt',
       conversationMuted: 'Gesprek gedempt',
       conversationUnmuted: 'Dempen van gesprek opgeheven',
       conversationStarred: 'Gesprek met ster gemarkeerd',

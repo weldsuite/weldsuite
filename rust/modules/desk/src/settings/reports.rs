@@ -804,16 +804,17 @@ async fn series_data(
             points.push(point(label, value));
         }
     }
-    // A limit keeps the most recent buckets, in the order asked for.
-    if let Some(limit) = query.limit
-        && points.len() > limit
-    {
-        points.drain(..points.len() - limit);
-    }
+    Ok(arrange_series(points, query))
+}
+
+/// The buckets of a date-grouped chart, in the order asked for. The limit is
+/// not applied: it caps a category grouping (the top N), while a time series
+/// shows its whole range, or "Last 30 days, by day" would end at 10 days.
+fn arrange_series(mut points: Vec<Value>, query: &ChartQuery) -> Vec<Value> {
     if query.desc() {
         points.reverse();
     }
-    Ok(points)
+    points
 }
 
 async fn dimension_data(
@@ -1188,5 +1189,26 @@ mod tests {
         assert_eq!(limit_of(Some(&json!(5000))), Some(1000));
         assert_eq!(limit_of(Some(&json!(1.5))), None);
         assert_eq!(limit_of(Some(&json!(0))), None);
+    }
+
+    #[test]
+    fn a_time_series_ignores_the_limit() {
+        let points = |n: usize| {
+            (0..n)
+                .map(|i| point(Some(format!("d{i}")), Some(1.0)))
+                .collect::<Vec<_>>()
+        };
+        let query =
+            ChartQuery::from_fields(json!({ "limit": "10" }).as_object().expect("an object"));
+        assert_eq!(query.limit, Some(10));
+        assert_eq!(arrange_series(points(30), &query).len(), 30);
+        let desc = ChartQuery::from_fields(
+            json!({ "limit": 10, "sortOrder": "desc" })
+                .as_object()
+                .expect("an object"),
+        );
+        let out = arrange_series(points(30), &desc);
+        assert_eq!(out.len(), 30);
+        assert_eq!(out[0]["label"], "d29");
     }
 }

@@ -189,7 +189,6 @@ import { Route as WeldflowReviewsIndexRouteImport } from './routes/weldflow/revi
 import { Route as WeldflowProjectsIndexRouteImport } from './routes/weldflow/projects/index'
 import { Route as WeldflowMyTasksIndexRouteImport } from './routes/weldflow/my-tasks/index'
 import { Route as WeldflowIntakeIndexRouteImport } from './routes/weldflow/intake/index'
-import { Route as WeldflowGoalsIndexRouteImport } from './routes/weldflow/goals/index'
 import { Route as WeldflowFilesIndexRouteImport } from './routes/weldflow/files/index'
 import { Route as WeldflowCapacityIndexRouteImport } from './routes/weldflow/capacity/index'
 import { Route as WeldflowAnalyticsIndexRouteImport } from './routes/weldflow/analytics/index'
@@ -204,11 +203,7 @@ import { Route as WelddeskSavedRepliesIndexRouteImport } from './routes/welddesk
 import { Route as WelddeskReportsIndexRouteImport } from './routes/welddesk/reports/index'
 import { Route as WelddeskProblemsIndexRouteImport } from './routes/welddesk/problems/index'
 import { Route as WelddeskInboxIndexRouteImport } from './routes/welddesk/inbox/index'
-import { Route as WelddeskHelpCenterIndexRouteImport } from './routes/welddesk/help-center/index'
-import { Route as WelddeskEmailIndexRouteImport } from './routes/welddesk/email/index'
-import { Route as WelddeskChatWidgetIndexRouteImport } from './routes/welddesk/chat-widget/index'
 import { Route as WelddeskApprovalsIndexRouteImport } from './routes/welddesk/approvals/index'
-import { Route as WelddeskAiAgentsIndexRouteImport } from './routes/welddesk/ai-agents/index'
 import { Route as WeldcrmSequencesIndexRouteImport } from './routes/weldcrm/sequences/index'
 import { Route as WeldcrmPeopleIndexRouteImport } from './routes/weldcrm/people/index'
 import { Route as WeldcrmNotesIndexRouteImport } from './routes/weldcrm/notes/index'
@@ -422,7 +417,6 @@ import { Route as WelddeskInboxChatIndexRouteImport } from './routes/welddesk/in
 import { Route as WelddeskInboxConversationIdIndexRouteImport } from './routes/welddesk/inbox/$conversationId/index'
 import { Route as WelddeskHelpCenterArticlesIndexRouteImport } from './routes/welddesk/help-center/articles/index'
 import { Route as WelddeskHelpCenterAnnouncementsIndexRouteImport } from './routes/welddesk/help-center/announcements/index'
-import { Route as WelddeskChatWidgetWidgetIdIndexRouteImport } from './routes/welddesk/chat-widget/$widgetId/index'
 import { Route as WelddataListsIdIndexRouteImport } from './routes/welddata/lists/$id/index'
 import { Route as WeldcrmSequencesIdIndexRouteImport } from './routes/weldcrm/sequences/$id/index'
 import { Route as WeldcrmPipelineIdIndexRouteImport } from './routes/weldcrm/pipeline/$id/index'
@@ -1591,11 +1585,6 @@ const WeldflowIntakeIndexRoute = WeldflowIntakeIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WeldflowIntakeRouteRoute,
 } as any)
-const WeldflowGoalsIndexRoute = WeldflowGoalsIndexRouteImport.update({
-  id: '/goals/',
-  path: '/goals/',
-  getParentRoute: () => WeldflowRouteRoute,
-} as any)
 const WeldflowFilesIndexRoute = WeldflowFilesIndexRouteImport.update({
   id: '/files/',
   path: '/files/',
@@ -1667,29 +1656,9 @@ const WelddeskInboxIndexRoute = WelddeskInboxIndexRouteImport.update({
   path: '/inbox/',
   getParentRoute: () => WelddeskRouteRoute,
 } as any)
-const WelddeskHelpCenterIndexRoute = WelddeskHelpCenterIndexRouteImport.update({
-  id: '/help-center/',
-  path: '/help-center/',
-  getParentRoute: () => WelddeskRouteRoute,
-} as any)
-const WelddeskEmailIndexRoute = WelddeskEmailIndexRouteImport.update({
-  id: '/email/',
-  path: '/email/',
-  getParentRoute: () => WelddeskRouteRoute,
-} as any)
-const WelddeskChatWidgetIndexRoute = WelddeskChatWidgetIndexRouteImport.update({
-  id: '/chat-widget/',
-  path: '/chat-widget/',
-  getParentRoute: () => WelddeskRouteRoute,
-} as any)
 const WelddeskApprovalsIndexRoute = WelddeskApprovalsIndexRouteImport.update({
   id: '/approvals/',
   path: '/approvals/',
-  getParentRoute: () => WelddeskRouteRoute,
-} as any)
-const WelddeskAiAgentsIndexRoute = WelddeskAiAgentsIndexRouteImport.update({
-  id: '/ai-agents/',
-  path: '/ai-agents/',
   getParentRoute: () => WelddeskRouteRoute,
 } as any)
 const WeldcrmSequencesIndexRoute = WeldcrmSequencesIndexRouteImport.update({
@@ -2833,12 +2802,6 @@ const WelddeskHelpCenterAnnouncementsIndexRoute =
   WelddeskHelpCenterAnnouncementsIndexRouteImport.update({
     id: '/help-center/announcements/',
     path: '/help-center/announcements/',
-    getParentRoute: () => WelddeskRouteRoute,
-  } as any)
-const WelddeskChatWidgetWidgetIdIndexRoute =
-  WelddeskChatWidgetWidgetIdIndexRouteImport.update({
-    id: '/chat-widget/$widgetId/',
-    path: '/chat-widget/$widgetId/',
     getParentRoute: () => WelddeskRouteRoute,
   } as any)
 const WelddataListsIdIndexRoute = WelddataListsIdIndexRouteImport.update({
@@ -4615,11 +4578,7 @@ export interface FileRoutesByFullPath {
   '/weldcrm/notes/': typeof WeldcrmNotesIndexRoute
   '/weldcrm/people/': typeof WeldcrmPeopleIndexRoute
   '/weldcrm/sequences/': typeof WeldcrmSequencesIndexRoute
-  '/welddesk/ai-agents/': typeof WelddeskAiAgentsIndexRoute
   '/welddesk/approvals/': typeof WelddeskApprovalsIndexRoute
-  '/welddesk/chat-widget/': typeof WelddeskChatWidgetIndexRoute
-  '/welddesk/email/': typeof WelddeskEmailIndexRoute
-  '/welddesk/help-center/': typeof WelddeskHelpCenterIndexRoute
   '/welddesk/inbox/': typeof WelddeskInboxIndexRoute
   '/welddesk/problems/': typeof WelddeskProblemsIndexRoute
   '/welddesk/reports/': typeof WelddeskReportsIndexRoute
@@ -4634,7 +4593,6 @@ export interface FileRoutesByFullPath {
   '/weldflow/analytics/': typeof WeldflowAnalyticsIndexRoute
   '/weldflow/capacity/': typeof WeldflowCapacityIndexRoute
   '/weldflow/files/': typeof WeldflowFilesIndexRoute
-  '/weldflow/goals/': typeof WeldflowGoalsIndexRoute
   '/weldflow/intake/': typeof WeldflowIntakeIndexRoute
   '/weldflow/my-tasks/': typeof WeldflowMyTasksIndexRoute
   '/weldflow/projects/': typeof WeldflowProjectsIndexRoute
@@ -4838,7 +4796,6 @@ export interface FileRoutesByFullPath {
   '/weldcrm/pipeline/$id/': typeof WeldcrmPipelineIdIndexRoute
   '/weldcrm/sequences/$id/': typeof WeldcrmSequencesIdIndexRoute
   '/welddata/lists/$id/': typeof WelddataListsIdIndexRoute
-  '/welddesk/chat-widget/$widgetId/': typeof WelddeskChatWidgetWidgetIdIndexRoute
   '/welddesk/help-center/announcements/': typeof WelddeskHelpCenterAnnouncementsIndexRoute
   '/welddesk/help-center/articles/': typeof WelddeskHelpCenterArticlesIndexRoute
   '/welddesk/inbox/$conversationId/': typeof WelddeskInboxConversationIdIndexRoute
@@ -5231,11 +5188,7 @@ export interface FileRoutesByTo {
   '/weldcrm/notes': typeof WeldcrmNotesIndexRoute
   '/weldcrm/people': typeof WeldcrmPeopleIndexRoute
   '/weldcrm/sequences': typeof WeldcrmSequencesIndexRoute
-  '/welddesk/ai-agents': typeof WelddeskAiAgentsIndexRoute
   '/welddesk/approvals': typeof WelddeskApprovalsIndexRoute
-  '/welddesk/chat-widget': typeof WelddeskChatWidgetIndexRoute
-  '/welddesk/email': typeof WelddeskEmailIndexRoute
-  '/welddesk/help-center': typeof WelddeskHelpCenterIndexRoute
   '/welddesk/inbox': typeof WelddeskInboxIndexRoute
   '/welddesk/problems': typeof WelddeskProblemsIndexRoute
   '/welddesk/reports': typeof WelddeskReportsIndexRoute
@@ -5250,7 +5203,6 @@ export interface FileRoutesByTo {
   '/weldflow/analytics': typeof WeldflowAnalyticsIndexRoute
   '/weldflow/capacity': typeof WeldflowCapacityIndexRoute
   '/weldflow/files': typeof WeldflowFilesIndexRoute
-  '/weldflow/goals': typeof WeldflowGoalsIndexRoute
   '/weldflow/intake': typeof WeldflowIntakeIndexRoute
   '/weldflow/my-tasks': typeof WeldflowMyTasksIndexRoute
   '/weldflow/projects': typeof WeldflowProjectsIndexRoute
@@ -5447,7 +5399,6 @@ export interface FileRoutesByTo {
   '/weldcrm/pipeline/$id': typeof WeldcrmPipelineIdIndexRoute
   '/weldcrm/sequences/$id': typeof WeldcrmSequencesIdIndexRoute
   '/welddata/lists/$id': typeof WelddataListsIdIndexRoute
-  '/welddesk/chat-widget/$widgetId': typeof WelddeskChatWidgetWidgetIdIndexRoute
   '/welddesk/help-center/announcements': typeof WelddeskHelpCenterAnnouncementsIndexRoute
   '/welddesk/help-center/articles': typeof WelddeskHelpCenterArticlesIndexRoute
   '/welddesk/inbox/$conversationId': typeof WelddeskInboxConversationIdIndexRoute
@@ -5893,11 +5844,7 @@ export interface FileRoutesById {
   '/weldcrm/notes/': typeof WeldcrmNotesIndexRoute
   '/weldcrm/people/': typeof WeldcrmPeopleIndexRoute
   '/weldcrm/sequences/': typeof WeldcrmSequencesIndexRoute
-  '/welddesk/ai-agents/': typeof WelddeskAiAgentsIndexRoute
   '/welddesk/approvals/': typeof WelddeskApprovalsIndexRoute
-  '/welddesk/chat-widget/': typeof WelddeskChatWidgetIndexRoute
-  '/welddesk/email/': typeof WelddeskEmailIndexRoute
-  '/welddesk/help-center/': typeof WelddeskHelpCenterIndexRoute
   '/welddesk/inbox/': typeof WelddeskInboxIndexRoute
   '/welddesk/problems/': typeof WelddeskProblemsIndexRoute
   '/welddesk/reports/': typeof WelddeskReportsIndexRoute
@@ -5912,7 +5859,6 @@ export interface FileRoutesById {
   '/weldflow/analytics/': typeof WeldflowAnalyticsIndexRoute
   '/weldflow/capacity/': typeof WeldflowCapacityIndexRoute
   '/weldflow/files/': typeof WeldflowFilesIndexRoute
-  '/weldflow/goals/': typeof WeldflowGoalsIndexRoute
   '/weldflow/intake/': typeof WeldflowIntakeIndexRoute
   '/weldflow/my-tasks/': typeof WeldflowMyTasksIndexRoute
   '/weldflow/projects/': typeof WeldflowProjectsIndexRoute
@@ -6116,7 +6062,6 @@ export interface FileRoutesById {
   '/weldcrm/pipeline/$id/': typeof WeldcrmPipelineIdIndexRoute
   '/weldcrm/sequences/$id/': typeof WeldcrmSequencesIdIndexRoute
   '/welddata/lists/$id/': typeof WelddataListsIdIndexRoute
-  '/welddesk/chat-widget/$widgetId/': typeof WelddeskChatWidgetWidgetIdIndexRoute
   '/welddesk/help-center/announcements/': typeof WelddeskHelpCenterAnnouncementsIndexRoute
   '/welddesk/help-center/articles/': typeof WelddeskHelpCenterArticlesIndexRoute
   '/welddesk/inbox/$conversationId/': typeof WelddeskInboxConversationIdIndexRoute
@@ -6564,11 +6509,7 @@ export interface FileRouteTypes {
     | '/weldcrm/notes/'
     | '/weldcrm/people/'
     | '/weldcrm/sequences/'
-    | '/welddesk/ai-agents/'
     | '/welddesk/approvals/'
-    | '/welddesk/chat-widget/'
-    | '/welddesk/email/'
-    | '/welddesk/help-center/'
     | '/welddesk/inbox/'
     | '/welddesk/problems/'
     | '/welddesk/reports/'
@@ -6583,7 +6524,6 @@ export interface FileRouteTypes {
     | '/weldflow/analytics/'
     | '/weldflow/capacity/'
     | '/weldflow/files/'
-    | '/weldflow/goals/'
     | '/weldflow/intake/'
     | '/weldflow/my-tasks/'
     | '/weldflow/projects/'
@@ -6787,7 +6727,6 @@ export interface FileRouteTypes {
     | '/weldcrm/pipeline/$id/'
     | '/weldcrm/sequences/$id/'
     | '/welddata/lists/$id/'
-    | '/welddesk/chat-widget/$widgetId/'
     | '/welddesk/help-center/announcements/'
     | '/welddesk/help-center/articles/'
     | '/welddesk/inbox/$conversationId/'
@@ -7180,11 +7119,7 @@ export interface FileRouteTypes {
     | '/weldcrm/notes'
     | '/weldcrm/people'
     | '/weldcrm/sequences'
-    | '/welddesk/ai-agents'
     | '/welddesk/approvals'
-    | '/welddesk/chat-widget'
-    | '/welddesk/email'
-    | '/welddesk/help-center'
     | '/welddesk/inbox'
     | '/welddesk/problems'
     | '/welddesk/reports'
@@ -7199,7 +7134,6 @@ export interface FileRouteTypes {
     | '/weldflow/analytics'
     | '/weldflow/capacity'
     | '/weldflow/files'
-    | '/weldflow/goals'
     | '/weldflow/intake'
     | '/weldflow/my-tasks'
     | '/weldflow/projects'
@@ -7396,7 +7330,6 @@ export interface FileRouteTypes {
     | '/weldcrm/pipeline/$id'
     | '/weldcrm/sequences/$id'
     | '/welddata/lists/$id'
-    | '/welddesk/chat-widget/$widgetId'
     | '/welddesk/help-center/announcements'
     | '/welddesk/help-center/articles'
     | '/welddesk/inbox/$conversationId'
@@ -7841,11 +7774,7 @@ export interface FileRouteTypes {
     | '/weldcrm/notes/'
     | '/weldcrm/people/'
     | '/weldcrm/sequences/'
-    | '/welddesk/ai-agents/'
     | '/welddesk/approvals/'
-    | '/welddesk/chat-widget/'
-    | '/welddesk/email/'
-    | '/welddesk/help-center/'
     | '/welddesk/inbox/'
     | '/welddesk/problems/'
     | '/welddesk/reports/'
@@ -7860,7 +7789,6 @@ export interface FileRouteTypes {
     | '/weldflow/analytics/'
     | '/weldflow/capacity/'
     | '/weldflow/files/'
-    | '/weldflow/goals/'
     | '/weldflow/intake/'
     | '/weldflow/my-tasks/'
     | '/weldflow/projects/'
@@ -8064,7 +7992,6 @@ export interface FileRouteTypes {
     | '/weldcrm/pipeline/$id/'
     | '/weldcrm/sequences/$id/'
     | '/welddata/lists/$id/'
-    | '/welddesk/chat-widget/$widgetId/'
     | '/welddesk/help-center/announcements/'
     | '/welddesk/help-center/articles/'
     | '/welddesk/inbox/$conversationId/'
@@ -9575,13 +9502,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldflowIntakeIndexRouteImport
       parentRoute: typeof WeldflowIntakeRouteRoute
     }
-    '/weldflow/goals/': {
-      id: '/weldflow/goals/'
-      path: '/goals'
-      fullPath: '/weldflow/goals/'
-      preLoaderRoute: typeof WeldflowGoalsIndexRouteImport
-      parentRoute: typeof WeldflowRouteRoute
-    }
     '/weldflow/files/': {
       id: '/weldflow/files/'
       path: '/files'
@@ -9680,39 +9600,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelddeskInboxIndexRouteImport
       parentRoute: typeof WelddeskRouteRoute
     }
-    '/welddesk/help-center/': {
-      id: '/welddesk/help-center/'
-      path: '/help-center'
-      fullPath: '/welddesk/help-center/'
-      preLoaderRoute: typeof WelddeskHelpCenterIndexRouteImport
-      parentRoute: typeof WelddeskRouteRoute
-    }
-    '/welddesk/email/': {
-      id: '/welddesk/email/'
-      path: '/email'
-      fullPath: '/welddesk/email/'
-      preLoaderRoute: typeof WelddeskEmailIndexRouteImport
-      parentRoute: typeof WelddeskRouteRoute
-    }
-    '/welddesk/chat-widget/': {
-      id: '/welddesk/chat-widget/'
-      path: '/chat-widget'
-      fullPath: '/welddesk/chat-widget/'
-      preLoaderRoute: typeof WelddeskChatWidgetIndexRouteImport
-      parentRoute: typeof WelddeskRouteRoute
-    }
     '/welddesk/approvals/': {
       id: '/welddesk/approvals/'
       path: '/approvals'
       fullPath: '/welddesk/approvals/'
       preLoaderRoute: typeof WelddeskApprovalsIndexRouteImport
-      parentRoute: typeof WelddeskRouteRoute
-    }
-    '/welddesk/ai-agents/': {
-      id: '/welddesk/ai-agents/'
-      path: '/ai-agents'
-      fullPath: '/welddesk/ai-agents/'
-      preLoaderRoute: typeof WelddeskAiAgentsIndexRouteImport
       parentRoute: typeof WelddeskRouteRoute
     }
     '/weldcrm/sequences/': {
@@ -11204,13 +11096,6 @@ declare module '@tanstack/react-router' {
       path: '/help-center/announcements'
       fullPath: '/welddesk/help-center/announcements/'
       preLoaderRoute: typeof WelddeskHelpCenterAnnouncementsIndexRouteImport
-      parentRoute: typeof WelddeskRouteRoute
-    }
-    '/welddesk/chat-widget/$widgetId/': {
-      id: '/welddesk/chat-widget/$widgetId/'
-      path: '/chat-widget/$widgetId'
-      fullPath: '/welddesk/chat-widget/$widgetId/'
-      preLoaderRoute: typeof WelddeskChatWidgetWidgetIdIndexRouteImport
       parentRoute: typeof WelddeskRouteRoute
     }
     '/welddata/lists/$id/': {
@@ -13803,18 +13688,13 @@ interface WelddeskRouteRouteChildren {
   WelddeskReportsPhoneRoute: typeof WelddeskReportsPhoneRoute
   WelddeskReportsSchedulesRoute: typeof WelddeskReportsSchedulesRoute
   WelddeskReportsWallboardRoute: typeof WelddeskReportsWallboardRoute
-  WelddeskAiAgentsIndexRoute: typeof WelddeskAiAgentsIndexRoute
   WelddeskApprovalsIndexRoute: typeof WelddeskApprovalsIndexRoute
-  WelddeskChatWidgetIndexRoute: typeof WelddeskChatWidgetIndexRoute
-  WelddeskEmailIndexRoute: typeof WelddeskEmailIndexRoute
-  WelddeskHelpCenterIndexRoute: typeof WelddeskHelpCenterIndexRoute
   WelddeskInboxIndexRoute: typeof WelddeskInboxIndexRoute
   WelddeskProblemsIndexRoute: typeof WelddeskProblemsIndexRoute
   WelddeskReportsIndexRoute: typeof WelddeskReportsIndexRoute
   WelddeskSavedRepliesIndexRoute: typeof WelddeskSavedRepliesIndexRoute
   WelddeskReportsCustomIdRoute: typeof WelddeskReportsCustomIdRoute
   WelddeskReportsCustomBuilderRoute: typeof WelddeskReportsCustomBuilderRoute
-  WelddeskChatWidgetWidgetIdIndexRoute: typeof WelddeskChatWidgetWidgetIdIndexRoute
   WelddeskHelpCenterAnnouncementsIndexRoute: typeof WelddeskHelpCenterAnnouncementsIndexRoute
   WelddeskHelpCenterArticlesIndexRoute: typeof WelddeskHelpCenterArticlesIndexRoute
   WelddeskInboxConversationIdIndexRoute: typeof WelddeskInboxConversationIdIndexRoute
@@ -13838,18 +13718,13 @@ const WelddeskRouteRouteChildren: WelddeskRouteRouteChildren = {
   WelddeskReportsPhoneRoute: WelddeskReportsPhoneRoute,
   WelddeskReportsSchedulesRoute: WelddeskReportsSchedulesRoute,
   WelddeskReportsWallboardRoute: WelddeskReportsWallboardRoute,
-  WelddeskAiAgentsIndexRoute: WelddeskAiAgentsIndexRoute,
   WelddeskApprovalsIndexRoute: WelddeskApprovalsIndexRoute,
-  WelddeskChatWidgetIndexRoute: WelddeskChatWidgetIndexRoute,
-  WelddeskEmailIndexRoute: WelddeskEmailIndexRoute,
-  WelddeskHelpCenterIndexRoute: WelddeskHelpCenterIndexRoute,
   WelddeskInboxIndexRoute: WelddeskInboxIndexRoute,
   WelddeskProblemsIndexRoute: WelddeskProblemsIndexRoute,
   WelddeskReportsIndexRoute: WelddeskReportsIndexRoute,
   WelddeskSavedRepliesIndexRoute: WelddeskSavedRepliesIndexRoute,
   WelddeskReportsCustomIdRoute: WelddeskReportsCustomIdRoute,
   WelddeskReportsCustomBuilderRoute: WelddeskReportsCustomBuilderRoute,
-  WelddeskChatWidgetWidgetIdIndexRoute: WelddeskChatWidgetWidgetIdIndexRoute,
   WelddeskHelpCenterAnnouncementsIndexRoute:
     WelddeskHelpCenterAnnouncementsIndexRoute,
   WelddeskHelpCenterArticlesIndexRoute: WelddeskHelpCenterArticlesIndexRoute,
@@ -14178,7 +14053,6 @@ interface WeldflowRouteRouteChildren {
   WeldflowAnalyticsIndexRoute: typeof WeldflowAnalyticsIndexRoute
   WeldflowCapacityIndexRoute: typeof WeldflowCapacityIndexRoute
   WeldflowFilesIndexRoute: typeof WeldflowFilesIndexRoute
-  WeldflowGoalsIndexRoute: typeof WeldflowGoalsIndexRoute
   WeldflowMyTasksIndexRoute: typeof WeldflowMyTasksIndexRoute
   WeldflowProjectsIndexRoute: typeof WeldflowProjectsIndexRoute
   WeldflowReviewsIndexRoute: typeof WeldflowReviewsIndexRoute
@@ -14198,7 +14072,6 @@ const WeldflowRouteRouteChildren: WeldflowRouteRouteChildren = {
   WeldflowAnalyticsIndexRoute: WeldflowAnalyticsIndexRoute,
   WeldflowCapacityIndexRoute: WeldflowCapacityIndexRoute,
   WeldflowFilesIndexRoute: WeldflowFilesIndexRoute,
-  WeldflowGoalsIndexRoute: WeldflowGoalsIndexRoute,
   WeldflowMyTasksIndexRoute: WeldflowMyTasksIndexRoute,
   WeldflowProjectsIndexRoute: WeldflowProjectsIndexRoute,
   WeldflowReviewsIndexRoute: WeldflowReviewsIndexRoute,

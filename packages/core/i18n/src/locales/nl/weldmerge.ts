@@ -404,7 +404,7 @@ export const weldmerge = {
       color: 'Kleur',
       create: 'Team aanmaken',
       save: 'Team opslaan',
-      openIssues: '{count} open issues',
+      openIssues: { one: '{count} openstaand issue', other: '{count} openstaande issues' },
       deleteTitle: 'Dit team verwijderen?',
       deleteDescription: 'Een team kan alleen worden verwijderd zolang het geen issues heeft.',
       deleteBlocked: 'Dit team heeft nog issues. Verplaats of verwijder ze eerst.',

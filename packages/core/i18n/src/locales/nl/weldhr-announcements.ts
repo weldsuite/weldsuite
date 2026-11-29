@@ -50,11 +50,14 @@ export const weldhrAnnouncements = {
       create: 'Mededeling plaatsen',
       cancel: 'Annuleren',
       failed: 'Deze mededeling kon niet worden opgeslagen.',
+      created: 'Mededeling geplaatst',
+      saved: 'Mededeling opgeslagen',
     },
     delete: {
       title: 'Deze mededeling verwijderen?',
       description: '"{title}" verwijderen? Medewerkers zien deze dan niet meer.',
       failed: 'Deze mededeling kon niet worden verwijderd.',
+      done: 'Mededeling verwijderd',
     },
     panel: {
       postedBy: 'Geplaatst door',

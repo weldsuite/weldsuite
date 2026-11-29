@@ -12,7 +12,7 @@
 
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { EllipsisVertical, Link as LinkIcon, Link2Off, Pencil, Receipt, SendHorizontal } from 'lucide-react';
+import { EllipsisVertical, Link as LinkIcon, Link2Off, Pencil, Receipt, SendHorizontal, Trash2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
@@ -32,10 +32,10 @@ import { ConfigurablePanelTabs } from '@/components/objects/_shared/configurable
 import { useCopyPanelLink } from '@/components/objects/_shared/record-panel-parts';
 import { tabBodyClassName } from '@/components/objects/_shared/tab-empty-state';
 import { useAccountingCustomer } from '@/hooks/queries/use-accounting-queries';
-import { useEmailQuote, useQuote, useRevokeQuoteLink } from '@/hooks/queries/use-weldbooks-sales-queries';
+import { useDeleteQuote, useEmailQuote, useQuote, useRevokeQuoteLink } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
-import { canEditQuote, canInvoiceQuote } from '@/lib/weldbooks/quote-status';
+import { canDeleteQuote, canEditQuote, canInvoiceQuote } from '@/lib/weldbooks/quote-status';
 import { useEntityInvoiceDetails } from '@/lib/weldbooks/use-entity-invoice-details';
 import { MakeInvoiceDialog } from './make-invoice-dialog';
 import { QuoteDetailsTab, QuoteLinesTab, QuoteTitle } from './quote-parts';
@@ -62,9 +62,19 @@ function QuoteHeaderActions({
   quoteId,
   showEdit,
   canRevoke,
+  canDelete,
   onCopyLink,
   onRevoke,
-}: Readonly<{ quoteId: string; showEdit: boolean; canRevoke: boolean; onCopyLink: () => void; onRevoke: () => void }>) {
+  onDelete,
+}: Readonly<{
+  quoteId: string;
+  showEdit: boolean;
+  canRevoke: boolean;
+  canDelete: boolean;
+  onCopyLink: () => void;
+  onRevoke: () => void;
+  onDelete: () => void;
+}>) {
   const { t } = useI18n();
   const st = useTranslations();
   const copy = t.weldbooksSales.quotes;
@@ -100,6 +110,15 @@ function QuoteHeaderActions({
               <DropdownMenuItem variant="destructive" onClick={onRevoke}>
                 <Link2Off />
                 {copy.revokeLink}
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          {canDelete ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                <Trash2 />
+                {copy.deleteQuote}
               </DropdownMenuItem>
             </>
           ) : null}
@@ -163,6 +182,27 @@ function useRevokeQuote(id: string) {
   return { revoke, revokeOpen, setRevokeOpen, revokeLink };
 }
 
+/** Deleting a quote: the confirm dialog's state and the call, with its toasts; the panel closes when it is gone. */
+function useDeleteQuoteAction(id: string, onDeleted: () => void) {
+  const { t } = useI18n();
+  const copy = t.weldbooksSales.quotes;
+  const remove = useDeleteQuote();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteQuote = () =>
+    remove.mutate(id, {
+      onSuccess: () => {
+        toast.success(copy.quoteDeleted);
+        setDeleteOpen(false);
+        onDeleted();
+      },
+      onError: (error) => {
+        setDeleteOpen(false);
+        toast.error(copy.deleteFailed, { description: error instanceof Error ? error.message : undefined });
+      },
+    });
+  return { remove, deleteOpen, setDeleteOpen, deleteQuote };
+}
+
 export function QuotePanel(props: Readonly<ObjectPanelComponentProps>) {
   const { id, initialTab } = props;
   const { t } = useI18n();
@@ -170,12 +210,14 @@ export function QuotePanel(props: Readonly<ObjectPanelComponentProps>) {
   const copy = t.weldbooksSales.quotes;
   const canUpdate = useCan('invoices:update');
   const canCreate = useCan('invoices:create');
+  const canDelete = useCan('invoices:delete');
   const quoteQuery = useQuote(id);
   const quote = quoteQuery.data;
   const contact = useAccountingCustomer(quote?.contactId ?? '').data?.data;
   const entityName = useEntityInvoiceDetails().entity?.name;
   const emailQuote = useEmailQuote();
   const { revoke, revokeOpen, setRevokeOpen, revokeLink } = useRevokeQuote(id);
+  const { remove, deleteOpen, setDeleteOpen, deleteQuote } = useDeleteQuoteAction(id, props.onClose);
   const copyLink = useCopyPanelLink('/weldbooks/quotes', 'quote', id);
 
   const [sendOpen, setSendOpen] = useState(false);
@@ -211,8 +253,10 @@ export function QuotePanel(props: Readonly<ObjectPanelComponentProps>) {
               quoteId={id}
               showEdit={showEdit}
               canRevoke={canUpdate && hasLink}
+              canDelete={canDelete && canDeleteQuote(quote)}
               onCopyLink={() => void copyLink()}
               onRevoke={() => setRevokeOpen(true)}
+              onDelete={() => setDeleteOpen(true)}
             />
           ) : null
         }
@@ -255,6 +299,17 @@ export function QuotePanel(props: Readonly<ObjectPanelComponentProps>) {
             variant="destructive"
             loading={revoke.isPending}
             onConfirm={revokeLink}
+          />
+          <ConfirmDialog
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            title={copy.deleteTitle}
+            description={copy.deleteDescription}
+            confirmLabel={copy.deleteQuote}
+            cancelLabel={copy.keepQuote}
+            variant="destructive"
+            loading={remove.isPending}
+            onConfirm={deleteQuote}
           />
         </>
       ) : null}
