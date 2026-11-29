@@ -18,7 +18,7 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { fill, relativeTime } from '../lib/format';
 import { useMergeMembers } from '../lib/use-members';
-import { MarkdownBody, MemberAvatar, useMemberName } from './primitives';
+import { MarkdownBody, MergeMemberAvatar, useMemberName } from './primitives';
 
 /** A provider comment from someone who is not a member: shown under their provider login. */
 function ExternalAvatar({ login, avatarUrl }: Readonly<{ login: string; avatarUrl: string | null }>) {
@@ -72,7 +72,7 @@ function CommentRow({
       {external ? (
         <ExternalAvatar login={name} avatarUrl={comment.externalAuthorAvatarUrl} />
       ) : (
-        <MemberAvatar userId={comment.authorUserId} className="mt-0.5" />
+        <MergeMemberAvatar userId={comment.authorUserId} className="mt-0.5" />
       )}
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-2 text-sm">

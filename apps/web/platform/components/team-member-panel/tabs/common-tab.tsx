@@ -3,8 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Button } from '@weldsuite/ui/components/button';
 import {
-  Hash,
-  Lock,
   FolderKanban,
   CheckSquare,
   Briefcase,
@@ -15,7 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { channelLeading } from './channel-leading';
 import { useEntitySheet } from '@/components/entity-sheet/use-entity-sheet';
 import { useCommonConcepts } from '@/hooks/queries/use-team-queries';
 import type { CommonConceptsResponse } from '@weldsuite/core-api-client/schemas/member-profile';
@@ -95,7 +93,7 @@ export function CommonTab({ userId, isSelf }: Readonly<CommonTabProps>) {
             to={`/weldchat/c/${c.id}`}
             label={c.type === 'dm' ? c.name : `# ${c.name}`}
             hint={t(c.memberCount === 1 ? 'sweep.shared.memberCountOne' : 'sweep.shared.memberCountOther', { count: c.memberCount })}
-            leading={channelLeading(c.type, c.name, c.memberCount)}
+            leading={channelLeading(c.type, c.name, c.memberCount, userId)}
           />
         ))}
       </Section>
@@ -229,27 +227,6 @@ function Row({
   );
 }
 
-function channelLeading(type: 'public' | 'private' | 'dm', name: string, memberCount: number): React.ReactNode {
-  if (type !== 'dm') return <ChannelAvatar type={type} />;
-  if (memberCount > 2) return <GroupDmAvatar name={name} />;
-  return <DmAvatar name={name} />;
-}
-
-function ChannelAvatar({ type }: Readonly<{ type: 'public' | 'private' | 'dm' }>) {
-  if (type === 'public') {
-    return (
-      <span className="h-5 w-5 rounded-[6px] bg-muted flex items-center justify-center text-muted-foreground">
-        <Hash className="h-3 w-3" />
-      </span>
-    );
-  }
-  return (
-    <span className="h-5 w-5 rounded-[6px] bg-muted flex items-center justify-center text-muted-foreground">
-      <Lock className="h-3 w-3" />
-    </span>
-  );
-}
-
 function CategoryIcon({ tone, icon }: Readonly<{ tone: Tone; icon: React.ReactNode }>) {
   const t = TONE_CSS[tone];
   return (
@@ -274,44 +251,6 @@ function ProjectAvatar({ color }: Readonly<{ color?: string | null }>) {
     >
       <FolderKanban className="h-2.5 w-2.5 text-white" />
     </span>
-  );
-}
-
-function DmAvatar({ name, picture }: Readonly<{ name: string; picture?: string }>) {
-  return (
-    <Avatar className="h-5 w-5">
-      {picture && <AvatarImage src={picture} />}
-      <AvatarFallback className="text-[9px]">
-        {(name || '?')[0]!.toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
-/** A group DM shows two overlapping avatars: the first member in front, the second behind. */
-const GROUP_DM_AVATAR_SLOTS = [
-  { slot: 'front', position: 'top-0 left-0 z-10' },
-  { slot: 'back', position: 'bottom-0 right-0' },
-] as const;
-
-function GroupDmAvatar({ name }: Readonly<{ name: string }>) {
-  const parts = name.split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
-  const visible = parts.slice(0, 2);
-  if (visible.length === 0) visible.push('?', '?');
-  else if (visible.length === 1) visible.push(visible[0]!);
-  return (
-    <div className="relative h-5 w-5 flex-shrink-0">
-      {GROUP_DM_AVATAR_SLOTS.map(({ slot, position }, i) => (
-        <Avatar
-          key={slot}
-          className={cn('h-[13px] w-[13px] absolute border border-background', position)}
-        >
-          <AvatarFallback className="text-[7px]">
-            {(visible[i]?.[0] || '?').toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-      ))}
-    </div>
   );
 }
 

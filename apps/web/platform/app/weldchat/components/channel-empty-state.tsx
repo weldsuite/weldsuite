@@ -108,7 +108,6 @@ export function ChannelEmptyState({ channel }: Readonly<ChannelEmptyStateProps>)
               picture={other?.picture}
               className="size-6"
               fallbackClassName="text-[11px] font-medium"
-              fallback={(displayName || '?')[0].toUpperCase()}
             />
           )}
           <h1 className={INTRO_TITLE_CLASS}>{displayName}</h1>

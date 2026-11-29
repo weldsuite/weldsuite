@@ -18,6 +18,7 @@ import {
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import {
   Command,
@@ -917,16 +918,16 @@ export default function CrmTasksClient() {
                         <div className="flex -space-x-1.5">
                           {resolvedList.slice(0, 3).map((a) => {
                             const avatar = (
-                              <Avatar
+                              <MemberAvatar
                                 key={a.id}
+                                userId={a.id}
+                                name={a.name}
+                                picture={a.avatar}
+                                alt={a.name}
                                 className="h-5 w-5 ring-1 ring-background"
+                                fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
                                 title={multiple ? undefined : a.name}
-                              >
-                                {a.avatar && <AvatarImage src={a.avatar} alt={a.name} />}
-                                <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                                  {(a.name || '?').charAt(0).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              />
                             );
                             if (!multiple) return avatar;
                             return (
@@ -976,14 +977,13 @@ export default function CrmTasksClient() {
                         className="flex items-center justify-between w-full px-2 py-1.5 text-sm text-left hover:bg-muted rounded gap-4"
                       >
                         <span className="flex items-center gap-2">
-                          <Avatar className="h-5 w-5">
-                            {member.avatar && (
-                              <AvatarImage src={member.avatar} alt={member.name} />
-                            )}
-                            <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                              {member.name.charAt(0).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
+                          <MemberAvatar
+                            userId={member.id}
+                            name={member.name}
+                            picture={member.avatar}
+                            className="h-5 w-5"
+                            fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                          />
                           <span>{member.name}</span>
                         </span>
                         {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}

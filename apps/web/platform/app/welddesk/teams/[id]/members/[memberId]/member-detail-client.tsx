@@ -60,7 +60,9 @@ interface MemberDetailClientProps {
     id: string;
     name: string;
     email: string;
-    avatar: string;
+    /** The agent's workspace user, whose account picture the header shows. */
+    userId?: string | null;
+    picture?: string | null;
     role: string;
     status: 'online' | 'away' | 'offline';
     activeTickets: number;
@@ -252,7 +254,9 @@ function TicketsTable({ tickets }: Readonly<{ tickets: TicketData[] }>) {
       <PersonDetailLayout
         header={{
           name: memberData.name,
-          avatar: memberData.avatar,
+          userId: memberData.userId,
+          email: memberData.email,
+          picture: memberData.picture,
           backUrl: `/welddesk/teams/${teamId}`,
           backLabel: md.backToTeam,
           primaryAction: {

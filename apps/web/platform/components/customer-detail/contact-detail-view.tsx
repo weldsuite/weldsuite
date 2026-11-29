@@ -7,6 +7,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo, type ReactNode } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   User, Mail, Phone, Smartphone, Minimize, Maximize, Loader2, X,
   LayoutGrid, MessageSquare, FileText, Globe, MapPin, Type, Tag,
@@ -727,7 +728,6 @@ function CommentsSection({ contactId, contactName }: Readonly<{ contactId: strin
     isCurrentUser: c.authorId === user?.id,
     author: {
       name: c.authorName || t('sweep.weldcrm.contactDetailView.unknown'),
-      initials: (c.authorName || 'U').split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase(),
       color: '#6366F1',
     },
   }));
@@ -748,11 +748,13 @@ function CommentsSection({ contactId, contactName }: Readonly<{ contactId: strin
           comments.map((comment) => (
             <div key={comment.id} className={cn('flex gap-2 items-end', comment.isCurrentUser ? 'justify-end' : 'justify-start')}>
               {!comment.isCurrentUser && (
-                <Avatar className="h-6 w-6 flex-shrink-0">
-                  <AvatarFallback className="text-[10px] font-semibold text-white" style={{ backgroundColor: comment.author.color }}>
-                    {comment.author.initials}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={comment.authorId}
+                  name={comment.authorName}
+                  className="h-6 w-6 flex-shrink-0"
+                  fallbackClassName="text-[10px] font-semibold text-white"
+                  fallbackStyle={{ backgroundColor: comment.author.color }}
+                />
               )}
               {comment.isCurrentUser ? (
                 <div className="max-w-[85%]">

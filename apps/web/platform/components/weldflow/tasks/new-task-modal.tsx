@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { formatShortDateNow } from '@/lib/i18n/date-locale';
 import { Dialog, DialogContent, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Select,
   SelectContent,
@@ -162,17 +162,13 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
               <SelectContent>
                 <SelectItem value="1">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-4 w-4">
-                      <AvatarFallback className="text-[7px]">JD</AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar name="John Doe" className="h-4 w-4" fallbackClassName="text-[7px]" />
                     <span className="text-xs">John Doe</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="2">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-4 w-4">
-                      <AvatarFallback className="text-[7px]">SC</AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar name="Sarah Chen" className="h-4 w-4" fallbackClassName="text-[7px]" />
                     <span className="text-xs">Sarah Chen</span>
                   </div>
                 </SelectItem>

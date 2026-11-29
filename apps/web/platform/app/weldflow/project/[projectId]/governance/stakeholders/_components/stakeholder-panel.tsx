@@ -47,7 +47,7 @@ import { intlLocaleOf } from '../../../raid/_lib/locale';
 import { PersonAvatar } from '../../../raid/_components/raid-parts';
 import { RemoveStakeholderDialog, StakeholderDialog, type StakeholderDialogState } from './stakeholder-dialogs';
 import { STAKEHOLDER_PANEL_TYPE } from './stakeholder-panel-type';
-import { ATTITUDE_PILL, ENGAGEMENT_PILL, formatContactDate, raciSubjectTitle, stakeholderName } from './stakeholder-model';
+import { ATTITUDE_PILL, ENGAGEMENT_PILL, formatContactDate, raciSubjectTitle, stakeholderMemberId, stakeholderName } from './stakeholder-model';
 
 /** The task panel's width, so a stakeholder and a task opened from the page take the same room. */
 const STAKEHOLDER_PANEL_WIDTH = 400;
@@ -80,7 +80,7 @@ function PersonValue({ row, avatar }: Readonly<{ row: Stakeholder; avatar: strin
       onClick={() => personId && open({ type: row.kind === 'member' ? TEAM_MEMBER_PANEL_TYPE : CRM_PERSON_PANEL_TYPE, id: personId, stack: true })}
       className="-ml-2 h-7 max-w-full justify-start gap-2 px-2 text-[13px] font-normal"
     >
-      <PersonAvatar name={name} avatar={avatar} className="size-5" />
+      <PersonAvatar name={name} avatar={avatar} userId={stakeholderMemberId(row)} className="size-5" />
       <span className="truncate">{name}</span>
     </Button>
   );

@@ -171,7 +171,12 @@ export function ChangeRequestList({ changes, filters, onFiltersChange, currency,
       id: 'requestedBy',
       header: copy.columns.requestedBy,
       width: 'hidden w-[130px] @6xl:flex',
-      render: (change) => <ListPerson name={change.requestedByName ?? (change.requestedBy ? nameOf(change.requestedBy) : null)} />,
+      render: (change) => (
+        <ListPerson
+          name={change.requestedByName ?? (change.requestedBy ? nameOf(change.requestedBy) : null)}
+          userId={change.requestedBy}
+        />
+      ),
     },
   ];
 

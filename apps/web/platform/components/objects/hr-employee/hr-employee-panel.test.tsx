@@ -22,6 +22,9 @@ vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => permissions.has(permission) }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: (message: string) => toastError(message) } }));
+vi.mock('@/hooks/use-member-avatar', () => ({
+  useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
+}));
 vi.mock('@/contexts/compose-context', () => ({ useComposeSafe: () => null }));
 vi.mock('@/hooks/queries/use-weldhr-queries', () => ({
   useHrEmployee: () => ({

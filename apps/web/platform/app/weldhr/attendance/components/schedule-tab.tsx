@@ -152,6 +152,7 @@ export function ScheduleTab() {
         id: employee.id,
         name: employee.displayName,
         avatarUrl: employee.avatarUrl,
+        userId: employee.userId,
         departmentName: employee.departmentName,
         jobTitle: employee.jobTitle,
         clientIds: employee.clients.map((client) => client.companyId),

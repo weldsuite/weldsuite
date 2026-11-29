@@ -50,7 +50,7 @@ import {
   hrEmploymentTypeSchema,
   type UpdateHrEmployeeInput,
 } from '@weldsuite/app-api-client/schemas/weldhr';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
@@ -137,14 +137,15 @@ export function dateOrderProblem(dates: Pick<HrEmployeeDetail, 'startDate' | 'en
 function EmployeePanelAvatar({ employee }: Readonly<{ employee?: HrEmployeeDetail }>) {
   if (!employee) return <div className="size-[22px] rounded-[32%] bg-muted animate-pulse" />;
   return (
-    <Avatar className="size-[22px]">
-      {employee.avatarUrl && (
-        <AvatarImage src={employee.avatarUrl} alt={employee.displayName} className="object-cover" />
-      )}
-      <AvatarFallback className="bg-muted text-[10px] font-medium">
-        {(employee.displayName.trim()[0] ?? '#').toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    // A linked employee shows their account picture, the one they have everywhere else.
+    <MemberAvatar
+      userId={employee.userId}
+      email={employee.email}
+      name={employee.displayName}
+      picture={employee.avatarUrl}
+      className="size-[22px]"
+      fallbackClassName="bg-muted text-[10px] font-medium"
+    />
   );
 }
 
@@ -688,12 +689,12 @@ function EmployeeReportsTab({ employee }: Readonly<{ employee: HrEmployeeDetail 
         }
       >
         <div className={`${REPORT_COLUMN.name} flex items-center gap-2`}>
-          <Avatar className="h-[18px] w-[18px] flex-shrink-0">
-            {report.avatarUrl && <AvatarImage src={report.avatarUrl} alt={report.displayName} className="object-cover" />}
-            <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-              {(report.displayName.trim()[0] ?? '?').toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            name={report.displayName}
+            picture={report.avatarUrl}
+            className="h-[18px] w-[18px] flex-shrink-0"
+            fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+          />
           <span className="truncate text-sm font-medium text-foreground">{report.displayName}</span>
         </div>
         <div className={`${REPORT_COLUMN.jobTitle} min-w-0`}>

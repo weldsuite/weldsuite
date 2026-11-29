@@ -15,7 +15,6 @@ export function BookmarkAuthorAvatar({ bookmark }: Readonly<{ bookmark: Bookmark
       picture={bookmark.messageAuthorAvatar}
       className="h-6 w-6"
       fallbackClassName="text-[10px]"
-      fallback={(bookmark.messageAuthorName || '?')[0]?.toUpperCase()}
     />
   );
 }

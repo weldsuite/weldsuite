@@ -15,7 +15,7 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { toast } from 'sonner';
 import { Link2, Loader2, Send, UserPlus } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -90,12 +90,13 @@ function LinkedMember({ userId, fallbackName }: Readonly<{ userId: string; fallb
       className={`${VALUE_BOX} cursor-pointer gap-2 transition-colors hover:border-border`}
       onClick={() => openPanel({ type: 'team-member', id: userId, stack: true })}
     >
-      <Avatar className="size-[18px] flex-shrink-0">
-        {profile?.picture && <AvatarImage src={profile.picture} alt={name} className="object-cover" />}
-        <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-          {(name.trim()[0] ?? '?').toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={userId}
+        name={name}
+        picture={profile?.picture}
+        className="size-[18px] flex-shrink-0"
+        fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+      />
       <span className="truncate text-foreground">{name}</span>
     </button>
   );

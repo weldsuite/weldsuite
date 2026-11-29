@@ -25,7 +25,7 @@ import {
   PanelRightOpen,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Switch } from '@weldsuite/ui/components/switch';
 import {
   Select,
@@ -1063,12 +1063,15 @@ function ExpandedMemberContent({
         <div className="flex items-center justify-between h-[53px] px-4">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <Avatar className="w-7 h-7 flex-shrink-0">
-                {member.avatar && <AvatarImage src={member.avatar} alt={member.name || ''} />}
-                <AvatarFallback className="bg-purple-100 dark:bg-purple-900">
-                  <User className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                userId={member.userId ?? member.id}
+                name={member.name}
+                email={member.email}
+                picture={member.avatar}
+                className="w-7 h-7 flex-shrink-0"
+                fallbackClassName="bg-purple-100 dark:bg-purple-900"
+                fallback={<User className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />}
+              />
               <span className="text-[17px] font-semibold text-foreground truncate max-w-[200px] translate-y-[0.5px]">
                 {member.name || t('projects.memberDetails.unknown')}
               </span>
@@ -1635,14 +1638,14 @@ function MemberHeaderIdentity({ member }: Readonly<{ member: TeamMemberDetail }>
           h-7 w-7 rounded-lg with a border, and a muted initial as the fallback
           rather than a tinted generic user glyph. */}
       <div className="relative flex-shrink-0">
-        <Avatar className="h-7 w-7 border border-border">
-          {member.avatar && (
-            <AvatarImage src={member.avatar} alt={member.name ?? ''} className="object-cover" />
-          )}
-          <AvatarFallback className="bg-muted text-[12px] font-medium">
-            {(member.name?.trim()?.[0] ?? '#').toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <MemberAvatar
+          userId={member.userId ?? member.id}
+          name={member.name}
+          email={member.email}
+          picture={member.avatar}
+          className="h-7 w-7 border border-border"
+          fallbackClassName="bg-muted text-[12px] font-medium"
+        />
         {member.userId && (
           <StatusDot
             status={status}

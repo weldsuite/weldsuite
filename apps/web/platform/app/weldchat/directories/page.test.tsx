@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   dms: [] as Array<{ otherMembers: Array<{ userId: string }>; lastMessageAt: string | null }>,
 }));
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => state.navigate }));
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useWorkspaceMembers: () => ({ data: { data: state.members }, isLoading: false }),

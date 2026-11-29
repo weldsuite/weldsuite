@@ -73,7 +73,7 @@ export function ListOwner({ ownerId }: Readonly<{ ownerId: string | null }>) {
   const { memberOf } = useRaid();
   if (!ownerId) return <ListText text={null} />;
   const member = memberOf(ownerId);
-  return <ListPerson name={member?.name ?? t.projects.raid.register.unknownOwner} avatar={member?.avatar} />;
+  return <ListPerson name={member?.name ?? t.projects.raid.register.unknownOwner} avatar={member?.avatar} userId={ownerId} />;
 }
 
 /**

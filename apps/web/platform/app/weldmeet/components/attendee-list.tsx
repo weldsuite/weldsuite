@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Users, UserCircle2, ExternalLink } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
+import { MemberAvatar } from '@/components/member-avatar';
 
 interface AttendeeRow {
   userId?: string;
@@ -52,14 +52,17 @@ export function AttendeeList({ attendees, title }: Readonly<AttendeeListProps>) 
 
 function AttendeeRow({ attendee }: Readonly<{ attendee: AttendeeRow }>) {
   const t = getTranslations('weldmeet');
-  const initials = (attendee.name?.[0] ?? attendee.email?.[0] ?? '?').toUpperCase();
 
   const inner = (
     <>
-      <Avatar className="h-7 w-7">
-        {attendee.avatar && <AvatarImage src={attendee.avatar} />}
-        <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={attendee.userId ?? attendee.workspaceMemberId}
+        name={attendee.name}
+        email={attendee.email}
+        picture={attendee.avatar}
+        className="h-7 w-7"
+        fallbackClassName="text-[10px]"
+      />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium truncate">{attendee.name || attendee.email || t.attendeeList.unknown}</span>

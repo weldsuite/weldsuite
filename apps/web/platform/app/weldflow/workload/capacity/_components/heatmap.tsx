@@ -188,6 +188,7 @@ function memberLines(member: MemberCapacity, { weekIds, heat, format, name, imag
   const sidebar: ReactNode[] = [
     <MemberSidebarRow
       key={member.memberId}
+      userId={member.memberId}
       name={name}
       image={image}
       subtitle={member.skills.join(', ')}

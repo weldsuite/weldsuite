@@ -18,6 +18,7 @@ import remarkGfm from 'remark-gfm';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { MemberAvatar } from '@/components/member-avatar';
 import type {
   MergeChecksStatus,
   MergeIssuePriority,
@@ -166,15 +167,20 @@ export function ProviderAvatar({
 }
 
 /** A workspace member by user id, resolved from the member directory. */
-export function MemberAvatar({ userId, className }: Readonly<{ userId: string | null; className?: string }>) {
+export function MergeMemberAvatar({ userId, className }: Readonly<{ userId: string | null; className?: string }>) {
   const { memberById } = useMergeMembers();
   if (!userId) return null;
   const member = memberById.get(userId);
   return (
-    <Avatar className={cn('size-5', className)} title={member?.name ?? userId}>
-      {member?.picture && <AvatarImage src={member.picture} alt={member.name} />}
-      <AvatarFallback className="text-[10px]">{initials(member?.name ?? userId)}</AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={userId}
+      name={member?.name ?? userId}
+      picture={member?.picture}
+      className={cn('size-5', className)}
+      fallbackClassName="text-[10px]"
+      title={member?.name ?? userId}
+      alt={member?.name}
+    />
   );
 }
 

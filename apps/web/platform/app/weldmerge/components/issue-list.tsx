@@ -5,7 +5,15 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { compareByBoardOrder } from '../lib/board';
 import { relativeTime } from '../lib/format';
-import { IssueStatusIcon, LabelChip, MemberAvatar, PriorityBars } from './primitives';
+import { IssueStatusIcon, LabelChip, MergeMemberAvatar, PriorityBars } from './primitives';
+
+/** The assignee's avatar column; it needs nothing from the list, so it is defined once, outside it. */
+const ASSIGNEE_COLUMN: ListTableColumn<MergeIssueDto> = {
+  id: 'assignee',
+  header: '',
+  width: 'w-[2rem]',
+  cell: (issue) => <MergeMemberAvatar userId={issue.assigneeUserId} />,
+};
 
 /** Issues as rows grouped by status, in board order inside each group. */
 export function IssueList({
@@ -85,12 +93,7 @@ export function IssueList({
           </span>
         ) : null,
     },
-    {
-      id: 'assignee',
-      header: '',
-      width: 'w-[2rem]',
-      cell: (issue) => <MemberAvatar userId={issue.assigneeUserId} />,
-    },
+    ASSIGNEE_COLUMN,
     {
       id: 'updated',
       header: '',

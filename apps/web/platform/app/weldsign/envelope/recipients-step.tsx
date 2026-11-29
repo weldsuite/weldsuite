@@ -16,7 +16,7 @@ import { Loader2, Plus, UserPlus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useCan } from '@weldsuite/permissions/react';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@weldsuite/ui/components/command';
@@ -261,16 +261,16 @@ function SuggestedRecipients({ envelope }: Readonly<{ envelope: SignEnvelopeDeta
 }
 
 /** A recipient's initial on their colour, the colour their fields have on the pages. */
-function RecipientAvatar({ label, color, small = false }: Readonly<{ label: string; color: RecipientColor; small?: boolean }>) {
+function RecipientAvatar({ label, email, color, small = false }: Readonly<{ label: string; email?: string | null; color: RecipientColor; small?: boolean }>) {
   return (
-    <Avatar aria-hidden className={cn('shrink-0', small ? 'size-[18px]' : 'size-6')}>
-      <AvatarFallback
-        className={cn('font-medium', small ? 'text-[9px]' : 'text-xs')}
-        style={{ background: color.fill, color: color.border }}
-      >
-        {(label.trim()[0] ?? '?').toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      aria-hidden
+      name={label}
+      email={email}
+      className={cn('shrink-0', small ? 'size-[18px]' : 'size-6')}
+      fallbackClassName={cn('font-medium', small ? 'text-[9px]' : 'text-xs')}
+      fallbackStyle={{ background: color.fill, color: color.border }}
+    />
   );
 }
 
@@ -359,7 +359,7 @@ function RecipientRow({ recipient, color, position, editable, onEdit, onRemove, 
             {position}
           </span>
         )}
-        <RecipientAvatar label={label} color={color} small />
+        <RecipientAvatar label={label} email={recipient.email} color={color} small />
         <span className="truncate text-sm font-medium text-foreground">{label}</span>
         <SignatureLevelBadge level={recipient.signatureLevel} />
         {/* A request made from a template keeps the role each person fills. */}
@@ -420,7 +420,7 @@ function RecipientForm({ initial, color, picked = false, heading = false, hasAcc
     <form onSubmit={submit} className="flex flex-col gap-3">
       {picked ? (
         <div className="flex items-center gap-3">
-          <RecipientAvatar label={values.name || values.email} color={color} />
+          <RecipientAvatar label={values.name || values.email} email={values.email} color={color} />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{values.name}</p>
             <p className="truncate text-xs text-muted-foreground">{values.email}</p>
@@ -430,7 +430,7 @@ function RecipientForm({ initial, color, picked = false, heading = false, hasAcc
         <>
           {heading && (
             <div className="flex min-w-0 items-center gap-2">
-              <RecipientAvatar label={initial.name || initial.email} color={color} />
+              <RecipientAvatar label={initial.name || initial.email} email={initial.email} color={color} />
               <p className="min-w-0 flex-1 truncate text-sm font-medium">{initial.name || initial.email}</p>
               <Button
                 type="button"
@@ -718,11 +718,13 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
 function CandidateItem({ candidate, onSelect }: Readonly<{ candidate: Candidate; onSelect: () => void }>) {
   return (
     <CommandItem value={candidate.key} onSelect={onSelect}>
-      <Avatar aria-hidden className="size-6 shrink-0">
-        <AvatarFallback className="bg-gray-200 text-xs font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">
-          {(candidate.name.trim()[0] ?? '?').toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        aria-hidden
+        name={candidate.name}
+        email={candidate.email}
+        className="size-6 shrink-0"
+        fallbackClassName="bg-gray-200 text-xs font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground"
+      />
       <span className="min-w-0">
         <span className="block truncate text-sm">{candidate.name}</span>
         <span className="block truncate text-xs text-muted-foreground">{candidate.email}</span>

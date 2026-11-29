@@ -1,54 +1,13 @@
 import * as React from 'react';
 import { useCreateIntent } from '@/hooks/use-create-intent';
 import { Hash, Lock, User, FolderPlus, Trash2, Pencil, SquarePen, Plus, BellOff, Bell, Archive, ArchiveRestore, Settings, AtSign, BookUser, Bookmark, ExternalLink, UserMinus, EyeOff, MoreHorizontal, MessagesSquare } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { createGroupDmAvatarIcon, oneToOneDmIcon } from '../components/dm-avatar-icons';
 
 /** Hook point for decorating a sidebar group label; currently the identity. */
 function decorateLabel(label: string): string {
   return label;
 }
 
-function createDmAvatarIcon(name: string, picture?: string) {
-  return function DmAvatar() {
-    return (
-      <Avatar className="h-5 w-5">
-        {picture && <AvatarImage src={picture} />}
-        <AvatarFallback className="text-[9px]">
-          {(name || '?')[0].toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-    );
-  };
-}
-
-function createGroupDmAvatarIcon(
-  members: Array<{ id: string; name?: string | null; email?: string | null; picture?: string | null }>,
-) {
-  const visible = members.slice(0, 2);
-  return function GroupDmAvatar() {
-    return (
-      <div className="relative h-5 w-5 flex-shrink-0">
-        {visible.map((m, i) => {
-          const label = m.name || m.email || '?';
-          return (
-            <Avatar
-              key={m.id}
-              className={
-                'h-[13px] w-[13px] absolute border border-background ' +
-                (i === 0 ? 'top-0 left-0 z-10' : 'bottom-0 right-0')
-              }
-            >
-              {m.picture && <AvatarImage src={m.picture} />}
-              <AvatarFallback className="text-[7px]">
-                {label[0]!.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-          );
-        })}
-      </div>
-    );
-  };
-}
 import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-layout';
 import { useChannels, useDmChannels, useDeleteChannel, useMuteChannel, useArchiveChannel, useUnarchiveChannel, useCreateSection as useCreateSectionMutation, useRecordChatSummary, useUnfollowRecordChat, useMuteRecordChatsByType } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatChannel, ChatChannelMember, RecordChatListItem } from '@/hooks/queries/use-weldchat-queries';
@@ -61,7 +20,6 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { usePathname, useRouter } from '@/lib/router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/lib/auth';
-import { useCurrentUserAvatar } from '@/hooks/use-member-avatar';
 import { toast } from 'sonner';
 import { findDmChannelIdForUser, resolveOneToOneDmTarget } from '../lib/dm-links';
 import { parseWeldChatPath } from '../lib/route-segments';
@@ -189,11 +147,10 @@ interface PendingDelete {
 /** A channel/DM awaiting archive confirmation — same shape as a pending delete. */
 type PendingArchive = PendingDelete;
 
-/** The signed-in user, as the "DM with yourself" row needs them. */
+/** The signed-in user, as the "DM with yourself" row needs them (MemberAvatar finds their picture by id). */
 interface SelfIdentity {
   id: string | null;
   name: string;
-  picture?: string;
 }
 
 type RowIcon = MenuItemProps['icon'];
@@ -455,10 +412,7 @@ function buildDmItems(dms: DmChannel[], handlers: DmActionHandlers): MenuItemPro
 
     if (seenDmUsers.has(target.key)) continue;
     seenDmUsers.add(target.key);
-    const other = otherMembers[0];
-    let avatar: RowIcon = User;
-    if (target.isSelf) avatar = createDmAvatarIcon(self.name || dmLabel, self.picture);
-    else if (other) avatar = createDmAvatarIcon(dmLabel, other.picture);
+    const avatar: RowIcon = oneToOneDmIcon(target.isSelf, self, otherMembers[0], dmLabel, User);
     dmItems.push({
       ...rowProps,
       href: `/weldchat/dm/${target.key}`,
@@ -640,11 +594,9 @@ export function useWeldchatSidebarItems(isActive: boolean): {
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const selfAvatar = useCurrentUserAvatar();
   const self: SelfIdentity = {
     id: user?.id ?? null,
     name: user?.fullName || user?.primaryEmailAddress?.emailAddress || '',
-    picture: selfAvatar,
   };
 
   const t = getTranslations('weldchat');

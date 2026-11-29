@@ -13,7 +13,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Plus, Trash2 } from 'lucide-react';
 import type { LegalEntity, LegalEntityAccessMember } from '@weldsuite/app-api-client/schemas/legal-entities';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
@@ -53,11 +53,6 @@ import {
 
 /** Select value for "their workspace role" (a null role id on the API). */
 const WORKSPACE_ROLE = '__workspace__';
-
-function initials(name: string | null, email: string | null): string {
-  const source = (name || email || '?').trim();
-  return source.slice(0, 2).toUpperCase();
-}
 
 interface AccessTabProps {
   entity: LegalEntity;
@@ -156,10 +151,13 @@ export function AccessTab({ entity }: Readonly<AccessTabProps>) {
                 <TableRow key={member.userId}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        {member.picture && <AvatarImage src={member.picture} alt="" />}
-                        <AvatarFallback>{initials(member.name, member.email)}</AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={member.userId}
+                        name={member.name}
+                        email={member.email}
+                        picture={member.picture}
+                        className="h-8 w-8"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{member.name ?? member.email}</p>
                         {member.name && member.email && (
@@ -357,10 +355,13 @@ function AddMemberDialog({ entityId, open, onOpenChange, listed, roles, rolesLoa
                     selected === member.userId ? 'bg-accent' : ''
                   }`}
                 >
-                  <Avatar className="h-8 w-8">
-                    {member.picture && <AvatarImage src={member.picture} alt="" />}
-                    <AvatarFallback>{initials(member.name ?? null, member.email ?? null)}</AvatarFallback>
-                  </Avatar>
+                  <MemberAvatar
+                    userId={member.userId}
+                    name={member.name}
+                    email={member.email}
+                    picture={member.picture}
+                    className="h-8 w-8"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{member.name ?? member.email}</p>
                     {member.name && member.email && (

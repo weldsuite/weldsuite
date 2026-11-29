@@ -10,6 +10,7 @@ import {
   raciSubjectTitle,
   scoreText,
   sideOf,
+  stakeholderMemberId,
   stakeholderName,
 } from './stakeholder-model';
 
@@ -121,6 +122,12 @@ describe('small helpers', () => {
   it('puts members on the internal side and contacts on the client side', () => {
     expect(sideOf({ kind: 'member' })).toBe('internal');
     expect(sideOf({ kind: 'contact' })).toBe('client');
+  });
+
+  it('gives a member stakeholder their user id for the avatar, and a contact none', () => {
+    expect(stakeholderMemberId({ kind: 'member', memberId: 'user_ada' })).toBe('user_ada');
+    expect(stakeholderMemberId({ kind: 'member', memberId: null })).toBeNull();
+    expect(stakeholderMemberId({ kind: 'contact', memberId: null })).toBeNull();
   });
 });
 

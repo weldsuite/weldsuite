@@ -7,6 +7,7 @@ import { ConversationHeader } from './conversation-header';
 const manage = vi.hoisted(() => ({ mutateAsync: vi.fn(async () => undefined), isPending: false }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'user_me' } }) }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/i18n', async () => {

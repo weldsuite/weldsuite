@@ -42,6 +42,14 @@ type PictureMap = ReadonlyMap<string, string | null>;
 const EMPTY_PICTURES: PictureMap = new Map();
 const pictureMaps = new WeakMap<readonly WorkspaceMember[], PictureMap>();
 
+/**
+ * The picture map's key for an email address. Ids never contain a colon, so
+ * an email key cannot collide with a user or member id.
+ */
+export function emailPictureKey(email: string): string {
+  return `email:${email.trim().toLowerCase()}`;
+}
+
 /** Built once per directory response, however many avatars read it. */
 function picturesFor(members: readonly WorkspaceMember[]): PictureMap {
   let map = pictureMaps.get(members);
@@ -51,6 +59,7 @@ function picturesFor(members: readonly WorkspaceMember[]): PictureMap {
       const picture = member.picture || null;
       if (member.userId) next.set(member.userId, picture);
       if (member.id) next.set(member.id, picture);
+      if (member.email) next.set(emailPictureKey(member.email), picture);
     }
     map = next;
     pictureMaps.set(members, map);
@@ -58,7 +67,10 @@ function picturesFor(members: readonly WorkspaceMember[]): PictureMap {
   return map;
 }
 
-/** Workspace members' current pictures, keyed by user id and by member id. */
+/**
+ * Workspace members' current pictures, keyed by user id, by member id and by
+ * email (`emailPictureKey`).
+ */
 export function useMemberPictures(enabled = true): PictureMap {
   const { data } = useWorkspaceMemberDirectory(enabled, { staleTime: DIRECTORY_STALE_MS });
   return data?.data ? picturesFor(data.data) : EMPTY_PICTURES;
@@ -70,14 +82,22 @@ export function useMemberPictures(enabled = true): PictureMap {
  * @param memberId The member's user id (or workspace member id).
  * @param fallback A picture the row carries (e.g. a message's `authorAvatar`),
  *   used while the directory loads and for people who are not members.
+ * @param email The person's email address, for rows that carry no user id (a
+ *   mail recipient, an attendee): a member is found by it, anyone else keeps
+ *   the row's picture.
  */
-export function useMemberAvatar(memberId: string | null | undefined, fallback?: string | null): string | undefined {
+export function useMemberAvatar(
+  memberId: string | null | undefined,
+  fallback?: string | null,
+  email?: string | null,
+): string | undefined {
   const { userId } = useAuth();
   const isSelf = !!memberId && memberId === userId;
   const self = useCurrentUserAvatar();
-  const pictures = useMemberPictures(!!memberId && !isSelf);
-  if (!memberId) return fallback || undefined;
+  const emailKey = email?.trim() ? emailPictureKey(email) : null;
+  const pictures = useMemberPictures((!!memberId && !isSelf) || (!isSelf && !!emailKey));
   if (isSelf) return self || fallback || undefined;
-  if (pictures.has(memberId)) return pictures.get(memberId) || fallback || undefined;
+  if (memberId && pictures.has(memberId)) return pictures.get(memberId) || fallback || undefined;
+  if (emailKey && pictures.has(emailKey)) return pictures.get(emailKey) || fallback || undefined;
   return fallback || undefined;
 }

@@ -56,7 +56,7 @@ vi.mock('@/hooks/queries/use-weldbooks-questions-queries', () => ({
   },
 }));
 
-import { QuestionsCard, initialsOf } from './questions-card';
+import { QuestionsCard } from './questions-card';
 
 const question = (overrides: Partial<Question> = {}): Question => ({
   id: 'msg_1',
@@ -92,16 +92,6 @@ beforeEach(() => {
 
 const renderCard = (count = 1) => render(<QuestionsCard summary={{ count, amount: null }} />);
 
-describe('initialsOf', () => {
-  it('takes the first and last initial', () => {
-    expect(initialsOf('Mila Jansen')).toBe('MJ');
-    expect(initialsOf('Mila van der Jansen')).toBe('MJ');
-    expect(initialsOf('mila')).toBe('M');
-    expect(initialsOf('')).toBe('?');
-    expect(initialsOf(null)).toBe('?');
-  });
-});
-
 describe('the Questions card', () => {
   it('follows the design: avatar, who asked, what it is about, the text, and the two actions', () => {
     renderCard();
@@ -110,7 +100,7 @@ describe('the Questions card', () => {
     expect(within(card).getByText('On the record they are about')).toBeInTheDocument();
     expect(within(card).getByTestId('todo-count')).toHaveTextContent('1');
     const row = within(card).getByTestId('question-row');
-    expect(within(row).getByTestId('question-avatar')).toHaveTextContent('MJ');
+    expect(row).toHaveTextContent('MJ');
     expect(row).toHaveTextContent('Mila Jansen · on bank line · −€640.00 · J. Bakker · date:2026-11-04');
     expect(within(row).getByText(/What was this payment for\?/)).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Answer' })).toBeInTheDocument();

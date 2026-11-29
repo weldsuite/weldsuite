@@ -7,7 +7,6 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import {
   Command,
   CommandEmpty,
@@ -24,6 +23,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { useI18n } from '@/lib/i18n/provider';
 import { inviteesLast, isPendingInvitee } from '../lib/dm-availability';
+import { MemberAvatar } from '@/components/member-avatar';
 
 interface DmCreateDialogProps {
   open: boolean;
@@ -40,17 +40,6 @@ interface DmMember {
 }
 
 const memberKey = (m: DmMember) => m.userId || m.id;
-
-function MemberAvatar({ member }: Readonly<{ member: DmMember }>) {
-  return (
-    <Avatar className="size-5 flex-shrink-0">
-      {member.picture && <AvatarImage src={member.picture} alt={member.name} />}
-      <AvatarFallback className="text-[10px]">
-        {(member.name || member.email || '?')[0].toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
 
 /** Small keycap used in the footer navigation hint. */
 function KeyCap({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -162,7 +151,14 @@ export function DmCreateDialog({ open, onOpenChange }: Readonly<DmCreateDialogPr
                     onSelect={() => toggleMember(id)}
                     className="gap-2 rounded-md px-2 py-2"
                   >
-                    <MemberAvatar member={member} />
+                    <MemberAvatar
+                      userId={member.userId || member.id}
+                      name={member.name}
+                      email={member.email}
+                      picture={member.picture}
+                      className="size-5 flex-shrink-0"
+                      fallbackClassName="text-[10px]"
+                    />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                       {member.name || member.email}
                     </span>

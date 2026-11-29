@@ -8,7 +8,7 @@ import { FilterButton } from '@weldsuite/ui/components/filter-button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Textarea } from '@weldsuite/ui/components/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +45,7 @@ interface ProjectMessage {
   message: string;
   createdAt: string | Date;
   editedAt?: string | Date;
+  senderId?: string;
   sender?: {
     name?: string;
     avatar?: string;
@@ -365,16 +366,15 @@ function MessageBubble({
 }>) {
   const { t } = useI18n();
   const sender = message.sender;
-  const initials = sender?.name
-    ? sender.name.charAt(0).toUpperCase()
-    : '?';
 
   return (
     <div className="group flex gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors">
-      <Avatar className="h-10 w-10">
-        {sender?.avatar && <AvatarImage src={sender.avatar} />}
-        <AvatarFallback>{initials}</AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        userId={message.senderId}
+        name={sender?.name}
+        picture={sender?.avatar}
+        className="h-10 w-10"
+      />
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
