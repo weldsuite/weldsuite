@@ -2558,6 +2558,11 @@ fn public_core(state: &AppState) -> Router<AppState> {
                 "/public/user-apps",
                 weldsuite_core_apps::public_user_apps(apps),
             )
+            // What an invitation link shows before the invitee signs in.
+            .nest(
+                "/public/invitations",
+                weldsuite_core_team::invitations_public(core_team_state(state)),
+            )
             .merge(sign_in_public(state))
             .merge(mollie_public(state))
     } else {

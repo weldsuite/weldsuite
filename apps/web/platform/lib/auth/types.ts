@@ -87,6 +87,12 @@ export interface AuthOrganization {
   id: string;
   name: string;
   slug: string | null;
+  /**
+   * The workspace's organization id when `id` is another id (OIDC in
+   * membership mode, where `id` is `workspaces.id`): links the backend builds
+   * name the workspace by it. Absent where `id` already is the organization.
+   */
+  organizationId?: string | null;
   imageUrl: string;
   /** Members as the provider counts them; 0 when the provider does not say. */
   membersCount: number;
@@ -101,7 +107,7 @@ export interface OrganizationState {
 }
 
 export interface AuthMembership {
-  organization: Pick<AuthOrganization, 'id' | 'name' | 'slug' | 'imageUrl'>;
+  organization: Pick<AuthOrganization, 'id' | 'name' | 'slug' | 'imageUrl' | 'organizationId'>;
 }
 
 export interface MembershipList {
@@ -151,6 +157,8 @@ export interface RedirectToSignInOptions {
   intent?: 'sign-in' | 'sign-up';
   /** Where to land once signed in (a path on this origin). */
   returnTo?: string;
+  /** The address to sign in with (OIDC `login_hint`): the provider fills it in. */
+  loginHint?: string;
 }
 
 /** One identity provider behind the facade. Chosen once, before the first render. */

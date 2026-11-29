@@ -316,16 +316,21 @@ export class OidcSession {
    * Off to the provider. With `orgId` the token is requested for that
    * workspace (`organizationScope`); without, it lists all of them.
    */
-  async signIn(options: { intent?: 'sign-in' | 'sign-up'; returnTo?: string; orgId?: string } = {}): Promise<void> {
+  async signIn(
+    options: { intent?: 'sign-in' | 'sign-up'; returnTo?: string; orgId?: string; loginHint?: string } = {},
+  ): Promise<void> {
     const state: SignInState = { returnTo: sameOriginPath(options.returnTo), orgId: options.orgId };
     const orgScope = options.orgId && this.organizationScope ? scopeFor(this.organizationScope, { orgId: options.orgId }) : '';
+    const loginHint = options.loginHint?.trim();
     const request: AuthorizationRequest = {
       state,
       scope: orgScope ? `${this.baseScope} ${orgScope}` : undefined,
-      // OIDC "Initiating User Registration": Zitadel and Keycloak open their sign-up form.
+      // OIDC "Initiating User Registration": Zitadel, Keycloak and WeldID open their sign-up form.
       prompt: options.intent === 'sign-up' ? 'create' : undefined,
       // So WeldID's own sign-in pages render in the platform's current language.
       ui_locales: getLocale(),
+      // An invitation knows the address to use: the provider's form opens with it.
+      ...(loginHint ? { login_hint: loginHint } : {}),
     };
     if (this.browserSignIn) {
       await this.signInThroughBrowser(this.browserSignIn, request);
@@ -735,7 +740,9 @@ export class OidcSession {
    * active choice are WeldSuite's own, never the claims.
    */
   private headerWorkspaces(sub: string, loaded: boolean): PublishedWorkspaces {
-    const organizations = this.storedDirectory(sub).map(({ id, name, slug }) => ({ id, name, slug }));
+    const organizations = this.storedDirectory(sub).map(({ id, name, slug, organizationId }) =>
+      organizationId ? { id, name, slug, organizationId } : { id, name, slug },
+    );
     let activeOrgId = this.storedActiveWorkspace(sub);
     // One workspace: nothing to choose, same as the claim mode's auto-narrow.
     if (!activeOrgId && organizations.length === 1) activeOrgId = organizations[0]!.id;

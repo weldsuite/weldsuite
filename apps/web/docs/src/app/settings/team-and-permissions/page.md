@@ -17,7 +17,9 @@ Invite people to your workspace and control which apps and actions they can use.
 3. Enter their **email address** and **name**, then choose a **role** (Admin, Member, Viewer, or a custom role).
 4. Click **Send Invite**.
 
-They receive an email with a link to join the workspace. Pending invitations appear under **Pending invitations** until they are accepted. Use **Add another** in the dialog to invite several people at once.
+They receive an email with a link to join the workspace. The link shows who invited them, to which workspace and with which role. They sign in, or create an account, with the email address you invited, and join with one click. Someone who already uses WeldSuite keeps their other workspaces and switches between them from the workspace menu. Pending invitations appear under **Pending invitations** until they are accepted. Use **Add another** in the dialog to invite several people at once.
+
+An invitation link works once and expires after 14 days. If it has expired, open the menu next to the invitation under **Pending invitations** and choose **Resend Invite**.
 
 {% video src="/videos/help/settings-team-and-permissions.mp4" poster="/videos/help/settings-team-and-permissions.jpg" title="How to invite a teammate" caption="Open Settings, Team Members, click Invite Member, fill in the details and send the invite." /%}
 

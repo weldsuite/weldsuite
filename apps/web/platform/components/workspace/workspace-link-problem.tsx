@@ -6,6 +6,8 @@ export interface WorkspaceLinkMembership {
   id: string;
   slug: string | null;
   name: string;
+  /** The organization id, when `id` is `workspaces.id` (membership mode). */
+  organizationId?: string | null;
 }
 
 /**

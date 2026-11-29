@@ -171,6 +171,7 @@ fn invitation_from(value: &Value) -> Invitation {
         public_metadata: value["public_metadata"].clone(),
         created_at: value["created_at"].as_i64(),
         expires_at: value["expires_at"].as_i64(),
+        invited_by: None,
     }
 }
 

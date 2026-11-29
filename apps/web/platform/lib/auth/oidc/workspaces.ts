@@ -25,6 +25,8 @@ export interface WorkspaceDirectoryEntry {
   id: string;
   name: string;
   slug: string | null;
+  /** The organization id, which links the backend builds name the workspace by. */
+  organizationId?: string | null;
 }
 
 /** Reads the directory with the session's token; null when it can't be read. */

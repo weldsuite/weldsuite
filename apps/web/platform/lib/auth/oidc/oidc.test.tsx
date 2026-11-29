@@ -605,6 +605,19 @@ describe('the facade on OIDC in header mode (WeldID in membership mode)', () => 
     expect(scopes.some((s) => s.includes(':aud'))).toBe(false);
   });
 
+  it('fills in the address an invitation was sent to, on the sign-in and the sign-up form', async () => {
+    const auth = createOidcAuth(HEADER_CONFIG, { origin: ORIGIN });
+    setAuthImplementation(auth);
+    void auth.redirectToSignIn?.({ intent: 'sign-up', returnTo: '/invite?invitation_id=inv_1&accept=1', loginHint: 'ann@acme.test' });
+    const { authorize } = await answerRedirect(auth, 0);
+    expect(authorize.searchParams.get('login_hint')).toBe('ann@acme.test');
+    expect(authorize.searchParams.get('prompt')).toBe('create');
+
+    void auth.redirectToSignIn?.({ returnTo: '/' });
+    const second = await answerRedirect(auth, 1);
+    expect(second.authorize.searchParams.has('login_hint')).toBe(false);
+  });
+
   it("lists workspaces from WeldSuite's own directory, never the token's claims, and switches with no redirect", async () => {
     const loadWorkspaces = vi.fn(async (_token: string) => directory);
     const auth = createOidcAuth(HEADER_CONFIG, { origin: ORIGIN, storage: window.localStorage, loadWorkspaces });

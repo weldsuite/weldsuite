@@ -180,3 +180,13 @@ where
 {
     groups::invitations::router().with_state(state)
 }
+
+/// `/public/invitations`: what an invitation link shows before anyone signs
+/// in. Ahead of the session; the invitation's id in the path is the
+/// credential.
+pub fn invitations_public<S>(state: CoreTeamState) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    groups::invitations::public_router().with_state(state)
+}

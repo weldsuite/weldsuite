@@ -1597,7 +1597,12 @@ fn invitation_rows() -> Select<workspace_invitations::Entity> {
         .select_only()
         .columns([Column::Id, Column::Email, Column::Role])
         .column_as(invitation_status(), "status")
-        .columns([Column::PublicMetadata, Column::CreatedAt, Column::ExpiresAt])
+        .columns([
+            Column::PublicMetadata,
+            Column::CreatedAt,
+            Column::ExpiresAt,
+            Column::InvitedBy,
+        ])
 }
 
 /// `join workspaces w on w.id = i.workspace_id` (the callers add
@@ -1629,6 +1634,7 @@ struct InvitationRow {
     public_metadata: Value,
     created_at: OffsetDateTime,
     expires_at: OffsetDateTime,
+    invited_by: Option<String>,
 }
 
 impl InvitationRow {
@@ -1641,6 +1647,7 @@ impl InvitationRow {
             public_metadata: self.public_metadata,
             created_at: Some(epoch_ms(self.created_at)),
             expires_at: Some(epoch_ms(self.expires_at)),
+            invited_by: self.invited_by,
         }
     }
 }

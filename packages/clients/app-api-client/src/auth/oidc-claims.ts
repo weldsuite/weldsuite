@@ -66,6 +66,13 @@ export interface OidcOrganization {
    * in from the API (`workspaces.ts`); until then the URL falls back to the id.
    */
   slug: string | null;
+  /**
+   * The workspace's organization id (`workspaces.clerk_org_id`), from
+   * WeldSuite's list. In `header` mode `id` is `workspaces.id`, while links
+   * the backend builds (`/w/{organization id}/…` in emails and OAuth returns)
+   * name the organization: this says which workspace such a link is for.
+   */
+  organizationId?: string | null;
 }
 
 export interface OidcPerson {
@@ -159,10 +166,10 @@ export function personFromClaims(claims: Claims): OidcPerson | null {
 
 /**
  * WeldSuite's own list of the person's workspaces (`GET /api/workspaces`,
- * `{ data: [{ id, name, slug, … }] }`): what a token can't say. In `header`
- * mode (WeldID) it is the whole workspace list and each `id` is
- * `workspaces.id`, the value `X-Weld-Workspace` takes. Entries without an id
- * or a name are skipped; anything that isn't such a list is null.
+ * `{ data: [{ id, name, slug, organizationId, … }] }`): what a token can't
+ * say. In `header` mode (WeldID) it is the whole workspace list and each `id`
+ * is `workspaces.id`, the value `X-Weld-Workspace` takes. Entries without an
+ * id or a name are skipped; anything that isn't such a list is null.
  */
 export function parseWorkspaceDirectory(body: unknown): OidcOrganization[] | null {
   if (!isRecord(body) || !Array.isArray(body.data)) return null;
@@ -171,7 +178,9 @@ export function parseWorkspaceDirectory(body: unknown): OidcOrganization[] | nul
     if (!isRecord(item)) continue;
     const id = str(item.id);
     const name = str(item.name);
-    if (id && name) list.push({ id, name, slug: str(item.slug) });
+    if (!id || !name) continue;
+    const organizationId = str(item.organizationId);
+    list.push(organizationId ? { id, name, slug: str(item.slug), organizationId } : { id, name, slug: str(item.slug) });
   }
   return list;
 }

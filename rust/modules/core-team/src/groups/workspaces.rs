@@ -58,16 +58,21 @@ type Row = (
     String,
 );
 
-/// One entry of the list.
+/// One entry of the list. `organizationId` names it as links the backend
+/// builds do (`/w/{organization id}/…` in emails and OAuth returns), so a
+/// client keyed by `workspaces.id` still knows the workspace such a link is
+/// for.
 pub(crate) fn entry(row: Row, ids: EntryId) -> Value {
     let (clerk_org_id, id, name, slug, image_url, role) = row;
+    // Legacy rows without a Clerk org fall back to the id.
+    let organization_id = clerk_org_id.unwrap_or_else(|| id.clone());
     let entry_id = match ids {
-        // Legacy rows without a Clerk org fall back to the id.
-        EntryId::Organization => clerk_org_id.unwrap_or_else(|| id.clone()),
+        EntryId::Organization => organization_id.clone(),
         EntryId::Workspace => id.clone(),
     };
     json!({
         "id": entry_id,
+        "organizationId": organization_id,
         "workspaceId": id,
         "name": name,
         "slug": slug,
@@ -153,13 +158,19 @@ mod tests {
         assert_eq!(
             claim,
             json!({
-                "id": "org_1", "workspaceId": "ws_1", "name": "Acme", "slug": "acme",
-                "imageUrl": null, "role": "org:admin",
+                "id": "org_1", "organizationId": "org_1", "workspaceId": "ws_1", "name": "Acme",
+                "slug": "acme", "imageUrl": null, "role": "org:admin",
             })
         );
         assert_eq!(entry(row(None), EntryId::Organization)["id"], "ws_1");
         let header = entry(row(Some("org_1")), EntryId::Workspace);
         assert_eq!(header["id"], "ws_1");
         assert_eq!(header["workspaceId"], "ws_1");
+        // Links the backend builds name the organization: the entry says which.
+        assert_eq!(header["organizationId"], "org_1");
+        assert_eq!(
+            entry(row(None), EntryId::Workspace)["organizationId"],
+            "ws_1"
+        );
     }
 }

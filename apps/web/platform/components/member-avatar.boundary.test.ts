@@ -32,6 +32,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'components/welddesk/chat-widget/exact-intercom-widget.tsx': 'WeldAgent bot',
 
   // Workspace, companies, partners and other logos
+  'app/invite/invitation-landing.tsx': 'logo of the workspace an invitation is for',
   'app/settings/general/business-settings-form.tsx': 'business logo',
   'app/weldcalendar/scheduling/[id]/page.tsx': "booking page's initial",
   'components/layout/sidebar-scope-switcher.tsx': 'legal-entity and scope tiles',

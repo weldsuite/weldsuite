@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/lib/router';
-import { useOrganizationList, useAuth } from '@/lib/auth';
+import { useOrganizationList, useAuth, workspaceRefOf } from '@/lib/auth';
 import { Button } from '@weldsuite/ui/components/button';
 import { Loader2, CheckCircle, XCircle, Clock, UserCheck } from 'lucide-react';
 import { useInvitationDetails, useAcceptInvitation } from '@/hooks/queries/use-settings-queries';
-import type { InvitationDetails, AcceptInvitationResult } from '@/lib/api/legacy-types';
+import type { InvitationDetails } from '@/lib/api/legacy-types';
+import type { AcceptedInvitation as AcceptInvitationResult } from '@weldsuite/app-api-client/schemas/invitations';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { getTranslations } from '@/lib/i18n';
 import { workspacePath } from '@/lib/workspace-url';
@@ -74,13 +75,17 @@ export function AcceptInviteClient({ token, initialInvitation, initialError }: R
         setAcceptedWorkspace(data);
         setStatus('success');
 
-        // Switch to the new organization and redirect to dashboard
+        // Switch to the new organization and redirect to dashboard, by the id
+        // the auth provider lists it under (`workspaces.id` on WeldID).
+        const ref =
+          workspaceRefOf({ organizationId: data.organizationId ?? data.workspaceId, workspaceId: data.workspaceId }) ??
+          data.workspaceId;
         setTimeout(async () => {
           try {
             if (setActive) {
-              await setActive({ organization: data.workspaceId });
+              await setActive({ organization: ref });
             }
-            window.location.href = workspacePath(data.workspaceId, '/');
+            window.location.href = workspacePath(ref, '/');
           } catch {
             window.location.href = '/';
           }

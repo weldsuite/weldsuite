@@ -44,6 +44,13 @@ vi.mock('@/hooks/queries/use-settings-queries', () => ({
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: router.push, replace: vi.fn() }) }));
 
+// The invitation landing page has its own tests (invitation-landing.test.tsx).
+vi.mock('./invitation-landing', () => ({
+  InvitationLanding: (props: { invitationId: string; orgId?: string; orgName?: string; email?: string }) => (
+    <div data-testid="landing">{JSON.stringify(props)}</div>
+  ),
+}));
+
 import { ApiError } from '@weldsuite/api-client';
 import { ProviderInviteClient, keptRefusal } from './provider-invite';
 
@@ -163,64 +170,22 @@ function refused(status: number, reason?: string) {
 }
 
 describe('ProviderInviteClient: an invitation WeldSuite keeps (WeldID)', () => {
-  const kept = { invitationId: 'inv_abc', orgId: 'org_1', orgName: 'Acme', email: 'ann@acme.test', isAuthenticated: false };
-  const search = '?org_id=org_1&invitation_id=inv_abc&email=ann%40acme.test&org_name=Acme';
-
-  beforeEach(() => {
+  it('shows the invitation landing page with the link details, never a sign-in redirect', () => {
     // WeldID shows its own sign-in pages: the platform's are off.
     auth.platform = false;
-    at(search);
-  });
-
-  it('sends a signed-out invitee to sign in, and back to this link', async () => {
-    render(<ProviderInviteClient {...kept} />);
-
-    await waitFor(() =>
-      expect(auth.redirectToSignIn).toHaveBeenCalledWith({ returnTo: `${window.location.pathname}${search}` }),
+    at('?org_id=org_1&invitation_id=inv_abc&email=ann%40acme.test&org_name=Acme');
+    render(
+      <ProviderInviteClient invitationId="inv_abc" orgId="org_1" orgName="Acme" email="ann@acme.test" isAuthenticated={false} />,
     );
-    expect(membership.accept).not.toHaveBeenCalled();
-  });
 
-  it('accepts as the signed-in invitee and opens the workspace', async () => {
-    auth.state = { isLoaded: true, isSignedIn: true };
-    render(<ProviderInviteClient {...kept} isAuthenticated />);
-
-    await waitFor(() => expect(membership.accept).toHaveBeenCalledWith('inv_abc'));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/w/org_1/'));
-    expect(window.sessionStorage.getItem('weldsuite:pending-org')).toBe('org_1');
+    expect(JSON.parse(screen.getByTestId('landing').textContent ?? '{}')).toEqual({
+      invitationId: 'inv_abc',
+      orgId: 'org_1',
+      orgName: 'Acme',
+      email: 'ann@acme.test',
+    });
     expect(auth.redirectToSignIn).not.toHaveBeenCalled();
-  });
-
-  it('offers to sign out when the invitation is for another address', async () => {
-    auth.state = { isLoaded: true, isSignedIn: true };
-    membership.accept.mockRejectedValue(refused(403, 'invitation_email_mismatch'));
-    render(<ProviderInviteClient {...kept} isAuthenticated />);
-
-    expect(await screen.findByRole('heading', { name: t.invite.wrongAccountTitle })).toBeInTheDocument();
-    expect(screen.getByText('bob@acme.test')).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('button', { name: t.invite.signOutAndUseOtherAccount }));
-    expect(auth.signOut).toHaveBeenCalledWith({ redirectUrl: window.location.href });
-    expect(replace).not.toHaveBeenCalled();
-  });
-
-  it('says an expired invitation expired, a used one was accepted, and an unverified address to verify', async () => {
-    auth.state = { isLoaded: true, isSignedIn: true };
-    membership.accept.mockRejectedValueOnce(refused(410));
-    const first = render(<ProviderInviteClient {...kept} isAuthenticated />);
-    expect(await screen.findByRole('heading', { name: t.invite.invitationExpiredTitle })).toBeInTheDocument();
-    first.unmount();
-
-    membership.accept.mockRejectedValueOnce(refused(404));
-    const second = render(<ProviderInviteClient {...kept} isAuthenticated />);
-    expect(
-      await screen.findByRole('heading', { name: t.invite.invitationAlreadyAcceptedTitle }),
-    ).toBeInTheDocument();
-    second.unmount();
-
-    membership.accept.mockRejectedValueOnce(refused(403, 'invitation_email_unverified'));
-    render(<ProviderInviteClient {...kept} isAuthenticated />);
-    expect(await screen.findByText(t.invite.errors.verifyEmailFirst)).toBeInTheDocument();
-    expect(replace).not.toHaveBeenCalled();
+    expect(membership.accept).not.toHaveBeenCalled();
   });
 });
 

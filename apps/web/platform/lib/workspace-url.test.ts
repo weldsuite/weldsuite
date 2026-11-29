@@ -47,6 +47,24 @@ describe('findWorkspace', () => {
     expect(findWorkspace('GLOBEX', workspaces)?.id).toBe('org_2Xyz');
   });
 
+  it('matches an organization id when the list is keyed by workspaces.id (membership mode)', () => {
+    const directory = [
+      { id: 'ws_acme', slug: 'acme', organizationId: 'org_acme' },
+      { id: 'ws_globex', slug: 'globex', organizationId: 'org_globex' },
+    ];
+    expect(findWorkspace('org_globex', directory)?.id).toBe('ws_globex');
+    expect(findWorkspace('ws_globex', directory)?.id).toBe('ws_globex');
+    expect(findWorkspace('org_GLOBEX', directory)).toBeNull();
+  });
+
+  it('prefers an id over a slug that happens to spell it', () => {
+    const tricky = [
+      { id: 'org_a', slug: 'org_b' },
+      { id: 'org_b', slug: 'bee' },
+    ];
+    expect(findWorkspace('org_b', tricky)?.id).toBe('org_b');
+  });
+
   it('matches a Clerk org id exactly', () => {
     expect(findWorkspace('org_2AbcDEF', workspaces)?.slug).toBe('acme');
     expect(findWorkspace('org_noslug', workspaces)?.id).toBe('org_noslug');

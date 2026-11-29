@@ -65,6 +65,7 @@ export function useWorkspaceUrlGate(pathname: string): WorkspaceUrlGate {
         id: m.organization.id,
         slug: m.organization.slug,
         name: m.organization.name,
+        organizationId: m.organization.organizationId ?? null,
       })),
     [userMemberships?.data],
   );
