@@ -304,6 +304,21 @@ jobs:
             | xcbeautify --renderer github-actions
           rm -f "$KEY_PATH"
 
+      # The archive is signed with a development certificate automatic
+      # signing makes on this runner (the export is cloud-signed), and Apple
+      # caps how many a team may have. Revoke it, even after a failure: its
+      # private key goes with the runner.
+      - name: Revoke this runner's development certificate
+        if: always()
+        continue-on-error: true
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: |
+          HASHES="$(security find-identity -v -p codesigning | sed -n 's/^ *[0-9]*) \([0-9A-F]\{40\}\) "Apple Development: .*/\1/p')" \
+            node .github/scripts/revoke-runner-certificates.mjs
+
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.upload }}
         with:
