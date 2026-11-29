@@ -23,6 +23,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { cn, stripTags } from '@/lib/utils';
+import { sanitizeArticleHtml } from '@/lib/sanitize-article-html';
 import { usePinnedNote } from '@/contexts/pinned-note-context';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
@@ -347,7 +348,8 @@ export function NoteEditorDialog({
       }
       if (contentRef.current) {
         const htmlWithoutTitle = content.replace(/<h[1-3][^>]*>.*?<\/h[1-3]>/i, '');
-        contentRef.current.innerHTML = htmlWithoutTitle || '';
+        // Notes are also written through the API: stored HTML is untrusted.
+        contentRef.current.innerHTML = sanitizeArticleHtml(htmlWithoutTitle);
       }
     };
     if (titleRef.current && contentRef.current) {

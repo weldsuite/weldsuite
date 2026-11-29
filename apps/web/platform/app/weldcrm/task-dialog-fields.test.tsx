@@ -239,6 +239,33 @@ describe('TaskDialog editing', () => {
   });
 });
 
+describe('TaskDialog showing a stored description', () => {
+  it('shows markup as text and keeps only safe links and images', async () => {
+    const task = {
+      id: 'task_4',
+      title: 'Synced issue',
+      description:
+        '<img src=x onerror="alert(1)"> see [docs](https://example.com/a?b=1&c=2) ' +
+        '[run](javascript:alert(1)) ![shot](x" onerror="alert(1))',
+      status: 'todo',
+      priority: null,
+      labels: [],
+    } as unknown as Task;
+    renderDialog({ editingTask: task, hideRecord: false });
+
+    const description = screen.getByRole('textbox', { name: 'Add description...' });
+    // The dialog fills the field once it has opened.
+    await waitFor(() => expect(description.textContent).toContain('<img src=x onerror="alert(1)">'));
+    expect(description.querySelector('[onerror]')).toBeNull();
+    const links = Array.from(description.querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.com/a?b=1&c=2', null]);
+    const image = description.querySelector('img');
+    // The quote stays inside the attribute: nothing breaks out of it.
+    expect(image?.getAttribute('src')).toBe('x" onerror="alert(1');
+    expect(image?.getAttributeNames().sort()).toEqual(['alt', 'src']);
+  });
+});
+
 describe('TaskDialog editing a task linked to a company', () => {
   it('saves it on the company side', async () => {
     const user = userEvent.setup();
