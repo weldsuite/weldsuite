@@ -46,9 +46,19 @@ export function addDays(iso: string, days: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** The range of `weeks` weeks starting on `from` (the API widens it to whole ISO weeks). */
+/**
+ * The Monday of the ISO week a `YYYY-MM-DD` date falls in. The API groups by
+ * ISO week, so a range that starts mid-week gets one more column than asked.
+ */
+export function mondayOf(iso: string): string {
+  const weekday = new Date(`${iso}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDays(iso, -((weekday + 6) % 7));
+}
+
+/** The range of `weeks` whole ISO weeks, starting on the Monday of the week `from` is in. */
 export function rangeOf(from: string, weeks: number): { from: string; to: string } {
-  return { from, to: addDays(from, weeks * 7 - 1) };
+  const start = mondayOf(from);
+  return { from: start, to: addDays(start, weeks * 7 - 1) };
 }
 
 /** "2 Nov" in the user's language. */

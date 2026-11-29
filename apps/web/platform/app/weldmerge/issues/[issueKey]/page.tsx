@@ -114,7 +114,7 @@ export default function WeldMergeIssuePage() {
 
   const deleteIssue = async () => {
     try {
-      await remove.mutateAsync(issue.id);
+      await remove.mutateAsync({ id: issue.id, key: issueKey });
       toast.success(ti.deleted);
       router.push('/weldmerge/issues');
     } catch {

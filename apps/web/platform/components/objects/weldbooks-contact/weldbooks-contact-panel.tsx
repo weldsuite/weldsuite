@@ -647,7 +647,14 @@ function GeneralSection({ contact, t }: Readonly<{ contact: Customer; t: Transla
             icon={FileText}
             label={tc.nameOnInvoice}
             value={invoiceName}
-            toPatch={(next) => ({ name: next || contact.companyName || contact.name })}
+            // The server reads a bare `name` as a rename of a company without a trading name, so
+            // the company name travels along: it stays, and `name` becomes the trading name.
+            // Emptying the field falls back to the company name.
+            toPatch={(next) =>
+              contact.companyName
+                ? { companyName: contact.companyName, name: next || contact.companyName }
+                : { name: next || contact.name }
+            }
           />
         </>
       )}

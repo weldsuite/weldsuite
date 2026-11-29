@@ -629,6 +629,19 @@ export default function ComposePage(props: ComposePageProps = {}) {
   // A body holding only the signature compose put in is not content.
   const hasContent = Boolean(toRecipients.length > 0 || toInput || subject || userWrittenText(body) || bodyHasText);
 
+  // Deletes the mail and the draft saved from it, then leaves.
+  const handleDiscard = async () => {
+    const result = await autosave.discard();
+    if (result === 'failed') {
+      toast.error(t.mail.compose.failedToDiscardDraft);
+      return;
+    }
+    if (result === 'deleted') toast.success(t.mail.compose.draftDiscarded);
+    window.dispatchEvent(new Event('mail:refresh'));
+    handleClose();
+  };
+
+
   // The compose design is shared with the floating panel (ComposeSurface); this
   // page only supplies the message, the draft and the sending.
   return (
@@ -642,6 +655,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
       hideMinimizeOnMobile
       // Closing keeps what was written as a draft.
       onClose={() => (hasContent ? void handleSaveDraft() : handleClose())}
+      onDiscard={handleDiscard}
+      discardNeedsConfirm={hasContent}
       closeTitle={hasContent ? t.mail.composePage.saveAndCloseDraft : undefined}
       toRecipients={toRecipients}
       setToRecipients={setToRecipients}

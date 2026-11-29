@@ -41,6 +41,7 @@ export function buildTaskUpdatePayload(data: TaskUpdateData): UpdateTaskInput {
   if (data.title !== undefined) payload.title = data.title;
   if (data.description !== undefined) payload.description = data.description;
   if (data.status !== undefined) payload.status = data.status;
+  if (data.stageId !== undefined) payload.stageId = data.stageId;
   if (data.priority !== undefined) payload.priority = data.priority;
   if (data.dueDate !== undefined) payload.dueDate = isoOrNull(data.dueDate);
   if (data.startDate !== undefined) payload.startDate = isoOrNull(data.startDate);

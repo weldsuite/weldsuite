@@ -11,7 +11,6 @@ const routes = [
   '/weldflow/analytics',
   '/weldflow/analytics/builder',
   '/weldflow/files',
-  '/weldflow/goals',
   '/weldflow/intake',
   '/weldflow/intake/roadmap',
   '/weldflow/my-tasks',

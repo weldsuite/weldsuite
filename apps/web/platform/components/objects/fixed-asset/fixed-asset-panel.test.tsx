@@ -201,7 +201,7 @@ async function openDepreciation(user: ReturnType<typeof userEvent.setup>) {
 }
 
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Copy link' }));
+  await user.click(screen.getByRole('button', { name: 'More actions' }));
 }
 
 describe('Fixed asset panel', () => {

@@ -53,6 +53,7 @@ import { ConversationList, type ConversationItem } from '@/components/shared/con
 import {
   useArchiveThread,
   useTrashThread,
+  useDeleteMailDraft,
   useMarkThreadAsRead,
   useMarkThreadAsSpam,
   useUpdateThreadLabels,
@@ -413,6 +414,10 @@ export function MessageList({
   const selectedMessageId = (params?.messageId as string) || propSelectedMessageId;
   const archiveThread = useArchiveThread();
   const trashThread = useTrashThread();
+  const deleteDraft = useDeleteMailDraft();
+  // Drafts are their own records, not messages: they have no thread to trash,
+  // reply to or snooze, only to open and delete.
+  const isDraftsFolder = folder.toLowerCase() === 'drafts';
   const markThreadAsRead = useMarkThreadAsRead();
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const markThreadAsSpam = useMarkThreadAsSpam();
@@ -679,10 +684,23 @@ export function MessageList({
       .join('\n\n'),
   });
 
+  const getDraftContextMenu = (draftId: string) => (
+    <ContextMenuItem onClick={() => {
+      deleteDraft.mutate(draftId, {
+        onSuccess: () => toast.success(t.mail.messageList.draftDeleted),
+        onError: () => toast.error(t.mail.messageList.failedToDeleteDraft),
+      });
+    }}>
+      <Trash2 className="h-4 w-4 mr-0.5" />
+      {t.mail.messageList.delete}
+    </ContextMenuItem>
+  );
+
   // Context menu for threads
   const getThreadContextMenu = (item: ConversationItem) => {
     const thread = threadMap.get(item.id);
     if (!thread) return null;
+    if (isDraftsFolder) return getDraftContextMenu(thread.threadId);
     const pinned = thread.labels?.includes('PINNED') ?? false;
     const starred = thread.isStarred;
     const hasUnread = thread.unreadCount > 0;
@@ -884,6 +902,7 @@ export function MessageList({
 
   // Context menu for individual messages (non-thread mode)
   const getMessageContextMenu = (item: ConversationItem) => {
+    if (isDraftsFolder) return getDraftContextMenu(item.id);
     const pinned = item.labels?.includes('PINNED') ?? false;
     const starred = item.isStarred;
     const itemMessageUrl = getMessageUrl(item.id);

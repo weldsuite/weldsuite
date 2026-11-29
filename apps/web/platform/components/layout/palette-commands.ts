@@ -10,6 +10,7 @@
  */
 
 import type { ComponentType } from 'react';
+import { railAppHref, WELDAGENT_RAIL_CODE } from '@/lib/apps/rail-apps';
 import { getAppsForObject, normalizeAppCode } from '@weldsuite/permissions';
 import {
   Activity,
@@ -149,9 +150,7 @@ export interface SidebarPage {
 }
 
 export function appHref(app: InstalledAppRef): string {
-  if (app.appType === 'user') return `/apps/${app.appCode}`;
-  if (app.appType === 'object') return `/objects/${app.appCode}`;
-  return `/${app.appCode}`;
+  return railAppHref(app.appCode, app.appType);
 }
 
 /**
@@ -272,6 +271,8 @@ export function navigationCommandsForApps(
   for (const app of apps) {
     if (seenApps.has(app.appCode)) continue;
     seenApps.add(app.appCode);
+    // WeldAgent sits on the rail like an app but lives at /agents: agentNavigationCommands lists it.
+    if (app.appCode === WELDAGENT_RAIL_CODE) continue;
 
     const root = appHref(app);
     // Edition flags (4.F3): a module's menu may link into one this deployment doesn't serve.

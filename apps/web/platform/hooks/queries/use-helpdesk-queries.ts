@@ -1378,6 +1378,34 @@ export function useDuplicateAnalyticsReport() {
   });
 }
 
+/** The live points of a chart still being configured (the report builder's preview). */
+export function useAnalyticsChartPreview(
+  config: {
+    entity: string;
+    metric: string;
+    timeRange: string;
+    groupBy: string;
+    aggregation: string;
+    sortOrder: string;
+    limit?: number;
+  },
+  enabled: boolean,
+) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: helpdeskExtraKeys.analyticsChartData(config),
+    queryFn: async () => {
+      const client = await getClient();
+      const result = await client.post<{ data: Array<{ label: string; value: number }> }>(
+        '/helpdesk-analytics/charts/data',
+        config,
+      );
+      return result.data;
+    },
+    enabled,
+  });
+}
+
 export function useCreateAnalyticsChart() {
   const { getClient } = useAppApiClient();
   const qc = useQueryClient();

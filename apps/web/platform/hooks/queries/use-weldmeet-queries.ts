@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type { RemoveMeetingSessionParticipantInput } from '@weldsuite/app-api-client/schemas/meeting-sessions';
 import type { RecordingStatus } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import type {
   HostControls,
   HostControlsInput,
@@ -308,8 +309,8 @@ export function useDeleteMeeting() {
       const client = await getClient();
       await client.delete(`/meetings/${id}`);
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: weldmeetKeys.all });
+    onSuccess: (_data, id) => {
+      refreshAfterDelete(queryClient, id, [weldmeetKeys.all]);
     },
   });
 }

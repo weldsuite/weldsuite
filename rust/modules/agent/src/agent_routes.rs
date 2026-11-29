@@ -33,7 +33,7 @@ use crate::{AgentState, Caller, failed, validate};
 const CONTEXT: &str = "weldagent/agents";
 
 fn not_found() -> Response {
-    ApiError::not_found("Agent not found", None).into_response()
+    ApiError::not_found("Agent", None).into_response()
 }
 
 fn strings(agent: &Value, key: &str) -> Vec<String> {

@@ -1571,7 +1571,7 @@ export const common = {
             description: 'Description',
             descriptionPlaceholder: 'One line on what this agent does',
             model: 'Model',
-            modelHint: 'The Claude model this agent runs on. Larger models reason better; smaller ones are faster and cheaper.',
+            modelHint: 'The AI model this agent runs on. Larger models reason better; smaller ones are faster and cheaper.',
             instructions: 'Instructions',
             instructionsHint: 'What the agent does, when it acts and what a good result looks like. The setup chat writes these for you.',
             instructionsPlaceholder:

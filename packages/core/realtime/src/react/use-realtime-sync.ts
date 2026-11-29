@@ -12,7 +12,10 @@ import { resolveSyncTopic } from '../topics';
  * instance so @weldsuite/realtime doesn't take a runtime dependency on it.
  */
 export interface QueryClientLike {
-  invalidateQueries(filters?: { queryKey?: readonly unknown[] }): Promise<void>;
+  invalidateQueries(filters?: {
+    queryKey?: readonly unknown[];
+    predicate?: (query: { queryKey: readonly unknown[] }) => boolean;
+  }): Promise<void>;
   setQueryData(queryKey: readonly unknown[], updater: unknown): void;
   removeQueries(filters?: { queryKey?: readonly unknown[] }): void;
 }
@@ -64,6 +67,32 @@ export interface RealtimeSyncConfig {
   debounceMs?: number;
 }
 
+/** Whether a query key names one of `ids`: as a key part, or as a value of an object part. */
+export function keyMentionsAny(queryKey: readonly unknown[], ids: readonly string[]): boolean {
+  if (ids.length === 0) return false;
+  return queryKey.some((part) => {
+    if (typeof part === 'string') return ids.includes(part);
+    if (part && typeof part === 'object' && !Array.isArray(part)) {
+      return Object.values(part as Record<string, unknown>).some(
+        (value) => typeof value === 'string' && ids.includes(value),
+      );
+    }
+    return false;
+  });
+}
+
+/** The invalidation for one key prefix, skipping the queries of records deleted in this batch. */
+export function invalidationFilter(
+  queryKey: readonly unknown[],
+  deletedIds: readonly string[],
+): { queryKey: unknown[]; predicate?: (query: { queryKey: readonly unknown[] }) => boolean } {
+  if (deletedIds.length === 0) return { queryKey: queryKey as unknown[] };
+  return {
+    queryKey: queryKey as unknown[],
+    predicate: (query) => !keyMentionsAny(query.queryKey, deletedIds),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Hook
 // ---------------------------------------------------------------------------
@@ -106,6 +135,8 @@ export function useRealtimeSync(config: RealtimeSyncConfig): void {
   // ---- Debounced invalidation ----
 
   const pendingKeys = useRef(new Set<readonly unknown[]>());
+  // Ids deleted since the last flush: their own queries are not refetched (they answer 404).
+  const pendingDeletedIds = useRef(new Set<string>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flush = useCallback(() => {
@@ -113,8 +144,10 @@ export function useRealtimeSync(config: RealtimeSyncConfig): void {
     if (keys.size === 0) return;
     const batch = Array.from(keys);
     keys.clear();
+    const deletedIds = Array.from(pendingDeletedIds.current);
+    pendingDeletedIds.current.clear();
     for (const queryKey of batch) {
-      void queryClient.invalidateQueries({ queryKey: queryKey as unknown[] });
+      void queryClient.invalidateQueries(invalidationFilter(queryKey, deletedIds));
     }
   }, [queryClient]);
 
@@ -167,6 +200,10 @@ export function useRealtimeSync(config: RealtimeSyncConfig): void {
             if (!isOwnEvent && entityConfig.remove && entityId) {
               entityConfig.remove(queryClient, entityId);
             }
+            // A deleted record's detail, still mounted while its panel closes,
+            // must not be refetched by the list invalidation (it would 404).
+            // An archived one still exists, so its detail refreshes as usual.
+            if (event.event === 'deleted' && entityId) pendingDeletedIds.current.add(entityId);
             scheduleInvalidation(entityConfig.invalidate);
             break;
 

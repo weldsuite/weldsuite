@@ -34,7 +34,7 @@ function StatusBadge({ agent }: Readonly<{ agent: WorkspaceAgent }>) {
 function AgentCard({ agent }: Readonly<{ agent: WorkspaceAgent }>) {
   const t = getTranslations('common').agents.list;
   const router = useRouter();
-  const description = agent.description?.trim() || (agentNeedsSetup(agent) ? t.needsSetupPreview : t.readyPreview);
+  const description = agent.description?.trim() || (agentNeedsSetup(agent) ? '' : t.readyPreview);
   return (
     <button
       type="button"
@@ -47,9 +47,9 @@ function AgentCard({ agent }: Readonly<{ agent: WorkspaceAgent }>) {
           <span className="min-w-0 truncate text-sm font-semibold">{agent.name}</span>
           <StatusBadge agent={agent} />
         </span>
-        <span className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">
-          {description}
-        </span>
+        {description && (
+          <span className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{description}</span>
+        )}
       </span>
     </button>
   );

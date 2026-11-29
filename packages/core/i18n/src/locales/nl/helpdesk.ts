@@ -2876,7 +2876,7 @@ export const helpdesk = {
       folder: 'Map',
       noFolder: 'Geen map (hoofdniveau)',
       selectFolder: 'Selecteer een map...',
-      noFoldersAvailable: 'Geen mappen beschikbaar. Maak eerst mappen aan in de kennisbank.',
+      noFoldersAvailable: 'Geen mappen beschikbaar. Maak eerst een map aan met Nieuwe Map op de pagina Artikelen.',
       addTagPlaceholder: 'Tag toevoegen en Enter drukken',
       lastEdited: 'Laatst bewerkt',
       creatingArticle: 'Artikel aanmaken...',

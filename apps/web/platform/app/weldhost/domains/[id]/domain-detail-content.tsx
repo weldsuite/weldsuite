@@ -65,6 +65,15 @@ import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldr
 import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { asText } from '@weldsuite/text';
 import { getAppName } from '@/lib/apps/app-registry';
+import { usePermissions } from '@weldsuite/permissions/react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@weldsuite/ui/components/dropdown-menu';
+import { RemoveDomainDialog } from '@/app/weldhost/components/remove-domain-dialog';
+import { canRemoveDomain } from '@/app/weldhost/lib/domain-removal';
 
 type DomainContact = Partial<ContactInput>;
 
@@ -169,6 +178,9 @@ export function DomainDetailContent({
   const isSandboxDnsZone = !!dnsZone?.externalZoneId?.startsWith('sbx');
 
   const isExternalDomain = isExternalDomainRegistrar(domain.registrar);
+  const { can, isOwner } = usePermissions();
+  const canRemove = (isOwner || can('domains:delete')) && canRemoveDomain(domain);
+  const [removeOpen, setRemoveOpen] = useState(false);
   const status = statusPill[domain.status] ?? statusPill.active;
 
   useEffect(() => {
@@ -502,15 +514,43 @@ export function DomainDetailContent({
             >
               <ExternalLink className="h-4 w-4 text-gray-500" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="p-1.5 hover:bg-muted rounded-md transition-colors"
-              title={td.moreActions}
-              aria-label={td.moreActions}
-            >
-              <EllipsisVertical className="h-4 w-4 text-gray-500" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="p-1.5 hover:bg-muted rounded-md transition-colors"
+                  title={td.moreActions}
+                  aria-label={td.moreActions}
+                >
+                  <EllipsisVertical className="h-4 w-4 text-gray-500" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => copyToClipboard(domainName)}>
+                  <Copy className="h-4 w-4 mr-0.5" />
+                  {td.copyDomain}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => window.open(`https://${domainName}`, '_blank')}>
+                  <ExternalLink className="h-4 w-4 mr-0.5" />
+                  {td.visitDomain}
+                </DropdownMenuItem>
+                {canRemove && (
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onSelect={() => setRemoveOpen(true)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-0.5" />
+                    {td.removeDomain}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <RemoveDomainDialog
+              domain={removeOpen ? domain : null}
+              onOpenChange={setRemoveOpen}
+              onRemoved={onClose}
+            />
             {onClose && (
               <Button
                 variant="ghost"

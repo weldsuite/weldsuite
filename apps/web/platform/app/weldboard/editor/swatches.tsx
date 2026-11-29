@@ -119,6 +119,12 @@ export function Swatches({
   const current = value?.toLowerCase();
   /** Announced by name, with the code in the tooltip for whoever needs it. */
   const label = (color: string) => colorName(color, names);
+  /** Two shades can share a name ("Cyan" twice): those add their code, so each swatch is told apart. */
+  const nameCounts = new Map<string, number>();
+  for (const color of colors) {
+    if (color && !isNone(color)) nameCounts.set(label(color), (nameCounts.get(label(color)) ?? 0) + 1);
+  }
+  const accessibleName = (color: string) => ((nameCounts.get(label(color)) ?? 0) > 1 ? title(color) : label(color));
   const title = (color: string) => `${label(color)} · ${color.toUpperCase()}`;
   const root = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -134,7 +140,7 @@ export function Swatches({
           <button
             key={color ?? 'none'}
             type="button"
-            aria-label={isNone(color) ? (noneLabel ?? color ?? undefined) : label(color!)}
+            aria-label={isNone(color) ? (noneLabel ?? color ?? undefined) : accessibleName(color!)}
             title={isNone(color) ? (noneLabel ?? color ?? undefined) : title(color!)}
             aria-pressed={(value ?? null) === color}
             onMouseDown={(e) => e.preventDefault()}

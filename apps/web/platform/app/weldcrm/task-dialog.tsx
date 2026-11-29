@@ -168,8 +168,9 @@ interface TaskDialogProps {
   lockedRecord?: { id: string; name: string; avatar?: string };
   projectId?: string;
   // When provided, the status dropdown renders these options (project-specific
-  // pipeline stages) instead of the built-in `statusConfig`. Values are stage IDs.
-  availableStatuses?: Array<{ id: string; label: string; color?: string }>;
+  // pipeline stages) instead of the built-in `statusConfig`. Values are stage IDs;
+  // `systemStatus` (todo, backlog, …) lets a new task start in the To Do stage.
+  availableStatuses?: Array<{ id: string; label: string; color?: string; systemStatus?: string }>;
   onSave: (data: {
     title: string;
     description?: string;
@@ -336,19 +337,36 @@ interface TaskFormState {
   selectedLabels: string[];
 }
 
+/** The priority a new task is saved with when none is picked: the backend's default, shown as such. */
+const DEFAULT_PRIORITY: PriorityValue = 'medium';
+
+/**
+ * The status a new task starts in: the caller's, else To Do. With project stages, To Do is
+ * the stage whose system status is `todo` (stage ids are generated), else the first stage.
+ */
+function defaultCreateStatus(
+  defaultStatus: Task['status'] | undefined,
+  availableStatuses: TaskDialogProps['availableStatuses'],
+): string {
+  if (defaultStatus) return defaultStatus;
+  if (!availableStatuses?.length || availableStatuses.some((s) => s.id === 'todo')) return 'todo';
+  return (availableStatuses.find((s) => s.systemStatus === 'todo') ?? availableStatuses[0]).id;
+}
+
 /** Initial form values for the dialog: the edited task's fields, or the create defaults. */
 function getInitialFormState(
   editingTask: Task | null,
   defaultAssignee: string | undefined,
   defaultRecord: string | undefined,
   defaultStatus: Task['status'] | undefined,
+  availableStatuses?: TaskDialogProps['availableStatuses'],
 ): TaskFormState {
   if (!editingTask) {
     return {
       title: '',
       description: '',
-      status: defaultStatus ?? 'todo',
-      priority: null,
+      status: defaultCreateStatus(defaultStatus, availableStatuses),
+      priority: DEFAULT_PRIORITY,
       assigneeList: defaultAssignee ? [defaultAssignee] : [],
       dueDate: undefined,
       duration: 30,
@@ -1273,7 +1291,10 @@ export function TaskDialog({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<string>('todo');
-  const [priority, setPriority] = useState<PriorityState | null>(null);
+  const [priority, setPriority] = useState<PriorityState | null>(DEFAULT_PRIORITY);
+  // Read when the dialog opens; not a dependency, so a new array does not reset the form.
+  const availableStatusesRef = useRef(availableStatuses);
+  availableStatusesRef.current = availableStatuses;
   const [assigneeList, setAssigneeList] = useState<string[]>([]);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [record, setRecord] = useState<string | null>(null);
@@ -1501,7 +1522,7 @@ export function TaskDialog({
     }
     if (open) {
       isSubmittingRef.current = false;
-      const initial = getInitialFormState(editingTask, defaultAssignee, defaultRecord, defaultStatus);
+      const initial = getInitialFormState(editingTask, defaultAssignee, defaultRecord, defaultStatus, availableStatusesRef.current);
       setTitle(initial.title);
       setDescription(initial.description);
       setStatus(initial.status);
@@ -1546,8 +1567,8 @@ export function TaskDialog({
   const resetForm = () => {
     setTitle('');
     setDescription('');
-    setStatus('todo');
-    setPriority(null);
+    setStatus(defaultCreateStatus(defaultStatus, availableStatuses));
+    setPriority(DEFAULT_PRIORITY);
     setAssigneeList(defaultAssignee ? [defaultAssignee] : []);
     setDueDate(undefined);
     setRecord(defaultRecord || null);

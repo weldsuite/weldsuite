@@ -133,15 +133,15 @@ export function GridToolbar({
     // so it also fits when a detail panel narrows the page beside it.
     <div className="@container bg-background sticky top-0 z-10 w-full border-b border-border" style={{ paddingTop: '10px', paddingBottom: '10px' }}>
       <div className="flex items-center gap-2 px-3 md:px-0 overflow-x-auto [scrollbar-width:none] md:flex-nowrap md:justify-between w-full">
-        {/* Left group: on md+ it gives way to the right group (search, import,
+        {/* Left group: it gives way to the right group (search, import,
             "New ...") and scrolls sideways, so a few active filters cannot push
             the create button off-screen. */}
         <div className={cn(
           // `py-1 -my-1 pr-1`: room inside the scroll box so focus rings are not clipped.
-          "flex items-center gap-2 md:min-w-0 md:overflow-x-auto md:[scrollbar-width:none] md:pl-4 md:pr-1 md:py-1 md:-my-1 transition-all duration-200 ease-out",
+          "flex items-center gap-2 min-w-0 overflow-x-auto [scrollbar-width:none] md:pl-4 pr-1 py-1 -my-1 transition-all duration-200 ease-out",
           searchOpen
             ? "max-w-0 opacity-0 overflow-hidden pointer-events-none md:max-w-none md:opacity-100 md:pointer-events-auto"
-            : "max-w-full opacity-100 flex-shrink-0 md:flex-shrink",
+            : "max-w-full opacity-100 flex-shrink",
         )}>
           {/* Sort */}
           <DropdownMenu>
@@ -317,13 +317,15 @@ export function GridToolbar({
             <Button
               data-testid="entity-grid-create-btn"
               className={cn(
-                "h-8 text-sm pl-[10px] pr-[14px] shadow-none",
+                "h-8 text-sm pl-[10px] pr-[14px] shadow-none @max-[479px]:px-2.5",
                 searchOpen && "hidden md:inline-flex",
               )}
+              aria-label={resolvedCreateButtonLabel}
               onClick={onCreateEntity}
             >
               <Plus className="h-3.5 w-3.5 -mr-[1px]" />
-              {resolvedCreateButtonLabel}
+              {/* Phone-width toolbar: the label collapses to the icon so the button fits. */}
+              <span className="@max-[479px]:sr-only">{resolvedCreateButtonLabel}</span>
             </Button>
           )}
         </div>

@@ -10,6 +10,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { deskKeys, type DeskConversation, type DeskMessage, type DeskPriority } from './use-desk-queries';
 import { deskLinkKeys, type DeskLinkSummary } from './use-desk-link-queries';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 export type DeskProblemStatus = 'open' | 'investigating' | 'known_error' | 'resolved' | 'closed';
 export const DESK_PROBLEM_STATUSES: DeskProblemStatus[] = ['open', 'investigating', 'known_error', 'resolved', 'closed'];
@@ -225,13 +226,15 @@ export function useUpdateDeskProblem() {
 
 export function useDeleteDeskProblem() {
   const { getClient } = useAppApiClient();
-  const refresh = useRefreshAfterProblemChange();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
       const client = await getClient();
       await client.delete(`/desk/problems/${encodeURIComponent(id)}`);
     },
-    onSuccess: refresh,
+    // The open problem page and its incident lists are still mounted while it closes: do not refetch them (404).
+    onSuccess: (_data, id) =>
+      refreshAfterDelete(qc, id, [deskProblemKeys.all, deskLinkKeys.all, deskKeys.conversations()]),
   });
 }
 

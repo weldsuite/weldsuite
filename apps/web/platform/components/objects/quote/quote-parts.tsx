@@ -161,6 +161,7 @@ export function QuoteLinesTab({ quote }: Readonly<{ quote: QuoteDetail }>) {
   const copy = t.weldbooksSales.quotes;
   const { formatMoney, formatNumber } = useWeldbooksFormat();
   if (quote.lines.length === 0) return <p className="p-6 text-center text-sm text-muted-foreground">{copy.noLines}</p>;
+  const grossSubtotal = Math.round((Number(quote.subtotal ?? 0) + Number(quote.discount ?? 0)) * 100) / 100;
   return (
     <div className="space-y-4 p-4">
       <ul className="m-0 list-none divide-y divide-border p-0" aria-label={copy.lines}>
@@ -180,7 +181,8 @@ export function QuoteLinesTab({ quote }: Readonly<{ quote: QuoteDetail }>) {
       </ul>
       <dl className="ml-auto grid max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm tabular-nums">
         <dt className="text-muted-foreground">{copy.subtotal}</dt>
-        <dd className="text-right">{formatMoney(quote.subtotal, quote.currency)}</dd>
+        {/* The stored subtotal is already net of the discount; the rows must add up, so show it gross. */}
+        <dd className="text-right">{formatMoney(grossSubtotal, quote.currency)}</dd>
         {Number(quote.discount ?? 0) > 0 ? (
           <>
             <dt className="text-muted-foreground">{copy.discount}</dt>

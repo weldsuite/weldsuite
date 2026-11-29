@@ -8,6 +8,8 @@ import type { WeldPassAuditEvent } from '@weldsuite/app-api-client/domains/weldp
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useParams } from '@/lib/router';
 import { useWeldPassAudit } from '@/hooks/queries/use-weldpass-queries';
+import { useMemberNames } from '@/hooks/queries/use-flow-portfolio-queries';
+import { humanizeAuditAction, projectAuditActionKey } from '../../lib/audit-actions';
 import { emptyIcon } from '../../components/page-kit';
 import { TimeAgo } from '../../components/shared';
 import { ProjectPage } from '../components/project-page';
@@ -28,6 +30,11 @@ export default function WeldPassAuditPage() {
   const { projectId } = useParams() as { projectId: string };
   const { data: events, isLoading, error } = useWeldPassAudit(projectId);
   const [query, setQuery] = useState('');
+  const { nameOf } = useMemberNames();
+  const actionText = (action: string) => {
+    const key = projectAuditActionKey(action);
+    return key ? t(key) : humanizeAuditAction(action);
+  };
 
   // The toolbar sits above the tabs, outside the list, so the search is
   // applied here rather than by the list.
@@ -36,17 +43,24 @@ export default function WeldPassAuditPage() {
     const needle = query.trim().toLowerCase();
     if (!needle) return all;
     return all.filter((event) =>
-      [event.action, event.targetKey].some((value) => value?.toLowerCase().includes(needle)),
+      [event.action, actionText(event.action), nameOf(event.actorId), event.targetKey].some((value) =>
+        value?.toLowerCase().includes(needle),
+      ),
     );
-  }, [events, query]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- actionText and nameOf only read t and the member list
+  }, [events, query, nameOf]);
   const isSearchMiss = visibleEvents.length === 0 && (events?.length ?? 0) > 0;
 
   const columns: ColumnDef<WeldPassAuditEvent>[] = [
     {
       id: 'action',
       header: t('weldpass.audit.table.action'),
-      width: 'w-[200px]',
-      render: (event) => <Badge variant={TONES[event.action] ?? 'secondary'}>{event.action}</Badge>,
+      width: 'w-[280px]',
+      render: (event) => (
+        <Badge variant={TONES[event.action] ?? 'secondary'} className="max-w-full truncate" title={event.action}>
+          {actionText(event.action)}
+        </Badge>
+      ),
     },
     {
       id: 'target',
@@ -62,10 +76,10 @@ export default function WeldPassAuditPage() {
     {
       id: 'actor',
       header: t('weldpass.audit.table.actor'),
-      width: 'w-[140px]',
+      width: 'w-[180px]',
       render: (event) => (
-        <span className="font-mono text-xs text-muted-foreground" title={event.actorId}>
-          {event.actorId.slice(-10)}
+        <span className="block truncate text-sm" title={event.actorId}>
+          {nameOf(event.actorId)}
         </span>
       ),
     },

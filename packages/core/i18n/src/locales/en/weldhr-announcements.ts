@@ -50,11 +50,14 @@ export const weldhrAnnouncements = {
       create: 'Post announcement',
       cancel: 'Cancel',
       failed: 'Could not save this announcement.',
+      created: 'Announcement posted',
+      saved: 'Announcement saved',
     },
     delete: {
       title: 'Delete this announcement?',
       description: 'Delete "{title}"? Employees will no longer see it.',
       failed: 'Could not delete this announcement.',
+      done: 'Announcement deleted',
     },
     panel: {
       postedBy: 'Posted by',

@@ -26,6 +26,7 @@ import {
 } from '@/lib/api/domains/weldbooks-sales';
 import { accountingApi } from '@/lib/api/domains/weldbooks';
 import { isFeatureAvailable } from '@/lib/edition';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { accountingKeys } from './use-accounting-queries';
 
 /** Whether this deployment e-mails invoices and quotes (the Rust backend only). */
@@ -219,6 +220,18 @@ export function useUpdateQuote() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: QuoteInput }) => salesApi.updateQuote(id, input),
     onSuccess: () => void qc.invalidateQueries({ queryKey: salesKeys.quotes.all }),
+  });
+}
+
+/** Deletes a quote that was not accepted (the server answers 409 for one that was, or that was invoiced). */
+export function useDeleteQuote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => salesApi.deleteQuote(id),
+    onSuccess: (_, id) => {
+      refreshAfterDelete(qc, id, [salesKeys.quotes.all, accountingKeys.customers.all]);
+      void qc.invalidateQueries({ queryKey: TODO_QUERIES });
+    },
   });
 }
 

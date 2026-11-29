@@ -15,7 +15,7 @@ import { useCapacity, useMemberNames, useResourceRequests } from '@/hooks/querie
 import { Heatmap } from './_components/heatmap';
 import { ProfileDialog, RequestDialog } from './_components/dialogs';
 import { RequestsPanel } from './_components/requests-panel';
-import { allSkills, formatDay, intlLocaleOf, rangeOf, todayIso } from './_lib/capacity';
+import { allSkills, formatDay, intlLocaleOf, mondayOf, rangeOf, todayIso } from './_lib/capacity';
 import { WorkloadShell, WorkloadViewSwitch } from '../workload-shell';
 
 const WEEK_OPTIONS = [8, 14, 26] as const;
@@ -34,7 +34,7 @@ export default function CapacityPage() {
   const { can } = usePermissions();
   const canManage = can('portfolio:manage');
   const canBook = canManage || can('projects:update');
-  const [from] = useState(todayIso);
+  const [from] = useState(() => mondayOf(todayIso()));
   const [weeks, setWeeks] = useState<number>(14);
   const [groupBy, setGroupBy] = useState<'person' | 'skill'>('person');
   const [skill, setSkill] = useState<string | null>(null);

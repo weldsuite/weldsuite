@@ -1054,7 +1054,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
 
 // Helper function to render charts based on type
 // Data format: { label: string, value: number, fill?: string, name?: string }
-function renderChart(chart: AnalyticsChart, data: ChartDataPoint[], totalLabel: string = 'Total') {
+export function renderChart(chart: AnalyticsChart, data: ChartDataPoint[], totalLabel: string = 'Total') {
   const hasData = data && data.length > 0;
   const points: ChartDataPoint[] = hasData ? data : [];
 
@@ -1115,7 +1115,7 @@ function dateLabel(label: string): string {
 }
 
 /** desk-api's points with readable labels: translated keys for a breakdown, local dates for a series. */
-function displayPoints(
+export function displayPoints(
   points: ChartDataPoint[] | undefined,
   metric: string,
   t: TranslationsType['helpdesk']['reports'],

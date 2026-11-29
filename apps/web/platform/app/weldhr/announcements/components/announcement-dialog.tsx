@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -56,8 +57,10 @@ export function AnnouncementDialog({ announcement, onClose }: Readonly<{ announc
           pinned: values.pinned,
           departmentIds: values.departmentIds,
         });
+        toast.success(t('weldhr.announcements.form.saved'));
       } else {
         await createAnnouncement.mutateAsync(values);
+        toast.success(t('weldhr.announcements.form.created'));
       }
       onClose();
     } catch (err) {

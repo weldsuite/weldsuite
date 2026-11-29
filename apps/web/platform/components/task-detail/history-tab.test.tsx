@@ -14,6 +14,10 @@ vi.mock('@/hooks/use-drawer-field-visibility', () => ({
     resetToDefaults: () => {},
   }),
 }));
+vi.mock('@/hooks/queries/use-project-stages-queries', () => ({
+  useProjectStages: () => ({ data: [] }),
+  stageOfTask: () => undefined,
+}));
 vi.mock('@/app/weldchat/components/emoji-picker', () => ({ EmojiPicker: () => null }));
 vi.mock('@/app/weldchat/components/mention-autocomplete', () => ({ MentionAutocomplete: () => null }));
 vi.mock('@weldsuite/i18n/client', () => ({

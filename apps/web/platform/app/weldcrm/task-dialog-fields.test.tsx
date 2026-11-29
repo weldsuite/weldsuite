@@ -81,6 +81,35 @@ describe('TaskDialog properties', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Write the launch post', status: 'doing', priority: 'high', duration: 25 }));
   });
 
+  it('shows the priority and status a new task is saved with', async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderDialog({ availableStatuses: [{ id: 'stage_a', label: 'Open' }], defaultStatus: undefined });
+
+    expect(screen.getByRole('button', { name: /^Priority\s*Medium/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Status\s*Open/ })).toBeTruthy();
+    await user.type(screen.getByPlaceholderText('Task name...'), 'Call back');
+    await user.click(screen.getByRole('button', { name: 'Create task' }));
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ priority: 'medium', status: 'stage_a' }));
+  });
+
+  it('starts a new task in the To Do stage, not the first stage', async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderDialog({
+      availableStatuses: [
+        { id: 'stg_backlog', label: 'Backlog', systemStatus: 'backlog' },
+        { id: 'stg_todo', label: 'To Do', systemStatus: 'todo' },
+      ],
+      defaultStatus: undefined,
+    });
+
+    expect(screen.getByRole('button', { name: /^Status\s*To Do/ })).toBeTruthy();
+    await user.type(screen.getByPlaceholderText('Task name...'), 'Call back');
+    await user.click(screen.getByRole('button', { name: 'Create task' }));
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ status: 'stg_todo' }));
+  });
+
   it('picks, clears and creates labels', async () => {
     const user = userEvent.setup();
     const onCreateLabel = vi.fn().mockResolvedValue({ id: 'lab_2', name: 'Docs', color: '#3b82f6' });

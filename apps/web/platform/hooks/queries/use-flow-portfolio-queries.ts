@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@weldsuite/api-client';
 import { useAppApi } from '@/lib/api/use-app-api';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { useAllTeamMembers } from '@/hooks/queries/use-team-queries';
 import type {
   BookResourceRequestInput,
@@ -222,7 +223,12 @@ export function useUpdateProjectRequest() {
 
 export function useDeleteProjectRequest() {
   const { flowPortfolio } = useAppApi();
-  return usePortfolioMutation((id: string) => flowPortfolio.deleteProjectRequest(id));
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => flowPortfolio.deleteProjectRequest(id),
+    // Not portfolioKeys.all: the still-mounted detail query of the deleted request would refetch and 404.
+    onSuccess: (_data, id) => refreshAfterDelete(qc, id, [portfolioKeys.all]),
+  });
 }
 
 export function useScoreProjectRequest() {

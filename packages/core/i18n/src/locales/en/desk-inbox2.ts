@@ -155,6 +155,7 @@ export const deskInbox2 = {
     fileTooLarge: '{name} is larger than 10 MB',
     tooManyFiles: 'You can attach up to {max} files',
     uploadError: 'Failed to upload {name}',
+    savedReplyPlaceholders: 'Fill in before sending: {placeholders} could not be filled in.',
     savedReplies: 'Saved replies',
     savedRepliesSearch: 'Search saved replies…',
     savedRepliesEmpty: 'No saved replies found.',

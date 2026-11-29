@@ -23,6 +23,10 @@ describe('buildTaskUpdatePayload', () => {
     expect('startDate' in payload).toBe(false);
   });
 
+  it('sends the picked project stage along with its status', () => {
+    expect(buildTaskUpdatePayload({ status: 'in_progress', stageId: 'stg_1' })).toEqual({ status: 'in_progress', stageId: 'stg_1' });
+  });
+
   it('sends null for a removed recurrence', () => {
     expect(buildTaskUpdatePayload({ repeat: null })).toHaveProperty('repeat', null);
   });

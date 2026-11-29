@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isApiError } from '@weldsuite/api-client';
 import { isModuleOffered } from '@/lib/edition';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 import { isInvitationPendingError } from '@/app/weldchat/lib/dm-availability';
 import type { CreateChannelRequest, UpdateChannelRequest, SendMessageRequest, CreateDmRequest } from '@/lib/api/domains/weldchat';
 import type {
@@ -563,14 +564,12 @@ export function useDeleteChannel() {
       queryClient.setQueryData<ListEnvelope<ChatChannel>>(weldchatKeys.channels(), (prev) =>
         prev?.data ? { ...prev, data: prev.data.filter((c) => c.id !== channelId) } : prev,
       );
-      queryClient.removeQueries({ queryKey: weldchatKeys.channelDetail(channelId) });
+      // The lists refresh without the channel's own queries (the open page
+      // would refetch the deleted channel and get 404s until it navigates away).
       // Saved messages from it are gone with it (the server drops them too).
-      void queryClient.invalidateQueries({ queryKey: weldchatKeys.bookmarks() });
-      void queryClient.invalidateQueries({ queryKey: weldchatKeys.channels() });
       // DMs are chat channels too and the sidebar deletes them through this
-      // same mutation — without this the deleted conversation stays on screen
-      // until a full refetch.
-      void queryClient.invalidateQueries({ queryKey: weldchatKeys.dms() });
+      // same mutation, so their list refreshes as well.
+      refreshAfterDelete(queryClient, channelId, [weldchatKeys.bookmarks(), weldchatKeys.channels(), weldchatKeys.dms()]);
     },
   });
 }

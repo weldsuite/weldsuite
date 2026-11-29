@@ -52,7 +52,7 @@ import {
 } from '@weldsuite/ui/components/tooltip';
 import { VariableInput } from './localized-variable-input';
 import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateIssueForm } from './merge-action-forms';
-import { FormFieldIdProvider, useTriggerRecordFields } from '../lib/editor-field-context';
+import { FormFieldIdProvider, useFormFieldId, useTriggerRecordFields } from '../lib/editor-field-context';
 import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
 import { EntityTypeSelect } from '@weldsuite/ui/components/workflow-canvas/parts/entity-type-select';
 import { FieldBuilder } from '@weldsuite/ui/components/workflow-canvas/parts/field-builder';
@@ -2736,6 +2736,11 @@ function initialDelayUnit(config: Record<string, unknown>): DelayUnit {
   return 'seconds';
 }
 
+/** The number input of the Delay step: carries the id its `FormField` label points at. */
+function DelayAmountInput(props: Readonly<React.ComponentProps<typeof Input>>) {
+  return <Input id={useFormFieldId()} {...props} />;
+}
+
 function DelayForm({ config, onChange }: Readonly<{ config: Record<string, unknown>; onChange: (c: Record<string, unknown>) => void }>) {
   const { t } = useI18n();
   const acf = t.weldconnect.actionConfigForm;
@@ -2757,7 +2762,7 @@ function DelayForm({ config, onChange }: Readonly<{ config: Record<string, unkno
     <div className="space-y-4">
       <FormField label={acf.waitDuration} required description={acf.waitDurationDesc}>
         <div className="flex gap-2">
-          <Input
+          <DelayAmountInput
             type="number"
             min={0}
             value={currentValue}

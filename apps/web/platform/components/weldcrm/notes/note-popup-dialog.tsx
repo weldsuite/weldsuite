@@ -89,7 +89,7 @@ export function NotePopupDialog({
             active={open}
             recordAvatar={recordAvatar}
             onSave={onSave}
-            titleSlot={<DialogTitle className="sr-only">{t('sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>}
+            titleSlot={<DialogTitle className="sr-only">{t(note?.id.startsWith('draft-') ? 'sweep.weldcrm.noteEditorDialog.newNote' : 'sweep.weldcrm.noteEditorDialog.editNote')}</DialogTitle>}
             pinTitle={t('sweep.weldcrm.noteEditorDialog.pinToScreen')}
             onMinimize={() => pinToGlobal(true)}
             onPinToggle={() => pinToGlobal(false)}

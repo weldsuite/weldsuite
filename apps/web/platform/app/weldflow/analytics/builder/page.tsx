@@ -87,6 +87,10 @@ const entityDefs = [
   { id: 'milestones', icon: Target },
 ];
 
+// Metrics that break down by a category (status, priority, ...) rather than over time.
+// Only these honour "Maximum items": a time series always shows its whole range.
+const BREAKDOWN_METRICS = new Set(['projects_by_status', 'projects_by_health', 'tasks_by_status', 'tasks_by_priority', 'tasks_by_type', 'milestones_by_status']);
+
 // Projects-specific metrics
 const metricDefs: Record<string, Array<{ id: string }>> = {
   projects: [
@@ -191,7 +195,7 @@ export default function ProjectsAnalyticsBuilderPage() {
           compareWith: compareWith || undefined,
           aggregation,
           sortOrder,
-          limit: limit === 'All' ? undefined : Number.parseInt(limit, 10),
+          limit: limit === 'All' || !BREAKDOWN_METRICS.has(selectedMetric) ? undefined : Number.parseInt(limit, 10),
           color: chartColor,
           smoothCurve: smoothLines,
           fillArea,
@@ -262,7 +266,7 @@ export default function ProjectsAnalyticsBuilderPage() {
                   <CardContent className="relative overflow-visible">
                     <ChartPreview
                       reportId={reportId}
-                      query={{ entity: selectedEntity, metric: selectedMetric, timeRange, groupBy, aggregation, sortOrder, limit: limit === 'All' ? undefined : Number.parseInt(limit, 10) }}
+                      query={{ entity: selectedEntity, metric: selectedMetric, timeRange, groupBy, aggregation, sortOrder, limit: limit === 'All' || !BREAKDOWN_METRICS.has(selectedMetric) ? undefined : Number.parseInt(limit, 10) }}
                       chartType={selectedChart.id}
                       color={chartColor}
                       showLegend={showLegend}
@@ -738,6 +742,7 @@ export default function ProjectsAnalyticsBuilderPage() {
                   </DropdownMenu>
                 </div>
 
+                {BREAKDOWN_METRICS.has(selectedMetric) && (
                 <div>
                   <Label className="text-xs font-medium text-gray-700 dark:text-muted-foreground mb-1.5 block">{t.projects.analyticsBuilder.maximumItems}</Label>
                   <DropdownMenu>
@@ -760,6 +765,7 @@ export default function ProjectsAnalyticsBuilderPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+                )}
               </div>
             </div>
           </div>

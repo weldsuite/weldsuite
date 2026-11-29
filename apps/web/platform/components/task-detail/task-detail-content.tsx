@@ -95,6 +95,9 @@ import { InlineSubtaskInput } from './inline-subtask-input';
 import { TaskDurationField } from './task-duration-field';
 import { TaskSourceTicket } from './task-source-ticket';
 import { Link } from '@/lib/router';
+import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
+import { useProjectStages, stageOfTask } from '@/hooks/queries/use-project-stages-queries';
+import { localizeStageName } from '@/app/weldflow/lib/stage-labels';
 import { descriptionToHtml, escapeHtml } from './description-html';
 import { activateOnKey } from '@/lib/activate-on-key';
 import { useObjectPanelNavigationSource } from '@/components/object-panel/use-object-panel-navigation';
@@ -112,6 +115,11 @@ const statusConfig = {
   'done': { color: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400' },
   'cancelled': { color: 'bg-gray-100 dark:bg-secondary text-gray-600 dark:text-muted-foreground' },
 };
+
+/** The pill colour of a status, or of a project stage's system status. */
+function statusColor(status: string): string | undefined {
+  return (statusConfig as Record<string, { color: string } | undefined>)[status]?.color;
+}
 
 // Priority configuration (color only — see note above)
 const priorityConfig = {
@@ -456,6 +464,8 @@ export interface TaskUpdateData {
   title?: string;
   description?: string;
   status?: Task['status'];
+  /** The project stage picked with the status; the API keeps task and stage in step. */
+  stageId?: string;
   priority?: NonNullable<Task['priority']>;
   /** `null` clears the date (`undefined` means "leave it alone"). */
   dueDate?: Date | null;
@@ -995,6 +1005,39 @@ export function TaskDetailContent({
 /* eslint-enable @typescript-eslint/no-unused-vars */
   const t = useTranslations();
   const statusLabels = useTaskStatusLabels(t);
+  // The statuses a task can have are its project's stages, not the built-in list.
+  const stagesQuery = useProjectStages(projectId);
+  const projectStages = useMemo(() => (projectId ? (stagesQuery.data ?? []) : []), [projectId, stagesQuery.data]);
+  const stageLabel = useCallback(
+    (name: string, systemStatus: string) =>
+      localizeStageName(name, systemStatus, {
+        statusBacklog: t('projects.tasks.statusBacklog'),
+        statusTodo: t('projects.tasks.statusTodo'),
+        statusInProgress: t('projects.tasks.statusInProgress'),
+        statusInReview: t('projects.tasks.statusInReview'),
+        statusTesting: t('projects.tasks.statusTesting'),
+        statusDone: t('projects.tasks.statusDone'),
+        statusCancelled: t('projects.tasks.statusCancelled'),
+      }),
+    [t],
+  );
+  const currentStage = stageOfTask(projectStages, task as Task & { stageId?: string | null });
+  // History shows the project's own status names, not the raw values.
+  const formatHistoryValue = useCallback(
+    (key: string, value: unknown): string | undefined => {
+      if (typeof value !== 'string') return undefined;
+      if (key === 'stageId') {
+        const stage = projectStages.find((st) => st.id === value);
+        return stage ? stageLabel(stage.name, stage.systemStatus) : undefined;
+      }
+      if (key !== 'status') return undefined;
+      const status = normalizeTaskStatus(value);
+      const stage = projectStages.find((st) => st.systemStatus === status);
+      if (stage) return stageLabel(stage.name, stage.systemStatus);
+      return statusLabels[status as keyof typeof statusLabels];
+    },
+    [projectStages, stageLabel, statusLabels],
+  );
   const repeatLabels = useTaskRepeatLabels(t);
   const [statusOpen, setStatusOpen] = useState(false);
   const {
@@ -1216,9 +1259,9 @@ export function TaskDetailContent({
                 <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                   <span className={cn(
                     "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
-                    statusConfig[task.status]?.color,
+                    statusColor(currentStage?.systemStatus ?? task.status),
                   )}>
-                    {statusLabels[task.status]}
+                    {currentStage ? stageLabel(currentStage.name, currentStage.systemStatus) : statusLabels[task.status]}
                   </span>
                 </Button>
               </PopoverTrigger>
@@ -1226,19 +1269,33 @@ export function TaskDetailContent({
                 <Command className="outline-hidden">
                   <CommandList>
                     <CommandGroup>
-                      {Object.keys(statusConfig).map((key) => (
-                        <CommandItem
-                          key={key}
-                          value={key}
-                          onSelect={() => {
-                            setStatusOpen(false);
-                            onUpdate(task.id, { status: key as Task['status'] });
-                          }}
-                        >
-                          {statusLabels[key as keyof typeof statusLabels]}
-                          <PickerCheck selected={task.status === key} />
-                        </CommandItem>
-                      ))}
+                      {projectStages.length > 0
+                        ? projectStages.map((stage) => (
+                            <CommandItem
+                              key={stage.id}
+                              value={`${stage.name} ${stage.id}`}
+                              onSelect={() => {
+                                setStatusOpen(false);
+                                onUpdate(task.id, { status: stage.systemStatus as Task['status'], stageId: stage.id });
+                              }}
+                            >
+                              {stageLabel(stage.name, stage.systemStatus)}
+                              <PickerCheck selected={currentStage?.id === stage.id} />
+                            </CommandItem>
+                          ))
+                        : Object.keys(statusConfig).map((key) => (
+                            <CommandItem
+                              key={key}
+                              value={key}
+                              onSelect={() => {
+                                setStatusOpen(false);
+                                onUpdate(task.id, { status: key as Task['status'] });
+                              }}
+                            >
+                              {statusLabels[key as keyof typeof statusLabels]}
+                              <PickerCheck selected={task.status === key} />
+                            </CommandItem>
+                          ))}
                     </CommandGroup>
                   </CommandList>
                 </Command>
@@ -1857,7 +1914,7 @@ export function TaskDetailContent({
         <div className="-mx-4">
           {/* flow-api `/tasks` audits every task as `project_task`, with or
               without a project (CRM and personal tasks included). */}
-          <EntityAuditPanel entityType="project_task" entityId={taskId} />
+          <EntityAuditPanel entityType="project_task" entityId={taskId} formatValue={formatHistoryValue} />
         </div>
       )}
 

@@ -175,6 +175,22 @@ describe('WeldBooks contact panel: editing the details in place', () => {
     });
   });
 
+  it('sets the name on invoices without renaming the company', async () => {
+    const user = userEvent.setup();
+    permissions.allowed.add('invoices:update');
+    serve(company);
+    renderPanel();
+
+    await screen.findByText('ap@acme.test');
+    await user.click(screen.getByRole('button', { name: tc.nameOnInvoice }));
+    await user.keyboard('Acme Trading{Enter}');
+
+    expect(api.patch).toHaveBeenCalledWith('/accounting-contacts/prt_1', {
+      companyName: 'Acme Corp',
+      name: 'Acme Trading',
+    });
+  });
+
   it('saves a same-as-billing shipping address along with the billing address', async () => {
     const user = userEvent.setup();
     permissions.allowed.add('invoices:update');

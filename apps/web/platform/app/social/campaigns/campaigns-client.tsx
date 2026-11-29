@@ -30,6 +30,8 @@ import {
   useDeleteSocialCampaign,
 } from '@/hooks/queries/use-social-queries';
 import type { SocialCampaign } from '@weldsuite/app-api-client/domains/social';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { toast } from 'sonner';
 import { toastError } from '../lib/feedback';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
@@ -66,6 +68,7 @@ export function CampaignsClient() {
   const fieldId = useId();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editCampaign, setEditCampaign] = useState<SocialCampaign | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SocialCampaign | null>(null);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
 
   const { data, isLoading } = useSocialCampaigns();
@@ -107,11 +110,14 @@ export function CampaignsClient() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteCampaign.mutateAsync(id);
-    } catch {
-      // ignore
+      await deleteCampaign.mutateAsync(deleteTarget.id);
+      toast.success(t.social.messages.campaignDeleted);
+      setDeleteTarget(null);
+    } catch (err) {
+      toastError(t.social.messages.campaignDeleteFailed, err);
     }
   };
 
@@ -182,7 +188,7 @@ export function CampaignsClient() {
                       variant="ghost"
                       aria-label={t.social.campaigns.deleteCampaign}
                       className="text-destructive hover:text-destructive"
-                      onClick={() => handleDelete(campaign.id)}
+                      onClick={() => setDeleteTarget(campaign)}
                       disabled={deleteCampaign.isPending}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -194,6 +200,19 @@ export function CampaignsClient() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title={t.social.campaigns.deleteCampaignTitle.replace('{name}', deleteTarget?.name ?? '')}
+        description={t.social.campaigns.deleteCampaignDescription}
+        confirmLabel={t.social.campaigns.deleteCampaign}
+        variant="destructive"
+        loading={deleteCampaign.isPending}
+        onConfirm={handleDelete}
+      />
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>

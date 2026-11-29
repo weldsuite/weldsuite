@@ -275,7 +275,7 @@ pub(crate) async fn skills_update(
     .await;
     match result {
         Ok(Some(skill)) => Data(skill).into_response(),
-        Ok(None) => not_found("Skill not found"),
+        Ok(None) => not_found("Skill"),
         Err(e) => failed(&e, CONTEXT, "Failed to update skill"),
     }
 }
@@ -298,7 +298,7 @@ pub(crate) async fn skills_delete(caller: Caller, Path(id): Path<String>) -> Res
     .await;
     match result {
         Ok(true) => NoContent.into_response(),
-        Ok(false) => not_found("Skill not found"),
+        Ok(false) => not_found("Skill"),
         Err(e) => failed(&e, CONTEXT, "Failed to delete skill"),
     }
 }
@@ -353,7 +353,7 @@ pub(crate) async fn agent_skill_enable(
     }
     match enable_skill_for_agent(&caller.db, &id, &skill_id).await {
         Ok(Some(skill)) => Data(skill).into_response(),
-        Ok(None) => not_found("Skill not found"),
+        Ok(None) => not_found("Skill"),
         Err(e) => failed(&e, CONTEXT, "Failed to enable the skill"),
     }
 }
@@ -582,7 +582,7 @@ pub(crate) async fn routines_update(
     };
     let existing = match get_routine(&caller.db, &id).await {
         Ok(Some(r)) => r,
-        Ok(None) => return not_found("Routine not found"),
+        Ok(None) => return not_found("Routine"),
         Err(e) => return failed(&e, CONTEXT, "Failed to update the routine"),
     };
     if let Err(r) = agent_guard(
@@ -599,7 +599,7 @@ pub(crate) async fn routines_update(
             reindex_workspace(state.master.as_ref(), &caller.db, &caller.workspace_id).await;
             Data(routine).into_response()
         }
-        Ok(None) => not_found("Routine not found"),
+        Ok(None) => not_found("Routine"),
         Err(e) => failed(&e, CONTEXT, "Failed to update the routine"),
     }
 }
@@ -612,7 +612,7 @@ pub(crate) async fn routines_delete(
 ) -> Response {
     let existing = match get_routine(&caller.db, &id).await {
         Ok(Some(r)) => r,
-        Ok(None) => return not_found("Routine not found"),
+        Ok(None) => return not_found("Routine"),
         Err(e) => return failed(&e, CONTEXT, "Failed to delete the routine"),
     };
     if let Err(r) = agent_guard(
@@ -629,7 +629,7 @@ pub(crate) async fn routines_delete(
             reindex_workspace(state.master.as_ref(), &caller.db, &caller.workspace_id).await;
             NoContent.into_response()
         }
-        Ok(false) => not_found("Routine not found"),
+        Ok(false) => not_found("Routine"),
         Err(e) => failed(&e, CONTEXT, "Failed to delete the routine"),
     }
 }
@@ -638,7 +638,7 @@ pub(crate) async fn routines_delete(
 pub(crate) async fn routines_runs(caller: Caller, Path(id): Path<String>) -> Response {
     let routine = match get_routine(&caller.db, &id).await {
         Ok(Some(r)) => r,
-        Ok(None) => return not_found("Routine not found"),
+        Ok(None) => return not_found("Routine"),
         Err(e) => return failed(&e, CONTEXT, "Failed to list the routine's runs"),
     };
     if let Err(r) = agent_guard(
@@ -683,7 +683,7 @@ pub(crate) async fn routines_test(
 ) -> Response {
     let routine = match get_routine(&caller.db, &id).await {
         Ok(Some(r)) => r,
-        Ok(None) => return not_found("Routine not found"),
+        Ok(None) => return not_found("Routine"),
         Err(e) => return failed(&e, CONTEXT, "Failed to test the routine"),
     };
     let agent_id = routine["agentId"].as_str().unwrap_or_default().to_owned();
@@ -861,7 +861,7 @@ pub(crate) async fn memories_update(
     };
     let existing = match get_memory(&caller.db, &id).await {
         Ok(Some(m)) => m,
-        Ok(None) => return not_found("Memory not found"),
+        Ok(None) => return not_found("Memory"),
         Err(e) => return failed(&e, CONTEXT, "Failed to update the memory"),
     };
     if let Err(r) = agent_guard(
@@ -892,7 +892,7 @@ pub(crate) async fn memories_update(
     .await;
     match result {
         Ok(Some(m)) => Data(m).into_response(),
-        Ok(None) => not_found("Memory not found"),
+        Ok(None) => not_found("Memory"),
         Err(e) => failed(&e, CONTEXT, "Failed to update the memory"),
     }
 }
@@ -1057,7 +1057,7 @@ pub(crate) async fn templates_export(caller: Caller, headers: HeaderMap, body: B
     .await;
     match result {
         Ok(Some(t)) => Created(t).into_response(),
-        Ok(None) => not_found("Agent not found"),
+        Ok(None) => not_found("Agent"),
         Err(e) => failed(&e, CONTEXT, "Failed to export the template"),
     }
 }
@@ -1066,7 +1066,7 @@ pub(crate) async fn templates_export(caller: Caller, headers: HeaderMap, body: B
 pub(crate) async fn templates_get(caller: Caller, Path(id): Path<String>) -> Response {
     match template_by(&caller.db, Template::Id, &id).await {
         Ok(Some(t)) => Data(t).into_response(),
-        Ok(None) => not_found("Template not found"),
+        Ok(None) => not_found("Template"),
         Err(e) => failed(&e, CONTEXT, "Failed to load the template"),
     }
 }
@@ -1075,7 +1075,7 @@ pub(crate) async fn templates_get(caller: Caller, Path(id): Path<String>) -> Res
 pub(crate) async fn templates_share(caller: Caller, Path(token): Path<String>) -> Response {
     match template_by(&caller.db, Template::ShareToken, &token).await {
         Ok(Some(t)) => Data(t).into_response(),
-        Ok(None) => not_found("Template not found"),
+        Ok(None) => not_found("Template"),
         Err(e) => failed(&e, CONTEXT, "Failed to load the template"),
     }
 }
@@ -1267,7 +1267,7 @@ pub(crate) async fn templates_install(
             Created(agent).into_response()
         }
         Ok(Some(Err(denied))) => cannot_grant(&denied),
-        Ok(None) => not_found("Template not found"),
+        Ok(None) => not_found("Template"),
         Err(e) => failed(&e, CONTEXT, "Failed to install the template"),
     }
 }
@@ -1314,7 +1314,7 @@ pub(crate) async fn teach_start(
     .await;
     match result {
         Ok(Some(s)) => Created(s).into_response(),
-        Ok(None) => not_found("Agent not found"),
+        Ok(None) => not_found("Agent"),
         Err(e) => failed(&e, CONTEXT, "Failed to start the teach session"),
     }
 }
@@ -1363,7 +1363,14 @@ pub(crate) async fn teach_step(
         Ok(None) => return ApiError::bad_request("Invalid request body").into_response(),
         Err(r) => return r,
     };
-    let missing = || not_found("Teach session not found or not recording");
+    let missing = || {
+        ApiError::new(
+            http::StatusCode::NOT_FOUND,
+            "NOT_FOUND",
+            "Teach session not found or not recording",
+        )
+        .into_response()
+    };
     let agent_id = match teach_agent_id(&caller.db, &id).await {
         Ok(Some(a)) => a,
         Ok(None) => return missing(),
@@ -1422,7 +1429,7 @@ pub(crate) async fn teach_stop(
     };
     let agent_id = match teach_agent_id(&caller.db, &id).await {
         Ok(Some(a)) => a,
-        Ok(None) => return not_found("Teach session not found"),
+        Ok(None) => return not_found("Teach session"),
         Err(e) => return failed(&e, CONTEXT, "Failed to stop the teach session"),
     };
     if let Err(r) = agent_guard(&caller, &agent_id, Mode::Edit).await {
@@ -1466,7 +1473,7 @@ pub(crate) async fn teach_stop(
     .await;
     match result {
         Ok(Some(s)) => Data(s).into_response(),
-        Ok(None) => not_found("Teach session not found"),
+        Ok(None) => not_found("Teach session"),
         Err(e) => failed(&e, CONTEXT, "Failed to stop the teach session"),
     }
 }

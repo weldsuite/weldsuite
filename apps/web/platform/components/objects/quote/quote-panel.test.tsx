@@ -9,7 +9,7 @@ const env = vi.hoisted(() => ({
   entities: [{ id: 'ent_1', name: 'Acme B.V.' }] as Array<{ id: string; name: string }>,
   push: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
-  salesApi: { getQuote: vi.fn(), emailQuote: vi.fn(), revokeQuoteLink: vi.fn(), invoiceFromQuote: vi.fn() },
+  salesApi: { getQuote: vi.fn(), emailQuote: vi.fn(), revokeQuoteLink: vi.fn(), deleteQuote: vi.fn(), invoiceFromQuote: vi.fn() },
   contactPageApi: { quotePublicLink: vi.fn() },
 }));
 
@@ -185,6 +185,18 @@ describe('QuotePanel', () => {
     expect(screen.getByText('Tax').nextElementSibling).toHaveTextContent('€210.00');
   });
 
+  it('shows the subtotal before the discount, so the rows add up', async () => {
+    const user = userEvent.setup();
+    env.salesApi.getQuote.mockResolvedValue({
+      data: quote({ subtotal: '379.96', discount: '20.00', tax: '79.79', total: '459.75' }),
+    });
+    renderPanel();
+    await user.click(await screen.findByRole('tab', { name: /Lines/ }));
+    expect((await screen.findByText('Subtotal')).nextElementSibling).toHaveTextContent('€399.96');
+    expect(screen.getByText('Discount').nextElementSibling).toHaveTextContent('−€20.00');
+    expect(screen.getByText('Total').nextElementSibling).toHaveTextContent('€459.75');
+  });
+
   it('opens the audit trail of the quote on the History tab', async () => {
     const user = userEvent.setup();
     renderPanel();
@@ -239,6 +251,40 @@ describe('QuotePanel', () => {
       renderPanel();
       await user.click(await screen.findByRole('button', { name: 'More actions' }));
       expect(screen.queryByRole('menuitem', { name: 'Revoke link' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Delete', () => {
+    it('asks first, then deletes the quote and closes the panel', async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      env.can['invoices:delete'] = true;
+      env.salesApi.deleteQuote.mockResolvedValue({ data: { message: 'Quote deleted' } });
+      renderWithProviders(<QuotePanel id="q_1" isOpen onClose={onClose} />);
+      await user.click(await screen.findByRole('button', { name: 'More actions' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete quote' }));
+      expect(env.salesApi.deleteQuote).not.toHaveBeenCalled();
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toHaveTextContent('Delete this quote?');
+      await user.click(within(dialog).getByRole('button', { name: 'Delete quote' }));
+      await waitFor(() => expect(env.salesApi.deleteQuote).toHaveBeenCalledWith('q_1'));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+
+    it('is not offered for an accepted quote or without the permission', async () => {
+      const user = userEvent.setup();
+      env.can['invoices:delete'] = true;
+      env.salesApi.getQuote.mockResolvedValue({ data: quote({ status: 'accepted' }) });
+      renderPanel();
+      await user.click(await screen.findByRole('button', { name: 'More actions' }));
+      expect(screen.queryByRole('menuitem', { name: 'Delete quote' })).not.toBeInTheDocument();
+    });
+
+    it('is not offered without the delete permission', async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(await screen.findByRole('button', { name: 'More actions' }));
+      expect(screen.queryByRole('menuitem', { name: 'Delete quote' })).not.toBeInTheDocument();
     });
   });
 

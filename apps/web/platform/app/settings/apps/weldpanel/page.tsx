@@ -12,6 +12,7 @@ import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
+import { isHrefOffered } from '@/lib/edition-routes';
 import { ExportsView } from '@/app/weldpanel/exports/exports-view';
 import { ApiAccessView } from '@/app/weldpanel/settings/api-access-view';
 import { UsageView } from '@/app/weldpanel/settings/usage-view';
@@ -24,7 +25,10 @@ export default function WeldPanelSettingsPage() {
   const canManage = useCan('panel_projects:manage');
   const router = useRouter();
   const search = useSearch({ strict: false }) as { tab?: string };
-  const tab: SettingsTab = SETTINGS_TABS.includes(search.tab as SettingsTab) ? (search.tab as SettingsTab) : 'usage';
+  // The API tab links to API keys, which editions without the public API do not serve.
+  const apiOffered = isHrefOffered('/settings/api-keys');
+  const requestedTab: SettingsTab = SETTINGS_TABS.includes(search.tab as SettingsTab) ? (search.tab as SettingsTab) : 'usage';
+  const tab: SettingsTab = requestedTab === 'api' && !apiOffered ? 'usage' : requestedTab;
 
   return (
     <div className="min-w-0 space-y-6">
@@ -37,7 +41,7 @@ export default function WeldPanelSettingsPage() {
           <TabsList>
             <TabsTrigger value="usage">{ts.tabs.usage}</TabsTrigger>
             <TabsTrigger value="exports">{t.weldpanel.collab.exports.tab}</TabsTrigger>
-            <TabsTrigger value="api">{t.weldpanel.collab.api.tab}</TabsTrigger>
+            {apiOffered && <TabsTrigger value="api">{t.weldpanel.collab.api.tab}</TabsTrigger>}
           </TabsList>
           <TabsContent value="usage">
             <UsageView />
@@ -46,9 +50,11 @@ export default function WeldPanelSettingsPage() {
             <ProjectPicker />
             <ExportsView />
           </TabsContent>
-          <TabsContent value="api">
-            <ApiAccessView />
-          </TabsContent>
+          {apiOffered && (
+            <TabsContent value="api">
+              <ApiAccessView />
+            </TabsContent>
+          )}
         </Tabs>
       ) : (
         <EmptyState title={ts.title} description={ts.noPermission} />

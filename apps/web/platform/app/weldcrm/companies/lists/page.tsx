@@ -18,6 +18,8 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@/lib/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 /**
  * Companies → Lists. Each list is `kind='company'`.
@@ -93,7 +95,7 @@ export default function CompanyListsPage() {
                     <div className="flex items-center gap-2 mt-2">
                       <Badge variant="secondary" className="text-xs">{list.type}</Badge>
                       {typeof list.memberCount === 'number' && (
-                        <Badge variant="outline" className="text-xs">{t('sweep.weldcrm.companyLists.memberCount', { count: list.memberCount })}</Badge>
+                        <Badge variant="outline" className="text-xs">{plural(list.memberCount, { one: t('sweep.weldcrm.companyLists.memberCountOne'), other: t('sweep.weldcrm.companyLists.memberCountOther') }, getLocale())}</Badge>
                       )}
                     </div>
                   </div>

@@ -856,8 +856,14 @@ pub(crate) async fn decide(
         Ok(data) => data,
         Err(response) => return response,
     };
-    let not_found =
-        || ApiError::not_found("Approval not found or already decided", None).into_response();
+    let not_found = || {
+        ApiError::new(
+            http::StatusCode::NOT_FOUND,
+            "NOT_FOUND",
+            "Approval not found or already decided",
+        )
+        .into_response()
+    };
     let result = async {
         let Some(pending) = get_approval(&caller.db, &id).await? else {
             return Ok::<_, DbErr>(Err(not_found()));

@@ -25,6 +25,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
 import { weldmeetKeys } from '@/hooks/queries/use-weldmeet-queries';
 import { asText } from '@weldsuite/text';
+import { refreshAfterDelete } from '@/lib/refresh-after-delete';
 
 type CalendarPermission = 'view' | 'edit' | 'manage';
 
@@ -558,9 +559,8 @@ export function useDeleteBookingPage() {
       return client.delete<Record<string, never>>(`/booking-pages/${id}`);
     },
     onSuccess: (_result, id) => {
-      // The page is gone: drop its cached detail so an open view does not refetch a 404.
-      qc.removeQueries({ queryKey: bookingPageKeys.detail(id) });
-      qc.invalidateQueries({ queryKey: bookingPageKeys.all });
+      // The page is gone: refresh the lists, but not its detail or delete-impact queries (404).
+      refreshAfterDelete(qc, id, [bookingPageKeys.all]);
     },
   });
 }

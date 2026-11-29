@@ -24,6 +24,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { savedReplyVariableHint } from '../../lib/saved-reply-variables';
 import {
   useCreateCannedResponse,
   useUpdateCannedResponse,
@@ -166,7 +167,7 @@ export function SavedReplyEditor({ open, onOpenChange, editingItem }: Readonly<S
               <p className="text-sm text-destructive">{form.formState.errors.content.message}</p>
             )}
             <p className="text-xs text-muted-foreground">
-              {sre.availableVars} {'{{customer.name}}'}, {'{{customer.email}}'}, {'{{agent.name}}'}, {'{{conversation.id}}'}
+              {sre.availableVars} {savedReplyVariableHint()}
             </p>
           </div>
 

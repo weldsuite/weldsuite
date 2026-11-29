@@ -38,12 +38,13 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use weldsuite_books_domain::entity_context::resolve_requested_entity_id;
+use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{
     BooksState, Caller, Refusal, Reply, created, json_of, ok, paged, reply,
 };
 use weldsuite_books_domain::js::parse_int;
 use weldsuite_books_domain::reminders::{cents_text, parse_cents};
-use weldsuite_catalogs::entity_events::{QUOTE_CREATED, QUOTE_UPDATED};
+use weldsuite_catalogs::entity_events::{QUOTE_CREATED, QUOTE_DELETED, QUOTE_UPDATED};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::generate_id;
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -73,6 +74,7 @@ where
                 .patch(update)
                 .route_layer(need("invoices:update")),
         )
+        .route("/{id}", delete(remove).route_layer(need("invoices:delete")))
         .route(
             "/{id}/email",
             post(email::quote).route_layer(need("invoices:update")),
@@ -482,6 +484,62 @@ async fn update_quote(caller: &Caller, state: &BooksState, id: &str, body: Quote
         .ok_or_else(|| Refusal::not_found("Quote", id))?;
     caller.publish(state, QUOTE_UPDATED, id, quote_event(&quote));
     Ok(ok(detail_of(db, quote).await?))
+}
+
+// ── DELETE /:id ─────────────────────────────────────────────────────────────
+
+async fn remove(
+    caller: Caller,
+    State(state): State<BooksState>,
+    Path(id): Path<String>,
+) -> Response {
+    reply(
+        delete_quote(&caller, &state, &id).await,
+        "Failed to delete quote",
+    )
+}
+
+/// Soft-deletes a quote that was not accepted and has no invoice made from it.
+/// What the customer accepted, or what was invoiced, stays on the books.
+async fn delete_quote(caller: &Caller, state: &BooksState, id: &str) -> Reply {
+    let db = &caller.db;
+    let Some(quote) = load_quote(db, id).await? else {
+        return Err(Refusal::not_found("Quote", id));
+    };
+    let (status, _) = quote_status(&quote, caller.now_ms());
+    if status == "accepted" {
+        return Err(Refusal::conflict(
+            "An accepted or invoiced quote cannot be deleted",
+        ));
+    }
+    let made = invoices_of(db, &[id.to_owned()]).await?;
+    if made.get(id).is_some_and(|invoices| !invoices.is_empty()) {
+        return Err(Refusal::conflict(
+            "A quote with invoices made from it cannot be deleted",
+        ));
+    }
+    let at = utc_now();
+    crm_quotes::Entity::update_many()
+        .col_expr(crm_quotes::Column::DeletedAt, Expr::value(at))
+        .col_expr(crm_quotes::Column::UpdatedAt, Expr::value(at))
+        .filter(crm_quotes::Column::Id.eq(id))
+        .filter(crm_quotes::Column::DeletedAt.is_null())
+        .exec(&orm(db))
+        .await?;
+    write_accounting_audit(
+        caller,
+        db,
+        AuditInput {
+            accounting_entity_id: None,
+            entity_type: "quote",
+            entity_id: id,
+            action: "deleted",
+            changes: None,
+        },
+    )
+    .await;
+    caller.publish(state, QUOTE_DELETED, id, quote_event(&quote));
+    Ok(ok(json!({ "message": "Quote deleted" })))
 }
 
 // ── GET / ───────────────────────────────────────────────────────────────────

@@ -92,6 +92,10 @@ export const mail = {
       unfilledPlaceholdersDescription: '{placeholders} will be sent exactly as written: nothing fills them in. Go back to replace them, or send anyway.',
       sendAnyway: 'Send anyway',
       goBack: 'Go back',
+      discardDraftTitle: 'Delete this draft?',
+      discardDraftDescription: 'The message and the draft saved from it are deleted. This cannot be undone.',
+      draftDiscarded: 'Draft deleted',
+      failedToDiscardDraft: 'Failed to delete the draft',
     },
 
     // The AI island at the bottom of the composer
@@ -841,6 +845,8 @@ export const mail = {
       movedToInbox: 'Moved to Inbox',
       markedAsSpam: 'Marked as spam',
       movedToTrashSingle: 'Moved to Trash',
+      draftDeleted: 'Draft deleted',
+      failedToDeleteDraft: 'Failed to delete draft',
       conversationMuted: 'Conversation muted',
       conversationUnmuted: 'Conversation unmuted',
       conversationStarred: 'Conversation starred',

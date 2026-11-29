@@ -2315,7 +2315,7 @@ export function TasksClient({
         availableAssignees={projectMembers.filter(m => m.user?.name).map(m => ({ id: m.userId, name: m.user!.name, avatar: m.user?.avatar, departed: m.departed }))}
         availableCompanies={availableCompanies}
         availableLabels={availableLabels}
-        availableStatuses={projectStages.map(s => ({ id: s.id, label: stageLabel(s.name, s.systemStatus), color: s.color }))}
+        availableStatuses={projectStages.map(s => ({ id: s.id, label: stageLabel(s.name, s.systemStatus), color: s.color, systemStatus: s.systemStatus }))}
         onCreateLabel={handleCreateLabel}
         hideRecord
         // Opened from a company / person panel: the task is created for that
@@ -2413,7 +2413,7 @@ export function TasksClient({
         availableAssignees={projectMembers.filter(m => m.user?.name).map(m => ({ id: m.userId, name: m.user!.name, avatar: m.user?.avatar, departed: m.departed }))}
         availableCompanies={availableCompanies}
         availableLabels={availableLabels}
-        availableStatuses={projectStages.map(s => ({ id: s.id, label: stageLabel(s.name, s.systemStatus), color: s.color }))}
+        availableStatuses={projectStages.map(s => ({ id: s.id, label: stageLabel(s.name, s.systemStatus), color: s.color, systemStatus: s.systemStatus }))}
         onCreateLabel={handleCreateLabel}
         hideRecord
         projectId={projectId}

@@ -86,3 +86,12 @@ export function reportLabel(dimension: ReportDimension | undefined, label: strin
       return label || t.labels.none;
   }
 }
+
+/**
+ * Whether a builder metric is a breakdown by category (status, agent, rating …)
+ * rather than a series over time. Only a breakdown is capped by "Maximum items";
+ * a series shows its whole date range (desk-api ignores `limit` for one).
+ */
+export function isCategoryMetric(metric: string): boolean {
+  return reportDimensionOf(metric) !== undefined || metric === 'ratings_distribution';
+}

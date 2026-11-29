@@ -29,8 +29,9 @@ import {
   useMergeTeams,
   useUpdateMergeTeam,
 } from '@/hooks/queries/use-weldmerge-queries';
+import { getLocale } from '@/lib/i18n';
+import { plural } from '@/lib/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
-import { fill } from '../lib/format';
 
 const DEFAULT_COLOR = '#6e56cf';
 
@@ -254,7 +255,7 @@ export function TeamsSection() {
               >
                 <p className="text-sm text-muted-foreground">
                   {team.description ? `${team.description} · ` : ''}
-                  {fill(tt.openIssues, { count: team.openIssueCount })}
+                  {plural(team.openIssueCount, tt.openIssues, getLocale())}
                 </p>
               </SectionCard>
             </li>

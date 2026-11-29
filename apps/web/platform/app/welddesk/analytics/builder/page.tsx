@@ -2,7 +2,9 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
-import { useCreateAnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
+import { useCreateAnalyticsChart, useAnalyticsChartPreview, type AnalyticsChart } from '@/hooks/queries/use-helpdesk-queries';
+import { renderChart, displayPoints } from '../[id]/_components/report-view-client';
+import { isCategoryMetric } from '../lib/report-labels';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -254,6 +256,54 @@ export default function HelpdeskAnalyticsBuilderPage() {
   const [sortOrder, setSortOrder] = useState('asc');
   const [limit, setLimit] = useState('10');
 
+  // "Maximum items" caps a breakdown by category. A date-grouped series always
+  // shows its whole range, so the control is hidden and no limit is saved for it.
+  const categoryMetric = isCategoryMetric(selectedMetric);
+  const effectiveLimit = categoryMetric && limit !== 'All' ? Number.parseInt(limit, 10) : undefined;
+
+  // Once a metric is picked the preview shows the real numbers, not the sample.
+  const preview = useAnalyticsChartPreview(
+    { entity: selectedEntity, metric: selectedMetric, timeRange, groupBy, aggregation, sortOrder, limit: effectiveLimit },
+    Boolean(selectedEntity && selectedMetric),
+  );
+  const previewChart: AnalyticsChart = {
+    id: 'preview',
+    reportId: reportId ?? '',
+    title: chartTitle,
+    description: null,
+    chartType: selectedChart.id,
+    entity: selectedEntity,
+    metric: selectedMetric,
+    color: chartColor,
+    smoothCurve: smoothLines,
+    fillArea,
+    showDataLabels: showDataPoints,
+    showLegend,
+    timeRange,
+    groupBy,
+    aggregation,
+    sortOrder,
+    limit: effectiveLimit ?? null,
+    compareWith: null,
+    layout: { x: 0, y: 0, w: 1, h: 1 },
+    sortIndex: 0,
+  };
+  const previewPoints = displayPoints(preview.data, selectedMetric, t.helpdesk.reports);
+  let livePreview: React.ReactNode = null;
+  if (selectedMetric) {
+    if (preview.isLoading) {
+      livePreview = <div className="py-16 text-center text-sm text-muted-foreground">{ta.loadingData}</div>;
+    } else if (!previewPoints || previewPoints.length === 0) {
+      livePreview = <div className="py-16 text-center text-sm text-muted-foreground">{ta.noDataAvailable}</div>;
+    } else {
+      livePreview = (
+        <ChartContainer config={{ value: { label: chartTitle || tp.value, color: chartColor } } satisfies ChartConfig} className="relative z-10 overflow-visible">
+          {renderChart(previewChart, previewPoints, ta.total)}
+        </ChartContainer>
+      );
+    }
+  }
+
   // Dynamic chart config based on selected color
   const chartConfig = {
     desktop: {
@@ -309,7 +359,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
         compareWith: compareWith || undefined,
         aggregation,
         sortOrder,
-        limit: limit === 'All' ? undefined : Number.parseInt(limit, 10),
+        limit: effectiveLimit,
         color: chartColor,
         smoothCurve: smoothLines,
         fillArea,
@@ -380,6 +430,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="relative overflow-visible">
+                    {selectedMetric ? livePreview : (
                     <ChartContainer config={chartConfig} className="relative z-10 overflow-visible">
                       {selectedChart.id === 'area-chart' && (
                         <AreaChart
@@ -678,6 +729,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                         </RadialBarChart>
                       )}
                     </ChartContainer>
+                    )}
                   </CardContent>
                 </Card>
             </div>
@@ -1148,6 +1200,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                   </DropdownMenu>
                 </div>
 
+                {categoryMetric && (
                 <div>
                   <Label className="text-xs font-medium text-gray-700 dark:text-muted-foreground mb-1.5 block">{t.helpdesk.analyticsReports.maximumItems}</Label>
                   <DropdownMenu>
@@ -1170,6 +1223,7 @@ export default function HelpdeskAnalyticsBuilderPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+                )}
               </div>
             </div>
           </div>

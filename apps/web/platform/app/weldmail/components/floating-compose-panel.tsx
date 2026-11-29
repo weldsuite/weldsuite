@@ -583,6 +583,19 @@ function FloatingComposeOpen({
 
   const hasContent = hasComposeContent({ ...composeData, to: toWithPending }, textareaRef.current?.innerHTML, openedTo);
 
+  // Deletes the mail and the draft saved from it, then leaves.
+  const handleDiscard = async () => {
+    const result = await autosave.discard();
+    if (result === 'failed') {
+      toast.error(t.mail.compose.failedToDiscardDraft);
+      return;
+    }
+    if (result === 'deleted') toast.success(t.mail.compose.draftDiscarded);
+    window.dispatchEvent(new Event('mail:refresh'));
+    handleClose();
+  };
+
+
   return (
     <>
       {/* The compose design itself is shared with the full-page compose. */}
@@ -598,6 +611,8 @@ function FloatingComposeOpen({
         onExpand={handleExpand}
         // Closing keeps what was written as a draft.
         onClose={() => (hasContent ? void handleSaveDraft() : handleClose())}
+        onDiscard={handleDiscard}
+        discardNeedsConfirm={Boolean(hasContent)}
         closeTitle={hasContent ? t.mail.floatingCompose.saveAndCloseDraft : undefined}
         toRecipients={toRecipients}
         setToRecipients={setToRecipients}

@@ -138,7 +138,17 @@ export function LeaveRequestDialog({
                   <FormItem>
                     <FormLabel>{t('weldhr.me.leave.form.startDate')}</FormLabel>
                     <FormControl>
-                      <HrDateInput {...field} />
+                      <HrDateInput
+                        {...field}
+                        onChange={(value) => {
+                          field.onChange(value);
+                          // An end before the new start moves up to it; otherwise the form is
+                          // invalid without the end date field saying why.
+                          if (value && form.getValues('endDate') < value) {
+                            form.setValue('endDate', value, { shouldDirty: true, shouldValidate: true });
+                          }
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 
 vi.mock('@/lib/api/domains/weldbooks', () => ({
   accountingApi: {
@@ -9,6 +9,10 @@ vi.mock('@/lib/api/domains/weldbooks', () => ({
     createAccount: vi.fn(async () => ({ data: { id: 'acc_1' } })),
     listBills: vi.fn(),
     listInvoices: vi.fn(),
+    deleteInvoice: vi.fn(async () => undefined),
+    deleteBill: vi.fn(async () => undefined),
+    deleteJournalEntry: vi.fn(async () => undefined),
+    deleteCustomer: vi.fn(async () => undefined),
   },
 }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: vi.fn() }) }));
@@ -19,6 +23,10 @@ import {
   resetEntityScopedAccountingQueries,
   useCreateAccount,
   useCreateAccountingEntity,
+  useDeleteAccountingCustomer,
+  useDeleteBill,
+  useDeleteInvoice,
+  useDeleteJournalEntry,
   useInfiniteAccountingBills,
   useInfiniteAccountingInvoices,
 } from './use-accounting-queries';
@@ -120,5 +128,32 @@ describe('paged WeldBooks lists', () => {
     await waitFor(() => expect(result.current.data?.rows.map((row) => row.id)).toEqual(['cn_1']));
     expect(listInvoices).toHaveBeenCalledWith({ type: 'credit_note', page: 1, pageSize: 50 });
     expect(result.current.hasNextPage).toBe(false);
+  });
+});
+
+describe('deleting a record', () => {
+  const cases = [
+    { name: 'invoice', useDelete: useDeleteInvoice, keys: accountingKeys.invoices },
+    { name: 'bill', useDelete: useDeleteBill, keys: accountingKeys.bills },
+    { name: 'journal entry', useDelete: useDeleteJournalEntry, keys: accountingKeys.journalEntries },
+    { name: 'contact', useDelete: useDeleteAccountingCustomer, keys: accountingKeys.customers },
+  ];
+
+  it.each(cases)('does not ask the server for the deleted $name again', async ({ useDelete, keys }) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: qc }, children);
+    const calls: string[] = [];
+    const list = new QueryObserver(qc, { queryKey: keys.list(), queryFn: async () => { calls.push('list'); return []; } });
+    const detail = new QueryObserver(qc, { queryKey: keys.detail('rec_1'), queryFn: async () => { calls.push('detail'); return {}; } });
+    const unsubscribers = [list.subscribe(() => {}), detail.subscribe(() => {})];
+    await waitFor(() => expect(calls).toHaveLength(2));
+    calls.length = 0;
+
+    const { result } = renderHook(() => useDelete(), { wrapper });
+    await act(async () => { await result.current.mutateAsync('rec_1'); });
+    await waitFor(() => expect(calls).toContain('list'));
+
+    expect(calls).not.toContain('detail');
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
   });
 });

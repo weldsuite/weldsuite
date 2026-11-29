@@ -61,18 +61,26 @@ function formatChangeValue(key: string, value: unknown, labels: AuditValueLabels
   return formatValue(value, labels);
 }
 
-function ChangeDetails({ changes }: Readonly<{ changes: Record<string, { from: unknown; to: unknown }> }>) {
+/** Lets the app word a changed value itself (a status the app knows by another name); `undefined` keeps the default wording. */
+export type AuditValueFormatter = (key: string, value: unknown) => string | undefined;
+
+function ChangeDetails({
+  changes,
+  formatValueOverride,
+}: Readonly<{ changes: Record<string, { from: unknown; to: unknown }>; formatValueOverride?: AuditValueFormatter }>) {
   const labels = useUiLabels().auditTimeline;
   const entries = Object.entries(changes);
   if (entries.length === 0) return null;
+  const show = (key: string, value: unknown) =>
+    formatValueOverride?.(key, value) ?? formatChangeValue(key, value, labels);
 
   return (
     <div>
       {entries.map(([key, { from, to }]) => (
         <p key={key} className="text-xs leading-[18px] text-muted-foreground">
-          {formatFieldLabel(key)}: {formatChangeValue(key, from, labels)}
+          {formatFieldLabel(key)}: {show(key, from)}
           <ChevronRight aria-hidden className="mx-1 inline size-3 align-[-2px]" />
-          <span className="text-foreground/80">{formatChangeValue(key, to, labels)}</span>
+          <span className="text-foreground/80">{show(key, to)}</span>
         </p>
       ))}
     </div>
@@ -135,6 +143,8 @@ export interface AuditTimelineProps {
   logs: AuditLogEntry[];
   /** Prefix each entry with its entity type (for timelines that mix record types). */
   showEntityType?: boolean;
+  /** Words a changed value in the app's own terms, e.g. a project's status names. */
+  formatValue?: AuditValueFormatter;
 }
 
 /**
@@ -143,7 +153,7 @@ export interface AuditTimelineProps {
  * A full record snapshot (an event without changes) waits behind "Details".
  * Its text comes from the `auditTimeline` labels of `UiLabelsProvider`.
  */
-export function AuditTimeline({ logs, showEntityType }: Readonly<AuditTimelineProps>) {
+export function AuditTimeline({ logs, showEntityType, formatValue: formatValueOverride }: Readonly<AuditTimelineProps>) {
   const labels = useUiLabels().auditTimeline;
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
@@ -195,7 +205,7 @@ export function AuditTimeline({ logs, showEntityType }: Readonly<AuditTimelinePr
               </div>
 
               {/* Field changes always show; a full record snapshot waits behind "Details". */}
-              {hasChanges && <ChangeDetails changes={log.changes!} />}
+              {hasChanges && <ChangeDetails changes={log.changes!} formatValueOverride={formatValueOverride} />}
               {!hasChanges && hasData && (
                 <>
                   <button
