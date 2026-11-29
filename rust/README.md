@@ -487,6 +487,15 @@ Zod schemas, generated as data from the deleted worker (`schemas_gen.rs`,
 read by `zod.rs`), with the tables' insert and patch statements
 (`tables_gen.rs`); both are edited by hand now. Not
 yet: custom-objects and reach.
+WeldPanel's read API, `/v1/panel` (`modules/external-api/src/panel.rs`, scope
+`panel:read`, ADR PANEL-013), is mounted with panel's routes: projects, the
+typed query (a spec, never SQL), reports and their results, dashboards,
+cohorts, event names, people and groups. Each call goes, in process, to
+WeldPanel's allow-listed read handlers (`weldsuite_panel::internal_v1_router`,
+which the binary hands to external-api, since module crates don't depend on
+each other): a personal key acts as its owner, with their WeldPanel
+permissions and private reports; a workspace key or an app token sees shared
+reports and dashboards only. The MCP server's `weldpanel_*` tools call it.
 
 The MCP server (`mcp-server`, `modules/mcp`, design in `docs/mcp-server.md`)
 is served at `/mcp` (with the EU values on a host of its own, `mcp.<domain>`,

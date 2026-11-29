@@ -113,6 +113,11 @@ paths.
   same run. `tools/list` is therefore the TypeScript list by construction;
   conformance checks it. A WeldApps tool is built at run time, its title and
   annotations derived as the worker derives them (`src/annotations.rs`).
+  Since the worker was deleted (ADR OPS-027) the catalog and `args_gen.rs`
+  are edited by hand, a tool's entry and its shape together
+  (`weldpanel_tests.rs` checks that they agree): the 13 `weldpanel_*` tools
+  (scope `panel:read`, ADR PANEL-013), which read WeldPanel through
+  `/v1/panel`, were added that way.
 - **Presentation.** `present.rs` is `lib/present.ts`. JavaScript prints keys in
   insertion order and Drizzle rows in schema order; Rust's rows come back
   sorted, so the generator also writes every tenant table's column order and a

@@ -19,6 +19,9 @@ fn catalog_object(scope: &str) -> &str {
         "goals" | "sprints" | "whiteboards" => "projects",
         "mail_accounts" | "mail_labels" | "mail_folders" => "accounts",
         "mail_messages" | "mail_drafts" | "mail_attachments" => "messages",
+        // WeldPanel's read API (`panel:read`): reports, dashboards, cohorts
+        // and the lexicon; the routes pinned below read the rest.
+        "panel" => "panel_reports",
         other => other,
     }
 }
@@ -36,7 +39,7 @@ pub fn route_permission(method: &Method, route: Option<&str>) -> Option<&'static
 }
 
 /// `ROUTE_PERMISSIONS`: method, route, the permission it pins.
-const ROUTE_PERMISSIONS: [(&str, &str, &str); 13] = [
+const ROUTE_PERMISSIONS: [(&str, &str, &str); 19] = [
     ("POST", "/v1/reach/campaigns", "reach_campaigns:create"),
     (
         "POST",
@@ -86,6 +89,14 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 13] = [
         "/v1/reach/suppressions/:id",
         "reach_settings:update",
     ),
+    // WeldPanel: a query only reads; projects and people have read
+    // permissions of their own, as in the app.
+    ("POST", "/v1/panel/query", "panel_reports:read"),
+    ("GET", "/v1/panel/projects", "panel_projects:read"),
+    ("GET", "/v1/panel/people", "panel_people:read"),
+    ("GET", "/v1/panel/people/:distinctId", "panel_people:read"),
+    ("GET", "/v1/panel/groups", "panel_people:read"),
+    ("GET", "/v1/panel/groups/:type/:key", "panel_people:read"),
 ];
 
 /// A scope verb outside `read`/`write` names a catalog action directly.
@@ -213,5 +224,85 @@ mod tests {
             "user-apps:manage"
         ));
         assert!(can_use_scope(&grants(&["*"]), "custom-objects:read"));
+    }
+
+    #[test]
+    fn panel_read_is_the_members_own_weldpanel_permissions() {
+        let reports = grants(&["panel_reports:read"]);
+        let get = Method::GET;
+        // Offered to a member who reads reports; reports, dashboards,
+        // cohorts and the lexicon need nothing more.
+        assert!(can_use_scope(&reports, "panel:read"));
+        assert!(!can_use_scope(
+            &grants(&["panel_people:read"]),
+            "panel:read"
+        ));
+        for route in [
+            "/v1/panel/reports",
+            "/v1/panel/reports/:id",
+            "/v1/panel/reports/:id/results",
+            "/v1/panel/dashboards",
+            "/v1/panel/dashboards/:id",
+            "/v1/panel/cohorts",
+            "/v1/panel/events",
+        ] {
+            assert!(
+                can_perform(&reports, "panel:read", &get, Some(route)),
+                "{route}"
+            );
+        }
+        // A query is a POST that only reads.
+        assert!(can_perform(
+            &reports,
+            "panel:read",
+            &Method::POST,
+            Some("/v1/panel/query")
+        ));
+        assert!(!can_perform(
+            &grants(&["panel_reports:create", "panel_reports:update"]),
+            "panel:read",
+            &Method::POST,
+            Some("/v1/panel/query")
+        ));
+        // Projects and people have their own permissions.
+        let projects = Some("/v1/panel/projects");
+        assert!(!can_perform(&reports, "panel:read", &get, projects));
+        assert!(can_perform(
+            &grants(&["panel_projects:read"]),
+            "panel:read",
+            &get,
+            projects
+        ));
+        for route in [
+            "/v1/panel/people",
+            "/v1/panel/people/:distinctId",
+            "/v1/panel/groups",
+            "/v1/panel/groups/:type/:key",
+        ] {
+            assert!(
+                !can_perform(&reports, "panel:read", &get, Some(route)),
+                "{route}"
+            );
+            assert!(
+                can_perform(
+                    &grants(&["panel_people:read"]),
+                    "panel:read",
+                    &get,
+                    Some(route)
+                ),
+                "{route}"
+            );
+        }
+        // A member's deny wins over a wildcard, as in the app.
+        let denied = Grants {
+            permissions: vec!["*".to_owned()],
+            denies: vec!["panel_people:read".to_owned()],
+        };
+        assert!(!can_perform(
+            &denied,
+            "panel:read",
+            &get,
+            Some("/v1/panel/people")
+        ));
     }
 }

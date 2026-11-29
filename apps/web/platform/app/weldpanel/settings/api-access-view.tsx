@@ -9,15 +9,20 @@ import { KeyRound } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { useI18n } from '@/lib/i18n/provider';
+import { getAppApiUrl } from '@/lib/api/public-env';
 import { Link } from '@/lib/router';
 import { publicEnv } from '@/lib/runtime-config';
 import { CopyBlock } from '../components/copy-block';
 
 /** The scope an API key needs (external-api `requireScope('panel:read')`). */
 export const PANEL_API_SCOPE = 'panel:read';
-/** The public API's WeldPanel routes on this deployment (as the API keys page shows the API's address). */
+/**
+ * The public API's WeldPanel routes on this deployment: the API's own address
+ * when the deployment states one (as the API keys page shows it), else the
+ * API origin this app talks to, which serves `/v1` beside `/api`.
+ */
 export function panelApiBaseUrl(): string {
-  const origin = publicEnv('VITE_EXTERNAL_API_URL') ?? 'https://api.weldsuite.org';
+  const origin = publicEnv('VITE_EXTERNAL_API_URL') ?? getAppApiUrl();
   let end = origin.length;
   while (end > 0 && origin[end - 1] === '/') end -= 1;
   return `${origin.slice(0, end)}/v1/panel`;
@@ -25,7 +30,7 @@ export function panelApiBaseUrl(): string {
 
 export const MCP_SERVER_NAME = 'weldsuite';
 
-/** The MCP tools that read WeldPanel data (apps/workers/mcp-server/src/tools/panel). */
+/** The MCP tools that read WeldPanel data (`weldpanel_*` in rust/modules/mcp/catalog/tools.json). */
 export const PANEL_MCP_TOOLS = [
   'weldpanel_list_projects',
   'weldpanel_query',

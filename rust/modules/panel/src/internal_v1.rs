@@ -18,14 +18,14 @@
 //! On Global the entrypoint is reachable only over a service binding,
 //! trusted by topology. The Rust server keeps such routes off its listener
 //! (as WeldMerge's `/internal/github-event`): [`internal_v1_router`] is for
-//! an in-process caller (the public API's `/v1/panel` when it is ported,
-//! which the MCP server runs in process), and conformance builds mount it
-//! for panel-api's tests.
+//! an in-process caller, the public API's `/v1/panel` (ADR PANEL-013), which
+//! the server hands it to and which the MCP server's `weldpanel_*` tools run
+//! in process; conformance builds also mount it for panel-api's tests.
 
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{Path, Request, State};
+use axum::extract::{Request, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get};
 use http::{HeaderMap, Method, Uri};
@@ -36,6 +36,7 @@ use weldsuite_catalogs::permission_keys::{
     PANEL_PEOPLE_READ, PANEL_PROJECTS_READ, PANEL_REPORTS_READ,
 };
 use weldsuite_db::{MasterDb, Tenant, WorkspaceRestrictions};
+use weldsuite_kit::cursor::decode_uri_component;
 use weldsuite_kit::{ApiError, Data, RequestEnv};
 use weldsuite_permissions::{
     AppContext, PermissionGate, PermissionQueries, Permissions, PresetPermissions,
@@ -209,19 +210,26 @@ fn inner_request(request: Request, uri: Uri) -> Request {
     inner
 }
 
+/// The workspace and the rest of `path` (`/:workspaceId/*`, as it came: a
+/// segment's escapes stay in the rest for the platform's router to decode,
+/// as Hono's `c.req.path` keeps them, so `acme%20inc` and `user%2F1` stay one
+/// segment each). `/:workspaceId` alone has an empty rest.
+pub(crate) fn split_workspace(path: &str) -> (String, String) {
+    let path = path.strip_prefix('/').unwrap_or(path);
+    let (workspace, rest) = match path.split_once('/') {
+        Some((workspace, rest)) => (workspace, format!("/{rest}")),
+        None => (path, String::new()),
+    };
+    let workspace = decode_uri_component(workspace).unwrap_or_else(|| workspace.to_owned());
+    (workspace, rest)
+}
+
 /// The middleware of `/:workspaceId/*`: the allow-list, who the call acts
 /// for, the workspace; then the platform's handler for the rest of the path,
 /// as a request of its own (only what the handlers read carried over).
-async fn dispatch(
-    State(internal): State<Internal>,
-    Path(path): Path<String>,
-    request: Request,
-) -> Response {
+async fn dispatch(State(internal): State<Internal>, request: Request) -> Response {
     // `/:workspaceId` alone is the middleware's too: nothing is allowed there.
-    let (workspace_ref, rest) = match path.split_once('/') {
-        Some((workspace, rest)) => (workspace.to_owned(), format!("/{rest}")),
-        None => (path.clone(), String::new()),
-    };
+    let (workspace_ref, rest) = split_workspace(request.uri().path());
     if !is_allowed_read(request.method(), &rest) {
         return ApiError::not_found("Route", Some(&rest)).into_response();
     }
@@ -389,5 +397,35 @@ mod tests {
         ] {
             assert!(!is_allowed_read(&method, path), "{method} {path}");
         }
+    }
+
+    #[test]
+    fn an_escaped_segment_stays_one_segment() {
+        let split = |path: &str| {
+            let (workspace, rest) = split_workspace(path);
+            (
+                workspace,
+                rest,
+                is_allowed_read(&Method::GET, &split_workspace(path).1),
+            )
+        };
+        assert_eq!(
+            split("/ws_1/groups/company/acme%20inc"),
+            (
+                "ws_1".to_owned(),
+                "/groups/company/acme%20inc".to_owned(),
+                true
+            )
+        );
+        assert_eq!(
+            split("/ws_1/people/user%2F1"),
+            ("ws_1".to_owned(), "/people/user%2F1".to_owned(), true)
+        );
+        assert_eq!(
+            split("/org%5F1/projects"),
+            ("org_1".to_owned(), "/projects".to_owned(), true)
+        );
+        assert_eq!(split("/ws_1"), ("ws_1".to_owned(), String::new(), false));
+        assert_eq!(split("/ws_1/"), ("ws_1".to_owned(), "/".to_owned(), false));
     }
 }
