@@ -34,6 +34,7 @@ import {
   useOrganizationList,
   useUser,
   workspaceRefOf,
+  type AuthMembership,
   type SetActive,
 } from '@/lib/auth';
 import { useAcceptInvitation, useInvitationPreview } from '@/hooks/queries/use-settings-queries';
@@ -277,11 +278,95 @@ function OutcomeScreen({
   );
 }
 
-// ── The page ──────────────────────────────────────────────────────────────
 
-export function InvitationLanding({ invitationId, orgId, orgName, email }: Readonly<InvitationLandingProps>) {
+// ── The page's state ──────────────────────────────────────────────────────
+
+interface MemberWorkspace {
+  id: string;
+  slug: string | null;
+  name: string;
+}
+
+/** What every screen of the page reads and can do. */
+interface LandingView {
+  step: LandingStep;
+  /** The acceptance is under way. */
+  busy: boolean;
+  signingOut: boolean;
+  signedIn: boolean;
+  workspaceName: string;
+  /** The workspace's name as the acceptance answered it. */
+  joinedName: string | null;
+  inviteeEmail: string | null;
+  userEmail: string | null;
+  preview: InvitationPreview | null | undefined;
+  /** The invitation's workspace among the person's own, when they are in it. */
+  memberWorkspace: MemberWorkspace | null;
+  join: () => void;
+  signIn: (intent: 'sign-in' | 'sign-up') => void;
+  signOutAndReturn: () => void;
+}
+
+/** The invitation's workspace among the person's, by the organization id in the link. */
+function memberWorkspaceOf(
+  memberships: readonly AuthMembership[] | undefined,
+  orgId: string | undefined,
+): MemberWorkspace | null {
+  if (!orgId || !memberships) return null;
+  const refs = memberships.map(({ organization: o }) => ({
+    id: o.id,
+    slug: o.slug,
+    name: o.name,
+    organizationId: o.organizationId ?? null,
+  }));
+  return findWorkspace(orgId, refs);
+}
+
+/**
+ * The names the page shows. A preview that can't be read (an older backend,
+ * a network error) leaves the link's own details: the acceptance answers for
+ * the invitation.
+ */
+function shownDetails(
+  preview: InvitationPreview | null | undefined,
+  link: { orgName?: string; email?: string },
+  fallbackName: string,
+): { workspaceName: string; inviteeEmail: string | null } {
+  return {
+    workspaceName: preview?.workspaceName || link.orgName || fallbackName,
+    inviteeEmail: preview?.inviteeEmail || link.email || null,
+  };
+}
+
+function goHome() {
+  window.location.assign('/');
+}
+
+function openMemberWorkspace(member: MemberWorkspace) {
+  setPendingOrganization(member.id);
+  window.location.assign(workspacePath(member.slug || member.id, '/'));
+}
+
+/** Back from the sign-in this page started: the person already chose to join. */
+function useAcceptOnArrival(step: LandingStep, join: () => void) {
+  const [acceptOnArrival] = useState(hasAcceptParam);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (acceptOnArrival) dropAcceptParam();
+  }, [acceptOnArrival]);
+
+  useEffect(() => {
+    if (!acceptOnArrival || started.current || step !== 'join') return;
+    started.current = true;
+    join();
+    // `join` reads the latest state when it runs; only the step starts it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acceptOnArrival, step]);
+}
+
+function useInvitationLanding({ invitationId, orgId, orgName, email }: InvitationLandingProps): LandingView {
   const t = getTranslations('common');
-  const copy = t.invite.landing;
   const { isLoaded, isSignedIn, signOut } = useAuth();
   const { user } = useUser();
   const { userMemberships, setActive } = useOrganizationList({ userMemberships: true });
@@ -290,23 +375,15 @@ export function InvitationLanding({ invitationId, orgId, orgName, email }: Reado
   const [outcome, setOutcome] = useState<JoinOutcome>('idle');
   const [joinedName, setJoinedName] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
-  const [acceptOnArrival] = useState(hasAcceptParam);
-  const autoStarted = useRef(false);
 
-  useEffect(() => {
-    if (acceptOnArrival) dropAcceptParam();
-  }, [acceptOnArrival]);
-
-  // A preview that can't be read (an older backend, a network error) leaves
-  // the link's own details: the acceptance answers for the invitation.
   const preview = previewQuery.isError ? undefined : previewQuery.data;
-  const workspaceName = preview?.workspaceName || orgName || t.invite.aWorkspace;
-  const inviteeEmail = preview?.inviteeEmail || email || null;
+  const { workspaceName, inviteeEmail } = shownDetails(preview, { orgName, email }, t.invite.aWorkspace);
   const userEmail = user?.primaryEmailAddress?.emailAddress ?? null;
+  const signedIn = Boolean(isSignedIn);
 
   const step = landingStep({
     authLoaded: isLoaded,
-    signedIn: Boolean(isSignedIn),
+    signedIn,
     userEmail,
     preview,
     previewLoading: previewQuery.isLoading,
@@ -332,246 +409,304 @@ export function InvitationLanding({ invitationId, orgId, orgName, email }: Reado
     });
   };
 
-  // Back from the sign-in this page started: the person already chose to join.
-  useEffect(() => {
-    if (!acceptOnArrival || autoStarted.current || step !== 'join') return;
-    autoStarted.current = true;
-    void join();
-    // `join` reads the latest state when it runs; only the step starts it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [acceptOnArrival, step]);
+  useAcceptOnArrival(step, () => void join());
 
-  const signIn = (intent: 'sign-in' | 'sign-up') =>
-    void redirectToSignIn({ intent, returnTo: returnToAccept(), loginHint: inviteeEmail ?? undefined });
+  const memberships = userMemberships?.data;
+  const memberWorkspace = useMemo(
+    () => (signedIn ? memberWorkspaceOf(memberships, orgId) : null),
+    [signedIn, memberships, orgId],
+  );
 
-  const signOutAndReturn = () => {
-    setSigningOut(true);
-    void signOut({ redirectUrl: `${window.location.pathname}${window.location.search}` });
+  return {
+    step,
+    busy: outcome === 'joining',
+    signingOut,
+    signedIn,
+    workspaceName,
+    joinedName,
+    inviteeEmail,
+    userEmail,
+    preview,
+    memberWorkspace,
+    join: () => void join(),
+    signIn: (intent) =>
+      void redirectToSignIn({ intent, returnTo: returnToAccept(), loginHint: inviteeEmail ?? undefined }),
+    signOutAndReturn: () => {
+      setSigningOut(true);
+      void signOut({ redirectUrl: `${window.location.pathname}${window.location.search}` });
+    },
   };
+}
 
-  const goHome = () => window.location.assign('/');
+// ── The screens ───────────────────────────────────────────────────────────
 
-  // The invitation's workspace among the person's, for "already a member".
-  const memberWorkspace = useMemo(() => {
-    if (!isSignedIn || !orgId) return null;
-    const memberships = (userMemberships?.data ?? []).map((m) => ({
-      id: m.organization.id,
-      slug: m.organization.slug,
-      name: m.organization.name,
-      organizationId: m.organization.organizationId ?? null,
-    }));
-    return findWorkspace(orgId, memberships);
-  }, [isSignedIn, orgId, userMemberships?.data]);
+type ScreenProps = Readonly<{ view: LandingView }>;
 
-  const openMemberWorkspace = () => {
-    if (!memberWorkspace) return;
-    setPendingOrganization(memberWorkspace.id);
-    window.location.assign(workspacePath(memberWorkspace.slug || memberWorkspace.id, '/'));
-  };
+const landingCopy = () => getTranslations('common').invite.landing;
 
-  const ws = strong(workspaceName);
+/** "Go to my workspace" for someone signed in, "Go to WeldSuite" otherwise. */
+function HomeButton({ signedIn }: Readonly<{ signedIn: boolean }>) {
+  const copy = landingCopy();
+  return (
+    <Button variant="default" className={PRIMARY} onClick={goHome}>
+      {signedIn ? copy.goToMyWorkspace : copy.goToWeldSuite}
+    </Button>
+  );
+}
 
-  switch (step) {
-    case 'loading':
-      return <PageLoader label={copy.loading} />;
-
-    case 'joined':
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="success" icon={<CheckCircle2 className="size-7" />} />}
-          title={copy.joinedTitle}
-          actions={
-            <p className="flex items-center justify-center gap-2 text-sm text-gray-500">
-              <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
-              <Trans template={copy.openingWorkspace} values={{ workspace: joinedName ?? workspaceName }} />
-            </p>
-          }
-        >
-          <Trans template={t.invite.successfullyJoinedNamed} values={{ workspaceName: strong(joinedName ?? workspaceName) }} />
-        </OutcomeScreen>
-      );
-
-    case 'expired':
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="warning" icon={<Clock className="size-7" />} />}
-          title={copy.expiredTitle}
-          actions={
-            <Button variant="default" className={PRIMARY} onClick={goHome}>
-              {isSignedIn ? copy.goToMyWorkspace : copy.goToWeldSuite}
-            </Button>
-          }
-        >
-          {preview?.inviterName ? (
-            <Trans template={copy.expiredDescriptionInviter} values={{ inviter: strong(preview.inviterName), workspace: ws }} />
-          ) : (
-            <Trans template={copy.expiredDescription} values={{ workspace: ws }} />
-          )}
-        </OutcomeScreen>
-      );
-
-    case 'revoked':
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="neutral" icon={<Undo2 className="size-7" />} />}
-          title={copy.revokedTitle}
-          actions={
-            <Button variant="default" className={PRIMARY} onClick={goHome}>
-              {isSignedIn ? copy.goToMyWorkspace : copy.goToWeldSuite}
-            </Button>
-          }
-        >
-          <Trans template={copy.revokedDescription} values={{ workspace: ws }} />
-        </OutcomeScreen>
-      );
-
-    case 'used':
-      if (memberWorkspace) {
-        const name = memberWorkspace.name || workspaceName;
-        return (
-          <OutcomeScreen
-            icon={<StatusIcon tone="success" icon={<UserCheck className="size-7" />} />}
-            title={copy.alreadyMemberTitle.replace('{workspace}', name)}
-            actions={
-              <Button variant="default" className={PRIMARY} onClick={openMemberWorkspace}>
-                {copy.openWorkspace.replace('{workspace}', name)}
-              </Button>
-            }
-          >
-            <Trans template={copy.alreadyMemberDescription} values={{ workspace: strong(name) }} />
-          </OutcomeScreen>
-        );
+function JoinedScreen({ view }: ScreenProps) {
+  const t = getTranslations('common');
+  const name = view.joinedName ?? view.workspaceName;
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="success" icon={<CheckCircle2 className="size-7" />} />}
+      title={t.invite.landing.joinedTitle}
+      actions={
+        <p className="flex items-center justify-center gap-2 text-sm text-gray-500">
+          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
+          <Trans template={t.invite.landing.openingWorkspace} values={{ workspace: name }} />
+        </p>
       }
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="neutral" icon={<UserCheck className="size-7" />} />}
-          title={copy.usedTitle}
-          actions={
-            isSignedIn ? (
-              <Button variant="default" className={PRIMARY} onClick={goHome}>
-                {copy.goToMyWorkspace}
-              </Button>
-            ) : (
-              <Button variant="default" className={PRIMARY} onClick={() => void redirectToSignIn({ returnTo: '/' })}>
-                {copy.signIn}
-              </Button>
-            )
-          }
-        >
-          <Trans template={isSignedIn ? copy.usedDescription : copy.usedDescriptionSignedOut} values={{ workspace: ws }} />
-        </OutcomeScreen>
-      );
+    >
+      <Trans template={t.invite.successfullyJoinedNamed} values={{ workspaceName: strong(name) }} />
+    </OutcomeScreen>
+  );
+}
 
+function ExpiredScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  const workspace = strong(view.workspaceName);
+  const inviter = view.preview?.inviterName;
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="warning" icon={<Clock className="size-7" />} />}
+      title={copy.expiredTitle}
+      actions={<HomeButton signedIn={view.signedIn} />}
+    >
+      {inviter ? (
+        <Trans template={copy.expiredDescriptionInviter} values={{ inviter: strong(inviter), workspace }} />
+      ) : (
+        <Trans template={copy.expiredDescription} values={{ workspace }} />
+      )}
+    </OutcomeScreen>
+  );
+}
+
+function RevokedScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="neutral" icon={<Undo2 className="size-7" />} />}
+      title={copy.revokedTitle}
+      actions={<HomeButton signedIn={view.signedIn} />}
+    >
+      <Trans template={copy.revokedDescription} values={{ workspace: strong(view.workspaceName) }} />
+    </OutcomeScreen>
+  );
+}
+
+function AlreadyMemberScreen({ member, fallbackName }: Readonly<{ member: MemberWorkspace; fallbackName: string }>) {
+  const copy = landingCopy();
+  const name = member.name || fallbackName;
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="success" icon={<UserCheck className="size-7" />} />}
+      title={copy.alreadyMemberTitle.replace('{workspace}', name)}
+      actions={
+        <Button variant="default" className={PRIMARY} onClick={() => openMemberWorkspace(member)}>
+          {copy.openWorkspace.replace('{workspace}', name)}
+        </Button>
+      }
+    >
+      <Trans template={copy.alreadyMemberDescription} values={{ workspace: strong(name) }} />
+    </OutcomeScreen>
+  );
+}
+
+function UsedScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  if (view.memberWorkspace) {
+    return <AlreadyMemberScreen member={view.memberWorkspace} fallbackName={view.workspaceName} />;
+  }
+  const action = view.signedIn ? (
+    <Button variant="default" className={PRIMARY} onClick={goHome}>
+      {copy.goToMyWorkspace}
+    </Button>
+  ) : (
+    <Button variant="default" className={PRIMARY} onClick={() => void redirectToSignIn({ returnTo: '/' })}>
+      {copy.signIn}
+    </Button>
+  );
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="neutral" icon={<UserCheck className="size-7" />} />}
+      title={copy.usedTitle}
+      actions={action}
+    >
+      <Trans
+        template={view.signedIn ? copy.usedDescription : copy.usedDescriptionSignedOut}
+        values={{ workspace: strong(view.workspaceName) }}
+      />
+    </OutcomeScreen>
+  );
+}
+
+function WrongAccountScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  const invitee = view.inviteeEmail ?? '';
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="warning" icon={<UserX className="size-7" />} />}
+      title={copy.wrongAccountTitle}
+      actions={
+        <>
+          <Button variant="default" className={PRIMARY} onClick={view.signOutAndReturn} disabled={view.signingOut}>
+            {view.signingOut ? <Busy label={copy.signingOut} /> : copy.signOutAndUse.replace('{email}', invitee)}
+          </Button>
+          <Button variant="default" className={QUIET} onClick={goHome} disabled={view.signingOut}>
+            {copy.goToMyWorkspace}
+          </Button>
+        </>
+      }
+    >
+      <Trans
+        template={copy.wrongAccountDescription}
+        values={{ invitee: strong(invitee), current: strong(view.userEmail ?? '') }}
+      />
+    </OutcomeScreen>
+  );
+}
+
+function UnverifiedScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  const accountUrl = getAccountUrl();
+  const address = view.userEmail ?? view.inviteeEmail ?? '';
+  return (
+    <OutcomeScreen
+      icon={<StatusIcon tone="warning" icon={<MailWarning className="size-7" />} />}
+      title={copy.unverifiedTitle}
+      actions={
+        <>
+          {accountUrl ? (
+            <Button asChild variant="default" className={PRIMARY}>
+              <a href={accountUrl} target="_blank" rel="noreferrer">
+                {copy.openAccount}
+              </a>
+            </Button>
+          ) : null}
+          <Button variant="default" className={accountUrl ? SECONDARY : PRIMARY} onClick={view.join}>
+            {copy.tryAgain}
+          </Button>
+        </>
+      }
+    >
+      <Trans template={copy.unverifiedDescription} values={{ email: strong(address) }} />
+    </OutcomeScreen>
+  );
+}
+
+/** The invitation itself: its workspace, who invited, and its details. */
+function InvitationSummary({ view }: ScreenProps) {
+  return (
+    <>
+      <InvitationHeader
+        workspaceName={view.workspaceName}
+        imageUrl={view.preview?.workspaceImageUrl}
+        inviterName={view.preview?.inviterName}
+      />
+      <InvitationDetails preview={view.preview} inviteeEmail={view.inviteeEmail} />
+    </>
+  );
+}
+
+function SignedOutScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  return (
+    <InviteShell>
+      <InvitationSummary view={view} />
+      <div className="space-y-2.5">
+        <Button variant="default" className={PRIMARY} onClick={() => view.signIn('sign-in')}>
+          {copy.signInToAccept}
+        </Button>
+        <Button variant="default" className={SECONDARY} onClick={() => view.signIn('sign-up')}>
+          {copy.createAccount}
+        </Button>
+      </div>
+      {view.inviteeEmail ? (
+        <p className="mt-4 text-center text-[13px] text-gray-500">
+          <Trans template={copy.useInvitedAddress} values={{ email: strong(view.inviteeEmail) }} />
+        </p>
+      ) : null}
+    </InviteShell>
+  );
+}
+
+/** "Signed in as …, not you? Sign out" under the join button. */
+function SignedInAs({ view }: ScreenProps) {
+  const copy = landingCopy();
+  if (!view.userEmail) return null;
+  return (
+    <p className="mt-4 text-center text-[13px] text-gray-500">
+      <Trans template={copy.signedInAs} values={{ email: strong(view.userEmail) }} />{' '}
+      <span aria-hidden="true">·</span>{' '}
+      <button
+        type="button"
+        onClick={view.signOutAndReturn}
+        disabled={view.busy || view.signingOut}
+        className="font-medium text-gray-700 underline-offset-2 hover:underline disabled:opacity-50"
+      >
+        {copy.notYou} {copy.signOut}
+      </button>
+    </p>
+  );
+}
+
+function JoinScreen({ view }: ScreenProps) {
+  const copy = landingCopy();
+  return (
+    <InviteShell>
+      <InvitationSummary view={view} />
+      {view.step === 'failed' ? (
+        <InfoBanner variant="danger" className="mb-4">
+          {copy.failed}
+        </InfoBanner>
+      ) : null}
+      <div className="space-y-2.5">
+        <Button variant="default" className={PRIMARY} onClick={view.join} disabled={view.busy}>
+          {view.busy ? <Busy label={copy.joining} /> : copy.join.replace('{workspace}', view.workspaceName)}
+        </Button>
+        <Button variant="default" className={QUIET} onClick={goHome} disabled={view.busy}>
+          {copy.notNow}
+        </Button>
+      </div>
+      <SignedInAs view={view} />
+    </InviteShell>
+  );
+}
+
+// ── The page ──────────────────────────────────────────────────────────────
+
+export function InvitationLanding(props: Readonly<InvitationLandingProps>) {
+  const view = useInvitationLanding(props);
+  switch (view.step) {
+    case 'loading':
+      return <PageLoader label={landingCopy().loading} />;
+    case 'joined':
+      return <JoinedScreen view={view} />;
+    case 'expired':
+      return <ExpiredScreen view={view} />;
+    case 'revoked':
+      return <RevokedScreen view={view} />;
+    case 'used':
+      return <UsedScreen view={view} />;
     case 'wrong-account':
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="warning" icon={<UserX className="size-7" />} />}
-          title={copy.wrongAccountTitle}
-          actions={
-            <>
-              <Button variant="default" className={PRIMARY} onClick={signOutAndReturn} disabled={signingOut}>
-                {signingOut ? (
-                  <Busy label={copy.signingOut} />
-                ) : (
-                  copy.signOutAndUse.replace('{email}', inviteeEmail ?? '')
-                )}
-              </Button>
-              <Button variant="default" className={QUIET} onClick={goHome} disabled={signingOut}>
-                {copy.goToMyWorkspace}
-              </Button>
-            </>
-          }
-        >
-          <Trans
-            template={copy.wrongAccountDescription}
-            values={{ invitee: strong(inviteeEmail ?? ''), current: strong(userEmail ?? '') }}
-          />
-        </OutcomeScreen>
-      );
-
-    case 'unverified': {
-      const accountUrl = getAccountUrl();
-      return (
-        <OutcomeScreen
-          icon={<StatusIcon tone="warning" icon={<MailWarning className="size-7" />} />}
-          title={copy.unverifiedTitle}
-          actions={
-            <>
-              {accountUrl ? (
-                <Button asChild variant="default" className={PRIMARY}>
-                  <a href={accountUrl} target="_blank" rel="noreferrer">
-                    {copy.openAccount}
-                  </a>
-                </Button>
-              ) : null}
-              <Button variant="default" className={accountUrl ? SECONDARY : PRIMARY} onClick={() => void join()}>
-                {copy.tryAgain}
-              </Button>
-            </>
-          }
-        >
-          <Trans template={copy.unverifiedDescription} values={{ email: strong(userEmail ?? inviteeEmail ?? '') }} />
-        </OutcomeScreen>
-      );
-    }
-
+      return <WrongAccountScreen view={view} />;
+    case 'unverified':
+      return <UnverifiedScreen view={view} />;
     case 'signed-out':
-      return (
-        <InviteShell>
-          <InvitationHeader workspaceName={workspaceName} imageUrl={preview?.workspaceImageUrl} inviterName={preview?.inviterName} />
-          <InvitationDetails preview={preview} inviteeEmail={inviteeEmail} />
-          <div className="space-y-2.5">
-            <Button variant="default" className={PRIMARY} onClick={() => signIn('sign-in')}>
-              {copy.signInToAccept}
-            </Button>
-            <Button variant="default" className={SECONDARY} onClick={() => signIn('sign-up')}>
-              {copy.createAccount}
-            </Button>
-          </div>
-          {inviteeEmail ? (
-            <p className="mt-4 text-center text-[13px] text-gray-500">
-              <Trans template={copy.useInvitedAddress} values={{ email: strong(inviteeEmail) }} />
-            </p>
-          ) : null}
-        </InviteShell>
-      );
-
+      return <SignedOutScreen view={view} />;
     case 'join':
-    case 'failed': {
-      const busy = outcome === 'joining';
-      return (
-        <InviteShell>
-          <InvitationHeader workspaceName={workspaceName} imageUrl={preview?.workspaceImageUrl} inviterName={preview?.inviterName} />
-          <InvitationDetails preview={preview} inviteeEmail={inviteeEmail} />
-          {step === 'failed' ? (
-            <InfoBanner variant="danger" className="mb-4">
-              {copy.failed}
-            </InfoBanner>
-          ) : null}
-          <div className="space-y-2.5">
-            <Button variant="default" className={PRIMARY} onClick={() => void join()} disabled={busy}>
-              {busy ? <Busy label={copy.joining} /> : copy.join.replace('{workspace}', workspaceName)}
-            </Button>
-            <Button variant="default" className={QUIET} onClick={goHome} disabled={busy}>
-              {copy.notNow}
-            </Button>
-          </div>
-          {userEmail ? (
-            <p className="mt-4 text-center text-[13px] text-gray-500">
-              <Trans template={copy.signedInAs} values={{ email: strong(userEmail) }} />{' '}
-              <span aria-hidden="true">·</span>{' '}
-              <button
-                type="button"
-                onClick={signOutAndReturn}
-                disabled={busy || signingOut}
-                className="font-medium text-gray-700 underline-offset-2 hover:underline disabled:opacity-50"
-              >
-                {copy.notYou} {copy.signOut}
-              </button>
-            </p>
-          ) : null}
-        </InviteShell>
-      );
-    }
+    case 'failed':
+      return <JoinScreen view={view} />;
   }
 }
