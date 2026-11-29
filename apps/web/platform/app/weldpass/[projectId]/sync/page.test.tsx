@@ -5,15 +5,17 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+
+const navigate = vi.fn();
 
 vi.mock('@weldsuite/i18n/client', () => ({
   useTranslations: () => (key: string) => key,
 }));
 
 vi.mock('@tanstack/react-router', () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => navigate,
   Navigate: ({ to, params }: { to: string; params?: { projectId?: string } }) => (
     <div data-testid="navigate">{to.replace('$projectId', params?.projectId ?? '')}</div>
   ),
@@ -37,11 +39,28 @@ vi.mock('@/hooks/queries/use-weldpass-queries', () => ({
 
 vi.mock('../../components/page-kit', () => ({
   usePassBreadcrumbs: () => undefined,
-  TabsPage: ({ tabs, children }: { tabs: { id: string; label: string }[]; children: ReactNode }) => (
+  TabsPage: ({
+    tabs,
+    onBack,
+    onTabChange,
+    children,
+  }: {
+    tabs: { id: string; label: string }[];
+    onBack: () => void;
+    onTabChange: (tabId: string) => void;
+    children: ReactNode;
+  }) => (
     <div>
+      <button type="button" onClick={onBack}>
+        back
+      </button>
       <ul aria-label="tabs">
         {tabs.map((tab) => (
-          <li key={tab.id}>{tab.label}</li>
+          <li key={tab.id}>
+            <button type="button" onClick={() => onTabChange(tab.id)}>
+              {tab.label}
+            </button>
+          </li>
         ))}
       </ul>
       {children}
@@ -55,7 +74,10 @@ import WeldPassSyncPage from './page';
 
 const EU = { backend: 'rust', edition: 'eu', modules: ['core', 'pass'], unavailableFeatures: ['weldpass-sync'] };
 
-afterEach(() => setRuntimeConfig(null));
+afterEach(() => {
+  setRuntimeConfig(null);
+  navigate.mockClear();
+});
 
 function tabLabels() {
   return screen.getAllByRole('listitem').map((item) => item.textContent);
@@ -72,13 +94,25 @@ describe('WeldPass project tabs', () => {
     render(<ProjectPage projectId="wpp_1" section="secrets">body</ProjectPage>);
     expect(tabLabels()).toEqual(['weldpass.secretsTab', 'weldpass.auditLog']);
   });
+
+  it('goes back to the projects and between tabs under /weldpass/projects', () => {
+    render(<ProjectPage projectId="wpp_1" section="secrets">body</ProjectPage>);
+    fireEvent.click(screen.getByText('back'));
+    expect(navigate).toHaveBeenLastCalledWith({ to: '/weldpass/projects' });
+
+    fireEvent.click(screen.getByText('weldpass.auditLog'));
+    expect(navigate).toHaveBeenLastCalledWith({
+      to: '/weldpass/projects/$projectId/audit',
+      params: { projectId: 'wpp_1' },
+    });
+  });
 });
 
 describe('WeldPass Sync page', () => {
   it('sends you back to the secrets on the EU edition', () => {
     setRuntimeConfig(EU);
     render(<WeldPassSyncPage />);
-    expect(screen.getByTestId('navigate').textContent).toBe('/weldpass/wpp_1');
+    expect(screen.getByTestId('navigate').textContent).toBe('/weldpass/projects/wpp_1');
   });
 
   it('opens where the edition offers sync', () => {

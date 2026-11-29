@@ -38,7 +38,7 @@ export default function WeldPassVaultsPage() {
 
 function VaultsList() {
   const tp = usePasswordsT();
-  usePassBreadcrumbs({ label: tp('title'), href: '/weldpass/passwords' }, { label: tp('vaults.title') });
+  usePassBreadcrumbs({ label: tp('title'), href: '/weldpass' }, { label: tp('vaults.title') });
 
   const { can } = usePermissions();
   const { user } = useUser();
@@ -69,7 +69,7 @@ function VaultsList() {
     : undefined;
 
   function openItems(vault: WeldPassVault) {
-    void navigate({ to: '/weldpass/passwords/vaults/$vaultId', params: { vaultId: vault.id } });
+    void navigate({ to: '/weldpass/vaults/$vaultId', params: { vaultId: vault.id } });
   }
 
   const columns: ColumnDef<WeldPassVault>[] = [

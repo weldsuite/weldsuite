@@ -40,7 +40,7 @@ export default function WeldPassSyncPage() {
   const { projectId } = useParams() as { projectId: string };
   // Pushing secrets to Cloudflare and Vercel is off on some editions.
   if (!isFeatureAvailable('weldpass-sync')) {
-    return <Navigate to="/weldpass/$projectId" params={{ projectId }} />;
+    return <Navigate to="/weldpass/projects/$projectId" params={{ projectId }} />;
   }
   return <SyncTargets projectId={projectId} />;
 }

@@ -213,7 +213,7 @@ export default function WeldPassProjectPage() {
       className={className}
       label={t('weldpass.secrets.environment')}
       onChange={(id) =>
-        void navigate({ to: '/weldpass/$projectId', params: { projectId }, search: { env: id } })
+        void navigate({ to: '/weldpass/projects/$projectId', params: { projectId }, search: { env: id } })
       }
     />
   );

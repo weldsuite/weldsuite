@@ -18,9 +18,9 @@ import { TabsPage, usePassBreadcrumbs, type TabsPageToolbar } from '../../compon
 export type ProjectSection = 'secrets' | 'sync' | 'audit';
 
 const ROUTES = {
-  secrets: '/weldpass/$projectId',
-  sync: '/weldpass/$projectId/sync',
-  audit: '/weldpass/$projectId/audit',
+  secrets: '/weldpass/projects/$projectId',
+  sync: '/weldpass/projects/$projectId/sync',
+  audit: '/weldpass/projects/$projectId/audit',
 } as const;
 
 export function ProjectPage({
@@ -48,17 +48,17 @@ export function ProjectPage({
   ];
 
   usePassBreadcrumbs(
-    { label: t('weldpass.projects'), href: '/weldpass' },
+    { label: t('weldpass.projects'), href: '/weldpass/projects' },
     {
       label: project?.name ?? '…',
-      href: section === 'secrets' ? undefined : `/weldpass/${projectId}`,
+      href: section === 'secrets' ? undefined : `/weldpass/projects/${projectId}`,
     },
     section !== 'secrets' && { label: tabs.find((tab) => tab.id === section)?.label ?? '' },
   );
 
   return (
     <TabsPage
-      onBack={() => void navigate({ to: '/weldpass' })}
+      onBack={() => void navigate({ to: '/weldpass/projects' })}
       toolbar={toolbar}
       tabs={tabs}
       activeTab={section}

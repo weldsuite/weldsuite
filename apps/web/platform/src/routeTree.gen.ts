@@ -128,7 +128,10 @@ import { Route as WeldreachProspectsIndexRouteImport } from './routes/weldreach/
 import { Route as WeldreachMailboxesIndexRouteImport } from './routes/weldreach/mailboxes/index'
 import { Route as WeldreachInboxIndexRouteImport } from './routes/weldreach/inbox/index'
 import { Route as WeldreachCampaignsIndexRouteImport } from './routes/weldreach/campaigns/index'
+import { Route as WeldpassVaultsIndexRouteImport } from './routes/weldpass/vaults/index'
+import { Route as WeldpassProjectsIndexRouteImport } from './routes/weldpass/projects/index'
 import { Route as WeldpassPasswordsIndexRouteImport } from './routes/weldpass/passwords/index'
+import { Route as WeldpassHealthIndexRouteImport } from './routes/weldpass/health/index'
 import { Route as WeldpassProjectIdIndexRouteImport } from './routes/weldpass/$projectId/index'
 import { Route as WeldpanelUsersIndexRouteImport } from './routes/weldpanel/users/index'
 import { Route as WeldpanelSubscriptionsIndexRouteImport } from './routes/weldpanel/subscriptions/index'
@@ -323,6 +326,7 @@ import { Route as AppstoreCodeIndexRouteImport } from './routes/appstore/$code/i
 import { Route as AppsManageIndexRouteImport } from './routes/apps/manage/index'
 import { Route as AppsAppCodeIndexRouteImport } from './routes/apps/$appCode/index'
 import { Route as AgentsIdIndexRouteImport } from './routes/agents/$id/index'
+import { Route as WeldpassPasswordsSplatRouteImport } from './routes/weldpass/passwords/$'
 import { Route as WeldmergeReleasesReleaseIdRouteImport } from './routes/weldmerge/releases/$releaseId'
 import { Route as WeldmergePullRequestsPullRequestIdRouteImport } from './routes/weldmerge/pull-requests/$pullRequestId'
 import { Route as WeldmergeOauthCallbackRouteImport } from './routes/weldmerge/oauth/callback'
@@ -374,8 +378,8 @@ import { Route as PreviewWeldcrmPeopleRouteRouteImport } from './routes/preview/
 import { Route as WeldstashPurchaseOrdersOrderIdIndexRouteImport } from './routes/weldstash/purchase-orders/$orderId/index'
 import { Route as WeldsignTemplatesTemplateIdIndexRouteImport } from './routes/weldsign/templates/$templateId/index'
 import { Route as WeldreachCampaignsCampaignIdIndexRouteImport } from './routes/weldreach/campaigns/$campaignId/index'
-import { Route as WeldpassPasswordsVaultsIndexRouteImport } from './routes/weldpass/passwords/vaults/index'
-import { Route as WeldpassPasswordsHealthIndexRouteImport } from './routes/weldpass/passwords/health/index'
+import { Route as WeldpassVaultsVaultIdIndexRouteImport } from './routes/weldpass/vaults/$vaultId/index'
+import { Route as WeldpassProjectsProjectIdIndexRouteImport } from './routes/weldpass/projects/$projectId/index'
 import { Route as WeldpassProjectIdSyncIndexRouteImport } from './routes/weldpass/$projectId/sync/index'
 import { Route as WeldpassProjectIdAuditIndexRouteImport } from './routes/weldpass/$projectId/audit/index'
 import { Route as WeldpanelUsersDistinctIdIndexRouteImport } from './routes/weldpanel/users/$distinctId/index'
@@ -544,7 +548,8 @@ import { Route as WeldflowProjectProjectIdGanttRouteRouteImport } from './routes
 import { Route as WeldflowProjectProjectIdFinanceRouteRouteImport } from './routes/weldflow/project/$projectId/finance/route'
 import { Route as PreviewWeldmailAccountIdLabelSlugRouteRouteImport } from './routes/preview/weldmail/$accountId/$labelSlug/route'
 import { Route as PreviewWeldflowProjectProjectIdRouteRouteImport } from './routes/preview/weldflow/project/$projectId/route'
-import { Route as WeldpassPasswordsVaultsVaultIdIndexRouteImport } from './routes/weldpass/passwords/vaults/$vaultId/index'
+import { Route as WeldpassProjectsProjectIdSyncIndexRouteImport } from './routes/weldpass/projects/$projectId/sync/index'
+import { Route as WeldpassProjectsProjectIdAuditIndexRouteImport } from './routes/weldpass/projects/$projectId/audit/index'
 import { Route as WeldpanelGroupsGroupTypeGroupKeyIndexRouteImport } from './routes/weldpanel/groups/$groupType/$groupKey/index'
 import { Route as WeldmailUnifiedLabelSlugComposeIndexRouteImport } from './routes/weldmail/unified/$labelSlug/compose/index'
 import { Route as WeldmailUnifiedLabelSlugMessageIdIndexRouteImport } from './routes/weldmail/unified/$labelSlug/$messageId/index'
@@ -1271,9 +1276,24 @@ const WeldreachCampaignsIndexRoute = WeldreachCampaignsIndexRouteImport.update({
   path: '/campaigns/',
   getParentRoute: () => WeldreachRouteRoute,
 } as any)
+const WeldpassVaultsIndexRoute = WeldpassVaultsIndexRouteImport.update({
+  id: '/vaults/',
+  path: '/vaults/',
+  getParentRoute: () => WeldpassRouteRoute,
+} as any)
+const WeldpassProjectsIndexRoute = WeldpassProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => WeldpassRouteRoute,
+} as any)
 const WeldpassPasswordsIndexRoute = WeldpassPasswordsIndexRouteImport.update({
   id: '/passwords/',
   path: '/passwords/',
+  getParentRoute: () => WeldpassRouteRoute,
+} as any)
+const WeldpassHealthIndexRoute = WeldpassHealthIndexRouteImport.update({
+  id: '/health/',
+  path: '/health/',
   getParentRoute: () => WeldpassRouteRoute,
 } as any)
 const WeldpassProjectIdIndexRoute = WeldpassProjectIdIndexRouteImport.update({
@@ -2283,6 +2303,11 @@ const AgentsIdIndexRoute = AgentsIdIndexRouteImport.update({
   path: '/$id/',
   getParentRoute: () => AgentsRouteRoute,
 } as any)
+const WeldpassPasswordsSplatRoute = WeldpassPasswordsSplatRouteImport.update({
+  id: '/passwords/$',
+  path: '/passwords/$',
+  getParentRoute: () => WeldpassRouteRoute,
+} as any)
 const WeldmergeReleasesReleaseIdRoute =
   WeldmergeReleasesReleaseIdRouteImport.update({
     id: '/releases/$releaseId',
@@ -2560,16 +2585,16 @@ const WeldreachCampaignsCampaignIdIndexRoute =
     path: '/campaigns/$campaignId/',
     getParentRoute: () => WeldreachRouteRoute,
   } as any)
-const WeldpassPasswordsVaultsIndexRoute =
-  WeldpassPasswordsVaultsIndexRouteImport.update({
-    id: '/passwords/vaults/',
-    path: '/passwords/vaults/',
+const WeldpassVaultsVaultIdIndexRoute =
+  WeldpassVaultsVaultIdIndexRouteImport.update({
+    id: '/vaults/$vaultId/',
+    path: '/vaults/$vaultId/',
     getParentRoute: () => WeldpassRouteRoute,
   } as any)
-const WeldpassPasswordsHealthIndexRoute =
-  WeldpassPasswordsHealthIndexRouteImport.update({
-    id: '/passwords/health/',
-    path: '/passwords/health/',
+const WeldpassProjectsProjectIdIndexRoute =
+  WeldpassProjectsProjectIdIndexRouteImport.update({
+    id: '/projects/$projectId/',
+    path: '/projects/$projectId/',
     getParentRoute: () => WeldpassRouteRoute,
   } as any)
 const WeldpassProjectIdSyncIndexRoute =
@@ -3552,10 +3577,16 @@ const PreviewWeldflowProjectProjectIdRouteRoute =
     path: '/project/$projectId',
     getParentRoute: () => PreviewWeldflowRouteRoute,
   } as any)
-const WeldpassPasswordsVaultsVaultIdIndexRoute =
-  WeldpassPasswordsVaultsVaultIdIndexRouteImport.update({
-    id: '/passwords/vaults/$vaultId/',
-    path: '/passwords/vaults/$vaultId/',
+const WeldpassProjectsProjectIdSyncIndexRoute =
+  WeldpassProjectsProjectIdSyncIndexRouteImport.update({
+    id: '/projects/$projectId/sync/',
+    path: '/projects/$projectId/sync/',
+    getParentRoute: () => WeldpassRouteRoute,
+  } as any)
+const WeldpassProjectsProjectIdAuditIndexRoute =
+  WeldpassProjectsProjectIdAuditIndexRouteImport.update({
+    id: '/projects/$projectId/audit/',
+    path: '/projects/$projectId/audit/',
     getParentRoute: () => WeldpassRouteRoute,
   } as any)
 const WeldpanelGroupsGroupTypeGroupKeyIndexRoute =
@@ -4466,6 +4497,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/oauth/callback': typeof WeldmergeOauthCallbackRoute
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
+  '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/agents/$id/': typeof AgentsIdIndexRoute
   '/apps/$appCode/': typeof AppsAppCodeIndexRoute
   '/apps/manage/': typeof AppsManageIndexRoute
@@ -4660,7 +4692,10 @@ export interface FileRoutesByFullPath {
   '/weldpanel/subscriptions/': typeof WeldpanelSubscriptionsIndexRoute
   '/weldpanel/users/': typeof WeldpanelUsersIndexRoute
   '/weldpass/$projectId/': typeof WeldpassProjectIdIndexRoute
+  '/weldpass/health/': typeof WeldpassHealthIndexRoute
   '/weldpass/passwords/': typeof WeldpassPasswordsIndexRoute
+  '/weldpass/projects/': typeof WeldpassProjectsIndexRoute
+  '/weldpass/vaults/': typeof WeldpassVaultsIndexRoute
   '/weldreach/campaigns/': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox/': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes/': typeof WeldreachMailboxesIndexRoute
@@ -4846,8 +4881,8 @@ export interface FileRoutesByFullPath {
   '/weldpanel/users/$distinctId/': typeof WeldpanelUsersDistinctIdIndexRoute
   '/weldpass/$projectId/audit/': typeof WeldpassProjectIdAuditIndexRoute
   '/weldpass/$projectId/sync/': typeof WeldpassProjectIdSyncIndexRoute
-  '/weldpass/passwords/health/': typeof WeldpassPasswordsHealthIndexRoute
-  '/weldpass/passwords/vaults/': typeof WeldpassPasswordsVaultsIndexRoute
+  '/weldpass/projects/$projectId/': typeof WeldpassProjectsProjectIdIndexRoute
+  '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -4943,7 +4978,8 @@ export interface FileRoutesByFullPath {
   '/weldmail/unified/$labelSlug/$messageId/': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
   '/weldmail/unified/$labelSlug/compose/': typeof WeldmailUnifiedLabelSlugComposeIndexRoute
   '/weldpanel/groups/$groupType/$groupKey/': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
-  '/weldpass/passwords/vaults/$vaultId/': typeof WeldpassPasswordsVaultsVaultIdIndexRoute
+  '/weldpass/projects/$projectId/audit/': typeof WeldpassProjectsProjectIdAuditIndexRoute
+  '/weldpass/projects/$projectId/sync/': typeof WeldpassProjectsProjectIdSyncIndexRoute
   '/preview/weldcalendar/scheduling/$id/view/': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
@@ -5077,6 +5113,7 @@ export interface FileRoutesByTo {
   '/weldmerge/oauth/callback': typeof WeldmergeOauthCallbackRoute
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
+  '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/agents/$id': typeof AgentsIdIndexRoute
   '/apps/$appCode': typeof AppsAppCodeIndexRoute
   '/apps/manage': typeof AppsManageIndexRoute
@@ -5271,7 +5308,10 @@ export interface FileRoutesByTo {
   '/weldpanel/subscriptions': typeof WeldpanelSubscriptionsIndexRoute
   '/weldpanel/users': typeof WeldpanelUsersIndexRoute
   '/weldpass/$projectId': typeof WeldpassProjectIdIndexRoute
+  '/weldpass/health': typeof WeldpassHealthIndexRoute
   '/weldpass/passwords': typeof WeldpassPasswordsIndexRoute
+  '/weldpass/projects': typeof WeldpassProjectsIndexRoute
+  '/weldpass/vaults': typeof WeldpassVaultsIndexRoute
   '/weldreach/campaigns': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes': typeof WeldreachMailboxesIndexRoute
@@ -5450,8 +5490,8 @@ export interface FileRoutesByTo {
   '/weldpanel/users/$distinctId': typeof WeldpanelUsersDistinctIdIndexRoute
   '/weldpass/$projectId/audit': typeof WeldpassProjectIdAuditIndexRoute
   '/weldpass/$projectId/sync': typeof WeldpassProjectIdSyncIndexRoute
-  '/weldpass/passwords/health': typeof WeldpassPasswordsHealthIndexRoute
-  '/weldpass/passwords/vaults': typeof WeldpassPasswordsVaultsIndexRoute
+  '/weldpass/projects/$projectId': typeof WeldpassProjectsProjectIdIndexRoute
+  '/weldpass/vaults/$vaultId': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/purchase-orders/$orderId': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -5546,7 +5586,8 @@ export interface FileRoutesByTo {
   '/weldmail/unified/$labelSlug/$messageId': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
   '/weldmail/unified/$labelSlug/compose': typeof WeldmailUnifiedLabelSlugComposeIndexRoute
   '/weldpanel/groups/$groupType/$groupKey': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
-  '/weldpass/passwords/vaults/$vaultId': typeof WeldpassPasswordsVaultsVaultIdIndexRoute
+  '/weldpass/projects/$projectId/audit': typeof WeldpassProjectsProjectIdAuditIndexRoute
+  '/weldpass/projects/$projectId/sync': typeof WeldpassProjectsProjectIdSyncIndexRoute
   '/preview/weldcalendar/scheduling/$id/view': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
   '/preview/weldflow/project/$projectId/tasks': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
@@ -5734,6 +5775,7 @@ export interface FileRoutesById {
   '/weldmerge/oauth/callback': typeof WeldmergeOauthCallbackRoute
   '/weldmerge/pull-requests/$pullRequestId': typeof WeldmergePullRequestsPullRequestIdRoute
   '/weldmerge/releases/$releaseId': typeof WeldmergeReleasesReleaseIdRoute
+  '/weldpass/passwords/$': typeof WeldpassPasswordsSplatRoute
   '/agents/$id/': typeof AgentsIdIndexRoute
   '/apps/$appCode/': typeof AppsAppCodeIndexRoute
   '/apps/manage/': typeof AppsManageIndexRoute
@@ -5928,7 +5970,10 @@ export interface FileRoutesById {
   '/weldpanel/subscriptions/': typeof WeldpanelSubscriptionsIndexRoute
   '/weldpanel/users/': typeof WeldpanelUsersIndexRoute
   '/weldpass/$projectId/': typeof WeldpassProjectIdIndexRoute
+  '/weldpass/health/': typeof WeldpassHealthIndexRoute
   '/weldpass/passwords/': typeof WeldpassPasswordsIndexRoute
+  '/weldpass/projects/': typeof WeldpassProjectsIndexRoute
+  '/weldpass/vaults/': typeof WeldpassVaultsIndexRoute
   '/weldreach/campaigns/': typeof WeldreachCampaignsIndexRoute
   '/weldreach/inbox/': typeof WeldreachInboxIndexRoute
   '/weldreach/mailboxes/': typeof WeldreachMailboxesIndexRoute
@@ -6114,8 +6159,8 @@ export interface FileRoutesById {
   '/weldpanel/users/$distinctId/': typeof WeldpanelUsersDistinctIdIndexRoute
   '/weldpass/$projectId/audit/': typeof WeldpassProjectIdAuditIndexRoute
   '/weldpass/$projectId/sync/': typeof WeldpassProjectIdSyncIndexRoute
-  '/weldpass/passwords/health/': typeof WeldpassPasswordsHealthIndexRoute
-  '/weldpass/passwords/vaults/': typeof WeldpassPasswordsVaultsIndexRoute
+  '/weldpass/projects/$projectId/': typeof WeldpassProjectsProjectIdIndexRoute
+  '/weldpass/vaults/$vaultId/': typeof WeldpassVaultsVaultIdIndexRoute
   '/weldreach/campaigns/$campaignId/': typeof WeldreachCampaignsCampaignIdIndexRoute
   '/weldsign/templates/$templateId/': typeof WeldsignTemplatesTemplateIdIndexRoute
   '/weldstash/purchase-orders/$orderId/': typeof WeldstashPurchaseOrdersOrderIdIndexRoute
@@ -6211,7 +6256,8 @@ export interface FileRoutesById {
   '/weldmail/unified/$labelSlug/$messageId/': typeof WeldmailUnifiedLabelSlugMessageIdIndexRoute
   '/weldmail/unified/$labelSlug/compose/': typeof WeldmailUnifiedLabelSlugComposeIndexRoute
   '/weldpanel/groups/$groupType/$groupKey/': typeof WeldpanelGroupsGroupTypeGroupKeyIndexRoute
-  '/weldpass/passwords/vaults/$vaultId/': typeof WeldpassPasswordsVaultsVaultIdIndexRoute
+  '/weldpass/projects/$projectId/audit/': typeof WeldpassProjectsProjectIdAuditIndexRoute
+  '/weldpass/projects/$projectId/sync/': typeof WeldpassProjectsProjectIdSyncIndexRoute
   '/preview/weldcalendar/scheduling/$id/view/': typeof PreviewWeldcalendarSchedulingIdViewIndexRoute
   '/preview/weldflow/project/$projectId/tasks/': typeof PreviewWeldflowProjectProjectIdTasksIndexRoute
   '/preview/weldmail/$accountId/$labelSlug/$messageId/': typeof PreviewWeldmailAccountIdLabelSlugMessageIdIndexRoute
@@ -6400,6 +6446,7 @@ export interface FileRouteTypes {
     | '/weldmerge/oauth/callback'
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
+    | '/weldpass/passwords/$'
     | '/agents/$id/'
     | '/apps/$appCode/'
     | '/apps/manage/'
@@ -6594,7 +6641,10 @@ export interface FileRouteTypes {
     | '/weldpanel/subscriptions/'
     | '/weldpanel/users/'
     | '/weldpass/$projectId/'
+    | '/weldpass/health/'
     | '/weldpass/passwords/'
+    | '/weldpass/projects/'
+    | '/weldpass/vaults/'
     | '/weldreach/campaigns/'
     | '/weldreach/inbox/'
     | '/weldreach/mailboxes/'
@@ -6780,8 +6830,8 @@ export interface FileRouteTypes {
     | '/weldpanel/users/$distinctId/'
     | '/weldpass/$projectId/audit/'
     | '/weldpass/$projectId/sync/'
-    | '/weldpass/passwords/health/'
-    | '/weldpass/passwords/vaults/'
+    | '/weldpass/projects/$projectId/'
+    | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
     | '/weldstash/purchase-orders/$orderId/'
@@ -6877,7 +6927,8 @@ export interface FileRouteTypes {
     | '/weldmail/unified/$labelSlug/$messageId/'
     | '/weldmail/unified/$labelSlug/compose/'
     | '/weldpanel/groups/$groupType/$groupKey/'
-    | '/weldpass/passwords/vaults/$vaultId/'
+    | '/weldpass/projects/$projectId/audit/'
+    | '/weldpass/projects/$projectId/sync/'
     | '/preview/weldcalendar/scheduling/$id/view/'
     | '/preview/weldflow/project/$projectId/tasks/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
@@ -7011,6 +7062,7 @@ export interface FileRouteTypes {
     | '/weldmerge/oauth/callback'
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
+    | '/weldpass/passwords/$'
     | '/agents/$id'
     | '/apps/$appCode'
     | '/apps/manage'
@@ -7205,7 +7257,10 @@ export interface FileRouteTypes {
     | '/weldpanel/subscriptions'
     | '/weldpanel/users'
     | '/weldpass/$projectId'
+    | '/weldpass/health'
     | '/weldpass/passwords'
+    | '/weldpass/projects'
+    | '/weldpass/vaults'
     | '/weldreach/campaigns'
     | '/weldreach/inbox'
     | '/weldreach/mailboxes'
@@ -7384,8 +7439,8 @@ export interface FileRouteTypes {
     | '/weldpanel/users/$distinctId'
     | '/weldpass/$projectId/audit'
     | '/weldpass/$projectId/sync'
-    | '/weldpass/passwords/health'
-    | '/weldpass/passwords/vaults'
+    | '/weldpass/projects/$projectId'
+    | '/weldpass/vaults/$vaultId'
     | '/weldreach/campaigns/$campaignId'
     | '/weldsign/templates/$templateId'
     | '/weldstash/purchase-orders/$orderId'
@@ -7480,7 +7535,8 @@ export interface FileRouteTypes {
     | '/weldmail/unified/$labelSlug/$messageId'
     | '/weldmail/unified/$labelSlug/compose'
     | '/weldpanel/groups/$groupType/$groupKey'
-    | '/weldpass/passwords/vaults/$vaultId'
+    | '/weldpass/projects/$projectId/audit'
+    | '/weldpass/projects/$projectId/sync'
     | '/preview/weldcalendar/scheduling/$id/view'
     | '/preview/weldflow/project/$projectId/tasks'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId'
@@ -7667,6 +7723,7 @@ export interface FileRouteTypes {
     | '/weldmerge/oauth/callback'
     | '/weldmerge/pull-requests/$pullRequestId'
     | '/weldmerge/releases/$releaseId'
+    | '/weldpass/passwords/$'
     | '/agents/$id/'
     | '/apps/$appCode/'
     | '/apps/manage/'
@@ -7861,7 +7918,10 @@ export interface FileRouteTypes {
     | '/weldpanel/subscriptions/'
     | '/weldpanel/users/'
     | '/weldpass/$projectId/'
+    | '/weldpass/health/'
     | '/weldpass/passwords/'
+    | '/weldpass/projects/'
+    | '/weldpass/vaults/'
     | '/weldreach/campaigns/'
     | '/weldreach/inbox/'
     | '/weldreach/mailboxes/'
@@ -8047,8 +8107,8 @@ export interface FileRouteTypes {
     | '/weldpanel/users/$distinctId/'
     | '/weldpass/$projectId/audit/'
     | '/weldpass/$projectId/sync/'
-    | '/weldpass/passwords/health/'
-    | '/weldpass/passwords/vaults/'
+    | '/weldpass/projects/$projectId/'
+    | '/weldpass/vaults/$vaultId/'
     | '/weldreach/campaigns/$campaignId/'
     | '/weldsign/templates/$templateId/'
     | '/weldstash/purchase-orders/$orderId/'
@@ -8144,7 +8204,8 @@ export interface FileRouteTypes {
     | '/weldmail/unified/$labelSlug/$messageId/'
     | '/weldmail/unified/$labelSlug/compose/'
     | '/weldpanel/groups/$groupType/$groupKey/'
-    | '/weldpass/passwords/vaults/$vaultId/'
+    | '/weldpass/projects/$projectId/audit/'
+    | '/weldpass/projects/$projectId/sync/'
     | '/preview/weldcalendar/scheduling/$id/view/'
     | '/preview/weldflow/project/$projectId/tasks/'
     | '/preview/weldmail/$accountId/$labelSlug/$messageId/'
@@ -9087,11 +9148,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldreachCampaignsIndexRouteImport
       parentRoute: typeof WeldreachRouteRoute
     }
+    '/weldpass/vaults/': {
+      id: '/weldpass/vaults/'
+      path: '/vaults'
+      fullPath: '/weldpass/vaults/'
+      preLoaderRoute: typeof WeldpassVaultsIndexRouteImport
+      parentRoute: typeof WeldpassRouteRoute
+    }
+    '/weldpass/projects/': {
+      id: '/weldpass/projects/'
+      path: '/projects'
+      fullPath: '/weldpass/projects/'
+      preLoaderRoute: typeof WeldpassProjectsIndexRouteImport
+      parentRoute: typeof WeldpassRouteRoute
+    }
     '/weldpass/passwords/': {
       id: '/weldpass/passwords/'
       path: '/passwords'
       fullPath: '/weldpass/passwords/'
       preLoaderRoute: typeof WeldpassPasswordsIndexRouteImport
+      parentRoute: typeof WeldpassRouteRoute
+    }
+    '/weldpass/health/': {
+      id: '/weldpass/health/'
+      path: '/health'
+      fullPath: '/weldpass/health/'
+      preLoaderRoute: typeof WeldpassHealthIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
     }
     '/weldpass/$projectId/': {
@@ -10452,6 +10534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AgentsIdIndexRouteImport
       parentRoute: typeof AgentsRouteRoute
     }
+    '/weldpass/passwords/$': {
+      id: '/weldpass/passwords/$'
+      path: '/passwords/$'
+      fullPath: '/weldpass/passwords/$'
+      preLoaderRoute: typeof WeldpassPasswordsSplatRouteImport
+      parentRoute: typeof WeldpassRouteRoute
+    }
     '/weldmerge/releases/$releaseId': {
       id: '/weldmerge/releases/$releaseId'
       path: '/releases/$releaseId'
@@ -10809,18 +10898,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldreachCampaignsCampaignIdIndexRouteImport
       parentRoute: typeof WeldreachRouteRoute
     }
-    '/weldpass/passwords/vaults/': {
-      id: '/weldpass/passwords/vaults/'
-      path: '/passwords/vaults'
-      fullPath: '/weldpass/passwords/vaults/'
-      preLoaderRoute: typeof WeldpassPasswordsVaultsIndexRouteImport
+    '/weldpass/vaults/$vaultId/': {
+      id: '/weldpass/vaults/$vaultId/'
+      path: '/vaults/$vaultId'
+      fullPath: '/weldpass/vaults/$vaultId/'
+      preLoaderRoute: typeof WeldpassVaultsVaultIdIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
     }
-    '/weldpass/passwords/health/': {
-      id: '/weldpass/passwords/health/'
-      path: '/passwords/health'
-      fullPath: '/weldpass/passwords/health/'
-      preLoaderRoute: typeof WeldpassPasswordsHealthIndexRouteImport
+    '/weldpass/projects/$projectId/': {
+      id: '/weldpass/projects/$projectId/'
+      path: '/projects/$projectId'
+      fullPath: '/weldpass/projects/$projectId/'
+      preLoaderRoute: typeof WeldpassProjectsProjectIdIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
     }
     '/weldpass/$projectId/sync/': {
@@ -11999,11 +12088,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldflowProjectProjectIdRouteRouteImport
       parentRoute: typeof PreviewWeldflowRouteRoute
     }
-    '/weldpass/passwords/vaults/$vaultId/': {
-      id: '/weldpass/passwords/vaults/$vaultId/'
-      path: '/passwords/vaults/$vaultId'
-      fullPath: '/weldpass/passwords/vaults/$vaultId/'
-      preLoaderRoute: typeof WeldpassPasswordsVaultsVaultIdIndexRouteImport
+    '/weldpass/projects/$projectId/sync/': {
+      id: '/weldpass/projects/$projectId/sync/'
+      path: '/projects/$projectId/sync'
+      fullPath: '/weldpass/projects/$projectId/sync/'
+      preLoaderRoute: typeof WeldpassProjectsProjectIdSyncIndexRouteImport
+      parentRoute: typeof WeldpassRouteRoute
+    }
+    '/weldpass/projects/$projectId/audit/': {
+      id: '/weldpass/projects/$projectId/audit/'
+      path: '/projects/$projectId/audit'
+      fullPath: '/weldpass/projects/$projectId/audit/'
+      preLoaderRoute: typeof WeldpassProjectsProjectIdAuditIndexRouteImport
       parentRoute: typeof WeldpassRouteRoute
     }
     '/weldpanel/groups/$groupType/$groupKey/': {
@@ -14502,25 +14598,36 @@ const WeldpanelRouteRouteWithChildren = WeldpanelRouteRoute._addFileChildren(
 
 interface WeldpassRouteRouteChildren {
   WeldpassIndexRoute: typeof WeldpassIndexRoute
+  WeldpassPasswordsSplatRoute: typeof WeldpassPasswordsSplatRoute
   WeldpassProjectIdIndexRoute: typeof WeldpassProjectIdIndexRoute
+  WeldpassHealthIndexRoute: typeof WeldpassHealthIndexRoute
   WeldpassPasswordsIndexRoute: typeof WeldpassPasswordsIndexRoute
+  WeldpassProjectsIndexRoute: typeof WeldpassProjectsIndexRoute
+  WeldpassVaultsIndexRoute: typeof WeldpassVaultsIndexRoute
   WeldpassProjectIdAuditIndexRoute: typeof WeldpassProjectIdAuditIndexRoute
   WeldpassProjectIdSyncIndexRoute: typeof WeldpassProjectIdSyncIndexRoute
-  WeldpassPasswordsHealthIndexRoute: typeof WeldpassPasswordsHealthIndexRoute
-  WeldpassPasswordsVaultsIndexRoute: typeof WeldpassPasswordsVaultsIndexRoute
-  WeldpassPasswordsVaultsVaultIdIndexRoute: typeof WeldpassPasswordsVaultsVaultIdIndexRoute
+  WeldpassProjectsProjectIdIndexRoute: typeof WeldpassProjectsProjectIdIndexRoute
+  WeldpassVaultsVaultIdIndexRoute: typeof WeldpassVaultsVaultIdIndexRoute
+  WeldpassProjectsProjectIdAuditIndexRoute: typeof WeldpassProjectsProjectIdAuditIndexRoute
+  WeldpassProjectsProjectIdSyncIndexRoute: typeof WeldpassProjectsProjectIdSyncIndexRoute
 }
 
 const WeldpassRouteRouteChildren: WeldpassRouteRouteChildren = {
   WeldpassIndexRoute: WeldpassIndexRoute,
+  WeldpassPasswordsSplatRoute: WeldpassPasswordsSplatRoute,
   WeldpassProjectIdIndexRoute: WeldpassProjectIdIndexRoute,
+  WeldpassHealthIndexRoute: WeldpassHealthIndexRoute,
   WeldpassPasswordsIndexRoute: WeldpassPasswordsIndexRoute,
+  WeldpassProjectsIndexRoute: WeldpassProjectsIndexRoute,
+  WeldpassVaultsIndexRoute: WeldpassVaultsIndexRoute,
   WeldpassProjectIdAuditIndexRoute: WeldpassProjectIdAuditIndexRoute,
   WeldpassProjectIdSyncIndexRoute: WeldpassProjectIdSyncIndexRoute,
-  WeldpassPasswordsHealthIndexRoute: WeldpassPasswordsHealthIndexRoute,
-  WeldpassPasswordsVaultsIndexRoute: WeldpassPasswordsVaultsIndexRoute,
-  WeldpassPasswordsVaultsVaultIdIndexRoute:
-    WeldpassPasswordsVaultsVaultIdIndexRoute,
+  WeldpassProjectsProjectIdIndexRoute: WeldpassProjectsProjectIdIndexRoute,
+  WeldpassVaultsVaultIdIndexRoute: WeldpassVaultsVaultIdIndexRoute,
+  WeldpassProjectsProjectIdAuditIndexRoute:
+    WeldpassProjectsProjectIdAuditIndexRoute,
+  WeldpassProjectsProjectIdSyncIndexRoute:
+    WeldpassProjectsProjectIdSyncIndexRoute,
 }
 
 const WeldpassRouteRouteWithChildren = WeldpassRouteRoute._addFileChildren(

@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import PageComponent from '@/app/weldpass/[projectId]/audit/page';
-import '@/lib/breadcrumbs/types';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
+// Old project URL (see ../index.tsx).
 export const Route = createFileRoute('/weldpass/$projectId/audit/')({
-  staticData: { breadcrumb: { labelKey: 'auditLog' } },
-  component: PageComponent,
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: '/weldpass/projects/$projectId/audit', params, replace: true });
+  },
 });

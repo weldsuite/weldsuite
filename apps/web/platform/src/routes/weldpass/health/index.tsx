@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import PageComponent from '@/app/weldpass/passwords/health/page';
 import '@/lib/breadcrumbs/types';
 
-export const Route = createFileRoute('/weldpass/passwords/health/')({
+export const Route = createFileRoute('/weldpass/health/')({
   staticData: { breadcrumb: { labelKey: 'passwordHealth' } },
   component: PageComponent,
 });
