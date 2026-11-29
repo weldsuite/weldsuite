@@ -28,7 +28,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { useChatContext } from './chat-context';
 import { useWeldChatCallOptional } from '@/contexts/weldchat-call-context';
-import { messagePreviewText, renderMessageContent, type InlineFileRenderer } from '../lib/render-message-content';
+import { messagePreviewText, type InlineFileRenderer } from '../lib/render-message-content';
 import { renderMessageBlocks } from '../lib/render-message-blocks';
 import { MessageApprovals } from './message-approvals';
 import { MessageVisuals } from './message-visuals';
@@ -58,7 +58,7 @@ function mentionsUser(content: string | null | undefined, userId: string | null 
  * (`<@file:id>`, an image pasted mid-sentence), plus the files it doesn't
  * place, for the gallery under the text. Memoised: parsing is not free, so it
  * runs once per content/attachments/member-map change, not on every row render.
- * `markdown` (agent messages) also renders lists, headings and paragraphs.
+ * Lists, headings, quotes, code and paragraphs render as markdown blocks.
  */
 function useMessageBody(
   content: string | null | undefined,
@@ -66,7 +66,6 @@ function useMessageBody(
   membersMap: Map<string, string> | undefined,
   channelId: string,
   messageId: string,
-  markdown = false,
 ): { body: ReactNode; gallery: MessageFile[] } {
   return useMemo(() => {
     const byId = new Map(attachments.map((att) => [att.id, att]));
@@ -82,12 +81,11 @@ function useMessageBody(
       },
     };
     const placed = new Set(content ? fileTokenIds(content) : []);
-    const render = markdown ? renderMessageBlocks : renderMessageContent;
     return {
-      body: content ? render(content, membersMap, files) : null,
+      body: content ? renderMessageBlocks(content, membersMap, files) : null,
       gallery: attachments.filter((att) => !placed.has(att.id)),
     };
-  }, [content, attachments, membersMap, channelId, messageId, markdown]);
+  }, [content, attachments, membersMap, channelId, messageId]);
 }
 
 interface ReadByUser {
@@ -793,8 +791,6 @@ export function MessageItem({
     membersMap,
     resolvedChannelId,
     message.id,
-    // Agents answer in markdown; people type plain text.
-    message.authorType === 'agent',
   );
   const isMentioned = mentionsUser(message.content, userId);
   const handleAuthorClick = () => {

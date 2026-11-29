@@ -65,12 +65,26 @@ describe('MessageItem markdown', () => {
     expect(body.querySelector('p')?.textContent).toBe('Here is the status:');
   });
 
-  it('leaves a person\'s message as typed', () => {
+  it('renders a person\'s message with the same lists and paragraphs', () => {
     render(<MessageItem message={message({ authorType: 'user', authorId: 'user_2', authorName: 'Gert' })} />);
     const body = screen.getByTestId('chat-message-content');
 
-    expect(body.querySelector('ul')).toBeNull();
-    expect(body.textContent).toContain('- ');
+    expect(body.querySelectorAll('ul > li')).toHaveLength(2);
+    expect(body.querySelectorAll('ol > li')).toHaveLength(2);
+    expect(body.textContent).not.toContain('- ');
+    expect(body.querySelector('p')?.textContent).toBe('Here is the status:');
+  });
+
+  it('keeps a person\'s one-paragraph message as typed, line breaks included', () => {
+    render(
+      <MessageItem
+        message={message({ authorType: 'user', authorId: 'user_2', authorName: 'Gert', content: 'see you\nat 5 -ish' })}
+      />,
+    );
+    const body = screen.getByTestId('chat-message-content');
+
+    expect(body.textContent).toBe('see you\nat 5 -ish');
+    expect(body.querySelector('p, ul, ol')).toBeNull();
   });
 
   it('renders a plain agent reply as plain text', () => {
