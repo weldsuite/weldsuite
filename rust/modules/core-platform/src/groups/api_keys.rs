@@ -3,6 +3,8 @@
 //!
 //! Ungated on purpose: any member manages their own credentials, and every
 //! query is scoped by the caller's user id, never by one from the request.
+//! The scopes are stored as given; on `/v1` a key does no more than its
+//! owner's permissions allow at the time (external-api's `owner` module).
 //! Minting a key also writes the master `api_key_registry`, which external-api
 //! authenticates against, and revoking drops that row; both registry writes
 //! are best effort (`services/api-keys.ts`). No entity events: credentials are

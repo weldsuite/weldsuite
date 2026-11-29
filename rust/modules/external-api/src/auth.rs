@@ -35,8 +35,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use weldsuite_auth::AuthContext;
 use weldsuite_db::pg_errors::{MovedDatabaseFailure, classify_moved_database_error};
-use weldsuite_db::{ReadOnlyReason, Tenant, orm};
+use weldsuite_db::{ReadOnlyReason, Tenant, TenantPermissionQueries, orm};
 use weldsuite_kit::ApiError;
+use weldsuite_permissions::{Grants, resolve_effective_permissions};
 use weldsuite_ports::DynCache;
 use weldsuite_schema::master::{
     api_key_registry, plans, user_app_installs, user_app_tokens, user_apps, workspaces,
@@ -44,7 +45,8 @@ use weldsuite_schema::master::{
 use weldsuite_schema::tenant::{api_keys, workspace_api_keys, workspace_members};
 
 use crate::ExternalApiState;
-use crate::session::{ApiSession, KeyType, unauthorized};
+use crate::owner::OwnerRule;
+use crate::session::{ApiSession, KeyType, MemberScopes, internal, unauthorized};
 
 /// The registry and workspace entries' lifetime (`KV_TTL_SECONDS`).
 const KEY_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -411,8 +413,38 @@ async fn validate_api_key(
         install_id: None,
         member: None,
     };
+    if session.key_type == KeyType::Personal {
+        session.member = Some(owner_rule(&tenant, &session).await?);
+    }
     restricted(&mut session, &tenant, tier);
     Ok((session, tenant))
+}
+
+/// A personal key's rule: its scopes capped by what its owner may do now
+/// (see [`crate::owner`]).
+async fn owner_rule(tenant: &Tenant, session: &ApiSession) -> Result<MemberScopes, Refusal> {
+    let owner = session.user_id.as_deref().ok_or(Refusal::Invalid)?;
+    let queries = TenantPermissionQueries::new(tenant.db.clone());
+    let resolved = match resolve_effective_permissions(&queries, owner).await {
+        Ok(resolved) => resolved,
+        Err(error) if classify_moved_database_error(&error).is_some() => {
+            return Err(Refusal::Respond(
+                ApiError::workspace_moving().into_response(),
+            ));
+        }
+        Err(error) => {
+            tracing::error!(%error, "external-api: key owner's permissions not resolved");
+            return Err(Refusal::Respond(internal().into_response()));
+        }
+    };
+    if resolved.role.is_empty() {
+        return Err(Refusal::Invalid);
+    }
+    let grants = Grants {
+        permissions: resolved.permissions,
+        denies: resolved.denies,
+    };
+    Ok(OwnerRule::scopes(session.scopes.clone(), grants))
 }
 
 /// The scopes stored on a key row (`jsonb`), as strings.
