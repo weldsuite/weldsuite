@@ -1,7 +1,8 @@
 //! A file a module keeps for one of its records, over `/api/files`, against
 //! the real tenant schema (built from the journaled migrations by
 //! `scripts/rust-test-db.ts`): Drive lets it be read but not overwritten,
-//! by its uploader neither; the module changes it.
+//! by its uploader neither; the module changes it. Who may see the task may
+//! read it; anyone else gets a 404 (ADR EVT-021).
 //!
 //! Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
 //! Every row here has a `_mf_` id and is removed before and after.
@@ -31,13 +32,18 @@ use weldsuite_permissions::PermissionGate;
 
 const CLEANUP: &str = "
     delete from files where id like '%\\_mf\\_%';
+    delete from tasks where id like '%\\_mf\\_%';
     delete from workspace_members where id like '%\\_mf\\_%';
 ";
 
+/// The member is the task's assignee; the outsider has nothing to do with it.
 const SEED: &str = "
     insert into workspace_members (id, user_id, role, permissions, member_type) values
         ('wm_mf_uploader', 'u_mf_uploader', 'MEMBER', '[]', 'INTERNAL'),
-        ('wm_mf_member', 'u_mf_member', 'MEMBER', '[]', 'INTERNAL');
+        ('wm_mf_member', 'u_mf_member', 'MEMBER', '[]', 'INTERNAL'),
+        ('wm_mf_outsider', 'u_mf_outsider', 'MEMBER', '[]', 'INTERNAL');
+    insert into tasks (id, title, assignee_id) values
+        ('task_mf_private', 'Sign the contract', 'u_mf_member');
     insert into files (id, file_name, mime_type, file_size, storage_path, file_key,
                        uploaded_by_id, entity_type, entity_id) values
         ('file_mf_task', 'contract.pdf', 'application/pdf', 3,
@@ -68,6 +74,12 @@ async fn drive_never_overwrites_a_records_file() {
     }
     let (status, body) = call(&app, "GET", "/api/files/file_mf_task", "u_mf_member").await;
     assert_eq!(status, StatusCode::OK, "{body}");
+    // Not the task's: the file is hidden, as any Drive item they can't see.
+    for method in ["GET", "PUT"] {
+        let path = "/api/files/file_mf_task/content";
+        let (status, body) = call(&app, method, path, "u_mf_outsider").await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method}: {body}");
+    }
 
     sqlx::raw_sql(CLEANUP).execute(&db).await.expect("cleanup");
 }

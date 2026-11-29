@@ -18,6 +18,7 @@ weldsuite-kit = { workspace = true }
 weldsuite-notifications = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-ports = { workspace = true }
+weldsuite-record-access = { workspace = true }
 regex = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }

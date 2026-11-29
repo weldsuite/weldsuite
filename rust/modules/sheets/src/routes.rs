@@ -25,6 +25,8 @@ use weldsuite_kit::validation::{Field, Number, Presence, Text, js_number, js_tri
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
 use weldsuite_ports::collab::{bytes_value, value_bytes};
 use weldsuite_ports::files::{PutOptions, get_stored};
+use weldsuite_record_access::Can;
+use weldsuite_record_access::files::{FileReader, ReadableRecordFiles};
 use weldsuite_schema::tenant::projects;
 
 use crate::records::{
@@ -645,7 +647,23 @@ async fn drive_source(
     let role = match &file {
         Some(file) => {
             let access = load_drive_access_for_user(&caller.db, Some(&caller.user_id)).await?;
-            file_role(&access, &file.file)
+            // A record's file imports only for who may see the record (ADR
+            // EVT-021).
+            let can = Can::Context(&caller.permissions);
+            let reader = FileReader {
+                user_id: Some(&caller.user_id),
+                is_admin: access.caller.is_admin,
+                can: &can,
+            };
+            let open = ReadableRecordFiles::may_open(
+                &caller.db,
+                &reader,
+                file.file.entity_type.as_deref(),
+                file.entity_id.as_deref(),
+                file.file.uploaded_by_id.as_deref(),
+            )
+            .await?;
+            file_role(&access, &file.file).filter(|_| open)
         }
         None => None,
     };

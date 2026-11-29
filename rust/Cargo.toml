@@ -113,6 +113,7 @@ weldsuite-pipeline = { path = "crates/pipeline" }
 weldsuite-ports = { path = "crates/ports" }
 weldsuite-video-rooms = { path = "crates/video-rooms" }
 weldsuite-realtime = { path = "crates/realtime" }
+weldsuite-record-access = { path = "crates/record-access" }
 weldsuite-reach = { path = "modules/reach" }
 weldsuite-reach-domain = { path = "crates/reach-domain" }
 weldsuite-sandbox = { path = "crates/sandbox" }
