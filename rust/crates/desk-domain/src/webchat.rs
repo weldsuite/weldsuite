@@ -711,6 +711,28 @@ pub fn normalize_email(email: &str) -> String {
     js_trim(email).to_lowercase()
 }
 
+/// The visitor a message from `email` (lower-cased) belongs to when it
+/// arrives by email or through the API: one verified for that email, else one
+/// that came in by email from it. A widget visitor's typed email is not proof
+/// of anything, so a widget visitor is only ever matched on a verified email.
+pub async fn visitor_by_email(db: &PgPool, email: &str) -> Result<Option<Value>, DbErr> {
+    let verified = desk_visitors::Entity::find()
+        .filter(desk_visitors::Column::VerifiedEmail.eq(email))
+        .order_by_asc(desk_visitors::Column::CreatedAt)
+        .one(&orm(db))
+        .await?;
+    if let Some(visitor) = verified {
+        return Ok(Some(row(visitor)));
+    }
+    Ok(desk_visitors::Entity::find()
+        .filter(desk_visitors::Column::Email.eq(email))
+        .filter(desk_visitors::Column::WidgetId.is_null())
+        .order_by_asc(desk_visitors::Column::CreatedAt)
+        .one(&orm(db))
+        .await?
+        .map(row))
+}
+
 /// `deskPrincipalOf(visitor)`, for a `desk_visitors` row as
 /// [`DESK_VISITORS`] reads it.
 pub fn principal_of(visitor: &Value) -> Principal {
