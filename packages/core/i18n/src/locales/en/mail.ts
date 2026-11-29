@@ -972,6 +972,13 @@ export const mail = {
       emptyUnsubscribed: 'You have not unsubscribed from anything yet',
       noResults: 'No senders match your search',
       noAccount: 'Connect an email account to manage subscriptions.',
+      columns: {
+        sender: 'Sender',
+        latestSubject: 'Latest subject',
+        emails: 'Emails',
+        lastReceived: 'Last received',
+        action: 'Action',
+      },
     },
 
     sidebar: {

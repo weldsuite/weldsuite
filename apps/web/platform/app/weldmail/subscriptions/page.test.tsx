@@ -1,0 +1,260 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { MailSubscription } from '@weldsuite/app-api-client';
+
+const state = vi.hoisted(() => ({
+  accounts: { data: undefined as { data: Array<{ id: string; email: string; isDefault: boolean }> } | undefined, isLoading: false },
+  subscriptions: { data: undefined as { data: unknown[] } | undefined, isLoading: false },
+  subscriptionsAccountId: undefined as string | undefined,
+  scan: vi.fn(),
+  scanPending: false,
+  unsubscribe: vi.fn(),
+  toast: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
+  open: vi.fn(),
+}));
+
+vi.mock('@/hooks/queries/use-mail-queries', () => ({
+  useMailAccounts: () => state.accounts,
+  useMailSubscriptions: (accountId?: string) => {
+    state.subscriptionsAccountId = accountId;
+    return state.subscriptions;
+  },
+  useScanMailSubscriptions: () => ({ mutateAsync: state.scan, isPending: state.scanPending }),
+  useUnsubscribeMailSubscription: () => ({ mutateAsync: state.unsubscribe, isPending: false, variables: undefined }),
+}));
+
+vi.mock('@/lib/i18n/provider', async () => {
+  const actual = await vi.importActual<typeof import('@weldsuite/i18n/provider')>('@weldsuite/i18n/provider');
+  const { en } = await import('@weldsuite/i18n/locales/en');
+  const { plural } = await import('@weldsuite/i18n/plural');
+  return {
+    ...actual,
+    useI18n: () => ({ t: en, language: 'en', plural: (count: number, forms: Parameters<typeof plural>[1]) => plural(count, forms, 'en') }),
+  };
+});
+
+vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
+vi.mock('sonner', () => ({ toast: state.toast }));
+
+import SubscriptionsPage from './page';
+
+function sub(overrides: Partial<MailSubscription> = {}): MailSubscription {
+  return {
+    id: 'msub_1',
+    accountId: 'macc_1',
+    senderEmail: 'news@shop.example',
+    senderName: 'Shop',
+    senderDomain: 'shop.example',
+    listId: null,
+    unsubscribeUrl: 'https://shop.example/u/1',
+    unsubscribeMailto: null,
+    oneClick: true,
+    messageCount: 3,
+    lastSubject: 'Weekly deals',
+    firstReceivedAt: '2026-11-01T00:00:00.000Z',
+    lastReceivedAt: '2026-11-20T00:00:00.000Z',
+    status: 'active',
+    unsubscribeMethod: null,
+    unsubscribedAt: null,
+    unsubscribedBy: null,
+    createdAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-20T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+const SUBSCRIPTIONS = [
+  sub(),
+  sub({ id: 'msub_2', senderName: null, senderEmail: 'digest@news.example', lastSubject: 'Morning digest', messageCount: 1 }),
+  sub({ id: 'msub_3', senderName: 'Git host', senderEmail: 'noreply@git.example', unsubscribeUrl: null, oneClick: false, lastSubject: 'Your monthly digest' }),
+  sub({
+    id: 'msub_4',
+    senderName: 'Old shop',
+    senderEmail: 'deals@old.example',
+    status: 'unsubscribed',
+    unsubscribedAt: '2026-11-25T00:00:00.000Z',
+  }),
+  sub({
+    id: 'msub_5',
+    senderName: 'Pushy shop',
+    senderEmail: 'promo@pushy.example',
+    status: 'unsubscribed',
+    unsubscribedAt: '2026-11-10T00:00:00.000Z',
+  }),
+];
+
+function withAccounts(...emails: string[]) {
+  state.accounts = {
+    data: { data: emails.map((email, i) => ({ id: `macc_${i + 1}`, email, isDefault: i === 0 })) },
+    isLoading: false,
+  };
+}
+
+function withSubscriptions(rows: MailSubscription[]) {
+  state.subscriptions = { data: { data: rows }, isLoading: false };
+}
+
+const tab = (name: RegExp) => screen.getByRole('tab', { name });
+
+beforeEach(() => {
+  withAccounts('me@example.com');
+  withSubscriptions(SUBSCRIPTIONS);
+  state.subscriptionsAccountId = undefined;
+  state.scanPending = false;
+  state.scan.mockReset();
+  state.unsubscribe.mockReset();
+  state.toast.success.mockReset();
+  state.toast.info.mockReset();
+  state.toast.error.mockReset();
+  state.open.mockReset();
+  vi.stubGlobal('open', state.open);
+});
+
+describe('SubscriptionsPage', () => {
+  it('shows a loader while the mailboxes load', () => {
+    state.accounts = { data: undefined, isLoading: true };
+    render(<SubscriptionsPage />);
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Subscriptions' })).not.toBeInTheDocument();
+  });
+
+  it('asks to connect a mailbox when there is none', () => {
+    state.accounts = { data: { data: [] }, isLoading: false };
+    render(<SubscriptionsPage />);
+    expect(screen.getByRole('heading', { name: 'Subscriptions' })).toBeInTheDocument();
+    expect(screen.getByText('Connect an email account to manage subscriptions.')).toBeInTheDocument();
+  });
+
+  it('lists the subscribed senders of the default mailbox, with counts on the tabs', () => {
+    render(<SubscriptionsPage />);
+
+    expect(state.subscriptionsAccountId).toBe('macc_1');
+    expect(tab(/^Subscribed/)).toHaveTextContent('3');
+    expect(tab(/^Unsubscribed/)).toHaveTextContent('2');
+
+    expect(screen.getByText('Shop')).toBeInTheDocument();
+    expect(screen.getByText('Weekly deals')).toBeInTheDocument();
+    // A sender without a name shows its address as the name.
+    expect(screen.getByText('digest@news.example')).toBeInTheDocument();
+    expect(screen.getByText('1 email · Last email', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('No unsubscribe option')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Unsubscribe' })).toHaveLength(2);
+    expect(screen.queryByText('Old shop')).not.toBeInTheDocument();
+    // One mailbox: no mailbox picker.
+    expect(screen.queryByRole('combobox', { name: 'Mailbox' })).not.toBeInTheDocument();
+  });
+
+  it('offers a mailbox picker when there are several mailboxes', () => {
+    withAccounts('me@example.com', 'team@example.com');
+    render(<SubscriptionsPage />);
+    expect(screen.getByRole('combobox', { name: 'Mailbox' })).toHaveTextContent('me@example.com');
+  });
+
+  it('searches senders by name, address and subject', () => {
+    render(<SubscriptionsPage />);
+    const search = screen.getByRole('textbox', { name: 'Search senders' });
+
+    fireEvent.change(search, { target: { value: 'MORNING' } });
+    expect(screen.getByText('digest@news.example')).toBeInTheDocument();
+    expect(screen.queryByText('Shop')).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'git.example' } });
+    expect(screen.getByText('Git host')).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'nothing like this' } });
+    expect(screen.getByText('No senders match your search')).toBeInTheDocument();
+    // A search with no results offers no scan: only the header's button is there.
+    expect(screen.getAllByRole('button', { name: 'Scan mailbox' })).toHaveLength(1);
+  });
+
+  it('marks senders that kept sending after an unsubscribe', () => {
+    render(<SubscriptionsPage />);
+    fireEvent.click(tab(/^Unsubscribed/));
+
+    expect(screen.getByText('Old shop')).toBeInTheDocument();
+    expect(screen.getByText('Pushy shop')).toBeInTheDocument();
+    expect(screen.getByText('Still sending')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument();
+  });
+
+  it('says so when nothing has been unsubscribed yet', () => {
+    withSubscriptions([sub()]);
+    render(<SubscriptionsPage />);
+    fireEvent.click(tab(/^Unsubscribed/));
+    expect(screen.getByText('You have not unsubscribed from anything yet')).toBeInTheDocument();
+  });
+
+  it('shows no list while the subscriptions load', () => {
+    state.subscriptions = { data: undefined, isLoading: true };
+    render(<SubscriptionsPage />);
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText('No subscriptions found')).not.toBeInTheDocument();
+  });
+
+  it('scans the mailbox from the empty state and reports what it found', async () => {
+    withSubscriptions([]);
+    state.scan.mockResolvedValue({ data: { scanned: 120, subscriptions: 4 } });
+    render(<SubscriptionsPage />);
+
+    expect(screen.getByText('No subscriptions found')).toBeInTheDocument();
+    const scanButtons = screen.getAllByRole('button', { name: 'Scan mailbox' });
+    expect(scanButtons).toHaveLength(2);
+    fireEvent.click(scanButtons[1]);
+
+    await waitFor(() => expect(state.scan).toHaveBeenCalledWith('macc_1'));
+    await waitFor(() => expect(state.toast.success).toHaveBeenCalledWith('Found 4 subscriptions in 120 emails'));
+  });
+
+  it('reports a failed scan', async () => {
+    state.scan.mockRejectedValue(new Error('boom'));
+    render(<SubscriptionsPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Scan mailbox' }));
+    await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith('Could not scan this mailbox'));
+  });
+
+  it('does not start a second scan while one runs', () => {
+    state.scanPending = true;
+    render(<SubscriptionsPage />);
+    expect(screen.getByRole('button', { name: 'Scanning…' })).toBeDisabled();
+  });
+
+  it('confirms, then unsubscribes from a sender', async () => {
+    state.unsubscribe.mockResolvedValue({
+      data: { subscription: sub({ status: 'unsubscribed' }), method: 'one_click', url: null },
+    });
+    render(<SubscriptionsPage />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Unsubscribe' })[0]);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Unsubscribe from Shop?')).toBeInTheDocument();
+    expect(state.unsubscribe).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Unsubscribe' }));
+    await waitFor(() => expect(state.unsubscribe).toHaveBeenCalledWith('msub_1'));
+    await waitFor(() => expect(state.toast.success).toHaveBeenCalledWith('Unsubscribed from Shop'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens the page of a link-only sender and reports a failure', async () => {
+    withSubscriptions([sub({ oneClick: false })]);
+    state.unsubscribe.mockRejectedValue(new Error('boom'));
+    render(<SubscriptionsPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unsubscribe' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Unsubscribe' }));
+
+    expect(state.open).toHaveBeenCalledWith('https://shop.example/u/1', '_blank', 'noopener,noreferrer');
+    await waitFor(() => expect(state.toast.error).toHaveBeenCalledWith('Could not unsubscribe from Shop'));
+  });
+
+  it('closes the confirmation on cancel without unsubscribing', async () => {
+    render(<SubscriptionsPage />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Unsubscribe' })[0]);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(state.unsubscribe).not.toHaveBeenCalled();
+  });
+});
