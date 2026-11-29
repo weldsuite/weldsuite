@@ -8928,6 +8928,7 @@ dependencies = [
  "weldsuite-mail-domain",
  "weldsuite-notifications",
  "weldsuite-outside-eu",
+ "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-ports",
  "weldsuite-record-access",

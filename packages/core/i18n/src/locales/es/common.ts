@@ -568,7 +568,7 @@ export const common = {
       },
     },
     agents: {
-      pageTitle: 'Agentes de IA',
+      pageTitle: 'WeldAgent',
       templates: {
         sectionLabel: 'Plantilla',
         blank: {

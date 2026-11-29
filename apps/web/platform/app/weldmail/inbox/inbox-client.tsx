@@ -3564,37 +3564,37 @@ export function InboxClient({
               {/* CRM */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'CRM', icon: Users });
+                  setSelectedApp({ name: 'WeldCRM', icon: Users });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Users className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">CRM</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldCRM</span>
               </Button>
               
               {/* Chat */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Chat', icon: MessageSquare });
+                  setSelectedApp({ name: 'WeldChat', icon: MessageSquare });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <MessageSquare className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Chat</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldChat</span>
               </Button>
               
               {/* Host */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Host', icon: Server });
+                  setSelectedApp({ name: 'WeldHost', icon: Server });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Server className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Host</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldHost</span>
               </Button>
               
               {/* Campaign */}
@@ -3612,61 +3612,61 @@ export function InboxClient({
               {/* Desk */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Desk', icon: Headphones });
+                  setSelectedApp({ name: 'WeldDesk', icon: Headphones });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Headphones className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Desk</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldDesk</span>
               </Button>
               
               {/* WMS */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'WMS', icon: Warehouse });
+                  setSelectedApp({ name: 'WeldStash', icon: Warehouse });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Warehouse className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WMS</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldStash</span>
               </Button>
               
               {/* Books */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Books', icon: BookOpen });
+                  setSelectedApp({ name: 'WeldBooks', icon: BookOpen });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <BookOpen className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Books</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldBooks</span>
               </Button>
               
               {/* Task */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Task', icon: CheckSquare });
+                  setSelectedApp({ name: 'WeldConnect', icon: CheckSquare });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <CheckSquare className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Task</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldConnect</span>
               </Button>
               
               {/* Mail */}
               <Button variant="ghost" 
                 onClick={() => {
-                  setSelectedApp({ name: 'Mail', icon: Mail });
+                  setSelectedApp({ name: 'WeldMail', icon: Mail });
                   setShowAppDetailModal(true);
                 }}
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Mail className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Mail</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldMail</span>
               </Button>
             </div>
             

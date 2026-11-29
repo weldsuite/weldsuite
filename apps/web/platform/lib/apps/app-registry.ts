@@ -31,13 +31,12 @@ import {
   ClipboardList,
   type LucideIcon,
 } from 'lucide-react';
+import { getPermissionApp, normalizeAppCode } from '@weldsuite/permissions';
 import type { AppLogo } from '@/components/app-sidebar-layout';
 
 export interface AppAssets {
   /** Lucide icon used as fallback when no image logo exists */
   lucideIcon: LucideIcon;
-  /** Short user-friendly label (e.g. "Email" instead of "WeldMail") */
-  shortName?: string;
   /** SVG icon path (small, square icon used in onboarding preview etc.) */
   icon?: string;
   /** Image logos for light/dark themes (used in sidebars, app store, etc.) */
@@ -62,7 +61,6 @@ function makeLogo(appCode: string, opts?: { iconClassName?: string }): AppLogo {
 // mark needs a new URL or browsers keep the old three-door warehouse.
 const WELDSTASH_ASSETS: AppAssets = {
   lucideIcon: Warehouse,
-  shortName: 'Warehouse',
   icon: '/assets/images/weldstash/icon.svg?v=2',
   logo: {
     iconLight: '/assets/images/weldstash/logo-light.svg?v=2',
@@ -90,19 +88,16 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   welddesk: {
     lucideIcon: Headphones,
-    shortName: 'Customer Support',
     icon: '/assets/images/welddesk/icon.svg',
     logo: makeLogo('welddesk'),
   },
   weldmail: {
     lucideIcon: Mail,
-    shortName: 'Email',
     icon: '/assets/images/weldmail/icon.svg',
     logo: makeLogo('weldmail', { iconClassName: 'h-[22px] w-[22px] shrink-0 object-contain' }),
   },
   weldflow: {
     lucideIcon: FolderKanban,
-    shortName: 'Project Management',
     icon: '/assets/images/weldflow/icon-projects.svg',
     logo: makeLogo('weldflow'),
     sidebarIconClass: 'h-7 w-7',
@@ -113,7 +108,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old one.
   weldconnect: {
     lucideIcon: Zap,
-    shortName: 'Automations',
     icon: '/assets/images/weldconnect/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldconnect/logo-light.svg?v=2',
@@ -123,7 +117,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   weldhost: {
     lucideIcon: Globe,
-    shortName: 'Hosting',
     icon: '/assets/images/weldhost/icon.svg',
     logo: makeLogo('weldhost', { iconClassName: 'h-[22px] w-[22px] shrink-0 object-contain' }),
     sidebarIconClass: 'h-[27px] w-[27px]',
@@ -135,7 +128,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old key.
   weldpass: {
     lucideIcon: Asterisk,
-    shortName: 'Secrets',
     icon: '/assets/images/weldpass/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldpass/logo-light.svg?v=2',
@@ -149,7 +141,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old grid of cells.
   weldsheets: {
     lucideIcon: Table2,
-    shortName: 'Sheets',
     icon: '/assets/images/weldsheets/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldsheets/logo-light.svg?v=2',
@@ -162,7 +153,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old, smaller one.
   weldsign: {
     lucideIcon: Signature,
-    shortName: 'Signatures',
     icon: '/assets/images/weldsign/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldsign/logo-light.svg?v=2',
@@ -176,7 +166,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old one.
   weldpanel: {
     lucideIcon: ChartSpline,
-    shortName: 'Analytics',
     icon: '/assets/images/weldpanel/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldpanel/logo-light.svg?v=2',
@@ -188,7 +177,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // checked answer rows cut out. `?v=2` as for WeldPanel.
   weldforms: {
     lucideIcon: ClipboardList,
-    shortName: 'Forms',
     icon: '/assets/images/weldforms/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldforms/logo-light.svg?v=2',
@@ -200,7 +188,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // branch cut out. `?v=2` as for WeldPanel.
   weldmerge: {
     lucideIcon: GitPullRequest,
-    shortName: 'Code',
     icon: '/assets/images/weldmerge/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldmerge/logo-light.svg?v=2',
@@ -215,7 +202,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old outlined page.
   welddocs: {
     lucideIcon: SquareMenu,
-    shortName: 'Docs',
     icon: '/assets/images/welddocs/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/welddocs/logo-light.svg?v=2',
@@ -227,7 +213,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // with a freehand scribble cut out. `?v=2` as for WeldPanel.
   weldboard: {
     lucideIcon: StickyNote,
-    shortName: 'Boards',
     icon: '/assets/images/weldboard/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldboard/logo-light.svg?v=2',
@@ -240,7 +225,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // installed until WeldSuite staff approve the workspace.
   weldreach: {
     lucideIcon: Send,
-    shortName: 'Outreach',
     icon: '/assets/images/weldreach/icon.svg',
     logo: {
       iconLight: '/assets/images/weldreach/logo-light.svg',
@@ -254,7 +238,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the old three-person one.
   weldhr: {
     lucideIcon: UsersRound,
-    shortName: 'People',
     icon: '/assets/images/weldhr/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldhr/logo-light.svg?v=2',
@@ -264,14 +247,12 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   weldchat: {
     lucideIcon: MessageCircle,
-    shortName: 'Chat',
     icon: '/assets/images/weldchat/icon.svg',
     logo: makeLogo('weldchat'),
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
   weldcalendar: {
     lucideIcon: CalendarDays,
-    shortName: 'Calendar',
     icon: '/assets/images/weldcalendar/icon.svg',
     logo: {
       iconLight: '/assets/images/weldcalendar/logo-light.svg',
@@ -283,14 +264,12 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   welddrive: {
     lucideIcon: HardDrive,
-    shortName: 'Drive',
     icon: '/assets/images/welddrive/icon.svg',
     logo: makeLogo('welddrive'),
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
   weldmeet: {
     lucideIcon: Video,
-    shortName: 'Meetings',
     icon: '/assets/images/weldmeet/icon.svg',
     logo: {
       ...makeLogo('weldmeet', { iconClassName: 'h-auto w-6 shrink-0' }),
@@ -301,7 +280,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   weldcall: {
     lucideIcon: Phone,
-    shortName: 'Calls',
     icon: '/assets/images/weldcall/icon.svg',
     logo: {
       iconLight: '/assets/images/weldcall/icon.svg',
@@ -312,7 +290,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   welddata: {
     lucideIcon: Database,
-    shortName: 'Lead Database',
     icon: '/assets/images/welddata/icon.svg',
     logo: {
       iconLight: '/assets/images/welddata/logo-light.svg',
@@ -326,7 +303,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // redrawn mark needs a new URL or browsers keep the previous one.
   weldbooks: {
     lucideIcon: BookText,
-    shortName: 'Accounting',
     icon: '/assets/images/weldbooks/icon.svg?v=6',
     logo: {
       iconLight: '/assets/images/weldbooks/logo-light.svg?v=6',
@@ -340,7 +316,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark lived at these paths and browsers would keep it.
   weldcommerce: {
     lucideIcon: ShoppingBag,
-    shortName: 'Commerce',
     icon: '/assets/images/weldcommerce/icon.svg?v=2',
     logo: {
       iconLight: '/assets/images/weldcommerce/logo-light.svg?v=2',
@@ -350,7 +325,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   weldads: {
     lucideIcon: Megaphone,
-    shortName: 'Ads',
   },
   // WeldKnow (workspace wiki / knowledge base). Icon-only logo like WeldSheets:
   // a filled square with three book spines cut out, the last one leaning —
@@ -359,7 +333,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   // mark needs a new URL or browsers keep the previous one.
   weldknow: {
     lucideIcon: SquareChartGantt,
-    shortName: 'Knowledge',
     icon: '/assets/images/weldknow/icon.svg?v=3',
     logo: {
       iconLight: '/assets/images/weldknow/logo-light.svg?v=3',
@@ -398,7 +371,6 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
   },
   social: {
     lucideIcon: Share2,
-    shortName: 'Social',
     icon: '/assets/images/social/icon.svg',
     logo: {
       iconLight: '/assets/images/social/logo-light.svg',
@@ -482,9 +454,16 @@ export function getAppSidebarIconClass(code: string): string | undefined {
   return lookupAssets(code)?.sidebarIconClass;
 }
 
-/** Get the short user-friendly name, or fall back to the provided default. */
-export function getAppShortName(code: string, fallback: string): string {
-  return lookupAssets(code)?.shortName ?? fallback;
+/**
+ * The app's product name (WeldCRM, WeldDesk, WeldMail, …) for a code or a
+ * legacy alias, else `fallback`. Apps are always shown by their own name, never
+ * by a description of what they do ("Email", "Customer Support"). The name
+ * comes from `PERMISSION_APPS`, so a catalog row that still carries an old
+ * name (`CRM`, `Helpdesk`) shows the current one too.
+ */
+export function getAppName(code: string, fallback: string): string {
+  const canonical = normalizeAppCode(code);
+  return (canonical && getPermissionApp(canonical)?.label) || fallback;
 }
 
 /** Check if an app should be hidden from the onboarding flow. */

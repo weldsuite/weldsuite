@@ -44,6 +44,11 @@ describe('parseSessionDevice', () => {
     });
   });
 
+  it('spells the Weld mobile apps as the apps themselves do', () => {
+    expect(parseSessionDevice({ browserName: 'weldcrm', isMobile: true })).toEqual({ kind: 'weld-app', appName: 'WeldCRM' });
+    expect(parseSessionDevice({ browserName: 'WeldHr', isMobile: true })).toEqual({ kind: 'weld-app', appName: 'WeldHR' });
+  });
+
   it('detects OkHttp as the Android app', () => {
     expect(
       parseSessionDevice({ browserName: 'OkHttp', browserVersion: '5.0', deviceType: 'Mobile', isMobile: true }),

@@ -22,6 +22,7 @@ weldsuite-notifications = { workspace = true }
 weldsuite-know-domain = { workspace = true }
 weldsuite-outside-eu = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
+weldsuite-permissions = { workspace = true }
 weldsuite-pipeline = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-record-access = { workspace = true }

@@ -1,5 +1,5 @@
 export const social = {
-    title: 'Social',
+    title: 'WeldSocial',
     description: 'Gestiona tu presencia en redes sociales en todas las plataformas',
 
     dashboard: {

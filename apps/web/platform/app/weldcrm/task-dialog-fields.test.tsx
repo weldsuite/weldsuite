@@ -7,8 +7,9 @@ import type { Task } from '@/hooks/use-crm-tasks';
 import { TaskDialog } from './task-dialog';
 
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
+const { uploadFile } = vi.hoisted(() => ({ uploadFile: vi.fn() }));
 vi.mock('@/hooks/use-file-upload', () => ({
-  useFileUpload: () => ({ uploadFile: vi.fn(), isUploading: false, progress: 0, currentFileName: '' }),
+  useFileUpload: () => ({ uploadFile, isUploading: false, progress: 0, currentFileName: '' }),
 }));
 
 vi.mock('@/hooks/queries/use-github-queries', () => ({
@@ -236,6 +237,69 @@ describe('TaskDialog editing', () => {
 
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('TaskDialog showing a stored description', () => {
+  /** Opens a task with `description` and returns the field once the dialog has filled it. */
+  async function shown(description: string, filled: string) {
+    const task = { id: 'task_4', title: 'Synced issue', description, status: 'todo', priority: null, labels: [] } as unknown as Task;
+    renderDialog({ editingTask: task, hideRecord: false });
+    const field = screen.getByRole('textbox', { name: 'Add description...' });
+    // The dialog fills the field once it has opened.
+    await waitFor(() => expect(field.textContent).toContain(filled));
+    return field;
+  }
+
+  it('keeps the formatting of an HTML description and drops handlers and script URLs', async () => {
+    const field = await shown(
+      '<p>Hello <b>world</b></p><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">run</a>',
+      'Hello world',
+    );
+    expect(field.textContent).not.toContain('<p>');
+    expect(field.querySelector('b')?.textContent).toBe('world');
+    expect(field.querySelector('[onerror]')).toBeNull();
+    expect(field.querySelector('img')?.getAttribute('src')).toBe('x');
+    expect(field.querySelector('a')?.hasAttribute('href')).toBe(false);
+  });
+
+  it('puts an uploaded file in the description with its name as text', async () => {
+    const user = userEvent.setup();
+    const imageName = 'shot"><img src=y onerror="alert(1)">.png';
+    const fileName = 'notes<b>.txt';
+    uploadFile
+      .mockResolvedValueOnce({ url: 'https://files.example.com/a.png?x=1&y=2', fileName: imageName, mimeType: 'image/png' })
+      .mockResolvedValueOnce({ url: 'https://files.example.com/b.txt', fileName, mimeType: 'text/plain' });
+    renderDialog();
+
+    await user.click(screen.getByRole('button', { name: /^Attachments/ }));
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['x'], imageName, { type: 'image/png' }), new File(['y'], fileName, { type: 'text/plain' })] },
+    });
+
+    const field = screen.getByRole('textbox', { name: 'Add description...' });
+    await waitFor(() => expect(field.querySelector('a')?.textContent).toBe(fileName));
+    expect(field.querySelector('[onerror]')).toBeNull();
+    expect(field.querySelectorAll('img')).toHaveLength(1);
+    const image = field.querySelector('img');
+    expect(image?.getAttribute('alt')).toBe(imageName);
+    expect(image?.getAttribute('src')).toBe('https://files.example.com/a.png?x=1&y=2');
+    expect(field.querySelector('a')?.getAttribute('href')).toBe('https://files.example.com/b.txt');
+  });
+
+  it('shows plain text as written and keeps only safe markdown links and images', async () => {
+    const field = await shown(
+      '1 < 2 & see [docs](https://example.com/a?b=1&c=2) [run](javascript:alert(1)) ![shot](x" onerror="alert(1))',
+      '1 < 2 & see',
+    );
+    expect(field.querySelector('[onerror]')).toBeNull();
+    const links = Array.from(field.querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.com/a?b=1&c=2', null]);
+    const image = field.querySelector('img');
+    // The quote stays inside the attribute: nothing breaks out of it.
+    expect(image?.getAttribute('src')).toBe('x" onerror="alert(1');
+    expect(image?.getAttributeNames().sort()).toEqual(['alt', 'src']);
   });
 });
 

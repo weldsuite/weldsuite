@@ -1,5 +1,5 @@
 export const projects = {
-    title: 'Proyectos',
+    title: 'WeldFlow',
     description: 'Gestiona proyectos, tareas y cronogramas',
 
     dashboard: {
@@ -1137,7 +1137,7 @@ export const projects = {
 
     members: {
       title: 'Miembros',
-      projects: 'Proyectos',
+      projects: 'WeldFlow',
       searchMembers: 'Buscar miembros...',
       addMember: 'Añadir Miembro',
       columnMember: 'Miembro',
@@ -1251,7 +1251,7 @@ export const projects = {
       importLabel: 'Importar',
       importDesc: 'Importa tareas en masa a este proyecto desde un archivo CSV o Excel.',
       // Breadcrumbs
-      projects: 'Proyectos',
+      projects: 'WeldFlow',
 
       // general-section.tsx
       failedToLoadProject: 'No se pudo cargar el proyecto',
@@ -1426,7 +1426,7 @@ export const projects = {
     },
 
     workload: {
-      projects: 'Proyectos',
+      projects: 'WeldFlow',
       title: 'Carga de trabajo',
       teamWorkload: 'Carga de Trabajo del Equipo',
       capacity: 'Capacidad',
@@ -1436,7 +1436,7 @@ export const projects = {
     },
 
     tasks: {
-      projects: 'Proyectos',
+      projects: 'WeldFlow',
       title: 'Tareas',
       task: 'Tarea',
       newTask: 'Nueva Tarea',
@@ -1573,7 +1573,7 @@ export const projects = {
 
     allProjects: {
       // all-projects-client.tsx — breadcrumbs
-      breadcrumbProjects: 'Proyectos',
+      breadcrumbProjects: 'WeldFlow',
       breadcrumbAllProjects: 'Todos los Proyectos',
       // status options
       statusOnTrack: 'En Camino',
@@ -1639,7 +1639,7 @@ export const projects = {
     },
 
     messages: {
-      projects: 'Proyectos',
+      projects: 'WeldFlow',
       title: 'Mensajes',
       newMessage: 'Nuevo Mensaje',
       sendMessage: 'Enviar Mensaje',

@@ -1,5 +1,5 @@
 export const social = {
-  "title": "[TRANSLATE] Social",
+  "title": "WeldSocial",
   "description": "[TRANSLATE] Manage your social media presence across all platforms",
   "dashboard": {
     "title": "[TRANSLATE] Dashboard",

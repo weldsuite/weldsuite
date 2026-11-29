@@ -4,6 +4,6 @@ import '@/lib/breadcrumbs/types';
 
 // Unauthenticated mirror of /weldcrm for support videos (see PreviewModeProvider).
 export const Route = createFileRoute('/preview/weldcrm')({
-  staticData: { breadcrumb: { label: 'CRM' } },
+  staticData: { breadcrumb: { label: 'WeldCRM' } },
   component: () => <PreviewWeldCrmShell><Outlet /></PreviewWeldCrmShell>,
 });

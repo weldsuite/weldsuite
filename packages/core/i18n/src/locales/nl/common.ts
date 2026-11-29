@@ -1242,7 +1242,7 @@ export const common = {
       },
     },
     agents: {
-      pageTitle: 'AI-agenten',
+      pageTitle: 'WeldAgent',
       sidebar: {
         groupGeneral: 'Algemeen',
         groupAgents: 'Agenten',

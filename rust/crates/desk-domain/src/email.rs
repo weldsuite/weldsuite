@@ -7,13 +7,13 @@ use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm, utc_minutes_ago};
-use weldsuite_schema::tenant::{desk_conversations, desk_messages, desk_visitors};
+use weldsuite_schema::tenant::{desk_conversations, desk_messages};
 
 use crate::row;
 
 use crate::webchat::{
     Append, AppendError, ChannelConversation, NewConversation, VisitorInput, append,
-    create_on_channel, preview_of, upsert_visitor,
+    create_on_channel, preview_of, upsert_visitor, visitor_by_email,
 };
 
 /// `normalizeRfcMessageId(id)`: angle brackets (one each side) and the
@@ -205,11 +205,7 @@ pub async fn ingest_desk_email(
     )
     .await?;
 
-    let visitor: Option<Value> = desk_visitors::Entity::find()
-        .filter(desk_visitors::Column::Email.eq(from_email.as_str()))
-        .one(&orm(db))
-        .await?
-        .map(row);
+    let visitor = visitor_by_email(db, &from_email).await?;
     let visitor_id = visitor
         .as_ref()
         .and_then(|v| v["id"].as_str())

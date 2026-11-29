@@ -11,7 +11,7 @@ import type { AppDefinition } from "@/lib/apps/catalog";
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from "@/lib/constants/legal";
 import {
   getAppIcon,
-  getAppShortName,
+  getAppName,
   isHiddenFromOnboarding,
   resolveAppCode,
 } from "@/lib/apps/app-registry";
@@ -310,7 +310,7 @@ export function OnboardingSetup({
                         }
                       >
                         {icon && <img src={icon} alt="" className="size-4" />}
-                        {getAppShortName(app.code, app.name)}
+                        {getAppName(app.code, app.name)}
                         {selected && (
                           <Check aria-hidden="true" className="size-3" />
                         )}

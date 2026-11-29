@@ -59,6 +59,7 @@ import { RecordKindBadge } from '@/components/objects/_shared/record-kind-badge'
 import { DURATION_PRESETS, formatMinutes } from '@/components/tasks/task-duration';
 import { InlineLabelCreator } from '@/components/tasks/inline-label-creator';
 import { runEditorCommand } from '@weldsuite/ui/lib/editor-commands';
+import { escapeHtml, sanitizeDescriptionHtml } from '@/components/task-detail/description-html';
 
 const statusConfig = {
   'backlog': { label: 'Backlog', color: 'bg-gray-100 text-gray-800 dark:bg-background/30 dark:text-muted-foreground', btnColor: 'bg-gray-100 text-gray-800 border-gray-200 hover:bg-gray-200 dark:bg-secondary dark:text-muted-foreground dark:border-border' },
@@ -217,15 +218,24 @@ interface TaskDialogProps {
   allowCreateMore?: boolean;
 }
 
-/** Convert markdown image/link syntax to HTML for contentEditable display */
+/**
+ * Convert a stored description to HTML for contentEditable display. A description is also written
+ * by the API, the MCP server, synced GitHub issues and the task detail panel (which saves HTML),
+ * so it never reaches the field as written: HTML keeps its formatting through the description
+ * allowlist (no handlers, no `javascript:` URLs), as `descriptionToHtml` does, and plain or
+ * markdown text is escaped before its image/link syntax becomes tags. The field's own classes
+ * style the images and links.
+ */
 function markdownToHtml(md: string): string {
-  return md
+  if (/<[a-z][^>]*>/i.test(md)) return sanitizeDescriptionHtml(md);
+  const html = escapeHtml(md)
     // Images: ![alt](url) → <img>
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;max-height:200px;border-radius:6px;margin:4px 0;display:block;" />')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" />')
     // Links: [text](url) → <a>
-    .replace(/\[([^[\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">$1</a>')
+    .replace(/\[([^[\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
     // Newlines to <br>
     .replace(/\n/g, '<br>');
+  return sanitizeDescriptionHtml(html);
 }
 
 /** Convert HTML from contentEditable back to markdown */
@@ -1425,10 +1435,12 @@ export function TaskDialog({
       const result = await uploadFile(file);
       if (result) {
         const isImage = result.mimeType.startsWith('image/');
+        const url = escapeHtml(result.url);
+        const fileName = escapeHtml(result.fileName);
         if (isImage) {
-          insertHtmlAtCursor(`<img src="${result.url}" alt="${result.fileName}" style="max-width:100%;max-height:200px;border-radius:6px;margin:4px 0;display:block;" />`);
+          insertHtmlAtCursor(`<img src="${url}" alt="${fileName}" />`);
         } else {
-          insertHtmlAtCursor(`<a href="${result.url}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">${result.fileName}</a>`);
+          insertHtmlAtCursor(`<a href="${url}" target="_blank" rel="noopener noreferrer">${fileName}</a>`);
         }
       }
     }

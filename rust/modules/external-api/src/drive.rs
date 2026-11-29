@@ -29,7 +29,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_core_domain::drive_access::{
     DriveAccessIndex, DriveFile, DriveRole, can_edit, container_role, file_role, folder_role,
-    load_drive_access_for_user, visible_files, visible_folder_ids,
+    is_module_file, load_drive_access_for_user, visible_files, visible_folder_ids,
 };
 use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
@@ -94,6 +94,8 @@ pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiStat
 
 const VIEW_ONLY: &str = "You can view this item but not change it";
 const RECORD_ATTACH: &str = "A file can only be attached to a record you can open";
+const MODULE_FILE: &str =
+    "This file belongs to a record in another module, which decides who can open it";
 
 /// A bucket, when the deployment (or the test) has it.
 type Store = Option<Arc<dyn DynFileStore>>;
@@ -254,6 +256,16 @@ async fn open_file(
         Some(role) if edit && !can_edit(Some(role)) => Err(forbidden(VIEW_ONLY).into()),
         Some(_) => Ok((file.row, index)),
     }
+}
+
+/// A file a module keeps for one of its records is changed or removed
+/// through that module, never over Drive (as the platform's Drive routes
+/// answer).
+fn refuse_module_file(row: &Value) -> Result<(), Fail> {
+    if is_module_file(row["entityType"].as_str()) {
+        return Err(bad_request(MODULE_FILE).into());
+    }
+    Ok(())
 }
 
 /// The files list: the live files the caller may see (`visibility`), then
@@ -503,6 +515,7 @@ async fn update_file(
 ) -> Answer {
     let parsed = zod::json(&UPDATE_FILE, &headers, &body)?;
     let (row, index) = open_file(&caller, &id, true).await?;
+    refuse_module_file(&row)?;
     if let Some(folder) = parsed.body.get("folderId")
         && folder != &row["folderId"]
     {
@@ -528,7 +541,8 @@ async fn update_file(
 }
 
 async fn delete_file(State(state): S, caller: Caller, Path(id): Path<String>) -> Answer {
-    open_file(&caller, &id, true).await?;
+    let (row, _) = open_file(&caller, &id, true).await?;
+    refuse_module_file(&row)?;
     let row = soft_delete(&caller.db, &FILES, &id)
         .await?
         .ok_or_else(|| not_found("File", &id))?;

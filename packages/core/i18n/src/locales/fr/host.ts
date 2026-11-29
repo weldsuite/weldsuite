@@ -1,5 +1,5 @@
 export const host = {
-  "title": "[TRANSLATE] Domain & Hosting",
+  "title": "WeldHost",
   "description": "[TRANSLATE] Manage domains, SSL certificates, and hosting",
   "dashboard": {
     "title": "[TRANSLATE] Dashboard",
@@ -102,7 +102,7 @@ export const host = {
     "settingsSaved": "[TRANSLATE] Settings saved successfully"
   },
   "externalDomain": {
-    "breadcrumbHost": "Hébergement",
+    "breadcrumbHost": "WeldHost",
     "breadcrumbDomains": "Domaines",
     "breadcrumbAdd": "Ajouter un domaine externe",
     "addButton": "Ajouter un domaine externe",

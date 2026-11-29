@@ -11,7 +11,7 @@ export const navigation = {
   "shopify": "[TRANSLATE] Shopify",
   "social": "[TRANSLATE] Social",
   "appStore": "[TRANSLATE] App Store",
-  "aiAgents": "[TRANSLATE] AI Agents",
+  "aiAgents": "WeldAgent",
   "unreadBadge": "{count} non lu(s)",
   "dashboard": "[TRANSLATE] Dashboard",
   "bookkeeping": "[TRANSLATE] Bookkeeping",

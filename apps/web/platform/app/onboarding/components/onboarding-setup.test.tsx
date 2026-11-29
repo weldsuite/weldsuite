@@ -87,6 +87,26 @@ describe("quick workspace setup", () => {
     expect(mail).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("labels every app with its product name, not a description of it", async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingSetup
+        {...props}
+        availableApps={[
+          { ...props.availableApps[0], code: "crm", name: "CRM" },
+          { ...props.availableApps[0], code: "helpdesk", name: "Helpdesk" },
+          { ...props.availableApps[0], code: "weldmail", name: "WeldMail" },
+          { ...props.availableApps[0], code: "weldflow", name: "WeldFlow" },
+          { ...props.availableApps[0], code: "social", name: "Social" },
+        ]}
+      />,
+    );
+    await user.click(screen.getByText("Choose apps"));
+    expect(
+      screen.getAllByTestId("onboarding-app-btn").map((app) => app.textContent),
+    ).toEqual(["WeldCRM", "WeldDesk", "WeldMail", "WeldFlow", "WeldSocial"]);
+  });
+
   it("updates suggested regions but preserves an explicit storage choice", async () => {
     const user = userEvent.setup();
     render(<OnboardingSetup {...props} />);

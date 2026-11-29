@@ -1,7 +1,13 @@
 //! `/api/chat-bookmarks` (`routes/chat-bookmarks/index.ts`): the caller's
 //! own saved messages, with the message and channel they point at. A deleted
 //! channel (soft-deleted, `deleted_at` set) hides the bookmarks into it.
+//!
+//! A bookmark is made only on a message the caller may read, in the channel
+//! it was posted in; a bookmark into a channel the caller can no longer read
+//! (they left it, the record became private) is listed without the message
+//! or the channel, as if the message were gone.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
@@ -13,12 +19,13 @@ use http::HeaderMap;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
-    QueryFilter, QueryOrder, QuerySelect, RelationDef,
+    ColumnTrait, Condition, DbErr, EntityTrait, ExprTrait, FromQueryResult, JoinType,
+    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, RelationDef,
 };
 use serde::Serialize;
 use serde_json::{Value, json};
 use time::PrimitiveDateTime;
+use weldsuite_chat_domain::can_access_channel;
 use weldsuite_db::orm;
 use weldsuite_kit::validation::{Field, Presence};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
@@ -84,11 +91,17 @@ fn bookmark_channel() -> RelationDef {
 }
 
 /// The selection with both joins (`left join chat_messages`, `left join
-/// chat_channels`), the caller's bookmarks into live channels.
+/// chat_channels`), the caller's bookmarks into live channels. The message
+/// joins only in the bookmark's own channel.
 fn selection(user_id: &str) -> sea_orm::Select<chat_bookmarks::Entity> {
     let message: RelationDef = chat_bookmarks::Entity::belongs_to(chat_messages::Entity)
         .from(chat_bookmarks::Column::MessageId)
         .to(chat_messages::Column::Id)
+        .on_condition(|bookmark, message| {
+            Expr::col((message, chat_messages::Column::ChannelId))
+                .equals((bookmark, chat_bookmarks::Column::ChannelId))
+                .into()
+        })
         .into();
     chat_bookmarks::Entity::find()
         .select_only()
@@ -113,6 +126,44 @@ fn selection(user_id: &str) -> sea_orm::Select<chat_bookmarks::Entity> {
         .join(JoinType::LeftJoin, bookmark_channel())
         .filter(chat_bookmarks::Column::UserId.eq(user_id))
         .filter(chat_channels::Column::DeletedAt.is_null())
+}
+
+impl Bookmark {
+    /// What a bookmark into a channel the caller cannot read shows: neither
+    /// the message nor the channel.
+    fn hide_message(&mut self) {
+        self.message_content = None;
+        self.message_author_id = None;
+        self.message_author_name = None;
+        self.message_author_avatar = None;
+        self.message_created_at = None;
+        self.message_attachments = None;
+        self.channel_name = None;
+        self.channel_slug = None;
+        self.channel_type = None;
+    }
+}
+
+/// Hide the message of every bookmark into a channel the caller may not read
+/// now, each channel checked once.
+async fn hide_unreadable(caller: &Caller, rows: &mut [Bookmark]) -> Result<(), DbErr> {
+    let can = caller.context_can();
+    let mut readable: HashMap<String, bool> = HashMap::new();
+    for row in rows.iter_mut() {
+        let allowed = if let Some(allowed) = readable.get(&row.channel_id) {
+            *allowed
+        } else {
+            let allowed =
+                can_access_channel(&caller.db, &row.channel_id, &caller.user_id, Some(&can))
+                    .await?;
+            readable.insert(row.channel_id.clone(), allowed);
+            allowed
+        };
+        if !allowed {
+            row.hide_message();
+        }
+    }
+    Ok(())
 }
 
 /// The caller's bookmark `id`, if any.
@@ -168,13 +219,14 @@ async fn list(caller: Caller, RawQuery(raw): RawQuery) -> Response {
                 cursor,
             ));
         }
-        let rows = rows
+        let mut rows = rows
             .order_by_desc(chat_bookmarks::Column::CreatedAt)
             .order_by_desc(chat_bookmarks::Column::Id)
             .limit(sql_limit(limit + 1)?)
             .into_model::<Bookmark>()
             .all(&db)
             .await?;
+        hide_unreadable(&caller, &mut rows).await?;
         let total = chat_bookmarks::Entity::find()
             .join(JoinType::LeftJoin, bookmark_channel())
             .filter(chat_bookmarks::Column::UserId.eq(&caller.user_id))
@@ -205,6 +257,9 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
         let Some(row) = row else {
             return Err(ChatError::not_found("Chat bookmark", Some(&id)));
         };
+        let mut rows = [row];
+        hide_unreadable(&caller, &mut rows).await?;
+        let [row] = rows;
         Ok(Data(js(row)?).into_response())
     }
     .await;
@@ -229,6 +284,26 @@ async fn create_one(caller: Caller, headers: HeaderMap, body: Bytes) -> Response
     let result = async {
         let (at, stamp) = now_stamped();
         let db = orm(&caller.db);
+        // The message must be in the channel named, and readable by the caller.
+        let posted_in: Option<String> = chat_messages::Entity::find()
+            .select_only()
+            .column(chat_messages::Column::ChannelId)
+            .filter(chat_messages::Column::Id.eq(&message_id))
+            .filter(chat_messages::Column::DeletedAt.is_null())
+            .into_tuple()
+            .one(&db)
+            .await?;
+        let readable = posted_in.as_deref() == Some(channel_id.as_str())
+            && can_access_channel(
+                &caller.db,
+                &channel_id,
+                &caller.user_id,
+                Some(&caller.context_can()),
+            )
+            .await?;
+        if !readable {
+            return Err(ChatError::not_found("Chat message", Some(&message_id)));
+        }
         let existing: Option<String> = chat_bookmarks::Entity::find()
             .select_only()
             .column(chat_bookmarks::Column::Id)
