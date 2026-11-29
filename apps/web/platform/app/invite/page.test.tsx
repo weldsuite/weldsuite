@@ -39,6 +39,11 @@ describe('InvitePage', () => {
     expect(screen.getByText('invite-client:org_new:ticket_123')).toBeTruthy();
   });
 
+  it('keeps a signed-in member on an invitation WeldSuite keeps, even without a workspace in the link', () => {
+    visit('?invitation_id=inv_abc&email=ann%40acme.test');
+    expect(screen.getByText('invite-client:-:-')).toBeTruthy();
+  });
+
   it('sends a signed-in member with nothing to accept to the dashboard', () => {
     visit('');
     expect(screen.getByText('navigate:/')).toBeTruthy();

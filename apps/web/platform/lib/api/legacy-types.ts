@@ -2,7 +2,7 @@
  * Wire types that outlived their client.
  *
  * These were declared alongside the retired `lib/api/clients/*` BaseApi layer
- * (which talked to the obsolete api-worker). The clients are gone; these three
+ * (which talked to the obsolete api-worker). The clients are gone; these
  * types are still imported — as `import type` only — by live components that
  * now fetch the same shapes from app-api.
  *
@@ -20,13 +20,6 @@ export interface InvitationDetails {
   isUsed: boolean;
   inviteeEmail: string;
   inviteeName: string;
-}
-
-/** Result of accepting an invitation. */
-export interface AcceptInvitationResult {
-  workspaceId: string;
-  workspaceName: string;
-  role: string;
 }
 
 /** A stored file as returned by the files/storage surface. */

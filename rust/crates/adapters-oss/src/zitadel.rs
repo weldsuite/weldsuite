@@ -600,6 +600,7 @@ impl ZitadelIdentity {
             public_metadata: Value::Null,
             created_at: None,
             expires_at: None,
+            invited_by: None,
         })
     }
 
@@ -1558,6 +1559,7 @@ fn invitation_from(grant: &Grant, user: Option<&UserInfo>, status: &str) -> Invi
         public_metadata: Value::Null,
         created_at: grant.created_at,
         expires_at: None,
+        invited_by: None,
     }
 }
 

@@ -327,6 +327,9 @@ pub struct Invitation {
     pub created_at: Option<i64>,
     /// Milliseconds since the epoch.
     pub expires_at: Option<i64>,
+    /// Who invited (a user id), where the provider records it: WeldSuite's
+    /// own invitations do (membership mode), Clerk's and Zitadel's don't.
+    pub invited_by: Option<String>,
 }
 
 /// What [`Identity::invite`] sends. The provider emails the invitee.
@@ -1171,6 +1174,10 @@ impl Identity for MemoryIdentity {
                     public_metadata: invitation.public_metadata.clone().unwrap_or(Value::Null),
                     created_at: None,
                     expires_at: None,
+                    invited_by: invitation
+                        .invited_by
+                        .clone()
+                        .or_else(|| invitation.inviter_user_id.clone()),
                 };
                 s.invitations
                     .entry(org.to_owned())

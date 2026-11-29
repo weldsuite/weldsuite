@@ -40,6 +40,8 @@ import { teamKeys } from '@/hooks/queries/use-team-queries';
 import { asText } from '@weldsuite/text';
 import { isAppOffered, offeredModules } from '@/lib/edition';
 import { getAppName } from '@/lib/apps/app-registry';
+import { fetchInvitationPreview } from '@/lib/api/invitation-preview';
+import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invitations';
 
 // =============================================================================
 // Query Keys
@@ -64,6 +66,7 @@ const settingsKeys = {
   telephonyPricing: () => [...settingsKeys.all, 'telephony-pricing'] as const,
   telephonyServiceRates: () => [...settingsKeys.all, 'telephony-service-rates'] as const,
   invitation: (token: string) => [...settingsKeys.all, 'invitation', token] as const,
+  invitationPreview: (token: string) => [...settingsKeys.all, 'invitation-preview', token] as const,
   roles: () => [...settingsKeys.all, 'roles'] as const,
 };
 
@@ -653,15 +656,25 @@ interface InvitationDetails {
   inviteeName: string;
 }
 
-interface AcceptInvitationResult {
-  workspaceId: string;
-  workspaceName: string;
-  role: string;
-}
-
 // app-api /api/invitations/* — same paths and payload fields the legacy
 // unified client used, now under the standard `{ data }` envelope. Both hooks
 // keep returning the bare payload so callers are unchanged.
+
+/**
+ * What an invitation link shows before anyone signs in
+ * (`/public/invitations/:token`); null when there is no such invitation.
+ * Never persisted: whether it is still open changes once it is accepted.
+ */
+export function useInvitationPreview(token: string | undefined) {
+  return useQuery({
+    queryKey: settingsKeys.invitationPreview(token ?? ''),
+    queryFn: () => fetchInvitationPreview(token ?? ''),
+    enabled: !!token,
+    retry: 1,
+    staleTime: 30_000,
+    meta: { persist: false },
+  });
+}
 
 export function useInvitationDetails(token: string, enabled = true) {
   const { getClient } = useAppApiClient();
@@ -683,7 +696,7 @@ export function useAcceptInvitation() {
   return useMutation({
     mutationFn: async (token: string) => {
       const client = await getClient();
-      const result = await client.post<{ data: AcceptInvitationResult }>('/invitations/accept', { token });
+      const result = await client.post<{ data: AcceptedInvitation }>('/invitations/accept', { token });
       return result.data;
     },
   });

@@ -10,7 +10,18 @@
 //!   caller, link their invited (`PENDING`) member row to their user id, make
 //!   it active and join them to the public channels and to the channels of
 //!   their role (with the realtime notices); else answer the first of their
-//!   organizations that is a workspace.
+//!   organizations that is a workspace. The answer names the workspace both
+//!   ways, like creating one: `workspaceId` (`workspaces.id`, what membership
+//!   mode switches on) and `organizationId` (what Clerk and claim-mode OIDC
+//!   switch on), with its slug for the link the platform opens.
+//!
+//! `/public/invitations/:token` ([`public_router`]), ahead of the session:
+//! what the invitation link shows before anyone signs in (membership mode,
+//! where WeldSuite keeps the invitation). The token is the invitation's id,
+//! 128 random bits, emailed to the invitee: it is the credential, like a pay
+//! link's. It answers the workspace's name and picture, who invited, the
+//! role, the invited address (already in the link), when it expires and
+//! whether it is still open; never anything else about the workspace.
 //!
 //! Other workspaces' tenant databases are opened like `getTenantDbForWorkspace`:
 //! a workspace without a database configured on its master row is skipped.
@@ -37,7 +48,7 @@ use weldsuite_ports::{
     DynRealtimePublisher, IdentityError, Invitation, Membership, RealtimeMessage, Room,
     with_identity,
 };
-use weldsuite_schema::master::workspaces;
+use weldsuite_schema::master::{users, workspaces};
 use weldsuite_schema::tenant::{
     chat_channel_members as channel_members, chat_channel_role_links as role_links, chat_channels,
     workspace_members as members,
@@ -51,6 +62,11 @@ pub(crate) fn router() -> Router<CoreTeamState> {
         // `GET /accept` is `GET /:token` with the token `accept`, as in Hono.
         .route("/accept", post(accept).get(details_of_accept))
         .route("/{token}", get(details))
+}
+
+/// `/public/invitations`: the invitation link's preview, signed out.
+pub(crate) fn public_router() -> Router<CoreTeamState> {
+    Router::new().route("/{token}", get(preview))
 }
 
 /// `CLERK_ROLE_MAP`: provider role → tenant role.
@@ -97,6 +113,73 @@ async fn tenant_db(state: &CoreTeamState, master: &PgPool, org: &str) -> Option<
             None
         }
     }
+}
+
+/// A workspace as an acceptance names it: both ids, its name and its slug.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct JoinedWorkspace {
+    /// `workspaces.id`.
+    id: String,
+    /// The organization id (`clerk_org_id`, else `id`).
+    org: String,
+    name: String,
+    slug: String,
+    image_url: Option<String>,
+}
+
+/// (`id`, `clerk_org_id`, `name`, `slug`, `image_url`) of a workspace row.
+type WorkspaceRow = (String, Option<String>, String, String, Option<String>);
+
+/// The workspace `org` names, by either of its ids.
+async fn joined_workspace(master: &PgPool, org: &str) -> Result<Option<JoinedWorkspace>, DbErr> {
+    let row: Option<WorkspaceRow> = workspaces::Entity::find()
+        .select_only()
+        .columns([
+            workspaces::Column::Id,
+            workspaces::Column::ClerkOrgId,
+            workspaces::Column::Name,
+            workspaces::Column::Slug,
+            workspaces::Column::ImageUrl,
+        ])
+        .filter(
+            Condition::any()
+                .add(workspaces::Column::Id.eq(org))
+                .add(workspaces::Column::ClerkOrgId.eq(org)),
+        )
+        .filter(workspaces::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&orm(master))
+        .await?;
+    Ok(row.map(
+        |(id, clerk_org_id, name, slug, image_url)| JoinedWorkspace {
+            org: clerk_org_id.unwrap_or_else(|| id.clone()),
+            id,
+            name,
+            slug,
+            image_url,
+        },
+    ))
+}
+
+/// What `POST /accept` answers for the workspace joined: `org` is the
+/// organization id the acceptance found it by, `name` its name there.
+async fn accepted(master: &PgPool, org: &str, name: &str, role: &str) -> Value {
+    let workspace = joined_workspace(master, org).await.unwrap_or_else(|error| {
+        tracing::warn!(%error, org, "invitations: the joined workspace was not read");
+        None
+    });
+    let (workspace_id, organization_id, slug) = match workspace {
+        Some(w) => (w.id, w.org, Some(w.slug)),
+        // Not a WeldSuite workspace (yet): the organization id is all there is.
+        None => (org.to_owned(), org.to_owned(), None),
+    };
+    json!({
+        "workspaceId": workspace_id,
+        "organizationId": organization_id,
+        "workspaceName": name,
+        "workspaceSlug": slug,
+        "role": role,
+    })
 }
 
 /// The workspace of a provider's organization: its name, if any.
@@ -309,17 +392,13 @@ async fn run_accept(
             Ok(Some(membership)) => {
                 let joined =
                     accept_in_org(state, &master, &membership, &caller.user_id, &token).await;
-                let (workspace_id, workspace_name, role) = joined.unwrap_or_else(|| {
+                let (org, workspace_name, role) = joined.unwrap_or_else(|| {
                     let org = membership.organization.clone().unwrap_or_default();
                     let role = tenant_role(&membership.role).unwrap_or("MEMBER");
                     (org.id, org.name, role.to_owned())
                 });
-                return Ok(Data(json!({
-                    "workspaceId": workspace_id,
-                    "workspaceName": workspace_name,
-                    "role": role,
-                }))
-                .into_response());
+                let answer = accepted(&master, &org, &workspace_name, &role).await;
+                return Ok(Data(answer).into_response());
             }
             Ok(None) => {}
             Err(error) => return Err(acceptance_refused(&error).unwrap_or_else(|| failed(&error))),
@@ -355,14 +434,127 @@ async fn run_accept(
             }
         }
     }
-    let Some((workspace_id, workspace_name, role)) = matched else {
+    let Some((org, workspace_name, role)) = matched else {
         return Err(TeamError::api(ApiError::not_found("Invitation", None)));
     };
-    Ok(Data(json!({
-        "workspaceId": workspace_id,
+    Ok(Data(accepted(&master, &org, &workspace_name, &role).await).into_response())
+}
+
+// ── GET /public/invitations/:token ─────────────────────────────────────────
+
+async fn preview(State(state): State<CoreTeamState>, Path(token): Path<String>) -> Response {
+    answer(run_preview(&state, &token).await)
+}
+
+/// An invitation's state as its link shows it: `expired` once a pending one
+/// is past its date, else the provider's (`pending`, `accepted`, `revoked`).
+fn preview_status(invitation: &Invitation, now: i64) -> &'static str {
+    match invitation.status.as_str() {
+        "accepted" => "accepted",
+        "revoked" => "revoked",
+        "expired" => "expired",
+        _ if invitation.expires_at.is_some_and(|at| at != 0 && at <= now) => "expired",
+        _ => "pending",
+    }
+}
+
+/// What the invitation link shows (see the module comment).
+fn preview_body(
+    invitation: &Invitation,
+    workspace_name: &str,
+    image_url: Option<&str>,
+    inviter_name: Option<&str>,
+    now: i64,
+) -> Value {
+    let guest = invitation
+        .public_metadata
+        .get("member_type")
+        .and_then(Value::as_str)
+        == Some("EXTERNAL_GUEST");
+    let role = if guest {
+        "guest"
+    } else if tenant_role(&invitation.role) == Some("ADMIN") {
+        "admin"
+    } else {
+        "member"
+    };
+    json!({
+        "status": preview_status(invitation, now),
         "workspaceName": workspace_name,
+        "workspaceImageUrl": image_url,
+        "inviterName": inviter_name,
         "role": role,
-    }))
+        "inviteeEmail": invitation.email_address,
+        "expiresAt": invitation.expires_at.filter(|at| *at != 0).and_then(iso_millis),
+    })
+}
+
+/// The inviter's name from their account, when they have one on record.
+async fn inviter_name(master: &PgPool, user_id: &str) -> Option<String> {
+    let row: Option<(Option<String>, Option<String>)> = users::Entity::find()
+        .select_only()
+        .columns([users::Column::FirstName, users::Column::LastName])
+        .filter(users::Column::Id.eq(user_id))
+        .into_tuple()
+        .one(&orm(master))
+        .await
+        .map_err(|error| tracing::warn!(%error, "invitations: the inviter was not read"))
+        .ok()?;
+    let (first, last) = row?;
+    let name = [first, last]
+        .into_iter()
+        .flatten()
+        .map(|part| part.trim().to_owned())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    (!name.is_empty()).then_some(name)
+}
+
+async fn run_preview(state: &CoreTeamState, token: &str) -> TeamResult<Response> {
+    let not_found = || TeamError::api(ApiError::not_found("Invitation", None));
+    // Only WeldSuite's own invitation ids; anything else is not one.
+    if token.len() > 64 || !token.starts_with("inv_") {
+        return Err(not_found());
+    }
+    let Some(provider) = state.identity.as_ref() else {
+        return Err(not_found());
+    };
+    let (org, invitation) = match provider.find_invitation(token).await {
+        Ok(Some(found)) => found,
+        // A provider that keeps its own invitations (Clerk, Zitadel).
+        Ok(None) => return Err(not_found()),
+        Err(error) if error.is_not_found() => return Err(not_found()),
+        Err(error) => {
+            return Err(TeamError::internal(
+                "Failed to fetch invitation details",
+                &error,
+            ));
+        }
+    };
+    let workspace = joined_workspace(&state.master, &org.id)
+        .await
+        .unwrap_or_else(|error| {
+            tracing::warn!(%error, "invitations: the invitation's workspace was not read");
+            None
+        });
+    let name = workspace
+        .as_ref()
+        .map(|w| w.name.clone())
+        .filter(|n| !n.is_empty())
+        .unwrap_or(org.name);
+    let image_url = workspace.as_ref().and_then(|w| w.image_url.as_deref());
+    let inviter = match invitation.invited_by.as_deref() {
+        Some(user_id) => inviter_name(&state.master, user_id).await,
+        None => None,
+    };
+    Ok(Data(preview_body(
+        &invitation,
+        &name,
+        image_url,
+        inviter.as_deref(),
+        now_millis(),
+    ))
     .into_response())
 }
 
@@ -1046,9 +1238,17 @@ mod tests {
         let (state, _tracker) = kept_state(&identity);
         let (status, body) = accept_as(&state, "user_new", "inv_kept").await;
         assert_eq!(status, 200, "{body}");
+        // No master database behind this state: the organization id names it
+        // both ways, and there is no slug to link to.
         assert_eq!(
             body["data"],
-            json!({ "workspaceId": "org_kept", "workspaceName": "Kept Co", "role": "ADMIN" })
+            json!({
+                "workspaceId": "org_kept",
+                "organizationId": "org_kept",
+                "workspaceName": "Kept Co",
+                "workspaceSlug": null,
+                "role": "ADMIN",
+            })
         );
         assert!(identity.calls().contains(&IdentityCall::AcceptInvitation(
             "inv_kept".to_owned(),
@@ -1150,7 +1350,11 @@ mod tests {
         tracker.close();
         tracker.wait().await;
         assert_eq!(status, 200, "{body}");
-        assert_eq!(body["data"]["workspaceId"], "org_inv_cnpg");
+        // Both ids and the slug: membership mode switches on `workspaces.id`
+        // and opens the workspace by its slug.
+        assert_eq!(body["data"]["workspaceId"], "ws_inv_cnpg");
+        assert_eq!(body["data"]["organizationId"], "org_inv_cnpg");
+        assert_eq!(body["data"]["workspaceSlug"], "inv-cnpg");
         assert_eq!(body["data"]["role"], "ADMIN");
         let (user, member_status, role): (String, String, String) = sqlx::query_as(
             "select user_id, status, role from workspace_members where id = 'wm_cnpg_1'",
@@ -1188,6 +1392,137 @@ mod tests {
         .execute(tenant)
         .await
         .expect("clean tenant");
+    }
+
+    // ── the invitation link's preview, signed out ────────────────────────
+
+    async fn preview_of(state: &CoreTeamState, token: &str) -> (u16, Value) {
+        body_of(answer(run_preview(state, token).await)).await
+    }
+
+    #[tokio::test]
+    async fn the_link_previews_a_kept_invitation_to_anyone_who_has_it() {
+        let identity = Arc::new(kept());
+        let (state, _tracker) = kept_state(&identity);
+        let (status, body) = preview_of(&state, "inv_kept").await;
+        assert_eq!(status, 200, "{body}");
+        let preview = &body["data"];
+        assert_eq!(preview["status"], "pending");
+        assert_eq!(preview["workspaceName"], "Kept Co");
+        assert_eq!(preview["role"], "admin");
+        assert_eq!(preview["inviteeEmail"], "new@kept.test");
+        assert!(preview["expiresAt"].is_string());
+        // Nothing about the workspace beyond its name and picture.
+        let mut keys: Vec<&str> = preview
+            .as_object()
+            .expect("an object")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            [
+                "expiresAt",
+                "inviteeEmail",
+                "inviterName",
+                "role",
+                "status",
+                "workspaceImageUrl",
+                "workspaceName"
+            ]
+        );
+
+        let (status, body) = preview_of(&state, "inv_late").await;
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["data"]["status"], "expired");
+    }
+
+    #[tokio::test]
+    async fn the_preview_finds_nothing_for_unknown_or_foreign_tokens() {
+        let identity = Arc::new(kept());
+        let (state, _tracker) = kept_state(&identity);
+        assert_eq!(preview_of(&state, "inv_none").await.0, 404);
+        // Not one of WeldSuite's invitation ids: never asked for.
+        assert_eq!(preview_of(&state, "orginv_1").await.0, 404);
+        assert_eq!(
+            preview_of(&state, &format!("inv_{}", "x".repeat(80)))
+                .await
+                .0,
+            404
+        );
+        let looked_up: Vec<String> = identity
+            .calls()
+            .into_iter()
+            .filter_map(|call| match call {
+                IdentityCall::FindInvitation(id) => Some(id),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(looked_up, ["inv_none"]);
+
+        // A provider that keeps its own invitations has nothing to preview.
+        let plain = Arc::new(MemoryIdentity::new());
+        let (state, _tracker) = kept_state(&plain);
+        assert_eq!(preview_of(&state, "inv_kept").await.0, 404);
+    }
+
+    #[test]
+    fn the_preview_says_where_an_invitation_stands() {
+        let now = 1_000_000;
+        let invitation = |status: &str, expires_at: Option<i64>| Invitation {
+            status: status.to_owned(),
+            expires_at,
+            ..Invitation::default()
+        };
+        assert_eq!(
+            preview_status(&invitation("pending", Some(now + 1)), now),
+            "pending"
+        );
+        assert_eq!(preview_status(&invitation("pending", None), now), "pending");
+        assert_eq!(
+            preview_status(&invitation("pending", Some(now)), now),
+            "expired"
+        );
+        assert_eq!(preview_status(&invitation("expired", None), now), "expired");
+        assert_eq!(
+            preview_status(&invitation("accepted", Some(1)), now),
+            "accepted"
+        );
+        assert_eq!(
+            preview_status(&invitation("revoked", Some(1)), now),
+            "revoked"
+        );
+    }
+
+    #[test]
+    fn the_preview_names_the_role_as_the_invitee_reads_it() {
+        let invitation = |role: &str, metadata: Value| Invitation {
+            role: role.to_owned(),
+            public_metadata: metadata,
+            email_address: "a@b.test".to_owned(),
+            ..Invitation::default()
+        };
+        let role = |i: &Invitation| preview_body(i, "Acme", None, None, 0)["role"].clone();
+        assert_eq!(role(&invitation("org:admin", Value::Null)), "admin");
+        assert_eq!(role(&invitation("org:member", Value::Null)), "member");
+        assert_eq!(
+            role(&invitation(
+                "org:member",
+                json!({ "member_type": "EXTERNAL_GUEST" })
+            )),
+            "guest"
+        );
+        let body = preview_body(
+            &invitation("org:member", Value::Null),
+            "Acme",
+            Some("https://cdn.test/acme.png"),
+            Some("Gert van den Berg"),
+            0,
+        );
+        assert_eq!(body["inviterName"], "Gert van den Berg");
+        assert_eq!(body["workspaceImageUrl"], "https://cdn.test/acme.png");
+        assert_eq!(body["expiresAt"], Value::Null);
     }
 
     #[tokio::test]

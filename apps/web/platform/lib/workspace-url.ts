@@ -10,9 +10,15 @@
  */
 
 export interface WorkspaceRef {
-  /** Clerk organization id. */
+  /** The id the auth facade switches on: the organization id, or `workspaces.id` in membership mode. */
   id: string;
   slug: string | null;
+  /**
+   * The organization id when `id` is not it (membership mode, WeldID). Links
+   * the backend builds name the workspace by its organization id, so a link
+   * still finds the workspace when the list is keyed by `workspaces.id`.
+   */
+  organizationId?: string | null;
 }
 
 const WORKSPACE_PATH = /^\/w\/([^/]+)(\/.*)?$/;
@@ -35,12 +41,16 @@ export function parseWorkspacePath(pathname: string): { ref: string; rest: strin
 }
 
 /**
- * Find the workspace a ref points at: the Clerk org id (exact) or the slug
- * (slugs are lowercase, so compare case-insensitively).
+ * Find the workspace a ref points at: its id or organization id (exact), or
+ * its slug (slugs are lowercase, so compare case-insensitively).
  */
 export function findWorkspace<T extends WorkspaceRef>(ref: string, workspaces: readonly T[]): T | null {
   const slug = ref.toLowerCase();
-  return workspaces.find((w) => w.id === ref || w.slug?.toLowerCase() === slug) ?? null;
+  return (
+    workspaces.find((w) => w.id === ref || w.organizationId === ref) ??
+    workspaces.find((w) => w.slug?.toLowerCase() === slug) ??
+    null
+  );
 }
 
 /**

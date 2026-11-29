@@ -62,4 +62,12 @@ describe('parseWorkspaceDirectory', () => {
     expect(parseWorkspaceDirectory(null)).toBeNull();
     expect(parseWorkspaceDirectory({ data: 'nope' })).toBeNull();
   });
+
+  it("keeps the organization id membership mode's entries carry, for links that name it", () => {
+    expect(
+      parseWorkspaceDirectory({
+        data: [{ id: 'ws_acme', organizationId: 'org_acme', workspaceId: 'ws_acme', name: 'Acme', slug: 'acme' }],
+      }),
+    ).toEqual([{ id: 'ws_acme', name: 'Acme', slug: 'acme', organizationId: 'org_acme' }]);
+  });
 });

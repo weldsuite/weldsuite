@@ -54,6 +54,31 @@ describe('decideWorkspaceUrl', () => {
     expect(decide({ urlRef: 'initech', memberships })).toEqual({ kind: 'not-found' });
   });
 
+  describe('in membership mode (WeldID), where the list is keyed by workspaces.id', () => {
+    const directory = [
+      { id: 'ws_appv', slug: 'app-verification', organizationId: 'org_appv' },
+      { id: 'ws_acme', slug: 'acme', organizationId: 'org_acme' },
+    ];
+    const header = { orgId: 'ws_appv', orgSlug: 'app-verification', memberships: directory };
+
+    // The "Workspace not found" a member got from a link the backend built
+    // (emails, OAuth returns, the page /invite opened after accepting).
+    it('opens a link that names the workspace by its organization id', () => {
+      expect(decide({ ...header, urlRef: 'org_acme' })).toEqual({ kind: 'activate', orgId: 'ws_acme' });
+    });
+
+    it('renders such a link once its workspace is active, and moves the URL to the slug', () => {
+      expect(decide({ ...header, urlRef: 'org_acme', orgId: 'ws_acme', orgSlug: 'acme' })).toEqual({
+        kind: 'ready',
+        ref: 'acme',
+      });
+    });
+
+    it('still says not found for a workspace the member is not in', () => {
+      expect(decide({ ...header, urlRef: 'org_initech' })).toEqual({ kind: 'not-found' });
+    });
+  });
+
   it('activates a just-created workspace from its own link, before it is listed', () => {
     expect(decide({ urlRef: 'org_new', pendingOrgId: 'org_new' })).toEqual({ kind: 'activate', orgId: 'org_new' });
     expect(decide({ urlRef: 'org_new', pendingOrgId: 'org_new', orgId: 'org_new', orgSlug: null })).toEqual({

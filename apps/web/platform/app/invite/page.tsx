@@ -26,9 +26,9 @@ export default function InvitePage() {
   const code = params.get('code') || undefined;
 
   // A signed-in member with nothing to accept goes to the dashboard. With a
-  // ticket or a target workspace in the link they stay: the invite client
-  // accepts the invitation and switches to that workspace.
-  if (isSignedIn && orgId && !clerkTicket && !orgIdParam) {
+  // ticket, an invitation or a target workspace in the link they stay: the
+  // invite client shows the invitation and switches to that workspace.
+  if (isSignedIn && orgId && !clerkTicket && !orgIdParam && !invitationId) {
     return <Navigate to="/" />;
   }
 

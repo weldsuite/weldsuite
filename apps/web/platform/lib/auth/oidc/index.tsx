@@ -124,6 +124,7 @@ export function createOidcAuth(config: OidcSessionConfig, options?: OidcSessionO
     id: org.id,
     name: org.name,
     slug: org.slug,
+    organizationId: org.organizationId ?? null,
     imageUrl: '',
     membersCount: 0,
     maxAllowedMemberships: 0,
