@@ -7,7 +7,7 @@ import { getTranslations } from '@/lib/i18n';
 import { Button } from '@weldsuite/ui/components/button';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
   Command,
@@ -127,10 +127,13 @@ export function ConversationHeader({ conversation, messages, liveCall = false, v
             {/* The assignee's avatar once someone has it, otherwise the assign icon. */}
             <HeaderIconButton label={assignedMember?.name ?? t.header.assign}>
               {assignedMember ? (
-                <Avatar className="h-4 w-4">
-                  {assignedMember.picture && <AvatarImage src={assignedMember.picture} />}
-                  <AvatarFallback className="text-[9px]">{assignedMember.name.slice(0, 1).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={assignedMember.userId}
+                  name={assignedMember.name}
+                  picture={assignedMember.picture}
+                  className="h-4 w-4"
+                  fallbackClassName="text-[9px]"
+                />
               ) : (
                 <UserPlus />
               )}
@@ -150,10 +153,13 @@ export function ConversationHeader({ conversation, messages, liveCall = false, v
                 )}
                 {filteredMembers.map((member) => (
                   <CommandItem key={member.userId} value={member.userId} onSelect={() => void assign(member.userId)}>
-                    <Avatar className="h-5 w-5">
-                      {member.picture && <AvatarImage src={member.picture} />}
-                      <AvatarFallback className="text-[10px]">{member.name.slice(0, 1).toUpperCase()}</AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={member.userId}
+                      name={member.name}
+                      picture={member.picture}
+                      className="h-5 w-5"
+                      fallbackClassName="text-[10px]"
+                    />
                     <span className="truncate flex-1">{member.name}</span>
                     {member.userId === conversation.assigneeId && <Check className="h-3.5 w-3.5 text-primary" />}
                   </CommandItem>

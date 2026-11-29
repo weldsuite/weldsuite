@@ -20,7 +20,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AtSign, Bot, Loader2 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   useWorkspaceMembers,
   useChannelMembers,
@@ -474,12 +475,14 @@ export function MentionAutocomplete({
             </AvatarFallback>
           </Avatar>
         ) : (
-          <Avatar className="h-5 w-5">
-            {s.picture && <AvatarImage src={s.picture} />}
-            <AvatarFallback className="text-[10px]">
-              {(s.name || '?')[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            userId={s.userId}
+            name={s.name}
+            email={s.email}
+            picture={s.picture}
+            className="h-5 w-5"
+            fallbackClassName="text-[10px]"
+          />
         )}
         <span className="font-medium truncate">{s.name}</span>
         {trailing}

@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Banknote,
   Building2,
@@ -76,15 +76,6 @@ function CardLinkRow({
   );
 }
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 1);
-}
-
 function DealCompanyRow({
   company,
   onCompanyClick,
@@ -120,12 +111,15 @@ function DealOwnerRow({
   const isClickable = !!activate;
   return (
     <CardLinkRow className="flex items-center gap-2 mt-2" onActivate={activate}>
-      <Avatar className="h-4 w-4">
-        <AvatarImage src={displayOwner.avatarUrl} />
-        <AvatarFallback className="text-[9px] bg-cyan-500 text-white">
-          {getInitials(displayOwner.name || displayOwner.email || 'U')}
-        </AvatarFallback>
-      </Avatar>
+      {/* The owner is a workspace member; with no owner the row shows the contact, who is not. */}
+      <MemberAvatar
+        userId={owner?.id}
+        name={displayOwner.name}
+        email={displayOwner.email}
+        picture={displayOwner.avatarUrl}
+        className="h-4 w-4"
+        fallbackClassName="text-[9px] bg-cyan-500 text-white"
+      />
       <span className={cn(
         "text-sm text-gray-600 dark:text-muted-foreground truncate",
         isClickable && "hover:underline underline-offset-2"

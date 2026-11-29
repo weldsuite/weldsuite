@@ -93,6 +93,11 @@ jobs:
       - name: Tag
         id: tag
         run: echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      # The image's geo database (rust/Dockerfile's geoip stage) is fetched
+      # again once a day, which picks up DB-IP's monthly release.
+      - name: Date the geo database
+        id: geoip
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Build the image
         uses: docker/build-push-action@v6
         with:
@@ -101,6 +106,7 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: ghcr.io/weldsuite/weldsuite:${{ steps.tag.outputs.tag }}
+          build-args: GEOIP_DATE=${{ steps.geoip.outputs.date }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=rust-image
           cache-to: type=gha,mode=max,scope=rust-image

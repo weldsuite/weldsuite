@@ -12,7 +12,7 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useCreateChannel, useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -187,12 +187,14 @@ export function ChannelCreateDialog({
                       key={m.userId}
                       className="flex items-center gap-1 bg-muted rounded-md px-2 py-1 text-sm"
                     >
-                      <Avatar className="h-4 w-4">
-                        {m.picture && <AvatarImage src={m.picture} />}
-                        <AvatarFallback className="text-[8px]">
-                          {(m.name || m.email || '?')[0].toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={m.userId}
+                        name={m.name}
+                        email={m.email}
+                        picture={m.picture}
+                        className="h-4 w-4"
+                        fallbackClassName="text-[8px]"
+                      />
                       <span className="truncate max-w-[100px]">{m.name || m.email}</span>
                       <Button
                         type="button"
@@ -239,12 +241,14 @@ export function ChannelCreateDialog({
                                   : 'hover:bg-accent',
                               )}
                             >
-                              <Avatar className="h-6 w-6">
-                                {m.picture && <AvatarImage src={m.picture} />}
-                                <AvatarFallback className="text-[9px]">
-                                  {(m.name || m.email || '?')[0].toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              <MemberAvatar
+                                userId={m.userId}
+                                name={m.name}
+                                email={m.email}
+                                picture={m.picture}
+                                className="h-6 w-6"
+                                fallbackClassName="text-[9px]"
+                              />
                               <span className="flex-1 truncate">{m.name || m.email}</span>
                             </Button>
                           );

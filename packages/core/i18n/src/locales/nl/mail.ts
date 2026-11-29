@@ -1408,7 +1408,7 @@ export const mail = {
         partiallySent: 'Het bericht is aangekomen bij {sent} maar niet bij {failed}.',
         partiallySentHelp: 'Het staat in Verzonden. Haal de mensen die het al hebben weg voordat je opnieuw verzendt, anders krijgen ze het twee keer.',
         dailyLimitReached: 'Deze mailbox heeft de dagelijkse verzendlimiet bereikt.',
-        senderDomainNotVerified: 'Het domein van dit adres is nog niet geverifieerd. Controleer de DNS-records in WeldHost of verzend vanaf een ander adres.',
+        senderDomainNotVerified: 'Dit adres kan nog niet verzenden: het domein heeft een gepubliceerd, geverifieerd DKIM-record nodig. Verifieer het in Instellingen › Apps › WeldMail › Domeinen, of verzend vanaf een ander adres.',
         invalidRecipients: 'Een of meer e-mailadressen van ontvangers zijn ongeldig.',
         invalidRecipientsNamed: 'Deze e-mailadressen kunnen niet worden gebruikt: {recipients}.',
         emailTooLarge: 'Deze e-mail is te groot om te verzenden. Verwijder bijlagen of maak het bericht korter.',

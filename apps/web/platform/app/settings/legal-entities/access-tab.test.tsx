@@ -22,6 +22,9 @@ const m = vi.hoisted(() => ({
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => m.navigate }));
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: vi.fn() } }));
+vi.mock('@/hooks/use-member-avatar', () => ({
+  useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
+}));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ userId: m.userId }) }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: locale } = await import('@weldsuite/i18n/locales/en');

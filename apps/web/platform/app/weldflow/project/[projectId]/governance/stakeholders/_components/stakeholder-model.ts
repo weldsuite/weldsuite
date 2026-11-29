@@ -21,6 +21,11 @@ export function sideOf(row: Pick<Stakeholder, 'kind'>): StakeholderSide {
   return row.kind === 'member' ? 'internal' : 'client';
 }
 
+/** The workspace member a stakeholder is, for their avatar; a client contact is none. */
+export function stakeholderMemberId(row: Pick<Stakeholder, 'kind' | 'memberId'>): string | null {
+  return row.kind === 'member' ? (row.memberId ?? null) : null;
+}
+
 /** A filter the Filter button is still building (no operator or value yet) narrows nothing. */
 function isComplete(filter: ActiveFilter): boolean {
   return filter.operator !== '' && filter.value !== '';

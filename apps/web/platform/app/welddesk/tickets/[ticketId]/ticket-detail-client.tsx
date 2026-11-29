@@ -30,6 +30,8 @@ import {
   GitPullRequestArrow,
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
+import { useUser } from '@/lib/auth';
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
 import { Textarea } from '@weldsuite/ui/components/textarea';
@@ -68,6 +70,8 @@ interface ChatMessage {
 export interface InternalNote {
   id: string;
   author: string;
+  /** The author's user id, for their live picture. */
+  authorId?: string | null;
   text: string;
   timestamp: Date;
   type: 'note' | 'status_change' | 'assignment' | 'linked';
@@ -449,14 +453,15 @@ function ActivityTimeline({ notes }: Readonly<{ notes: InternalNote[] }>) {
                         <div key={note.id} className="flex">
                           {/* Tree connector */}
                           <div className="relative flex-shrink-0" style={{ width: 20 }}>
-                            <Avatar className="relative z-10 w-5 h-5" style={{ marginTop: 0 }}>
-                              <AvatarFallback className={cn(
+                            <MemberAvatar
+                              userId={note.authorId}
+                              name={note.author}
+                              className="relative z-10 w-5 h-5"
+                              fallbackClassName={cn(
                                 'text-white text-[9px] font-semibold',
                                 getAuthorColor(note.author),
-                              )}>
-                                {note.author.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
+                              )}
+                            />
                             {!isLast && (
                               <div className="absolute bg-border" style={{ left: 9, top: 25, bottom: 5, width: 1 }} />
                             )}
@@ -1310,6 +1315,7 @@ export default function TicketDetailClient({
     { label: apiTicket.subject || tp.ticketDetailTitle },
   ]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { user } = useUser();
   const [notes, setNotes] = useState<InternalNote[]>([]);
   const [weldAgentPrompt, setWeldAgentPrompt] = useState('');
   const [isPending] = useTransition();
@@ -1351,6 +1357,7 @@ export default function TicketDetailClient({
     const newNote: InternalNote = {
       id: `note-${Date.now()}`,
       author: tp.authorYou,
+      authorId: user?.id,
       text,
       timestamp: new Date(),
       type: 'note',

@@ -2,18 +2,19 @@
  * Organizer and Participants cells shared by the Upcoming and History lists.
  */
 
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@weldsuite/ui/components/tooltip';
 import type { MeetingPerson } from '@/lib/weldmeet/meeting-people';
 
 function PersonInitial({ person, className }: Readonly<{ person: MeetingPerson; className?: string }>) {
   return (
-    <Avatar className={`w-[23px] h-[23px] shrink-0 ${className ?? ''}`}>
-      {person.avatar && <AvatarImage src={person.avatar} alt={person.name} />}
-      <AvatarFallback className="bg-gray-200 dark:bg-accent text-[10px] font-medium text-gray-600 dark:text-muted-foreground">
-        {person.name?.charAt(0)?.toUpperCase() ?? '?'}
-      </AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={person.userId}
+      name={person.name}
+      picture={person.avatar}
+      className={`w-[23px] h-[23px] shrink-0 ${className ?? ''}`}
+      fallbackClassName="bg-gray-200 dark:bg-accent text-[10px] font-medium text-gray-600 dark:text-muted-foreground"
+    />
   );
 }
 

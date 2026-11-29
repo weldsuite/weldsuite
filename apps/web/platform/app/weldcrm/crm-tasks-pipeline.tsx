@@ -23,7 +23,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@weldsuite/ui/components/button';
 import { Plus, Calendar, Search, Repeat2, User } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { TaskNumberBadge } from '@/components/weldflow/task-number-badge';
@@ -207,11 +207,11 @@ function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; prio
           </>
         ) : (
           <>
-            <Avatar className="h-4 w-4">
-              <AvatarFallback className="text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground">
-                ?
-              </AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              className="h-4 w-4"
+              fallback="?"
+              fallbackClassName="text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground"
+            />
             <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
               {t('crm.taskDialog.unassigned')}
             </span>

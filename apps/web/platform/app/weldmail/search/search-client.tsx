@@ -7,7 +7,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Link } from '@/lib/router';
@@ -113,11 +113,7 @@ export function SearchClient() {
               <Card className="hover:bg-accent transition-colors">
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback>
-                        {(email.from[0] ?? '?').toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar name={email.from} email={email.from} className="h-8 w-8" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 mb-1">
                         <div className="min-w-0">

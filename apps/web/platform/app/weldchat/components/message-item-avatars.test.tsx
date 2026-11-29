@@ -76,7 +76,7 @@ beforeEach(() => {
 describe('MessageItem avatars', () => {
   it("looks up the author's current picture instead of the one stored on the message", () => {
     render(<MessageItem message={message()} />);
-    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', 'https://cdn.test/avatars/ada_old.png');
+    expect(avatar.resolve).toHaveBeenCalledWith('user_ada', 'https://cdn.test/avatars/ada_old.png', undefined);
     expect(screen.getByTitle('View Ada Lovelace')).toHaveTextContent('A');
   });
 
@@ -98,7 +98,7 @@ describe('MessageItem avatars', () => {
         })}
       />,
     );
-    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', 'https://cdn.test/avatars/grace_old.png');
+    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', 'https://cdn.test/avatars/grace_old.png', undefined);
     expect(screen.getByText('Forwarded from')).toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('MessageItem avatars', () => {
         replyToMessage={{ authorId: 'user_grace', authorName: 'Grace Hopper', authorAvatar: null, content: 'Ship it?' }}
       />,
     );
-    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', null);
+    expect(avatar.resolve).toHaveBeenCalledWith('user_grace', null, undefined);
     unmount();
 
     avatar.resolve.mockClear();
@@ -119,7 +119,7 @@ describe('MessageItem avatars', () => {
         replyToMessage={{ authorId: 'agt_1', authorName: 'Researcher', authorAvatar: '🔎', content: 'Found it' }}
       />,
     );
-    expect(avatar.resolve).not.toHaveBeenCalledWith('agt_1', expect.anything());
+    expect(avatar.resolve.mock.calls.map((call) => call[0])).not.toContain('agt_1');
     expect(screen.getByText('🔎')).toBeInTheDocument();
   });
 });

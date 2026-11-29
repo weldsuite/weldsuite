@@ -46,7 +46,7 @@ import {
   UserX,
   Minus,
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
 import { TASK_DELETED_EVENT } from '@/components/objects/task/use-task-data';
 import { tasksApi, membersApi, stagesApi, labelsApi } from '@/app/weldflow/lib/api-client';
@@ -390,20 +390,17 @@ function TaskCard({ feature, isDragging, onClick, availableLabels = [], canWrite
 
       {/* Assignee */}
       <div className="flex items-center gap-2 mt-2">
-        <Avatar className="h-4 w-4">
-          {feature.owner ? (
-            <>
-              <AvatarImage src={feature.owner.image} />
-              <AvatarFallback className="text-[9px] bg-cyan-500 text-white">
-                {feature.owner.name.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </>
-          ) : (
-            <AvatarFallback className="text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground">
-              ?
-            </AvatarFallback>
-          )}
-        </Avatar>
+        <MemberAvatar
+          userId={feature.owner?.id || undefined}
+          name={feature.owner?.name}
+          picture={feature.owner?.image}
+          className="h-4 w-4"
+          fallbackClassName={
+            feature.owner
+              ? 'text-[9px] bg-cyan-500 text-white'
+              : 'text-[9px] bg-gray-100 text-gray-400 dark:bg-secondary dark:text-muted-foreground'
+          }
+        />
         <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
           {feature.owner?.name || t.projects.pipeline.unassigned}
         </span>
@@ -1439,7 +1436,13 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
                   <span className="text-sm font-medium text-gray-900 dark:text-foreground truncate block">{activeDeal.name}</span>
                   {activeDeal.owner && (
                     <div className="flex items-center gap-2 mt-2">
-                      <Avatar className="h-4 w-4"><AvatarFallback className="text-[9px] bg-cyan-500 text-white">{activeDeal.owner.name.charAt(0).toUpperCase()}</AvatarFallback></Avatar>
+                      <MemberAvatar
+                        userId={activeDeal.owner.id || undefined}
+                        name={activeDeal.owner.name}
+                        picture={activeDeal.owner.image}
+                        className="h-4 w-4"
+                        fallbackClassName="text-[9px] bg-cyan-500 text-white"
+                      />
                       <span className="text-sm text-gray-600 dark:text-muted-foreground">{activeDeal.owner.name}</span>
                     </div>
                   )}

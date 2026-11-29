@@ -107,6 +107,7 @@ export default function NotesPage() {
         recordId: record.id,
         recordName: activity.relatedToName,
         recordAvatar: record.avatar,
+        authorId,
         authorName,
         authorAvatar,
       };

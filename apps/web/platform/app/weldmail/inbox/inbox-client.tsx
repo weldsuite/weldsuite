@@ -70,7 +70,7 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { ButtonGroup } from '@weldsuite/ui/components/button-group';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Card, CardContent, CardDescription, CardTitle } from '@weldsuite/ui/components/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal } from '@weldsuite/ui/components/dropdown-menu';
@@ -725,11 +725,12 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
     <div className="pl-[18px] pr-[18px] py-4">
     <div className="flex items-start justify-between">
       <div className="flex items-center">
-        <Avatar className="w-7 h-7">
-          <AvatarFallback className="bg-[#fbbf24] text-white font-semibold text-xs">
-            {fromDisplayString(selectedEmail.from).charAt(0).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <MemberAvatar
+          name={fromDisplayString(selectedEmail.from)}
+          email={selectedEmail.fromEmail}
+          className="w-7 h-7"
+          fallbackClassName="bg-[#fbbf24] text-white font-semibold text-xs"
+        />
         <div className="ml-1">
           {!isEmailCollapsed && (
             <div className="flex items-center">
@@ -941,14 +942,13 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
                           }}
                           className="flex items-center gap-3 w-full text-left hover:bg-gray-100 dark:hover:bg-accent px-2 py-1.5 rounded-md transition-colors"
                         >
-                          <Avatar className="h-7 w-7">
-                            <AvatarFallback 
-                              className="text-[11px] font-medium text-white"
-                              style={{ backgroundColor: recipient.color }}
-                            >
-                              {recipient.name.split(' ').map(n => n[0]).join('')}
-                            </AvatarFallback>
-                          </Avatar>
+                          <MemberAvatar
+                            name={recipient.name}
+                            email={recipient.email}
+                            className="h-7 w-7"
+                            fallbackClassName="text-[11px] font-medium text-white"
+                            fallbackStyle={{ backgroundColor: recipient.color }}
+                          />
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium leading-none">{recipient.name}</div>
                             <div className="text-xs text-muted-foreground mt-0.5">{recipient.email}</div>
@@ -2875,14 +2875,13 @@ export function InboxClient({
                         {!email.isRead && selectedEmail?.id !== email.id && (
                           <div className="absolute -left-[11px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-600 z-50 pointer-events-none" />
                         )}
-                        <Avatar className="w-6 h-6">
-                          <AvatarFallback
-                            className="text-white font-semibold text-[10px]"
-                            style={{ backgroundColor: getAvatarColor(fromDisplayString(email.from)) }}
-                          >
-                            {fromDisplayString(email.from).charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <MemberAvatar
+                          name={fromDisplayString(email.from)}
+                          email={email.fromEmail}
+                          className="w-6 h-6"
+                          fallbackClassName="text-white font-semibold text-[10px]"
+                          fallbackStyle={{ backgroundColor: getAvatarColor(fromDisplayString(email.from)) }}
+                        />
                       </div>
 
                     <div className="flex-1 min-w-0">

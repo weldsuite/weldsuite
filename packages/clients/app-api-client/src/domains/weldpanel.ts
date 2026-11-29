@@ -1,5 +1,5 @@
 /**
- * App-API WeldPanel domain client — `/api/panel/*` (panel-api).
+ * App-API WeldPanel domain client — `/api/panel/*` (`rust/modules/panel`).
  *
  * Phase 1: projects (create, list, rename, domains, settings, pause, delete),
  * token rotation, the install check and secret keys.

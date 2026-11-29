@@ -114,7 +114,7 @@ export function SignOffCard() {
 
   return (
     <section aria-labelledby="close-signoff-title" className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
-      <PersonAvatar name={sponsorName ?? '?'} avatar={sponsor?.avatar} className="size-10 text-sm" />
+      <PersonAvatar name={sponsorName ?? '?'} avatar={sponsor?.avatar} userId={signOff.sponsorId} className="size-10 text-sm" />
       <div className="min-w-0 flex-[1_1_20rem]">
         <h3 id="close-signoff-title" className="text-sm font-semibold">
           {sponsorName ? format(copy.titleWithName, { name: sponsorName }) : copy.title}

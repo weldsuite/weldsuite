@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { getTranslations } from '@/lib/i18n';
@@ -47,10 +47,14 @@ function TicketTaskRow({ task, labels }: Readonly<{ task: TicketTask; labels: St
           </SoftBadge>
           <span className="ml-auto inline-flex items-center gap-1.5 min-w-0">
             {assigneeName && (
-              <Avatar className="h-4 w-4">
-                {task.assignee?.avatar && <AvatarImage src={task.assignee.avatar} />}
-                <AvatarFallback className="text-[9px]">{assigneeName.slice(0, 1).toUpperCase()}</AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                userId={task.assignee?.id}
+                name={task.assignee?.name}
+                email={task.assignee?.email}
+                picture={task.assignee?.avatar}
+                className="h-4 w-4"
+                fallbackClassName="text-[9px]"
+              />
             )}
             <span className="truncate">{assigneeName ?? t.unassigned}</span>
           </span>

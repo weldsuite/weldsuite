@@ -21,6 +21,9 @@ vi.mock('@/hooks/queries/use-agent-queries', () => ({
 }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => agents.canUse }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/hooks/use-member-avatar', () => ({
+  useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
+}));
 vi.mock('@/hooks/queries/use-global-search-queries', () => ({
   useGlobalSearch: () => ({ data: { data: [] }, isFetching: false }),
 }));

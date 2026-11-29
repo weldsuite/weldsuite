@@ -28,7 +28,7 @@ import {
   ChecksIndicator,
   IssueStatusIcon,
   MarkdownBody,
-  MemberAvatar,
+  MergeMemberAvatar,
   PullRequestStateBadge,
   PullRequestStateIcon,
   ReviewDecisionBadge,
@@ -238,7 +238,7 @@ export default function WeldMergeIssuePage() {
                   <IssueStatusIcon status={sub.status} />
                   <span className="shrink-0 text-xs text-muted-foreground">{sub.key}</span>
                   <span className="min-w-0 flex-1 truncate">{sub.title}</span>
-                  <MemberAvatar userId={sub.assigneeUserId} />
+                  <MergeMemberAvatar userId={sub.assigneeUserId} />
                 </Link>
               ))}
               {addingSub && (

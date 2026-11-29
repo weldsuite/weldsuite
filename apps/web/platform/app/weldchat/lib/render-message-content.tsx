@@ -166,7 +166,9 @@ function lex(flat: string, atoms: Atom[], emphasis: boolean): Tok[] {
         toks.push({
           t: 'atom',
           node: (
-            <code className="bg-gray-100 dark:bg-gray-800 text-[13px] px-1 py-0.5 rounded font-mono">{kids}</code>
+            <code className="rounded-[0.25rem] border border-border/70 bg-muted px-[0.25em] py-[0.05em] font-mono text-[0.9em]">
+              {kids}
+            </code>
           ),
           text: codeText,
         });

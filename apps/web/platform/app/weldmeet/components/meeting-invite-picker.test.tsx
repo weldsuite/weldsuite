@@ -7,6 +7,7 @@ const mutateAsync = vi.fn();
 let members: Array<{ userId: string; name: string; email: string }> = [];
 let people: Array<{ id: string; displayName: string; email: string }> = [];
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeeting: () => ({
     data: {

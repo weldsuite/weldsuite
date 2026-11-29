@@ -313,6 +313,83 @@ snapshot isn't watched from here: a failed one is the healthchecks.io check
 pinged by the store itself (`SNAPSHOT_PING_URL`, README, "Backups"), which
 notifies on its own.
 
+## Mail blocklists
+
+Each MTA node (`weldsuite mta`, rules in `rules/mta-blocklists.yaml`) checks
+its own IPv4, every six hours (`MTA_BLOCKLIST_INTERVAL`, `mta.blocklist.interval`),
+against SpamCop, UCEPROTECT level 1, PSBL and Mailspike. With a Spamhaus Data
+Query Service key (`MTA_SPAMHAUS_DQS_KEY` in the MTA's Secret, optional) it
+also checks the IP against Spamhaus ZEN, and its pool's sending domains and
+the bounce domain against Spamhaus DBL. **Without the key the sending domains
+are not checked at all**: `weldsuite_mta_blocklist_dqs_configured` is 0 and
+no domain series exist; no alert means nothing there. The lookups go through
+the MTA's resolver (`MTA_RESOLVER`). All of these are warnings: a listing
+costs deliverability, not availability. The MTA's log has one line per
+change (`blocklisted`, `delisted`, `blocklist not checked`) with the list and
+the answer code.
+
+### MtaBlocklisted
+
+An IP (`kind="ip"`) or a domain (`kind="domain"`) of the MTA is listed on
+`list`, `target` says which and `pool` which node set. Receivers that use the
+list refuse the mail or put it in spam. The gauge only drops at the next
+check, up to six hours after the delisting. What to do:
+
+1. Find out why, before asking for removal: a list that is asked to
+   delist an address that goes on sending the same mail lists it again, and
+   some lists then refuse. Look at the queue and the bounces of the pool
+   (`weldsuite mta queue`, the delivery events), the sender behind them (a
+   compromised workspace or API key, a customer's bulk list without consent,
+   a spam trap hit) and the warm-up (`weldsuite mta warmup`: a new IP sent
+   too much too soon). Stop or suspend the cause.
+2. Run `weldsuite mta blocklists` on a node (in the MTA pod) to see the
+   present state of every list for the node and its domains.
+3. Ask the list to remove it, once the cause is fixed:
+   - SpamCop (`spamcop`): <https://www.spamcop.net/bl.shtml>; listings
+     expire on their own after about a day without new reports.
+   - UCEPROTECT level 1 (`uceprotect1`): <https://www.uceprotect.net/en/rblcheck.php>;
+     listings of the single IP expire after a week, a paid express removal
+     exists. Never pay for it before step 1.
+   - PSBL (`psbl`): <https://psbl.org/remove>, by IP.
+   - Mailspike (`mailspike`): <https://mailspike.org/remove.html>; it is a
+     reputation list, a clean sending history moves it back by itself.
+   - Spamhaus (`spamhaus_zen`, `spamhaus_dbl`): <https://check.spamhaus.org/>
+     names the exact list (SBL, XBL, PBL, DBL) and its removal route. A PBL
+     listing means the IP is in a range its provider says should not send
+     mail directly: ask the provider (Hetzner) to remove it.
+4. The gauge clears at the next check; `weldsuite mta blocklists` shows it
+   at once.
+
+A listed `domain` is the bigger problem (the whole domain's mail); a domain
+is a customer's, the system domain or the bounce domain, and the pool label
+says whose mail is affected.
+
+### MtaBlocklistCheckFailing
+
+For two checks in a row `list` gave no usable answer for `target`: a
+timeout or SERVFAIL, or an answer outside the list's documented listing
+range. A listing there would go unseen. The MTA's log line `blocklist not
+checked` carries the reason:
+
+- `unexpected answer 127.255.255.254` (Spamhaus): the resolver is a public
+  or big shared one, which Spamhaus refuses; set `MTA_RESOLVER` to a
+  resolver of your own (`mta.extraEnv`). `127.255.255.255`: too many queries
+  (rate limit). `127.255.255.252`: the DQS key is not valid.
+- `unexpected answer 127.0.0.x` on another list: it refuses queries from
+  this resolver (UCEPROTECT, SpamCop and Mailspike do for heavy shared
+  ones) or the list changed its codes; check the list's documentation.
+- An address outside `127.0.0.0/8` for every list: the resolver rewrites
+  NXDOMAIN (some ISP resolvers do).
+- Timeouts: the resolver or the list is down; the alert resolves itself.
+
+### MtaBlocklistCheckStale
+
+No blocklist round has finished on that node for 18 hours (three intervals;
+raise it when `MTA_BLOCKLIST_INTERVAL` is longer). The checker task stopped
+or the pod restarts before its first round (two minutes after start). Check
+the pod's log for `blocklist monitoring on` and `blocklist round done`, and
+the pod's restarts. Until it runs, nothing watches the lists.
+
 ## Offsite copy
 
 Only on a cluster that runs the offsite copy (`../offsite-copy`, opt-in;

@@ -10,13 +10,12 @@
 import { useId, useState } from 'react';
 import { MessageCircleQuestion } from 'lucide-react';
 import { usePermissions } from '@weldsuite/permissions/react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@weldsuite/ui/components/card';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
 import { useObjectPanel } from '@/components/object-panel';
-import { useMemberAvatar } from '@/hooks/use-member-avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { TODO_TOP_LIMIT } from '@/hooks/queries/use-weldbooks-todo-queries';
 import { useInfiniteQuestions } from '@/hooks/queries/use-weldbooks-questions-queries';
 import type { TodoKindSummary } from '@/lib/api/domains/weldbooks';
@@ -26,15 +25,6 @@ import { Link, useRouter } from '@/lib/router';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { questionAnswerTarget, questionReceiptHref } from './todo-targets';
 
-/** Up to two initials of a name ("Mila Jansen" is "MJ"). */
-export function initialsOf(name: string | null | undefined): string {
-  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words.at(-1)?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
-}
-
 /** One open question: asker, record, text and its two actions. */
 export function QuestionRow({ question }: Readonly<{ question: Question }>) {
   const { t } = useI18n();
@@ -42,7 +32,6 @@ export function QuestionRow({ question }: Readonly<{ question: Question }>) {
   const router = useRouter();
   const { open } = useObjectPanel();
   const { formatDate } = useWeldbooksFormat();
-  const picture = useMemberAvatar(question.askedBy.id);
   const name = question.askedBy.name || tc.unknownAsker;
   const record = t.weldbooksQuestions.records[question.recordType];
   const receiptHref = questionReceiptHref(question);
@@ -62,12 +51,12 @@ export function QuestionRow({ question }: Readonly<{ question: Question }>) {
   return (
     <li className="space-y-3" data-testid="question-row" data-question-id={question.id}>
       <div className="flex gap-3 rounded-[10px] bg-muted/50 px-3.5 py-3">
-        <Avatar className="size-8" data-testid="question-avatar">
-          {picture ? <AvatarImage src={picture} /> : null}
-          <AvatarFallback className="bg-blue-100 text-[13px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-            {initialsOf(name)}
-          </AvatarFallback>
-        </Avatar>
+        <MemberAvatar
+          userId={question.askedBy.id}
+          name={question.askedBy.name}
+          className="size-8"
+          fallbackClassName="bg-blue-100 text-[13px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+        />
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-[13px] text-muted-foreground">
             <span className="font-medium text-foreground">{name}</span> · {place}

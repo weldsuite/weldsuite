@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Check, ChevronDown, Loader2, X } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -282,12 +282,24 @@ export function ScoreBadge({ score }: Readonly<{ score: number | null | undefine
   return <span className={cn('inline-flex rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums', scoreTone(score))}>{score.toFixed(1)}</span>;
 }
 
-export function EmployeeAvatar({ name, src, className }: Readonly<{ name: string; src?: string | null; className?: string }>) {
+/**
+ * An employee's avatar. Pass `userId` (the employee's linked workspace user) so
+ * a linked employee shows their account picture; `src` is the HR record's own.
+ */
+export function EmployeeAvatar({
+  name,
+  src,
+  userId,
+  className,
+}: Readonly<{ name: string; src?: string | null; userId?: string | null; className?: string }>) {
   return (
-    <Avatar className={cn('h-8 w-8', className)}>
-      {src && <AvatarImage src={src} alt={name} />}
-      <AvatarFallback className="text-xs">{initials(name)}</AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      userId={userId}
+      name={name}
+      picture={src}
+      className={cn('h-8 w-8', className)}
+      fallbackClassName="text-xs"
+    />
   );
 }
 

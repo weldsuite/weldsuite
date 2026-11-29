@@ -1,6 +1,8 @@
 {{- if and (not .Values.secret.existingSecret) (not .Values.secret.values) (not .Values.bundle.postgres) }}
 {{- fail "set secret.existingSecret (or secret.values for a test cluster), or bundle.postgres: the server needs DATABASE_URL_MASTER" }}
 {{- end }}
+{{- /* A volume of its own for WeldPanel's geo database (config.panel.geoip). */}}
+{{- $geoipVolume := and .Values.config.panel.geoip.enabled .Values.config.panel.geoip.volume }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -157,6 +159,18 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             {{- end }}
+            {{- with .Values.config.panel.geoip }}
+            {{- if not .enabled }}
+            # WeldPanel looks no visitor up: events without a proxy's geo
+            # headers have no country, region or city.
+            - name: PANEL_GEOIP_FILE
+              value: "off"
+            {{- else if .file }}
+            # WeldPanel's geo database, in place of the image's DB-IP City Lite.
+            - name: PANEL_GEOIP_FILE
+              value: {{ .file | quote }}
+            {{- end }}
+            {{- end }}
           envFrom:
             {{- include "weldsuite.envFrom" . | nindent 12 }}
           startupProbe:
@@ -169,17 +183,31 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.clerkJwks.enabled }}
+          {{- if or .Values.clerkJwks.enabled $geoipVolume }}
           volumeMounts:
+            {{- if .Values.clerkJwks.enabled }}
             - name: clerk-jwks
               mountPath: /etc/weldsuite/clerk
               readOnly: true
+            {{- end }}
+            {{- if $geoipVolume }}
+            # The volume holding config.panel.geoip.file.
+            - name: geoip
+              mountPath: /srv/geoip-local
+              readOnly: true
+            {{- end }}
           {{- end }}
-      {{- if .Values.clerkJwks.enabled }}
+      {{- if or .Values.clerkJwks.enabled $geoipVolume }}
       volumes:
+        {{- if .Values.clerkJwks.enabled }}
         - name: clerk-jwks
           configMap:
             name: {{ include "weldsuite.jwksConfigMap" . }}
+        {{- end }}
+        {{- if $geoipVolume }}
+        - name: geoip
+          {{- toYaml .Values.config.panel.geoip.volume | nindent 10 }}
+        {{- end }}
       {{- end }}
       {{- if .Values.topologySpread.enabled }}
       topologySpreadConstraints:

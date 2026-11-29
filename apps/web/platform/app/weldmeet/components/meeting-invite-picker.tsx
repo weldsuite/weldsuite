@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Loader2, Mail, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { cn } from '@weldsuite/ui/lib/utils';
@@ -146,16 +146,14 @@ export function MeetingInvitePicker({
     const pending = !!candidate.email && pendingEmails.has(candidate.email.toLowerCase());
     return (
       <div key={candidate.key} className={cn('flex items-center gap-3', compact ? 'py-2' : 'py-2.5')}>
-        <Avatar className="h-7 w-7">
-          {candidate.avatar && <AvatarImage src={candidate.avatar} alt="" />}
-          <AvatarFallback className="text-[10px]">
-            {candidate.typed ? (
-              <Mail className="h-3.5 w-3.5" />
-            ) : (
-              (candidate.name ?? candidate.email ?? '?').charAt(0).toUpperCase()
-            )}
-          </AvatarFallback>
-        </Avatar>
+        <MemberAvatar
+          name={candidate.name}
+          email={candidate.email}
+          picture={candidate.avatar}
+          className="h-7 w-7"
+          fallbackClassName="text-[10px]"
+          fallback={candidate.typed ? <Mail className="h-3.5 w-3.5" /> : undefined}
+        />
         <div className="flex-1 min-w-0">
           <p className={cn('font-medium truncate', compact ? 'text-[13px]' : 'text-sm')}>
             {candidate.name ?? candidate.email ?? t.unknown}

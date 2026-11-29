@@ -106,6 +106,8 @@ fn api_options(mail: &MailCaller) -> SendOptions {
         as_workspace: mail.principal == MailPrincipal::Workspace,
         enforce_daily_limit: true,
         require_verified_domain: true,
+        // ADR MAIL-005: a free WeldMail address cannot send through the API.
+        allow_shared_domain: false,
         ..SendOptions::default()
     }
 }

@@ -15,9 +15,9 @@
         "preview": "Your code is {{ code }}.",
         "subject": "Your code to open \"{{ title }}\": {{ code }}",
         "text": {
-          "weldsuite": "Your code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nYour code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Your code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Your code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nYour code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Your code to open the document\n\n{{ title|collapse }}\n\nEnter this code on the signing page:\n\n{{ code|collapse }}\n\nThe code expires in {{ minutes|collapse }} minutes.\n\nIf you didn't open a signing link just now, you can ignore this email.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -28,9 +28,9 @@
         "preview": "Je code is {{ code }}.",
         "subject": "Je code om \"{{ title }}\" te openen: {{ code }}",
         "text": {
-          "weldsuite": "Je code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nJe code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Je code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Je code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nJe code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Je code om het document te openen\n\n{{ title|collapse }}\n\nVul deze code in op de ondertekenpagina:\n\n{{ code|collapse }}\n\nDe code verloopt over {{ minutes|collapse }} minuten.\n\nHeb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

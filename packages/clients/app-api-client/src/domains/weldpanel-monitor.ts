@@ -1,6 +1,6 @@
 /**
  * App-API WeldPanel monitoring and data-out client — alerts, scheduled reports
- * (subscriptions), raw exports and custom collector domains (panel-api).
+ * (subscriptions), raw exports and custom collector domains (`rust/modules/panel`).
  * Shapes: `schemas/weldpanel-monitor.ts`.
  *
  * Permissions: alerts and subscriptions read with `panel_reports:read` and
@@ -120,7 +120,7 @@ export function createWeldPanelMonitorApi(api: ClientApi) {
       },
     },
 
-    /** Custom collector host names (503 `FEATURE_UNAVAILABLE` where Cloudflare for SaaS is not set up). */
+    /** Custom collector host names (503 `FEATURE_UNAVAILABLE` where the install hasn't turned on custom domains). */
     domains: {
       list(projectId: string): Promise<ListResponse<PanelDomainDto>> {
         return api.get(`${panel}/projects/${projectId}/domains`);

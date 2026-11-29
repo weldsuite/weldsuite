@@ -165,7 +165,7 @@ function RetroCardView({
     <article className="rounded-lg border bg-card px-3 py-2.5">
       <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{card.text}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <PersonAvatar name={authorName} avatar={authorAvatar} className="size-[22px]" />
+        <PersonAvatar name={authorName} avatar={authorAvatar} userId={card.authorId} className="size-[22px]" />
         <span className="min-w-0 truncate text-xs text-muted-foreground">{authorName}</span>
         <div className="ml-auto flex items-center gap-1">
           {abilities.edit && mayChange ? (

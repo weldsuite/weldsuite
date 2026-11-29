@@ -7,9 +7,9 @@
 
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { EllipsisVertical } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
+import { MemberAvatar } from '@/components/member-avatar';
 
 /** A row: one line, the task-row spacing, divider and hover. Add `LIST_ROW_SELECTED_CLASS` for the open record. */
 export const LIST_ROW_CLASS =
@@ -86,21 +86,23 @@ export function ListPill({ className, children }: Readonly<{ className: string; 
   );
 }
 
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
-}
-
 /** A person of a row, as a task's assignee: a 20px avatar and the first name (the full name on hover). */
-export function ListPerson({ name, avatar }: Readonly<{ name: string | null | undefined; avatar?: string | null }>) {
+export function ListPerson({
+  name,
+  avatar,
+  userId,
+}: Readonly<{ name: string | null | undefined; avatar?: string | null; userId?: string | null }>) {
   if (!name) return <ListText text={null} />;
   return (
     <span className="flex min-w-0 items-center" title={name}>
-      <Avatar aria-hidden className="size-5 shrink-0">
-        {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-        <AvatarFallback className="bg-muted text-[10px] font-semibold text-foreground/80">{initialsOf(name)}</AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        aria-hidden
+        userId={userId}
+        name={name}
+        picture={avatar}
+        className="size-5 shrink-0"
+        fallbackClassName="bg-muted text-[10px] font-semibold text-foreground/80"
+      />
       <span className="ml-1.5 truncate text-sm text-gray-600 dark:text-muted-foreground">{name.split(' ')[0]}</span>
     </span>
   );

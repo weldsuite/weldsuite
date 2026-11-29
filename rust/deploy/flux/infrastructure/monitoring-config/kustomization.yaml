@@ -20,6 +20,7 @@ resources:
   - rules/nodes.yaml
   - rules/certificates.yaml
   - rules/secret-store.yaml
+  - rules/mta-blocklists.yaml
   # Quiet unless the opt-in offsite-copy layer runs.
   - rules/offsite-copy.yaml
   # Quiet unless the opt-in network-policy layer runs.

@@ -1,6 +1,6 @@
 /**
  * Alerts in the UI: the spec the live preview runs, the anomaly band the
- * checker uses (the same robust statistics as panel-api's `anomaly.ts`), and
+ * checker uses (the same robust statistics as `rust/modules/panel/src/monitor/anomaly.rs`), and
  * which series of a report an alert watches.
  */
 

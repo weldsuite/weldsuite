@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
 const idle = { data: undefined, isLoading: false };
 const mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

@@ -15,7 +15,7 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { Label } from '@weldsuite/ui/components/label';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Popover,
   PopoverContent,
@@ -200,17 +200,13 @@ export function MailAccessPicker({
                                 onSelect={() => toggleUser(member.userId)}
                                 className={cn('flex items-center gap-3', checked && 'bg-muted')}
                               >
-                                <Avatar className="h-6 w-6 shrink-0">
-                                  {member.picture && (
-                                    <AvatarImage
-                                      src={member.picture}
-                                      alt={displayName}
-                                    />
-                                  )}
-                                  <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                                    {displayName.charAt(0).toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
+                                <MemberAvatar
+                                  userId={member.userId}
+                                  name={displayName}
+                                  picture={member.picture}
+                                  className="h-6 w-6 shrink-0"
+                                  fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                                />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-medium truncate">
                                     {member.name || member.email}
@@ -249,17 +245,13 @@ export function MailAccessPicker({
                     variant="secondary"
                     className="gap-1.5 pl-1 pr-1.5 py-1 !rounded-md"
                   >
-                    <Avatar className="h-[18px] w-[18px]">
-                      {member?.picture && (
-                        <AvatarImage
-                          src={member.picture}
-                          alt={displayName}
-                        />
-                      )}
-                      <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                        {displayName.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={userId}
+                      name={displayName}
+                      picture={member?.picture}
+                      className="h-[18px] w-[18px]"
+                      fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                    />
                     {displayName}
                     <Button
                       aria-label={ta.removePerson.replace('{name}', displayName)}

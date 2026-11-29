@@ -423,7 +423,6 @@ export function MessageActions({ message, channelId, readBy, onOpenChange }: Rea
                           picture={user.userAvatar}
                           className="h-5 w-5"
                           fallbackClassName="text-[8px]"
-                          fallback={(user.userName || '?')[0].toUpperCase()}
                         />
                         <span className="text-sm truncate">{user.userName}</span>
                       </div>

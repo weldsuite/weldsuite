@@ -86,7 +86,7 @@ export default function WeldHrEmployeesPage() {
       width: HR_COL.main,
       render: (emp) => (
         <span className="flex min-w-0 items-center gap-2">
-          <EmployeeAvatar name={emp.displayName} src={emp.avatarUrl} className="h-6 w-6 shrink-0" />
+          <EmployeeAvatar name={emp.displayName} src={emp.avatarUrl} userId={emp.userId} className="h-6 w-6 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block min-w-0 truncate font-medium">{emp.displayName}</span>
             {/* Narrow list (phone): the job title, status and start date stack under the name. */}

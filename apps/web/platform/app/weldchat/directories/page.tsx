@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Copy, EllipsisVertical, MessageSquare, User } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -168,12 +168,14 @@ export default function DirectoriesPage() {
         {!item.isInvited && <RowOverlayButton label={item.name} onClick={openDm} />}
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span className="pointer-events-none relative flex-shrink-0">
-            <Avatar className="h-6 w-6">
-              {item.picture && <AvatarImage src={item.picture} />}
-              <AvatarFallback className="text-[10px]">
-                {(item.name || item.email || '?')[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              userId={item.userId}
+              name={item.name}
+              email={item.email}
+              picture={item.picture}
+              className="h-6 w-6"
+              fallbackClassName="text-[10px]"
+            />
             <StatusDot
               status={presenceMap[item.userId ?? '']?.status}
               className="absolute -bottom-0.5 -right-0.5 h-[10px] w-[10px] border-2"

@@ -276,8 +276,11 @@ scheduled jobs. It serves every module:
   panel-ingest reads it (a site's first-party proxy passes the visitor's
   there), the connecting address the hop `TRUSTED_PROXIES` from the right,
   and the geo comes from a proxy's `X-WeldPanel-Country`/`-Region`/`-City`
-  or Vercel's `x-vercel-ip-*` headers, else `country`, `region` and `city`
-  stay null (Cloudflare's `request.cf` has no equivalent here). Mobile
+  or Vercel's `x-vercel-ip-*` headers, else, where panel-ingest read
+  Cloudflare's `request.cf`, from the client address looked up in the geo
+  database (`PANEL_GEOIP_FILE`: DB-IP's IP to City Lite in the image, with
+  English region and city names as `request.cf` gave them; the address is
+  looked up, never stored), else `country`, `region` and `city` stay null. Mobile
   batches (`lib: "mobile"`) take their place and device columns from their
   `$` properties. People and group operations (`$identify` links, profile
   and group profile operations, the group-type slots that decide which
@@ -484,6 +487,15 @@ Zod schemas, generated as data from the deleted worker (`schemas_gen.rs`,
 read by `zod.rs`), with the tables' insert and patch statements
 (`tables_gen.rs`); both are edited by hand now. Not
 yet: custom-objects and reach.
+WeldPanel's read API, `/v1/panel` (`modules/external-api/src/panel.rs`, scope
+`panel:read`, ADR PANEL-013), is mounted with panel's routes: projects, the
+typed query (a spec, never SQL), reports and their results, dashboards,
+cohorts, event names, people and groups. Each call goes, in process, to
+WeldPanel's allow-listed read handlers (`weldsuite_panel::internal_v1_router`,
+which the binary hands to external-api, since module crates don't depend on
+each other): a personal key acts as its owner, with their WeldPanel
+permissions and private reports; a workspace key or an app token sees shared
+reports and dashboards only. The MCP server's `weldpanel_*` tools call it.
 
 The MCP server (`mcp-server`, `modules/mcp`, design in `docs/mcp-server.md`)
 is served at `/mcp` (with the EU values on a host of its own, `mcp.<domain>`,
@@ -1165,6 +1177,7 @@ log none.
 | `CALL_RING_SECRET` | WeldChat: the HMAC-SHA256 key of the ring token each incoming-call push carries (`declineToken`, valid two minutes), which lets the phone's lock-screen or CallKit Decline end the ring at `/public/chat-calls/decline` without a session, while the app is not running. A random value (`openssl rand -hex 32`) (optional; unset: no `declineToken` is minted and `/public/chat-calls/decline` answers 401, so the phone can only decline through the app with its session, and a Decline the app does not get to send leaves the caller ringing until the ring times out) |
 | `NATS_URL`, `NATS_USER`/`NATS_PASSWORD` or `NATS_TOKEN`, `NATS_ENTITY_EVENTS_STREAM`, `NATS_ENTITY_EVENTS_SUBJECT`, `NATS_ENSURE_STREAMS` | entity events (optional) |
 | `NATS_PANEL_EVENTS_STREAM`, `NATS_PANEL_EVENTS_SUBJECT`, `NATS_PANEL_EVENTS_MAX_AGE_DAYS` | WeldPanel: the events stream the collector writes `events_v1` rows to (default `PANEL_EVENTS` on `panel.events.v1.<workspace>`), created with `NATS_ENSURE_STREAMS`, and how many days it keeps rows (0, the default: no age limit). Without NATS the collector accepts batches and writes nothing |
+| `PANEL_GEOIP_FILE` | WeldPanel's geo database: a MaxMind DB file in the City layout the collector looks a visitor's address up in when no proxy sent geo headers (default `/srv/geoip/dbip-city-lite.mmdb`, DB-IP's IP to City Lite under CC BY 4.0, the release of the month the image was built, its attribution in `/srv/geoip/NOTICE`; a newer City Lite or a MaxMind GeoLite2 or GeoIP2 City file reads the same; `off`: no lookups). Read at start, into memory (about 125 MB), and only with the panel bucket (`S3_BUCKET_PANEL`) set; a file that is missing or unreadable is logged and leaves lookups off. A new file takes a restart. Self-hosted installs get each month's data with a release built that month, or point it at their own file (the chart's `config.panel.geoip`) |
 | `PANEL_COLLECTOR_URL`, `PANEL_SDK_FILE`, `PANEL_RECORDER_FILE`, `PANEL_VITALS_FILE` | WeldPanel: the collector origin the install snippets and the server SDK point at (default: the request's own origin, which serves the collector too, `/v1/track` and `/v1/import` included), and the bundles served as `/s.js`, `/rec.js` and `/v.js` (default `/srv/panel/panel.global.js`, `panel-recorder.global.js` and `panel-vitals.global.js`, which the image carries; a missing one answers 404). The day's salt, the daily event and recording counts and the per-IP rate limits need `VALKEY_URL` across pods. Recording chunks and heatmap snapshots go to the panel bucket (`S3_BUCKET_PANEL`; unset: `POST /r` and `/snap` answer 204 and store nothing), their index rows to `PANEL_STATE` (`panel.replays.v1.<workspace>`) |
 | `PANEL_CUSTOM_DOMAINS`, `PANEL_COLLECTOR_HOST`, `PANEL_DOMAINS_NAMESPACE`, `PANEL_DOMAINS_SERVICE`, `PANEL_DOMAINS_SERVICE_PORT`, `PANEL_DOMAINS_INGRESS_CLASS`, `PANEL_DOMAINS_ISSUER`, `PANEL_DOMAINS_ISSUER_KIND`, `PANEL_DNS_RESOLVER` | WeldPanel: collection on a customer's own host name (ADR PANEL-014, `modules/panel/src/monitor/cert_manager.rs`; chart `config.panel.customDomains`). With `PANEL_CUSTOM_DOMAINS=cert-manager` and the CNAME target `PANEL_COLLECTOR_HOST`, a host name whose CNAME chain reaches the target (looked up over DNS-over-HTTPS at `PANEL_DNS_RESOLVER`, default Cloudflare's) gets a cert-manager `Certificate` from the issuer (default the `letsencrypt` `ClusterIssuer`) and an `Ingress` (that class) sending the collector's paths to the Service, in the namespace, through the Kubernetes API with the pod's service-account token; both carry WeldPanel's labels and go with the domain. Host names under the target's parent domain are refused. Unset: the domain routes answer 503 `FEATURE_UNAVAILABLE` |
 | `SMTP_URL` | system mail: `smtp://user:password@relay:587?tls=required`, `smtps://…:465` or `smtp://mailpit:1025` (optional; unset skips mail, as the workers without `SEND_EMAIL`) |

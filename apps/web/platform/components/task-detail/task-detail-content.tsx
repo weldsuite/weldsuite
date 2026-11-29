@@ -35,8 +35,8 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { Input } from '@weldsuite/ui/components/input';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { MemberAvatar } from '@/components/member-avatar';
+import { AssigneeAvatar, RecordAvatar } from './task-avatars';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import {
   Command,
@@ -407,64 +407,6 @@ function readableLabelTextColor(color: string | undefined): string {
   if ([r, g, b].some(Number.isNaN)) return '#ffffff';
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
   return yiq >= 160 ? '#1f2937' /* gray-800 */ : '#ffffff';
-}
-
-/**
- * Deterministic colored fallback for an assignee avatar — matches Clerk's
- * default identicon style (colored square with the user's initial). Picks
- * one of a small palette based on a stable hash of the id+name so the same
- * user always gets the same color across the app.
- */
-const ASSIGNEE_AVATAR_PALETTE = [
-  '#0d9488', // teal-600
-  '#16a34a', // green-600
-  '#2563eb', // blue-600
-  '#7c3aed', // violet-600
-  '#db2777', // pink-600
-  '#dc2626', // red-600
-  '#ea580c', // orange-600
-  '#ca8a04', // yellow-600
-  '#0891b2', // cyan-600
-  '#4f46e5', // indigo-600
-];
-
-function assigneeFallbackColor(seed: string): string {
-  // An Int32Array slot wraps on every write, exactly like `| 0` did.
-  const hash = new Int32Array(1);
-  for (let i = 0; i < seed.length; i++) {
-    hash[0] = Math.imul(hash[0]!, 31) + seed.codePointAt(i)!;
-  }
-  const idx = Math.abs(hash[0]!) % ASSIGNEE_AVATAR_PALETTE.length;
-  return ASSIGNEE_AVATAR_PALETTE[idx]!;
-}
-
-interface AssigneeAvatarProps {
-  id?: string;
-  name?: string;
-  avatar?: string;
-  className?: string;
-}
-
-/**
- * Single shared assignee-avatar renderer for the task detail panel —
- * everywhere a user pill is shown (the assigned-row trigger and the picker
- * dropdown items) routes through this so the styling can never drift.
- */
-function AssigneeAvatar({ id, name, avatar, className }: Readonly<AssigneeAvatarProps>) {
-  const seed = id || name || '?';
-  const bg = assigneeFallbackColor(seed);
-  const initial = (name || '?').charAt(0).toUpperCase();
-  return (
-    <Avatar className={cn('h-5 w-5', className)}>
-      <AvatarImage src={avatar} />
-      <AvatarFallback
-        className="text-[10px] text-white font-medium"
-        style={{ backgroundColor: bg }}
-      >
-        {initial}
-      </AvatarFallback>
-    </Avatar>
-  );
 }
 
 export interface TaskAttachment {
@@ -1140,7 +1082,7 @@ export function TaskDetailContent({
   // row, so the two rows are identical (size, rounding, colored fallback).
   const linkedRecordChip = linkedRecord ? (
     <>
-      <AssigneeAvatar
+      <RecordAvatar
         id={linkedRecord.id}
         name={linkedRecord.name}
         avatar={linkedRecord.avatar}
@@ -1409,7 +1351,7 @@ export function TaskDetailContent({
                                 setCompanyPopoverOpen(false);
                               }}
                             >
-                              <AssigneeAvatar id={company.id} name={company.name} avatar={company.avatar} />
+                              <RecordAvatar id={company.id} name={company.name} avatar={company.avatar} />
                               <span className="truncate">{company.name}</span>
                               <PickerCheck selected={task.linkedCompany?.id === company.id} />
                             </CommandItem>
@@ -1427,7 +1369,7 @@ export function TaskDetailContent({
                                 setCompanyPopoverOpen(false);
                               }}
                             >
-                              <AssigneeAvatar id={person.id} name={person.name} avatar={person.avatar} />
+                              <RecordAvatar id={person.id} name={person.name} avatar={person.avatar} />
                               <span className="truncate">{person.name}</span>
                               <PickerCheck selected={task.linkedPerson?.id === person.id} />
                             </CommandItem>

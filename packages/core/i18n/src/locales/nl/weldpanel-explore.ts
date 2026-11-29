@@ -517,6 +517,7 @@ export const weldpanelExplore = {
     countries: 'Landen',
     regions: 'Regio’s',
     cities: 'Steden',
+    geoAttribution: 'IP-geolocatie door DB-IP',
     screenSizes: 'Schermformaten',
     channelNames: {
       'Paid Search': 'Betaald zoeken',

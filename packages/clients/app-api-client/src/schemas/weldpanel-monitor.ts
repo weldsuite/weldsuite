@@ -7,7 +7,7 @@
  * and a DTO only says `slack: true`; an export's secret access key is
  * write-only.
  *
- * Routes (panel-api, all under `/api/panel`):
+ * Routes (`rust/modules/panel`, all under `/api/panel`):
  *
  *   GET|POST /alerts · GET|PATCH|DELETE /alerts/:id
  *   GET  /alerts/:id/events · POST /alerts/:id/test · POST /alerts/:id/snooze

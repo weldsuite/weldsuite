@@ -16,7 +16,7 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Calendar } from '@weldsuite/ui/components/calendar';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Trash2,
   Check,
@@ -43,6 +43,7 @@ import { useCustomerDetailContext } from '../customer-detail-provider';
 import type { TasksSectionProps } from '../types';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
+import { membersByName } from './members-by-name';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 function repeatBadgeLabel(repeat: NonNullable<Task['repeat']>): string {
@@ -90,15 +91,9 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
   const { user } = useUser();
   const { data: tasks = [], isLoading, error } = useCrmTasks(user?.id);
   const { data: membersData } = useWorkspaceMembers(1, 100);
-  // Lookup map: name → avatar URL. Used to render real avatars in the
-  // assignee column (CRM Task type only carries name/id, not avatar).
-  const memberAvatarByName = useMemo(() => {
-    const map = new Map<string, string | undefined>();
-    for (const m of (membersData?.data ?? []) as Member[]) {
-      if (m?.name) map.set(m.name, m.picture || undefined);
-    }
-    return map;
-  }, [membersData]);
+  // Lookup map: name → member id and picture. The assignee picker only knows
+  // names (CRM Task type carries name/id, not avatar), so the id is found here.
+  const memberByName = useMemo(() => membersByName(membersData?.data as Member[] | undefined), [membersData]);
   const createTaskMutation = useCreateTask();
   const toggleTaskMutation = useToggleTask();
   const updateTaskMutation = useUpdateTask();
@@ -498,17 +493,16 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
                 )}
               >
                 {task.assignee ? (() => {
-                  const avatarUrl = memberAvatarByName.get(task.assignee.name);
+                  const assigneeMember = memberByName.get(task.assignee.name);
                   return (
                     <div className="flex items-center gap-1.5">
-                      <Avatar className="h-5 w-5">
-                        {avatarUrl && (
-                          <AvatarImage src={avatarUrl} alt={task.assignee.name} />
-                        )}
-                        <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                          {task.assignee.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={assigneeMember?.userId ?? task.assignee.id}
+                        name={task.assignee.name}
+                        picture={assigneeMember?.picture}
+                        className="h-5 w-5"
+                        fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                      />
                       <span className="text-sm text-gray-600 dark:text-muted-foreground truncate">
                         {task.assignee.name.split(' ')[0]}
                       </span>
@@ -528,14 +522,13 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
                   className="flex items-center justify-between w-full px-2 py-1.5 text-sm text-left hover:bg-muted rounded gap-4 h-auto"
                 >
                   <span className="flex items-center gap-2">
-                    <Avatar className="h-5 w-5">
-                      {memberAvatarByName.get(name) && (
-                        <AvatarImage src={memberAvatarByName.get(name)} alt={name} />
-                      )}
-                      <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                        {name.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={memberByName.get(name)?.userId}
+                      name={name}
+                      picture={memberByName.get(name)?.picture}
+                      className="h-5 w-5"
+                      fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                    />
                     <span>{name}</span>
                   </span>
                   {task.assignee?.name === name && <Check className="h-3.5 w-3.5 text-primary" />}
@@ -684,7 +677,7 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
         </div>
       </div>
     </div>
-  ), [availableAssignees, toggleTaskStatus, openTaskPanel, openEditDialog, createTaskMutation, isPanel, t, statusConfig, priorityConfig, memberAvatarByName]);
+  ), [availableAssignees, toggleTaskStatus, openTaskPanel, openEditDialog, createTaskMutation, isPanel, t, statusConfig, priorityConfig, memberByName]);
 
   // Header column definitions — match the canonical WeldFlow tasks page
   // (apps/web/platform/app/weldflow/project/[id]/tasks). The first column is the

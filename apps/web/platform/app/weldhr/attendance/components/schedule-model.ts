@@ -15,6 +15,8 @@ export interface RosterEmployee {
   id: string;
   name: string;
   avatarUrl: string | null;
+  /** The linked workspace user, whose account picture the avatar shows. */
+  userId?: string | null;
   departmentName: string | null;
   jobTitle: string | null;
   /** Client accounts this employee is assigned to. */

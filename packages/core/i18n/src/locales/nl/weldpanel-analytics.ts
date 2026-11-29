@@ -36,7 +36,7 @@ export const weldpanelAnalytics = {
   freshness: {
     asOf: 'Gegevens van {time}',
     cached: 'uit cache',
-    hint: 'Nieuwe events verschijnen een tot twee minuten nadat ze gebeuren en resultaten blijven twee minuten bewaard.',
+    hint: 'Nieuwe events verschijnen binnen ongeveer vijf minuten nadat ze gebeuren en resultaten blijven twee minuten bewaard.',
     refresh: 'Vernieuwen',
     clamped: 'Ingekort tot wat je abonnement bewaart.',
   },

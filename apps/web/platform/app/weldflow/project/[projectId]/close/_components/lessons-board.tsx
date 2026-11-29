@@ -48,7 +48,7 @@ function LessonCard({ lesson, onEdit, onDelete }: Readonly<CardProps>) {
     <article className="rounded-lg border bg-card px-3 py-2.5">
       <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{lesson.text}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <PersonAvatar name={authorName} avatar={author?.avatar} className="size-[22px]" />
+        <PersonAvatar name={authorName} avatar={author?.avatar} userId={lesson.authorId} className="size-[22px]" />
         <span className="min-w-0 truncate text-xs text-muted-foreground">{authorName}</span>
         {lesson.knowPageId ? (
           <Link

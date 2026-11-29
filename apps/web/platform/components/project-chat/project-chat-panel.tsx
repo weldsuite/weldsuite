@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { EntityChat } from '@/components/entity-chat/entity-chat';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
@@ -42,14 +42,14 @@ export function ProjectChatPanel({ projectId, projectName }: Readonly<ProjectCha
                 <Tooltip key={m.userId} delayDuration={150}>
                   <TooltipTrigger asChild>
                     <span className="inline-flex">
-                      <Avatar className="h-[22px] w-[22px] ring-1 ring-background">
-                        {m.user?.avatar && (
-                          <AvatarImage src={m.user.avatar} alt={label} />
-                        )}
-                        <AvatarFallback className="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                          {label.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <MemberAvatar
+                        userId={m.userId}
+                        name={m.user?.name}
+                        email={m.user?.email}
+                        picture={m.user?.avatar}
+                        className="h-[22px] w-[22px] ring-1 ring-background"
+                        fallbackClassName="text-[10px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                      />
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="top" sideOffset={4}>

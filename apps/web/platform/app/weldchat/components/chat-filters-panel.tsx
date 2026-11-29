@@ -26,8 +26,9 @@ import {
   SelectTrigger,
 } from '@weldsuite/ui/components/select';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import { MemberAvatar } from '@/components/member-avatar';
+import { FilterMemberAvatar } from './filter-member-avatar';
+import { filterMembers } from '../lib/filter-members';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { useMessages, useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
@@ -148,18 +149,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
     }) ?? [];
     return applyFilters(raw, filters);
   }, [messagesData, filters]);
-  const members = (() => {
-    type RawMember = { name?: string; email?: string; picture?: string };
-    const seen = new Set<string>();
-    const list: { label: string; avatar?: string }[] = [];
-    for (const m of (membersData?.data ?? []) as RawMember[]) {
-      const label = m.name || m.email;
-      if (!label || seen.has(label)) continue;
-      seen.add(label);
-      list.push({ label, avatar: m.picture });
-    }
-    return list.sort((a, b) => a.label.localeCompare(b.label));
-  })();
+  const members = filterMembers(membersData?.data);
 
   const activeFilterCount =
     (filters.type !== 'all' ? 1 : 0) +
@@ -291,14 +281,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                       variant="secondary"
                       className="gap-1.5 pl-1 pr-1.5 py-1 !rounded-md"
                     >
-                      <Avatar className="h-[18px] w-[18px]">
-                        {m?.avatar && (
-                          <AvatarImage src={m.avatar} alt={name} />
-                        )}
-                        <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                          {name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <FilterMemberAvatar name={name} member={m} variant="chip" />
                       {name}
                       <Button
                         type="button"
@@ -366,12 +349,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                             onClick={() => togglePerson(m.label)}
                             className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-left"
                           >
-                            <Avatar className="h-5 w-5">
-                              {m.avatar && <AvatarImage src={m.avatar} />}
-                              <AvatarFallback className="text-[9px]">
-                                {m.label[0]?.toUpperCase() ?? '?'}
-                              </AvatarFallback>
-                            </Avatar>
+                            <FilterMemberAvatar name={m.label} member={m} variant="option" />
                             <span className="truncate">{m.label}</span>
                             <Check
                               className={cn(
@@ -481,7 +459,6 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                     picture={msg.authorAvatar}
                     className="h-6 w-6"
                     fallbackClassName="text-[10px]"
-                    fallback={(msg.authorName || '?')[0]?.toUpperCase()}
                   />
                   <span className="absolute -bottom-0.5 -right-0.5 h-[12px] w-[12px] rounded-full bg-background flex items-center justify-center">
                     <CategoryIcon className="h-2.5 w-2.5 text-foreground" />

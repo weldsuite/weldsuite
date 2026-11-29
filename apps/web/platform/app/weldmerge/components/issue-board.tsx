@@ -16,7 +16,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { boardMoveFor, cardsFromIssues, type BoardCard } from '../lib/board';
 import { fill } from '../lib/format';
-import { IssueStatusIcon, LabelChip, MemberAvatar, PriorityBars } from './primitives';
+import { IssueStatusIcon, LabelChip, MergeMemberAvatar, PriorityBars } from './primitives';
 
 /** One issue on the board: key, title, priority, labels, linked pull requests, assignee. */
 export function IssueCardBody({ issue, labels }: Readonly<{ issue: MergeIssueDto; labels: ReadonlyMap<string, MergeLabelDto> }>) {
@@ -26,7 +26,7 @@ export function IssueCardBody({ issue, labels }: Readonly<{ issue: MergeIssueDto
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{issue.key}</span>
-        <MemberAvatar userId={issue.assigneeUserId} />
+        <MergeMemberAvatar userId={issue.assigneeUserId} />
       </div>
       <p className="text-sm font-medium leading-snug">{issue.title}</p>
       <div className="flex flex-wrap items-center gap-1.5">

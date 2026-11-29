@@ -8,6 +8,9 @@ const call = vi.hoisted(() => ({
 }));
 
 vi.mock('@/contexts/weldchat-call-context', () => ({ useWeldChatCallOptional: () => call }));
+vi.mock('@/hooks/use-member-avatar', () => ({
+  useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
+}));
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: { weldchat: { incomingCall: { incomingVoice: 'Voice call', incomingVideo: 'Video call', accept: 'Accept', decline: 'Decline' } } },
@@ -32,7 +35,7 @@ describe('IncomingCallToast', () => {
   it('names the caller and the kind of call in one row', () => {
     render(<IncomingCallToast />);
     const toast = screen.getByRole('alertdialog', { name: 'Gert van den Berg' });
-    expect(toast.textContent).toBe('GGert van den BergVoice call');
+    expect(toast.textContent).toBe('GVGert van den BergVoice call');
   });
 
   it('declines and accepts with its buttons', () => {

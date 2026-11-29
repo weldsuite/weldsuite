@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
   toastError: vi.fn(),
 }));
 
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, fallback?: string | null) => fallback ?? undefined }));
 vi.mock('@clerk/clerk-react', () => ({ useUser: () => ({ user: { id: 'user_me' } }) }));
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.canInviteExternal }));
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({

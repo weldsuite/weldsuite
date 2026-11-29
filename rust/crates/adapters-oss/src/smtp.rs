@@ -61,6 +61,20 @@ fn mailbox(mailbox: &Mailbox) -> Result<LettreMailbox, PortError> {
     Ok(LettreMailbox::new(name, address))
 }
 
+/// `<32 random hex digits@domain of the From address>`.
+fn message_id(from: &str) -> String {
+    let domain = from
+        .trim()
+        .rsplit_once('@')
+        .map(|(_, domain)| domain.trim())
+        .filter(|domain| !domain.is_empty())
+        .unwrap_or("weldsuite.local");
+    format!(
+        "<{}@{domain}>",
+        weldsuite_kit::random_string(32, "0123456789abcdef")
+    )
+}
+
 /// The MIME message: text and HTML as alternatives, attachments around them.
 fn message(mail: &OutgoingMail) -> Result<Message, PortError> {
     let mut builder = Message::builder()
@@ -77,6 +91,16 @@ fn message(mail: &OutgoingMail) -> Result<Message, PortError> {
     }
     if let Some(reply_to) = &mail.reply_to {
         builder = builder.reply_to(mailbox(reply_to)?);
+    }
+    // Without one the relay invents `<…@its-own-hostname>`, a domain that
+    // doesn't match the From address. Customer mail sets `<random@from-domain>`
+    // the same way.
+    if !mail
+        .headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("message-id"))
+    {
+        builder = builder.message_id(Some(message_id(&mail.from.email)));
     }
 
     let body = MultiPart::alternative()
@@ -164,9 +188,44 @@ mod tests {
         assert!(raw.contains("X-Weld-Template: sign.request"));
         assert!(raw.contains("multipart/alternative"));
         assert!(raw.contains("multipart/mixed"));
+        // The Message-ID is on the From address's domain, not the relay's.
+        let id = raw
+            .lines()
+            .find_map(|line| line.strip_prefix("Message-ID: "))
+            .expect("a Message-ID");
+        assert!(id.starts_with('<') && id.trim_end().ends_with("@mail.weldsuite.org>"));
+        let random = id
+            .trim_start_matches('<')
+            .split('@')
+            .next()
+            .expect("local part");
+        assert_eq!(random.len(), 32);
+        assert!(random.bytes().all(|b| b.is_ascii_hexdigit()));
         assert!(raw.contains("filename=\"NDA.pdf\""));
         // Bcc never reaches the headers.
         assert!(!raw.contains("audit@example.com"));
+    }
+
+    #[test]
+    fn a_message_id_is_new_each_time_and_a_given_one_is_kept() {
+        let first = message(&sample()).expect("message").formatted();
+        let second = message(&sample()).expect("message").formatted();
+        let id = |raw: &[u8]| {
+            String::from_utf8_lossy(raw)
+                .lines()
+                .find(|line| line.starts_with("Message-ID: "))
+                .map(str::to_owned)
+        };
+        assert_ne!(id(&first), id(&second));
+
+        let mut given = sample();
+        given.headers.push((
+            "Message-ID".to_owned(),
+            "<fixed@mail.weldsuite.org>".to_owned(),
+        ));
+        let raw = String::from_utf8(message(&given).expect("message").formatted()).expect("utf-8");
+        assert_eq!(raw.to_lowercase().matches("message-id:").count(), 1);
+        assert!(raw.contains("<fixed@mail.weldsuite.org>"));
     }
 
     #[tokio::test]

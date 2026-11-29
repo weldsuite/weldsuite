@@ -156,6 +156,10 @@ opentelemetry = { version = "0.33.1", default-features = false, features = ["tra
 opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace"] }
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }
 lopdf = { version = "0.46.0", default-features = false }
+# MaxMind DB (`.mmdb`) reader: WeldPanel's collector looks visitors up in
+# DB-IP's IP to City Lite (or a GeoLite2/GeoIP2 City file), read into memory,
+# since `unsafe` (its `open_mmap`) is forbidden here.
+maxminddb = { version = "0.33.0", default-features = false }
 # Prometheus metrics (`GET /metrics` on `METRICS_ADDR`): the facade for every
 # crate that records, the exporter for the binary only.
 metrics = { version = "0.24.6", default-features = false }

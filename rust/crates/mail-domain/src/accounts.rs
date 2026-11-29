@@ -72,9 +72,11 @@ pub fn email_domain(email: &str) -> String {
     }
 }
 
-/// `verifiedDomains(db, domains)`: the verified WeldMail domains among
-/// `domains`, lower-cased. Verified means the domain's DNS (SPF, DKIM)
-/// passed in WeldMail, so mail sent from it authenticates.
+/// `verifiedDomains(db, domains)`: the WeldMail domains among `domains` that
+/// mail can be sent from, lower-cased: a live row whose DKIM record is
+/// published and checked (`dkim_verified`), or whose DNS is verified as a whole
+/// (`dns_status`, for rows verified before `dkim_verified` was written). The MX
+/// need not point here yet: a domain mid-migration keeps its MX until cutover.
 pub async fn verified_domains(db: &PgPool, domains: &[String]) -> Result<HashSet<String>, DbErr> {
     use sea_orm::ExprTrait as _;
     let mut wanted: Vec<&str> = Vec::new();
@@ -90,7 +92,11 @@ pub async fn verified_domains(db: &PgPool, domains: &[String]) -> Result<HashSet
         .select_only()
         .column(mail_domains::Column::DomainName)
         .filter(Expr::from(Func::lower(Expr::col(mail_domains::Column::DomainName))).is_in(wanted))
-        .filter(mail_domains::Column::DnsStatus.eq(enums::MailDomainDnsStatus::Verified))
+        .filter(
+            Condition::any()
+                .add(mail_domains::Column::DkimVerified.eq(true))
+                .add(mail_domains::Column::DnsStatus.eq(enums::MailDomainDnsStatus::Verified)),
+        )
         .filter(mail_domains::Column::DeletedAt.is_null())
         .into_tuple()
         .all(&orm(db))
@@ -98,8 +104,8 @@ pub async fn verified_domains(db: &PgPool, domains: &[String]) -> Result<HashSet
     Ok(rows.into_iter().map(|name| name.to_lowercase()).collect())
 }
 
-/// `isSenderDomainVerified(db, email)`: whether `email` is on a verified
-/// WeldMail domain of this workspace.
+/// `isSenderDomainVerified(db, email)`: whether `email` is on a WeldMail domain
+/// of this workspace that mail can be sent from ([`verified_domains`]).
 pub async fn is_sender_domain_verified(db: &PgPool, email: &str) -> Result<bool, DbErr> {
     let domain = email_domain(email);
     if domain.is_empty() {

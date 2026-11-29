@@ -17681,6 +17681,591 @@
      "taskSupport": "forbidden"
     }
    }
+  },
+  {
+   "name": "weldpanel_list_projects",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/projects",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_projects",
+    "title": "Weldpanel list projects",
+    "description": "List the WeldPanel projects (tracked websites and apps) of the workspace: id, name, kind and status.",
+    "inputSchema": {
+     "$schema": "http://json-schema.org/draft-07/schema#",
+     "type": "object",
+     "properties": {}
+    },
+    "annotations": {
+     "title": "Weldpanel list projects",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_query",
+   "scope": "panel:read",
+   "method": "POST",
+   "path": "/v1/panel/query",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_query",
+    "title": "Weldpanel query",
+    "description": "Run a WeldPanel analytics query from a typed spec (never SQL). `spec.kind` is one of: web, trends, funnel, retention, flows, sessions, heatmap, funnel_correlation, stickiness, lifecycle, vitals, impact, signal. Every spec has `projectId`, an optional `dateRange` ({ preset: today|7d|30d|90d|12m } or { from, to } as YYYY-MM-DD), `timezone` and `filters`. Trends: `series` [{ event, math?, property?, filters? }], `interval` hour|day|week|month, `breakdown`. Funnel: `steps` [{ event }] (2–10), `window`. Retention: `firstEvent`, `returnEvent`, `interval`, `periods`. Web: the website overview (visitors, pages, sources, countries). Event names come from weldpanel_list_events.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "spec": {
+       "type": "object",
+       "additionalProperties": {},
+       "description": "The query spec, e.g. { \"kind\": \"trends\", \"projectId\": \"…\", \"series\": [{ \"event\": \"$pageview\" }], \"dateRange\": { \"preset\": \"30d\" } }"
+      }
+     },
+     "required": [
+      "spec"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel query",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_list_reports",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/reports",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_reports",
+    "title": "Weldpanel list reports",
+    "description": "List saved WeldPanel reports the user can see (theirs and shared ones), optionally for one project or kind.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "web",
+        "trends",
+        "funnel",
+        "retention",
+        "flows",
+        "stickiness",
+        "lifecycle",
+        "vitals",
+        "impact",
+        "signal"
+       ],
+       "description": "Only reports of this kind"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "all",
+        "mine",
+        "shared"
+       ],
+       "description": "all (default), mine, or shared with the workspace"
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel list reports",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_get_report",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/reports/:id",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_get_report",
+    "title": "Weldpanel get report",
+    "description": "Get a saved WeldPanel report: its name, kind and query spec.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The saved report — its id from weldpanel_list_reports"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel get report",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_get_report_results",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/reports/:id/results",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_get_report_results",
+    "title": "Weldpanel get report results",
+    "description": "Run a saved WeldPanel report and return its numbers, as saved or over another date preset.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The saved report — its id from weldpanel_list_reports"
+      },
+      "preset": {
+       "type": "string",
+       "enum": [
+        "today",
+        "7d",
+        "30d",
+        "90d",
+        "12m"
+       ],
+       "description": "Run it over this period instead of its saved one"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel get report results",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_list_dashboards",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/dashboards",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_dashboards",
+    "title": "Weldpanel list dashboards",
+    "description": "List WeldPanel dashboards the user can see, optionally for one project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "all",
+        "mine",
+        "shared"
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel list dashboards",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_get_dashboard",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/dashboards/:id",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_get_dashboard",
+    "title": "Weldpanel get dashboard",
+    "description": "Get a WeldPanel dashboard with its tiles (the reports on it and their layout).",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The dashboard — its id from weldpanel_list_dashboards"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel get dashboard",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_list_cohorts",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/cohorts",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_cohorts",
+    "title": "Weldpanel list cohorts",
+    "description": "List the saved cohorts (groups of tracked people) of a WeldPanel project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      }
+     },
+     "required": [
+      "projectId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel list cohorts",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_list_events",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/events",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_events",
+    "title": "Weldpanel list events",
+    "description": "List the event and property names a WeldPanel project has seen (its lexicon), with the descriptions the team wrote. Use these names in weldpanel_query.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      }
+     },
+     "required": [
+      "projectId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel list events",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_search_people",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/people",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_search_people",
+    "title": "Weldpanel search people",
+    "description": "Search the people a WeldPanel project tracks (by id, email or name). Needs WeldPanel people access. Cursor-paginated.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "cohortId": {
+       "type": "string",
+       "description": "Only people in this saved cohort"
+      },
+      "cursor": {
+       "type": "string",
+       "description": "Pagination cursor from a previous response"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "projectId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel search people",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_get_person",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/people/:distinctId",
+   "pathParams": [
+    [
+     "distinctId",
+     "distinctId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "weldpanel_get_person",
+    "title": "Weldpanel get person",
+    "description": "Get one tracked person of a WeldPanel project: profile properties, first and last seen, recent activity. Needs WeldPanel people access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "distinctId": {
+       "type": "string",
+       "description": "The person’s distinct id, exactly as weldpanel_search_people returned it"
+      },
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      }
+     },
+     "required": [
+      "distinctId",
+      "projectId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel get person",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_list_groups",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/groups",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "weldpanel_list_groups",
+    "title": "Weldpanel list groups",
+    "description": "List the group profiles (companies, accounts) of one group type in a WeldPanel project, with their properties. Needs WeldPanel people access. Cursor-paginated.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      },
+      "type": {
+       "type": "string",
+       "description": "The group type, e.g. company"
+      },
+      "search": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "cursor": {
+       "type": "string",
+       "description": "Pagination cursor from a previous response"
+      }
+     },
+     "required": [
+      "projectId",
+      "type"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel list groups",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "weldpanel_get_group",
+   "scope": "panel:read",
+   "method": "GET",
+   "path": "/v1/panel/groups/:type/:key",
+   "pathParams": [
+    [
+     "type",
+     "type"
+    ],
+    [
+     "key",
+     "key"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "weldpanel_get_group",
+    "title": "Weldpanel get group",
+    "description": "Get one group of a WeldPanel project: its profile, first and last seen, members and recent events. Needs WeldPanel people access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "description": "The group type, e.g. company"
+      },
+      "key": {
+       "type": "string",
+       "description": "The group key, exactly as weldpanel_list_groups returned it"
+      },
+      "projectId": {
+       "type": "string",
+       "description": "The WeldPanel project — its id from weldpanel_list_projects"
+      }
+     },
+     "required": [
+      "type",
+      "key",
+      "projectId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Weldpanel get group",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
   }
  ],
  "apiRoutes": [
@@ -21287,6 +21872,58 @@
   [
    "GET",
    "/v1/workflows/:workflowId/executions/:id"
+  ],
+  [
+   "GET",
+   "/v1/panel/projects"
+  ],
+  [
+   "POST",
+   "/v1/panel/query"
+  ],
+  [
+   "GET",
+   "/v1/panel/reports"
+  ],
+  [
+   "GET",
+   "/v1/panel/reports/:id"
+  ],
+  [
+   "GET",
+   "/v1/panel/reports/:id/results"
+  ],
+  [
+   "GET",
+   "/v1/panel/dashboards"
+  ],
+  [
+   "GET",
+   "/v1/panel/dashboards/:id"
+  ],
+  [
+   "GET",
+   "/v1/panel/cohorts"
+  ],
+  [
+   "GET",
+   "/v1/panel/events"
+  ],
+  [
+   "GET",
+   "/v1/panel/people"
+  ],
+  [
+   "GET",
+   "/v1/panel/people/:distinctId"
+  ],
+  [
+   "GET",
+   "/v1/panel/groups"
+  ],
+  [
+   "GET",
+   "/v1/panel/groups/:type/:key"
   ]
  ]
 }

@@ -29,6 +29,13 @@ describe('parseMessageBlocks', () => {
     ]);
   });
 
+  it('keeps the leading indentation of paragraph lines, trimming only the end', () => {
+    expect(parseMessageBlocks('Trace:  \n  at a()\n    at b()\n\n- next')).toEqual([
+      { kind: 'paragraph', text: 'Trace:\n  at a()\n    at b()' },
+      { kind: 'list', ordered: false, start: 1, items: [[{ kind: 'paragraph', text: 'next' }]] },
+    ]);
+  });
+
   it('reads dash, star, plus and bullet lists', () => {
     for (const marker of ['-', '*', '+', '•']) {
       expect(parseMessageBlocks(`${marker} a\n${marker} b`)).toEqual([

@@ -125,6 +125,18 @@ RUN set -eux; \
     mkdir /panel; \
     mv dist/panel.global.js dist/panel-recorder.global.js dist/panel-vitals.global.js /panel/
 
+# ── WeldPanel's visitor geo: DB-IP's IP to City Lite ────────────────────────
+# (CC BY 4.0, https://db-ip.com), the file the collector looks a visitor's
+# address up in when no proxy sent geo headers (the default of
+# PANEL_GEOIP_FILE). DB-IP publishes a new one on the first of each month.
+# CI passes the build's day as GEOIP_DATE, so this layer is fetched again at
+# most daily; the files are dated by their release, so the image layer only
+# changes with a new one. A local build without it keeps its first download.
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim AS geoip
+ARG GEOIP_DATE=
+COPY rust/docker/fetch-geoip.mjs /usr/local/lib/fetch-geoip.mjs
+RUN node /usr/local/lib/fetch-geoip.mjs /geoip
+
 # ── The sign portal, TanStack Start's Node build ────────────────────────────
 FROM web-deps AS sign-portal-build
 COPY apps/web/sign-portal apps/web/sign-portal
@@ -309,6 +321,9 @@ COPY --from=helpdesk-widget /helpdesk-widget /srv/helpdesk-widget
 # WeldPanel's SDK bundles (the defaults of PANEL_SDK_FILE, PANEL_RECORDER_FILE
 # and PANEL_VITALS_FILE).
 COPY --from=panel-sdk /panel /srv/panel
+# WeldPanel's geo database and its attribution (/srv/geoip/NOTICE), the
+# default of PANEL_GEOIP_FILE.
+COPY --from=geoip /geoip /srv/geoip
 # Serve the SPA for every path the API doesn't answer; SPA_DIR= (empty) for
 # the API alone. The widget is served only on the hosts HELPDESK_WIDGET_HOSTS
 # names (none by default).

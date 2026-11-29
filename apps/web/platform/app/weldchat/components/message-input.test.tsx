@@ -34,6 +34,9 @@ vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   useInviteChannelAgents: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock('@/hooks/queries/use-agent-queries', () => ({ useAgents: () => ({ data: [] }) }));
+vi.mock('@/hooks/use-member-avatar', () => ({
+  useMemberAvatar: (_id: string | null | undefined, picture?: string | null) => picture || undefined,
+}));
 vi.mock('@/hooks/queries/use-global-search-queries', () => ({
   useGlobalSearch: () => ({ data: { data: [] }, isFetching: false }),
 }));

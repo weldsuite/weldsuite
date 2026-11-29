@@ -4,12 +4,12 @@
  */
 
 import type { ReactNode } from 'react';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
 import type { RaidItem, RaidKind, RiskBand } from '@weldsuite/app-api-client/domains/project-control';
 import { cn } from '@/lib/utils';
+import { MemberAvatar } from '@/components/member-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { bandLabel, dueText, statusLabel } from '../_lib/copy';
-import { initialsOf, progressPercent, statusTone } from '../_lib/raid';
+import { progressPercent, statusTone } from '../_lib/raid';
 import { dueStatus } from '../_lib/risk';
 import { BAND_STYLES, SEVERITY_BAND, TONE_DOT, TONE_PILL } from '../_lib/styles';
 import { useRaid } from './raid-context';
@@ -75,13 +75,18 @@ export function StatusPill({ kind, status }: Readonly<{ kind: RaidKind; status: 
 export function PersonAvatar({
   name,
   avatar,
+  userId,
   className,
-}: Readonly<{ name: string; avatar?: string | null; className?: string }>) {
+}: Readonly<{ name: string; avatar?: string | null; userId?: string | null; className?: string }>) {
   return (
-    <Avatar aria-hidden className={cn('size-6 shrink-0', className)}>
-      {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-      <AvatarFallback className="bg-muted text-[10px] font-semibold text-foreground/80">{initialsOf(name)}</AvatarFallback>
-    </Avatar>
+    <MemberAvatar
+      aria-hidden
+      userId={userId}
+      name={name}
+      picture={avatar}
+      className={cn('size-6 shrink-0', className)}
+      fallbackClassName="bg-muted text-[10px] font-semibold text-foreground/80"
+    />
   );
 }
 
@@ -100,7 +105,7 @@ export function OwnerCell({
   const name = member?.name ?? t.projects.raid.register.unknownOwner;
   return (
     <span className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}>
-      <PersonAvatar name={name} avatar={member?.avatar} />
+      <PersonAvatar name={name} avatar={member?.avatar} userId={ownerId} />
       {withName ? <span className="max-w-[10rem] truncate">{name}</span> : <span className="sr-only">{name}</span>}
     </span>
   );

@@ -93,7 +93,7 @@ export function ScheduleMonthView({
                         // Side by side, not overlapping: overlapped initials hide each other.
                         <div className="flex items-center gap-1">
                           {working.slice(0, MAX_AVATARS).map((employee) => (
-                            <EmployeeAvatar key={employee.id} name={employee.name} src={employee.avatarUrl} className="h-6 w-6 shrink-0" />
+                            <EmployeeAvatar key={employee.id} name={employee.name} src={employee.avatarUrl} userId={employee.userId} className="h-6 w-6 shrink-0" />
                           ))}
                           {working.length > MAX_AVATARS && (
                             <span className="text-[11px] tabular-nums text-muted-foreground">+{working.length - MAX_AVATARS}</span>

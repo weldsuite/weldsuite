@@ -3,7 +3,7 @@ import { useState, useCallback, useMemo, useRef } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useUser } from '@/lib/auth';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Dialog,
@@ -353,17 +353,14 @@ export function MembersClient({
               >
                 <TableCell className="py-1.5">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-6 w-6">
-                      {member.user?.avatar && (
-                        <AvatarImage
-                          src={member.user.avatar}
-                          alt={member.user.name || member.user.email}
-                        />
-                      )}
-                      <AvatarFallback className="text-xs">
-                        {(member.user?.name || member.user?.email || '??')[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <MemberAvatar
+                      userId={member.userId}
+                      name={member.user?.name}
+                      email={member.user?.email}
+                      picture={member.user?.avatar}
+                      className="h-6 w-6"
+                      fallbackClassName="text-xs"
+                    />
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{member.user?.name || t.projects.members.unknown}</span>
                       {member.role === 'owner' && (
@@ -512,14 +509,14 @@ export function MembersClient({
                               }}
                               className={cn(isSelected && 'bg-muted')}
                             >
-                              <Avatar className="h-5 w-5 shrink-0">
-                                {u.image && (
-                                  <AvatarImage src={u.image} alt={label} />
-                                )}
-                                <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                                  {label.charAt(0).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              <MemberAvatar
+                                userId={u.id}
+                                name={u.name}
+                                email={u.email}
+                                picture={u.image}
+                                className="h-5 w-5 shrink-0"
+                                fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                              />
                               <span>{label}</span>
                               <Check
                                 className={cn(
@@ -547,14 +544,14 @@ export function MembersClient({
                         variant="secondary"
                         className="gap-1.5 pl-1 pr-1.5 py-1 !rounded-md"
                       >
-                        <Avatar className="h-[18px] w-[18px]">
-                          {u?.image && (
-                            <AvatarImage src={u.image} alt={displayName} />
-                          )}
-                          <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-                            {displayName.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <MemberAvatar
+                          userId={userId}
+                          name={u?.name}
+                          email={u?.email}
+                          picture={u?.image}
+                          className="h-[18px] w-[18px]"
+                          fallbackClassName="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground"
+                        />
                         {displayName}
                         <Button
                           type="button"

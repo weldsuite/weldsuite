@@ -507,7 +507,7 @@ export function useTestWeldPanelExport() {
 // Custom collector domains
 // ---------------------------------------------------------------------------
 
-/** 503 `FEATURE_UNAVAILABLE` where Cloudflare for SaaS is not set up: no retries then. Polls while one is pending. */
+/** 503 `FEATURE_UNAVAILABLE` where the install hasn't turned on custom domains: no retries then. Polls while one is pending. */
 export function useWeldPanelDomains(projectId: string, enabled = true) {
   const { weldpanelMonitor } = useAppApi();
   return useQuery({

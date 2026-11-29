@@ -3,9 +3,10 @@
  * `POST /api/panel/query`, the result shape per kind, and the cross-page link
  * helpers the UI uses (a funnel drop-off links to the recordings behind it).
  *
- * Clients never send SQL. `@weldsuite/panel-domain/query` compiles a spec to
- * Basin SQL; the workspace and project filters and the time bound come from
- * the authenticated context, never from the spec.
+ * Clients never send SQL. The server compiles a spec to SQL
+ * (`rust/crates/panel-domain`, run on DataFusion); the workspace and project
+ * filters and the time bound come from the authenticated context, never from
+ * the spec.
  *
  * Zod v3. Event names and property keys mirror the collector's patterns in
  * `@weldsuite/panel-domain/wire` (`CUSTOM_EVENT_NAME`, `PROPERTY_KEY`); a
@@ -1281,7 +1282,7 @@ export interface PanelSessionRow {
   /** At least one recording chunk is stored. */
   hasRecording: boolean;
   chunkCount: number;
-  /** Set by panel-api from `panel_session_favorites`. */
+  /** Set by the server from `panel_session_favorites`. */
   favorite: boolean;
 }
 
@@ -1345,7 +1346,7 @@ export type PanelQueryResult =
 
 /** `POST /api/panel/query` answers `{ data: PanelQueryResponse }`. */
 export type PanelQueryResponse = PanelQueryResult & {
-  /** When the data was read from Basin (ISO). Up to two minutes old when cached, and the pipeline is itself one to two minutes behind. */
+  /** When the data was read from the analytics store (ISO). Up to two minutes old when cached, and new events reach the store within about five minutes (`PANEL_WRITER_FLUSH_SECONDS`). */
   dataAsOf: string;
   cached: boolean;
 };

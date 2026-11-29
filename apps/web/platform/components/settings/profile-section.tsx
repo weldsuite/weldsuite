@@ -6,7 +6,8 @@ import { Button } from "@weldsuite/ui/components/button"
 import { Input } from "@weldsuite/ui/components/input"
 import { Label } from "@weldsuite/ui/components/label"
 import { Textarea } from "@weldsuite/ui/components/textarea"
-import { Avatar, AvatarFallback, AvatarImage } from "@weldsuite/ui/components/avatar"
+import { MemberAvatar } from "@/components/member-avatar"
+import { useAuth } from "@/lib/auth"
 import { Popover, PopoverContent, PopoverTrigger } from "@weldsuite/ui/components/popover"
 import {
   Command,
@@ -53,6 +54,7 @@ export function ProfileSection({
   onAvatarUpload,
 }: Readonly<ProfileSectionProps>) {
   const t = useTranslations()
+  const { userId } = useAuth()
   const [timezoneOpen, setTimezoneOpen] = React.useState(false)
   const selectedTz = TIMEZONES.find((tz) => tz.id === profileData.timezone)
   // Only flag problems once the person has edited something (Save is hidden until then).
@@ -74,14 +76,16 @@ export function ProfileSection({
           {/* Avatar Upload Section */}
           <div className="flex items-center gap-4 mb-6">
             <div className="relative">
-              <Avatar className="h-20 w-20">
-                {profileData.avatar && (
-                  <AvatarImage src={profileData.avatar} alt={t('sweep.settings.profile.avatarAlt')} />
-                )}
-                <AvatarFallback className="text-2xl">
-                  {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
-                </AvatarFallback>
-              </Avatar>
+              {/* The user's own id resolves to their live profile picture, the one everyone sees. */}
+              <MemberAvatar
+                userId={userId}
+                name={profileData.name}
+                email={profileData.email}
+                picture={profileData.avatar}
+                alt={t('sweep.settings.profile.avatarAlt')}
+                className="h-20 w-20"
+                fallbackClassName="text-2xl"
+              />
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium">{t('sweep.settings.profile.profilePicture')}</p>

@@ -39,12 +39,12 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true, features = ["formatting", "parsing", "macros"] }
+tower = { workspace = true, features = ["util"] }
 tracing = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
-tower = { workspace = true }
 
 [lints]
 workspace = true

@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { LogOut, Loader2, UserPlus, X } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
+import { MemberAvatar } from '@/components/member-avatar';
 import {
   Select,
   SelectContent,
@@ -163,12 +163,13 @@ export function VaultMembersPanel({
             const isSelf = member.userId === currentUserId;
             return (
               <li key={member.userId} className="flex items-center gap-3 px-3 py-2">
-                <Avatar className="h-8 w-8">
-                  {member.picture && <AvatarImage src={member.picture} alt="" />}
-                  <AvatarFallback className="text-xs">
-                    {name.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <MemberAvatar
+                  userId={member.userId}
+                  name={name}
+                  picture={member.picture}
+                  className="h-8 w-8"
+                  fallbackClassName="text-xs"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {name}
