@@ -36,6 +36,7 @@ import {
   AlignVerticalSpaceAround,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { sanitizeDocHtml } from '@/lib/sanitize-doc-html';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   Popover,
@@ -110,7 +111,7 @@ export const PaginatedDocEditor = forwardRef<PaginatedDocEditorHandle, Paginated
     useEffect(() => {
       const el = editorRef.current;
       if (!el || seededRef.current) return;
-      el.innerHTML = initialHtml?.trim() ? initialHtml : EMPTY_DOC;
+      el.innerHTML = sanitizeDocHtml(initialHtml).trim() || EMPTY_DOC;
       seededRef.current = true;
       // initial pagination pass
       requestAnimationFrame(() => repaginateRef.current?.());
@@ -120,7 +121,7 @@ export const PaginatedDocEditor = forwardRef<PaginatedDocEditorHandle, Paginated
       setHtml: (html: string) => {
         const el = editorRef.current;
         if (!el) return;
-        el.innerHTML = html?.trim() ? html : EMPTY_DOC;
+        el.innerHTML = sanitizeDocHtml(html).trim() || EMPTY_DOC;
         repaginateRef.current?.();
       },
       getHtml: () => editorRef.current?.innerHTML ?? '',

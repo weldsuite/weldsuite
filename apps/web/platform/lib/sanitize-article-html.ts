@@ -80,21 +80,28 @@ const SAFE_STYLES: Record<string, RegExp[]> = {
 };
 
 /**
- * Reduce an inline `style` attribute to the declarations in SAFE_STYLES. Returns an
- * empty string when nothing is left. Exported for tests.
+ * Reduce an inline `style` attribute to the declarations in SAFE_STYLES (and `extra`, for
+ * an editor that emits a few more). Returns an empty string when nothing is left.
  */
-export function filterInlineStyle(css: string): string {
+export function filterInlineStyle(css: string, extra: Record<string, RegExp[]> = {}): string {
   const kept: string[] = [];
   for (const declaration of css.split(';')) {
     const colon = declaration.indexOf(':');
     if (colon < 1) continue;
     const property = declaration.slice(0, colon).trim().toLowerCase();
     const value = declaration.slice(colon + 1).trim();
-    const patterns = Object.hasOwn(SAFE_STYLES, property) ? SAFE_STYLES[property] : undefined;
+    const table = Object.hasOwn(SAFE_STYLES, property) ? SAFE_STYLES : extra;
+    const patterns = Object.hasOwn(table, property) ? table[property] : undefined;
     if (patterns?.some((pattern) => pattern.test(value))) kept.push(`${property}: ${value}`);
   }
   return kept.join('; ');
 }
+
+/** A non-negative CSS length (no viewport units), for editors that space blocks. */
+export const SAFE_LENGTH = LENGTH;
+
+/** The URLs a sanitized body may link to or load: http(s), mailto, tel and relative. */
+export const SAFE_URI_REGEXP = ALLOWED_URI_REGEXP;
 
 // Own instance, so the hook below never leaks into another DOMPurify user.
 const purifier = DOMPurify(window);
