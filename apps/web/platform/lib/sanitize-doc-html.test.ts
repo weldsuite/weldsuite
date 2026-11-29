@@ -42,6 +42,15 @@ describe('sanitizeDocHtml', () => {
     expect(el.querySelector('span')?.style.color).toBe('rgb(255, 0, 0)');
   });
 
+  it('opens kept links in a new tab and drops a class list with nothing of its own', () => {
+    const el = parse(sanitizeDocHtml('<p class="fixed inset-0"><a href="https://example.com/doc">doc</a></p>'));
+    const link = el.querySelector('a') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('https://example.com/doc');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.querySelector('p')?.hasAttribute('class')).toBe(false);
+  });
+
   it('drops positioning styles and foreign classes', () => {
     const el = parse(
       sanitizeDocHtml('<div class="fixed inset-0 pgn-checklist" style="position: fixed; top: 0; margin-top: -500px">x</div>'),

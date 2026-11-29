@@ -7,8 +7,9 @@ import type { Task } from '@/hooks/use-crm-tasks';
 import { TaskDialog } from './task-dialog';
 
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
+const { uploadFile } = vi.hoisted(() => ({ uploadFile: vi.fn() }));
 vi.mock('@/hooks/use-file-upload', () => ({
-  useFileUpload: () => ({ uploadFile: vi.fn(), isUploading: false, progress: 0, currentFileName: '' }),
+  useFileUpload: () => ({ uploadFile, isUploading: false, progress: 0, currentFileName: '' }),
 }));
 
 vi.mock('@/hooks/queries/use-github-queries', () => ({
@@ -260,6 +261,31 @@ describe('TaskDialog showing a stored description', () => {
     expect(field.querySelector('[onerror]')).toBeNull();
     expect(field.querySelector('img')?.getAttribute('src')).toBe('x');
     expect(field.querySelector('a')?.hasAttribute('href')).toBe(false);
+  });
+
+  it('puts an uploaded file in the description with its name as text', async () => {
+    const user = userEvent.setup();
+    const imageName = 'shot"><img src=y onerror="alert(1)">.png';
+    const fileName = 'notes<b>.txt';
+    uploadFile
+      .mockResolvedValueOnce({ url: 'https://files.example.com/a.png?x=1&y=2', fileName: imageName, mimeType: 'image/png' })
+      .mockResolvedValueOnce({ url: 'https://files.example.com/b.txt', fileName, mimeType: 'text/plain' });
+    renderDialog();
+
+    await user.click(screen.getByRole('button', { name: /^Attachments/ }));
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['x'], imageName, { type: 'image/png' }), new File(['y'], fileName, { type: 'text/plain' })] },
+    });
+
+    const field = screen.getByRole('textbox', { name: 'Add description...' });
+    await waitFor(() => expect(field.querySelector('a')?.textContent).toBe(fileName));
+    expect(field.querySelector('[onerror]')).toBeNull();
+    expect(field.querySelectorAll('img')).toHaveLength(1);
+    const image = field.querySelector('img');
+    expect(image?.getAttribute('alt')).toBe(imageName);
+    expect(image?.getAttribute('src')).toBe('https://files.example.com/a.png?x=1&y=2');
+    expect(field.querySelector('a')?.getAttribute('href')).toBe('https://files.example.com/b.txt');
   });
 
   it('shows plain text as written and keeps only safe markdown links and images', async () => {
