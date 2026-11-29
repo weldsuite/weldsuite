@@ -2322,7 +2322,7 @@ export const settings = {
     },
 
     weldmail: {
-      title: 'E-mailaccounts',
+      title: 'WeldMail',
       description: 'Beheer uw e-mailaccounts en maak nieuwe aan',
       tabs: {
         accounts: 'Accounts',
@@ -2880,7 +2880,7 @@ export const settings = {
           },
         },
         crm: {
-          title: 'CRM',
+          title: 'WeldCRM',
           rows: {
             customerManagementB2bB2c: 'Klantenbeheer (B2B/B2C)',
             contacts: 'Contacten',
@@ -2896,7 +2896,7 @@ export const settings = {
           },
         },
         helpdesk: {
-          title: 'Helpdesk (WeldDesk)',
+          title: 'WeldDesk',
           rows: {
             tickets: 'Tickets',
             liveChat: 'Livechat',
@@ -2913,7 +2913,7 @@ export const settings = {
           },
         },
         mail: {
-          title: 'Mail (WeldMail)',
+          title: 'WeldMail',
           rows: {
             customEmailDomain: 'Eigen e-maildomein',
             emailAccounts: 'E-mailaccounts',
@@ -2930,7 +2930,7 @@ export const settings = {
           },
         },
         projects: {
-          title: 'Projecten (WeldFlow)',
+          title: 'WeldFlow',
           rows: {
             projects: 'Projecten',
             tasksAndSubtasks: 'Taken en subtaken',
@@ -2951,7 +2951,7 @@ export const settings = {
           },
         },
         taskAutomation: {
-          title: 'Taakautomatisering (WeldConnect)',
+          title: 'WeldConnect',
           rows: {
             visualWorkflowBuilder: 'Visuele workflowbuilder',
             templates: 'Sjablonen',
@@ -2966,7 +2966,7 @@ export const settings = {
           },
         },
         host: {
-          title: 'Host (WeldHost)',
+          title: 'WeldHost',
           rows: {
             domainRegistration: 'Domeinregistratie',
             externalDomains: 'Externe domeinen',
@@ -2982,10 +2982,10 @@ export const settings = {
           title: 'Mobiele app',
           rows: {
             iosAndAndroid: 'iOS en Android',
-            crmMobile: 'CRM mobiel',
-            helpdeskMobile: 'Helpdesk mobiel',
-            mailMobile: 'Mail mobiel',
-            projectsMobile: 'Projecten mobiel',
+            crmMobile: 'WeldCRM mobiel',
+            helpdeskMobile: 'WeldDesk mobiel',
+            mailMobile: 'WeldMail mobiel',
+            projectsMobile: 'WeldFlow mobiel',
             pushNotifications: 'Pushmeldingen',
           },
         },
@@ -3003,15 +3003,15 @@ export const settings = {
         moreApps: {
           title: 'Overige apps',
           rows: {
-            chat: 'Chat (WeldChat)',
-            drive: 'Drive (WeldDrive)',
-            calendar: 'Agenda (WeldCalendar)',
-            meet: 'Vergaderingen (WeldMeet)',
-            calls: 'Bellen (WeldCall, telefoonnummers apart berekend)',
-            hr: 'Medewerkers (WeldHR)',
-            knowledge: 'Kennis (WeldKnow)',
-            secrets: 'Geheimen (WeldPass)',
-            accounting: 'Boekhouding (WeldBooks)',
+            chat: 'WeldChat',
+            drive: 'WeldDrive',
+            calendar: 'WeldCalendar',
+            meet: 'WeldMeet',
+            calls: 'WeldCall (telefoonnummers apart berekend)',
+            hr: 'WeldHR',
+            knowledge: 'WeldKnow',
+            secrets: 'WeldPass',
+            accounting: 'WeldBooks',
           },
         },
       },
@@ -3087,16 +3087,16 @@ export const settings = {
 
     apiKeyPermissions: {
       groups: {
-        crm: 'CRM',
-        projects: 'Projecten',
-        helpdesk: 'Helpdesk',
+        crm: 'WeldCRM',
+        projects: 'WeldFlow',
+        helpdesk: 'WeldDesk',
         files: 'Bestanden',
-        calendar: 'Agenda',
+        calendar: 'WeldCalendar',
         weldmail: 'WeldMail',
         weldreach: 'WeldReach',
-        chat: 'Chat',
-        host: 'Host',
-        automation: 'Automatisering',
+        chat: 'WeldChat',
+        host: 'WeldHost',
+        automation: 'WeldConnect',
         weldbooks: 'WeldBooks',
         weldpanel: 'WeldPanel',
         settings: 'Instellingen',

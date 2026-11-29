@@ -1,5 +1,5 @@
 export const projects = {
-    title: 'Projects',
+    title: 'WeldFlow',
     description: 'Manage projects, tasks, and timelines',
     // A task created from a WeldDesk ticket links back to it.
     fromTicket: {
@@ -1945,7 +1945,7 @@ export const projects = {
 
     members: {
       title: 'Members',
-      projects: 'Projects',
+      projects: 'WeldFlow',
       searchMembers: 'Search members...',
       addMember: 'Add Member',
       columnMember: 'Member',
@@ -2098,7 +2098,7 @@ export const projects = {
       tabsUseRoleDefault: 'Use the default of the role',
       tabsSaveFailed: 'Could not save the tab settings',
       // Breadcrumbs
-      projects: 'Projects',
+      projects: 'WeldFlow',
 
       // general-section.tsx
       failedToLoadProject: 'Failed to load project',
@@ -2284,7 +2284,7 @@ export const projects = {
     },
 
     workload: {
-      projects: 'Projects',
+      projects: 'WeldFlow',
       title: 'Workload',
       timeline: 'Timeline',
       teamWorkload: 'Team Workload',
@@ -2295,7 +2295,7 @@ export const projects = {
     },
 
     tasks: {
-      projects: 'Projects',
+      projects: 'WeldFlow',
       title: 'Tasks',
       task: 'Task',
       rowActions: 'Actions for {name}',
@@ -2450,7 +2450,7 @@ export const projects = {
 
     allProjects: {
       // all-projects-client.tsx — breadcrumbs
-      breadcrumbProjects: 'Projects',
+      breadcrumbProjects: 'WeldFlow',
       breadcrumbAllProjects: 'All Projects',
       // status options
       statusOnTrack: 'On Track',
@@ -2519,7 +2519,7 @@ export const projects = {
     },
 
     messages: {
-      projects: 'Projects',
+      projects: 'WeldFlow',
       title: 'Messages',
       newMessage: 'New Message',
       sendMessage: 'Send Message',

@@ -1239,7 +1239,7 @@ export const settings = {
     },
 
     weldmail: {
-      title: 'Cuentas de Correo',
+      title: 'WeldMail',
       description: 'Gestiona tus cuentas de correo y crea nuevas',
       tabs: {
         accounts: 'Cuentas',

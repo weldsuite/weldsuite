@@ -39,6 +39,7 @@ import { installedAppsKeys } from '@/hooks/use-installed-apps';
 import { teamKeys } from '@/hooks/queries/use-team-queries';
 import { asText } from '@weldsuite/text';
 import { isAppOffered, offeredModules } from '@/lib/edition';
+import { getAppName } from '@/lib/apps/app-registry';
 import { fetchInvitationPreview } from '@/lib/api/invitation-preview';
 import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invitations';
 
@@ -773,7 +774,9 @@ export function useAvailableApps() {
     queryFn: async () => {
       const client = await getClient();
       const result = await client.get<{ data: AvailableApp[] }>('/app-catalog?codes=canonical');
-      return result.data || [];
+      // A catalog row may still carry an old name ("CRM", "Helpdesk"): every
+      // surface shows the app's product name.
+      return (result.data || []).map((app) => ({ ...app, name: getAppName(app.code, app.name) }));
     },
     // Global offers every module: no filtering, the cached array as-is.
     select: offeredModules() ? selectOfferedApps : undefined,

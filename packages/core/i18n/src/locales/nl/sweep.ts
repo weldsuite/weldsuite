@@ -442,7 +442,7 @@ export const sweep = {
       "inChannel": "in"
     },
     "breadcrumb": {
-      "chat": "Chat"
+      "chat": "WeldChat"
     },
     "channelCreate": {
       "duplicateName": "Er bestaat al een kanaal met deze naam.",
@@ -1288,8 +1288,8 @@ export const sweep = {
     "projects": "Projecten",
     "tasks": "Taken",
     "delegated": "gedelegeerd",
-    "crm": "CRM",
-    "helpdesk": "Helpdesk",
+    "crm": "WeldCRM",
+    "helpdesk": "WeldDesk",
     "failedToSaveNote": "Notitie opslaan mislukt",
     "yourPrivateNotes": "Uw privénotities",
     "addANotePlaceholder": "Voeg een notitie toe…",
@@ -3485,7 +3485,7 @@ export const sweep = {
       "newWhiteboard": "Nieuw whiteboard",
       "noResultsDescription": "We konden geen whiteboards vinden die overeenkomen met uw zoekopdracht.",
       "older": "Ouder",
-      "projects": "Projecten",
+      "projects": "WeldFlow",
       "searchPlaceholder": "Whiteboards zoeken...",
       "thisMonth": "Deze maand",
       "thisWeek": "Deze week",

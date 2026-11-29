@@ -1298,7 +1298,7 @@ export const common = {
       },
     },
     agents: {
-      pageTitle: 'AI Agents',
+      pageTitle: 'WeldAgent',
       sidebar: {
         groupGeneral: 'General',
         groupAgents: 'Agents',

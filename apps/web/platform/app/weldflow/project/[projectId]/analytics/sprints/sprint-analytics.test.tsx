@@ -108,7 +108,7 @@ describe('SprintAnalyticsPage', () => {
   it('sets the breadcrumbs', () => {
     render(wrap(<SprintAnalyticsPage />));
     const segments = state.breadcrumbs.mock.calls[0]![0] as { label: string; href?: string }[];
-    expect(segments.map((segment) => segment.label)).toEqual(['Projects', 'Project Analytics', 'Sprints']);
+    expect(segments.map((segment) => segment.label)).toEqual(['WeldFlow', 'Project Analytics', 'Sprints']);
   });
 
   it('shows a loader while the delivery setting or the sprints load', () => {

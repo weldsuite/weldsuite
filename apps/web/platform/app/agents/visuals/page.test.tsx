@@ -74,11 +74,11 @@ describe('the gallery behind its flag', () => {
     expect(screen.getByText('This page is not available in your workspace.')).toBeTruthy();
   });
 
-  it('opens when the flag is on, under AI Agents in the breadcrumbs', () => {
+  it('opens when the flag is on, under WeldAgent in the breadcrumbs', () => {
     vi.stubEnv('DEV', false);
     render(<ChatVisualsGalleryPage />);
     expect(screen.getByRole('navigation', { name: 'Examples' })).toBeTruthy();
-    expect(breadcrumbs).toHaveBeenCalledWith([{ label: 'AI Agents', href: '/agents' }, { label: 'Chat visuals' }]);
+    expect(breadcrumbs).toHaveBeenCalledWith([{ label: 'WeldAgent', href: '/agents' }, { label: 'Chat visuals' }]);
   });
 });
 

@@ -8,6 +8,7 @@ import { useInstalledUserApps } from '@/hooks/queries/use-user-apps-queries';
 import { useCustomObjects } from '@/hooks/queries/use-custom-objects-queries';
 import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-apps-context';
 import type { InstalledApp } from '@/lib/api/apps';
+import { getAppName } from '@/lib/apps/app-registry';
 import { isAppOffered } from '@/lib/edition';
 
 // Client-side app name mapping (matches server-side APP_CATALOG)
@@ -21,7 +22,7 @@ const APP_NAMES: Record<string, string> = {
   weldstash: 'WeldStash',
   weldcommerce: 'WeldCommerce',
   weldbooks: 'WeldBooks',
-  social: 'Social',
+  social: 'WeldSocial',
   weldchat: 'WeldChat',
   weldmeet: 'WeldMeet',
   weldcalendar: 'WeldCalendar',
@@ -89,7 +90,8 @@ export function useInstalledApps() {
           id: code,
           workspaceId: '',
           appCode: code,
-          name: APP_NAMES[code] || code.charAt(0).toUpperCase() + code.slice(1),
+          // A legacy code (`accounting`, `wms`) still gets its app's own name.
+          name: APP_NAMES[code] ?? getAppName(code, code.charAt(0).toUpperCase() + code.slice(1)),
           status: 'active',
           installedAt: new Date().toISOString(),
           displayOrder: apps.length,

@@ -1,5 +1,5 @@
 export const projects = {
-    title: 'Projecten',
+    title: 'WeldFlow',
     description: 'Beheer projecten, taken en tijdlijnen',
     // Een taak die vanuit een WeldDesk-ticket is gemaakt, linkt ernaar terug.
     fromTicket: {
@@ -1945,7 +1945,7 @@ export const projects = {
 
     members: {
       title: 'Leden',
-      projects: 'Projecten',
+      projects: 'WeldFlow',
       searchMembers: 'Leden zoeken...',
       addMember: 'Lid toevoegen',
       columnMember: 'Lid',
@@ -2098,7 +2098,7 @@ export const projects = {
       tabsUseRoleDefault: 'Standaard van de rol gebruiken',
       tabsSaveFailed: 'De tabbladinstellingen konden niet worden opgeslagen',
       // Breadcrumbs
-      projects: 'Projecten',
+      projects: 'WeldFlow',
 
       // general-section.tsx
       failedToLoadProject: 'Project laden mislukt',
@@ -2284,7 +2284,7 @@ export const projects = {
     },
 
     workload: {
-      projects: 'Projecten',
+      projects: 'WeldFlow',
       title: 'Werklast',
       timeline: 'Tijdlijn',
       teamWorkload: 'Team Werkdruk',
@@ -2295,7 +2295,7 @@ export const projects = {
     },
 
     tasks: {
-      projects: 'Projecten',
+      projects: 'WeldFlow',
       title: 'Taken',
       task: 'Taak',
       rowActions: 'Acties voor {name}',
@@ -2450,7 +2450,7 @@ export const projects = {
 
     allProjects: {
       // all-projects-client.tsx — breadcrumbs
-      breadcrumbProjects: 'Projecten',
+      breadcrumbProjects: 'WeldFlow',
       breadcrumbAllProjects: 'Alle projecten',
       // status options
       statusOnTrack: 'Op schema',
@@ -2519,7 +2519,7 @@ export const projects = {
     },
 
     messages: {
-      projects: 'Projecten',
+      projects: 'WeldFlow',
       title: 'Berichten',
       newMessage: 'Nieuw Bericht',
       sendMessage: 'Bericht Verzenden',

@@ -18,6 +18,8 @@
  * to translated strings.
  */
 
+import { getPermissionApp, normalizeAppCode } from '@weldsuite/permissions';
+
 export interface SessionActivityLike {
   browserName?: string | null;
   browserVersion?: string | null;
@@ -68,7 +70,10 @@ function weldApp(browser: string): SessionDeviceInfo | null {
   const weld = /^(weld[a-z]+)$/i.exec(browser);
   if (!weld?.[1]) return null;
   const rest = weld[1].slice(4).toLowerCase();
-  return { kind: 'weld-app', appName: `Weld${rest.charAt(0).toUpperCase()}${rest.slice(1)}` };
+  // The app's own spelling (WeldCRM, WeldHR), else the name capitalized.
+  const code = normalizeAppCode(weld[1]);
+  const known = code ? getPermissionApp(code)?.label : undefined;
+  return { kind: 'weld-app', appName: known ?? `Weld${rest.charAt(0).toUpperCase()}${rest.slice(1)}` };
 }
 
 /** The WeldSuite desktop app, including Chromium-shell UAs Clerk reads as an ancient Safari. */
