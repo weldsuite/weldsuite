@@ -481,14 +481,15 @@ function DocumentPages({
     openPdf(content.data).then(
       (doc) => {
         opened = doc;
-        if (cancelled) void doc.destroy();
+        // PDFDocumentProxy has no destroy() of its own; its loading task tears it down.
+        if (cancelled) void doc.loadingTask.destroy();
         else setPdf(doc);
       },
       () => !cancelled && setFailed(true),
     );
     return () => {
       cancelled = true;
-      void opened?.destroy();
+      void opened?.loadingTask.destroy();
     };
   }, [content.data]);
 
