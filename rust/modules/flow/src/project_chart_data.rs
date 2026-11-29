@@ -7,9 +7,10 @@
 //! metric is derived from the tables themselves. The old worker's definitions
 //! carry over: the metric ids, the percent metrics (a ratio of two sums, times
 //! 100, rounded to 2 decimals), a time range that bounds the metric's date,
-//! date buckets (day, week, month, quarter, year), a series limited to its most
-//! recent buckets or to the largest groups, and the chart's calculation
-//! (sum, average, max, min, count) for the measures (hours, cost, amounts).
+//! date buckets (day, week, month, quarter, year), a breakdown limited to its
+//! largest groups, and the chart's calculation (sum, average, max, min, count)
+//! for the measures (hours, cost, amounts). A date series is not limited: it
+//! keeps the whole time range.
 //!
 //! Which date a row falls on in the time range: a project, a task and a time
 //! entry's own date (`created_at`, `created_at`, `date`); a milestone's due
