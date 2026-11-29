@@ -6,6 +6,7 @@
 //! - the bounce MX (port 25) when `MTA_INBOUND_ADDR` is set,
 //! - the HTTP API (private address, 8025),
 //! - the delivery workers for `MTA_POOLS`,
+//! - the blocklist checks of the node's IP and sending domains,
 //! - the outbox publisher (with NATS), the TLS-RPT reporter (with a bounce
 //!   domain) and housekeeping.
 
@@ -17,6 +18,7 @@ use tokio::net::{TcpListener, UdpSocket};
 use tokio_util::sync::CancellationToken;
 
 use crate::api::{ApiState, router};
+use crate::blocklist::{Checker, Lookup, NodeTargets};
 use crate::config::{Config, NatsSettings};
 use crate::delivery::Delivery;
 use crate::dns::Resolver;
@@ -36,7 +38,7 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 /// The address outbound traffic leaves from: the local end of a UDP
 /// "connection" to a public address (no packet is sent). `None` when that
 /// is a private address (NAT: binding would not help).
-async fn detect_source_ip() -> Option<Ipv4Addr> {
+pub async fn detect_source_ip() -> Option<Ipv4Addr> {
     let socket = UdpSocket::bind("0.0.0.0:0").await.ok()?;
     socket.connect("192.0.2.1:25").await.ok()?;
     match socket.local_addr().ok()?.ip() {
@@ -145,6 +147,32 @@ async fn housekeeping(store: Store, shutdown: CancellationToken) {
     }
 }
 
+/// The blocklist checker (`MTA_BLOCKLIST_INTERVAL`, unless `off`).
+fn spawn_blocklists(
+    tasks: &mut tokio::task::JoinSet<()>,
+    config: &Config,
+    store: &Store,
+    resolver: &Arc<Resolver>,
+    source_ip: Option<Ipv4Addr>,
+    shutdown: &CancellationToken,
+) {
+    let Some(interval) = config.blocklist.interval else {
+        return;
+    };
+    let checker = Checker::new(
+        Arc::clone(resolver) as Arc<dyn Lookup>,
+        &config.pools.join(","),
+        config.blocklist.spamhaus_dqs_key.clone(),
+    );
+    let targets = NodeTargets {
+        store: store.clone(),
+        source_ip,
+        bounce_domain: config.bounce_domain.clone(),
+        pools: config.pools.clone(),
+    };
+    tasks.spawn(checker.run(targets, interval, shutdown.clone()));
+}
+
 /// Runs the MTA until `shutdown` is cancelled.
 pub async fn run(config: Config, shutdown: CancellationToken) -> Result<(), BoxError> {
     let store =
@@ -239,6 +267,9 @@ pub async fn run(config: Config, shutdown: CancellationToken) -> Result<(), BoxE
         };
         tasks.spawn(reporter.run(shutdown.clone()));
     }
+
+    // Blocklist monitoring: the node's IP and its pool's domains.
+    spawn_blocklists(&mut tasks, &config, &store, &resolver, source_ip, &shutdown);
 
     // Housekeeping, and the queue database's pool for the metrics.
     tasks.spawn(housekeeping(store.clone(), shutdown.clone()));

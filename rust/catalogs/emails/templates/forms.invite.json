@@ -23,9 +23,9 @@
         "preview": "{{ title }}: your personal link is inside.",
         "subject": "{{ sender_name }} invited you to fill in \"{{ title }}\"",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "closes": {
@@ -34,9 +34,9 @@
         "preview": "{{ title }}: your personal link is inside.",
         "subject": "{{ sender_name }} invited you to fill in \"{{ title }}\"",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "closes+reminder": {
@@ -45,9 +45,9 @@
         "preview": "You have not filled in \"{{ title }}\" yet.",
         "subject": "Reminder: \"{{ title }}\"",
         "text": {
-          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message": {
@@ -56,9 +56,9 @@
         "preview": "{{ title }}: your personal link is inside.",
         "subject": "{{ sender_name }} invited you to fill in \"{{ title }}\"",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+closes": {
@@ -67,9 +67,9 @@
         "preview": "{{ title }}: your personal link is inside.",
         "subject": "{{ sender_name }} invited you to fill in \"{{ title }}\"",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} invited you to fill in a form\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+closes+reminder": {
@@ -78,9 +78,9 @@
         "preview": "You have not filled in \"{{ title }}\" yet.",
         "subject": "Reminder: \"{{ title }}\"",
         "text": {
-          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThe form closes on {{ closes_date }}.\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+reminder": {
@@ -89,9 +89,9 @@
         "preview": "You have not filled in \"{{ title }}\" yet.",
         "subject": "Reminder: \"{{ title }}\"",
         "text": {
-          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nA message from {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "reminder": {
@@ -100,9 +100,9 @@
         "preview": "You have not filled in \"{{ title }}\" yet.",
         "subject": "Reminder: \"{{ title }}\"",
         "text": {
-          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nA reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "A reminder from {{ sender_name|collapse }}: you have not answered yet\n\n{{ title|collapse }}\n\nOpen the form {{ url|collapse }}\n\nOr open this link: {{ url|collapse }}\n\nThis link is personal. Please do not forward it.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -113,9 +113,9 @@
         "preview": "{{ title }}: je persoonlijke link staat erin.",
         "subject": "{{ sender_name }} nodigt je uit om \"{{ title }}\" in te vullen",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "closes": {
@@ -124,9 +124,9 @@
         "preview": "{{ title }}: je persoonlijke link staat erin.",
         "subject": "{{ sender_name }} nodigt je uit om \"{{ title }}\" in te vullen",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "closes+reminder": {
@@ -135,9 +135,9 @@
         "preview": "Je hebt \"{{ title }}\" nog niet ingevuld.",
         "subject": "Herinnering: \"{{ title }}\"",
         "text": {
-          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message": {
@@ -146,9 +146,9 @@
         "preview": "{{ title }}: je persoonlijke link staat erin.",
         "subject": "{{ sender_name }} nodigt je uit om \"{{ title }}\" in te vullen",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+closes": {
@@ -157,9 +157,9 @@
         "preview": "{{ title }}: je persoonlijke link staat erin.",
         "subject": "{{ sender_name }} nodigt je uit om \"{{ title }}\" in te vullen",
         "text": {
-          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} nodigt je uit een formulier in te vullen\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+closes+reminder": {
@@ -168,9 +168,9 @@
         "preview": "Je hebt \"{{ title }}\" nog niet ingevuld.",
         "subject": "Herinnering: \"{{ title }}\"",
         "text": {
-          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nHet formulier sluit op {{ closes_date }}.\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "message+reminder": {
@@ -179,9 +179,9 @@
         "preview": "Je hebt \"{{ title }}\" nog niet ingevuld.",
         "subject": "Herinnering: \"{{ title }}\"",
         "text": {
-          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nEen bericht van {{ sender_name|collapse }}\n\n{{ message|text_lines }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "reminder": {
@@ -190,9 +190,9 @@
         "preview": "Je hebt \"{{ title }}\" nog niet ingevuld.",
         "subject": "Herinnering: \"{{ title }}\"",
         "text": {
-          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nEen herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Een herinnering van {{ sender_name|collapse }}: je hebt nog niet gereageerd\n\n{{ title|collapse }}\n\nOpen het formulier {{ url|collapse }}\n\nOf open deze link: {{ url|collapse }}\n\nDeze link is persoonlijk. Stuur hem liever niet door.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

@@ -27,9 +27,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "link_only": {
@@ -38,9 +38,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent": {
@@ -49,9 +49,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent+link_only": {
@@ -60,9 +60,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nThis form has private fields, so the answers are not in this email. Open the response to read them.\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent+rows": {
@@ -71,9 +71,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response from {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows": {
@@ -82,9 +82,9 @@
         "preview": "Someone answered \"{{ title }}\".",
         "subject": "New response to \"{{ title }}\"",
         "text": {
-          "weldsuite": "New response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "New response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "New response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNew response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "New response\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen the response {{ url|collapse }}\n\nYou get this because you follow this form. Change it in the form's notification settings.\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -95,9 +95,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "link_only": {
@@ -106,9 +106,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent": {
@@ -117,9 +117,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent+link_only": {
@@ -128,9 +128,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}\n\nDit formulier heeft privévelden, dus de antwoorden staan niet in deze e-mail. Open de reactie om ze te lezen.\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "respondent+rows": {
@@ -139,9 +139,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie van {{ respondent|collapse }}\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "rows": {
@@ -150,9 +150,9 @@
         "preview": "Iemand heeft \"{{ title }}\" ingevuld.",
         "subject": "Nieuwe reactie op \"{{ title }}\"",
         "text": {
-          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Nieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nNieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Nieuwe reactie\n\n{{ title|collapse }}{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nOpen de reactie {{ url|collapse }}\n\nJe krijgt dit omdat je dit formulier volgt. Wijzig dat in de meldingsinstellingen van het formulier.\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

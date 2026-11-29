@@ -17,9 +17,9 @@
         "preview": "Not everyone signed \"{{ title }}\" in time.",
         "subject": "\"{{ title }}\" expired before everyone signed",
         "text": {
-          "weldsuite": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nYour signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nYour signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       },
       "unsigned": {
@@ -28,9 +28,9 @@
         "preview": "Not everyone signed \"{{ title }}\" in time.",
         "subject": "\"{{ title }}\" expired before everyone signed",
         "text": {
-          "weldsuite": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nYour signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://weldsuite.org"
+          "weldsuite": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nYour signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Your signing request expired\n\n{{ title|collapse }}\n\nNot everyone signed before the expiry date, so the request is closed and its links have stopped working. Send a new request if you still need the signatures.\n\nNot signed by: {{ unsigned|collapse }}\n\nOpen the request {{ url|collapse }}\n\nSent via WeldSuite https://www.weldsuite.eu"
         }
       }
     },
@@ -41,9 +41,9 @@
         "preview": "Niet iedereen heeft \"{{ title }}\" op tijd ondertekend.",
         "subject": "\"{{ title }}\" is verlopen voordat iedereen had getekend",
         "text": {
-          "weldsuite": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nJe ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nJe ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       },
       "unsigned": {
@@ -52,9 +52,9 @@
         "preview": "Niet iedereen heeft \"{{ title }}\" op tijd ondertekend.",
         "subject": "\"{{ title }}\" is verlopen voordat iedereen had getekend",
         "text": {
-          "weldsuite": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://weldsuite.org",
-          "workspace": "{{ __brand_name|collapse }}\n\nJe ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org",
-          "workspace_logo": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://weldsuite.org"
+          "weldsuite": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nJe ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Je ondertekenverzoek is verlopen\n\n{{ title|collapse }}\n\nNiet iedereen heeft voor de vervaldatum getekend. Het verzoek is daarom gesloten en de links werken niet meer. Stuur een nieuw verzoek als je de handtekeningen nog nodig hebt.\n\nNiet getekend door: {{ unsigned|collapse }}\n\nHet verzoek openen {{ url|collapse }}\n\nVerzonden via WeldSuite https://www.weldsuite.eu"
         }
       }
     }

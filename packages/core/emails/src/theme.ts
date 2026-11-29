@@ -66,14 +66,14 @@ export const theme = {
   width: 520,
   logo: {
     /** 2x PNG of the WeldSuite wordmark, served by the platform's static assets. */
-    url: 'https://app.weldsuite.org/email/weldsuite-logo.png',
+    url: 'https://app.weldsuite.eu/email/weldsuite-logo.png',
     width: 110,
     height: 20,
   },
   /** Rendered height of a workspace logo in the header, in px. */
   workspaceLogoHeight: 28,
   links: {
-    weldsuite: 'https://weldsuite.org',
+    weldsuite: 'https://www.weldsuite.eu',
   },
 } as const;
 

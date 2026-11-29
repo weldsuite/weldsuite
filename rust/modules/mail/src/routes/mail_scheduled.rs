@@ -30,7 +30,9 @@ use weldsuite_kit::{ApiError, Created, Data, generate_id};
 use weldsuite_mail_domain::access::{accessible_account_ids, check_account_access};
 use weldsuite_mail_domain::messages::{message_account_id, message_record};
 use weldsuite_mail_domain::outbound::clock::{iso as iso_ms, parse_iso};
-use weldsuite_mail_domain::send::{SendError, SendInput, collapse_whitespace, prepare_body};
+use weldsuite_mail_domain::send::{
+    SendError, SendInput, collapse_whitespace, ensure_sender_domain_verified, prepare_body,
+};
 use weldsuite_mail_domain::text::{js_trim, utf16_prefix};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{mail_accounts, mail_attachments, mail_messages};
@@ -88,6 +90,13 @@ fn scheduled_error(code: &str, message: &str) -> MailError {
     match code {
         "ACCOUNT_NOT_FOUND" | "MESSAGE_NOT_FOUND" => MailError::not_found(message, None),
         "NOT_SCHEDULED" => MailError::conflict(message),
+        "SENDER_DOMAIN_NOT_VERIFIED" => MailError::Response(Box::new(
+            (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Json(json!({ "error": { "code": code, "message": message } })),
+            )
+                .into_response(),
+        )),
         "STORAGE_BINDING_MISSING" | "WORKFLOW_BINDING_MISSING" => MailError::Response(Box::new(
             (
                 StatusCode::SERVICE_UNAVAILABLE,
@@ -401,6 +410,17 @@ async fn schedule(
                 "Mail account not found",
             ));
         };
+        // Refuse now what the delivery would refuse later: the sender's
+        // domain must be verified (the user fixes it before the send time).
+        match ensure_sender_domain_verified(&caller.db, &email).await {
+            Ok(()) => {}
+            Err(SendError::Mail { code, message, .. }) => {
+                return Err(scheduled_error(&code, &message));
+            }
+            Err(SendError::Internal(message)) => {
+                return Err(MailError::from(sea_orm::DbErr::Custom(message)));
+            }
+        }
         let validated = validate_attachments(&state, &caller, &org, &data.send).await?;
         let reparented = movable_attachment_ids(&caller, &data.attachment_ids).await?;
 

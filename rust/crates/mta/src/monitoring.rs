@@ -12,6 +12,21 @@
 //!   `in_use`) and [`DB_POOL_MAX_METRIC`] `{pool="mta"}`: the queue
 //!   database's pool, sampled every [`POOL_SAMPLE_INTERVAL`]. The same names
 //!   the binary uses for `serve` and `consume`.
+//! - [`BLOCKLIST_LISTED_METRIC`] `{pool, kind, target, list}`: 1 when the
+//!   node's IPv4 (`kind="ip"`) or a sending or bounce domain (`kind="domain"`)
+//!   was listed on `list` at the last check that gave an answer, 0 when it was
+//!   not (also 0 for a target that left the pool). Kept through a failed
+//!   check, which [`BLOCKLIST_UNCHECKED_METRIC`] reports.
+//! - [`BLOCKLIST_UNCHECKED_METRIC`] `{pool, kind, target, list}`: 1 when the
+//!   last check of that target on that list gave no verdict (timeout,
+//!   SERVFAIL, a refusal such as Spamhaus' 127.255.255.x): not checked is not
+//!   clean. Absent series are lists that do not apply (domains need
+//!   `MTA_SPAMHAUS_DQS_KEY`).
+//! - [`BLOCKLIST_LAST_CHECK_METRIC`] `{pool}`: Unix time the last blocklist
+//!   round finished; absent until the first one (after a short start-up
+//!   delay), or with `MTA_BLOCKLIST_INTERVAL=off`.
+//! - [`BLOCKLIST_DQS_METRIC`] `{pool}`: 1 when a Spamhaus DQS key is set (so
+//!   Spamhaus and the sending domains are checked), else 0.
 
 use std::time::Duration;
 
@@ -24,6 +39,11 @@ pub const MESSAGES_METRIC: &str = "weldsuite_mta_messages_total";
 pub const WARMUP_CAPPED_METRIC: &str = "weldsuite_mta_warmup_capped_total";
 pub const DB_POOL_CONNECTIONS_METRIC: &str = "weldsuite_db_pool_connections";
 pub const DB_POOL_MAX_METRIC: &str = "weldsuite_db_pool_max_connections";
+pub const BLOCKLIST_LISTED_METRIC: &str = "weldsuite_mta_blocklist_listed";
+pub const BLOCKLIST_UNCHECKED_METRIC: &str = "weldsuite_mta_blocklist_unchecked";
+pub const BLOCKLIST_LAST_CHECK_METRIC: &str =
+    "weldsuite_mta_blocklist_last_check_timestamp_seconds";
+pub const BLOCKLIST_DQS_METRIC: &str = "weldsuite_mta_blocklist_dqs_configured";
 pub const POOL_SAMPLE_INTERVAL: Duration = Duration::from_secs(15);
 
 /// The `outcome` label of a recorded delivery attempt.

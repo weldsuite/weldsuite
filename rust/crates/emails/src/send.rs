@@ -14,6 +14,9 @@ use crate::{EmailBrand, RenderedEmail};
 /// Reply-To.
 pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
 
+/// The header every system email carries (RFC 3834).
+const AUTO_SUBMITTED: (&str, &str) = ("Auto-Submitted", "auto-generated");
+
 /// What to send: a rendered email and its envelope (`SendSystemEmailOptions`).
 #[derive(Debug, Clone)]
 pub struct SystemEmail {
@@ -31,7 +34,10 @@ pub struct SystemEmail {
 }
 
 impl SystemEmail {
-    /// One recipient, no Reply-To or attachments.
+    /// One recipient, no Reply-To or attachments. Marked `Auto-Submitted:
+    /// auto-generated` (RFC 3834): system mail is sent by the platform, not
+    /// typed by a person, and mail systems treat it accordingly (no
+    /// out-of-office replies, not scored as a conversation).
     pub fn to(rendered: RenderedEmail, brand: EmailBrand, to: &str) -> Self {
         Self {
             rendered,
@@ -42,7 +48,7 @@ impl SystemEmail {
             bcc: Vec::new(),
             reply_to: None,
             attachments: Vec::new(),
-            headers: Vec::new(),
+            headers: vec![(AUTO_SUBMITTED.0.to_owned(), AUTO_SUBMITTED.1.to_owned())],
         }
     }
 
@@ -171,6 +177,21 @@ mod tests {
         );
         assert_eq!(sent[0].to, vec![Mailbox::new("ann@example.com")]);
         assert_eq!(sent[0].reply_to, Some(Mailbox::new("gert@example.com")));
+    }
+
+    #[tokio::test]
+    async fn system_mail_is_marked_auto_generated() {
+        let recording = Arc::new(RecordingSystemMail::new());
+        let email = SystemEmail::to(
+            rendered(),
+            EmailBrand::weldsuite("WeldSign"),
+            "ann@example.com",
+        );
+        send_system_email(&*recording, email).await.expect("sent");
+        assert_eq!(
+            recording.sent()[0].headers,
+            vec![("Auto-Submitted".to_owned(), "auto-generated".to_owned())]
+        );
     }
 
     #[tokio::test]

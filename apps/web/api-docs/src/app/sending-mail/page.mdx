@@ -41,7 +41,7 @@ A mailbox outside the key's reach answers `404 Not Found`, never `403`, and so d
 
 ## Verified sender domain
 
-The API only sends from an account whose address is on a **verified WeldMail domain** of your workspace: a domain whose DNS records (SPF and DKIM) passed verification in WeldMail. Mail is sent from the account's own address, and mail from an unverified domain, or from a `@gmail.com` address, would fail SPF and DMARC and end up in spam or be rejected.
+The API only sends from an account whose address is on a **WeldMail domain** of your workspace whose **DKIM record is published and verified** in WeldMail (the MX may still point elsewhere). Mail is sent from the account's own address, and mail from an unverified domain, or from a `@gmail.com` address, would fail SPF and DMARC and end up in spam or be rejected.
 
 Check `canSendViaApi` on the [mail account](/mail-accounts) before you send. A send from an account where it is `false` returns:
 
@@ -49,7 +49,7 @@ Check `canSendViaApi` on the [mail account](/mail-accounts) before you send. A s
 {
   "error": {
     "code": "SENDER_DOMAIN_NOT_VERIFIED",
-    "message": "This account's address (team@gmail.com) is not on a verified WeldMail domain, so it can't send through the API."
+    "message": "team@gmail.com can't send mail yet: its domain (gmail.com) has no verified DKIM record. Publish it and verify it in Settings › Apps › WeldMail › Domains, then try again."
   }
 }
 ```
@@ -179,7 +179,7 @@ Marking mail read or starred, adding labels, moving to the archive, trash or spa
 | 404 | `NOT_FOUND` | The account, message or draft does not exist or the key cannot open its mailbox |
 | 413 | `EMAIL_TOO_LARGE` | Body and attachments exceed 5 MB |
 | 413 | `FILE_TOO_LARGE` | An upload exceeds 5 MB |
-| 422 | `SENDER_DOMAIN_NOT_VERIFIED` | The account's address is not on a verified WeldMail domain |
+| 422 | `SENDER_DOMAIN_NOT_VERIFIED` | The account's address domain has no verified DKIM record |
 | 422 | `INVALID_RECIPIENTS` | A recipient address is malformed or its domain has no mail server, or a draft has no recipients |
 | 422 | `ATTACHMENT_NOT_IN_STORAGE` | An `attachmentIds` entry is not an upload of this workspace |
 | 422 | `EMPTY_BODY` | The draft being sent has no body |
