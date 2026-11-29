@@ -461,11 +461,19 @@ async fn weldmail_answers_what_the_native_apps_read() {
         )
         .await;
     assert_eq!(taken["data"]["available"], false, "{taken}");
+    // The shared mailbox is listed. The free address is private and
+    // unassigned, so only an admin sees it (MAIL-003), and the caller is
+    // no tenant member; other tests' shared mailboxes may or may not be
+    // in the database, so the list is not counted.
     let accounts = contract
         .success(&app, "listMailAccounts", &[], &[("limit", "100")], None)
         .await;
-    let account_count = accounts["data"].as_array().map_or(0, Vec::len);
-    assert!(account_count >= 2, "at least the two fixture mail accounts");
+    assert!(
+        accounts["data"]
+            .as_array()
+            .is_some_and(|list| list.iter().any(|row| row["id"] == account)),
+        "{accounts}"
+    );
     contract
         .success(&app, "listMailboxes", &[], &[], None)
         .await;

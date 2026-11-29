@@ -316,6 +316,12 @@ where
 
 /// `/public/panel/share`'s routes, relative to `/public/panel`: no session,
 /// limited per address, never cached.
+///
+/// They answer CORS themselves, as the collector does (any origin, never
+/// credentials: the token in the URL is the only credential): the server
+/// serves them beside the collector, outside its first-party CORS, and the
+/// share page calls them from the SPA's origin, which is not the API's where
+/// the two are served apart. Outermost, so a preflight and a 429 carry it.
 pub fn public_share_router<S>(state: PanelState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -327,5 +333,6 @@ where
             state.clone(),
             public_share::rate_limit,
         ))
+        .layer(axum::middleware::from_fn(crate::collector::cors))
         .with_state(state)
 }
