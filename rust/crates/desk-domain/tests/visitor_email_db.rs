@@ -36,6 +36,14 @@ async fn visitor(db: &PgPool, email: &str, widget: Option<&str>, verified: bool)
     id
 }
 
+/// Everything this test writes, so no row of it outlives the run.
+const CLEANUP: &str = "
+    delete from desk_messages where conversation_id in
+        (select id from desk_conversations where email like '%@visitor-email.test');
+    delete from desk_conversations where email like '%@visitor-email.test';
+    delete from desk_visitors where email like '%@visitor-email.test';
+";
+
 fn address() -> String {
     format!("{}@visitor-email.test", generate_id("t").to_lowercase())
 }
@@ -45,6 +53,7 @@ async fn a_typed_widget_email_never_claims_inbound_mail() {
     let Some(db) = tenant().await else {
         return;
     };
+    sqlx::raw_sql(CLEANUP).execute(&db).await.expect("cleanup");
 
     // A widget visitor typed someone's address: not theirs to receive.
     let email = address();
@@ -88,4 +97,5 @@ async fn a_typed_widget_email_never_claims_inbound_mail() {
         found.as_ref().and_then(|v| v["id"].as_str()),
         Some(mailed.as_str())
     );
+    sqlx::raw_sql(CLEANUP).execute(&db).await.expect("cleanup");
 }

@@ -140,14 +140,26 @@ async fn call(app: &Router, method: &str, path: &str, body: Option<&Value>) -> (
     )
 }
 
+/// Everything this test writes, so no row of it outlives the run (other
+/// suites clear `chat_messages` on the shared database, and a bookmark
+/// left pointing at a message would block them).
+const CLEANUP: &str = "
+    delete from chat_bookmarks where user_id like 'u\\_bookmarks%'
+        or message_id in (select id from chat_messages where author_id = 'u_bookmarks_author');
+    delete from chat_messages where author_id = 'u_bookmarks_author';
+    delete from chat_channels where name = 'bookmarks_test';
+";
+
 async fn channel(db: &PgPool, kind: &str) -> String {
     let id = generate_id("chch");
-    sqlx::query("insert into chat_channels (id, name, slug, type) values ($1, $1, $1, $2)")
-        .bind(&id)
-        .bind(kind)
-        .execute(db)
-        .await
-        .unwrap();
+    sqlx::query(
+        "insert into chat_channels (id, name, slug, type) values ($1, 'bookmarks_test', $1, $2)",
+    )
+    .bind(&id)
+    .bind(kind)
+    .execute(db)
+    .await
+    .unwrap();
     id
 }
 
@@ -173,18 +185,23 @@ async fn bookmarks_only_show_messages_the_caller_may_read() {
         return;
     };
     let db = master_pool(&url, 4).unwrap();
+    sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
     let user = generate_id("u_bookmarks");
     let app = app(&db, &user);
+    scenario(&db, &app, &user).await;
+    sqlx::raw_sql(CLEANUP).execute(&db).await.unwrap();
+}
 
-    let public = channel(&db, "public").await;
-    let private = channel(&db, "private").await;
-    let open = message(&db, &public, "hello all").await;
-    let secret = message(&db, &private, "the secret").await;
+async fn scenario(db: &PgPool, app: &Router, user: &str) {
+    let public = channel(db, "public").await;
+    let private = channel(db, "private").await;
+    let open = message(db, &public, "hello all").await;
+    let secret = message(db, &private, "the secret").await;
 
     // A message in a channel the caller is not in, under either channel id.
     for channel_id in [&private, &public] {
         let (status, body) = call(
-            &app,
+            app,
             "POST",
             "/api/chat-bookmarks",
             Some(&json!({ "messageId": secret, "channelId": channel_id })),
@@ -193,7 +210,7 @@ async fn bookmarks_only_show_messages_the_caller_may_read() {
         assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
     }
     let (status, body) = call(
-        &app,
+        app,
         "POST",
         "/api/chat-bookmarks",
         Some(&json!({ "messageId": open, "channelId": public })),
@@ -208,14 +225,14 @@ async fn bookmarks_only_show_messages_the_caller_may_read() {
         "insert into chat_bookmarks (id, user_id, message_id, channel_id) values ($1, $2, $3, $4)",
     )
     .bind(&stale)
-    .bind(&user)
+    .bind(user)
     .bind(&secret)
     .bind(&private)
-    .execute(&db)
+    .execute(db)
     .await
     .unwrap();
 
-    let (status, body) = call(&app, "GET", "/api/chat-bookmarks?limit=50", None).await;
+    let (status, body) = call(app, "GET", "/api/chat-bookmarks?limit=50", None).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let rows = body["data"].as_array().unwrap();
     assert_eq!(rows.len(), 2, "{body}");
@@ -227,7 +244,7 @@ async fn bookmarks_only_show_messages_the_caller_may_read() {
             assert_eq!(row["messageContent"], "hello all", "{row}");
         }
     }
-    let (status, body) = call(&app, "GET", &format!("/api/chat-bookmarks/{stale}"), None).await;
+    let (status, body) = call(app, "GET", &format!("/api/chat-bookmarks/{stale}"), None).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert!(body["data"]["messageContent"].is_null(), "{body}");
     assert!(!body.to_string().contains("the secret"), "{body}");
