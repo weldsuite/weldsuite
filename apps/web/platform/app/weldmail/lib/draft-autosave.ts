@@ -159,9 +159,15 @@ export class DraftAutosaver {
     this.clearTimer();
   }
 
-  /** Cancels pending saves and deletes the draft, if one exists (after send or delete). */
+  /**
+   * Cancels pending saves and deletes the draft, if one exists (after send or
+   * delete). When the delete fails the draft is still there, so the saver goes
+   * on as before: compose may stay open, and later edits must still be saved.
+   */
   async discard(): Promise<DraftDiscardResult> {
     if (this.closed && this.id === null) return 'none';
+    const wasClosed = this.closed;
+    const wasDirty = this.dirty;
     this.closed = true;
     this.dirty = false;
     this.clearTimer();
@@ -174,6 +180,8 @@ export class DraftAutosaver {
       this.onChange?.('deleted');
       return 'deleted';
     } catch {
+      this.closed = wasClosed;
+      if (!wasClosed && wasDirty && this.latest) this.schedule(this.latest);
       return 'failed';
     }
   }

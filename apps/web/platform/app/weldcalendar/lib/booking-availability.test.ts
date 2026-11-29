@@ -49,9 +49,20 @@ describe('bookableRangesForDay', () => {
     expect(bookableRangesForDay({ ...page, maxAdvance: 1 }, day(27), NOW)).toEqual([]);
   });
 
-  it('accounts for the buffers around a slot', () => {
-    const buffered = { ...page, bufferBefore: 10, bufferAfter: 10 };
-    // Slots start at 09:10, 10:30, 11:50, ...; 11:50 is the first after 11:20.
-    expect(bookableRangesForDay(buffered, day(25), NOW)).toEqual([{ start: '11:40', end: '17:00' }]);
+  it('keeps the backend grid: buffers do not move the slots', () => {
+    // Half-hour slots from 10:00 (the backend steps by the duration alone),
+    // with 15 minutes of buffer on either side.
+    const buffered = {
+      ...page,
+      duration: 30,
+      bufferBefore: 15,
+      bufferAfter: 15,
+      availability: { ...page.availability, wednesday: [{ start: '10:00', end: '17:00' }] },
+    };
+    const at = (h: number, m: number) => new Date(2026, 10, 25, h, m);
+    expect(bookableRangesForDay(buffered, day(25), at(9, 50))).toEqual([{ start: '10:00', end: '17:00' }]);
+    expect(bookableRangesForDay(buffered, day(25), at(10, 10))).toEqual([{ start: '10:30', end: '17:00' }]);
+    expect(bookableRangesForDay(buffered, day(25), at(10, 20))).toEqual([{ start: '10:30', end: '17:00' }]);
+    expect(bookableRangesForDay(buffered, day(25), at(10, 30))).toEqual([{ start: '10:30', end: '17:00' }]);
   });
 });

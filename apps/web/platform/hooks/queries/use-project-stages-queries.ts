@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { normalizeTaskStatus } from '@weldsuite/app-api-client/schemas/tasks';
 import { stagesApi } from '@/app/weldflow/lib/api-client';
+import { projectStageKeys } from './project-stage-keys';
+
+export { projectStageKeys };
 
 export interface ProjectStage {
   id: string;
@@ -10,15 +13,10 @@ export interface ProjectStage {
   systemStatus: string;
 }
 
-export const projectStageKeys = {
-  all: ['project-pipeline-stages'] as const,
-  list: (projectId: string) => [...projectStageKeys.all, projectId] as const,
-};
-
 /**
  * A project's pipeline stages in board order: the statuses the project offers.
  * Disabled without a project; a task outside any project has only the built-in
- * statuses.
+ * statuses. Every change made through `stagesApi` refreshes it.
  */
 export function useProjectStages(projectId: string | null | undefined) {
   return useQuery({

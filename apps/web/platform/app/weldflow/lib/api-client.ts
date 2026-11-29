@@ -16,6 +16,8 @@ import type { Projects } from '@/lib/api/types/apps/projects.types';
 import type { ProjectGoals } from '@/lib/api/domains/weldflow';
 import { apiUrl } from '@/lib/api/public-env';
 import { getAuthToken as getSessionToken } from '@/lib/auth';
+import { queryClient } from '@/lib/query-client';
+import { projectStageKeys } from '@/hooks/queries/project-stage-keys';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -561,6 +563,19 @@ export const labelsApi = {
 
 // ============ PIPELINE STAGES ============
 
+/**
+ * Refreshes the cached stage lists once a stage is added, renamed, deleted or
+ * moved: the stage editors call `stagesApi` directly and realtime skips
+ * stages, so an open status picker would otherwise offer a stale stage.
+ */
+async function afterStageChange<T>(request: Promise<T>): Promise<T> {
+  try {
+    return await request;
+  } finally {
+    void queryClient.invalidateQueries({ queryKey: projectStageKeys.all });
+  }
+}
+
 export const stagesApi = {
   list: (projectId: string) =>
     appApiGet<ApiPipelineStage[]>(`/project-pipeline-stages?projectId=${encodeURIComponent(projectId)}`),
@@ -568,25 +583,25 @@ export const stagesApi = {
   create: (
     projectId: string,
     data: { id?: string; name: string; color?: string; position?: number; systemStatus?: string },
-  ) => appApiPost<ApiPipelineStage>('/project-pipeline-stages', { projectId, ...data }),
+  ) => afterStageChange(appApiPost<ApiPipelineStage>('/project-pipeline-stages', { projectId, ...data })),
 
   update: (
     _projectId: string,
     stageId: string,
     data: { name?: string; color?: string; systemStatus?: string },
-  ) => appApiPatch<ApiPipelineStage>(`/project-pipeline-stages/${stageId}`, data),
+  ) => afterStageChange(appApiPatch<ApiPipelineStage>(`/project-pipeline-stages/${stageId}`, data)),
 
   delete: (_projectId: string, stageId: string, moveTasksToStageId?: string) => {
     const qs = moveTasksToStageId
       ? `?moveTasksToStageId=${encodeURIComponent(moveTasksToStageId)}`
       : '';
-    return appApiDelete<{ success: boolean }>(`/project-pipeline-stages/${stageId}${qs}`);
+    return afterStageChange(appApiDelete<{ success: boolean }>(`/project-pipeline-stages/${stageId}${qs}`));
   },
 
   // projectId is unused (app-api derives scope from the stageIds), kept in
   // the signature so call sites don't churn.
   reorder: (_projectId: string, stageIds: string[]) =>
-    appApiPatch<{ success: boolean }>('/project-pipeline-stages/reorder', { stageIds }),
+    afterStageChange(appApiPatch<{ success: boolean }>('/project-pipeline-stages/reorder', { stageIds })),
 };
 
 // ============ PROJECTS ============

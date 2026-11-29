@@ -7,7 +7,7 @@ const DEFAULT_MAX_ADVANCE_DAYS = 60;
 
 type AvailabilitySource = Pick<
   BookingPage,
-  'availability' | 'dateOverrides' | 'minNotice' | 'maxAdvance' | 'duration' | 'bufferBefore' | 'bufferAfter'
+  'availability' | 'dateOverrides' | 'minNotice' | 'maxAdvance' | 'duration'
 >;
 
 const toMinutes = (clock: string): number => {
@@ -36,6 +36,11 @@ export function offeredRangesForDay(page: AvailabilitySource, day: Date): TimeRa
  * adjusted hours of the date. A range that starts too early moves to the first
  * slot that is allowed, keeping the slot grid the page lays out from its start.
  *
+ * The grid is the backend's (`rust/modules/calendar/src/slots.rs`): slots
+ * follow each other every `duration` minutes from the start of a range, and a
+ * slot is too soon when it starts less than the minimum notice from now.
+ * Buffers only keep a slot clear of other events, so they don't move the grid.
+ *
  * The clock is the browser's; the page's own timezone is not applied.
  */
 export function bookableRangesForDay(page: AvailabilitySource, day: Date, now: Date = new Date()): TimeRange[] {
@@ -47,14 +52,13 @@ export function bookableRangesForDay(page: AvailabilitySource, day: Date, now: D
   const earliest = differenceInMinutes(addMinutes(now, minNotice), dayStart);
   if (earliest >= 24 * 60) return [];
 
-  const bufferBefore = page.bufferBefore ?? 0;
-  const step = (page.duration || 60) + bufferBefore + (page.bufferAfter ?? 0);
+  const step = page.duration || 60;
 
   return offeredRangesForDay(page, day).flatMap((range) => {
     const start = toMinutes(range.start);
     const end = toMinutes(range.end);
-    if (earliest <= start + bufferBefore) return [range];
-    const skipped = Math.ceil((earliest - start - bufferBefore) / step);
+    if (earliest <= start) return [range];
+    const skipped = Math.ceil((earliest - start) / step);
     const movedStart = start + skipped * step;
     return movedStart + step <= end ? [{ start: toClock(movedStart), end: range.end }] : [];
   });

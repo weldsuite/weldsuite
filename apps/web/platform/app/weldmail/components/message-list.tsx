@@ -126,6 +126,16 @@ function outgoingRowFields(recipients: readonly RowRecipient[], text: RowText) {
   };
 }
 
+/**
+ * The WeldMail draft a row stands for. Only an account's own Drafts view lists
+ * draft records (rows with a `draftId`); the unified Drafts view lists
+ * ordinary threads.
+ */
+export function draftIdOf(thread: ThreadSummary): string | undefined {
+  const draftId = (thread as ThreadSummary & { draftId?: unknown }).draftId;
+  return typeof draftId === 'string' && draftId ? draftId : undefined;
+}
+
 function toRowRecipients(list: EmailMessage['to']): RowRecipient[] {
   return (list ?? []).map((entry) => (typeof entry === 'string' ? { email: entry } : entry));
 }
@@ -415,9 +425,6 @@ export function MessageList({
   const archiveThread = useArchiveThread();
   const trashThread = useTrashThread();
   const deleteDraft = useDeleteMailDraft();
-  // Drafts are their own records, not messages: they have no thread to trash,
-  // reply to or snooze, only to open and delete.
-  const isDraftsFolder = folder.toLowerCase() === 'drafts';
   const markThreadAsRead = useMarkThreadAsRead();
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const markThreadAsSpam = useMarkThreadAsSpam();
@@ -700,7 +707,10 @@ export function MessageList({
   const getThreadContextMenu = (item: ConversationItem) => {
     const thread = threadMap.get(item.id);
     if (!thread) return null;
-    if (isDraftsFolder) return getDraftContextMenu(thread.threadId);
+    // A draft record is not a message: it has no thread to trash, reply to or
+    // snooze, only to open and delete.
+    const draftId = draftIdOf(thread);
+    if (draftId) return getDraftContextMenu(draftId);
     const pinned = thread.labels?.includes('PINNED') ?? false;
     const starred = thread.isStarred;
     const hasUnread = thread.unreadCount > 0;
@@ -902,7 +912,6 @@ export function MessageList({
 
   // Context menu for individual messages (non-thread mode)
   const getMessageContextMenu = (item: ConversationItem) => {
-    if (isDraftsFolder) return getDraftContextMenu(item.id);
     const pinned = item.labels?.includes('PINNED') ?? false;
     const starred = item.isStarred;
     const itemMessageUrl = getMessageUrl(item.id);
