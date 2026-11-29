@@ -202,7 +202,7 @@ export const weldcalendar = {
 
     // Calendar Sidebar
     calendarSidebar: {
-      breadcrumb: 'Calendar',
+      breadcrumb: 'WeldCalendar',
       myCalendars: 'My Calendars',
       sharedWithMe: 'Shared with Me',
       bookingPages: 'Booking pages',

@@ -46,6 +46,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { getAppName } from '@/lib/apps/app-registry';
 import {
   getDnsRecordLocks,
   useCreateDnsRecord,
@@ -352,7 +353,7 @@ function getLockLabel(
 ): string {
   if (!systemLock) return td.filterLocked;
   if (systemLock.source === 'weldmail') return td.usedByEmail;
-  return td.usedBy.replace('{source}', systemLock.source);
+  return td.usedBy.replace('{source}', getAppName(systemLock.source, systemLock.source));
 }
 
 /** Hover title for the TTL cell (exact seconds, or the "auto" label). */
@@ -634,7 +635,7 @@ export function DomainDnsTab({
                       title={managedByWeldReach ? tw.recordManaged : lockTooltip}
                     >
                       <Lock className="h-2.5 w-2.5" />
-                      <span className="max-w-[72px] truncate">{lockLabel}</span>
+                      <span className="max-w-[104px] truncate">{lockLabel}</span>
                     </span>
                   )}
                 </div>

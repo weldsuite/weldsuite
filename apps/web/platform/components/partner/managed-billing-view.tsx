@@ -8,7 +8,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Progress } from '@weldsuite/ui/components/progress';
 import type { ManagedBillingInfo } from '@weldsuite/app-api-client/schemas/partners';
-import { getAppShortName } from '@/lib/apps/app-registry';
+import { getAppName } from '@/lib/apps/app-registry';
 import { useI18n } from '@/lib/i18n/provider';
 import { PartnerContactLinks, PartnerLogo } from './partner-contact';
 
@@ -67,7 +67,7 @@ export function ManagedBillingView({ info }: Readonly<{ info: ManagedBillingInfo
                 <ul className="flex flex-wrap gap-1.5">
                   {licence.allowedApps.map((code) => (
                     <li key={code}>
-                      <Badge variant="secondary">{getAppShortName(code, code)}</Badge>
+                      <Badge variant="secondary">{getAppName(code, code)}</Badge>
                     </li>
                   ))}
                 </ul>

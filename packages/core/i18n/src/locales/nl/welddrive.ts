@@ -35,7 +35,7 @@ export const welddrive = {
   },
 
   header: {
-    drive: 'Drive',
+    drive: 'WeldDrive',
     searchPlaceholder: 'Zoek bestanden, documenten...',
   },
 
@@ -111,13 +111,13 @@ export const welddrive = {
       },
       sources: {
         myDrive: 'Mijn Drive',
-        projects: 'Projecten',
+        projects: 'WeldFlow',
         documents: 'Documenten',
         whiteboards: 'Whiteboards',
-        mail: 'Mail',
+        mail: 'WeldMail',
         voip: 'Gespreksanalyse',
         meetings: 'Vergaderanalyse',
-        social: 'Sociaal',
+        social: 'WeldSocial',
       },
       kinds: {
         files: 'Bestanden',

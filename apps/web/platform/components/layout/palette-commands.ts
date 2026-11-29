@@ -788,7 +788,7 @@ export function settingsCommands(
     { code: 'weldflow', title: 'WeldFlow', keywords: 'weldflow projects tasks scheduling settings', href: '/settings/apps/weldflow' },
     { code: 'weldforms', title: 'WeldForms', keywords: 'weldforms forms themes branding invitations reminders settings', href: '/settings/apps/weldforms' },
     { code: 'welddesk', title: search.helpdeskSettings, keywords: `${search.helpdeskSettings} ${search.configureHelpdesk}`, href: '/settings/apps/welddesk' },
-    { code: 'weldmail', title: search.mailAccounts, keywords: `${search.mailAccounts} ${search.manageMailAccounts} weldmail labels signatures`, href: '/settings/apps/weldmail' },
+    { code: 'weldmail', title: 'WeldMail', keywords: `weldmail ${search.mailAccounts} ${search.manageMailAccounts} labels signatures`, href: '/settings/apps/weldmail' },
     { code: 'weldcommerce', title: 'WeldCommerce', keywords: 'weldcommerce commerce orders order numbers prefix currency settings', href: '/settings/apps/weldcommerce' },
     { code: 'weldstash', title: 'WeldStash', keywords: 'weldstash warehouse replenishment reorder forecast sales history import settings', href: '/settings/apps/weldstash' },
     { code: 'weldmerge', title: 'WeldMerge', keywords: 'weldmerge git providers repositories teams labels settings', href: '/settings/apps/weldmerge' },

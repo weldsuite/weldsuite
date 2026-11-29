@@ -442,7 +442,7 @@ export const crm = {
       searchPlaceholder: 'Buscar oportunidades...',
       filterButton: 'Filtrar',
       noOpportunitiesFound: 'No se encontraron oportunidades',
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Oportunidades',
       fieldValue: 'Valor',
       fieldCloseDate: 'Fecha de cierre',
@@ -789,7 +789,7 @@ export const crm = {
           uploaded: '¡Grabación de llamada subida correctamente!',
         },
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Llamadas',
       breadcrumbRecording: 'Grabación de llamada',
     },
@@ -872,7 +872,7 @@ export const crm = {
         enrollContact: 'Inscribir contacto',
         viewAnalytics: 'Ver analíticas'
       },
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbSequences: 'Secuencias',
       searchPlaceholder: 'Buscar secuencias...',
       newSequence: 'Nueva secuencia',
@@ -941,7 +941,7 @@ export const crm = {
     },
 
     breadcrumb: {
-      crm: 'CRM',
+      crm: 'WeldCRM',
       customers: 'Clientes',
       leads: 'Clientes potenciales',
       contacts: 'Contactos',
@@ -1338,7 +1338,7 @@ export const crm = {
     },
 
     customerDeals: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Clientes',
       breadcrumbCustomer: 'Cliente',
       breadcrumbDeals: 'Negociaciones',
@@ -1381,7 +1381,7 @@ export const crm = {
     },
 
     customerActivities: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Clientes',
       breadcrumbCustomer: 'Cliente',
       breadcrumbActivities: 'Actividades',
@@ -1408,7 +1408,7 @@ export const crm = {
     },
 
     customerContacts: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Clientes',
       breadcrumbContacts: 'Contactos',
       title: 'Contactos',
@@ -1442,7 +1442,7 @@ export const crm = {
     },
 
     customerOverview: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Clientes',
       breadcrumbOverview: 'Resumen',
       unnamedCompany: 'Empresa sin nombre',
@@ -1468,7 +1468,7 @@ export const crm = {
     },
 
     leadDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbLeads: 'Clientes potenciales',
       unnamedLead: 'Cliente potencial sin nombre',
       convertButton: 'Convertir',
@@ -1556,7 +1556,7 @@ export const crm = {
     },
 
     activityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbActivities: 'Actividades',
       breadcrumbDetail: 'Detalles de la actividad',
       overdue: 'Vencida',
@@ -1590,7 +1590,7 @@ export const crm = {
     },
 
     customerDocuments: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCustomers: 'Clientes',
       breadcrumbCustomer: 'Cliente',
       breadcrumbDocuments: 'Documentos',
@@ -1853,7 +1853,7 @@ export const crm = {
     },
 
     opportunityDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbOpportunities: 'Oportunidades',
       editButton: 'Editar',
       deleteButton: 'Eliminar',
@@ -2094,7 +2094,7 @@ export const crm = {
     },
 
     botSessionDetail: {
-      breadcrumbCRM: 'CRM',
+      breadcrumbCRM: 'WeldCRM',
       breadcrumbCalls: 'Llamadas',
       breadcrumbBotSession: 'Sesión de bot',
       meetingRecordingFallback: 'Grabación de reunión',

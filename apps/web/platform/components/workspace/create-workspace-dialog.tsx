@@ -22,7 +22,7 @@ import { COUNTRIES } from '@/lib/constants/countries';
 import { territoryErrorDetails } from '@/lib/partner/api-errors';
 import { detectUserCountry } from '@/app/onboarding/types';
 import { useDatabaseStatus, useCreateWorkspace, useFinalizeOnboarding, useAvailableApps } from '@/hooks/use-onboarding';
-import { getAppIcon, getAppShortName, isHiddenFromOnboarding } from '@/lib/apps/app-registry';
+import { getAppIcon, getAppName, isHiddenFromOnboarding } from '@/lib/apps/app-registry';
 import { LucideDynamicIcon } from '@weldsuite/ui/components/lucide-dynamic-icon';
 import { setPendingOrganization } from '@/lib/pending-organization';
 import { workspacePath } from '@/lib/workspace-url';
@@ -109,14 +109,14 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
     [availableApps],
   );
 
-  // Map available apps to multi-select options (icon + short name).
+  // Map available apps to multi-select options (icon + app name).
   const appOptions = React.useMemo<MultiSelectOption[]>(
     () =>
       visibleApps.map((app) => {
         const iconPath = getAppIcon(app.code);
         return {
           value: app.code,
-          label: getAppShortName(app.code, app.name),
+          label: getAppName(app.code, app.name),
           icon: iconPath ? (
             <img src={iconPath} alt="" className="size-4" />
           ) : (

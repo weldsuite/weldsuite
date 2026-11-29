@@ -11,7 +11,7 @@ export const navigation = {
     shopify: 'Shopify',
     social: 'Social',
     appStore: 'App Store',
-    aiAgents: 'Agentes IA',
+    aiAgents: 'WeldAgent',
     unreadBadge: '{count} sin leer',
     dashboard: 'Panel',
     bookkeeping: 'Contabilidad',

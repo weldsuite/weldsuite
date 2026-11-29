@@ -442,7 +442,7 @@ export const sweep = {
       "inChannel": "in"
     },
     "breadcrumb": {
-      "chat": "Chat"
+      "chat": "WeldChat"
     },
     "channelCreate": {
       "duplicateName": "A channel with this name already exists.",
@@ -1288,8 +1288,8 @@ export const sweep = {
     "projects": "Projects",
     "tasks": "Tasks",
     "delegated": "delegated",
-    "crm": "CRM",
-    "helpdesk": "Helpdesk",
+    "crm": "WeldCRM",
+    "helpdesk": "WeldDesk",
     "failedToSaveNote": "Failed to save note",
     "yourPrivateNotes": "Your private notes",
     "addANotePlaceholder": "Add a note…",
@@ -3485,7 +3485,7 @@ export const sweep = {
       "newWhiteboard": "New Whiteboard",
       "noResultsDescription": "We couldn't find any whiteboards matching your search.",
       "older": "Older",
-      "projects": "Projects",
+      "projects": "WeldFlow",
       "searchPlaceholder": "Search whiteboards...",
       "thisMonth": "This month",
       "thisWeek": "This week",

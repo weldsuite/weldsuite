@@ -1,5 +1,5 @@
 export const host = {
-    title: 'Domein & Hosting',
+    title: 'WeldHost',
     description: 'Beheer domeinen, SSL-certificaten en hosting',
 
     // Not installed screen
@@ -590,7 +590,7 @@ export const host = {
       filterLocked: 'Vergrendeld',
       filterUnlocked: 'Ontgrendeld',
       ttlAuto: 'Auto',
-      usedByEmail: 'Gebruikt door e-mail',
+      usedByEmail: 'Gebruikt door WeldMail',
       usedBy: 'Gebruikt door {source}',
       nameserversTitle: 'WeldSuite naamservers',
       nameserversExternal: 'Stel deze naamservers in bij {registrar} om {domain} te verbinden. Doorgifte duurt doorgaans 10 minuten tot een paar uur.',
@@ -808,7 +808,7 @@ export const host = {
 
     // Domains list page (domains-client.tsx)
     domainsList: {
-      breadcrumbHost: 'Host',
+      breadcrumbHost: 'WeldHost',
       breadcrumbDomains: 'Domeinen',
       columnDomain: 'Domein',
       columnTld: 'TLD',
@@ -863,7 +863,7 @@ export const host = {
 
     // Add external domain wizard (external-domain-client.tsx)
     externalDomain: {
-      breadcrumbHost: 'Host',
+      breadcrumbHost: 'WeldHost',
       breadcrumbDomains: 'Domeinen',
       breadcrumbAdd: 'Extern domein toevoegen',
       addButton: 'Extern domein toevoegen',
