@@ -1,6 +1,6 @@
 /**
  * App-API WeldPanel definitions, collaboration and sharing client
- * (panel-api): custom events, computed properties, path rules, annotations,
+ * (`rust/modules/panel`): custom events, computed properties, path rules, annotations,
  * comments, report versions, metric trees and share links. Dashboard filters,
  * text tiles and templates are on `createWeldPanelApi(...).dashboards`.
  * Shapes: `schemas/weldpanel-collab.ts`.
@@ -218,7 +218,7 @@ export class PanelPublicShareError extends Error {
 }
 
 export interface WeldPanelPublicShareOptions {
-  /** Origin that serves `/public/panel` (panel-api, or app-api, which forwards it), without a trailing slash. */
+  /** Origin that serves `/public/panel` (the install's own host), without a trailing slash. */
   baseUrl: string;
   fetch?: typeof fetch;
 }

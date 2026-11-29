@@ -1,5 +1,5 @@
 /**
- * WeldPanel analysis endpoints that run queries on top of a spec (panel-api):
+ * WeldPanel analysis endpoints that run queries on top of a spec (`rust/modules/panel`):
  *
  *   POST /api/panel/insights/explain          → PanelExplainResult   (root cause of a move)
  *   POST /api/panel/metric-tree-values        → PanelMetricTreeValues (inline nodes)

@@ -4,10 +4,13 @@
  * - `STOREFRONT_API_URL`: the WeldSuite server (`weldsuite serve`), e.g. `http://localhost:8789`;
  * - `STOREFRONT_RENDERER_SECRET`: shared with the server and its storefront edge;
  * - `STOREFRONT_EDITOR_ORIGINS`: comma-separated origins of the platform, allowed to drive previews;
- * - `FORMS_PORTAL_URL`: WeldForms' portal, for contact form sections (optional).
+ * - `FORMS_PORTAL_URL`: WeldForms' portal, for contact form sections (optional);
+ * - `PANEL_COLLECTOR_URL`: the install's WeldPanel collector, where a shop with a
+ *   WeldPanel project key loads the script from unless its site names its own (optional).
  */
 
 import { withoutTrailingSlashes } from '../seo';
+import { collectorAddress } from './analytics';
 
 /** An environment variable, trimmed; undefined when unset or blank. */
 function env(name: string): string | undefined {
@@ -29,6 +32,7 @@ export interface RendererConfig {
   secret: string;
   editorOrigins: string[];
   formsPortalUrl: string | null;
+  panelCollectorUrl: string | null;
 }
 
 export class RendererNotConfiguredError extends Error {
@@ -58,5 +62,6 @@ export function rendererConfig(): RendererConfig {
     secret,
     editorOrigins,
     formsPortalUrl: forms ? origin(forms) : null,
+    panelCollectorUrl: collectorAddress(env('PANEL_COLLECTOR_URL')),
   };
 }

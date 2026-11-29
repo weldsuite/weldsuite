@@ -77,8 +77,10 @@ sends `ready` and `select`.
 
 ## Analytics and consent
 
-Only when the site sets `settings.analytics.weldpanelProjectKey` (and an http(s)
-`collectorUrl`): WeldPanel's script is loaded from the collector. With
+Only when the site sets `settings.analytics.weldpanelProjectKey`: WeldPanel's
+script is loaded from the site's own http(s) `collectorUrl`, else from the
+install's collector (`PANEL_COLLECTOR_URL`; the theme editor sets only the
+key). With
 `settings.cookieBanner`, nothing loads until the shopper allows it in the
 banner; the choice can be changed from the link under the footer. Without the
 banner the script runs cookieless.
@@ -91,6 +93,7 @@ banner the script runs cookieless.
 | `STOREFRONT_RENDERER_SECRET` | shared with the server (and its edge) |
 | `STOREFRONT_EDITOR_ORIGINS` | comma-separated platform origins allowed to drive previews, e.g. `http://localhost:3000` |
 | `FORMS_PORTAL_URL` | WeldForms' portal, for contact form sections (optional) |
+| `PANEL_COLLECTOR_URL` | the install's WeldPanel collector, e.g. `https://app.example.org`; the chart sets it as it does for the server (optional: without it, only sites that name their own collector load WeldPanel) |
 | `PORT`, `HOST` | for `node node/server.mjs` (default `3031`, `0.0.0.0`) |
 
 ## Running locally

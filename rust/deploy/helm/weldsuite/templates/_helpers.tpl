@@ -807,6 +807,20 @@ app.kubernetes.io/part-of: weldsuite
 {{- end }}
 {{- end }}
 
+{{- /* The server's WeldPanel collector (PANEL_COLLECTOR_URL), for the renderer: config.extraEnv's value when it names one, else config.publicUrl (as weldsuite.publicUrlEnv gives the server). */ -}}
+{{- define "weldsuite.panelCollectorUrl" -}}
+{{- $url := "" }}
+{{- range .Values.config.extraEnv }}
+{{- if and (eq (toString .name) "PANEL_COLLECTOR_URL") .value }}
+{{- $url = toString .value }}
+{{- end }}
+{{- end }}
+{{- if and (not $url) .Values.config.publicUrl }}
+{{- $url = trimSuffix "/" .Values.config.publicUrl }}
+{{- end }}
+{{- $url }}
+{{- end }}
+
 {{- /* The sandbox pods' image; the admission policy admits only it. */}}
 {{- define "weldsuite.sandbox.image" -}}
 {{- printf "%s:%s" .Values.sandbox.image.repository (.Values.sandbox.image.tag | default .Chart.AppVersion) }}

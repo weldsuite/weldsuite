@@ -158,7 +158,7 @@ export const PANEL_MAX_PATH_RULE_LENGTH = 500;
 
 /**
  * Lookarounds and backreferences: valid in JavaScript, refused by the query
- * engine's regular expressions (Rust's `regex` crate in Basin SQL), so a rule
+ * engine's regular expressions (Rust's `regex` crate in DataFusion), so a rule
  * using them would break every report that cleans paths.
  */
 const UNSUPPORTED_REGEX = /\(\?<?[=!]|\\[1-9]|\\k</;
