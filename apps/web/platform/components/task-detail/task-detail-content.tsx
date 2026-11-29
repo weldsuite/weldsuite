@@ -143,6 +143,81 @@ function useTaskStatusLabels(t: (path: string, params?: Record<string, unknown>)
   };
 }
 
+/** One choice in a task's status picker. */
+interface TaskStatusOption {
+  key: string;
+  /** What the picker's search matches. */
+  value: string;
+  label: string;
+  update: Pick<TaskUpdateData, 'status' | 'stageId'>;
+  selected: boolean;
+}
+
+/**
+ * The statuses a task can have: its project's stages when the project has
+ * them, the built-in list otherwise. Also the pill for the current one, and
+ * how History names a status or a stage.
+ */
+function useTaskStatusOptions(
+  t: (path: string, params?: Record<string, unknown>) => string,
+  task: Task,
+  projectId: string | null | undefined,
+) {
+  const statusLabels = useTaskStatusLabels(t);
+  const stagesQuery = useProjectStages(projectId);
+  const projectStages = useMemo(() => (projectId ? (stagesQuery.data ?? []) : []), [projectId, stagesQuery.data]);
+  const stageLabel = useCallback(
+    (name: string, systemStatus: string) =>
+      localizeStageName(name, systemStatus, {
+        statusBacklog: t('projects.tasks.statusBacklog'),
+        statusTodo: t('projects.tasks.statusTodo'),
+        statusInProgress: t('projects.tasks.statusInProgress'),
+        statusInReview: t('projects.tasks.statusInReview'),
+        statusTesting: t('projects.tasks.statusTesting'),
+        statusDone: t('projects.tasks.statusDone'),
+        statusCancelled: t('projects.tasks.statusCancelled'),
+      }),
+    [t],
+  );
+  const currentStage = stageOfTask(projectStages, task as Task & { stageId?: string | null });
+  // History shows the project's own status names, not the raw values.
+  const formatHistoryValue = useCallback(
+    (key: string, value: unknown): string | undefined => {
+      if (typeof value !== 'string') return undefined;
+      if (key === 'stageId') {
+        const stage = projectStages.find((st) => st.id === value);
+        return stage ? stageLabel(stage.name, stage.systemStatus) : undefined;
+      }
+      if (key !== 'status') return undefined;
+      const status = normalizeTaskStatus(value);
+      const stage = projectStages.find((st) => st.systemStatus === status);
+      if (stage) return stageLabel(stage.name, stage.systemStatus);
+      return statusLabels[status as keyof typeof statusLabels];
+    },
+    [projectStages, stageLabel, statusLabels],
+  );
+  const statusOptions: TaskStatusOption[] =
+    projectStages.length > 0
+      ? projectStages.map((stage) => ({
+          key: stage.id,
+          value: `${stage.name} ${stage.id}`,
+          label: stageLabel(stage.name, stage.systemStatus),
+          update: { status: stage.systemStatus as Task['status'], stageId: stage.id },
+          selected: currentStage?.id === stage.id,
+        }))
+      : (Object.keys(statusConfig) as Array<keyof typeof statusConfig>).map((key) => ({
+          key,
+          value: key,
+          label: statusLabels[key],
+          update: { status: key as Task['status'] },
+          selected: task.status === key,
+        }));
+  const statusPill = currentStage
+    ? { label: stageLabel(currentStage.name, currentStage.systemStatus), color: statusColor(currentStage.systemStatus) }
+    : { label: statusLabels[task.status], color: statusColor(task.status) };
+  return { statusOptions, statusPill, formatHistoryValue };
+}
+
 function useTaskPriorityLabels(t: (path: string, params?: Record<string, unknown>) => string): Record<keyof typeof priorityConfig, string> {
   return {
     low: t('sweep.shared.taskPriority.low'),
@@ -1004,40 +1079,7 @@ export function TaskDetailContent({
 }: Readonly<TaskDetailContentProps>) {
 /* eslint-enable @typescript-eslint/no-unused-vars */
   const t = useTranslations();
-  const statusLabels = useTaskStatusLabels(t);
-  // The statuses a task can have are its project's stages, not the built-in list.
-  const stagesQuery = useProjectStages(projectId);
-  const projectStages = useMemo(() => (projectId ? (stagesQuery.data ?? []) : []), [projectId, stagesQuery.data]);
-  const stageLabel = useCallback(
-    (name: string, systemStatus: string) =>
-      localizeStageName(name, systemStatus, {
-        statusBacklog: t('projects.tasks.statusBacklog'),
-        statusTodo: t('projects.tasks.statusTodo'),
-        statusInProgress: t('projects.tasks.statusInProgress'),
-        statusInReview: t('projects.tasks.statusInReview'),
-        statusTesting: t('projects.tasks.statusTesting'),
-        statusDone: t('projects.tasks.statusDone'),
-        statusCancelled: t('projects.tasks.statusCancelled'),
-      }),
-    [t],
-  );
-  const currentStage = stageOfTask(projectStages, task as Task & { stageId?: string | null });
-  // History shows the project's own status names, not the raw values.
-  const formatHistoryValue = useCallback(
-    (key: string, value: unknown): string | undefined => {
-      if (typeof value !== 'string') return undefined;
-      if (key === 'stageId') {
-        const stage = projectStages.find((st) => st.id === value);
-        return stage ? stageLabel(stage.name, stage.systemStatus) : undefined;
-      }
-      if (key !== 'status') return undefined;
-      const status = normalizeTaskStatus(value);
-      const stage = projectStages.find((st) => st.systemStatus === status);
-      if (stage) return stageLabel(stage.name, stage.systemStatus);
-      return statusLabels[status as keyof typeof statusLabels];
-    },
-    [projectStages, stageLabel, statusLabels],
-  );
+  const { statusOptions, statusPill, formatHistoryValue } = useTaskStatusOptions(t, task, projectId);
   const repeatLabels = useTaskRepeatLabels(t);
   const [statusOpen, setStatusOpen] = useState(false);
   const {
@@ -1259,9 +1301,9 @@ export function TaskDetailContent({
                 <Button variant="ghost" className="h-8 px-0 text-sm text-left cursor-pointer inline-flex items-center self-start group/field hover:bg-transparent dark:hover:bg-transparent">
                   <span className={cn(
                     "inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none ring-1 ring-transparent group-hover/field:ring-gray-300 dark:group-hover/field:ring-gray-600 transition-shadow",
-                    statusColor(currentStage?.systemStatus ?? task.status),
+                    statusPill.color,
                   )}>
-                    {currentStage ? stageLabel(currentStage.name, currentStage.systemStatus) : statusLabels[task.status]}
+                    {statusPill.label}
                   </span>
                 </Button>
               </PopoverTrigger>
@@ -1269,33 +1311,19 @@ export function TaskDetailContent({
                 <Command className="outline-hidden">
                   <CommandList>
                     <CommandGroup>
-                      {projectStages.length > 0
-                        ? projectStages.map((stage) => (
-                            <CommandItem
-                              key={stage.id}
-                              value={`${stage.name} ${stage.id}`}
-                              onSelect={() => {
-                                setStatusOpen(false);
-                                onUpdate(task.id, { status: stage.systemStatus as Task['status'], stageId: stage.id });
-                              }}
-                            >
-                              {stageLabel(stage.name, stage.systemStatus)}
-                              <PickerCheck selected={currentStage?.id === stage.id} />
-                            </CommandItem>
-                          ))
-                        : Object.keys(statusConfig).map((key) => (
-                            <CommandItem
-                              key={key}
-                              value={key}
-                              onSelect={() => {
-                                setStatusOpen(false);
-                                onUpdate(task.id, { status: key as Task['status'] });
-                              }}
-                            >
-                              {statusLabels[key as keyof typeof statusLabels]}
-                              <PickerCheck selected={task.status === key} />
-                            </CommandItem>
-                          ))}
+                      {statusOptions.map((option) => (
+                        <CommandItem
+                          key={option.key}
+                          value={option.value}
+                          onSelect={() => {
+                            setStatusOpen(false);
+                            onUpdate(task.id, option.update);
+                          }}
+                        >
+                          {option.label}
+                          <PickerCheck selected={option.selected} />
+                        </CommandItem>
+                      ))}
                     </CommandGroup>
                   </CommandList>
                 </Command>

@@ -157,6 +157,61 @@ const entityIcons: Record<string, React.ComponentType<{ className?: string }>> =
   satisfaction: Star,
 };
 
+/** The builder settings a live preview needs. */
+interface LivePreviewSettings {
+  chartType: string;
+  entity: string;
+  metric: string;
+  title: string;
+  color: string;
+  smoothCurve: boolean;
+  fillArea: boolean;
+  showDataLabels: boolean;
+  showLegend: boolean;
+  timeRange: string;
+  groupBy: string;
+  aggregation: string;
+  sortOrder: string;
+  limit?: number;
+}
+
+/** Once a metric is picked, the preview shows the real numbers, not the sample. */
+function LiveChartPreview({ settings }: Readonly<{ settings: LivePreviewSettings }>) {
+  const { t } = useI18n();
+  const ta = t.helpdesk.analyticsReports;
+  const { chartType, title, color, smoothCurve, fillArea, showDataLabels, showLegend, ...query } = settings;
+  const preview = useAnalyticsChartPreview(query, Boolean(query.entity && query.metric));
+  const points = displayPoints(preview.data, query.metric, t.helpdesk.reports);
+  if (preview.isLoading) {
+    return <div className="py-16 text-center text-sm text-muted-foreground">{ta.loadingData}</div>;
+  }
+  if (!points || points.length === 0) {
+    return <div className="py-16 text-center text-sm text-muted-foreground">{ta.noDataAvailable}</div>;
+  }
+  const chart: AnalyticsChart = {
+    id: 'preview',
+    reportId: '',
+    title,
+    description: null,
+    chartType,
+    ...query,
+    color,
+    smoothCurve,
+    fillArea,
+    showDataLabels,
+    showLegend,
+    limit: query.limit ?? null,
+    compareWith: null,
+    layout: { x: 0, y: 0, w: 1, h: 1 },
+    sortIndex: 0,
+  };
+  return (
+    <ChartContainer config={{ value: { label: title || t.helpdesk.analyticsBuilderPreview.value, color } } satisfies ChartConfig} className="relative z-10 overflow-visible">
+      {renderChart(chart, points, ta.total)}
+    </ChartContainer>
+  );
+}
+
 export default function HelpdeskAnalyticsBuilderPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -260,49 +315,6 @@ export default function HelpdeskAnalyticsBuilderPage() {
   // shows its whole range, so the control is hidden and no limit is saved for it.
   const categoryMetric = isCategoryMetric(selectedMetric);
   const effectiveLimit = categoryMetric && limit !== 'All' ? Number.parseInt(limit, 10) : undefined;
-
-  // Once a metric is picked the preview shows the real numbers, not the sample.
-  const preview = useAnalyticsChartPreview(
-    { entity: selectedEntity, metric: selectedMetric, timeRange, groupBy, aggregation, sortOrder, limit: effectiveLimit },
-    Boolean(selectedEntity && selectedMetric),
-  );
-  const previewChart: AnalyticsChart = {
-    id: 'preview',
-    reportId: reportId ?? '',
-    title: chartTitle,
-    description: null,
-    chartType: selectedChart.id,
-    entity: selectedEntity,
-    metric: selectedMetric,
-    color: chartColor,
-    smoothCurve: smoothLines,
-    fillArea,
-    showDataLabels: showDataPoints,
-    showLegend,
-    timeRange,
-    groupBy,
-    aggregation,
-    sortOrder,
-    limit: effectiveLimit ?? null,
-    compareWith: null,
-    layout: { x: 0, y: 0, w: 1, h: 1 },
-    sortIndex: 0,
-  };
-  const previewPoints = displayPoints(preview.data, selectedMetric, t.helpdesk.reports);
-  let livePreview: React.ReactNode = null;
-  if (selectedMetric) {
-    if (preview.isLoading) {
-      livePreview = <div className="py-16 text-center text-sm text-muted-foreground">{ta.loadingData}</div>;
-    } else if (!previewPoints || previewPoints.length === 0) {
-      livePreview = <div className="py-16 text-center text-sm text-muted-foreground">{ta.noDataAvailable}</div>;
-    } else {
-      livePreview = (
-        <ChartContainer config={{ value: { label: chartTitle || tp.value, color: chartColor } } satisfies ChartConfig} className="relative z-10 overflow-visible">
-          {renderChart(previewChart, previewPoints, ta.total)}
-        </ChartContainer>
-      );
-    }
-  }
 
   // Dynamic chart config based on selected color
   const chartConfig = {
@@ -430,7 +442,26 @@ export default function HelpdeskAnalyticsBuilderPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="relative overflow-visible">
-                    {selectedMetric ? livePreview : (
+                    {selectedMetric ? (
+                      <LiveChartPreview
+                        settings={{
+                          chartType: selectedChart.id,
+                          entity: selectedEntity,
+                          metric: selectedMetric,
+                          title: chartTitle,
+                          color: chartColor,
+                          smoothCurve: smoothLines,
+                          fillArea,
+                          showDataLabels: showDataPoints,
+                          showLegend,
+                          timeRange,
+                          groupBy,
+                          aggregation,
+                          sortOrder,
+                          limit: effectiveLimit,
+                        }}
+                      />
+                    ) : (
                     <ChartContainer config={chartConfig} className="relative z-10 overflow-visible">
                       {selectedChart.id === 'area-chart' && (
                         <AreaChart

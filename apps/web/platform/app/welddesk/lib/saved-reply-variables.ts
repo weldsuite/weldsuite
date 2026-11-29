@@ -57,7 +57,9 @@ export function buildSavedReplyVariables(context: SavedReplyContext): Record<str
   for (const [path, value] of Object.entries(flat)) {
     if (!value) continue;
     const [group, key] = path.split('.') as [string, string];
-    (out[group] ??= {})[key] = value;
+    const fields = out[group] ?? {};
+    fields[key] = value;
+    out[group] = fields;
   }
   return out;
 }
