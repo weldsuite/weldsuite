@@ -11,18 +11,20 @@ use http::header::CONTENT_TYPE;
 use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, FromQueryResult, QueryFilter, QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, QueryFilter,
+    QuerySelect,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
-use weldsuite_db::orm;
+use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Issues, Presence, Text, js_trim, json_body};
 use weldsuite_kit::{ApiError, Created, Data};
 use weldsuite_ports::{
     Identity, IdentityError, IdentityResult, NewInvitation, UserChanges, UserProfile, with_identity,
 };
-use weldsuite_schema::master::{app_catalog, workspaces};
+use weldsuite_schema::master::enums::MembershipStatus;
+use weldsuite_schema::master::{app_catalog, user_workspaces, workspaces};
 use weldsuite_schema::tenant::{user_app_assignments, workspace_installed_apps};
 
 use crate::caller::OnboardingCaller;
@@ -1025,6 +1027,49 @@ fn invitation_redirect_url(caller: &OnboardingCaller, org_id: &str) -> String {
     format!("{origin}/invite?org_id={encoded}")
 }
 
+/// Whether `user_id` is an active admin (`org:admin`, an owner or admin) of
+/// the workspace `org` names, by its id or its organization id. A reference
+/// that matches more than one live workspace needs admin rights in each, so
+/// an ambiguous one can't reach a workspace the caller doesn't run.
+///
+/// # Errors
+///
+/// The master database's error.
+pub async fn is_workspace_admin(master: &PgPool, user_id: &str, org: &str) -> Result<bool, DbErr> {
+    let db = orm(master);
+    let matched: Vec<String> = workspaces::Entity::find()
+        .select_only()
+        .column(workspaces::Column::Id)
+        .filter(
+            Condition::any()
+                .add(workspaces::Column::Id.eq(org))
+                .add(workspaces::Column::ClerkOrgId.eq(org)),
+        )
+        .filter(workspaces::Column::DeletedAt.is_null())
+        .into_tuple()
+        .all(&db)
+        .await?;
+    if matched.is_empty() {
+        return Ok(false);
+    }
+    let administered: Vec<String> = user_workspaces::Entity::find()
+        .select_only()
+        .column(user_workspaces::Column::WorkspaceId)
+        .filter(user_workspaces::Column::UserId.eq(user_id))
+        .filter(user_workspaces::Column::WorkspaceId.is_in(matched.iter().map(String::as_str)))
+        .filter(user_workspaces::Column::Status.eq(MembershipStatus::ACTIVE))
+        .filter(user_workspaces::Column::Role.eq(ADMIN_MASTER_ROLE))
+        .into_tuple()
+        .all(&db)
+        .await?;
+    Ok(matched
+        .iter()
+        .all(|workspace| administered.contains(workspace)))
+}
+
+/// The master membership role of a workspace's owners and admins.
+const ADMIN_MASTER_ROLE: &str = "org:admin";
+
 async fn invitations(
     State(state): State<OnboardingState>,
     caller: OnboardingCaller,
@@ -1067,6 +1112,20 @@ async fn invitations(
     ) else {
         return ok(json!({ "success": true, "sent": 0, "failed": [] }));
     };
+    // The workspace comes from the body, so the caller must be one of its
+    // admins: an invitation carries the role it grants.
+    match is_workspace_admin(&caller.master(&state), &user_id, &org).await {
+        Ok(true) => {}
+        Ok(false) => {
+            return ApiError::forbidden()
+                .with_message("Only a workspace admin can invite people")
+                .into_response();
+        }
+        Err(error) => {
+            tracing::error!(%error, "onboarding: could not check the inviter's membership");
+            return internal("Failed to send invitations");
+        }
+    }
     let identity = caller.identity(&state);
     let redirect = invitation_redirect_url(&caller, &org);
     let mut sent = 0;

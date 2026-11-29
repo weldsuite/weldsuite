@@ -2,13 +2,14 @@
  * Iframe origin + sandbox helpers for the WeldApp host (published bundles and
  * `weld app dev` previews).
  *
- * Bundles are served from app-api (`/public/user-apps/…`) or, when configured,
- * a dedicated bundle origin: a *different origin* from the platform SPA
- * (`app.weldsuite.org`). `allow-same-origin` is therefore safe against the
- * embedder: the iframe gets a real origin, so Vite module scripts / CSS load
- * without CORS, and it still cannot touch the parent DOM. Combining
- * `allow-same-origin` + `allow-scripts` is only dangerous when the iframe URL is
- * same-origin as the embedder.
+ * Bundles are served from the API (`/public/user-apps/…`) or, when configured,
+ * a dedicated bundle origin. Combining `allow-same-origin` + `allow-scripts` is
+ * dangerous whenever the iframe URL is same-origin as the embedder, and the API
+ * often shares the platform's origin. So `allow-same-origin` is only given on a
+ * dedicated origin apart from the platform's: there the iframe gets a real
+ * origin of its own and still cannot touch the parent DOM. Everywhere else the
+ * frame is isolated (`ISOLATED_SANDBOX`, see `bundleSharesPlatformOrigin` in
+ * frame-src.ts), matching the CSP `sandbox` the server sends there.
  *
  * What it does NOT give is isolation between apps that share a bundle origin:
  * see `isolateCommunityApps` in frame-src.ts and `ISOLATED_SANDBOX` below.
@@ -28,8 +29,10 @@ export const R2_SANDBOX =
 export const PREVIEW_SANDBOX = R2_SANDBOX;
 /**
  * Opaque-origin sandbox: scripts run, but with no origin of their own to share,
- * so no common storage and no DOM access to a sibling frame. Used for community
- * apps when `VITE_USER_APP_ISOLATE_COMMUNITY_APPS` is on.
+ * so no common storage and no DOM access to the platform or a sibling frame.
+ * Used for every bundle without a dedicated origin apart from the platform's,
+ * and for community apps when `VITE_USER_APP_ISOLATE_COMMUNITY_APPS` is on.
+ * Mirrors `SHARED_ORIGIN_SANDBOX` in `rust/modules/core-apps/src/bundle_access.rs`.
  */
 export const ISOLATED_SANDBOX = 'allow-scripts allow-forms allow-popups allow-downloads';
 

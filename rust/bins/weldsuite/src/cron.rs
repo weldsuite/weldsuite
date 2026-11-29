@@ -2368,11 +2368,12 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
                     Ok((tenant.db, org))
                 })
             });
-        // The probe reads the stored credentials and asks the providers.
+        // The probe reads the stored credentials and asks the providers, at
+        // the store URLs members typed.
         let env = weldsuite_integrations::connectors::probe_env(
             config.keyring.clone(),
             std::env::var("STRIPE_SECRET_KEY").ok(),
-            crate::routes::shared_outbound(),
+            crate::routes::connect_http(),
             infra.events.clone(),
         );
         let (result, counts) = weldsuite_integrations::connectors::run_connector_catchup_sweep(

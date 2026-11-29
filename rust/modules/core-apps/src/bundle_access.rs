@@ -412,6 +412,34 @@ pub(crate) fn bundle_frame_ancestors<'a>(env: impl Fn(&str) -> Option<&'a str>) 
     format!("frame-ancestors {}", sources.join(" "))
 }
 
+/// The sandbox of a bundle served anywhere but the dedicated bundle origin:
+/// on the API's origin, which is often the platform's own. Without
+/// `allow-same-origin` the document runs in an opaque origin, so it can't
+/// read the platform's storage (the member's session) or reach into its
+/// DOM, whether the platform frames it or a member opens a link to it on its
+/// own. The platform frames such bundles the same way (`ISOLATED_SANDBOX` in
+/// `apps/web/platform/app/weldapps/host/preview.ts`), and its bridge does
+/// the app's API calls, so apps keep working.
+const SHARED_ORIGIN_SANDBOX: &str =
+    "sandbox allow-scripts allow-forms allow-popups allow-downloads";
+
+/// The `Content-Security-Policy` of every bundle response on
+/// `request_origin`: [`bundle_frame_ancestors`], plus
+/// [`SHARED_ORIGIN_SANDBOX`] unless the request is on the dedicated bundle
+/// origin. Every response, not only HTML: an SVG or XML asset opened on its
+/// own is a document too.
+pub(crate) fn bundle_content_security_policy<'a>(
+    env: impl Fn(&str) -> Option<&'a str> + Copy,
+    request_origin: &str,
+) -> String {
+    let frame_ancestors = bundle_frame_ancestors(env);
+    if is_dedicated_bundle_origin(env, request_origin) {
+        frame_ancestors
+    } else {
+        format!("{frame_ancestors}; {SHARED_ORIGIN_SANDBOX}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -492,6 +520,39 @@ mod tests {
             set("https://weldappcontent.net"),
             "https://app-api.weldsuite.org"
         ));
+    }
+
+    #[test]
+    fn bundles_off_the_dedicated_origin_run_in_an_opaque_origin() {
+        const SANDBOX: &str = "sandbox allow-scripts allow-forms allow-popups allow-downloads";
+        let unset = |_: &str| None;
+        let shared =
+            |key: &str| (key == "USER_APP_BUNDLE_ORIGIN").then_some("https://weldappcontent.net");
+        let per_app = |key: &str| {
+            (key == "USER_APP_BUNDLE_ORIGIN").then_some("https://{code}.weldappcontent.net")
+        };
+        // No dedicated origin: the bundle is on the API's (and often the
+        // platform's) origin, so it is sandboxed, framed or not.
+        let policy = bundle_content_security_policy(unset, "https://app.weldsuite.eu");
+        assert!(policy.starts_with("frame-ancestors "), "{policy}");
+        assert!(policy.ends_with(&format!("; {SANDBOX}")), "{policy}");
+        assert!(!policy.contains("allow-same-origin"), "{policy}");
+        // On the dedicated origin the bundle keeps a real origin of its own.
+        for (env, origin) in [
+            (
+                shared as fn(&str) -> Option<&'static str>,
+                "https://weldappcontent.net",
+            ),
+            (per_app, "https://demo.weldappcontent.net"),
+        ] {
+            let policy = bundle_content_security_policy(env, origin);
+            assert_eq!(policy, bundle_frame_ancestors(env), "{origin}");
+        }
+        // A request that isn't on the dedicated origin is sandboxed even when
+        // one is configured.
+        assert!(
+            bundle_content_security_policy(shared, "https://app.weldsuite.eu").ends_with(SANDBOX)
+        );
     }
 
     #[test]

@@ -38,6 +38,7 @@ use weldsuite_ports::{BoxFuture, DynSystemMail, Identity};
 pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
 pub use provision::{PROVISION_JOB, ProvisionJob, ProvisionPayload};
+pub use routes::is_workspace_admin;
 pub use slug::{slugify_workspace_name, with_random_suffix};
 pub use sweeps::{
     DeletionSweepResult, TEARDOWN_BATCH_LIMIT, TEARDOWN_RETRY_AFTER, TeardownSweepResult,
