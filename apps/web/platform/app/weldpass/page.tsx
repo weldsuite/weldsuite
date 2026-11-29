@@ -32,8 +32,8 @@ import {
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { formatDateTime } from '@/lib/utils';
-import { emptyIcon, usePassBreadcrumbs } from '../components/page-kit';
-import { errorMessage } from '../components/shared';
+import { emptyIcon, usePassBreadcrumbs } from './components/page-kit';
+import { errorMessage } from './components/shared';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
 export default function WeldPassProjectsRoute() {

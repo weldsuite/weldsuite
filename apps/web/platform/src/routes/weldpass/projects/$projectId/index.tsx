@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import PageComponent from '@/app/weldpass/projects/[projectId]/page';
+import PageComponent from '@/app/weldpass/[projectId]/page';
 
 /**
  * `?env=<environmentId>` selects the environment tab, so a link to a specific

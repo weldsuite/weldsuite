@@ -5,9 +5,11 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 
 let granted: string[] = [];
+const navigate = vi.fn();
 
 vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => granted.includes(permission), isLoading: false }),
@@ -19,8 +21,12 @@ vi.mock('@weldsuite/i18n/client', () => ({
 
 vi.mock('@tanstack/react-router', () => ({
   Navigate: ({ to }: { to: string }) => <div data-testid="navigate">{to}</div>,
-  Link: () => null,
-  useNavigate: () => vi.fn(),
+  Link: ({ to, search, children }: { to: string; search?: { env?: string }; children?: ReactNode }) => (
+    <a href={to} data-to={to} data-env={search?.env}>
+      {children}
+    </a>
+  ),
+  useNavigate: () => navigate,
 }));
 
 vi.mock('./components/passwords-list', () => ({
@@ -39,20 +45,55 @@ vi.mock('../components/page-kit', () => ({
 }));
 
 vi.mock('@/hooks/queries/use-weldpass-queries', () => ({
-  useWeldPassProjects: () => ({ data: [], isLoading: false, error: null }),
+  useWeldPassProjects: () => ({
+    data: [
+      {
+        id: 'wpp_1',
+        name: 'API',
+        slug: 'api',
+        description: null,
+        environments: [{ id: 'wpe_1', name: 'production', isProduction: true, secretCount: 3 }],
+        createdAt: '2026-11-01T00:00:00.000Z',
+        updatedAt: '2026-11-01T00:00:00.000Z',
+      },
+    ],
+    isLoading: false,
+    error: null,
+  }),
   useCreateWeldPassProject: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+// Every row is a button that opens it, followed by its cells.
 vi.mock('@/components/panel-entity-list', () => ({
-  PanelEntityList: () => <div data-testid="projects-list" />,
+  PanelEntityList: <T extends { id: string }>({
+    items,
+    columns,
+    onRowClick,
+  }: {
+    items: T[];
+    columns: { id: string; render: (item: T) => ReactNode }[];
+    onRowClick: (item: T) => void;
+  }) => (
+    <div data-testid="projects-list">
+      {items.map((item) => (
+        <div key={item.id}>
+          <button type="button" onClick={() => onRowClick(item)}>{`open ${item.id}`}</button>
+          {columns.map((column) => (
+            <span key={column.id}>{column.render(item)}</span>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 }));
 
 import WeldPassPasswordsPage from './page';
-import WeldPassProjectsRoute from '../projects/page';
+import WeldPassProjectsRoute from '../page';
 
 afterEach(() => {
   cleanup();
   granted = [];
+  navigate.mockClear();
 });
 
 describe('WeldPass landing page (/weldpass)', () => {
@@ -77,10 +118,20 @@ describe('WeldPass landing page (/weldpass)', () => {
 });
 
 describe('WeldPass projects (/weldpass/projects)', () => {
-  it('shows the projects to a member who can read secrets', () => {
+  it('shows the projects to a member who can read secrets, each opening under /weldpass/projects', () => {
     granted = ['secrets:read'];
     render(<WeldPassProjectsRoute />);
     expect(screen.getByTestId('projects-list')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('open wpp_1'));
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/weldpass/projects/$projectId',
+      params: { projectId: 'wpp_1' },
+    });
+
+    const environment = screen.getByText('production · 3').closest('a');
+    expect(environment?.getAttribute('data-to')).toBe('/weldpass/projects/$projectId');
+    expect(environment?.getAttribute('data-env')).toBe('wpe_1');
   });
 
   it('sends a member who can only use the password manager to the passwords', () => {

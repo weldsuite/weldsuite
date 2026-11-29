@@ -36,9 +36,9 @@ import {
   useWeldPassSecrets,
 } from '@/hooks/queries/use-weldpass-queries';
 import { cn } from '@/lib/utils';
-import { emptyIcon } from '../../components/page-kit';
-import { AutoSyncSummary, TimeAgo, errorMessage } from '../../components/shared';
-import { HistoryDialog, ImportDialog, SecretDialog, useRevealer } from '../../components/secret-dialogs';
+import { emptyIcon } from '../components/page-kit';
+import { AutoSyncSummary, TimeAgo, errorMessage } from '../components/shared';
+import { HistoryDialog, ImportDialog, SecretDialog, useRevealer } from '../components/secret-dialogs';
 import { ProjectPage } from './components/project-page';
 import { TabBody } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';

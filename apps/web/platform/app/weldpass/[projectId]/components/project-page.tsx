@@ -13,7 +13,7 @@ import type { PageTab } from '@weldsuite/ui/components/page-tabs';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useWeldPassProject } from '@/hooks/queries/use-weldpass-queries';
 import { isFeatureAvailable } from '@/lib/edition';
-import { TabsPage, usePassBreadcrumbs, type TabsPageToolbar } from '../../../components/page-kit';
+import { TabsPage, usePassBreadcrumbs, type TabsPageToolbar } from '../../components/page-kit';
 
 export type ProjectSection = 'secrets' | 'sync' | 'audit';
 

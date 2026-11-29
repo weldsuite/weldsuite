@@ -29,8 +29,8 @@ import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { TabBody } from '@weldsuite/ui/components/page-layout';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
-import { TimeAgo, errorMessage, statusTone } from '../../../components/shared';
-import { CredentialDialog, TargetDialog, describeConfig } from '../../../components/sync-dialogs';
+import { TimeAgo, errorMessage, statusTone } from '../../components/shared';
+import { CredentialDialog, TargetDialog, describeConfig } from '../../components/sync-dialogs';
 import { ProjectPage } from '../components/project-page';
 
 /** A target or API token waiting on its "are you sure". */

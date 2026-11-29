@@ -8,8 +8,8 @@ import type { WeldPassAuditEvent } from '@weldsuite/app-api-client/domains/weldp
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useParams } from '@/lib/router';
 import { useWeldPassAudit } from '@/hooks/queries/use-weldpass-queries';
-import { emptyIcon } from '../../../components/page-kit';
-import { TimeAgo } from '../../../components/shared';
+import { emptyIcon } from '../../components/page-kit';
+import { TimeAgo } from '../../components/shared';
 import { ProjectPage } from '../components/project-page';
 
 /** Actions worth flagging at a glance. */
