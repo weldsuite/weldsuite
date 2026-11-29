@@ -23,7 +23,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Field, js_trim};
 use weldsuite_notifications::{NewNotification, Notifier, create_and_deliver};
 use weldsuite_ports::{BoxFuture, DynRealtimePublisher, RealtimeMessage};
-use weldsuite_schema::tenant::{desk_conversations, desk_visitors, workspace_members};
+use weldsuite_schema::tenant::{desk_conversations, workspace_members};
 
 use crate::assignment::{Picker, auto_assign_with};
 use crate::attributes::{self, ReferenceTable, Update, UpdateError, Updated, reference_rows};
@@ -401,11 +401,7 @@ pub async fn ingest_desk_api(db: &PgPool, input: &IngestApi) -> Result<IngestedA
 
     let mut visitor_id: Option<String> = None;
     if let Some(email) = &email {
-        let known: Option<Value> = desk_visitors::Entity::find()
-            .filter(desk_visitors::Column::Email.eq(email.as_str()))
-            .one(&orm(db))
-            .await?
-            .map(crate::row);
+        let known = webchat::visitor_by_email(db, email).await?;
         let id = known
             .as_ref()
             .and_then(|v| v["id"].as_str())
