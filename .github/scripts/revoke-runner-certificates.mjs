@@ -7,10 +7,10 @@
 // afterwards; without this, iOS releases stop at "Your account has reached
 // the maximum number of certificates".
 //
-// Env: KEY (the .p8's contents), KEY_ID, ISSUER_ID, and HASHES, the SHA-1s of
-// this runner's development identities (`security find-identity`). Only a
-// certificate matching one of them is revoked, so a person's own certificate
-// and another run's stay.
+// Env: KEY (the .p8's contents), KEY_ID, ISSUER_ID, and HASHES, the SHA-1
+// fingerprints of this runner's development identities (`security
+// find-identity`). Only a certificate with one of those fingerprints is
+// revoked, so a person's own certificate and another run's stay.
 import crypto from 'node:crypto';
 
 const { KEY, KEY_ID, ISSUER_ID, HASHES } = process.env;
@@ -40,12 +40,14 @@ if (!list.ok) throw new Error(`Listing the certificates: ${list.status} ${await 
 
 let revoked = 0;
 for (const certificate of (await list.json()).data) {
+  // The certificate's SHA-1 fingerprint, the identifier `find-identity`
+  // prints: it only names the certificate, nothing is hashed for security.
   const der = Buffer.from(certificate.attributes.certificateContent, 'base64');
-  const sha1 = crypto.createHash('sha1').update(der).digest('hex').toUpperCase();
-  if (!onRunner.has(sha1)) continue;
+  const fingerprint = new crypto.X509Certificate(der).fingerprint.replaceAll(':', '');
+  if (!onRunner.has(fingerprint)) continue;
   const response = await fetch(`${api}/${certificate.id}`, { method: 'DELETE', headers });
   if (!response.ok) throw new Error(`Revoking ${certificate.id}: ${response.status} ${await response.text()}`);
-  console.log(`Revoked "${certificate.attributes.name}" (${sha1.slice(0, 8)}…).`);
+  console.log(`Revoked "${certificate.attributes.name}" (${fingerprint.slice(0, 8)}…).`);
   revoked += 1;
 }
 console.log(`${revoked} of this runner's ${onRunner.size} development certificate(s) revoked.`);
