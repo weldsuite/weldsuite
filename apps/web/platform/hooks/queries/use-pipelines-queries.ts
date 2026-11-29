@@ -37,7 +37,7 @@ function usePipelineLiveSync(): void {
       if (event.event === 'deleted' && id) {
         refreshAfterDelete(qc, id, [pipelineKeys.all]);
       } else {
-        qc.invalidateQueries({ queryKey: pipelineKeys.all });
+        void qc.invalidateQueries({ queryKey: pipelineKeys.all });
       }
     },
     [qc],

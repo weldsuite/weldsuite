@@ -55,7 +55,7 @@ function useOpportunityLiveSync(): void {
       if (event.event === 'deleted' && id) {
         refreshAfterDelete(qc, id, [opportunityKeys.all]);
       } else {
-        qc.invalidateQueries({ queryKey: opportunityKeys.all });
+        void qc.invalidateQueries({ queryKey: opportunityKeys.all });
       }
     },
     [qc],
