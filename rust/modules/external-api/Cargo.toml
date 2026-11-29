@@ -24,6 +24,7 @@ weldsuite-outside-eu = { workspace = true }
 weldsuite-mail-domain = { workspace = true }
 weldsuite-pipeline = { workspace = true }
 weldsuite-ports = { workspace = true }
+weldsuite-record-access = { workspace = true }
 weldsuite-social-domain = { workspace = true }
 weldsuite-zod = { workspace = true }
 axum = { workspace = true, features = ["json", "matched-path", "multipart", "original-uri", "query"] }
@@ -44,6 +45,7 @@ tracing = { workspace = true }
 weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
+http-body-util = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 
 [lints]

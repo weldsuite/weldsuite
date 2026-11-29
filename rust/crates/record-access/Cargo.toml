@@ -1,0 +1,24 @@
+[package]
+name = "weldsuite-record-access"
+description = "Who may see a record: one rule per record type (companies, people, tasks, projects, WeldBooks' records, …), shared by record chats and by Drive's files of records"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-core-domain = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-legal-entities = { workspace = true }
+weldsuite-permissions = { workspace = true }
+weldsuite-schema = { workspace = true }
+sea-orm = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

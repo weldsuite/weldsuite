@@ -64,6 +64,8 @@ use weldsuite_kit::validation::{Invalid, Issues, json_body, query_values};
 use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 use weldsuite_ports::{FileStores, PortError};
+use weldsuite_record_access::Can;
+use weldsuite_record_access::files::{FileReader, ReadableRecordFiles};
 
 /// What the handlers share.
 #[derive(Debug, Clone)]
@@ -367,6 +369,59 @@ impl Caller {
     /// The Drive rules for this caller (`driveAccess(c)`).
     pub(crate) async fn drive_access(&self) -> Result<DriveAccessIndex, sea_orm::DbErr> {
         load_drive_access(&self.db, self.drive_caller().await?).await
+    }
+
+    /// Which of the record files among `rows` (`files` rows as Drizzle
+    /// returns them) the caller may open through Drive: the record's own
+    /// rule (ADR EVT-021). `access` is the caller's Drive index, for who they
+    /// are and whether they are a workspace admin.
+    pub(crate) async fn record_files(
+        &self,
+        access: &DriveAccessIndex,
+        rows: &[Value],
+    ) -> Result<ReadableRecordFiles, sea_orm::DbErr> {
+        let can = match &self.permissions {
+            Some(permissions) => Can::Context(permissions),
+            None => Can::Denied,
+        };
+        let reader = FileReader {
+            user_id: access.caller.user_id.as_deref(),
+            is_admin: access.caller.is_admin,
+            can: &can,
+        };
+        let records = rows
+            .iter()
+            .filter_map(|row| Some((row["entityType"].as_str()?, row["entityId"].as_str()?)));
+        ReadableRecordFiles::load(&self.db, &reader, records).await
+    }
+
+    /// `rows` without the record files the caller may not open through Drive.
+    pub(crate) async fn readable_rows(
+        &self,
+        access: &DriveAccessIndex,
+        rows: Vec<Value>,
+    ) -> Result<Vec<Value>, sea_orm::DbErr> {
+        Ok(self.record_files(access, &rows).await?.retain(rows))
+    }
+
+    /// May the caller attach a new file to the record `entity_type` /
+    /// `entity_id`? Only to a record they may see (ADR EVT-021).
+    pub(crate) async fn may_attach(
+        &self,
+        access: &DriveAccessIndex,
+        entity_type: &str,
+        entity_id: Option<&str>,
+    ) -> Result<bool, sea_orm::DbErr> {
+        let can = match &self.permissions {
+            Some(permissions) => Can::Context(permissions),
+            None => Can::Denied,
+        };
+        let reader = FileReader {
+            user_id: access.caller.user_id.as_deref(),
+            is_admin: access.caller.is_admin,
+            can: &can,
+        };
+        ReadableRecordFiles::may_attach(&self.db, &reader, entity_type, entity_id).await
     }
 
     /// `isWorkspaceObjectKey(key, c.get('clerkOrgId'))`.

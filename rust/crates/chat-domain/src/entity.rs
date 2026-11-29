@@ -1,7 +1,8 @@
 //! Record chats (`@weldsuite/chat-domain/entity-channels`): one provider per
 //! record type decides who may read a record's chat (the workspace
-//! permission for the type plus the record's own check), who follows a new
-//! one, and what its detail panel shows.
+//! permission for the type plus the record's own check, both from
+//! [`weldsuite_record_access`], which Drive shares), who follows a new one,
+//! and what its detail panel shows.
 //!
 //! Registration order is the record chat group order: Companies, People,
 //! Tasks, Projects, Domains, Sheets, Documents, Boards, then WeldBooks' records
@@ -11,17 +12,12 @@
 
 use std::collections::HashSet;
 
-use sea_orm::{
-    ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, RelationDef, Select,
-};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value};
-use weldsuite_core_domain::drive_access::{
-    DriveFileRef, DriveGeneralAccess, can_edit, file_role, load_drive_access_for_user,
-};
+use weldsuite_core_domain::drive_access::{can_edit, file_role, load_drive_access_for_user};
 use weldsuite_db::{PgPool, orm};
-use weldsuite_schema::tenant::{
-    companies, docs, domains, files, people, project_members, projects, sheets, tasks, whiteboards,
-};
+use weldsuite_record_access::{RecordType, backing_files};
+use weldsuite_schema::tenant::{companies, domains, people, project_members, projects, tasks};
 
 use crate::access::{Can, string_list};
 use crate::{flow, json_error};
@@ -116,101 +112,28 @@ fn person_display_name(
         .to_owned()
 }
 
-/// A Drive file record behind a sheet or a document chat.
-struct FileRecord {
-    id: String,
-    name: String,
-    file: DriveFileRef,
-    project_id: Option<String>,
-}
-
-type FileRow = (
-    String,
-    String,
-    String,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-);
-
-fn file_record(row: FileRow) -> FileRecord {
-    let (id, name, file_id, uploaded_by_id, folder_id, general_access, entity_type, entity_id) =
-        row;
-    let project_id = if entity_type.as_deref() == Some("project") {
-        entity_id
-    } else {
-        None
-    };
-    FileRecord {
-        id,
-        name,
-        file: DriveFileRef {
-            id: file_id,
-            uploaded_by_id,
-            folder_id,
-            general_access: DriveGeneralAccess::parse(general_access.as_deref().unwrap_or("")),
-            entity_type,
-        },
-        project_id,
-    }
-}
-
-/// `select x.id, f.file_name, f.id, f.uploaded_by_id, f.folder_id,
-/// f.general_access, f.entity_type, f.entity_id from <x> inner join files f
-/// on f.id = x.file_id where f.deleted_at is null`: a [`FileRow`] per record.
-fn with_live_file<E: EntityTrait>(id: E::Column, file_id: E::Column) -> Select<E> {
-    let file: RelationDef = E::belongs_to(files::Entity)
-        .from(file_id)
-        .to(files::Column::Id)
-        .into();
-    E::find()
-        .select_only()
-        .column(id)
-        .columns([
-            files::Column::FileName,
-            files::Column::Id,
-            files::Column::UploadedById,
-            files::Column::FolderId,
-            files::Column::GeneralAccess,
-            files::Column::EntityType,
-            files::Column::EntityId,
-        ])
-        .join(JoinType::InnerJoin, file)
-        .filter(files::Column::DeletedAt.is_null())
-}
-
-async fn load_files(db: &PgPool, kind: Provider, ids: &[String]) -> Result<Vec<FileRecord>, DbErr> {
-    if ids.is_empty() {
-        return Ok(Vec::new());
-    }
-    let db = orm(db);
-    let ids = ids.iter().map(String::as_str);
-    let rows: Vec<FileRow> = if kind == Provider::Board {
-        with_live_file::<whiteboards::Entity>(whiteboards::Column::Id, whiteboards::Column::FileId)
-            .filter(whiteboards::Column::Id.is_in(ids))
-            .into_tuple()
-            .all(&db)
-            .await?
-    } else if kind == Provider::Sheet {
-        with_live_file::<sheets::Entity>(sheets::Column::Id, sheets::Column::FileId)
-            .filter(sheets::Column::Id.is_in(ids))
-            .into_tuple()
-            .all(&db)
-            .await?
-    } else {
-        with_live_file::<docs::Entity>(docs::Column::Id, docs::Column::FileId)
-            .filter(docs::Column::Id.is_in(ids))
-            .filter(docs::Column::SnapshotKey.is_not_null())
-            .into_tuple()
-            .all(&db)
-            .await?
-    };
-    Ok(rows.into_iter().map(file_record).collect())
-}
-
 impl Provider {
+    /// The record type whose rule decides who may read the chat.
+    pub fn record(self) -> RecordType {
+        match self {
+            Self::Company => RecordType::Company,
+            Self::Person => RecordType::Person,
+            Self::Task => RecordType::Task,
+            Self::Project => RecordType::Project,
+            Self::Domain => RecordType::Domain,
+            Self::Sheet => RecordType::Sheet,
+            Self::Doc => RecordType::Doc,
+            Self::Board => RecordType::Board,
+            Self::Invoice => RecordType::Invoice,
+            Self::Bill => RecordType::Bill,
+            Self::BankTransaction => RecordType::BankTransaction,
+            Self::AccountingDocument => RecordType::AccountingDocument,
+            Self::VatReturn => RecordType::VatReturn,
+            Self::Party => RecordType::Party,
+            Self::Contact => RecordType::Contact,
+        }
+    }
+
     /// The `chat_channels.entity_type` value.
     pub fn type_name(self) -> &'static str {
         match self {
@@ -255,20 +178,7 @@ impl Provider {
 
     /// The workspace permission that opens the type's records.
     pub fn required_permission(self) -> &'static str {
-        match self {
-            Self::Company => "companies:read",
-            Self::Person | Self::Contact => "people:read",
-            Self::Task => "tasks:read",
-            Self::Project => "projects:read",
-            Self::Domain => "domains:read",
-            Self::Sheet => "sheets:read",
-            Self::Doc => "docs:read",
-            Self::Board => "boards:read",
-            Self::Invoice | Self::AccountingDocument | Self::Party => "invoices:read",
-            Self::Bill => "bills:read",
-            Self::BankTransaction => "banking:read",
-            Self::VatReturn => "reports:read",
-        }
+        self.record().required_permission()
     }
 
     pub fn legacy(self) -> bool {
@@ -494,7 +404,7 @@ impl Provider {
                 }))
             }
             Self::Sheet | Self::Doc | Self::Board => {
-                let records = load_files(db, self, &[entity_id.to_owned()]).await?;
+                let records = backing_files(db, self.record(), &[entity_id.to_owned()]).await?;
                 Ok(records.into_iter().next().map(|record| {
                     let owner = record.file.uploaded_by_id.filter(|o| !o.is_empty());
                     ResolvedEntity {
@@ -506,7 +416,8 @@ impl Provider {
         }
     }
 
-    /// `filterVisible(ctx, entityIds)`: the ids the acting user may see.
+    /// `filterVisible(ctx, entityIds)`: the ids the acting user may see (the
+    /// record's own check; the type's permission is checked apart).
     pub async fn filter_visible(
         self,
         db: &PgPool,
@@ -514,63 +425,9 @@ impl Provider {
         can: &Can<'_>,
         entity_ids: &[String],
     ) -> Result<HashSet<String>, DbErr> {
-        if entity_ids.is_empty() {
-            return Ok(HashSet::new());
-        }
-        let ids = entity_ids.iter().map(String::as_str);
-        match self {
-            Self::Company => {
-                let scope_all = can.can("companies:scope:all").await?;
-                // `$scope_all or owner_id = $user`.
-                let mut find = companies::Entity::find()
-                    .select_only()
-                    .column(companies::Column::Id)
-                    .filter(companies::Column::Id.is_in(ids))
-                    .filter(companies::Column::DeletedAt.is_null());
-                if !scope_all {
-                    find = find.filter(companies::Column::OwnerId.eq(acting_user_id));
-                }
-                let ids: Vec<String> = find.into_tuple().all(&orm(db)).await?;
-                Ok(ids.into_iter().collect())
-            }
-            Self::Person | Self::Contact => {
-                let scope_all = can.can("people:scope:all").await?;
-                let mut find = people::Entity::find()
-                    .select_only()
-                    .column(people::Column::Id)
-                    .filter(people::Column::Id.is_in(ids))
-                    .filter(people::Column::DeletedAt.is_null());
-                if !scope_all {
-                    find = find.filter(people::Column::OwnerId.eq(acting_user_id));
-                }
-                let ids: Vec<String> = find.into_tuple().all(&orm(db)).await?;
-                Ok(ids.into_iter().collect())
-            }
-            Self::Domain => {
-                let ids: Vec<String> = domains::Entity::find()
-                    .select_only()
-                    .column(domains::Column::Id)
-                    .filter(domains::Column::Id.is_in(ids))
-                    .filter(domains::Column::DeletedAt.is_null())
-                    .into_tuple()
-                    .all(&orm(db))
-                    .await?;
-                Ok(ids.into_iter().collect())
-            }
-            Self::Task => visible_tasks(db, acting_user_id, can, entity_ids).await,
-            Self::Project => visible_projects(db, acting_user_id, can, entity_ids).await,
-            Self::Sheet | Self::Doc | Self::Board => {
-                visible_files(self, db, acting_user_id, can, entity_ids).await
-            }
-            Self::Invoice
-            | Self::Bill
-            | Self::BankTransaction
-            | Self::AccountingDocument
-            | Self::VatReturn
-            | Self::Party => {
-                crate::books_records::visible(self, db, acting_user_id, can, entity_ids).await
-            }
-        }
+        self.record()
+            .filter_visible(db, acting_user_id, can, entity_ids)
+            .await
     }
 
     /// `canPost(ctx)` for the types that have one: may comment on the file.
@@ -593,7 +450,7 @@ impl Provider {
         if !can.can(update).await? {
             return Ok(false);
         }
-        let records = load_files(db, self, &[entity_id.to_owned()]).await?;
+        let records = backing_files(db, self.record(), &[entity_id.to_owned()]).await?;
         let Some(record) = records.into_iter().next() else {
             return Ok(false);
         };
@@ -670,7 +527,7 @@ impl Provider {
             }
             Self::Project => return project_detail(db, entity_id).await,
             Self::Sheet | Self::Doc | Self::Board => {
-                let records = load_files(db, self, &[entity_id.to_owned()]).await?;
+                let records = backing_files(db, self.record(), &[entity_id.to_owned()]).await?;
                 return Ok(records.into_iter().next().map(|record| {
                     serde_json::json!({
                         "id": record.id,
@@ -845,13 +702,14 @@ pub async fn can_access_entity(
     entity_id: &str,
     can: &Can<'_>,
 ) -> Result<bool, DbErr> {
-    if !can.can(provider.required_permission()).await? {
-        return Ok(false);
-    }
-    let visible = provider
-        .filter_visible(db, acting_user_id, can, &[entity_id.to_owned()])
-        .await?;
-    Ok(visible.contains(entity_id))
+    weldsuite_record_access::can_access_record(
+        provider.record(),
+        db,
+        acting_user_id,
+        entity_id,
+        can,
+    )
+    .await
 }
 
 /// `canPostInRecordChat(provider, ctx)`: `canPost`, else yes.
@@ -866,200 +724,4 @@ pub async fn can_post_in_record_chat(
         return Ok(true);
     }
     provider.can_post(db, acting_user_id, entity_id, can).await
-}
-
-/// Live projects the user may open: `projects:scope:all`, the manager, or an
-/// active member.
-async fn visible_projects(
-    db: &PgPool,
-    user_id: &str,
-    can: &Can<'_>,
-    entity_ids: &[String],
-) -> Result<HashSet<String>, DbErr> {
-    let live = live_projects(db, entity_ids).await?;
-    if can.can("projects:scope:all").await? {
-        return Ok(live.into_iter().map(|(id, _)| id).collect());
-    }
-    let mut visible = HashSet::new();
-    let mut others = Vec::new();
-    for (id, manager) in live {
-        if manager.as_deref() == Some(user_id) {
-            visible.insert(id);
-        } else {
-            others.push(id);
-        }
-    }
-    if !others.is_empty() {
-        visible.extend(member_of_projects(db, user_id, &others).await?);
-    }
-    Ok(visible)
-}
-
-/// `select id, project_manager_id from projects where id = any($1) and
-/// deleted_at is null`.
-async fn live_projects(
-    db: &PgPool,
-    project_ids: &[String],
-) -> Result<Vec<(String, Option<String>)>, DbErr> {
-    projects::Entity::find()
-        .select_only()
-        .columns([projects::Column::Id, projects::Column::ProjectManagerId])
-        .filter(projects::Column::Id.is_in(project_ids.iter().map(String::as_str)))
-        .filter(projects::Column::DeletedAt.is_null())
-        .into_tuple()
-        .all(&orm(db))
-        .await
-}
-
-/// Of `project_ids`, those the user is an active member of.
-async fn member_of_projects(
-    db: &PgPool,
-    user_id: &str,
-    project_ids: &[String],
-) -> Result<Vec<String>, DbErr> {
-    project_members::Entity::find()
-        .select_only()
-        .column(project_members::Column::ProjectId)
-        .filter(project_members::Column::ProjectId.is_in(project_ids.iter().map(String::as_str)))
-        .filter(project_members::Column::UserId.eq(user_id))
-        .filter(project_members::Column::IsActive.eq(true))
-        .filter(project_members::Column::DeletedAt.is_null())
-        .into_tuple()
-        .all(&orm(db))
-        .await
-}
-
-/// `openProjectIds`: of `project_ids`, the ones the user may open.
-async fn open_project_ids(
-    db: &PgPool,
-    user_id: &str,
-    project_ids: &[String],
-    scope_all: bool,
-) -> Result<HashSet<String>, DbErr> {
-    let live = live_projects(db, project_ids).await?;
-    let mut open = HashSet::new();
-    let mut others = Vec::new();
-    for (id, manager) in live {
-        if scope_all || manager.as_deref() == Some(user_id) {
-            open.insert(id);
-        } else {
-            others.push(id);
-        }
-    }
-    if others.is_empty() {
-        return Ok(open);
-    }
-    open.extend(member_of_projects(db, user_id, &others).await?);
-    Ok(open)
-}
-
-/// A project task opens to those who may open its project; a task without
-/// one to the people involved in it.
-async fn visible_tasks(
-    db: &PgPool,
-    user_id: &str,
-    can: &Can<'_>,
-    entity_ids: &[String],
-) -> Result<HashSet<String>, DbErr> {
-    type TaskRow = (
-        String,
-        Option<String>,
-        Option<Value>,
-        Option<String>,
-        Option<Value>,
-        Option<String>,
-    );
-    let rows: Vec<TaskRow> = tasks::Entity::find()
-        .select_only()
-        .columns([
-            tasks::Column::Id,
-            tasks::Column::AssigneeId,
-            tasks::Column::AssigneeIds,
-            tasks::Column::ReporterId,
-            tasks::Column::Watchers,
-            tasks::Column::ProjectId,
-        ])
-        .filter(tasks::Column::Id.is_in(entity_ids.iter().map(String::as_str)))
-        .filter(tasks::Column::DeletedAt.is_null())
-        .into_tuple()
-        .all(&orm(db))
-        .await?;
-    let mut visible = HashSet::new();
-    let mut via_project: Vec<(String, String)> = Vec::new();
-    for (id, assignee, assignees, reporter, watchers, project) in rows {
-        if let Some(project) = project.filter(|p| !p.is_empty()) {
-            via_project.push((id, project));
-            continue;
-        }
-        let involved = assignee.as_deref() == Some(user_id)
-            || reporter.as_deref() == Some(user_id)
-            || string_list(&assignees.unwrap_or(Value::Null))
-                .iter()
-                .any(|a| a == user_id)
-            || string_list(&watchers.unwrap_or(Value::Null))
-                .iter()
-                .any(|w| w == user_id);
-        if involved {
-            visible.insert(id);
-        }
-    }
-    if !via_project.is_empty() {
-        let project_ids: Vec<String> = crate::access::unique_ids(
-            &via_project
-                .iter()
-                .map(|(_, p)| p.clone())
-                .collect::<Vec<_>>(),
-        );
-        let scope_all = can.can("projects:scope:all").await?;
-        let open = open_project_ids(db, user_id, &project_ids, scope_all).await?;
-        for (id, project) in via_project {
-            if open.contains(&project) {
-                visible.insert(id);
-            }
-        }
-    }
-    Ok(visible)
-}
-
-/// Sheets and documents: a Drive role on the file, and for a project's file
-/// the project's own rule.
-async fn visible_files(
-    kind: Provider,
-    db: &PgPool,
-    user_id: &str,
-    can: &Can<'_>,
-    entity_ids: &[String],
-) -> Result<HashSet<String>, DbErr> {
-    let records = load_files(db, kind, entity_ids).await?;
-    let mut visible = HashSet::new();
-    if records.is_empty() {
-        return Ok(visible);
-    }
-    let index = load_drive_access_for_user(db, Some(user_id)).await?;
-    let mut in_projects = Vec::new();
-    for record in records {
-        if file_role(&index, &record.file).is_none() {
-            continue;
-        }
-        if let Some(project) = record.project_id.clone().filter(|p| !p.is_empty()) {
-            in_projects.push((record.id, project));
-        } else {
-            visible.insert(record.id);
-        }
-    }
-    if !in_projects.is_empty() {
-        let project_ids = crate::access::unique_ids(
-            &in_projects
-                .iter()
-                .map(|(_, p)| p.clone())
-                .collect::<Vec<_>>(),
-        );
-        let projects = visible_projects(db, user_id, can, &project_ids).await?;
-        for (id, project) in in_projects {
-            if projects.contains(&project) {
-                visible.insert(id);
-            }
-        }
-    }
-    Ok(visible)
 }

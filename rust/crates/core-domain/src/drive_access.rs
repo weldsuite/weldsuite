@@ -17,8 +17,9 @@
 //!   are not restricted only.
 //!
 //! Files a module keeps for one of its records (`entity_type` set) are outside
-//! these rules: their module decides who opens them. An item the caller
-//! cannot see answers 404, never 403.
+//! these rules: their module decides who opens them, and Drive's own routes
+//! open them only to who may see the record (`weldsuite_record_access::files`,
+//! ADR EVT-021). An item the caller cannot see answers 404, never 403.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 

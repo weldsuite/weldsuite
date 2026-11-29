@@ -380,6 +380,8 @@ pub(crate) struct DriveFileRecord {
     /// Set when the file is itself a spreadsheet.
     pub(crate) weldsheet_id: Option<String>,
     pub(crate) project_id: Option<String>,
+    /// The record the file belongs to (`entity_id`; the type is the ref's).
+    pub(crate) entity_id: Option<String>,
     pub(crate) file_type: String,
     pub(crate) file: DriveFileRef,
 }
@@ -408,7 +410,8 @@ pub(crate) async fn get_drive_file(
             size: i64::from(file.file_size),
             key,
             weldsheet_id,
-            project_id: project_of(file.entity_type.as_deref(), file.entity_id),
+            project_id: project_of(file.entity_type.as_deref(), file.entity_id.clone()),
+            entity_id: file.entity_id,
             file_type: file.file_type,
             file: DriveFileRef {
                 id: file.id,

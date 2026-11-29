@@ -531,14 +531,17 @@ async fn mail_attachment_rows(
 
 // ── /all ───────────────────────────────────────────────────────────────────
 
-/// Every source's files in the unified shape (`aggregateAllFiles`).
+/// Every source's files in the unified shape (`aggregateAllFiles`). Drive
+/// files follow the sharing rules, and a record's files its record (ADR
+/// EVT-021).
 async fn aggregate_all_files(
-    db: &PgPool,
+    caller: &Caller,
     user_id: &str,
     source: Option<&str>,
     access: &DriveAccessIndex,
     bases: &UrlBases,
 ) -> Result<Vec<Value>, DbErr> {
+    let db = &caller.db;
     let wants = |s: &str| source.is_none_or(|source| source.is_empty() || source == s);
     let conn = &orm(db);
     let mut out = Vec::new();
@@ -548,6 +551,7 @@ async fn aggregate_all_files(
             conn,
         )
         .await?;
+        let drive = caller.readable_rows(access, drive).await?;
         out.extend(normalize_generic_files(
             with_file_access(access, drive),
             bases,
@@ -794,7 +798,7 @@ pub(crate) async fn all(
             let access = caller.drive_access().await?;
             let bases = UrlBases::of(&caller, &state);
             let user_id = caller.user_id.clone().unwrap_or_default();
-            let all = aggregate_all_files(&caller.db, &user_id, q.source.as_deref(), &access, &bases)
+            let all = aggregate_all_files(&caller, &user_id, q.source.as_deref(), &access, &bases)
                 .await?;
             let (items, pagination) = query_array(&all, &q.array_query(q.file_type.as_deref()));
             let mut by_type: BTreeMap<String, i64> = BTreeMap::new();
@@ -829,6 +833,7 @@ struct DriveStatRow {
     folder_id: Option<String>,
     general_access: String,
     entity_type: Option<String>,
+    entity_id: Option<String>,
     #[serde(with = "weldsuite_schema::js::timestamp")]
     created_at: PrimitiveDateTime,
 }
@@ -844,6 +849,7 @@ async fn drive_stat_rows(db: &DatabaseConnection) -> Result<Vec<Value>, DbErr> {
             Column::FolderId,
             Column::GeneralAccess,
             Column::EntityType,
+            Column::EntityId,
             Column::CreatedAt,
         ])
         .filter(Column::DeletedAt.is_null())
@@ -870,6 +876,7 @@ pub(crate) async fn stats(caller: Caller) -> Response {
             let voip = count(voip_recording_rows(), conn).await?;
             let meetings = count(meeting_recording_rows(), conn).await?;
             let social = count(social_media_rows(), conn).await?;
+            let drive_rows = caller.readable_rows(&access, drive_rows).await?;
             let visible = with_file_access(&access, drive_rows);
             let week_ago = OffsetDateTime::now_utc() - time::Duration::days(7);
             let week_ago = weldsuite_events::iso_timestamp(week_ago);
@@ -914,22 +921,23 @@ pub(crate) async fn shared(State(state): State<CoreFilesState>, caller: Caller) 
                 .map(|s| (text(&s.row, "id").unwrap_or_default(), s))
                 .collect();
             let bases = UrlBases::of(&caller, &state);
-            let files: Vec<Value> = normalize_generic_files(
-                with_file_access(
+            let shared_rows = caller
+                .readable_rows(
                     &access,
                     shared_files.iter().map(|s| s.row.clone()).collect(),
-                ),
-                &bases,
-            )
-            .into_iter()
-            .map(|f| {
-                let share = file_shares.get(text(&f, "id").unwrap_or_default()).copied();
-                match share {
-                    Some(share) => with_share_fields(f, share),
-                    None => f,
-                }
-            })
-            .collect();
+                )
+                .await?;
+            let files: Vec<Value> =
+                normalize_generic_files(with_file_access(&access, shared_rows), &bases)
+                    .into_iter()
+                    .map(|f| {
+                        let share = file_shares.get(text(&f, "id").unwrap_or_default()).copied();
+                        match share {
+                            Some(share) => with_share_fields(f, share),
+                            None => f,
+                        }
+                    })
+                    .collect();
             let folders: Vec<Value> = with_folder_access(
                 &access,
                 shared_folders.iter().map(|s| s.row.clone()).collect(),
@@ -973,6 +981,7 @@ pub(crate) async fn trash(caller: Caller) -> Response {
                 .into_iter()
                 .filter(|r| outside(r, "folderId"))
                 .collect();
+            let files = caller.readable_rows(&access, files).await?;
             let folders: Vec<Value> = folders
                 .into_iter()
                 .filter(|r| outside(r, "parentId"))
@@ -985,6 +994,22 @@ pub(crate) async fn trash(caller: Caller) -> Response {
         .await,
         "Failed to list trash",
     )
+}
+
+/// The caller's role on a trashed file: none for a record file whose record
+/// they may not see (ADR EVT-021).
+async fn trashed_file_role(
+    caller: &Caller,
+    access: &DriveAccessIndex,
+    trashed: &Value,
+) -> Result<Option<weldsuite_core_domain::drive_access::DriveRole>, DbErr> {
+    let readable = caller
+        .record_files(access, std::slice::from_ref(trashed))
+        .await?;
+    Ok(readable
+        .allows_row(trashed)
+        .then(|| file_role(access, &DriveFileRef::from_row(trashed)))
+        .flatten())
 }
 
 /// The caller's role on a trashed item must be owner or editor: 404 when
@@ -1013,7 +1038,7 @@ pub(crate) async fn restore_file(
             };
             let access = caller.drive_access().await?;
             check_editable(
-                file_role(&access, &DriveFileRef::from_row(&trashed)),
+                trashed_file_role(&caller, &access, &trashed).await?,
                 "File",
                 &id,
             )?;
@@ -1102,7 +1127,7 @@ pub(crate) async fn purge_file(
             };
             let access = caller.drive_access().await?;
             check_editable(
-                file_role(&access, &DriveFileRef::from_row(&trashed)),
+                trashed_file_role(&caller, &access, &trashed).await?,
                 "File",
                 &id,
             )?;
@@ -1161,10 +1186,12 @@ pub(crate) async fn purge_folder(
                 text(f, "id") != Some(id.as_str())
                     && !can_edit(folder_role(&access, &DriveFolderRef::from_row(f)))
             });
+            let records = caller.record_files(&access, &folder_files).await?;
             if locked_folder
-                || folder_files
-                    .iter()
-                    .any(|f| !can_edit(file_role(&access, &DriveFileRef::from_row(f))))
+                || folder_files.iter().any(|f| {
+                    !records.allows_row(f)
+                        || !can_edit(file_role(&access, &DriveFileRef::from_row(f)))
+                })
             {
                 return Err(forbidden(DRIVE_FOLDER_HOLDS_LOCKED_FILES));
             }
@@ -1207,16 +1234,25 @@ pub(crate) async fn empty_trash(State(state): State<CoreFilesState>, caller: Cal
                 .filter_map(|f| text(f, "id").map(str::to_owned))
                 .collect();
             // A folder goes with its files: one holding a file the caller may
-            // not change stays in the trash.
-            let locked: HashSet<String> = folders_db::list_files_in_folders(db, &editable_folders)
-                .await?
+            // not change stays in the trash. A record file counts only when
+            // the caller may see its record (ADR EVT-021).
+            let in_folders = folders_db::list_files_in_folders(db, &editable_folders).await?;
+            let records = caller.record_files(&access, &in_folders).await?;
+            let locked: HashSet<String> = in_folders
                 .iter()
-                .filter(|f| !can_edit(file_role(&access, &DriveFileRef::from_row(f))))
+                .filter(|f| {
+                    !records.allows_row(f)
+                        || !can_edit(file_role(&access, &DriveFileRef::from_row(f)))
+                })
                 .filter_map(|f| text(f, "folderId").map(str::to_owned))
                 .collect();
+            let records = caller.record_files(&access, &trashed_files).await?;
             let file_ids: Vec<String> = trashed_files
                 .iter()
-                .filter(|f| can_edit(file_role(&access, &DriveFileRef::from_row(f))))
+                .filter(|f| {
+                    records.allows_row(f)
+                        && can_edit(file_role(&access, &DriveFileRef::from_row(f)))
+                })
                 .filter_map(|f| text(f, "id").map(str::to_owned))
                 .collect();
             let folder_ids: Vec<String> = editable_folders

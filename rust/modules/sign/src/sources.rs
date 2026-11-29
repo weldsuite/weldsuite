@@ -13,6 +13,8 @@ use weldsuite_core_domain::drive_access::{
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Field, Issues, Presence};
+use weldsuite_record_access::Can;
+use weldsuite_record_access::files::{FileReader, ReadableRecordFiles};
 use weldsuite_schema::tenant::{companies, crm_opportunities, folders, people, person_companies};
 
 use crate::{Caller, SignError, SignResult};
@@ -54,7 +56,8 @@ pub(crate) fn read_permission(entity_type: &str) -> Option<&'static str> {
     }
 }
 
-/// A live WeldDrive file the member may open (`visibleDriveFile`).
+/// A live WeldDrive file the member may open (`visibleDriveFile`): a role
+/// on it, and for a record's file the record's own rule (ADR EVT-021).
 pub(crate) async fn visible_drive_file(
     db: &PgPool,
     user_id: &str,
@@ -64,7 +67,25 @@ pub(crate) async fn visible_drive_file(
         return Ok(None);
     };
     let access = load_drive_access_for_user(db, Some(user_id)).await?;
-    Ok(file_role(&access, &file.r#ref).is_some().then_some(file))
+    if file_role(&access, &file.r#ref).is_none() {
+        return Ok(None);
+    }
+    let can = Can::user(db, user_id);
+    let reader = FileReader {
+        user_id: Some(user_id),
+        is_admin: access.caller.is_admin,
+        can: &can,
+    };
+    let text = |key: &str| file.row[key].as_str();
+    let open = ReadableRecordFiles::may_open(
+        db,
+        &reader,
+        text("entityType"),
+        text("entityId"),
+        text("uploadedById"),
+    )
+    .await?;
+    Ok(open.then_some(file))
 }
 
 /// Whether the member may add files to this live folder (`canFileInto`).

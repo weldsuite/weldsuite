@@ -265,13 +265,14 @@ pub async fn live_folder_tree(db: &PgPool, id: &str) -> Result<(Vec<Value>, Vec<
     let files = rows
         .into_iter()
         .map(
-            |(id, uploaded_by_id, folder_id, general_access, entity_type)| {
+            |(id, uploaded_by_id, folder_id, general_access, entity_type, entity_id)| {
                 json!({
                     "id": id,
                     "uploadedById": uploaded_by_id,
                     "folderId": folder_id,
                     "generalAccess": general_access,
                     "entityType": entity_type,
+                    "entityId": entity_id,
                 })
             },
         )
@@ -279,14 +280,15 @@ pub async fn live_folder_tree(db: &PgPool, id: &str) -> Result<(Vec<Value>, Vec<
     Ok((folders, files))
 }
 
-/// What the Drive rules read of a file: id, uploader, folder, general access
-/// and entity type.
-const FILE_ACCESS_COLUMNS: [files_table::Column; 5] = [
+/// What the Drive rules read of a file: id, uploader, folder, general access,
+/// and the record it belongs to (entity type and id).
+const FILE_ACCESS_COLUMNS: [files_table::Column; 6] = [
     files_table::Column::Id,
     files_table::Column::UploadedById,
     files_table::Column::FolderId,
     files_table::Column::GeneralAccess,
     files_table::Column::EntityType,
+    files_table::Column::EntityId,
 ];
 
 type FileAccessRow = (
@@ -294,6 +296,7 @@ type FileAccessRow = (
     Option<String>,
     Option<String>,
     String,
+    Option<String>,
     Option<String>,
 );
 
@@ -303,6 +306,7 @@ type FileRow = (
     Option<String>,
     Option<String>,
     String,
+    Option<String>,
     Option<String>,
     Option<String>,
     String,
@@ -527,6 +531,7 @@ pub async fn list_files_in_folders(
                 folder_id,
                 general_access,
                 entity_type,
+                entity_id,
                 file_key,
                 storage_path,
             )| {
@@ -536,6 +541,7 @@ pub async fn list_files_in_folders(
                     "folderId": folder_id,
                     "generalAccess": general_access,
                     "entityType": entity_type,
+                    "entityId": entity_id,
                     "fileKey": file_key,
                     "storagePath": storage_path,
                 })

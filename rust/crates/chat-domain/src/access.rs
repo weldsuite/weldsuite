@@ -4,94 +4,18 @@
 //! see the record (ADR CHAT-003).
 
 use std::collections::{BTreeMap, HashSet};
-use std::sync::Mutex;
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
-use serde_json::Value;
-use weldsuite_db::{PgPool, TenantPermissionQueries, orm};
-use weldsuite_permissions::{
-    Permissions, ResolvedPermissions, has_app_permission, resolve_effective_permissions,
-};
+use weldsuite_db::{PgPool, orm};
+/// The permission check and the id helpers live with the record rules
+/// (`weldsuite_record_access`), which Drive shares.
+pub use weldsuite_record_access::{Can, UserPermissions, string_list, unique_ids};
 
 use weldsuite_schema::tenant::{
     chat_channel_members, chat_channels, chat_messages, workspace_members,
 };
 
 use crate::entity;
-
-/// "Does the acting user hold this workspace permission?" (`PermissionCheck`).
-pub enum Can<'a> {
-    /// `hasContextPermission(c, key)`: the request's resolved permissions,
-    /// app- and deny-aware.
-    Context(&'a Permissions),
-    /// `userPermissionCheck(db, userId)`: the user's permissions resolved
-    /// from the tenant database on first use, evaluated across all apps.
-    User(UserPermissions),
-    /// No permissions resolved: every check fails.
-    Denied,
-}
-
-/// `userPermissionCheck`: resolved lazily, once.
-pub struct UserPermissions {
-    db: PgPool,
-    user_id: String,
-    resolved: Mutex<Option<ResolvedPermissions>>,
-}
-
-impl Can<'_> {
-    /// `userPermissionCheck(db, userId)`.
-    pub fn user(db: &PgPool, user_id: &str) -> Can<'static> {
-        Can::User(UserPermissions {
-            db: db.clone(),
-            user_id: user_id.to_owned(),
-            resolved: Mutex::new(None),
-        })
-    }
-
-    /// Whether the user holds `permission`.
-    pub async fn can(&self, permission: &str) -> Result<bool, DbErr> {
-        match self {
-            Self::Context(permissions) => Ok(permissions.has_any(&[permission])),
-            Self::Denied => Ok(false),
-            Self::User(user) => {
-                let resolved = user.resolve().await?;
-                Ok(has_app_permission(&resolved, permission, None))
-            }
-        }
-    }
-
-    /// The permissions the checks run on (the workspace role's, before any
-    /// legal-entity role); `None` for [`Can::Denied`]. For the record chats of
-    /// WeldBooks' records, whose entity rule starts from them.
-    pub async fn resolved(&self) -> Result<Option<ResolvedPermissions>, DbErr> {
-        match self {
-            Self::Context(permissions) => Ok(Some(permissions.resolved().clone())),
-            Self::Denied => Ok(None),
-            Self::User(user) => Ok(Some(user.resolve().await?)),
-        }
-    }
-}
-
-impl UserPermissions {
-    /// The user's permissions, resolved from the database on first use.
-    async fn resolve(&self) -> Result<ResolvedPermissions, DbErr> {
-        let cached = self
-            .resolved
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone();
-        if let Some(resolved) = cached {
-            return Ok(resolved);
-        }
-        let queries = TenantPermissionQueries::new(self.db.clone());
-        let resolved = resolve_effective_permissions(&queries, &self.user_id).await?;
-        *self
-            .resolved
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(resolved.clone());
-        Ok(resolved)
-    }
-}
 
 /// A channel's access-relevant columns.
 struct ChannelRef {
@@ -249,15 +173,6 @@ async fn visible_entity_ids(
     provider.filter_visible(db, user_id, can, &unique).await
 }
 
-/// `[...new Set(ids)]`.
-pub fn unique_ids(ids: &[String]) -> Vec<String> {
-    let mut seen = HashSet::new();
-    ids.iter()
-        .filter(|id| seen.insert((*id).clone()))
-        .cloned()
-        .collect()
-}
-
 /// `canAccessMessage`: the message's channel, by [`can_access_channel`];
 /// false for an unknown or deleted message.
 pub async fn can_access_message(
@@ -322,17 +237,4 @@ pub async fn is_channel_moderator(
         return Ok(true);
     }
     is_workspace_admin(db, user_id).await
-}
-
-/// A `jsonb` string array (`string[] | null`) as a list.
-pub fn string_list(value: &Value) -> Vec<String> {
-    value
-        .as_array()
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(|item| item.as_str().map(str::to_owned))
-                .collect()
-        })
-        .unwrap_or_default()
 }

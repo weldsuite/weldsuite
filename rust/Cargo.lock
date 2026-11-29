@@ -8212,6 +8212,7 @@ dependencies = [
  "weldsuite-notifications",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
 ]
 
@@ -8449,6 +8450,7 @@ dependencies = [
  "weldsuite-legal-entities",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
  "weldsuite-subscribers",
 ]
@@ -8901,6 +8903,7 @@ dependencies = [
  "form_urlencoded",
  "hex",
  "http",
+ "http-body-util",
  "regex",
  "sea-orm",
  "serde",
@@ -8927,6 +8930,7 @@ dependencies = [
  "weldsuite-outside-eu",
  "weldsuite-pipeline",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
  "weldsuite-social-domain",
  "weldsuite-zod",
@@ -9843,6 +9847,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-record-access"
+version = "0.0.0"
+dependencies = [
+ "sea-orm",
+ "serde_json",
+ "tokio",
+ "weldsuite-core-domain",
+ "weldsuite-db",
+ "weldsuite-legal-entities",
+ "weldsuite-permissions",
+ "weldsuite-schema",
+]
+
+[[package]]
 name = "weldsuite-sandbox"
 version = "0.0.0"
 dependencies = [
@@ -9901,6 +9919,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
 ]
 
@@ -9949,6 +9968,7 @@ dependencies = [
  "weldsuite-pades",
  "weldsuite-permissions",
  "weldsuite-ports",
+ "weldsuite-record-access",
  "weldsuite-schema",
  "weldsuite-trust-services",
 ]

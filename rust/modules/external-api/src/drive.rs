@@ -2,8 +2,10 @@
 //! download the stored object), `/v1/folders` and the read-only `/v1/drive`
 //! aggregations (`routes/v1/{files,folders,drive}/index.ts`), on the drive
 //! sharing rules (`weldsuite_core_domain::drive_access`): a workspace key
-//! sees what is not restricted, a user token what that person may open. An
-//! item the caller cannot see is a 404.
+//! sees what is not restricted, a user token what that person may open. A
+//! file a module keeps for one of its records opens only to a person who may
+//! see the record (ADR EVT-021): never to a workspace key. An item the caller
+//! cannot see is a 404.
 //!
 //! A file's `storagePath` / `fileKey` must be under this workspace's own
 //! `workspaces/<id>/` prefix: checked on create, and again before a download.
@@ -33,6 +35,8 @@ use weldsuite_core_domain::folders::check_folder_parent;
 use weldsuite_db::orm;
 use weldsuite_kit::id::generate_id;
 use weldsuite_ports::{DynFileStore, StorageBuckets, StoredObject};
+use weldsuite_record_access::Can;
+use weldsuite_record_access::files::{FileReader, ReadableRecordFiles, is_record_file};
 use weldsuite_schema::tenant::{files, folders};
 
 use crate::ExternalApiState;
@@ -89,6 +93,7 @@ pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiStat
 }
 
 const VIEW_ONLY: &str = "You can view this item but not change it";
+const RECORD_ATTACH: &str = "A file can only be attached to a record you can open";
 
 /// A bucket, when the deployment (or the test) has it.
 type Store = Option<Arc<dyn DynFileStore>>;
@@ -152,17 +157,61 @@ fn workspace_of_key(key: &str) -> Option<&str> {
     .then_some(id)
 }
 
+/// The person behind the key, as the record rules read them: their own
+/// workspace permissions. A workspace key has no one behind it.
+fn record_can(caller: &Caller) -> Can<'static> {
+    match caller.session.user_id.as_deref() {
+        Some(user_id) if !user_id.is_empty() => Can::user(&caller.db, user_id),
+        _ => Can::Denied,
+    }
+}
+
+/// Which record files the caller may open through Drive: those whose record
+/// the person behind the key may see (ADR EVT-021). `records` are the
+/// `(entity_type, entity_id)` of the files about to be shown; `None` reads
+/// every record file in the workspace (the lists that page in the database).
+async fn record_files<'r>(
+    caller: &Caller,
+    index: &DriveAccessIndex,
+    records: Option<Vec<(&'r str, &'r str)>>,
+) -> Result<ReadableRecordFiles, Fail> {
+    let can = record_can(caller);
+    let reader = FileReader {
+        user_id: index.caller.user_id.as_deref(),
+        is_admin: index.caller.is_admin,
+        can: &can,
+    };
+    Ok(match records {
+        Some(records) => ReadableRecordFiles::load(&caller.db, &reader, records).await?,
+        None => ReadableRecordFiles::load_all(&caller.db, &reader).await?,
+    })
+}
+
+/// The files the caller may see: Drive's sharing rules for Drive files, and
+/// for a record's files the record's rule.
+async fn visibility(caller: &Caller, index: &DriveAccessIndex) -> Result<Condition, Fail> {
+    let records = record_files(caller, index, None).await?;
+    Ok(Condition::all()
+        .add(drive_visibility(index))
+        .add(records.condition()))
+}
+
 /// `visibleFilesCondition` on `files`: every file for an admin; else the
-/// files attached to a record, the caller's uploads, the files shared with
-/// them, and the files in a folder whose chain grants them a role or leaves
-/// its files open to the workspace (an unrestricted file in My Drive too).
-fn visibility(index: &DriveAccessIndex) -> Condition {
+/// files attached to a record (their record decides, [`visibility`]), the
+/// caller's uploads, the files shared with them, and the files in a folder
+/// whose chain grants them a role or leaves its files open to the workspace
+/// (an unrestricted file in My Drive too).
+fn drive_visibility(index: &DriveAccessIndex) -> Condition {
     use files::Column;
     let Some(visible) = visible_files(index) else {
         return Condition::all();
     };
     Condition::any()
-        .add(Column::EntityType.is_not_null())
+        .add(
+            Condition::all()
+                .add(Column::EntityType.is_not_null())
+                .add(Column::EntityType.ne("")),
+        )
         .add_option(visible.user_id.map(|user| Column::UploadedById.eq(user)))
         .add(Column::Id.is_in(visible.file_share_ids))
         .add(Column::FolderId.is_in(visible.granted_folder_ids))
@@ -191,7 +240,15 @@ async fn open_file(
     };
     let index = access(caller).await?;
     let file = DriveFile::from_row(row);
-    let role = file_role(&index, &file.r#ref);
+    let mut role = file_role(&index, &file.r#ref);
+    let entity = |key: &str| file.row[key].as_str();
+    if role.is_some() && is_record_file(entity("entityType")) {
+        let record = entity("entityType").zip(entity("entityId"));
+        let readable = record_files(caller, &index, Some(record.into_iter().collect())).await?;
+        if !readable.allows_row(&file.row) {
+            role = None;
+        }
+    }
     match role {
         None => Err(not_found("File", id).into()),
         Some(role) if edit && !can_edit(Some(role)) => Err(forbidden(VIEW_ONLY).into()),
@@ -227,7 +284,7 @@ async fn list_files(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
     Ok(list_page_mapped(
         &caller.db,
         &FILES.entity,
-        files_list(visibility(&index), &filters),
+        files_list(visibility(&caller, &index).await?, &filters),
         &query,
         |row| FILES.js(row),
     )
@@ -383,6 +440,24 @@ async fn create_file(
     }
     let index = access(&caller).await?;
     check_destination(&index, body.get("folderId").and_then(Value::as_str))?;
+    // A record's file opens to who may see the record, so only a record the
+    // person behind the key may see takes one (ADR EVT-021).
+    if let Some(entity_type) = body
+        .get("entityType")
+        .and_then(Value::as_str)
+        .filter(|t| !t.is_empty())
+    {
+        let can = record_can(&caller);
+        let reader = FileReader {
+            user_id: index.caller.user_id.as_deref(),
+            is_admin: index.caller.is_admin,
+            can: &can,
+        };
+        let entity_id = body.get("entityId").and_then(Value::as_str);
+        if !ReadableRecordFiles::may_attach(&caller.db, &reader, entity_type, entity_id).await? {
+            return Err(bad_request(RECORD_ATTACH).into());
+        }
+    }
     let id = generate_id("fil");
     let stamp = now();
     // The drive builds a keyed row's URL from its bucket: record where it is.
@@ -633,7 +708,7 @@ async fn drive_all(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
             list_page_mapped(
                 &caller.db,
                 &FILES.entity,
-                files_list(visibility(&index), &filters),
+                files_list(visibility(&caller, &index).await?, &filters),
                 &crate::crud::list_query(&q),
                 |row| FILES.js(row),
             )
@@ -655,7 +730,7 @@ async fn drive_stats(caller: Caller) -> Answer {
             .column(files::Column::FileType)
             .column_as(Expr::from(Func::count(Expr::col(Asterisk))), "count")
             .filter(files::Column::DeletedAt.is_null())
-            .filter(visibility(&index))
+            .filter(visibility(&caller, &index).await?)
             .group_by(files::Column::FileType)
             .into_tuple()
             .all(&db)
@@ -716,3 +791,6 @@ mod tests {
         assert_eq!(workspace_of_key("avatars/x.png"), None);
     }
 }
+
+#[cfg(test)]
+mod record_files_db;

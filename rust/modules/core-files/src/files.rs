@@ -1,7 +1,9 @@
 //! `/api/files` (`apps/workers/app-api/src/routes/files/index.ts`): WeldDrive's
 //! file store. Permissions open the door; which files a caller sees, and
-//! whether they may change them, follows the WeldDrive rules. A file the
-//! caller cannot see is a 404.
+//! whether they may change them, follows the WeldDrive rules. A file a module
+//! keeps for one of its records opens only to who may see the record (ADR
+//! EVT-021), and only such a record takes a new one. A file the caller cannot
+//! see is a 404.
 //!
 //! Entity events: `file:created | updated | deleted | moved | starred |
 //! pinned | shared | unshared`.
@@ -46,6 +48,7 @@ use crate::{
 const DRIVE_MODULE_FILE: &str =
     "This file belongs to a record in another module, which decides who can open it";
 const NAME_CONFLICT: &str = "A file with this name already exists in this folder";
+const DRIVE_RECORD_ATTACH: &str = "A file can only be attached to a record you can open";
 
 /// A live file and the caller's role on it.
 pub(crate) struct OpenedFile {
@@ -56,7 +59,8 @@ pub(crate) struct OpenedFile {
 
 /// Load a live file and the caller's role on it; `edit` also needs owner or
 /// editor. 404 when it is missing or hidden, 403 when only viewable
-/// (`openFile`).
+/// (`openFile`). A record file is hidden unless the caller may see its
+/// record (ADR EVT-021).
 async fn open_file(caller: &Caller, id: &str, edit: bool) -> Result<OpenedFile, Fail> {
     let Some(row) = files_db::live_file(&caller.db, id).await? else {
         return Err(not_found("File", id));
@@ -65,6 +69,14 @@ async fn open_file(caller: &Caller, id: &str, edit: bool) -> Result<OpenedFile, 
     let Some(role) = file_role(&access, &DriveFileRef::from_row(&row)) else {
         return Err(not_found("File", id));
     };
+    if is_module_row(&row)
+        && !caller
+            .record_files(&access, std::slice::from_ref(&row))
+            .await?
+            .allows_row(&row)
+    {
+        return Err(not_found("File", id));
+    }
     if edit && !can_edit(Some(role)) {
         return Err(forbidden(DRIVE_VIEW_ONLY));
     }
@@ -215,6 +227,7 @@ pub(crate) async fn list(
             )
             .await?;
             let access = caller.drive_access().await?;
+            let rows = caller.readable_rows(&access, rows).await?;
             let normalized = normalize_generic_files(
                 with_file_access(&access, rows),
                 &UrlBases::of(&caller, &state),
@@ -342,7 +355,17 @@ pub(crate) async fn create(
                 )
                 .into());
             }
-            check_destination(&caller.drive_access().await?, file.folder_id.as_deref())?;
+            let access = caller.drive_access().await?;
+            check_destination(&access, file.folder_id.as_deref())?;
+            // A file attached to a record opens to who may see the record, so
+            // only a record the caller may see takes one (ADR EVT-021).
+            if let Some(entity_type) = file.entity_type.as_deref().filter(|t| !t.is_empty())
+                && !caller
+                    .may_attach(&access, entity_type, file.entity_id.as_deref())
+                    .await?
+            {
+                return Err(ApiError::bad_request(DRIVE_RECORD_ATTACH).into());
+            }
             // Record which bucket the object is actually in.
             let key = file
                 .file_key
