@@ -326,7 +326,7 @@ describe('labels', () => {
 });
 
 describe('platform status', () => {
-  it('accepts what mail-api sends and nothing else', () => {
+  it('accepts what the server sends and nothing else', () => {
     expect(isPlatformStatus({ tripped: false, recipients: 10, quota: 1000, reason: null })).toBe(true);
     expect(isPlatformStatus({ tripped: true, recipients: 10, quota: null, reason: 'Budget reached.' })).toBe(true);
     expect(isPlatformStatus({ tripped: 'no', recipients: 10, quota: null, reason: null })).toBe(false);

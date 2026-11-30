@@ -14,7 +14,8 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { error: m.toastError, success: vi.fn() } }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_1' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_1' }) }));
 vi.mock('@/lib/router', () => ({
   Link: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => (
     <a href={href} {...rest}>

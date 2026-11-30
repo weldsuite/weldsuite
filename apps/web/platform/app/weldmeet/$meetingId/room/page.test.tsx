@@ -17,7 +17,8 @@ vi.mock('@/contexts/weldmeet-call-context', () => ({
 vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
   useMeeting: () => ({ data: { id: 'mtg_1', organizerId: 'user_1', meetingType: 'video', title: 'Standup' } }),
 }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_1' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_1' }) }));
 vi.mock('@/lib/i18n', () => ({
   getTranslations: () => ({ meetingRoomPage: { preparingRoom: 'Preparing room' } }),
 }));

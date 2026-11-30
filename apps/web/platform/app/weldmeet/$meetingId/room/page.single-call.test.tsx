@@ -29,7 +29,8 @@ vi.mock('@/hooks/queries/use-weldmeet-queries', () => ({
     data: { id: 'mtg_b', title: 'Design review', organizerId: 'user_host', meetingType: 'video' },
   }),
 }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useOptionalBreadcrumbs: () => undefined }));
 vi.mock('@/lib/weldmeet/start-handoff', () => ({ peekStartHandoff: () => false }));
 vi.mock('@/lib/i18n', () => ({

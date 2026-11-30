@@ -74,9 +74,19 @@ recorded() {
 # ── the server and its migrations ───────────────────────────────────────────
 # The install's pre-install hook Job (`weldsuite migrate --master --tenants`)
 # builds the empty master database; there is no workspace yet.
-node "$here/mint-token.mjs" "$work" user_smoke org_smoke
+# Sign-in is OIDC only (ADR SEC-012): a stand-in issuer (oidc-issuer.yaml)
+# serving a discovery document and a JWKS, and a Zitadel-shaped token from
+# it for the smoke workspace's organization.
+oidc_issuer="http://oidc-issuer"
+mkdir -p "$work/session"
+node "$here/mint-token.mjs" "$work/session" user_smoke org_smoke --oidc "$oidc_issuer" weldsuite-smoke
+kubectl create configmap oidc-issuer \
+  --from-file=openid-configuration="$work/session/openid-configuration" \
+  --from-file=keys="$work/session/jwks.json" \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f "$here/oidc-issuer.yaml"
+kubectl rollout status deployment/oidc-issuer --timeout=120s
 helm upgrade --install weldsuite "$chart" -f "$here/values.yaml" \
-  --set-file "secret.values.CLERK_JWT_KEY=$work/public.pem" \
   --set image.repository="${image%:*}" --set-string image.tag="${image##*:}" \
   --set signPortal.image.repository="${portal_image%:*}" \
   --set-string signPortal.image.tag="${portal_image##*:}" \
@@ -111,7 +121,7 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
-token="$(cat "$work/token")"
+token="$(cat "$work/session/token")"
 failed=0
 base=http://127.0.0.1:18080
 check() {
@@ -319,10 +329,9 @@ else
 fi
 
 # ── OIDC sign-in (ADR SEC-012) ──────────────────────────────────────────────
-# The same server switched to AUTH_PROVIDER=oidc against a stand-in issuer
-# (oidc-issuer.yaml): discovery → JWKS → a Zitadel-shaped token whose
-# organization claim is stored where the Clerk org id was.
-oidc_issuer="http://oidc-issuer"
+# The same server against the stand-in issuer with another organization:
+# discovery → JWKS → a Zitadel-shaped token whose organization claim is
+# stored in `workspaces.clerk_org_id`.
 oidc_org="300000000000000001"
 mkdir -p "$work/oidc"
 node "$here/mint-token.mjs" "$work/oidc" user_smoke "$oidc_org" --oidc "$oidc_issuer" weldsuite-smoke
@@ -331,10 +340,10 @@ kubectl create configmap oidc-issuer \
   --from-file=keys="$work/oidc/jwks.json" \
   --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "$here/oidc-issuer.yaml"
+kubectl rollout restart deployment/oidc-issuer
 kubectl rollout status deployment/oidc-issuer --timeout=120s
 psql -d master -c "update workspaces set clerk_org_id = '$oidc_org' where id = 'ws_smoke'" >/dev/null
 helm upgrade weldsuite "$chart" --reuse-values \
-  --set config.auth.provider=oidc \
   --set config.auth.oidc.issuer="$oidc_issuer" \
   --set-string config.auth.oidc.audience=weldsuite-smoke \
   --set-string config.auth.oidc.webClientId=smoke-web \

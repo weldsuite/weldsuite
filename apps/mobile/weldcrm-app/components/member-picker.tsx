@@ -12,7 +12,7 @@ import { api, type Member } from '@/services/api';
 import { useI18n } from '@/lib/i18n';
 import { initialsOf } from '@/lib/crm';
 
-/** All members, plus a lookup from Clerk user id to member. */
+/** All members, plus a lookup from user id to member. */
 export function useMembers() {
   const [members, setMembers] = useState<Member[]>([]);
   useEffect(() => {

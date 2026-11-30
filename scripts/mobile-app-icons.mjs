@@ -4,7 +4,7 @@
  * (apps/web/platform/public/assets/images/<module>/icon.svg), so the phone
  * apps carry the same marks as the app rail and the App Store.
  *
- *   pnpm mobile:icons weldpass-app weldbooks-app
+ *   pnpm mobile:icons weldpass-app weldcrm-app
  *
  * Writes into apps/mobile/<app>/assets/images:
  *

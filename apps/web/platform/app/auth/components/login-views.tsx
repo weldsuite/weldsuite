@@ -1,8 +1,7 @@
 /**
  * The sign-in screens, without a sign-in behind them: markup, labels and
- * events only. The Clerk page (Global) and the provider sign-in page (EU and
- * self-hosted on Zitadel, ADR SEC-016) both render these, so the two editions
- * show the same screens.
+ * events only. The provider sign-in page (WeldID and Zitadel, ADR SEC-016)
+ * renders them.
  */
 
 import { Button } from '@weldsuite/ui/components/button';
@@ -173,90 +172,7 @@ export function TwoFactorStep({
   );
 }
 
-export interface SsoStepProps {
-  email: string;
-  /** The email came with an invitation and cannot be changed. */
-  emailLocked: boolean;
-  error: string | null;
-  isLoading: boolean;
-  isLoaded: boolean;
-  onEmailChange: (email: string) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  onBack: () => void;
-}
-
-/** Single sign-on: the work email decides which company identity provider the person is sent to. */
-export function SsoStep({
-  email,
-  emailLocked,
-  error,
-  isLoading,
-  isLoaded,
-  onEmailChange,
-  onSubmit,
-  onBack,
-}: Readonly<SsoStepProps>) {
-  const t = getTranslations('common');
-  return (
-    <div className="min-h-screen bg-white flex relative">
-      <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
-        <div className="w-full max-w-[420px] mx-auto">
-          <div className="mb-5">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onBack}
-              className="text-gray-500 hover:text-black hover:underline underline-offset-4 inline-flex items-center gap-1 h-auto p-0 has-[>svg]:px-0 hover:bg-transparent dark:hover:bg-transparent transition-colors"
-            >
-              <ChevronLeft className="h-4 w-4 -ml-[4px]" />
-              {t.auth.login.sso.backToLogin}
-            </Button>
-          </div>
-
-          <div className="mb-[32px]">
-            <h1 className="text-[26px] font-semibold text-gray-900 mb-2">{t.auth.login.sso.title}</h1>
-            <p className="text-gray-600">{t.auth.login.sso.subtitle}</p>
-          </div>
-
-          <LoginErrorBanner error={error} />
-
-          <form onSubmit={onSubmit} className="space-y-[25px]">
-            <div>
-              <Label htmlFor="sso-email" className="mb-2 block text-gray-900">{t.auth.login.sso.emailLabel}</Label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-[17px] w-[17px] text-gray-400 pointer-events-none" />
-                <Input
-                  id="sso-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t.auth.login.sso.emailPlaceholder}
-                  value={email}
-                  onChange={(e) => onEmailChange(e.target.value)}
-                  required
-                  disabled={isLoading || emailLocked}
-                  readOnly={emailLocked}
-                  autoFocus={!emailLocked}
-                  className={`pl-10 !h-[40px] !border-gray-300 text-gray-900 !text-[14px] selection:bg-blue-200 selection:text-gray-900 !ring-0 !ring-offset-0 focus:!ring-0 focus:!ring-offset-0 focus-visible:!ring-0 focus-visible:!ring-offset-0 focus:!border-gray-400 ${emailLocked ? '!bg-gray-50 cursor-not-allowed' : '!bg-white'}`}
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading || !isLoaded || !email.trim()}
-              className="w-full h-[42px] shadow-none rounded-[calc(var(--radius)+1px)] bg-black hover:bg-black/90 text-white text-[14px]"
-              size="lg"
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t.auth.login.sso.continue}
-            </Button>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** How a provider writes the codes it emails: Clerk sends six digits, Zitadel what its instance is set to. */
+/** How a provider writes the codes it emails: six digits by default, or what the provider is set to. */
 export interface EmailCodeFormat {
   length: number;
   charset: 'digits' | 'alphanumeric';

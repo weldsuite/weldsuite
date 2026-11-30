@@ -50,7 +50,7 @@ export interface TaskInput {
   dueDate?: string | null;
   labels?: string[];
   repeat?: TaskRepeat | null;
-  /** Clerk user ids; `null` or `[]` unassigns. */
+  /** User ids; `null` or `[]` unassigns. */
   assigneeIds?: string[] | null;
   /** The company or person; `null` unlinks. */
   record?: RecordRef | null;
@@ -175,7 +175,7 @@ export const tasksApi = {
     cursor?: string | null;
     limit?: number;
     search?: string;
-    /** Only tasks assigned to this Clerk user. */
+    /** Only tasks assigned to this user. */
     assigneeId?: string;
     record?: Pick<RecordRef, 'kind' | 'id'>;
   }): Promise<ApiResponse<Page<CrmTask>>> {

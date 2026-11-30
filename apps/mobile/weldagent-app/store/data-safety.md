@@ -6,7 +6,7 @@ Use these answers when filling out the Data Safety section of the Google Play Co
 **Yes**, the app collects data.
 
 ## Is all user data collected encrypted in transit?
-**Yes**, all traffic is HTTPS/TLS to `app-api.weldsuite.org`.
+**Yes**, all traffic is HTTPS/TLS to `app.weldsuite.eu`.
 
 ## Do you provide a way for users to request that their data be deleted?
 **Yes**, users can request account deletion at https://weldsuite.com/support or by signing into the web platform.

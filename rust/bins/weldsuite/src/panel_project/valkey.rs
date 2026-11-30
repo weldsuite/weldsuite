@@ -23,10 +23,6 @@
 //! and the panel routes rewrite them from there, and a missing key is
 //! filled by the applier, never by the collector.
 
-// The collector's side is not built in conformance builds (the test's
-// `PANEL_PROJECT` stands in).
-#![cfg_attr(feature = "conformance", allow(dead_code))]
-
 use std::time::Duration;
 
 use redis::aio::ConnectionManager;

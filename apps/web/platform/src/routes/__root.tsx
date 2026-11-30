@@ -5,7 +5,7 @@ import { ApiClientProvider } from '@/lib/api/api-provider';
 import { realtimeSocketUrl } from '@/lib/api/realtime-url';
 import { QueryProvider } from '@/providers/query-provider';
 import { ThemeProvider } from '@/providers/theme-provider';
-import { I18nProvider, useI18n } from '@/lib/i18n/provider';
+import { I18nProvider } from '@/lib/i18n/provider';
 import { SettingsProvider } from '@/providers/settings-provider';
 import { UnifiedNotificationProvider } from '@/contexts/unified-notification-context';
 import { WorkspaceProvider } from '@/contexts/workspace-context';
@@ -25,10 +25,8 @@ import { PlatformPermissionProvider } from '@/providers/permission-provider';
 import { useAuth } from '@/lib/auth';
 import { platformSyncMap } from '@/lib/realtime/sync-map';
 import { createBrowserCursorStore } from '@/lib/realtime/cursor-store';
-import { useDesktopAuthHandler } from '@/hooks/use-desktop-auth';
 import { DesktopSourcePicker } from '@/components/desktop/desktop-source-picker';
 import { StepUpDialogHost } from '@/components/auth/step-up-dialog';
-import { toast } from 'sonner';
 // Side-effect import: registers every object panel with the registry. Must
 // run before <ObjectPanelHost /> (mounted inside AppShellClient) renders.
 import '@/components/objects';
@@ -41,19 +39,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   errorComponent: RootErrorFallback,
 });
-
-function DesktopAuthBridge() {
-  const { t, format } = useI18n();
-  useDesktopAuthHandler({
-    onSuccess: () => {
-      window.location.href = '/';
-    },
-    onError: (message) => {
-      toast.error(format(t.common.desktopSignInFailed, { message }));
-    },
-  });
-  return null;
-}
 
 /**
  * Publishes the workspace's money and date locale for the plain formatters.
@@ -140,7 +125,6 @@ function RootComponent() {
                             <RealtimeSyncBridge />
                             {/* The money and date locale every module's plain formatters read. */}
                             <WorkspaceFormatBridge />
-                            <DesktopAuthBridge />
                             <PrivateFilesAccess />
                             {/* Must stay mounted for the whole session: the
                                 shell denies screen-share requests whenever no
@@ -150,7 +134,7 @@ function RootComponent() {
                               <Outlet />
                             </AppShellClient>
                             <Toaster />
-                            {/* "Confirm it's you" before sensitive actions (OIDC). */}
+                            {/* "Confirm it's you" before sensitive actions. */}
                             <StepUpDialogHost />
                           </TeamMemberPanelProvider>
                         </PresenceProvider>

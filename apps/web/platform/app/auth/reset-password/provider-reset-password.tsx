@@ -22,7 +22,7 @@ import {
 import { ResetPasswordFormView } from '../components/password-views';
 import { signInErrorCode, signInErrorMessage } from '../components/provider-sign-in';
 
-/** `/auth/reset-password` when Clerk is not the provider. */
+/** The `/auth/reset-password` page. */
 export function ProviderResetPasswordPage() {
   return usesPlatformSignIn() ? <PlatformResetPasswordPage /> : <HostedSignInRedirect />;
 }

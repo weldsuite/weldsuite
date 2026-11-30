@@ -112,13 +112,6 @@ const REVIEWED = [
     ],
   },
   {
-    rule: 'sonarjs/redundant-type-aliases',
-    reason: 'Documented any/driver-type aliases that are part of a public API.',
-    files: [
-      'apps/mobile/weldmail-app/components/EmailDetailPanel.tsx',
-    ],
-  },
-  {
     rule: 'sonarjs/no-clear-text-protocols',
     reason: 'XML/XBRL namespace and scheme URIs in Digipoort, XAF, BTW and ICP documents, not network requests.',
     files: [
@@ -135,7 +128,7 @@ const REVIEWED = [
 
 // Paths are literal file names; brackets and parentheses in route folders
 // ([id], (tabs)) would otherwise be read as glob syntax.
-const literal = file => file.replace(/[[\]()*?{}!+@]/g, '\\$&');
+const literal = file => file.replace(/[\\[\]()*?{}!+@]/g, '\\$&');
 
 export default [
   {

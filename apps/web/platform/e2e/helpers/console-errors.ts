@@ -9,8 +9,6 @@ import type { Page } from '@playwright/test';
 export const IGNORE_PATTERNS: RegExp[] = [
   // Vite HMR connection noise during dev mode.
   /\[vite\]/,
-  // Clerk emits this when the network briefly flaps; harmless.
-  /ClerkJS:.*Network/i,
   // React DevTools install hint — printed in dev builds.
   /React DevTools/i,
   /Download the React DevTools/i,

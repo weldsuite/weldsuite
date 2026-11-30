@@ -61,9 +61,6 @@ fn profile() -> Profile {
 /// without `FORMS_CUSTOM_DOMAINS=cert-manager` or outside a cluster.
 pub(crate) fn custom_domains() -> Option<Arc<CertManagerHosts>> {
     static DOMAINS: OnceLock<Option<Arc<CertManagerHosts>>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     DOMAINS
         .get_or_init(|| {
             match env("FORMS_CUSTOM_DOMAINS").as_deref() {
@@ -149,11 +146,8 @@ pub(crate) async fn sweep(config: Config) -> Result<(), Box<dyn std::error::Erro
     // The cache, so a domain that went live answers at once, and the events
     // (`form_domain.verified` / `failed`).
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let checked = weldsuite_forms::sweep_domains(
         &master,
         Some(&domains),

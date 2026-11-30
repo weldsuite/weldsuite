@@ -22,6 +22,9 @@ module.exports = {
   collectCoverageFrom: ['lib/**/*.{ts,tsx}', 'hooks/**/*.{ts,tsx}', '!**/node_modules/**', '!**/__tests__/**'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    // The api-client sources import their siblings with a .js extension
+    // (./step-up.js); Jest resolves the .ts file behind it.
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     '^expo/virtual/env$': '<rootDir>/__mocks__/expo-virtual-env.js',
   },
 };

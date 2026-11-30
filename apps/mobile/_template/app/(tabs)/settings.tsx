@@ -31,7 +31,7 @@ export default function SettingsScreen() {
         )}
       </View>
 
-      {/* Which server the app talks to; renders nothing on production Global builds. */}
+      {/* Which server the app talks to; renders nothing when the picker is off. */}
       <ServerSettingsSection style={[styles.section, { backgroundColor: colors.card }]} accentColor="{{PRIMARY_COLOR}}" />
 
       <View style={[styles.section, { backgroundColor: colors.card }]}>

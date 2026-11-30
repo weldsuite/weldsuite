@@ -40,7 +40,7 @@ export type ServerProblem =
   | 'unreachable'
   /** An answer that isn't a Kubernetes WeldSuite `/config.json` (Global, another product, a web page). */
   | 'not-weldsuite'
-  /** The server signs in with Clerk, or names no client for this extension. */
+  /** The server names no sign-in client for this extension. */
   | 'no-extension-sign-in'
   /** The server doesn't offer WeldPass. */
   | 'no-weldpass';

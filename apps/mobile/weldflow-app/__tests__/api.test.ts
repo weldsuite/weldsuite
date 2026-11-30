@@ -2,7 +2,7 @@ import { buildQueryString } from '@weldsuite/api-client/client';
 
 /**
  * Lightweight contract checks for the WeldFlow → app-api path mapping.
- * The live client needs Clerk tokens; these assert the query shaping the
+ * The live client needs a signed-in session; these assert the query shaping the
  * service layer documents in services/app-api.ts.
  */
 describe('app-api query shaping', () => {

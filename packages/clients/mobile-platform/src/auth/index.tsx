@@ -1,27 +1,20 @@
 /**
  * `@weldsuite/mobile-platform/auth`: the mobile auth facade (ADR SEC-012,
  * work package 4.F4). The apps import sign-in state from here, never from
- * `@clerk/expo` (the ESLint rule in each app enforces it outside Clerk-only
- * screens). One provider backs it per JS lifetime, chosen from the booted
- * runtime (`getMobileRuntime().auth`):
- *
- * - **clerk** (Global): `clerk.tsx`, Clerk's hooks passed through.
- * - **oidc** (EU, self-hosted): `oidc/`, PKCE in the system browser sheet.
+ * an identity SDK (the ESLint rule in each app forbids it). Sign-in is OIDC on
+ * EU and self-hosted servers (WeldID or the server's own provider): `oidc/`,
+ * PKCE in the system browser sheet.
  *
  * Same API as the platform's `lib/auth`:
  * `<AuthProvider>`, `useAuth()`, `useUser()`, `useOrganization()`,
- * `useOrganizationList()`, `getAuthToken()`, `useAuthProvider()`,
- * `<ClerkOnly>`, plus `<AuthLoaded>` / `<AuthLoading>` (for `ClerkLoaded` /
- * `ClerkLoading`) and `useHostedSignIn()` for providers that sign in on
- * their own pages.
+ * `useOrganizationList()`, `getAuthToken()`, plus `<AuthLoaded>` /
+ * `<AuthLoading>` and `useHostedSignIn()`.
  */
 
 import type { ReactNode } from 'react';
 import { getAuthImplementation } from './active';
 import type {
-  AuthProviderName,
   AuthState,
-  ClerkProviderOptions,
   HostedSignInOptions,
   HostedSignInResult,
   OrganizationListParams,
@@ -35,12 +28,9 @@ export { setAuthImplementation, signOutActive } from './active';
 export { OidcSignInError } from './oidc/session';
 
 /** Mounts the active provider. Render it under `<ServerRuntimeGate>`. */
-export function AuthProvider({
-  children,
-  clerk,
-}: Readonly<{ children: ReactNode; clerk?: ClerkProviderOptions }>) {
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { Provider } = getAuthImplementation();
-  return <Provider clerk={clerk}>{children}</Provider>;
+  return <Provider>{children}</Provider>;
 }
 
 export function useAuth(): AuthState {
@@ -64,30 +54,16 @@ export function getAuthToken(): Promise<string | null> {
   return getAuthImplementation().getToken();
 }
 
-export function getAuthProvider(): AuthProviderName {
-  return getAuthImplementation().provider;
-}
-
-/** Hook form of `getAuthProvider()`; constant for the JS lifetime. */
-export function useAuthProvider(): AuthProviderName {
-  return getAuthImplementation().provider;
-}
-
-/** Renders `children` only once the provider has loaded (Clerk's `<ClerkLoaded>`). */
+/** Renders `children` only once the provider has loaded . */
 export function AuthLoaded({ children }: Readonly<{ children: ReactNode }>) {
   const { isLoaded } = useAuth();
   return isLoaded ? <>{children}</> : null;
 }
 
-/** Renders `children` only while the provider loads (Clerk's `<ClerkLoading>`). */
+/** Renders `children` only while the provider loads . */
 export function AuthLoading({ children }: Readonly<{ children: ReactNode }>) {
   const { isLoaded } = useAuth();
   return isLoaded ? null : <>{children}</>;
-}
-
-/** Clerk-only screens (sign-in forms, passkeys, account deletion); `fallback` elsewhere. */
-export function ClerkOnly({ children, fallback = null }: Readonly<{ children: ReactNode; fallback?: ReactNode }>) {
-  return <>{useAuthProvider() === 'clerk' ? children : fallback}</>;
 }
 
 export interface HostedSignIn {
@@ -96,17 +72,15 @@ export interface HostedSignIn {
   accountUrl: string | undefined;
 }
 
-/** Sign-in on the provider's own pages; null with Clerk, which renders its own forms. */
-export function useHostedSignIn(): HostedSignIn | null {
+/** Sign-in on the provider's own pages. */
+export function useHostedSignIn(): HostedSignIn {
   const implementation = getAuthImplementation();
-  const { signIn } = implementation;
-  if (!signIn) return null;
-  return { signIn, accountUrl: implementation.accountUrl };
+  return { signIn: implementation.signIn, accountUrl: implementation.accountUrl };
 }
 
 /**
  * The active workspace id outside React, for an app's own API client to tag
- * its requests with (`X-Weld-Workspace`). Null on every provider except OIDC
+ * its requests with (`X-Weld-Workspace`). Null unless OIDC runs
  * with `workspaceSource: "header"` (WeldID in membership mode).
  */
 export function getActiveWorkspaceId(): string | null {
@@ -116,7 +90,7 @@ export function getActiveWorkspaceId(): string | null {
 /**
  * Hook form of `getActiveWorkspaceId()`: the workspace to name on requests
  * and sockets (`X-Weld-Workspace`, the realtime `?workspace=`), only in OIDC
- * header mode (WeldID); null on every other provider, whose token names it.
+ * header mode (WeldID); null otherwise, when the token names it.
  */
 export function useWorkspaceForRequests(): string | null {
   const implementation = getAuthImplementation();

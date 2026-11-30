@@ -51,7 +51,7 @@ export default function NoWorkspaceScreen() {
     }
   };
 
-  // Clerk deletes the account in the app; on another server the person does it at the provider.
+  // The person deletes the account at the provider (`accountUrl`); `delete` is only set where the app can do it.
   const canDeleteAccount = !!authUser?.delete || !!hosted?.accountUrl;
 
   const handleDeleteAccount = () => {

@@ -288,7 +288,7 @@ export interface DealUpdate {
 
 /** A workspace member, for owner / manager / assignee pickers. */
 export interface Member {
-  /** The Clerk user id: what `ownerId`, `assigneeIds` etc. store. */
+  /** The user id: what `ownerId`, `assigneeIds` etc. store. */
   userId: string;
   name: string;
   email?: string;
@@ -701,7 +701,7 @@ const membersCache = new Map<string, Member[]>();
 let activeWorkspaceId: string | null = null;
 
 /**
- * Tell the data layer which workspace is active (the Clerk organization id), or
+ * Tell the data layer which workspace is active (the organization id), or
  * null when signed out. Wired from `app/_layout.tsx`, like the token getter.
  */
 export function setActiveWorkspaceId(workspaceId: string | null) {

@@ -13,7 +13,8 @@ const workspaceClient = {
 };
 let presenceHandler: ((event: WorkspaceEvent) => void) | null = null;
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ userId: ME }),
   useOrganization: () => ({ organization: { id: 'org_acme' } }),
 }));

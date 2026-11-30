@@ -1,15 +1,13 @@
 /**
  * The mobile auth facade's shapes (ADR SEC-012, work package 4.F4): what the
- * apps read about the signed-in person and their workspaces, whoever signed
- * them in. They mirror the platform's `lib/auth/types.ts` and are the subset
- * of Clerk's hook results the apps use, so the Clerk implementation passes
- * Clerk's own objects through and Global behaves exactly as before. The OIDC
- * implementation builds the same shapes from the tokens.
+ * apps read about the signed-in person and their workspaces. They mirror the
+ * platform's `lib/auth/types.ts`; the OIDC implementation (WeldID, or the
+ * self-hosted server's provider) builds them from the tokens.
  */
 
 import type { ReactNode } from 'react';
 
-export type AuthProviderName = 'clerk' | 'oidc';
+export type AuthProviderName = 'oidc';
 
 /** A bearer token for WeldSuite's APIs; null when signed out. */
 export type GetToken = () => Promise<string | null>;
@@ -68,10 +66,7 @@ export interface AuthUser {
   emailAddresses: AuthEmailAddress[];
   phoneNumbers: AuthPhoneNumber[];
   reload: () => Promise<unknown>;
-  /**
-   * Delete the account. Only where WeldSuite manages accounts (Clerk);
-   * elsewhere the person deletes it at the provider (`accountUrl`).
-   */
+  /** Delete the account. Never set today: the person deletes it at the provider (`accountUrl`). */
   delete?: () => Promise<unknown>;
 }
 
@@ -97,7 +92,7 @@ export interface OrganizationState {
 
 export interface AuthMembership {
   organization: Pick<AuthOrganization, 'id' | 'name' | 'slug' | 'imageUrl'>;
-  /** The person's role (Clerk's `org:admin`); absent where the provider doesn't say. */
+  /** The person's role; absent where the provider doesn't say. */
   role?: string;
 }
 
@@ -126,12 +121,6 @@ export interface OrganizationListState {
   userMemberships: MembershipList;
 }
 
-/** Options for the Clerk implementation, set by the app. */
-export interface ClerkProviderOptions {
-  /** `@clerk/expo/passkeys`'s adapter, for apps that offer passkey sign-in. */
-  passkeys?: unknown;
-}
-
 export interface HostedSignInOptions {
   intent?: 'sign-in' | 'sign-up';
   /** The app's language (`en`, `nl`), for the provider's pages (`ui_locales`). */
@@ -144,7 +133,7 @@ export type HostedSignInResult = 'signed-in' | 'cancelled';
 /** One identity provider behind the facade. Chosen once per JS lifetime. */
 export interface AuthImplementation {
   provider: AuthProviderName;
-  Provider: (props: { children: ReactNode; clerk?: ClerkProviderOptions }) => ReactNode;
+  Provider: (props: { children: ReactNode }) => ReactNode;
   useAuth: () => AuthState;
   useUser: () => UserState;
   useOrganization: () => OrganizationState;
@@ -153,20 +142,20 @@ export interface AuthImplementation {
   getToken: () => Promise<string | null>;
   /** Sign out outside React (switching server). */
   signOut: () => Promise<void>;
-  /** Sign in on the provider's own pages (OIDC). Clerk renders its own forms. */
-  signIn?: (options?: HostedSignInOptions) => Promise<HostedSignInResult>;
+  /** Sign in on the provider's own pages. */
+  signIn: (options?: HostedSignInOptions) => Promise<HostedSignInResult>;
   /** Where the person manages their account when WeldSuite doesn't. */
   accountUrl?: string;
   /**
    * The active workspace id, read outside React: WeldID in membership mode
    * (`workspaceSource: "header"`) tags every API request with it
-   * (`X-Weld-Workspace`) instead of naming it in the token. Unset on Clerk
-   * and on `claim`-mode OIDC.
+   * (`X-Weld-Workspace`) instead of naming it in the token. Unset on
+   * `claim`-mode OIDC.
    */
   getActiveOrgId?: () => string | null;
   /**
    * Which id names a workspace in the membership list, `orgId` and
-   * `setActive`: the provider's organization id (Clerk, `claim`-mode OIDC;
+   * `setActive`: the provider's organization id (`claim`-mode OIDC;
    * the default) or `workspaces.id` (WeldID in membership mode). See
    * `workspaceRefOf()`.
    */

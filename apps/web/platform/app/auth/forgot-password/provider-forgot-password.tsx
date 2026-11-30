@@ -14,7 +14,7 @@ import { HostedSignInRedirect } from '@/components/auth/identity-provider-screen
 import { ForgotPasswordFormView, ForgotPasswordSentView } from '../components/password-views';
 import { signInErrorCode } from '../components/provider-sign-in';
 
-/** `/auth/forgot-password` when Clerk is not the provider. */
+/** The `/auth/forgot-password` page. */
 export function ProviderForgotPasswordPage() {
   return usesPlatformSignIn() ? <PlatformForgotPasswordPage /> : <HostedSignInRedirect />;
 }

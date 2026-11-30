@@ -29,15 +29,10 @@ apps/workers/realtime-worker
 apps/web/storefront
 apps/web/helpcenter
 apps/tools/migrate-databases
-apps/mobile/weldbooks-app
 apps/mobile/weldchat-app
 apps/mobile/weldcrm-app
 apps/mobile/weldflow-app
-apps/mobile/weldmail-app
-apps/mobile/weldmeet-app
 apps/mobile/weldsocial-app
 apps/mobile/weldstash-app
 apps/mobile/weldagent-app
-apps/mobile/weldcalendar-app
-apps/mobile/weldhr-app
 apps/mobile/weldpass-app

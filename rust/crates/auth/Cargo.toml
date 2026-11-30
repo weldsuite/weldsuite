@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-auth"
-description = "Session token verification for the WeldSuite API (Clerk today, OIDC providers later)"
+description = "Session token verification for the WeldSuite API (OIDC providers)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

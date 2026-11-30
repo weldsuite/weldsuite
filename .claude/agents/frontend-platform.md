@@ -15,7 +15,7 @@ Everything under `apps/web/platform/`. This is a **Vite SPA, not Next.js**. Do n
 - **Vite** with `@vitejs/plugin-react` and `@tailwindcss/vite`
 - **React 19** (function components only, hooks-first)
 - **TanStack Router** with file-based routing via `@tanstack/router-plugin/vite`
-- **Auth through the facade** `@/lib/auth` (`useAuth`, `useUser`, `useOrganization`, `getAuthToken`), OIDC (Zitadel) on the Rust backend. Only `lib/auth/` may import `@clerk/*`
+- **Auth through the facade** `@/lib/auth` (`useAuth`, `useUser`, `useOrganization`, `getAuthToken`), OIDC (WeldID or Zitadel) on the Rust backend, the only sign-in
 - **TanStack Query** for server state (via `QueryProvider`)
 - **Jotai** for lightweight client state
 - **React Hook Form + Zod v3 (NOT v4)**, validation schemas go through `zodResolver`

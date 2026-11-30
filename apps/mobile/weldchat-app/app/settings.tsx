@@ -121,7 +121,7 @@ export default function SettingsScreen() {
           ) : null}
         </Card>
 
-        {/* Which server the app talks to; both rows render nothing when the picker is off / on Clerk. */}
+        {/* Which server the app talks to; both rows render nothing when the picker is off. */}
         {showServerSection ? (
           <Card style={styles.card}>
             <ServerRow variant="settings" language={language} accentColor={BRAND} />

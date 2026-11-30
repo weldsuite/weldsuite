@@ -1,5 +1,13 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
-import { useDropzone, type DropzoneOptions } from 'react-dropzone';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  type ComponentProps,
+  type DragEvent,
+  type DragEventHandler,
+  type ReactNode,
+} from 'react';
+import { useDropzone, type DropzoneOptions, type DropzoneRootProps } from 'react-dropzone';
 
 import { cn } from '@weldsuite/ui/lib/utils';
 
@@ -9,6 +17,10 @@ import { cn } from '@weldsuite/ui/lib/utils';
  * onto), the region stays fully usable: nothing changes until files are dragged
  * over it, when `DropAreaOverlay` covers it WhatsApp-style: a dashed
  * rounded border just inside its edges with the text centred in it.
+ *
+ * Drags that start in the page itself are left alone, though the browser
+ * carries a dragged image as a file: moving an image shown full screen a
+ * little, or a thumbnail in the conversation, doesn't upload it again.
  *
  * Dragging is a pointer-only shortcut, so the overlay is hidden from assistive
  * technology: keep another way to add files (an attach button) next to it.
@@ -20,6 +32,30 @@ import { cn } from '@weldsuite/ui/lib/utils';
  */
 
 const DropAreaContext = createContext<{ isDragActive: boolean }>({ isDragActive: false });
+
+/**
+ * The drag data type that marks a drag as started in this page. Its name is new
+ * on every page load, so an image dragged in from another tab, even one of the
+ * same app, still counts as a file from outside.
+ */
+const IN_PAGE_DRAG_TYPE = `application/x-drop-area-in-page-${Array.from(
+  crypto.getRandomValues(new Uint32Array(2)),
+  (part) => part.toString(36),
+).join('')}`;
+
+function startedInPage(event: DragEvent): boolean {
+  return Array.from(event.dataTransfer?.types ?? []).includes(IN_PAGE_DRAG_TYPE);
+}
+
+/** `handler`, called for drags from outside the page only. */
+function outsideDragsOnly(handler: DragEventHandler<HTMLElement> | undefined): DragEventHandler<HTMLElement> | undefined {
+  return (
+    handler &&
+    ((event) => {
+      if (!startedInPage(event)) handler(event);
+    })
+  );
+}
 
 export interface DropAreaProps
   extends Omit<ComponentProps<'div'>, 'onDrop' | 'onDragEnter' | 'onDragLeave' | 'onDragOver'> {
@@ -41,12 +77,28 @@ export function DropArea({ onDrop, options, className, children, ...props }: Rea
     },
   });
 
+  // Marks every drag that starts in the page, wherever it is: an image in a
+  // portal (a lightbox) is outside the area's element but its drag events still
+  // reach the area through React. Captured, so a source that stops the event
+  // is marked too.
+  useEffect(() => {
+    const mark = (event: globalThis.DragEvent) => event.dataTransfer?.setData(IN_PAGE_DRAG_TYPE, '1');
+    document.addEventListener('dragstart', mark, true);
+    return () => document.removeEventListener('dragstart', mark, true);
+  }, []);
+
+  const rootProps = getRootProps<DropzoneRootProps>({ className: cn('relative', className), ...props });
+
   return (
     <DropAreaContext.Provider value={{ isDragActive }}>
       <div
         data-slot="drop-area"
         data-drag-active={isDragActive || undefined}
-        {...getRootProps({ className: cn('relative', className), ...props })}
+        {...rootProps}
+        onDragEnter={outsideDragsOnly(rootProps.onDragEnter)}
+        onDragOver={outsideDragsOnly(rootProps.onDragOver)}
+        onDragLeave={outsideDragsOnly(rootProps.onDragLeave)}
+        onDrop={outsideDragsOnly(rootProps.onDrop)}
       >
         {children}
       </div>

@@ -67,7 +67,6 @@ function getSession(): OidcMobileSession {
   if (session) return session;
   const runtime = getMobileRuntime();
   const { auth } = runtime;
-  if (auth.provider !== 'oidc') throw new Error('This server does not use OIDC sign-in');
   session = new OidcMobileSession(
     {
       issuer: auth.issuer,
@@ -205,11 +204,11 @@ export const oidcAuth: AuthImplementation = {
   signIn: (options) => getSession().signIn({ intent: options?.intent, locale: options?.locale }),
   get accountUrl() {
     const { auth } = getMobileRuntime();
-    return auth.provider === 'oidc' ? (auth.accountUrl ?? undefined) : undefined;
+    return auth.accountUrl ?? undefined;
   },
   getActiveOrgId: () => getSession().getSnapshot().activeOrgId,
   get workspaceIds() {
     const { auth } = getMobileRuntime();
-    return auth.provider === 'oidc' && auth.workspaceSource === 'header' ? 'workspace' : 'organization';
+    return auth.workspaceSource === 'header' ? 'workspace' : 'organization';
   },
 };

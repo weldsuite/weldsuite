@@ -3,7 +3,6 @@
 secret:
   values:
     DATABASE_URL_MASTER: postgres://weldsuite:weldsuite@postgres:5432/weldsuite
-    CLERK_JWT_KEY: "not-a-real-key"
     S3_ACCESS_KEY_ID: not-a-real-key
     S3_SECRET_ACCESS_KEY: not-a-real-secret
     SIGN_PORTAL_SECRET: not-a-real-secret
@@ -33,7 +32,6 @@ config:
   edition: eu
   publicUrl: https://app.example.org/
   auth:
-    provider: oidc
     oidc:
       issuer: https://auth.example.org
       audience: "123456789012345678"
@@ -111,9 +109,6 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
-clerkJwks:
-  enabled: true
-  json: '{"keys":[]}'
 signPortal:
   enabled: true
   ingress:

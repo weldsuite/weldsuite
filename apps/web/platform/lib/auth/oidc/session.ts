@@ -274,7 +274,7 @@ export class OidcSession {
       post_logout_redirect_uri: this.browserSignIn ? undefined : `${this.origin}/`,
       response_type: 'code',
       scope: this.baseScope,
-      // Shared by every tab, like Clerk's session.
+      // Shared by every tab.
       userStore: this.storage ? new WebStorageStateStore({ store: this.storage }) : undefined,
       automaticSilentRenew: true,
       ...options.settings,
@@ -555,8 +555,8 @@ export class OidcSession {
   }
 
   /**
-   * Activate or switch workspace. `header`: a local choice only, like
-   * Clerk's in-place switch, `returnTo` ignored; the caller reloads if it
+   * Activate or switch workspace. `header`: a local choice only,
+   * `returnTo` ignored; the caller reloads if it
    * must. `claim`: a token requested for it (see the file comment), coming
    * back to `returnTo`, or else to `returnPathFor(orgId)`.
    */

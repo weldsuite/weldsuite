@@ -541,18 +541,6 @@ pub trait Identity: Send + Sync {
         Box::pin(async { Err(IdentityError::Unavailable("no user profiles".to_owned())) })
     }
 
-    /// A short-lived, single-use sign-in token for `user_id`
-    /// (`signInTokens.createSignInToken`), as the desktop shell's handoff
-    /// uses. Providers without one answer [`IdentityError::Unavailable`].
-    fn create_sign_in_token<'a>(
-        &'a self,
-        user_id: &'a str,
-        expires_in_seconds: u32,
-    ) -> BoxFuture<'a, IdentityResult<String>> {
-        let _ = (user_id, expires_in_seconds);
-        Box::pin(async { Err(IdentityError::Unavailable("no sign-in tokens".to_owned())) })
-    }
-
     /// Change a user's name (`users.updateUser`).
     fn update_user<'a>(
         &'a self,

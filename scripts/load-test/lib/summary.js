@@ -4,7 +4,7 @@
  * summary, for comparing runs).
  */
 
-import { IS_EU, listOf, PROFILE, RUN_ID, SCALE, TARGET_LABEL, WORKSPACES, WRITE_RATIO } from './config.js';
+import { listOf, PROFILE, RUN_ID, SCALE, TARGET_LABEL, WORKSPACES, WRITE_RATIO } from './config.js';
 
 function fmtMs(n) {
   if (n === undefined) return '-';
@@ -59,9 +59,7 @@ function breakpointLine(elapsed) {
 
 /** ", over 5 workspaces" when the VUs were spread over several. */
 function spread(api) {
-  let count = 1;
-  if (api === 'public') count = listOf(__ENV.WELD_API_KEY).length;
-  else if (IS_EU) count = WORKSPACES.length;
+  const count = api === 'public' ? listOf(__ENV.WELD_API_KEY).length : WORKSPACES.length;
   return count > 1 ? `, over ${count} workspaces` : '';
 }
 
@@ -88,7 +86,7 @@ export function buildReport(api, data) {
   ];
   if (rateLimited) lines.push(`- Rate limited (429): ${rateLimited}`);
   if (byProxy) {
-    const proxy = IS_EU ? 'Traefik, 100 requests/s per client address and Traefik pod' : 'the edge in front';
+    const proxy = 'Traefik, 100 requests/s per client address and Traefik pod';
     lines.push(
       `- **Of those, ${byProxy} came from the proxy (${proxy}), not from WeldSuite.** This machine's address hit its limit: past this rate the numbers describe the proxy. Spread the load over more addresses (README, "Capacity of the EU install").`,
     );

@@ -356,11 +356,8 @@ async fn asset_import_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_core_objects::ImportTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -415,11 +412,8 @@ async fn forms_sweep(config: Config, job: &str) -> Result<(), Box<dyn std::error
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let state = weldsuite_forms::FormsState {
         events: infra.events.clone(),
         master: Some(master.clone()),
@@ -483,11 +477,8 @@ async fn panel_usage(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     // The collector counts in Valkey; without it each server counted in its
     // own memory, which no job can read.
     let Some(cache) = infra.cache.clone() else {
@@ -655,11 +646,8 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let state = crate::billing::build(
         master,
         workspaces,
@@ -703,11 +691,8 @@ async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_merge::TenantResolver = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -725,10 +710,8 @@ async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
         master: Some(master.clone()),
         cache: infra.cache.clone(),
         realtime: infra.realtime.clone(),
-        // Expo push for the WeldChat posts' mentions; none in conformance.
-        push_http: (!cfg!(feature = "conformance"))
-            .then(crate::routes::shared_outbound)
-            .flatten(),
+        // Expo push for the WeldChat posts' mentions.
+        push_http: crate::routes::shared_outbound(),
         // The digest sends no mail.
         mail: weldsuite_mail_domain::outbound::OutboundBindings::default(),
         // Nor writes release notes.
@@ -802,11 +785,8 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
                 master: Some(master.clone()),
                 sandbox: sandboxes.is_some(),
                 sandboxes,
-                // Expo push for what the tools notify; none in conformance
-                // builds.
-                push_http: (!cfg!(feature = "conformance"))
-                    .then(crate::routes::shared_outbound)
-                    .flatten(),
+                // Expo push for what the tools notify.
+                push_http: crate::routes::shared_outbound(),
                 ..weldsuite_agent::run::RunEnv::default()
             },
         )
@@ -968,11 +948,8 @@ async fn stash_replenishment(config: Config) -> Result<(), Box<dyn std::error::E
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let job_tenants = Arc::clone(&workspaces);
     infra
         .job_registry
@@ -1051,11 +1028,8 @@ async fn stash_parcel_tracking(config: Config) -> Result<(), Box<dyn std::error:
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let http = weldsuite_adapters_oss::ReqwestOutbound::new(Duration::from_secs(20))
         .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client)))?;
     let sweep = weldsuite_stash::shipping::TrackingSweep {
@@ -1131,11 +1105,8 @@ async fn mail_outbound_ledgers(config: Config) -> Result<(), Box<dyn std::error:
         read("VALKEY_LEDGER_PREFIX").unwrap_or_else(|| "weldsuite:outbound:".to_owned()),
     )?;
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     // A grey-zone review the alarm queues runs in `serve` (the
     // `mail.outbound-review` job), reached through Restate; without Restate
     // or AI the template stays unclassified.
@@ -1173,11 +1144,8 @@ async fn sign_lifecycle(config: Config) -> Result<(), Box<dyn std::error::Error>
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let services = weldsuite_sign::Services {
         events: infra.events.clone(),
         files: infra.files.clone().map(|private| FileStores {
@@ -1269,11 +1237,8 @@ async fn calendar_replan(config: Config) -> Result<(), Box<dyn std::error::Error
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_calendar::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -1311,11 +1276,8 @@ async fn flow_file_purge(config: Config) -> Result<(), Box<dyn std::error::Error
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     // Purged objects may sit in either bucket: delete from both.
     let stores: Vec<_> = [infra.public_files.clone(), infra.files.clone()]
         .into_iter()
@@ -1397,11 +1359,8 @@ async fn flow_status_reports(config: Config) -> Result<(), Box<dyn std::error::E
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_flow::status_report_sweep::SweepTenants =
         Arc::new(move |reference: String| {
             let workspaces = Arc::clone(&workspaces);
@@ -1507,11 +1466,8 @@ async fn digipoort_status(config: Config) -> Result<(), Box<dyn std::error::Erro
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let events = infra.events.clone();
     let totals = std::sync::Mutex::new((0_usize, 0_usize, 0_usize));
     let result = weldsuite_db::due_index::run_sweep(
@@ -1602,11 +1558,8 @@ async fn books_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let mut books = crate::routes::books::sweep_state(&master, &config.keyring);
     // The tax reminders keep their markers in the cache and publish in-app
     // notifications.
@@ -1615,7 +1568,6 @@ async fn books_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     // The sweep announces what it changes (`invoice.overdue`, `invoice.reminded`)
     // and e-mails the reminders that send themselves.
     books.events = infra.events.clone();
-    #[cfg(not(feature = "conformance"))]
     {
         books.mail = infra.mail.clone();
     }
@@ -1693,11 +1645,8 @@ async fn flow_approval_due(config: Config) -> Result<(), Box<dyn std::error::Err
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_flow::approvals::sweep::ApprovalTenants =
         Arc::new(move |reference: String| {
             let workspaces = Arc::clone(&workspaces);
@@ -1746,11 +1695,8 @@ async fn desk_sla_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_desk::sla_sweep::SlaTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -1768,20 +1714,16 @@ async fn desk_sla_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>
         events: infra.events.clone(),
         realtime: infra.realtime.clone(),
         mail: infra.mail.clone(),
-        push_http: (!cfg!(feature = "conformance"))
-            .then(crate::routes::shared_outbound)
-            .flatten(),
+        push_http: crate::routes::shared_outbound(),
         // Escalation notices on email tickets go out like the desk API's replies.
-        outbound: if cfg!(feature = "conformance") {
-            weldsuite_mail_domain::outbound::OutboundBindings::default()
-        } else {
+        outbound: {
             crate::routes::mail_outbound_for(&master, &infra.flags)
                 .0
                 .clone()
         },
         master: Some(master.clone()),
         cache: infra.cache.clone(),
-        assignment: (!cfg!(feature = "conformance")).then(crate::routes::desk_assignment_router),
+        assignment: Some(crate::routes::desk_assignment_router()),
     };
     let now = time::OffsetDateTime::now_utc();
     let result = weldsuite_desk::sla_sweep::run_sla_sweep(&master, &tenants, &services, now).await;
@@ -1810,11 +1752,8 @@ async fn desk_report_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let tenants: weldsuite_desk::sla_sweep::SlaTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
         Box::pin(async move {
@@ -1831,9 +1770,7 @@ async fn desk_report_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
     let read = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());
     let services = weldsuite_desk::report_sweep::ReportSweepServices {
         // Reports go out like the desk API's replies: the relay, behind the guard.
-        outbound: if cfg!(feature = "conformance") {
-            weldsuite_mail_domain::outbound::OutboundBindings::default()
-        } else {
+        outbound: {
             crate::routes::mail_outbound_for(&master, &infra.flags)
                 .0
                 .clone()
@@ -1895,11 +1832,8 @@ async fn reach_send_sweep(config: Config) -> Result<(), Box<dyn std::error::Erro
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let engine = crate::reach::send_engine(
         master,
         &workspaces,
@@ -1933,11 +1867,8 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     // The daily job refreshes the corpus with the install's AI.
     let ai = if job == "reach-warmup-daily" {
         crate::ai::build(&config.ai, infra.cache.clone())?
@@ -2028,11 +1959,8 @@ async fn reach_warmup(config: Config, job: &str) -> Result<(), Box<dyn std::erro
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let engine = crate::reach::warmup_engine(
         master,
         &workspaces,
@@ -2073,11 +2001,8 @@ async fn bank_feed_due(config: Config) -> Result<(), Box<dyn std::error::Error>>
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let books = crate::routes::integrations::in_process_books(
         &master,
         &config.keyring,
@@ -2192,11 +2117,8 @@ async fn ad_sync(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let jobs = Arc::clone(&infra.jobs);
     let integrations =
         crate::routes::cron_core_integrations_state(&infra, &workspaces, &config.environment);
@@ -2251,11 +2173,8 @@ async fn crm_due(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let jobs: Arc<dyn weldsuite_ports::DynJobs> = Arc::new(
         weldsuite_adapters_oss::RestateJobs::new(&ingress, reqwest::Client::new()),
     );
@@ -2329,11 +2248,8 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let jobs = Arc::clone(&infra.jobs);
     let integrations =
         crate::routes::cron_core_integrations_state(&infra, &workspaces, &config.environment);

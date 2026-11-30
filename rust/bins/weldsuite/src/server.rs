@@ -41,10 +41,10 @@ pub(crate) struct AppState {
     pub(crate) workspaces: Arc<Workspaces>,
     /// Membership mode (`OIDC_WORKSPACE_SOURCE=header`): the workspace each
     /// request names in `X-Weld-Workspace`, between the session and the
-    /// tenant database. `None` in claim mode and with Clerk.
+    /// tenant database. `None` in claim mode.
     pub(crate) workspace_header: Option<weldsuite_db::WorkspaceSelector>,
-    /// Session tokens: the `/api` layer (not in conformance builds, which
-    /// take the test's context) and the private-object read's bearer check.
+    /// Session tokens: the `/api` layer and the private-object read's bearer
+    /// check.
     pub(crate) verifier: Arc<SessionVerifier>,
     /// `PERMISSIONS_APP_ENFORCE`, reported to clients by `/api/me/permissions`.
     pub(crate) permissions_app_enforce: bool,
@@ -86,7 +86,7 @@ pub(crate) struct AppState {
     /// `STORAGE_SIGNING_KEY`, for private-object cookies and signed URLs.
     pub(crate) storage_signing_key: Option<Arc<str>>,
     /// Sign-in settings for `/config.json`: the OIDC issuer and the
-    /// platform's client id. `None` with Clerk.
+    /// platform's client id.
     pub(crate) public_auth: Option<Arc<serde_json::Value>>,
     /// The sign-in screens' backend (`/api/sign-in`), with
     /// `OIDC_SIGN_IN=platform`.
@@ -99,8 +99,6 @@ pub(crate) struct AppState {
     /// points sites at it rather than at Global's.
     pub(crate) helpdesk_widget_host: Option<Arc<str>>,
     /// The install's AI (`crate::ai`), `None` without `AI_DEFAULT_PROVIDER`.
-    /// A route calls `crate::ai::for_request(state.ai.as_ref(), extensions)`:
-    /// conformance builds put the test's own on each request.
     #[allow(dead_code, reason = "the AI routes read it as they are ported")]
     pub(crate) ai: Option<weldsuite_ai::Ai>,
     /// WeldAgent's sandbox (`crate::sandbox`), `None` without
@@ -112,20 +110,12 @@ pub(crate) struct AppState {
     pub(crate) panel_sql: Option<Arc<dyn weldsuite_panel::AnalyticsSql>>,
     /// What Global keeps in the `PanelProject` Durable Object, for the panel
     /// routes (`crate::panel_project::TenantProjectState`): the tenant tables
-    /// and the live view. `None` in conformance builds (the test's, per
-    /// request).
+    /// and the live view.
     pub(crate) panel_project_state: Option<Arc<dyn weldsuite_panel::PanelProjectState>>,
     /// The collector's side (`crate::panel_project::CollectorProjectState`):
     /// calls on NATS, the live view and the lists it reads in Valkey; `None`
     /// without Valkey or NATS.
     pub(crate) panel_collector_state: Option<Arc<dyn weldsuite_panel::PanelProjectState>>,
-    /// What conformance builds record instead of publishing.
-    #[cfg(feature = "conformance")]
-    pub(crate) recorders: crate::conformance::Recorders,
-    /// The test databases and bridges, shared by every conformance route
-    /// (one connection per pglite).
-    #[cfg(feature = "conformance")]
-    pub(crate) conformance_pools: Arc<crate::conformance::Pools>,
 }
 
 impl AppState {
@@ -148,8 +138,6 @@ impl AppState {
     }
 }
 
-/// A per-request `PERMISSIONS_APP_ENFORCE`, set by conformance mode so a test
-/// can run with enforcement on, as the workers read it per request.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct AppEnforcedOverride(pub(crate) bool);
 
@@ -170,56 +158,10 @@ pub(crate) fn router(state: AppState) -> Router {
     let api = api.merge(signed_in(crate::routes::account(&state), &state));
     // Before any authentication, at their full `/api/...` paths: the routes
     // that check their own credential (an upload token, a files cookie, a
-    // signed URL), as app-api mounts them ahead of `clerkMiddleware`.
+    // signed URL), as app-api mounts them ahead of the session layer.
     let public = before_authentication(crate::routes::public(&state), &state);
 
     let root = Router::new().merge(public);
-    #[cfg(feature = "conformance")]
-    let root = root
-        .route(
-            "/__conformance/side-effects",
-            get(crate::conformance::side_effects),
-        )
-        .route(
-            "/__conformance/cron/sign-lifecycle",
-            axum::routing::post(crate::conformance::sign_lifecycle_sweep),
-        )
-        .route(
-            "/__conformance/cron/calendar-replan",
-            axum::routing::post(crate::conformance::calendar_replan_sweep),
-        )
-        .route(
-            "/__conformance/cron/desk-sla-sweep",
-            axum::routing::post(crate::conformance::desk_sla_sweep),
-        )
-        .route(
-            "/__conformance/cron/desk-report-sweep",
-            axum::routing::post(crate::conformance::desk_report_sweep),
-        )
-        .route(
-            "/__conformance/cron/asset-import-sweep",
-            axum::routing::post(crate::conformance::asset_import_sweep),
-        )
-        .route(
-            "/__conformance/cron/flow-approval-due",
-            axum::routing::post(crate::conformance::flow_approval_due),
-        )
-        .route(
-            "/__conformance/cron/books-tax-reminders",
-            axum::routing::post(crate::conformance::books_tax_reminders),
-        )
-        .route(
-            "/__conformance/cron/forms-process-response",
-            axum::routing::post(crate::conformance_forms::process_response),
-        )
-        .route(
-            "/__conformance/cron/forms-reminders",
-            axum::routing::post(crate::conformance_forms::reminders),
-        )
-        .route(
-            "/__conformance/cron/forms-digest",
-            axum::routing::post(crate::conformance_forms::digest),
-        );
     // The helpdesk widget answers CORS for any origin itself (a widget is
     // embedded on customers' sites), so it goes in outside `api_cors()`.
     let widget =
@@ -299,7 +241,7 @@ impl<B> tower_http::trace::MakeSpan<B> for RequestSpan {
 
 /// connect-api's internal integration calls (`X-Internal-Secret`) go to
 /// their own router (`weldsuite-core-integrations`) ahead of the session, as
-/// the worker mounts it ahead of `clerkMiddleware`; every other request goes
+/// the worker mounts it ahead of the session layer; every other request goes
 /// on.
 async fn internal_integration_calls(
     State(internal): State<Option<Router>>,
@@ -346,7 +288,6 @@ async fn bundle_host_guard(
 /// Session token → tenant database, as `apiAuth()` does. In membership mode
 /// the request's `X-Weld-Workspace` picks the workspace in between, and a
 /// workspace the user isn't a member of is refused.
-#[cfg(not(feature = "conformance"))]
 fn authenticated(api: Router<AppState>, state: &AppState) -> Router<AppState> {
     let api = api.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.workspaces),
@@ -361,15 +302,14 @@ fn authenticated(api: Router<AppState>, state: &AppState) -> Router<AppState> {
     };
     api.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.verifier),
-        weldsuite_auth::clerk_auth,
+        weldsuite_auth::session_auth,
     ))
 }
 
 /// The session alone, for the routes that need no workspace
-/// (`clerkMiddleware()` without `workspaceDbMiddleware()`). In membership
+/// (the session without the workspace database). In membership
 /// mode a workspace the request names is used when the user is a member of
 /// it, and ignored otherwise.
-#[cfg(not(feature = "conformance"))]
 fn signed_in(api: Router<AppState>, state: &AppState) -> Router<AppState> {
     let api = match &state.workspace_header {
         Some(selector) => api.layer(axum::middleware::from_fn_with_state(
@@ -380,40 +320,13 @@ fn signed_in(api: Router<AppState>, state: &AppState) -> Router<AppState> {
     };
     api.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.verifier),
-        weldsuite_auth::clerk_auth,
+        weldsuite_auth::session_auth,
     ))
-}
-
-/// Conformance builds take the test's context from a header instead.
-#[cfg(feature = "conformance")]
-fn authenticated(api: Router<AppState>, state: &AppState) -> Router<AppState> {
-    api.layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::auth,
-    ))
-}
-
-/// Conformance builds take the test's context from a header, workspace or
-/// not.
-#[cfg(feature = "conformance")]
-fn signed_in(api: Router<AppState>, state: &AppState) -> Router<AppState> {
-    authenticated(api, state)
 }
 
 /// The public routes as they are.
-#[cfg(not(feature = "conformance"))]
 fn before_authentication(public: Router<AppState>, _state: &AppState) -> Router<AppState> {
     public
-}
-
-/// Conformance builds give the public routes what the test shares (its
-/// buckets, KV and env), without a session.
-#[cfg(feature = "conformance")]
-fn before_authentication(public: Router<AppState>, state: &AppState) -> Router<AppState> {
-    public.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public,
-    ))
 }
 
 async fn livez() -> &'static str {
@@ -640,14 +553,15 @@ mod tests {
 
     fn state() -> AppState {
         let fixture: Value = serde_json::from_str(include_str!(
-            "../../../crates/auth/tests/fixtures/clerk-tokens.json"
+            "../../../crates/auth/tests/fixtures/oidc-tokens.json"
         ))
         .expect("fixture");
-        let verifier = weldsuite_auth::ClerkVerifier::from_pem(
-            fixture["publicKeyPem"].as_str().expect("pem"),
-            None,
-        )
-        .expect("key");
+        let settings = weldsuite_auth::OidcSettings::new(
+            fixture["issuer"].as_str().expect("issuer"),
+            vec![fixture["project"].as_str().expect("project").to_owned()],
+        );
+        let verifier =
+            SessionVerifier::oidc_with_jwks(settings, &fixture["jwks"].to_string()).expect("jwks");
         AppState {
             service: "weldsuite",
             environment: "test".to_owned(),
@@ -658,7 +572,7 @@ mod tests {
                 WorkspaceConfig::default(),
             )),
             workspace_header: None,
-            verifier: Arc::new(verifier.into()),
+            verifier: Arc::new(verifier),
             permissions_app_enforce: false,
             draining: Arc::new(AtomicBool::new(false)),
             infra: crate::infra::Infra::disconnected(weldsuite_events::TaskTracker::new()),
@@ -691,21 +605,7 @@ mod tests {
             panel_sql: None,
             panel_project_state: None,
             panel_collector_state: None,
-            #[cfg(feature = "conformance")]
-            recorders: crate::conformance::Recorders::default(),
-            #[cfg(feature = "conformance")]
-            conformance_pools: Arc::default(),
         }
-    }
-
-    #[tokio::test]
-    async fn bank_links_ask_for_a_fresh_second_factor_with_clerk_sign_in_only() {
-        let mut state = state();
-        assert!(crate::routes::books::books_state(&state).second_factor_step_up);
-        // OIDC: the session layer's step-up switch decides (on with WeldID;
-        // Zitadel's access tokens carry no `auth_time` or `amr`).
-        state.public_auth = Some(Arc::new(serde_json::json!({ "provider": "oidc" })));
-        assert!(!crate::routes::books::books_state(&state).second_factor_step_up);
     }
 
     async fn call(
@@ -809,7 +709,10 @@ mod tests {
                 "{module} is offered"
             );
         }
-        assert!(body.get("auth").is_none(), "Clerk setups add nothing");
+        assert!(
+            body.get("auth").is_none(),
+            "no sign-in settings, nothing to add"
+        );
         assert!(
             body.get("realtimeUrl").is_none(),
             "no gateway without Valkey"
@@ -851,7 +754,6 @@ mod tests {
             "sso-connections",
             "billing",
             "credit-top-up",
-            "desktop-sign-in",
             // No panel bucket in the test state.
             "panel-analytics",
         ] {
@@ -960,7 +862,6 @@ mod tests {
         (state, fixture)
     }
 
-    #[cfg(not(feature = "conformance"))]
     #[tokio::test]
     async fn an_oidc_session_passes_auth_and_reaches_the_workspace_lookup() {
         let (state, fixture) = oidc_state();
@@ -987,10 +888,8 @@ mod tests {
     }
 
     /// Grants the fixture's user `ws_member` (as `org_member`), nothing else.
-    #[cfg(not(feature = "conformance"))]
     struct OneMembership(String);
 
-    #[cfg(not(feature = "conformance"))]
     impl weldsuite_db::MembershipLookup for OneMembership {
         fn member_workspace<'a>(
             &'a self,
@@ -1035,7 +934,6 @@ mod tests {
 
     /// [`oidc_state`] in membership mode: the header picks the workspace,
     /// and the fixture's user is a member of `ws_member` only.
-    #[cfg(not(feature = "conformance"))]
     fn header_mode_state() -> (AppState, Value) {
         let (mut state, fixture) = oidc_state();
         let settings = weldsuite_auth::OidcSettings {
@@ -1055,7 +953,6 @@ mod tests {
         (state, fixture)
     }
 
-    #[cfg(not(feature = "conformance"))]
     #[tokio::test]
     async fn the_workspace_list_needs_no_workspace_in_membership_mode_only() {
         let list = |token: &str| {
@@ -1081,7 +978,6 @@ mod tests {
         assert!(!body.contains("Failed to list workspaces"), "{body}");
     }
 
-    #[cfg(not(feature = "conformance"))]
     #[tokio::test]
     async fn membership_mode_takes_the_workspace_from_the_header() {
         let (state, fixture) = header_mode_state();
@@ -1124,8 +1020,8 @@ mod tests {
 
     /// `/config.json` as the native apps read it
     /// (`apps/mobile-shared/openapi/core.yaml`, `getRuntimeConfig`): with
-    /// Clerk (no `auth`), with Zitadel (claim mode, no mobile client) and with
-    /// WeldID (header mode), as `main.rs` builds the `auth` block.
+    /// Zitadel (claim mode, no mobile client) and with WeldID (header mode), as
+    /// `main.rs` builds the `auth` block.
     #[tokio::test]
     async fn config_is_what_the_native_apps_read() {
         use crate::public_auth::{OidcClients, oidc_public_auth};
@@ -1183,10 +1079,6 @@ mod tests {
         }
     }
 
-    /// Core is marked ported, so a release build serves its routes too, not
-    /// only a conformance build: the CLI's device login is one of core's
-    /// public routes, which an unmounted core would leave to the session
-    /// guard.
     #[tokio::test]
     async fn core_routes_are_served() {
         let request = Request::builder()

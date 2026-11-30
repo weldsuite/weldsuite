@@ -106,14 +106,14 @@ function AuthGuard({ children }: Readonly<{ children: React.ReactNode }>) {
 
 const workspaceApi = {
   // app-api has no single "current workspace" endpoint; returning a failure
-  // lets WorkspaceProvider fall back to the active Clerk org (the source of
+  // lets WorkspaceProvider fall back to the active organization (the source of
   // truth for which workspace is current).
   getCurrentWorkspace: () => Promise.resolve({ success: false as const }),
   getUserWorkspaces: async () => {
     try {
       const { data: workspaces } = await appApi.workspaces.list();
       // WorkspaceProvider expects WorkspaceWithMembership[]. WorkspaceSummary.id
-      // is the Clerk org id (what setActive/switchWorkspace expects).
+      // is the organization id (what setActive/switchWorkspace expects).
       const mapped = (workspaces ?? []).map((w) => ({
         id: w.id,
         clerkOrgId: w.id,
@@ -229,8 +229,8 @@ function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <ErrorBoundary>
-            {/* Which server (WeldSuite cloud, EU, self-hosted) and who signs people
-                in there: Clerk on cloud, the server's OIDC provider elsewhere. */}
+            {/* Which server (EU, self-hosted) and who signs people
+                in there: the server's OIDC provider. */}
             <ServerAuthRoot app={APP} build={BUILD} language={language} accentColor="#7C3AED" onFailed={hideAppSplash}>
               <AuthenticatedApp />
             </ServerAuthRoot>

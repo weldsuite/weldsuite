@@ -1,8 +1,8 @@
 /**
  * Shared Meeting Chat Panel — pure presentational component.
  *
- * Renders the exact same chat UI for both the platform (apps/web/platform) and the
- * meeting-portal (apps/web/meeting-portal). No Clerk, no realtime, no query hooks — all
+ * The meeting chat UI for the platform (apps/web/platform). No realtime and no
+ * query hooks — all
  * data flows in as props. Each host app wires its own data layer and renders
  * this component.
  */

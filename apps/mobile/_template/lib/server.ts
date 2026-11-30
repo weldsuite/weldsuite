@@ -1,6 +1,11 @@
 /**
  * Who this app is and what its build bakes in, for the server choice
- * (WeldSuite cloud, EU, self-hosted; weldsuite-documentation/plans/mobile-server-choice.md).
+ * (weldsuite-documentation/plans/mobile-server-choice.md, ADR MOB-006).
+ *
+ * The app runs on WeldSuite EU, at the server its build names, and signs in
+ * through that server's identity provider (WeldID). With the picker on,
+ * "Change server" offers a self-hosted server instead. WeldSuite Global is
+ * retired (ADR OPS-025).
  *
  * `<ServerRuntimeGate app={APP} build={BUILD}>` in `app/_layout.tsx` boots the
  * runtime from these; everything else reads `getMobileRuntime()` (inside a
@@ -18,14 +23,10 @@ export const APP: MobileAppIdentity = {
   // API modules the app can't work without on a server, besides core
   // (`ApiModuleId`s from `@weldsuite/app-api-client/schemas/runtime-config`, e.g. 'crm').
   requiredModules: [],
+  servers: ['eu', 'self-hosted'],
 };
 
 export const BUILD: MobileBuildEnv = {
-  appApiUrl: process.env.EXPO_PUBLIC_APP_API_URL,
-  personalApiUrl: process.env.EXPO_PUBLIC_PERSONAL_API_URL,
-  realtimeUrl: process.env.EXPO_PUBLIC_REALTIME_URL,
-  platformUrl: process.env.EXPO_PUBLIC_PLATFORM_URL,
-  clerkPublishableKey: process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY,
   euServerUrl: process.env.EXPO_PUBLIC_EU_SERVER_URL,
   serverPicker: process.env.EXPO_PUBLIC_SERVER_PICKER,
 };

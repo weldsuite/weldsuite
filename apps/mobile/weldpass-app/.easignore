@@ -33,14 +33,9 @@ apps/tools/migrate-databases
 # The scaffolder adds a line for each sibling mobile app so
 # builds don't pull in unrelated source.
 apps/mobile/weldagent-app
-apps/mobile/weldbooks-app
-apps/mobile/weldcalendar-app
 apps/mobile/weldchat-app
 apps/mobile/weldcrm-app
 apps/mobile/welddesk-app
 apps/mobile/weldflow-app
-apps/mobile/weldhr-app
-apps/mobile/weldmail-app
-apps/mobile/weldmeet-app
 apps/mobile/weldsocial-app
 apps/mobile/weldstash-app

@@ -337,19 +337,18 @@ export function usePaymentMethods(enabled = true) {
 }
 
 /**
- * Start adding a payment method. Stripe answers a SetupIntent `clientSecret` for
- * Elements; Mollie (`billingProvider() === 'mollie'`) answers the `url` of a hosted
- * checkout that creates a new mandate, which the caller redirects to.
+ * Start adding a payment method: answers the `url` of Mollie's hosted checkout
+ * that creates a new mandate, which the caller redirects to.
  *
- * Deliberately a mutation, not a query: each secret backs one confirmation
- * attempt, so it is minted when the dialog opens rather than cached.
+ * Deliberately a mutation, not a query: each checkout is minted when the
+ * person asks for it rather than cached.
  */
 export function useCreateSetupIntent() {
   const { getClient } = useAppApiClient();
   return useMutation({
     mutationFn: async () => {
       const client = await getClient();
-      const res = await client.post<{ data: { clientSecret?: string; url?: string } }>(
+      const res = await client.post<{ data: { url?: string } }>(
         '/billing/payment-methods/setup-intent',
         {},
       );

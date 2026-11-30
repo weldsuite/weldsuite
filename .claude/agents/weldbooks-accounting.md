@@ -30,7 +30,7 @@ You are the WeldBooks (Accounting) domain specialist for WeldSuite.
 ## Where the code lives
 
 - Platform UI: `apps/web/platform/app/weldbooks/*`.
-- Mobile: `apps/mobile/weldbooks-app`, standalone Expo app.
+- Mobile: the native WeldBooks apps, `apps/ios/Apps/WeldBooks` and `apps/android/apps/weldbooks`.
 - API: one crate per area under `rust/modules/`: `books` (the ledger: `journal_entries.rs`, `gl_accounts.rs`, `tax_rates.rs`, `fiscal_periods.rs`, `fx_rates.rs`, `accounting_entities/`), `books-sales` (invoices, quotes, payments, `recurring.rs`, reminders), `books-purchases` (bills, OCR, payment runs), `books-banking` (bank accounts and transactions, reconciliation rules, parsers), `books-sales-tax`, `books-reports` and `books-tax` (VAT returns, ICP, Digipoort, Brazil). Owned prefixes: the `books` entry in `rust/catalogs/api-modules.json`.
 - Shared books logic: `rust/crates/books-domain` (the posting engine, guards, currency and FX, jurisdictions, sales tax engines, VIES, invoice layouts, bank feeds). Digipoort deliveries: `rust/crates/digipoort`. The frontends still use `packages/domains/books` (`@weldsuite/books-domain`) for VAT XML, jurisdictions and invoice templates.
 - Tax utilities: `apps/web/platform/lib/tax-utils.ts`, shared tax calculation helpers.

@@ -21,7 +21,7 @@ export default function SettingsScreen() {
   const toast = useToast();
   const { user, signOut } = useAuthSession();
   const { currentWorkspace } = useWorkspace();
-  // Both rows render nothing with the picker off on Clerk; skip the empty section then.
+  // Both rows render nothing with the picker off on WeldID; skip the empty section then.
   const hostedSignIn = useHostedSignIn();
   const showServerSection = Boolean(peekMobileRuntime()?.serverPickerEnabled || hostedSignIn?.accountUrl);
   const { isPermissionGranted, requestPermissions, openNotificationSettings } = useNotifications();

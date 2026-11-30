@@ -44,7 +44,8 @@ vi.mock('@/hooks/queries/use-weldchat-queries', () => ({
   weldchatKeys: { activeCall: (id: string) => ['active-call', id] },
 }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }) }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: vi.fn() }) }));
 vi.mock('@/lib/i18n', () => ({
   getTranslations: () => ({

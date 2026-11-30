@@ -25,7 +25,8 @@ vi.mock('@/lib/api/use-app-api', () => ({
   }),
 }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ userId: 'user_me' }),
   useUser: () => ({ user: { fullName: 'Me', firstName: 'Me', imageUrl: null } }),
 }));

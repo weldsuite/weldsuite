@@ -138,7 +138,7 @@ has how EU test's project and applications are set up.
    `/config.json` (its modules, its features, the sign-in settings above) to
    `apps/web/platform/public/config.json` (git-ignored), adds `apiBaseUrl`
    `http://localhost:8080` because the dev server is on another origin, and
-   starts Vite on http://localhost:3000 with `VITE_RUNTIME_CONFIG=on`. Open
+   starts Vite on http://localhost:3000. Open
    it and sign in with your EU test account: you land in "Local workspace",
    and every API call goes to the server here. The server allows
    http://localhost:3000 (CORS, `rust/catalogs/first-party-origins.json`).
@@ -184,10 +184,12 @@ leave Authorization on "Inherit auth from parent" (inside the collection) or set
 application/json`. Answers look like `{ "data": … }`, lists add
 `pagination`, errors are `{ "error": { "code", "message" } }`.
 
-**The tokens** are Clerk-shaped session tokens (`sub` the user, `o.id` the
-organisation `org_local`, which `seed/master.sql` maps to the workspace
-`ws_local`) signed with the key in `.local/keys/`. The server only accepts that
-key (`CLERK_JWKS_FILE`), so they open nothing else.
+**The tokens** are Zitadel-shaped access tokens (`sub` the user,
+`urn:zitadel:iam:org:id` the organisation `org_local`, which `seed/master.sql`
+maps to the workspace `ws_local`) signed with the key in `.local/keys/` and
+issued by `http://oidc-issuer`, the stand-in issuer in `compose.yaml` that
+serves the key and its discovery document. The server only accepts that key,
+so they open nothing else.
 
 **With EU test sign-in on**, the server refuses these tokens (401). Either go
 back with `node eu-test-auth.mjs --off`, or call as yourself: put an EU test

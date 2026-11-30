@@ -81,12 +81,10 @@ config:
       apiUrl: ""
       # How long a join token can be used to connect (default 600).
       tokenTtlSeconds: ""
-  # Who signs people in (ADR SEC-012): oidc (Zitadel, or the customer's own
-  # provider; set oidc.issuer and oidc.audience) or clerk (the Global
-  # edition's provider, for testing against Global's tokens; its key goes in
-  # the Secret: CLERK_JWT_KEY, CLERK_JWKS_URL, ... or clerkJwks below).
+  # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
+  # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
+  # the only provider since Clerk sign-in was removed with the Global edition.
   auth:
-    provider: oidc
     oidc:
       # Compared with the token's iss exactly; discovery reads
       # <issuer>/.well-known/openid-configuration. Zitadel: https://auth.<domain>.
@@ -138,8 +136,6 @@ config:
       # memberships decide (a customer's own provider). Empty with
       # config.identity.provider weldid: header.
       workspaceSource: ""
-  # Extra origins allowed as a Clerk session token's azp (comma separated).
-  clerkAuthorizedParties: ""
   masterMaxConnections: 10
   # One connection per workspace database and up to 2,000 pools: the pair
   # that held 300 active workspaces through PgBouncer in spike S4
@@ -506,10 +502,6 @@ config:
 #   DATABASE_ENCRYPTION_KEY      v1 key for workspaces.database_url and the
 #                                credentials modules seal (optional)
 #   DATABASE_ENCRYPTION_KEY_V2   v2 key for the same (optional)
-#   CLERK_JWT_KEY                PEM public key of the Clerk instance; or
-#   CLERK_SECRET_KEY             fetch the keys from Clerk's Backend API; or
-#   CLERK_JWKS_URL               fetch them from a JWKS URL (or use clerkJwks)
-#                                (none of the CLERK_* with config.auth.provider: oidc)
 #   VALKEY_URL                   redis://… cache, realtime publish and the WebSocket gateway (optional)
 #   REALTIME_INTERNAL_SECRET     what callers of /publish/* and /internal/presence send in
 #                                x-internal-secret (optional; unset refuses them all)
@@ -807,15 +799,6 @@ migrations:
     limits:
       memory: 256Mi
 
-# Verify session tokens against a JWKS document instead of CLERK_JWT_KEY: the
-# document is mounted from a ConfigMap and read at start.
-clerkJwks:
-  enabled: false
-  # Name of an existing ConfigMap with the document under `jwks.json`.
-  existingConfigMap: ""
-  # Or the document itself, and the chart creates the ConfigMap.
-  json: ""
-
 serviceAccount:
   create: true
   name: ""
@@ -883,7 +866,7 @@ ingress:
           pathType: Prefix
   tls: []
 
-# The platform SPA in the image (/srv/spa, built with VITE_RUNTIME_CONFIG=on):
+# The platform SPA in the image (/srv/spa):
 # the server answers every path its API and probes don't with the app's files,
 # or index.html for a client route (rust/bins/weldsuite/src/spa.rs). The app
 # reads /config.json and calls the API on its own origin. Off: the API alone.
@@ -1647,7 +1630,7 @@ topologySpread:
   enabled: true
 
 # Only allow ingress to the HTTP port from the listed peers. Egress stays
-# open (databases, Clerk).
+# open (databases, the identity provider).
 networkPolicy:
   enabled: false
   # Also who may reach the storefront edge's port (storefront.enabled): the
@@ -1747,7 +1730,7 @@ cron:
       schedule: "30 2 * * *"
       activeDeadlineSeconds: 3000
     # The identity provider's changes (users, organizations, memberships)
-    # into the databases: what Clerk's webhooks do on Global. Needs
+    # into the databases. Needs
     # config.identity.
     identity-sync:
       enabled: false

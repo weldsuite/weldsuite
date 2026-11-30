@@ -144,8 +144,8 @@ export const en = {
   noWorkspace: {
     title: 'Create your workspace',
     description:
-      'To get started with WeldStash, create your workspace on our website. Once your workspace is ready, come back here to sign in.',
-    goToWebsite: 'Go to weldsuite.com',
+      'To get started with WeldStash, create your workspace on the WeldSuite web app. Once your workspace is ready, come back here to sign in.',
+    goToWebsite: 'Open WeldSuite on the web',
     checking: 'Checking...',
     created: "I've created my workspace",
     signOut: 'Sign out',

@@ -48,7 +48,8 @@ vi.mock('@/lib/router', () => ({
   usePathname: () => route.pathname,
 }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useOrganization: () => ({ organization: { id: 'org_test' } }),
   useAuth: () => ({ signOut }),
 }));

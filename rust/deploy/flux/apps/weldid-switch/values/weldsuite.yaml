@@ -5,7 +5,6 @@
 # config.auth.oidc.orgClaim in header mode.
 config:
   auth:
-    provider: oidc
     oidc:
       # WeldID's platform issuer; its access tokens name weldsuite-api.
       issuer: https://auth.${DOMAIN}

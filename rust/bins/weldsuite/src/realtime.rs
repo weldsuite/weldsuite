@@ -27,7 +27,7 @@ pub(crate) struct PublicRealtime {
 impl PublicRealtime {
     pub(crate) fn from_config(config: &Config) -> Self {
         Self {
-            enabled: !cfg!(feature = "conformance") && config.infra.valkey_url.is_some(),
+            enabled: config.infra.valkey_url.is_some(),
             url: config.realtime.public_url.as_deref().map(Arc::from),
         }
     }
@@ -65,15 +65,11 @@ impl PublicRealtime {
     }
 }
 
-/// Start the gateway when Valkey is configured (never in conformance
-/// builds, which connect to nothing).
+/// Start the gateway when Valkey is configured.
 pub(crate) async fn start(
     config: &Config,
     state: &AppState,
 ) -> Result<Option<Arc<Gateway>>, Box<dyn std::error::Error>> {
-    if cfg!(feature = "conformance") {
-        return Ok(None);
-    }
     let Some(url) = &config.infra.valkey_url else {
         tracing::warn!("VALKEY_URL is not set: the realtime gateway is off");
         return Ok(None);

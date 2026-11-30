@@ -166,7 +166,6 @@ pub const ENV_NAMES: &[&str] = &[
     "GITHUB_APP_ID",
     "GITHUB_APP_SLUG",
     "GITHUB_APP_PRIVATE_KEY",
-    "CLERK_SECRET_KEY",
     "INTERNAL_API_SECRET",
 ];
 

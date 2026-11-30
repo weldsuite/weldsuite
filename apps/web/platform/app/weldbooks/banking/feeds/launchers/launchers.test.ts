@@ -178,18 +178,13 @@ describe('Stripe Financial Connections launcher', () => {
     });
   });
 
-  it('uses the billing publishable key when no dedicated Financial Connections key is set', () => {
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', '');
-    vi.stubEnv('VITE_STRIPE_PUBLISHABLE_KEY', 'pk_test_billing');
-    expect(stripeFcPublishableKey()).toBe('pk_test_billing');
-
-    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', 'pk_test_fc');
+  it('reads the Financial Connections publishable key', () => {
+    vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', ' pk_test_fc ');
     expect(stripeFcPublishableKey()).toBe('pk_test_fc');
   });
 
   it('fails clearly when no publishable key is configured', async () => {
     vi.stubEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY', '');
-    vi.stubEnv('VITE_STRIPE_PUBLISHABLE_KEY', '');
     await expect(launchStripeFc(session({ kind: 'stripe_fc', clientSecret: 's' }), context())).rejects.toMatchObject({
       code: 'stripe_not_configured',
     });

@@ -82,6 +82,9 @@ struct EventFormView: View {
     private func prepare() async {
         loadError = nil
         if store.calendars.data == nil { await store.refreshCalendars() }
+        // A first-time user owns no calendar until the default one is made,
+        // which only the Calendars tab did: opening the form first was a dead end.
+        _ = await store.ensureDefaultIfNeeded()
         guard let calendars = store.calendars.data else {
             loadError = store.calendars.error ?? APIError(status: nil, code: nil)
             return

@@ -47,9 +47,8 @@
  *    and `OIDC_WEB_CLIENT_ID=<the app's client id>`, and serve the platform on
  *    the same origin so `/config.json` comes from it. Without the backend, put
  *    the same `auth` block in `apps/web/platform/public/config.json` (not
- *    committed) and run `VITE_RUNTIME_CONFIG=on pnpm --filter platform dev`:
- *    the shell signs in, API calls are refused. The switch is required: a
- *    build without it never reads `/config.json` (`src/boot/mode.ts`).
+ *    committed) and run `pnpm --filter platform dev`: the shell signs in,
+ *    API calls are refused.
  */
 
 import { useSyncExternalStore, type ReactNode } from 'react';
@@ -200,7 +199,6 @@ export function createOidcAuth(config: OidcSessionConfig, options?: OidcSessionO
   }
 
   return {
-    provider: 'oidc',
     Provider: OidcProvider,
     useAuth: () => useSnapshot().auth,
     useUser: () => useSnapshot().user,

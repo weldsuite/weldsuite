@@ -1,7 +1,6 @@
-//! Step-up authentication for sensitive actions
-//! (`middleware/second-factor.ts`): the caller must have verified a second
-//! factor in this session within the last `max_age_minutes`, read from
-//! Clerk's `fva` claim, or from `auth_time` and `amr` with OIDC
+//! Step-up authentication for sensitive actions: the caller must have
+//! verified a second factor in this session within the last
+//! `max_age_minutes`, read from `auth_time` and `amr`
 //! ([`crate::factor_verification_age`]).
 //!
 //! This never falls back to the first factor. No second factor verified in
@@ -13,10 +12,9 @@
 //! Two tiers ([`StepUp`]): money actions (bank accounts, payment provider
 //! connections) always want a second factor; other sensitive actions (API
 //! keys, invites, roles, SSO, deleting the workspace) take a fresh sign-in
-//! from a user who has no second factor. Outside the bank-feed link, which
-//! asks on Clerk too, step-up runs only where the install switched it on
-//! ([`StepUpEnabled`], WeldID): the guard ([`StepUpGuard`]) lets everything
-//! through elsewhere.
+//! from a user who has no second factor. Step-up runs only where the
+//! install switched it on ([`StepUpEnabled`], WeldID): the guard
+//! ([`StepUpGuard`]) lets everything through elsewhere.
 
 use std::convert::Infallible;
 
@@ -31,7 +29,7 @@ use crate::AuthContext;
 pub const MFA_REQUIRED: &str = "MFA_REQUIRED";
 pub const REVERIFICATION_REQUIRED: &str = "REVERIFICATION_REQUIRED";
 
-/// Clerk's `strict` window.
+/// The default window (10 minutes).
 pub const DEFAULT_SECOND_FACTOR_MAX_AGE_MINUTES: u32 = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,7 +85,7 @@ pub enum StepUp {
 }
 
 /// Which factor the client has the user confirm again
-/// (`details.level`, Clerk's reverification levels).
+/// (`details.level`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StepUpLevel {
     /// A sign-in: the password, an email code or a passkey.
