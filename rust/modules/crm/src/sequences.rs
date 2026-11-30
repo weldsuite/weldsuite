@@ -2,8 +2,9 @@
 //! sequences are `workflows` rows tagged `__type:sequence`, their people
 //! `sequence_enrollments`. Enrolling into a running sequence, launch, start
 //! and resume start one `crm.execute-sequence` run per enrollment
-//! ([`SequenceRuns`]); pause and unenroll only flip rows, and a parked run is
-//! woken with the resume signal.
+//! ([`SequenceRuns`]). Pausing a sequence only sets its status (the run's
+//! gate holds every run); pausing a person and unenrolling flip that row, and
+//! a parked run is woken with the resume signal.
 
 use std::sync::Arc;
 
@@ -20,14 +21,15 @@ use sea_orm::{
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::SEQUENCE_UPDATED;
-use weldsuite_crm_domain::sequence_run::{EXECUTE_SEQUENCE_JOB, SEQUENCE_RESUME_EVENT};
+use weldsuite_crm_domain::sequence_run::{
+    EXECUTE_SEQUENCE_JOB, SEQUENCE_RESUME_EVENT, contact_snapshot, primary_employments,
+    unfinished_step,
+};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_ports::{BoxFuture, DynJobs, JobRequest};
-use weldsuite_schema::tenant::{
-    companies, people, person_companies, sequence_enrollments as enrollments, workflows,
-};
+use weldsuite_schema::tenant::{people, sequence_enrollments as enrollments, workflows};
 
 use crate::orm_rows::{before, cursor_row, js_date, js_date_or_null, json};
 use crate::{Answer, Caller, CrmState, answer, js_limit, page, query_map, validate};
@@ -239,6 +241,23 @@ async fn wake_runs(state: &CrmState, caller: &Caller, execution_ids: &[String]) 
     }
 }
 
+/// The ids of the people who aren't deleted, as a subquery: enrollments of a
+/// deleted person neither run nor count.
+fn live_people() -> sea_orm::sea_query::SelectStatement {
+    use sea_orm::ExprTrait as _;
+    Query::select()
+        .column((people::Entity, people::Column::Id))
+        .from(people::Entity)
+        .and_where(Expr::col((people::Entity, people::Column::DeletedAt)).is_null())
+        .to_owned()
+}
+
+/// The enrollment's person isn't deleted.
+fn person_is_live() -> Expr {
+    use sea_orm::ExprTrait as _;
+    Expr::col((enrollments::Entity, enrollments::Column::CustomerId)).in_subquery(live_people())
+}
+
 /// `startPendingRuns(c, db, ctx)`.
 async fn start_pending(state: &CrmState, caller: &Caller, ctx: &RunContext<'_>) -> Answer<usize> {
     use enrollments::Column;
@@ -248,19 +267,16 @@ async fn start_pending(state: &CrmState, caller: &Caller, ctx: &RunContext<'_>) 
         .filter(Column::SequenceId.eq(ctx.sequence_id))
         .filter(Column::Status.eq("active"))
         .filter(Column::ExecutionId.is_null())
+        .filter(person_is_live())
         .into_tuple()
         .all(&orm(&caller.db))
         .await?;
     Ok(start_runs(state, caller, ctx, &rows).await)
 }
 
-/// `activateSequence(c, db, ctx, { resumePaused })`: (activated, resumed).
-async fn activate(
-    state: &CrmState,
-    caller: &Caller,
-    ctx: &RunContext<'_>,
-    resume_paused: bool,
-) -> Answer<(usize, usize)> {
+/// `activateSequence(c, db, ctx)`: set the sequence active, make its pending
+/// people active and start their runs. The people activated.
+async fn activate(state: &CrmState, caller: &Caller, ctx: &RunContext<'_>) -> Answer<usize> {
     use enrollments::Column;
     let db = &orm(&caller.db);
     set_sequence_status(db, ctx.sequence_id, "active", utc_now()).await?;
@@ -268,26 +284,33 @@ async fn activate(
         .col_expr(Column::Status, Expr::value("active"))
         .filter(Column::SequenceId.eq(ctx.sequence_id))
         .filter(Column::Status.eq("pending"))
+        .filter(person_is_live())
         .exec_with_returning(db)
         .await?;
-    let mut resumed = 0;
-    if resume_paused {
-        let rows = enrollments::Entity::update_many()
-            .col_expr(Column::Status, Expr::value("active"))
-            .col_expr(Column::PausedAt, Expr::value(None::<PrimitiveDateTime>))
-            .filter(Column::SequenceId.eq(ctx.sequence_id))
-            .filter(Column::Status.eq("paused"))
-            .exec_with_returning(db)
-            .await?;
-        resumed = rows.len();
-        let parked: Vec<String> = rows
-            .into_iter()
-            .filter_map(|row| row.execution_id)
-            .collect();
-        wake_runs(state, caller, &parked).await;
-    }
     start_pending(state, caller, ctx).await?;
-    Ok((activated.len(), resumed))
+    Ok(activated.len())
+}
+
+/// Why a sequence can't go live yet (`verb`: "launching", "resuming"), as
+/// the 400 to answer with: no steps, or a step that isn't set up (a send
+/// without a recipient, subject or body, a delay without a duration, a
+/// condition without a field), which would fail every person.
+fn not_ready(steps: Option<&Value>, verb: &str) -> Option<Response> {
+    let steps = match steps {
+        Some(Value::Array(steps)) if !steps.is_empty() => steps,
+        _ => {
+            return Some(
+                ApiError::bad_request(format!("Add at least one step before {verb} this sequence"))
+                    .into_response(),
+            );
+        }
+    };
+    unfinished_step(steps).map(|name| {
+        ApiError::bad_request(format!(
+            "Finish setting up the \"{name}\" step before {verb} this sequence"
+        ))
+        .into_response()
+    })
 }
 
 /// The sequence's `status` and `updatedAt`.
@@ -362,10 +385,11 @@ fn all_of(conditions: &[Condition]) -> Condition {
         .fold(Condition::all(), Condition::add)
 }
 
-/// `conditions.slice(0, -1)` whenever a cursor was sent (it drops the last
-/// condition even when the cursor row was not found).
-fn count_conds(conds: &[Condition], cursor: bool) -> &[Condition] {
-    if cursor {
+/// The conditions a page's `totalCount` counts with: all of them but the
+/// cursor's, when one was applied (a cursor that names no row adds none, and
+/// the search's condition must stay).
+fn count_conds(conds: &[Condition], cursor_applied: bool) -> &[Condition] {
+    if cursor_applied {
         &conds[..conds.len() - 1]
     } else {
         conds
@@ -373,7 +397,8 @@ fn count_conds(conds: &[Condition], cursor: bool) -> &[Condition] {
 }
 
 /// `(select count(*) from sequence_enrollments s where s.sequence_id = w.id
-/// and <status>)`: the sequence's enrollments in that status.
+/// and <status>)`: the sequence's enrollments in that status, people who
+/// were deleted left out (as the People tab leaves them out).
 fn enrollment_count(status: Expr) -> Expr {
     let mut select = Query::select();
     select
@@ -383,8 +408,24 @@ fn enrollment_count(status: Expr) -> Expr {
             Expr::col((enrollments::Entity, enrollments::Column::SequenceId)),
             (workflows::Entity, workflows::Column::Id),
         ))
-        .and_where(status);
+        .and_where(status)
+        .and_where(person_is_live());
     Expr::SubQuery(None, Box::new(SubQueryStatement::SelectStatement(select)))
+}
+
+/// `%term%` for a case-insensitive `ILIKE`, with `\`, `%` and `_` in the
+/// term matched literally rather than as wildcards.
+fn contains_pattern(term: &str) -> String {
+    let mut pattern = String::with_capacity(term.len() + 2);
+    pattern.push('%');
+    for c in term.chars() {
+        if matches!(c, '\\' | '%' | '_') {
+            pattern.push('\\');
+        }
+        pattern.push(c);
+    }
+    pattern.push('%');
+    pattern
 }
 
 /// The counts a sequence is read with, by key: `enrolled_count` (every
@@ -489,19 +530,20 @@ async fn run_list(caller: &Caller, raw: Option<&str>) -> Answer {
         Condition::all().add(sequence_tagged()),
     ];
     if let Some(search) = q.get("search").filter(|s| !s.is_empty()) {
-        let term = format!("%{search}%");
+        let term = contains_pattern(search);
         conds.push(
             Condition::any()
-                .add(Column::Name.like(term.as_str()))
-                .add(Column::Description.like(term)),
+                .add(Column::Name.ilike(term.as_str()))
+                .add(Column::Description.ilike(term)),
         );
     }
-    let cursor = q.get("cursor").filter(|c| !c.is_empty());
-    if let Some(cursor) = cursor
+    let mut cursor_applied = false;
+    if let Some(cursor) = q.get("cursor").filter(|c| !c.is_empty())
         && let Some(row) =
             cursor_row::<Entity>(&caller.db, Column::CreatedAt, Column::Id, cursor).await?
     {
         conds.push(before(Column::CreatedAt, Column::Id, &row));
+        cursor_applied = true;
     }
     let db = orm(&caller.db);
     let rows = sequences_with(enrollment_counts(&[
@@ -516,7 +558,7 @@ async fn run_list(caller: &Caller, raw: Option<&str>) -> Answer {
     .all(&db)
     .await?;
     let total = Entity::find()
-        .filter(all_of(count_conds(&conds, cursor.is_some())))
+        .filter(all_of(count_conds(&conds, cursor_applied)))
         .count(&db)
         .await?;
     let rows = rows
@@ -578,6 +620,7 @@ async fn run_detail(caller: &Caller, id: &str) -> Answer {
     ]))
     .filter(workflows::Column::Id.eq(id))
     .filter(workflows::Column::DeletedAt.is_null())
+    .filter(Condition::all().add(sequence_tagged()))
     .into_model::<DetailedSequence>()
     .one(&orm(&caller.db))
     .await?;
@@ -650,16 +693,17 @@ fn enrolled_person() -> RelationDef {
         .into()
 }
 
-/// `e.customer_snapshot->>key`, else the person's `column`.
-fn snapshot_or(key: &str, column: Option<people::Column>) -> Expr {
+/// The person's `column` as it is now, else `e.customer_snapshot->>key` (the
+/// snapshot taken at enrollment): a renamed person shows their new name.
+fn person_or_snapshot(key: &str, column: Option<people::Column>) -> Expr {
     let snapshot = sea_orm::sea_query::extension::postgres::PgExpr::cast_json_field(
         Expr::col((enrollments::Entity, enrollments::Column::CustomerSnapshot)),
         key,
     );
     match column {
         Some(column) => Expr::from(Func::coalesce([
-            snapshot,
             Expr::col((people::Entity, column)),
+            snapshot,
         ])),
         None => snapshot,
     }
@@ -700,6 +744,9 @@ fn listed_enrollment(row: &Value, step_count: usize) -> Value {
 
 async fn run_enrollments(caller: &Caller, id: &str, raw: Option<&str>) -> Answer {
     use enrollments::{Column, Entity};
+    if sequence_row(caller, id).await?.is_none() {
+        return Ok(ApiError::not_found("Sequence", Some(id)).into_response());
+    }
     let q = query_map(raw);
     let limit = js_limit(q.get("limit"), 25, 100);
     let mut conds = vec![
@@ -710,39 +757,43 @@ async fn run_enrollments(caller: &Caller, id: &str, raw: Option<&str>) -> Answer
         conds.push(Condition::all().add(Column::Status.eq(status.as_str())));
     }
     if let Some(search) = q.get("search").filter(|s| !s.is_empty()) {
-        let term = format!("%{search}%");
+        let term = contains_pattern(search);
         conds.push(
             Condition::any()
-                .add(people::Column::DisplayName.like(term.as_str()))
-                .add(people::Column::Email.like(term)),
+                .add(people::Column::DisplayName.ilike(term.as_str()))
+                .add(people::Column::Email.ilike(term)),
         );
     }
-    let cursor = q.get("cursor").filter(|c| !c.is_empty());
-    if let Some(cursor) = cursor
+    let mut cursor_applied = false;
+    if let Some(cursor) = q.get("cursor").filter(|c| !c.is_empty())
         && let Some(row) =
             cursor_row::<Entity>(&caller.db, Column::EnrolledAt, Column::Id, cursor).await?
     {
         conds.push(before(Column::EnrolledAt, Column::Id, &row));
+        cursor_applied = true;
     }
     let db = orm(&caller.db);
     let rows = Entity::find()
         .expr_as(
-            snapshot_or("email", Some(people::Column::Email)),
+            person_or_snapshot("email", Some(people::Column::Email)),
             "customer_email",
         )
         .expr_as(
-            snapshot_or("firstName", Some(people::Column::FirstName)),
+            person_or_snapshot("firstName", Some(people::Column::FirstName)),
             "customer_first_name",
         )
         .expr_as(
-            snapshot_or("lastName", Some(people::Column::LastName)),
+            person_or_snapshot("lastName", Some(people::Column::LastName)),
             "customer_last_name",
         )
         .expr_as(
-            snapshot_or("fullName", Some(people::Column::DisplayName)),
+            person_or_snapshot("fullName", Some(people::Column::DisplayName)),
             "customer_full_name",
         )
-        .expr_as(snapshot_or("companyName", None), "customer_company_name")
+        .expr_as(
+            person_or_snapshot("companyName", None),
+            "customer_company_name",
+        )
         .join(JoinType::InnerJoin, enrolled_person())
         .filter(all_of(&conds))
         .order_by_desc(Column::EnrolledAt)
@@ -753,7 +804,7 @@ async fn run_enrollments(caller: &Caller, id: &str, raw: Option<&str>) -> Answer
         .await?;
     let total = Entity::find()
         .join(JoinType::InnerJoin, enrolled_person())
-        .filter(all_of(count_conds(&conds, cursor.is_some())))
+        .filter(all_of(count_conds(&conds, cursor_applied)))
         .count(&db)
         .await?;
     let steps: Option<Option<Value>> = workflows::Entity::find()
@@ -836,32 +887,10 @@ pub(crate) async fn enroll(
     )
 }
 
-/// A person's `customerSnapshot`, `undefined` fields left out.
-fn snapshot(person: &Value, company: Option<&String>) -> Value {
-    let mut out = Map::new();
-    let mut set = |key: &str, value: Option<Value>| {
-        if let Some(value) = value {
-            out.insert(key.to_owned(), value);
-        }
-    };
-    let field = |key: &str| person.get(key).filter(|v| !v.is_null()).cloned();
-    set("email", field("email"));
-    set("firstName", field("firstName"));
-    set("lastName", field("lastName"));
-    set(
-        "fullName",
-        field("fullName").or_else(|| field("displayName")),
-    );
-    set("companyName", company.map(|c| json!(c)));
-    set(
-        "phone",
-        field("directPhone").or_else(|| field("mobilePhone")),
-    );
-    let address = person.get("primaryAddress").and_then(Value::as_object);
-    set("city", address.and_then(|a| a.get("city")).cloned());
-    set("country", address.and_then(|a| a.get("country")).cloned());
-    Value::Object(out)
-}
+/// The enrollment statuses of a person still in the sequence.
+const IN_PROGRESS: [&str; 3] = ["pending", "active", "paused"];
+/// The enrollment statuses of a person whose time in the sequence ended.
+const ENDED: [&str; 3] = ["completed", "failed", "unenrolled"];
 
 #[allow(clippy::too_many_lines)] // the enroll route's reads and insert, as TypeScript has them
 async fn run_enroll(
@@ -877,45 +906,14 @@ async fn run_enroll(
         }
     }
     let db = &orm(&caller.db);
-    let sequence = sequence_row(caller, sequence_id).await?;
+    let Some((status, steps)) = sequence_row(caller, sequence_id).await? else {
+        return Ok(ApiError::not_found("Sequence", Some(sequence_id)).into_response());
+    };
     let people = people::Entity::find()
         .filter(people::Column::Id.is_in(ids.iter().map(String::as_str)))
         .filter(people::Column::DeletedAt.is_null())
         .all(db)
         .await?;
-    let employments: Vec<(String, String)> = person_companies::Entity::find()
-        .select_only()
-        .column(person_companies::Column::PersonId)
-        .column(companies::Column::DisplayName)
-        .join(
-            JoinType::InnerJoin,
-            person_companies::Entity::belongs_to(companies::Entity)
-                .from(person_companies::Column::CompanyId)
-                .to(companies::Column::Id)
-                .into(),
-        )
-        .filter(person_companies::Column::PersonId.is_in(ids.iter().map(String::as_str)))
-        .filter(person_companies::Column::IsPrimary.eq(true))
-        .filter(person_companies::Column::EndedAt.is_null())
-        .into_tuple()
-        .all(db)
-        .await?;
-    let enrolled: Vec<String> = enrollments::Entity::find()
-        .select_only()
-        .column(enrollments::Column::CustomerId)
-        .filter(enrollments::Column::SequenceId.eq(sequence_id))
-        .filter(enrollments::Column::CustomerId.is_in(ids.iter().map(String::as_str)))
-        .into_tuple()
-        .all(db)
-        .await?;
-    let Some((status, steps)) = sequence else {
-        return Ok(ApiError::not_found("Sequence", Some(sequence_id)).into_response());
-    };
-    let active = status.as_deref() == Some("active");
-    let total_steps = match steps {
-        Some(Value::Array(steps)) => steps.len(),
-        _ => 0,
-    };
     let people = people
         .into_iter()
         .map(|person| json(serde_json::to_value(person)))
@@ -925,42 +923,90 @@ async fn run_enroll(
             .iter()
             .find(|p| p.get("id").and_then(Value::as_str) == Some(id))
     };
-    let known: Vec<&String> = ids.iter().filter(|id| person(id).is_some()).collect();
+    let known: Vec<String> = ids
+        .iter()
+        .filter(|id| person(id).is_some())
+        .cloned()
+        .collect();
     if known.is_empty() {
         return Ok(ApiError::bad_request("No matching people found to enroll")
             .with_details(json!({ "ids": ids }))
             .into_response());
     }
-    let mut companies: std::collections::HashMap<&str, &String> = std::collections::HashMap::new();
-    for (person_id, company) in &employments {
-        if !company.is_empty() {
-            companies.insert(person_id, company);
-        }
-    }
-    let to_enroll: Vec<&String> = known
-        .into_iter()
-        .filter(|id| !enrolled.contains(*id))
+    let employments = primary_employments(db, &known).await?;
+    // Each person's earlier enrollment in this sequence, if any.
+    let earlier: Vec<(String, String, String)> = enrollments::Entity::find()
+        .select_only()
+        .columns([
+            enrollments::Column::Id,
+            enrollments::Column::CustomerId,
+            enrollments::Column::Status,
+        ])
+        .filter(enrollments::Column::SequenceId.eq(sequence_id))
+        .filter(enrollments::Column::CustomerId.is_in(known.iter().map(String::as_str)))
+        .into_tuple()
+        .all(db)
+        .await?;
+    let in_progress: Vec<&String> = earlier
+        .iter()
+        .filter(|(_, _, status)| !ENDED.contains(&status.as_str()))
+        .map(|(_, customer, _)| customer)
         .collect();
+    let to_enroll: Vec<&String> = known
+        .iter()
+        .filter(|id| !in_progress.contains(id))
+        .collect();
+    let already_enrolled = known.len() - to_enroll.len();
     if to_enroll.is_empty() {
-        return Ok(Data(json!({ "enrolled": 0, "enrollmentIds": [] })).into_response());
+        return Ok(Data(json!({
+            "enrolled": 0,
+            "enrollmentIds": [],
+            "alreadyEnrolled": already_enrolled,
+        }))
+        .into_response());
     }
+    // A person whose earlier enrollment ended (completed, failed, unenrolled)
+    // starts over. The old row makes way for a new one with a new id: a run
+    // is keyed by its enrollment's id, and the job runner keeps one run per
+    // key, so the old id could not run again.
+    let ended: Vec<&str> = earlier
+        .iter()
+        .filter(|(_, _, status)| ENDED.contains(&status.as_str()))
+        .map(|(id, _, _)| id.as_str())
+        .collect();
+    if !ended.is_empty() {
+        enrollments::Entity::delete_many()
+            .filter(enrollments::Column::Id.is_in(ended))
+            .filter(enrollments::Column::Status.is_in(ENDED))
+            .exec(db)
+            .await?;
+    }
+    let active = status.as_deref() == Some("active");
+    let total_steps = match steps {
+        Some(Value::Array(steps)) => steps.len(),
+        _ => 0,
+    };
     let at = utc_now();
     let total_steps =
         i32::try_from(total_steps).map_err(|_| DbErr::Custom("integer out of range".to_owned()))?;
-    let rows = to_enroll.iter().map(|customer| enrollments::ActiveModel {
-        id: Set(generate_id("senr")),
-        sequence_id: Set(sequence_id.to_owned()),
-        customer_id: Set((*customer).clone()),
-        counterparty_id: Set(Some((*customer).clone())),
-        status: Set(if active { "active" } else { "pending" }.to_owned()),
-        total_steps: Set(Some(total_steps)),
-        enrolled_by: Set(Some(caller.user_id.clone())),
-        enrolled_at: Set(at),
-        customer_snapshot: Set(Some(snapshot(
-            person(customer).unwrap_or(&Value::Null),
-            companies.get(customer.as_str()).copied(),
-        ))),
-        ..Default::default()
+    let rows = to_enroll.iter().map(|customer| {
+        let employment = employments.get(customer.as_str());
+        enrollments::ActiveModel {
+            id: Set(generate_id("senr")),
+            sequence_id: Set(sequence_id.to_owned()),
+            customer_id: Set((*customer).clone()),
+            counterparty_id: Set(Some((*customer).clone())),
+            status: Set(if active { "active" } else { "pending" }.to_owned()),
+            total_steps: Set(Some(total_steps)),
+            enrolled_by: Set(Some(caller.user_id.clone())),
+            enrolled_at: Set(at),
+            customer_snapshot: Set(Some(contact_snapshot(
+                person(customer).unwrap_or(&Value::Null),
+                employment.map(|(company, _)| company.as_str()),
+                employment.and_then(|(_, role)| role.as_deref()),
+            ))),
+            ..Default::default()
+        }
     });
     // A person enrolled meanwhile is skipped (`on conflict do nothing`).
     let inserted: Vec<(String, String)> = enrollments::Entity::insert_many(rows)
@@ -981,7 +1027,20 @@ async fn run_enroll(
         start_runs(state, caller, &context(caller, sequence_id), &inserted).await;
     }
     let ids: Vec<&String> = inserted.iter().map(|(id, _)| id).collect();
-    Ok(Data(json!({ "enrolled": inserted.len(), "enrollmentIds": ids })).into_response())
+    if !ids.is_empty() {
+        caller.publish(
+            state,
+            SEQUENCE_UPDATED,
+            sequence_id,
+            &json!({ "id": sequence_id, "enrolled": ids.len(), "enrollmentIds": ids }),
+        );
+    }
+    Ok(Data(json!({
+        "enrolled": inserted.len(),
+        "enrollmentIds": ids,
+        "alreadyEnrolled": already_enrolled + (to_enroll.len() - inserted.len()),
+    }))
+    .into_response())
 }
 
 // ── Lifecycle ───────────────────────────────────────────────────────────────
@@ -996,6 +1055,7 @@ async fn sequence_row(
         .columns([workflows::Column::Status, workflows::Column::Steps])
         .filter(workflows::Column::Id.eq(id))
         .filter(workflows::Column::DeletedAt.is_null())
+        .filter(Condition::all().add(sequence_tagged()))
         .into_tuple()
         .one(&orm(&caller.db))
         .await
@@ -1025,15 +1085,13 @@ async fn run_launch(state: &CrmState, caller: &Caller, id: &str) -> Answer {
     let Some((_, steps)) = sequence_row(caller, id).await? else {
         return Ok(ApiError::not_found("Sequence", Some(id)).into_response());
     };
-    if !matches!(steps, Some(Value::Array(ref steps)) if !steps.is_empty()) {
-        return Ok(
-            ApiError::bad_request("Add at least one step before launching this sequence")
-                .into_response(),
-        );
+    if let Some(refusal) = not_ready(steps.as_ref(), "launching") {
+        return Ok(refusal);
     }
     let enrolled = enrollments::Entity::find()
         .filter(enrollments::Column::SequenceId.eq(id))
         .filter(enrollments::Column::Status.ne("unenrolled"))
+        .filter(person_is_live())
         .count(&orm(&caller.db))
         .await?;
     if enrolled == 0 {
@@ -1042,7 +1100,7 @@ async fn run_launch(state: &CrmState, caller: &Caller, id: &str) -> Answer {
         )
         .into_response());
     }
-    let (activated, _) = activate(state, caller, &context(caller, id), false).await?;
+    let activated = activate(state, caller, &context(caller, id)).await?;
     caller.publish(
         state,
         SEQUENCE_UPDATED,
@@ -1084,11 +1142,71 @@ pub(crate) async fn resume(
     )
 }
 
+/// Resume a paused sequence (an active one is started again: its pending
+/// people). A pause holds every run through the run's gate and leaves each
+/// person's status alone, so people paused one by one stay paused.
 async fn run_resume(state: &CrmState, caller: &Caller, id: &str) -> Answer {
-    if sequence_row(caller, id).await?.is_none() {
+    use enrollments::Column;
+    let Some((status, steps)) = sequence_row(caller, id).await? else {
         return Ok(ApiError::not_found("Sequence", Some(id)).into_response());
+    };
+    match status.as_deref() {
+        Some("paused" | "active") => {}
+        Some("draft") | None => {
+            return Ok(ApiError::conflict("Launch the sequence before resuming it").into_response());
+        }
+        Some(other) => {
+            return Ok(ApiError::conflict(format!(
+                "Only a paused sequence can be resumed (this one is {other})"
+            ))
+            .into_response());
+        }
     }
-    let (activated, resumed) = activate(state, caller, &context(caller, id), true).await?;
+    if let Some(refusal) = not_ready(steps.as_ref(), "resuming") {
+        return Ok(refusal);
+    }
+    let db = &orm(&caller.db);
+    let mut resumed = 0;
+    let mut held: Vec<String> = Vec::new();
+    if status.as_deref() == Some("paused") {
+        // Before a pause stopped marking each person `paused`, it marked them
+        // paused at the moment it set the sequence's `updatedAt`: people
+        // paused that way (and the sequence not edited since) are resumed as
+        // they were then.
+        let paused_at: Option<PrimitiveDateTime> = workflows::Entity::find()
+            .select_only()
+            .column(workflows::Column::UpdatedAt)
+            .filter(workflows::Column::Id.eq(id))
+            .into_tuple()
+            .one(db)
+            .await?;
+        if let Some(paused_at) = paused_at {
+            enrollments::Entity::update_many()
+                .col_expr(Column::Status, Expr::value("active"))
+                .col_expr(Column::PausedAt, Expr::value(None::<PrimitiveDateTime>))
+                .filter(Column::SequenceId.eq(id))
+                .filter(Column::Status.eq("paused"))
+                .filter(Column::PausedAt.eq(paused_at))
+                .exec(db)
+                .await?;
+        }
+        // The runs the pause held: woken, they re-check and go on.
+        held = enrollments::Entity::find()
+            .select_only()
+            .column(Column::ExecutionId)
+            .filter(Column::SequenceId.eq(id))
+            .filter(Column::Status.eq("active"))
+            .filter(Column::ExecutionId.is_not_null())
+            .into_tuple::<Option<String>>()
+            .all(db)
+            .await?
+            .into_iter()
+            .flatten()
+            .collect();
+        resumed = held.len();
+    }
+    let activated = activate(state, caller, &context(caller, id)).await?;
+    wake_runs(state, caller, &held).await;
     caller.publish(
         state,
         SEQUENCE_UPDATED,
@@ -1115,19 +1233,27 @@ pub(crate) async fn pause(
     )
 }
 
+/// Pause an active sequence. Its runs hold at their next step (the run's
+/// gate reads the sequence's status); each person's own status is left
+/// alone, so it keeps saying who was paused one by one.
+/// `pausedEnrollments`: the people in progress the pause holds.
 async fn run_pause(state: &CrmState, caller: &Caller, id: &str) -> Answer {
-    if sequence_row(caller, id).await?.is_none() {
+    let Some((status, _)) = sequence_row(caller, id).await? else {
         return Ok(ApiError::not_found("Sequence", Some(id)).into_response());
+    };
+    if status.as_deref() != Some("active") {
+        return Ok(ApiError::conflict(format!(
+            "Only an active sequence can be paused (this one is {})",
+            status.as_deref().unwrap_or("draft")
+        ))
+        .into_response());
     }
-    let at = utc_now();
     let db = orm(&caller.db);
-    set_sequence_status(&db, id, "paused", at).await?;
-    let paused = enrollments::Entity::update_many()
-        .col_expr(enrollments::Column::Status, Expr::value("paused"))
-        .col_expr(enrollments::Column::PausedAt, Expr::value(at))
+    set_sequence_status(&db, id, "paused", utc_now()).await?;
+    let held = enrollments::Entity::find()
         .filter(enrollments::Column::SequenceId.eq(id))
         .filter(enrollments::Column::Status.eq("active"))
-        .exec_with_returning(&db)
+        .count(&db)
         .await?;
     caller.publish(
         state,
@@ -1135,7 +1261,7 @@ async fn run_pause(state: &CrmState, caller: &Caller, id: &str) -> Answer {
         id,
         &json!({ "id": id, "status": "paused" }),
     );
-    Ok(Data(json!({ "paused": true, "pausedEnrollments": paused.len() })).into_response())
+    Ok(Data(json!({ "paused": true, "pausedEnrollments": held })).into_response())
 }
 
 // ── Enrollments ─────────────────────────────────────────────────────────────
@@ -1152,24 +1278,41 @@ pub(crate) async fn unenroll(
     )
 }
 
+/// Take a person out of a sequence. Someone already out is left as they are
+/// (204); someone who completed it can't be unenrolled (409).
 async fn run_unenroll(state: &CrmState, caller: &Caller, id: &str) -> Answer {
     let db = orm(&caller.db);
-    let existing: Option<(String, Option<String>)> = enrollments::Entity::find_by_id(id.to_owned())
-        .select_only()
-        .columns([
-            enrollments::Column::Status,
-            enrollments::Column::ExecutionId,
-        ])
-        .into_tuple()
-        .one(&db)
-        .await?;
-    let Some((status, execution_id)) = existing else {
+    let existing: Option<(String, Option<String>, String)> =
+        enrollments::Entity::find_by_id(id.to_owned())
+            .select_only()
+            .columns([
+                enrollments::Column::Status,
+                enrollments::Column::ExecutionId,
+                enrollments::Column::SequenceId,
+            ])
+            .into_tuple()
+            .one(&db)
+            .await?;
+    let Some((status, execution_id, sequence_id)) = existing else {
         return Ok(ApiError::not_found("Enrollment", Some(id)).into_response());
     };
+    match status.as_str() {
+        "unenrolled" => return Ok(StatusCode::NO_CONTENT.into_response()),
+        "completed" => {
+            return Ok(ApiError::conflict(
+                "This person completed the sequence and can't be unenrolled",
+            )
+            .into_response());
+        }
+        _ => {}
+    }
+    let mut leaving: Vec<&str> = IN_PROGRESS.to_vec();
+    leaving.push("failed");
     enrollments::Entity::update_many()
         .col_expr(enrollments::Column::Status, Expr::value("unenrolled"))
         .col_expr(enrollments::Column::UnenrolledAt, Expr::value(utc_now()))
         .filter(enrollments::Column::Id.eq(id))
+        .filter(enrollments::Column::Status.is_in(leaving))
         .exec(&db)
         .await?;
     if status == "paused"
@@ -1177,21 +1320,48 @@ async fn run_unenroll(state: &CrmState, caller: &Caller, id: &str) -> Answer {
     {
         wake_runs(state, caller, &[run]).await;
     }
+    publish_enrollment(state, caller, &sequence_id, id, "unenrolled");
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 
+/// `sequence.updated` for a change to one person's enrollment.
+fn publish_enrollment(
+    state: &CrmState,
+    caller: &Caller,
+    sequence_id: &str,
+    enrollment_id: &str,
+    status: &str,
+) {
+    caller.publish(
+        state,
+        SEQUENCE_UPDATED,
+        sequence_id,
+        &json!({
+            "id": sequence_id,
+            "enrollmentId": enrollment_id,
+            "enrollmentStatus": status,
+        }),
+    );
+}
+
 pub(crate) async fn pause_enrollment(
+    State(state): State<CrmState>,
     caller: Caller,
     Path((sequence_id, enrollment_id)): Path<(String, String)>,
 ) -> Response {
     answer(
-        run_pause_enrollment(&caller, &sequence_id, &enrollment_id).await,
+        run_pause_enrollment(&state, &caller, &sequence_id, &enrollment_id).await,
         LOG,
         "Failed to pause enrollment",
     )
 }
 
-async fn run_pause_enrollment(caller: &Caller, sequence_id: &str, id: &str) -> Answer {
+async fn run_pause_enrollment(
+    state: &CrmState,
+    caller: &Caller,
+    sequence_id: &str,
+    id: &str,
+) -> Answer {
     let db = orm(&caller.db);
     let status: Option<String> = enrollments::Entity::find_by_id(id.to_owned())
         .select_only()
@@ -1216,6 +1386,7 @@ async fn run_pause_enrollment(caller: &Caller, sequence_id: &str, id: &str) -> A
         .filter(enrollments::Column::Status.eq("active"))
         .exec(&db)
         .await?;
+    publish_enrollment(state, caller, sequence_id, id, "paused");
     Ok(Data(json!({ "paused": true })).into_response())
 }
 
@@ -1287,6 +1458,7 @@ async fn run_resume_enrollment(
         )
         .await;
     }
+    publish_enrollment(state, caller, sequence_id, id, "active");
     Ok(Data(json!({ "resumed": true })).into_response())
 }
 
@@ -1328,6 +1500,7 @@ async fn run_customer_sequences(caller: &Caller, customer_id: &str, raw: Option<
         )
         .filter(enrollments::Column::CustomerId.eq(customer_id))
         .filter(workflows::Column::DeletedAt.is_null())
+        .filter(Condition::all().add(sequence_tagged()))
         .order_by_desc(enrollments::Column::EnrolledAt)
         .limit(limit)
         .into_model::<CustomerSequence>()
@@ -1352,4 +1525,44 @@ async fn run_customer_sequences(caller: &Caller, customer_id: &str, raw: Option<
         .collect();
     let total = i64::try_from(rows.len()).unwrap_or(i64::MAX);
     Ok(page(rows, total, false, None))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn searches_match_wildcard_characters_literally() {
+        assert_eq!(contains_pattern("anna"), "%anna%");
+        assert_eq!(contains_pattern("50%_off"), r"%50\%\_off%");
+        assert_eq!(contains_pattern(r"a\b"), r"%a\\b%");
+    }
+
+    #[test]
+    fn the_total_leaves_out_only_an_applied_cursor() {
+        let conds = vec![
+            Condition::all().add(workflows::Column::DeletedAt.is_null()),
+            Condition::all().add(workflows::Column::Name.ilike("%x%")),
+        ];
+        assert_eq!(count_conds(&conds, false).len(), 2);
+        assert_eq!(count_conds(&conds, true).len(), 1);
+    }
+
+    #[test]
+    fn a_sequence_without_finished_steps_is_not_ready() {
+        let refusal = |steps: Value| not_ready(Some(&steps), "launching").map(|r| r.status());
+        assert_eq!(
+            not_ready(None, "launching").map(|r| r.status()),
+            Some(StatusCode::BAD_REQUEST)
+        );
+        assert_eq!(refusal(json!([])), Some(StatusCode::BAD_REQUEST));
+        assert_eq!(
+            refusal(json!([{ "type": "send_email", "name": "Intro", "config": {} }])),
+            Some(StatusCode::BAD_REQUEST)
+        );
+        assert_eq!(
+            refusal(json!([{ "type": "delay", "config": { "days": 1 } }])),
+            None
+        );
+    }
 }

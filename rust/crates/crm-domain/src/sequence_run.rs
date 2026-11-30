@@ -21,8 +21,8 @@ use std::time::Duration;
 
 use sea_orm::sea_query::{Expr, Func, Query};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter,
-    QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, PaginatorTrait,
+    QueryFilter, QuerySelect,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -43,9 +43,9 @@ use weldsuite_ports::{
 };
 use weldsuite_schema::tenant::enums::MailAccountStatus;
 use weldsuite_schema::tenant::{
-    mail_accounts, sequence_enrollments as enrollments, workflow_error_logs,
-    workflow_execution_steps as steps, workflow_executions as executions, workflow_variables,
-    workflows,
+    companies, mail_accounts, notifications, people, person_companies,
+    sequence_enrollments as enrollments, workflow_error_logs, workflow_execution_steps as steps,
+    workflow_executions as executions, workflow_variables, workflows,
 };
 
 use crate::db_message;
@@ -110,7 +110,19 @@ pub enum RunGate {
     Stop { reason: String },
 }
 
-/// `readRunGate(db, params)`.
+/// Why a run stops because its sequence was deleted.
+pub const STOP_SEQUENCE_DELETED: &str = "Sequence not found";
+/// Why a run stops because the enrolled person was deleted.
+pub const STOP_PERSON_DELETED: &str = "Person deleted";
+
+/// Whether a run stopped for `reason` also ends its enrollment: the sequence
+/// or the person is gone, so the enrollment can never run again.
+pub fn stop_ends_enrollment(reason: &str) -> bool {
+    reason == STOP_SEQUENCE_DELETED || reason == STOP_PERSON_DELETED
+}
+
+/// `readRunGate(db, params)`. A sequence that is paused holds every run; an
+/// enrollment that is paused holds its own. A deleted person stops the run.
 pub async fn read_run_gate(
     db: &PgPool,
     sequence_id: &str,
@@ -126,18 +138,28 @@ pub async fn read_run_gate(
         .one(&conn)
         .await?;
     let Some(sequence) = sequence else {
-        return Ok(stop("Sequence not found"));
+        return Ok(stop(STOP_SEQUENCE_DELETED));
     };
-    let enrollment: Option<String> = enrollments::Entity::find()
+    let enrollment: Option<(String, String)> = enrollments::Entity::find()
         .select_only()
-        .column(enrollments::Column::Status)
+        .columns([enrollments::Column::Status, enrollments::Column::CustomerId])
         .filter(enrollments::Column::Id.eq(enrollment_id))
         .into_tuple()
         .one(&conn)
         .await?;
-    let Some(enrollment) = enrollment else {
+    let Some((enrollment, person_id)) = enrollment else {
         return Ok(stop("Enrollment not found"));
     };
+    if matches!(enrollment.as_str(), "active" | "paused") {
+        let person = people::Entity::find()
+            .filter(people::Column::Id.eq(&person_id))
+            .filter(people::Column::DeletedAt.is_null())
+            .count(&conn)
+            .await?;
+        if person == 0 {
+            return Ok(stop(STOP_PERSON_DELETED));
+        }
+    }
     let sequence = sequence.unwrap_or_default();
     Ok(match (enrollment.as_str(), sequence.as_str()) {
         ("paused", _) => RunGate::Paused,
@@ -152,6 +174,210 @@ fn stop(reason: &str) -> RunGate {
     RunGate::Stop {
         reason: reason.to_owned(),
     }
+}
+
+/// Close an enrollment whose sequence or person is gone: `unenrolled`, so it
+/// no longer counts as in progress anywhere.
+async fn end_enrollment(db: &PgPool, enrollment_id: &str) -> Result<(), DbErr> {
+    enrollments::Entity::update_many()
+        .col_expr(enrollments::Column::Status, Expr::value("unenrolled"))
+        .col_expr(enrollments::Column::UnenrolledAt, Expr::value(utc_now()))
+        .filter(enrollments::Column::Id.eq(enrollment_id))
+        .filter(enrollments::Column::Status.is_in(["pending", "active", "paused"]))
+        .exec(&orm(db))
+        .await?;
+    Ok(())
+}
+
+// ── Contact ─────────────────────────────────────────────────────────────────
+
+/// A person's `customerSnapshot` / `{{contact.*}}` fields, `null`s left out:
+/// `person` as the people row serializes, with their primary company's name
+/// and their role there.
+pub fn contact_snapshot(person: &Value, company: Option<&str>, role: Option<&str>) -> Value {
+    let mut out = Map::new();
+    let mut set = |key: &str, value: Option<Value>| {
+        if let Some(value) = value {
+            out.insert(key.to_owned(), value);
+        }
+    };
+    let field = |key: &str| {
+        person
+            .get(key)
+            .filter(|v| !v.is_null() && v.as_str() != Some(""))
+            .cloned()
+    };
+    let text = |value: Option<&str>| {
+        value
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(|v| json!(v))
+    };
+    set("email", field("email"));
+    set("firstName", field("firstName"));
+    set("lastName", field("lastName"));
+    set(
+        "fullName",
+        field("fullName").or_else(|| field("displayName")),
+    );
+    set("companyName", text(company));
+    set("jobTitle", field("title").or_else(|| text(role)));
+    set(
+        "phone",
+        field("directPhone").or_else(|| field("mobilePhone")),
+    );
+    let address = person.get("primaryAddress").and_then(Value::as_object);
+    set("city", address.and_then(|a| a.get("city")).cloned());
+    set("country", address.and_then(|a| a.get("country")).cloned());
+    Value::Object(out)
+}
+
+/// The primary companies (name, role) of `person_ids`, by person id: the
+/// current primary employment of each.
+pub async fn primary_employments(
+    db: &sea_orm::DatabaseConnection,
+    person_ids: &[String],
+) -> Result<std::collections::HashMap<String, (String, Option<String>)>, DbErr> {
+    let rows: Vec<(String, String, Option<String>)> = person_companies::Entity::find()
+        .select_only()
+        .column(person_companies::Column::PersonId)
+        .column(companies::Column::DisplayName)
+        .column(person_companies::Column::Role)
+        .join(
+            sea_orm::JoinType::InnerJoin,
+            person_companies::Entity::belongs_to(companies::Entity)
+                .from(person_companies::Column::CompanyId)
+                .to(companies::Column::Id)
+                .into(),
+        )
+        .filter(person_companies::Column::PersonId.is_in(person_ids.iter().map(String::as_str)))
+        .filter(person_companies::Column::IsPrimary.eq(true))
+        .filter(person_companies::Column::EndedAt.is_null())
+        .into_tuple()
+        .all(db)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(person, company, role)| (person, (company, role)))
+        .collect())
+}
+
+/// The person's contact fields as they are now, or `None` when the person
+/// is gone (deleted or never there).
+pub async fn read_contact(db: &PgPool, person_id: &str) -> Result<Option<Value>, DbErr> {
+    let conn = orm(db);
+    let person = people::Entity::find_by_id(person_id.to_owned())
+        .filter(people::Column::DeletedAt.is_null())
+        .one(&conn)
+        .await?;
+    let Some(person) = person else {
+        return Ok(None);
+    };
+    let person = serde_json::to_value(person).map_err(|e| DbErr::Custom(e.to_string()))?;
+    let employments = primary_employments(&conn, &[person_id.to_owned()]).await?;
+    let employment = employments.get(person_id);
+    Ok(Some(contact_snapshot(
+        &person,
+        employment.map(|(company, _)| company.as_str()),
+        employment.and_then(|(_, role)| role.as_deref()),
+    )))
+}
+
+// ── Run notifications ───────────────────────────────────────────────────────
+
+/// The title and body of a run's notification.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunNotice {
+    pub title: String,
+    pub body: String,
+}
+
+fn truncated(text: &str, max: usize) -> String {
+    if text.chars().count() > max {
+        format!("{}…", text.chars().take(max - 1).collect::<String>())
+    } else {
+        text.to_owned()
+    }
+}
+
+/// What a person's run says when it ends: failed with `error_message`, or
+/// completed when there is none.
+pub fn run_notice(
+    sequence_name: &str,
+    contact: &Map<String, Value>,
+    error_message: Option<&str>,
+) -> RunNotice {
+    let name = truncated(
+        Some(sequence_name.trim())
+            .filter(|n| !n.is_empty())
+            .unwrap_or("Sequence"),
+        150,
+    );
+    let who = ["fullName", "email"]
+        .iter()
+        .filter_map(|key| contact.get(*key).and_then(Value::as_str))
+        .map(str::trim)
+        .find(|value| !value.is_empty())
+        .unwrap_or("A person")
+        .to_owned();
+    match error_message {
+        Some(error) => RunNotice {
+            title: format!("Sequence failed: {name}"),
+            body: truncated(&format!("{who}: {error}"), 500),
+        },
+        None => RunNotice {
+            title: format!("Sequence completed: {name}"),
+            body: format!("{who} finished the sequence."),
+        },
+    }
+}
+
+// ── Launch checks ───────────────────────────────────────────────────────────
+
+/// A step's settings: `config`, else `inputs` (as the run reads them).
+fn step_settings(step: &Value) -> Option<&Map<String, Value>> {
+    [step.get("config"), step.get("inputs")]
+        .into_iter()
+        .find(|value| truthy(*value))
+        .flatten()
+        .and_then(Value::as_object)
+}
+
+/// Whether a step has what it needs to run: a send step its recipient,
+/// subject and body, a delay a duration, a condition the field it checks.
+/// Other step types are not checked.
+pub fn step_is_set_up(step: &Value) -> bool {
+    let empty = Map::new();
+    let settings = step_settings(step).unwrap_or(&empty);
+    let filled = |key: &str| match settings.get(key) {
+        Some(Value::String(text)) => !text.trim().is_empty(),
+        Some(Value::Array(items)) => !items.is_empty(),
+        other => truthy(other),
+    };
+    match step.get("type").and_then(Value::as_str) {
+        Some("send_email") => {
+            filled("to") && filled("subject") && (filled("body") || filled("html"))
+        }
+        Some("delay") => ["days", "hours", "minutes", "seconds", "duration", "ms"]
+            .iter()
+            .any(|key| to_number(settings.get(*key)) > 0.0),
+        Some("condition") => filled("field"),
+        _ => true,
+    }
+}
+
+/// The name of the first step that isn't set up ([`step_is_set_up`]), to
+/// refuse a launch with, or `None` when every step is ready.
+pub fn unfinished_step(steps: &[Value]) -> Option<String> {
+    steps.iter().find(|step| !step_is_set_up(step)).map(|step| {
+        step.get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .or_else(|| step.get("type").and_then(Value::as_str))
+            .unwrap_or("Untitled")
+            .to_owned()
+    })
 }
 
 // ── Sending limits ──────────────────────────────────────────────────────────
@@ -444,6 +670,22 @@ fn apply_operator(
     }))
 }
 
+/// The path a condition's field refers to: the field itself when it is a
+/// path (`contact.email`), or the one placeholder it consists of
+/// (`{{contact.email}}`, as the editor's picker inserts it). `None` for a
+/// literal or a text mixing placeholders.
+fn field_reference(field: &str) -> Option<&str> {
+    let field = field.trim();
+    let path = match template_matches(field).as_slice() {
+        [(0, end, path)] if *end == field.len() => path.trim(),
+        _ => field,
+    };
+    ["steps.", "trigger.", "variables.", "contact."]
+        .iter()
+        .any(|prefix| path.starts_with(prefix))
+        .then_some(path)
+}
+
 /// `evaluateCondition(condition, previousResults, triggerData, variables, contactData)`.
 pub fn evaluate_condition(condition: &Value, sources: &Sources<'_>) -> Result<bool, String> {
     let field = condition.get("field");
@@ -453,14 +695,9 @@ pub fn evaluate_condition(condition: &Value, sources: &Sources<'_>) -> Result<bo
         return Ok(false);
     }
     let field_text = text_of(field);
-    let field_value = if field_text.starts_with("steps.")
-        || field_text.starts_with("trigger.")
-        || field_text.starts_with("variables.")
-        || field_text.starts_with("contact.")
-    {
-        lookup(&field_text, sources)
-    } else {
-        field.cloned()
+    let field_value = match field_reference(&field_text) {
+        Some(path) => lookup(path, sources),
+        None => field.cloned(),
     };
     let operator = operator.and_then(Value::as_str).unwrap_or_default();
     apply_operator(operator, field_value.as_ref(), condition.get("value")).unwrap_or_else(|| {
@@ -571,29 +808,35 @@ fn handle_delay(inputs: &Map<String, Value>) -> Value {
     json!({ "delayed": true, "duration": description, "durationMs": ms, "__delayMs": ms })
 }
 
-/// `handleCondition(inputs, ctx)`.
-fn handle_condition(inputs: &Map<String, Value>, sources: &Sources<'_>) -> Result<Value, String> {
+/// `handleCondition(inputs, ctx)`. `raw` is the step's settings before
+/// `{{…}}` are resolved, `inputs` after: the field is read from `raw`, so a
+/// field the editor's picker filled in (`{{contact.email}}`) is looked up
+/// instead of being replaced by its value first.
+fn handle_condition(
+    raw: &Map<String, Value>,
+    inputs: &Map<String, Value>,
+    sources: &Sources<'_>,
+) -> Result<Value, String> {
     let operator = if truthy(inputs.get("operator")) {
         text_of(inputs.get("operator"))
     } else {
         "eq".to_owned()
     };
-    let field_value = match inputs
+    let field_value = match raw
         .get("field")
         .and_then(Value::as_str)
+        .map(str::trim)
         .filter(|f| !f.is_empty())
     {
         None => None,
-        Some(field)
-            if field.starts_with("steps.")
-                || field.starts_with("trigger.")
-                || field.starts_with("variables.") =>
-        {
-            lookup(field, sources)
-        }
-        // No loop runs in a sequence.
-        Some(field) if field.starts_with("loop.") => None,
-        Some(field) => inputs.get(field).cloned(),
+        Some(field) => match field_reference(field) {
+            Some(path) => lookup(path, sources),
+            // A text mixing placeholders: compare what it resolves to.
+            None if field.contains("{{") => inputs.get("field").cloned(),
+            // No loop runs in a sequence.
+            None if field.starts_with("loop.") => None,
+            None => inputs.get(field).cloned(),
+        },
     };
     let passed =
         apply_operator(&operator, field_value.as_ref(), inputs.get("value")).unwrap_or(Ok(true))?;
@@ -794,11 +1037,13 @@ impl ExecuteSequenceJob {
     }
 
     /// `executeAction(type, inputs, ctx)` for the types a sequence has.
+    /// `raw` is the step's settings before `{{…}}` are resolved.
     async fn execute_action(
         &self,
         db: &PgPool,
         run: &Run<'_>,
         kind: &str,
+        raw: &Map<String, Value>,
         inputs: Map<String, Value>,
         previous: &Map<String, Value>,
     ) -> Result<Value, ActionError> {
@@ -809,7 +1054,7 @@ impl ExecuteSequenceJob {
                     .await
             }
             "delay" => Ok(handle_delay(&inputs)),
-            "condition" => Ok(handle_condition(&inputs, &sources)?),
+            "condition" => Ok(handle_condition(raw, &inputs, &sources)?),
             "log" => Ok(handle_log(&inputs)),
             known if EXECUTOR_TYPES.contains(&known) => Err(ActionError::Failed(format!(
                 "Step type \"{known}\" is not available on this server"
@@ -817,6 +1062,69 @@ impl ExecuteSequenceJob {
             other => {
                 tracing::warn!("Unknown action type: {other}, executing as passthrough");
                 Ok(json!({ "executed": true, "type": other, "inputs": inputs }))
+            }
+        }
+    }
+}
+
+// ── The step walk ───────────────────────────────────────────────────────────
+
+/// The order a run takes its steps in. The editor keeps every step in one
+/// list; a step under a condition's "If true" / "If false" names that branch
+/// in `parentBranchId` (`<conditionId>_if` / `<conditionId>_if_not`, as
+/// WeldConnect's engine reads them). The walk takes the main line (steps
+/// with no branch) in list order and, after a condition completes, the
+/// steps of the branch it chose, nested conditions included, before going
+/// on with the main line. A sequence without conditions is walked in list
+/// order, as before branches were honoured.
+struct StepWalk<'s> {
+    steps: &'s [Value],
+    branches: std::collections::HashMap<String, Vec<usize>>,
+    queue: std::collections::VecDeque<usize>,
+}
+
+impl<'s> StepWalk<'s> {
+    fn new(steps: &'s [Value]) -> Self {
+        let mut branches: std::collections::HashMap<String, Vec<usize>> =
+            std::collections::HashMap::new();
+        let mut queue = std::collections::VecDeque::new();
+        for (index, step) in steps.iter().enumerate() {
+            match step.get("parentBranchId") {
+                Some(parent) if truthy(Some(parent)) => branches
+                    .entry(text_of(Some(parent)))
+                    .or_default()
+                    .push(index),
+                _ => queue.push_back(index),
+            }
+        }
+        Self {
+            steps,
+            branches,
+            queue,
+        }
+    }
+
+    /// The next step to take.
+    fn next(&mut self) -> Option<usize> {
+        self.queue.pop_front()
+    }
+
+    /// Step `index` completed with `result`: a condition goes on into the
+    /// branch its outcome chose.
+    fn completed(&mut self, index: usize, result: &Value) {
+        let step = &self.steps[index];
+        if step.get("type").and_then(Value::as_str) != Some("condition") {
+            return;
+        }
+        let id = text_of(step.get("id"));
+        let branch = match result.get("passed") {
+            Some(Value::Bool(true)) => format!("{id}_if"),
+            Some(Value::Bool(false)) => format!("{id}_if_not"),
+            _ => return,
+        };
+        if let Some(children) = self.branches.get(&branch) {
+            for &child in children.iter().rev() {
+                self.queue.push_front(child);
             }
         }
     }
@@ -1025,7 +1333,8 @@ impl ExecuteSequenceJob {
 
     /// Step 2: `loadSequenceDefinition`.
     async fn load(&self, params: &ExecuteSequenceParams) -> Result<Loaded, JobError> {
-        let db = orm(&self.db(&params.workspace_id).await.map_err(failed)?);
+        let pool = self.db(&params.workspace_id).await.map_err(failed)?;
+        let db = orm(&pool);
         let workflow = workflows::Entity::find_by_id(params.sequence_id.clone())
             .filter(workflows::Column::DeletedAt.is_null())
             .one(&db)
@@ -1089,15 +1398,22 @@ impl ExecuteSequenceJob {
             Some(Value::Array(steps)) => steps.clone(),
             _ => Vec::new(),
         };
+        // The person as they are now: an edit since enrolling (a new email
+        // address, a corrected name) reaches the emails. The snapshot taken
+        // at enrollment is the fallback.
+        let current = read_contact(&pool, &params.customer_id)
+            .await
+            .map_err(db_failed)?;
+        let contact = match current.or(snapshot) {
+            Some(Value::Object(fields)) => fields,
+            _ => Map::new(),
+        };
         Ok(Loaded::Ready {
             name: text_of(workflow.get("name")),
             version: workflow.get("version").and_then(Value::as_i64).unwrap_or(1),
             steps,
             variables,
-            contact: match snapshot {
-                Some(Value::Object(fields)) => fields,
-                _ => Map::new(),
-            },
+            contact,
         })
     }
 
@@ -1308,7 +1624,9 @@ impl ExecuteSequenceJob {
             wf_step.get("id").cloned().unwrap_or(Value::Null),
         );
         let kind = step_text(wf_step, "type").unwrap_or_default();
-        let result = self.execute_action(db, run, kind, inputs, previous).await?;
+        let result = self
+            .execute_action(db, run, kind, &fields, inputs, previous)
+            .await?;
         let delay_ms = result.get("__delayMs").and_then(Value::as_f64);
         let conn = orm(db);
         steps::Entity::update_many()
@@ -1525,6 +1843,147 @@ impl ExecuteSequenceJob {
                     .await
                     .map_err(db_failed)?;
             }
+            if stop_ends_enrollment(reason) {
+                let pool = self.db(&run.params.workspace_id).await.map_err(failed)?;
+                end_enrollment(&pool, &run.params.enrollment_id)
+                    .await
+                    .map_err(db_failed)?;
+            }
+            Ok(())
+        })
+        .await
+    }
+
+    /// A run that stops before it starts because its sequence or person is
+    /// gone ends its enrollment (`end-enrollment`).
+    async fn end_enrollment_step(
+        &self,
+        ctx: &dyn JobContext,
+        params: &ExecuteSequenceParams,
+    ) -> Result<(), JobError> {
+        step(ctx, "end-enrollment", StepRetry::default(), || async {
+            let db = self.db(&params.workspace_id).await.map_err(failed)?;
+            end_enrollment(&db, &params.enrollment_id)
+                .await
+                .map_err(db_failed)
+        })
+        .await
+    }
+
+    /// `notifyRunFinished`: the sequence's owner (else whoever started the
+    /// run) gets an in-app notification when a run fails (`notifyOnError`,
+    /// on unless turned off) or completes (`notifyOnComplete`, off unless
+    /// turned on), as the sequence's Settings tab says. Best effort.
+    async fn notify_run_finished(
+        &self,
+        run: &Run<'_>,
+        name: &str,
+        error_message: Option<&str>,
+    ) -> Result<(), JobError> {
+        let params = run.params;
+        let db = orm(&self.db(&params.workspace_id).await.map_err(failed)?);
+        let owner: Option<(Option<String>, Option<Value>)> = workflows::Entity::find()
+            .select_only()
+            .columns([workflows::Column::CreatedBy, workflows::Column::Settings])
+            .filter(workflows::Column::Id.eq(&params.sequence_id))
+            .into_tuple()
+            .one(&db)
+            .await
+            .map_err(db_failed)?;
+        let (created_by, settings) = owner.unwrap_or((None, None));
+        let settings = settings.unwrap_or(Value::Null);
+        let succeeded = error_message.is_none();
+        let wants = if succeeded {
+            settings["notifyOnComplete"] == json!(true)
+        } else {
+            settings["notifyOnError"] != json!(false)
+        };
+        if !wants {
+            return Ok(());
+        }
+        let recipient = created_by
+            .as_deref()
+            .map(str::trim)
+            .filter(|owner| !owner.is_empty())
+            .map(str::to_owned)
+            .or_else(|| {
+                let trigger = params.user_id.trim();
+                (!trigger.is_empty() && trigger != "system").then(|| trigger.to_owned())
+            });
+        let Some(user_id) = recipient else {
+            return Ok(());
+        };
+        let notice = run_notice(name, &run.contact, error_message);
+        let id = generate_id("notif");
+        let at = OffsetDateTime::now_utc();
+        let action_url = format!("/weldcrm/sequences/{}/people", params.sequence_id);
+        let (notification_type, severity) = if succeeded {
+            ("workflow_completed", "success")
+        } else {
+            ("workflow_failed", "error")
+        };
+        notifications::Entity::insert(notifications::ActiveModel {
+            id: Set(id.clone()),
+            user_id: Set(user_id.clone()),
+            title: Set(notice.title.clone()),
+            body: Set(Some(notice.body.clone())),
+            category: Set("system".to_owned()),
+            notification_type: Set(notification_type.to_owned()),
+            entity_type: Set(Some("workflow_execution".to_owned())),
+            entity_id: Set(Some(run.execution_id.clone())),
+            action_url: Set(Some(action_url.clone())),
+            actor_type: Set(Some("system".to_owned())),
+            icon: Set(Some("workflow".to_owned())),
+            severity: Set(severity.to_owned()),
+            is_read: Set(false),
+            delivered_in_app: Set(true),
+            delivered_email: Set(false),
+            delivered_push: Set(false),
+            created_at: Set(weldsuite_db::utc_timestamp(at).assume_utc()),
+            ..Default::default()
+        })
+        .exec_without_returning(&db)
+        .await
+        .map_err(db_failed)?;
+        if let Some(realtime) = &self.realtime {
+            let message = RealtimeMessage::personal(
+                &params.workspace_id,
+                &format!("notification.{user_id}"),
+                "created",
+                json!({
+                    "id": id, "title": notice.title, "body": notice.body, "category": "system",
+                    "notificationType": notification_type, "actionUrl": action_url,
+                    "entityType": "workflow_execution", "entityId": run.execution_id,
+                    "createdAt": iso_timestamp(at), "isRead": false, "severity": severity,
+                    "actorType": "system", "actorId": null,
+                }),
+                &user_id,
+            );
+            if let Err(error) = realtime.publish_boxed(&message).await {
+                tracing::warn!(%error, "[execute-sequence] notification publish failed");
+            }
+        }
+        Ok(())
+    }
+
+    /// [`Self::notify_run_finished`] as a durable step that never fails the run.
+    async fn notify_step(
+        &self,
+        ctx: &dyn JobContext,
+        run: &Run<'_>,
+        label: &str,
+        error_message: Option<&str>,
+    ) -> Result<(), JobError> {
+        let name = run
+            .trigger
+            .get("workflowName")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        step(ctx, label, StepRetry::default(), || async {
+            if let Err(error) = self.notify_run_finished(run, &name, error_message).await {
+                tracing::error!(%error, "[execute-sequence] run notification failed");
+            }
             Ok(())
         })
         .await
@@ -1656,6 +2115,9 @@ impl ExecuteSequenceJob {
     ) -> Result<(), JobError> {
         if let RunGate::Stop { reason } = self.check_gate(ctx, params, "start").await? {
             tracing::info!(reason, "[execute-sequence] skipped");
+            if stop_ends_enrollment(&reason) {
+                self.end_enrollment_step(ctx, params).await?;
+            }
             return Ok(());
         }
         // Step 1 (`check-limits`, the `workflow_runs` meter) is not ported.
@@ -1701,14 +2163,17 @@ impl ExecuteSequenceJob {
         let started_ms = now_ms();
         let mut results = Map::new();
 
-        for index in 0..run.steps.len() {
-            if index > 0
+        let mut walk = StepWalk::new(&run.steps);
+        let mut taken = 0_usize;
+        while let Some(index) = walk.next() {
+            if taken > 0
                 && let RunGate::Stop { reason } = self
                     .check_gate(ctx, params, &format!("step-{index}"))
                     .await?
             {
                 return self.stop_run(ctx, &run, &reason, None).await;
             }
+            taken += 1;
             let Some(outcome) = self.run_with_send_waits(ctx, &run, &results, index).await? else {
                 return Ok(());
             };
@@ -1727,6 +2192,12 @@ impl ExecuteSequenceJob {
                         Ok(())
                     })
                     .await?;
+                    let message = format!(
+                        "Step \"{}\" failed: {error}",
+                        text_of(run.steps[index].get("name"))
+                    );
+                    self.notify_step(ctx, &run, "notify-failed", Some(&message))
+                        .await?;
                     return Ok(());
                 }
                 StepOutcome::Skipped { step_id } => {
@@ -1742,6 +2213,7 @@ impl ExecuteSequenceJob {
                     result,
                     delay_ms,
                 } => {
+                    walk.completed(index, &result);
                     results.insert(step_id, result);
                     delay_ms.filter(|ms| *ms > 0.0).unwrap_or(0.0)
                 }
@@ -1774,7 +2246,7 @@ impl ExecuteSequenceJob {
             }),
         )
         .await;
-        Ok(())
+        self.notify_step(ctx, &run, "notify-completed", None).await
     }
 }
 
@@ -1994,6 +2466,294 @@ mod tests {
             json!("2 second(s)")
         );
         assert_eq!(handle_delay(&Map::new())["duration"], json!("1 second"));
+    }
+
+    /// The steps a walk takes when every condition comes out as `passed`.
+    fn walk_with(steps: &[Value], passed: &[(&str, bool)]) -> Vec<String> {
+        let mut walk = StepWalk::new(steps);
+        let mut taken = Vec::new();
+        while let Some(index) = walk.next() {
+            let id = text_of(steps[index].get("id"));
+            let result = passed
+                .iter()
+                .find(|(step, _)| *step == id)
+                .map_or_else(|| json!({ "sent": true }), |(_, p)| json!({ "passed": p }));
+            walk.completed(index, &result);
+            taken.push(id);
+        }
+        taken
+    }
+
+    fn step_def(id: &str, kind: &str, branch: Option<&str>) -> Value {
+        json!({ "id": id, "type": kind, "name": id, "parentBranchId": branch })
+    }
+
+    #[test]
+    fn a_sequence_without_conditions_runs_in_list_order() {
+        let steps = [
+            step_def("a", "send_email", None),
+            step_def("b", "delay", None),
+            step_def("c", "send_email", None),
+        ];
+        assert_eq!(walk_with(&steps, &[]), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn a_condition_runs_only_the_branch_it_chose_then_the_main_line() {
+        let steps = [
+            step_def("cond", "condition", None),
+            step_def("yes", "send_email", Some("cond_if")),
+            step_def("no", "send_email", Some("cond_if_not")),
+            step_def("after", "send_email", None),
+        ];
+        assert_eq!(
+            walk_with(&steps, &[("cond", true)]),
+            ["cond", "yes", "after"]
+        );
+        assert_eq!(
+            walk_with(&steps, &[("cond", false)]),
+            ["cond", "no", "after"]
+        );
+    }
+
+    #[test]
+    fn nested_conditions_and_multi_step_branches_keep_their_order() {
+        let steps = [
+            step_def("c1", "condition", None),
+            step_def("y1", "send_email", Some("c1_if")),
+            step_def("c2", "condition", Some("c1_if")),
+            step_def("y2", "send_email", Some("c2_if")),
+            step_def("n2", "send_email", Some("c2_if_not")),
+            step_def("y3", "delay", Some("c1_if")),
+            step_def("n1", "send_email", Some("c1_if_not")),
+            step_def("end", "send_email", None),
+        ];
+        assert_eq!(
+            walk_with(&steps, &[("c1", true), ("c2", false)]),
+            ["c1", "y1", "c2", "n2", "y3", "end"]
+        );
+        assert_eq!(walk_with(&steps, &[("c1", false)]), ["c1", "n1", "end"]);
+    }
+
+    #[test]
+    fn a_condition_without_an_outcome_runs_neither_branch() {
+        let steps = [
+            step_def("cond", "condition", None),
+            step_def("yes", "send_email", Some("cond_if")),
+            step_def("after", "send_email", None),
+        ];
+        let mut walk = StepWalk::new(&steps);
+        assert_eq!(walk.next(), Some(0));
+        walk.completed(0, &json!({ "skipped": true }));
+        assert_eq!(walk.next(), Some(2));
+        assert_eq!(walk.next(), None);
+    }
+
+    #[test]
+    fn conditions_read_contact_fields_however_the_field_is_written() {
+        let (previous, trigger, variables, _) = sources_fixture();
+        let contact = map(&[
+            ("email", json!("anna@example.test")),
+            ("firstName", json!("Anna")),
+            ("lastName", json!("Berg")),
+        ]);
+        let sources = Sources {
+            previous_results: &previous,
+            trigger: &trigger,
+            variables: &variables,
+            contact: &contact,
+        };
+        let passed = |field: &str, value: &str| {
+            let raw = map(&[
+                ("field", json!(field)),
+                ("operator", json!("eq")),
+                ("value", json!(value)),
+            ]);
+            let inputs = resolve_inputs(&raw, &sources);
+            handle_condition(&raw, &inputs, &sources).expect("evaluates")["passed"].clone()
+        };
+        // As the editor's picker writes it.
+        assert_eq!(
+            passed("{{contact.email}}", "anna@example.test"),
+            json!(true)
+        );
+        assert_eq!(
+            passed("{{ contact.email }}", "other@example.test"),
+            json!(false)
+        );
+        // A bare path.
+        assert_eq!(passed("contact.firstName", "Anna"), json!(true));
+        // A text mixing placeholders compares what it resolves to.
+        assert_eq!(
+            passed("{{contact.firstName}} {{contact.lastName}}", "Anna Berg"),
+            json!(true)
+        );
+        assert_eq!(passed("{{variables.greeting}}", "Hi"), json!(true));
+        // A field that is another input's name reads that input, as before.
+        let raw = map(&[
+            ("field", json!("tier")),
+            ("tier", json!("gold")),
+            ("value", json!("gold")),
+        ]);
+        let inputs = resolve_inputs(&raw, &sources);
+        assert_eq!(
+            handle_condition(&raw, &inputs, &sources).expect("evaluates")["passed"],
+            json!(true)
+        );
+        assert!(
+            evaluate_condition(
+                &json!({ "field": "{{contact.firstName}}", "operator": "eq", "value": "Anna" }),
+                &sources
+            )
+            .expect("evaluates")
+        );
+    }
+
+    #[test]
+    fn a_step_is_set_up_when_it_has_what_it_needs_to_run() {
+        let email =
+            |config: Value| json!({ "type": "send_email", "name": "Intro", "config": config });
+        assert!(step_is_set_up(&email(
+            json!({ "to": "{{contact.email}}", "subject": "Hi", "body": "<p>Hi</p>" })
+        )));
+        assert!(!step_is_set_up(&email(json!({}))));
+        assert!(!step_is_set_up(&email(
+            json!({ "to": "  ", "subject": "Hi", "body": "x" })
+        )));
+        assert!(!step_is_set_up(&email(
+            json!({ "to": "a@b.c", "subject": "Hi" })
+        )));
+        assert!(step_is_set_up(&json!({
+            "type": "send_email", "inputs": { "to": ["a@b.c"], "subject": "Hi", "html": "x" }
+        })));
+        assert!(step_is_set_up(
+            &json!({ "type": "delay", "config": { "minutes": 2 } })
+        ));
+        assert!(step_is_set_up(
+            &json!({ "type": "delay", "config": { "hours": "1" } })
+        ));
+        assert!(!step_is_set_up(
+            &json!({ "type": "delay", "config": { "seconds": 0 } })
+        ));
+        assert!(!step_is_set_up(
+            &json!({ "type": "delay", "config": { "minutes": -5 } })
+        ));
+        assert!(step_is_set_up(
+            &json!({ "type": "condition", "config": { "field": "{{contact.email}}" } })
+        ));
+        assert!(!step_is_set_up(
+            &json!({ "type": "condition", "config": { "operator": "eq" } })
+        ));
+        assert!(step_is_set_up(&json!({ "type": "log" })));
+
+        assert_eq!(unfinished_step(&[]), None);
+        assert_eq!(
+            unfinished_step(&[
+                json!({ "type": "delay", "name": "Wait", "config": { "days": 1 } }),
+                email(json!({ "to": "{{contact.email}}" })),
+            ]),
+            Some("Intro".to_owned())
+        );
+        assert_eq!(
+            unfinished_step(&[json!({ "type": "delay", "config": {} })]),
+            Some("delay".to_owned())
+        );
+    }
+
+    #[test]
+    fn the_contact_has_the_job_title_and_company() {
+        let person = json!({
+            "email": "anna@example.test", "firstName": "Anna", "lastName": "Berg",
+            "fullName": null, "displayName": "Anna Berg", "title": "Head of Sales",
+            "directPhone": null, "mobilePhone": "+31 6 1", "primaryAddress": { "city": "Utrecht" },
+        });
+        assert_eq!(
+            contact_snapshot(&person, Some("Acme"), Some("Buyer")),
+            json!({
+                "email": "anna@example.test", "firstName": "Anna", "lastName": "Berg",
+                "fullName": "Anna Berg", "companyName": "Acme", "jobTitle": "Head of Sales",
+                "phone": "+31 6 1", "city": "Utrecht",
+            })
+        );
+        // No title of their own: their role at their primary company.
+        let untitled = json!({ "displayName": "Bo", "title": "" });
+        assert_eq!(
+            contact_snapshot(&untitled, Some(" "), Some("Buyer")),
+            json!({ "fullName": "Bo", "jobTitle": "Buyer" })
+        );
+    }
+
+    #[test]
+    fn run_notices_name_the_sequence_and_the_person() {
+        let contact = map(&[("fullName", json!("Anna Berg")), ("email", json!("a@b.c"))]);
+        assert_eq!(
+            run_notice("Onboarding", &contact, Some("Step \"Intro\" failed: boom")),
+            RunNotice {
+                title: "Sequence failed: Onboarding".to_owned(),
+                body: "Anna Berg: Step \"Intro\" failed: boom".to_owned(),
+            }
+        );
+        let done = run_notice("  ", &map(&[("email", json!("a@b.c"))]), None);
+        assert_eq!(done.title, "Sequence completed: Sequence");
+        assert_eq!(done.body, "a@b.c finished the sequence.");
+        assert_eq!(
+            run_notice("S", &Map::new(), None).body,
+            "A person finished the sequence."
+        );
+        let long = "x".repeat(600);
+        assert_eq!(
+            run_notice("S", &contact, Some(&long)).body.chars().count(),
+            500
+        );
+    }
+
+    /// A run stops when its person was deleted, and that (or a deleted
+    /// sequence) ends the enrollment. Needs `WELDSUITE_TEST_TENANT_URL`;
+    /// returns early without it.
+    #[tokio::test]
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "test fixtures are written in SQL"
+    )]
+    async fn a_deleted_person_stops_the_run() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+            return;
+        };
+        let db = PgPool::connect(&url).await.expect("tenant database");
+        let clean = "delete from sequence_enrollments where id in ('senr_gate1', 'senr_gate2');
+             delete from people where id in ('person_gate1', 'person_gate2');
+             delete from workflows where id = 'wf_gate';";
+        sqlx::raw_sql(clean).execute(&db).await.expect("clean");
+        sqlx::raw_sql(
+            "insert into workflows (id, name, status, tags) values ('wf_gate', 'Gate', 'active', '[\"__type:sequence\"]');
+             insert into people (id, display_name) values ('person_gate1', 'Here'), ('person_gate2', 'Gone');
+             update people set deleted_at = now() where id = 'person_gate2';
+             insert into sequence_enrollments (id, sequence_id, customer_id, status, enrolled_at)
+                 values ('senr_gate1', 'wf_gate', 'person_gate1', 'active', now()),
+                        ('senr_gate2', 'wf_gate', 'person_gate2', 'active', now());",
+        )
+        .execute(&db)
+        .await
+        .expect("seed");
+        let here = read_run_gate(&db, "wf_gate", "senr_gate1").await;
+        let gone = read_run_gate(&db, "wf_gate", "senr_gate2").await;
+        end_enrollment(&db, "senr_gate2").await.expect("ends");
+        let status: (String,) =
+            sqlx::query_as("select status from sequence_enrollments where id = 'senr_gate2'")
+                .fetch_one(&db)
+                .await
+                .expect("status");
+        let contact = read_contact(&db, "person_gate1").await.expect("reads");
+        let no_contact = read_contact(&db, "person_gate2").await.expect("reads");
+        sqlx::raw_sql(clean).execute(&db).await.expect("clean");
+        assert_eq!(here.expect("gate"), RunGate::Run);
+        assert_eq!(gone.expect("gate"), stop(STOP_PERSON_DELETED));
+        assert!(stop_ends_enrollment(STOP_PERSON_DELETED));
+        assert!(stop_ends_enrollment(STOP_SEQUENCE_DELETED));
+        assert!(!stop_ends_enrollment("Enrollment status is unenrolled"));
+        assert_eq!(status.0, "unenrolled");
+        assert_eq!(contact, Some(json!({ "fullName": "Here" })));
+        assert_eq!(no_contact, None);
     }
 
     #[test]
