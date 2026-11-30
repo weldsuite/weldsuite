@@ -56,23 +56,25 @@ struct EventView: View {
                     .disabled(deleting)
                     .accessibilityLabel(CalendarStrings.eventDelete)
                     .accessibilityIdentifier("event-delete")
+                    // On the button rather than the screen, so the popover
+                    // iOS shows it in points at the trash can.
+                    .confirmationDialog(CalendarStrings.eventDeleteTitle, isPresented: $confirmDelete, titleVisibility: .visible) {
+                        if !event.guests.isEmpty {
+                            Button(CalendarStrings.eventDeleteAndNotify, role: .destructive) { delete(notify: true) }
+                                .accessibilityIdentifier("event-delete-notify")
+                            Button(CalendarStrings.eventDeleteQuietly, role: .destructive) { delete(notify: false) }
+                                .accessibilityIdentifier("event-delete-confirm")
+                        } else {
+                            Button(CalendarStrings.eventDelete, role: .destructive) { delete(notify: false) }
+                                .accessibilityIdentifier("event-delete-confirm")
+                        }
+                    } message: {
+                        Text(event.guests.isEmpty
+                            ? CalendarStrings.eventDeleteMessage(title: event.title)
+                            : CalendarStrings.eventDeleteAttendeesMessage)
+                    }
                 }
             }
-        }
-        .confirmationDialog(CalendarStrings.eventDeleteTitle, isPresented: $confirmDelete, titleVisibility: .visible) {
-            if event?.guests.isEmpty == false {
-                Button(CalendarStrings.eventDeleteAndNotify, role: .destructive) { delete(notify: true) }
-                    .accessibilityIdentifier("event-delete-notify")
-                Button(CalendarStrings.eventDeleteQuietly, role: .destructive) { delete(notify: false) }
-                    .accessibilityIdentifier("event-delete-confirm")
-            } else {
-                Button(CalendarStrings.eventDelete, role: .destructive) { delete(notify: false) }
-                    .accessibilityIdentifier("event-delete-confirm")
-            }
-        } message: {
-            Text(event?.guests.isEmpty == false
-                ? CalendarStrings.eventDeleteAttendeesMessage
-                : CalendarStrings.eventDeleteMessage(title: event?.title ?? ""))
         }
         .task(id: "\(eventID)-\(store.changes)") { await load() }
         .realtimeRefresh(env, topics: calendarTopics) {

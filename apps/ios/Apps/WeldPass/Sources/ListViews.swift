@@ -266,7 +266,10 @@ struct VaultView: View {
                     store: store,
                     vaultID: vaultID,
                     emptyTitle: PassStrings.vaultsNoItems,
-                    emptyDescription: PassStrings.vaultsNoItemsDescription,
+                    // A personal vault isn't shared: its note says "Only you can see this vault".
+                    emptyDescription: vault?.kind == .personal
+                        ? PassStrings.vaultsNoItemsPersonalDescription
+                        : PassStrings.vaultsNoItemsDescription,
                     note: note(vault),
                     onAdd: canAdd ? onAdd : nil
                 )

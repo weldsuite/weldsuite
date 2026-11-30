@@ -97,6 +97,7 @@
     },
     "noItems": "This vault is empty",
     "noItemsDescription": "Items added here are shared with everyone in the vault.",
+    "noItemsPersonalDescription": "Items added here are only visible to you.",
     "readOnly": "You can view this vault, not change it.",
     "notMember": "As a workspace admin you can manage who has access to this vault, but you can’t see the passwords in it. Add yourself as a member to open them.",
     "notMemberTitle": "You’re not a member of this vault"
@@ -127,6 +128,7 @@
     "copiedSecret": "{field} copied. It’s cleared from the clipboard in 30 seconds.",
     "deleteTitle": "Delete “{title}”?",
     "deleteMessage": "This removes the item for everyone who can see it in this vault. This cannot be undone.",
+    "deletePersonalMessage": "This removes the item from your personal vault. This cannot be undone.",
     "deleted": "Item deleted",
     "notFound": "This item no longer exists",
     "totpExpired": "Code expired.",

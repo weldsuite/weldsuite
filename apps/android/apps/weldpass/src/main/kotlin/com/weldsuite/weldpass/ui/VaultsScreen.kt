@@ -192,7 +192,14 @@ fun VaultScreen(
             repository = repository,
             vaultId = vaultId,
             emptyTitle = stringResource(R.string.weldpass_vaults_no_items),
-            emptyDescription = stringResource(R.string.weldpass_vaults_no_items_description),
+            // A personal vault isn't shared: its note says "Only you can see this vault".
+            emptyDescription = stringResource(
+                if (vault?.kind == Vault.Kind.PERSONAL) {
+                    R.string.weldpass_vaults_no_items_personal_description
+                } else {
+                    R.string.weldpass_vaults_no_items_description
+                },
+            ),
             onOpen = onOpen,
             onAdd = if (canAdd) ({ onAdd(vaultId) }) else null,
             modifier = Modifier.padding(padding),

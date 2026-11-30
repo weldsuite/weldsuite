@@ -170,6 +170,10 @@ private struct ShiftHero: View {
                                     overview.clockedIn ? HRStrings.homeClockOut : HRStrings.homeClockIn,
                                     systemImage: overview.clockedIn ? "rectangle.portrait.and.arrow.right" : "arrow.right.to.line"
                                 )
+                                // A list row draws a Label's icon in the tint,
+                                // the button's own colour, so it vanished; both
+                                // parts take the button's text colour instead.
+                                .foregroundStyle(Tokens.Palette.primaryForeground)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -194,6 +198,9 @@ private struct ShiftHero: View {
             }
         }
         .padding(.vertical, Tokens.Spacing.s)
+        // The row's separator starts at the hero's edge, as the other rows'
+        // do; it followed the button's text and began halfway across.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .sheet(isPresented: $switching) {
             NavigationStack {
                 List {

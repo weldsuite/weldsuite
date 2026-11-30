@@ -30,23 +30,30 @@ struct SettingsView: View {
                     Label(MailStrings.settingsSubscriptions, systemImage: "envelope.badge.shield.half.filled")
                 }
                 .accessibilityIdentifier("settings-subscriptions")
-                VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-                    HStack {
-                        Label(MailStrings.settingsOutbox, systemImage: "arrow.triangle.2.circlepath")
-                        Spacer()
-                        if store.pending > 0 {
-                            Button(MailStrings.settingsSendNow) {
-                                Task { await store.flush() }
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityIdentifier("settings-sync-now")
+                HStack(alignment: .firstTextBaseline) {
+                    // The status and the explanation in the label's title, so
+                    // they line up under "Offline outbox", as the rows above
+                    // do, rather than under the icon.
+                    Label {
+                        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+                            Text(MailStrings.settingsOutbox)
+                            Text(store.pending == 0 ? MailStrings.settingsOutboxEmpty : MailStrings.settingsOutboxWaiting(store.pending))
+                                .font(.inter(.footnote))
+                            Text(MailStrings.settingsOutboxDescription)
+                                .font(.inter(.footnote))
+                                .foregroundStyle(.secondary)
                         }
+                    } icon: {
+                        Image(systemName: "arrow.triangle.2.circlepath")
                     }
-                    Text(store.pending == 0 ? MailStrings.settingsOutboxEmpty : MailStrings.settingsOutboxWaiting(store.pending))
-                        .font(.inter(.footnote))
-                    Text(MailStrings.settingsOutboxDescription)
-                        .font(.inter(.footnote))
-                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if store.pending > 0 {
+                        Button(MailStrings.settingsSendNow) {
+                            Task { await store.flush() }
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("settings-sync-now")
+                    }
                 }
                 .accessibilityIdentifier("settings-outbox")
             }

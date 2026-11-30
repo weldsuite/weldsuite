@@ -97,6 +97,7 @@
     <string name="weldpass_item_copy_username">Gebruikersnaam kopiëren</string>
     <string name="weldpass_item_cvc">Beveiligingscode</string>
     <string name="weldpass_item_delete_message">Het item verdwijnt voor iedereen die het in deze kluis kan zien. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="weldpass_item_delete_personal_message">Het item verdwijnt uit je persoonlijke kluis. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="weldpass_item_delete_title">“%1$s” verwijderen?</string>
     <string name="weldpass_item_deleted">Item verwijderd</string>
     <string name="weldpass_item_expiry">Vervaldatum</string>
@@ -220,6 +221,7 @@
     </plurals>
     <string name="weldpass_vaults_no_items">Deze kluis is leeg</string>
     <string name="weldpass_vaults_no_items_description">Wat je hier toevoegt, wordt gedeeld met iedereen in de kluis.</string>
+    <string name="weldpass_vaults_no_items_personal_description">Wat je hier toevoegt, zie alleen jij.</string>
     <string name="weldpass_vaults_not_member">Als werkruimtebeheerder kun je beheren wie toegang heeft tot deze kluis, maar je ziet de wachtwoorden erin niet. Voeg jezelf toe als lid om ze te openen.</string>
     <string name="weldpass_vaults_not_member_title">Je bent geen lid van deze kluis</string>
     <string name="weldpass_vaults_personal">Persoonlijk</string>

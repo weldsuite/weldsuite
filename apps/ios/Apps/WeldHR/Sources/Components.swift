@@ -316,13 +316,15 @@ struct PeriodNav: View {
                 .accessibilityLabel(HRStrings.calendarPrevious)
                 .accessibilityIdentifier("period-previous")
             Spacer()
-            Button { onLabel?() } label: {
-                VStack(spacing: 0) {
-                    Text(label).font(.inter(.headline)).foregroundStyle(.primary)
-                    if let sublabel { Text(sublabel).font(.inter(.caption)).foregroundStyle(.secondary) }
+            // Plain text when there is nothing to tap: a disabled button
+            // greyed it out, so the year read as unavailable.
+            Group {
+                if let onLabel {
+                    Button(action: onLabel) { labels }
+                } else {
+                    labels
                 }
             }
-            .disabled(onLabel == nil)
             .accessibilityIdentifier("period-label")
             Spacer()
             Button { onNext?() } label: { Image(systemName: "chevron.right") }
@@ -333,6 +335,13 @@ struct PeriodNav: View {
         .buttonStyle(.borderless)
         .padding(.horizontal, Tokens.Spacing.l)
         .padding(.vertical, Tokens.Spacing.s)
+    }
+
+    private var labels: some View {
+        VStack(spacing: 0) {
+            Text(label).font(.inter(.headline)).foregroundStyle(.primary)
+            if let sublabel { Text(sublabel).font(.inter(.caption)).foregroundStyle(.secondary) }
+        }
     }
 }
 
@@ -414,6 +423,9 @@ struct HREmpty<Actions: View>: View {
         } actions: {
             actions()
         }
+        // In a list, no line under it: the row's separator followed the
+        // centred description and started halfway across.
+        .listRowSeparator(.hidden)
     }
 }
 

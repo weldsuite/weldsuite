@@ -363,26 +363,26 @@ struct ConversationView: View {
                     if let typingName {
                         TypingBubble(name: typingName).id("typing")
                     }
+                    // The end of the thread. Scrolling to the last row lands
+                    // short in a lazy stack, whose new rows aren't measured yet.
+                    Color.clear.frame(height: 1).id(Self.bottomID)
                 }
                 .padding(.vertical, Tokens.Spacing.s)
             }
+            .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("thread")
-            .onAppear { scrollToEnd(messages, proxy, animated: false) }
-            .onChange(of: messages.count) { _, _ in scrollToEnd(messages, proxy, animated: true) }
+            .onChange(of: messages.last?.id) { _, _ in scrollToEnd(proxy) }
             .onChange(of: typingName) { _, name in
-                if name != nil { withAnimation { proxy.scrollTo("typing", anchor: .bottom) } }
+                if name != nil { scrollToEnd(proxy) }
             }
         }
     }
 
-    private func scrollToEnd(_ messages: [DeskMessage], _ proxy: ScrollViewProxy, animated: Bool) {
-        guard let last = messages.last?.id else { return }
-        if animated {
-            withAnimation { proxy.scrollTo(last, anchor: .bottom) }
-        } else {
-            proxy.scrollTo(last, anchor: .bottom)
-        }
+    private static let bottomID = "thread-bottom"
+
+    private func scrollToEnd(_ proxy: ScrollViewProxy) {
+        withAnimation { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
     }
 }
 
@@ -455,6 +455,8 @@ private struct StateButton: View {
         }
         .font(.inter(.subheadline, weight: .medium))
         .controlSize(.small)
+        // A long title squeezed "Reopen" down to "…"; the title truncates instead.
+        .fixedSize()
         .disabled(model.managing)
         .accessibilityIdentifier("conversation-toggle-state")
     }

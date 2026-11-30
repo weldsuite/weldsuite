@@ -62,7 +62,7 @@ struct MessageRow: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     if !compact { header }
-                    MessageExtras(message: message, names: names, selfID: selfID, actions: actions, showEdited: compact)
+                    MessageExtras(message: message, names: names, selfID: selfID, actions: actions, showEdited: compact, selectable: !interactive)
                     if message.threadReplyCount > 0 {
                         ThreadSummary(message: message) { actions.openThread(message) }
                     }
@@ -145,13 +145,15 @@ private struct MessageExtras: View {
     let selfID: String
     let actions: MessageRowActions
     let showEdited: Bool
+    /// Selectable text only where holding the row doesn't open its actions.
+    let selectable: Bool
 
     var body: some View {
         let inline = Set(MentionText.fileTokenIDs(message.content))
         let gallery = message.attachments.filter { !inline.contains($0.id) }
         VStack(alignment: .leading, spacing: 2) {
             if !message.content.isEmpty {
-                MessageBody(message: message, names: names) { attachment in
+                MessageBody(message: message, names: names, selectable: selectable) { attachment in
                     AnyView(AttachmentView(attachment: attachment, openImage: actions.openImage))
                 }
             }

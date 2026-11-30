@@ -201,7 +201,9 @@ struct MonthGrid: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            // Top, so a day with the event dot (which fills the height)
+            // keeps its number level with the days without one.
+            .frame(height: 48, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
