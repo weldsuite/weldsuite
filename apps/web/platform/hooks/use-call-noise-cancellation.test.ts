@@ -73,8 +73,10 @@ describe('useCallNoiseCancellation', () => {
     expect(readNoiseCancellationPreference()).toBe(false);
   });
 
-  it('follows a change made in another tab', () => {
-    const { result } = renderHook(() => useCallNoiseCancellation({ current: null }));
+  it('follows a change made in another tab, in the menu and in the running suppressor', () => {
+    const suppressor = fakeSuppressor();
+    const { result } = renderHook(() => useCallNoiseCancellation({ current: suppressor }));
+    suppressor.setBypass.mockClear();
 
     act(() => {
       localStorage.setItem(PREFERENCE_KEY, 'off');
@@ -82,6 +84,7 @@ describe('useCallNoiseCancellation', () => {
     });
 
     expect(result.current.noiseCancellation).toBe(false);
+    expect(suppressor.setBypass).toHaveBeenCalledWith(true);
   });
 
   it('keeps the choice for the page when storage is unavailable', () => {
