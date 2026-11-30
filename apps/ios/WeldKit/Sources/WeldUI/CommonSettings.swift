@@ -132,6 +132,14 @@ public struct CommonSettingsSections: View {
             LabeledContent(CoreStrings.settingsServer, value: env.serverName)
             Button(CoreStrings.settingsSignOut, role: .destructive) { confirmSignOut = true }
                 .accessibilityIdentifier("sign-out")
+                // On the button rather than the section, so the popover iOS
+                // shows it in points at Sign out.
+                .confirmationDialog(CoreStrings.settingsSignOutTitle(app: appName), isPresented: $confirmSignOut, titleVisibility: .visible) {
+                    Button(CoreStrings.settingsSignOut, role: .destructive) { Task { await env.signOut() } }
+                        .accessibilityIdentifier("confirm-sign-out")
+                } message: {
+                    Text(CoreStrings.settingsSignOutMessage(app: appName))
+                }
             // In-app account deletion (App Store guideline 5.1.1(v)): finished on
             // the sign-in provider's account page.
             Button(CoreStrings.settingsDeleteAccount, role: .destructive) { confirmDelete = true }
@@ -140,12 +148,6 @@ public struct CommonSettingsSections: View {
             Text(CoreStrings.settingsAccount)
         } footer: {
             Text(CoreStrings.settingsVersion(version: env.app.version))
-        }
-        .confirmationDialog(CoreStrings.settingsSignOutTitle(app: appName), isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button(CoreStrings.settingsSignOut, role: .destructive) { Task { await env.signOut() } }
-                .accessibilityIdentifier("confirm-sign-out")
-        } message: {
-            Text(CoreStrings.settingsSignOutMessage(app: appName))
         }
         .alert(CoreStrings.settingsDeleteAccountTitle, isPresented: $confirmDelete) {
             if let page = env.accountURL {
