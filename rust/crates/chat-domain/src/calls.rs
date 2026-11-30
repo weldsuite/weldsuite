@@ -207,28 +207,98 @@ pub fn active_participant_count(participants: &[Value]) -> usize {
         .count()
 }
 
+/// The entry field that lists the connections a join replaced.
+const REPLACED_SESSIONS_KEY: &str = "replacedSessionIds";
+
+/// How many of a user's earlier connections their entry remembers.
+const REPLACED_SESSIONS_KEPT: usize = 5;
+
+/// The connections a participant entry replaced, newest first.
+fn replaced_sessions(participant: &Value) -> impl Iterator<Item = &str> {
+    participant
+        .get(REPLACED_SESSIONS_KEY)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+}
+
 /// `upsertParticipant(participants, participant)`: the list with the user's
 /// entries replaced by `participant` (last), and the provider ids of their
-/// previous live entries, to evict.
-pub fn upsert_participant(participants: &[Value], participant: Value) -> (Vec<Value>, Vec<String>) {
+/// previous live entries, to evict. The new entry remembers the connections
+/// it replaced, so their late leave can be told apart from the user's own
+/// (see [`is_replaced_session`]).
+pub fn upsert_participant(
+    participants: &[Value],
+    mut participant: Value,
+) -> (Vec<Value>, Vec<String>) {
     let user = text(&participant, "userId").map(str::to_owned);
     let session = text(&participant, "cfSessionId").map(str::to_owned);
     let mut stale = Vec::new();
+    let mut replaced: Vec<String> = Vec::new();
     let mut next = Vec::new();
     for p in dedupe_participants(participants) {
         if text(&p, "userId").map(str::to_owned) == user {
             if let Some(old) = text(&p, "cfSessionId").filter(|old| !old.is_empty())
-                && !has_left(&p)
                 && Some(old) != session.as_deref()
             {
-                stale.push(old.to_owned());
+                if !has_left(&p) {
+                    stale.push(old.to_owned());
+                }
+                replaced.push(old.to_owned());
             }
+            replaced.extend(replaced_sessions(&p).map(str::to_owned));
             continue;
         }
         next.push(p);
     }
+    let mut kept: Vec<String> = Vec::new();
+    for id in replaced {
+        if Some(id.as_str()) != session.as_deref() && !kept.contains(&id) {
+            kept.push(id);
+        }
+    }
+    kept.truncate(REPLACED_SESSIONS_KEPT);
+    if !kept.is_empty()
+        && let Some(entry) = participant.as_object_mut()
+    {
+        entry.insert(REPLACED_SESSIONS_KEY.into(), json!(kept));
+    }
     next.push(participant);
     (next, stale)
+}
+
+/// Whether `session` is a connection of `user_id`'s that a later join of
+/// theirs replaced (they moved the call to another device, or got back in
+/// after a dropped connection). The server removes that connection itself,
+/// and the leave its client then sends must not take the user out of the
+/// call they are still in.
+pub fn is_replaced_session(participants: &[Value], user_id: &str, session: &str) -> bool {
+    dedupe_participants(participants)
+        .iter()
+        .filter(|p| text(p, "userId") == Some(user_id))
+        .any(|p| {
+            text(p, "cfSessionId") != Some(session) && replaced_sessions(p).any(|id| id == session)
+        })
+}
+
+/// Whether one person hanging up ends the call for everyone: a 1:1 (DM)
+/// call that was answered and is still going, as on the phone. Group and
+/// channel calls carry on with whoever is left.
+pub fn hang_up_ends_call(call: &Value, is_dm: bool) -> bool {
+    is_dm && was_answered(call) && matches!(text(call, "status"), Some("ringing" | "active"))
+}
+
+/// Whether the channel is a 1:1 DM (`chat_channels.type = 'dm'`).
+pub async fn is_dm_channel(db: &PgPool, channel_id: &str) -> Result<bool, DbErr> {
+    let kind: Option<String> = chat_channels::Entity::find()
+        .select_only()
+        .column(chat_channels::Column::Type)
+        .filter(chat_channels::Column::Id.eq(channel_id))
+        .into_tuple()
+        .one(&orm(db))
+        .await?;
+    Ok(kind.as_deref() == Some("dm"))
 }
 
 /// A new participant entry (`ChatCallParticipant`), media flags off.
@@ -506,6 +576,9 @@ pub async fn map_room_to_call(
 // Ending a call
 // ============================================================================
 
+/// The statuses of a call that is still going.
+const LIVE_CALL_STATUSES: [&str; 2] = ["ringing", "active"];
+
 /// `teardownRtkMeeting(env, cfAppId, logCtx)`: disconnect everyone, then end
 /// the room and drop its mapping. A DM's own room stays open for the next
 /// call: only the participants created up to `ended_at_ms` are removed, and
@@ -574,8 +647,11 @@ async fn revoke_room_participants(ports: &CallPorts, room: &str, ended_at_ms: i6
 }
 
 /// `endChatCall(db, env, orgId, callId, call, endedBy, { sendMissedIfUnanswered })`:
-/// unconditionally. `call` needs `startedAt`, `cfAppId`, `channelId`,
-/// `initiatorId`, `initiatorName`, `status`, `callType` and `participants`.
+/// end a ringing or active call, whatever is in its room. `call` needs
+/// `startedAt`, `cfAppId`, `channelId`, `initiatorId`, `initiatorName`,
+/// `status`, `callType` and `participants`. Only the first of two ends that
+/// race (both people of a DM hanging up at once, a second `POST /end`) does
+/// anything: the call's notice, broadcast and room teardown happen once.
 pub async fn end_chat_call(
     db: &PgPool,
     ports: &CallPorts,
@@ -595,7 +671,7 @@ pub async fn end_chat_call(
     } else {
         "ended"
     };
-    chat_calls::Entity::update_many()
+    let claimed = chat_calls::Entity::update_many()
         .col_expr(chat_calls::Column::Status, Expr::value(status))
         .col_expr(chat_calls::Column::EndedAt, Expr::value(ended_at))
         .col_expr(
@@ -604,8 +680,14 @@ pub async fn end_chat_call(
         )
         .col_expr(chat_calls::Column::UpdatedAt, Expr::value(ended_at))
         .filter(chat_calls::Column::Id.eq(call_id))
+        .filter(chat_calls::Column::Status.is_in(LIVE_CALL_STATUSES))
         .exec(&orm(db))
         .await?;
+    // Ended already, by whoever got here first: they post the notice, tell
+    // the members and empty the room.
+    if claimed.rows_affected == 0 {
+        return Ok(());
+    }
 
     let channel_id = text(call, "channelId").unwrap_or_default();
     if let Some(room) = room_of(call) {
@@ -934,7 +1016,7 @@ pub async fn leave_other_active_calls(
     triggered_at: i64,
 ) {
     let calls = chat_calls::Entity::find()
-        .filter(chat_calls::Column::Status.is_in(["ringing", "active"]))
+        .filter(chat_calls::Column::Status.is_in(LIVE_CALL_STATUSES))
         .filter(sea_orm::sea_query::extension::postgres::PgExpr::contains(
             Expr::col((chat_calls::Entity, chat_calls::Column::Participants)),
             json!([{ "userId": user_id }]),
@@ -1035,6 +1117,10 @@ async fn leave_call(
             ..EndIfEmptyOptions::default()
         };
         let _ = end_chat_call_if_empty(db, ports, org_id, call_id, call, user_id, options).await;
+    } else if hang_up_ends_call(call, is_dm_channel(db, channel_id).await?) {
+        // They went to another call: the other person of the DM is not left
+        // on their own in this one.
+        end_chat_call(db, ports, org_id, call_id, call, user_id, false).await?;
     }
     Ok(())
 }
@@ -1085,6 +1171,76 @@ mod tests {
             participant("a", "2026-01-01T10:02:00.000Z", None, "new"),
         );
         assert_eq!(stale, Vec::<String>::new());
+    }
+
+    #[test]
+    fn tells_a_replaced_connection_from_the_users_own_leave() {
+        // In the call on the laptop, then the phone joins: the laptop's
+        // connection is replaced, and its leave is not the user's.
+        let laptop = vec![
+            participant("a", "2026-01-01T10:00:00.000Z", None, "laptop"),
+            participant("b", "2026-01-01T10:00:05.000Z", None, "b1"),
+        ];
+        let (on_phone, stale) = upsert_participant(
+            &laptop,
+            participant("a", "2026-01-01T10:03:00.000Z", None, "phone"),
+        );
+        assert_eq!(stale, vec!["laptop".to_owned()]);
+        assert!(is_replaced_session(&on_phone, "a", "laptop"));
+        assert!(!is_replaced_session(&on_phone, "a", "phone"));
+        // A connection the server never saw replaced counts as the user's own.
+        assert!(!is_replaced_session(&on_phone, "a", "unknown"));
+        // Someone else's connection never is.
+        assert!(!is_replaced_session(&on_phone, "b", "laptop"));
+
+        // Back to the laptop: both earlier connections are remembered, the
+        // current one is not.
+        let (back, _) = upsert_participant(
+            &on_phone,
+            participant("a", "2026-01-01T10:05:00.000Z", None, "laptop-2"),
+        );
+        assert!(is_replaced_session(&back, "a", "phone"));
+        assert!(is_replaced_session(&back, "a", "laptop"));
+        assert!(!is_replaced_session(&back, "a", "laptop-2"));
+
+        // Rejoining with the same connection replaces nothing.
+        let (same, _) = upsert_participant(
+            &back,
+            participant("a", "2026-01-01T10:06:00.000Z", None, "laptop-2"),
+        );
+        assert!(!is_replaced_session(&same, "a", "laptop-2"));
+        assert!(is_replaced_session(&same, "a", "phone"));
+    }
+
+    #[test]
+    fn remembers_only_the_latest_replaced_connections() {
+        let mut list = vec![participant("a", "2026-01-01T10:00:00.000Z", None, "s0")];
+        for n in 1..=8 {
+            let (next, _) = upsert_participant(
+                &list,
+                participant("a", "2026-01-01T10:01:00.000Z", None, &format!("s{n}")),
+            );
+            list = next;
+        }
+        let kept: Vec<&str> = replaced_sessions(&list[0]).collect();
+        assert_eq!(kept, vec!["s7", "s6", "s5", "s4", "s3"]);
+    }
+
+    #[test]
+    fn a_hang_up_ends_only_an_answered_dm_call() {
+        let call = |status: &str, participants: Vec<Value>| json!({ "status": status, "initiatorId": "a", "participants": participants });
+        let answered = vec![
+            participant("a", "2026-01-01T10:00:00.000Z", None, "s1"),
+            participant("b", "2026-01-01T10:00:05.000Z", None, "s2"),
+        ];
+        assert!(hang_up_ends_call(&call("active", answered.clone()), true));
+        // Group and channel calls carry on with whoever is left.
+        assert!(!hang_up_ends_call(&call("active", answered.clone()), false));
+        // Over already.
+        assert!(!hang_up_ends_call(&call("ended", answered), true));
+        // Still ringing: the caller's leave ends it as missed elsewhere.
+        let ringing = vec![participant("a", "2026-01-01T10:00:00.000Z", None, "s1")];
+        assert!(!hang_up_ends_call(&call("ringing", ringing), true));
     }
 
     #[test]

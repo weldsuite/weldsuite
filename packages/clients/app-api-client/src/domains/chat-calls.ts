@@ -154,9 +154,17 @@ export function createChatCallsApi(api: ClientApi) {
       return api.post<DataResponse<JoinCallResponse>>(`/chat-calls/${callId}/join`, {});
     },
 
-    /** Leave a call. */
-    leave(callId: string): Promise<DataResponse<{ ok: boolean }>> {
-      return api.post<DataResponse<{ ok: boolean }>>(`/chat-calls/${callId}/leave`, {});
+    /**
+     * Leave a call. `participantId` names the connection that leaves (the
+     * call client's `self.userId`): hanging up a 1:1 call then ends it for
+     * the other person too, and the server ignores the leave of a connection
+     * it dropped because the user joined from another device.
+     */
+    leave(callId: string, participantId?: string): Promise<DataResponse<{ ok: boolean }>> {
+      return api.post<DataResponse<{ ok: boolean }>>(
+        `/chat-calls/${callId}/leave`,
+        participantId ? { participantId } : {},
+      );
     },
 
     /** End a call. */

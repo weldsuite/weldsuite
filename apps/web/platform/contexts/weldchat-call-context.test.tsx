@@ -230,6 +230,9 @@ function emit(event: string, payload?: Record<string, unknown>) {
 const leaveBeacons = () =>
   fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/api/chat-calls/call_1/leave'));
 
+/** What that /leave said about the connection leaving. */
+const beaconBody = (index = 0): unknown => JSON.parse(String(leaveBeacons()[index]?.[1]?.body));
+
 /** Publish an event on the user's personal topic, as the realtime worker would. */
 function publish(event: string, data: Record<string, unknown>) {
   const topic = 'chat.user.user_me';
@@ -468,6 +471,8 @@ describe('WeldChatCallProvider · a dropped connection', () => {
     expect(call.status).not.toBe('connected');
     expect(call.callId).toBeNull();
     expect(leaveBeacons()).toHaveLength(1);
+    // No connection to name: a rejoin attempt may have left the server a newer one.
+    expect(beaconBody()).toEqual({});
     expect(toast.error).toHaveBeenCalledWith("Couldn't reconnect to the call. Call again to continue.");
     expect(toast.dismiss).toHaveBeenCalledWith(RECONNECT_TOAST);
   });
@@ -523,6 +528,9 @@ describe('WeldChatCallProvider · a dropped connection', () => {
     expect(call.endReason).toBe('ended');
     expect(call.meeting).toBeNull();
     expect(leaveBeacons()).toHaveLength(1);
+    // Names the connection, so the server ignores it when this user's join
+    // from another device was what dropped it.
+    expect(beaconBody()).toEqual({ participantId: 'rtk_user_me' });
     expect(toast.error).not.toHaveBeenCalled();
   });
 });
@@ -695,6 +703,27 @@ describe('WeldChatCallProvider · leaving on purpose', () => {
     expect(rtk.log.filter((entry) => entry === 'api:/chat-calls/call_1/leave')).toHaveLength(1);
     expect(leaveBeacons()).toHaveLength(0);
     expect(call.callId).toBeNull();
+  });
+
+  it('names the connection when the page closes during a call', async () => {
+    await startConnectedCall();
+
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+
+    await waitFor(() => expect(leaveBeacons()).toHaveLength(1));
+    expect(beaconBody()).toEqual({ participantId: 'rtk_user_me' });
+  });
+
+  it('names the connection that hangs up, so a 1:1 call ends for the other person too', async () => {
+    await startConnectedCall();
+
+    await act(async () => {
+      await call.leaveCall();
+    });
+
+    expect(api.post).toHaveBeenCalledWith('/chat-calls/call_1/leave', { participantId: 'rtk_user_me' });
   });
 
   it('says goodbye at once, before the backend answers, then closes the call view', async () => {
@@ -1152,7 +1181,7 @@ describe('WeldChatCallProvider · only one call at a time', () => {
       await confirming;
     });
 
-    expect(api.post).toHaveBeenCalledWith('/chat-calls/call_1/leave', {});
+    expect(api.post).toHaveBeenCalledWith('/chat-calls/call_1/leave', { participantId: 'rtk_user_me' });
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith('/chat-calls/start-and-join', { channelId: 'ch_3', callType: 'voice' }),
     );
@@ -1418,6 +1447,8 @@ describe('WeldChatCallProvider · on LiveKit (the Kubernetes editions)', () => {
 
     expect(rtk.log).toContain('livekit:leave');
     expect(call.endReason).toBe('left');
+    // The LiveKit identity is the participant id the server stored for this connection.
+    expect(api.post).toHaveBeenCalledWith('/chat-calls/call_1/leave', { participantId: IDENTITY });
   });
 });
 
