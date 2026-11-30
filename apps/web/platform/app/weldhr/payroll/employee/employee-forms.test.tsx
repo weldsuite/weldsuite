@@ -8,6 +8,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
+// The app loads it at boot: these forms show Zod's own "Required" for a missing value.
+import '@/lib/zod-config';
 import { en } from '@weldsuite/i18n/locales/en';
 import type {
   HrPayComponent,
