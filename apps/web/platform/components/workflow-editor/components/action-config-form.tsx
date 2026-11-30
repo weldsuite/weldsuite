@@ -119,6 +119,8 @@ interface ActionConfigFormProps {
   triggerType?: string;
   extraVariableGroups?: VariableGroup[];
   excludeGroups?: string[];
+  /** Placeholder of the Condition step's field input (defaults to a trigger variable). */
+  conditionFieldPlaceholder?: string;
 }
 
 // Header rows have no id; give each row object a stable render key so
@@ -731,6 +733,7 @@ function ConditionForm({
   currentStepIndex = 0,
   triggerType,
   workflowVariables = [],
+  fieldPlaceholder = '{{trigger.data.status}}',
 }: Readonly<{
   config: Record<string, unknown>;
   onChange: (c: Record<string, unknown>) => void;
@@ -738,6 +741,7 @@ function ConditionForm({
   currentStepIndex?: number;
   triggerType?: string;
   workflowVariables?: WorkflowVariable[];
+  fieldPlaceholder?: string;
 }>) {
   const { t } = useI18n();
   const acf = t.weldconnect.actionConfigForm;
@@ -750,7 +754,7 @@ function ConditionForm({
         <VariableInput
           value={(config.field as string | undefined) || ''}
           onChange={(v) => onChange({ ...config, field: v })}
-          placeholder="{{trigger.data.status}}"
+          placeholder={fieldPlaceholder}
           triggerType={triggerType}
           steps={previousSteps}
           workflowVariables={workflowVariables}
@@ -4542,6 +4546,7 @@ export function ActionConfigForm({
   triggerType,
   extraVariableGroups,
   excludeGroups,
+  conditionFieldPlaceholder,
 }: Readonly<ActionConfigFormProps>) {
   const { t } = useI18n();
   const acf = t.weldconnect.actionConfigForm;
@@ -4607,6 +4612,7 @@ export function ActionConfigForm({
             currentStepIndex={currentStepIndex}
             triggerType={triggerType}
             workflowVariables={workflowVariables}
+            fieldPlaceholder={conditionFieldPlaceholder}
           />
         );
 

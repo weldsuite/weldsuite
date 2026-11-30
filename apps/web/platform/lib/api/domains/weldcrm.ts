@@ -282,6 +282,18 @@ export interface PaginatedResponse<T> {
   pagination: PaginationMeta;
 }
 
+/** Pagination of the Rust API's cursor-paged lists (sequences and their enrollments). */
+export interface CursorPaginationMeta {
+  totalCount: number;
+  hasMore: boolean;
+  cursor?: string | null;
+}
+
+export interface CursorPaginatedResponse<T> {
+  data: T[];
+  pagination: CursorPaginationMeta;
+}
+
 export interface SingleResponse<T> {
   success: boolean;
   data: T;
@@ -386,11 +398,19 @@ export interface SequenceEnrollment {
   customerType?: string;
 }
 
+/** Query of `GET /sequences/:id/enrollments`: cursor paging only (limit default 25, max 100). */
 export interface SequenceEnrollmentFilters {
-  page?: number;
-  pageSize?: number;
+  limit?: number;
+  cursor?: string;
   status?: string;
   search?: string;
+}
+
+export interface EnrollSequenceResult {
+  enrolled: number;
+  enrollmentIds: string[];
+  /** People who are still pending, active or paused in the sequence (absent on older servers). */
+  alreadyEnrolled?: number;
 }
 
 export interface CustomerSequenceEntry {

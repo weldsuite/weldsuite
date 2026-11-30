@@ -54,7 +54,7 @@ function mapSequence(api: ApiSequence, tm: HomeTime): SequenceRow {
 
 function Render({ settings }: Readonly<{ settings: WeldcrmSequencesSettings }>) {
   const tm = useHomeTime();
-  const res = useSequences({ pageSize: settings.maxCount });
+  const res = useSequences({ limit: settings.maxCount });
   const apiRows = ((res.data as { data?: ApiSequence[] } | undefined)?.data ?? []) as ApiSequence[];
   const rows = apiRows.map((row) => mapSequence(row, tm)).slice(0, settings.maxCount);
   return <SequencesCard rows={rows} isLoading={res.isLoading} />;

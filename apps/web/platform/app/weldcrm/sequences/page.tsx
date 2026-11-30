@@ -1,10 +1,11 @@
 
-import { useSequences } from '@/hooks/queries/use-sequences-queries';
+import { useAllSequences } from '@/hooks/queries/use-sequences-queries';
 import { SequencesListClient } from './components/sequences-list-client';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 
 export default function SequencesPage() {
-  const { data, isLoading } = useSequences();
+  // Every page of sequences: the list searches and filters on the client.
+  const { data, isLoading } = useAllSequences();
 
   // `!data` also covers the persisted-query-client restore window, where the
   // query is paused (isLoading === false) but data hasn't rehydrated yet.

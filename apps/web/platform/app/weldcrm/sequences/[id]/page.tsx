@@ -3,15 +3,16 @@ import { useState, type ComponentProps } from 'react';
 import { useParams, useRouter, Link } from '@/lib/router';
 import { SequenceEditorWrapper } from './sequence-editor-wrapper';
 import { useWorkflowEditorData } from '@/hooks/use-workflow-editor-data';
-import { useSequence, useLaunchSequence, useResumeSequence, usePauseSequence } from '@/hooks/queries/use-sequences-queries';
+import { useSequence } from '@/hooks/queries/use-sequences-queries';
 import { SequenceWizardNav } from './components/sequence-wizard-nav';
+import { SequenceRunButtons, useSequenceRunActions, type SequenceRunActions } from './components/sequence-run-actions';
+import { getLaunchReadiness, type LaunchReadiness } from './components/launch-readiness';
 import { WorkflowEditorShell } from '@/components/workflow-editor';
 import type { WorkflowEditorShellProps } from '@/components/workflow-editor/workflow-editor-shell';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 
@@ -41,11 +42,17 @@ interface LaunchPopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isPending: boolean;
-  hasSteps: boolean;
-  hasPeople: boolean;
-  isReady: boolean;
+  readiness: LaunchReadiness;
   enrolledCount: number;
   onLaunch: () => void;
+}
+
+function stepsSetUpLabel(readiness: LaunchReadiness): string {
+  const t = getTranslations('crm');
+  if (readiness.allStepsSetUp) return t.sequenceEditorPage.stepsSetUp;
+  return readiness.firstIncompleteStepName
+    ? t.sequenceEditorPage.stepsNeedSetup.replace('{step}', readiness.firstIncompleteStepName)
+    : t.sequenceEditorPage.stepsNeedSetupGeneric;
 }
 
 function LaunchPopover({
@@ -53,13 +60,12 @@ function LaunchPopover({
   open,
   onOpenChange,
   isPending,
-  hasSteps,
-  hasPeople,
-  isReady,
+  readiness,
   enrolledCount,
   onLaunch,
 }: Readonly<LaunchPopoverProps>) {
   const t = getTranslations('crm');
+  const { hasSteps, hasPeople, isReady } = readiness;
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -77,6 +83,12 @@ function LaunchPopover({
                 {hasSteps ? t.sequenceEditorPage.stepsAdded : t.sequenceEditorPage.stepsRequired}
               </span>
             </div>
+            {hasSteps && (
+              <div className="flex items-center gap-2.5">
+                <ChecklistIcon done={readiness.allStepsSetUp} />
+                <span className="text-sm text-muted-foreground">{stepsSetUpLabel(readiness)}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2.5">
               <ChecklistIcon done={hasPeople} />
               <span className="text-sm text-muted-foreground">
@@ -118,19 +130,13 @@ interface SequenceNavConfig {
   launchOpen: boolean;
   setLaunchOpen: (open: boolean) => void;
   isLaunchPending: boolean;
-  isPausePending: boolean;
-  isStartPending: boolean;
-  hasSteps: boolean;
-  hasPeople: boolean;
-  isReady: boolean;
+  readiness: LaunchReadiness;
   enrolledCount: number;
   onLaunch: () => void;
-  onPause: () => void;
-  onStart: () => void;
+  runActions: SequenceRunActions;
 }
 
 function renderSequenceNav(config: SequenceNavConfig, { onBeforeNavigate, actionsRef }: ShellRenderProps) {
-  const t = getTranslations('crm');
   return (
     <SequenceWizardNav
       sequenceId={config.sequenceId}
@@ -147,23 +153,15 @@ function renderSequenceNav(config: SequenceNavConfig, { onBeforeNavigate, action
               open={config.launchOpen}
               onOpenChange={config.setLaunchOpen}
               isPending={config.isLaunchPending}
-              hasSteps={config.hasSteps}
-              hasPeople={config.hasPeople}
-              isReady={config.isReady}
+              readiness={config.readiness}
               enrolledCount={config.enrolledCount}
               onLaunch={config.onLaunch}
             />
           )}
-          {config.isActive && (
-            <Button size="sm" variant="outline" onClick={config.onPause} disabled={config.isPausePending}>
-              {t.sequenceEditorPage.buttonPause}
-            </Button>
-          )}
-          {config.isPaused && (
-            <Button size="sm" onClick={config.onStart} disabled={config.isStartPending}>
-              {t.sequenceEditorPage.buttonResume}
-            </Button>
-          )}
+          <SequenceRunButtons
+            status={config.isActive ? 'active' : config.isPaused ? 'paused' : 'draft'}
+            actions={config.runActions}
+          />
         </div>
       }
     />
@@ -200,9 +198,7 @@ export default function SequenceEditorPage() {
     isFetching: isWorkflowFetching,
   } = useWorkflowEditorData(id);
   const { data: sequenceResp } = useSequence(id);
-  const launchSequence = useLaunchSequence();
-  const resumeSequence = useResumeSequence();
-  const pauseSequence = usePauseSequence();
+  const runActions = useSequenceRunActions(id);
   const [launchOpen, setLaunchOpen] = useState(false);
 
   // Never show "not found" while the sequence is still on its way: the route
@@ -226,47 +222,16 @@ export default function SequenceEditorPage() {
   const isActive = workflow.status === 'active';
   const isPaused = workflow.status === 'paused';
   const sequence = sequenceResp?.data;
-  const stepCount = Array.isArray(workflow.steps) ? workflow.steps.length : 0;
   const enrolledCount = sequence?.enrolledCount || 0;
 
-  const hasSteps = stepCount > 0;
-  const hasPeople = enrolledCount > 0;
-  const isReady = hasSteps && hasPeople;
+  // The same required-field rules as the canvas's "Setup required" badge.
+  const readiness = getLaunchReadiness(Array.isArray(workflow.steps) ? workflow.steps : EMPTY_LIST, enrolledCount);
 
   const handleLaunch = async () => {
-    if (!isReady) return;
-    try {
-      setLaunchOpen(false);
-      const result = await launchSequence.mutateAsync(id);
-      const count = result.data?.activated || 0;
-      const message =
-        count === 1 ? t.sequenceEditorPage.launchedSuccess : t.sequenceEditorPage.launchedSuccessPlural;
-      toast.success(message.replace('{count}', String(count)));
-      router.push(`/weldcrm/sequences/${id}/people`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t.sequenceEditorPage.launchFailed);
-    }
-  };
-
-  // Resume = set the sequence back to active AND start its pending enrollments.
-  // (`/start` alone only re-triggers already-active enrollments and left the
-  // sequence paused.)
-  const handleStart = async () => {
-    try {
-      await resumeSequence.mutateAsync(id);
-      toast.success(t.sequenceEditorPage.resumedSuccess);
-    } catch {
-      toast.error(t.sequenceEditorPage.resumeFailed);
-    }
-  };
-
-  const handlePause = async () => {
-    try {
-      await pauseSequence.mutateAsync(id);
-      toast.success(t.sequenceEditorPage.pausedSuccess);
-    } catch {
-      toast.error(t.sequenceEditorPage.pauseFailed);
-    }
+    if (!readiness.isReady) return;
+    setLaunchOpen(false);
+    const activated = await runActions.launch();
+    if (activated !== null) router.push(`/weldcrm/sequences/${id}/people`);
   };
 
   const navConfig: SequenceNavConfig = {
@@ -277,16 +242,11 @@ export default function SequenceEditorPage() {
     isPaused,
     launchOpen,
     setLaunchOpen,
-    isLaunchPending: launchSequence.isPending,
-    isPausePending: pauseSequence.isPending,
-    isStartPending: resumeSequence.isPending,
-    hasSteps,
-    hasPeople,
-    isReady,
+    isLaunchPending: runActions.isLaunching,
+    readiness,
     enrolledCount,
     onLaunch: handleLaunch,
-    onPause: handlePause,
-    onStart: handleStart,
+    runActions,
   };
 
   const editorConfig: SequenceEditorConfig = {

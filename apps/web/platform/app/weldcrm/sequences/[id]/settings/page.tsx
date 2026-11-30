@@ -33,6 +33,8 @@ export default function SequenceSettingsPage() {
           basePath="/weldcrm/sequences"
           editorHref={`/weldcrm/sequences/${workflowId}`}
           hideHeader
+          hideQuotas
+          hideConcurrency
           notificationLabels={{
             onError: t('crm.sequenceSettings.notifyOnErrorLabel'),
             onComplete: t('crm.sequenceSettings.notifyOnCompleteLabel'),
