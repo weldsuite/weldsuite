@@ -37,7 +37,7 @@ const mark = source
   .replace(/<\?xml[^>]*>/, '')
   .replace(/<!--[\s\S]*?-->/g, '')
   .trim();
-const viewBox = mark.match(/viewBox="([^"]+)"/)?.[1];
+const viewBox = /viewBox="([^"]+)"/.exec(mark)?.[1];
 if (!viewBox || !mark.includes(`fill="${PURPLE}"`)) {
   throw new Error(`${SRC} is not the violet WeldAgent mark this script expects`);
 }
