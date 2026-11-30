@@ -73,4 +73,24 @@ describe('ConversationHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: th.assign }));
     expect(screen.queryByRole('option', { name: th.assignToMe })).toBeNull();
   });
+
+  it('shows no details toggle unless the pane offers one', () => {
+    render(<ConversationHeader conversation={conversation()} />);
+
+    expect(screen.queryByRole('button', { name: th.showDetails })).toBeNull();
+    expect(screen.queryByRole('button', { name: th.hideDetails })).toBeNull();
+  });
+
+  it('labels the details toggle by its state and calls it on click', () => {
+    const onToggleDetails = vi.fn();
+    const { rerender } = render(<ConversationHeader conversation={conversation()} onToggleDetails={onToggleDetails} />);
+
+    const show = screen.getByRole('button', { name: th.showDetails });
+    expect(show.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(show);
+    expect(onToggleDetails).toHaveBeenCalledTimes(1);
+
+    rerender(<ConversationHeader conversation={conversation()} detailsOpen onToggleDetails={onToggleDetails} />);
+    expect(screen.getByRole('button', { name: th.hideDetails }).getAttribute('aria-pressed')).toBe('true');
+  });
 });

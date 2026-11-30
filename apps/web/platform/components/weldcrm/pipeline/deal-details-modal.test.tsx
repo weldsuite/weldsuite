@@ -11,6 +11,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
 import { DealDetailsModal, checkDealForm } from './deal-details-modal';
 
 const stages = [{ id: 'stg_1', name: 'Lead' }];
+const locked = { id: 'company_1', name: 'Acme' };
 
 function renderModal(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   render(
@@ -49,6 +50,58 @@ describe('DealDetailsModal', () => {
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('sweep.weldcrm.dealDetailsModal.nameRequired'),
     );
+  });
+  it('flags a negative value on the field and in the alert, and does not create', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <DealDetailsModal open onOpenChange={vi.fn()} stages={stages} selectedStageId="stg_1" onSubmit={onSubmit} lockedCustomer={locked} />,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'sweep.weldcrm.dealDetailsModal.dealName' }), {
+      target: { value: 'Big deal' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'sweep.weldcrm.dealDetailsModal.value' }));
+    const valueInput = await screen.findByRole('spinbutton', { name: 'sweep.weldcrm.dealDetailsModal.value' });
+    fireEvent.change(valueInput, { target: { value: '-5' } });
+
+    expect(valueInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('sweep.weldcrm.dealDetailsModal.valueNegative');
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'sweep.weldcrm.dealDetailsModal.createDeal' }).at(-1)!);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('creates the deal with the entered amount', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <DealDetailsModal open onOpenChange={vi.fn()} stages={stages} selectedStageId="stg_1" onSubmit={onSubmit} lockedCustomer={locked} />,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'sweep.weldcrm.dealDetailsModal.dealName' }), {
+      target: { value: ' Big deal ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'sweep.weldcrm.dealDetailsModal.value' }));
+    fireEvent.change(await screen.findByRole('spinbutton', { name: 'sweep.weldcrm.dealDetailsModal.value' }), {
+      target: { value: '2500' },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'sweep.weldcrm.dealDetailsModal.createDeal' }).at(-1)!);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Big deal', customerId: 'company_1', amount: 2500, stageId: 'stg_1' }),
+    );
+  });
+
+  it('creates without an amount when no value was entered', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <DealDetailsModal open onOpenChange={vi.fn()} stages={stages} selectedStageId="stg_1" onSubmit={onSubmit} lockedCustomer={locked} />,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'sweep.weldcrm.dealDetailsModal.dealName' }), {
+      target: { value: 'Quiet deal' },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'sweep.weldcrm.dealDetailsModal.createDeal' }).at(-1)!);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ amount: undefined });
   });
 });
 
