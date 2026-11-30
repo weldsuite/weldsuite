@@ -33,7 +33,7 @@ use crate::ChatState;
 use crate::access::{Caller, ChatError, answer, unhandled, validate};
 use crate::groups::channels::{before_cursor, feature_error, js, millis, sql_limit};
 use crate::pins::{UNPIN_EXPIRED_MESSAGE_JOB, pin_message, post_pin_notice, unpin_message};
-use crate::post::{PostInput, channel_feature_flags, post_chat_message};
+use crate::post::{PostInput, channel_feature_flags, post_chat_message, refresh_channel_preview};
 use crate::util::{consume_rate_limit, list_limit, list_response, now, page, query_map};
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<ChatState>
@@ -353,11 +353,13 @@ async fn update_one(
             .filter(chat_messages::Column::DeletedAt.is_null())
             .exec(&db)
             .await?;
-        let updated = chat_messages::Entity::find_by_id(id.clone())
+        let row = chat_messages::Entity::find_by_id(id.clone())
             .one(&db)
-            .await?
-            .map(js)
-            .transpose()?;
+            .await?;
+        if set_content && let Some(row) = &row {
+            refresh_preview(&caller, &channel, row.created_at).await;
+        }
+        let updated = row.map(js).transpose()?;
         caller.publish(
             &state,
             CHAT_MESSAGE_UPDATED,
@@ -382,6 +384,14 @@ async fn update_one(
     }
     .await;
     answer(result, "Failed to update chat message")
+}
+
+/// The channel's preview after an edit or a delete. The message has already
+/// changed by then, so a failure is logged rather than failing the request.
+async fn refresh_preview(caller: &Caller, channel: &str, created_at: PrimitiveDateTime) {
+    if let Err(error) = refresh_channel_preview(&caller.db, channel, created_at).await {
+        tracing::error!(%error, "[app-api/chat-messages] channel preview refresh failed");
+    }
 }
 
 /// `DELETE /:id`: the author or a channel moderator soft-deletes it.
@@ -410,12 +420,19 @@ async fn remove_one(
         }
         let at = utc_now();
         let db = orm(&caller.db);
+        let created_at = chat_messages::Entity::find_by_id(id.clone())
+            .one(&db)
+            .await?
+            .map(|row| row.created_at);
         chat_messages::Entity::update_many()
             .col_expr(chat_messages::Column::DeletedAt, Expr::value(at))
             .col_expr(chat_messages::Column::UpdatedAt, Expr::value(at))
             .filter(chat_messages::Column::Id.eq(&id))
             .exec(&db)
             .await?;
+        if let Some(created_at) = created_at {
+            refresh_preview(&caller, &channel, created_at).await;
+        }
         if let Some(parent) = existing["parentId"].as_str().filter(|p| !p.is_empty()) {
             // `greatest(thread_reply_count - 1, 0)`, in the one statement.
             let fewer =

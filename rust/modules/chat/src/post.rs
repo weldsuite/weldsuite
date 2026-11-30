@@ -4,7 +4,7 @@
 //! fan-out, mention / thread / DM notifications, and agent room dispatch.
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect, Set};
+use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Set};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
@@ -659,6 +659,58 @@ async fn bump_channel(
         entity_id: channel.entity_id,
         entity_display_name: channel.entity_display_name,
     }))
+}
+
+/// After a message created at `created_at` is edited or deleted: when the
+/// channel's preview is that message's (nothing newer moved
+/// `last_message_at` past it), point `last_message_at` and
+/// `last_message_preview` at the newest message still there, or clear the
+/// preview when none is. Notices (`type = 'system'`) are skipped, as a call's
+/// never set the preview. Without this the DM list kept showing a deleted
+/// message, or an edited one's old text.
+pub(crate) async fn refresh_channel_preview(
+    db: &PgPool,
+    channel_id: &str,
+    created_at: PrimitiveDateTime,
+) -> Result<(), DbErr> {
+    let conn = orm(db);
+    let Some(channel) = channels::Entity::find_by_id(channel_id.to_owned())
+        .one(&conn)
+        .await?
+    else {
+        return Ok(());
+    };
+    if channel
+        .last_message_at
+        .is_some_and(|last| last > created_at)
+    {
+        return Ok(());
+    }
+    let newest = messages::Entity::find()
+        .filter(messages::Column::ChannelId.eq(channel_id))
+        .filter(messages::Column::DeletedAt.is_null())
+        .filter(messages::Column::Type.ne("system"))
+        .order_by_desc(messages::Column::CreatedAt)
+        .one(&conn)
+        .await?;
+    let update = channels::Entity::update_many().filter(channels::Column::Id.eq(channel_id));
+    let update = match newest {
+        Some(message) => {
+            let preview = build_message_preview(db, &message.content).await;
+            update
+                .col_expr(
+                    channels::Column::LastMessageAt,
+                    Expr::value(message.created_at),
+                )
+                .col_expr(channels::Column::LastMessagePreview, Expr::value(preview))
+        }
+        None => update.col_expr(
+            channels::Column::LastMessagePreview,
+            Expr::value(Option::<String>::None),
+        ),
+    };
+    update.exec(&conn).await?;
+    Ok(())
 }
 
 /// The parent's thread counters, then every other participant is told.
