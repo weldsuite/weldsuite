@@ -1,7 +1,7 @@
 
 import { useParams } from '@/lib/router';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
-import { useSequence, useSequenceEnrollments } from '@/hooks/queries/use-sequences-queries';
+import { useSequence } from '@/hooks/queries/use-sequences-queries';
 import { SequencePeopleClient } from './people-client';
 import { getTranslations } from '@/lib/i18n';
 
@@ -11,9 +11,8 @@ export default function SequencePeoplePage() {
   const t = getTranslations('crm');
 
   const { data: sequenceData, isLoading: seqLoading } = useSequence(id);
-  const { data: enrollmentsData, isLoading: enrollLoading } = useSequenceEnrollments(id);
 
-  if (seqLoading || enrollLoading) {
+  if (seqLoading) {
     return <PageLoader fullScreen={false} />;
   }
 
@@ -28,10 +27,6 @@ export default function SequencePeoplePage() {
   }
 
   return (
-    <SequencePeopleClient
-      sequence={sequence}
-      initialEnrollments={enrollmentsData?.data || []}
-      initialPagination={enrollmentsData?.pagination}
-    />
+    <SequencePeopleClient sequence={sequence} />
   );
 }

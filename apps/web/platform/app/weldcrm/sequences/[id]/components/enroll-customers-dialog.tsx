@@ -16,6 +16,8 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useEnrollCustomers } from '@/hooks/queries/use-sequences-queries';
+import { getEnrollOutcome, getEnrollSummaryParts } from './enroll-summary';
+import { serverMessage } from '../../sequence-errors';
 import { QuickAddPersonDialog } from '@/app/weldcrm/people/components/quick-add-person-dialog';
 import type { Person } from '@/hooks/queries/use-people-queries';
 
@@ -134,19 +136,14 @@ export function EnrollCustomersDialog({
         sequenceId,
         personIds: Array.from(selectedIds),
       });
-      const enrolled = result?.data?.enrolled ?? 0;
-      let enrolledMessage: string;
-      if (enrolled === 0) {
-        enrolledMessage = t('crm.enrollCustomersDialog.alreadyEnrolled');
-      } else if (enrolled === 1) {
-        enrolledMessage = t('crm.enrollCustomersDialog.enrolledSuccess', { count: enrolled });
-      } else {
-        enrolledMessage = t('crm.enrollCustomersDialog.enrolledSuccessPlural', { count: enrolled });
-      }
-      toast.success(enrolledMessage);
+      const outcome = getEnrollOutcome(result?.data, selectedIds.size);
+      const message = getEnrollSummaryParts(outcome)
+        .map(({ key, count }) => t(`crm.enrollCustomersDialog.${key}`, { count }))
+        .join('. ');
+      toast.success(message || t('crm.enrollCustomersDialog.enrollFailed'));
       onComplete();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('crm.enrollCustomersDialog.enrollFailed'));
+      toast.error(serverMessage(err, t('crm.enrollCustomersDialog.enrollFailed')));
     } finally {
       setIsEnrolling(false);
     }
@@ -195,8 +192,15 @@ export function EnrollCustomersDialog({
           <p className="text-sm font-medium text-gray-900 dark:text-foreground truncate">
             {customer.name}
           </p>
-          {customer.email && (
+          {customer.email ? (
             <p className="text-xs text-gray-500 truncate">{customer.email}</p>
+          ) : (
+            <p
+              className="text-xs text-amber-600 dark:text-amber-400 truncate"
+              title={t('crm.enrollCustomersDialog.noEmailHint')}
+            >
+              {t('crm.enrollCustomersDialog.noEmail')}
+            </p>
           )}
         </div>
       </label>

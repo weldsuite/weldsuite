@@ -43,7 +43,8 @@ import {
   type GroupConfig,
 } from '@/components/entity-list';
 import type { SequenceSummary } from '@/lib/api/domains/weldcrm';
-import { sequenceKeys } from '@/hooks/queries/use-sequences-queries';
+import { invalidateSequence, sequenceKeys } from '@/hooks/queries/use-sequences-queries';
+import { serverMessage } from '../sequence-errors';
 
 interface SequencesListClientProps {
   initialSequences: SequenceSummary[];
@@ -112,6 +113,11 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
 
   // The row menu's Delete opens this dialog; its button does the DELETE.
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const pendingDelete = pendingDeleteId ? sequences.find((s) => s.id === pendingDeleteId) : undefined;
+  // People still in progress stop getting emails when the sequence goes.
+  const peopleInProgress = pendingDelete
+    ? (pendingDelete.activeEnrolledCount || 0) + (pendingDelete.pendingEnrolledCount || 0)
+    : 0;
   const [isDeleting, setIsDeleting] = useState(false);
   const confirmDelete = useCallback(async () => {
     if (!pendingDeleteId) return;
@@ -121,13 +127,14 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
       await client.delete<void>(`/workflows/${pendingDeleteId}`);
       setSequences((prev) => prev.filter((s) => s.id !== pendingDeleteId));
       setPendingDeleteId(null);
+      void queryClient.invalidateQueries({ queryKey: sequenceKeys.lists() });
       toast.success(t('crm.sequences.deletedSuccess'));
     } catch {
       toast.error(t('crm.sequences.deleteFailed'));
     } finally {
       setIsDeleting(false);
     }
-  }, [getClient, pendingDeleteId, t]);
+  }, [getClient, pendingDeleteId, queryClient, t]);
 
   // Goes through the sequences `/launch` endpoint — not the generic
   // PATCH /workflows/:id/status — so the same "has steps / has people
@@ -140,11 +147,12 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
       const client = await getClient();
       await client.post(`/sequences/${id}/launch`, {});
       setSequences((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'active' } : s)));
+      void invalidateSequence(queryClient, id);
       toast.success(t('crm.sequences.activatedSuccess'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('crm.sequences.activateFailed'));
+      toast.error(serverMessage(err, t('crm.sequences.activateFailed')));
     }
-  }, [getClient, t]);
+  }, [getClient, queryClient, t]);
 
   // Pause and Resume use the sequence endpoints, the same ones as the editor's
   // buttons: they also pause / restart the enrollments, which the generic
@@ -154,22 +162,24 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
       const client = await getClient();
       await client.post(`/sequences/${id}/resume`, {});
       setSequences((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'active' } : s)));
+      void invalidateSequence(queryClient, id);
       toast.success(t('crm.sequences.resumedSuccess'));
-    } catch {
-      toast.error(t('crm.sequences.resumeFailed'));
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.sequences.resumeFailed')));
     }
-  }, [getClient, t]);
+  }, [getClient, queryClient, t]);
 
   const handlePause = useCallback(async (id: string) => {
     try {
       const client = await getClient();
       await client.post(`/sequences/${id}/pause`, {});
       setSequences((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'paused' } : s)));
+      void invalidateSequence(queryClient, id);
       toast.success(t('crm.sequences.pausedSuccess'));
-    } catch {
-      toast.error(t('crm.sequences.pauseFailed'));
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.sequences.pauseFailed')));
     }
-  }, [getClient, t]);
+  }, [getClient, queryClient, t]);
 
   const handleCreate = async () => {
     if (!newName.trim()) return;
@@ -440,7 +450,21 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
           if (!open) setPendingDeleteId(null);
         }}
         title={t('crm.sequences.deleteTitle')}
-        description={t('crm.sequences.deleteConfirm')}
+        description={
+          <>
+            <span>{t('crm.sequences.deleteConfirmNamed', { name: pendingDelete?.name ?? '' })}</span>
+            {peopleInProgress > 0 && (
+              <span className="mt-3 block rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
+                {t(
+                  peopleInProgress === 1
+                    ? 'crm.sequences.deleteActiveWarningOne'
+                    : 'crm.sequences.deleteActiveWarning',
+                  { count: peopleInProgress },
+                )}
+              </span>
+            )}
+          </>
+        }
         variant="destructive"
         confirmLabel={t('crm.sequences.menuDelete')}
         cancelLabel={t('crm.sequences.deleteCancel')}
