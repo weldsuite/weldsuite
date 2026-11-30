@@ -13,7 +13,9 @@ interface SpawnCall {
 
 const realPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 let calls: SpawnCall[] = [];
+let children: EventEmitter[] = [];
 let warnings: string[] = [];
+let spawnThrows = false;
 
 function setPlatform(platform: NodeJS.Platform): void {
   Object.defineProperty(process, 'platform', { value: platform, configurable: true });
@@ -21,13 +23,18 @@ function setPlatform(platform: NodeJS.Platform): void {
 
 beforeEach(() => {
   calls = [];
+  children = [];
   warnings = [];
+  spawnThrows = false;
   mock.method(
     childProcess,
     'spawn',
     (command: string, args: readonly string[], options?: { shell?: boolean | string }) => {
       calls.push({ command, args, options });
-      return Object.assign(new EventEmitter(), { unref: () => undefined });
+      if (spawnThrows) throw new Error('spawn EACCES');
+      const child = Object.assign(new EventEmitter(), { unref: () => undefined });
+      children.push(child);
+      return child;
     },
   );
   // `open-browser.ts` imports `spawn` by name; push the mock into the ESM bindings.
@@ -99,4 +106,22 @@ describe('openBrowser', () => {
       assert.match(warnings[0] ?? '', /Open this URL/);
     });
   }
+
+  it('prints the URL when the browser cannot be started', () => {
+    setPlatform('linux');
+    spawnThrows = true;
+    openBrowser('https://example.com/a?b=1');
+    assert.equal(calls.length, 1);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0] ?? '', /Open this URL:\n {2}https:\/\/example\.com\/a\?b=1$/);
+  });
+
+  it('prints the URL when the launcher fails after it started', () => {
+    setPlatform('linux');
+    openBrowser('https://example.com/a?b=1');
+    assert.deepEqual(warnings, []);
+    children[0]?.emit('error', new Error('spawn xdg-open ENOENT'));
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0] ?? '', /Open this URL:\n {2}https:\/\/example\.com\/a\?b=1$/);
+  });
 });

@@ -12,8 +12,9 @@ name: SonarQube
 #
 # Coverage comes the same way: scripts/sonar-coverage.mjs runs the tests
 # related to the changed files (Vitest, in each workspace that has
-# @vitest/coverage-v8) and hands the scan their lcov, so "Coverage on New
-# Code" measures what those tests cover.
+# @vitest/coverage-v8; the whole suite under node's coverage in a workspace
+# whose tests run on `node --test`, such as the CLI) and hands the scan their
+# lcov, so "Coverage on New Code" measures what those tests cover.
 #
 # The job fails when the quality gate fails (sonar.qualitygate.wait). It only
 # blocks merging once "SonarQube" is a required status check in branch
