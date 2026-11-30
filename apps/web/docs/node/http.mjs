@@ -24,6 +24,17 @@ export function encodingFor(acceptEncoding, extension) {
 }
 
 /**
+ * A path without its trailing slashes (`/weldhost/` is `/weldhost`); `/` stays
+ * `/`. A loop, not `/\/+$/`, which backtracks on a long run of slashes. The
+ * app's copy is src/lib/page-path.ts.
+ */
+export function trimTrailingSlashes(path) {
+  let end = path.length
+  while (end > 1 && path[end - 1] === '/') end--
+  return path.slice(0, end)
+}
+
+/**
  * The bytes a Range header asks for, as createReadStream's inclusive
  * { start, end }; null for the whole file (no header, several ranges, or one
  * it can't read), or 'unsatisfiable' (416) when it starts past the end.

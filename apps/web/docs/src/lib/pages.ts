@@ -1,6 +1,6 @@
 import { notFound } from '@tanstack/react-router'
 
-import { pagePath } from '@/lib/page-path'
+import { pagePath, trimTrailingSlashes } from '@/lib/page-path'
 import type { CompiledPage } from '@/markdoc/plugin'
 
 export type Page = CompiledPage
@@ -18,8 +18,7 @@ const pages = new Map(
 
 /** The page at a URL path (`/weldhost/register-domain`), or the router's not-found. */
 export async function loadPage(path: string): Promise<Page> {
-  const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path
-  const load = pages.get(normalized)
+  const load = pages.get(trimTrailingSlashes(path))
   if (!load) {
     throw notFound()
   }

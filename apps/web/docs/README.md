@@ -43,6 +43,8 @@ all pages is the `virtual:docs-search` module. `node/server.mjs` serves
 
 The image is the `docs` target of `rust/Dockerfile`, built by
 `.github/workflows/rust-images.yml` with the server's on every `main` build.
+`vercel.json` only keeps the Global edition's Vercel project from building
+this app on every push; it goes when that project is deleted.
 
 ## UI screenshots
 

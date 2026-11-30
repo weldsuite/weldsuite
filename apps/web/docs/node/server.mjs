@@ -19,7 +19,7 @@ import { extname, join, resolve, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { byteRange, encodingFor } from './http.mjs'
+import { byteRange, encodingFor, trimTrailingSlashes } from './http.mjs'
 
 const root = resolve(fileURLToPath(new URL('../dist', import.meta.url)))
 const client = join(root, 'client')
@@ -136,9 +136,11 @@ async function send(res, response, head) {
   })
   const cookies = response.headers.getSetCookie()
   if (cookies.length > 0) headers['set-cookie'] = cookies
-  // A page changes only with a new image: readers get it within minutes.
+  // A page names the build's script and page chunks by their hashes, and a
+  // new image has only its own: a browser that kept the page would ask the
+  // new pods for chunks they don't have. So pages are checked every time.
   if (!response.headers.has('cache-control')) {
-    headers['cache-control'] = response.ok ? 'public, max-age=300' : 'no-store'
+    headers['cache-control'] = response.ok ? 'no-cache' : 'no-store'
   }
   res.writeHead(response.status, headers)
   if (head || !response.body) return res.end()
@@ -161,7 +163,7 @@ const server = createServer(async (req, res) => {
     }
     // One URL per page: /weldhost/ goes to /weldhost, as on the Next.js site.
     if (pathname.length > 1 && pathname.endsWith('/')) {
-      res.writeHead(308, { ...COMMON_HEADERS, location: `${pathname.replace(/\/+$/, '') || '/'}${url.search}` })
+      res.writeHead(308, { ...COMMON_HEADERS, location: `${trimTrailingSlashes(pathname)}${url.search}` })
       return res.end()
     }
     const file = pathname === '/' ? null : await clientFile(pathname)

@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
+import { trimTrailingSlashes } from '@/lib/page-path'
+
 type DocLinkProps = Omit<React.ComponentPropsWithoutRef<'a'>, 'href'> & {
   href: string
 }
@@ -24,7 +26,7 @@ export function DocLink({ href, children, ...props }: DocLinkProps) {
       </a>
     )
   }
-  const splat = path.replace(/^\/+|\/+$/g, '')
+  const splat = trimTrailingSlashes(path).replace(/^\/+/, '')
   if (splat === '') {
     return (
       <Link to="/" hash={hash} {...props}>

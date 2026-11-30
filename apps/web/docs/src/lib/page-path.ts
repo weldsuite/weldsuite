@@ -10,3 +10,13 @@ export function pagePath(file: string): string {
     .replace(/\/index$/, '')
   return path === '' ? '/' : path
 }
+
+/**
+ * A path without its trailing slashes (`/weldhost/` is `/weldhost`); `/` stays
+ * `/`. A loop, not `/\/+$/`, which backtracks on a long run of slashes.
+ */
+export function trimTrailingSlashes(path: string): string {
+  let end = path.length
+  while (end > 1 && path[end - 1] === '/') end--
+  return path.slice(0, end)
+}

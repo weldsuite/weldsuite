@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { byteRange, encodingFor } from '../node/http.mjs'
+import { byteRange, encodingFor, trimTrailingSlashes } from '../node/http.mjs'
+import { trimTrailingSlashes as trimInApp } from '../src/lib/page-path'
+
+describe('trimTrailingSlashes', () => {
+  it('drops trailing slashes and keeps the root', () => {
+    for (const trim of [trimTrailingSlashes, trimInApp]) {
+      expect(trim('/weldhost/')).toBe('/weldhost')
+      expect(trim('/weldhost///')).toBe('/weldhost')
+      expect(trim('/weldhost')).toBe('/weldhost')
+      expect(trim('/')).toBe('/')
+      expect(trim('///')).toBe('/')
+    }
+  })
+})
 
 describe('encodingFor', () => {
   it('prefers brotli, then gzip, for text files', () => {

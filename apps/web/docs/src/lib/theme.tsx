@@ -36,8 +36,10 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement
   root.classList.toggle('dark', dark)
   root.style.colorScheme = dark ? 'dark' : 'light'
-  // Apply the new colours before transitions come back.
-  void window.getComputedStyle(document.body).opacity
+  // Reading a computed value applies the new colours now, so transitions can
+  // come back right after (a timer, not a frame: frames wait while a tab is
+  // in the background).
+  window.getComputedStyle(document.body).getPropertyValue('opacity')
   window.setTimeout(() => pause.remove(), 1)
 }
 
