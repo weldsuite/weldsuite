@@ -2,7 +2,7 @@
   "expo": {
     "name": "WeldFlow",
     "slug": "weldflow-app",
-    "version": "1.0.4",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "weldflow",
@@ -29,7 +29,6 @@
     },
     "plugins": [
       "expo-router",
-      "expo-apple-authentication",
       "expo-secure-store",
       [
         "expo-build-properties",
@@ -46,7 +45,6 @@
           }
         }
       ],
-      "@clerk/expo",
       [
         "expo-splash-screen",
         {

@@ -1,9 +1,8 @@
 /**
  * useSocialRealtime — workspace-hub social events for weldsocial-app.
  *
- * No QueryClient yet (lists use useAsyncData). Mirrors weldbooks-app's
- * useBooksRealtime pattern: subscribe to hub entity topics and call
- * onInvalidate(surface) so open screens can reload.
+ * No QueryClient yet (lists use useAsyncData). Subscribes to hub entity
+ * topics and calls onInvalidate(surface) so open screens can reload.
  *
  * Full useRealtimeSync trails in Phase 8 once Social adopts TanStack Query.
  */

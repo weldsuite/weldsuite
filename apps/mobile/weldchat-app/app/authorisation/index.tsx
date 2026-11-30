@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useObserve } from 'expo-observe';
 // WeldChat signs in on the server's own page only (WeldID on WeldSuite EU):
-// the hosted screen, which, unlike LoginScreen, loads nothing of Clerk.
+// the hosted screen.
 import { HostedLoginScreen } from '@weldsuite/mobile-ui/components/HostedLoginScreen';
 
 import { BRAND } from '@/lib/brand';

@@ -2,16 +2,16 @@ import { TriangleAlert } from 'lucide-react';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Stat } from '@/components/warmup/parts';
 import { formatDateTime } from '@/lib/billing-format';
-import type { LiveState } from '@/lib/mail-api';
+import type { LiveState } from '@/lib/outbound-api';
 import { formatAgainstQuota, quotaShare, type PlatformStatus } from '@/lib/outbound-mail';
 import type { OutboundEventRow } from '@/lib/outbound-mail-data';
 
-/** Why a live panel is empty: mail-api is not wired up, or it did not answer. */
+/** Why a live panel is empty: the server's outbound API is not wired up, or it did not answer. */
 export function LiveUnavailable({ state }: Readonly<{ state: Exclude<LiveState<unknown>, { kind: 'ok' }> }>) {
   return (
     <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
       {state.kind === 'not_configured'
-        ? 'Live data unavailable: this console is not connected to mail-api (MAIL_API_URL, OUTBOUND_ADMIN_SECRET). Everything else here comes from the database.'
+        ? "Live data unavailable: this console is not connected to the server's outbound API (MAIL_API_URL, OUTBOUND_ADMIN_SECRET). Everything else here comes from the database."
         : `Live data unavailable: ${state.message}`}
     </p>
   );

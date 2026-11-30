@@ -1,4 +1,4 @@
-// The OIDC and Clerk implementations behind the facade, rendered with
+// The OIDC implementation behind the facade, rendered with
 // react-dom/server (no device): what the hooks report for a stored session.
 import { createElement, type ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -34,25 +34,12 @@ vi.mock('expo-crypto', () => ({
   CryptoEncoding: { BASE64: 'base64' },
 }));
 vi.mock('expo-web-browser', () => ({ openAuthSessionAsync: async () => ({ type: 'cancel' }) }));
-vi.mock('@clerk/expo', () => ({
-  ClerkProvider: ({ children }: { children: ReactNode }) => children,
-  getClerkInstance: () => {
-    throw new Error('not initialised');
-  },
-  useAuth: () => ({}),
-  useUser: () => ({}),
-  useOrganization: () => ({}),
-  useOrganizationList: () => ({}),
-}));
-vi.mock('@clerk/expo/token-cache', () => ({ tokenCache: {} }));
-
-const { buildGlobalRuntime, buildServerRuntime } = await import('../../runtime/build');
+const { buildServerRuntime } = await import('../../runtime/build');
 const { setMobileRuntime } = await import('../../runtime/state');
 const { oidcAuth, oidcRedirectUri } = await import('./adapter');
-const { clerkAuth } = await import('../clerk');
 
 const APP = { code: 'weldmail', name: 'WeldMail', requiredModules: [] };
-const BUILD = { appApiUrl: 'https://app-api-test.weldsuite.org', clerkPublishableKey: 'pk_test_abc', serverPicker: 'on' };
+const BUILD = { euServerUrl: 'https://app.test.weldsuite.eu', serverPicker: 'on' };
 const euRuntime = buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://app.test.weldsuite.eu' }, {
   backend: 'rust',
   auth: {
@@ -138,14 +125,5 @@ describe('OIDC implementation', () => {
     expect(user).toMatchObject({ isSignedIn: false, user: null });
     expect(organization.organization).toBeNull();
     expect(secure.size).toBe(0);
-  });
-});
-
-describe('Clerk implementation', () => {
-  it('mounts ClerkProvider with the runtime key and survives an uninitialised Clerk', async () => {
-    setMobileRuntime(buildGlobalRuntime(APP, BUILD));
-    expect(renderToString(createElement(clerkAuth.Provider, { clerk: { passkeys: {} }, children: 'app' }))).toBe('app');
-    await expect(clerkAuth.getToken()).resolves.toBeNull();
-    await expect(clerkAuth.signOut()).resolves.toBeUndefined();
   });
 });

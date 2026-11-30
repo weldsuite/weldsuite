@@ -73,7 +73,6 @@ fn app(tenant: PgPool) -> Router {
         env: Arc::new(HashMap::new()),
         webhooks: None,
         storage: None,
-        connector_edition: "kubernetes",
     };
     let gate = Arc::new(PermissionGate::new(|_| Ok(NoQueries)));
     let resolved = ResolvedPermissions {

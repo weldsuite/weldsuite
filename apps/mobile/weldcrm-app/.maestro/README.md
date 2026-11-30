@@ -1,9 +1,8 @@
 # WeldCRM e2e tests (Maestro)
 
 Black-box UI flows that drive the installed app on an Android emulator. Setup
-(Maestro, emulator, release build, the Windows build workarounds) is the same
-as for WeldMail: see
-[`apps/mobile/weldmail-app/.maestro/README.md`](../../weldmail-app/.maestro/README.md).
+(Maestro, emulator, release build, the Windows build workarounds) is shared by
+every Expo app: see [`apps/mobile/MAESTRO.md`](../../MAESTRO.md).
 The package ID here is `com.weldsuite.weldcrm`.
 
 ```
@@ -16,9 +15,12 @@ The package ID here is `com.weldsuite.weldcrm`.
 ## Credentials
 
 `subflows/login.yaml` signs in with `MAESTRO_TEST_EMAIL` /
-`MAESTRO_TEST_PASSWORD` (a user on the **test** environment, two-step
-verification off). Export them, or keep them in a gitignored `.env.e2e` and
-load it before running.
+`MAESTRO_TEST_PASSWORD`: a WeldID account on the **EU test cluster**
+(`app.test.weldsuite.eu`, the server development and preview builds start on),
+with a password, two-step verification off, and a member of a workspace there.
+WeldCRM 2.0 signs in on WeldID's own page in a Chrome tab, so the subflow
+fills WeldID's form, not the app's. Export them, or keep them in a gitignored
+`.env.e2e` and load it before running.
 
 ## Test data
 

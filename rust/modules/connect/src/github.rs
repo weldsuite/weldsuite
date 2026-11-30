@@ -144,16 +144,11 @@ fn env(caller_overrides: &Overrides, state: &ConnectState, name: &str) -> Option
         .filter(|value| !value.is_empty())
 }
 
-/// The key the install state is signed with: `CLERK_SECRET_KEY`, as on
-/// Global (so either backend opens the other's state), else
-/// `INTERNAL_API_SECRET` on a deployment without Clerk. The state itself is
-/// the one WeldMerge's install flow signs and verifies too
+/// The key the install state is signed with: `INTERNAL_API_SECRET`. The
+/// state itself is the one WeldMerge's install flow signs and verifies too
 /// (`weldsuite_connect_domain::install_state`).
 fn state_secret(overrides: &Overrides, state: &ConnectState) -> String {
-    install_state::state_secret(
-        env(overrides, state, "CLERK_SECRET_KEY").as_deref(),
-        env(overrides, state, "INTERNAL_API_SECRET").as_deref(),
-    )
+    install_state::state_secret(env(overrides, state, "INTERNAL_API_SECRET").as_deref())
 }
 
 /// ADR OPS-026: a route that reaches GitHub, or starts or extends a

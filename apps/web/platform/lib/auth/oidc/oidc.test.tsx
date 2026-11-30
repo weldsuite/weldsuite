@@ -9,10 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createOidcAuth } from './index';
 import { defaultAccountUrl, type OidcSessionConfig, type OidcSessionOptions } from './session';
 import { parseWorkspaceDirectory, type WorkspaceDirectoryEntry } from './workspaces';
-import { clerkAuth } from '../clerk-adapter';
 import { BrowserSignInError, type BrowserSignIn } from './browser-sign-in';
 import {
-  getAuthProvider,
+  clearAuthImplementation,
   getAuthToken,
   canStepUp,
   completeSignIn,
@@ -203,7 +202,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  setAuthImplementation(clerkAuth);
+  clearAuthImplementation();
   vi.unstubAllGlobals();
   Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
 });
@@ -260,7 +259,6 @@ describe('OIDC sign-in', () => {
 describe('the facade on OIDC', () => {
   it('maps the session to the person and lists every workspace, none active yet', async () => {
     await signedIn();
-    expect(getAuthProvider()).toBe('oidc');
 
     const { result } = renderHook(() => ({
       auth: useAuth(),
@@ -477,8 +475,6 @@ describe('the facade on OIDC', () => {
       createOidcAuth({ ...CONFIG, identityProvider: 'weldid', workspaceSource: 'header' }, { origin: ORIGIN }),
     );
     expect(isWeldIdProvider()).toBe(true);
-    setAuthImplementation(clerkAuth);
-    expect(isWeldIdProvider()).toBe(false);
   });
 
   it('ends the session the sign-in screens opened, then signs out at the provider as before', async () => {
@@ -689,9 +685,7 @@ describe('the facade on OIDC in header mode (WeldID in membership mode)', () => 
 describe('which id names a workspace just created (workspaceRefOf)', () => {
   const ids = { organizationId: 'org_new', workspaceId: 'ws_new' };
 
-  it('is the organization id on Clerk and on claim-mode OIDC, which switch by organization', () => {
-    setAuthImplementation(clerkAuth);
-    expect(workspaceRefOf(ids)).toBe('org_new');
+  it('is the organization id on claim-mode OIDC, which switches by organization', () => {
     setAuthImplementation(createOidcAuth(CONFIG, { origin: ORIGIN }));
     expect(workspaceRefOf(ids)).toBe('org_new');
     expect(workspaceRefOf({ workspaceId: 'ws_new' })).toBeNull();

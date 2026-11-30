@@ -58,10 +58,6 @@ export type ApiModuleId = (typeof API_MODULE_IDS)[number];
 
 export const runtimeAuthSchema = z.discriminatedUnion('provider', [
   z.object({
-    provider: z.literal('clerk'),
-    publishableKey: z.string().min(1).nullish(),
-  }),
-  z.object({
     provider: z.literal('oidc'),
     issuer: z.string().url(),
     /** The platform's public client. Null when the backend has no OIDC_WEB_CLIENT_ID. */

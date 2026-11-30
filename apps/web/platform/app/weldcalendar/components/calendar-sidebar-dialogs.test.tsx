@@ -19,7 +19,8 @@ const shares = vi.hoisted(() => ({
   current: [] as { id: string; calendarId: string; sharedWithId: string; permission: string; sharedById: string }[],
 }));
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@/hooks/queries/use-calendar-queries', () => ({
   useCalendarDeleteImpact: () => impact.current,
   useDeleteUserCalendar: () => ({ mutateAsync: deleteCalendar, isPending: false }),

@@ -59,9 +59,6 @@ fn parent(host: &str) -> Option<String> {
 /// without `STOREFRONT_CUSTOM_DOMAINS=cert-manager` or outside a cluster.
 fn custom_domains() -> Option<Arc<CertManagerHosts>> {
     static DOMAINS: OnceLock<Option<Arc<CertManagerHosts>>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     DOMAINS
         .get_or_init(|| {
             match env("STOREFRONT_CUSTOM_DOMAINS").as_deref() {

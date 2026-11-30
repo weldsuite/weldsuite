@@ -185,7 +185,6 @@ jobs:
         working-directory: rust
         run: |
           cargo clippy --workspace --all-targets --locked -- -D warnings
-          cargo clippy -p weldsuite --features conformance --all-targets --locked -- -D warnings
       - name: Build the binary
         working-directory: rust
         run: cargo build -p weldsuite --locked
@@ -446,14 +445,11 @@ jobs:
           set -euo pipefail
           docker run --rm --read-only --tmpfs /tmp --tmpfs /home/sandbox --user 1000:1000 weldsuite-sandbox:dev \
             sh -c 'for tool in node python3 chromium Xvfb openbox xdotool import pdftotext git curl; do command -v "$tool" >/dev/null || { echo "missing $tool"; exit 1; }; done; python3 -c "import numpy, pandas, matplotlib"'
-      - name: The image runs, without the conformance feature
+      - name: The image runs
         run: |
           set -euo pipefail
           version="$(docker run --rm weldsuite:dev version)"
           echo "$version"
-          case "$version" in
-            *conformance*) echo "the image was built with the test-only conformance feature" >&2; exit 1 ;;
-          esac
       - uses: azure/setup-helm@v4
       - name: Lint the chart
         run: |

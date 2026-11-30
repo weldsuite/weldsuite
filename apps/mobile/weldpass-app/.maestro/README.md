@@ -1,9 +1,8 @@
 # WeldPass e2e tests (Maestro)
 
 Black-box UI flows that drive the installed app on an Android emulator. Setup
-(Maestro, emulator, release build, the Windows build workarounds) is the same
-as for WeldMail: see
-[`apps/mobile/weldmail-app/.maestro/README.md`](../../weldmail-app/.maestro/README.md).
+(Maestro, emulator, release build, the Windows build workarounds) is shared by
+every Expo app: see [`apps/mobile/MAESTRO.md`](../../MAESTRO.md).
 The package ID here is `com.weldsuite.weldpass`.
 
 ```

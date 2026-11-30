@@ -9,7 +9,7 @@
  *   - what a policy change writes: the new row and the trail events
  *
  * Reads live in `lib/outbound-mail-data.ts`, writes in `actions/outbound-mail.ts`,
- * the live view in `lib/mail-api.ts`. See weldsuite-documentation/plans/weldmail-outbound-abuse.md
+ * the live view in `lib/outbound-api.ts`. See weldsuite-documentation/plans/weldmail-outbound-abuse.md
  * ("Staff tooling").
  */
 
@@ -584,7 +584,7 @@ export function reviewOptions(status: OutboundCaseStatus): Array<'confirmed' | '
 }
 
 // ---------------------------------------------------------------------------
-// Live data from mail-api
+// Live data from the server
 // ---------------------------------------------------------------------------
 
 export interface PlatformStatus {
@@ -605,7 +605,7 @@ export function isPlatformStatus(value: unknown): value is PlatformStatus {
   );
 }
 
-/** mail-api `GET /internal/outbound/inspect`: the ledger's live view of one workspace. */
+/** The server's `GET /internal/outbound/inspect`: the ledger's live view of one workspace. */
 export interface OutboundInspect {
   usage: OutboundUsage;
   riskScore: number;

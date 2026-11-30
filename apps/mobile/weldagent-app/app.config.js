@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  withInfoPlist,
   withAppBuildGradle,
   withGradleProperties,
 } = require('@expo/config-plugins');
@@ -128,41 +127,6 @@ const withProductionCleartext = (config) => {
   return { ...config, plugins };
 };
 
-/** iOS URL scheme for the Google Sign-In callback — same as WeldBooks. */
-const withGoogleSignInUrlScheme = (config) => {
-  const iosUrlScheme = process.env.EXPO_PUBLIC_CLERK_GOOGLE_IOS_URL_SCHEME;
-  if (!iosUrlScheme) return config;
-
-  return withInfoPlist(config, (config) => {
-    const existing = config.modResults.CFBundleURLTypes || [];
-    const alreadyAdded = existing.some((entry) =>
-      entry.CFBundleURLSchemes?.includes(iosUrlScheme),
-    );
-
-    if (!alreadyAdded) {
-      config.modResults.CFBundleURLTypes = [
-        ...existing,
-        {
-          CFBundleURLSchemes: [iosUrlScheme],
-        },
-      ];
-    }
-
-    return config;
-  });
-};
-
-/** @clerk/expo reads these from extra; env-only injection is unreliable with app.config.js. */
-const withClerkGoogleExtra = (config) => {
-  config.extra = {
-    ...config.extra,
-    EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_CLERK_GOOGLE_WEB_CLIENT_ID,
-    EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_CLERK_GOOGLE_IOS_CLIENT_ID,
-    EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID: process.env.EXPO_PUBLIC_CLERK_GOOGLE_ANDROID_CLIENT_ID,
-  };
-  return config;
-};
-
 // Exclude duplicate META-INF resources that cause mergeReleaseJavaResource to fail.
 const withAndroidPackagingExcludes = (config) => {
   return withAppBuildGradle(config, (config) => {
@@ -191,11 +155,7 @@ const withAndroidPackagingExcludes = (config) => {
 const appConfig = ({ config }) =>
   withIncreasedGradleMemory(
     withAndroidPackagingExcludes(
-      withGoogleSignInUrlScheme(
-        withClerkGoogleExtra(
-          withProductionCleartext(withFirebaseConfigFiles(withEasProject(config))),
-        ),
-      ),
+      withProductionCleartext(withFirebaseConfigFiles(withEasProject(config))),
     ),
   );
 

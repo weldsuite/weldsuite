@@ -42,4 +42,4 @@ pnpm --filter weldstash-app test
 pnpm --filter weldstash-app start
 ```
 
-Fill in `apps/mobile/weldstash-app/.env` (`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_APP_API_URL`).
+Fill in `apps/mobile/weldstash-app/.env` (`EXPO_PUBLIC_EU_SERVER_URL`; the server's `/config.json` names the API and realtime hosts).

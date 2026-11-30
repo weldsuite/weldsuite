@@ -3,8 +3,7 @@
 //! `rust/modules/books/PORTING.md`), all on the one [`BooksState`].
 //!
 //! An area crate is mounted with one line in [`api`] (and its public routes,
-//! if any, in [`public`]). Served once `books` is marked ported; conformance
-//! builds always mount it.
+//! if any, in [`public`]). Served once `books` is marked ported.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -80,7 +79,7 @@ pub(crate) fn api(router: Router<AppState>, state: &AppState) -> Router<AppState
         weldsuite_chat::accounting_questions(super::chat_state(state), gate),
     ));
     // Every books request marks its workspace for the daily sweep (books-api's
-    // `registerBooksWorkspace` middleware). Conformance builds have no master.
+    // `registerBooksWorkspace` middleware).
     let master = books.master.clone();
     routers
         .into_iter()
@@ -469,8 +468,7 @@ async fn tax_reminders(
 }
 
 /// books-api's routes outside the session (`/public/w9`,
-/// `/public/fiscal-webhooks`), at their full paths. Conformance builds open
-/// the test's tenant database for every workspace.
+/// `/public/fiscal-webhooks`), at their full paths.
 pub(crate) fn public(state: &AppState) -> Router<AppState> {
     if !super::mounts("books") {
         return Router::new();
@@ -486,41 +484,31 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
     ));
     // The public invoice and quote page's documents (edition feature
     // `books-invoice-email`; the pay portal calls them).
-    let router = router.merge(weldsuite_books_sales::public_router(
+    router.merge(weldsuite_books_sales::public_router(
         &books,
         Some(Arc::clone(&state.workspaces)),
-    ));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    ))
 }
 
 /// WeldBooks' handle on the app: events, files, the master database,
 /// outbound HTTP, the cache, the field encryption keys and its settings.
 pub(crate) fn books_state(state: &AppState) -> BooksState {
-    let conformance = cfg!(feature = "conformance");
     BooksState {
         events: state.infra.events.clone(),
-        // Conformance builds use only what a test shares, per request.
-        files: (!conformance)
-            .then(|| {
-                state
-                    .infra
-                    .files
-                    .clone()
-                    .map(|private| weldsuite_ports::FileStores {
-                        private,
-                        public: state.infra.public_files.clone(),
-                    })
-            })
-            .flatten(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: (!conformance).then(books_http).flatten(),
-        ponto_http: (!conformance).then(ponto_http).flatten(),
-        cache: (!conformance).then(|| state.infra.cache.clone()).flatten(),
+        files: {
+            state
+                .infra
+                .files
+                .clone()
+                .map(|private| weldsuite_ports::FileStores {
+                    private,
+                    public: state.infra.public_files.clone(),
+                })
+        },
+        master: Some(state.workspaces.master().clone()),
+        http: books_http(),
+        ponto_http: ponto_http(),
+        cache: state.infra.cache.clone(),
         realtime: state.infra.realtime.clone(),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         keyring: weldsuite_db::Keyring {
@@ -530,15 +518,10 @@ pub(crate) fn books_state(state: &AppState) -> BooksState {
         env: books_env(),
         rates: rate_cache(),
         trusted_proxies: state.trusted_proxies,
-        // Clerk sign-in: `public_auth` is set exactly with OIDC, where the
-        // session layer's step-up switch decides (WeldID).
-        second_factor_step_up: state.public_auth.is_none(),
-        // Conformance answers the worker without its certificate binding.
-        digipoort: (!conformance).then(digipoort).flatten(),
-        // Document OCR (`books-ocr`); `None` with AI off. A conformance
-        // request carries the test's own.
+        digipoort: digipoort(),
+        // Document OCR (`books-ocr`); `None` with AI off.
         ai: state.ai.clone(),
-        mail: (!conformance).then(|| state.infra.mail.clone()).flatten(),
+        mail: state.infra.mail.clone(),
     }
 }
 

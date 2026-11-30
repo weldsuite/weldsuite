@@ -4,8 +4,7 @@
 //! the billing owners' emails over system mail.
 //!
 //! On when `BILLING_PROVIDER=mollie` (`BillingSettings`); a deployment that
-//! sets it but lacks a setting doesn't start (`crate::edition`). Never in
-//! conformance builds, whose billing tests are Global's (Stripe).
+//! sets it but lacks a setting doesn't start (`crate::edition`).
 
 use std::sync::{Arc, OnceLock};
 
@@ -42,9 +41,6 @@ use crate::server::AppState;
 /// Plan billing, made once per process; `None` when it is off.
 pub(crate) fn billing_state(state: &AppState) -> Option<BillingState> {
     static BILLING: OnceLock<Option<BillingState>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     BILLING
         .get_or_init(|| {
             let settings = match BillingSettings::from_lookup(&|name| std::env::var(name).ok()) {

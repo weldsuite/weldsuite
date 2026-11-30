@@ -6,14 +6,10 @@
  * which the Rust backend answers (`config_json` in
  * `rust/bins/weldsuite/src/server.rs`). Every reader goes through this
  * module: runtime config first, the build-time `VITE_*` value as the
- * fallback (a local `pnpm dev` without the switch below).
+ * fallback (a local `pnpm dev` without a backend).
  *
- * ## The build-time switch: `VITE_RUNTIME_CONFIG`
- *
- * `on` (the Kubernetes builds): `/config.json` is fetched before the app is
- * imported, with the fallbacks below. Unset or `off`: no request, the
- * build-time values only. The switch also picks the boot file
- * (`src/boot/mode.ts`). The Kubernetes build is the `spa` stage of
+ * `/config.json` is fetched before the app is imported (`src/boot/runtime.tsx`),
+ * with the fallbacks below. The build is the `spa` stage of
  * `rust/Dockerfile`: the Rust image carries it and serves it on the API's
  * origin (`rust/bins/weldsuite/src/spa.rs`).
  *
@@ -57,11 +53,11 @@
  *   // (`lib/video-provider.ts`).
  *   "videoProvider": "livekit",
  *   "videoUrl": "wss://livekit.example.eu",
- *   // Who signs people in (`lib/auth`). Absent = Clerk with the build's key.
+ *   // Who signs people in (`lib/auth`). Absent = nobody can sign in.
  *   // The Rust backend fills it from AUTH_PROVIDER=oidc and OIDC_* (its
  *   // `session_verifier` in rust/bins/weldsuite/src/main.rs).
  *   "auth": {
- *     "provider": "oidc",                       // or "clerk"
+ *     "provider": "oidc",
  *     "issuer": "https://id.example.eu",        // OIDC_ISSUER (discovery base)
  *     "clientId": "300000000000000300",         // OIDC_WEB_CLIENT_ID: public client, PKCE
  *     "mobileClientId": "300000000000000400",   // OIDC_MOBILE_CLIENT_ID: the mobile apps' native client
@@ -102,16 +98,14 @@
  *     "providers": [{ "id": "mistral", "region": "eu", "keySources": ["weldsuite"] }]
  *   },
  *   // Any other public build-time value, by its `VITE_*` name. Wins over the
- *   // baked-in value (`VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_MAPBOX_ACCESS_TOKEN`, …).
+ *   // baked-in value (`VITE_MAPBOX_ACCESS_TOKEN`, …).
  *   "env": { "VITE_MEETING_PORTAL_URL": "https://meet.example.eu" }
  * }
  * ```
  *
- * With `auth.provider: "clerk"`, `auth.publishableKey` replaces
- * `VITE_CLERK_PUBLISHABLE_KEY`. How the OIDC fields pick the active
- * workspace: `lib/auth/oidc/claims.ts`.
+ * How the OIDC fields pick the active workspace: `lib/auth/oidc/claims.ts`.
  *
- * With the switch on, a bad answer never stops the app: a missing file, an
+ * A bad answer never stops the app: a missing file, an
  * HTML answer (an SPA fallback serving `index.html` for unknown paths),
  * invalid JSON, a document that breaks the contract or a slow answer (3 s)
  * all fall back to the build-time values.
@@ -124,7 +118,6 @@ import {
   type RuntimeAuthConfig,
   type RuntimeOidcAuthConfig,
 } from '@weldsuite/app-api-client/schemas/runtime-config';
-import { isRuntimeConfigOn } from '@/src/boot/mode';
 
 export { RUNTIME_CONFIG_PATH };
 
@@ -151,7 +144,7 @@ const LOAD_TIMEOUT_MS = 3000;
 
 let current: RuntimeConfig | null = null;
 
-/** The loaded runtime config, or null when there is none (the switch is off, or it failed to load). */
+/** The loaded runtime config, or null when there is none (it failed to load). */
 export function getRuntimeConfig(): RuntimeConfig | null {
   return current;
 }
@@ -191,18 +184,13 @@ export async function fetchRuntimeConfig(
   }
 }
 
-/** Whether this build reads `/config.json` (`VITE_RUNTIME_CONFIG=on`). */
-export function isRuntimeConfigEnabled(): boolean {
-  return isRuntimeConfigOn(import.meta.env.VITE_RUNTIME_CONFIG as string | undefined);
-}
-
 /**
  * Load `/config.json` and keep it for every later reader. Called once, before
- * the first render, by the Kubernetes boot. With the switch off it requests
- * nothing and resolves to null: the build-time values apply.
+ * the first render, by the boot. Resolves to null when there is none: the
+ * build-time values apply.
  */
 export async function loadRuntimeConfig(fetchImpl?: typeof fetch): Promise<RuntimeConfig | null> {
-  const config = isRuntimeConfigEnabled() ? await fetchRuntimeConfig(fetchImpl) : null;
+  const config = await fetchRuntimeConfig(fetchImpl);
   setRuntimeConfig(config);
   return config;
 }
@@ -229,8 +217,6 @@ function runtimeValue(key: string): string | undefined {
       return config.apiBaseUrl;
     case 'VITE_REALTIME_URL':
       return config.realtimeUrl;
-    case 'VITE_CLERK_PUBLISHABLE_KEY':
-      return config.auth?.provider === 'clerk' ? (config.auth.publishableKey ?? undefined) : undefined;
     default:
       return undefined;
   }

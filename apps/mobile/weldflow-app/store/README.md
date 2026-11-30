@@ -31,13 +31,11 @@ Select WeldFlow → Android → Google Service Account / FCM V1 (and iOS → Pus
 Until the file exists, `app.config.js` strips `ExpoFirebaseMessagingService` so the app
 can still launch; push stays off until you add the file and rebuild.
 
-### 2b. Clerk Native application
-Clerk Dashboard → **Native applications** → enable Native API and register:
-- Android package: `com.weldsuite.weldflow`
-- iOS bundle: `com.weldsuite.weldflow`
+### 2b. Sign-in
+2.0 signs in through WeldID (WeldSuite EU) or a self-hosted server's own OIDC provider, in the browser sheet. The `weldflow://sso-callback` redirect URI must be registered for the `weldsuite-mobile` client on WeldID.
 
 ### 3. Secrets / build env
-Clerk + API URLs are pinned per profile in `eas.json` (same pattern as WeldBooks).
+The EU server URL (`EXPO_PUBLIC_EU_SERVER_URL`) and the picker switch are pinned per profile in `eas.json` (same pattern as WeldChat); the API and realtime hosts come from the server's `/config.json`.
 
 Optional Mixpanel:
 ```bash

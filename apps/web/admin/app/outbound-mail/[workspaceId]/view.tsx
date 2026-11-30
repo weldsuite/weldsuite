@@ -11,7 +11,7 @@ import { RequestReviewButton } from '@/components/outbound-mail/review-button';
 import { EmptyRow, Section, Stat, TableFrame, Th } from '@/components/warmup/parts';
 import { formatDate } from '@/app/workspaces/workspace-presentation';
 import { formatDateTime } from '@/lib/billing-format';
-import type { OutboundInspect } from '@/lib/mail-api';
+import type { OutboundInspect } from '@/lib/outbound-api';
 import {
   DEFAULT_POLICY,
   actorLabel,
@@ -313,7 +313,7 @@ export function OutboundWorkspacePage({
           openCases={cases.filter((row) => row.status === 'open').length}
         />
 
-        <Section title="Live" note="From the workspace's ledger in mail-api">
+        <Section title="Live" note="From the workspace's ledger on the server">
           {live.kind === 'ok' ? <LiveView live={live.data} /> : <LiveUnavailable state={live} />}
         </Section>
 

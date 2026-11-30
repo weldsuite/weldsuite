@@ -1,9 +1,9 @@
 //! Who is calling `/mcp` (`middleware/auth.ts`, `middleware/rate-limit.ts`)
 //! and the OAuth discovery documents (`lib/well-known.ts`).
 //!
-//! The bearer token is checked by the server's own session verifier: with
-//! `AUTH_PROVIDER=oidc` (Zitadel) an access token of the issuer, the
-//! organization from `OIDC_ORG_CLAIM`. Its organization picks the workspace;
+//! The bearer token is checked by the server's own session verifier: an
+//! access token of the OIDC issuer (WeldID, Zitadel), the organization from
+//! `OIDC_ORG_CLAIM`. Its organization picks the workspace;
 //! the member's effective permissions in it are the authority, never the
 //! token. A request then counts against the workspace's per-minute limit on
 //! the cache's counters (the worker's `RateLimiter` Durable Object).
@@ -22,8 +22,8 @@
 //! neither takes the user's only workspace; someone in several gets the
 //! workspace picker ([`crate::picker`]): connected, with one tool that
 //! lists their workspaces and says to connect again, never a workspace they
-//! didn't choose. With a token that names its organization (claim mode,
-//! Clerk) a workspace URL must name that same one.
+//! didn't choose. With a token that names its organization (claim mode) a
+//! workspace URL must name that same one.
 //!
 //! Every refusal is logged with its reason (`mcp auth: 401`, `mcp auth:
 //! 403`): an MCP client shows the person only that it couldn't connect.
@@ -33,14 +33,10 @@
 //! called (`/.well-known/oauth-protected-resource/mcp/w/<workspace>` for
 //! `/mcp/w/<workspace>`), whose `resource` is exactly that URL.
 //!
-//! The discovery documents follow the sign-in ([`Discovery`]): with Clerk
-//! they are Global's, field for field; with an OIDC provider they name its
-//! endpoints and the scopes its tokens need, and the authorization server's
-//! metadata is the provider's `openid-configuration`. Whatever names one of
-//! the issuer's endpoints (Clerk's `token_introspection_endpoint` and
-//! `jwks_uri`, the authorization server document) comes from the issuer's
-//! own metadata, fetched once and reused ([`IssuerMetadata`]), never from a
-//! path built after one provider's layout.
+//! The discovery documents follow the sign-in ([`Discovery`]): they name the
+//! scopes the provider's tokens need, and the authorization server's metadata
+//! is the provider's `openid-configuration`, fetched once and reused
+//! ([`IssuerMetadata`]), never from a path built after one provider's layout.
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -63,15 +59,12 @@ use weldsuite_schema::master::{plans, workspaces};
 use crate::picker::{self, WorkspaceChoice};
 use crate::{McpSession, McpState};
 
-/// The scopes Global's discovery advertises (Clerk's).
-const CLERK_SCOPES: [&str; 4] = ["openid", "profile", "email", "user:org:read"];
 /// The scopes every OIDC sign-in asks for (the platform's
 /// `DEFAULT_OIDC_SCOPES`, less Zitadel's roles scope).
 const OIDC_SCOPES: [&str; 4] = ["openid", "profile", "email", "offline_access"];
 /// Zitadel's scope for the project roles claim, which names the
 /// organizations the user has roles in.
 const ZITADEL_ROLES_SCOPE: &str = "urn:zitadel:iam:org:projects:roles";
-const SERVICE_DOCUMENTATION: &str = "https://help.weldsuite.org/settings/mcp-server";
 const PROTECTED_RESOURCE_PATH: &str = "/.well-known/oauth-protected-resource";
 const AUTHORIZATION_SERVER_PATH: &str = "/.well-known/oauth-authorization-server";
 const OPENID_CONFIGURATION_PATH: &str = "/.well-known/openid-configuration";
@@ -122,17 +115,13 @@ fn resource_path(path: &str) -> String {
     }
 }
 
-/// Who signs MCP clients in, which shapes the discovery documents.
+/// What the discovery documents tell an MCP client about the sign-in: RFC
+/// 9728's fields only, with the scopes a client must ask for to get a token
+/// this server takes. The authorization server's metadata is the provider's
+/// `openid-configuration`, since Zitadel serves no RFC 8414 document.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Discovery {
-    /// Clerk: Global's documents, as the worker writes them.
-    Clerk,
-    /// An OIDC provider (`AUTH_PROVIDER=oidc`; Zitadel on EU): RFC 9728's
-    /// fields only, with the scopes a client must ask for to get a token
-    /// this server takes. The authorization server's metadata is the
-    /// provider's `openid-configuration`, since Zitadel serves no RFC 8414
-    /// document.
-    Oidc { scopes: Vec<String> },
+pub struct Discovery {
+    scopes: Vec<String>,
 }
 
 impl Discovery {
@@ -149,19 +138,12 @@ impl Discovery {
                 scopes.push(format!("urn:zitadel:iam:org:project:id:{audience}:aud"));
             }
         }
-        Self::Oidc { scopes }
+        Self { scopes }
     }
 
     /// The 401 for a token that names no single organization.
-    fn no_organization_message(&self) -> &'static str {
-        match self {
-            Self::Clerk => {
-                "Token is not scoped to an organization. Re-authorize requesting the \"user:org:read\" scope and select a workspace."
-            }
-            Self::Oidc { .. } => {
-                "Token names no single workspace. Sign in again with the scopes in this server's OAuth metadata; an account that belongs to several workspaces can't use MCP here yet."
-            }
-        }
+    fn no_organization_message() -> &'static str {
+        "Token names no single workspace. Sign in again with the scopes in this server's OAuth metadata; an account that belongs to several workspaces can't use MCP here yet."
     }
 }
 
@@ -208,8 +190,7 @@ impl IssuerMetadata {
 /// The verifier and what discovery names.
 pub struct McpAuth {
     pub verifier: Arc<SessionVerifier>,
-    /// The authorization server's issuer (`OIDC_ISSUER`, or Clerk's Frontend
-    /// API).
+    /// The authorization server's issuer (`OIDC_ISSUER`).
     pub issuer: Option<String>,
     /// This server's public origin (`MCP_SERVER_URL`).
     pub server_url: String,
@@ -240,7 +221,7 @@ impl McpAuth {
         let (Some(issuer), Some(outbound)) = (&self.issuer, &self.outbound) else {
             return None;
         };
-        let fetched = authorization_server_metadata(issuer, outbound, &self.discovery).await;
+        let fetched = authorization_server_metadata(issuer, outbound).await;
         self.metadata.store(fetched.as_ref());
         fetched
     }
@@ -256,24 +237,6 @@ impl std::fmt::Debug for McpAuth {
             .field("sign_in_asks_workspace", &self.sign_in_asks_workspace)
             .finish_non_exhaustive()
     }
-}
-
-/// `clerkFrontendApiUrl(publishableKey)`.
-pub fn clerk_frontend_api_url(publishable_key: &str) -> Option<String> {
-    use base64::Engine as _;
-    let payload = publishable_key
-        .strip_prefix("pk_test_")
-        .or_else(|| publishable_key.strip_prefix("pk_live_"))?;
-    let decoded = base64::engine::general_purpose::STANDARD_NO_PAD
-        .decode(
-            payload
-                .trim_end_matches('=')
-                .replace('-', "+")
-                .replace('_', "/"),
-        )
-        .ok()?;
-    let host = String::from_utf8(decoded).ok()?;
-    Some(format!("https://{}", host.trim_end_matches('$')))
 }
 
 fn jsonrpc_error(status: StatusCode, code: i64, message: &str) -> Response {
@@ -444,11 +407,7 @@ pub async fn authenticate(
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     // The claims too (the `tenant` claim), checked as `verify` checks them.
-    let verified = match auth
-        .verifier
-        .verify_with(&token, now, &weldsuite_kit::is_authorized_party)
-        .await
-    {
+    let verified = match auth.verifier.verify_with_claims(&token, now).await {
         Ok(verified) => verified,
         Err(error) => {
             return unauthorized("Invalid or expired access token.", &error.to_string());
@@ -493,7 +452,7 @@ pub async fn authenticate(
     } else {
         let Some(org) = context.org_id.clone() else {
             return unauthorized(
-                auth.discovery.no_organization_message(),
+                Discovery::no_organization_message(),
                 "no organization claim",
             );
         };
@@ -688,57 +647,25 @@ fn metadata_cors(mut response: Response) -> Response {
     response
 }
 
-/// One of the issuer's endpoints from its metadata, else where Clerk keeps
-/// it (`fallback`, under the issuer).
-fn issuer_endpoint(metadata: Option<&Value>, field: &str, issuer: &str, fallback: &str) -> String {
-    metadata
-        .and_then(|metadata| metadata.get(field))
-        .and_then(Value::as_str)
-        .filter(|url| !url.is_empty())
-        .map_or_else(
-            || format!("{}{fallback}", issuer.trim_end_matches('/')),
-            str::to_owned,
-        )
-}
-
-/// RFC 9728's document for `{server_url}{resource_path}`. With Clerk it
-/// names the issuer's token endpoint and keys as Clerk's MCP tooling does,
-/// taken from the issuer's `metadata` (Clerk's own paths until it has
-/// answered); an OIDC provider's document names neither, as RFC 9728 means
-/// those fields for the resource's own.
+/// RFC 9728's document for `{server_url}{resource_path}`. It names neither
+/// the issuer's token endpoint nor its keys, as RFC 9728 means those fields
+/// for the resource's own.
 fn protected_resource_document(
     issuer: &str,
     server_url: &str,
     resource_path: &str,
     discovery: &Discovery,
-    metadata: Option<&Value>,
 ) -> Value {
     let resource = format!("{}{resource_path}", server_url.trim_end_matches('/'));
-    match discovery {
-        Discovery::Clerk => json!({
-            "resource": resource,
-            "authorization_servers": [issuer],
-            "token_types_supported": ["urn:ietf:params:oauth:token-type:access_token"],
-            "token_introspection_endpoint": issuer_endpoint(metadata, "token_endpoint", issuer, "/oauth/token"),
-            "token_introspection_endpoint_auth_methods_supported": ["client_secret_post", "client_secret_basic"],
-            "jwks_uri": issuer_endpoint(metadata, "jwks_uri", issuer, "/.well-known/jwks.json"),
-            "authorization_data_types_supported": ["oauth_scope"],
-            "authorization_data_locations_supported": ["header", "body"],
-            "key_challenges_supported": [{ "challenge_type": "urn:ietf:params:oauth:pkce:code_challenge", "challenge_algs": ["S256"] }],
-            "scopes_supported": CLERK_SCOPES,
-            "bearer_methods_supported": ["header"],
-            "service_documentation": SERVICE_DOCUMENTATION,
-        }),
-        Discovery::Oidc { scopes } => json!({
-            "resource": resource,
-            "authorization_servers": [issuer],
-            "scopes_supported": scopes,
-            "bearer_methods_supported": ["header"],
-        }),
-    }
+    json!({
+        "resource": resource,
+        "authorization_servers": [issuer],
+        "scopes_supported": discovery.scopes,
+        "bearer_methods_supported": ["header"],
+    })
 }
 
-async fn protected_resource(auth: &McpAuth, resource_path: &str) -> Response {
+fn protected_resource(auth: &McpAuth, resource_path: &str) -> Response {
     let Some(issuer) = &auth.issuer else {
         return metadata_cors(
             (
@@ -748,38 +675,27 @@ async fn protected_resource(auth: &McpAuth, resource_path: &str) -> Response {
                 .into_response(),
         );
     };
-    // Only Clerk's document names the issuer's endpoints.
-    let metadata = match auth.discovery {
-        Discovery::Clerk => auth.issuer_metadata().await,
-        Discovery::Oidc { .. } => None,
-    };
     metadata_cors(
         axum::Json(protected_resource_document(
             issuer,
             &auth.server_url,
             resource_path,
             &auth.discovery,
-            metadata.as_ref(),
         ))
         .into_response(),
     )
 }
 
-/// The issuer's metadata: RFC 8414's document from Clerk, the
-/// `openid-configuration` from an OIDC provider (RFC 8414 §5 makes it the same
-/// document). `None` when it can't be fetched or has no `issuer`.
-async fn authorization_server_metadata(
-    issuer: &str,
-    outbound: &OutboundHttp,
-    discovery: &Discovery,
-) -> Option<Value> {
-    let path = match discovery {
-        Discovery::Clerk => AUTHORIZATION_SERVER_PATH,
-        Discovery::Oidc { .. } => OPENID_CONFIGURATION_PATH,
-    };
+/// The issuer's metadata: the `openid-configuration` of the OIDC provider
+/// (RFC 8414 §5 makes it the same document as the authorization server's).
+/// `None` when it can't be fetched or has no `issuer`.
+async fn authorization_server_metadata(issuer: &str, outbound: &OutboundHttp) -> Option<Value> {
     let request = HttpRequest {
         method: "GET".to_owned(),
-        url: format!("{}{path}", issuer.trim_end_matches('/')),
+        url: format!(
+            "{}{OPENID_CONFIGURATION_PATH}",
+            issuer.trim_end_matches('/')
+        ),
         headers: vec![("accept".to_owned(), "application/json".to_owned())],
         body: None,
     };
@@ -817,11 +733,11 @@ pub fn well_known_router(auth: Arc<McpAuth>) -> Router {
     Router::new()
         .route(
             PROTECTED_RESOURCE_PATH,
-            get(move || async move { protected_resource(&a, "").await }).options(preflight),
+            get(move || async move { protected_resource(&a, "") }).options(preflight),
         )
         .route(
             "/.well-known/oauth-protected-resource/mcp",
-            get(move || async move { protected_resource(&b, MCP_PATH).await }).options(preflight),
+            get(move || async move { protected_resource(&b, MCP_PATH) }).options(preflight),
         )
         .route(
             "/.well-known/oauth-protected-resource/mcp/w/{workspace}",
@@ -831,7 +747,7 @@ pub fn well_known_router(auth: Arc<McpAuth>) -> Router {
                         return metadata_cors(StatusCode::NOT_FOUND.into_response());
                     }
                     let path = format!("{MCP_PATH}{WORKSPACE_PREFIX}{workspace}");
-                    protected_resource(&d, &path).await
+                    protected_resource(&d, &path)
                 },
             )
             .options(preflight),
@@ -847,12 +763,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn publishable_keys_name_the_frontend_api() {
-        assert_eq!(
-            clerk_frontend_api_url("pk_test_ZGVmaW5pdGUtZWFnbGUtMy5jbGVyay5hY2NvdW50cy5kZXYk")
-                .as_deref(),
-            Some("https://definite-eagle-3.clerk.accounts.dev")
-        );
+    fn tier_limits() {
         assert_eq!(tier_limit("business"), 60);
     }
 
@@ -861,7 +772,7 @@ mod tests {
         let zitadel = Discovery::oidc(Some("397"), "urn:zitadel:iam:org:project:397:roles");
         assert_eq!(
             zitadel,
-            Discovery::Oidc {
+            Discovery {
                 scopes: [
                     "openid",
                     "profile",
@@ -875,13 +786,13 @@ mod tests {
             }
         );
         let no_audience = Discovery::oidc(Some(""), "urn:zitadel:iam:org:id");
-        let Discovery::Oidc { scopes } = &no_audience else {
-            panic!("oidc");
-        };
-        assert_eq!(scopes.last().map(String::as_str), Some(ZITADEL_ROLES_SCOPE));
+        assert_eq!(
+            no_audience.scopes.last().map(String::as_str),
+            Some(ZITADEL_ROLES_SCOPE)
+        );
         assert_eq!(
             Discovery::oidc(Some("api"), "org_id"),
-            Discovery::Oidc {
+            Discovery {
                 scopes: OIDC_SCOPES.map(str::to_owned).to_vec()
             }
         );
@@ -890,17 +801,11 @@ mod tests {
     #[test]
     fn protected_resource_names_the_oidc_provider_only() {
         let discovery = Discovery::oidc(Some("397"), "urn:zitadel:iam:org:project:397:roles");
-        let metadata = json!({
-            "issuer": "https://auth.example.eu",
-            "token_endpoint": "https://auth.example.eu/oauth/token",
-            "jwks_uri": "https://auth.example.eu/oauth/jwks",
-        });
         let document = protected_resource_document(
             "https://auth.example.eu",
             "https://app.example.eu/",
             "/mcp",
             &discovery,
-            Some(&metadata),
         );
         assert_eq!(
             document,
@@ -914,56 +819,6 @@ mod tests {
                 ],
                 "bearer_methods_supported": ["header"],
             })
-        );
-        // Clerk's document, before Clerk's metadata has been read: Clerk's paths.
-        let clerk = protected_resource_document(
-            "https://clerk.example.org",
-            "https://mcp.example.org",
-            "",
-            &Discovery::Clerk,
-            None,
-        );
-        assert_eq!(clerk["resource"], "https://mcp.example.org");
-        assert_eq!(
-            clerk["jwks_uri"],
-            "https://clerk.example.org/.well-known/jwks.json"
-        );
-        assert_eq!(
-            clerk["token_introspection_endpoint"],
-            "https://clerk.example.org/oauth/token"
-        );
-        assert_eq!(clerk["scopes_supported"], json!(CLERK_SCOPES));
-    }
-
-    #[test]
-    fn the_issuers_endpoints_come_from_its_metadata() {
-        let metadata = json!({
-            "issuer": "https://clerk.example.org",
-            "token_endpoint": "https://clerk.example.org/v2/oauth/token",
-            "jwks_uri": "https://keys.example.org/jwks.json",
-        });
-        let clerk = protected_resource_document(
-            "https://clerk.example.org",
-            "https://mcp.example.org",
-            "/mcp",
-            &Discovery::Clerk,
-            Some(&metadata),
-        );
-        assert_eq!(
-            clerk["token_introspection_endpoint"],
-            "https://clerk.example.org/v2/oauth/token"
-        );
-        assert_eq!(clerk["jwks_uri"], "https://keys.example.org/jwks.json");
-        // A field the metadata lacks keeps Clerk's path.
-        let partial = json!({ "issuer": "https://clerk.example.org", "jwks_uri": "" });
-        assert_eq!(
-            issuer_endpoint(
-                Some(&partial),
-                "jwks_uri",
-                "https://clerk.example.org/",
-                "/.well-known/jwks.json"
-            ),
-            "https://clerk.example.org/.well-known/jwks.json"
         );
     }
 
@@ -1067,19 +922,12 @@ mod tests {
     #[tokio::test]
     async fn authorization_server_metadata_is_the_oidc_configuration() {
         let outbound = OutboundHttp(Arc::new(OpenIdOnly));
-        let oidc = Discovery::oidc(None, "org_id");
-        let metadata = authorization_server_metadata("https://auth.example.eu/", &outbound, &oidc)
+        let metadata = authorization_server_metadata("https://auth.example.eu/", &outbound)
             .await
             .expect("metadata");
         assert_eq!(
             metadata["token_endpoint"],
             "https://auth.example.eu/oauth/v2/token"
-        );
-        // Clerk's RFC 8414 path, which this provider doesn't serve.
-        assert_eq!(
-            authorization_server_metadata("https://auth.example.eu", &outbound, &Discovery::Clerk)
-                .await,
-            None
         );
     }
 }

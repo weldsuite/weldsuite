@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 const auth = vi.hoisted(() => ({ isSignedIn: true, orgId: 'org_current' as string | null }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', () => ({
   useAuth: () => auth,
 }));
 
@@ -11,10 +11,10 @@ vi.mock('@tanstack/react-router', () => ({
   Navigate: ({ to }: { to: string }) => <div>navigate:{to}</div>,
 }));
 
-vi.mock('./invite-client', () => ({
-  InviteClient: ({ orgId, clerkTicket }: { orgId?: string; clerkTicket?: string }) => (
+vi.mock('./provider-invite', () => ({
+  ProviderInviteClient: ({ orgId, userId }: { orgId?: string; userId?: string }) => (
     <div>
-      invite-client:{orgId ?? '-'}:{clerkTicket ?? '-'}
+      invite-client:{orgId ?? '-'}:{userId ?? '-'}
     </div>
   ),
 }));
@@ -35,8 +35,8 @@ describe('InvitePage', () => {
   // TASK-1074: a member signed in to another workspace was sent to '/' and
   // never joined the workspace the invite was for.
   it('keeps a signed-in member on the page when the link carries an invitation', () => {
-    visit('?org_id=org_new&__clerk_ticket=ticket_123&__clerk_status=sign_in');
-    expect(screen.getByText('invite-client:org_new:ticket_123')).toBeTruthy();
+    visit('?org_id=org_new&userId=user_1&code=abc');
+    expect(screen.getByText('invite-client:org_new:user_1')).toBeTruthy();
   });
 
   it('keeps a signed-in member on an invitation WeldSuite keeps, even without a workspace in the link', () => {
@@ -52,7 +52,7 @@ describe('InvitePage', () => {
   it('shows the invitation to signed-out visitors', () => {
     auth.isSignedIn = false;
     auth.orgId = null;
-    visit('?__clerk_ticket=ticket_123&__clerk_status=sign_up');
-    expect(screen.getByText('invite-client:-:ticket_123')).toBeTruthy();
+    visit('?userId=user_1&code=abc');
+    expect(screen.getByText('invite-client:-:user_1')).toBeTruthy();
   });
 });

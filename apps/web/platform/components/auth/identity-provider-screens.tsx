@@ -1,7 +1,7 @@
 /**
  * What replaces WeldSuite's own sign-in screens when the identity provider
- * hosts them (OIDC, ADR SEC-012): the Clerk pages render these as their
- * `<ClerkOnly>` fallback.
+ * hosts them (OIDC, ADR SEC-012): the provider pages (`provider-login`, …)
+ * render these.
  */
 
 import { useEffect, useRef, useState } from 'react';

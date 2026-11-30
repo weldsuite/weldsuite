@@ -25,14 +25,14 @@ FEATURES
 - Push notifications when a run completes or a chat reply is ready
 - Credits balance with a path to top up on the web (no in-app purchase)
 - Light and dark mode
-- Secure sign-in with your WeldSuite account (Clerk-powered authentication)
+- Secure sign-in with your WeldSuite account (WeldID sign-in)
 - Enterprise workspace support
 
 REQUIREMENTS
 - An active WeldSuite workspace (sign up at weldsuite.com)
 - AI credits on the workspace wallet for chat and agent runs
 
-WeldAgent is the mobile-first extension of the WeldSuite platform. Conversations and agent configuration stay in sync with the web app at app.weldsuite.org.
+WeldAgent is the mobile-first extension of the WeldSuite platform. Conversations and agent configuration stay in sync with the web app at app.weldsuite.eu.
 
 ## Keywords (iOS, max 100 chars, comma-separated)
 ai agent,chat,assistant,workspace,automation,credits,weldsuite,productivity

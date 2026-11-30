@@ -2,24 +2,23 @@
  * Which WeldSuite deployment a mobile app talks to, and everything the app
  * reads from that choice (weldsuite-documentation/plans/mobile-server-choice.md, ADR MOB-006).
  *
- * - **global**: WeldSuite cloud. The hosts and Clerk key baked into the
- *   build by `eas.json` (`EXPO_PUBLIC_*`), exactly as before the switch.
- *   Global is retired (ADR OPS-025) and its `.org` hosts alias the EU
- *   server, which serves every module from one origin.
  * - **eu**: the EU edition, at the origin this build names in
  *   `EXPO_PUBLIC_EU_SERVER_URL`. Described by its `/config.json`.
  * - **self-hosted**: an address the person types. Described by its
  *   `/config.json`, like EU.
+ *
+ * WeldSuite Global (Cloudflare Workers and Clerk) is retired (ADR OPS-025);
+ * a device that saved it starts on the app's default server instead.
  */
 
 import type { ApiModuleId, RuntimeConfig } from '@weldsuite/app-api-client/schemas/runtime-config';
 
-export type ServerKind = 'global' | 'eu' | 'self-hosted';
+export type ServerKind = 'eu' | 'self-hosted';
 
 /** What the person picked; saved on the device. */
 export interface ServerChoice {
   kind: ServerKind;
-  /** The server's origin (`https://host[:port]`). Absent for Global. */
+  /** The server's origin (`https://host[:port]`). EU's comes from the build, so a saved choice may omit it. */
   origin?: string;
 }
 
@@ -28,16 +27,6 @@ export interface ServerChoice {
  * reads (Expo inlines them only in the app's own code).
  */
 export interface MobileBuildEnv {
-  /** `EXPO_PUBLIC_APP_API_URL`: Global's API host; every path goes there. */
-  appApiUrl?: string;
-  /** `EXPO_PUBLIC_PERSONAL_API_URL`: Global's personal-api. */
-  personalApiUrl?: string;
-  /** `EXPO_PUBLIC_REALTIME_URL`: Global's realtime WebSocket. */
-  realtimeUrl?: string;
-  /** `EXPO_PUBLIC_PLATFORM_URL`: Global's web app. */
-  platformUrl?: string;
-  /** `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: Global's Clerk instance. */
-  clerkPublishableKey?: string;
   /** `EXPO_PUBLIC_EU_SERVER_URL`: the EU edition's origin; unset hides EU. */
   euServerUrl?: string;
   /** `EXPO_PUBLIC_SERVER_PICKER`: `on` shows the server picker. Off by default. */
@@ -55,11 +44,9 @@ export interface MobileAppIdentity {
   /** API modules the app can't work without, besides core. */
   requiredModules: readonly ApiModuleId[];
   /**
-   * The servers this app runs against; all three when absent. Global is
-   * retired app by app (ADR OPS-025): an app without `global` boots on the
-   * EU server its build names (`EXPO_PUBLIC_EU_SERVER_URL`), never offers
-   * WeldSuite cloud, and ships no Clerk, so a server that signs in through
-   * Clerk is refused as having no mobile sign-in.
+   * The servers this app runs against; both when absent. An app without
+   * `self-hosted` stays on the EU server its build names
+   * (`EXPO_PUBLIC_EU_SERVER_URL`).
    */
   servers?: readonly ServerKind[];
   /**
@@ -67,11 +54,6 @@ export interface MobileAppIdentity {
    * as WeldMeet needing the RealtimeKit video provider.
    */
   supportsServer?: (config: RuntimeConfig) => boolean;
-}
-
-export interface ClerkMobileAuth {
-  provider: 'clerk';
-  publishableKey: string;
 }
 
 export interface OidcMobileAuth {
@@ -96,9 +78,9 @@ export interface OidcMobileAuth {
   workspaceSource?: 'claim' | 'header';
 }
 
-export type MobileAuthConfig = ClerkMobileAuth | OidcMobileAuth;
+export type MobileAuthConfig = OidcMobileAuth;
 
-export type MobileEdition = 'global' | 'eu' | 'self-hosted';
+export type MobileEdition = 'eu' | 'self-hosted';
 
 /** Everything the app reads about its server. Fixed for the JS lifetime. */
 export interface MobileRuntime {
@@ -107,8 +89,6 @@ export interface MobileRuntime {
   edition: MobileEdition;
   /** The API origin, which serves every path of every module. */
   apiOrigin: string;
-  /** personal-api: its own host on Global, `<origin>/personal-api` on Kubernetes. */
-  personalApiOrigin: string;
   /**
    * Realtime base URL, without `/ws`: clients append `/ws` (or
    * `/ws/personal`, `/ws/conversation/:id`) as they always have.
@@ -117,21 +97,21 @@ export interface MobileRuntime {
   /** The web app, for links that open it. */
   platformUrl: string;
   auth: MobileAuthConfig;
-  /** Modules the server serves (`ApiModuleId`s); `all` on Global, which reads no `/config.json`. */
+  /** Modules the server serves (`ApiModuleId`s); `all` when its `/config.json` lists none. */
   modules: ReadonlySet<string> | 'all';
-  /** Features the server lacks (`EditionFeature` names); none on Global. */
+  /** Features the server lacks (`EditionFeature` names); */
   unavailableFeatures: ReadonlySet<string>;
   /** Public settings from `/config.json` `env`, by their `VITE_*` name. */
   env: Readonly<Record<string, string>>;
   videoProvider: string | null;
   videoUrl: string | null;
-  /** Backend version from `/config.json`; null on Global. */
+  /** Backend version from `/config.json`; when it names one. */
   version: string | null;
   /**
-   * Push notifications: on Global and EU, which both send through
-   * WeldSuite's Expo account (EU with the message content, decided
-   * 2026-11-19, ADR MOB-006). Off on a self-hosted server, which can't send
-   * through that account until the push relay exists.
+   * Push notifications: on EU, which sends through WeldSuite's Expo account
+   * (with the message content, decided 2026-11-19, ADR MOB-006). Off on a
+   * self-hosted server, which can't send through that account until the push
+   * relay exists.
    */
   pushEnabled: boolean;
   /** This build shows the server picker. */

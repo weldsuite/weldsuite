@@ -4,9 +4,7 @@
  * account, both opening the provider in the system browser sheet. The
  * provider's page is asked for the app's language.
  *
- * `LoginScreen` renders this on OIDC servers. An app that runs on OIDC
- * servers only (no WeldSuite cloud, `MobileAppIdentity.servers`) imports it
- * directly: unlike `LoginScreen` it loads nothing of Clerk.
+ * Every app's `authorisation` screen renders this.
  */
 
 import { useState, type ReactNode } from 'react';
@@ -35,7 +33,7 @@ export interface HostedLoginScreenProps {
   /** Built-in copy to start from, and the language asked of the provider's page (default: 'en'). */
   language?: LoginLanguage;
   /** Overrides for the title and subtitle. */
-  copy?: Partial<Pick<LoginScreenCopy, 'signInTitle' | 'subtitle'>>;
+  copy?: Partial<LoginScreenCopy>;
   /** Brand accent for the sign-in button (default: '#3B82F6') */
   accentColor?: string;
   /** Overrides for the server row, picker and hosted sign-in copy (`server-copy.ts`). */
@@ -64,7 +62,7 @@ export function HostedLoginScreen({
   const server = origin ? hostOf(origin) : appName;
 
   const start = async (intent: 'sign-in' | 'sign-up') => {
-    if (!hosted || busy) return;
+    if (busy) return;
     setBusy(intent);
     setError(null);
     try {

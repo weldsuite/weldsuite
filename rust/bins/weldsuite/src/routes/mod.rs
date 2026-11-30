@@ -1,6 +1,6 @@
 //! The ported `/api` routes, by object, as the workers organise them. Paths,
-//! bodies, status codes and messages are the TypeScript routes'; the
-//! conformance suite (`rust/conformance/suites.json`) runs their tests here.
+//! bodies, status codes and messages are the TypeScript routes' (their tests
+//! are the routes' own now).
 //!
 //! Core routes live in this crate; a ported `weld*` module is its own crate
 //! under `rust/modules/` and is mounted at its path prefix.
@@ -119,12 +119,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
             events: state.infra.events.clone(),
             files: file_stores(state),
             collab: crate::collab::rooms(state),
-            // Conformance: the test's fetch stub, through the request.
-            links: if cfg!(feature = "conformance") {
-                None
-            } else {
-                board_links()
-            },
+            links: board_links(),
             ai: state.ai.clone(),
             master: Some(state.workspaces.master().clone()),
         };
@@ -213,23 +208,20 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
 }
 
 /// WeldStash (`weldsuite-stash`): stash-api's routes at their own prefixes
-/// (`/warehouses`, `/inventory`, `/pick-lists`, …), once the module is
-/// marked ported (always in conformance builds). `/products`, which
-/// stash-api serves on Global, is [`commerce`]'s on this backend.
+/// (`/warehouses`, `/inventory`, `/pick-lists`, …), once the module is marked
+/// ported. `/products`, which stash-api serves on Global, is [`commerce`]'s on
+/// this backend.
 fn stash(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("stash") {
         return router;
     }
     let stash = weldsuite_stash::StashState {
         events: state.infra.events.clone(),
-        // The Odoo RFQ push; conformance builds take the test's bridge per request.
-        http: (!cfg!(feature = "conformance"))
-            .then(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15))
-                    .ok()
-            })
-            .flatten()
-            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
+        // The Odoo RFQ push.
+        http: {
+            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+        }
+        .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
     };
     // Replenishment: the planning run where the jobs adapter calls it, and
     // what its routes need beyond the stash state (the due index of the
@@ -263,12 +255,9 @@ fn stash(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     )
 }
 
-/// WeldCommerce (`weldsuite-commerce`), rebuilt in Rust only (ADR COM-009):
-/// its routes at their own prefixes (`/commerce`, `/products`,
-/// `/categories`), once the module is marked ported (always in conformance
-/// builds). There is no TypeScript worker, so no conformance suite, except
-/// for `/products`: stash-api serves it on Global, and its "stash: products"
-/// suite runs against this crate.
+/// WeldCommerce (`weldsuite-commerce`), rebuilt in Rust only (ADR COM-009): its
+/// routes at their own prefixes (`/commerce`, `/products`, `/categories`), once
+/// the module is marked ported.
 fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("commerce") {
         return router;
@@ -280,12 +269,9 @@ fn commerce(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         payments: commerce_payments(state),
         online_store: crate::storefront::online_store(state),
     };
-    // The master database holds the storefront key registry (conformance
-    // builds have none: the key routes answer 503 there).
+    // The master database holds the storefront key registry.
     let api = weldsuite_commerce::router(commerce, &state.permissions);
-    let api = if cfg!(feature = "conformance") {
-        api
-    } else {
+    let api = {
         api.layer(axum::Extension(weldsuite_commerce::StorefrontRegistry(
             state.workspaces.master().clone(),
         )))
@@ -334,10 +320,9 @@ fn crm(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 /// (`/api/companies/:id/chat/*`, `/api/people/:id/chat/*`): WeldChat's
 /// `/api/chat-entity-channels` router in this process, which the forwarded
 /// request reaches with the session, tenant database and permissions it came
-/// with. None where chat isn't served, and in conformance builds, whose crm
-/// tests run without the binding (503, as crm-api answers without it).
+/// with.
 pub(crate) fn record_chat_binding(state: &AppState) -> Option<weldsuite_crm::ServiceBinding> {
-    if cfg!(feature = "conformance") || !mounts("chat") {
+    if !mounts("chat") {
         return None;
     }
     let chats: Router = Router::new().nest(
@@ -384,11 +369,9 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 realtime: state.infra.realtime.clone(),
                 // Workflows call URLs their authors choose.
                 http: connect_http(),
-                // Expo push for the actions' notifications (chat mentions,
-                // task assignments, inbox notices); none in conformance builds.
-                push_http: (!cfg!(feature = "conformance"))
-                    .then(shared_outbound)
-                    .flatten(),
+                // Expo push for the actions' notifications (chat mentions, task
+                // assignments, inbox notices).
+                push_http: shared_outbound(),
                 runs: Some(Arc::new(weldsuite_connect::JobsWorkflowRuns { jobs })),
                 env: Arc::new(weldsuite_connect::engine::env_from_process()),
                 events: state.infra.events.clone(),
@@ -409,21 +392,14 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// WeldConnect's public routes (the workflow webhook receiver at
 /// `/api/workflows/webhook/:id`, the GitHub App's install callback, the
-/// internal workflow actions). Conformance builds open the test's tenant
-/// database for every workspace.
+/// internal workflow actions).
 fn connect_public(state: &AppState) -> Router<AppState> {
     if !mounts("connect") {
         return Router::new();
     }
-    let router = weldsuite_connect::public_router(connect_state(state)).merge(
+    weldsuite_connect::public_router(connect_state(state)).merge(
         weldsuite_connect::workflow_actions_router(workflow_actions_state(state)),
-    );
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    )
 }
 
 /// The integrations (`weldsuite-core-integrations`): connect-api's
@@ -442,22 +418,15 @@ fn core_integrations(router: Router<AppState>, state: &AppState) -> Router<AppSt
 }
 
 /// The integrations' public route: WooCommerce's app-auth callback at
-/// `/webhooks/woocommerce/auth`. Conformance builds open the test's tenant
-/// database for every workspace.
+/// `/webhooks/woocommerce/auth`.
 fn core_integrations_public(state: &AppState) -> Router<AppState> {
     if !mounts("core") {
         return Router::new();
     }
-    let router = weldsuite_core_integrations::woocommerce_auth_router(
+    weldsuite_core_integrations::woocommerce_auth_router(
         core_integrations_state(state),
         Some(Arc::clone(&state.workspaces)),
-    );
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    )
 }
 
 /// The workspaces' tenant databases, by `workspaces.id` or Clerk org id.
@@ -477,10 +446,8 @@ fn workspace_tenants(state: &AppState) -> weldsuite_connect::TenantDatabases {
 
 /// WeldConnect's internal record actions (`/api/internal/workflow-actions/*`):
 /// events, realtime, the master database (the calendar's due index), the
-/// workspaces' databases and the env. Conformance builds take the test's
-/// env, tenant and master database per request.
+/// workspaces' databases and the env.
 fn workflow_actions_state(state: &AppState) -> weldsuite_connect::WorkflowActionsState {
-    let conformance = cfg!(feature = "conformance");
     let mut env = std::collections::HashMap::new();
     for name in ["INTERNAL_API_SECRET", "PERMISSIONS_APP_ENFORCE"] {
         if let Ok(value) = std::env::var(name) {
@@ -490,35 +457,23 @@ fn workflow_actions_state(state: &AppState) -> weldsuite_connect::WorkflowAction
     weldsuite_connect::WorkflowActionsState {
         events: state.infra.events.clone(),
         realtime: state.infra.realtime.clone(),
-        // Expo push for the chat mentions and task assignments; none in
-        // conformance builds.
-        push_http: (!conformance).then(shared_outbound).flatten(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        // Expo push for the chat mentions and task assignments.
+        push_http: shared_outbound(),
+        master: Some(state.workspaces.master().clone()),
         tenants: Some(workspace_tenants(state)),
         env: Arc::new(env),
     }
 }
 
 /// The internal integration routes (`X-Internal-Secret`), which share their
-/// paths with the member routes: the server sends a request there ahead of
-/// the session when `is_internal_integrations_call` says so. `None` while
-/// core is not mounted. Conformance builds give them what the test shares,
-/// its tenant database included.
+/// paths with the member routes: the server sends a request there ahead of the
+/// session when `is_internal_integrations_call` says so. `None` while core is
+/// not mounted.
 pub(crate) fn core_integrations_internal(state: &AppState) -> Option<Router<AppState>> {
     if !mounts("core") {
         return None;
     }
     let router = weldsuite_core_integrations::internal_router(core_integrations_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router
-        .route_layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public_tenant,
-        ))
-        .route_layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public,
-        ));
     Some(router)
 }
 
@@ -553,68 +508,44 @@ pub(crate) fn cron_core_integrations_state(
         env: Arc::new(env),
         webhooks: integrations_webhook_http(),
         storage: infra.public_files.clone(),
-        connector_edition: "kubernetes",
     }
 }
 
-/// The integrations' handle on the app: events, the cache (OAuth states,
-/// the webhook registry's), the master database, third-party HTTP, the
-/// workspaces' tenant databases, the outbound webhooks' client and the
-/// files store. Conformance builds take the test's KV, master database,
-/// fetch stub and buckets per request.
+/// The integrations' handle on the app: events, the cache (OAuth states, the
+/// webhook registry's), the master database, third-party HTTP, the workspaces'
+/// tenant databases, the outbound webhooks' client and the files store.
 pub(crate) fn core_integrations_state(
     state: &AppState,
 ) -> weldsuite_core_integrations::IntegrationsState {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    let conformance = cfg!(feature = "conformance");
     weldsuite_core_integrations::IntegrationsState {
         events: state.infra.events.clone(),
-        cache: if conformance {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        cache: state.infra.cache.clone(),
+        master: Some(state.workspaces.master().clone()),
         // Connectors call store and server URLs members type.
-        http: if conformance { None } else { connect_http() },
+        http: connect_http(),
         tenants: Some(workspace_tenants(state)),
         env: Arc::clone(ENV.get_or_init(|| {
             let mut env = weldsuite_core_integrations::env_from_process();
             env.insert("ENVIRONMENT".to_owned(), state.environment.clone());
             Arc::new(env)
         })),
-        webhooks: if conformance {
-            None
-        } else {
-            integrations_webhook_http()
-        },
-        storage: if conformance {
-            None
-        } else {
-            state.infra.public_files.clone()
-        },
-        // Conformance compares the catalog with Global's, which hides Odoo.
-        connector_edition: if conformance { "global" } else { "kubernetes" },
+        webhooks: integrations_webhook_http(),
+        storage: state.infra.public_files.clone(),
     }
 }
 
-/// WeldConnect's handle on the app: events, the cache (the webhook
-/// registry's), the master database, third-party HTTP, the jobs runs start
-/// on and the workspaces' tenant databases. Conformance builds take the
-/// test's KV, master database, fetch stub and Workflow binding per request.
+/// WeldConnect's handle on the app: events, the cache (the webhook registry's),
+/// the master database, third-party HTTP, the jobs runs start on and the
+/// workspaces' tenant databases.
 pub(crate) fn connect_state(state: &AppState) -> weldsuite_connect::ConnectState {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    let conformance = cfg!(feature = "conformance");
     weldsuite_connect::ConnectState {
         events: state.infra.events.clone(),
-        cache: if conformance {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance { None } else { shared_outbound() },
-        jobs: (!conformance).then(|| Arc::clone(&state.infra.jobs)),
+        cache: state.infra.cache.clone(),
+        master: Some(state.workspaces.master().clone()),
+        http: shared_outbound(),
+        jobs: Some(Arc::clone(&state.infra.jobs)),
         tenants: Some(workspace_tenants(state)),
         env: Arc::clone(ENV.get_or_init(|| {
             let mut env = weldsuite_connect::env_from_process();
@@ -622,7 +553,7 @@ pub(crate) fn connect_state(state: &AppState) -> weldsuite_connect::ConnectState
             Arc::new(env)
         })),
         trusted_proxies: state.trusted_proxies,
-        // "Generate with AI"; a conformance request carries the test's own.
+        // "Generate with AI".
         ai: state.ai.clone(),
     }
 }
@@ -648,20 +579,16 @@ pub(crate) fn integrations_webhook_http() -> Option<Arc<dyn weldsuite_subscriber
     .clone()
 }
 
-/// WeldAds' handle on the app: events, the cache its OAuth state lives in,
-/// the master database (the ad sync index) and Meta's API. Conformance
-/// builds take the test's KV, master database and fetch stub per request.
+/// WeldAds' handle on the app: events, the cache its OAuth state lives in, the
+/// master database (the ad sync index) and Meta's API.
 fn ads_state(state: &AppState) -> weldsuite_ads::AdsState {
     static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
-    let conformance = cfg!(feature = "conformance");
     weldsuite_ads::AdsState {
         events: state.infra.events.clone(),
         // Without Valkey the OAuth state lives in this process (one replica's worth).
-        cache: (!conformance).then(|| upload_token_cache(state)),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance {
-            None
-        } else {
+        cache: Some(upload_token_cache(state)),
+        master: Some(state.workspaces.master().clone()),
+        http: {
             HTTP.get_or_init(|| {
                 weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
                     .ok()
@@ -675,53 +602,37 @@ fn ads_state(state: &AppState) -> weldsuite_ads::AdsState {
 /// What WeldPanel's API routes share (`weldsuite-panel`), for the member
 /// routes and the public share routes alike.
 fn panel_state(state: &AppState) -> weldsuite_panel::PanelState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_panel::PanelState {
         events: state.infra.events.clone(),
         // The collector reads the cache; without Valkey it lives in this
         // process (one replica's worth), as upload tokens do.
-        cache: (!conformance).then(|| upload_token_cache(state)),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        cache: Some(upload_token_cache(state)),
+        master: Some(state.workspaces.master().clone()),
         collector_url: std::env::var("PANEL_COLLECTOR_URL")
             .ok()
             .filter(|url| !url.is_empty()),
-        // Conformance builds run the test's Basin and `PANEL_PROJECT`, per request.
-        sql: state.panel_sql.clone().filter(|_| !conformance),
-        // The tenant tables and the live view (`crate::panel_project`);
-        // conformance builds run the test's `PANEL_PROJECT`, per request.
-        project_state: state.panel_project_state.clone().filter(|_| !conformance),
-        // Global's replays bucket inside the panel bucket; conformance
-        // builds use the test's `PANEL_REPLAYS`, per request.
-        replays: state
-            .infra
-            .panel_files
-            .clone()
-            .filter(|_| !conformance)
-            .map(|bucket| {
-                Arc::new(weldsuite_panel::PanelBucketReplays::new(bucket))
-                    as Arc<dyn weldsuite_ports::DynFileStore>
-            }),
-        // A comment's in-app notification. The conformance tests mock
-        // `createAndDeliverNotification`, so the Worker publishes nothing
-        // there; conformance builds write the notification without the publish.
-        realtime: state.infra.realtime.clone().filter(|_| !conformance),
-        // Public share links open their workspace here; conformance builds
-        // take the test's lookup from the request.
-        tenants: (!conformance).then(|| {
+        sql: state.panel_sql.clone(),
+        // The tenant tables and the live view (`crate::panel_project`).
+        project_state: state.panel_project_state.clone(),
+        // Global's replays bucket inside the panel bucket.
+        replays: state.infra.panel_files.clone().map(|bucket| {
+            Arc::new(weldsuite_panel::PanelBucketReplays::new(bucket))
+                as Arc<dyn weldsuite_ports::DynFileStore>
+        }),
+        // A comment's in-app notification.
+        realtime: state.infra.realtime.clone(),
+        // Public share links open their workspace here.
+        tenants: Some({
             Arc::new(crate::cron::WorkspaceTenants(Arc::clone(&state.workspaces)))
                 as Arc<dyn weldsuite_panel::WorkspaceTenants>
         }),
         trusted_proxies: state.trusted_proxies,
-        // AI summaries and root-cause narratives; conformance builds take
-        // the request's (the test's mock model, or off).
+        // AI summaries and root-cause narratives.
         ai: state.ai.clone(),
-        // Overage is charged where plans are billed (`billing`); the
-        // worker's tests charge, so conformance builds do.
-        bill_overage: state.edition.plan_billing || conformance,
-        // The usage notices to a workspace's owners. The worker's tests bind
-        // no mail (`SEND_EMAIL`), so panel-api sends none there, and
-        // conformance builds neither.
-        mail: state.infra.mail.clone().filter(|_| !conformance),
+        // Overage is charged where plans are billed (`billing`).
+        bill_overage: state.edition.plan_billing,
+        // The usage notices to a workspace's owners.
+        mail: state.infra.mail.clone(),
     }
 }
 
@@ -855,33 +766,6 @@ fn panel(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         .nest("/panel/usage", weldsuite_panel::usage_router(panel, gate))
 }
 
-/// WeldPanel's read API for other services (`/internal/panel/v1`,
-/// panel-api's `PanelApiInternal` entrypoint): trusted by topology, so never
-/// on the server's listener; its callers run it in process
-/// (`weldsuite_panel::internal_v1_router`). Conformance builds serve it for
-/// the worker's tests, with the test's workspace lookup and bindings; and
-/// the usage settlement `PanelUsage` posts to (`/internal/panel/usage/settle`,
-/// which `weldsuite cron panel-usage` runs in process), only to a call that
-/// carries the test's context, as only the entrypoint serves it: the
-/// worker's public fetch handler answers it as an unknown path.
-#[cfg(feature = "conformance")]
-fn panel_internal_conformance(state: &AppState) -> Router<AppState> {
-    if !mounts("panel") {
-        return Router::new();
-    }
-    Router::new()
-        .nest(
-            "/internal/panel/v1",
-            weldsuite_panel::internal_v1_router(panel_state(state), &state.permissions),
-        )
-        .nest(
-            "/internal/panel/usage",
-            weldsuite_panel::internal_usage_router(panel_state(state)).route_layer(
-                axum::middleware::from_fn(crate::conformance::internal_entrypoint_only),
-            ),
-        )
-}
-
 /// WeldForms (`weldsuite-forms`): forms-api's `/api/forms`, with the
 /// `forms.process-response` job registered where the jobs adapter runs it.
 fn forms(router: Router<AppState>, state: &AppState) -> Router<AppState> {
@@ -901,22 +785,20 @@ fn forms(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     router.nest("/forms", weldsuite_forms::router(forms, &state.permissions))
 }
 
-/// WeldForms' handle on the app: the master database, the buckets, the
-/// cache (Valkey, else this process), the jobs, system mail, Turnstile over
-/// HTTP and the workspaces behind public links. Conformance builds take the
-/// test's databases, buckets, KV, Workflow binding and fetch stub per request.
+/// WeldForms' handle on the app: the master database, the buckets, the cache
+/// (Valkey, else this process), the jobs, system mail, Turnstile over HTTP and
+/// the workspaces behind public links.
 pub(crate) fn forms_state(state: &AppState) -> weldsuite_forms::FormsState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_forms::FormsState {
         events: state.infra.events.clone(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        master: Some(state.workspaces.master().clone()),
         files: file_stores(state),
-        cache: (!conformance).then(|| upload_token_cache(state)),
+        cache: Some(upload_token_cache(state)),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         realtime: state.infra.realtime.clone(),
         mail: state.infra.mail.clone(),
-        http: (!conformance).then(forms_http).flatten(),
-        tenants: (!conformance).then(|| {
+        http: forms_http(),
+        tenants: Some({
             Arc::new(crate::cron::WorkspaceTenants(Arc::clone(&state.workspaces)))
                 as Arc<dyn weldsuite_forms::TenantResolver>
         }),
@@ -941,27 +823,18 @@ fn forms_http() -> Option<weldsuite_ports::OutboundHttp> {
     .clone()
 }
 
-/// WeldForms' respondent side at `/public/forms` (ADR FORMS-002): outside
-/// the member pipeline, behind the portal's key; served with the forms
-/// module. Conformance builds take the test's databases, env, buckets, KV,
-/// Workflow binding and fetch stub from its context.
+/// WeldForms' respondent side at `/public/forms` (ADR FORMS-002): outside the
+/// member pipeline, behind the portal's key; served with the forms module.
 pub(crate) fn forms_public(state: &AppState) -> Router<AppState> {
     if !mounts("forms") {
         return Router::new();
     }
-    let router = weldsuite_forms::public_router(forms_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::forms_public,
-    ));
-    router
+    weldsuite_forms::public_router(forms_state(state))
 }
 
-/// WeldAgent (`weldsuite-agent`): agent-api's `/api/weldagent`, `/api/ai-models`
-/// and `/api/chat-agent`, once the module is marked ported (always in
-/// conformance builds). Without AI the routes that run the model answer 503
-/// `ai_unavailable`.
+/// WeldAgent (`weldsuite-agent`): agent-api's `/api/weldagent`,
+/// `/api/ai-models` and `/api/chat-agent`, once the module is marked ported.
+/// Without AI the routes that run the model answer 503 `ai_unavailable`.
 fn agent(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("agent") {
         return router;
@@ -987,27 +860,20 @@ fn agent(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// WeldAgent's handle on the app: events, the install's AI, and what this
 /// edition has (the sandbox and web grants when the install has a sandbox,
-/// `SANDBOX_ENABLED`). Conformance builds behave like Global: the Claude
-/// model ids and the sandbox grants.
+/// `SANDBOX_ENABLED`).
 pub(crate) fn agent_state(state: &AppState) -> weldsuite_agent::AgentState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_agent::AgentState {
         events: state.infra.events.clone(),
         ai: agent_ai(state),
-        sandbox: conformance || state.sandboxes.is_some(),
-        global: conformance,
+        sandbox: state.sandboxes.is_some(),
+        global: false,
         sandboxes: state.sandboxes.clone(),
-        default_model: if conformance {
-            weldsuite_agent::agents::GLOBAL_DEFAULT_MODEL
-        } else {
-            weldsuite_agent::agents::POLICY_DEFAULT_MODEL
-        }
-        .to_owned(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        default_model: weldsuite_agent::agents::POLICY_DEFAULT_MODEL.to_owned(),
+        master: Some(state.workspaces.master().clone()),
         realtime: state.infra.realtime.clone(),
         // Expo push for room replies ("replied to you", mentions) and the
-        // ticket tools' notices; conformance builds send none.
-        push_http: (!conformance).then(shared_outbound).flatten(),
+        // ticket tools' notices.
+        push_http: shared_outbound(),
     }
 }
 
@@ -1030,15 +896,14 @@ fn merge(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// WeldMerge's handle on the app: GitHub over HTTP with the App's id and key
 /// from the process environment, and the workspaces' tenants for its GitHub
-/// event intake. Conformance builds take the test's env and HTTP per request.
+/// event intake.
 pub(crate) fn merge_state(state: &AppState) -> weldsuite_merge::MergeState {
-    let conformance = cfg!(feature = "conformance");
     let workspaces = Arc::clone(&state.workspaces);
     weldsuite_merge::MergeState {
         events: state.infra.events.clone(),
         env: Arc::new(weldsuite_merge::env_from_process()),
-        http: (!conformance).then(merge_http).flatten(),
-        tenants: (!conformance).then(|| {
+        http: merge_http(),
+        tenants: Some({
             Arc::new(move |reference: String| {
                 let workspaces = Arc::clone(&workspaces);
                 Box::pin(async move {
@@ -1049,15 +914,14 @@ pub(crate) fn merge_state(state: &AppState) -> weldsuite_merge::MergeState {
                 }) as weldsuite_ports::BoxFuture<'static, _>
             }) as weldsuite_merge::TenantResolver
         }),
-        // The provider index; conformance builds take the test's master database.
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        // The provider index.
+        master: Some(state.workspaces.master().clone()),
         // The OAuth state: Valkey, or this process without it (one replica's
-        // worth). Conformance builds take the test's KV.
-        cache: (!conformance).then(|| upload_token_cache(state)),
-        // WeldChat posts (R1b): conformance records the publishes.
+        // worth).
+        cache: Some(upload_token_cache(state)),
         realtime: state.infra.realtime.clone(),
-        // Expo push for the WeldChat posts' mentions; none in conformance.
-        push_http: (!conformance).then(shared_outbound).flatten(),
+        // Expo push for the WeldChat posts' mentions.
+        push_http: shared_outbound(),
         // A release's notes by email: WeldMail's relay and ledgers.
         mail: deployment_outbound(state),
         // A release's notes, written by the install's AI.
@@ -1113,67 +977,33 @@ pub(crate) fn odoo_http() -> Option<weldsuite_ports::OutboundHttp> {
 
 /// Sends every Odoo request through [`odoo_http`] (built on the first): the
 /// connector syncs, credential tests and catch-up probes (the core
-/// integrations) and WeldStash's RFQ push, whichever module's HTTP client
-/// they hold. A client that could
-/// not be built leaves Odoo unreachable, never on the unrestricted one.
-/// Conformance builds keep the test's fetch stub.
+/// integrations) and WeldStash's RFQ push, whichever module's HTTP client they
+/// hold. A client that could not be built leaves Odoo unreachable, never on the
+/// unrestricted one.
 pub(crate) fn install_odoo_http() {
-    if cfg!(feature = "conformance") {
-        return;
-    }
     weldsuite_connect::install_odoo_transport(odoo_http);
 }
 
 /// WeldMerge's public routes (`/public/merge/github/setup`, the GitHub App's
-/// setup redirect, trusted by its signed state). Conformance builds open the
-/// test's tenant database for the workspace the state names.
+/// setup redirect, trusted by its signed state).
 fn merge_public(state: &AppState) -> Router<AppState> {
     if !mounts("merge") {
         return Router::new();
     }
-    let router = weldsuite_merge::public_router(merge_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
-}
-
-/// WeldMerge's GitHub event intake (`/internal/github-event`, merge-api's
-/// `MergeInternal` entrypoint): trusted by topology, so never on the
-/// server's listener. Conformance builds serve it for the worker's tests,
-/// with the test's tenant database.
-#[cfg(feature = "conformance")]
-fn merge_internal_conformance(state: &AppState) -> Router<AppState> {
-    if !mounts("merge") {
-        return Router::new();
-    }
-    Router::new()
-        .nest(
-            "/internal",
-            weldsuite_merge::internal_router(merge_state(state)),
-        )
-        .route_layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public_tenant,
-        ))
+    weldsuite_merge::public_router(merge_state(state))
 }
 
 /// WeldPanel's public collector (panel-ingest on Global): under
 /// `/public/panel`, and at the root of every host, outside the server's
-/// first-party CORS (it answers any origin itself). Event rows go to the
-/// events stream on the bus, recording chunks to the panel bucket and their
-/// rows to the state stream, the day's salt, counts and rate limits to the
-/// cache. Conformance builds take the test's bindings.
+/// first-party CORS (it answers any origin itself). Event rows go to the events
+/// stream on the bus, recording chunks to the panel bucket and their rows to
+/// the state stream, the day's salt, counts and rate limits to the cache.
 pub(crate) fn panel_collector(state: &AppState) -> Router {
     if !mounts("panel") {
         return Router::new();
     }
-    let conformance = cfg!(feature = "conformance");
-    let cache = (!conformance).then(|| upload_token_cache(state));
-    // Conformance builds write to the test's streams and bucket only (per request).
-    let bus = state.infra.events.bus().filter(|_| !conformance);
+    let cache = Some(upload_token_cache(state));
+    let bus = state.infra.events.bus();
     let ports = weldsuite_panel::RequestCollector {
         salt: cache.clone().map(|cache| {
             Arc::new(weldsuite_panel::CacheSalt::new(cache)) as Arc<dyn weldsuite_panel::SaltSource>
@@ -1195,23 +1025,17 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
             )) as Arc<dyn weldsuite_panel::EventSink>
         }),
         // Global's replays bucket, inside the panel bucket.
-        replays: state
-            .infra
-            .panel_files
-            .clone()
-            .filter(|_| !conformance)
-            .map(|bucket| {
-                Arc::new(weldsuite_panel::PanelBucketReplays::new(bucket))
-                    as Arc<dyn weldsuite_ports::DynFileStore>
-            }),
+        replays: state.infra.panel_files.clone().map(|bucket| {
+            Arc::new(weldsuite_panel::PanelBucketReplays::new(bucket))
+                as Arc<dyn weldsuite_ports::DynFileStore>
+        }),
         limits: cache.clone().map(|cache| {
             Arc::new(weldsuite_panel::CacheRateLimiter::new(cache))
                 as Arc<dyn weldsuite_panel::RateLimiter>
         }),
         // The project state's collector side (`crate::panel_project`):
-        // operations on NATS, the live view in Valkey; conformance builds
-        // run the test's `PANEL_PROJECT`, per request.
-        project_state: state.panel_collector_state.clone().filter(|_| !conformance),
+        // operations on NATS, the live view in Valkey.
+        project_state: state.panel_collector_state.clone(),
     };
     let bundle = |variable: &str, default: &str| {
         std::env::var(variable)
@@ -1219,9 +1043,7 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
             .filter(|path| !path.is_empty())
             .unwrap_or_else(|| default.to_owned())
     };
-    let bundles = if conformance {
-        weldsuite_panel::Bundles::default()
-    } else {
+    let bundles = {
         weldsuite_panel::Bundles::load(
             &bundle("PANEL_SDK_FILE", "/srv/panel/panel.global.js"),
             &bundle("PANEL_RECORDER_FILE", "/srv/panel/panel-recorder.global.js"),
@@ -1230,7 +1052,7 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
     };
     // Visitor geo only where analytics is on (the panel bucket): elsewhere
     // the rows are never written, and the database costs about 125 MB a pod.
-    let geoip = if conformance || state.infra.panel_files.is_none() {
+    let geoip = if state.infra.panel_files.is_none() {
         None
     } else {
         panel_geoip()
@@ -1238,7 +1060,7 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
     let collector = weldsuite_panel::CollectorState::new(
         state.infra.events.clone(),
         cache,
-        (!conformance).then(|| state.workspaces.master().clone()),
+        Some(state.workspaces.master().clone()),
         ports,
         state.environment.clone(),
         bundles,
@@ -1249,11 +1071,6 @@ pub(crate) fn panel_collector(state: &AppState) -> Router {
     // collector's, outside `api_cors()`: they answer CORS themselves.
     let prefixed = weldsuite_panel::collector::router(collector.clone())
         .merge(weldsuite_panel::public_share_router(panel_state(state)));
-    #[cfg(feature = "conformance")]
-    let prefixed = prefixed.layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public,
-    ));
     Router::new()
         .nest("/public/panel", prefixed)
         .merge(weldsuite_panel::collector::root_router(collector))
@@ -1318,27 +1135,18 @@ fn call(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// call-api's routes ahead of the session: billing-worker's phone-number
 /// fulfilment (`/api/internal/telephony`) and the Telnyx webhook
-/// (`/public/webhooks/telnyx`). Conformance builds open the test's tenant
-/// database for every workspace.
+/// (`/public/webhooks/telnyx`).
 fn call_public(state: &AppState) -> Router<AppState> {
     if !mounts("call") {
         return Router::new();
     }
-    let router = weldsuite_call::public_router(call_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    weldsuite_call::public_router(call_state(state))
 }
 
-/// WeldCall's handle on the app: events, the master database, Telnyx over
-/// the shared HTTP client, the `STORAGE` bucket, realtime and the
-/// workspaces' tenant databases. Conformance builds take the test's per
-/// request.
+/// WeldCall's handle on the app: events, the master database, Telnyx over the
+/// shared HTTP client, the `STORAGE` bucket, realtime and the workspaces'
+/// tenant databases.
 fn call_state(state: &AppState) -> weldsuite_call::CallState {
-    let conformance = cfg!(feature = "conformance");
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_call::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -1352,17 +1160,13 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
     });
     weldsuite_call::CallState {
         events: state.infra.events.clone(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance { None } else { shared_outbound() },
-        storage: if conformance {
-            None
-        } else {
-            state.infra.public_files.clone()
-        },
+        master: Some(state.workspaces.master().clone()),
+        http: shared_outbound(),
+        storage: state.infra.public_files.clone(),
         realtime: state.infra.realtime.clone(),
         tenants: Some(tenants),
-        cache: (!conformance).then(|| state.infra.cache.clone()).flatten(),
-        assignment: (!conformance).then(desk_assignment_router),
+        cache: state.infra.cache.clone(),
+        assignment: Some(desk_assignment_router()),
     }
 }
 
@@ -1379,37 +1183,24 @@ fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 }
 
 /// Mailpool's webhook (`/public/reach/webhooks/mailpool`), ahead of the
-/// session; served with the reach module. Conformance builds open the
-/// test's tenant database for every workspace.
+/// session; served with the reach module.
 fn reach_public(state: &AppState) -> Router<AppState> {
     if !mounts("reach") {
         return Router::new();
     }
-    let router = weldsuite_reach::public_router(reach_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    weldsuite_reach::public_router(reach_state(state))
 }
 
 /// WeldReach's handle on the app: events, the master database (app access,
-/// routes, the warmup pool, the due index), Mailpool and DNS-over-HTTPS,
-/// the files (raw replies), the field keys and the workspaces' tenant
-/// databases. Conformance builds take the test's per request.
+/// routes, the warmup pool, the due index), Mailpool and DNS-over-HTTPS, the
+/// files (raw replies), the field keys and the workspaces' tenant databases.
 fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
-    let conformance = cfg!(feature = "conformance");
     let master = state.workspaces.master().clone();
     weldsuite_reach::ReachState {
         events: state.infra.events.clone(),
-        master: (!conformance).then(|| master.clone()),
-        http: if conformance { None } else { shared_outbound() },
-        files: if conformance {
-            None
-        } else {
-            file_stores(state)
-        },
+        master: Some(master.clone()),
+        http: shared_outbound(),
+        files: file_stores(state),
         keyring: weldsuite_db::Keyring {
             v1: std::env::var("DATABASE_ENCRYPTION_KEY")
                 .ok()
@@ -1419,7 +1210,7 @@ fn reach_state(state: &AppState) -> weldsuite_reach::ReachState {
                 .filter(|k| !k.is_empty()),
         },
         smtp: Some(Arc::new(weldsuite_reach::LettreSmtp)),
-        access_gate: (!conformance).then(|| {
+        access_gate: Some({
             Arc::new(weldsuite_pipeline::AppAccessGate::new(
                 master,
                 weldsuite_reach::weldsuite_reach_domain::schemas::WELDREACH_APP_CODE,
@@ -1463,20 +1254,11 @@ fn data(router: Router<AppState>, state: &AppState) -> Router<AppState> {
             }),
         Err(error) => tracing::error!(%error, "welddata: no HTTP client for the phone finder"),
     }
-    let conformance = cfg!(feature = "conformance");
     let data = weldsuite_data::DataState {
         events: state.infra.events.clone(),
-        cache: if conformance {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
-        http: if conformance { None } else { http },
-        jobs: if conformance {
-            None
-        } else {
-            Some(Arc::clone(&state.infra.jobs))
-        },
+        cache: state.infra.cache.clone(),
+        http,
+        jobs: Some(Arc::clone(&state.infra.jobs)),
     };
     router.merge(weldsuite_data::router(data, &state.permissions))
 }
@@ -1547,17 +1329,11 @@ pub(crate) fn field_keyring() -> weldsuite_db::Keyring {
 
 /// What `/api/asset-sources` works with (`weldsuite-core-objects`): the due
 /// index in the master database, Microsoft's HTTP client and the field keys.
-/// Conformance builds take the test's per request.
 fn asset_sources_state(state: &AppState) -> weldsuite_core_objects::AssetSourcesState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_core_objects::AssetSourcesState {
         events: state.infra.events.clone(),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance {
-            None
-        } else {
-            asset_import_http()
-        },
+        master: Some(state.workspaces.master().clone()),
+        http: asset_import_http(),
         keyring: field_keyring(),
     }
 }
@@ -1580,28 +1356,19 @@ impl weldsuite_ports::DynOutboundHttp for NoOutbound {
 }
 
 /// PostPeer's delivery webhook (`/public/social/postpeer/webhook`), ahead of
-/// the session; served with the social module. Conformance builds open the
-/// test's tenant database for every workspace.
+/// the session; served with the social module.
 fn social_public(state: &AppState) -> Router<AppState> {
     if !mounts("social") {
         return Router::new();
     }
-    let router = weldsuite_social::public_router(social_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    weldsuite_social::public_router(social_state(state))
 }
 
-/// WeldSocial's handle on the app: events, the cache (the webhook's legacy
-/// post mapping), the master database (credits and the PostPeer post
-/// index), PostPeer's API and the workspaces' tenant databases. Conformance
-/// builds take the test's KV, master database and fetch stub per request.
+/// WeldSocial's handle on the app: events, the cache (the webhook's legacy post
+/// mapping), the master database (credits and the PostPeer post index),
+/// PostPeer's API and the workspaces' tenant databases.
 fn social_state(state: &AppState) -> weldsuite_social::SocialState {
     static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
-    let conformance = cfg!(feature = "conformance");
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_social::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -1615,15 +1382,9 @@ fn social_state(state: &AppState) -> weldsuite_social::SocialState {
     });
     weldsuite_social::SocialState {
         events: state.infra.events.clone(),
-        cache: if conformance {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
-        master: (!conformance).then(|| state.workspaces.master().clone()),
-        http: if conformance {
-            None
-        } else {
+        cache: state.infra.cache.clone(),
+        master: Some(state.workspaces.master().clone()),
+        http: {
             HTTP.get_or_init(|| {
                 weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
                     .ok()
@@ -1644,7 +1405,7 @@ fn meet(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     }
     let meet = meet_state(state);
     // `MEETING_AI` (transcribe afterwards, summaries) runs as a job on the
-    // install's AI; conformance builds take the test's Workflow fakes.
+    // install's AI.
     if meet.workflows.ai.is_some() {
         state
             .infra
@@ -1658,38 +1419,27 @@ fn meet(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// The video provider's webhooks (`/api/webhooks/cloudflare-realtime`,
 /// `/api/webhooks/livekit`) and the tokenized recording stream
-/// (`/public/meeting-recordings`), ahead of the session; served with the
-/// meet module. Conformance builds open the test's tenant database (or its
-/// databases by workspace) for every workspace.
+/// (`/public/meeting-recordings`), ahead of the session; served with the meet
+/// module.
 fn meet_public(state: &AppState) -> Router<AppState> {
     if !mounts("meet") {
         return Router::new();
     }
-    let router = weldsuite_meet::public_router(meet_state(state));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::meet_public,
-    ));
-    router
+    weldsuite_meet::public_router(meet_state(state))
 }
 
 /// The video provider WeldMeet's sessions and WeldChat's calls share
 /// (`VIDEO_PROVIDER`, `LIVEKIT_*`, `CF_REALTIME_*`:
-/// `weldsuite_video_rooms::from_env`), built once. Conformance builds have
-/// none: they use `RealtimeKit` with the test's credentials per request.
-fn video_rooms() -> Option<Arc<dyn weldsuite_video_rooms::DynVideoRooms>> {
+/// `weldsuite_video_rooms::from_env`), built once.
+fn video_rooms() -> Arc<dyn weldsuite_video_rooms::DynVideoRooms> {
     static VIDEO: OnceLock<Arc<dyn weldsuite_video_rooms::DynVideoRooms>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
-    Some(Arc::clone(VIDEO.get_or_init(|| {
+    Arc::clone(VIDEO.get_or_init(|| {
         weldsuite_video_rooms::from_env(
             |name| std::env::var(name).ok(),
             shared_outbound()
                 .unwrap_or_else(|| weldsuite_ports::OutboundHttp(Arc::new(NoOutbound))),
         )
-    })))
+    }))
 }
 
 /// WeldMeet's handle on the app: events, the cache (webhook mappings,
@@ -1700,13 +1450,10 @@ fn video_rooms() -> Option<Arc<dyn weldsuite_video_rooms::DynVideoRooms>> {
 /// Kubernetes editions have no recordings bucket (recordings and transcripts
 /// are unavailable features there); of the worker's Workflows only
 /// `MEETING_AI` runs, as `weldsuite_meet::MeetingAiJob` on the install's AI
-/// (`AppState::ai`), ready for the day recordings exist. Conformance builds
-/// take the test's KV, master database, fetch stub, buckets and Workflow
-/// fakes per request.
+/// (`AppState::ai`), ready for the day recordings exist.
 fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
-    let conformance = cfg!(feature = "conformance");
     let http = shared_outbound();
-    let video = video_rooms();
+    let video = Some(video_rooms());
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_meet::TenantDatabases = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -1737,20 +1484,16 @@ fn meet_state(state: &AppState) -> weldsuite_meet::MeetState {
         events: state.infra.events.clone(),
         // Without Valkey, recording tokens and webhook mappings live in this
         // process (one replica's worth).
-        cache: (!conformance).then(|| upload_token_cache(state)),
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        cache: Some(upload_token_cache(state)),
+        master: Some(state.workspaces.master().clone()),
         realtime: state.infra.realtime.clone(),
         video,
-        http: if conformance { None } else { http },
+        http,
         outbound: deployment_outbound(state),
-        files: if conformance {
-            None
-        } else {
-            file_stores(state)
-        },
+        files: file_stores(state),
         recordings: None,
         workflows: weldsuite_meet::MeetWorkflows {
-            ai: (!conformance && ai.is_some()).then(|| {
+            ai: (ai.is_some()).then(|| {
                 Arc::new(weldsuite_meet::JobsMeetingAi(Arc::clone(&state.infra.jobs)))
                     as Arc<dyn weldsuite_meet::MeetWorkflow>
             }),
@@ -1774,18 +1517,15 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         system_mail: state.infra.mail.clone(),
-        // Expo push; conformance builds take the test's bridge per request.
-        http: (!cfg!(feature = "conformance"))
-            .then(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15))
-                    .ok()
-            })
-            .flatten()
-            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
+        // Expo push.
+        http: {
+            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+        }
+        .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
         doh: Some(weldsuite_mail::send::reqwest_doh()),
         domains: mail_domains::mail_domains(),
         workspace_tenants: Some(mail_workspace_tenants(state)),
-        // `/api/mail-ai` (feature `mail`); conformance requests carry their own.
+        // `/api/mail-ai` (feature `mail`).
         ai: state.ai.clone(),
         env: Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mail::env_from_process()))),
     }
@@ -1793,16 +1533,10 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
 
 /// The customer-mail bindings the modules that send for a workspace (CRM
 /// sequences, Calendar invitations, Desk replies) use outside a request:
-/// WeldMail's relay and ledgers ([`mail_outbound`]). Conformance builds keep
-/// none here, so a test that binds no `SEND_EMAIL` / `OUTBOUND_LEDGER` gets
-/// what the worker does without them; a test that binds them reaches the
-/// module through the request's `RequestOutbound`.
+/// WeldMail's relay and ledgers ([`mail_outbound`]). a test that binds them
+/// reaches the module through the request's `RequestOutbound`.
 fn deployment_outbound(state: &AppState) -> weldsuite_mail_domain::outbound::OutboundBindings {
-    if cfg!(feature = "conformance") {
-        weldsuite_mail_domain::outbound::OutboundBindings::default()
-    } else {
-        mail_outbound(state).0.clone()
-    }
+    mail_outbound(state).0.clone()
 }
 
 /// Customer mail and the outbound guard's ledgers, made once per process
@@ -1821,15 +1555,13 @@ fn deployment_outbound(state: &AppState) -> weldsuite_mail_domain::outbound::Out
 /// - with AI, the templates the ledgers queue for the abuse review go to the
 ///   `mail.outbound-review` job ([`mail_outbound_review`]); without it they
 ///   stay unclassified, as on Global without the gateway.
-///
-/// Conformance builds take the test's bindings per request instead.
 pub(crate) fn mail_outbound(
     state: &AppState,
 ) -> &'static (
     weldsuite_mail_domain::outbound::OutboundBindings,
     Arc<weldsuite_mail_domain::outbound::StoreLedger>,
 ) {
-    let reviews = (!cfg!(feature = "conformance") && state.ai.is_some()).then(|| {
+    let reviews = (state.ai.is_some()).then(|| {
         Arc::new(weldsuite_mail::review::JobsReviewQueue {
             jobs: Arc::clone(&state.infra.jobs),
         }) as Arc<dyn weldsuite_mail_domain::outbound::ReviewQueue>
@@ -1841,9 +1573,6 @@ pub(crate) fn mail_outbound(
 /// on the install provider): the job [`mail_outbound`]'s ledgers queue
 /// templates to, registered when the install has AI.
 fn mail_outbound_review(state: &AppState) {
-    if cfg!(feature = "conformance") {
-        return;
-    }
     let Some(ai) = state.ai.clone() else {
         return;
     };
@@ -1963,12 +1692,10 @@ pub(crate) fn calendar_state(state: &AppState) -> weldsuite_calendar::CalendarSt
         google: Some(Arc::clone(GOOGLE.get_or_init(|| {
             Arc::new(weldsuite_calendar::ReqwestGoogle::default())
         }))),
-        // Conformance builds use the test's master database only, as the
-        // worker uses its `SCHEDULE_INDEX` only when the test binds one.
-        master: (!cfg!(feature = "conformance")).then(|| state.workspaces.master().clone()),
+        master: Some(state.workspaces.master().clone()),
         env: Arc::new(env),
         // Attendee mail goes through WeldMail's relay and ledgers
-        // ([`deployment_outbound`]); conformance takes the test's.
+        // ([`deployment_outbound`]).
         outbound: deployment_outbound(state),
         cache: state.infra.cache.clone(),
     }
@@ -2005,28 +1732,19 @@ fn desk(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 /// WeldDesk's routes ahead of the session (desk-api mounts them above
 /// `apiAuth()`): the Discord and Slack OAuth callbacks
 /// (`/api/integrations/helpdesk/*`) and the public help center
-/// (`/public/helpcenter/*`). Served with the desk module. Conformance builds
-/// open the test's tenant database for every workspace.
+/// (`/public/helpcenter/*`). Served with the desk module.
 fn desk_public(state: &AppState) -> Router<AppState> {
     if !mounts("desk") {
         return Router::new();
     }
-    let router =
-        weldsuite_desk::public_router(desk_state(state), Some(Arc::clone(&state.workspaces)));
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    weldsuite_desk::public_router(desk_state(state), Some(Arc::clone(&state.workspaces)))
 }
 
 /// WeldDesk's helpdesk widget API (`weldsuite-desk-widget`, the
 /// `helpdesk-widget-api` worker on Global): the public webchat API a site's
 /// widget calls with its widget id, at `/public/helpdesk-widget`. Served with
 /// the desk module, and merged outside the server's first-party CORS, as it
-/// answers CORS for any origin itself. Conformance builds give it what the
-/// test shares and open the test's tenant database for every workspace.
+/// answers CORS for any origin itself.
 pub(crate) fn desk_widget(state: &AppState) -> Router {
     if !mounts("desk") {
         return Router::new();
@@ -2038,15 +1756,11 @@ pub(crate) fn desk_widget(state: &AppState) -> Router {
         files: file_stores(state),
         cache: state.infra.cache.clone(),
         mail: state.infra.mail.clone(),
-        // Expo push for "new conversation" / "replied"; none in conformance builds.
-        push_http: (!cfg!(feature = "conformance"))
-            .then(shared_outbound)
-            .flatten(),
+        // Expo push for "new conversation" / "replied".
+        push_http: shared_outbound(),
         master: Some(state.workspaces.master().clone()),
         workspaces: Some(Arc::clone(&state.workspaces)),
-        // The helpdesk widget tests bind no `WORKFLOW_WORKER`: conformance
-        // builds pick locally, as the worker does then.
-        assignment: (!cfg!(feature = "conformance")).then(desk_assignment_router),
+        assignment: Some(desk_assignment_router()),
         settings: Arc::new(weldsuite_desk_widget::Settings {
             environment: state.environment.clone(),
             token_secret: state.widget_token_secret.as_deref().map(str::to_owned),
@@ -2056,16 +1770,6 @@ pub(crate) fn desk_widget(state: &AppState) -> Router {
         }),
     });
     // Layers, not route layers: the widget's own 404 runs its middleware too.
-    #[cfg(feature = "conformance")]
-    let widget = widget
-        .layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public_tenant,
-        ))
-        .layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public,
-        ));
     Router::new().nest("/public/helpdesk-widget", widget)
 }
 
@@ -2122,7 +1826,7 @@ fn commerce_payments(state: &AppState) -> weldsuite_commerce::PaymentsConfig {
         app_url: env("PUBLIC_APP_URL").or_else(|| public_url.clone()),
         public_url,
         connect,
-        state_secret: env("CLERK_SECRET_KEY").or_else(|| env("INTERNAL_API_SECRET")),
+        state_secret: env("INTERNAL_API_SECRET"),
         invoicing: Some(Arc::new(weldsuite_books_sales::CommerceInvoicing::new(
             books::books_state(state),
         ))),
@@ -2149,18 +1853,14 @@ fn commerce_public(state: &AppState) -> Router<AppState> {
 }
 
 /// WeldDesk's handle on the app, with the helpdesk workflow engine in this
-/// process (`HELPDESK_WORKFLOW` on Global). Conformance builds answer as the
-/// worker does without the binding: the desk tests bind none.
+/// process (`HELPDESK_WORKFLOW` on Global).
 fn desk_state(state: &AppState) -> weldsuite_desk::DeskState {
-    let workflow: weldsuite_desk_domain::workflow::DynWorkflowEngine =
-        if cfg!(feature = "conformance") {
-            Arc::new(weldsuite_desk_domain::workflow::Unavailable)
-        } else {
-            Arc::new(weldsuite_desk_domain::workflow::InProcessEngine::new(
-                tenant_databases(state),
-                Arc::clone(&state.infra.jobs),
-            ))
-        };
+    let workflow: weldsuite_desk_domain::workflow::DynWorkflowEngine = {
+        Arc::new(weldsuite_desk_domain::workflow::InProcessEngine::new(
+            tenant_databases(state),
+            Arc::clone(&state.infra.jobs),
+        ))
+    };
     weldsuite_desk::DeskState {
         events: state.infra.events.clone(),
         realtime: state.infra.realtime.clone(),
@@ -2169,16 +1869,13 @@ fn desk_state(state: &AppState) -> weldsuite_desk::DeskState {
         mail: state.infra.mail.clone(),
         workflow,
         http: Some(desk_http()),
-        // Expo push for ticket notifications; conformance builds send none,
-        // as desk-api's tests bind no push.
-        push_http: (!cfg!(feature = "conformance"))
-            .then(shared_outbound)
-            .flatten(),
+        // Expo push for ticket notifications.
+        push_http: shared_outbound(),
         // Email replies go through WeldMail's relay and ledgers
-        // ([`deployment_outbound`]); conformance takes the test's.
+        // ([`deployment_outbound`]).
         outbound: deployment_outbound(state),
         master: Some(state.workspaces.master().clone()),
-        assignment: (!cfg!(feature = "conformance")).then(desk_assignment_router),
+        assignment: Some(desk_assignment_router()),
         ai: state.ai.clone(),
     }
 }
@@ -2206,49 +1903,28 @@ fn flow(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 
 /// WeldFlow's client portal API at `/public/project-portal` (FLOW-020): no
 /// session, flow-api mounts it above `apiAuth()`. Served with the flow module.
-/// The portal slice adds the workspace and portal-session resolution, and the
-/// conformance session and tenant layers (`crate::conformance::public_session`,
-/// `crate::conformance::public_tenant`).
 fn flow_public(state: &AppState) -> Router<AppState> {
     if !mounts("flow") {
         return Router::new();
     }
     let portal = weldsuite_flow::public_router(flow_state(state), portal_state(state));
-    #[cfg(feature = "conformance")]
-    let portal = portal
-        .layer(axum::middleware::from_fn(
-            crate::conformance::public_session,
-        ))
-        .layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::public_tenant,
-        ));
     Router::new().nest("/public/project-portal", portal)
 }
 
 /// What the client portal shares beyond the flow state: the workspace cache,
 /// system mail, the rate-limit counters (on the shared cache's atomic
-/// counters), the master database and the workspace directory. Conformance
-/// builds take the test's cache and limiter, and open the test's tenant, per
-/// request instead.
+/// counters), the master database and the workspace directory.
 fn portal_state(state: &AppState) -> weldsuite_flow::PortalState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_flow::PortalState {
-        cache: if conformance {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
+        cache: state.infra.cache.clone(),
         mail: state.infra.mail.clone(),
-        limiter: if conformance {
-            None
-        } else {
+        limiter: {
             state.infra.cache.clone().map(|cache| {
                 Arc::new(weldsuite_kit::portal::rate_limit::CacheRateLimitCounters::new(cache))
                     as Arc<dyn weldsuite_kit::portal::rate_limit::RateLimitCounters>
             })
         },
-        master: (!conformance).then(|| state.workspaces.master().clone()),
+        master: Some(state.workspaces.master().clone()),
         workspaces: Some(Arc::clone(&state.workspaces)),
         env: Arc::new(std::collections::HashMap::from([(
             "ENVIRONMENT".to_owned(),
@@ -2261,36 +1937,25 @@ fn portal_state(state: &AppState) -> weldsuite_flow::PortalState {
 pub(crate) fn flow_state(state: &AppState) -> weldsuite_flow::FlowState {
     weldsuite_flow::FlowState {
         events: state.infra.events.clone(),
-        // Conformance builds use only the buckets a test shares (`StorageBuckets`),
-        // as a worker without `STORAGE` / `PRIVATE_STORAGE` runs without them.
-        files: file_stores(state).filter(|_| !cfg!(feature = "conformance")),
-        // Conformance builds have no master database of their own: a test
-        // that shares one hands it in per request (`MasterDb`), as the
-        // workers write their due index only when bound.
-        master: (!cfg!(feature = "conformance")).then(|| state.workspaces.master().clone()),
+        files: file_stores(state),
+        master: Some(state.workspaces.master().clone()),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         public_files_url: state.files_public_url.clone(),
         calendar: Arc::new(weldsuite_flow::calendar::CalendarSync),
         realtime: state.infra.realtime.clone(),
-        // Expo push. Conformance builds take the test's bridge per request.
-        http: (!cfg!(feature = "conformance"))
-            .then(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15))
-                    .ok()
-            })
-            .flatten()
-            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
-        // Conformance builds dispatch nothing, as flow-api's tests bind no
-        // `GITHUB_PROJECT_OUTBOUND`.
-        github_outbound: (!cfg!(feature = "conformance"))
-            .then(|| integrations::flow_github_outbound(state)),
+        // Expo push.
+        http: {
+            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+        }
+        .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
+        github_outbound: Some(integrations::flow_github_outbound(state)),
         system_mail: state.infra.mail.clone(),
         project_portal_url: state.project_portal_url.clone(),
     }
 }
 
-/// WeldHR (`weldsuite-hr`): hr-api's `/api/weldhr`, payroll included,
-/// once the module is marked ported (always in conformance builds).
+/// WeldHR (`weldsuite-hr`): hr-api's `/api/weldhr`, payroll included, once the
+/// module is marked ported.
 fn hr(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("hr") {
         return router;
@@ -2301,38 +1966,23 @@ fn hr(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     )
 }
 
-/// WeldHR's handle on the app: events, realtime, files, system mail, push,
-/// the master database, and WeldBooks for an approved pay run's journal
-/// (books-api's `BOOKS_INTERNAL`): in process, on the workspace's own
-/// database. Conformance builds take the test's stub per request, and none
-/// when the test binds none (the journal is skipped, as the worker does
-/// without the binding).
+/// WeldHR's handle on the app: events, realtime, files, system mail, push, the
+/// master database, and WeldBooks for an approved pay run's journal
+/// (books-api's `BOOKS_INTERNAL`): in process, on the workspace's own database.
 fn hr_state(state: &AppState) -> weldsuite_hr::HrState {
     weldsuite_hr::HrState {
         events: state.infra.events.clone(),
         realtime: state.infra.realtime.clone(),
-        // Conformance builds use only the bucket a test shares (`STORAGE`).
-        files: file_stores(state).filter(|_| !cfg!(feature = "conformance")),
-        // Payroll mail (payslip ready, bank details changed). Conformance builds
-        // send none: the worker sends it as raw MIME over the test's `SEND_EMAIL`,
-        // which the payroll suites leave unbound (weldsuite-emails' render cases
-        // check the templates).
-        mail: state
-            .infra
-            .mail
-            .clone()
-            .filter(|_| !cfg!(feature = "conformance")),
-        // Expo push. Conformance builds take the test's bridge per request.
-        http: (!cfg!(feature = "conformance"))
-            .then(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15))
-                    .ok()
-            })
-            .flatten()
-            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
-        // Conformance builds: the test's master database per request.
-        master: (!cfg!(feature = "conformance")).then(|| state.workspaces.master().clone()),
-        books: (!cfg!(feature = "conformance")).then(|| {
+        files: file_stores(state),
+        // Payroll mail (payslip ready, bank details changed).
+        mail: state.infra.mail.clone(),
+        // Expo push.
+        http: {
+            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+        }
+        .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
+        master: Some(state.workspaces.master().clone()),
+        books: Some({
             Arc::new(weldsuite_hr::InProcessBooks) as Arc<dyn weldsuite_hr::BooksInternal>
         }),
     }
@@ -2353,11 +2003,9 @@ fn flow_tenants(state: &AppState) -> weldsuite_flow::TenantDatabases {
     })
 }
 
-/// WeldPass: the root keys (`WELDPASS_ROOT_KEY`, `WELDPASS_ROOT_KEY_V2`)
-/// from the environment and one HTTP client for the deploy targets, made
-/// once per process, and `TRUSTED_PROXIES` for the addresses in its trails.
-/// Conformance builds take the test's keys and its `fetch` stub per request
-/// instead.
+/// WeldPass: the root keys (`WELDPASS_ROOT_KEY`, `WELDPASS_ROOT_KEY_V2`) from
+/// the environment and one HTTP client for the deploy targets, made once per
+/// process, and `TRUSTED_PROXIES` for the addresses in its trails.
 fn pass_state(trusted_proxies: usize) -> weldsuite_pass::PassState {
     static STATE: OnceLock<weldsuite_pass::PassState> = OnceLock::new();
     STATE
@@ -2367,10 +2015,8 @@ fn pass_state(trusted_proxies: usize) -> weldsuite_pass::PassState {
             // The hosted EU install pushes no secrets to Cloudflare or Vercel
             // for now (weldsuite-documentation `plans/weldpass-eu.md`,
             // decision 3); `/config.json` lists `weldpass-sync` as
-            // unavailable there. Conformance builds compare with Global's
-            // workers, which always sync.
-            state.sync = cfg!(feature = "conformance")
-                || !crate::edition::sync_off(std::env::var("EDITION").ok().as_deref());
+            // unavailable there.
+            state.sync = !crate::edition::sync_off(std::env::var("EDITION").ok().as_deref());
             state
         })
         .clone()
@@ -2469,10 +2115,6 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(merge_public(state))
         // The integration workers' webhook receivers (no module id: always).
         .merge(integrations::public(state));
-    #[cfg(feature = "conformance")]
-    let router = router
-        .merge(merge_internal_conformance(state))
-        .merge(panel_internal_conformance(state));
     let router = if mounts("docs") || mounts("sheets") {
         router.merge(crate::collab::public(state))
     } else {
@@ -2614,11 +2256,10 @@ fn core_files_state(state: &AppState) -> weldsuite_core_files::CoreFilesState {
             jobs: Some(Arc::clone(&state.infra.jobs)),
             serve_public_objects: state.files_public_via_server,
         },
-        // Search query understanding and the reindex (ADR AI-012), metered
-        // on the master database's wallet; conformance builds take the
-        // test's.
+        // Search query understanding and the reindex (ADR AI-012), metered on
+        // the master database's wallet.
         ai: state.ai.clone(),
-        master: (!cfg!(feature = "conformance")).then(|| state.workspaces.master().clone()),
+        master: Some(state.workspaces.master().clone()),
     }
 }
 
@@ -2668,10 +2309,8 @@ pub(crate) fn sign_state(state: &AppState) -> weldsuite_sign::SignState {
     }
 }
 
-/// WeldSign's signer portal at `/public/sign-portal` (ADR FE-017): outside
-/// the member pipeline, behind the portal's key; served with the sign
-/// module. Conformance builds take the test's databases, KV namespace and
-/// Workflow binding from its context.
+/// WeldSign's signer portal at `/public/sign-portal` (ADR FE-017): outside the
+/// member pipeline, behind the portal's key; served with the sign module.
 pub(crate) fn sign_portal(state: &AppState) -> Router<AppState> {
     if !mounts("sign") {
         return Router::new();
@@ -2681,13 +2320,7 @@ pub(crate) fn sign_portal(state: &AppState) -> Router<AppState> {
         Some(Arc::clone(&state.workspaces)),
         state.sign_portal_secret.clone(),
     );
-    let router = weldsuite_sign::portal_router(portal);
-    #[cfg(feature = "conformance")]
-    let router = router.layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance_portal::context,
-    ));
-    router
+    weldsuite_sign::portal_router(portal)
 }
 
 /// WeldBoard's link previews: public addresses only, each redirect checked
@@ -2720,8 +2353,7 @@ fn file_stores(state: &AppState) -> Option<weldsuite_ports::FileStores> {
 /// (`weldsuite-core-team`), each at its app-api prefix.
 ///
 /// Mounted wherever core is marked ported (`RUST_PORTED_MODULES` in
-/// `packages/core/api-modules`), which needs every core suite to pass with
-/// every route covered; conformance builds always mount it.
+/// `packages/core/api-modules`).
 fn core_team(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("core") {
         return router;
@@ -2862,34 +2494,23 @@ fn core_platform_state(state: &AppState) -> weldsuite_core_platform::CorePlatfor
         realtime: state.infra.realtime.clone(),
         cache: state.infra.cache.clone(),
         master: state.workspaces.master().clone(),
-        // Zitadel when configured; conformance builds take the test's per
-        // request.
+        // Zitadel when configured.
         identity: state.infra.identity.clone(),
         audit_streams: audit_stream_gateway(),
         top_up: credit_top_up(state),
         ai: state.ai.clone(),
         mail: state.infra.mail.clone(),
-        // WeldID's SSO connections (`IDENTITY_PROVIDER=weldid`); never in
-        // conformance builds, whose tests are Global's.
-        sso: if cfg!(feature = "conformance") {
-            None
-        } else {
-            state.infra.sso.clone()
-        },
+        // WeldID's SSO connections (`IDENTITY_PROVIDER=weldid`).
+        sso: state.infra.sso.clone(),
     }
 }
 
-/// Buying credits through Mollie (`MOLLIE_API_KEY`; the `credit-top-up`
-/// edition feature, ADR OPS-012), made once per process: Mollie over the
-/// shared client, pending checkouts in Valkey (or this process without it),
-/// VAT on top and a WeldBooks invoice when plan billing is on.
-/// `None` without the key, and in conformance builds, whose tests are
-/// Global's (Stripe through billing-worker).
+/// Buying credits through Mollie (`MOLLIE_API_KEY`; the `credit-top-up` edition
+/// feature, ADR OPS-012), made once per process: Mollie over the shared client,
+/// pending checkouts in Valkey (or this process without it), VAT on top and a
+/// WeldBooks invoice when plan billing is on.
 fn credit_top_up(state: &AppState) -> Option<Arc<weldsuite_core_platform::TopUp>> {
     static TOP_UP: OnceLock<Option<Arc<weldsuite_core_platform::TopUp>>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     TOP_UP
         .get_or_init(|| {
             match weldsuite_core_platform::TopUpSettings::from_lookup(&|name| {
@@ -2955,8 +2576,7 @@ impl weldsuite_core_platform::AuditStreamGateway for AuditStreamDelivery {
     ) -> weldsuite_ports::BoxFuture<'a, weldsuite_core_platform::AuditStreamTestResult> {
         use weldsuite_core_platform::AuditStreamTestResult;
         Box::pin(async move {
-            // The request's outbound HTTP (conformance builds: the test's
-            // fetch stub), else the process's client.
+            // The request's outbound HTTP, else the process's client.
             let sender = test
                 .http
                 .clone()
@@ -3038,10 +2658,6 @@ pub(crate) fn account(state: &AppState) -> Router<AppState> {
         .nest(
             "/invitations",
             weldsuite_core_team::invitations(team.clone()),
-        )
-        .nest(
-            "/auth-desktop",
-            weldsuite_core_apps::auth_desktop(core_apps_state(state)),
         );
     if let Some(membership) = &state.workspace_header {
         // Membership mode: the workspace list comes before a workspace is
@@ -3065,13 +2681,11 @@ pub(crate) fn account(state: &AppState) -> Router<AppState> {
     }
 }
 
-/// `/api/onboarding` (`weldsuite-core-onboarding`, P4 4a): signup and the
-/// first workspace. Served in conformance builds, and wherever workspaces
-/// can be provisioned (`TENANT_SHARDS` set), which is what signing up on
-/// the Kubernetes editions needs; the provisioning job is registered there.
+/// `/api/onboarding` (`weldsuite-core-onboarding`, P4 4a): signup and the first
+/// workspace. the provisioning job is registered there.
 fn onboarding(state: &AppState) -> Router<AppState> {
     let provisioner = state.infra.provisioner.clone();
-    if !cfg!(feature = "conformance") && provisioner.is_none() {
+    if provisioner.is_none() {
         return Router::new();
     }
     let tenants = onboarding_tenants(state);
@@ -3109,10 +2723,8 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         mail: state.infra.mail.clone(),
         workspace_service,
         // As the worker with its BOARD_API binding: ported, and its rooms
-        // configured (in conformance builds the test's own bindings decide).
-        board_offered: !cfg!(feature = "conformance")
-            && mounts("board")
-            && crate::collab::rooms(state).is_some(),
+        // configured.
+        board_offered: mounts("board") && crate::collab::rooms(state).is_some(),
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
 }
@@ -3184,8 +2796,7 @@ fn core_apps_state(state: &AppState) -> weldsuite_core_apps::CoreAppsState {
         workspaces: std::sync::Arc::clone(&state.workspaces),
         cache: state.infra.cache.clone(),
         files: file_stores(state),
-        // Zitadel when configured; conformance builds take the test's per
-        // request.
+        // Zitadel when configured.
         identity: state.infra.identity.clone(),
         http: std::sync::Arc::clone(http),
         env: std::sync::Arc::clone(env),
@@ -3208,27 +2819,23 @@ fn core_team_state(state: &AppState) -> weldsuite_core_team::CoreTeamState {
             }),
         master: state.workspaces.master().clone(),
         workspaces: std::sync::Arc::clone(&state.workspaces),
-        // Zitadel when configured; conformance builds take the test's per
-        // request.
+        // Zitadel when configured.
         identity: state.infra.identity.clone(),
-        // A plan's member limit only where plans can be bought (Mollie);
-        // conformance builds compare with Global, where they always can.
-        plan_seat_limits: cfg!(feature = "conformance") || state.edition.plan_billing,
+        // A plan's member limit only where plans can be bought (Mollie).
+        plan_seat_limits: state.edition.plan_billing,
     }
 }
 
 /// Whether to serve a module: it is marked ported (`ApiModule.rust`, WP
-/// 1.10). Conformance builds serve every module with a crate, so a port is
-/// checked against its TypeScript tests before it is marked.
+/// 1.10).
 pub(crate) fn mounts(module: &str) -> bool {
-    cfg!(feature = "conformance")
-        || weldsuite_catalogs::api_modules()
-            .iter()
-            .any(|m| m.id == module && m.rust)
+    weldsuite_catalogs::api_modules()
+        .iter()
+        .any(|m| m.id == module && m.rust)
 }
 
 /// WeldChat (`weldsuite-chat`): chat-api's object routes, each at its own
-/// prefix, once the module is marked ported (always in conformance builds).
+/// prefix, once the module is marked ported.
 fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("chat") {
         return router;
@@ -3305,16 +2912,10 @@ fn chat(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 }
 
 /// Live presence (`RealtimePublisher#getPresence`): the realtime gateway's
-/// state in Valkey, which every pod writes, so a socket on any pod counts;
-/// a workspace named by either id is read from its hub, as
-/// `/internal/presence` does. None without Valkey (no gateway, nobody is
-/// connected), and none in conformance builds: those read the test's
-/// `REALTIME` binding through the request, and a worker without the binding
-/// reads nobody.
+/// state in Valkey, which every pod writes, so a socket on any pod counts; a
+/// workspace named by either id is read from its hub, as `/internal/presence`
+/// does.
 fn live_presence(state: &AppState) -> Option<weldsuite_ports::PresenceReader> {
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     let realtime = state.infra.realtime.clone()?;
     let directory = Arc::new(weldsuite_realtime::DbDirectory::new(Arc::clone(
         &state.workspaces,
@@ -3349,36 +2950,20 @@ fn chat_state(state: &AppState) -> weldsuite_chat::ChatState {
     weldsuite_chat::ChatState {
         events: state.infra.events.clone(),
         realtime: state.infra.realtime.clone(),
-        // Conformance: the test's KV through the request only, as a worker
-        // without the binding has no rate limit or call bookkeeping.
-        cache: if cfg!(feature = "conformance") {
-            None
-        } else {
-            state.infra.cache.clone()
-        },
-        // Conformance: the test's STORAGE bucket through the request only.
-        files: if cfg!(feature = "conformance") {
-            None
-        } else {
-            file_stores(state)
-        },
+        cache: state.infra.cache.clone(),
+        files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
-        unpin_jobs: !cfg!(feature = "conformance"),
-        // Expo and APNs push. Conformance builds take the test's bridge per
-        // request instead.
-        http: (!cfg!(feature = "conformance"))
-            .then(|| {
-                weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15))
-                    .ok()
-            })
-            .flatten()
-            .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
+        unpin_jobs: true,
+        // Expo and APNs push.
+        http: {
+            weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
+        }
+        .map(|client| weldsuite_ports::OutboundHttp(Arc::new(client))),
         presence: live_presence(state),
         env: Arc::clone(env),
-        video: video_rooms(),
+        video: Some(video_rooms()),
         leave_meetings: mounts("meet").then(|| meeting_sessions_leaver(state)),
-        // The worker's tests mock the ring timeout.
-        ring_jobs: !cfg!(feature = "conformance"),
+        ring_jobs: true,
         tenants: Some(chat_tenants(state)),
     }
 }
@@ -3406,21 +2991,15 @@ fn meeting_sessions_leaver(state: &AppState) -> weldsuite_chat::MeetingSessionsL
 }
 
 /// `/public/chat-calls`, ahead of the session (the ring token is the
-/// credential). Conformance builds open the test's tenant database.
+/// credential).
 fn chat_public(state: &AppState) -> Router<AppState> {
     if !mounts("chat") {
         return Router::new();
     }
-    let router = Router::new().nest(
+    Router::new().nest(
         "/public/chat-calls",
         weldsuite_chat::public_calls(chat_state(state)),
-    );
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::meet_public,
-    ));
-    router
+    )
 }
 
 /// Another workspace's tenant database and its suspension, for WeldMail's
@@ -3473,13 +3052,10 @@ fn chat_tenants(state: &AppState) -> weldsuite_chat::TenantDatabases {
 /// authentication (`wsk_` keys, `wsat_` app tokens), licence gate and rate
 /// limit instead of the session pipeline, and CORS for any origin (Hono's
 /// `cors()`). Each object group is mounted where its module is
-/// (`weldsuite_external_api::router`). Conformance builds take the key's
-/// session from the test's context instead, and run the licence gate as the
-/// worker's harness does.
+/// (`weldsuite_external_api::router`).
 pub(crate) fn external_api(state: &AppState) -> Router {
     let external = external_api_state(state);
     let api = weldsuite_external_api::router::<()>(external.clone(), &mounts);
-    #[cfg(not(feature = "conformance"))]
     let api = api
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),
@@ -3492,17 +3068,6 @@ pub(crate) fn external_api(state: &AppState) -> Router {
             external,
             weldsuite_external_api::authenticate,
         ));
-    #[cfg(feature = "conformance")]
-    let api = {
-        drop(external);
-        api.layer(axum::middleware::from_fn(
-            weldsuite_external_api::licence_gate,
-        ))
-        .layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::external_api,
-        ))
-    };
     Router::new().nest("/v1", api).layer(
         tower_http::cors::CorsLayer::new()
             .allow_origin(tower_http::cors::Any)
@@ -3521,43 +3086,35 @@ pub(crate) fn external_api(state: &AppState) -> Router {
 /// The MCP server (mcp-server): `/mcp` on this host, its tools calling the
 /// public API's `/v1` routes in process (`weldsuite_mcp`, design in
 /// `rust/docs/mcp-server.md`), and the OAuth discovery documents. The bearer
-/// token is checked by the server's session verifier; conformance builds take
-/// the member's session from the test's context instead.
+/// token is checked by the server's session verifier.
 pub(crate) fn mcp(state: &AppState) -> Router {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
     let v1 = weldsuite_external_api::router::<()>(external_api_state(state), &mounts);
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()
-        .filter(|issuer| !issuer.is_empty())
-        .or_else(|| {
-            std::env::var("CLERK_PUBLISHABLE_KEY")
-                .ok()
-                .and_then(|key| weldsuite_mcp::auth::clerk_frontend_api_url(&key))
-        });
-    // `public_auth` is set exactly with `AUTH_PROVIDER=oidc`.
-    let discovery =
-        state
-            .public_auth
-            .as_deref()
-            .map_or(weldsuite_mcp::auth::Discovery::Clerk, |public| {
-                // Membership mode: no organization claim to ask scopes for.
-                let header = public
-                    .get("workspaceSource")
-                    .and_then(serde_json::Value::as_str)
-                    == Some("header");
-                weldsuite_mcp::auth::Discovery::oidc(
-                    public.get("audience").and_then(serde_json::Value::as_str),
-                    if header {
-                        ""
-                    } else {
-                        public
-                            .get("orgClaim")
-                            .and_then(serde_json::Value::as_str)
-                            .unwrap_or_default()
-                    },
-                )
-            });
+        .filter(|issuer| !issuer.is_empty());
+    let discovery = state.public_auth.as_deref().map_or_else(
+        || weldsuite_mcp::auth::Discovery::oidc(None, ""),
+        |public| {
+            // Membership mode: no organization claim to ask scopes for.
+            let header = public
+                .get("workspaceSource")
+                .and_then(serde_json::Value::as_str)
+                == Some("header");
+            weldsuite_mcp::auth::Discovery::oidc(
+                public.get("audience").and_then(serde_json::Value::as_str),
+                if header {
+                    ""
+                } else {
+                    public
+                        .get("orgClaim")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or_default()
+                },
+            )
+        },
+    );
     let auth = env.get("MCP_SERVER_URL").map(|server_url| {
         Arc::new(weldsuite_mcp::McpAuth {
             verifier: Arc::clone(&state.verifier),
@@ -3588,19 +3145,10 @@ pub(crate) fn mcp(state: &AppState) -> Router {
         env,
     );
     let endpoint = weldsuite_mcp::router::<()>(mcp_state.clone());
-    #[cfg(not(feature = "conformance"))]
     let endpoint = endpoint.layer(axum::middleware::from_fn_with_state(
         mcp_state,
         weldsuite_mcp::auth::authenticate,
     ));
-    #[cfg(feature = "conformance")]
-    let endpoint = {
-        drop(mcp_state);
-        endpoint.layer(axum::middleware::from_fn_with_state(
-            Arc::clone(&state.conformance_pools),
-            crate::conformance::mcp,
-        ))
-    };
     let router = match auth {
         Some(auth) => endpoint.merge(weldsuite_mcp::well_known_router(auth)),
         None => endpoint,
@@ -3630,19 +3178,10 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         workspaces: Arc::clone(&state.workspaces),
         cache: state.infra.cache.clone(),
         public_files: state.infra.public_files.clone(),
-        // Conformance tests bring their own buckets (request extensions).
-        files: if cfg!(feature = "conformance") {
-            None
-        } else {
-            state.infra.files.clone()
-        },
+        files: state.infra.files.clone(),
         realtime: state.infra.realtime.clone(),
-        // The test env binds no HELPDESK_WORKFLOW: conformance builds pick locally.
-        assignment: (!cfg!(feature = "conformance")).then(desk_assignment_router),
-        // Conformance tests bring their own outbound bridge (a request extension).
-        http: if cfg!(feature = "conformance") {
-            None
-        } else {
+        assignment: Some(desk_assignment_router()),
+        http: {
             HTTP.get_or_init(|| {
                 weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(30))
                     .ok()
@@ -3653,8 +3192,7 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         env: Arc::clone(ENV.get_or_init(|| {
             Arc::new(weldsuite_external_api::ExternalApiState::env_from_process())
         })),
-        // WeldMail's relay and ledgers, as `/api/mail-*` sends through them;
-        // conformance tests bring their own (request extensions).
+        // WeldMail's relay and ledgers, as `/api/mail-*` sends through them.
         mail: weldsuite_external_api::MailBindings {
             outbound: deployment_outbound(state),
             doh: Some(weldsuite_mail::send::reqwest_doh()),

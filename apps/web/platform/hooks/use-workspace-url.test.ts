@@ -3,7 +3,8 @@ import { renderHook } from '@testing-library/react';
 
 const auth = vi.hoisted(() => ({ orgSlug: 'acme' as string | null, orgId: 'org_2Abc' as string | null }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => auth,
 }));
 
