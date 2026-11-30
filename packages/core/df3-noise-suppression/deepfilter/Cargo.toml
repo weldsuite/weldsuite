@@ -25,7 +25,7 @@ ndarray = "0.15"
 # renamed APIs libDF uses. Never used directly, only pinned.
 tract-core = "=0.21.4"
 tract-hir = "=0.21.4"
-tract-onnx = "=0.21.4"
+tract-onnx = "=0.23.11"
 tract-pulse = "=0.21.4"
 # wasm32-unknown-unknown has no source of randomness; getrandom gets the
 # custom backend in `src/lib.rs`. Only tract's random ops (which the model
