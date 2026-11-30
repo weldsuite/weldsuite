@@ -44,7 +44,7 @@ export const listMailCampaignsQuery = z.object({
   status: mailCampaignStatus.optional(),
   templateId: z.string().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export type CreateMailCampaignInput = z.infer<typeof createMailCampaignSchema>;

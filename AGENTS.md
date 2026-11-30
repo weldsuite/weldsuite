@@ -328,9 +328,11 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   `packages/core/i18n/src/locales/<locale>/*.ts` (TypeScript modules, not
   JSON). `es`, `fr` and `pt` are partial. A wrong key path fails at runtime,
   not at compile time (`t.common.actions.cancel`, not `t.common.cancel`).
-- Zod v3 only in app code, even though the root overrides mention v4.
-  Tailwind v4. Server state in TanStack Query, client state in Jotai, forms in
-  React Hook Form with the Zod resolver.
+- Zod 4 (`import { z } from 'zod'`), at 4.6.6 or later: older versions,
+  Zod 3 included, can be made to run out of memory by an oversized array.
+  Don't import `zod/v3`; it keeps that flaw. Tailwind v4. Server state in
+  TanStack Query, client state in Jotai, forms in React Hook Form with the
+  Zod resolver.
 - Help docs (`apps/web/docs`) use Playwright screenshots of the real UI. When
   you change a documented screen, update the copy and regenerate them in the
   same change: `pnpm --filter docs capture-screenshots:all` (skill

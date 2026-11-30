@@ -9,8 +9,8 @@ import {
   optionalText,
 } from './form';
 
-function messages(schema: z.ZodTypeAny, value: unknown): string[] {
-  const result = schema.safeParse(value, { errorMap: createFormErrorMap() });
+function messages(schema: z.ZodType, value: unknown): string[] {
+  const result = schema.safeParse(value, { error: createFormErrorMap() });
   return result.success ? [] : result.error.issues.map((issue) => issue.message);
 }
 

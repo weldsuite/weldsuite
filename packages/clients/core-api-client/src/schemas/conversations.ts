@@ -66,8 +66,8 @@ export const helpdeskConversationMessageSchema = z.object({
   attachments: z.array(z.unknown()),
   hasAttachments: z.boolean().nullable(),
   blocks: z.array(z.unknown()).nullable(),
-  blockResponses: z.record(z.unknown()).nullable(),
-  metadata: z.record(z.unknown()).optional(),
+  blockResponses: z.record(z.string(), z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -110,7 +110,7 @@ export const auditLogRowSchema = z
 export const conversationActionSchema = z.object({ id: z.string() }).passthrough();
 
 /** `PATCH /:id/messages/:messageId/respond`. */
-export const blockResponseResultSchema = z.object({ messageId: z.string(), blockResponses: z.record(z.unknown()) });
+export const blockResponseResultSchema = z.object({ messageId: z.string(), blockResponses: z.record(z.string(), z.unknown()) });
 
 /** `POST /:id/convert-to-ticket`. */
 export const convertedTicketSchema = z.object({

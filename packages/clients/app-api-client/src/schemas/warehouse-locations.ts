@@ -48,7 +48,7 @@ export const createWarehouseLocationSchema = z.object({
   // A | B | C velocity classification
   abcClass: z.string().max(1).optional(),
 
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 // The parent warehouse cannot be reassigned — omit it from updates.

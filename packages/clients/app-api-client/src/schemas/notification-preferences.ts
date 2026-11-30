@@ -19,7 +19,7 @@ export const notificationPreferenceSchema = z.object({
   userId: z.string(),
   doNotDisturb: z.boolean(),
   soundEnabled: z.boolean(),
-  modulePreferences: z.record(moduleChannelPreferencesSchema).nullable(),
+  modulePreferences: z.record(z.string(), moduleChannelPreferencesSchema).nullable(),
   defaultInApp: z.boolean(),
   defaultEmail: z.boolean(),
   defaultPush: z.boolean(),

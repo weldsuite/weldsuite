@@ -48,13 +48,13 @@ function formSchema(duplicateEmail: string) {
 }
 
 /** The message for a field of the contract's schema, in the UI language. */
-function issueMessage(path: (string | number)[], tu: Strings): string | null {
+function issueMessage(path: readonly PropertyKey[], tu: Strings): string | undefined {
   if (path[0] === 'title') return tu.titleRequired;
-  if (path[0] !== 'recipients') return null;
+  if (path[0] !== 'recipients') return undefined;
   if (path[2] === 'name') return tu.nameRequired;
   if (path[2] === 'email') return tu.invalidEmail;
   if (path[2] === 'accessCode') return tu.accessCodeRequired;
-  return null;
+  return undefined;
 }
 
 interface UseTemplateDialogProps {
@@ -100,9 +100,7 @@ function UseTemplateForm({ template, onClose }: Readonly<{ template: SignEnvelop
 
   const schemaOptions = useMemo(
     () => ({
-      errorMap: (issue: z.ZodIssueOptionalMessage, ctx: z.ErrorMapCtx) => ({ message: issueMessage(issue.path, tu) ?? ctx.defaultError }),
-      path: [] as Array<string | number>,
-      async: false,
+      error: (issue: z.core.$ZodRawIssue) => issueMessage(issue.path ?? [], tu),
     }),
     [tu],
   );

@@ -1,5 +1,5 @@
 /**
- * Plan prices per country — shared Zod v3 contract.
+ * Plan prices per country — shared Zod 4 contract.
  *
  * Paid plan prices (Business, Scale, Enterprise) are not published by
  * default: everywhere a price would show (platform billing, plan pickers,

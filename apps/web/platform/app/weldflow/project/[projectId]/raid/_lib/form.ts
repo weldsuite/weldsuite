@@ -35,11 +35,11 @@ import { fromDateInput, toDateInput } from './raid';
 
 // ── Error messages ──────────────────────────────────────────────────────────
 
-function invalidTypeMessage(issue: z.ZodInvalidTypeIssue, copy: RaidCopy['validation']): string {
-  if (issue.received === 'undefined' || issue.received === 'null') {
+function invalidTypeMessage(issue: { expected: string; input?: unknown }, copy: RaidCopy['validation']): string {
+  if (issue.input === undefined || issue.input === null) {
     return issue.expected === 'number' ? copy.ratingRequired : copy.required;
   }
-  if (issue.expected === 'integer') return copy.invalidWholeNumber;
+  if (issue.expected === 'int') return copy.invalidWholeNumber;
   if (issue.expected === 'number') return copy.invalidNumber;
   return copy.invalidValue;
 }
@@ -47,38 +47,34 @@ function invalidTypeMessage(issue: z.ZodInvalidTypeIssue, copy: RaidCopy['valida
 /**
  * Turns Zod's issues into the messages of the user's language. The shared
  * schemas carry no messages of their own, so every rule they enforce ends up
- * here (and a rule added there falls back to "This value is not valid").
+ * here (and a rule added there keeps Zod's own message: the map returns nothing).
  */
 export function raidErrorMap(copy: RaidCopy['validation'], format: Format): z.ZodErrorMap {
-  return (issue, ctx) => {
+  return (issue) => {
     switch (issue.code) {
-      case z.ZodIssueCode.invalid_type:
-        return { message: invalidTypeMessage(issue, copy) };
-      case z.ZodIssueCode.too_small:
-        return { message: issue.type === 'string' ? copy.required : copy.invalidNumber };
-      case z.ZodIssueCode.too_big:
-        return { message: issue.type === 'string' ? format(copy.tooLong, { max: String(issue.maximum) }) : copy.invalidValue };
-      case z.ZodIssueCode.invalid_enum_value:
-        return { message: copy.required };
-      case z.ZodIssueCode.invalid_string:
-        return { message: issue.validation === 'datetime' ? copy.invalidDate : copy.invalidValue };
-      case z.ZodIssueCode.custom: {
+      case 'invalid_type':
+        return invalidTypeMessage(issue, copy);
+      case 'too_small':
+        return issue.origin === 'string' ? copy.required : copy.invalidNumber;
+      case 'too_big':
+        return issue.origin === 'string' ? format(copy.tooLong, { max: String(issue.maximum) }) : copy.invalidValue;
+      case 'invalid_value':
+        return copy.required;
+      case 'invalid_format':
+        return issue.format === 'datetime' ? copy.invalidDate : copy.invalidValue;
+      case 'custom': {
         const code = (issue.params as { code?: keyof RaidCopy['validation'] } | undefined)?.code;
-        return { message: code ? copy[code] : ctx.defaultError };
+        return code ? copy[code] : undefined;
       }
       default:
-        return { message: ctx.defaultError };
+        return undefined;
     }
   };
 }
 
-/**
- * The `schemaOptions` of `zodResolver`: the error map above, in the full shape
- * the resolver's types ask for (`parseAsync` takes `path` and `async` from its
- * own context, so these two values change nothing).
- */
+/** The `schemaOptions` of `zodResolver`: Zod's parse context with the error map above. */
 export function raidResolverOptions(copy: RaidCopy['validation'], format: Format) {
-  return { errorMap: raidErrorMap(copy, format), path: [] as (string | number)[], async: true };
+  return { error: raidErrorMap(copy, format) };
 }
 
 // ── Building blocks ─────────────────────────────────────────────────────────

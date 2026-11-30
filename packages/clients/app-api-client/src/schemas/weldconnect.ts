@@ -66,14 +66,14 @@ export const integrationEventTriggerConfigSchema = z.object({
 export const webhookTriggerConfigSchema = z.object({
   type: z.literal('webhook'),
   method: z.enum(['GET', 'POST', 'PUT', 'DELETE']).default('POST'),
-  headers: z.record(z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
   validateSignature: z.boolean().optional(),
   signatureHeader: z.string().optional(),
 });
 
 export const manualTriggerConfigSchema = z.object({
   type: z.literal('manual'),
-  inputSchema: z.record(z.unknown()).optional(),
+  inputSchema: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const workflowCompleteTriggerConfigSchema = z.object({
@@ -95,7 +95,7 @@ export const triggerConfigSchema = z.object({
     webhookTriggerConfigSchema,
     manualTriggerConfigSchema,
     workflowCompleteTriggerConfigSchema,
-    z.record(z.unknown()),
+    z.record(z.string(), z.unknown()),
   ]),
 });
 
@@ -105,9 +105,9 @@ export const workflowStepSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
   order: z.number().optional(),
-  config: z.record(z.unknown()).default({}),
-  inputs: z.record(z.unknown()).default({}),
-  outputs: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).prefault({}),
+  inputs: z.record(z.string(), z.unknown()).prefault({}),
+  outputs: z.record(z.string(), z.unknown()).optional(),
   condition: z
     .object({
       field: z.string(),
@@ -166,8 +166,8 @@ export const createWorkflowSchema = z.object({
   description: z.string().nullable().optional(),
   status: z.enum(['draft', 'active', 'paused']).default('draft'),
   // Loose at the wire for editor drafts; activate-time validation uses the tight schemas.
-  triggers: z.array(z.union([triggerConfigSchema, z.record(z.unknown())])).optional(),
-  steps: z.array(z.union([workflowStepSchema, z.record(z.unknown())])).optional(),
+  triggers: z.array(z.union([triggerConfigSchema, z.record(z.string(), z.unknown())])).optional(),
+  steps: z.array(z.union([workflowStepSchema, z.record(z.string(), z.unknown())])).optional(),
   settings: workflowSettingsInputSchema.optional(),
   tags: z.array(z.string()).optional(),
   folderId: z.string().nullish(),
@@ -177,7 +177,7 @@ export const updateWorkflowSchema = createWorkflowSchema.partial();
 
 export const listWorkflowsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: workflowStatusSchema.optional(),
   triggerType: z.string().optional(),
@@ -191,8 +191,8 @@ export const updateWorkflowStatusSchema = z.object({
 });
 
 export const triggerWorkflowSchema = z.object({
-  testData: z.record(z.unknown()).optional(),
-  data: z.record(z.unknown()).optional(),
+  testData: z.record(z.string(), z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   // Test runs only: the trigger type to simulate (default: the workflow's first enabled trigger).
   triggerType: z
     .enum(['manual', 'schedule', 'webhook', 'entity_event', 'integration_event', 'api', 'workflow_complete'])
@@ -205,7 +205,7 @@ export const triggerWorkflowSchema = z.object({
 
 export const listExecutionsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   workflowId: z.string().optional(),
   status: z
     .enum(['queued', 'running', 'completed', 'failed', 'cancelled', 'timeout', 'waiting_for_input', 'skipped'])
@@ -217,7 +217,7 @@ export const listExecutionsQuery = z.object({
 
 export const resumeExecutionSchema = z.object({
   stepId: z.string(),
-  response: z.record(z.unknown()),
+  response: z.record(z.string(), z.unknown()),
 });
 
 /** Approve or reject the approval step (`manual_step`) a run is waiting on. */
@@ -248,8 +248,8 @@ export const createTemplateSchema = z.object({
   description: z.string().optional(),
   category: z.string().optional(),
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']).default('beginner'),
-  triggers: z.array(z.union([triggerConfigSchema, z.record(z.unknown())])).optional(),
-  steps: z.array(z.union([workflowStepSchema, z.record(z.unknown())])).optional(),
+  triggers: z.array(z.union([triggerConfigSchema, z.record(z.string(), z.unknown())])).optional(),
+  steps: z.array(z.union([workflowStepSchema, z.record(z.string(), z.unknown())])).optional(),
   settings: workflowSettingsInputSchema.optional(),
   tags: z.array(z.string()).optional(),
   icon: z.string().optional(),
@@ -260,7 +260,7 @@ export const updateTemplateSchema = createTemplateSchema.partial();
 
 export const listTemplatesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   category: z.string().optional(),
   difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
@@ -292,9 +292,9 @@ export const updateScheduleSchema = z.object({
 
 export const listSchedulesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   workflowId: z.string().optional(),
-  isEnabled: z.coerce.boolean().optional(),
+  isEnabled: z.coerce.boolean<boolean>().optional(),
 });
 
 // ============================================================================
@@ -328,11 +328,11 @@ export const updateVariableSchema = z.object({
 
 export const listVariablesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   workflowId: z.string().optional(),
   scope: z.enum(['global', 'workflow', 'all']).default('all'),
-  isSecret: z.coerce.boolean().optional(),
+  isSecret: z.coerce.boolean<boolean>().optional(),
 });
 
 // ============================================================================
@@ -371,8 +371,8 @@ export const createIntegrationSchema = z.object({
   category: z.string().optional(),
   icon: z.string().optional(),
   website: z.string().optional(),
-  config: z.record(z.unknown()).optional(),
-  credentials: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  credentials: z.record(z.string(), z.unknown()).optional(),
   authType: z.string().optional(),
 });
 

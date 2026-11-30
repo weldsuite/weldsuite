@@ -42,7 +42,7 @@ export const createProjectSchema = z.object({
    * Custom Fields › Projects). The full set: a field left out is cleared.
    * Stored in `custom_field_values` only; `projects` has no blob column.
    */
-  customFields: z.record(z.unknown()).nullable().optional(),
+  customFields: z.record(z.string(), z.unknown()).nullable().optional(),
 }).passthrough();
 export const updateProjectSchema = createProjectSchema.partial();
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;

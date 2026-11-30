@@ -29,7 +29,7 @@ export const createListSchemaV2 = z.object({
   color: z.string().max(50).default('bg-blue-500'),
   icon: z.string().max(100).default('List'),
   description: z.string().max(1000).optional(),
-  filterRules: z.record(z.unknown()).optional(),
+  filterRules: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const updateListSchemaV2 = createListSchemaV2
@@ -38,7 +38,7 @@ export const updateListSchemaV2 = createListSchemaV2
 
 export const listListsQueryV2 = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(200).default(100),
+  limit: z.coerce.number<number>().min(1).max(200).default(100),
   search: z.string().optional(),
   kind: listKind.optional(),
 });
@@ -94,7 +94,7 @@ export const updateListSchema = createListSchema.partial();
 
 export const listListsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(200).default(100),
+  limit: z.coerce.number<number>().min(1).max(200).default(100),
   search: z.string().optional(),
 });
 
@@ -127,7 +127,7 @@ export const listEntitySchema = z.object({
   icon: z.string(),
   kind: listKind,
   type: listType,
-  filterRules: z.record(z.unknown()).nullish(),
+  filterRules: z.record(z.string(), z.unknown()).nullish(),
   linkedListId: z.string().nullish(),
   memberCount: z.number().optional(),
   createdAt: z.string(),

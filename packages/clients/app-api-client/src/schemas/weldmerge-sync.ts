@@ -1,6 +1,6 @@
 /**
  * WeldMerge phase 2 contract: GitHub all the way. The GitHub App install flow
- * in merge-api, two-way issue sync, and per-member inbox state. Zod v3.
+ * in merge-api, two-way issue sync, and per-member inbox state. Zod 4.
  *
  * Shared by merge-api, rust/modules/merge and the platform. Design:
  * weldsuite-documentation/plans/weldmerge-phases-2-5.md.

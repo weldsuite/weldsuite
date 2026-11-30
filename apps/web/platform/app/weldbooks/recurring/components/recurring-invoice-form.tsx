@@ -81,8 +81,8 @@ function createRecurringSchema(messages: {
   const lineSchema = z
     .object({
     description: z.string().min(1, messages.descriptionRequired),
-    quantity: z.coerce.number().min(0).default(1),
-    unitPrice: z.coerce.number().min(0).default(0),
+    quantity: z.coerce.number<number>().min(0).default(1),
+    unitPrice: z.coerce.number<number>().min(0).default(0),
     taxRateId: z.string().nullable().optional(),
     unit: z.string().optional().default(''),
     accountId: z.string().optional().default(''),
@@ -101,7 +101,7 @@ function createRecurringSchema(messages: {
     endDate: z.string().optional().default(''),
     autoFinalize: z.boolean().default(false),
     autoSend: z.boolean().default(false),
-    paymentTermsDays: z.coerce.number().min(0).default(30),
+    paymentTermsDays: z.coerce.number<number>().min(0).default(30),
     reference: z.string().optional().default(''),
     notes: z.string().optional().default(''),
     shipFromDifferent: z.boolean().default(false),

@@ -54,9 +54,9 @@ export const deskPhoneMenuChoiceSchema = z
     digit: z.enum(DESK_PHONE_MENU_DIGITS),
     label: z.string().trim().max(100).optional(),
     action: z.enum(DESK_PHONE_MENU_ACTIONS),
-    voiceAgentId: z.string().min(1).nullish().transform((v) => v ?? undefined),
+    voiceAgentId: z.string().min(1).nullish().transform((v) => v ?? undefined).optional(),
     departmentId: z.string().min(1).nullable().optional(),
-    forwardToE164: e164.nullish().transform((v) => v ?? undefined),
+    forwardToE164: e164.nullish().transform((v) => v ?? undefined).optional(),
   })
   .superRefine((choice, ctx) => {
     if (choice.action === 'ai_agent' && !choice.voiceAgentId) {

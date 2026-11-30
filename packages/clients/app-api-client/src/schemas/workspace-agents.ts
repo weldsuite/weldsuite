@@ -101,7 +101,7 @@ export const updateWorkspaceAgentSubagentsSchema = z.object({
 
 export const runWorkspaceAgentSchema = z.object({
   message: z.string().min(1).max(20000).optional(),
-  triggerData: z.record(z.unknown()).optional(),
+  triggerData: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type CreateWorkspaceAgentInput = z.infer<typeof createWorkspaceAgentSchema>;

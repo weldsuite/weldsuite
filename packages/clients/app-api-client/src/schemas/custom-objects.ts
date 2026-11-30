@@ -245,17 +245,17 @@ export type UpdateCustomObjectLinkInput = z.infer<typeof updateCustomObjectLinkS
  * definition and so cannot be expressed in this schema.
  */
 export const createCustomObjectRecordSchema = z.object({
-  fields: z.record(z.unknown()).optional(),
+  fields: z.record(z.string(), z.unknown()).optional(),
   ownerId: z.string().max(255).nullish(),
 });
 
 export const updateCustomObjectRecordSchema = z.object({
-  fields: z.record(z.unknown()).optional(),
+  fields: z.record(z.string(), z.unknown()).optional(),
   ownerId: z.string().max(255).nullish(),
 });
 
 export const listCustomObjectRecordsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
   cursor: z.string().optional(),
   search: z.string().optional(),
   ownerId: z.string().optional(),
@@ -263,7 +263,7 @@ export const listCustomObjectRecordsQuerySchema = z.object({
   sort: z.string().optional(),
   direction: z.enum(['asc', 'desc']).optional(),
   /** Repeatable `filter[custom:region]=EU` style params, flattened by the route. */
-  filters: z.record(z.string()).optional(),
+  filters: z.record(z.string(), z.string()).optional(),
 });
 
 export type CreateCustomObjectRecordInput = z.infer<typeof createCustomObjectRecordSchema>;
@@ -432,7 +432,7 @@ export const customObjectRecordSchema = z.object({
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
   deletedAt: timestampSchema.nullable(),
-  fields: z.record(z.unknown()),
+  fields: z.record(z.string(), z.unknown()),
 });
 
 /** One resolved target of a relationship, with the edge id to detach it. */

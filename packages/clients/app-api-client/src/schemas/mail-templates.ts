@@ -42,13 +42,13 @@ export const updateMailTemplateSchema = z.object(templateBaseFields).partial();
 export const listMailTemplatesQuery = z.object({
   type: mailTemplateType.optional(),
   category: z.string().optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: z.coerce.boolean<boolean>().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const renderMailTemplateSchema = z.object({
-  variables: z.record(z.unknown()),
+  variables: z.record(z.string(), z.unknown()),
 });
 
 export type CreateMailTemplateInput = z.infer<typeof createMailTemplateSchema>;

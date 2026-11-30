@@ -17,7 +17,7 @@ import {
 // ============================================================================
 // WeldReach (reach-api) response shapes, matching the interfaces of
 // `./reach.ts`. The conformance suite validates both backends' answers
-// against them. Zod v3.
+// against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();
@@ -127,7 +127,7 @@ export const reachProspectSchema = z.object({
   companyDomain: z.string().nullable(),
   title: z.string().nullable(),
   timezone: z.string().nullable(),
-  customFields: z.record(z.string()),
+  customFields: z.record(z.string(), z.string()),
   source,
   sourceRef: z.string().nullable(),
   personId: z.string().nullable(),

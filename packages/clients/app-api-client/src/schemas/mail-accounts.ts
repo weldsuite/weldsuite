@@ -46,7 +46,7 @@ export const updateMailAccountSchema = createMailAccountSchema.partial();
 
 export const listMailAccountsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().min(1).max(100).optional(),
   search: z.string().optional(),
   status: z.string().optional(),
   provider: z.string().optional(),

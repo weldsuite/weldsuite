@@ -3,7 +3,7 @@
  * non-EU services a workspace has switched on. On the EU edition each one is
  * off until a workspace admin switches it on, and the backend refuses calls
  * to one that is off (403 `OUTSIDE_EU_SERVICE_OFF`). Served by the Rust
- * backend only; Global does not offer the route. Zod v3.
+ * backend only; Global does not offer the route. Zod 4.
  */
 
 import { z } from 'zod';
@@ -78,7 +78,7 @@ export const outsideEuServicesSchema = z.object({
   settingsPath: z.string(),
   services: z.array(outsideEuServiceSchema),
   /** Integration code (`gmail`, `azure_devops`, …) → the service it sends data to. */
-  integrations: z.record(z.string()),
+  integrations: z.record(z.string(), z.string()),
 });
 export type OutsideEuServices = z.infer<typeof outsideEuServicesSchema>;
 

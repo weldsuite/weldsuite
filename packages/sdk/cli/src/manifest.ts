@@ -41,7 +41,7 @@ export const agentToolSchema = z.object({
     .regex(/^[a-z][a-z0-9_]*$/, 'lowercase snake_case'),
   description: z.string().min(1).max(1000),
   /** JSON Schema for the tool input. */
-  parameters: z.record(z.unknown()).optional(),
+  parameters: z.record(z.string(), z.unknown()).optional(),
   action: agentToolActionSchema,
 });
 

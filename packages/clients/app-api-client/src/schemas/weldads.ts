@@ -6,7 +6,7 @@ import { z } from 'zod';
 // The response shapes of /api/ad-connections, /api/ad-accounts and
 // /api/ad-campaigns, matching the interfaces of the platform's
 // `hooks/queries/use-weldads-queries.ts`. The conformance suite validates
-// both backends' answers against them. Zod v3.
+// both backends' answers against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();

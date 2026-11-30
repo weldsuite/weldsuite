@@ -116,14 +116,14 @@ function createInvoiceFormSchema(
   const lineItemSchema = z
     .object({
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
-      quantity: z.coerce.number().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(1),
-      unitPrice: z.coerce.number().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
+      quantity: z.coerce.number<number>().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(1),
+      unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
       taxRateId: z.string().nullable().optional(),
       accountId: z.string().nullable().optional(),
       unit: z.string().optional().default(''),
       /** India GST: HSN or SAC code (4 to 8 digits). */
       hsnSac: z.string().optional().default(''),
-      discountPercent: z.coerce.number().min(0).max(100).default(0),
+      discountPercent: z.coerce.number<number>().min(0).max(100).default(0),
       ...salesTaxLineFields,
       ...brLineFields,
     })

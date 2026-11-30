@@ -1,6 +1,7 @@
 import { log, flush, sendToLogtail } from '@/lib/logger';
 import { isStaleChunkError, keepRouterFromReloading, reloadForStaleChunk } from '@/lib/chunk-reload';
 import { startApp } from './boot/runtime';
+import '@/lib/zod-config';
 
 // Intercept all console.error calls and forward to BetterStack.
 // This captures errors from the 222+ files that call console.error directly.

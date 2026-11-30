@@ -27,7 +27,7 @@ export const updateMailDraftSchema = z.object(draftBaseFields).partial();
 export const listMailDraftsQuery = z.object({
   accountId: z.string().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export type CreateMailDraftInput = z.infer<typeof createMailDraftSchema>;

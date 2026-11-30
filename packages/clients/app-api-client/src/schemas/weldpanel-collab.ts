@@ -1,7 +1,7 @@
 /**
  * WeldPanel definitions, collaboration and sharing: custom events, computed
  * properties, path rules, annotations, comments, report versions, metric
- * trees, dashboard templates and public share links. Zod v3 inputs, plain
+ * trees, dashboard templates and public share links. Zod 4 inputs, plain
  * interfaces for outputs. Shapes match the tables in
  * `packages/core/db/src/schema/weldpanel.ts` (and the master
  * `panel_share_registry` in weldpanel-registry.ts).

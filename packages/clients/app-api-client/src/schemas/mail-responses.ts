@@ -18,7 +18,7 @@ const nullableString = z.string().nullable();
 const nullableNumber = z.number().nullable();
 const nullableBoolean = z.boolean().nullable();
 const nullableStrings = z.array(z.string()).nullable();
-const nullableRecord = z.record(z.unknown()).nullable();
+const nullableRecord = z.record(z.string(), z.unknown()).nullable();
 
 /** `createdAt` / `updatedAt` / `deletedAt`, as every row carries them. */
 const timestamps = {
@@ -368,7 +368,7 @@ export const mailTemplateRowSchema = z
     textContent: nullableString,
     category: nullableString,
     description: nullableString,
-    variables: z.array(z.record(z.unknown())).nullable(),
+    variables: z.array(z.record(z.string(), z.unknown())).nullable(),
     requiredVariables: nullableStrings,
     type: z.string(),
     purpose: nullableString,
@@ -397,9 +397,9 @@ export const mailRuleRowSchema = z
     accountId: z.string(),
     name: z.string(),
     description: nullableString,
-    conditions: z.array(z.record(z.unknown())),
+    conditions: z.array(z.record(z.string(), z.unknown())),
     matchType: z.string(),
-    actions: z.array(z.record(z.unknown())),
+    actions: z.array(z.record(z.string(), z.unknown())),
     isActive: z.boolean(),
     stopProcessing: nullableBoolean,
     priority: nullableNumber,
@@ -426,7 +426,7 @@ export const mailCampaignRowSchema = z
     preheader: nullableString,
     htmlContent: z.string(),
     textContent: nullableString,
-    recipientList: z.record(z.unknown()),
+    recipientList: z.record(z.string(), z.unknown()),
     totalRecipients: z.number(),
     fromName: z.string(),
     fromEmail: z.string(),

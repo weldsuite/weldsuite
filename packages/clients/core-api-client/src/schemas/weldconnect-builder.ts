@@ -83,7 +83,7 @@ export type ProposeChoicesInput = z.infer<typeof proposeChoicesInput>;
 export const proposeTriggerInput = z.object({
   type: z.enum(BUILDER_TRIGGER_TYPES),
   label: z.string().min(1).max(120),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).prefault({}),
 });
 export type ProposeTriggerInput = z.infer<typeof proposeTriggerInput>;
 
@@ -91,7 +91,7 @@ export const proposeActionInput = z.object({
   type: z.enum(BUILDER_ACTION_TYPES),
   label: z.string().min(1).max(120),
   description: z.string().max(280).optional(),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).prefault({}),
   afterStepId: z.string().nullish(),
 });
 export type ProposeActionInput = z.infer<typeof proposeActionInput>;

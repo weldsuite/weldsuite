@@ -64,59 +64,61 @@ function validationMessages() {
 
 type Messages = ReturnType<typeof validationMessages>;
 
-function tooSmallMessage(issue: z.ZodTooSmallIssue, v: Messages): string {
+/** The fields of a size issue the messages use (`too_small` and `too_big`). */
+type SizeIssue = { origin: string; exact?: boolean };
+
+function tooSmallMessage(issue: SizeIssue & { minimum: number | bigint }, v: Messages): string {
   const min = Number(issue.minimum);
-  if (issue.type === 'string') {
+  if (issue.origin === 'string') {
     if (issue.exact) return fill(v.exactLength, { length: min });
     return min <= 1 ? v.required : fill(v.tooShort, { min });
   }
-  if (issue.type === 'number') return fill(v.tooSmallNumber, { min });
+  if (issue.origin === 'number' || issue.origin === 'int') return fill(v.tooSmallNumber, { min });
   return v.invalid;
 }
 
-function tooBigMessage(issue: z.ZodTooBigIssue, v: Messages): string {
+function tooBigMessage(issue: SizeIssue & { maximum: number | bigint }, v: Messages): string {
   const max = Number(issue.maximum);
-  if (issue.type === 'string') {
+  if (issue.origin === 'string') {
     return issue.exact ? fill(v.exactLength, { length: max }) : fill(v.tooLong, { max });
   }
-  if (issue.type === 'number') return fill(v.tooBigNumber, { max });
+  if (issue.origin === 'number' || issue.origin === 'int') return fill(v.tooBigNumber, { max });
   return v.invalid;
 }
 
-function invalidStringMessage(issue: z.ZodInvalidStringIssue, v: Messages): string {
-  if (issue.validation === 'email') return v.invalidEmail;
-  if (issue.validation === 'url') return v.invalidUrl;
+function invalidFormatMessage(format: string, v: Messages): string {
+  if (format === 'email') return v.invalidEmail;
+  if (format === 'url') return v.invalidUrl;
   return v.invalid;
 }
 
+/**
+ * Translated messages for the issues the forms meet; any other issue keeps
+ * Zod's own message (the map returns nothing).
+ */
 export function createFormErrorMap(): z.ZodErrorMap {
   const v = validationMessages();
-  return (issue, ctx) => {
+  return (issue) => {
     switch (issue.code) {
-      case z.ZodIssueCode.invalid_type:
-        if (isEmptyInput(ctx.data)) return { message: v.required };
-        // `z.number().int()` reports a fraction as an invalid type, expected "integer".
-        if (issue.expected === 'integer') return { message: v.wholeNumber };
-        return { message: issue.expected === 'number' ? v.invalidNumber : v.invalid };
-      case z.ZodIssueCode.too_small:
-        return { message: tooSmallMessage(issue, v) };
-      case z.ZodIssueCode.too_big:
-        return { message: tooBigMessage(issue, v) };
-      case z.ZodIssueCode.invalid_string:
-        return { message: invalidStringMessage(issue, v) };
-      case z.ZodIssueCode.not_finite:
-        return { message: v.invalidNumber };
+      case 'invalid_type':
+        if (isEmptyInput(issue.input)) return v.required;
+        // `z.number().int()` reports a fraction as an invalid type, expected "int".
+        if (issue.expected === 'int') return v.wholeNumber;
+        // Infinity is an invalid number too.
+        return issue.expected === 'number' ? v.invalidNumber : v.invalid;
+      case 'too_small':
+        return tooSmallMessage(issue, v);
+      case 'too_big':
+        return tooBigMessage(issue, v);
+      case 'invalid_format':
+        return invalidFormatMessage(issue.format, v);
       default:
-        return { message: ctx.defaultError };
+        return undefined;
     }
   };
 }
 
-/**
- * The second argument of `zodResolver(schema, ...)`. The resolver types it as
- * Zod's full ParseParams, so `path` and `async` are present although only the
- * error map matters.
- */
+/** The second argument of `zodResolver(schema, ...)`: Zod's parse context with the error map. */
 export function formSchemaOptions() {
-  return { errorMap: createFormErrorMap(), path: [] as Array<string | number>, async: false };
+  return { error: createFormErrorMap() };
 }

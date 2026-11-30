@@ -419,7 +419,7 @@ const benefitFields = {
   /** The id of a goal card on the Goals page. */
   goalRef: identifier.nullish(),
   metric: z.enum(BENEFIT_METRICS).optional(),
-  metricParams: z.record(z.unknown()).optional(),
+  metricParams: z.record(z.string(), z.unknown()).optional(),
   unit: z.string().trim().max(30).nullish(),
   baselineValue: metricValue.nullish(),
   targetValue: metricValue.nullish(),
@@ -485,7 +485,7 @@ export const benefitSchema = z
     ownerId: nullableString,
     goalRef: nullableString,
     metric: z.string(),
-    metricParams: z.record(z.unknown()),
+    metricParams: z.record(z.string(), z.unknown()),
     unit: nullableString,
     baselineValue: measurementValue,
     targetValue: measurementValue,

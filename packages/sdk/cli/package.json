@@ -43,7 +43,7 @@
     "url": "https://github.com/weldsuite/weldsuite/issues"
   },
   "dependencies": {
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20.11.5",

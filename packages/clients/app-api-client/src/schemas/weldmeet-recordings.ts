@@ -90,13 +90,13 @@ export const startRecordingSchema = z
     summarize: z.boolean().optional(),
     language: z.string().min(2).max(10).nullish(),
   })
-  .default({});
+  .prefault({});
 export type StartRecordingInput = z.infer<typeof startRecordingSchema>;
 
 /** `POST /:id/recording/transcribe` (Whisper over the stored audio). */
 export const transcribeRecordingSchema = z
   .object({ language: z.string().min(2).max(10).nullish() })
-  .default({});
+  .prefault({});
 export type TranscribeRecordingInput = z.infer<typeof transcribeRecordingSchema>;
 
 // ============================================================================

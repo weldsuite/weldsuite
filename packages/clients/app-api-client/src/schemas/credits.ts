@@ -1,5 +1,5 @@
 /**
- * Credit topup checkout — shared Zod v3 contract for
+ * Credit topup checkout — shared Zod 4 contract for
  * `POST /api/credits/checkout` (app-api → billing-worker proxy).
  *
  * `successUrl` / `cancelUrl` must be https (or http localhost) origins that
@@ -91,7 +91,7 @@ export const creditTransactionSchema = z.object({
   amountPaid: z.string().nullable(),
   currency: z.string().nullable(),
   description: z.string().nullable(),
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
   userId: z.string().nullable(),
   createdAt: z.string(),
 });
@@ -141,7 +141,7 @@ export const creditUsageSchema = z.object({
   totalAllocated: z.number(),
   totalConsumed: z.number(),
   totalRemaining: z.number(),
-  byService: z.record(z.object({ credits: z.number(), count: z.number() })),
+  byService: z.record(z.string(), z.object({ credits: z.number(), count: z.number() })),
 });
 
 /** `GET /api/credits/subscription`. */

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import './lib/zod-config';
 
 // React Testing Library cleanup — unmounts components between tests so
 // queries don't leak across files. Vitest with globals:false means

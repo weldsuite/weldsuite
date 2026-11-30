@@ -1,5 +1,5 @@
 /**
- * WeldSign — the contract between sign-api and the platform. Zod v3.
+ * WeldSign — the contract between sign-api and the platform. Zod 4.
  *
  * An envelope is one signing request: PDFs, the people on it and the fields
  * they fill in. Phase 1 (weldsuite-documentation/plans/weldsign.md) covers drafts: create, upload
@@ -168,7 +168,7 @@ export type UpdateSignEnvelopeInput = z.infer<typeof updateEnvelopeSchema>;
 export const listEnvelopesQuerySchema = z.object({
   folder: z.enum(SIGN_ENVELOPE_FOLDERS).optional(),
   search: z.string().trim().max(255).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
 });
 export type ListSignEnvelopesQuery = z.infer<typeof listEnvelopesQuerySchema>;
@@ -559,7 +559,7 @@ export const signEventDtoSchema = z.object({
   actorEmail: z.string().nullable(),
   ip: z.string().nullable(),
   createdAt: timestamp,
-  details: z.record(z.unknown()).nullable(),
+  details: z.record(z.string(), z.unknown()).nullable(),
 });
 
 export const signRemindResultSchema = z.object({ reminded: z.number().int() });
@@ -695,7 +695,7 @@ export type UpdateSignTemplateInput = z.infer<typeof updateTemplateSchema>;
 
 export const listTemplatesQuerySchema = z.object({
   search: z.string().trim().max(255).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
 });
 export type ListSignTemplatesQuery = z.infer<typeof listTemplatesQuerySchema>;

@@ -68,12 +68,12 @@ export const listDeskProblemsQuerySchema = z.object({
   departmentId: z.string().max(30).optional(),
   q: z.string().trim().max(200).optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 /** GET /api/desk/problems/:id/conversations. */
 export const listDeskProblemConversationsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(500).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(500).optional(),
 });
 
 /** PUT /api/desk/conversations/:id/problem: link, replace, or `null` to unlink. */

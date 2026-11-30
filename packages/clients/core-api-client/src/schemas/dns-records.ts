@@ -1,5 +1,5 @@
 /**
- * DNS record schemas (Zod v3).
+ * DNS record schemas (Zod 4).
  *
  * Powers `/api/dns-records/*` on `app-api`. Cloudflare is the source of
  * truth — every mutation re-syncs from CF so the response always carries
@@ -20,7 +20,7 @@ export const listDnsRecordsQuery = z.object({
   zoneId: z.string().optional(),
   type: dnsRecordTypeEnum.optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 
 export const createDnsRecordSchema = z.object({

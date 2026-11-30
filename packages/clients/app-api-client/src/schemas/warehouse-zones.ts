@@ -30,7 +30,7 @@ export const createWarehouseZoneSchema = z.object({
   // Picking configuration
   pickingSequence: z.number().int().default(0),
 
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 // The parent warehouse cannot be reassigned — omit it from updates.

@@ -1,5 +1,5 @@
 /**
- * Drive sharing schemas (Zod v3) — powers the `/shares` routes on
+ * Drive sharing schemas (Zod 4) — powers the `/shares` routes on
  * /api/files/:id and /api/folders/:id, and /api/drive/shared.
  *
  * Access rules: `@weldsuite/core-domain/drive-access`.

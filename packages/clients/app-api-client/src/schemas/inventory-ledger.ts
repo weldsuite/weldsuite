@@ -53,7 +53,7 @@ export const adjustInventorySchema = z.object({
   // because the flags live on the product row.
   lotNumber: z.string().max(100).optional(),
   batchNumber: z.string().max(100).optional(),
-  expiryDate: z.coerce.date().optional(),
+  expiryDate: z.coerce.date<Date>().optional(),
 
   /** Unit cost of the incoming units — feeds the moving average on receipt. */
   unitCost: z.number().min(0).optional(),
@@ -89,10 +89,10 @@ export const inventoryLedgerQuerySchema = z.object({
   lotNumber: z.string().max(100).optional(),
   type: stockAdjustmentTypeSchema.optional(),
   sourceType: z.string().max(30).optional(),
-  from: z.coerce.date().optional(),
-  to: z.coerce.date().optional(),
+  from: z.coerce.date<Date>().optional(),
+  to: z.coerce.date<Date>().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 /**
@@ -118,8 +118,8 @@ export const createInventoryBucketSchema = z.object({
   batchNumber: z.string().max(100).nullish(),
   serialNumber: z.string().max(100).nullish(),
 
-  expiryDate: z.coerce.date().nullish(),
-  manufactureDate: z.coerce.date().nullish(),
+  expiryDate: z.coerce.date<Date>().nullish(),
+  manufactureDate: z.coerce.date<Date>().nullish(),
 
   unitCost: z.number().min(0).nullish(),
   currency: z.string().length(3).optional(),
@@ -128,7 +128,7 @@ export const createInventoryBucketSchema = z.object({
   status: z.string().max(30).optional(),
   qualityStatus: z.string().max(30).optional(), // passed | failed | pending | na
 
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 /**
@@ -142,7 +142,7 @@ export const updateInventoryBucketSchema = createInventoryBucketSchema
   .extend({
     isQuarantined: z.boolean().optional(),
     quarantineReason: z.string().max(2000).nullish(),
-    lastInspectionDate: z.coerce.date().nullish(),
+    lastInspectionDate: z.coerce.date<Date>().nullish(),
   });
 
 export type CreateInventoryBucketInput = z.infer<typeof createInventoryBucketSchema>;

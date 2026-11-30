@@ -1,7 +1,7 @@
 /**
  * WeldMerge phase 4 contract: review and merge in WeldMerge. Everything is
  * read live from the provider; nothing here is stored except what sync already
- * mirrors. Zod v3.
+ * mirrors. Zod 4.
  *
  * Error codes on these routes: 409 `account_not_linked` (the member has no
  * verified account for the provider), 409 `not_mergeable`, 422

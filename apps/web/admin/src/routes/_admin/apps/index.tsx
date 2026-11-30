@@ -4,8 +4,8 @@ import { getAppsPage } from '@/app/apps/fn';
 import { AppsPage } from '@/app/apps/view';
 
 const searchSchema = z.object({
-  search: z.coerce.string().optional().catch(undefined),
-  category: z.coerce.string().optional().catch(undefined),
+  search: z.coerce.string<string>().optional().catch(undefined),
+  category: z.coerce.string<string>().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_admin/apps/')({

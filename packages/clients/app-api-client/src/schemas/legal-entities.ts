@@ -1,7 +1,7 @@
 /**
  * Legal entities (core, `/api/legal-entities`): request schemas and response
  * types shared by app-api, books-api, hr-api, the platform and mobile.
- * weldsuite-documentation/plans/legal-entities.md. Zod v3.
+ * weldsuite-documentation/plans/legal-entities.md. Zod 4.
  */
 
 import { z } from 'zod';
@@ -290,7 +290,7 @@ const bankAccountBase = z.object({
     .refine((v) => v === '' || /^[0-9A-Za-z]{4,34}$/.test(v), 'Enter 4 to 34 letters or digits')
     .nullish(),
   /** NACHA origination: immediate origin and destination, company id, balanced file. */
-  achSettings: z.record(z.unknown()).nullish(),
+  achSettings: z.record(z.string(), z.unknown()).nullish(),
   isDefault: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });

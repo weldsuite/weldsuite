@@ -106,7 +106,7 @@ export const gateCriterionInputSchema = z.union([
   z
     .object({
       key: z.enum(GATE_CRITERION_KEYS),
-      params: z.record(z.unknown()).optional(),
+      params: z.record(z.string(), z.unknown()).optional(),
     })
     .strict(),
   z.object({ manual: z.string().trim().min(1).max(500) }).strict(),

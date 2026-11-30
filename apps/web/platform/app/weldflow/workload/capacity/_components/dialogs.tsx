@@ -16,7 +16,7 @@ import { splitSkills } from '../_lib/capacity';
 const requestSchema = z.object({
   projectId: z.string().min(1),
   skill: z.string().trim().min(1).max(100),
-  hoursPerWeek: z.coerce.number().min(0.01).max(168),
+  hoursPerWeek: z.coerce.number<number>().min(0.01).max(168),
   startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
@@ -113,7 +113,7 @@ export function RequestDialog({ open, onClose }: Readonly<{ open: boolean; onClo
 }
 
 const profileSchema = z.object({
-  weeklyHours: z.coerce.number().min(0).max(168),
+  weeklyHours: z.coerce.number<number>().min(0).max(168),
   skills: z.string().max(2000),
 });
 type ProfileValues = z.infer<typeof profileSchema>;

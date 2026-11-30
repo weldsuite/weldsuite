@@ -1,5 +1,5 @@
 /**
- * Domain schemas (Zod v3)
+ * Domain schemas (Zod 4)
  *
  * Single source of truth for the `/api/domains/*` surface on `app-api`.
  * Supersedes the older `weldhost.ts` and `host-domains.ts` schemas.
@@ -32,19 +32,19 @@ export type ContactInput = z.infer<typeof contactSchema>;
 // ============================================================================
 
 export const listDomainsQuery = z.object({
-  page: z.coerce.number().int().min(1).optional().default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).optional().default(20),
+  page: z.coerce.number<number>().int().min(1).optional().default(1),
+  pageSize: z.coerce.number<number>().int().min(1).max(100).optional().default(20),
   search: z.string().optional(),
   status: z.enum(['all', 'active', 'pending', 'expired', 'suspended', 'cancelled']).optional(),
   sortBy: z.enum(['fullDomain', 'status', 'expiresAt', 'createdAt']).optional(),
   sortOrder: z.enum(['asc', 'desc']).optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const domainSearchQuery = z.object({
   q: z.string().min(2),
-  limit: z.coerce.number().min(1).max(50).optional().default(20),
+  limit: z.coerce.number<number>().min(1).max(50).optional().default(20),
 });
 
 export const domainCheckInput = z.object({
@@ -88,12 +88,12 @@ export const updateDomainSchema = z.object({
   emailForwardingEnabled: z.boolean().optional(),
   authCode: z.string().max(255).optional(),
   authCodeExpiresAt: z.string().datetime().optional(),
-  registrantContact: z.record(z.unknown()).optional(),
-  adminContact: z.record(z.unknown()).optional(),
-  techContact: z.record(z.unknown()).optional(),
-  billingContact: z.record(z.unknown()).optional(),
+  registrantContact: z.record(z.string(), z.unknown()).optional(),
+  adminContact: z.record(z.string(), z.unknown()).optional(),
+  techContact: z.record(z.string(), z.unknown()).optional(),
+  billingContact: z.record(z.string(), z.unknown()).optional(),
   notes: z.string().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const EXTERNAL_DOMAIN_PATTERN = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -140,7 +140,7 @@ export const checkoutInput = z
     autoRenew: z.boolean().optional().default(true),
     privacyProtection: z.boolean().optional().default(false),
     /** Only 1-year terms are billed and registered today. */
-    years: z.coerce.number().int().min(1).max(1).optional().default(1),
+    years: z.coerce.number<number>().int().min(1).max(1).optional().default(1),
     /** Optional Stripe price override; price is resolved server-side from the pricing table by default. */
     stripePriceId: z.string().nullish(),
   })
@@ -166,7 +166,7 @@ export const toggleLockInput = z.object({
 });
 
 export const completeRegistrationInput = z.object({
-  contactInfo: z.record(z.unknown()).optional(),
+  contactInfo: z.record(z.string(), z.unknown()).optional(),
 });
 
 // ============================================================================

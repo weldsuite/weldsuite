@@ -85,7 +85,7 @@ interface EntitySchemaMessages {
 
 function createEntitySchema(messages: EntitySchemaMessages, isUs: boolean, isBr: boolean) {
   // The US values are only checked on a US entity; other jurisdictions carry unused defaults.
-  const us: z.ZodType<UsEntityValues> = isUs
+  const us: z.ZodType<UsEntityValues, UsEntityValues> = isUs
     ? createUsEntitySchema(messages, { requireType: false })
     : z.custom<UsEntityValues>();
   return z

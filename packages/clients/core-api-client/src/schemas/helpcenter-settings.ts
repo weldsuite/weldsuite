@@ -31,7 +31,7 @@ export const helpcenterSettingsSchema = z
     metaDescription: z.string().nullable(),
     ogImage: z.string().nullable(),
     footerText: z.string().nullable(),
-    socialLinks: z.record(z.string()).nullable(),
+    socialLinks: z.record(z.string(), z.string()).nullable(),
     customCss: z.string().nullable(),
     googleAnalyticsId: z.string().nullable(),
     defaultSubdomain: z.string().nullable(),
@@ -66,7 +66,7 @@ export const helpcenterDomainSchema = z
     verifiedAt: z.string().nullable(),
     lastVerificationAttempt: z.string().nullable(),
     verificationError: z.string().nullable(),
-    dnsConfig: z.array(z.record(z.unknown())).nullable(),
+    dnsConfig: z.array(z.record(z.string(), z.unknown())).nullable(),
     dnsStatus: z.string().nullable(),
     sslStatus: z.string().nullable(),
   })

@@ -107,7 +107,7 @@ export const updateOpportunitySchema = createOpportunitySchema.partial();
 
 export const listOpportunitiesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
   stage: z.string().optional(),

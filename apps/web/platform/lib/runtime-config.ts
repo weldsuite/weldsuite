@@ -122,7 +122,7 @@ import {
 export { RUNTIME_CONFIG_PATH };
 
 /**
- * The contract itself (Zod v3) is shared with the mobile apps; `billingProvider`
+ * The contract itself (Zod 4) is shared with the mobile apps; `billingProvider`
  * is read by the platform only (ADR BILL-014), so it is added here. A value
  * this build doesn't know reads as absent (Stripe).
  */

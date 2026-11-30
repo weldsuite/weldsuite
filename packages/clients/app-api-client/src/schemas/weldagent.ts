@@ -3,7 +3,7 @@
  * messages, user settings, and @-mention search.
  *
  * Shared between the app-api route handlers (`apps/workers/app-api/src/routes/weldagent`)
- * and the platform/mobile domain client (`../domains/weldagent`). Zod v3.
+ * and the platform/mobile domain client (`../domains/weldagent`). Zod 4.
  *
  * Wire shapes intentionally mirror the legacy api-worker envelopes
  * (`{ data }` / `{ data: [] }`, no cursor pagination) so the frontend
@@ -56,7 +56,7 @@ export const weldAgentSettingsSchema = z.object({
   showToolCalls: z.boolean().optional(),
   autoSendSuggestions: z.boolean().optional(),
   saveConversationHistory: z.boolean().optional(),
-  appPermissions: z.record(z.boolean()).optional(),
+  appPermissions: z.record(z.string(), z.boolean()).optional(),
   customInstructions: z.string().max(2000).optional(),
 });
 

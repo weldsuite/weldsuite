@@ -46,8 +46,8 @@ export const applyLabelToThreadSchema = z.object({
 export const listMailLabelThreadsQuery = z.object({
   accountId: z.string().optional(),
   labelSlug: z.string().min(1),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+  page: z.coerce.number<number>().int().min(1).default(1),
+  pageSize: z.coerce.number<number>().int().min(1).max(100).default(25),
   /** Store keyset cursor (mailbox-store design §5), alongside the legacy `page`/`pageSize`. */
   cursor: z.string().optional(),
   /** Free text over subject, body and participants; searches the whole mailbox. */

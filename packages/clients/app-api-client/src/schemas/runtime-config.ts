@@ -9,7 +9,7 @@
  * (`@weldsuite/mobile-platform`, weldsuite-documentation/plans/mobile-server-choice.md), so both
  * read the same document the same way. Every field is optional and unknown
  * fields are ignored, so the backend can grow it without a client release.
- * Zod v3.
+ * Zod 4.
  */
 
 import { z } from 'zod';
@@ -145,7 +145,7 @@ export const runtimeConfigSchema = z.object({
    * provider is configured. A block this build can't read counts as absent.
    */
   ai: runtimeAiConfigSchema.optional().catch(undefined),
-  env: z.record(z.string()).optional(),
+  env: z.record(z.string(), z.string()).optional(),
 });
 
 export type RuntimeConfig = z.infer<typeof runtimeConfigSchema>;

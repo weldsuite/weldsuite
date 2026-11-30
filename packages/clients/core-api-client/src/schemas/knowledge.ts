@@ -66,7 +66,7 @@ export const createKnowledgePageSchema = z.object({
   title: z.string().max(500).optional(),
   icon: z.string().max(100).nullish(),
   coverImage: z.string().max(1000).nullish(),
-  contentJson: z.array(z.record(z.unknown())).optional(),
+  contentJson: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 /** Metadata-only update — content goes through PUT /pages/:id/content. */
@@ -79,7 +79,7 @@ export const updateKnowledgePageSchema = z.object({
 
 /** Autosave payload: blocks + a plain-text extraction the client derives for search. */
 export const saveKnowledgePageContentSchema = z.object({
-  contentJson: z.array(z.record(z.unknown())),
+  contentJson: z.array(z.record(z.string(), z.unknown())),
   contentText: z.string().optional(),
 });
 
@@ -106,7 +106,7 @@ export type MoveKnowledgePageInput = z.infer<typeof moveKnowledgePageSchema>;
 // Responses
 // ---------------------------------------------------------------------------
 
-const blocksSchema = z.array(z.record(z.unknown()));
+const blocksSchema = z.array(z.record(z.string(), z.unknown()));
 
 /** A `knowledge_spaces` row, as POST and PATCH /spaces return it. */
 export const knowledgeSpaceRowSchema = z.object({

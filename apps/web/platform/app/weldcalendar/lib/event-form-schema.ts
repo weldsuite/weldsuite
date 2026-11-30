@@ -40,7 +40,7 @@ export function buildEventFormSchema(messages: EventFormMessages = DEFAULT_MESSA
     title: z.string().min(1, messages.titleRequired).max(255, messages.titleTooLong),
     description: z.string().nullish(),
     type: z.enum(EVENT_TYPE_VALUES).default('meeting'),
-    startTime: z.date({ required_error: messages.startRequired, invalid_type_error: messages.startRequired }),
+    startTime: z.date({ error: messages.startRequired }),
     endTime: z.date().optional().nullable(),
     allDay: z.boolean().default(false),
     location: z.string().nullish(),

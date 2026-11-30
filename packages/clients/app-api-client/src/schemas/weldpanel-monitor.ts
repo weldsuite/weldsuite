@@ -1,7 +1,7 @@
 /**
  * WeldPanel monitoring and data out: alerts, scheduled reports
  * (subscriptions), raw exports to S3-compatible storage and custom collector
- * domains. Zod v3 inputs, plain interfaces for outputs.
+ * domains. Zod 4 inputs, plain interfaces for outputs.
  *
  * Secrets go in and never come out: a Slack webhook URL is stored encrypted
  * and a DTO only says `slack: true`; an export's secret access key is

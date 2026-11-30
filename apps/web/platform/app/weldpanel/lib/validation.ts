@@ -108,7 +108,7 @@ export function buildPrivacyFormSchema(v: ValidationStrings) {
     ipFilters: z.array(accepted(parseIpFilter, v.ipInvalid)).max(MAX_IP_FILTERS, v.tooManyIps),
     /** Whole percent of consented sessions that are recorded; the API takes a 0 to 1 share. */
     recordingSamplePercent: z
-      .number({ required_error: v.sampleRateInvalid, invalid_type_error: v.sampleRateInvalid })
+      .number({ error: v.sampleRateInvalid })
       .int(v.sampleRateInvalid)
       .min(0, v.sampleRateInvalid)
       .max(100, v.sampleRateInvalid),

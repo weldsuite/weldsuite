@@ -17,7 +17,7 @@ export const helpdeskChannelIntegrationSchema = z
     status: z.string(),
     name: z.string(),
     accountInfo: z.object({ id: z.string().optional(), name: z.string().optional() }).passthrough().nullable(),
-    config: z.record(z.unknown()).nullable(),
+    config: z.record(z.string(), z.unknown()).nullable(),
     tokenExpiresAt: z.string().nullable(),
     lastSyncAt: z.string().nullable(),
     errorMessage: z.string().nullable(),
@@ -105,7 +105,7 @@ export const helpdeskSlackChannelsSchema = z.object({ teamName: z.string(), chan
 export const helpdeskConnectionTestSchema = z.object({
   success: z.boolean(),
   message: z.string(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** POST /:id/refresh: the row as it was, connected, with the new expiry. */

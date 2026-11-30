@@ -1,7 +1,7 @@
 /**
  * Outbound mail guard: the contract between the send paths (mail-api,
  * external-api, crm-api, app-api, desk-api, personal-api, calendar-api,
- * meet-api), the admin console and the platform. Zod v3 schemas, response
+ * meet-api), the admin console and the platform. Zod 4 schemas, response
  * types and the shared constants (limits, thresholds, error codes) every side
  * has to agree on.
  *
@@ -419,7 +419,7 @@ export const outboundInspectionSchema = z.object({
   usage: outboundUsageSchema,
   riskScore: z.number(),
   riskReasons: z.array(z.string()),
-  shadowDenials7d: z.record(z.number()),
+  shadowDenials7d: z.record(z.string(), z.number()),
 });
 
 /** The platform budget (`GET /internal/outbound/platform`). */
@@ -435,7 +435,7 @@ export const outboundRefreshResultSchema = z.object({ ok: z.literal(true) });
 /** `POST /internal/outbound/review`. */
 export const outboundReviewResultSchema = z.object({ queued: z.boolean() });
 /** `POST /internal/outbound/sending-events/subscribe`: per domain, whether it is subscribed. */
-export const outboundSubscribeResultSchema = z.object({ results: z.record(z.boolean()) });
+export const outboundSubscribeResultSchema = z.object({ results: z.record(z.string(), z.boolean()) });
 
 // ---------------------------------------------------------------------------
 // Send paths — what compose, reply, forward and send-now answer

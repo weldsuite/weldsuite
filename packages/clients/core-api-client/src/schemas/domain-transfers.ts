@@ -1,5 +1,5 @@
 /**
- * Domain transfer schemas (Zod v3) — powers /api/domain-transfers/*.
+ * Domain transfer schemas (Zod 4) — powers /api/domain-transfers/*.
  */
 
 import { z } from 'zod';
@@ -21,7 +21,7 @@ export const listDomainTransfersQuery = z.object({
   status: domainTransferStatusEnum.optional(),
   type: domainTransferTypeEnum.optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const createDomainTransferSchema = z.object({

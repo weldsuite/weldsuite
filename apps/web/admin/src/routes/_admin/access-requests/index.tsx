@@ -4,8 +4,8 @@ import { getAccessRequestsPage } from '@/app/access-requests/fn';
 import { AccessRequestsPage } from '@/app/access-requests/view';
 
 const searchSchema = z.object({
-  status: z.coerce.string().optional().catch(undefined),
-  q: z.coerce.string().optional().catch(undefined),
+  status: z.coerce.string<string>().optional().catch(undefined),
+  q: z.coerce.string<string>().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_admin/access-requests/')({

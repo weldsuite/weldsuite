@@ -21,7 +21,7 @@ export const externalWebhookSchema = z
     description: z.string().nullable(),
     url: z.string(),
     events: z.array(z.string()),
-    headers: z.record(z.string()).nullable(),
+    headers: z.record(z.string(), z.string()).nullable(),
     status: z.string(),
     consecutiveFailures: z.number().nullable(),
     lastFailedAt: nullableTimestamp,
@@ -56,7 +56,7 @@ export const webhookDeliverySchema = z
     webhookId: z.string(),
     eventType: z.string(),
     eventId: z.string(),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     status: z.string(),
     responseStatus: z.number().nullable(),
     responseBody: z.string().nullable(),
@@ -154,7 +154,7 @@ export const mcpToolsSchema = z
   .object({
     tools: z.array(
       z
-        .object({ name: z.string().optional(), description: z.string(), inputSchema: z.record(z.unknown()) })
+        .object({ name: z.string().optional(), description: z.string(), inputSchema: z.record(z.string(), z.unknown()) })
         .strict(),
     ),
     lastDiscoveredAt: timestamp,
@@ -182,7 +182,7 @@ export const integrationFieldMappingSchema = z
     internalFieldPath: z.string(),
     direction: z.string(),
     transformType: z.string(),
-    transformConfig: z.record(z.unknown()).nullable(),
+    transformConfig: z.record(z.string(), z.unknown()).nullable(),
     isRequired: z.boolean(),
     isDefault: z.boolean(),
     position: z.number(),
@@ -196,7 +196,7 @@ export const integrationDefaultMappingSchema = z
     internalFieldPath: z.string(),
     direction: z.string(),
     transformType: z.string(),
-    transformConfig: z.record(z.unknown()).optional(),
+    transformConfig: z.record(z.string(), z.unknown()).optional(),
     isRequired: z.boolean().optional(),
   })
   .strict();
@@ -213,8 +213,8 @@ export const integrationSyncConflictSchema = z
     internalEntityId: z.string(),
     externalEntityId: z.string(),
     conflictType: z.string(),
-    internalData: z.record(z.unknown()),
-    externalData: z.record(z.unknown()),
+    internalData: z.record(z.string(), z.unknown()),
+    externalData: z.record(z.string(), z.unknown()),
     conflictFields: z.array(z.string()).nullable(),
     resolution: z.string(),
     resolvedAt: nullableTimestamp,
@@ -269,9 +269,9 @@ export const connectorConnectionSchema = z
     externalAccountId: z.string().nullable(),
     entityId: z.string().nullable(),
     enabledSyncs: z.array(z.string()),
-    settings: z.record(z.unknown()),
+    settings: z.record(z.string(), z.unknown()),
     direction: z.string(),
-    objectSyncDirections: z.record(z.string()),
+    objectSyncDirections: z.record(z.string(), z.string()),
     authFields: z.array(
       z
         .object({
@@ -303,7 +303,7 @@ export const connectorCatalogEntrySchema = z
     description: z.string(),
     category: z.string(),
     icon: z.string(),
-    auth: z.object({ kind: z.string(), fields: z.array(z.record(z.unknown())) }).passthrough(),
+    auth: z.object({ kind: z.string(), fields: z.array(z.record(z.string(), z.unknown())) }).passthrough(),
     syncs: z.array(connectorSyncSchema),
     connections: z.array(connectorConnectionSchema),
     connectionCount: z.number(),
@@ -395,7 +395,7 @@ export const moneybirdPushStatusSchema = z
 export const connectorSyncTriggeredSchema = z.object({ triggered: z.array(z.string()), full: z.boolean() }).strict();
 
 /** `POST /api/integrations/connections/:id/catch-up`: the watermarks after the catch-up. */
-export const connectorCatchUpSchema = z.object({ watermarks: z.record(z.string()) }).strict();
+export const connectorCatchUpSchema = z.object({ watermarks: z.record(z.string(), z.string()) }).strict();
 
 /** `POST /api/connectors/connect`: the new connection, and why its webhooks are missing. */
 export const connectorConnectedSchema = connectorConnectionSchema.extend({ warning: z.string().nullable() }).strict();

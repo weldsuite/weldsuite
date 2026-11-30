@@ -205,7 +205,7 @@ export interface PlanningRun {
 
 export const createPurchaseOrdersFromPlansSchema = z.object({
   planIds: z.array(z.string().min(1)).min(1).max(500),
-  quantities: z.record(z.number().int().min(1)).optional(),
+  quantities: z.record(z.string(), z.number().int().min(1)).optional(),
 });
 export type CreatePurchaseOrdersFromPlansInput = z.infer<typeof createPurchaseOrdersFromPlansSchema>;
 

@@ -113,7 +113,7 @@ export const startInstantMeetingResultSchema = z.object({
   authToken: z.string(),
   joinCode: z.string(),
   participants: z.array(participantSummarySchema),
-  timings: z.record(z.number()),
+  timings: z.record(z.string(), z.number()),
 });
 
 /** `POST /api/meetings/:id/invitations`. */
@@ -368,7 +368,7 @@ export const meetingMessageRowSchema = z.object({
   hasAttachments: z.boolean(),
   pinnedAt: nullableInstant,
   pinnedBy: nullableString,
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
   createdAt: instant,
   updatedAt: instant,
   deletedAt: nullableInstant,

@@ -142,7 +142,7 @@ export const updateWorkspaceSettingsInput = z
     accentColor: optionalText(20),
 
     // Extensible JSON bag (printnode integration settings live here).
-    customSettings: z.record(z.unknown()).nullable().optional(),
+    customSettings: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -218,10 +218,10 @@ export const workspaceSettingsSchema = z.object({
   accentColor: nullableText,
   emailNotificationsEnabled: z.boolean(),
   pushNotificationsEnabled: z.boolean(),
-  features: z.record(z.unknown()).nullable(),
+  features: z.record(z.string(), z.unknown()).nullable(),
   stripeCustomerId: nullableText,
   stripeSubscriptionId: nullableText,
-  customSettings: z.record(z.unknown()).nullable(),
+  customSettings: z.record(z.string(), z.unknown()).nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: nullableText,

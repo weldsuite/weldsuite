@@ -1,5 +1,5 @@
 /**
- * WeldDocs: the contract between docs-api and the platform. Zod v3.
+ * WeldDocs: the contract between docs-api and the platform. Zod 4.
  *
  * A document is a WeldDrive file (`files`) plus a `docs` row. These routes
  * create, list, rename and trash it and open a session on it; the content
@@ -55,7 +55,7 @@ export type UpdateDocInput = z.infer<typeof updateDocSchema>;
 
 export const listDocsQuerySchema = z.object({
   search: z.string().trim().max(255).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
 });
 export type ListDocsQuery = z.infer<typeof listDocsQuerySchema>;
@@ -122,7 +122,7 @@ export type UpdateDocVersionInput = z.infer<typeof updateDocVersionSchema>;
 
 /** `GET /api/docs/:id/versions`: newest first; `cursor` is the previous page's `pagination.cursor`. */
 export const listDocVersionsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().min(1).max(255).optional(),
 });
 export type ListDocVersionsQuery = z.infer<typeof listDocVersionsQuerySchema>;

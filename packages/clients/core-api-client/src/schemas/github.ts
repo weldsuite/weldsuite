@@ -109,7 +109,7 @@ export const UpdateRepoLinkInputSchema = z.object({
 export const ListLinkedReposQuerySchema = z.object({
   projectId: z.string().nullish(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
 });
 
 export const InstallUrlQuerySchema = z.object({
@@ -145,7 +145,7 @@ export const UpdateProjectLinkInputSchema = z.object({
 export const ListLinkedProjectsQuerySchema = z.object({
   projectId: z.string().nullish(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
 });
 
 export const ProjectStatusFieldsQuerySchema = z.object({

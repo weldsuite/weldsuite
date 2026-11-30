@@ -1,7 +1,7 @@
 /**
  * WeldMerge phase 5 contract: across WeldSuite. Releases, record links, chat
  * subscriptions, and the envelopes WeldConnect and WeldAgent use to call
- * merge-api. Zod v3.
+ * merge-api. Zod 4.
  *
  * Design: weldsuite-documentation/plans/weldmerge-phases-2-5.md.
  */
@@ -54,7 +54,7 @@ export const listMergeReleasesQuerySchema = z.object({
   teamId: z.string().optional(),
   repositoryId: z.string().optional(),
   status: z.enum(MERGE_RELEASE_STATUSES).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
+  limit: z.coerce.number<number>().int().min(1).max(200).default(50),
   cursor: z.string().optional(),
 });
 export type ListMergeReleasesQuery = z.input<typeof listMergeReleasesQuerySchema>;
@@ -273,7 +273,7 @@ export const mergeWorkflowActionEnvelopeSchema = z.object({
   workspaceId: z.string().min(1),
   userId: z.string().min(1),
   action: z.enum(MERGE_WORKFLOW_ACTIONS),
-  input: z.record(z.unknown()),
+  input: z.record(z.string(), z.unknown()),
   /** Chain depth of the WeldConnect run, so the entity events the action causes cannot retrigger workflows forever. */
   chainDepth: z.number().int().min(0).optional(),
 });
@@ -323,7 +323,7 @@ export const mergeAgentToolEnvelopeSchema = z.object({
   userId: z.string().min(1),
   agentId: z.string().nullish(),
   tool: z.enum(MERGE_AGENT_TOOLS),
-  input: z.record(z.unknown()),
+  input: z.record(z.string(), z.unknown()),
 });
 export type MergeAgentToolEnvelope = z.infer<typeof mergeAgentToolEnvelopeSchema>;
 

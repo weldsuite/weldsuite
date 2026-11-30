@@ -70,7 +70,7 @@ export const helpdeskAnalyticsDataPointSchema = z.object({
 });
 
 /** POST /charts/batch-data: each chart's series by chart id. */
-export const helpdeskAnalyticsBatchDataSchema = z.record(z.array(helpdeskAnalyticsDataPointSchema));
+export const helpdeskAnalyticsBatchDataSchema = z.record(z.string(), z.array(helpdeskAnalyticsDataPointSchema));
 
 // ── Scheduled report emails (TASK-1228) ─────────────────────────────────────
 

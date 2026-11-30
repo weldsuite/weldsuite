@@ -48,7 +48,7 @@ const schema = z
       .optional()
       .or(z.literal(''))
       .refine((v) => !v || /^\d+(-\d+)?\+?$/.test(v)),
-    customFields: z.record(z.unknown()).optional(),
+    customFields: z.record(z.string(), z.unknown()).optional(),
   })
   .passthrough();
 

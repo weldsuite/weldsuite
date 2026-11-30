@@ -80,8 +80,8 @@ function item(kind: RaidItem['kind'], overrides: Partial<RaidItem> = {}): RaidIt
 const errorMap = raidErrorMap(en.projects.raid.validation, interpolate);
 
 /** The messages of a failed parse, by field path. */
-function messages(schema: { safeParse: (value: unknown, params?: { errorMap: typeof errorMap }) => { success: boolean; error?: { issues: { path: (string | number)[]; message: string }[] } } }, value: unknown) {
-  const result = schema.safeParse(value, { errorMap });
+function messages(schema: { safeParse: (value: unknown, params?: { error: typeof errorMap }) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown) {
+  const result = schema.safeParse(value, { error: errorMap });
   return Object.fromEntries((result.error?.issues ?? []).map((issue) => [issue.path.join('.'), issue.message]));
 }
 
@@ -132,7 +132,7 @@ describe('validation messages', () => {
 
   it('is translated in Dutch', () => {
     const dutch = raidErrorMap(nl.projects.raid.validation, interpolate);
-    const result = riskFormSchema.safeParse({ ...defaultRiskValues(), title: '' }, { errorMap: dutch });
+    const result = riskFormSchema.safeParse({ ...defaultRiskValues(), title: '' }, { error: dutch });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].message).toBe(nl.projects.raid.validation.required);
   });

@@ -1,5 +1,5 @@
 /**
- * Reseller licensing — shared Zod v3 contract and the pure billing maths.
+ * Reseller licensing — shared Zod 4 contract and the pure billing maths.
  *
  * A partner (reseller) licenses its customers' workspaces (apps, monthly
  * credits, seats), records what it charges each customer (never below the

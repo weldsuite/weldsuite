@@ -93,9 +93,13 @@ describe('groups, mobile and the new reserved keys', () => {
     ];
     for (const key of keys) expect(EVENT_PROPERTY_KEY.test(key), JSON.stringify(key)).toBe(rust.test(key));
 
-    // A refused key reads as a failed pattern check, as it did when the schema used `.regex()`.
+    // A refused key reads as an invalid record key whose cause is a failed pattern check, as a `.regex()` key would.
     const refused = parseEventBatch(batch({ events: [event({ props: { $action: 1 } })] }));
-    expect(refused.ok || refused.issues[0]).toEqual({ code: 'invalid_string', validation: 'regex', message: 'Invalid', path: ['events', 0, 'props', '$action'] });
+    expect(refused.ok || refused.issues[0]).toMatchObject({
+      code: 'invalid_key',
+      path: ['events', 0, 'props', '$action'],
+      issues: [expect.objectContaining({ code: 'invalid_format', format: 'regex' })],
+    });
   });
 
   it('takes a server batch with only group operations', () => {

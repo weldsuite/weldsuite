@@ -85,7 +85,7 @@ export const createTaskSchema = z.object({
   dependsOn: z.array(z.string()).optional(),
   blocks: z.array(z.string()).optional(),
   repeat: repeatSchema.nullable().optional(),
-  customFields: z.record(z.any()).nullable().optional(),
+  customFields: z.record(z.string(), z.any()).nullable().optional(),
   metadata: z.unknown().optional(),
 }).passthrough();
 

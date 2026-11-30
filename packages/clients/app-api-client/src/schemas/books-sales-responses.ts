@@ -186,7 +186,7 @@ export const recurringInvoiceSchema = z
     nextIssueDate: z.string(),
     endDate: nullableString,
     status: z.string(),
-    templateData: z.record(z.unknown()).nullable().optional(),
+    templateData: z.record(z.string(), z.unknown()).nullable().optional(),
     autoSend: z.boolean().nullable().optional(),
     autoFinalize: z.boolean().nullable().optional(),
     generatedCount: z.number().nullable(),

@@ -46,13 +46,13 @@ export const updateLeadSchema = createLeadSchema.partial().extend({
 
 export const listLeadsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
   source: z.string().optional(),
   rating: z.string().optional(),
   ownerId: z.string().optional(),
-  isQualified: z.coerce.boolean().optional(),
+  isQualified: z.coerce.boolean<boolean>().optional(),
 });
 
 export const convertLeadSchema = z.object({

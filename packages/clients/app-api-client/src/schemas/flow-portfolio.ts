@@ -204,7 +204,7 @@ export const listProjectRequestsQuerySchema = z.object({
 /** The rating of each criterion of the scoring model, by criterion key. */
 export const scoreProjectRequestSchema = z
   .object({
-    scores: z.record(rating),
+    scores: z.record(z.string(), rating),
   })
   .strict();
 export type ScoreProjectRequestInput = z.infer<typeof scoreProjectRequestSchema>;

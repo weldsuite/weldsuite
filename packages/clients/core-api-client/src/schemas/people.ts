@@ -142,7 +142,7 @@ export const createPersonSchema = z.object({
 
   tags: z.array(z.string()).optional(),
   interests: z.array(z.string()).optional(),
-  customFields: z.record(z.unknown()).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
   notes: z.string().optional(),
   internalNotes: z.string().optional(),
 
@@ -165,12 +165,12 @@ export const updatePersonSchema = createPersonSchema.partial().extend({
 
 export const listPeopleQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
   ownerId: z.string().optional(),
-  isSupplier: z.coerce.boolean().optional(),
-  isLead: z.coerce.boolean().optional(),
+  isSupplier: z.coerce.boolean<boolean>().optional(),
+  isLead: z.coerce.boolean<boolean>().optional(),
   companyId: z.string().optional(),
   /** Restrict to people that are members of the given list (kind='person'). */
   listId: z.string().optional(),
@@ -178,12 +178,12 @@ export const listPeopleQuery = z.object({
    * Restrict by CRM membership. The WeldCRM People grid passes `true` so it
    * only shows real CRM contacts; mail surfaces omit it to see every identity.
    */
-  inCrm: z.coerce.boolean().optional(),
+  inCrm: z.coerce.boolean<boolean>().optional(),
   /**
    * Only people with a direct or mobile phone number. WeldCall's Contacts
    * page passes `true` so it only lists people that can actually be dialled.
    */
-  hasPhone: z.coerce.boolean().optional(),
+  hasPhone: z.coerce.boolean<boolean>().optional(),
   /**
    * Sort key. Built-in sortable grid columns are addressed by their column id
    * (e.g. `title`, `email`, `status`); custom fields use `custom:<slug>` (the
@@ -198,9 +198,9 @@ export const listPeopleQuery = z.object({
 });
 
 export const personDetailQuery = z.object({
-  activitiesLimit: z.coerce.number().min(1).max(50).default(10),
-  ticketsLimit: z.coerce.number().min(1).max(50).default(10),
-  companiesLimit: z.coerce.number().min(1).max(50).default(20),
+  activitiesLimit: z.coerce.number<number>().min(1).max(50).default(10),
+  ticketsLimit: z.coerce.number<number>().min(1).max(50).default(10),
+  companiesLimit: z.coerce.number<number>().min(1).max(50).default(20),
 });
 
 export const personNavigationQuery = z.object({
@@ -277,7 +277,7 @@ export const importPersonRecordSchema = z.object({
   isLead: z.boolean().optional(),
   // User-defined custom fields, keyed by definition slug. Values are
   // already coerced (number/boolean/array) client-side per field type.
-  customFields: z.record(z.unknown()).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const importPeopleSchema = z.object({
@@ -414,8 +414,8 @@ export const personRowSchema = z.object({
   alternateEmails: z.array(z.string()).nullish(),
   directPhone: z.string().nullish(),
   mobilePhone: z.string().nullish(),
-  primaryAddress: z.record(z.unknown()).nullish(),
-  addresses: z.array(z.record(z.unknown())).nullish(),
+  primaryAddress: z.record(z.string(), z.unknown()).nullish(),
+  addresses: z.array(z.record(z.string(), z.unknown())).nullish(),
   avatarUrl: z.string().nullish(),
   linkedinUrl: z.string().nullish(),
   ownerId: z.string().nullish(),
@@ -430,7 +430,7 @@ export const personRowSchema = z.object({
   nextFollowUpDate: z.string().nullish(),
   tags: z.array(z.string()).nullish(),
   interests: z.array(z.string()).nullish(),
-  customFields: z.record(z.unknown()).nullish(),
+  customFields: z.record(z.string(), z.unknown()).nullish(),
   partyCode: z.string().nullish(),
 });
 

@@ -106,7 +106,7 @@ export type SetSponsorInput = z.infer<typeof setSponsorSchema>;
 /** Why this person was asked: a rule code plus the parameters it used. */
 export const reviewRuleSchema = z.object({
   code: z.string(),
-  params: z.record(z.unknown()).optional(),
+  params: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** One approver of a subject and where they stand. */
@@ -182,7 +182,7 @@ export const reviewItemSchema = z.object({
 export const myReviewsSchema = z.object({
   total: z.number().int(),
   /** Per type, ignoring the `type` filter (the filter chips show these). */
-  counts: z.record(z.number().int()),
+  counts: z.record(z.string(), z.number().int()),
   groups: z.object({
     overdue: z.array(reviewItemSchema),
     this_week: z.array(reviewItemSchema),
@@ -378,8 +378,8 @@ export const changeRequestSchema = z
     status: z.enum(CHANGE_REQUEST_STATUSES),
     costDelta: nullableString,
     scheduleDeltaDays: z.number().int().nullable(),
-    planChanges: z.record(z.unknown()).nullable(),
-    scopeChanges: z.record(z.unknown()).nullable(),
+    planChanges: z.record(z.string(), z.unknown()).nullable(),
+    scopeChanges: z.record(z.string(), z.unknown()).nullable(),
     route: z.enum(CHANGE_ROUTES).nullable(),
     submittedAt: nullableString,
     decidedAt: nullableString,

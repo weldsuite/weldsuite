@@ -112,7 +112,7 @@ export const calendarEventSchema = z.object({
   notes: z.string().nullable(),
   attachments: z.array(z.string()).nullable(),
   tags: z.array(z.string()).nullable(),
-  customFields: z.record(z.unknown()).nullable(),
+  customFields: z.record(z.string(), z.unknown()).nullable(),
 });
 export type CalendarEvent = z.infer<typeof calendarEventSchema>;
 
@@ -158,8 +158,8 @@ export const bookingPageSchema = z.object({
   isActive: z.boolean().nullable(),
   locationType: z.string().nullable(),
   locationValue: z.string().nullable(),
-  availability: z.record(z.array(timeRangeSchema)),
-  questions: z.array(z.record(z.unknown())).nullable(),
+  availability: z.record(z.string(), z.array(timeRangeSchema)),
+  questions: z.array(z.record(z.string(), z.unknown())).nullable(),
   minNotice: z.number().int().nullable(),
   maxAdvance: z.number().int().nullable(),
   dateOverrides: z.array(z.object({ date: z.string(), slots: z.array(timeRangeSchema) }).passthrough()).nullable(),
@@ -201,7 +201,7 @@ export const bookingSchema = z.object({
   startTime: timestamp,
   endTime: timestamp,
   status: z.string(),
-  answers: z.record(z.unknown()).nullable(),
+  answers: z.record(z.string(), z.unknown()).nullable(),
   notes: z.string().nullable(),
   guests: z.array(z.object({ email: z.string() }).passthrough()).nullable(),
   timezone: z.string().nullable(),
@@ -220,7 +220,7 @@ const dayHoursSchema = z
   .passthrough();
 
 /** A member's weekly working hours, by weekday. */
-export const workingHoursSchema = z.record(dayHoursSchema);
+export const workingHoursSchema = z.record(z.string(), dayHoursSchema);
 
 /** `GET|PUT /api/working-hours`. */
 export const myWorkingHoursSchema = z.object({

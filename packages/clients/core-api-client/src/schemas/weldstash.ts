@@ -123,17 +123,17 @@ export const adjustStockSchema = z.object({
 
 export const weldstashListQuerySchema = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
 });
 
 export const listStockQuerySchema = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   productId: z.string().optional(),
   warehouseId: z.string().optional(),
-  lowStockOnly: z.coerce.boolean().optional(),
+  lowStockOnly: z.coerce.boolean<boolean>().optional(),
 });
 
 // ============================================================================

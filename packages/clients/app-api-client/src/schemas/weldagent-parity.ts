@@ -8,7 +8,7 @@ export const createSkillSchema = z.object({
   name: z.string().min(2).max(255),
   description: z.string().max(2000).optional(),
   instructions: z.string().min(20).max(20000),
-  steps: z.array(z.record(z.unknown())).optional(),
+  steps: z.array(z.record(z.string(), z.unknown())).optional(),
   status: z.enum(['draft', 'active', 'archived']).optional(),
 });
 
@@ -74,7 +74,7 @@ export const startTeachSchema = z.object({
 });
 
 export const appendTeachStepSchema = z.object({
-  step: z.record(z.unknown()),
+  step: z.record(z.string(), z.unknown()),
 });
 
 export const stopTeachSchema = z.object({
@@ -89,7 +89,7 @@ export const connectorEventSchema = z.object({
   repo: z.string().max(200).optional(),
   event: z.string().max(100).optional(),
   text: z.string().max(10000).optional(),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type CreateSkillInput = z.infer<typeof createSkillSchema>;

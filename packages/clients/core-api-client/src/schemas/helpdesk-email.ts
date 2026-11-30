@@ -23,7 +23,7 @@ export const helpdeskEmailMailAccountSchema = z.object({
   displayName: z.string().nullable(),
   provider: z.string(),
   status: z.string(),
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
   isLinkedToHelpdesk: z.boolean(),
 });
 

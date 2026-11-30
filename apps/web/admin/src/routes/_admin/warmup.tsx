@@ -4,7 +4,7 @@ import { getWarmupNetworkPage } from '@/app/warmup/fn';
 import { WarmupNetworkPage } from '@/app/warmup/view';
 
 const searchSchema = z.object({
-  q: z.coerce.string().optional().catch(undefined),
+  q: z.coerce.string<string>().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_admin/warmup')({

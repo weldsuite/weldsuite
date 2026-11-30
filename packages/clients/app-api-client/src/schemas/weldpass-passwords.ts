@@ -1,7 +1,7 @@
 /**
  * WeldPass password manager — request schemas and the small pure helpers that
  * pass-api, the platform and the browser extension all have to agree on
- * (what counts as a weak password, which host a URL belongs to). Zod v3.
+ * (what counts as a weak password, which host a URL belongs to). Zod 4.
  */
 
 import { parse as parseHost } from 'tldts';
@@ -331,7 +331,7 @@ export const weldpassVaultEventSchema = z.object({
   actorName: z.string().nullable(),
   action: z.string(),
   targetLabel: z.string().nullable(),
-  metadata: z.record(z.unknown()),
+  metadata: z.record(z.string(), z.unknown()),
   createdAt: z.string(),
 });
 

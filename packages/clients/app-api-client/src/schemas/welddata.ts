@@ -4,7 +4,7 @@ import { z } from 'zod';
 // WeldData — lead database (Lemlist-backed).
 //
 // Shared between the app-api routes (validation) and the platform hooks
-// (typed client). Zod v3.
+// (typed client). Zod 4.
 // ============================================================================
 
 // ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ export const updateWelddataListSchema = createWelddataListSchema.partial().omit(
 
 export const listWelddataListsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
 });
 
@@ -160,7 +160,7 @@ export const savedLeadInputSchema = z.object({
   companySize: z.string().optional(),
   linkedinUrl: z.string().optional(),
   /** Full external payload snapshot. */
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const addLeadsSchema = z.object({
@@ -169,7 +169,7 @@ export const addLeadsSchema = z.object({
 
 export const listLeadsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
   kind: z.enum(['person', 'company']).optional(),
   convertedStatus: z.enum(['pending', 'converted']).optional(),

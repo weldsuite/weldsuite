@@ -54,7 +54,7 @@ export const helpdeskContactSchema = z
     notes: z.string().nullable(),
     tags: z.array(z.string()).nullable(),
     interests: z.array(z.string()).nullable(),
-    customFields: z.record(z.unknown()).nullable(),
+    customFields: z.record(z.string(), z.unknown()).nullable(),
     lastContactedAt: z.string().nullable(),
     isSupplier: z.boolean(),
     isLead: z.boolean(),

@@ -45,7 +45,7 @@ interface Messages {
 function createSchema(m: Messages) {
   const cpf = z.string().trim().min(1, m.required).refine((value) => isValidCpf(value), m.cpf);
   return z.object({
-    year: z.coerce.number().int().min(2000, m.year).max(2100, m.year),
+    year: z.coerce.number<number>().int().min(2000, m.year).max(2100, m.year),
     contadorName: z.string().trim().min(1, m.required).max(255),
     contadorCpf: cpf,
     contadorCrc: z.string().trim().min(1, m.required).max(20),

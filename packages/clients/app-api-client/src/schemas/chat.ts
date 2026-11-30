@@ -38,7 +38,7 @@ export const chatChannelRowSchema = z
     entityType: z.string().nullable(),
     entityId: z.string().nullable(),
     entityDisplayName: z.string().nullable(),
-    metadata: z.record(z.unknown()).nullable(),
+    metadata: z.record(z.string(), z.unknown()).nullable(),
     createdAt: iso,
     updatedAt: iso,
     deletedAt: nullableIso,
@@ -121,13 +121,13 @@ export const chatMessageRowSchema = z
     pinnedAt: nullableIso,
     pinnedBy: z.string().nullable(),
     pinExpiresAt: nullableIso,
-    attachments: z.array(z.record(z.unknown())).nullable(),
+    attachments: z.array(z.record(z.string(), z.unknown())).nullable(),
     hasAttachments: z.boolean(),
-    reactions: z.record(z.array(z.string())).nullable(),
+    reactions: z.record(z.string(), z.array(z.string())).nullable(),
     mentions: z.array(z.string()).nullable(),
     mentionsEveryone: z.boolean(),
-    forwardedFrom: z.record(z.unknown()).nullable(),
-    metadata: z.record(z.unknown()).nullable(),
+    forwardedFrom: z.record(z.string(), z.unknown()).nullable(),
+    metadata: z.record(z.string(), z.unknown()).nullable(),
     createdAt: iso,
     updatedAt: iso,
     deletedAt: nullableIso,
@@ -167,6 +167,7 @@ export const chatMemberRemovedSchema = z.object({ channelId: z.string(), userId:
 
 /** `GET /api/channels/:id/read-receipts`: receipts by message id. */
 export const chatReadReceiptsSchema = z.record(
+  z.string(),
   z.array(
     z.object({
       userId: z.string(),
@@ -204,7 +205,7 @@ export const chatBookmarkSchema = z
     messageAuthorName: z.string().nullable(),
     messageAuthorAvatar: z.string().nullable(),
     messageCreatedAt: nullableIso,
-    messageAttachments: z.array(z.record(z.unknown())).nullable(),
+    messageAttachments: z.array(z.record(z.string(), z.unknown())).nullable(),
     channelName: z.string().nullable(),
     channelSlug: z.string().nullable(),
     channelType: z.string().nullable(),
@@ -275,7 +276,7 @@ export const chatStatusClearedSchema = z.object({ userId: z.string(), cleared: z
 export const chatReactionsSchema = z.object({
   messageId: z.string(),
   channelId: z.string(),
-  reactions: z.record(z.array(z.string())),
+  reactions: z.record(z.string(), z.array(z.string())),
 });
 
 /** A pin or unpin (`PinResult`). */
@@ -416,7 +417,7 @@ export const chatRecordFollowSchema = z.object({
 });
 
 /** `GET /api/chat-entity-channels/:entityType/:entityId/detail`: provider-specific. */
-export const chatRecordDetailSchema = z.record(z.unknown()).nullable();
+export const chatRecordDetailSchema = z.record(z.string(), z.unknown()).nullable();
 
 /** `POST /api/chat-clips/:channelId`. */
 export const chatClipTranscribingSchema = z.object({

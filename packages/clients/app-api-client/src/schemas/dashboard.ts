@@ -62,7 +62,7 @@ export type SidebarBadges = z.infer<typeof sidebarBadgesSchema>;
 /** The getting-started checklist: done per task key, and the apps it was dismissed for. */
 export const onboardingChecklistSchema = z.object({
   dismissedApps: z.array(z.string()),
-  items: z.record(z.boolean()),
+  items: z.record(z.string(), z.boolean()),
 });
 
 export type OnboardingChecklist = z.infer<typeof onboardingChecklistSchema>;

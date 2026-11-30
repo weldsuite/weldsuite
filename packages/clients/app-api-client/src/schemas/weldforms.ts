@@ -1,6 +1,6 @@
 /**
  * WeldForms — the contract between forms-api (and its Rust twin), the
- * platform and forms-portal. Zod v3.
+ * platform and forms-portal. Zod 4.
  *
  * Member routes live under `/api/forms/*` (Clerk); the respondent routes under
  * `/public/forms/*`, called only by forms-portal with `X-Forms-Portal-Key`
@@ -204,7 +204,7 @@ export const listFormsQuerySchema = z.object({
   q: z.string().max(200).optional(),
   sort: z.enum(['updated', 'created', 'title', 'responses']).optional(),
   cursor: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 export type ListFormsQuery = z.infer<typeof listFormsQuerySchema>;
 
@@ -375,9 +375,9 @@ export const formResponseSchema = z.object({
   number: z.number().int().nullable(),
   status: z.enum(FORM_RESPONSE_STATUSES),
   /** In-progress responses of forms that don't collect partials have `{}`. */
-  answers: z.record(z.unknown()),
-  hidden: z.record(z.string()),
-  variables: z.record(z.union([z.number(), z.string()])),
+  answers: z.record(z.string(), z.unknown()),
+  hidden: z.record(z.string(), z.string()),
+  variables: z.record(z.string(), z.union([z.number(), z.string()])),
   score: z.number().nullable(),
   endingId: z.string().nullable(),
   respondentEmail: z.string().nullable(),
@@ -390,7 +390,7 @@ export const formResponseSchema = z.object({
   abandoned: z.boolean(),
   metadata: z.object({
     referrer: z.string().optional(),
-    utm: z.record(z.string()).optional(),
+    utm: z.record(z.string(), z.string()).optional(),
     source: z.string().optional(),
     device: z.enum(['desktop', 'tablet', 'phone']).optional(),
     browser: z.string().optional(),
@@ -432,7 +432,7 @@ export const listFormResponsesQuerySchema = z.object({
   filters: z.string().max(5000).optional(),
   sort: z.enum(['newest', 'oldest', 'score_desc', 'score_asc']).optional(),
   cursor: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 export type ListFormResponsesQuery = z.infer<typeof listFormResponsesQuerySchema>;
 
@@ -445,7 +445,7 @@ export type ExportFormResponsesQuery = z.infer<typeof exportFormResponsesQuerySc
 export const listPersonResponsesQuerySchema = z.object({
   personId: z.string().min(1).max(30),
   cursor: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 export type ListPersonResponsesQuery = z.infer<typeof listPersonResponsesQuerySchema>;
 
@@ -516,7 +516,7 @@ export const formFieldSummarySchema = z.discriminatedUnion('kind', [
     title: z.string(),
     answered: z.number().int(),
     columns: z.array(z.object({ id: z.string(), label: z.string() })),
-    rows: z.array(z.object({ id: z.string(), label: z.string(), counts: z.record(z.number().int()) })),
+    rows: z.array(z.object({ id: z.string(), label: z.string(), counts: z.record(z.string(), z.number().int()) })),
   }),
   z.object({
     kind: z.literal('ranking'),
@@ -622,7 +622,7 @@ export const listFormInvitationsQuerySchema = z.object({
   status: z.enum(FORM_INVITATION_STATUSES).optional(),
   q: z.string().max(200).optional(),
   cursor: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 export type ListFormInvitationsQuery = z.infer<typeof listFormInvitationsQuerySchema>;
 
@@ -710,7 +710,7 @@ export type FormIntegrationInput = z.infer<typeof formIntegrationInputSchema>;
 
 export const updateFormIntegrationSchema = z.object({
   enabled: z.boolean().optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 export type UpdateFormIntegrationInput = z.infer<typeof updateFormIntegrationSchema>;
 
@@ -719,7 +719,7 @@ export const formIntegrationSchema = z.object({
   formId: z.string(),
   kind: z.enum(FORM_INTEGRATION_KINDS),
   enabled: z.boolean(),
-  config: z.record(z.unknown()),
+  config: z.record(z.string(), z.unknown()),
   createdBy: formUserRefSchema,
   lastError: z.string().nullable(),
   createdAt: isoDate,
@@ -791,9 +791,9 @@ export const memberFillSchema = z.object({
 export type MemberFill = z.infer<typeof memberFillSchema>;
 
 export const memberSubmitSchema = z.object({
-  answers: z.record(z.unknown()),
-  hidden: z.record(z.string().max(1000)).optional(),
-  timings: z.record(z.number().int().min(0)).optional(),
+  answers: z.record(z.string(), z.unknown()),
+  hidden: z.record(z.string(), z.string().max(1000)).optional(),
+  timings: z.record(z.string(), z.number().int().min(0)).optional(),
 });
 export type MemberSubmitInput = z.infer<typeof memberSubmitSchema>;
 
@@ -846,7 +846,7 @@ export type PublicForm = z.infer<typeof publicFormSchema>;
 
 export const sessionMetadataSchema = z.object({
   referrer: z.string().max(2000).optional(),
-  utm: z.record(z.string().max(200)).optional(),
+  utm: z.record(z.string(), z.string().max(200)).optional(),
   /** `link`, `invitation`, `qr`, or the embed mode. */
   source: z.string().max(30).optional(),
   device: z.enum(['desktop', 'tablet', 'phone']).optional(),
@@ -866,7 +866,7 @@ export const startSessionSchema = z.object({
   resume: z.string().max(1000).optional(),
   /** A random id the browser keeps per form, for the soft one-per-browser limit. */
   browserKey: z.string().max(64).optional(),
-  hidden: z.record(z.string().max(1000)).optional(),
+  hidden: z.record(z.string(), z.string().max(1000)).optional(),
   metadata: sessionMetadataSchema.optional(),
 });
 export type StartSessionInput = z.infer<typeof startSessionSchema>;
@@ -878,8 +878,8 @@ export const startSessionResultSchema = z.object({
   versionId: z.string(),
   expiresAt: isoDate,
   /** Answers saved earlier (resume with partials, or editing a completed response). */
-  answers: z.record(z.unknown()),
-  hidden: z.record(z.string()),
+  answers: z.record(z.string(), z.unknown()),
+  hidden: z.record(z.string(), z.string()),
   lastBlockId: z.string().nullable(),
   /** Verified email, invitation email or null. */
   respondentEmail: z.string().nullable(),
@@ -902,9 +902,9 @@ export type VerifyCodeResult = z.infer<typeof verifyCodeResultSchema>;
 export const saveProgressSchema = z.object({
   lastBlockId: z.string().max(30),
   /** Stored only when the form collects partial responses; ignored otherwise. */
-  answers: z.record(z.unknown()).optional(),
+  answers: z.record(z.string(), z.unknown()).optional(),
   /** Milliseconds per block id since the last save. */
-  timings: z.record(z.number().int().min(0).max(86_400_000)).optional(),
+  timings: z.record(z.string(), z.number().int().min(0).max(86_400_000)).optional(),
 });
 export type SaveProgressInput = z.infer<typeof saveProgressSchema>;
 
@@ -912,8 +912,8 @@ export const uploadResultSchema = z.object({ file: fileAnswerItemSchema });
 export type SessionUploadResult = z.infer<typeof uploadResultSchema>;
 
 export const submitSessionSchema = z.object({
-  answers: z.record(z.unknown()),
-  timings: z.record(z.number().int().min(0).max(86_400_000)).optional(),
+  answers: z.record(z.string(), z.unknown()),
+  timings: z.record(z.string(), z.number().int().min(0).max(86_400_000)).optional(),
   /** Honeypot: a hidden input real people leave empty. */
   website: z.string().max(500).optional(),
 });

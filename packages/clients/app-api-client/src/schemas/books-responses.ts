@@ -238,7 +238,7 @@ export const accountingSettingsSchema = z
 
 /** `GET /api/accounting-settings/exchange-rates`. */
 export const exchangeRatesSchema = z.object({
-  rates: z.record(z.number()),
+  rates: z.record(z.string(), z.number()),
   currencies: z.array(z.object({ code: z.string(), name: z.string(), symbol: z.string() })),
   baseCurrency: z.string(),
   fetchedAt: z.string(),
@@ -281,7 +281,7 @@ export const accountingEntitySchema = z
     name: z.string(),
     jurisdictionCode: z.string(),
     baseCurrency: z.string().nullable(),
-    taxIdentifiers: z.record(z.unknown()).nullable().optional(),
+    taxIdentifiers: z.record(z.string(), z.unknown()).nullable().optional(),
     hasSsn: z.boolean(),
     hasSalesTaxCredentials: z.boolean(),
     hasFiscalCredentials: z.boolean(),
@@ -309,8 +309,8 @@ export const jurisdictionSummarySchema = z
     name: z.string(),
     defaultLocale: z.string(),
     defaultCurrency: z.string(),
-    features: z.record(z.boolean()),
-    terminology: z.record(z.unknown()),
+    features: z.record(z.string(), z.boolean()),
+    terminology: z.record(z.string(), z.unknown()),
     invoiceRequiredFields: z.array(z.string()),
   })
   .passthrough();

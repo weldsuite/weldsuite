@@ -2,7 +2,7 @@
  * WeldPass secret vaults — response schemas for `/api/weldpass/projects/*`
  * and `/providers`, matching the interfaces in `domains/weldpass.ts`. The
  * conformance suite validates every answer of both backends against these
- * (`@weldsuite/worker-kit/testing/conformance-schemas`). Zod v3.
+ * (`@weldsuite/worker-kit/testing/conformance-schemas`). Zod 4.
  *
  * No schema here carries a secret value except `weldpassRevealedSecretSchema`
  * and the export map, the two answers gated on `secrets:reveal`.
@@ -98,7 +98,7 @@ export const weldpassImportResultSchema = z.object({
 });
 
 /** `GET …/secrets/export` as JSON: key → value. */
-export const weldpassExportSchema = z.record(z.string());
+export const weldpassExportSchema = z.record(z.string(), z.string());
 
 export const weldpassCredentialSchema = z.object({
   id: z.string(),
@@ -196,7 +196,7 @@ export const weldpassAuditEventSchema = z.object({
   actorId: z.string(),
   action: z.string(),
   targetKey: z.string().nullable(),
-  metadata: z.record(z.unknown()),
+  metadata: z.record(z.string(), z.unknown()),
   ip: z.string().nullable(),
   createdAt: timestamp,
 });

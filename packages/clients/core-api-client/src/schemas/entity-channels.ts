@@ -13,8 +13,8 @@ export const sendEntityMessageSchema = z.object({
   parentId: z.string().nullish(),
   mentions: z.array(z.string()).optional(),
   mentionsEveryone: z.boolean().optional(),
-  attachments: z.array(z.record(z.any())).optional(),
-  metadata: z.record(z.any()).optional(),
+  attachments: z.array(z.record(z.string(), z.any())).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export type SendEntityMessageInput = z.infer<typeof sendEntityMessageSchema>;

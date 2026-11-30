@@ -108,7 +108,7 @@ function createContactSchema(
       }),
       iban: z.string().optional(),
       bic: z.string().optional(),
-      paymentTermsDays: z.coerce.number().int().min(0).optional(),
+      paymentTermsDays: z.coerce.number<number>().int().min(0).optional(),
       notes: z.string().optional(),
       billingAddress: addressSchema,
       shippingSameAsBilling: z.boolean(),
