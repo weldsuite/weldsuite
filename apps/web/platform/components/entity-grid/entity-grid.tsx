@@ -105,8 +105,12 @@ export function EntityGrid<TEntity>({
     router.push(`?${params.toString()}`);
   };
 
-  
-  
+  // Use the config's own plural (e.g. "Companies", "People") rather than
+  // naively appending "s" to the singular name, which mangled irregular
+  // plurals ("Search companys..."). A translated placeholder wins.
+  const entityPlural = (config.entityNamePlural || `${config.entityName}s`).toLowerCase();
+  const searchPlaceholder = config.searchPlaceholder ?? `Search ${entityPlural}...`;
+
   return (
     <GridProvider
       config={config}
@@ -138,13 +142,7 @@ export function EntityGrid<TEntity>({
             createButtonLabel={config.createButtonLabel ?? `New ${config.entityName.toLowerCase()}`}
             searchValue={searchValue}
             onSearchChange={hideToolbarSearch ? undefined : handleSearchChange}
-            // Use the config's own plural (e.g. "Companies", "People")
-            // rather than naively appending "s" to the singular name, which
-            // mangled irregular plurals ("Search companys...").
-            searchPlaceholder={
-              config.searchPlaceholder ??
-              `Search ${(config.entityNamePlural || `${config.entityName}s`).toLowerCase()}...`
-            }
+            searchPlaceholder={searchPlaceholder}
             hideFilter={hideToolbarFilter}
             extraActions={toolbarActions}
           />

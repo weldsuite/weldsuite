@@ -13,7 +13,8 @@ import { PresenceProvider } from '@/contexts/presence-context';
 import { TeamMemberPanelProvider } from '@/contexts/team-member-panel-context';
 import { AppShellClient } from '@/components/app-shell-client';
 import { PreferencesSync } from '@/components/preferences-sync';
-import { WorkspaceFormatSync } from '@/lib/weldbooks/use-sync-workspace-format';
+import { LanguageFormatSync, WorkspaceFormatSync } from '@/lib/weldbooks/use-sync-workspace-format';
+import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { AccessibilityBridge } from '@/components/layout/accessibility-bridge';
 import { PrivateFilesAccess } from '@/components/private-files-access';
 import { Toaster } from '@weldsuite/ui/components/sonner';
@@ -57,12 +58,22 @@ function DesktopAuthBridge() {
 /**
  * Publishes the workspace's money and date locale for the plain formatters.
  * Only for a signed-in member with a workspace selected: on the sign-in,
- * callback, public share and onboarding routes there are no accounting
- * entities to read, and asking for them would only fail.
+ * callback, public share and onboarding routes there is no workspace to read.
  */
 function WorkspaceFormatBridge() {
   const { isSignedIn, orgId } = useAuth();
-  return isSignedIn && orgId ? <WorkspaceFormatSync /> : null;
+  return isSignedIn && orgId ? <SignedInWorkspaceFormat /> : null;
+}
+
+/**
+ * The legal entity's locale where WeldBooks is installed; the UI language
+ * elsewhere. The entities request is only sent with WeldBooks: a workspace
+ * whose licence leaves it out answers APP_NOT_LICENSED, and the licence toast
+ * would then show on every screen.
+ */
+function SignedInWorkspaceFormat() {
+  const hasWeldbooks = useIsAppInstalled('weldbooks');
+  return hasWeldbooks ? <WorkspaceFormatSync /> : <LanguageFormatSync />;
 }
 
 function RealtimeSyncBridge() {

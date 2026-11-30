@@ -103,6 +103,21 @@ function useContentHasH1(trigger: string): boolean {
   return hasH1;
 }
 
+/**
+ * A crumb without a link. The last one is the page's main title, so it is the
+ * document's h1, unless the page content already renders its own (one h1 per page).
+ */
+function CurrentCrumb({ label, asHeading }: Readonly<{ label: string; asHeading: boolean }>) {
+  if (!asHeading) {
+    return <BreadcrumbPage className="truncate max-w-[500px]">{label}</BreadcrumbPage>;
+  }
+  return (
+    <h1 className="min-w-0 text-sm font-normal leading-none">
+      <BreadcrumbPage className="block truncate max-w-[500px]">{label}</BreadcrumbPage>
+    </h1>
+  );
+}
+
 export function BreadcrumbHeader({
   segments,
   hideSearch = false,
@@ -232,19 +247,7 @@ export function BreadcrumbHeader({
                       {!isFirst && <BreadcrumbSeparator className="shrink-0" />}
                       <BreadcrumbItem className={cn("min-w-0", isLast ? "max-w-[320px] shrink-0" : "shrink")}>
                         {isLast || !segment.href ? (
-                          // The page's main title is the document's h1, unless the page
-                          // content already renders its own (one h1 per page).
-                          isLast && !pageHasOwnH1 ? (
-                            <h1 className="min-w-0 text-sm font-normal leading-none">
-                              <BreadcrumbPage className="block truncate max-w-[500px]">
-                                {segment.label}
-                              </BreadcrumbPage>
-                            </h1>
-                          ) : (
-                            <BreadcrumbPage className="truncate max-w-[500px]">
-                              {segment.label}
-                            </BreadcrumbPage>
-                          )
+                          <CurrentCrumb label={segment.label} asHeading={isLast && !pageHasOwnH1} />
                         ) : (
                           <BreadcrumbLink asChild className="truncate max-w-[500px]">
                             <Link href={segment.href}>{segment.label}</Link>

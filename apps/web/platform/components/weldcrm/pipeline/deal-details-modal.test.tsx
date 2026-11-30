@@ -8,7 +8,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: async () => ({ data: [] }) }) }),
 }));
 
-import { DealDetailsModal } from './deal-details-modal';
+import { DealDetailsModal, checkDealForm } from './deal-details-modal';
 
 const stages = [{ id: 'stg_1', name: 'Lead' }];
 
@@ -49,5 +49,33 @@ describe('DealDetailsModal', () => {
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('sweep.weldcrm.dealDetailsModal.nameRequired'),
     );
+  });
+});
+
+describe('checkDealForm', () => {
+  const base = { value: '', title: 'Website', customerId: 'company_1', submitAttempted: false };
+
+  it('flags a negative value straight away and blocks create', () => {
+    const check = checkDealForm({ ...base, value: '-5000' });
+    expect(check.amountIsNegative).toBe(true);
+    expect(check.amountNumber).toBeNull();
+    expect(check.canSubmit).toBe(false);
+    expect(check.error).toBe('sweep.weldcrm.dealDetailsModal.valueNegative');
+  });
+
+  it('keeps a valid amount and has nothing to say', () => {
+    const check = checkDealForm({ ...base, value: '12500.5' });
+    expect(check.amountNumber).toBe(12500.5);
+    expect(check.canSubmit).toBe(true);
+    expect(check.error).toBeNull();
+  });
+
+  it('names a missing name or company only after a create attempt', () => {
+    expect(checkDealForm({ ...base, title: '  ' }).error).toBeNull();
+    expect(checkDealForm({ ...base, title: '  ', submitAttempted: true }).error).toBe('sweep.weldcrm.dealDetailsModal.nameRequired');
+    const noRecord = checkDealForm({ ...base, customerId: undefined, submitAttempted: true });
+    expect(noRecord.error).toBe('sweep.weldcrm.dealDetailsModal.recordRequired');
+    expect(noRecord.showRecordError).toBe(true);
+    expect(noRecord.canSubmit).toBe(false);
   });
 });
