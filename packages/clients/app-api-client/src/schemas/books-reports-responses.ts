@@ -20,7 +20,7 @@ const money = z.string();
 const dateRangeSchema = z.object({ from: z.string(), to: z.string() }).passthrough();
 const reportColumnSchema = z.object({ key: z.string(), label: z.string(), from: nullableString, to: z.string() }).passthrough();
 const deltaSchema = z.object({ amount: money, percent: z.number().nullable() });
-const valueSetSchema = z.object({ values: z.record(z.string(), z.string()), delta: deltaSchema.optional() }).passthrough();
+const valueSetSchema = z.object({ values: z.record(z.string(), z.string()), delta: deltaSchema.optional() }).loose();
 
 // ---------------------------------------------------------------------------
 // Accounting reports

@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
-import { z, ZodSchema, ZodError } from 'zod';
+import { z, ZodError, type ZodType } from 'zod';
 
 type ValidationErrors = Record<string, string>;
 
 interface UseFormValidationOptions<T> {
-  schema: ZodSchema<T>;
+  schema: ZodType<T>;
   onSubmit?: (data: T) => void | Promise<void>;
   initialValues?: Partial<T>;
 }

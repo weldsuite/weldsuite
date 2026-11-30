@@ -167,7 +167,7 @@ export const billSchema = z
 
 /** `GET /api/bills/:id`: the bill with its live lines and payments. */
 export const billDetailSchema = billSchema.and(
-  z.object({ items: z.array(billItemSchema), payments: z.array(z.record(z.string(), z.unknown())) }).passthrough(),
+  z.object({ items: z.array(billItemSchema), payments: z.array(z.record(z.string(), z.unknown())) }).loose(),
 );
 
 /** `POST /api/bills/from-document/:documentId`: what the form pre-fills. */

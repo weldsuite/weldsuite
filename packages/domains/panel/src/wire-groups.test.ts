@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EVENT_PROPERTY_KEY, groupTypeOfProperty, parseEventBatch, parseServerBatch } from './wire';
+import { EVENT_PROPERTY_KEY, PROPERTY_KEY, groupTypeOfProperty, parseEventBatch, parseServerBatch } from './wire';
 
 const TS = '2026-10-27T12:00:00.000Z';
 const event = (overrides: Record<string, unknown> = {}) => ({ event_id: 'evt_00000001', name: '$pageview', ts: TS, url: 'https://shop.example.com/', ...overrides });
@@ -98,7 +98,7 @@ describe('groups, mobile and the new reserved keys', () => {
     expect(refused.ok || refused.issues[0]).toMatchObject({
       code: 'invalid_key',
       path: ['events', 0, 'props', '$action'],
-      issues: [expect.objectContaining({ code: 'invalid_format', format: 'regex' })],
+      issues: [expect.objectContaining({ code: 'invalid_format', format: 'regex', pattern: expect.stringContaining(String(PROPERTY_KEY)) })],
     });
   });
 

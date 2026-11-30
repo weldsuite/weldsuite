@@ -229,7 +229,7 @@ export const gstWorksheetSchema = z
     entityStateCode: nullableString,
     gstr1: z
       .object({
-        b2b: z.array(z.object({ gstin: z.string(), name: z.string(), lines: z.array(z.record(z.string(), z.unknown())) }).passthrough()),
+        b2b: z.array(z.object({ gstin: z.string(), name: z.string(), lines: z.array(z.record(z.string(), z.unknown())) }).loose()),
         b2cLarge: z.array(z.record(z.string(), z.unknown())),
         b2cSmall: z.array(z.record(z.string(), z.unknown())),
         exports: z.array(z.record(z.string(), z.unknown())),

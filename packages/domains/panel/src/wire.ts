@@ -120,9 +120,12 @@ export const USER_ID = /^[^\u0000-\u001f\u007f-\u009f]{1,255}$/;
 
 const propertyValue = z.union([z.string().max(MAX_STRING), z.number().finite(), z.boolean(), z.null()]);
 
+/** The three patterns {@link EVENT_PROPERTY_KEY} tries, for the issue a refused key gets. */
+const EVENT_KEY_PATTERNS = [PROPERTY_KEY, PAGE_EVENT_KEY, DEVICE_EVENT_KEY].map(String).join(' | ');
+
 /** A key {@link EVENT_PROPERTY_KEY} accepts; any other fails with the issue a `.regex()` check gives. */
 const eventPropertyKey = z.string().superRefine((key, ctx) => {
-  if (!EVENT_PROPERTY_KEY.test(key)) ctx.addIssue({ code: 'invalid_format', format: 'regex', origin: 'string', pattern: EVENT_PROPERTY_KEY.toString(), input: key });
+  if (!EVENT_PROPERTY_KEY.test(key)) ctx.addIssue({ code: 'invalid_format', format: 'regex', origin: 'string', pattern: EVENT_KEY_PATTERNS, input: key });
 });
 
 const eventProps = z

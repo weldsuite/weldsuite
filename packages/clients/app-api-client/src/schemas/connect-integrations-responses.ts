@@ -303,7 +303,7 @@ export const connectorCatalogEntrySchema = z
     description: z.string(),
     category: z.string(),
     icon: z.string(),
-    auth: z.object({ kind: z.string(), fields: z.array(z.record(z.string(), z.unknown())) }).passthrough(),
+    auth: z.object({ kind: z.string(), fields: z.array(z.record(z.string(), z.unknown())) }).loose(),
     syncs: z.array(connectorSyncSchema),
     connections: z.array(connectorConnectionSchema),
     connectionCount: z.number(),

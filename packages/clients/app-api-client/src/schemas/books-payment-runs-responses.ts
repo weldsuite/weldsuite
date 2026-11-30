@@ -229,8 +229,8 @@ export const checkPrintDataSchema = z
         id: z.string(),
         label: z.string(),
         page: z.object({ width: z.number(), height: z.number() }).passthrough(),
-        faces: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).passthrough()),
-        vouchers: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).passthrough()),
+        faces: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).loose()),
+        vouchers: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).loose()),
       })
       .passthrough(),
     settings: z
@@ -339,7 +339,7 @@ const checkRegisterRowSchema = z
 export const checkRegisterPageSchema = z
   .object({
     data: z.array(checkRegisterRowSchema),
-    summary: z.record(z.string(), z.object({ count: z.number().int(), total: money }).passthrough()).optional(),
+    summary: z.record(z.string(), z.object({ count: z.number().int(), total: money }).loose()).optional(),
     pagination: z.object({ totalCount: z.number().int(), hasMore: z.boolean(), cursor: nullableString }).passthrough(),
   })
   .passthrough();
