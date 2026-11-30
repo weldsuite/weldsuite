@@ -132,6 +132,45 @@ async function sendPage(res, response, head) {
   body.pipe(res)
 }
 
+/** Sends a file of the client build: its precompressed variant, a byte range or all of it. */
+async function serveFile(req, res, pathname, { file, size }) {
+  const head = req.method === 'HEAD'
+  const headers = {
+    ...COMMON_HEADERS,
+    'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    // Vite names everything under /assets by its content; images and
+    // videos keep their names, so they are checked again after an hour.
+    'cache-control': pathname.startsWith('/assets/')
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=3600',
+    vary: 'accept-encoding',
+  }
+
+  const encoding = encodingFor(req.headers['accept-encoding'], extname(file))
+  const variant = encoding && (await stat(`${file}${encoding.suffix}`).catch(() => null))
+  if (variant?.isFile()) {
+    res.writeHead(200, { ...headers, 'content-encoding': encoding.name, 'content-length': variant.size })
+    return head ? res.end() : createReadStream(`${file}${encoding.suffix}`).pipe(res)
+  }
+
+  headers['accept-ranges'] = 'bytes'
+  const range = byteRange(req.headers.range, size)
+  if (range.status === 416) {
+    res.writeHead(416, { ...headers, 'content-range': `bytes */${size}` })
+    return res.end()
+  }
+  if (range.status === 206) {
+    res.writeHead(206, {
+      ...headers,
+      'content-range': `bytes ${range.start}-${range.end}/${size}`,
+      'content-length': range.end - range.start + 1,
+    })
+    return head ? res.end() : createReadStream(file, { start: range.start, end: range.end }).pipe(res)
+  }
+  res.writeHead(200, { ...headers, 'content-length': size })
+  return head ? res.end() : createReadStream(file).pipe(res)
+}
+
 /**
  * The server's request listener: `client` is the folder of the browser's
  * files (dist/client), `app` TanStack Start's fetch handler.
@@ -152,44 +191,6 @@ export function createHandler({ app, client }) {
     if (!file.startsWith(root + sep)) return null
     const info = await stat(file).catch(() => null)
     return info?.isFile() ? { file, size: info.size } : null
-  }
-
-  async function serveFile(req, res, pathname, { file, size }) {
-    const head = req.method === 'HEAD'
-    const headers = {
-      ...COMMON_HEADERS,
-      'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-      // Vite names everything under /assets by its content; images and
-      // videos keep their names, so they are checked again after an hour.
-      'cache-control': pathname.startsWith('/assets/')
-        ? 'public, max-age=31536000, immutable'
-        : 'public, max-age=3600',
-      vary: 'accept-encoding',
-    }
-
-    const encoding = encodingFor(req.headers['accept-encoding'], extname(file))
-    const variant = encoding && (await stat(`${file}${encoding.suffix}`).catch(() => null))
-    if (variant?.isFile()) {
-      res.writeHead(200, { ...headers, 'content-encoding': encoding.name, 'content-length': variant.size })
-      return head ? res.end() : createReadStream(`${file}${encoding.suffix}`).pipe(res)
-    }
-
-    headers['accept-ranges'] = 'bytes'
-    const range = byteRange(req.headers.range, size)
-    if (range.status === 416) {
-      res.writeHead(416, { ...headers, 'content-range': `bytes */${size}` })
-      return res.end()
-    }
-    if (range.status === 206) {
-      res.writeHead(206, {
-        ...headers,
-        'content-range': `bytes ${range.start}-${range.end}/${size}`,
-        'content-length': range.end - range.start + 1,
-      })
-      return head ? res.end() : createReadStream(file, { start: range.start, end: range.end }).pipe(res)
-    }
-    res.writeHead(200, { ...headers, 'content-length': size })
-    return head ? res.end() : createReadStream(file).pipe(res)
   }
 
   return async function handle(req, res) {
