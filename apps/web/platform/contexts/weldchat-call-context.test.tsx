@@ -705,6 +705,17 @@ describe('WeldChatCallProvider · leaving on purpose', () => {
     expect(call.callId).toBeNull();
   });
 
+  it('names the connection when the page closes during a call', async () => {
+    await startConnectedCall();
+
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+
+    await waitFor(() => expect(leaveBeacons()).toHaveLength(1));
+    expect(beaconBody()).toEqual({ participantId: 'rtk_user_me' });
+  });
+
   it('names the connection that hangs up, so a 1:1 call ends for the other person too', async () => {
     await startConnectedCall();
 

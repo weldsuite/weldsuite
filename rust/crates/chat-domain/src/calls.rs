@@ -576,6 +576,9 @@ pub async fn map_room_to_call(
 // Ending a call
 // ============================================================================
 
+/// The statuses of a call that is still going.
+const LIVE_CALL_STATUSES: [&str; 2] = ["ringing", "active"];
+
 /// `teardownRtkMeeting(env, cfAppId, logCtx)`: disconnect everyone, then end
 /// the room and drop its mapping. A DM's own room stays open for the next
 /// call: only the participants created up to `ended_at_ms` are removed, and
@@ -644,8 +647,11 @@ async fn revoke_room_participants(ports: &CallPorts, room: &str, ended_at_ms: i6
 }
 
 /// `endChatCall(db, env, orgId, callId, call, endedBy, { sendMissedIfUnanswered })`:
-/// unconditionally. `call` needs `startedAt`, `cfAppId`, `channelId`,
-/// `initiatorId`, `initiatorName`, `status`, `callType` and `participants`.
+/// end a ringing or active call, whatever is in its room. `call` needs
+/// `startedAt`, `cfAppId`, `channelId`, `initiatorId`, `initiatorName`,
+/// `status`, `callType` and `participants`. Only the first of two ends that
+/// race (both people of a DM hanging up at once, a second `POST /end`) does
+/// anything: the call's notice, broadcast and room teardown happen once.
 pub async fn end_chat_call(
     db: &PgPool,
     ports: &CallPorts,
@@ -665,7 +671,7 @@ pub async fn end_chat_call(
     } else {
         "ended"
     };
-    chat_calls::Entity::update_many()
+    let claimed = chat_calls::Entity::update_many()
         .col_expr(chat_calls::Column::Status, Expr::value(status))
         .col_expr(chat_calls::Column::EndedAt, Expr::value(ended_at))
         .col_expr(
@@ -674,8 +680,14 @@ pub async fn end_chat_call(
         )
         .col_expr(chat_calls::Column::UpdatedAt, Expr::value(ended_at))
         .filter(chat_calls::Column::Id.eq(call_id))
+        .filter(chat_calls::Column::Status.is_in(LIVE_CALL_STATUSES))
         .exec(&orm(db))
         .await?;
+    // Ended already, by whoever got here first: they post the notice, tell
+    // the members and empty the room.
+    if claimed.rows_affected == 0 {
+        return Ok(());
+    }
 
     let channel_id = text(call, "channelId").unwrap_or_default();
     if let Some(room) = room_of(call) {
@@ -1004,7 +1016,7 @@ pub async fn leave_other_active_calls(
     triggered_at: i64,
 ) {
     let calls = chat_calls::Entity::find()
-        .filter(chat_calls::Column::Status.is_in(["ringing", "active"]))
+        .filter(chat_calls::Column::Status.is_in(LIVE_CALL_STATUSES))
         .filter(sea_orm::sea_query::extension::postgres::PgExpr::contains(
             Expr::col((chat_calls::Entity, chat_calls::Column::Participants)),
             json!([{ "userId": user_id }]),
