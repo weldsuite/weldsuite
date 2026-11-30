@@ -3,10 +3,9 @@
  * opens Stripe's modal with the client secret books-api minted, and returns the
  * session id books-api completes the link with.
  *
- * Financial Connections can run on a different Stripe account than billing, so
- * `VITE_STRIPE_FC_PUBLISHABLE_KEY` takes precedence over the billing
- * `VITE_STRIPE_PUBLISHABLE_KEY`. The key must belong to the Stripe account the
- * books-api secret key belongs to.
+ * The publishable key is `VITE_STRIPE_FC_PUBLISHABLE_KEY` (also settable in
+ * `/config.json`'s `env`). It must belong to the Stripe account the books-api
+ * secret key belongs to.
  *
  * Stripe.js comes from `@stripe/stripe-js/pure`, which loads the script on
  * first use instead of on import, so the banking pages do not pull it in.
@@ -16,9 +15,7 @@ import { publicEnv } from '@/lib/runtime-config';
 
 /** The publishable key of the Stripe account that serves Financial Connections, or null. */
 export function stripeFcPublishableKey(): string | null {
-  const dedicated = publicEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY');
-  const billing = publicEnv('VITE_STRIPE_PUBLISHABLE_KEY');
-  return dedicated?.trim() || billing?.trim() || null;
+  return publicEnv('VITE_STRIPE_FC_PUBLISHABLE_KEY')?.trim() || null;
 }
 
 export const launchStripeFc: Launcher = async (session) => {

@@ -9,8 +9,8 @@ phase 4; ADRs PASS-001, PASS-007, PASS-010.
 
 - **WeldSuite EU and self-hosted servers only** (ADR OPS-025, MOB-007):
   `lib/server.ts` lists `servers: ['eu', 'self-hosted']` and needs the `pass`
-  module. Sign-in is WeldID's page (`HostedLoginScreen`); there is no Clerk
-  (Metro resolves `@clerk/*` to an empty module, ESLint forbids it).
+  module. Sign-in is WeldID's page (`HostedLoginScreen`); ESLint forbids
+  importing an identity SDK.
 - **No Expo US-hosted services**: no push (WeldPass sends none), no EAS
   Update (no `expo-updates`, no `updates.url`: every release is a store
   build), no Observe, no Mixpanel, no realtime (lists refresh on focus and

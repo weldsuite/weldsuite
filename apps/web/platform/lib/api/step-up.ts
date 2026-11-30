@@ -3,8 +3,7 @@
  * `confirmStepUp` as `onStepUp`: when the API refuses a sensitive action with
  * `MFA_REQUIRED` / `REVERIFICATION_REQUIRED`, the mounted `StepUpDialogHost`
  * asks the person to confirm their identity, and the request goes out once
- * more. Without a host (Clerk, where the bank-feed link keeps Clerk's own
- * dialog, or before the shell mounts) the refusal is thrown as before.
+ * more. Without a host (before the shell mounts) the refusal is thrown as before.
  */
 
 import type { StepUpChallenge, StepUpHandler } from '@weldsuite/api-client/step-up';

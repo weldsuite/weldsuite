@@ -8,8 +8,7 @@ const authFile = path.join(__dirname, 'e2e/.auth/user.json');
 
 export default defineConfig({
   testDir: './e2e',
-  // Mints a Clerk Testing Token before the suite so automated sign-in isn't
-  // blocked as bot traffic. See e2e/global-setup.ts.
+  // Installs the workspace apps once before the suite. See e2e/global-setup.ts.
   globalSetup: require.resolve('./e2e/global-setup'),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -33,7 +32,7 @@ export default defineConfig({
       name: 'setup',
       testMatch: /auth\.setup\.ts/,
     },
-    // Authenticated specs — uses the saved Clerk session.
+    // Authenticated specs — uses the saved sign-in session.
     {
       name: 'chromium',
       use: {
@@ -69,7 +68,7 @@ export default defineConfig({
       testMatch: ['**/specs/smoke/**/*.spec.ts'],
     },
     // API-level specs — exercise app-api directly via Playwright's
-    // `request` fixture. No browser, no Clerk session, no webServer
+    // `request` fixture. No browser, no sign-in session, no webServer
     // dependency. Skips when the test-fixtures env vars aren't set.
     {
       name: 'api',

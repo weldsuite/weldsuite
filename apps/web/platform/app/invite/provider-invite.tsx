@@ -60,7 +60,7 @@ export interface ProviderInviteClientProps {
   isAuthenticated: boolean;
 }
 
-/** `/invite` when Clerk is not the provider. */
+/** The `/invite` page. */
 export function ProviderInviteClient(props: Readonly<ProviderInviteClientProps>) {
   if (props.invitationId) {
     return (

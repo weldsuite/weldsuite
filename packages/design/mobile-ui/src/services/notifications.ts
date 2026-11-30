@@ -83,15 +83,16 @@ export async function getDeviceId(): Promise<string> {
  * Register this device's push token with the unified app-api.
  *
  * Targets `POST /api/push-tokens` (app-api) — the legacy `/v1/user/push-token`
- * route lived on the obsolete mobile-api-worker and is being retired. app-api
- * derives the tenant from the Clerk JWT's active organization, so the org is
- * carried by `accessToken`, not a header. Prefer the typed
+ * route lived on the obsolete mobile-api-worker and is being retired. The server
+ * derives the tenant from the access token's active organization (or the
+ * `X-Weld-Workspace` header on WeldID), so the org is carried by
+ * `accessToken`. Prefer the typed
  * `@weldsuite/app-api-client` `pushTokens` domain client where available
- * (e.g. weldmail-app); this raw helper exists for apps that only have an access
+ * (e.g. weldchat-app); this raw helper exists for apps that only have an access
  * token + base URL (the scaffold template).
  *
  * @param token - Push token (Expo or native FCM/APNs)
- * @param accessToken - Clerk session token (must carry the active org)
+ * @param accessToken - access token (must carry the active org)
  * @param organizationId - Current org ID (sent as a hint header; app-api reads the JWT)
  * @param appCode - App identifier ('weldsuite' | 'welddesk' | 'weldmail' | …)
  * @param apiBaseUrl - app-api base URL
@@ -103,7 +104,7 @@ export async function registerDeviceToken(
   appCode: string = 'weldsuite',
   apiBaseUrl: string = defaultApiBaseUrl()
 ): Promise<boolean> {
-  // Global and EU send push; a self-hosted server can't until the push relay
+  // EU sends push; a self-hosted server can't until the push relay
   // exists (ADR MOB-006).
   if (!isPushEnabled()) return false;
   try {

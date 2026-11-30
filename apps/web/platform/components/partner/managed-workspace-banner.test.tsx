@@ -11,7 +11,8 @@ const mocks = vi.hoisted(() => ({ managed: null as unknown }));
 vi.mock('@/hooks/queries/use-partner-queries', () => ({
   useManagedBilling: () => ({ data: mocks.managed }),
 }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ orgId: 'org_1' }),
 }));
 

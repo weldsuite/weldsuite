@@ -7,7 +7,6 @@
 //! | [`public_user_apps`] | `/public/user-apps` | `routes/public-user-apps` | none (the bundle host) |
 //! | [`cli_auth_public`] | `/api/cli-auth` (`/device`, `/token`) | `routes/cli-auth` | none |
 //! | [`cli_auth_approve`] | `/api/cli-auth/approve` | `routes/cli-auth` | session + workspace |
-//! | [`auth_desktop`] | `/api/auth-desktop` | `routes/auth-desktop` | session only |
 //!
 //! Apps live in the master database (`user_apps`, `user_app_versions`,
 //! `user_app_installs`, `user_app_tokens`, `user_app_oauth_clients`,
@@ -26,7 +25,6 @@
 
 mod access;
 mod apps;
-mod auth_desktop;
 mod bundle_access;
 mod bundle_host;
 mod cli_auth;
@@ -156,14 +154,6 @@ where
     S: Clone + Send + Sync + 'static,
 {
     cli_auth::approve_router().with_state(state)
-}
-
-/// `/api/auth-desktop`: behind the session only (no workspace needed).
-pub fn auth_desktop<S>(state: CoreAppsState) -> Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
-    auth_desktop::router().with_state(state)
 }
 
 /// `bundleHostRejection`: with a dedicated bundle origin

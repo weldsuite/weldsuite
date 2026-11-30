@@ -32,19 +32,7 @@ vi.mock('expo-secure-store', () => ({
   deleteItemAsync: async () => {},
 }));
 vi.mock('expo-web-browser', () => ({ openAuthSessionAsync: async () => ({ type: 'cancel' }) }));
-const clerkSignOut = vi.fn(async () => {});
-const clerkGetToken = vi.fn(async () => 'clerk-token');
-vi.mock('@clerk/expo', () => ({
-  ClerkProvider: () => null,
-  getClerkInstance: () => ({ session: { getToken: () => clerkGetToken() }, signOut: () => clerkSignOut() }),
-  useAuth: () => ({ isLoaded: true }),
-  useUser: () => ({ isLoaded: true }),
-  useOrganization: () => ({ isLoaded: true }),
-  useOrganizationList: () => ({ isLoaded: true }),
-}));
-vi.mock('@clerk/expo/token-cache', () => ({ tokenCache: {} }));
-
-const { buildGlobalRuntime, buildServerRuntime } = await import('./runtime/build');
+const { buildServerRuntime } = await import('./runtime/build');
 const { setMobileRuntime } = await import('./runtime/state');
 const api = await import('./api/index');
 const edition = await import('./edition/index');
@@ -54,9 +42,6 @@ const { resetServerSwitchRegistry, onLeaveServer } = await import('./runtime/swi
 
 const APP = { code: 'weldmail', name: 'WeldMail', requiredModules: ['mail' as const] };
 const BUILD = {
-  appApiUrl: 'https://app-api-test.weldsuite.org',
-  realtimeUrl: 'wss://realtime-test.weldsuite.org',
-  clerkPublishableKey: 'pk_test_abc',
   euServerUrl: 'https://app.test.weldsuite.eu',
   serverPicker: 'on',
 };
@@ -72,7 +57,6 @@ const EU_CONFIG = {
     accountUrl: 'https://auth.test.weldsuite.eu/ui/console/users/me',
   },
 };
-const globalRuntime = buildGlobalRuntime(APP, BUILD);
 const euRuntime = buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://app.test.weldsuite.eu' }, EU_CONFIG);
 // WeldID in membership mode: no workspace claim in the token.
 const HEADER_CONFIG = { ...EU_CONFIG, auth: { ...EU_CONFIG.auth, workspaceSource: 'header' as const } };
@@ -83,6 +67,38 @@ const headerRuntime = buildServerRuntime(
   HEADER_CONFIG,
 );
 
+const signOutMock = vi.fn(async () => {});
+
+function fakeOidcAuth(activeOrgId: string | null) {
+  return {
+    provider: 'oidc' as const,
+    Provider: ({ children }: { children: ReactNode }) => children,
+    useAuth: () =>
+      ({
+        isLoaded: true as const,
+        isSignedIn: false as const,
+        userId: null,
+        orgId: null,
+        orgSlug: null,
+        getToken: async () => null,
+        signOut: async () => {},
+      }),
+    useUser: () => ({ isLoaded: true as const, isSignedIn: false as const, user: null }),
+    useOrganization: () => ({ isLoaded: true, organization: null }),
+    useOrganizationList: () => ({
+      isLoaded: true,
+      setActive: undefined,
+      userMemberships: { data: [], isLoading: false, isFetching: false, hasNextPage: false, fetchNext: undefined },
+    }),
+    getToken: async () => null,
+    signOut: async () => {
+      await signOutMock();
+    },
+    signIn: async () => 'cancelled' as const,
+    getActiveOrgId: () => activeOrgId,
+  };
+}
+
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
 }
@@ -91,7 +107,7 @@ beforeEach(() => {
   storage.clear();
   auth.setAuthImplementation(null);
   resetServerSwitchRegistry();
-  setMobileRuntime(globalRuntime);
+  setMobileRuntime(euRuntime);
 });
 
 afterEach(() => {
@@ -101,12 +117,20 @@ afterEach(() => {
 
 describe('api', () => {
   it('reads every host from the runtime', () => {
-    expect(api.apiOrigin()).toBe('https://app-api-test.weldsuite.org');
-    expect(api.personalApiOrigin()).toBe('https://personal-api-test.weldsuite.org');
-    expect(api.realtimeUrl()).toBe('wss://realtime-test.weldsuite.org');
-    expect(api.platformUrl()).toBe('https://app-test.weldsuite.org');
-    setMobileRuntime(euRuntime);
     expect(api.apiOrigin()).toBe('https://app.test.weldsuite.eu');
+    expect(api.realtimeUrl()).toBe('wss://app.test.weldsuite.eu');
+    expect(api.platformUrl()).toBe('https://app.test.weldsuite.eu');
+    setMobileRuntime(
+      buildServerRuntime(APP, BUILD, { kind: 'self-hosted', origin: 'https://ws.acme.test' }, {
+        ...EU_CONFIG,
+        apiBaseUrl: 'https://api.acme.test/',
+        realtimeUrl: 'wss://rt.acme.test/ws',
+        env: { VITE_PLATFORM_URL: 'https://app.acme.test' },
+      }),
+    );
+    expect(api.apiOrigin()).toBe('https://api.acme.test');
+    expect(api.realtimeUrl()).toBe('wss://rt.acme.test');
+    expect(api.platformUrl()).toBe('https://app.acme.test');
   });
 
   it('sends the app code, extra headers and the token', async () => {
@@ -119,57 +143,24 @@ describe('api', () => {
     });
     await client.get('/workspaces');
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://app-api-test.weldsuite.org/api/workspaces');
+    expect(url).toBe('https://app.test.weldsuite.eu/api/workspaces');
     expect(new Headers(init.headers).get('X-Weld-App')).toBe('weldmail');
     expect(new Headers(init.headers).get('X-Accounting-Entity-Id')).toBe('ent_1');
     await expect(requestInit('/files/f1')).resolves.toEqual({
-      url: 'https://app-api-test.weldsuite.org/api/files/f1',
+      url: 'https://app.test.weldsuite.eu/api/files/f1',
       headers: { Authorization: 'Bearer token-1', 'X-Accounting-Entity-Id': 'ent_1', 'X-Weld-App': 'weldmail' },
     });
     const anonymous = api.createMobileApiClient({ appCode: 'weldmail', getToken: async () => null });
     await expect(anonymous.requestInit('/files/f1')).rejects.toThrow('Authentication required');
   });
 
-  function fakeOidcAuth(activeOrgId: string | null) {
-    return {
-      provider: 'oidc' as const,
-      Provider: ({ children }: { children: ReactNode }) => children,
-      useAuth: () =>
-        ({
-          isLoaded: true as const,
-          isSignedIn: false as const,
-          userId: null,
-          orgId: null,
-          orgSlug: null,
-          getToken: async () => null,
-          signOut: async () => {},
-        }),
-      useUser: () => ({ isLoaded: true as const, isSignedIn: false as const, user: null }),
-      useOrganization: () => ({ isLoaded: true, organization: null }),
-      useOrganizationList: () => ({
-        isLoaded: true,
-        setActive: undefined,
-        userMemberships: { data: [], isLoading: false, isFetching: false, hasNextPage: false, fetchNext: undefined },
-      }),
-      getToken: async () => null,
-      signOut: async () => {},
-      getActiveOrgId: () => activeOrgId,
-    };
-  }
-
   it('tags requests with the active workspace only in OIDC header mode (weldid-auth-server.md)', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ data: { ok: true } }));
     vi.stubGlobal('fetch', fetchMock);
     const headerOf = (call: number) => new Headers((fetchMock.mock.calls[call] as unknown as [string, RequestInit])[1].headers).get('X-Weld-Workspace');
 
-    // Clerk (Global): never sent.
-    setMobileRuntime(globalRuntime);
-    await api.createMobileApiClient({ appCode: 'weldmail', getToken: async () => 'token-1' }).client.get('/workspaces');
-    expect(headerOf(0)).toBeNull();
-
     // Claim-mode OIDC: never sent, even once the facade reports an active
     // workspace (the token already names it) — only header mode names it here.
-    fetchMock.mockClear();
     setMobileRuntime(euRuntime);
     auth.setAuthImplementation(fakeOidcAuth('ws_acme'));
     await api.createMobileApiClient({ appCode: 'weldmail', getToken: async () => 'token-1' }).client.get('/workspaces');
@@ -209,18 +200,13 @@ describe('api', () => {
 });
 
 describe('edition', () => {
-  it('lacks nothing on Global', () => {
-    expect(edition.getEdition()).toBe('global');
-    expect(edition.useEdition()).toBe('global');
-    expect(edition.isFeatureAvailable('mail-ai')).toBe(true);
-    expect(edition.useEditionFeature('chat-calls')).toBe(true);
+  it('serves every module when the server lists none', () => {
+    setMobileRuntime(buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://app.test.weldsuite.eu' }, { ...EU_CONFIG, modules: undefined, unavailableFeatures: undefined }));
     expect(edition.isModuleAvailable('agent')).toBe(true);
-    expect(edition.isPushAvailable()).toBe(true);
-    expect(edition.isNotificationForThisServer({ threadId: 't1' })).toBe(true);
-    expect(edition.isNotificationForThisServer(null)).toBe(true);
+    expect(edition.isFeatureAvailable('mail-ai')).toBe(true);
   });
 
-  it('hides what the EU server lacks and ignores Global notifications there', () => {
+  it('hides what the EU server lacks and ignores notifications from elsewhere', () => {
     setMobileRuntime(euRuntime);
     expect(edition.getEdition()).toBe('eu');
     expect(edition.isFeatureAvailable('mail-ai')).toBe(false);
@@ -230,6 +216,7 @@ describe('edition', () => {
     // EU sends push through WeldSuite's Expo account (MOB-006, amended 2026-11-19).
     expect(edition.isPushAvailable()).toBe(true);
     expect(edition.isNotificationForThisServer({ threadId: 't1' })).toBe(false);
+    expect(edition.isNotificationForThisServer(null)).toBe(false);
     expect(edition.isNotificationForThisServer({ server: 'https://app.test.weldsuite.eu' })).toBe(true);
     expect(edition.isNotificationForThisServer({ server: 'https://app.test.weldsuite.eu/' })).toBe(true);
     expect(edition.isNotificationForThisServer({ server: 'https://other.example' })).toBe(false);
@@ -244,27 +231,17 @@ describe('edition', () => {
 });
 
 describe('auth facade', () => {
-  it('uses Clerk on Global and passes its token through', async () => {
-    expect(auth.getAuthProvider()).toBe('clerk');
-    expect(auth.useAuthProvider()).toBe('clerk');
-    expect(auth.useHostedSignIn()).toBeNull();
-    await expect(auth.getAuthToken()).resolves.toBe('clerk-token');
-    await auth.signOutActive();
-    expect(clerkSignOut).toHaveBeenCalledTimes(1);
-  });
-
-  it('uses OIDC on an OIDC server, with its account page', () => {
-    setMobileRuntime(euRuntime);
-    expect(auth.getAuthProvider()).toBe('oidc');
+  it('uses OIDC, with its account page', () => {
     const hosted = auth.useHostedSignIn();
     expect(hosted?.accountUrl).toBe('https://auth.test.weldsuite.eu/ui/console/users/me');
   });
 
-  it('renders loaded / loading / Clerk-only content from the provider state', () => {
+  it('renders loaded / loading content from the provider state', () => {
     const state = { isLoaded: false };
     auth.setAuthImplementation({
-      provider: 'clerk',
+      provider: 'oidc',
       Provider: ({ children }) => children,
+      signIn: async () => 'cancelled',
       useAuth: () => state as never,
       useUser: () => ({ isLoaded: false, isSignedIn: undefined, user: undefined }),
       useOrganization: () => ({ isLoaded: false, organization: undefined }),
@@ -281,7 +258,6 @@ describe('auth facade', () => {
     state.isLoaded = true;
     expect(auth.AuthLoaded({ children: 'app' })).not.toBeNull();
     expect(auth.AuthLoading({ children: 'spinner' })).toBeNull();
-    expect(auth.ClerkOnly({ children: 'clerk' })).not.toBeNull();
     expect(auth.useAuth()).toBe(state);
     expect(auth.useUser().isLoaded).toBe(false);
     expect(auth.useOrganization().isLoaded).toBe(false);
@@ -313,6 +289,7 @@ describe('auth facade', () => {
         setActive: undefined,
         userMemberships: { data: undefined, isLoading: true, isFetching: false, hasNextPage: false, fetchNext: undefined },
       }),
+      signIn: async () => 'cancelled' as const,
       getToken: async () => null,
       signOut: async () => {},
       getActiveOrgId: () => 'ws_acme',
@@ -343,16 +320,17 @@ describe('auth facade', () => {
   it('does nothing on sign-out before the runtime booted', async () => {
     setMobileRuntime(null);
     await expect(auth.signOutActive()).resolves.toBeUndefined();
-    expect(() => auth.getAuthProvider()).toThrow(/booted/);
+    expect(() => auth.getAuthToken()).toThrow(/booted/);
   });
 });
 
 describe('runtime entry', () => {
-  it('boots Global and refuses addresses that are not servers', async () => {
+  it('boots on EU and refuses addresses that are not servers', async () => {
     setMobileRuntime(null);
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(EU_CONFIG)));
     const result = await runtime.bootMobileRuntime(APP, BUILD);
     expect(result.status).toBe('ready');
-    expect(runtime.currentServer()).toEqual({ kind: 'global' });
+    expect(runtime.currentServer()).toEqual({ kind: 'eu', origin: 'https://app.test.weldsuite.eu' });
     await expect(runtime.checkServerAddress('', APP)).resolves.toEqual({ ok: false, problem: 'invalid-address' });
     await expect(runtime.checkServerAddress('http://weld.example.com', APP)).resolves.toEqual({
       ok: false,
@@ -381,9 +359,10 @@ describe('runtime entry', () => {
   it('switches: leave tasks, sign-out, save, reload (dev reload as the fallback)', async () => {
     const leave = vi.fn();
     onLeaveServer('push', leave);
+    auth.setAuthImplementation(fakeOidcAuth(null));
     await runtime.switchServer({ kind: 'self-hosted', origin: 'https://weld.example.com' });
     expect(leave).toHaveBeenCalledTimes(1);
-    expect(clerkSignOut).toHaveBeenCalledTimes(1);
+    expect(signOutMock).toHaveBeenCalledTimes(1);
     expect(JSON.parse(storage.get('weldsuite:server') ?? '{}')).toEqual({
       kind: 'self-hosted',
       origin: 'https://weld.example.com',
@@ -391,8 +370,8 @@ describe('runtime entry', () => {
     expect(reloadAppAsync).toHaveBeenCalledTimes(1);
 
     reloadAppAsync.mockRejectedValueOnce(new Error('no native reload'));
-    await runtime.switchServer({ kind: 'global' });
-    expect(storage.has('weldsuite:server')).toBe(false);
+    await runtime.switchServer({ kind: 'eu' });
+    expect(JSON.parse(storage.get('weldsuite:server') ?? '{}')).toEqual({ kind: 'eu' });
     expect(devReload).toHaveBeenCalledTimes(1);
   });
 });

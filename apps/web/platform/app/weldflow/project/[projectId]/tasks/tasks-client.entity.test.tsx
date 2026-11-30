@@ -18,7 +18,8 @@ const { createGlobal } = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_1' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_1' }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useOptionalBreadcrumbs: () => {} }));
 vi.mock('@/components/objects/company/use-company-data', () => ({
   useCompanies: () => ({ data: { data: [] } }),

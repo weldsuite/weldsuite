@@ -5,7 +5,6 @@
  */
 
 import { peekMobileRuntime } from '../runtime/state';
-import { clerkAuth } from './clerk';
 import { oidcAuth } from './oidc/adapter';
 import type { AuthImplementation } from './types';
 
@@ -13,11 +12,10 @@ let active: AuthImplementation | null = null;
 
 export function getAuthImplementation(): AuthImplementation {
   if (active) return active;
-  const runtime = peekMobileRuntime();
-  if (!runtime) {
+  if (!peekMobileRuntime()) {
     throw new Error('Auth is read before the mobile runtime booted. Render it under <ServerRuntimeGate>.');
   }
-  active = runtime.auth.provider === 'oidc' ? oidcAuth : clerkAuth;
+  active = oidcAuth;
   return active;
 }
 

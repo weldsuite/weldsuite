@@ -1,13 +1,13 @@
 # E2E test suite
 
-Playwright suite of ~56 spec files (~475 test cases after parameterized route loops expand) covering every route, every primary action button, and the seed-driven CRUD flows. To make the suite fully operational against a real environment you need to wire three secrets, one for the worker, three for GitHub Actions, and provision one Clerk workspace. The whole thing is ~5 minutes once you have the credentials.
+Playwright suite of ~56 spec files (~475 test cases after parameterized route loops expand) covering every route, every primary action button, and the seed-driven CRUD flows. To make the suite fully operational against a real environment you need to wire three secrets, one for the worker, three for GitHub Actions, and provision one test workspace. The whole thing is ~5 minutes once you have the credentials.
 
 ## Architecture
 
 ```
 ┌─────────────────┐   storageState   ┌──────────────────┐
 │ auth.setup.ts   │ ───────────────► │  chromium        │
-│ (Clerk login)   │                  │  (auth'd specs)  │
+│ (OIDC login)    │                  │  (auth'd specs)  │
 └─────────────────┘                  └──────────────────┘
                                               │
                                               │ X-Test-Token
@@ -32,11 +32,11 @@ The two-layer guard on `/test-fixtures/*` (`ENVIRONMENT` is exactly `development
 
 ### 1. Provision a dedicated test workspace
 
-You need a Clerk organization that exists only for E2E. Don't reuse a human workspace, `/reset` wipes rows by marker, but a stray manual delete can poison the suite.
+You need a workspace that exists only for E2E. Don't reuse a human workspace, `/reset` wipes rows by marker, but a stray manual delete can poison the suite.
 
-- In the **test environment** Clerk dashboard, create an org named e.g. `WeldSuite E2E`.
-- Have the platform sign in once with `TEST_USER_EMAIL` (e.g. `e2e@example.com`) and create the workspace via the onboarding flow.
-- Grab the workspace's Clerk org id (looks like `org_2N…`).
+- On the **test install**, create a user for `TEST_USER_EMAIL` (e.g. `e2e@example.com`).
+- Have the platform sign in once with it and create the workspace via the onboarding flow.
+- Grab the workspace's id (`ws_…`, or its organization id `org_…`).
 
 ### 2. Set the worker secret
 
@@ -101,12 +101,7 @@ No workflow runs the suite: neither `ci.yml` nor the deploy (`weldsuite-deploy`)
 
 ## Email addresses in specs
 
-The Clerk test instance runs with **Test mode** on. Pick the address by what the spec needs from Clerk:
-
-- **Sign up or verify with a code**: use a `+clerk_test` address and type the fixed code `424242`. Clerk sends no email at all to these addresses (no codes, sign-in links, invitations or new-device notices), so no inbox is needed. The subaddress must be exactly `+clerk_test`, so put a per-run suffix before the `+`: `weldsuite-e2e-${stamp}+clerk_test@example.com`, not `weldsuite-e2e+clerk_test_${stamp}@…`. An address that isn't a test address gets real mail, and `example.com` bounces it.
-- **Read an email Clerk sends** (follow a sign-in or verification link, accept an invitation): use an address without `+clerk_test` on an inbox the spec can read. Clerk delivers these as usual, and they count toward the development instance's email limit. For a +clerk_test address the email is only recorded and fires the `email.created` webhook with `delivered_by_clerk: false`, so waiting for it in an inbox times out.
-
-No spec reads a Clerk email today. `onboarding.spec.ts` is the only one that uses a `+clerk_test` address.
+Sign-in goes through the install's OIDC provider (WeldID or Zitadel). A spec that signs up verifies the address with a code, so point it at a test install that accepts a fixed code for `@example.com` addresses and set it as `TEST_SIGNUP_CODE`: no inbox is needed, and `example.com` bounces any real mail. `onboarding.spec.ts` is the only spec that signs up, and it skips without `TEST_SIGNUP_CODE`. No spec reads an email today.
 
 ## What the suite covers
 
@@ -117,7 +112,7 @@ No spec reads a Clerk email today. `onboarding.spec.ts` is the only one that use
 | `specs/<module>/<entity>-crud.spec.ts` | 7 | Seed → assert → reset CRUD specs for companies, people, leads, lists, pipelines, projects, tasks. |
 | `specs/<module>/*-form.spec.ts` | 4 | Form field contracts (stable `id="..."` selectors pinned) for announcements, news, customers, settings/business. |
 | `specs/navigation.spec.ts`, `header-toggles.spec.ts`, `drawers.spec.ts`, `breadcrumbs.spec.ts`, `command-palette.spec.ts`, `redirects.spec.ts` | 6 | Cross-cutting interactions: sidebar nav, notifications drawer, calendar/agent toggles, cmdk, legacy URL backwards-compat. |
-| `specs/unauth/*` | 2 | Runs in the `chromium-unauth` Playwright project (no saved Clerk session); covers `/auth/*` pages + the full new-user signup → onboarding wizard → workspace provisioning → dashboard flow (`onboarding.spec.ts`). |
+| `specs/unauth/*` | 2 | Runs in the `chromium-unauth` Playwright project (no saved session); covers `/auth/*` pages + the full new-user signup → onboarding wizard → workspace provisioning → dashboard flow (`onboarding.spec.ts`). |
 
 The auto-applied `consoleErrors` fixture (`e2e/fixtures.ts`) fails any spec that emits an unexpected `console.error` or `pageerror`, so the smoke suite alone catches a huge class of regressions.
 

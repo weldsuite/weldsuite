@@ -4,7 +4,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 const avatar = vi.hoisted(() => ({ resolve: vi.fn() }));
 const chat = vi.hoisted(() => ({ openThread: vi.fn() }));
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: {

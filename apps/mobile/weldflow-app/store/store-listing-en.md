@@ -25,14 +25,14 @@ FEATURES
 - Smart filters, project status (Planning, Active, On Hold, Completed) and task status
 - Push notifications, get pinged when a task is assigned to you or updated
 - Light and dark mode, synced with your system settings
-- Secure sign-in with your WeldSuite account (Clerk-powered authentication)
+- Secure sign-in with your WeldSuite account (WeldID sign-in)
 - Enterprise workspace support, switch between workspaces from Settings
 
 REQUIREMENTS
 - An active WeldSuite workspace (sign up at weldsuite.org)
 - Projects and tasks you're a member of
 
-WeldFlow is the mobile-first extension of the WeldSuite platform. All changes you make in the app sync instantly with the web version at app.weldsuite.org.
+WeldFlow is the mobile-first extension of the WeldSuite platform. All changes you make in the app sync instantly with the web version at app.weldsuite.eu.
 
 ## Keywords (iOS, max 100 chars, comma-separated)
 project management,tasks,team,workflow,kanban,sprints,productivity,weldsuite,collaboration

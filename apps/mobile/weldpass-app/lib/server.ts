@@ -4,8 +4,8 @@
  *
  * WeldPass runs on WeldSuite EU and self-hosted servers only (Global is
  * retired, ADR OPS-025): it starts on the WeldSuite EU server its build
- * names, signs in through that server's identity provider (WeldID) and ships
- * no Clerk. With the picker on, "Change server" offers a self-hosted server
+ * names, signs in through that server's identity provider (WeldID). With
+ * the picker on, "Change server" offers a self-hosted server
  * instead.
  *
  * `<ServerAuthRoot app={APP} build={BUILD}>` in `app/_layout.tsx` boots the

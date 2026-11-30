@@ -56,16 +56,8 @@ on:
         required: true
         default: local
         options: [local, eas]
-      weldmail:
-        description: 'WeldMail'
-        type: boolean
-        default: false
       weldchat:
         description: 'WeldChat'
-        type: boolean
-        default: false
-      weldbooks:
-        description: 'WeldBooks'
         type: boolean
         default: false
       weldflow:
@@ -76,16 +68,8 @@ on:
         description: 'WeldAgent'
         type: boolean
         default: false
-      weldcalendar:
-        description: 'WeldCalendar'
-        type: boolean
-        default: false
       welddesk:
         description: 'WeldDesk'
-        type: boolean
-        default: false
-      weldhr:
-        description: 'WeldHR'
         type: boolean
         default: false
       weldpass:
@@ -117,14 +101,10 @@ jobs:
       - name: Collect selected apps
         id: pick
         env:
-          WELDMAIL: ${{ inputs.weldmail }}
           WELDCHAT: ${{ inputs.weldchat }}
-          WELDBOOKS: ${{ inputs.weldbooks }}
           WELDFLOW: ${{ inputs.weldflow }}
           WELDAGENT: ${{ inputs.weldagent }}
-          WELDCALENDAR: ${{ inputs.weldcalendar }}
           WELDDESK: ${{ inputs.welddesk }}
-          WELDHR: ${{ inputs.weldhr }}
           WELDPASS: ${{ inputs.weldpass }}
           CHANNEL: ${{ inputs.channel }}
           PLATFORM: ${{ inputs.platform }}
@@ -136,14 +116,10 @@ jobs:
           # on the final line would make the whole step exit non-zero.
           apps=()
           add() { if [ "$1" = "true" ]; then apps+=("$2"); fi; }
-          add "$WELDMAIL"  weldmail
           add "$WELDCHAT"  weldchat
-          add "$WELDBOOKS" weldbooks
           add "$WELDFLOW"  weldflow
           add "$WELDAGENT" weldagent
-          add "$WELDCALENDAR" weldcalendar
           add "$WELDDESK" welddesk
-          add "$WELDHR" weldhr
           add "$WELDPASS" weldpass
 
           if [ ${#apps[@]} -eq 0 ]; then
@@ -253,20 +229,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-monorepo
 
-      # `clerk-ios`, pulled in as a Swift package by `@clerk/expo`, declares
-      # swift-tools-version 6.2, which only Xcode 26 and later understand: under
-      # Xcode 16 `xcodebuild -resolvePackageDependencies` fails with
-      # "'clerk-ios' >= 1.2.0 contains incompatible tools version (6.2.0)"
-      # before a single file is compiled. Select the newest installed Xcode 26
-      # explicitly rather than trusting the image default, for the same reason
-      # the JDK below is pinned.
+      # Select the newest installed Xcode 26 explicitly rather than trusting the
+      # image default, for the same reason the JDK below is pinned. (Xcode 26 was
+      # first needed for clerk-ios's swift-tools 6.2; the apps no longer ship
+      # Clerk, but the builds have only been checked on Xcode 26 since.)
       - name: Select Xcode
         if: matrix.platform == 'ios'
         run: |
           set -euo pipefail
           xcode="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
           if [ -z "$xcode" ]; then
-            echo "::error title=Xcode 26 missing::The runner image ships no Xcode 26, which clerk-ios needs for swift-tools 6.2."
+            echo "::error title=Xcode 26 missing::The runner image ships no Xcode 26."
             exit 1
           fi
           sudo xcode-select --switch "$xcode/Contents/Developer"

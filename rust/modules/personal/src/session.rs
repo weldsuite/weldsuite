@@ -107,75 +107,6 @@ pub(crate) struct Session {
     pub(crate) account: Option<Account>,
 }
 
-/// `PERSONAL_AUTHORIZED_PARTIES`: the consumer WeldMail and WeldCalendar web
-/// apps and their local dev servers.
-const PERSONAL_AUTHORIZED_PARTIES: [&str; 7] = [
-    "https://mail.weldmail.com",
-    "https://weldmail.weldsuite.org",
-    "https://weldmail-test.weldsuite.org",
-    "https://weldcalendar.weldsuite.org",
-    "https://weldcalendar-test.weldsuite.org",
-    "http://localhost:3200",
-    "http://localhost:3201",
-];
-
-/// `PERSONAL_WEB_HOSTS`: one extra subdomain label is allowed on each.
-const PERSONAL_WEB_HOSTS: [&str; 5] = [
-    "weldmail.com",
-    "weldmail-web.pages.dev",
-    "weldmail-web-test.pages.dev",
-    "weldcalendar-web.pages.dev",
-    "weldcalendar-web-test.pages.dev",
-];
-
-/// `/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/`.
-fn is_dns_label(label: &str) -> bool {
-    let bytes = label.as_bytes();
-    let edge = |b: &u8| b.is_ascii_lowercase() || b.is_ascii_digit();
-    !bytes.is_empty()
-        && bytes.len() <= 63
-        && bytes.first().is_some_and(edge)
-        && bytes.last().is_some_and(edge)
-        && bytes.iter().all(|b| edge(b) || *b == b'-')
-}
-
-/// `isPersonalWebOrigin(origin)`: `https://` and a host of
-/// `[a-z0-9.-]+` on a consumer web host or one label under it.
-fn is_personal_web_origin(origin: &str) -> bool {
-    let Some(host) = origin.strip_prefix("https://") else {
-        return false;
-    };
-    if host.is_empty()
-        || !host
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-')
-    {
-        return false;
-    }
-    PERSONAL_WEB_HOSTS.iter().any(|base| {
-        if host == *base {
-            return true;
-        }
-        host.strip_suffix(base)
-            .and_then(|rest| rest.strip_suffix('.'))
-            .is_some_and(is_dns_label)
-    })
-}
-
-/// `isAuthorizedParty(azp, extraOrigins)`: no claim passes (native clients);
-/// a claim that is present but empty or not a string does not.
-pub(crate) fn is_authorized_party(azp: Option<&Value>, extra: &[String]) -> bool {
-    match azp {
-        None | Some(Value::Null) => true,
-        Some(Value::String(azp)) if !azp.is_empty() => {
-            PERSONAL_AUTHORIZED_PARTIES.contains(&azp.as_str())
-                || is_personal_web_origin(azp)
-                || extra.iter().any(|origin| origin == azp)
-        }
-        Some(_) => false,
-    }
-}
-
 /// `claimSlugs(claim)`: split on commas and white space, scope prefix
 /// (`u:` / `o:`) stripped, lower-cased.
 fn claim_slugs(claim: &str) -> impl Iterator<Item = String> + '_ {
@@ -331,7 +262,7 @@ pub(crate) async fn session(
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
     let session = match verifier
-        .authenticate_with(authorization.as_deref(), now, &is_authorized_party)
+        .authenticate_with_claims(authorization.as_deref(), now)
         .await
     {
         Ok(session) => session,
@@ -385,25 +316,6 @@ mod tests {
             Value::Object(map) => map,
             _ => Map::new(),
         }
-    }
-
-    #[test]
-    fn authorized_parties_are_the_consumer_apps() {
-        let ok = |azp: Value| is_authorized_party(Some(&azp), &[]);
-        assert!(is_authorized_party(None, &[]));
-        assert!(ok(json!("https://mail.weldmail.com")));
-        assert!(ok(json!("https://feature-x.weldmail-web-test.pages.dev")));
-        assert!(ok(json!("https://weldmail.com")));
-        assert!(!ok(json!("https://a.b.weldmail.com")));
-        assert!(!ok(json!("https://-x.weldmail.com")));
-        assert!(!ok(json!("https://app.weldsuite.org")));
-        assert!(!ok(json!("http://weldmail.com")));
-        assert!(!ok(json!("")));
-        assert!(!ok(json!(42)));
-        assert!(is_authorized_party(
-            Some(&json!("https://x.example")),
-            &["https://x.example".to_owned()]
-        ));
     }
 
     #[test]

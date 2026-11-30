@@ -1,19 +1,13 @@
 /**
- * The auth facade (P4 work package 4.F1, ADR SEC-012).
- *
- * The platform imports sign-in state from here, never from `@clerk/clerk-react`
- * (ESLint enforces it outside `lib/auth`). One identity provider backs it per
- * deployment, chosen once before the first render from the runtime config
- * (`lib/runtime-config.ts`, `auth.provider`):
- *
- * - **clerk** (Global, and the default when no runtime config says otherwise):
- *   `clerk-adapter.tsx`, Clerk's hooks passed through unchanged.
- * - **oidc** (EU on Zitadel, self-hosted with any OIDC provider): `oidc/`,
- *   authorization code + PKCE with `oidc-client-ts`, loaded only on those
- *   deployments so Global's bundle doesn't carry it.
+ * The auth facade (ADR SEC-012). The platform imports sign-in state from
+ * here. OIDC is the only implementation (`oidc/`: authorization code + PKCE
+ * with `oidc-client-ts`, WeldID or Zitadel or any provider); boot picks and
+ * configures it once before the first render from the runtime config
+ * (`lib/runtime-config.ts`, `auth`). Until then, and when `/config.json`
+ * names no provider, nobody is signed in and nothing can sign in.
  *
  * API:
- * - `<AuthProvider>`: mounts the active provider (replaces `<ClerkProvider>`).
+ * - `<AuthProvider>`: mounts the provider.
  * - `useAuth()`: `{ isLoaded, isSignedIn, userId, orgId, orgSlug, getToken, signOut }`.
  *   `getToken()` resolves to the bearer token the API clients send.
  * - `useUser()`: `{ isLoaded, isSignedIn, user }`, the person's name, email, avatar.
@@ -22,32 +16,22 @@
  * - `getAuthToken()`: the bearer token outside React.
  * - `workspaceRefOf()`: which of a new workspace's ids to activate and link
  *   to (`workspaces.id` in membership mode, the organization id elsewhere).
- * - `useAuthProvider()` / `getAuthProvider()`: `'clerk' | 'oidc'`.
- * - `<ClerkOnly>`: renders Clerk-specific screens (sign-in forms, passkeys,
- *   2FA, sessions) only on Clerk, a fallback elsewhere.
  * - `redirectToSignIn()` / `completeSignIn()` / `getAccountUrl()`: the
- *   OIDC redirect that starts and finishes a sign-in on OIDC.
- * - `isWeldIdProvider()`: the OIDC provider is WeldID, WeldSuite's own.
- * - `usesPlatformSignIn()`: on OIDC, WeldSuite shows the sign-in screens
- *   itself (the ones Global shows, `lib/auth/oidc/sign-in-api.ts`) rather
- *   than the provider.
+ *   redirect that starts and finishes a sign-in.
+ * - `isWeldIdProvider()`: the provider is WeldID, WeldSuite's own.
+ * - `usesPlatformSignIn()`: WeldSuite shows the sign-in screens itself
+ *   (`lib/auth/oidc/sign-in-api.ts`) rather than the provider.
  * - `usesBrowserSignIn()` / `signInWithBrowser()` / `cancelBrowserSignIn()`:
- *   inside the desktop shell on OIDC, sign-in happens in the system browser
- *   (RFC 8252 loopback; `lib/auth/oidc/browser-sign-in.ts`), started from a
- *   button on the sign-in screen. Global's desktop sign-in (a Clerk ticket by
- *   deep link) is unchanged.
- *
- * Clerk-only hooks and types (`useSignIn`, `useReverification`, …) live in
- * `@/lib/auth/clerk`; a screen that needs them renders inside `<ClerkOnly>`.
+ *   inside the desktop shell, sign-in happens in the system browser (RFC 8252
+ *   loopback; `lib/auth/oidc/browser-sign-in.ts`), started from a button on
+ *   the sign-in screen.
  */
 
 import type { ReactNode } from 'react';
-import { clerkAuth } from './clerk-adapter';
 import { BrowserSignInError } from './oidc/browser-sign-in';
 import type { StepUpLevel } from './oidc/step-up-error';
 import type {
   AuthImplementation,
-  AuthProviderName,
   AuthState,
   GetAuthTokenOptions,
   OrganizationListParams,
@@ -62,7 +46,6 @@ export type {
   AuthImplementation,
   AuthMembership,
   AuthOrganization,
-  AuthProviderName,
   AuthState,
   AuthUser,
   GetAuthTokenOptions,
@@ -81,7 +64,43 @@ export type {
 export { BrowserSignInError, type BrowserSignInFailure } from './oidc/browser-sign-in';
 export { StepUpError, type StepUpLevel } from './oidc/step-up-error';
 
-let active: AuthImplementation = clerkAuth;
+const SIGNED_OUT_AUTH: AuthState = {
+  isLoaded: true,
+  isSignedIn: false,
+  userId: null,
+  orgId: null,
+  orgSlug: null,
+  getToken: async () => null,
+  signOut: async () => undefined,
+};
+const SIGNED_OUT_USER: UserState = { isLoaded: true, isSignedIn: false, user: null };
+const NO_ORGANIZATION: OrganizationState = { isLoaded: true, organization: null };
+const NO_ORGANIZATIONS: OrganizationListState = {
+  isLoaded: true,
+  setActive: undefined,
+  userMemberships: {
+    data: [],
+    isLoading: false,
+    isFetching: false,
+    hasNextPage: false,
+    fetchNext: undefined,
+  },
+};
+
+/**
+ * What runs until boot configures OIDC, and when `/config.json` names no
+ * provider (or none that can sign in): a signed-out visitor.
+ */
+const unconfigured: AuthImplementation = {
+  Provider: ({ children }) => <>{children}</>,
+  useAuth: () => SIGNED_OUT_AUTH,
+  useUser: () => SIGNED_OUT_USER,
+  useOrganization: () => NO_ORGANIZATION,
+  useOrganizationList: () => NO_ORGANIZATIONS,
+  getToken: async () => null,
+};
+
+let active: AuthImplementation = unconfigured;
 
 /**
  * Pick the identity provider. Boot calls it once, before the first render;
@@ -91,14 +110,9 @@ export function setAuthImplementation(implementation: AuthImplementation): void 
   active = implementation;
 }
 
-/** The provider behind the facade. */
-export function getAuthProvider(): AuthProviderName {
-  return active.provider;
-}
-
-/** Hook form of `getAuthProvider()`; constant for the page's lifetime. */
-export function useAuthProvider(): AuthProviderName {
-  return active.provider;
+/** Back to the signed-out default, before boot picked a provider (tests). */
+export function clearAuthImplementation(): void {
+  active = unconfigured;
 }
 
 export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
@@ -144,13 +158,13 @@ export function usesPlatformSignIn(): boolean {
   return active.platformSignIn === true;
 }
 
-/** Send the browser to the provider's sign-in (OIDC). A no-op on Clerk, which has its own pages. */
+/** Send the browser to the provider's sign-in. A no-op while no provider is configured. */
 export async function redirectToSignIn(options?: RedirectToSignInOptions): Promise<void> {
   await active.redirectToSignIn?.(options);
 }
 
 /**
- * True inside the desktop shell on OIDC: the sign-in screens offer a button
+ * True inside the desktop shell: the sign-in screens offer a button
  * that signs in through the system browser instead of sending this window to
  * the provider. Constant for the page's lifetime.
  */
@@ -159,7 +173,7 @@ export function usesBrowserSignIn(): boolean {
 }
 
 /**
- * Sign in through the system browser (desktop shell on OIDC). Resolves once
+ * Sign in through the system browser (desktop shell). Resolves once
  * signed in, with the page on its way to `returnTo`; rejects with
  * `BrowserSignInError` (`reason`: cancelled, timeout, failed).
  */
@@ -178,7 +192,7 @@ export async function completeSignIn(): Promise<string> {
   return active.completeSignIn ? active.completeSignIn() : '/';
 }
 
-/** Whether the provider can confirm the person's identity again in place (`stepUp`): OIDC. */
+/** Whether the provider can confirm the person's identity again in place (`stepUp`). */
 export function canStepUp(): boolean {
   return Boolean(active.stepUp);
 }
@@ -193,7 +207,7 @@ export function stepUp(level: StepUpLevel): Promise<void> {
   return active.stepUp(level);
 }
 
-/** Where the person manages their account when the provider owns it (OIDC); undefined on Clerk. */
+/** Where the person manages their account when the provider owns it; undefined when none is configured. */
 export function getAccountUrl(): string | undefined {
   return active.accountUrl;
 }
@@ -209,7 +223,7 @@ export function isWeldIdProvider(): boolean {
 
 /**
  * The active workspace id outside React (`lib/api/workspace-header.ts`).
- * Null on every provider except OIDC with `auth.workspaceSource: "header"`
+ * Null except with `auth.workspaceSource: "header"`
  * (WeldID in membership mode), where it is the `X-Weld-Workspace` value.
  */
 export function getActiveWorkspaceId(): string | null {
@@ -232,13 +246,4 @@ export function workspaceRefOf(ids: { organizationId?: string | null; workspaceI
   // providers switch by organization, so only that id will do.
   const ref = active.workspaceIds === 'workspace' ? workspaceId || organizationId : organizationId;
   return ref || null;
-}
-
-/**
- * Render Clerk-specific screens only when Clerk is the provider. Their hooks
- * (`@/lib/auth/clerk`) throw outside `<ClerkProvider>`, so on other providers
- * the fallback renders instead and the children never mount.
- */
-export function ClerkOnly({ children, fallback = null }: Readonly<{ children: ReactNode; fallback?: ReactNode }>) {
-  return <>{active.provider === 'clerk' ? children : fallback}</>;
 }

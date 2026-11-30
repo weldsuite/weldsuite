@@ -16,7 +16,8 @@ const mocks = vi.hoisted(() => ({ submit: vi.fn() }));
 vi.mock('@/hooks/queries/use-partner-queries', () => ({
   useSubmitPartnerRequest: () => ({ mutateAsync: mocks.submit, isPending: false }),
 }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'jane@customer.example' } } }),
 }));
 

@@ -63,7 +63,7 @@ export interface DeskConversationFilters {
 
 /** Workspace member as shown in the assignee picker. */
 export interface DeskMember {
-  /** Clerk user id, the value `assigneeId` takes. */
+  /** User id, the value `assigneeId` takes. */
   userId: string;
   name: string;
   email: string;

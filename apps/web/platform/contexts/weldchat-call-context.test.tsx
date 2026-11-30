@@ -128,7 +128,8 @@ vi.mock('@weldsuite/df3-noise-suppression/deepfilter.wasm?url', () => ({ default
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => api }),
 }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ getToken: async () => 'jwt_test' }),
   useUser: () => ({ user: { id: 'user_me' } }),
 }));

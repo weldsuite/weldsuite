@@ -27,7 +27,7 @@ pub struct PaymentsConfig {
     pub api_url: String,
     /// `MOLLIE_CONNECT_CLIENT_ID` and `MOLLIE_CONNECT_CLIENT_SECRET`.
     pub connect: Option<ConnectApp>,
-    /// Signs the OAuth `state` (`CLERK_SECRET_KEY`, else `INTERNAL_API_SECRET`).
+    /// Signs the OAuth `state` (`INTERNAL_API_SECRET`).
     pub state_secret: Option<String>,
     /// WeldBooks, for invoices and credit notes; without it nothing is
     /// invoiced and every order says so.

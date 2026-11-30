@@ -79,7 +79,7 @@ pub struct PersonalState {
     /// `DATABASE_URL_PERSONAL`; unset, every route that reads it answers its
     /// 500, as the worker does without the secret.
     pub personal: Option<PgPool>,
-    /// The deployment's session verifier (Clerk or the OIDC provider).
+    /// The deployment's session verifier (the OIDC provider).
     pub verifier: Option<Arc<SessionVerifier>>,
     /// `SEND_EMAIL`, `OUTBOUND_LEDGER`, `OUTBOUND_PLATFORM`, `OUTBOUND_BACKSTOP`.
     pub outbound: OutboundBindings,
@@ -88,8 +88,7 @@ pub struct PersonalState {
     pub tracker: TaskTracker,
     /// `ENVIRONMENT`, reported by `/health`.
     pub environment: String,
-    /// Env values the routes read (`CLERK_AUTHORIZED_PARTIES` is the
-    /// verifier's).
+    /// Env values the routes read.
     pub env: Arc<HashMap<String, String>>,
 }
 

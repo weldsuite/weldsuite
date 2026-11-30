@@ -29,10 +29,7 @@
 //!   the applier knows.
 //!
 //! panel-api's methods (people, groups, live, erasure) answer an error
-//! here: they are [`super::TenantProjectState`]'s. Conformance builds use
-//! the test's `PANEL_PROJECT` instead, so there it is never built.
-
-#![cfg_attr(feature = "conformance", allow(dead_code))]
+//! here: they are [`super::TenantProjectState`]'s.
 
 use std::sync::Arc;
 

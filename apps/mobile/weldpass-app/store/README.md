@@ -18,7 +18,7 @@ WeldPass is the first WeldSuite app without Expo's US-hosted services: no
 push (WeldPass sends none), no EAS Update (every release is a store build),
 no Observe, no Mixpanel. EAS is used for builds and credentials only. It runs
 on WeldSuite EU (`https://app.weldsuite.eu`) and self-hosted servers, and
-signs in through the server's WeldID; there is no Clerk and no Firebase.
+signs in through the server's WeldID; there is no Firebase.
 
 ## 1. One-time setup (in this order)
 

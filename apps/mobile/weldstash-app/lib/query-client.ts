@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, QueryClient } from '@tanstack/react-query';
 
 /**
  * Module-level client so product / stock caches survive screen remounts
@@ -11,7 +11,7 @@ export const queryClient = new QueryClient({
       gcTime: 30 * 60_000,
       retry: 1,
       refetchOnWindowFocus: false,
-      placeholderData: (previousData) => previousData,
+      placeholderData: keepPreviousData,
     },
   },
 });

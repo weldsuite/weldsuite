@@ -8,7 +8,7 @@ import { renderDashboard } from './render.js';
 /**
  * Build step for the test dashboard. Discovers every `*-junit.xml` report
  * left behind by the test suites, rolls them into one model, and writes a
- * self-contained `public/index.html` (+ `data.json`) for the Worker to serve.
+ * self-contained `public/index.html` (+ `data.json`) to open in a browser.
  *
  *   tsx src/aggregate.ts                 # scans <repo>/apps
  *   REPORTS_DIRS=./_reports tsx ...      # scans CI artifact staging dirs
@@ -48,7 +48,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // apps/tools/test-dashboard/src -> repo root
 const repoRoot = join(__dirname, '..', '..', '..');
 
-const PRUNE = new Set(['node_modules', 'dist', '.next', '.expo', '.git', '.turbo', 'coverage', '.wrangler']);
+const PRUNE = new Set(['node_modules', 'dist', '.next', '.expo', '.git', '.turbo', 'coverage']);
 
 /** Recursively collect `*-junit.xml` paths, pruning heavy/irrelevant dirs. */
 function findReports(root: string): string[] {

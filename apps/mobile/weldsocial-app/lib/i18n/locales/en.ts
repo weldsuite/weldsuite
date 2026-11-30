@@ -26,8 +26,8 @@ export const en = {
   noWorkspace: {
     title: 'Create your workspace',
     description:
-      'To get started with WeldSocial, create your workspace on our website. Once your workspace is ready, come back here to sign in.',
-    openWebsite: 'Go to weldsuite.com',
+      'To get started with WeldSocial, create your workspace on the WeldSuite web app. Once your workspace is ready, come back here to sign in.',
+    openWebsite: 'Open WeldSuite on the web',
     checking: 'Checking...',
     created: "I've created my workspace",
     signOut: 'Sign out',

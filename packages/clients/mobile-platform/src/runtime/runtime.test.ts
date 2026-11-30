@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RuntimeConfig } from '@weldsuite/app-api-client/schemas/runtime-config';
 import { hostOf, normaliseServerAddress } from './address';
-import { buildGlobalRuntime, buildServerRuntime, globalPersonalApiOrigin, offersServer, shipsClerk } from './build';
+import { buildServerRuntime, offersServer } from './build';
 import { assessServerConfig, fetchServerConfig } from './server-config';
 import {
   NoServerError,
@@ -17,10 +17,6 @@ import type { MobileAppIdentity, MobileBuildEnv } from './types';
 const APP: MobileAppIdentity = { code: 'weldmail', name: 'WeldMail', requiredModules: ['mail'] };
 
 const BUILD: MobileBuildEnv = {
-  appApiUrl: 'https://app-api-test.weldsuite.org',
-  personalApiUrl: 'https://personal-api-test.weldsuite.org',
-  realtimeUrl: 'wss://realtime-test.weldsuite.org',
-  clerkPublishableKey: 'pk_test_abc',
   euServerUrl: 'https://app.test.weldsuite.eu',
   serverPicker: 'on',
 };
@@ -88,39 +84,11 @@ describe('normaliseServerAddress', () => {
   });
 });
 
-describe('buildGlobalRuntime', () => {
-  it('uses the build values, as before the server choice', () => {
-    const runtime = buildGlobalRuntime(APP, BUILD);
-    expect(runtime.edition).toBe('global');
-    expect(runtime.apiOrigin).toBe('https://app-api-test.weldsuite.org');
-    expect(runtime.personalApiOrigin).toBe('https://personal-api-test.weldsuite.org');
-    expect(runtime.platformUrl).toBe('https://app-test.weldsuite.org');
-    expect(runtime.auth).toEqual({ provider: 'clerk', publishableKey: 'pk_test_abc' });
-    expect(runtime.modules).toBe('all');
-    expect(runtime.unavailableFeatures.size).toBe(0);
-    expect(runtime.pushEnabled).toBe(true);
-    expect(runtime.serverPickerEnabled).toBe(true);
-    expect(runtime.euOrigin).toBe('https://app.test.weldsuite.eu');
-  });
-
-  it('pairs personal-api with the app-api host', () => {
-    expect(globalPersonalApiOrigin({ appApiUrl: 'https://app-api.weldsuite.org/', personalApiUrl: 'https://wrong' })).toBe(
-      'https://personal-api.weldsuite.org',
-    );
-    expect(globalPersonalApiOrigin({ personalApiUrl: 'http://10.0.2.2:8787/' })).toBe('http://10.0.2.2:8787');
-  });
-
-  it('keeps the picker off unless the build says on', () => {
-    expect(buildGlobalRuntime(APP, { ...BUILD, serverPicker: undefined }).serverPickerEnabled).toBe(false);
-  });
-});
-
 describe('buildServerRuntime', () => {
   it('sends everything to one origin and signs in with the mobile client', () => {
     const runtime = buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://app.test.weldsuite.eu' }, EU_CONFIG);
     expect(runtime.edition).toBe('eu');
     expect(runtime.apiOrigin).toBe('https://app.test.weldsuite.eu');
-    expect(runtime.personalApiOrigin).toBe('https://app.test.weldsuite.eu/personal-api');
     expect(runtime.realtimeUrl).toBe('wss://app.test.weldsuite.eu');
     expect(runtime.auth).toMatchObject({ provider: 'oidc', clientId: 'mobile-client', audience: 'project' });
     expect(runtime.unavailableFeatures.has('mail-ai')).toBe(true);
@@ -130,6 +98,18 @@ describe('buildServerRuntime', () => {
     expect(
       buildServerRuntime(APP, BUILD, { kind: 'self-hosted', origin: 'https://ws.acme.test' }, EU_CONFIG).pushEnabled,
     ).toBe(false);
+  });
+
+  it('keeps the picker off unless the build says on', () => {
+    const eu = { kind: 'eu', origin: 'https://app.test.weldsuite.eu' } as const;
+    expect(buildServerRuntime(APP, BUILD, eu, EU_CONFIG).serverPickerEnabled).toBe(true);
+    expect(buildServerRuntime(APP, { ...BUILD, serverPicker: undefined }, eu, EU_CONFIG).serverPickerEnabled).toBe(false);
+  });
+
+  it('refuses a document that names no sign-in the app can use', () => {
+    expect(() => buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://x.example' }, { backend: 'rust' })).toThrow(
+      /no sign-in/,
+    );
   });
 });
 
@@ -165,8 +145,8 @@ describe('fetchServerConfig', () => {
     await expect(fetchServerConfig('https://x.example', { fetchImpl: down })).resolves.toEqual({ ok: false, problem: 'unreachable' });
     const html = vi.fn(async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }));
     await expect(fetchServerConfig('https://x.example', { fetchImpl: html })).resolves.toEqual({ ok: false, problem: 'not-weldsuite' });
-    const global = vi.fn(async () => jsonResponse({ backend: 'workers' }));
-    await expect(fetchServerConfig('https://x.example', { fetchImpl: global })).resolves.toEqual({ ok: false, problem: 'not-weldsuite' });
+    const workers = vi.fn(async () => jsonResponse({ backend: 'workers' }));
+    await expect(fetchServerConfig('https://x.example', { fetchImpl: workers })).resolves.toEqual({ ok: false, problem: 'not-weldsuite' });
     const missing = vi.fn(async () => jsonResponse({}, { status: 404 }));
     await expect(fetchServerConfig('https://x.example', { fetchImpl: missing })).resolves.toEqual({ ok: false, problem: 'not-weldsuite' });
   });
@@ -179,8 +159,10 @@ describe('server choice storage', () => {
     expect(JSON.parse(store.data.get(SERVER_CHOICE_KEY) ?? '')).toEqual({ kind: 'eu' });
     await saveServerChoice(store, { kind: 'self-hosted', origin: 'https://weld.example.com' });
     await expect(readServerChoice(store)).resolves.toEqual({ kind: 'self-hosted', origin: 'https://weld.example.com' });
-    await saveServerChoice(store, { kind: 'global' });
-    expect(store.data.has(SERVER_CHOICE_KEY)).toBe(false);
+  });
+
+  it('reads the retired Global choice as nothing saved', async () => {
+    await expect(readServerChoice(memoryStore({ [SERVER_CHOICE_KEY]: '{"kind":"global"}' }))).resolves.toBeNull();
   });
 
   it('ignores a damaged entry', async () => {
@@ -190,17 +172,33 @@ describe('server choice storage', () => {
 });
 
 describe('resolveMobileRuntime', () => {
-  it('is Global without a saved choice, without a request', async () => {
-    const fetchImpl = vi.fn();
+  it('is EU without a saved choice', async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(EU_CONFIG));
     const result = await resolveMobileRuntime({ app: APP, build: BUILD, store: memoryStore(), fetchImpl });
-    expect(result.status === 'ready' && result.runtime.edition).toBe('global');
-    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(result.status === 'ready' && result.runtime.edition).toBe('eu');
+    expect(fetchImpl).toHaveBeenCalledWith('https://app.test.weldsuite.eu/config.json', expect.anything());
   });
 
-  it('is Global when the build has the picker off, whatever was saved', async () => {
-    const store = memoryStore({ [SERVER_CHOICE_KEY]: '{"kind":"eu"}' });
-    const result = await resolveMobileRuntime({ app: APP, build: { ...BUILD, serverPicker: 'off' }, store, fetchImpl: vi.fn() });
-    expect(result.status === 'ready' && result.runtime.edition).toBe('global');
+  it('is EU when the build has the picker off, whatever was saved', async () => {
+    const store = memoryStore({ [SERVER_CHOICE_KEY]: '{"kind":"self-hosted","origin":"https://ws.acme.test"}' });
+    const result = await resolveMobileRuntime({
+      app: APP,
+      build: { ...BUILD, serverPicker: 'off' },
+      store,
+      fetchImpl: vi.fn(async () => jsonResponse(EU_CONFIG)),
+    });
+    expect(result.status === 'ready' && result.runtime.edition).toBe('eu');
+  });
+
+  it('starts on EU when the device saved the retired Global choice', async () => {
+    const store = memoryStore({ [SERVER_CHOICE_KEY]: '{"kind":"global"}' });
+    const result = await resolveMobileRuntime({
+      app: APP,
+      build: BUILD,
+      store,
+      fetchImpl: vi.fn(async () => jsonResponse(EU_CONFIG)),
+    });
+    expect(result.status === 'ready' && result.runtime.server).toEqual({ kind: 'eu', origin: 'https://app.test.weldsuite.eu' });
   });
 
   it('describes EU from its config.json and caches it', async () => {
@@ -257,14 +255,15 @@ describe('resolveMobileRuntime', () => {
     });
   });
 
-  it('falls back to Global when the build has no EU server', async () => {
+  it('refuses a build that names no EU server', async () => {
     const store = memoryStore({ [SERVER_CHOICE_KEY]: '{"kind":"eu"}' });
-    const result = await resolveMobileRuntime({ app: APP, build: { ...BUILD, euServerUrl: undefined }, store, fetchImpl: vi.fn() });
-    expect(result.status === 'ready' && result.runtime.edition).toBe('global');
+    await expect(
+      resolveMobileRuntime({ app: APP, build: { ...BUILD, euServerUrl: undefined }, store, fetchImpl: vi.fn() }),
+    ).rejects.toBeInstanceOf(NoServerError);
   });
 });
 
-describe('an app that no longer offers Global (OPS-025)', () => {
+describe('an app that lists its servers', () => {
   const EU_APP: MobileAppIdentity = { ...APP, servers: ['eu', 'self-hosted'] };
   const EU_BUILD: MobileBuildEnv = { euServerUrl: 'https://app.test.weldsuite.eu', serverPicker: 'off' };
 
@@ -314,13 +313,10 @@ describe('an app that no longer offers Global (OPS-025)', () => {
     ).rejects.toBeInstanceOf(NoServerError);
   });
 
-  it('refuses a server that signs in through Clerk: the app ships none', () => {
-    const clerkServer: RuntimeConfig = { ...EU_CONFIG, auth: { provider: 'clerk', publishableKey: 'pk_live_x' } };
-    expect(assessServerConfig(clerkServer, APP)).toBeNull();
-    expect(assessServerConfig(clerkServer, EU_APP)).toBe('no-mobile-sign-in');
-    expect(shipsClerk(APP)).toBe(true);
-    expect(shipsClerk(EU_APP)).toBe(false);
-    expect(offersServer(EU_APP, 'self-hosted')).toBe(true);
+  it('offers EU and self-hosted by default, and only what it lists otherwise', () => {
+    expect(offersServer(APP, 'eu')).toBe(true);
+    expect(offersServer(APP, 'self-hosted')).toBe(true);
+    expect(offersServer({ servers: ['eu'] }, 'self-hosted')).toBe(false);
   });
 });
 
@@ -340,7 +336,7 @@ describe('performServerSwitch', () => {
       { kind: 'self-hosted', origin: 'https://weld.example.com' },
       {
         store,
-        runtime: buildGlobalRuntime(APP, BUILD),
+        runtime: buildServerRuntime(APP, BUILD, { kind: 'eu', origin: 'https://app.test.weldsuite.eu' }, EU_CONFIG),
         signOut: async () => {
           order.push('signOut');
         },
@@ -356,7 +352,7 @@ describe('performServerSwitch', () => {
     resetServerSwitchRegistry();
     const leave = vi.fn();
     onLeaveServer('push', leave);
-    await performServerSwitch({ kind: 'global' }, { store: memoryStore(), runtime: null, signOut: async () => {}, reload: async () => {} });
+    await performServerSwitch({ kind: 'eu' }, { store: memoryStore(), runtime: null, signOut: async () => {}, reload: async () => {} });
     expect(leave).not.toHaveBeenCalled();
   });
 });

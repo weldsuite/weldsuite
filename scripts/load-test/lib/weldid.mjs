@@ -62,13 +62,13 @@ const FAILURES = {
   NO_DESKTOP_CLIENT: "The install's /config.json names no desktop client (OIDC_DESKTOP_CLIENT_ID), which the sign-in uses.",
   DISCOVERY_UNREADABLE: "Could not read WeldID's discovery document (/.well-known/openid-configuration).",
   ISSUER_MISMATCH: "WeldID's discovery document names another issuer than the install's /config.json.",
-  SIGN_IN_FAILED: 'The sign-in did not complete. Run `pnpm load-test login --target eu` again.',
-  SIGN_IN_TIMEOUT: 'No sign-in within 5 minutes. Run `pnpm load-test login --target eu` again.',
+  SIGN_IN_FAILED: 'The sign-in did not complete. Run `pnpm load-test login` again.',
+  SIGN_IN_TIMEOUT: 'No sign-in within 5 minutes. Run `pnpm load-test login` again.',
   TOKEN_REFUSED: "WeldID's token endpoint refused the request.",
   NO_REFRESH_TOKEN: 'WeldID sent no refresh token: the desktop client needs the refresh_token grant and the offline_access scope.',
-  NO_SIGN_IN: 'No WeldID sign-in for this install yet. Run `pnpm load-test login --target eu` once first.',
+  NO_SIGN_IN: 'No WeldID sign-in for this install yet. Run `pnpm load-test login` once first.',
   SIGN_IN_ENDED:
-    'WeldID refused the stored refresh token: the sign-in ended (signed out, 7 days unused or 30 days old) or the token was used elsewhere. Run `pnpm load-test login --target eu` again.',
+    'WeldID refused the stored refresh token: the sign-in ended (signed out, 7 days unused or 30 days old) or the token was used elsewhere. Run `pnpm load-test login` again.',
 };
 
 /** A one-word reason from a server (an OAuth error code), or nothing. */

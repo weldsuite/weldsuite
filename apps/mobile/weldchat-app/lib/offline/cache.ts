@@ -4,8 +4,6 @@
  * Org-scoped, versioned AsyncStorage envelopes. Screens read cache-first so
  * Home/DMs paint instantly on cold start, then revalidate from the network;
  * on failure they keep the cached data instead of blanking out.
- *
- * Mirrors weldmail-app/lib/offline/cache.ts — same envelope + latch pattern.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';

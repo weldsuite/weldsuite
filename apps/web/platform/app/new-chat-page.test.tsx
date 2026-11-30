@@ -16,7 +16,8 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => state.navigate,
 }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ getToken: async () => 'token' }),
 }));
 

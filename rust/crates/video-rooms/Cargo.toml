@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-video-rooms"
-description = "Video room adapters for the VideoRooms port: Cloudflare RealtimeKit (Global, conformance) and LiveKit (Kubernetes)"
+description = "Video room adapters for the VideoRooms port: Cloudflare RealtimeKit and LiveKit (Kubernetes)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

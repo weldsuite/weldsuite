@@ -14,26 +14,6 @@ mod ai;
 mod billing;
 mod collab;
 mod config;
-#[cfg(feature = "conformance")]
-mod conformance;
-#[cfg(feature = "conformance")]
-mod conformance_books;
-#[cfg(feature = "conformance")]
-mod conformance_files;
-#[cfg(feature = "conformance")]
-mod conformance_forms;
-#[cfg(feature = "conformance")]
-mod conformance_kv;
-#[cfg(feature = "conformance")]
-mod conformance_mail;
-#[cfg(feature = "conformance")]
-mod conformance_outbound;
-#[cfg(feature = "conformance")]
-mod conformance_panel;
-#[cfg(feature = "conformance")]
-mod conformance_portal;
-#[cfg(feature = "conformance")]
-mod conformance_workflows;
 mod consume;
 mod cron;
 mod desk_http;
@@ -67,10 +47,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use weldsuite_auth::{ClerkVerifier, SessionVerifier};
+use weldsuite_auth::SessionVerifier;
 use weldsuite_db::{Workspaces, master_pool};
 
-use crate::config::{AuthConfig, ClerkKey, Config};
+use crate::config::{AuthConfig, Config};
 use crate::server::{AppState, router, shutdown_signal};
 
 const USAGE: &str = "\
@@ -93,15 +73,9 @@ commands:
   version   print the version and exit
   help       print this message and exit";
 
-/// `weldsuite 0.0.0`, with ` (conformance)` on a test build; CI checks
-/// that the release image's version has no suffix.
+/// `weldsuite 0.0.0`.
 fn version() -> String {
-    let suffix = if cfg!(feature = "conformance") {
-        " (conformance)"
-    } else {
-        ""
-    };
-    format!("weldsuite {}{suffix}", env!("CARGO_PKG_VERSION"))
+    format!("weldsuite {}", env!("CARGO_PKG_VERSION"))
 }
 
 fn main() -> ExitCode {
@@ -109,32 +83,24 @@ fn main() -> ExitCode {
     // Before any subcommand can reach Odoo (serve, cron, consume).
     routes::install_odoo_http();
     // Every push names this install in its data (`server`, its platform
-    // origin), which the mobile apps check before acting on a tap. Not in
-    // conformance builds: they compare with Global's workers, which name none.
-    if !cfg!(feature = "conformance")
-        && let Some(origin) =
-            weldsuite_notifications::platform_origin(|name| std::env::var(name).ok())
+    // origin), which the mobile apps check before acting on a tap.
+    if let Some(origin) = weldsuite_notifications::platform_origin(|name| std::env::var(name).ok())
     {
         weldsuite_notifications::set_push_server(&origin);
     }
     // The native apps' pushes go straight to APNs and FCM with the server's
-    // keys (`APNS_*`, `FCM_SERVICE_ACCOUNT`). Not in conformance builds:
-    // Global's workers send every push through Expo.
-    if !cfg!(feature = "conformance") {
-        let native = weldsuite_notifications::NativePush::from_env(|name| std::env::var(name).ok());
-        let http = native
-            .is_configured()
-            .then(routes::shared_outbound)
-            .flatten();
-        weldsuite_notifications::set_native_push(native.with_http(http));
-    }
+    // keys (`APNS_*`, `FCM_SERVICE_ACCOUNT`).
+    let native = weldsuite_notifications::NativePush::from_env(|name| std::env::var(name).ok());
+    let http = native
+        .is_configured()
+        .then(routes::shared_outbound)
+        .flatten();
+    weldsuite_notifications::set_native_push(native.with_http(http));
     // ADR OPS-026: on the EU edition a service outside the EU is called for
     // a workspace only once its admin switched it on (serve, consume and
-    // cron alike). Not in conformance builds: Global's workers have no switch.
-    if !cfg!(feature = "conformance") {
-        weldsuite_outside_eu::Enforcement::for_edition(std::env::var("EDITION").ok().as_deref())
-            .install();
-    }
+    // cron alike).
+    weldsuite_outside_eu::Enforcement::for_edition(std::env::var("EDITION").ok().as_deref())
+        .install();
     match args.first().map(String::as_str) {
         Some("serve") => serve(),
         Some("consume") => consume::run(),
@@ -203,7 +169,7 @@ fn serve() -> ExitCode {
 )]
 async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let (verifier, public_auth) = session_verifier(&config.auth, config.infra.weldid.is_some())?;
-    tracing::info!(provider = verifier.provider(), "sign-in");
+    tracing::info!(provider = "oidc", "sign-in");
 
     // Lazy: the pod starts and reports not-ready until the database answers,
     // instead of crash-looping while it comes up.
@@ -222,7 +188,6 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra = infra::connect(
         &config.infra,
         workspaces.master(),
@@ -230,8 +195,6 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         tracker.clone(),
     )
     .await?;
-    #[cfg(feature = "conformance")]
-    let (infra, recorders) = conformance::infra(tracker.clone());
     let flags = Arc::new(weldsuite_pipeline::FlagGate::new(
         Arc::clone(&infra.flags),
         config.environment.clone(),
@@ -266,12 +229,8 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let ai = ai::for_app(&config.ai, infra.cache.clone())?;
     let sandboxes = sandbox::build(config.sandbox.as_ref())?;
     let panel_sql = panel_sql::engine(config.infra.panel.as_ref(), workspaces.master())?;
-    // Conformance builds run the test's `PANEL_PROJECT` per request.
-    #[cfg(not(feature = "conformance"))]
     let panel_project =
         panel_project::serve_ports(&config.infra, &workspaces, infra.events.bus().cloned()).await?;
-    #[cfg(feature = "conformance")]
-    let panel_project = panel_project::ServePorts::default();
 
     let draining = Arc::new(AtomicBool::new(false));
     let state = AppState {
@@ -309,7 +268,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
             .map(Arc::from),
         trusted_proxies: config.trusted_proxies,
         storage_signing_key: config.storage_signing_key.as_deref().map(Arc::from),
-        public_auth,
+        public_auth: Some(public_auth),
         sign_in,
         realtime: realtime::PublicRealtime::from_config(&config),
         helpdesk_widget_host: config
@@ -322,10 +281,6 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         panel_sql,
         panel_project_state: panel_project.state,
         panel_collector_state: panel_project.collector,
-        #[cfg(feature = "conformance")]
-        recorders,
-        #[cfg(feature = "conformance")]
-        conformance_pools: Arc::default(),
     };
 
     monitoring::sample_pools(&state.workspaces);
@@ -375,56 +330,29 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// The session verifier for the configured provider, and what `/config.json`
-/// tells the frontends about sign-in (nothing for Clerk, whose frontends
-/// carry their own key). `weldid`: WeldID is the identity provider
+/// The session verifier, and what `/config.json` tells the frontends about
+/// sign-in. `weldid`: WeldID is the identity provider
 /// (`IDENTITY_PROVIDER=weldid`), whose account pages `/config.json` names
 /// and whose tokens let sensitive actions ask for step-up.
 fn session_verifier(
     auth: &AuthConfig,
     weldid: bool,
-) -> Result<(SessionVerifier, Option<Arc<serde_json::Value>>), weldsuite_auth::KeyError> {
-    match auth {
-        AuthConfig::Clerk {
-            key,
-            authorized_parties,
-        } => {
-            let parties = authorized_parties.clone();
-            let verifier = match key {
-                ClerkKey::Pem(pem) => ClerkVerifier::from_pem(pem, parties.as_deref())?.into(),
-                ClerkKey::Jwks(jwks) => ClerkVerifier::from_jwks(jwks, parties.as_deref())?.into(),
-                ClerkKey::JwksUrl(url) => SessionVerifier::remote(url.clone(), None, parties)?,
-                ClerkKey::SecretKey(secret) => {
-                    SessionVerifier::clerk_backend_api(secret.clone(), parties)?
-                }
-            };
-            Ok((verifier, None))
-        }
-        AuthConfig::Oidc {
-            settings,
-            web_client_id,
-            mobile_client_id,
-            desktop_client_id,
-            extension_client_id,
-            platform_sign_in,
-        } => {
-            let public = public_auth::oidc_public_auth(&public_auth::OidcClients {
-                settings,
-                web_client_id: web_client_id.as_deref(),
-                mobile_client_id: mobile_client_id.as_deref(),
-                desktop_client_id: desktop_client_id.as_deref(),
-                extension_client_id: extension_client_id.as_deref(),
-                platform_sign_in: *platform_sign_in,
-                weldid,
-            });
-            // Step-up for sensitive actions (ADR SEC-022): WeldID's access
-            // tokens carry `auth_time` and `amr`, Zitadel's don't.
-            Ok((
-                SessionVerifier::oidc(settings.clone())?.with_step_up(weldid),
-                Some(Arc::new(public)),
-            ))
-        }
-    }
+) -> Result<(SessionVerifier, Arc<serde_json::Value>), weldsuite_auth::KeyError> {
+    let public = public_auth::oidc_public_auth(&public_auth::OidcClients {
+        settings: &auth.settings,
+        web_client_id: auth.web_client_id.as_deref(),
+        mobile_client_id: auth.mobile_client_id.as_deref(),
+        desktop_client_id: auth.desktop_client_id.as_deref(),
+        extension_client_id: auth.extension_client_id.as_deref(),
+        platform_sign_in: auth.platform_sign_in,
+        weldid,
+    });
+    // Step-up for sensitive actions (ADR SEC-022): WeldID's access tokens
+    // carry `auth_time` and `amr`, Zitadel's don't.
+    Ok((
+        SessionVerifier::oidc(auth.settings.clone())?.with_step_up(weldid),
+        Arc::new(public),
+    ))
 }
 
 /// The sign-in screens' backend, with `OIDC_SIGN_IN=platform` (ADR SEC-016):
@@ -437,14 +365,10 @@ fn sign_in_screens(
     cache: Option<Arc<dyn weldsuite_ports::DynCache>>,
     mail: Option<Arc<dyn weldsuite_ports::DynSystemMail>>,
 ) -> Result<Option<weldsuite_core_signin::SignInState>, Box<dyn std::error::Error>> {
-    let AuthConfig::Oidc {
-        settings,
-        platform_sign_in: true,
-        ..
-    } = &config.auth
-    else {
+    if !config.auth.platform_sign_in {
         return Ok(None);
-    };
+    }
+    let settings = &config.auth.settings;
     // The configuration refuses `platform` without the provider's API.
     let Some(identity) = &config.infra.identity else {
         return Ok(None);

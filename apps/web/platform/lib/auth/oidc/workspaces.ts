@@ -6,8 +6,7 @@
  * roles claim gives only the organization's generated domain
  * (`acme.auth.weldsuite.eu`) for its name. The workspace's own name and slug
  * live in WeldSuite's master database, so the session reads them from the
- * API and shows them in the switcher and in `/w/{slug}` links, as Clerk's
- * organizations do on Global. The list also has workspaces created after the
+ * API and shows them in the switcher and in `/w/{slug}` links. The list also has workspaces created after the
  * token was issued, which the token can't name yet.
  */
 

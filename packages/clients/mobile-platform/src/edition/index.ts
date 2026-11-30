@@ -3,7 +3,7 @@
  * what it lacks (the mobile side of the platform's `lib/edition.ts`, 4.F3).
  *
  * Feature names are the `unavailableFeatures` the Rust backend lists in
- * `/config.json` (`rust/bins/weldsuite/src/edition.rs`). Global lacks none.
+ * `/config.json` (`rust/bins/weldsuite/src/edition.rs`).
  */
 
 import { getMobileRuntime } from '../runtime/state';
@@ -46,7 +46,7 @@ export function isModuleAvailable(moduleId: string): boolean {
   return modules === 'all' || moduleId === 'core' || modules.has(moduleId);
 }
 
-/** Push notifications reach this app (Global and EU; not a self-hosted server until the push relay). */
+/** Push notifications reach this app (EU; not a self-hosted server until the push relay). */
 export function isPushAvailable(): boolean {
   return getMobileRuntime().pushEnabled;
 }
@@ -57,15 +57,13 @@ function trimSlash(value: string): string {
 
 /**
  * Whether a notification belongs to the server the app runs against. The
- * Rust backend (EU) names itself in `server` (its platform origin); Global
- * names no server. So a notification without one is Global's, and after
- * leaving Global its taps are ignored, as are another server's.
+ * backend names itself in `server` (its platform origin), so a notification
+ * without one, or from another server, is ignored.
  */
 export function isNotificationForThisServer(data: Record<string, unknown> | null | undefined): boolean {
   const runtime = getMobileRuntime();
   const server = typeof data?.server === 'string' ? trimSlash(data.server.trim()) : null;
-  if (!server) return runtime.server.kind === 'global';
-  if (runtime.server.kind === 'global') return server === 'global';
+  if (!server) return false;
   // The build's address, the API host or the web app's: whichever the server calls itself.
   return [runtime.server.origin, runtime.apiOrigin, runtime.platformUrl].includes(server);
 }

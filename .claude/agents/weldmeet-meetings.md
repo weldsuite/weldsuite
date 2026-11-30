@@ -10,8 +10,8 @@ You are the WeldMeet (Meetings) domain specialist for WeldSuite.
 
 - **WeldMeet**, video meetings, recordings, transcripts, AI summaries.
 - **WeldCalendar**, calendar (event sync with Google/Outlook calendars).
-- **Booking**, public booking flow (`apps/web/booking-portal`) that creates meetings.
-- **Meeting Portal** (`apps/web/meeting-portal`), the actual meeting UI (participants join here).
+- **Booking**, booking pages that create meetings (`rust/modules/calendar/src/booking_pages.rs`, `bookings.rs`).
+- **Joining a meeting**: invitation links open the platform's join page; the meeting portal was deleted with Global (ADR OPS-027).
 
 ## Where the code lives
 
@@ -20,7 +20,7 @@ You are the WeldMeet (Meetings) domain specialist for WeldSuite.
 - Calendar + booking API: `rust/modules/calendar/src/`, e.g. `calendars.rs`, `events.rs`, `booking_pages.rs`, `bookings.rs`, `working_hours.rs`, `slots.rs`, `replan.rs` (run by `weldsuite cron calendar-replan`). Shared date maths: `rust/crates/calendar-domain`.
 - Call intelligence (telephony): `rust/modules/call/src/intelligence.rs`.
 - Owned prefixes: the `meet` and `calendar` entries in `rust/catalogs/api-modules.json`.
-- Portals: `apps/web/meeting-portal`, `apps/web/booking-portal`, Next.js public surfaces.
+- Portals: none since 2026-11-28; the booking and meeting portals were deleted with Global (ADR OPS-027).
 
 ## Key concerns
 

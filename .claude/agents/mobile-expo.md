@@ -1,6 +1,6 @@
 ---
 name: mobile-expo
-description: Use for the Expo / React Native apps, welddesk-app, weldmail-app, weldchat-app, weldbooks-app, weldcrm-app, weldflow-app, weldmeet-app, weldsocial-app. Expo 54 + RN 0.81. Jest for tests.
+description: Use for the Expo / React Native apps, weldagent-app, weldchat-app, weldcrm-app, welddesk-app, weldflow-app, weldpass-app, weldsocial-app, weldstash-app. Expo 57 + RN 0.86. Jest for tests.
 model: sonnet
 ---
 
@@ -8,17 +8,24 @@ You are the Mobile (Expo / React Native) specialist for WeldSuite.
 
 ## What you own
 
-- `apps/mobile/welddesk-app`, helpdesk agent app
-- `apps/mobile/weldmail-app`, email app
+- `apps/mobile/weldagent-app`, workspace AI agents app
 - `apps/mobile/weldchat-app`, team chat app
-- `apps/mobile/weldbooks-app`, accounting app
+- `apps/mobile/weldcrm-app`, CRM app
+- `apps/mobile/welddesk-app`, helpdesk agent app
+- `apps/mobile/weldflow-app`, projects and tasks app
+- `apps/mobile/weldpass-app`, password manager app
+- `apps/mobile/weldsocial-app`, social publishing app
+- `apps/mobile/weldstash-app`, warehouse app
+- `apps/mobile/_template` and `apps/mobile/_shared`, the scaffold and the shared realtime and eslint pieces
+
+Read `apps/mobile/AGENTS.md` first.
 
 ## Stack
 
-- Expo 54 / React Native 0.81
+- Expo 57 / React Native 0.86
 - Shared UI from `packages/design/mobile-ui` where applicable
-- Server choice (ADR MOB-006, `weldsuite-documentation/plans/mobile-server-choice.md`): one build talks to WeldSuite cloud (Global), WeldSuite EU or a self-hosted server, chosen at sign-in. `ServerRuntimeGate` in `app/_layout.tsx` boots it; everything else reads `getMobileRuntime()` from `@weldsuite/mobile-platform/runtime` **inside functions/components, never at module level** (modules load before the gate). Server-related `EXPO_PUBLIC_*` values are read only in each app's `lib/server.ts`.
-- Auth: the facade `@weldsuite/mobile-platform/auth` (`useAuth`, `useUser`, `useOrganization`, `useOrganizationList`, `<ClerkOnly>`), Clerk on Global and the server's OIDC provider elsewhere; `useAuthSession` from `@weldsuite/mobile-ui/contexts/AuthContext` for the session. Never import `@clerk/expo` outside files listed in the app's eslint `ignores`.
+- Server choice (ADR MOB-006, `weldsuite-documentation/plans/mobile-server-choice.md`): one build talks to WeldSuite EU (the server its build names, `EXPO_PUBLIC_EU_SERVER_URL`) or a self-hosted server, chosen at sign-in when the picker is on. WeldSuite Global is retired (ADR OPS-025). `ServerRuntimeGate` in `app/_layout.tsx` boots it; everything else reads `getMobileRuntime()` from `@weldsuite/mobile-platform/runtime` **inside functions/components, never at module level** (modules load before the gate). Server-related `EXPO_PUBLIC_*` values are read only in each app's `lib/server.ts`.
+- Auth: the facade `@weldsuite/mobile-platform/auth` (`useAuth`, `useUser`, `useOrganization`, `useOrganizationList`, `useHostedSignIn`), OIDC through the server's identity provider (WeldID on EU) on its own page (`HostedLoginScreen`); `useAuthSession` from `@weldsuite/mobile-ui/contexts/AuthContext` for the session. There is no Clerk: importing `@clerk/*` is a lint error. WeldID tokens name no workspace, so requests and sockets name the active one (`useWorkspaceForRequests()`).
 - API: the same first-party API as the platform, through each app's `services/app-api.ts`, built with `createMobileApiClient` (`@weldsuite/mobile-platform/api`): every path goes to one host, the chosen server's API origin (`apiOrigin()`), where the Rust backend serves every module. Realtime: `realtimeUrl()`. Hide what a server lacks with `useEditionFeature` (`@weldsuite/mobile-platform/edition`). Don't add mobile-only routes; new endpoints are `backend-rust`'s.
 - Push: APNs + FCM. Suppress notifications for threads the user is actively viewing (known bug area).
 - Testing: Jest (`pnpm test`, `pnpm test:watch`, `pnpm test:coverage`).

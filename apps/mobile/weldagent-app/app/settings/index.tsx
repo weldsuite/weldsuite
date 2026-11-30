@@ -91,7 +91,7 @@ export default function SettingsScreen() {
           <Text style={[styles.hint, { color: colors.mutedForeground }]}>
             {format(t.settings.version, { version: appVersion })}
           </Text>
-          {/* Which server the app talks to; both rows render nothing when the picker is off / on Clerk. */}
+          {/* Which server the app talks to; both rows render nothing when the picker is off. */}
           <ServerRow variant="settings" language={language} accentColor={BRAND} />
           <ProviderAccountRow language={language} />
         </SectionCard>

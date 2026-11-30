@@ -8,14 +8,10 @@
 import { isRuntimeEnv, publicEnv } from "@/lib/runtime-config";
 
 type EnvVars = {
-  VITE_CLERK_PUBLISHABLE_KEY: string;
   VITE_API_BASE_URL: string;
   VITE_SIGNALR_HUB_URL: string;
-  VITE_CLERK_SIGN_IN_URL: string;
-  VITE_CLERK_SIGN_UP_URL: string;
   VITE_BETTERSTACK_SOURCE_TOKEN: string;
   VITE_MIXPANEL_TOKEN: string;
-  VITE_OPENAI_PIXEL_ID: string;
 };
 
 declare global {
@@ -50,13 +46,9 @@ export function getAllEnv(): Partial<EnvVars> {
   }
 
   return {
-    VITE_CLERK_PUBLISHABLE_KEY: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
     VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
     VITE_SIGNALR_HUB_URL: import.meta.env.VITE_SIGNALR_HUB_URL,
-    VITE_CLERK_SIGN_IN_URL: import.meta.env.VITE_CLERK_SIGN_IN_URL,
-    VITE_CLERK_SIGN_UP_URL: import.meta.env.VITE_CLERK_SIGN_UP_URL,
     VITE_BETTERSTACK_SOURCE_TOKEN: import.meta.env.VITE_BETTERSTACK_SOURCE_TOKEN,
     VITE_MIXPANEL_TOKEN: import.meta.env.VITE_MIXPANEL_TOKEN,
-    VITE_OPENAI_PIXEL_ID: import.meta.env.VITE_OPENAI_PIXEL_ID,
   };
 }

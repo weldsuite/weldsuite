@@ -4,8 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { common } from "../../../../../../packages/core/i18n/src/locales/en/common";
 import { setRuntimeConfig } from "@/lib/runtime-config";
-import { setAuthImplementation } from "@/lib/auth";
-import { clerkAuth } from "@/lib/auth/clerk-adapter";
+import { clearAuthImplementation, setAuthImplementation, type AuthImplementation } from "@/lib/auth";
 import { OnboardingSetup, type OnboardingSetupProps } from "./onboarding-setup";
 import { OnboardingWizard } from "./onboarding-wizard";
 
@@ -15,7 +14,8 @@ const mocks = vi.hoisted(() => ({
   track: vi.fn(),
 }));
 vi.mock("@/lib/i18n", () => ({ getTranslations: () => common }));
-vi.mock("@clerk/clerk-react", () => ({
+vi.mock("@/lib/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth")>()),
   useOrganizationList: () => ({ setActive: mocks.setActive }),
 }));
 vi.mock("@/hooks/use-onboarding", () => ({
@@ -231,7 +231,7 @@ describe("workspace creation handoff", () => {
 
   it("activates the new workspace by workspaces.id in membership mode (WeldID), so its URL gets the slug", async () => {
     const user = userEvent.setup();
-    setAuthImplementation({ ...clerkAuth, workspaceIds: "workspace" });
+    setAuthImplementation({ workspaceIds: "workspace" } as AuthImplementation);
     try {
       mocks.complete.mockResolvedValue({
         data: { success: true, clerkOrgId: "org_new", workspaceId: "ws_new" },
@@ -245,7 +245,7 @@ describe("workspace creation handoff", () => {
       await waitFor(() => expect(mocks.setActive).toHaveBeenCalledWith({ organization: "ws_new" }));
       expect(window.sessionStorage.getItem("weldsuite:pending-org")).toBe("ws_new");
     } finally {
-      setAuthImplementation(clerkAuth);
+      clearAuthImplementation();
       window.sessionStorage.clear();
     }
   });

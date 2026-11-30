@@ -8,7 +8,7 @@
  *                            http://localhost:8789 locally, or the test
  *                            env URL https://app-api-test.weldsuite.org).
  *   TEST_FIXTURES_TOKEN   — must match the worker secret.
- *   TEST_WORKSPACE_ID     — Clerk org id of the dedicated test workspace.
+ *   TEST_WORKSPACE_ID     — org id of the dedicated test workspace.
  *
  * `isTestFixturesConfigured()` returns false when any of the three env
  * vars are missing. Specs that depend on seeded data use it to skip

@@ -31,7 +31,7 @@ const { outboundMailPolicies: policies, outboundMailCases: cases, outboundMailEv
 /**
  * Read side of the Outbound mail screens (weldsuite-documentation/plans/weldmail-outbound-abuse.md,
  * "Staff tooling"). Policies, cases and their trail live in the master DB; the
- * mail-api ledger writes them automatically, staff through
+ * server's ledger writes them automatically, staff through
  * `actions/outbound-mail.ts`.
  *
  * A case's `snippet` is customer mail content: no query here selects it. The

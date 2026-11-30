@@ -183,31 +183,17 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if or .Values.clerkJwks.enabled $geoipVolume }}
+          {{- if $geoipVolume }}
           volumeMounts:
-            {{- if .Values.clerkJwks.enabled }}
-            - name: clerk-jwks
-              mountPath: /etc/weldsuite/clerk
-              readOnly: true
-            {{- end }}
-            {{- if $geoipVolume }}
             # The volume holding config.panel.geoip.file.
             - name: geoip
               mountPath: /srv/geoip-local
               readOnly: true
-            {{- end }}
           {{- end }}
-      {{- if or .Values.clerkJwks.enabled $geoipVolume }}
+      {{- if $geoipVolume }}
       volumes:
-        {{- if .Values.clerkJwks.enabled }}
-        - name: clerk-jwks
-          configMap:
-            name: {{ include "weldsuite.jwksConfigMap" . }}
-        {{- end }}
-        {{- if $geoipVolume }}
         - name: geoip
           {{- toYaml .Values.config.panel.geoip.volume | nindent 10 }}
-        {{- end }}
       {{- end }}
       {{- if .Values.topologySpread.enabled }}
       topologySpreadConstraints:

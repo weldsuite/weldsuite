@@ -10,7 +10,7 @@
  * SSO connections, …). A module that cannot work without one of them counts
  * as not offered (`MODULE_FEATURES`: WeldDocs, WeldSheets and WeldBoard without live
  * editing). Without a runtime config (a local `pnpm dev` without
- * `VITE_RUNTIME_CONFIG`), or for a list the document leaves out, nothing is
+ * backend), or for a list the document leaves out, nothing is
  * hidden.
  *
  * Both lists are read once, before the first render, and never change while
@@ -57,14 +57,6 @@ export const EDITION_FEATURES = [
   'credit-top-up',
   /** Paid WeldApps: subscriptions and developer payouts (Stripe). */
   'paid-apps',
-  /**
-   * The desktop app's Clerk sign-in ticket (`/api/auth-desktop/ticket`, the
-   * `/auth/desktop-handoff` page): Global's desktop sign-in. It hides nothing
-   * else: on the OIDC editions the desktop app signs in through the system
-   * browser and a loopback redirect, which needs no ticket
-   * (`lib/auth/oidc/browser-sign-in.ts`).
-   */
-  'desktop-sign-in',
   /** Analytics pages (Cloudflare's analytics store). */
   'analytics',
   /** `POST /api/search/reindex`. */

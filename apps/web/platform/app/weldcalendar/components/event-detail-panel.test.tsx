@@ -11,7 +11,8 @@ const updateMutate = vi.hoisted(() => vi.fn());
 const updateMutateAsync = vi.hoisted(() => vi.fn());
 const deleteMutateAsync = vi.hoisted(() => vi.fn());
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ orgId: 'org_123' }),
   useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'me@acme.com' } } }),
 }));

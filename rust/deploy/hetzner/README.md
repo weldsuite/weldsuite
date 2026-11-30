@@ -1810,7 +1810,7 @@ Be clear about this before anyone signs a contract:
   (partner onboarding runs on Global; only the provisioning job knows a
   partner workspace).
 - **Frontends.** The server serves the platform SPA from its image at
-  `app.<domain>` (built with `VITE_RUNTIME_CONFIG=on`: it reads
+  `app.<domain>` (it reads
   `/config.json` and calls the API on its own origin). The sign portal runs
   at `sign.<domain>` and calls the server's `/public/sign-portal/*` with the
   shared `SIGN_PORTAL_SECRET` (ADR FE-017); the server needs

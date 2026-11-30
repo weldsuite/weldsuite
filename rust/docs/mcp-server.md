@@ -26,15 +26,15 @@ paths.
   `tools/call`, `resources/list`, `resources/templates/list`,
   `resources/read` (one resource, `weldsuite://workspace/info`), and
   notifications (202). No prompts.
-- **Auth.** OAuth 2.1 through Clerk as the authorization server. `/mcp` takes
-  a bearer access token only (Clerk `acceptsToken: 'oauth_token'`: a browser
-  session JWT is refused); a 401 carries `WWW-Authenticate: Bearer
+- **Auth.** OAuth 2.1 through the install's OIDC provider as the authorization
+  server (the TypeScript server used Clerk). `/mcp` takes a bearer access
+  token only; a 401 carries `WWW-Authenticate: Bearer
   resource_metadata=…`. Discovery is unauthenticated:
   `/.well-known/oauth-protected-resource` (and `…/mcp`), RFC 9728, naming
-  Clerk's issuer, and `/.well-known/oauth-authorization-server`, Clerk's
-  metadata fetched and passed through. The token's organization (`org_id`
-  claim, else Clerk's userinfo) picks the workspace (`workspaces.clerk_org_id`,
-  cached in KV, the tenant URL sealed); authority is the member's **effective
+  the provider's issuer, and `/.well-known/oauth-authorization-server`, the
+  provider's metadata fetched and passed through. The token's organization
+  claim picks the workspace (`workspaces.clerk_org_id`, which holds the
+  provider's organization id; cached in KV, the tenant URL sealed); authority is the member's **effective
   permissions** in that workspace (role, teams, member grants and denies),
   never the token's scopes. No member, or a role with no permissions: 403.
   No `wsk_` keys.
@@ -47,8 +47,7 @@ paths.
   product and order tools left with WeldCommerce), each declarative: name, scope,
   description, a Zod raw shape for the input, and `method` + `path` (+
   `pathParams`, `exactId`) into the `/v1` API. Listed only when the member
-  could use the scope (`canUseScope`). Then, dynamically: Clerk's
-  `submit_feedback` (only with `CLERK_SECRET_KEY`), the agent tools WeldApps
+  could use the scope (`canUseScope`). Then, dynamically: the agent tools WeldApps
   declare in their manifests (`user-apps:manage`; `GET
   /v1/user-apps/agent-tools`, named `<code>_<tool>`), and five tools per
   WeldObjects object (`custom-objects:read`; `GET
@@ -123,23 +122,15 @@ paths.
   sorted, so the generator also writes every tenant table's column order and a
   row is printed in the order of the table it is, nested `jsonb` values in
   `jsonb`'s order.
-- **Auth.** The bearer is verified by the server's own session verifier: with
-  `AUTH_PROVIDER=oidc` (Zitadel) an access token of the issuer, the org from
-  `OIDC_ORG_CLAIM`. With Clerk it is the same verifier as `/api`'s, which
-  takes a token whose `typ` is `JWT` (a session token) and refuses Clerk's
-  OAuth access tokens (`at+jwt`), so an MCP client can't sign in on a
-  Clerk-mode Kubernetes install yet; Global's TypeScript server takes them.
-  The workspace, its restrictions and the member's permissions
-  come from the same lookups the `/api` pipeline uses. Opaque Clerk
-  tokens (`oat_…`, verified only by Clerk's API) are refused.
-- **Discovery.** It names the edition's issuer (`OIDC_ISSUER`, or Clerk's
-  from `CLERK_PUBLISHABLE_KEY`) and follows the sign-in (`auth::Discovery`).
-  With Clerk the protected-resource document is Global's, field for field,
-  and `/.well-known/oauth-authorization-server` passes Clerk's RFC 8414
-  metadata through. With `AUTH_PROVIDER=oidc` the protected-resource
+- **Auth.** The bearer is verified by the server's own session verifier: an
+  access token of the issuer, the org from `OIDC_ORG_CLAIM`. The workspace,
+  its restrictions and the member's permissions
+  come from the same lookups the `/api` pipeline uses.
+- **Discovery.** It names the edition's issuer (`OIDC_ISSUER`) and the scopes
+  its tokens need (`auth::Discovery`). The protected-resource
   document carries RFC 9728's fields only (`resource`,
   `authorization_servers`, `scopes_supported`, `bearer_methods_supported`),
-  not Clerk's paths, and the authorization-server document is the
+  and the authorization-server document is the
   provider's `/.well-known/openid-configuration` (Zitadel serves no RFC 8414
   document; §5 of the RFC makes the two the same). `scopes_supported` is
   what a client must ask for, the scopes the platform asks for: `openid
@@ -188,7 +179,7 @@ paths.
   workspace (403 otherwise). A token with neither takes the user's only
   workspace; with none it answers 403. A workspace the user isn't an active
   member of is 403, unknown or foreign alike. With a token that names its
-  workspace (claim mode, Clerk) a workspace URL must name that one, by id or
+  workspace (claim mode) a workspace URL must name that one, by id or
   organization id.
 - **The workspace picker** (`src/picker.rs`). A connection whose token
   names no workspace (made before the workspace step, or by a client that
@@ -241,6 +232,5 @@ paths.
 - **What is served.** A tool whose `/v1` group is not served on Kubernetes
   (its module not ported, or its group not yet ported in external-api) is left
   out of `tools/list`, exactly as the worker leaves out a tool the member's
-  role cannot use; the README lists them. `submit_feedback` needs Clerk's
-  secret key, so on Zitadel editions it is not offered (as the worker without
-  `CLERK_SECRET_KEY`).
+  role cannot use; the README lists them. The TypeScript server's
+  `submit_feedback` needed Clerk's secret key and is not offered.

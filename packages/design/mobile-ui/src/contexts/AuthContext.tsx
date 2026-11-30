@@ -1,9 +1,8 @@
 /**
  * The signed-in person and their session, for the apps' screens and API
- * wiring, whoever signed them in: Clerk on Global, the server's OIDC
- * provider on EU and self-hosted. Built on the auth facade
- * (`@weldsuite/mobile-platform/auth`); it replaced `ClerkAuthContext` and
- * kept its shape.
+ * wiring: the server's OIDC provider (WeldID on EU, any provider on a
+ * self-hosted server). Built on the auth facade
+ * (`@weldsuite/mobile-platform/auth`).
  */
 
 import React, { createContext, useCallback, useContext, useMemo } from 'react';

@@ -6,8 +6,7 @@
 //! (`weldsuite_lakehouse::json_rows`), so the report code reads them alike.
 //!
 //! An install without the panel store has no engine, and reports answer
-//! 503 as panel-api does without its Basin settings. Conformance builds run
-//! the test's Basin instead (`weldsuite_panel::BasinSql`).
+//! 503 as panel-api does without its Basin settings.
 
 use std::sync::Arc;
 

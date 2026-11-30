@@ -1,8 +1,6 @@
 /**
- * Pieces shared by the sign-in screens: `LoginScreen` (Clerk's own forms on
- * WeldSuite cloud) and `HostedLoginScreen` (the provider's page: WeldID on
- * EU, any OIDC provider self-hosted). Nothing here touches Clerk, so an app
- * that signs in through WeldID only never loads it.
+ * Pieces of the sign-in screen (`HostedLoginScreen`: the provider's page,
+ * WeldID on EU, any OIDC provider self-hosted).
  */
 
 import { useEffect, type ReactNode } from 'react';

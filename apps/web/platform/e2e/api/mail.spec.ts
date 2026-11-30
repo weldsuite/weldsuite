@@ -2,8 +2,8 @@
  * API-level coverage for the WeldMail outbound path (compose / reply / forward)
  * and attachment handling, exercised directly against app-api.
  *
- * Runs in the `api` Playwright project (no browser, no Clerk session). The real
- * `/api/mail-accounts/:id/send` route is Clerk-protected, so these tests drive
+ * Runs in the `api` Playwright project (no browser, no sign-in session). The real
+ * `/api/mail-accounts/:id/send` route needs a sign-in, so these tests drive
  * the SAME underlying services (`sendAndPersist` / `replyAndPersist` /
  * `forwardAndPersist`) through the test-token-gated `/test-fixtures/mail/*`
  * endpoints in DRY-RUN mode: every step runs for real (format validation, R2
@@ -12,7 +12,7 @@
  * fixtures return the persisted rows so we can assert cc/bcc/attachment
  * persistence end-to-end — which is exactly what real delivery would store.
  *
- * Reading the result back through the Clerk-protected GET routes is covered by
+ * Reading the result back through the signed-in GET routes is covered by
  * the platform (chromium) E2E suite, which has a real session.
  */
 

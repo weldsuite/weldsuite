@@ -13,7 +13,7 @@ import {
   type RuntimeConfig,
 } from '@weldsuite/app-api-client/schemas/runtime-config';
 import { normaliseServerAddress } from './address';
-import { buildGlobalRuntime, buildServerRuntime, euOriginOf, isServerPickerEnabled, offersServer } from './build';
+import { buildServerRuntime, euOriginOf, isServerPickerEnabled, offersServer } from './build';
 import { assessServerConfig, fetchServerConfig } from './server-config';
 import type {
   MobileAppIdentity,
@@ -34,7 +34,7 @@ export const SERVER_CHOICE_KEY = 'weldsuite:server';
 const configKey = (origin: string) => `weldsuite:server-config:${origin}`;
 
 function isServerKind(value: unknown): value is ServerChoice['kind'] {
-  return value === 'global' || value === 'eu' || value === 'self-hosted';
+  return value === 'eu' || value === 'self-hosted';
 }
 
 export async function readServerChoice(store: KeyValueStore): Promise<ServerChoice | null> {
@@ -42,6 +42,7 @@ export async function readServerChoice(store: KeyValueStore): Promise<ServerChoi
     const raw = await store.getItem(SERVER_CHOICE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { kind?: unknown; origin?: unknown };
+    // Anything else, such as the retired `global`, reads as nothing saved.
     if (!isServerKind(parsed.kind)) return null;
     if (parsed.kind === 'self-hosted') {
       if (typeof parsed.origin !== 'string') return null;
@@ -55,10 +56,6 @@ export async function readServerChoice(store: KeyValueStore): Promise<ServerChoi
 }
 
 export async function saveServerChoice(store: KeyValueStore, choice: ServerChoice): Promise<void> {
-  if (choice.kind === 'global') {
-    await store.removeItem(SERVER_CHOICE_KEY);
-    return;
-  }
   // EU's origin comes from the build, so a new build can move it.
   const saved = choice.kind === 'eu' ? { kind: 'eu' } : { kind: choice.kind, origin: choice.origin };
   await store.setItem(SERVER_CHOICE_KEY, JSON.stringify(saved));
@@ -126,12 +123,11 @@ export class NoServerError extends Error {
   }
 }
 
-/**
- * Where the app starts when nothing (usable) is saved: WeldSuite cloud while
- * the app offers it, else the EU server this build names.
- */
-function defaultServerChoice(app: MobileAppIdentity, build: MobileBuildEnv): ServerChoice {
-  if (offersServer(app, 'global')) return { kind: 'global' };
+/** A server choice with the origin to talk to. */
+export type ResolvedServer = ServerChoice & { origin: string };
+
+/** Where the app starts when nothing (usable) is saved: the EU server this build names. */
+function defaultServerChoice(app: MobileAppIdentity, build: MobileBuildEnv): ResolvedServer {
   const origin = offersServer(app, 'eu') ? euOriginOf(build) : null;
   if (!origin) throw new NoServerError(app);
   return { kind: 'eu', origin };
@@ -145,22 +141,21 @@ export async function resolveServerChoice(
   app: MobileAppIdentity,
   build: MobileBuildEnv,
   store: KeyValueStore,
-): Promise<ServerChoice> {
+): Promise<ResolvedServer> {
   const fallback = () => defaultServerChoice(app, build);
   // With the picker off the app always starts on its default server.
   if (!isServerPickerEnabled(build)) return fallback();
   const saved = await readServerChoice(store);
   if (!saved || !offersServer(app, saved.kind)) return fallback();
-  if (saved.kind === 'global') return saved;
   if (saved.kind === 'eu') {
     const origin = euOriginOf(build);
     return origin ? { kind: 'eu', origin } : fallback();
   }
-  return saved;
+  return saved.origin ? { kind: 'self-hosted', origin: saved.origin } : fallback();
 }
 
 /**
- * Work out the runtime. Global needs no request. EU and self-hosted use the
+ * Work out the runtime. EU and self-hosted use the
  * cached `/config.json` when there is one (so the app opens offline and
  * without waiting) and refresh it in the background for the next start;
  * without a cached copy they wait for the server (5 s).
@@ -168,9 +163,6 @@ export async function resolveServerChoice(
 export async function resolveMobileRuntime(options: ResolveRuntimeOptions): Promise<BootResult> {
   const { app, build, store } = options;
   const choice = await resolveServerChoice(app, build, store);
-  if (choice.kind === 'global' || !choice.origin) {
-    return { status: 'ready', runtime: buildGlobalRuntime(app, build) };
-  }
   const target = { kind: choice.kind, origin: choice.origin };
 
   let config = await readCachedServerConfig(store, target.origin);

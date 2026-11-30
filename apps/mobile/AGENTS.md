@@ -1,9 +1,8 @@
 # Mobile apps (`apps/mobile`)
 
 One Expo app per module (Expo 57, React Native 0.86, Expo Router):
-`weldagent-app`, `weldbooks-app`, `weldcalendar-app`, `weldchat-app`,
-`weldcrm-app`, `welddesk-app`, `weldflow-app`, `weldhr-app`, `weldmail-app`,
-`weldmeet-app`, `weldpass-app`, `weldsocial-app`, `weldstash-app`. Read the
+`weldagent-app`, `weldchat-app`, `weldcrm-app`, `welddesk-app`,
+`weldflow-app`, `weldpass-app`, `weldsocial-app`, `weldstash-app`. Read the
 root `AGENTS.md` first; this file adds what is specific to the apps.
 
 `weldpass-app` is the first app without Expo's US-hosted services (no push,
@@ -17,20 +16,26 @@ its own `README.md` says what else differs.
 - Each app has its own translations in `lib/i18n/locales/` (`en.ts`,
   `nl.ts`), not `@weldsuite/i18n`. Every new string goes in both.
 
-## One build serves every edition
+## One build serves EU and self-hosted
 
-Each app is one build for Global, EU and self-hosted (ADR MOB-006): the server
-is chosen at sign-in (`EXPO_PUBLIC_SERVER_PICKER`, off in production for now).
-Hosts, sign-in and edition flags come from `@weldsuite/mobile-platform`:
+Each app is one build for WeldSuite EU and self-hosted servers (ADR MOB-006).
+It starts on the EU server its build names (`EXPO_PUBLIC_EU_SERVER_URL`); with
+`EXPO_PUBLIC_SERVER_PICKER=on` the person can choose a self-hosted server at
+sign-in instead. WeldSuite Global is retired (ADR OPS-025): there is no
+`global` server kind, and a device that saved one starts on EU. Hosts,
+sign-in and edition flags come from `@weldsuite/mobile-platform`:
 
 - **Read `EXPO_PUBLIC_*` server values only in the app's `lib/server.ts`.**
   Expo inlines them only when written out in full in the app's own code.
 - **Call `getMobileRuntime()` inside a function or component, never at module
   level**: the runtime is booted by `<ServerRuntimeGate>` in `app/_layout.tsx`.
-- **Sign-in state comes from `@weldsuite/mobile-platform/auth`** (Clerk on
-  Global, the server's OIDC provider elsewhere). Importing `@clerk/expo` is a
-  lint error (`_shared/eslint/auth-facade.cjs`) except in the Clerk-only files
-  an app lists there, which render inside `<ClerkOnly>`.
+- **Sign-in state comes from `@weldsuite/mobile-platform/auth`**: OIDC through
+  the server's identity provider (WeldID on EU, any OIDC provider
+  self-hosted), on the server's own page (`HostedLoginScreen`). There is no
+  Clerk; importing `@clerk/*` is a lint error
+  (`_shared/eslint/auth-facade.cjs`). WeldID tokens name no workspace, so
+  requests and sockets name the active one (`X-Weld-Workspace`,
+  `useWorkspaceForRequests()`).
 
 ## API
 

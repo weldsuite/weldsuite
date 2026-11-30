@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useOrganizationList } from '@weldsuite/mobile-platform/auth';
+import { platformUrl } from '@weldsuite/mobile-platform/api';
 import { Globe, RefreshCw, LogOut } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@weldsuite/mobile-ui/contexts/ThemeContext';
@@ -12,8 +13,6 @@ import { useAuthSession } from '@weldsuite/mobile-ui/contexts/AuthContext';
 
 import { useI18n } from '@/lib/i18n';
 import { hideAppSplash } from '@/utils/splash';
-
-const WELDSUITE_URL = 'https://weldsuite.com';
 
 export default function NoWorkspaceScreen() {
   const { markInteractive } = useObserve();
@@ -34,7 +33,8 @@ export default function NoWorkspaceScreen() {
   }, [markInteractive]);
 
   const handleOpenWebsite = () => {
-    Linking.openURL(WELDSUITE_URL);
+    // The server's own web app: WeldSuite EU, or the self-hosted install.
+    void Linking.openURL(platformUrl());
   };
 
   const handleRefresh = useCallback(async () => {

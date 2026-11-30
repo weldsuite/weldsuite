@@ -15,6 +15,6 @@ Both the iOS App Store and Google Play require a URL to a hosted privacy policy.
 
 **Not collected:** location, financial data (this app does not process payments), contacts, photos, browsing history, health data, SMS.
 
-**Data sharing:** None with third parties for advertising. Authentication data is processed by Clerk; push notifications are delivered via Apple APNs and Google FCM. AI generation is processed through the WeldSuite AI gateway. See the full policy for provider list.
+**Data sharing:** None with third parties for advertising. Authentication data is processed by WeldID, WeldSuite's own sign-in service; push notifications are delivered via Apple APNs and Google FCM. AI generation is processed through the WeldSuite AI gateway. See the full policy for provider list.
 
 **Retention & deletion:** Account data is retained while the account is active. Users can request deletion via https://weldsuite.com/support.

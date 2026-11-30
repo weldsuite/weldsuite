@@ -5,7 +5,8 @@ import type { ReactNode } from 'react';
 
 const post = vi.fn();
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ orgId: 'org_1' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ orgId: 'org_1' }) }));
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ post }) }),
 }));

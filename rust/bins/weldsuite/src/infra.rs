@@ -4,11 +4,6 @@
 //! an SMTP relay for system mail. A service that
 //! isn't configured is left out, and what it carries is skipped with a
 //! warning, as the workers behave without the binding.
-//!
-//! Conformance builds never connect: they record instead
-//! (`conformance::infra`).
-
-#![cfg_attr(feature = "conformance", allow(dead_code))]
 
 use std::sync::Arc;
 

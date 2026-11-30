@@ -9,8 +9,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { ApiError } from '@weldsuite/api-client';
-import { setAuthImplementation } from '@/lib/auth';
-import { clerkAuth } from '@/lib/auth/clerk-adapter';
+import { clearAuthImplementation, setAuthImplementation, type AuthImplementation } from '@/lib/auth';
 import { CreateWorkspaceDialog } from './create-workspace-dialog';
 
 const mocks = vi.hoisted(() => ({
@@ -32,7 +31,8 @@ vi.mock('@/hooks/use-onboarding', () => ({
 vi.mock('@/hooks/queries/use-partner-queries', () => ({
   useSubmitPartnerRequest: () => ({ mutateAsync: mocks.submitRequest, isPending: false }),
 }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useOrganizationList: () => ({ setActive: mocks.setActive, userMemberships: { revalidate: vi.fn() } }),
   useUser: () => ({ user: { primaryEmailAddress: { emailAddress: 'jane@customer.example' } } }),
 }));
@@ -93,7 +93,7 @@ describe('CreateWorkspaceDialog and partner territories', () => {
     // WeldID lists workspaces from WeldSuite's directory, keyed by
     // workspaces.id: the organization id matched none of them and stayed in
     // the URL instead of the slug.
-    setAuthImplementation({ ...clerkAuth, workspaceIds: 'workspace' });
+    setAuthImplementation({ workspaceIds: 'workspace' } as AuthImplementation);
     try {
       mocks.create.mockResolvedValue({ success: true, organizationId: 'org_new', workspaceId: 'ws_new', ready: false });
       mocks.setActive.mockReset().mockResolvedValue(undefined);
@@ -106,7 +106,7 @@ describe('CreateWorkspaceDialog and partner territories', () => {
       );
       expect(window.sessionStorage.getItem('weldsuite:pending-org')).toBe('ws_new');
     } finally {
-      setAuthImplementation(clerkAuth);
+      clearAuthImplementation();
       window.sessionStorage.clear();
     }
   });

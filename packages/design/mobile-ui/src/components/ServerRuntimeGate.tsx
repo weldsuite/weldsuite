@@ -3,7 +3,7 @@
  * (which server, its `/config.json`, which sign-in) before anything that
  * reads it renders. While it boots it renders nothing, so the native splash
  * stays up. When the chosen server can't be used it shows why, with ways out:
- * try again, go back to WeldSuite cloud, or pick another server.
+ * try again, go back to WeldSuite EU, or pick another server.
  *
  * ```tsx
  * <ServerRuntimeGate app={APP} build={BUILD} language={language} onFailed={hideAppSplash}>
@@ -25,7 +25,7 @@ import {
   type MobileBuildEnv,
   type ServerChoice,
 } from '@weldsuite/mobile-platform/runtime';
-import { AuthLoaded, AuthLoading, AuthProvider, type ClerkProviderOptions } from '@weldsuite/mobile-platform/auth';
+import { AuthLoaded, AuthLoading, AuthProvider } from '@weldsuite/mobile-platform/auth';
 import { Button } from './Button';
 import { ServerPicker, serverCopy, serverDisplayName, serverProblemMessage } from './ServerPicker';
 import { useTheme } from '../contexts/ThemeContext';
@@ -87,15 +87,13 @@ export function ServerRuntimeGate({
 export interface ServerAuthRootProps extends Omit<ServerRuntimeGateProps, 'children'> {
   /** The app, rendered once the server is known and sign-in has loaded. */
   children: ReactNode;
-  /** Shown while the identity provider loads (Clerk's `ClerkLoading`). */
+  /** Shown while the identity provider loads. */
   loading?: ReactNode;
-  /** Clerk options, such as `@clerk/expo/passkeys` for apps with passkey sign-in. */
-  clerk?: ClerkProviderOptions;
 }
 
 /**
  * The root every app's layout renders: the server (`ServerRuntimeGate`), its
- * sign-in (`AuthProvider`: Clerk on WeldSuite cloud, OIDC elsewhere), then the
+ * sign-in (`AuthProvider`: OIDC), then the
  * app once that has loaded.
  *
  * ```tsx
@@ -104,10 +102,10 @@ export interface ServerAuthRootProps extends Omit<ServerRuntimeGateProps, 'child
  * </ServerAuthRoot>
  * ```
  */
-export function ServerAuthRoot({ children, loading = null, clerk, ...gate }: Readonly<ServerAuthRootProps>) {
+export function ServerAuthRoot({ children, loading = null, ...gate }: Readonly<ServerAuthRootProps>) {
   return (
     <ServerRuntimeGate {...gate}>
-      <AuthProvider clerk={clerk}>
+      <AuthProvider>
         <AuthLoading>{loading}</AuthLoading>
         <AuthLoaded>{children}</AuthLoaded>
       </AuthProvider>
@@ -116,11 +114,10 @@ export function ServerAuthRoot({ children, loading = null, clerk, ...gate }: Rea
 }
 
 /**
- * The server the error screen offers to go back to: WeldSuite cloud while the
- * app offers it, else WeldSuite EU (unless EU is the one that failed).
+ * The server the error screen offers to go back to: WeldSuite EU (unless EU
+ * is the one that failed).
  */
 function fallbackServer(result: Extract<BootResult, { status: 'failed' }>): ServerChoice | null {
-  if (offersServer(result.app, 'global')) return { kind: 'global' };
   const euOrigin = euOriginOf(result.build);
   if (!euOrigin || !offersServer(result.app, 'eu') || result.choice.kind === 'eu') return null;
   return { kind: 'eu', origin: euOrigin };
@@ -160,7 +157,7 @@ function BootFailed({
           ) : null}
           {fallback ? (
             <Button
-              title={fallback.kind === 'global' ? labels.useCloud : labels.useEu}
+              title={labels.useEu}
               variant="secondary"
               loading={leaving}
               onPress={() => {

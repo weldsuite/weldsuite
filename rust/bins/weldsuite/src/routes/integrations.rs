@@ -56,14 +56,7 @@ fn tenants(workspaces: &Arc<Workspaces>) -> TenantResolver {
 /// The receivers, before any authentication. Registers the jobs once.
 pub(crate) fn public(state: &AppState) -> Router<AppState> {
     register_jobs(state);
-    let router = weldsuite_integrations::public_router(integrations_state(state));
-    // Conformance builds open the test's tenant database for every workspace.
-    #[cfg(feature = "conformance")]
-    let router = router.route_layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.conformance_pools),
-        crate::conformance::public_tenant,
-    ));
-    router
+    weldsuite_integrations::public_router(integrations_state(state))
 }
 
 /// `integrations.github-project-sync` and `integrations.github-project-outbound`,
@@ -98,37 +91,30 @@ fn job_runs(state: &AppState, job: &'static str) -> Arc<JobRuns> {
     })
 }
 
-/// The integration workers' handle on the app. Conformance builds take the
-/// test's env, master database, KV, HTTP client and bindings per request.
+/// The integration workers' handle on the app.
 pub(crate) fn integrations_state(state: &AppState) -> IntegrationsState {
-    let conformance = cfg!(feature = "conformance");
     let master = state.workspaces.master().clone();
     IntegrationsState {
         events: state.infra.events.clone(),
-        master: (!conformance).then(|| master.clone()),
-        cache: (!conformance).then(|| state.infra.cache.clone()).flatten(),
-        http: (!conformance).then(super::books::books_http).flatten(),
-        ponto_http: (!conformance).then(super::books::ponto_http).flatten(),
+        master: Some(master.clone()),
+        cache: state.infra.cache.clone(),
+        http: super::books::books_http(),
+        ponto_http: super::books::ponto_http(),
         env: Arc::new(weldsuite_integrations::env_from_process()),
-        books: (!conformance)
-            .then(|| {
-                in_process_books(
-                    &master,
-                    &keyring(),
-                    &state.workspaces,
-                    state.infra.events.clone(),
-                )
-            })
-            .flatten(),
-        tenants: (!conformance).then(|| tenants(&state.workspaces)),
-        github_sync: (!conformance)
-            .then(|| job_runs(state, GITHUB_PROJECT_SYNC_JOB) as Arc<dyn WorkflowRuns>),
-        connect_internal: (!conformance)
-            .then(|| server_connect_internal(state))
-            .flatten(),
-        execute_workflow: (!conformance && super::mounts("connect"))
+        books: {
+            in_process_books(
+                &master,
+                &keyring(),
+                &state.workspaces,
+                state.infra.events.clone(),
+            )
+        },
+        tenants: Some(tenants(&state.workspaces)),
+        github_sync: Some(job_runs(state, GITHUB_PROJECT_SYNC_JOB) as Arc<dyn WorkflowRuns>),
+        connect_internal: server_connect_internal(state),
+        execute_workflow: (super::mounts("connect"))
             .then(|| execute_workflow(Arc::clone(&state.infra.jobs))),
-        merge_internal: (!conformance && super::mounts("merge")).then(|| {
+        merge_internal: (super::mounts("merge")).then(|| {
             Arc::new(InProcessMergeInternal {
                 router: weldsuite_merge::internal_router(super::merge_state(state)),
             }) as Arc<dyn MergeInternal>
@@ -255,13 +241,9 @@ fn crm_runs(
     })))
 }
 
-/// WeldConnect's Workflow binding that the integration workers host, on
-/// this deployment's jobs: `GITHUB_PROJECT_SYNC` ("Sync now" on a project
-/// link). Conformance builds take the test's binding per request instead.
+/// WeldConnect's Workflow binding that the integration workers host, on this
+/// deployment's jobs: `GITHUB_PROJECT_SYNC` ("Sync now" on a project link).
 pub(crate) fn connect_bindings(router: Router<AppState>, state: &AppState) -> Router<AppState> {
-    if cfg!(feature = "conformance") {
-        return router;
-    }
     let runs: Arc<dyn weldsuite_connect::ProjectSyncRuns> =
         Arc::new(ConnectRuns(job_runs(state, GITHUB_PROJECT_SYNC_JOB)));
     router.layer(axum::middleware::from_fn(
@@ -277,17 +259,13 @@ pub(crate) fn connect_bindings(router: Router<AppState>, state: &AppState) -> Ro
     ))
 }
 
-/// The core integration routes' Workflow binding that the integration
-/// workers host, on this deployment's jobs: `CRM_SYNC`, the
-/// `integrations.crm-sync` job (the CRM sync routes). Conformance builds take
-/// the test's binding per request instead.
+/// The core integration routes' Workflow binding that the integration workers
+/// host, on this deployment's jobs: `CRM_SYNC`, the `integrations.crm-sync` job
+/// (the CRM sync routes).
 pub(crate) fn core_integrations_bindings(
     router: Router<AppState>,
     state: &AppState,
 ) -> Router<AppState> {
-    if cfg!(feature = "conformance") {
-        return router;
-    }
     with_crm_runs(router, crm_runs(Arc::clone(&state.infra.jobs)))
 }
 
