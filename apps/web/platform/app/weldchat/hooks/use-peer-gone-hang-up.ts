@@ -57,10 +57,12 @@ interface PeerGoneHangUpOptions {
 }
 
 /**
- * A 1:1 call ends for both once one of them leaves, as on the phone. The
- * other person's leave does not end the call server side while we are still
- * in the room, so once they have been gone for PEER_GONE_GRACE_MS we hang up
- * here. Only after they were in the call: before that it is still ringing.
+ * A 1:1 call ends for both once one of them leaves, as on the phone. A hang-up
+ * that names its connection ends the call server side at once (see
+ * `leaveCallBody`); this covers the rest: a connection that just goes away (a
+ * crash, a lost network) and leaves from app builds that name none. Once the
+ * other person has been gone for PEER_GONE_GRACE_MS we hang up here. Only
+ * after they were in the call: before that it is still ringing.
  */
 export function usePeerGoneHangUp({ callId, meeting, isDirect, inRoom, onHangUp }: PeerGoneHangUpOptions) {
   const peerPresent = usePeerPresent(meeting);

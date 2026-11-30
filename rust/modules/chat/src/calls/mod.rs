@@ -1448,20 +1448,43 @@ async fn readable_call(caller: &Caller, call_id: &str) -> ChatResult<Value> {
 }
 
 /// `POST /:callId/leave`: mark the caller left; when nobody is left, end the
-/// call once the provider confirms the room is empty.
+/// call once the provider confirms the room is empty. Hanging up an answered
+/// DM call ends it for the other person too.
 async fn leave(
     State(state): State<ChatState>,
     request: CallRequest,
     Path(call_id): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
 ) -> Response {
+    let session = match validate(&headers, &body, read_leave) {
+        Ok(session) => session,
+        Err(error) => return error.respond(""),
+    };
     let org = match request.caller.org() {
         Ok(org) => org.to_owned(),
         Err(error) => return error.respond(""),
     };
     answer(
-        leave_inner(&state, &request, &org, &call_id).await,
+        leave_inner(&state, &request, &org, &call_id, session.as_deref()).await,
         "Failed to leave call",
     )
+}
+
+/// `{ participantId?: string }`: the leaving connection's provider id (the
+/// `RealtimeKit` participant id, the `LiveKit` identity). Older clients send `{}`.
+fn read_leave(
+    issues: &mut weldsuite_kit::validation::Issues,
+    body: &Map<String, Value>,
+) -> Option<String> {
+    issues
+        .text_with(
+            body,
+            "participantId",
+            Presence::Optional,
+            Text::length(Some(1), Some(200)),
+        )
+        .into_option()
 }
 
 async fn leave_inner(
@@ -1469,9 +1492,21 @@ async fn leave_inner(
     request: &CallRequest,
     org: &str,
     call_id: &str,
+    session: Option<&str>,
 ) -> ChatResult<Response> {
     let caller = &request.caller;
     let call = readable_call(caller, call_id).await?;
+    // A connection the user's own later join replaced (another device, or a
+    // rejoin): the server dropped it, and the user is still in the call.
+    if let Some(session) = session
+        && weldsuite_chat_domain::calls::is_replaced_session(
+            &participants_of(&call),
+            &caller.user_id,
+            session,
+        )
+    {
+        return Ok(Data(json!({ "ok": true })).into_response());
+    }
     let now = iso_of_ms(now_ms());
     let participants: Vec<Value> = dedupe_participants(&participants_of(&call))
         .into_iter()
@@ -1524,6 +1559,32 @@ async fn leave_inner(
             &call,
             &caller.user_id,
             options,
+        )
+        .await?;
+    } else if session.is_some()
+        && weldsuite_chat_domain::calls::hang_up_ends_call(
+            &call,
+            // The leave is recorded: a failed lookup only skips the hang-up.
+            weldsuite_chat_domain::calls::is_dm_channel(&caller.db, channel_id)
+                .await
+                .unwrap_or_else(|error| {
+                    tracing::error!(%error, call_id, "[Chat:Calls] DM lookup on leave failed");
+                    false
+                }),
+        )
+    {
+        // A 1:1 call hangs up for the other person too, at once, as on the
+        // phone. Only a leave that names its connection: from an older client
+        // it may be the one a move to another device replaced, and the other
+        // person's app still hangs up by itself once they are alone.
+        end_chat_call(
+            &caller.db,
+            &ports,
+            org,
+            call_id,
+            &call,
+            &caller.user_id,
+            false,
         )
         .await?;
     }

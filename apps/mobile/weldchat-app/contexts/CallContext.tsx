@@ -122,10 +122,17 @@ interface CallContextValue {
   acceptIncomingCall: () => Promise<void>;
   /** Reject the currently ringing incoming call. */
   declineCall: () => Promise<void>;
-  /** Leave the active call. */
-  leaveCall: () => Promise<void>;
-  /** Called by the call room once the SFU room is joined. */
-  markConnected: () => void;
+  /**
+   * Leave the active call. `participantId` names the connection that leaves
+   * (see `leavingParticipantId`): a 1:1 call then hangs up for the other
+   * person too.
+   */
+  leaveCall: (participantId?: string) => Promise<void>;
+  /**
+   * Called by the call room once the SFU room is joined, with the connection
+   * it has: a hang-up from the native call UI names it too.
+   */
+  markConnected: (participantId?: string) => void;
 }
 
 const noop = async () => {};
@@ -598,16 +605,22 @@ export function CallProvider({ children }: Readonly<{ children: React.ReactNode 
     }
   }, [incomingCall]);
 
-  const leaveCall = useCallback(async () => {
+  // The current call's connection, as the call room reported it (markConnected).
+  const connectionRef = useRef<{ callId: string; participantId: string } | null>(null);
+
+  const leaveCall = useCallback(async (participantId?: string) => {
     const s = session;
+    const connection = connectionRef.current;
+    connectionRef.current = null;
     setSession(null);
     setStatus('idle');
     setMinimized(false);
     releaseLockScreen();
     if (s) {
       endNativeCall(s.callId);
+      const leaving = participantId ?? (connection?.callId === s.callId ? connection.participantId : undefined);
       try {
-        await appApi.chatCalls.leave(s.callId);
+        await appApi.chatCalls.leave(s.callId, leaving);
       } catch {
         /* best effort */
       }
@@ -659,7 +672,9 @@ export function CallProvider({ children }: Readonly<{ children: React.ReactNode 
     return unsubscribe;
   }, [userId, handleNativeAction]);
 
-  const markConnected = useCallback(() => {
+  const markConnected = useCallback((participantId?: string) => {
+    const callId = sessionRef.current?.callId;
+    if (callId && participantId) connectionRef.current = { callId, participantId };
     setStatus((cur) => (cur === 'connecting' ? 'connected' : cur));
   }, []);
 

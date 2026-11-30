@@ -250,6 +250,22 @@ function stopLocalMediaTracks(meeting: RealtimeKitClient | null) {
   stop(() => self?.screenShareTracks?.audio);
 }
 
+/**
+ * The body of `POST /chat-calls/:id/leave`: which connection is leaving (the
+ * RealtimeKit participant id, the LiveKit identity). Hanging up a 1:1 call
+ * then ends it for the other person at once, and the leave of a connection the
+ * server dropped because this user joined from another device is ignored.
+ */
+export function leaveCallBody(meeting: RealtimeKitClient | null | undefined): { participantId?: string } {
+  let participantId: string | undefined;
+  try {
+    participantId = meeting?.self?.userId || undefined;
+  } catch {
+    /* no connection to name */
+  }
+  return participantId ? { participantId } : {};
+}
+
 function pickIdeal(v: unknown): number | undefined {
   if (typeof v === 'number') return v;
   if (v && typeof v === 'object' && 'ideal' in v && typeof (v as { ideal: unknown }).ideal === 'number') {
@@ -501,9 +517,12 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
   const callIdRef = useRef<string | null>(null);
   const channelIdRef = useRef<string | null>(null);
 
+  const meetingRef = useRef(meeting);
+
   // Keep refs in sync so pagehide / roomLeft can access latest values
   useEffect(() => { callIdRef.current = callId; }, [callId]);
   useEffect(() => { channelIdRef.current = channelId; }, [channelId]);
+  useEffect(() => { meetingRef.current = meeting; }, [meeting]);
 
   // Ref to hold the latest Clerk JWT so pagehide can use it synchronously
   const authTokenRef = useRef<string | null>(null);
@@ -526,7 +545,8 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
 
   // Fire-and-forget leave notification for tab close / disconnect scenarios.
   // Uses fetch with keepalive (supports auth headers, survives page unload).
-  const fireLeaveRequest = useCallback((cId: string) => {
+  // `m` is the connection that is leaving (see leaveCallBody).
+  const fireLeaveRequest = useCallback((cId: string, m: RealtimeKitClient | null) => {
     const url = apiUrl(`/api/chat-calls/${cId}/leave`);
     const token = authTokenRef.current;
     if (!token) return;
@@ -534,7 +554,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: '{}',
+      body: JSON.stringify(leaveCallBody(m)),
       keepalive: true,
     }).catch(() => {});
   }, []);
@@ -545,7 +565,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     warn: status === 'ringing-outgoing' || status === 'connecting' || status === 'connected',
     onLeave: () => {
       const cId = callIdRef.current;
-      if (cId) fireLeaveRequest(cId);
+      if (cId) fireLeaveRequest(cId, meetingRef.current);
     },
   });
 
@@ -902,7 +922,8 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
   const failConnect = useCallback((message: string) => {
     const counted = callIdRef.current;
     callIdRef.current = null;
-    if (counted) fireLeaveRequest(counted);
+    // No connection got through, so none to name.
+    if (counted) fireLeaveRequest(counted, null);
     releaseSuppressor();
     clearFarewell();
     resetCallState();
@@ -1054,8 +1075,10 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
         return;
       }
       callIdRef.current = null;
-      // Notify the backend so the call auto-ends once the room is empty.
-      fireLeaveRequest(cId);
+      // Notify the backend so the call auto-ends once the room is empty. It
+      // ignores the leave when this connection was dropped because the user
+      // joined the call from another device.
+      fireLeaveRequest(cId, m);
       // Removed without asking: the server may have done it because this user
       // joined another call or meeting, in which case it says so.
       if (state === 'ended' || state === 'kicked') {
@@ -1142,8 +1165,9 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     if (outcome === 'rejoined' || outcome === 'stopped' || callIdRef.current !== cId) return;
     callIdRef.current = null;
     if (outcome === 'failed') {
-      // Notify the backend so the call auto-ends once the room is empty.
-      fireLeaveRequest(cId);
+      // Notify the backend so the call auto-ends once the room is empty. No
+      // connection to name: the attempts may have left the server a newer one.
+      fireLeaveRequest(cId, null);
       toast.error(getTranslations('weldchat').calling.connectionLost);
     }
     showCallEnded('ended');
@@ -1431,13 +1455,15 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     const chId = channelId;
     // Clear ref BEFORE leaving so the roomLeft handler doesn't fire a duplicate /leave
     callIdRef.current = null;
+    const body = leaveCallBody(meeting);
     if (meeting) stopLocalMediaTracks(meeting);
     showCallEnded('left');
     patchActiveCallsCache(endedCallId);
     await leaveRoom();
     const client = await getClient();
     try {
-      await client.post(`/chat-calls/${endedCallId}/leave`, {});
+      // Naming the connection hangs up a 1:1 call for the other person too.
+      await client.post(`/chat-calls/${endedCallId}/leave`, body);
     } catch { /* best effort */ }
     if (chId) {
       void queryClient.invalidateQueries({ queryKey: weldchatKeys.activeCall(chId) });
@@ -1485,8 +1511,6 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
   // ── Single active call ───────────────────────────────────────────────────
   // While this call is live it is registered with the coordinator, so joining
   // another call or a WeldMeet meeting can ask to leave it first.
-  const meetingRef = useRef(meeting);
-  useEffect(() => { meetingRef.current = meeting; }, [meeting]);
   const leaveCallRef = useRef(leaveCall);
   leaveCallRef.current = leaveCall;
 

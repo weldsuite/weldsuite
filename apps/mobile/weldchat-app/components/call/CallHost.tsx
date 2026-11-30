@@ -32,6 +32,7 @@ import { useLoopingSound } from '@/hooks/useLoopingSound';
 import { useRealtimeKitCall } from '@/hooks/useRealtimeKitCall';
 import { useTheme } from '@weldsuite/mobile-ui/contexts/ThemeContext';
 import { BRAND } from '@/lib/brand';
+import { leavingParticipantId } from '@/lib/calls/leaving-participant';
 import type { CallInitOptions, MeetingClient } from '@/lib/calls/types';
 import { callJoinTarget } from '@/lib/calls/video-provider';
 import { InCallRoom } from './InCallRoom';
@@ -267,13 +268,15 @@ function CallSurface({
   const handleLeave = useCallback(async () => {
     if (leftRef.current) return;
     leftRef.current = true;
+    // Named before leaving: a 1:1 call then hangs up for the other person too.
+    const participantId = leavingParticipantId(meetingRef.current);
     stopLocalMediaTracks(meetingRef.current);
     try {
       await meetingRef.current?.leave();
     } catch {
       /* best effort */
     }
-    await leaveCallRef.current();
+    await leaveCallRef.current(participantId);
   }, []);
 
   useEffect(() => {
@@ -304,7 +307,7 @@ function CallSurface({
     // Also fires when the SDK got back in after a dropped connection.
     const onJoined = () => {
       setReconnecting(false);
-      markConnected();
+      markConnected(leavingParticipantId(meeting));
     };
     const onLeft = (payload?: { state?: string }) => {
       // 'disconnected' is a dropped connection the SDK is already restoring
@@ -355,8 +358,9 @@ function CallSurface({
         }
         return;
       }
-      // 1:1 call and the other person is gone: their leave does not end the
-      // call server side while we are still in the room, so hang up here. The
+      // 1:1 call and the other person is gone. A hang-up that names its
+      // connection ends the call server side at once; a connection that just
+      // went away (or an older app's leave) does not, so hang up here. The
       // grace period rides out their reconnect after a network drop.
       if (!session.isDirect) return;
       if (present) {
