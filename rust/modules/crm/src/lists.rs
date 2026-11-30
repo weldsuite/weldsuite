@@ -23,7 +23,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_schema::tenant::{companies, list_members, lists, people};
 
 use crate::orm_rows::{before, cursor_row, insert_values, js_date, json, probe_limit, set_values};
-use crate::schema::{Kind, OPT, REQ, Spec, partial, s};
+use crate::schema::{Kind, OPT, REQ, Spec, partial, s, st};
 use crate::{Answer, Caller, CrmState, Refusal, answer, cut, now, page, validate_specs};
 
 const LOG: &str = "lists";
@@ -35,7 +35,7 @@ const KINDS: &[&str] = &["company", "person"];
 
 /// `createListSchemaV2`.
 const CREATE: [Spec; 7] = [
-    Spec::new("name", s(Some(1), Some(255)), REQ),
+    Spec::new("name", st(Some(1), Some(255)), REQ),
     Spec::new("kind", Kind::Enum(KINDS), REQ),
     Spec::new("type", Kind::Enum(&["static", "smart"]), OPT).with_default("\"static\""),
     Spec::new("color", s(None, Some(50)), OPT).with_default("\"bg-blue-500\""),

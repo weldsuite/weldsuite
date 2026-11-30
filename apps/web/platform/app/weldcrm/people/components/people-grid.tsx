@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { customerStatusLabel, translateColumnNames } from '@/lib/crm/crm-labels';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import {
   EntityGrid,
@@ -151,15 +152,29 @@ export function PeopleGrid({
   );
   const personColumnsWithTags = useMemo(() => {
     const tagOptions = JSON.parse(tagOptionsKey) as string[];
-    return personColumns.map((column) => (column.id === 'tags' ? { ...column, options: tagOptions } : column));
-  }, [tagOptionsKey]);
+    return translateColumnNames(personColumns, 'personColumns', t).map((column) => {
+      if (column.id === 'tags') return { ...column, options: tagOptions };
+      if (column.id === 'status' && column.selectConfig) {
+        const selectConfig = Object.fromEntries(
+          Object.entries(column.selectConfig).map(([slug, style]) => [
+            slug,
+            { ...style, label: customerStatusLabel(slug, style.label, t) },
+          ]),
+        );
+        return { ...column, selectConfig };
+      }
+      return column;
+    });
+  }, [tagOptionsKey, t]);
 
   const gridConfig = useMemo(() => ({
     ...personGridConfig,
+    createButtonLabel: t('crm.peopleGrid.newPerson'),
+    searchPlaceholder: t('crm.peopleGrid.searchPeople'),
     columns: [...personColumnsWithTags, ...customColumns],
     initialVisibility: savedView?.columnVisibility ?? null,
     initialColumnWidths: savedView?.columnWidths ?? null,
-  }), [personColumnsWithTags, customColumns, savedView]);
+  }), [personColumnsWithTags, customColumns, savedView, t]);
 
   // Export honors the active view (search/status/supplier/lead/company + list).
   const exportFilter = useMemo<ExportPeopleQuery>(() => {

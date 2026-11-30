@@ -1,5 +1,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { useDebounce } from '@/hooks/use-debounce';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
@@ -15,6 +17,7 @@ import {
   Pause,
   Play,
   UserMinus,
+  UserPlus,
   Search,
   ChevronLeft,
   ChevronRight,
@@ -32,6 +35,7 @@ import {
   usePauseEnrollment,
   useResumeEnrollment,
   useUnenrollCustomer,
+  useEnrollCustomers,
 } from '@/hooks/queries/use-sequences-queries';
 import {
   Popover,
@@ -42,7 +46,16 @@ import { Toggle } from '@weldsuite/ui/components/toggle';
 import { EnrollCustomersDialog } from './enroll-customers-dialog';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { formatDuration } from '@/components/workflow-editor/lib/duration';
-import type { SequenceEnrollment, PaginationMeta } from '@/lib/api/domains/weldcrm';
+import type { SequenceEnrollment } from '@/lib/api/domains/weldcrm';
+import {
+  FIRST_PAGE,
+  currentCursor,
+  goNext,
+  goPrevious,
+  pageRange,
+  type CursorStack,
+} from '@/lib/api/cursor-paging';
+import { classifyEnrollmentError, serverMessage, suppressedAddresses } from '../../sequence-errors';
 import {
   getEnrollmentActivity,
   getStepDelaySeconds,
@@ -56,9 +69,13 @@ interface PeopleTabProps {
   sequenceStatus: string;
   /** The sequence's steps, to say what each person is doing ("Waiting 1 hour"). */
   steps?: readonly unknown[];
-  initialEnrollments: SequenceEnrollment[];
-  initialPagination?: PaginationMeta;
 }
+
+const PAGE_SIZE = 25;
+const NO_ENROLLMENTS: SequenceEnrollment[] = [];
+
+/** Statuses a person can be enrolled again from: the run for them is over. */
+const RE_ENROLLABLE_STATUSES: ReadonlySet<string> = new Set(['failed', 'unenrolled', 'completed']);
 
 const statusIcons: Record<string, { icon: typeof CheckCircle2; color: string }> = {
   active: { icon: Clock, color: 'text-blue-500' },
@@ -106,6 +123,24 @@ const SENDING_LIMITED_STATUS_KEYS: Record<SendingLimitedVariant, string> = {
 };
 
 type Translate = ReturnType<typeof useTranslations>;
+
+/** A run error in plain words when it is one the engine is known to give; the raw message otherwise. */
+function friendlyEnrollmentError(message: string | null | undefined, t: Translate): string | null {
+  switch (classifyEnrollmentError(message)) {
+    case 'noRecipient':
+      return t('crm.peopleTab.errorNoRecipient');
+    case 'suppressed': {
+      const address = suppressedAddresses(message);
+      return address
+        ? t('crm.peopleTab.errorSuppressedAddress', { address })
+        : t('crm.peopleTab.errorSuppressed');
+    }
+    case 'stepUnavailable':
+      return t('crm.peopleTab.errorStepUnavailable');
+    default:
+      return message || null;
+  }
+}
 /** "Waiting 1 hour" / "Waiting" for a delay of unknown length. */
 type DescribeWaiting = (seconds: number, withDuration: string, without: string) => string;
 
@@ -168,8 +203,9 @@ function failedTimelineText(
   t: Translate,
 ): string {
   if (sendingLimited) return t('crm.peopleTab.timelineSendingLimited', { name });
-  if (enrollment.errorMessage) {
-    return t('crm.peopleTab.timelineSequenceFailed', { message: enrollment.errorMessage });
+  const message = friendlyEnrollmentError(enrollment.errorMessage, t);
+  if (message) {
+    return t('crm.peopleTab.timelineSequenceFailed', { message });
   }
   return t('crm.peopleTab.timelineSequenceFailedNoMsg');
 }
@@ -350,11 +386,12 @@ function TimelineEventRow({ event, isLast, enrolledLabel, timeLabel }: Readonly<
 
 export function PeopleTab({
   sequenceId,
+  sequenceStatus,
   steps = NO_STEPS,
-  initialEnrollments,
-  initialPagination,
 }: Readonly<PeopleTabProps>) {
   const t = useTranslations();
+  // While the sequence is paused, people who are active or pending are held by it.
+  const sequencePaused = sequenceStatus === 'paused';
   const durationLabels = useI18n().t.weldconnect.workflowEditorClient.nodeSummary.duration;
 
   /** "Waiting 1 hour" / "Waiting" for a delay of unknown length. */
@@ -380,17 +417,27 @@ export function PeopleTab({
     }
   }, [t, steps, describeWaiting]);
 
+  /** The row's tooltip: the sending-limit hint, else a failed run's raw error. */
+  const getStatusTitle = (enrollment: SequenceEnrollment): string | undefined => {
+    if (getSendingLimitedVariant(enrollment)) return t('crm.peopleTab.sendingLimitedHint');
+    if (enrollment.status === 'failed') return enrollment.errorMessage;
+    return undefined;
+  };
+
   const getStatusDescription = useCallback((enrollment: SequenceEnrollment): string => {
+    if (sequencePaused && (enrollment.status === 'active' || enrollment.status === 'pending')) {
+      return t('crm.peopleTab.statusDescSequencePaused');
+    }
     const sendingLimited = getSendingLimitedVariant(enrollment);
     if (sendingLimited) return t(SENDING_LIMITED_STATUS_KEYS[sendingLimited]);
     if (enrollment.status === 'active') return getActivityDescription(enrollment);
     if (enrollment.status === 'completed') return t('crm.peopleTab.statusDescCompleted');
     if (enrollment.status === 'paused') return t('crm.peopleTab.statusDescPaused');
-    if (enrollment.status === 'failed') return enrollment.errorMessage || t('crm.peopleTab.statusFailed');
+    if (enrollment.status === 'failed') return friendlyEnrollmentError(enrollment.errorMessage, t) || t('crm.peopleTab.statusFailed');
     if (enrollment.status === 'pending') return t('crm.peopleTab.statusDescPending');
     if (enrollment.status === 'unenrolled') return t('crm.peopleTab.statusDescUnenrolled');
     return enrollment.status;
-  }, [t, getActivityDescription]);
+  }, [t, getActivityDescription, sequencePaused]);
 
   const formatRelativeTime = useCallback((date?: string | null): string => {
     if (!date) return '';
@@ -411,7 +458,8 @@ export function PeopleTab({
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [page, setPage] = useState(1);
+  // Cursors of the pages visited: Previous pops, Next pushes the cursor the page returned.
+  const [cursors, setCursors] = useState<CursorStack>(FIRST_PAGE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -421,21 +469,35 @@ export function PeopleTab({
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
+  const debouncedSearch = useDebounce(search.trim(), 300);
+
+  // A new search or status filter starts again at the first page.
+  useEffect(() => {
+    setCursors(FIRST_PAGE);
+  }, [debouncedSearch, statusFilter]);
+
   const filters = {
-    page,
-    pageSize: 25,
+    limit: PAGE_SIZE,
+    cursor: currentCursor(cursors),
     status: statusFilter !== 'all' ? statusFilter : undefined,
-    search: search.trim() || undefined,
+    search: debouncedSearch || undefined,
   };
 
-  const { data: enrollmentsData, isLoading, refetch } = useSequenceEnrollments(sequenceId, filters);
+  // Refresh while the sequence is running so the run's progress shows up.
+  const { data: enrollmentsData, isLoading } = useSequenceEnrollments(sequenceId, filters, {
+    poll: sequenceStatus === 'active',
+  });
 
-  const enrollments = enrollmentsData?.data ?? initialEnrollments;
-  const pagination = enrollmentsData?.pagination ?? initialPagination;
+  const enrollments = enrollmentsData?.data ?? NO_ENROLLMENTS;
+  const pagination = enrollmentsData?.pagination;
+  const range = pageRange(cursors, PAGE_SIZE, enrollments.length);
+  const showPager = !!pagination && (cursors.length > 1 || pagination.hasMore);
 
   const pauseEnrollmentMut = usePauseEnrollment();
   const resumeEnrollmentMut = useResumeEnrollment();
   const unenrollCustomerMut = useUnenrollCustomer();
+  const enrollMut = useEnrollCustomers();
+  const [pendingUnenroll, setPendingUnenroll] = useState<SequenceEnrollment | null>(null);
 
   const selectedEnrollment = enrollments.find((e) => e.id === selectedId) || null;
 
@@ -443,8 +505,8 @@ export function PeopleTab({
     try {
       await pauseEnrollmentMut.mutateAsync({ sequenceId, enrollmentId });
       toast.success(t('crm.peopleTab.pausedSuccess'));
-    } catch {
-      toast.error(t('crm.peopleTab.pauseFailed'));
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.peopleTab.pauseFailed')));
     }
   };
 
@@ -452,24 +514,42 @@ export function PeopleTab({
     try {
       await resumeEnrollmentMut.mutateAsync({ sequenceId, enrollmentId });
       toast.success(t('crm.peopleTab.resumedSuccess'));
-    } catch {
-      toast.error(t('crm.peopleTab.resumeFailed'));
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.peopleTab.resumeFailed')));
     }
   };
 
-  const handleUnenroll = async (enrollmentId: string) => {
-    if (!confirm(t('crm.peopleTab.confirmUnenroll'))) return;
+  const handleUnenroll = async () => {
+    if (!pendingUnenroll) return;
     try {
-      await unenrollCustomerMut.mutateAsync({ sequenceId, enrollmentId });
+      await unenrollCustomerMut.mutateAsync({ sequenceId, enrollmentId: pendingUnenroll.id });
       toast.success(t('crm.peopleTab.unenrolledSuccess'));
-    } catch {
-      toast.error(t('crm.peopleTab.unenrollFailed'));
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.peopleTab.unenrollFailed')));
+    } finally {
+      setPendingUnenroll(null);
+    }
+  };
+
+  // Failed, unenrolled and completed people can go through the sequence again:
+  // the API starts a fresh enrollment for them.
+  const handleEnrollAgain = async (enrollment: SequenceEnrollment) => {
+    const name = getCustomerName(enrollment);
+    try {
+      const result = await enrollMut.mutateAsync({ sequenceId, personIds: [enrollment.customerId] });
+      if ((result.data?.enrolled ?? 0) > 0) {
+        toast.success(t('crm.peopleTab.enrolledAgainSuccess', { name }));
+      } else {
+        toast.info(t('crm.peopleTab.enrollAgainAlready', { name }));
+      }
+    } catch (err) {
+      toast.error(serverMessage(err, t('crm.peopleTab.enrollAgainFailed')));
     }
   };
 
   const handleEnrollComplete = () => {
     setShowEnrollDialog(false);
-    refetch();
+    setCursors(FIRST_PAGE);
   };
 
   return (
@@ -515,7 +595,6 @@ export function PeopleTab({
                         pressed={statusFilter === key}
                         onPressedChange={(pressed) => {
                           setStatusFilter(pressed ? key : 'all');
-                          setPage(1);
                         }}
                         className="h-7 px-2.5 text-xs shadow-none data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary"
                       >
@@ -551,7 +630,7 @@ export function PeopleTab({
                     type="text"
                     placeholder={t('crm.peopleTab.searchPlaceholder')}
                     value={search}
-                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                    onChange={(e) => setSearch(e.target.value)}
                     onBlur={() => !search && setSearchOpen(false)}
                     className="h-8 w-full pl-8 pr-3 text-sm border border-border rounded-md bg-background focus:outline-none"
                   />
@@ -585,8 +664,11 @@ export function PeopleTab({
           ) : (
             enrollments.map((enrollment) => {
               const name = getCustomerName(enrollment);
-              const StatusIcon = statusIcons[enrollment.status]?.icon || CircleDot;
-              const statusColor = statusIcons[enrollment.status]?.color || 'text-gray-400';
+              const heldBySequence =
+                sequencePaused && (enrollment.status === 'active' || enrollment.status === 'pending');
+              const statusKey = heldBySequence ? 'paused' : enrollment.status;
+              const StatusIcon = statusIcons[statusKey]?.icon || CircleDot;
+              const statusColor = statusIcons[statusKey]?.color || 'text-gray-400';
               const isSelected = selectedId === enrollment.id;
 
               return (
@@ -627,7 +709,7 @@ export function PeopleTab({
                           <StatusIcon className={cn('h-3 w-3 flex-shrink-0', statusColor)} />
                           <span
                             className="text-[13px] text-gray-400 dark:text-muted-foreground truncate"
-                            title={getSendingLimitedVariant(enrollment) ? t('crm.peopleTab.sendingLimitedHint') : undefined}
+                            title={getStatusTitle(enrollment)}
                           >
                             {getStatusDescription(enrollment)}
                           </span>
@@ -641,22 +723,24 @@ export function PeopleTab({
           )}
         </div>
 
-        {/* Pagination */}
-        {pagination && pagination.totalPages > 1 && (
+        {/* Pagination: cursor paging, so there is no page count, only Previous / Next and the total. */}
+        {showPager && pagination && (
           <div className="flex-shrink-0 border-t border-gray-200 dark:border-border px-3 md:px-4 py-2.5 md:py-3 bg-white dark:bg-background">
             <div className="flex items-center justify-between">
-              <div className="text-xs text-gray-500 dark:text-muted-foreground">
-                <span className="hidden md:inline">
-                  {((pagination.page - 1) * 25) + 1}-{Math.min(pagination.page * 25, pagination.totalCount)} of {pagination.totalCount}
-                </span>
-                <span className="md:hidden">{pagination.page}/{pagination.totalPages}</span>
+              <div className="text-xs text-gray-500 dark:text-muted-foreground tabular-nums">
+                {t('crm.peopleTab.pageRange', {
+                  from: range.from,
+                  to: range.to,
+                  total: Math.max(pagination.totalCount, range.to),
+                })}
               </div>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="icon"
-                  disabled={pagination.page <= 1}
-                  onClick={() => setPage(pagination.page - 1)}
+                  disabled={cursors.length <= 1}
+                  onClick={() => setCursors(goPrevious(cursors))}
+                  aria-label={t('crm.peopleTab.pagePrevious')}
                   className="h-8 w-8 p-0"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -664,8 +748,9 @@ export function PeopleTab({
                 <Button
                   variant="ghost"
                   size="icon"
-                  disabled={!pagination.hasMore}
-                  onClick={() => setPage(pagination.page + 1)}
+                  disabled={!pagination.hasMore || !pagination.cursor}
+                  onClick={() => setCursors(goNext(cursors, pagination.cursor))}
+                  aria-label={t('crm.peopleTab.pageNext')}
                   className="h-8 w-8 p-0"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -717,16 +802,25 @@ export function PeopleTab({
                       {t('crm.peopleTab.menuPause')}
                     </DropdownMenuItem>
                   )}
-                  {selectedEnrollment.status === 'paused' && (
+                  {/* A person cannot be resumed while the sequence is paused: the API refuses until the sequence runs again. */}
+                  {selectedEnrollment.status === 'paused' && !sequencePaused && (
                     <DropdownMenuItem onClick={() => handleResume(selectedEnrollment.id)}>
                       <Play className="h-4 w-4 mr-2" />
                       {t('crm.peopleTab.menuResume')}
                     </DropdownMenuItem>
                   )}
-                  {(selectedEnrollment.status === 'active' || selectedEnrollment.status === 'paused') && (
+                  {RE_ENROLLABLE_STATUSES.has(selectedEnrollment.status) && (
+                    <DropdownMenuItem onClick={() => handleEnrollAgain(selectedEnrollment)}>
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      {t('crm.peopleTab.menuEnrollAgain')}
+                    </DropdownMenuItem>
+                  )}
+                  {(selectedEnrollment.status === 'active' ||
+                    selectedEnrollment.status === 'pending' ||
+                    selectedEnrollment.status === 'paused') && (
                     <DropdownMenuItem
                       className="text-red-600"
-                      onClick={() => handleUnenroll(selectedEnrollment.id)}
+                      onClick={() => setPendingUnenroll(selectedEnrollment)}
                     >
                       <UserMinus className="h-4 w-4 mr-2" />
                       {t('crm.peopleTab.menuUnenroll')}
@@ -780,6 +874,21 @@ export function PeopleTab({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={pendingUnenroll !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingUnenroll(null);
+        }}
+        title={t('crm.peopleTab.confirmUnenrollTitle', { name: pendingUnenroll ? getCustomerName(pendingUnenroll) : '' })}
+        description={t('crm.peopleTab.confirmUnenrollDescription', {
+          name: pendingUnenroll ? getCustomerName(pendingUnenroll) : '',
+        })}
+        variant="destructive"
+        confirmLabel={t('crm.peopleTab.menuUnenroll')}
+        loading={unenrollCustomerMut.isPending}
+        onConfirm={handleUnenroll}
+      />
 
       {/* Enroll Dialog */}
       <EnrollCustomersDialog

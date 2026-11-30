@@ -815,7 +815,12 @@ function DueDatePopover({
           captionLayout="dropdown"
           selected={dueDate}
           defaultMonth={dueDate}
-          onSelect={onChange}
+          onSelect={(date) => {
+            // A picked day closes the popover (Radix returns focus to the trigger),
+            // so it never covers the dialog's Create button.
+            onChange(date);
+            setOpen(false);
+          }}
           startMonth={new Date(new Date().getFullYear(), 0)}
           endMonth={new Date(new Date().getFullYear() + 10, 11)}
           disabled={(date) => {

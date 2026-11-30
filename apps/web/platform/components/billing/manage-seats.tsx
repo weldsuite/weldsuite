@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { format } from 'date-fns';
+import { useEffect, useRef, useState } from 'react';
+import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Loader2, Minus, Plus } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -134,15 +134,19 @@ export function ManageSeatsDialog({
  * applies them at once); fewer take effect at the period end on Mollie
  * (ADR BILL-014, decision 7), which the toast says. The plan's maximum caps
  * the count; the server refuses fewer seats than members and invitations.
+ * `openOnMount` opens the dialog once the plan is known, for a link that asks
+ * for seats (the invite dialog's "Add seats").
  */
 export function ManageSeatsAction({
   subscription,
   planLimits,
   className,
+  openOnMount = false,
 }: Readonly<{
   subscription: SeatsSubscription | null;
   planLimits: Billing.PlanLimits | null;
   className?: string;
+  openOnMount?: boolean;
 }>) {
   const t = useTranslations();
   const { t: i18n, format: fill } = useI18n();
@@ -158,6 +162,15 @@ export function ManageSeatsAction({
     setOpen(true);
   };
 
+  const autoOpened = useRef(false);
+  const ready = !!subscription && !!planLimits;
+  useEffect(() => {
+    if (!openOnMount || !ready || autoOpened.current) return;
+    autoOpened.current = true;
+    setSeatCount(subscription?.purchasedSeats || min);
+    setOpen(true);
+  }, [openOnMount, ready, subscription?.purchasedSeats, min]);
+
   const handleConfirm = async () => {
     try {
       const result = await updateSeats.mutateAsync({ seats: seatCount });
@@ -167,7 +180,7 @@ export function ManageSeatsAction({
         return;
       }
       if (result.effectiveAt) {
-        toast.success(fill(i18n.settings.billing.mollie.seatsScheduled, { date: format(new Date(result.effectiveAt), 'do MMM yyyy') }));
+        toast.success(fill(i18n.settings.billing.mollie.seatsScheduled, { date: formatDate(result.effectiveAt) }));
       } else {
         toast.success(t('sweep.settings.billing.toasts.seatsUpdated', { count: seatCount }));
       }

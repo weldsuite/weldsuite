@@ -1,0 +1,8 @@
+[build]
+target = "wasm32-unknown-unknown"
+
+# WebAssembly SIMD (Baseline widely available) for tract's matrix kernels.
+# A browser without it fails to compile the module, and the suppressor stays
+# on RNNoise.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

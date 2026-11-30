@@ -25,6 +25,7 @@ use weldsuite_core_domain::drive_access::{
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::ApiError;
+use weldsuite_kit::escape_like;
 use weldsuite_kit::validation::{Issues, Number, Presence, Text};
 use weldsuite_legal_entities::{
     EntityAccess, EntityScopeCondition, LegalEntityApp, can_see_entity, default_entity_id_for,
@@ -359,8 +360,8 @@ pub(crate) fn build_result_url_for(kind: SearchType, id: &str, commerce: bool) -
 // ── The per-type queries ───────────────────────────────────────────────────
 
 /// What every query matches and scores on: the lower-cased term, the prefix
-/// pattern, the substring pattern (the term is not escaped, as in
-/// TypeScript), and the row limit (one more than asked, for `hasMore`).
+/// pattern, the substring pattern (both escaped, see `escaped_term`), and
+/// the row limit (one more than asked, for `hasMore`).
 struct Term {
     lower: String,
     prefix: String,
@@ -1099,7 +1100,7 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             );
             let subtitle = match number {
                 Some(number) => Some(with_suffix(&format!("#{number}"), s("customerName"))),
-                None => owned(first(&[s("customerName"), s("status")])),
+                None => owned(first(&[s("customerName")])),
             };
             (title, subtitle)
         }
@@ -1123,43 +1124,29 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             },
         ),
         SearchType::Order => (first(&[s("orderNumber")]).unwrap_or("Order").to_owned(), {
-            let total = first(&[s("total")]).map(|total| match first(&[s("currency")]) {
-                Some(currency) => format!("{total} {currency}"),
-                None => total.to_owned(),
-            });
-            let parts: Vec<String> = first(&[s("customerName"), s("customerEmail")])
-                .map(str::to_owned)
-                .into_iter()
-                .chain(total)
-                .collect();
-            (!parts.is_empty()).then(|| parts.join(" · "))
+            // The total and currency travel as `amount` and `currency`: the
+            // platform formats money in the member's locale.
+            owned(first(&[s("customerName"), s("customerEmail")]))
         }),
         SearchType::Invoice => (
             first(&[s("invoiceNumber")])
                 .map_or_else(|| "Invoice".to_owned(), |n| format!("Invoice {n}")),
-            owned(first(&[s("contactName"), s("status")])),
+            owned(first(&[s("contactName")])),
         ),
         SearchType::Bill => (
             first(&[s("billNumber")]).map_or_else(|| "Bill".to_owned(), |n| format!("Bill {n}")),
-            owned(first(&[s("contactName"), s("status")])),
+            owned(first(&[s("contactName")])),
         ),
         SearchType::Project => (
             first(&[s("name")]).unwrap_or("Project").to_owned(),
-            match first(&[s("code")]) {
-                Some(code) => Some(with_suffix(code, s("status"))),
-                None => owned(first(&[s("status")])),
-            },
+            owned(first(&[s("code")])),
         ),
         SearchType::Task => {
             let reference = match &row["number"] {
                 Value::Number(number) => Some(number.to_string()),
                 _ => first(&[s("key")]).map(str::to_owned),
             };
-            let subtitle = match reference {
-                Some(reference) => Some(with_suffix(&reference, s("status"))),
-                None => owned(first(&[s("status")])),
-            };
-            (first(&[s("title")]).unwrap_or("Task").to_owned(), subtitle)
+            (first(&[s("title")]).unwrap_or("Task").to_owned(), reference)
         }
         SearchType::Sheet => (
             first(&[s("name")]).unwrap_or("Spreadsheet").to_owned(),
@@ -1168,10 +1155,7 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
         SearchType::Board => (first(&[s("name")]).unwrap_or("Board").to_owned(), None),
         SearchType::Document => (first(&[s("name")]).unwrap_or("Document").to_owned(), None),
         SearchType::DriveFile => (first(&[s("name")]).unwrap_or("File").to_owned(), None),
-        SearchType::Form => (
-            first(&[s("title")]).unwrap_or("Form").to_owned(),
-            owned(first(&[s("status")])),
-        ),
+        SearchType::Form => (first(&[s("title")]).unwrap_or("Form").to_owned(), None),
         SearchType::Conversation => {
             let number = match &row["conversationNumber"] {
                 Value::Number(number) => number.to_string(),
@@ -1182,32 +1166,23 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             let subtitle = with_suffix(&format!("#{number}"), first(&[s("name"), s("email")]));
             (title, Some(subtitle))
         }
-        SearchType::Meeting => (
-            first(&[s("title")]).unwrap_or("Meeting").to_owned(),
-            owned(first(&[s("status")])),
-        ),
+        SearchType::Meeting => (first(&[s("title")]).unwrap_or("Meeting").to_owned(), None),
         SearchType::SignEnvelope => (
             first(&[s("title")])
                 .unwrap_or("Signature request")
                 .to_owned(),
-            owned(first(&[s("status")])),
+            None,
         ),
         SearchType::Warehouse => (
             first(&[s("name")]).unwrap_or("Warehouse").to_owned(),
             owned(first(&[s("code"), s("city")])),
         ),
-        SearchType::Workflow => (
-            first(&[s("name")]).unwrap_or("Workflow").to_owned(),
-            owned(first(&[s("status")])),
-        ),
+        SearchType::Workflow => (first(&[s("name")]).unwrap_or("Workflow").to_owned(), None),
         SearchType::Agent => (
             first(&[s("name")]).unwrap_or("Agent").to_owned(),
             first(&[s("description")]).map(excerpt),
         ),
-        SearchType::ReachCampaign => (
-            first(&[s("name")]).unwrap_or("Campaign").to_owned(),
-            owned(first(&[s("status")])),
-        ),
+        SearchType::ReachCampaign => (first(&[s("name")]).unwrap_or("Campaign").to_owned(), None),
         SearchType::ChatChannel => (
             first(&[s("name")]).unwrap_or("Channel").to_owned(),
             first(&[s("topic"), s("description")]).map(excerpt),
@@ -1216,34 +1191,25 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             first(&[s("name")]).unwrap_or("List").to_owned(),
             first(&[s("description")]).map(excerpt),
         ),
-        SearchType::PanelProject => (
-            first(&[s("name")]).unwrap_or("Project").to_owned(),
-            Some(with_suffix(s("kind").unwrap_or_default(), s("status"))),
-        ),
+        SearchType::PanelProject => (first(&[s("name")]).unwrap_or("Project").to_owned(), None),
         // Data, not sentences: the platform words them.
         SearchType::BankTransaction => (
             first(&[s("counterpartyName"), s("description"), s("reference")])
                 .unwrap_or("Bank transaction")
                 .to_owned(),
-            Some(
-                [
-                    s("date").map(|date| date.chars().take(10).collect::<String>()),
-                    s("amount").map(str::to_owned),
-                    s("status").map(str::to_owned),
-                ]
-                .into_iter()
-                .flatten()
-                .collect::<Vec<_>>()
-                .join(" · "),
+            owned(
+                s("date")
+                    .map(|date| date.chars().take(10).collect::<String>())
+                    .as_deref(),
             ),
         ),
         SearchType::AccountingContact => (
             first(&[s("displayName")]).unwrap_or("Contact").to_owned(),
-            owned(first(&[s("role")])),
+            None,
         ),
         SearchType::AccountingDocument => (
             first(&[s("fileName")]).unwrap_or("Document").to_owned(),
-            Some(with_suffix(s("type").unwrap_or_default(), s("status"))),
+            None,
         ),
         SearchType::MergeIssue => {
             let key = s("key").unwrap_or("null");
@@ -1251,7 +1217,7 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
                 first(&[s("title"), Some(key)])
                     .unwrap_or_default()
                     .to_owned(),
-                Some(with_suffix(key, s("status"))),
+                Some(key.to_owned()),
             )
         }
         SearchType::MergePullRequest => {
@@ -1261,7 +1227,7 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             };
             let title = first(&[s("title")]).map_or_else(|| format!("#{number}"), str::to_owned);
             let head = format!("{}#{number}", s("repository").unwrap_or("null"));
-            (title, Some(with_suffix(&head, s("state"))))
+            (title, Some(head))
         }
         SearchType::Domain => {
             let title = first(&[s("fullDomain")]).map_or_else(
@@ -1274,12 +1240,44 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
                 },
                 str::to_owned,
             );
-            let subtitle = match first(&[s("registrar")]) {
-                Some(registrar) => Some(with_suffix(public_registrar(registrar), s("status"))),
-                None => owned(first(&[s("status")])),
-            };
+            let subtitle = first(&[s("registrar")]).map(|r| public_registrar(r).to_owned());
             (title, subtitle)
         }
+    }
+}
+
+/// The raw state of a row, as structured fields next to the display text:
+/// the platform words enums in the member's language, so the subtitle never
+/// carries them. `(status, kind, amount, currency)`.
+type RawFields<'a> = (
+    Option<&'a str>,
+    Option<&'a str>,
+    Option<&'a str>,
+    Option<&'a str>,
+);
+
+fn raw_fields(kind: SearchType, row: &Value) -> RawFields<'_> {
+    let s = |key: &str| field(row, key).filter(|v| !v.is_empty());
+    match kind {
+        SearchType::Ticket
+        | SearchType::Invoice
+        | SearchType::Bill
+        | SearchType::Project
+        | SearchType::Task
+        | SearchType::Form
+        | SearchType::Meeting
+        | SearchType::SignEnvelope
+        | SearchType::Workflow
+        | SearchType::ReachCampaign
+        | SearchType::MergeIssue
+        | SearchType::Domain => (s("status"), None, None, None),
+        SearchType::BankTransaction => (s("status"), None, s("amount"), None),
+        SearchType::MergePullRequest => (s("state"), None, None, None),
+        SearchType::PanelProject => (s("status"), s("kind"), None, None),
+        SearchType::AccountingDocument => (s("status"), s("type"), None, None),
+        SearchType::AccountingContact => (None, s("role"), None, None),
+        SearchType::Order => (None, None, s("total"), s("currency")),
+        _ => (None, None, None, None),
     }
 }
 
@@ -1300,11 +1298,16 @@ fn group(kind: SearchType, rows: &[Value], limit: usize, commerce: bool) -> Valu
             let row = &wrapped["row"];
             let id = field(row, "id").unwrap_or_default();
             let (title, subtitle) = describe(kind, row);
+            let (status, raw_kind, amount, currency) = raw_fields(kind, row);
             json!({
                 "id": id,
                 "type": kind.as_str(),
                 "title": title,
                 "subtitle": subtitle,
+                "status": status,
+                "kind": raw_kind,
+                "amount": amount,
+                "currency": currency,
                 "url": build_result_url_for(kind, id, commerce),
                 "score": score_of(wrapped),
             })
@@ -1495,7 +1498,7 @@ impl<'a> Searcher<'a> {
 }
 
 /// The term with its patterns escaped, so a typed `_` or `%` matches itself
-/// (`likeTerms`). The older types bind it as typed, as TypeScript does.
+/// (`likeTerms`). Every type uses it: a query of `%%` must not match every row.
 fn escaped_term(q: &str, limit: usize) -> Term {
     let lower = q.to_lowercase();
     let escaped = escape_like(&lower);
@@ -1531,13 +1534,7 @@ async fn search_rows(
     limit: usize,
     who: &mut Searcher<'_>,
 ) -> Result<Vec<Value>, DbErr> {
-    let lower = q.to_lowercase();
-    let term = Term {
-        prefix: format!("{lower}%"),
-        contains: format!("%{lower}%"),
-        lower,
-        limit: i64::try_from(limit + 1).unwrap_or(i64::MAX),
-    };
+    let term = escaped_term(q, limit);
     match kind {
         SearchType::Contact => search_contacts(db, &term).await,
         SearchType::Customer => search_customers(db, &term).await,
@@ -1917,18 +1914,6 @@ fn pull_request_number(q: &str) -> Option<i32> {
     (!digits.is_empty() && digits.len() <= 9 && digits.bytes().all(|b| b.is_ascii_digit()))
         .then(|| digits.parse().ok())
         .flatten()
-}
-
-/// `escapeLike`: `\`, `%` and `_` match themselves.
-fn escape_like(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        if matches!(c, '\\' | '%' | '_') {
-            out.push('\\');
-        }
-        out.push(c);
-    }
-    out
 }
 
 /// What is searched by the name of its Drive file.
@@ -2409,7 +2394,7 @@ mod tests {
             &json!({ "orderNumber": "WC-1001", "customerName": "Ann", "customerEmail": null, "total": "12.50", "currency": "EUR" }),
         );
         assert_eq!(title, "WC-1001");
-        assert_eq!(subtitle.as_deref(), Some("Ann · 12.50 EUR"));
+        assert_eq!(subtitle.as_deref(), Some("Ann"));
         let (title, subtitle) = describe(
             SearchType::Contact,
             &json!({ "fullName": " ", "firstName": "Ann", "lastName": null, "email": "a@b.c", "title": "" }),
@@ -2428,8 +2413,57 @@ mod tests {
             SearchType::Domain,
             &json!({ "fullDomain": "a.nl", "registrar": "cloudflare", "status": "active" }),
         );
-        assert_eq!(subtitle.as_deref(), Some("WeldSuite · active"));
+        assert_eq!(subtitle.as_deref(), Some("WeldSuite"));
         assert_eq!(escape_like("50%_a\\"), "50\\%\\_a\\\\");
+    }
+
+    #[test]
+    fn raw_states_travel_as_fields_not_in_the_subtitle() {
+        let rows = |row: Value| vec![json!({ "row": row, "score": 1.0 })];
+        let task = group(
+            SearchType::Task,
+            &rows(json!({ "id": "t1", "title": "Ship", "number": 6, "status": "todo" })),
+            5,
+            false,
+        );
+        assert_eq!(task["items"][0]["subtitle"], "6");
+        assert_eq!(task["items"][0]["status"], "todo");
+        let domain = group(
+            SearchType::Domain,
+            &rows(
+                json!({ "id": "d1", "fullDomain": "a.nl", "registrar": "External", "status": "pending" }),
+            ),
+            5,
+            false,
+        );
+        assert_eq!(domain["items"][0]["subtitle"], "External");
+        assert_eq!(domain["items"][0]["status"], "pending");
+        let order = group(
+            SearchType::Order,
+            &rows(
+                json!({ "id": "o1", "orderNumber": "WC-1001", "customerName": "Ann", "total": "31.15", "currency": "EUR" }),
+            ),
+            5,
+            false,
+        );
+        assert_eq!(order["items"][0]["subtitle"], "Ann");
+        assert_eq!(order["items"][0]["amount"], "31.15");
+        assert_eq!(order["items"][0]["currency"], "EUR");
+        let panel = group(
+            SearchType::PanelProject,
+            &rows(json!({ "id": "p1", "name": "Site", "kind": "website", "status": "active" })),
+            5,
+            false,
+        );
+        assert_eq!(panel["items"][0]["kind"], "website");
+        assert_eq!(panel["items"][0]["status"], "active");
+        let article = group(
+            SearchType::Article,
+            &rows(json!({ "id": "a1", "title": "Hi", "categoryName": "News" })),
+            5,
+            false,
+        );
+        assert!(article["items"][0]["status"].is_null());
     }
 
     #[test]
@@ -2540,7 +2574,7 @@ mod tests {
             SearchType::PanelProject,
             &json!({ "name": "Site", "kind": "website", "status": "active" }),
         );
-        assert_eq!(subtitle.as_deref(), Some("website · active"));
+        assert_eq!(subtitle, None);
         let (_, subtitle) = describe(
             SearchType::ChatChannel,
             &json!({ "name": "general", "topic": null, "description": "All things" }),
@@ -2552,7 +2586,7 @@ mod tests {
         );
         assert_eq!(
             (title.as_str(), subtitle.as_deref()),
-            ("Signature request", Some("sent"))
+            ("Signature request", None)
         );
         let (title, subtitle) = describe(SearchType::Document, &json!({ "name": "" }));
         assert_eq!((title.as_str(), subtitle), ("Document", None));
@@ -2582,13 +2616,13 @@ mod tests {
             &json!({ "title": "", "key": "PLAT-209", "status": "in_progress" }),
         );
         assert_eq!(title, "PLAT-209");
-        assert_eq!(subtitle.as_deref(), Some("PLAT-209 · in_progress"));
+        assert_eq!(subtitle.as_deref(), Some("PLAT-209"));
         let (title, subtitle) = describe(
             SearchType::MergePullRequest,
             &json!({ "title": "Bump deps", "number": 124, "repository": "acme/web", "state": "open" }),
         );
         assert_eq!(title, "Bump deps");
-        assert_eq!(subtitle.as_deref(), Some("acme/web#124 · open"));
+        assert_eq!(subtitle.as_deref(), Some("acme/web#124"));
         assert_eq!(pull_request_number(" #124 "), Some(124));
         assert_eq!(pull_request_number("123"), Some(123));
         assert_eq!(pull_request_number("1234567890"), None);
@@ -2890,7 +2924,9 @@ mod books_tests {
         let item = &g["items"][0];
         assert_eq!(item["type"], "bank_transaction");
         assert_eq!(item["title"], format!("Vendor {marker} BV").as_str());
-        assert_eq!(item["subtitle"], "2026-11-02 · 1234.50 · unreconciled");
+        assert_eq!(item["subtitle"], "2026-11-02");
+        assert_eq!(item["status"], "unreconciled");
+        assert_eq!(item["amount"], "1234.50");
         assert_eq!(
             item["url"],
             format!("/weldbooks/banking/transactions?stack=bank_transaction:{id}").as_str()
@@ -2974,7 +3010,7 @@ mod books_tests {
             .expect("search");
         let g = group(SearchType::AccountingContact, &rows, 5, false);
         assert_eq!(g["items"][0]["title"], format!("Acme {marker} BV").as_str());
-        assert_eq!(g["items"][0]["subtitle"], "supplier");
+        assert_eq!(g["items"][0]["kind"], "supplier");
         assert_eq!(g["items"][0]["type"], "accounting_contact");
     }
 
@@ -3021,7 +3057,8 @@ mod books_tests {
             .expect("the file name's hit")
             .clone();
         assert_eq!(first["title"], format!("{marker}-scan.pdf").as_str());
-        assert_eq!(first["subtitle"], "purchase_invoice · processed");
+        assert_eq!(first["kind"], "purchase_invoice");
+        assert_eq!(first["status"], "processed");
         assert_eq!(first["type"], "accounting_document");
         let none = search_accounting_documents(&db, &escaped_term("zznomatch", 20), &scope)
             .await

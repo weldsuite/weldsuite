@@ -84,6 +84,7 @@ export const weldchat = {
     },
     calling: {
       minimize: 'Minimaliseren',
+      noiseCancellation: 'Ruisonderdrukking',
       ringing: 'Gaat over…',
       connecting: 'Verbinden…',
       autoEnded: 'Gesprek automatisch beëindigd na 3 minuten alleen.',

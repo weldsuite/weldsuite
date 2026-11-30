@@ -106,6 +106,11 @@ export interface SearchResultItem {
   type: SearchEntityType;
   title: string;
   subtitle?: string | null;
+  /** Raw state, kind and money of the record, for the client to word and format. */
+  status?: string | null;
+  kind?: string | null;
+  amount?: string | null;
+  currency?: string | null;
   snippet?: string | null;
   url: string;
   score?: number | null;
@@ -144,6 +149,10 @@ export const searchResultItemSchema = z.object({
   type: searchEntityTypeSchema,
   title: z.string(),
   subtitle: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  kind: z.string().nullable().optional(),
+  amount: z.string().nullable().optional(),
+  currency: z.string().nullable().optional(),
   snippet: z.string().nullable().optional(),
   url: z.string(),
   score: z.number().nullable().optional(),

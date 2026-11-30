@@ -812,6 +812,7 @@ export function MeetingRoomView(props: Readonly<MeetingRoomViewProps>) {
     headerLabels,
     onToggleEffects,
     effectsOpen,
+    noiseCancellation,
     backgroundEffectsSlot,
     chatPanelSlot,
     showChatButton: showChatButtonProp,
@@ -1096,6 +1097,7 @@ export function MeetingRoomView(props: Readonly<MeetingRoomViewProps>) {
           leaveLabels={leaveLabels}
           onToggleEffects={onToggleEffects}
           effectsOpen={effectsOpen}
+          noiseCancellation={noiseCancellation}
           isRecording={isRecording}
           recordingState={recordingState}
           {...controlBarRecording}

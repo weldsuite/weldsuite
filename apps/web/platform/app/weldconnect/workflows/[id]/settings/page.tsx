@@ -41,9 +41,13 @@ interface WorkflowSettingsContentProps {
    * thing a "workflow" (CRM sequences: "Get notified when this sequence fails").
    */
   notificationLabels?: { onError?: string; onComplete?: string };
+  /** Hide the "Quotas" section (AI credits per run), for hosts whose runs spend none (CRM sequences). Saved values are kept. */
+  hideQuotas?: boolean;
+  /** Hide the "Concurrency" section, for hosts that do not limit parallel runs (CRM sequences). Saved values are kept. */
+  hideConcurrency?: boolean;
 }
 
-export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/workflows', editorHref, replaceExecutionsTab, hideHeader, showGeneral, showSaveAsTemplate, notificationLabels }: Readonly<WorkflowSettingsContentProps>) {
+export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/workflows', editorHref, replaceExecutionsTab, hideHeader, showGeneral, showSaveAsTemplate, notificationLabels, hideQuotas, hideConcurrency }: Readonly<WorkflowSettingsContentProps>) {
   const { t } = useI18n();
   const tws = t.weldconnect.workflowSettings;
   const nameFieldId = useId();
@@ -347,7 +351,7 @@ export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/w
 
           {/* Quotas Section: credits are spent by the AI steps only, so it
               is offered where the deployment runs them (`weldconnect-ai`). */}
-          {isFeatureAvailable('weldconnect-ai') && (
+          {!hideQuotas && isFeatureAvailable('weldconnect-ai') && (
           <>
           <div className="border-t my-8" />
 
@@ -380,6 +384,8 @@ export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/w
           </>
           )}
 
+          {!hideConcurrency && (
+          <>
           <div className="border-t my-8" />
 
           {/* Concurrency Section */}
@@ -403,6 +409,8 @@ export function WorkflowSettingsContent({ workflowId, basePath = '/weldconnect/w
               <p className="text-sm text-muted-foreground">{tws.concurrency.maxConcurrentRunsHint}</p>
             </div>
           </div>
+          </>
+          )}
 
           <div className="border-t my-8" />
 

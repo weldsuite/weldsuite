@@ -112,7 +112,7 @@ const CellWrapper: React.FC<{
 
   if (onClick && !hasControls) {
     return (
-      <button type="button" onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
+      <button type="button" aria-label={label} onClick={onClick} className={cn(CELL_FOCUS_CLASS, 'text-left')} style={style}>
         <span style={CELL_CONTENT_STYLE}>{children}</span>
       </button>
     );
@@ -151,9 +151,12 @@ interface FavoriteButtonProps<TEntity> {
   entity: TEntity;
   entityId: string;
   field: string;
+  /** The record's name, for the button's accessible name. */
+  name: string;
 }
 
-function FavoriteButton<TEntity>({ entity, entityId, field }: Readonly<FavoriteButtonProps<TEntity>>) {
+function FavoriteButton<TEntity>({ entity, entityId, field, name }: Readonly<FavoriteButtonProps<TEntity>>) {
+  const t = useTranslations();
   const { patchOptimisticUpdate, updateEntity } = useGridRowContext<TEntity>();
   const isFavorite = !!(entity as Record<string, unknown>)[field];
 
@@ -190,6 +193,7 @@ function FavoriteButton<TEntity>({ entity, entityId, field }: Readonly<FavoriteB
       data-grid-hover-only={isFavorite ? undefined : 'true'}
       data-testid="entity-grid-favorite"
       aria-pressed={isFavorite}
+      aria-label={t(isFavorite ? 'sweep.entities.removeFromFavorites' : 'sweep.entities.addToFavorites', { name })}
       className={cn(
         "relative z-[1] size-6 -mr-[4px] rounded-[7px] transition-colors hover:bg-muted flex-shrink-0",
         isFavorite ? "inline-flex" : "hidden group-hover:inline-flex"
@@ -216,6 +220,7 @@ interface CompanyCellProps<TEntity> {
 
 // Render company/name column (special case - first column with avatar)
 function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readonly<CompanyCellProps<TEntity>>) {
+  const t = useTranslations();
   const { config, setRowSelected, openRow } = useGridRowContext<TEntity>();
   const entityId = config.getEntityId(entity);
   const name = config.getEntityName(entity);
@@ -242,6 +247,7 @@ function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readon
             checked={isRowSelected}
             onCheckedChange={toggleRowSelected}
             onClick={(e) => e.stopPropagation()}
+            aria-label={t('sweep.entities.selectRow', { name })}
             className="relative z-[1] flex-shrink-0 rounded-[5px]"
           />
         )}
@@ -258,7 +264,7 @@ function CompanyCell<TEntity>({ entity, column, compact, isRowSelected }: Readon
         </div>
       </div>
       {column.favoriteField && (
-        <FavoriteButton entity={entity} entityId={entityId} field={column.favoriteField} />
+        <FavoriteButton entity={entity} entityId={entityId} field={column.favoriteField} name={name} />
       )}
     </CellWrapper>
   );
@@ -293,6 +299,11 @@ interface CellRenderCtx {
   canEdit: boolean;
   value: unknown;
   entityId: string;
+  /**
+   * Accessible name for the cell's button while the cell is empty ("Set Phone
+   * for Acme"): with no text in it, the button would have no name at all.
+   */
+  emptyLabel: string;
   /** Enter edit mode, honouring `config.enableInlineEditing`. */
   startEditing: () => void;
   /** Enter edit mode unconditionally (location cells). */
@@ -311,6 +322,12 @@ interface EditableCellProps {
   children: React.ReactNode;
 }
 
+function isEmptyCellValue(value: unknown): boolean {
+  if (value == null) return true;
+  if (typeof value === 'string') return value.trim() === '';
+  return Array.isArray(value) && value.length === 0;
+}
+
 /** Shows the editor while the cell is in edit mode, otherwise the read-only display. */
 function EditableCell({ ctx, renderEditor, children }: Readonly<EditableCellProps>) {
   if (ctx.isEditing) {
@@ -321,7 +338,12 @@ function EditableCell({ ctx, renderEditor, children }: Readonly<EditableCellProp
     );
   }
   return (
-    <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact} onClick={ctx.startEditing}>
+    <CellWrapper
+      isFirstColumn={ctx.isFirstColumn}
+      compact={ctx.compact}
+      onClick={ctx.startEditing}
+      label={isEmptyCellValue(ctx.value) ? ctx.emptyLabel : undefined}
+    >
       {children}
     </CellWrapper>
   );
@@ -488,6 +510,7 @@ function renderLocationCell(ctx: CellRenderCtx) {
       isFirstColumn={ctx.isFirstColumn}
       compact={ctx.compact}
       onClick={ctx.forceStartEditing}
+      label={displayText ? undefined : ctx.emptyLabel}
     >
       {displayText ? (
         <span className="text-[14px] text-foreground/80 truncate">{displayText}</span>
@@ -838,6 +861,7 @@ export const GridCell = React.memo(function GridCell<TEntity>({
     canEdit,
     value,
     entityId,
+    emptyLabel: t('sweep.entities.setFieldForRecord', { field: column.name, name: config.getEntityName(entity) }),
     startEditing,
     forceStartEditing,
     persistValue,

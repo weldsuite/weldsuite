@@ -27,6 +27,7 @@ import type { Role } from '@/lib/api/types/rbac.types';
 import { useRouter } from '@/lib/router';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useInstalledApps } from '@/hooks/use-installed-apps';
+import { usePlanLimits } from '@/hooks/queries/use-billing-queries';
 
 interface PrepaidSeatsInfo {
   prepaidSeats: number;
@@ -96,13 +97,32 @@ const getRoleLabel = (roleName: string, labels: { owner: string; admin: string; 
   }
 };
 
+/**
+ * Whether a full workspace is full because of the seats it bought, not
+ * because of the plan's own user cap. `/member-limits` reports the bought
+ * seats as the limit on a billed plan, so it is the plan's `maxMembers`
+ * (`/billing/limits`) that tells the two apart. Unknown (not loaded, or the
+ * caller may not read billing) counts as the plan's cap, the old wording.
+ */
+export function isSeatBound(
+  memberLimits: MemberLimitsInfo | null,
+  plan: { loaded: boolean; maxMembers: number | null | undefined },
+): boolean {
+  if (!memberLimits?.atLimit || memberLimits.limit === null || !plan.loaded) return false;
+  return plan.maxMembers == null || plan.maxMembers > memberLimits.limit;
+}
+
 interface MemberLimitNoticesProps {
   memberLimits: MemberLimitsInfo | null;
   prepaidSeats: PrepaidSeatsInfo | null;
   isPaidPlan: boolean;
+  /** The workspace is full because every bought seat is in use, while its plan allows more users. */
+  seatBound: boolean;
+  /** The plan's own user cap, when it has one. */
+  planMaxMembers: number | null;
 }
 
-function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan }: Readonly<MemberLimitNoticesProps>) {
+function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan, seatBound, planMaxMembers }: Readonly<MemberLimitNoticesProps>) {
   const { t, plural, format } = useI18n();
   const ti = t.common.inviteMember;
   const memberCount = (n: number) => plural(n, ti.memberCount);
@@ -112,7 +132,20 @@ function MemberLimitNotices({ memberLimits, prepaidSeats, isPaidPlan }: Readonly
   return (
     <>
       {/* Show member limit warning when at limit */}
-      {memberLimits?.atLimit && (
+      {memberLimits?.atLimit && seatBound && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{ti.seatsInUseTitle}</AlertTitle>
+          <AlertDescription>
+            {planMaxMembers !== null && (
+              <>{format(ti.planAllowsUpTo, { plan: memberLimits.planName, limit: memberCount(planMaxMembers) })}{' '}</>
+            )}
+            {format(ti.seatsInUseDescription, { seats: seatCount(memberLimits.limit ?? 0) })}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {memberLimits?.atLimit && !seatBound && (
         <Alert variant="destructive" className="mb-4">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>{ti.memberLimitReached}</AlertTitle>
@@ -255,6 +288,9 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
   const { getClient } = useAppApiClient();
   const { teamMembers } = useAppApi();
   const { data: installedApps } = useInstalledApps();
+  // The plan's own user cap, to tell a full plan from a workspace that only ran out of bought seats.
+  const { data: planLimitsData, isSuccess: planLimitsLoaded } = usePlanLimits(open && isFeatureAvailable('billing'));
+  const planMaxMembers = planLimitsData?.data?.maxMembers ?? null;
   const hrInstalled = (installedApps ?? []).some((app) => app.appCode === 'weldhr');
   const employeeLabel = hrInstalled ? t('sweep.settings.team.inviteAsEmployee') : undefined;
 
@@ -397,7 +433,7 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
 
   const handleBuyMoreSeats = () => {
     onOpenChange(false);
-    router.push('/settings/plans?action=buy-seats');
+    router.push('/settings/billing?action=buy-seats');
   };
 
   const resetAndClose = () => {
@@ -422,6 +458,8 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
     router.push('/settings/plans');
   };
 
+  const seatBound = isSeatBound(memberLimits, { loaded: planLimitsLoaded, maxMembers: planMaxMembers });
+
   // Check if user can invite (has available seats for paid plan)
   const noSeatsAvailable = isPaidPlan && prepaidSeats && !prepaidSeats.canAddMore;
   // Edition flags (4.F3): plans and seats are bought through billing.
@@ -440,8 +478,8 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
             {tCancel}
           </Button>
           {billingAvailable && (
-            <Button onClick={handleUpgrade}>
-              {ti.upgradePlan}
+            <Button onClick={seatBound ? handleBuyMoreSeats : handleUpgrade}>
+              {seatBound ? ti.addSeats : ti.upgradePlan}
             </Button>
           )}
         </DialogFooter>
@@ -530,7 +568,13 @@ export function InviteMemberDialog({ open, onOpenChange }: Readonly<InviteMember
         </DialogTitle>
       </DialogHeader>
 
-      <MemberLimitNotices memberLimits={memberLimits} prepaidSeats={prepaidSeats} isPaidPlan={isPaidPlan} />
+      <MemberLimitNotices
+        memberLimits={memberLimits}
+        prepaidSeats={prepaidSeats}
+        isPaidPlan={isPaidPlan}
+        seatBound={seatBound}
+        planMaxMembers={planMaxMembers}
+      />
 
       {renderInviteBody()}
     </>

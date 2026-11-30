@@ -378,6 +378,24 @@ async fn deliveries(caller: Caller, Path(id): Path<String>, RawQuery(query): Raw
 
 // ── Create and update ───────────────────────────────────────────────────────
 
+/// `WEBHOOK_ALLOW_PRIVATE_NETWORKS=true` (as `weldsuite consume` reads it): a
+/// self-hosted install that delivers to its own network.
+fn private_networks_allowed() -> bool {
+    static ALLOWED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ALLOWED.get_or_init(|| {
+        std::env::var("WEBHOOK_ALLOW_PRIVATE_NETWORKS").is_ok_and(|value| value == "true")
+    })
+}
+
+/// Why an endpoint on a loopback, private or link-local address (or a
+/// `localhost`, `.local` or `.internal` name) is refused when the webhook is
+/// saved; delivery checks the resolved address again.
+fn private_target(url: &str, allow_private: bool) -> Option<&'static str> {
+    weldsuite_subscribers::safe_url::check_url(url, allow_private)
+        .err()
+        .filter(|reason| *reason == weldsuite_subscribers::safe_url::PRIVATE_ADDRESS_REASON)
+}
+
 /// The fields `createWebhookSchema` / `updateWebhookSchema` read.
 #[derive(Default)]
 struct WebhookBody {
@@ -469,6 +487,10 @@ fn webhook_body(issues: &mut Issues, fields: &Map<String, Value>, create: bool) 
         && !url.starts_with("https://")
     {
         issues.custom("url", HTTPS_ONLY);
+    } else if let Some(url) = &url_value
+        && let Some(reason) = private_target(url, private_networks_allowed())
+    {
+        issues.custom("url", reason);
     }
     if let Some(events) = &raw_events
         && !events.iter().all(|e| is_known_event(e))
@@ -716,6 +738,32 @@ mod tests {
             "co_{}.created",
             "a".repeat(25)
         )));
+    }
+
+    #[test]
+    fn private_endpoints_are_refused() {
+        for url in [
+            "https://127.0.0.1:1/e2e",
+            "https://localhost/hook",
+            "https://app.localhost/hook",
+            "https://10.0.0.5/hook",
+            "https://192.168.1.10/hook",
+            "https://172.16.0.1/hook",
+            "https://169.254.169.254/latest/meta-data",
+            "https://100.64.0.1/hook",
+            "https://[::1]/hook",
+            "https://[fd00::1]/hook",
+            "https://[fe80::1]/hook",
+            "https://[::ffff:127.0.0.1]/hook",
+            "https://0.0.0.0/hook",
+            "https://printer.local/hook",
+            "https://db.internal/hook",
+        ] {
+            assert!(private_target(url, false).is_some(), "{url}");
+            assert!(private_target(url, true).is_none(), "{url} allowed");
+        }
+        assert!(private_target("https://example.com/hook", false).is_none());
+        assert!(private_target("https://8.8.8.8/hook", false).is_none());
     }
 
     #[test]

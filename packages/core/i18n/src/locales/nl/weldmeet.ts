@@ -62,6 +62,7 @@ export const weldmeet = {
     },
   },
   inCall: {
+    noiseCancellation: 'Ruisonderdrukking',
     connection: {
       reconnecting: 'Verbinding verbroken. Opnieuw verbinden…',
       reconnected: 'Je bent weer in de vergadering',

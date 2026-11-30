@@ -145,7 +145,8 @@ function previewItem(line: TaxFormLine, kind: TaxDocumentKind, salesTax: boolean
  * is nothing to calculate (no line has a price yet).
  */
 export function buildTaxPreviewRequest(input: TaxPreviewInput): TaxPreviewRequest | null {
-  const priced = input.lines.some((line) => toNumber(line.quantity) > 0 && toNumber(line.unitPrice) > 0);
+  // A negative line (a discount or a correction) is priced too: it carries negative tax.
+  const priced = input.lines.some((line) => toNumber(line.quantity) !== 0 && toNumber(line.unitPrice) !== 0);
   if (!priced || input.lines.length === 0) return null;
 
   const request: TaxPreviewRequest = {

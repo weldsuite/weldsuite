@@ -10,6 +10,7 @@ import { usePreviewInstalledAppsOverride } from '@/contexts/preview-installed-ap
 import type { InstalledApp } from '@/lib/api/apps';
 import { getAppName } from '@/lib/apps/app-registry';
 import { isAppOffered } from '@/lib/edition';
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 
 // Client-side app name mapping (matches server-side APP_CATALOG)
 const APP_NAMES: Record<string, string> = {
@@ -100,9 +101,10 @@ export function useInstalledApps() {
       }
       return apps;
     },
-    // No per-hook staleTime override: inherit the global SWR fetch cache
-    // (staleTime: 0). The persisted cache renders the sidebar instantly on
-    // load, then a background refetch revalidates and updates the apps list.
+    // The persisted cache renders the sidebar instantly on load, then a
+    // background refetch revalidates the apps list. The short window keeps the
+    // many components that read this list from each fetching it on mount.
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
   });
 
   // WeldApps / WeldObjects need weldapps:read and weldobjects:read|manage.

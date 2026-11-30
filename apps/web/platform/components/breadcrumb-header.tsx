@@ -1,5 +1,6 @@
 
-import { useEffect, Fragment } from 'react';
+import { useEffect, useState, Fragment } from 'react';
+import { usePageTitle } from '@/hooks/use-page-title';
 import { Link } from '@/lib/router';
 import { SidebarTrigger } from '@weldsuite/ui/components/sidebar';
 import { Button } from '@weldsuite/ui/components/button';
@@ -74,6 +75,49 @@ interface BreadcrumbHeaderProps {
   calendarOpen?: boolean; // External control for calendar panel visibility
 }
 
+/**
+ * True when the page body (anything outside the header) renders its own h1.
+ * Pages load their content after the header mounts, so this watches the DOM.
+ */
+function useContentHasH1(trigger: string): boolean {
+  const [hasH1, setHasH1] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const found = Array.from(document.querySelectorAll('h1')).some(
+        (h1) => !h1.closest('header[data-slot="breadcrumb-header"]'),
+      );
+      setHasH1(found);
+    };
+    check();
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(check);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [trigger]);
+  return hasH1;
+}
+
+/**
+ * A crumb without a link. The last one is the page's main title, so it is the
+ * document's h1, unless the page content already renders its own (one h1 per page).
+ */
+function CurrentCrumb({ label, asHeading }: Readonly<{ label: string; asHeading: boolean }>) {
+  if (!asHeading) {
+    return <BreadcrumbPage className="truncate max-w-[500px]">{label}</BreadcrumbPage>;
+  }
+  return (
+    <h1 className="min-w-0 text-sm font-normal leading-none">
+      <BreadcrumbPage className="block truncate max-w-[500px]">{label}</BreadcrumbPage>
+    </h1>
+  );
+}
+
 export function BreadcrumbHeader({
   segments,
   hideSearch = false,
@@ -84,6 +128,10 @@ export function BreadcrumbHeader({
   calendarOpen,
 }: Readonly<BreadcrumbHeaderProps>) {
   const { t } = useI18n();
+  // Browser tab title from the trail (a page that sets its own title wins).
+  usePageTitle(segments.map((segment) => segment.label));
+  const lastLabel = segments.at(-1)?.label ?? '';
+  const pageHasOwnH1 = useContentHasH1(lastLabel);
   // Edition flags (4.F3): the agent button needs its module.
   const agentOffered = isModuleOffered('agent');
   // WeldAgent open state — read from sessionStorage-backed hook so every BreadcrumbHeader instance
@@ -177,7 +225,7 @@ export function BreadcrumbHeader({
   }, [calendarOpen, setShowCalendar]);
 
   return (
-    <header className="@container hidden md:flex h-[60px] shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 bg-[var(--shell-panel)] border-b border-border relative">
+    <header data-slot="breadcrumb-header" className="@container hidden md:flex h-[60px] shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 bg-[var(--shell-panel)] border-b border-border relative">
         <div className="flex items-center gap-2 px-4 w-full relative z-10">
           <SidebarTrigger className="-ml-1 hidden md:flex" />
           <div className="ml-px mr-[8px] h-[19px] w-px bg-gray-200/70 dark:bg-secondary/70 hidden md:block shrink-0" />
@@ -199,9 +247,7 @@ export function BreadcrumbHeader({
                       {!isFirst && <BreadcrumbSeparator className="shrink-0" />}
                       <BreadcrumbItem className={cn("min-w-0", isLast ? "max-w-[320px] shrink-0" : "shrink")}>
                         {isLast || !segment.href ? (
-                          <BreadcrumbPage className="truncate max-w-[500px]">
-                            {segment.label}
-                          </BreadcrumbPage>
+                          <CurrentCrumb label={segment.label} asHeading={isLast && !pageHasOwnH1} />
                         ) : (
                           <BreadcrumbLink asChild className="truncate max-w-[500px]">
                             <Link href={segment.href}>{segment.label}</Link>

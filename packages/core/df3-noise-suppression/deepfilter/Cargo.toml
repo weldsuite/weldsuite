@@ -1,0 +1,45 @@
+# DeepFilterNet3 compiled to WebAssembly for the browser noise suppressor.
+#
+# Not part of the backend workspace (`rust/`): it only builds for
+# wasm32-unknown-unknown, and its output, `src/deepfilter/deepfilter.wasm`, is
+# committed. Rebuild with `pnpm --filter @weldsuite/df3-noise-suppression
+# build:deepfilter` after changing this crate or the upstream revision.
+[package]
+name = "weldsuite-deepfilter-wasm"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+# Upstream libDF: STFT, ERB features, the three ONNX networks on tract, deep
+# filtering and the inverse STFT. `default-model` embeds DeepFilterNet3's
+# ONNX tarball, so the .wasm is the only file the browser fetches.
+deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", rev = "7b14b895fe7fc42cab72b4a4c1e49c982bd6404b", default-features = false, features = ["tract", "default-model"] }
+ndarray = "0.15"
+# The tract release upstream's Cargo.lock builds with: later 0.21 releases
+# renamed APIs libDF uses. Never used directly, only pinned.
+tract-core = "=0.21.4"
+tract-hir = "=0.21.4"
+tract-onnx = "=0.21.4"
+tract-pulse = "=0.21.4"
+# wasm32-unknown-unknown has no source of randomness; getrandom gets the
+# custom backend in `src/lib.rs`. Only tract's random ops (which the model
+# never runs) ask for it. `ahash` stays on 0.8.11 in Cargo.lock: later 0.8
+# releases pull getrandom 0.4 with its `wasm_js` backend on every wasm32
+# build, which needs wasm-bindgen glue.
+getrandom = { version = "0.2", features = ["custom"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Its own workspace, so cargo never looks for a parent one.
+[workspace]

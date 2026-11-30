@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -97,6 +98,7 @@ export function AccountingLayoutClient({ children }: Readonly<{ children: React.
     isFetching,
   } = useQuery<EntityRow[]>({
     queryKey: accountingEntitiesQueryKey(workspaceId),
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const res = await weldbooksApi.get<{ data: EntityRow[] } | EntityRow[]>('/accounting-entities');
       return Array.isArray(res) ? res : res.data ?? [];

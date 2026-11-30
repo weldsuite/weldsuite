@@ -126,6 +126,23 @@ describe('useTaxPreview', () => {
     expect(hook.current.isCalculating).toBe(false);
   });
 
+  it('settles when the request goes from priced to nothing to calculate (no render loop)', async () => {
+    calculate.mockResolvedValue({ data: result('108.25') });
+    const { result: hook, rerender } = renderHook(({ req }) => useTaxPreview(req, { debounceMs: 30 }), {
+      wrapper,
+      initialProps: { req: request('100') as TaxPreviewRequest | null },
+    });
+    await waitFor(() => expect(hook.current.result?.total).toBe('108.25'));
+
+    // The cache still holds the answer of the previous request when the next one is null.
+    rerender({ req: null });
+    expect(hook.current.result).toBeNull();
+    expect(hook.current.isCalculating).toBe(false);
+
+    rerender({ req: request('100') });
+    await waitFor(() => expect(hook.current.result?.total).toBe('108.25'));
+  });
+
   it('does not ask while disabled (the jurisdiction is not known yet)', async () => {
     const { result: hook } = renderHook(() => useTaxPreview(request('100'), { debounceMs: 10, enabled: false }), { wrapper });
     await new Promise((resolve) => setTimeout(resolve, 40));

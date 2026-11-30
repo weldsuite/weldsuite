@@ -9,6 +9,7 @@ import { PanelEntityList } from '@/components/panel-entity-list';
 import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel';
 import { useDeleteCommerceDiscount, type CommerceDiscount } from '@/hooks/queries/use-commerce-orders-queries';
 import { getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { DISCOUNT_EFFECTIVE_STATUSES, discountStatusLabel } from '../../lib/discounts';
 import { useConfirmDelete } from '../../lib/use-confirm-delete';
 import { errorMessage } from '../../lib/text';
@@ -59,7 +60,10 @@ export function DiscountsList({
   });
   const [editing, setEditing] = useState<CommerceDiscount | undefined>();
 
-  const columns = useMemo(() => buildDiscountColumns(), []);
+  const workspaceFormat = useWorkspaceFormat();
+  // The format is a dependency so the cells re-format when it changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => buildDiscountColumns(), [workspaceFormat]);
 
   const confirmDelete = useConfirmDelete<CommerceDiscount>({
     title: td.confirmDelete,

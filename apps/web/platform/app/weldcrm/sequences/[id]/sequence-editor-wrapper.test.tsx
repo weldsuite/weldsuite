@@ -48,6 +48,7 @@ describe('SequenceEditorWrapper', () => {
       expect(props.extraVariableGroups).toBe(first!.extraVariableGroups);
       expect(props.excludeVariableGroups).toBe(first!.excludeVariableGroups);
       expect(props.replaceExecutionsTab).toBe(first!.replaceExecutionsTab);
+      expect(props.defaultStepConfig).toBe(first!.defaultStepConfig);
     }
   });
 
@@ -55,6 +56,13 @@ describe('SequenceEditorWrapper', () => {
     seenProps.length = 0;
     render(<SequenceEditorWrapper {...baseProps} isDraft />);
     expect(seenProps.at(-1)!.savedMessage).toBe('crm.sequenceEditorPage.savedSuccess');
+  });
+
+  it('addresses new email steps to the person and examples the condition field with their email', () => {
+    seenProps.length = 0;
+    render(<SequenceEditorWrapper {...baseProps} isDraft />);
+    expect(seenProps.at(-1)!.defaultStepConfig).toEqual({ send_email: { to: '{{contact.email}}' } });
+    expect(seenProps.at(-1)!.conditionFieldPlaceholder).toBe('{{contact.email}}');
   });
 
   it('only offers the People tab once the sequence is no longer a draft', () => {

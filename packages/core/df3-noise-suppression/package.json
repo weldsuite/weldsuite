@@ -5,11 +5,15 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "build:deepfilter": "node scripts/build-deepfilter.mjs"
   },
   "exports": {
     ".": "./src/index.ts",
     "./rnnoise-worker": "./src/rnnoise-worker.ts",
+    "./deepfilter-worker": "./src/deepfilter-worker.ts",
+    "./deepfilter.wasm": "./wasm/deepfilter.wasm",
     "./worklet": "./src/df3-worklet-processor.js"
   },
   "bin": {
@@ -18,16 +22,19 @@
   },
   "files": [
     "src",
-    "scripts"
+    "scripts",
+    "wasm"
   ],
   "dependencies": {
     "@jitsi/rnnoise-wasm": "^0.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "@weldsuite/typescript-config": "workspace:*",
     "esbuild": "^0.28.1",
     "tsx": "^4.19.0",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitest": "^4.1.12"
   }
 }

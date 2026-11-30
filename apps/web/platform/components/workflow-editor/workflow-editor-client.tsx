@@ -280,6 +280,14 @@ interface WorkflowEditorClientProps {
     }>;
   }>;
   excludeVariableGroups?: string[];
+  /**
+   * Config a newly added step of an action type starts with, on top of the
+   * action's own defaults (e.g. sequences address a new email step to
+   * `{{contact.email}}`). Keyed by action type.
+   */
+  defaultStepConfig?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /** Placeholder of the Condition step's "Field to Check" input, for hosts whose variables differ from a workflow's trigger. */
+  conditionFieldPlaceholder?: string;
   publishLabel?: string;
   /** Toast shown after a plain save; hosts that do not call their thing a "workflow" (CRM sequences) name it here. */
   savedMessage?: string;
@@ -2353,6 +2361,7 @@ interface EditStepPanelProps {
   workflowVariables: Array<{ name: string; type?: string }>;
   extraVariableGroups: WorkflowEditorClientProps['extraVariableGroups'];
   excludeVariableGroups: string[] | undefined;
+  conditionFieldPlaceholder: string | undefined;
   onStepChange: (step: WorkflowStepBag) => void;
   onUpdateStep: (stepId: string, data: Record<string, unknown>) => void;
   onDelete: () => void;
@@ -2372,6 +2381,7 @@ function EditStepPanel({
   workflowVariables,
   extraVariableGroups,
   excludeVariableGroups,
+  conditionFieldPlaceholder,
   onStepChange,
   onUpdateStep,
   onDelete,
@@ -2440,6 +2450,7 @@ function EditStepPanel({
               triggerType={triggerType}
               extraVariableGroups={extraVariableGroups}
               excludeGroups={excludeVariableGroups}
+              conditionFieldPlaceholder={conditionFieldPlaceholder}
             />
           </div>
         </div>
@@ -3151,6 +3162,8 @@ export function WorkflowEditorClient({
   triggerLocked,
   extraVariableGroups,
   excludeVariableGroups,
+  defaultStepConfig,
+  conditionFieldPlaceholder,
   publishLabel,
   savedMessage,
   onPublish,
@@ -3845,7 +3858,7 @@ export function WorkflowEditorClient({
       id: `step-${Date.now()}`,
       type: actionType,
       name: actions[actionType]?.name || actionType,
-      config: withActionDefaults(actionType),
+      config: withActionDefaults(actionType, defaultStepConfig?.[actionType]),
       order: workflow.steps.length,
       position: undefined, // Let flow editor auto-position
     };
@@ -3885,7 +3898,7 @@ export function WorkflowEditorClient({
     setWorkflow({ ...workflow, steps: updatedSteps });
     setEditingStep(newStep);
     setAddStepSourceNodeId(null); // Clear after use
-  }, [workflow, addStepSourceNodeId, t]);
+  }, [workflow, addStepSourceNodeId, t, defaultStepConfig]);
 
   const handleUpdateStep = (stepId: string, data: Record<string, unknown>) => {
     setWorkflow({
@@ -4290,6 +4303,7 @@ export function WorkflowEditorClient({
           workflowVariables={workflowVariables}
           extraVariableGroups={extraVariableGroups}
           excludeVariableGroups={excludeVariableGroups}
+          conditionFieldPlaceholder={conditionFieldPlaceholder}
           onStepChange={setEditingStep}
           onUpdateStep={handleUpdateStep}
           onDelete={handleDeleteEditingStep}

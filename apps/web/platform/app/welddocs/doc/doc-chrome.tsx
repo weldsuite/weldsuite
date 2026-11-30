@@ -26,6 +26,15 @@ export function DocHeader({
   const preview = usePreviewMode();
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
+  // The browser tab is named after the document while it is open.
+  const heading = name.trim() || t.welddocs.home.untitled;
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${heading} · WeldDocs · WeldSuite`;
+    return () => {
+      document.title = previous;
+    };
+  }, [heading]);
 
   const commit = (next: string) => {
     const trimmed = next.trim() || t.welddocs.home.untitled;
@@ -42,6 +51,8 @@ export function DocHeader({
             <ChevronLeft className="!size-[18px]" />
           </Link>
         </Button>
+        {/* The visible name is an input, so the page's h1 is for assistive technology. */}
+        <h1 className="sr-only">{heading}</h1>
         <input
           value={draft}
           readOnly={!canRename}

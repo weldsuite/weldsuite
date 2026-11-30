@@ -9,6 +9,14 @@ export type RecordingState = 'IDLE' | 'STARTING' | 'RECORDING' | 'PAUSED' | 'STO
 /** The RealtimeKit meeting handle. Owned by the host app, passed down as a prop. */
 export type MeetingClient = RealtimeKitClient;
 
+/** Noise cancellation on the local microphone, switched from the microphone menu. */
+export interface NoiseCancellationControl {
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
+  /** The item's text ("Noise cancellation"); the library holds no translations. */
+  label: string;
+}
+
 /**
  * The participant surface this package renders against.
  *
@@ -201,6 +209,9 @@ export interface MeetingRoomViewProps {
   effectsOpen?: boolean;
   /** Slot — host app renders its BackgroundEffectsPanel here (always portaled). */
   backgroundEffectsSlot?: ReactNode;
+
+  /** The microphone menu's noise cancellation switch (omit to hide). */
+  noiseCancellation?: NoiseCancellationControl;
 
   // ── Chat (omit to hide chat button) ───────────────────────────────────────
   /**

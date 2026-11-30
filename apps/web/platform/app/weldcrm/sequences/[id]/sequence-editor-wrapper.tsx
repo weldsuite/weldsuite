@@ -5,7 +5,7 @@ import { useMemo, type ComponentProps } from 'react';
 import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
 import { useTranslations } from '@weldsuite/i18n/client';
 
-type EditorProps = Omit<ComponentProps<typeof WorkflowEditorClient>, 'editorHref' | 'replaceExecutionsTab' | 'triggerLocked' | 'extraVariableGroups' | 'excludeVariableGroups' | 'publishLabel' | 'onPublish' | 'hidePublish' | 'hideNavTabs'> & {
+type EditorProps = Omit<ComponentProps<typeof WorkflowEditorClient>, 'editorHref' | 'replaceExecutionsTab' | 'triggerLocked' | 'extraVariableGroups' | 'excludeVariableGroups' | 'publishLabel' | 'onPublish' | 'hidePublish' | 'hideNavTabs' | 'defaultStepConfig' | 'conditionFieldPlaceholder'> & {
   sequenceId: string;
   isDraft?: boolean;
   actionsPortalRef?: React.RefObject<HTMLDivElement | null>;
@@ -13,6 +13,12 @@ type EditorProps = Omit<ComponentProps<typeof WorkflowEditorClient>, 'editorHref
 };
 
 const EXCLUDED_VARIABLE_GROUPS = ['trigger', 'env'];
+
+// A sequence emails the person it runs for, so a new email step is addressed to them.
+// Module-level: the canvas treats a changed identity as a changed prop.
+const DEFAULT_STEP_CONFIG = { send_email: { to: '{{contact.email}}' } } as const;
+// Trigger variables are hidden in sequences, so the condition's example field is the person's.
+const CONDITION_FIELD_PLACEHOLDER = '{{contact.email}}';
 
 export function SequenceEditorWrapper({ sequenceId, isDraft = false, actionsPortalRef, onDirtyChange, ...props }: EditorProps) {
   const t = useTranslations();
@@ -61,6 +67,8 @@ export function SequenceEditorWrapper({ sequenceId, isDraft = false, actionsPort
       triggerLocked
       extraVariableGroups={extraVariableGroups}
       excludeVariableGroups={EXCLUDED_VARIABLE_GROUPS}
+      defaultStepConfig={DEFAULT_STEP_CONFIG}
+      conditionFieldPlaceholder={CONDITION_FIELD_PLACEHOLDER}
       savedMessage={t('crm.sequenceEditorPage.savedSuccess')}
       actionsPortalRef={actionsPortalRef}
       onDirtyChange={onDirtyChange}

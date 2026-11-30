@@ -116,10 +116,14 @@ vi.mock('@weldsuite/weldmeet-ui/providers/livekit', () => ({
 }));
 
 vi.mock('@weldsuite/df3-noise-suppression', () => ({
-  createRnnoiseSuppressor: () => ({ dispose: async () => undefined, warm: () => undefined }),
+  createNoiseSuppressor: () => ({ dispose: async () => undefined, warm: () => undefined, setBypass: () => undefined }),
   installGetUserMediaPatch: () => () => undefined,
+  deepFilterSupported: () => false,
+  loadDeepFilterModule: async () => ({}),
 }));
 vi.mock('@weldsuite/df3-noise-suppression/rnnoise-worker?worker&url', () => ({ default: 'rnnoise-worker.js' }));
+vi.mock('@weldsuite/df3-noise-suppression/deepfilter-worker?worker&url', () => ({ default: 'deepfilter-worker.js' }));
+vi.mock('@weldsuite/df3-noise-suppression/deepfilter.wasm?url', () => ({ default: 'deepfilter.wasm' }));
 
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => api }),
@@ -1381,7 +1385,7 @@ describe('WeldChatCallProvider · on LiveKit (the Kubernetes editions)', () => {
         url: 'wss://lk.test',
         token: 'lk_token_1',
         defaults: { audio: true, video: true },
-        // RNNoise runs on the microphone (getUserMedia patch), so the browser's own is off.
+        // The suppressor runs on the microphone (getUserMedia patch), so the browser's own is off.
         noiseSuppression: false,
       }),
     );

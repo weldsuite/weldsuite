@@ -9,16 +9,19 @@
  * runtime via the cross-worker binding configured in app-api/wrangler.toml.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type {
   SequenceSummary,
   SequenceDetail,
   SequenceEnrollment,
   SequenceEnrollmentFilters,
-  PaginatedResponse,
+  EnrollSequenceResult,
+  CursorPaginatedResponse,
   SingleResponse,
 } from '@/lib/api/domains/weldcrm';
+import { fetchAllPages } from '@/lib/api/cursor-paging';
+import { useIdleAwareRefetchInterval } from '@/hooks/use-user-idle';
 import { asText } from '@weldsuite/text';
 import { workflowEditorKeys } from '@/hooks/use-workflow-editor-data';
 
@@ -45,20 +48,53 @@ export const sequenceKeys = {
   lists: () => [...sequenceKeys.all, 'list'] as const,
   list: (filters?: Record<string, unknown>) => [...sequenceKeys.lists(), filters] as const,
   detail: (id: string) => [...sequenceKeys.all, 'detail', id] as const,
+  /** Prefix of every enrollments query of a sequence (any page, search or status): invalidate this. */
+  enrollmentsAll: (sequenceId: string) => [...sequenceKeys.all, sequenceId, 'enrollments'] as const,
   enrollments: (sequenceId: string, filters?: Record<string, unknown>) =>
-    [...sequenceKeys.all, sequenceId, 'enrollments', filters] as const,
+    [...sequenceKeys.enrollmentsAll(sequenceId), filters ?? {}] as const,
   customerSequences: (customerId: string) =>
     [...sequenceKeys.all, 'customer', customerId] as const,
 };
 
-export function useSequences(filters?: { page?: number; pageSize?: number; search?: string }) {
+/** What a change to one sequence's people or run state makes stale: its People tab, its detail and every list. */
+export function invalidateSequence(qc: QueryClient, sequenceId: string) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: sequenceKeys.enrollmentsAll(sequenceId) }),
+    qc.invalidateQueries({ queryKey: sequenceKeys.detail(sequenceId) }),
+    qc.invalidateQueries({ queryKey: sequenceKeys.lists() }),
+  ]);
+}
+
+/** One page of sequences (`limit` default 50, max 100). */
+export function useSequences(filters?: { limit?: number; cursor?: string; search?: string }) {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: sequenceKeys.list(filters),
     queryFn: async () => {
       const client = await getClient();
       const query = buildQueryString((filters ?? {}) as Record<string, unknown>);
-      return client.get<PaginatedResponse<SequenceSummary>>(`/sequences${query}`);
+      return client.get<CursorPaginatedResponse<SequenceSummary>>(`/sequences${query}`);
+    },
+  });
+}
+
+const ALL_SEQUENCES_PAGE_SIZE = 100;
+
+/**
+ * Every sequence of the workspace, loaded page by page (the API caps a page at
+ * 100), for the list screen that searches and filters on the client.
+ */
+export function useAllSequences() {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: [...sequenceKeys.lists(), 'all'] as const,
+    queryFn: async (): Promise<CursorPaginatedResponse<SequenceSummary>> => {
+      const client = await getClient();
+      const { data, totalCount } = await fetchAllPages<SequenceSummary>((cursor) => {
+        const query = buildQueryString({ limit: ALL_SEQUENCES_PAGE_SIZE, cursor });
+        return client.get<CursorPaginatedResponse<SequenceSummary>>(`/sequences${query}`);
+      });
+      return { data, pagination: { totalCount, hasMore: false, cursor: null } };
     },
   });
 }
@@ -75,18 +111,36 @@ export function useSequence(id: string, enabled = true) {
   });
 }
 
-export function useSequenceEnrollments(sequenceId: string, filters?: SequenceEnrollmentFilters) {
+/** How often the People tab refreshes while the sequence is running, to show the run's progress. */
+const ENROLLMENTS_POLL_MS = 15_000;
+
+/**
+ * One page of a sequence's people. `poll` refetches on an interval (paused while
+ * the user is idle) so a running sequence's progress shows up without a reload.
+ */
+export function useSequenceEnrollments(
+  sequenceId: string,
+  filters?: SequenceEnrollmentFilters,
+  options: { poll?: boolean } = {},
+) {
   const { getClient } = useAppApiClient();
+  const queryKey = sequenceKeys.enrollments(sequenceId, filters as Record<string, unknown> | undefined);
+  const refetchInterval = useIdleAwareRefetchInterval(queryKey, ENROLLMENTS_POLL_MS, {
+    active: !!options.poll && !!sequenceId,
+  });
   return useQuery({
-    queryKey: sequenceKeys.enrollments(sequenceId, filters as Record<string, unknown> | undefined),
+    queryKey,
     queryFn: async () => {
       const client = await getClient();
       const query = buildQueryString((filters ?? {}) as Record<string, unknown>);
-      return client.get<PaginatedResponse<SequenceEnrollment>>(
+      return client.get<CursorPaginatedResponse<SequenceEnrollment>>(
         `/sequences/${sequenceId}/enrollments${query}`,
       );
     },
     enabled: !!sequenceId,
+    refetchInterval,
+    // Keep the rows on screen while the next page or filter loads.
+    placeholderData: (previous) => previous,
   });
 }
 export function useEnrollCustomers() {
@@ -101,16 +155,12 @@ export function useEnrollCustomers() {
       personIds: string[];
     }) => {
       const client = await getClient();
-      return client.post<SingleResponse<{ enrolled: number; enrollmentIds: string[] }>>(
+      return client.post<SingleResponse<EnrollSequenceResult>>(
         `/sequences/${sequenceId}/enroll`,
         { personIds },
       );
     },
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.detail(variables.sequenceId) });
-      qc.invalidateQueries({ queryKey: sequenceKeys.enrollments(variables.sequenceId) });
-      qc.invalidateQueries({ queryKey: sequenceKeys.lists() });
-    },
+    onSuccess: (_data, variables) => invalidateSequence(qc, variables.sequenceId),
   });
 }
 
@@ -125,9 +175,7 @@ export function usePauseEnrollment() {
         {},
       );
     },
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.enrollments(variables.sequenceId) });
-    },
+    onSuccess: (_data, variables) => invalidateSequence(qc, variables.sequenceId),
   });
 }
 
@@ -142,9 +190,7 @@ export function useResumeEnrollment() {
         {},
       );
     },
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.enrollments(variables.sequenceId) });
-    },
+    onSuccess: (_data, variables) => invalidateSequence(qc, variables.sequenceId),
   });
 }
 
@@ -157,10 +203,7 @@ export function useUnenrollCustomer() {
       await client.delete<void>(`/sequences/enrollments/${enrollmentId}`);
       return { sequenceId, enrollmentId };
     },
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.enrollments(variables.sequenceId) });
-      qc.invalidateQueries({ queryKey: sequenceKeys.detail(variables.sequenceId) });
-    },
+    onSuccess: (_data, variables) => invalidateSequence(qc, variables.sequenceId),
   });
 }
 
@@ -179,8 +222,8 @@ export function useLaunchSequence() {
         {},
       );
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.all });
+    onSuccess: (_data, sequenceId) => {
+      void invalidateSequence(qc, sequenceId);
       qc.invalidateQueries({ queryKey: workflowEditorKeys.all });
     },
   });
@@ -201,9 +244,7 @@ export function useStartSequence() {
         {},
       );
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.all });
-    },
+    onSuccess: (_data, sequenceId) => invalidateSequence(qc, sequenceId),
   });
 }
 
@@ -224,17 +265,17 @@ export function useResumeSequence() {
         {},
       );
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.all });
+    onSuccess: (_data, sequenceId) => {
+      void invalidateSequence(qc, sequenceId);
       qc.invalidateQueries({ queryKey: workflowEditorKeys.all });
     },
   });
 }
 
 /**
- * Pause a running sequence — flips the workflow to paused and every active
- * enrollment to paused. In-flight runs park before their next step (also after
- * a delay) and continue when the sequence is resumed.
+ * Pause a running sequence: flips the workflow to paused (409 unless it is
+ * active). People keep their status; the run engine holds them until the
+ * sequence is resumed. Only a person paused on their own stays paused then.
  */
 export function usePauseSequence() {
   const { getClient } = useAppApiClient();
@@ -247,8 +288,8 @@ export function usePauseSequence() {
         {},
       );
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: sequenceKeys.all });
+    onSuccess: (_data, sequenceId) => {
+      void invalidateSequence(qc, sequenceId);
       qc.invalidateQueries({ queryKey: workflowEditorKeys.all });
     },
   });

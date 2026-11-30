@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/lib/auth';
 import { toast } from 'sonner';
@@ -21,7 +21,12 @@ import { MessagesTimeline } from './messages-timeline';
 import { Composer } from './composer';
 import { buildSavedReplyVariables } from '../lib/saved-reply-variables';
 import { CustomerPanel } from './customer-panel';
+import { usePeopleByEmails, usePerson } from '@/components/objects/person/use-person-data';
 import { useTakeDraftTranslation } from './translation/translation-state';
+
+/** The thread keeps at least this much width; the details panel (400px) only shows by itself when both fit. */
+const MIN_THREAD_WIDTH = 480;
+const DETAILS_PANEL_WIDTH = 400;
 
 interface ConversationPaneProps {
   conversationId: string;
@@ -40,13 +45,35 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   const room = useDeskConversationRoom(conversationId);
   const reply = useReplyToDeskConversation();
   const takeTranslation = useTakeDraftTranslation(conversationId);
-  // The panel's close button hides it for this conversation; the next one opens with it again.
-  const [panelClosedFor, setPanelClosedFor] = useState<string | null>(null);
+  // The pane's own width, not the window's, decides whether the details panel shows by itself: between the
+  // sidebar and the list the pane can be narrow, and the thread must keep its width. The toggle in the header
+  // (or the panel's close button) overrides that for this conversation; the next one starts automatic again.
+  const paneRef = useRef<HTMLDivElement>(null);
+  const [paneWidth, setPaneWidth] = useState<number | null>(null);
+  const [panelChoice, setPanelChoice] = useState<{ id: string; open: boolean } | null>(null);
   // WeldAgent takes the panel's place while it is open (one side panel at a time), and the panel comes back after.
   const [weldAgentOpen] = useWeldAgentDrawerOpen();
-  const showCustomerPanel = panelClosedFor !== conversationId && !weldAgentOpen;
+  const panelFits = paneWidth === null || paneWidth >= MIN_THREAD_WIDTH + DETAILS_PANEL_WIDTH;
+  const panelWanted = panelChoice?.id === conversationId ? panelChoice.open : panelFits;
+  const showCustomerPanel = panelWanted && !weldAgentOpen;
 
   const conversation = data?.data;
+  // The linked CRM person's name for {{customer.name}}: the same queries the details panel runs (TanStack dedupes them).
+  const contactId = conversation?.contactId ?? null;
+  const visitorEmail = contactId ? null : conversation?.email?.trim() || null;
+  const linkedPerson = usePerson(contactId ?? '', Boolean(contactId)).data?.data;
+  const emailPerson = usePeopleByEmails(visitorEmail ? [visitorEmail] : [], Boolean(visitorEmail)).data?.data?.[0];
+  const person = linkedPerson ?? emailPerson;
+  const personFirstName = person?.firstName;
+  const personLastName = person?.lastName;
+  const paneMounted = Boolean(conversation);
+  useEffect(() => {
+    const el = paneRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => setPaneWidth(entries[0]?.contentRect.width ?? null));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [paneMounted]);
   useReportPageSidePanel(showCustomerPanel && Boolean(conversation));
   const messages = conversation?.messages ?? [];
   const events = new Set(messages.map((m) => m.metadata?.event).filter(Boolean));
@@ -105,6 +132,8 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   const savedReplyVariables = useMemo(
     () =>
       buildSavedReplyVariables({
+        customerFirstName: personFirstName,
+        customerLastName: personLastName,
         customerName: conversation?.name,
         customerEmail: conversation?.email,
         agentName: user?.fullName,
@@ -112,7 +141,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
         conversationId: conversation?.id,
         conversationNumber: conversation?.conversationNumber,
       }),
-    [conversation?.name, conversation?.email, conversation?.id, conversation?.conversationNumber, user?.fullName, user?.firstName],
+    [personFirstName, personLastName, conversation?.name, conversation?.email, conversation?.id, conversation?.conversationNumber, user?.fullName, user?.firstName],
   );
 
   if (isLoading) {
@@ -132,13 +161,15 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
   }
 
   return (
-    <div className="h-full flex bg-white dark:bg-background overflow-hidden">
+    <div ref={paneRef} className="h-full flex bg-white dark:bg-background overflow-hidden">
       <div className="flex-1 min-w-0 flex flex-col">
         <ConversationHeader
           conversation={conversation}
           messages={messages}
           liveCall={Boolean(liveCall)}
           visitorOnline={room.visitorOnline}
+          detailsOpen={showCustomerPanel}
+          onToggleDetails={() => setPanelChoice({ id: conversationId, open: !showCustomerPanel })}
         />
         <MessagesTimeline
           conversation={conversation}
@@ -159,7 +190,7 @@ export function ConversationPane({ conversationId }: Readonly<ConversationPanePr
         <CustomerPanel
           conversation={conversation}
           members={membersData ?? []}
-          onClose={() => setPanelClosedFor(conversationId)}
+          onClose={() => setPanelChoice({ id: conversationId, open: false })}
         />
       )}
     </div>

@@ -90,7 +90,7 @@ export function ServerPipelineKanban({ pipelineId }: ServerPipelineKanbanProps =
         name: contactData?.fullName || contactData?.displayName || '',
         email: contactData?.email || ''
       } : undefined,
-      probability: opp.probability || 0,
+      probability: opp.probability ?? undefined,
       expectedCloseDate: opp.closeDate ?? undefined,
       lastActivity: undefined,
       tags: opp.tags || [],

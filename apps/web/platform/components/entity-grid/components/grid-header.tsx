@@ -194,6 +194,7 @@ export function GridHeader() {
                       setSelectedRows(new Set());
                     }
                   }}
+                  aria-label={t('sweep.entities.selectAllRows')}
                   className="relative z-[1] flex-shrink-0 rounded-[5px]"
                 />
               )}
