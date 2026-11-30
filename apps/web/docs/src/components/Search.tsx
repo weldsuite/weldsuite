@@ -245,7 +245,7 @@ function SearchResults({
 }
 
 const SearchInput = forwardRef<
-  React.ElementRef<'input'>,
+  HTMLInputElement,
   {
     autocomplete: Autocomplete
     autocompleteState: AutocompleteState<Result> | EmptyObject
@@ -317,9 +317,9 @@ function SearchDialog({
   setOpen: (open: boolean) => void
   className?: string
 }>) {
-  const formRef = useRef<React.ElementRef<'form'>>(null)
-  const panelRef = useRef<React.ElementRef<'div'>>(null)
-  const inputRef = useRef<React.ElementRef<typeof SearchInput>>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const close = useCallback(
     (autocomplete: Autocomplete) => {
@@ -402,7 +402,7 @@ function SearchDialog({
 }
 
 function useSearchProps() {
-  const buttonRef = useRef<React.ElementRef<'button'>>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
 
   return {

@@ -100,7 +100,7 @@ export function searchSections(source: string): Array<SearchSection> {
 export function listPages(dir: string): Array<{ file: string; url: string }> {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
     .filter((name) => name.endsWith('.md'))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((name) => ({ file: join(dir, name), url: pagePath(name) }))
 }
 

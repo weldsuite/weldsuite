@@ -50,12 +50,12 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   // The server has no stored choice: what it renders doesn't depend on it
   // (ThemeSelector waits for the browser), and <html> is set by themeScript.
-  const [theme, setThemeState] = useState<Theme>(() =>
+  const [theme, setTheme] = useState<Theme>(() =>
     typeof window === 'undefined' ? 'system' : storedTheme(),
   )
 
-  const setTheme = useCallback((next: Theme) => {
-    setThemeState(next)
+  const chooseTheme = useCallback((next: Theme) => {
+    setTheme(next)
     try {
       // System is the default: nothing stored, so a later default applies too.
       if (next === 'system') window.localStorage.removeItem(STORAGE_KEY)
@@ -80,14 +80,14 @@ export function ThemeProvider({ children }: Readonly<{ children: React.ReactNode
     function onStorage(event: StorageEvent) {
       if (event.key !== STORAGE_KEY) return
       const next = isTheme(event.newValue) ? event.newValue : 'system'
-      setThemeState(next)
+      setTheme(next)
       applyTheme(next)
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme])
+  const value = useMemo(() => ({ theme, setTheme: chooseTheme }), [theme, chooseTheme])
   return <ThemeContext value={value}>{children}</ThemeContext>
 }
 
