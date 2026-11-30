@@ -38,7 +38,10 @@ const DropAreaContext = createContext<{ isDragActive: boolean }>({ isDragActive:
  * on every page load, so an image dragged in from another tab, even one of the
  * same app, still counts as a file from outside.
  */
-const IN_PAGE_DRAG_TYPE = `application/x-drop-area-in-page-${Math.random().toString(36).slice(2)}`;
+const IN_PAGE_DRAG_TYPE = `application/x-drop-area-in-page-${Array.from(
+  crypto.getRandomValues(new Uint32Array(2)),
+  (part) => part.toString(36),
+).join('')}`;
 
 function startedInPage(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes(IN_PAGE_DRAG_TYPE);
