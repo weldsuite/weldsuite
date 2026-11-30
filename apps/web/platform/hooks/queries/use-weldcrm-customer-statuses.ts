@@ -5,6 +5,8 @@ import type {
   CreateCustomerStatusInput,
   UpdateCustomerStatusInput,
 } from '@weldsuite/app-api-client/schemas/customer-statuses';
+import { useTranslations } from '@weldsuite/i18n/client';
+import { customerStatusLabel } from '@/lib/crm/crm-labels';
 import { CUSTOMER_STATUS_OPTIONS } from '@/app/settings/weldcrm/customer-statuses/constants';
 
 interface DataResponse<T> {
@@ -80,10 +82,12 @@ export interface CustomerStatusOption {
  * colors) is the closest existing fit for "Active" vs "active" display.
  */
 export function useCustomerStatusOptions(): { options: CustomerStatusOption[]; isLoading: boolean } {
+  const t = useTranslations();
   const { data, isLoading } = useCustomerStatusesQuery();
   const custom = [...(data?.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
   const options: CustomerStatusOption[] = [
-    ...CUSTOMER_STATUS_OPTIONS,
+    // Built-in statuses are named by their slug in the user's language; a custom one keeps its own name.
+    ...CUSTOMER_STATUS_OPTIONS.map((o) => ({ ...o, label: customerStatusLabel(o.value, o.label, t) })),
     ...custom.map((s) => ({ value: s.slug, label: s.name, color: s.color })),
   ];
   return { options, isLoading };

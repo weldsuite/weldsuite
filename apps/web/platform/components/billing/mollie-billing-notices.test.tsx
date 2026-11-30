@@ -40,7 +40,7 @@ describe('MollieBillingNotices', () => {
     render(<MollieBillingNotices outstanding={outstanding} canPay />);
     expect(screen.getByText(ts.pastDueTitle)).toBeInTheDocument();
     expect(screen.getByText(/€121\.00/)).toBeInTheDocument();
-    expect(screen.getByText(/14th Jan 2027/)).toBeInTheDocument();
+    expect(screen.getByText(/Jan 14, 2027/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: ts.payNow })).toHaveAttribute('href', outstanding.payUrl);
   });
 
@@ -84,7 +84,7 @@ describe('MollieBillingNotices', () => {
     render(<MollieBillingNotices scheduledChange={scheduledChange} canPay />);
     const text = document.body.textContent ?? '';
     expect(text).toContain('Team');
-    expect(text).toContain('14th Feb 2027');
+    expect(text).toContain('Feb 14, 2027');
     expect(text).toContain(ts.cycleYearly);
     render(<MollieBillingNotices scheduledChange={{ ...scheduledChange, cycle: 'monthly' }} canPay />);
     expect(document.body.textContent).toContain(ts.cycleMonthly);

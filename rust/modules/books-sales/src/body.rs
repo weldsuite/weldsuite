@@ -344,6 +344,17 @@ fn id_field(issues: &mut Issues, body: &Map<String, Value>, key: &str) -> Option
         .into_option()
 }
 
+/// A line discount is a percentage: `discountPercent` from 0 to 100.
+pub(crate) const DISCOUNT_RANGE: &str = "discountPercent must be from 0 to 100";
+
+/// Whether `text` is a number outside 0 to 100 (an unparseable value is left
+/// to the tax engine, as before).
+pub(crate) fn discount_out_of_range(text: &str) -> bool {
+    text.trim()
+        .parse::<f64>()
+        .is_ok_and(|value| !(0.0..=100.0).contains(&value))
+}
+
 pub(crate) fn read_line(issues: &mut Issues, item: &Value) -> Option<LineInput> {
     let fields = issues.object(item)?;
     let description = issues.text(fields, "description", Presence::Required, Some(1), None);
@@ -351,6 +362,11 @@ pub(crate) fn read_line(issues: &mut Issues, item: &Value) -> Option<LineInput> 
     let unit_price = issues.text(fields, "unitPrice", Presence::Required, None, None);
     let unit = issues.text(fields, "unit", Presence::Optional, None, Some(20));
     let discount = issues.text(fields, "discountPercent", Presence::Optional, None, None);
+    if let Field::Set(text) = &discount
+        && discount_out_of_range(text)
+    {
+        issues.custom("discountPercent", DISCOUNT_RANGE);
+    }
     let tax_rate_id = id_field(issues, fields, "taxRateId");
     let tax_rate = issues.text(fields, "taxRate", Presence::Optional, None, None);
     let account_id = id_field(issues, fields, "accountId");
@@ -626,4 +642,34 @@ pub(crate) fn read_record_payment(
         notes: notes.into_option(),
         exchange_rate: rate.into_option(),
     })
+}
+
+#[cfg(test)]
+mod discount_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn issues_for(item: &Value) -> usize {
+        let mut issues = Issues::default();
+        let _ = read_line(&mut issues, item);
+        issues.issues_since(0).len()
+    }
+
+    #[test]
+    fn a_discount_outside_zero_to_one_hundred_is_refused() {
+        for bad in ["150", "100.01", "-1", "-0.5"] {
+            let item = json!({ "description": "x", "unitPrice": "10", "discountPercent": bad });
+            assert_eq!(issues_for(&item), 1, "{bad}");
+        }
+        for good in ["0", "50", "100", "99.99"] {
+            let item = json!({ "description": "x", "unitPrice": "10", "discountPercent": good });
+            assert_eq!(issues_for(&item), 0, "{good}");
+        }
+    }
+
+    #[test]
+    fn a_negative_quantity_stays_allowed() {
+        let item = json!({ "description": "x", "unitPrice": "10", "quantity": "-2" });
+        assert_eq!(issues_for(&item), 0);
+    }
 }

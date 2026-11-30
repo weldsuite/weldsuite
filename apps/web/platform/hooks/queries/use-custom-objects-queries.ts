@@ -10,6 +10,7 @@
  * hooks/use-custom-fields.ts already covers them.
  */
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { withQuery } from '@/lib/with-query';
@@ -170,6 +171,7 @@ export function useCustomObjects(
 
   return useQuery({
     queryKey: [...customObjectKeys.list(), status ?? 'all'],
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
       const query = status ? `?status=${encodeURIComponent(status)}` : '';

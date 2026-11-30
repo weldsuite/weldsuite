@@ -24,8 +24,8 @@ import { personSeedFromQuery } from '@/app/weldcrm/people/lib/person-seed';
 
 const schema = z
   .object({
-    firstName: z.string().max(100).optional(),
-    lastName: z.string().max(100).optional(),
+    firstName: z.string().trim().max(100).optional(),
+    lastName: z.string().trim().max(100).optional(),
     email: z.string().email().optional().or(z.literal('')),
     title: z.string().optional(),
     directPhone: z.string().optional(),

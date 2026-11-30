@@ -8,12 +8,9 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
-import {
-  createRnnoiseSuppressor,
-  installGetUserMediaPatch,
-  type NoiseSuppressor,
-} from '@weldsuite/df3-noise-suppression';
-import rnnoiseWorkerUrl from '@weldsuite/df3-noise-suppression/rnnoise-worker?worker&url';
+import type { NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
+import { NOISE_SUPPRESSION_ENABLED, installCallNoiseSuppressor, preloadDeepFilter } from '@/lib/noise-suppression';
+import { useCallNoiseCancellation } from '@/hooks/use-call-noise-cancellation';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { createWeldmeetRecordingsApi } from '@weldsuite/app-api-client/domains/weldmeet-recordings';
 import type { RecordingAiOptionsInput } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
@@ -41,15 +38,7 @@ import { useRegisterActiveCall } from '@/contexts/active-call-context';
 import { rtkParticipantIds, useCallSupersededNotice } from '@/hooks/use-call-superseded-notice';
 import { meetingCallLabel } from '@/lib/call-switch-labels';
 import { enableMicrophone, isMicrophonePermissionDenied, useLeaveCallGuard, useMicrophoneRecovery } from '@weldsuite/weldmeet-ui';
-import { publicEnv } from '@/lib/runtime-config';
 import { isLiveKit, videoJoin } from '@/lib/video-provider';
-
-// RNNoise noise suppression flag. Plain build-time/runtime gate, default ON;
-// set VITE_NOISE_SUPPRESSION=false to disable. (Legacy alias:
-// VITE_DF3_NOISE_SUPPRESSION=false still disables it.)
-const NOISE_SUPPRESSION_ENABLED =
-  publicEnv('VITE_NOISE_SUPPRESSION') !== 'false' &&
-  publicEnv('VITE_DF3_NOISE_SUPPRESSION') !== 'false';
 
 /**
  * Explicitly stop the local camera/mic MediaStreamTracks held by the RTK
@@ -278,6 +267,10 @@ interface WeldMeetCallState {
   backgroundType: VirtualBackgroundType;
   backgroundValue: string | null;
   isBackgroundLoading: boolean;
+  /** The microphone menu offers noise cancellation (on in this deployment, not turned off by the host). */
+  noiseCancellationAvailable: boolean;
+  /** Noise cancellation is on: the user's choice, kept for the next call. */
+  noiseCancellation: boolean;
   /** Pre-warmed camera track exposed to the PiP widget so it can render
    *  real media on `/weldmeet/new` before the meeting connects. */
   prewarmedVideoTrack: MediaStreamTrack | null;
@@ -331,6 +324,7 @@ interface WeldMeetCallActions {
   applyBlur: (intensity?: number) => Promise<void>;
   applyImage: (url: string) => Promise<void>;
   removeBackground: () => void;
+  setNoiseCancellation: (enabled: boolean) => void;
   /**
    * Idempotent: ensures camera + mic are acquired and bound to the hidden
    * PiP video. Call from inside a user gesture (e.g. the "Start meeting"
@@ -431,6 +425,9 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
   // Noise suppression handles (active only when NOISE_SUPPRESSION_ENABLED).
   const suppressorRef = useRef<NoiseSuppressor | null>(null);
   const suppressorRestoreRef = useRef<(() => void) | null>(null);
+  const { noiseCancellation, setNoiseCancellation } = useCallNoiseCancellation(suppressorRef);
+  // Whether this meeting's microphone runs through the suppressor (the host may turn it off).
+  const [noiseCancellationAvailable, setNoiseCancellationAvailable] = useState(false);
 
   // Auto-apply saved virtual background preference when meeting starts
   const virtualBackground = useVirtualBackground(meeting);
@@ -813,6 +810,7 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
     if (suppressor) {
       suppressor.dispose().catch((err) => console.warn('[noise] dispose error:', err));
     }
+    setNoiseCancellationAvailable(false);
     setMeeting(null);
     setMeetingId(null);
     setSessionId(null);
@@ -904,6 +902,8 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
   }, []);
 
   const startPreview = useCallback(async (type: 'video' | 'audio', deviceIds?: PreviewDeviceIds) => {
+    // Joining is a click away: get the noise suppressor's model in meanwhile.
+    preloadDeepFilter();
     const run = ++previewRunRef.current;
     const [audio, video] = await Promise.all([
       acquirePreviewKind('audio', deviceIds?.audioDeviceId),
@@ -1020,22 +1020,18 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
     // applies to subsequent session joins.
     const noiseSupressionOn = options?.noiseCancellation !== false;
 
-    // Noise suppression path: monkey-patch getUserMedia so RTK's internal
-    // acquisition flows through RNNoise. Drop the prewarmed handler (raw tracks)
-    // and turn off RTK's browser NS so we don't double-process.
-    const useNoiseSuppression = NOISE_SUPPRESSION_ENABLED && audioOn && noiseSupressionOn;
+    // Noise suppression path: monkey-patch getUserMedia so the call client's
+    // acquisition flows through the suppressor (DeepFilterNet, RNNoise until
+    // it has loaded). Drop the prewarmed handler (raw tracks) and turn off the
+    // browser NS so we don't double-process. Installed with the mic off too,
+    // so unmuting later is suppressed as well.
+    const useNoiseSuppression = NOISE_SUPPRESSION_ENABLED && noiseSupressionOn;
     if (useNoiseSuppression) {
-      const suppressor = createRnnoiseSuppressor({
-        workerUrl: rnnoiseWorkerUrl,
-        workletUrl: '/df3-worklet-processor.js',
-        // `import.meta.env.PROD` is Vite's build-time boolean, not a turbo-tracked
-        // process.env var — eslint-plugin-turbo doesn't distinguish the two.
-         
-        logRtf: !import.meta.env.PROD,
-      });
+      const { suppressor, restore } = installCallNoiseSuppressor(audioOn);
       suppressorRef.current = suppressor;
-      suppressorRestoreRef.current = installGetUserMediaPatch(suppressor);
+      suppressorRestoreRef.current = restore;
     }
+    setNoiseCancellationAvailable(useNoiseSuppression);
 
     exitIntentRef.current = null;
 
@@ -1770,6 +1766,8 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
       backgroundType: virtualBackground.backgroundType,
       backgroundValue: virtualBackground.backgroundValue,
       isBackgroundLoading: virtualBackground.isLoading,
+      noiseCancellationAvailable,
+      noiseCancellation,
       prewarmedVideoTrack,
       captions,
       joinMeeting,
@@ -1800,6 +1798,7 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
       applyBlur: virtualBackground.applyBlur,
       applyImage: virtualBackground.applyImage,
       removeBackground: virtualBackground.removeBackground,
+      setNoiseCancellation,
       prewarmMedia,
     }),
     [
@@ -1837,6 +1836,8 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
       virtualBackground.backgroundType,
       virtualBackground.backgroundValue,
       virtualBackground.isLoading,
+      noiseCancellationAvailable,
+      noiseCancellation,
       prewarmedVideoTrack,
       captions,
       joinMeeting,
@@ -1867,6 +1868,7 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
       virtualBackground.applyBlur,
       virtualBackground.applyImage,
       virtualBackground.removeBackground,
+      setNoiseCancellation,
       prewarmMedia,
     ],
   );

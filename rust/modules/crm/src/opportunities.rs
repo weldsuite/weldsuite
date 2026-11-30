@@ -31,7 +31,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent};
 use weldsuite_schema::tenant::{companies, crm_opportunities};
 
 use crate::orm_rows::{before, cursor_row, json, probe_limit, set_values};
-use crate::schema::{self, Kind, NULLISH, OPT, REQ, STRINGS, Spec, int, partial, refine, s};
+use crate::schema::{self, Kind, NULLISH, OPT, REQ, STRINGS, Spec, int, partial, refine, s, st};
 use crate::{Answer, Caller, CrmState, Refusal, answer, cut, js_limit, page, query_map, validate};
 
 const LOG: &str = "opportunities";
@@ -41,7 +41,7 @@ const OPPORTUNITIES: JsonTable = JsonTable::of::<crm_opportunities::Entity>();
 
 /// `createOpportunitySchema`.
 const CREATE: [Spec; 30] = [
-    Spec::new("name", s(Some(1), Some(255)), REQ),
+    Spec::new("name", st(Some(1), Some(255)), REQ),
     Spec::new("customerId", s(None, None), REQ),
     Spec::new("primaryContactId", s(None, None), NULLISH),
     Spec::new("description", s(None, None), OPT),

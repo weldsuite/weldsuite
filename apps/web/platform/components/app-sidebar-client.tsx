@@ -130,6 +130,9 @@ function SortableAppItem({ app, href, icon, isActive, onClick, onHover, onHoverE
           style={style}
           {...attributes}
           {...listeners}
+          // dnd-kit stamps role="button" on the node; the rail item navigates, so it stays a link.
+          role={undefined}
+          aria-label={app.name}
           onClick={onClick}
           onMouseEnter={onHover}
           onMouseLeave={onHoverEnd}
@@ -383,6 +386,7 @@ export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientPro
                       <Link
                         href={appPath}
                         data-testid={appNavTestId(app.appCode)}
+                        aria-label={app.name}
                         onMouseEnter={() => {
                           prefetchApp(app.appCode);
                           if (app.appType === 'user') preloadWeldApp(app.appCode);
@@ -423,6 +427,7 @@ export function AppSidebarClient({ installedApps }: Readonly<AppSidebarClientPro
             <Link
               href="/appstore"
               data-testid="app-nav-appstore"
+              aria-label={t.navigation.appStore}
               className={cn(
                 'h-11.5 w-11.5 shrink-0 flex items-center justify-center rounded-md transition-colors border border-dashed',
                 isHomePage

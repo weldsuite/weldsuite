@@ -110,10 +110,11 @@ export function useInvoices(limit?: number) {
     },
   });
 }
-export function usePlanLimits() {
+export function usePlanLimits(enabled = true) {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: billingKeys.limits(),
+    enabled,
     queryFn: async () => {
       const client = await getClient();
       // The endpoint bundles current-plan feature flags (e.g. removeBranding)

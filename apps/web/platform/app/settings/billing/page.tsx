@@ -28,7 +28,7 @@ import type { HostDomain } from '@/lib/api/domains/weldhost';
 import { useSubscription, useInvoices, usePlanLimits, usePhoneSubscription, useCancelSubscription, useReactivateSubscription, useCreditsBalance, useCreditPackages, useBuyCredits } from '@/hooks/queries/use-billing-queries';
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { Billing } from '@/lib/api/types/apps/billing.types';
-import { format } from 'date-fns';
+import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Tooltip,
@@ -36,7 +36,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@weldsuite/ui/components/tooltip';
-import { useRouter } from '@/lib/router';
+import { useRouter, useSearchParams } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { PaymentMethodsSection } from './payment-methods-section';
@@ -224,7 +224,7 @@ function buildDomainColumns(ts: BillingStrings, statusLabel: string): ColumnDef<
         return (
           <span className={`text-sm tabular-nums${domain.expiresAt ? '' : ' text-muted-foreground'}`}>
             {domain.expiresAt
-              ? format(new Date(domain.expiresAt), 'MMM d, yyyy')
+              ? formatDate(domain.expiresAt)
               : '—'}
           </span>
         );
@@ -335,7 +335,41 @@ function computeBillingUsage(
   return { membersUsed, membersTotal, membersPercentage, creditsBalance };
 }
 
-// Subtitle under "Current plan": renewal / cancellation date, or the raw status.
+/** A date for prose ("19 December 2026"), in the UI language. */
+function formatLongDate(value: string, language: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  try {
+    return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(date);
+  }
+}
+
+const SUBSCRIPTION_STATUS_KEYS: Record<string, keyof BillingStrings['statuses']> = {
+  active: 'active',
+  trialing: 'trialing',
+  past_due: 'pastDue',
+  unpaid: 'unpaid',
+  incomplete: 'incomplete',
+  paused: 'paused',
+  canceled: 'canceled',
+  cancelled: 'canceled',
+};
+
+/** A subscription status as the user reads it; an unknown status is shown as it is. */
+function subscriptionStatusLabel(status: string, ts: BillingStrings): string {
+  const key = SUBSCRIPTION_STATUS_KEYS[status];
+  return key ? ts.statuses[key] : status;
+}
+
+function subscriptionCycleLabel(cycle: string, ts: BillingStrings): string {
+  if (cycle === 'monthly') return ts.cycles.monthly;
+  if (cycle === 'yearly') return ts.cycles.yearly;
+  return cycle;
+}
+
+// Subtitle under "Current plan": renewal / cancellation date, or the status.
 // `renewalDate` is null when the subscription has no period end (the Free plan).
 function describePlanStatus(
   subscription: BillingSubscriptionResponse | null,
@@ -349,7 +383,7 @@ function describePlanStatus(
   if (subscription?.cancelAtPeriodEnd) {
     return renewalDate ? ts.cancels.replace('{date}', renewalDate) : ts.canceling;
   }
-  return subscription?.status || ts.accessDeniedPlans;
+  return subscription?.status ? subscriptionStatusLabel(subscription.status, ts) : ts.accessDeniedPlans;
 }
 
 function DirectBillingSettings() {
@@ -357,6 +391,7 @@ function DirectBillingSettings() {
   const st = useTranslations();
   const ts = t.settings.billing;
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { can } = usePermissions();
   const canReadBilling = can('billing:read');
   const canManageBilling = can('billing:manage');
@@ -505,7 +540,7 @@ function DirectBillingSettings() {
   }
 
   const renewalDate = subscription?.currentPeriodEnd
-    ? format(new Date(subscription.currentPeriodEnd), 'MMMM do, yyyy')
+    ? formatLongDate(subscription.currentPeriodEnd, language)
     : null;
 
   const { membersUsed, membersTotal, membersPercentage, creditsBalance } = computeBillingUsage(subscription, planLimits);
@@ -540,11 +575,11 @@ function DirectBillingSettings() {
               <div className="flex items-center gap-2 mt-1">
                 {subscription && (
                   <Badge variant={subscription.status === 'active' ? 'default' : 'secondary'} className="rounded-sm text-xs">
-                    {subscription.cancelAtPeriodEnd ? ts.canceling : ts.active}
+                    {subscription.cancelAtPeriodEnd ? ts.canceling : subscriptionStatusLabel(subscription.status, ts)}
                   </Badge>
                 )}
                 {subscription?.cycle && (
-                  <span className="text-xs text-muted-foreground">{subscription.cycle}</span>
+                  <span className="text-xs text-muted-foreground">{subscriptionCycleLabel(subscription.cycle, ts)}</span>
                 )}
               </div>
             </div>
@@ -571,7 +606,7 @@ function DirectBillingSettings() {
               <span className="text-sm font-medium">{ts.seats}</span>
               {/* On a running plan (free seats too), seats change in place; the plans page can't pick the current plan again. */}
               {canManageBilling && hasRunningPlan(subscription) ? (
-                <ManageSeatsAction subscription={subscription} planLimits={planLimits} className="h-7 text-xs" />
+                <ManageSeatsAction subscription={subscription} planLimits={planLimits} className="h-7 text-xs" openOnMount={searchParams.get('action') === 'buy-seats'} />
               ) : (
                 <Button variant="outline" size="sm" className="h-7 text-xs" onClick={handleManagePlan}>{t.settings.actions.upgrade}</Button>
               )}
@@ -741,7 +776,7 @@ function DirectBillingSettings() {
                     </TableCell>
                     <TableCell className="h-[42px] py-0 px-3">
                       <span className={`text-sm tabular-nums${invoice.createdAt ? '' : ' text-muted-foreground'}`}>
-                        {invoice.createdAt ? format(new Date(invoice.createdAt), 'do MMM yyyy') : '\u2014'}
+                        {invoice.createdAt ? formatDate(invoice.createdAt) : '\u2014'}
                       </span>
                     </TableCell>
                     <TableCell className="h-[42px] py-0 px-3">

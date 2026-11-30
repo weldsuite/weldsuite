@@ -30,7 +30,7 @@ function isValidWebsiteValue(raw: string): boolean {
 
 const schema = z
   .object({
-    name: z.string().min(1).max(255),
+    name: z.string().trim().min(1).max(255),
     email: z.string().email().optional().or(z.literal('')),
     website: z
       .string()

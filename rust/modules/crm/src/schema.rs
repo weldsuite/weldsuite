@@ -70,6 +70,11 @@ pub(crate) const fn s(min: Option<usize>, max: Option<usize>) -> Kind {
     Kind::Str(Text::length(min, max))
 }
 
+/// `z.string().trim().min().max()`: a required name of only spaces is empty.
+pub(crate) const fn st(min: Option<usize>, max: Option<usize>) -> Kind {
+    Kind::Str(Text::trimmed(min, max))
+}
+
 /// `z.number().int()` with optional `.min()`/`.max()`.
 pub(crate) const fn int(min: Option<f64>, max: Option<f64>) -> Kind {
     Kind::Num(Number {
@@ -296,5 +301,49 @@ pub(crate) fn refine(
     let value = body.get(key);
     if typed(value) && !check(value) {
         issues.custom(key, message);
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "test fixtures are objects")]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn name_spec() -> [Spec; 1] {
+        [Spec::new("name", st(Some(1), Some(255)), REQ)]
+    }
+
+    fn read_name(body: &Value) -> (Map<String, Value>, bool) {
+        let mut issues = Issues::default();
+        let out = read(&mut issues, body.as_object().unwrap(), &name_spec());
+        (out, issues.is_empty())
+    }
+
+    #[test]
+    fn a_name_of_only_spaces_is_refused() {
+        for blank in ["", "   ", "\t \n", "\u{a0}\u{3000}"] {
+            let (_, ok) = read_name(&json!({ "name": blank }));
+            assert!(!ok, "{blank:?} must be refused");
+        }
+    }
+
+    #[test]
+    fn a_name_is_saved_trimmed() {
+        let (out, ok) = read_name(&json!({ "name": "  Acme  " }));
+        assert!(ok);
+        assert_eq!(out["name"], "Acme");
+    }
+
+    #[test]
+    fn a_partial_name_of_only_spaces_is_refused_too() {
+        let specs = partial(&name_spec());
+        let mut issues = Issues::default();
+        read(
+            &mut issues,
+            json!({ "name": "  " }).as_object().unwrap(),
+            &specs,
+        );
+        assert!(!issues.is_empty());
     }
 }

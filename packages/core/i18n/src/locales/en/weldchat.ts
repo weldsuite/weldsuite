@@ -84,6 +84,8 @@ export const weldchat = {
     },
     calling: {
       minimize: 'Minimize',
+      /** The microphone menu's switch: AI noise removal on your own microphone. */
+      noiseCancellation: 'Noise cancellation',
       ringing: 'Ringing…',
       /** On a call tile: someone already in the call whose connection is not up yet. */
       connecting: 'Connecting…',

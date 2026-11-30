@@ -13,6 +13,7 @@
 pub mod cors;
 pub mod cursor;
 pub mod id;
+pub mod like;
 pub mod log_safe;
 #[cfg(feature = "openapi-contract")]
 pub mod openapi_contract;
@@ -25,6 +26,7 @@ pub mod validation;
 
 pub use cors::{api_cors, resolve_cors_origin};
 pub use id::{generate_id, random_string};
+pub use like::escape_like;
 pub use log_safe::log_safe;
 pub use pagination::{Page, parse_limit, parse_limit_or_fallback};
 pub use request_env::RequestEnv;

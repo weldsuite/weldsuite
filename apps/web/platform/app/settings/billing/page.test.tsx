@@ -87,7 +87,7 @@ vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: mocks.get }) }),
 }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: () => true }) }));
-vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock('./payment-methods-section', () => ({ PaymentMethodsSection: () => <div>payment methods</div> }));
 vi.mock('@/components/access-denied-empty-state', () => ({ AccessDeniedEmptyState: () => <p>access denied</p> }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
@@ -284,7 +284,7 @@ describe('BillingSettingsPage seats', () => {
     await user.click(within(dialog).getByRole('button', { name: 'sweep.settings.billing.updateSeats' }));
 
     await waitFor(() =>
-      expect(mocks.toastSuccess).toHaveBeenCalledWith(ts.mollie.seatsScheduled.replace('{date}', '19th Dec 2026')),
+      expect(mocks.toastSuccess).toHaveBeenCalledWith(ts.mollie.seatsScheduled.replace('{date}', 'Dec 19, 2026')),
     );
   });
 

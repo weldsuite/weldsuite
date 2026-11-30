@@ -1,9 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { IsRestoringProvider, QueryClientProvider } from '@tanstack/react-query';
+import {
+  persistQueryClientRestore,
+  persistQueryClientSubscribe,
+  type PersistQueryClientOptions,
+  type Persister,
+} from '@tanstack/react-query-persist-client';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { useAuth } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
+import { queryKeySurvivesPersistence } from '@/lib/persisted-query-key';
 import { peekPendingOrganization } from '@/lib/pending-organization';
 import {
   pruneQueryCaches,
@@ -26,6 +32,80 @@ import {
 // field). On the next load, the persister sees the mismatch and discards
 // the cache instead of feeding stale data into the UI.
 const CACHE_BUSTER = 'v2';
+
+/**
+ * QueryClientProvider that restores and persists the cache through a persister
+ * that may only exist after the first render.
+ *
+ * PersistQueryClientProvider restores once, with the options of its first
+ * render, so a persister that shows up late (Clerk has not settled the
+ * workspace yet) would never be restored from or written to. Swapping between
+ * it and a plain QueryClientProvider instead remounts the whole app when the
+ * workspace arrives, and every provider and page then fetches its data a
+ * second time on load.
+ *
+ * Here the provider type never changes. `isRestoring` is true on the first
+ * render only when a persister is already there (restored data shows before
+ * the first fetch). A late persister is hydrated without flipping
+ * `isRestoring` back: that would unsubscribe the observers and they would
+ * refetch on resubscribe. Hydrating keeps data that is newer in the cache.
+ */
+function PersistingQueryProvider({
+  persist,
+  children,
+}: Readonly<{ persist: { persister: Persister; buster: string } | null; children: React.ReactNode }>) {
+  const [isRestoring, setIsRestoring] = useState(persist !== null);
+  const persister = persist?.persister;
+  const buster = persist?.buster;
+
+  useEffect(() => {
+    if (!persister || buster === undefined) return;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    const options: PersistQueryClientOptions = {
+      // @tanstack/react-query and the persist client resolve different
+      // versions of query-core, so their QueryClient types differ. It is the
+      // same client object PersistQueryClientProvider was handed before.
+      queryClient: queryClient as unknown as PersistQueryClientOptions['queryClient'],
+      persister,
+      maxAge: QUERY_CACHE_MAX_AGE,
+      // The org is in the key already; keeping it in the buster too means an
+      // entry that somehow holds another workspace's cache is discarded. The
+      // user likewise: an entry left by someone whose session ended without
+      // a sign-out (expired, browser closed) never restores for the next.
+      buster,
+      dehydrateOptions: {
+        // Persist only fully-resolved queries, and let any hook opt out by
+        // setting `meta: { persist: false }`. Use this for ephemeral data
+        // (search results, availability slots, draft autocomplete) that
+        // would either bloat the cache or be wrong on rehydrate.
+        // A key holding `undefined` in an array comes back with `null` and
+        // stops matching its own invalidations (see queryKeySurvivesPersistence).
+        shouldDehydrateQuery: (query) =>
+          query.state.status === 'success' &&
+          query.meta?.persist !== false &&
+          queryKeySurvivesPersistence(query.queryKey),
+      },
+    };
+    persistQueryClientRestore(options)
+      .catch(() => undefined)
+      .finally(() => {
+        if (cancelled) return;
+        setIsRestoring(false);
+        unsubscribe = persistQueryClientSubscribe(options);
+      });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [persister, buster]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <IsRestoringProvider value={isRestoring}>{children}</IsRestoringProvider>
+    </QueryClientProvider>
+  );
+}
 
 export function QueryProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const { isLoaded, isSignedIn, orgId, userId } = useAuth();
@@ -78,33 +158,9 @@ export function QueryProvider({ children }: Readonly<{ children: React.ReactNode
   );
 
   // Until Clerk has resolved the active org (a sub-second window), or with no
-  // workspace at all, run the same singleton client without persistence.
-  if (!persister || !page) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  }
+  // workspace at all, the same singleton client runs without persistence.
+  const persist =
+    persister && page ? { persister, buster: `${CACHE_BUSTER}:${page.userId}:${page.orgId}` } : null;
 
-  return (
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={{
-        persister,
-        maxAge: QUERY_CACHE_MAX_AGE,
-        // The org is in the key already; keeping it in the buster too means an
-        // entry that somehow holds another workspace's cache is discarded. The
-        // user likewise: an entry left by someone whose session ended without
-        // a sign-out (expired, browser closed) never restores for the next.
-        buster: `${CACHE_BUSTER}:${page.userId}:${page.orgId}`,
-        dehydrateOptions: {
-          // Persist only fully-resolved queries, and let any hook opt out by
-          // setting `meta: { persist: false }`. Use this for ephemeral data
-          // (search results, availability slots, draft autocomplete) that
-          // would either bloat the cache or be wrong on rehydrate.
-          shouldDehydrateQuery: (query) =>
-            query.state.status === 'success' && query.meta?.persist !== false,
-        },
-      }}
-    >
-      {children}
-    </PersistQueryClientProvider>
-  );
+  return <PersistingQueryProvider persist={persist}>{children}</PersistingQueryProvider>;
 }

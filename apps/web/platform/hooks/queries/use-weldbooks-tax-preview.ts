@@ -80,8 +80,13 @@ export function useTaxPreview(
 
   // The last good answer: kept across the pending state of the next request and across failures.
   const [lastGood, setLastGood] = useState<TaxPreviewResult | null>(null);
-  if (query.data && query.data !== lastGood) setLastGood(query.data);
-  if (serialized === null && lastGood !== null) setLastGood(null);
+  // One branch each: with nothing to calculate the cache can still hold the answer of the
+  // previous (debounced) request, and resetting then re-adopting it in the same render never settles.
+  if (serialized === null) {
+    if (lastGood !== null) setLastGood(null);
+  } else if (query.data && query.data !== lastGood) {
+    setLastGood(query.data);
+  }
 
   const active = enabled && serialized !== null;
   const waiting = active && (serialized !== debounced || query.isFetching);

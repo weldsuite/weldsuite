@@ -19,6 +19,9 @@ const NOT_HTTPS: Refusal = "The URL must start with https://";
 const CREDENTIALS: Refusal = "The URL must not contain credentials";
 /// A host on a private network, by its literal or by its resolved address.
 pub(crate) const PRIVATE_ADDRESS: Refusal = "The URL points at a private or local address";
+/// [`PRIVATE_ADDRESS`] for callers outside the crate that only want to tell
+/// that refusal from the others.
+pub const PRIVATE_ADDRESS_REASON: Refusal = PRIVATE_ADDRESS;
 
 const BLOCKED_SUFFIXES: [&str; 3] = [".internal", ".local", ".localhost"];
 

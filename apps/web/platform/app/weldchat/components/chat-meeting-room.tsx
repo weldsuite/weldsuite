@@ -35,6 +35,7 @@ import {
   type MeetingRoomViewProps,
 } from '@weldsuite/weldmeet-ui';
 import { useI18n } from '@/lib/i18n/provider';
+import { noiseCancellationControl } from '@/lib/noise-suppression';
 import { currentPeers, peerKey, waitingMembers } from '../lib/call-peers';
 import { createPeerChimes } from '../lib/peer-chimes';
 import { ChannelChatPanel } from './channel-chat-panel';
@@ -134,6 +135,9 @@ function ChatMeetingRoomAdapter() {
     applyBlur,
     applyImage,
     removeBackground,
+    noiseCancellationAvailable,
+    noiseCancellation,
+    setNoiseCancellation,
     isCallInitiator,
     callMemberIds,
   } = useWeldChatCall();
@@ -485,6 +489,12 @@ function ChatMeetingRoomAdapter() {
       iconHeaderButtons
       onToggleEffects={() => setShowEffects((v) => !v)}
       effectsOpen={showEffects}
+      noiseCancellation={noiseCancellationControl(
+        noiseCancellationAvailable,
+        noiseCancellation,
+        setNoiseCancellation,
+        t.weldchat.calling.noiseCancellation,
+      )}
       backgroundEffectsSlot={backgroundEffectsSlot}
       headerStatusSlot={<ConnectionIndicator quality={connection} labels={t.weldchat.calling.connection} />}
       poorConnectionPeers={poorConnectionPeers}

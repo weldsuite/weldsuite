@@ -1,10 +1,10 @@
 /// <reference lib="webworker" />
 /**
- * RNNoise Web Worker — a lighter, battle-tested alternative to the DeepFilterNet3
- * worker. Same message protocol (`WorkerMessage` ↔ `WorkerEvent`) and same
- * 480-sample / 48 kHz frame size, so it drops into the existing
- * worklet ↔ worker pipeline (`DF3NoiseSuppressor` + `df3-worklet-processor`)
- * with no worklet changes.
+ * RNNoise Web Worker — the light engine: what the microphone runs through
+ * while DeepFilterNet loads, and where DeepFilterNet can't run. Same message
+ * protocol (`WorkerMessage` ↔ `WorkerEvent`) and same 480-sample / 48 kHz
+ * frame size as `deepfilter-worker`, so the pipeline (`NoiseSuppressor` +
+ * `df3-worklet-processor`) switches between them freely.
  *
  * RNNoise (xiph) is a recurrent model that denoises one 480-sample (10 ms @
  * 48 kHz) frame at a time. No ERB filterbank, no multi-frame complex filter,
@@ -77,7 +77,7 @@ async function init(): Promise<void> {
   pcmPtr = m._malloc(RNNOISE_FRAME * 4);
   heapView = m.HEAPF32.subarray(pcmPtr / 4, pcmPtr / 4 + RNNOISE_FRAME);
   frameCount = 0;
-  post({ type: 'ready', directPort: true });
+  post({ type: 'ready', directPort: true, engine: 'rnnoise' });
 }
 
 /** The main-thread relay: an older main bundle hands frames over on `self`. */

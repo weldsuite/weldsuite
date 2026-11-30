@@ -19,6 +19,8 @@ import type { StageCalculationSetting } from '@/app/weldcrm/pipeline/pipeline-se
 export interface CalculationDeal {
   value: number;
   currency?: string | null;
+  /** 0-100, the deal's own win probability. Unset: the stage's applies. */
+  probability?: number | null;
 }
 
 export interface CalculationStage {
@@ -79,8 +81,16 @@ export function computeStageCalculation(
       return formatPerCurrency(stage.deals, stages, context, (sum) => sum);
     case 'average':
       return formatPerCurrency(stage.deals, stages, context, (sum, count) => (count > 0 ? sum / count : 0));
-    case 'weighted':
-      return formatPerCurrency(stage.deals, stages, context, (sum) => (sum * (stage.probability ?? 0)) / 100);
+    case 'weighted': {
+      // A deal counts at its own probability when it has one; the stage's
+      // default only stands in for a deal without.
+      const stageProbability = stage.probability ?? 0;
+      const weighted = stage.deals.map((deal) => ({
+        value: (deal.value * (deal.probability ?? stageProbability)) / 100,
+        currency: deal.currency,
+      }));
+      return formatPerCurrency(weighted, stages, context, (sum) => sum);
+    }
     case 'winRate':
       return `${stage.probability ?? 0}%`;
     case 'distribution': {

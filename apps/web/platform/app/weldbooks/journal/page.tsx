@@ -8,7 +8,6 @@ import { WeldbooksEntityList } from '@/components/accounting/weldbooks-entity-li
 import {
   RowAmount,
   RowDate,
-  RowNumberChip,
   RowText,
   RowTitle,
   StatusChip,
@@ -16,7 +15,7 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 import { toCalendarDate } from '@/lib/weldbooks/format';
-import { journalSourceLabel } from '@/lib/weldbooks/journal-source';
+import { journalEntryLabel, journalEntryTitle, journalSourceLabel } from '@/lib/weldbooks/journal-source';
 import { applyExclusions, pillValue } from '@/lib/weldbooks/list-filters';
 
 /** The statuses the Status filter offers. */
@@ -97,15 +96,21 @@ export default function JournalEntriesPage() {
     { field: 'status', label: tjp.colStatus, options: JOURNAL_STATUSES.map((value) => ({ value, label: statusLabels[value] ?? value })) },
   ];
 
-  // Entries made without a free-text reference are still identified by their entry number.
+  // An entry is identified by its number; the description is the secondary text. The internal id is never shown.
   const columns: ColumnDef<JournalEntryRow>[] = [
     {
       id: 'reference',
       header: tjp.colReference,
       width: 'min-w-0 flex-1 gap-2 @2xl/list:min-w-[200px]',
       render: (e) => (
-        <RowTitle chips={e.reference && e.entryNumber ? <RowNumberChip>{e.entryNumber}</RowNumberChip> : null}>
-          {e.reference || e.entryNumber || '—'}
+        <RowTitle
+          chips={
+            e.description ? (
+              <span className="min-w-0 truncate text-sm text-muted-foreground @6xl/list:hidden">{e.description}</span>
+            ) : null
+          }
+        >
+          {journalEntryTitle(e) ?? '—'}
         </RowTitle>
       ),
     },
@@ -154,7 +159,7 @@ export default function JournalEntriesPage() {
       columns={columns}
       groups={buildMonthGroups(entries, tjp.ungrouped, formatMonth)}
       onRowClick={(e) => openPanel({ type: 'journal_entry', id: e.id })}
-      getRowLabel={(e) => e.reference || e.entryNumber || e.id}
+      getRowLabel={journalEntryLabel}
       filters={filterConfigs}
       activeFilters={activeFilters}
       onFiltersChange={setActiveFilters}

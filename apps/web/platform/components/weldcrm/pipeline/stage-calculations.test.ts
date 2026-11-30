@@ -61,6 +61,14 @@ describe('computeStageCalculation', () => {
     expect(computeStageCalculation({ type: 'average' }, stage('s2', []), [s], context)).toMatch(/\$.?0|0.?\$/);
   });
 
+  it("weights a deal by its own probability, the stage's only when the deal has none", () => {
+    const s = stage('s1', [{ ...eur(12500.5), probability: 50 }], 10);
+    expect(computeStageCalculation({ type: 'weighted' }, s, [s], context)).toMatch(/6.?250/);
+    const unset = stage('s2', [eur(1000), { ...eur(1000), probability: 0 }], 10);
+    // 1000 at the stage's 10% + 1000 at its own 0%.
+    expect(computeStageCalculation({ type: 'weighted' }, unset, [unset], context)).toMatch(/100/);
+  });
+
   it("shows the stage's probability as the win rate", () => {
     const s = stage('s1', [usd(1)], 75);
     expect(computeStageCalculation({ type: 'winRate' }, s, [s], context)).toBe('75%');

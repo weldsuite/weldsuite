@@ -234,6 +234,9 @@ export const common = {
       noSeatsAvailable: 'No seats available',
       allSeatsInUse: 'All {seats} are in use.',
       purchaseMoreSeats: 'Purchase more seats to invite members.',
+      seatsInUseTitle: 'All seats are in use',
+      seatsInUseDescription: 'You have {seats} and all of them are in use. Add seats to invite more team members.',
+      addSeats: 'Add seats',
       rolePlaceholder: 'Role',
       customRole: '(Custom)',
       roles: {

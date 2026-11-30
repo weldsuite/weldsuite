@@ -47,6 +47,10 @@ import { useObjectPanel, useObjectPanelUrlSync } from '@/components/object-panel
 import { logoDomainForCompany, useRowsWithCompanyLogos } from '@/lib/crm/company-logo';
 import { EntityGridSkeleton } from '@/components/entity-grid/components/grid-skeleton';
 import { useCrmBulkActions } from '@/app/weldcrm/components/use-crm-bulk-actions';
+import { translateColumnNames } from '@/lib/crm/crm-labels';
+
+/** The placeholder name the API stores for a company created without one. */
+const UNNAMED_COMPANY_PLACEHOLDER = 'Unnamed Company';
 
 interface CompaniesGridProps {
   companies: Company[];
@@ -194,17 +198,26 @@ export function CompaniesGrid({
       const style = STATUS_STYLE_MAP[option.color] ?? STATUS_STYLE_MAP.gray!;
       selectConfig[option.value] = { label: option.label, color: style.color, bg: style.bg };
     }
-    return companyColumns.map((column) => {
+    return translateColumnNames(companyColumns, 'companyColumns', t).map((column) => {
+      if (column.id === 'name') {
+        return {
+          ...column,
+          getValue: (c: Company) =>
+            c.displayName === UNNAMED_COMPANY_PLACEHOLDER ? t('crm.companiesGrid.unnamedCompany') : c.displayName,
+        };
+      }
       if (column.id === 'tags') return { ...column, options: tagOptions };
       if (column.id === 'status' && statusOptions.length > 0) {
         return { ...column, options: statusOptions.map((o) => o.value), selectConfig };
       }
       return column;
     });
-  }, [statusOptions, tagOptionsKey]);
+  }, [statusOptions, tagOptionsKey, t]);
 
   const gridConfig = useMemo(() => ({
     ...companyGridConfig,
+    createButtonLabel: t('crm.companiesGrid.newCompany'),
+    searchPlaceholder: t('crm.companiesGrid.searchCompanies'),
     columns: [...companyColumnsWithStatus, ...customColumns],
     initialVisibility: savedView?.columnVisibility ?? null,
     initialColumnWidths: savedView?.columnWidths ?? null,

@@ -81,6 +81,22 @@ describe('TaskDialog properties', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Write the launch post', status: 'doing', priority: 'high', duration: 25 }));
   });
 
+  it('closes the due date calendar once a day is picked, so Create is reachable', async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderDialog();
+
+    await user.type(screen.getByPlaceholderText('Task name...'), 'Ship it');
+    await user.click(screen.getByRole('button', { name: /^Due date/ }));
+    const days = await screen.findAllByRole('gridcell');
+    const day = days.map((cell) => cell.querySelector('button:not([disabled])')).find((b): b is HTMLButtonElement => Boolean(b));
+    expect(day).toBeTruthy();
+    await user.click(day as HTMLButtonElement);
+
+    await waitFor(() => expect(screen.queryByRole('grid')).toBeNull());
+    await user.click(screen.getByRole('button', { name: 'Create task' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Ship it', dueDate: expect.any(Date) }));
+  });
+
   it('shows the priority and status a new task is saved with', async () => {
     const user = userEvent.setup();
     const { onSave } = renderDialog({ availableStatuses: [{ id: 'stage_a', label: 'Open' }], defaultStatus: undefined });

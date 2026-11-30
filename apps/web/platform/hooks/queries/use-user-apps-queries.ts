@@ -1,4 +1,5 @@
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
@@ -200,6 +201,7 @@ export function useInstalledUserApps(enabled = true) {
   return useQuery({
     queryKey: userAppsKeys.installedByOrg(orgId),
     enabled: !!orgId && enabled,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
       const result = await client.get<{

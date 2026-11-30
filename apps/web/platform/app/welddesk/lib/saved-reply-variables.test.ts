@@ -28,6 +28,24 @@ describe('buildSavedReplyVariables', () => {
     expect(variables).toEqual({ conversation: { id: 'conv_1' } });
   });
 
+  it('joins the contact first and last name, trimmed', () => {
+    const variables = buildSavedReplyVariables({ customerFirstName: ' Jane ', customerLastName: ' Doe ', customerName: 'ignored' });
+    expect(variables).toEqual({ customer: { name: 'Jane Doe', firstName: 'Jane' } });
+  });
+
+  it('uses the first name alone when there is no last name', () => {
+    expect(buildSavedReplyVariables({ customerFirstName: 'e2e-visitor', customerLastName: '' })).toEqual({
+      customer: { name: 'e2e-visitor', firstName: 'e2e-visitor' },
+    });
+  });
+
+  it('falls back to the email local part when the conversation has no name', () => {
+    const variables = buildSavedReplyVariables({ customerName: null, customerEmail: 'e2e-visitor@example.com' });
+    expect(variables).toEqual({
+      customer: { name: 'e2e-visitor', firstName: 'e2e-visitor', email: 'e2e-visitor@example.com' },
+    });
+  });
+
   it('derives the agent first name from the full name', () => {
     expect(buildSavedReplyVariables({ agentName: 'Sam Agent' })).toEqual({ agent: { name: 'Sam Agent', firstName: 'Sam' } });
   });
