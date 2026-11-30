@@ -205,6 +205,9 @@ enum MessageTextStyle {
 struct MessageBody: View {
     let message: ChatMessage
     let names: [String: String]
+    /// Selectable text takes the long press, so a row whose long press
+    /// opens the message actions (they have Copy Text) keeps it off.
+    var selectable = false
     let attachment: (ChatAttachment) -> AnyView
 
     var body: some View {
@@ -214,11 +217,15 @@ struct MessageBody: View {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 switch block {
                 case let .text(text):
-                    Text(MessageTextStyle.attributed(text, names: names))
+                    let line = Text(MessageTextStyle.attributed(text, names: names))
                         .font(.inter(.subheadline))
                         .foregroundStyle(Tokens.Palette.foreground)
                         .tint(Tokens.Palette.primary)
-                        .textSelection(.enabled)
+                    if selectable {
+                        line.textSelection(.enabled)
+                    } else {
+                        line
+                    }
                 case let .file(id):
                     if let file = byID[id] { attachment(file) }
                 }

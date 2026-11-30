@@ -235,10 +235,19 @@ struct ChannelView: View {
                 }
             }
             .onChange(of: model.loading) { _, loading in
-                if !loading { scrollToBottom(animated: false) }
+                guard !loading else { return }
+                scrollToBottom(animated: false)
+                // That jump goes by the lazy rows' estimated heights, so it
+                // stopped short of the newest message, under the composer;
+                // once they are laid out, a second one lands on it.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(100))
+                    scrollToBottom(animated: false)
+                }
             }
-            .onChange(of: rows.last?.id) { _, _ in
-                // A new message: follow it when at the bottom, or when it's your own send.
+            .onChange(of: rows.last) { _, _ in
+                // A new message, or the last one growing (a reaction, an
+                // edit): follow it when at the bottom, or when it's your own send.
                 if atBottom || rows.last?.pending == true { scrollToBottom(animated: true) }
             }
         }
