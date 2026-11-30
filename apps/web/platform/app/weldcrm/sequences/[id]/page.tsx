@@ -136,6 +136,13 @@ interface SequenceNavConfig {
   runActions: SequenceRunActions;
 }
 
+/** The run state the Pause / Resume buttons act on. */
+function navRunStatus(config: SequenceNavConfig): 'active' | 'paused' | 'draft' {
+  if (config.isActive) return 'active';
+  if (config.isPaused) return 'paused';
+  return 'draft';
+}
+
 function renderSequenceNav(config: SequenceNavConfig, { onBeforeNavigate, actionsRef }: ShellRenderProps) {
   return (
     <SequenceWizardNav
@@ -159,7 +166,7 @@ function renderSequenceNav(config: SequenceNavConfig, { onBeforeNavigate, action
             />
           )}
           <SequenceRunButtons
-            status={config.isActive ? 'active' : config.isPaused ? 'paused' : 'draft'}
+            status={navRunStatus(config)}
             actions={config.runActions}
           />
         </div>

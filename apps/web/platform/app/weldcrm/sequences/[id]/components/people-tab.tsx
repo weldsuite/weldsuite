@@ -417,6 +417,13 @@ export function PeopleTab({
     }
   }, [t, steps, describeWaiting]);
 
+  /** The row's tooltip: the sending-limit hint, else a failed run's raw error. */
+  const getStatusTitle = (enrollment: SequenceEnrollment): string | undefined => {
+    if (getSendingLimitedVariant(enrollment)) return t('crm.peopleTab.sendingLimitedHint');
+    if (enrollment.status === 'failed') return enrollment.errorMessage;
+    return undefined;
+  };
+
   const getStatusDescription = useCallback((enrollment: SequenceEnrollment): string => {
     if (sequencePaused && (enrollment.status === 'active' || enrollment.status === 'pending')) {
       return t('crm.peopleTab.statusDescSequencePaused');
@@ -702,13 +709,7 @@ export function PeopleTab({
                           <StatusIcon className={cn('h-3 w-3 flex-shrink-0', statusColor)} />
                           <span
                             className="text-[13px] text-gray-400 dark:text-muted-foreground truncate"
-                            title={
-                              getSendingLimitedVariant(enrollment)
-                                ? t('crm.peopleTab.sendingLimitedHint')
-                                : enrollment.status === 'failed'
-                                  ? enrollment.errorMessage
-                                  : undefined
-                            }
+                            title={getStatusTitle(enrollment)}
                           >
                             {getStatusDescription(enrollment)}
                           </span>
