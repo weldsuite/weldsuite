@@ -261,7 +261,10 @@
       const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 2 });
       const entry = document.createElement('div');
       entry.className = `entry ${level}`;
-      entry.innerHTML = `<span class="time">${time}</span> ${msg}`;
+      const stamp = document.createElement('span');
+      stamp.className = 'time';
+      stamp.textContent = time;
+      entry.append(stamp, ` ${msg}`);
       el.appendChild(entry);
       el.parentElement.scrollTop = el.parentElement.scrollHeight;
       console.log(`[widget-test] ${msg}`);
@@ -481,6 +484,9 @@
 
     // ─── Listen for messages from iframes ────────────────────────────
     window.addEventListener('message', (event) => {
+      // Only our own iframes, as the SDK does (WeldSDK.isFromOwnIframe).
+      const own = [launcherIframe, widgetIframe].find((frame) => frame && frame.contentWindow === event.source);
+      if (!own || event.origin === 'null' || new URL(own.src).origin !== event.origin) return;
       const data = event.data;
       if (!data || typeof data !== 'object' || !data.type) return;
       // Only process weld messages
@@ -504,12 +510,6 @@
 
         case 'weld:close':
           closeWidget();
-          break;
-
-        case 'weld:image:open':
-          if (data.payload?.url) {
-            window.open(data.payload.url, '_blank');
-          }
           break;
       }
     });
