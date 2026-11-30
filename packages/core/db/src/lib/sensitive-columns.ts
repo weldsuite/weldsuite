@@ -28,6 +28,8 @@ export const SENSITIVE_COLUMNS = {
   parties: ['sensitiveEncrypted'],
   /** The owner's SSN (sole proprietor), the customer's own sales tax engine credentials and the BR fiscal provider token. */
   entities: ['ssnEncrypted', 'salesTaxCredentialsEncrypted', 'fiscalCredentialsEncrypted'],
+  /** The same three on WeldBooks' settings of the entity, which mirror the `entities` columns until release 2 drops those. */
+  accounting_entity_settings: ['ssnEncrypted', 'salesTaxCredentialsEncrypted', 'fiscalCredentialsEncrypted'],
   /** Full bank account number; only `accountNumberLast4` is shown. */
   bank_accounts: ['accountNumberEncrypted'],
   /** Bank feed provider access token(s). */
@@ -38,6 +40,8 @@ export const SENSITIVE_COLUMNS = {
   form_1099_filing_lines: ['recipientTinEncrypted'],
   /** HR employee sensitive blob (bank, national id, ...); hr-api reveals it behind `employees:sensitive`. */
   hr_employees: ['sensitiveEncrypted'],
+  /** The payroll employer's bank details (deprecated, replaced by `bank_account_id`); only payroll decrypts them. */
+  hr_payroll_employers: ['bankEncrypted'],
   /**
    * OAuth/IMAP/SMTP credentials and provider secrets a mail account holds.
    * mail-api's own routes (`publicAccountColumns`,

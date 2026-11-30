@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getTableColumns, is } from 'drizzle-orm';
 import { PgTable, getTableConfig } from 'drizzle-orm/pg-core';
 import * as schema from '../schema';
+import * as masterSchema from '../schema/master';
 import {
   SENSITIVE_COLUMNS,
   ALL_SENSITIVE_KEYS,
@@ -168,8 +169,11 @@ describe('scrubSensitiveKeys', () => {
 });
 
 describe('SENSITIVE_COLUMNS stays in step with the schema', () => {
-  const tables = Object.values(schema).filter((v) => is(v, PgTable)) as unknown as PgTable[];
-  const byName = new Map(tables.map((t) => [getTableConfig(t).name, t]));
+  const tablesOf = (module: Record<string, unknown>) =>
+    Object.values(module).filter((v) => is(v, PgTable)) as unknown as PgTable[];
+  const tables = tablesOf(schema);
+  // A few listed tables are on the master DB (`reach_warmup_mailboxes`).
+  const byName = new Map([...tablesOf(masterSchema), ...tables].map((t) => [getTableConfig(t).name, t]));
 
   it('lists only columns that exist', () => {
     for (const [tableName, keys] of Object.entries(SENSITIVE_COLUMNS)) {
