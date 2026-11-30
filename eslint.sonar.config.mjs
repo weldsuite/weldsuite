@@ -128,7 +128,7 @@ const REVIEWED = [
 
 // Paths are literal file names; brackets and parentheses in route folders
 // ([id], (tabs)) would otherwise be read as glob syntax.
-const literal = file => file.replace(/[[\]()*?{}!+@]/g, '\\$&');
+const literal = file => file.replace(/[\\[\]()*?{}!+@]/g, '\\$&');
 
 export default [
   {

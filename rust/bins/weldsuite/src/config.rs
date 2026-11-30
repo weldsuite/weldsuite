@@ -1011,8 +1011,9 @@ mod tests {
 
     #[test]
     fn lists_every_problem() {
+        // PORT, DATABASE_URL_MASTER, OIDC_ISSUER, OIDC_AUDIENCE and LOG_FORMAT.
         let error = config(&[("PORT", "eighty"), ("LOG_FORMAT", "xml")]).expect_err("invalid");
-        assert_eq!(error.0.len(), 4, "{error}");
+        assert_eq!(error.0.len(), 5, "{error}");
     }
 
     #[test]
@@ -1442,8 +1443,9 @@ mod tests {
                 "{start}: {all:?}"
             );
         }
-        // Without S3 or SMTP there is nothing to say about them.
-        assert_eq!(defaults(&[]).len(), 3);
+        // Without S3 or SMTP there is nothing to say about them: only the
+        // public URL and the video service are left.
+        assert_eq!(defaults(&[]).len(), 2);
     }
 
     #[test]
