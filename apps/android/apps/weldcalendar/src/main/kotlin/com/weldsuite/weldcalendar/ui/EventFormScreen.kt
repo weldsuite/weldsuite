@@ -127,6 +127,11 @@ fun EventFormScreen(repository: CalendarRepository, eventId: String?, day: Local
         }
     }
     LaunchedEffect(eventId) { loadEvent() }
+    // A first-time user owns no calendar until the default one is made, which
+    // only the Calendars tab did: opening the form first was a dead end.
+    LaunchedEffect(calendarsState.data != null) {
+        if (calendarsState.data != null) repository.ensureDefaultIfNeeded()
+    }
 
     val title = stringResource(if (eventId == null) R.string.weldcalendar_event_form_new_title else R.string.weldcalendar_event_form_edit_title)
     Scaffold(

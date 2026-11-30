@@ -74,6 +74,23 @@ struct SettingsView: View {
                 }
                 Button(PassStrings.settingsSignOut, role: .destructive) { confirmSignOut = true }
                     .accessibilityIdentifier("sign-out")
+                    // On the button rather than the list, so the popover iOS
+                    // shows it in points at Sign out.
+                    .confirmationDialog(PassStrings.settingsSignOutTitle, isPresented: $confirmSignOut, titleVisibility: .visible) {
+                        Button(PassStrings.settingsSignOut, role: .destructive) {
+                            store.clear()
+                            Task {
+                                // Revoke this phone and wipe its copies and key first: signing
+                                // out takes the token the revoke needs.
+                                await store.offline.signOut()
+                                await env.signOut()
+                            }
+                        }
+                        .accessibilityIdentifier("confirm-sign-out")
+                        Button(PassStrings.commonCancel, role: .cancel) {}
+                    } message: {
+                        Text(PassStrings.settingsSignOutMessage)
+                    }
             }
 
             Section {
@@ -84,21 +101,6 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
             }
             .listRowBackground(Color.clear)
-        }
-        .confirmationDialog(PassStrings.settingsSignOutTitle, isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button(PassStrings.settingsSignOut, role: .destructive) {
-                store.clear()
-                Task {
-                    // Revoke this phone and wipe its copies and key first: signing
-                    // out takes the token the revoke needs.
-                    await store.offline.signOut()
-                    await env.signOut()
-                }
-            }
-            .accessibilityIdentifier("confirm-sign-out")
-            Button(PassStrings.commonCancel, role: .cancel) {}
-        } message: {
-            Text(PassStrings.settingsSignOutMessage)
         }
         .sheet(isPresented: $switching) {
             NavigationStack {
