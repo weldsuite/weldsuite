@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Check, ChevronLeft, Loader2, UserCheck, UserMinus, UserPlus } from 'lucide-react';
+import { Check, ChevronLeft, Loader2, PanelRight, UserCheck, UserMinus, UserPlus } from 'lucide-react';
 import { useUser } from '@/lib/auth';
 import { useRouter } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
@@ -31,9 +31,12 @@ interface ConversationHeaderProps {
   liveCall?: boolean;
   /** The visitor currently has the widget open on this conversation. */
   visitorOnline?: boolean;
+  /** The customer details panel beside the thread is showing; with `onToggleDetails` the header shows its toggle. */
+  detailsOpen?: boolean;
+  onToggleDetails?: () => void;
 }
 
-export function ConversationHeader({ conversation, messages, liveCall = false, visitorOnline = false }: Readonly<ConversationHeaderProps>) {
+export function ConversationHeader({ conversation, messages, liveCall = false, visitorOnline = false, detailsOpen = false, onToggleDetails }: Readonly<ConversationHeaderProps>) {
   const t = getTranslations('deskInbox2');
   const router = useRouter();
   const { user } = useUser();
@@ -189,6 +192,16 @@ export function ConversationHeader({ conversation, messages, liveCall = false, v
           {isClosed ? t.header.reopen : t.header.close}
         </Button>
         <ConversationLinkMenu conversation={conversation} />
+        {onToggleDetails && (
+          <HeaderIconButton
+            label={detailsOpen ? t.header.hideDetails : t.header.showDetails}
+            onClick={onToggleDetails}
+            aria-pressed={detailsOpen}
+            className="hidden md:inline-flex"
+          >
+            <PanelRight />
+          </HeaderIconButton>
+        )}
       </div>
     </div>
   );

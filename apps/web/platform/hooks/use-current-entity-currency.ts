@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { useCurrentAccountingEntity } from '@/hooks/use-current-accounting-entity';
 import { useAccountingJurisdictions } from '@/hooks/queries/use-accounting-queries';
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { weldbooksApi } from '@/lib/api/weldbooks-client';
 import type { AccountingEntity } from '@/lib/api/domains/weldbooks';
 import { formatWeldbooksMoney } from '@/lib/weldbooks/format-money';
@@ -25,6 +26,7 @@ export function useAccountingEntities(options: { enabled?: boolean } = {}) {
   return useQuery<AccountingEntityCurrencyRow[]>({
     queryKey: accountingEntitiesQueryKey(workspaceId),
     enabled: options.enabled ?? true,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const res = await weldbooksApi.get<
         { data: AccountingEntityCurrencyRow[] } | AccountingEntityCurrencyRow[]

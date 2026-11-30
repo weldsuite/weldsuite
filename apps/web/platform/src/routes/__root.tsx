@@ -13,6 +13,7 @@ import { PresenceProvider } from '@/contexts/presence-context';
 import { TeamMemberPanelProvider } from '@/contexts/team-member-panel-context';
 import { AppShellClient } from '@/components/app-shell-client';
 import { PreferencesSync } from '@/components/preferences-sync';
+import { WorkspaceFormatSync } from '@/lib/weldbooks/use-sync-workspace-format';
 import { AccessibilityBridge } from '@/components/layout/accessibility-bridge';
 import { PrivateFilesAccess } from '@/components/private-files-access';
 import { Toaster } from '@weldsuite/ui/components/sonner';
@@ -51,6 +52,17 @@ function DesktopAuthBridge() {
     },
   });
   return null;
+}
+
+/**
+ * Publishes the workspace's money and date locale for the plain formatters.
+ * Only for a signed-in member with a workspace selected: on the sign-in,
+ * callback, public share and onboarding routes there are no accounting
+ * entities to read, and asking for them would only fail.
+ */
+function WorkspaceFormatBridge() {
+  const { isSignedIn, orgId } = useAuth();
+  return isSignedIn && orgId ? <WorkspaceFormatSync /> : null;
 }
 
 function RealtimeSyncBridge() {
@@ -115,6 +127,8 @@ function RootComponent() {
                                 / dataEvents.initializeRealtimeBridge were
                                 stubs — removed in Phase 9. */}
                             <RealtimeSyncBridge />
+                            {/* The money and date locale every module's plain formatters read. */}
+                            <WorkspaceFormatBridge />
                             <DesktopAuthBridge />
                             <PrivateFilesAccess />
                             {/* Must stay mounted for the whole session: the

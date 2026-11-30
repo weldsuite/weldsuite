@@ -51,3 +51,37 @@ export function pushRecentCommand(
     // ignore quota errors
   }
 }
+
+/** Ids an older build stored for a page that has since moved to another command. */
+const RENAMED_COMMAND_IDS: Readonly<Record<string, string>> = {
+  'nav:weldagent': 'nav:agents',
+};
+
+/**
+ * The recents as the palette's current commands name them. A recent keeps the
+ * title it had when it was opened, so one saved before a rename (or by a build
+ * that labelled WeldAgent "Weldagent" and linked a dead `/weldagent`) would
+ * keep showing it. A recent whose command is gone is dropped if it was one of
+ * the renamed ids (its page no longer exists), else kept as stored.
+ */
+export function resolveRecentCommands(
+  recents: readonly RecentCommand[],
+  commands: readonly { id: string; title: string; subtitle: string; href?: string }[],
+): RecentCommand[] {
+  const byId = new Map(commands.map((command) => [command.id, command]));
+  const seen = new Set<string>();
+  const out: RecentCommand[] = [];
+  for (const recent of recents) {
+    const id = RENAMED_COMMAND_IDS[recent.id] ?? recent.id;
+    if (seen.has(id)) continue;
+    const current = byId.get(id);
+    if (!current && id !== recent.id) continue;
+    seen.add(id);
+    out.push(
+      current?.href
+        ? { id, title: current.title, subtitle: current.subtitle, href: current.href, ts: recent.ts }
+        : recent,
+    );
+  }
+  return out;
+}

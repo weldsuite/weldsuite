@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useEffect } from 'react';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
-import { QueryClient, dehydrate } from '@tanstack/react-query';
+import { QueryClient, dehydrate, useQuery } from '@tanstack/react-query';
 
 const auth = vi.hoisted(() => ({
   isLoaded: true,
@@ -69,6 +70,78 @@ afterEach(async () => {
 });
 
 describe('QueryProvider', () => {
+  it('restores and persists through a persister that arrives after the first render', async () => {
+    localStorage.setItem('weldsuite:query-cache:org_acme', persistedEntry('org_acme', 'acme'));
+    auth.isLoaded = false;
+    auth.orgId = null;
+    auth.userId = null;
+    const view = renderProvider();
+    expect(queryClient.getQueryData(['owner'])).toBeUndefined();
+
+    auth.isLoaded = true;
+    auth.orgId = 'org_acme';
+    auth.userId = 'user_ann';
+    view.rerender(
+      <QueryProvider>
+        <div />
+      </QueryProvider>,
+    );
+
+    await waitFor(() => expect(queryClient.getQueryData(['owner'])).toBe('acme'));
+    await setUntilPersisted('org_acme', 'tickets', 'tkt_late');
+  });
+
+  it('restores before a query fetches when the persister is there on the first render', async () => {
+    localStorage.setItem('weldsuite:query-cache:org_acme', persistedEntry('org_acme', 'acme'));
+    const seen: Array<string | undefined> = [];
+    function Reader() {
+      const query = useQuery({
+        queryKey: ['owner'],
+        queryFn: async () => {
+          seen.push(queryClient.getQueryData<string>(['owner']));
+          return 'fresh';
+        },
+      });
+      return <span>{query.data}</span>;
+    }
+    render(
+      <QueryProvider>
+        <Reader />
+      </QueryProvider>,
+    );
+
+    await waitFor(() => expect(seen).toHaveLength(1));
+    expect(seen[0]).toBe('acme');
+  });
+
+  it('keeps its children mounted when the workspace settles', async () => {
+    let mounts = 0;
+    function Probe() {
+      useEffect(() => {
+        mounts += 1;
+      }, []);
+      return null;
+    }
+    auth.isLoaded = false;
+    auth.orgId = null;
+    auth.userId = null;
+    const view = render(
+      <QueryProvider>
+        <Probe />
+      </QueryProvider>,
+    );
+    auth.isLoaded = true;
+    auth.orgId = 'org_acme';
+    auth.userId = 'user_ann';
+    view.rerender(
+      <QueryProvider>
+        <Probe />
+      </QueryProvider>,
+    );
+    await sleep(50);
+    expect(mounts).toBe(1);
+  });
+
   it("restores the active workspace's own entry, not another tab's", async () => {
     localStorage.setItem('weldsuite:query-cache:org_globex', persistedEntry('org_globex', 'globex'));
     localStorage.setItem('weldsuite:query-cache:org_acme', persistedEntry('org_acme', 'acme'));

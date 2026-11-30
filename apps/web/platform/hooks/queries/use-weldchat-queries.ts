@@ -12,6 +12,7 @@
  * near-miss CRUD. See W5b of `.claude/open-source-plan.md`.
  */
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData, type QueryClient, type QueryKey, type InfiniteData } from '@tanstack/react-query';
 import { useAuth, useUser } from '@/lib/auth';
@@ -1638,6 +1639,7 @@ export function useDmChannels(enabled = true) {
       return client.get<ListEnvelope<ChatDm>>('/chat-dm');
     },
     enabled,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
   });
 }
 

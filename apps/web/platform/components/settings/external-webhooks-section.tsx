@@ -540,10 +540,9 @@ export function ExternalWebhooksSection() {
 
       {/* Secret reveal dialog */}
       <Dialog open={!!revealedSecret} onOpenChange={(open) => !open && setRevealedSecret(null)}>
-        <DialogContent className="sm:max-w-[650px]">
+        <DialogContent className="sm:max-w-[650px]" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{ts.secretDialog.title}</DialogTitle>
-            <DialogDescription>{ts.secretDialog.description}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <Alert>

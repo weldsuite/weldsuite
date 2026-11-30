@@ -58,6 +58,7 @@ import {
   StatusStyle,
 } from '@/components/entity-grid';
 import { LIFECYCLE_STAGES } from '@weldsuite/app-api-client/schemas/companies';
+import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 export const companyStatusConfig: Record<string, StatusStyle> = {
   active: { label: 'Active', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
@@ -207,7 +208,7 @@ export const connectionStrengthConfig: Record<ConnectionStrength, StatusStyle> =
 function formatMoney(amount: number | null, currency: string | null): string {
   if (amount === null) return '';
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(getWorkspaceFormat().moneyLocale, {
       style: 'currency',
       currency: currency ?? DEFAULT_CURRENCY,
       notation: 'compact',

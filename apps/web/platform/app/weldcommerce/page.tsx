@@ -11,6 +11,7 @@ import { useCommerceOverview, type CommerceRecentOrder } from '@/hooks/queries/u
 import { Link } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
 import { fill } from './lib/text';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 function statusTone(status: string | null): SoftTone {
   switch (status) {
@@ -48,6 +49,7 @@ export default function WeldCommerceOverview() {
   const t = getTranslations('commerce').overview;
   const { data, isLoading, error, refetch } = useCommerceOverview();
   const overview = data?.data;
+  useWorkspaceFormat(); // re-render when the amount and date format changes
 
   if (error) {
     return (

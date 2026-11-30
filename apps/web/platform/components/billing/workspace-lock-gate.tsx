@@ -18,7 +18,8 @@
 
 import { useMemo } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
-import { format, differenceInCalendarDays } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
+import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useOrganization } from '@/lib/auth';
 import { usePermissions } from '@weldsuite/permissions/react';
@@ -48,10 +49,10 @@ function getDeletionCopy(
   if (!deletionDate) return null;
   if (daysUntilDeletion !== null && daysUntilDeletion >= 0) {
     return ts.deletionWarningWithDays
-      .replace('{date}', format(deletionDate, 'MMM dd, yyyy'))
+      .replace('{date}', formatDate(deletionDate))
       .replace('{days}', String(daysUntilDeletion));
   }
-  return ts.deletionWarning.replace('{date}', format(deletionDate, 'MMM dd, yyyy'));
+  return ts.deletionWarning.replace('{date}', formatDate(deletionDate));
 }
 
 interface WorkspaceLockGateProps {

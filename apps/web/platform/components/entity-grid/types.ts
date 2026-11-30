@@ -115,6 +115,10 @@ export interface EntityGridConfig<TEntity> {
    */
   emptyTitle?: string;
   emptyHint?: string;
+  /** Label of the toolbar's create button. Default: "New {entityName}" in English only, so pass a translated one. */
+  createButtonLabel?: string;
+  /** Placeholder of the toolbar's search box. Default: "Search {entityNamePlural}..." in English only, so pass a translated one. */
+  searchPlaceholder?: string;
   columns: GridColumnDef<TEntity>[];
   getEntityId: (entity: TEntity) => string;
   getEntityName: (entity: TEntity) => string;

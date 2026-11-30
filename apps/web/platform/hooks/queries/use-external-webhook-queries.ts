@@ -6,9 +6,11 @@ import { withQuery } from '@/lib/with-query';
 // Query Keys
 // =============================================================================
 
-const externalWebhookKeys = {
+export const externalWebhookKeys = {
   all: ['external-webhooks'] as const,
   events: () => [...externalWebhookKeys.all, 'events'] as const,
+  /** Prefix of every list query. Invalidate with this: a list restored from the persisted cache has `null` where the live key has `undefined`, so the full key never matches it. */
+  lists: () => [...externalWebhookKeys.all, 'list'] as const,
   list: (filters?: ExternalWebhookFilters) => [...externalWebhookKeys.all, 'list', filters] as const,
   detail: (id: string) => [...externalWebhookKeys.all, 'detail', id] as const,
   deliveries: (id: string, filters?: DeliveriesFilters) =>
@@ -164,7 +166,7 @@ export function useCreateExternalWebhook() {
       return client.post<{ data: ExternalWebhookWithSecret }>('/external-webhooks', input);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
+      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
     },
   });
 }
@@ -178,7 +180,7 @@ export function useUpdateExternalWebhook() {
       return client.patch<{ data: ExternalWebhook }>(`/external-webhooks/${id}`, data);
     },
     onSuccess: (_result, { id }) => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
+      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
       qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
     },
   });
@@ -193,7 +195,7 @@ export function useDeleteExternalWebhook() {
       return client.delete<void>(`/external-webhooks/${id}`);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
+      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
     },
   });
 }
@@ -207,6 +209,7 @@ export function useRotateExternalWebhookSecret() {
       return client.post<{ data: ExternalWebhookWithSecret }>(`/external-webhooks/${id}/rotate-secret`, {});
     },
     onSuccess: (_result, id) => {
+      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
       qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
     },
   });

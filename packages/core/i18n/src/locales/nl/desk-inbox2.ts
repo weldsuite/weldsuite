@@ -74,6 +74,8 @@ export const deskInbox2 = {
     newMessages: 'Nieuwe berichten',
   },
   header: {
+    showDetails: 'Details tonen',
+    hideDetails: 'Details verbergen',
     backToList: 'Terug naar de lijst',
     createTicket: 'Ticket maken',
     ticketTypeLabel: 'Tickettype',

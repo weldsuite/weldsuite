@@ -49,7 +49,7 @@ export function DeskSplitLayout({ list, detail }: Readonly<DeskSplitLayoutProps>
       <div className="flex flex-1 overflow-hidden">
         <div
           className={cn(
-            'w-full md:w-[420px] flex-shrink-0 md:border-r border-gray-200 dark:border-border overflow-hidden',
+            'w-full md:w-[340px] 2xl:w-[420px] flex-shrink-0 md:border-r border-gray-200 dark:border-border overflow-hidden',
             hasConversationSelected ? 'hidden md:block' : 'block',
           )}
         >

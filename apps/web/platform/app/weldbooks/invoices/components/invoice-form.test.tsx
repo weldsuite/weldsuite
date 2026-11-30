@@ -476,6 +476,19 @@ describe('InvoiceForm', { timeout: 30_000 }, () => {
       expect(screen.queryByRole('button', { name: 'Item 2' })).not.toBeInTheDocument();
     });
 
+    it('refuses a discount above 100% with a message and does not save', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);
+
+      const discount = screen.getAllByLabelText('Discount %')[0];
+      await user.clear(discount);
+      await user.type(discount, '150');
+      expect(await screen.findByText('Discount must be between 0 and 100%')).toBeInTheDocument();
+
+      await submit(user);
+      expect(env.updateMutate).not.toHaveBeenCalled();
+    });
+
     it('shows the exchange rate field only for a currency other than the entity base, and sends both', async () => {
       const user = userEvent.setup();
       renderWithProviders(<InvoiceForm mode="edit" invoice={invoice()} />);

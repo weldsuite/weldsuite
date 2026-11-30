@@ -899,8 +899,21 @@ export const settings = {
       state: 'Staat',
       cancelConfirm: 'Weet u zeker dat u uw abonnement wilt annuleren? Het blijft actief tot het einde van uw huidige factureringsperiode.',
       free: 'Gratis',
-      active: 'actief',
+      active: 'Actief',
       canceling: 'Annuleren',
+      statuses: {
+        active: 'Actief',
+        trialing: 'Proefperiode',
+        pastDue: 'Betaling achterstallig',
+        unpaid: 'Onbetaald',
+        incomplete: 'Onvolledig',
+        paused: 'Gepauzeerd',
+        canceled: 'Geannuleerd',
+      },
+      cycles: {
+        monthly: 'Maandelijks',
+        yearly: 'Jaarlijks',
+      },
       messages: {
         cancelSuccess: 'Abonnement wordt geannuleerd aan het einde van de factureringsperiode',
         cancelFailed: 'Kan abonnement niet annuleren',

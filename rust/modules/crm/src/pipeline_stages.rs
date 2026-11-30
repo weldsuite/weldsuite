@@ -24,7 +24,7 @@ use weldsuite_schema::tenant::crm_opportunities;
 use weldsuite_schema::tenant::crm_pipeline_stages::{self as stages, Column};
 
 use crate::orm_rows::{insert_values, json, probe_limit, set_values};
-use crate::schema::{Kind, NULLISH, OPT, REQ, Spec, int, partial, s};
+use crate::schema::{Kind, NULLISH, OPT, REQ, Spec, int, partial, s, st};
 use crate::{
     Answer, Caller, CrmState, answer, cut, js_limit, now, page, query_map, validate, validate_specs,
 };
@@ -36,7 +36,7 @@ const STAGES: JsonTable = JsonTable::of::<stages::Entity>();
 
 /// `createPipelineStageSchema`.
 const CREATE: [Spec; 9] = [
-    Spec::new("name", s(Some(1), Some(255)), REQ),
+    Spec::new("name", st(Some(1), Some(255)), REQ),
     Spec::new("description", s(None, Some(1000)), NULLISH),
     Spec::new("position", int(Some(0.0), None), OPT),
     Spec::new("probability", int(Some(0.0), Some(100.0)), NULLISH),

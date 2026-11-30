@@ -20,7 +20,7 @@ use crate::identity_schema::{
     LIFECYCLE_STAGES, address, addresses, email_or_empty, emails, money, positive_int, url_field,
     url_refine,
 };
-use crate::schema::{self, Kind, NULLISH, OPT, REQ, STRINGS, Spec, int, partial, s};
+use crate::schema::{self, Kind, NULLISH, OPT, REQ, STRINGS, Spec, int, partial, s, st};
 use crate::{Answer, Caller, CrmState, Refusal, answer, page, validate};
 
 const LOG: &str = "companies";
@@ -29,7 +29,7 @@ const LOG: &str = "companies";
 /// with their own readers (`employeeCount`, `website`, money, `email`,
 /// `alternateEmails`, addresses, `foundationDate`) are read around them.
 const PLAIN_HEAD: [Spec; 5] = [
-    Spec::new("name", s(Some(1), Some(255)), REQ),
+    Spec::new("name", st(Some(1), Some(255)), REQ),
     Spec::new("tradingName", s(None, Some(255)), OPT),
     Spec::new("registrationNumber", s(None, Some(100)), OPT),
     Spec::new("vatNumber", s(None, Some(50)), OPT),

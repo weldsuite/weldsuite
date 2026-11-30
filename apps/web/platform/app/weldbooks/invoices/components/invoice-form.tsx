@@ -116,14 +116,19 @@ function createInvoiceFormSchema(
   const lineItemSchema = z
     .object({
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
-      quantity: z.coerce.number().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(1),
+      // Negative quantities are allowed (corrections, discount lines): they carry negative tax.
+      quantity: z.coerce.number().default(1),
       unitPrice: z.coerce.number().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
       taxRateId: z.string().nullable().optional(),
       accountId: z.string().nullable().optional(),
       unit: z.string().optional().default(''),
       /** India GST: HSN or SAC code (4 to 8 digits). */
       hsnSac: z.string().optional().default(''),
-      discountPercent: z.coerce.number().min(0).max(100).default(0),
+      discountPercent: z.coerce
+        .number()
+        .min(0, st('sweep.weldbooks.invoiceDialog.discountPercentRange'))
+        .max(100, st('sweep.weldbooks.invoiceDialog.discountPercentRange'))
+        .default(0),
       ...salesTaxLineFields,
       ...brLineFields,
     })
@@ -967,6 +972,11 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
             const line = watchedItems?.[index];
             const calculated = lineTax(index);
             const errors = lineErrors?.[index];
+            const discount = Number(line?.discountPercent ?? 0);
+            const discountMessage =
+              Number.isFinite(discount) && (discount < 0 || discount > 100)
+                ? st('sweep.weldbooks.invoiceDialog.discountPercentRange')
+                : errors?.discountPercent?.message;
             return (
               <div key={field.id} className="rounded-md border border-border p-4 space-y-3">
                 <div className="flex items-center justify-between">
@@ -1016,7 +1026,6 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       id={id('quantity')}
                       type="number"
                       step="any"
-                      min="0"
                       className="shadow-none"
                       {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
                     />
@@ -1051,8 +1060,15 @@ export function InvoiceForm({ mode, invoice, initialContactId }: Readonly<Invoic
                       min="0"
                       max="100"
                       className="shadow-none"
+                      aria-invalid={Boolean(discountMessage)}
+                      aria-describedby={discountMessage ? id('discountPercent-error') : undefined}
                       {...form.register(`items.${index}.discountPercent`, { valueAsNumber: true })}
                     />
+                    {discountMessage && (
+                      <p id={id('discountPercent-error')} className="text-sm text-destructive">
+                        {discountMessage}
+                      </p>
+                    )}
                   </div>
                   {gst && (
                     <LineHsnSacField
