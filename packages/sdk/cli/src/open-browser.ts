@@ -31,7 +31,7 @@ export function browserUrl(input: string): string | null {
 
 /** `rundll32.exe` from System32, so a same-named file in the working directory can't stand in. */
 function rundll32Path(): string {
-  const systemRoot = process.env.SystemRoot ?? process.env.windir ?? 'C:\\Windows';
+  const systemRoot = process.env.SystemRoot ?? process.env.windir ?? String.raw`C:\Windows`;
   return win32.join(systemRoot, 'System32', 'rundll32.exe');
 }
 
