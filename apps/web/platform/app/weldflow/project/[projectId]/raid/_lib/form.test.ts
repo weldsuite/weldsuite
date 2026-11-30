@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
 import { interpolate } from '@weldsuite/i18n/provider';
@@ -25,6 +26,7 @@ import {
   parseCreateBody,
   parseUpdateBody,
   raidErrorMap,
+  raidResolverOptions,
   raidTaskFormSchema,
   riskFormSchema,
   riskValuesFromItem,
@@ -305,5 +307,25 @@ describe('assess, convert and task bodies', () => {
     expect(raidTaskFormSchema.safeParse(values).success).toBe(true);
     expect(buildRaidTaskBody(values)).toMatchObject({ title: 'Mitigate: Data migration', description: null, assigneeId: 'user_db', priority: 'high' });
     expect(buildRaidTaskBody({ ...values, title: '' })).toBeNull();
+  });
+});
+
+describe('raidErrorMap on other issues', () => {
+  const copy = en.projects.raid.validation;
+  const { error } = raidResolverOptions(copy, interpolate);
+  const message = (schema: z.ZodType, value: unknown) => schema.safeParse(value, { error }).error?.issues[0]?.message;
+
+  it('says a value of the wrong kind or format is not valid', () => {
+    expect(message(z.string(), 5)).toBe(copy.invalidValue);
+    expect(message(z.string().email(), 'nope')).toBe(copy.invalidValue);
+    expect(message(z.string().datetime(), 'nope')).toBe(copy.invalidDate);
+  });
+
+  it('asks for a choice outside the list', () => {
+    expect(message(z.enum(['low', 'high']), 'medium')).toBe(copy.required);
+  });
+
+  it("keeps Zod's message for an issue it has no words for", () => {
+    expect(message(z.object({}).strict(), { extra: 1 })).toBe('Unrecognized key: "extra"');
   });
 });

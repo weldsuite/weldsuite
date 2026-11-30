@@ -37,6 +37,15 @@ describe('createFormErrorMap', () => {
     expect(messages(z.object({ email: z.string().email() }), { email: 'nope' })).toEqual(['Enter a valid email address.']);
   });
 
+  it('covers the bounds and formats the dialogs meet', () => {
+    expect(messages(z.object({ qty: z.number().max(10) }), { qty: 11 })).toEqual(['Enter 10 or less.']);
+    expect(messages(z.object({ tags: z.array(z.string()).min(1) }), { tags: [] })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ tags: z.array(z.string()).max(1) }), { tags: ['a', 'b'] })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ on: z.boolean() }), { on: 'yes' })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ site: z.string().url() }), { site: 'nope' })).toEqual(['Enter a valid web address, such as https://example.com.']);
+    expect(messages(z.object({}).strict(), { extra: 1 })).toEqual(['Unrecognized key: "extra"']);
+  });
+
   it('keeps a message the schema wrote itself', () => {
     const schema = z.string().refine(() => false, { message: 'Own message' });
     expect(messages(schema, 'x')).toEqual(['Own message']);
