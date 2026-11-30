@@ -86,7 +86,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#8d65ef"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.weldsuite.weldagent",
