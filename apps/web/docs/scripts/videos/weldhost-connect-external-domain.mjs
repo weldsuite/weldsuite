@@ -1,6 +1,6 @@
 /**
  * Support video: "How to connect an external domain" (WeldHost).
- * Embedded in src/app/weldhost/connect-external-domain/page.md.
+ * Embedded in src/content/weldhost/connect-external-domain.md.
  *
  * Registrar-side steps (adding the TXT record, changing nameservers) happen in
  * another company's UI and are not shown or faked: the video ends on the

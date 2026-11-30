@@ -55,15 +55,19 @@
       "runtimeArgs": [
         "--filter",
         "docs",
-        "exec",
-        "next",
         "dev",
-        "--webpack",
         "--port",
         "3011"
       ],
       "port": 3011,
       "autoPort": true
+    },
+    {
+      "name": "docs-built",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/web/docs/node/server.mjs"],
+      "env": { "PORT": "3012", "HOST": "127.0.0.1" },
+      "port": 3012
     },
     {
       "name": "api-docs",

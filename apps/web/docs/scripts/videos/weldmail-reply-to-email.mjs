@@ -1,6 +1,6 @@
 /**
  * Support video: "How to reply to an email" (WeldMail).
- * Embedded in src/app/weldmail/send-email/page.md ("Reply or forward").
+ * Embedded in src/content/weldmail/send-email.md ("Reply or forward").
  */
 import { mockApi } from '../mock-api.mjs'
 

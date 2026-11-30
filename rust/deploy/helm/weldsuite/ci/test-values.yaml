@@ -105,6 +105,10 @@ networkPolicy:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: traefik
+  docsFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
   adminFrom:
     - namespaceSelector:
         matchLabels:
@@ -123,6 +127,10 @@ formsPortal:
     enabled: true
     cnameTarget: forms.example.org
 payPortal:
+  enabled: true
+  ingress:
+    enabled: true
+docs:
   enabled: true
   ingress:
     enabled: true

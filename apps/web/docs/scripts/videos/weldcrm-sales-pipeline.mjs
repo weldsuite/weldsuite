@@ -1,6 +1,6 @@
 /**
  * Support video: "How to move a deal through your pipeline" (WeldCRM).
- * Embedded in src/app/weldcrm/sales-pipeline/page.md.
+ * Embedded in src/content/weldcrm/sales-pipeline.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

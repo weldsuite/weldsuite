@@ -1,9 +1,6 @@
-'use client'
-
 import {
   forwardRef,
   Fragment,
-  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -11,7 +8,7 @@ import {
   useState,
 } from 'react'
 import Highlighter from 'react-highlight-words'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import {
   type AutocompleteApi,
   type AutocompleteCollection,
@@ -22,7 +19,7 @@ import { Dialog, DialogPanel } from '@headlessui/react'
 import clsx from 'clsx'
 
 import { navigation } from '@/lib/navigation'
-import { type Result } from '@/markdoc/search.mjs'
+import { type Result } from 'virtual:docs-search'
 
 type EmptyObject = Record<string, never>
 
@@ -46,9 +43,9 @@ function useAutocomplete({
 }: {
   close: (autocomplete: Autocomplete) => void
 }) {
-  let id = useId()
-  let router = useRouter()
-  let [autocompleteState, setAutocompleteState] = useState<
+  const id = useId()
+  const navigateTo = useNavigate()
+  const [autocompleteState, setAutocompleteState] = useState<
     AutocompleteState<Result> | EmptyObject
   >({})
 
@@ -57,7 +54,7 @@ function useAutocomplete({
       return
     }
 
-    router.push(itemUrl)
+    void navigateTo({ href: itemUrl })
 
     if (
       itemUrl ===
@@ -67,7 +64,7 @@ function useAutocomplete({
     }
   }
 
-  let [autocomplete] = useState<Autocomplete>(() =>
+  const [autocomplete] = useState<Autocomplete>(() =>
     createAutocomplete<
       Result,
       React.SyntheticEvent,
@@ -87,7 +84,7 @@ function useAutocomplete({
         navigate,
       },
       getSources({ query }) {
-        return import('@/markdoc/search.mjs').then(({ search }) => {
+        return import('virtual:docs-search').then(({ search }) => {
           return [
             {
               sourceId: 'documentation',
@@ -109,7 +106,7 @@ function useAutocomplete({
 }
 
 function LoadingIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
-  let id = useId()
+  const id = useId()
 
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" {...props}>
@@ -159,12 +156,12 @@ function SearchResult({
   collection: AutocompleteCollection<Result>
   query: string
 }>) {
-  let id = useId()
+  const id = useId()
 
-  let sectionTitle = navigation.find((section) =>
+  const sectionTitle = navigation.find((section) =>
     section.links.find((link) => link.href === result.url.split('#')[0]),
   )?.title
-  let hierarchy = [
+  const hierarchy = [
     { key: 'section', text: sectionTitle },
     { key: 'page', text: result.pageTitle },
   ].filter((x): x is { key: string; text: string } => typeof x.text === 'string')
@@ -248,14 +245,14 @@ function SearchResults({
 }
 
 const SearchInput = forwardRef<
-  React.ElementRef<'input'>,
+  HTMLInputElement,
   {
     autocomplete: Autocomplete
     autocompleteState: AutocompleteState<Result> | EmptyObject
     onClose: () => void
   }
 >(function SearchInput({ autocomplete, autocompleteState, onClose }, inputRef) {
-  let inputProps = autocomplete.getInputProps({ inputElement: null })
+  const inputProps = autocomplete.getInputProps({ inputElement: null })
 
   return (
     <div className="group relative flex h-12">
@@ -302,12 +299,11 @@ function CloseOnNavigation({
   close: (autocomplete: Autocomplete) => void
   autocomplete: Autocomplete
 }) {
-  let pathname = usePathname()
-  let searchParams = useSearchParams()
+  const href = useLocation({ select: (location) => location.pathname + location.searchStr })
 
   useEffect(() => {
     close(autocomplete)
-  }, [pathname, searchParams, close, autocomplete])
+  }, [href, close, autocomplete])
 
   return null
 }
@@ -321,11 +317,11 @@ function SearchDialog({
   setOpen: (open: boolean) => void
   className?: string
 }>) {
-  let formRef = useRef<React.ElementRef<'form'>>(null)
-  let panelRef = useRef<React.ElementRef<'div'>>(null)
-  let inputRef = useRef<React.ElementRef<typeof SearchInput>>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  let close = useCallback(
+  const close = useCallback(
     (autocomplete: Autocomplete) => {
       setOpen(false)
       autocomplete.setQuery('')
@@ -333,7 +329,7 @@ function SearchDialog({
     [setOpen],
   )
 
-  let { autocomplete, autocompleteState } = useAutocomplete({
+  const { autocomplete, autocompleteState } = useAutocomplete({
     close() {
       close(autocomplete)
     },
@@ -360,9 +356,7 @@ function SearchDialog({
 
   return (
     <>
-      <Suspense fallback={null}>
-        <CloseOnNavigation close={close} autocomplete={autocomplete} />
-      </Suspense>
+      <CloseOnNavigation close={close} autocomplete={autocomplete} />
       <Dialog
         open={open}
         onClose={() => close(autocomplete)}
@@ -376,7 +370,6 @@ function SearchDialog({
               <form
                 ref={formRef}
                 {...autocomplete.getFormProps({
-                  // eslint-disable-next-line react-hooks/refs
                   inputElement: inputRef.current,
                 })}
               >
@@ -409,8 +402,8 @@ function SearchDialog({
 }
 
 function useSearchProps() {
-  let buttonRef = useRef<React.ElementRef<'button'>>(null)
-  let [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
 
   return {
     buttonProps: {
@@ -422,7 +415,7 @@ function useSearchProps() {
     dialogProps: {
       open,
       setOpen: useCallback((open: boolean) => {
-        let { width = 0, height = 0 } =
+        const { width = 0, height = 0 } =
           buttonRef.current?.getBoundingClientRect() ?? {}
         if (!open || (width !== 0 && height !== 0)) {
           setOpen(open)
@@ -433,11 +426,10 @@ function useSearchProps() {
 }
 
 export function Search() {
-  let [modifierKey, setModifierKey] = useState<string>()
-  let { buttonProps, dialogProps } = useSearchProps()
+  const [modifierKey, setModifierKey] = useState<string>()
+  const { buttonProps, dialogProps } = useSearchProps()
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setModifierKey(
       /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform) ? '⌘' : 'Ctrl ',
     )

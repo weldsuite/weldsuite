@@ -3,7 +3,7 @@
  *
  * Prerequisites:
  *   Platform preview: http://localhost:3000  (vite preview after build)
- *   Docs site:        http://localhost:3010  (next start after build)
+ *   Docs site:        http://localhost:3010  (pnpm --filter docs start, after a build)
  *
  * Usage:
  *   pnpm --filter docs capture-screenshots

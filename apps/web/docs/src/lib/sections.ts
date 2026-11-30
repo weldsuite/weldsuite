@@ -41,7 +41,7 @@ function isH3Node(node: Node): node is H3Node {
 
 function getNodeText(node: Node) {
   let text = ''
-  for (let child of node.children ?? []) {
+  for (const child of node.children ?? []) {
     if (child.type === 'text') {
       text += child.attributes.content
     }
@@ -67,16 +67,16 @@ function addHeadingSection(
   node: H2Node | H3Node,
   slugify: ReturnType<typeof slugifyWithCounter>,
 ) {
-  let title = getNodeText(node)
+  const title = getNodeText(node)
   if (!title) return
 
-  let id = slugify(title)
+  const id = slugify(title)
   if (!isH3Node(node)) {
     sections.push({ ...node.attributes, id, title, children: [] })
     return
   }
 
-  let parent = sections.at(-1)
+  const parent = sections.at(-1)
   if (!parent) {
     throw new Error(
       'Cannot add `h3` to table of contents without a preceding `h2`',
@@ -89,9 +89,9 @@ export function collectSections(
   nodes: Array<Node>,
   slugify = slugifyWithCounter(),
 ) {
-  let sections: Array<Section> = []
+  const sections: Array<Section> = []
 
-  for (let node of nodes) {
+  for (const node of nodes) {
     if (isH2Node(node) || isH3Node(node)) {
       addHeadingSection(sections, node, slugify)
     }

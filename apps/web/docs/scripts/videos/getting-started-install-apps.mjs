@@ -1,6 +1,6 @@
 /**
  * Support video: "How to install an app" (App Store).
- * Embedded in src/app/getting-started/install-apps/page.md.
+ * Embedded in src/content/getting-started/install-apps.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

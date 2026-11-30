@@ -1,6 +1,6 @@
 /**
  * Support video: "How to add a contact" (WeldCRM).
- * Embedded in src/app/weldcrm/manage-contacts/page.md.
+ * Embedded in src/content/weldcrm/manage-contacts.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

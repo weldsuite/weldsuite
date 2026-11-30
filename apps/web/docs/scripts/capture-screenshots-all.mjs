@@ -27,9 +27,10 @@ function run(command, args, options = {}) {
   })
 }
 
-function startServer(command, args) {
+function startServer(command, args, env = {}) {
   const child = spawn(command, args, {
     cwd: repoRoot,
+    env: { ...process.env, ...env },
     stdio: 'ignore',
     shell: process.platform === 'win32',
     detached: process.platform !== 'win32',
@@ -66,17 +67,10 @@ async function main() {
     '--port',
     '3000',
   ])
-  const docs = startServer('pnpm', [
-    '--filter',
-    'docs',
-    'exec',
-    'next',
-    'start',
-    '--port',
-    '3010',
-    '-H',
-    '127.0.0.1',
-  ])
+  const docs = startServer('pnpm', ['--filter', 'docs', 'start'], {
+    PORT: '3010',
+    HOST: '127.0.0.1',
+  })
 
   try {
     await new Promise((r) => setTimeout(r, 5000))

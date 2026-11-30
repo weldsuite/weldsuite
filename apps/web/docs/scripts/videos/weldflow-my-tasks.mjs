@@ -1,6 +1,6 @@
 /**
  * Support video: "How to add a task and mark it complete" (WeldFlow, My Tasks).
- * Embedded in src/app/weldflow/my-tasks/page.md.
+ * Embedded in src/content/weldflow/my-tasks.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

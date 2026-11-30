@@ -23,6 +23,7 @@
 #   docker build -f rust/Dockerfile --target sign-portal -t weldsuite-sign-portal:dev .
 #   docker build -f rust/Dockerfile --target forms-portal -t weldsuite-forms-portal:dev .
 #   docker build -f rust/Dockerfile --target pay-portal -t weldsuite-pay-portal:dev .
+#   docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .
 #   docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .
 #   docker build -f rust/Dockerfile --target admin -t weldsuite-admin:dev .
 #   docker build -f rust/Dockerfile --target collab-rooms -t weldsuite-collab-rooms:dev .
@@ -227,6 +228,40 @@ LABEL org.opencontainers.image.title="weldsuite-pay-portal" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 COPY --from=pay-portal-build /portal /app
+ENV NODE_ENV=production \
+    PORT=3000
+USER nonroot:nonroot
+EXPOSE 3000
+CMD ["node/server.mjs"]
+
+# ── The help site (help.<domain>), TanStack Start's Node build ──────────────
+# Its dependencies are installed here, not in web-deps: the guides' capture
+# tooling (Playwright, ffmpeg, sharp) is in its devDependencies, and no other
+# image should carry it. The build compiles the Markdoc guides; the browser's
+# text files get a .br and a .gz next to them, which node/server.mjs sends.
+FROM web-deps AS docs-build
+COPY apps/web/docs/package.json apps/web/docs/package.json
+RUN --mount=type=cache,id=weldsuite-pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store --filter docs...
+COPY apps/web/docs apps/web/docs
+COPY rust/docker/precompress.mjs /usr/local/lib/precompress.mjs
+RUN set -eux; \
+    cd apps/web/docs; \
+    pnpm build; \
+    node /usr/local/lib/precompress.mjs dist/client; \
+    echo '{"type":"module"}' > dist/package.json; \
+    mkdir /docs; \
+    mv dist node /docs/
+
+# Node, the build and nothing else (every dependency is bundled; the guides'
+# images and videos are in dist/client). No configuration, no secret.
+FROM gcr.io/distroless/nodejs22-debian12:nonroot AS docs
+LABEL org.opencontainers.image.title="weldsuite-docs" \
+      org.opencontainers.image.description="WeldSuite's help site for the Kubernetes editions" \
+      org.opencontainers.image.source="https://github.com/weldsuite/weldsuite" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+WORKDIR /app
+COPY --from=docs-build /docs /app
 ENV NODE_ENV=production \
     PORT=3000
 USER nonroot:nonroot

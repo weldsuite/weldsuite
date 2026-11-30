@@ -6,6 +6,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-sign-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-pay-portal:sha-<same>
+#   ghcr.io/weldsuite/weldsuite-docs:sha-<same>  (the help site, apps/web/docs)
 #   ghcr.io/weldsuite/weldsuite-storefront:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-admin:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-collab-rooms:sha-<same>
@@ -46,6 +47,7 @@ on:
       - 'apps/web/forms-portal/**'
       - 'apps/web/storefront/**'
       - 'apps/web/pay-portal/**'
+      - 'apps/web/docs/**'
       - 'apps/web/admin/**'
       - 'apps/web/helpdesk-widget/**'
       # The collab-rooms image (WeldDocs', WeldSheets' and WeldBoard's rooms,
@@ -59,6 +61,8 @@ on:
       - '.npmrc'
       - '.github/workflows/rust-images.yml'
       - '!**/*.md'
+      # Except the help site's guides: they are its content.
+      - 'apps/web/docs/src/content/**'
 
 # On main a build that has started always finishes, and the newest push waits
 # for it (older pending ones are dropped), as in ci.yml: when every merge
@@ -159,6 +163,18 @@ jobs:
           tags: ghcr.io/weldsuite/weldsuite-pay-portal:${{ steps.tag.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=rust-image
+      # The help site (help.<domain>), which the EU values turn on (docs).
+      - name: Build the help site's image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: docs
+          platforms: linux/amd64
+          load: true
+          tags: ghcr.io/weldsuite/weldsuite-docs:${{ steps.tag.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=rust-image
       # The staff admin console (ADR FE-018), which the EU values turn on (admin).
       - name: Build the admin console's image
         uses: docker/build-push-action@v6
@@ -220,7 +236,7 @@ jobs:
           MOVE_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
-          images=(ghcr.io/weldsuite/weldsuite ghcr.io/weldsuite/weldsuite-sign-portal ghcr.io/weldsuite/weldsuite-forms-portal ghcr.io/weldsuite/weldsuite-storefront ghcr.io/weldsuite/weldsuite-pay-portal ghcr.io/weldsuite/weldsuite-admin ghcr.io/weldsuite/weldsuite-collab-rooms ghcr.io/weldsuite/weldsuite-haraka ghcr.io/weldsuite/weldsuite-sandbox)
+          images=(ghcr.io/weldsuite/weldsuite ghcr.io/weldsuite/weldsuite-sign-portal ghcr.io/weldsuite/weldsuite-forms-portal ghcr.io/weldsuite/weldsuite-storefront ghcr.io/weldsuite/weldsuite-pay-portal ghcr.io/weldsuite/weldsuite-docs ghcr.io/weldsuite/weldsuite-admin ghcr.io/weldsuite/weldsuite-collab-rooms ghcr.io/weldsuite/weldsuite-haraka ghcr.io/weldsuite/weldsuite-sandbox)
           for image in "${images[@]}"; do
             docker push "$image:$TAG"
             if [ "$MOVE_MAIN" = "true" ]; then

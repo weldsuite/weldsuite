@@ -395,6 +395,16 @@ jobs:
           load: true
           tags: weldsuite-pay-portal:dev
           cache-from: type=gha,scope=rust-image
+      # The help site's Node container (apps/web/docs).
+      - name: Build the help site's image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: docs
+          load: true
+          tags: weldsuite-docs:dev
+          cache-from: type=gha,scope=rust-image
       # The staff admin console's Node container (ADR FE-018).
       - name: Build the admin console's image
         uses: docker/build-push-action@v6
@@ -885,6 +895,11 @@ jobs:
       # The admin console's pure-logic tests (apps/web/admin/lib/*.test.ts).
       - name: Admin console unit tests
         run: pnpm --filter admin test
+      # The help site: every guide compiles, links only to guides that exist,
+      # is in the navigation and names no retired weldsuite.org host; and its
+      # server's range and encoding parsing.
+      - name: Help site tests
+        run: pnpm --filter docs test
       # The WeldPass extension (fill policy, form detection, the save queue,
       # the worker) and the OIDC session it shares with the mobile apps. Its
       # Playwright run needs a browser and runs on a release tag

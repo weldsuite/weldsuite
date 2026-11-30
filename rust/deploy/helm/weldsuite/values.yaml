@@ -1040,6 +1040,35 @@ payPortal:
             pathType: Prefix
     tls: []
 
+# The help site (apps/web/docs): the Markdoc guides with their screenshots and
+# videos, a Node container (ghcr.io/weldsuite/weldsuite-docs, `--target docs`
+# of rust/Dockerfile) released with the server's image. It calls nothing and
+# needs no configuration or secret; on its own host, e.g. help.<domain>.
+docs:
+  enabled: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-docs
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 192Mi
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: help.example.org
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
 # WeldCommerce's online stores (weldsuite-documentation/plans/weldcommerce-storefronts.md),
 # off by default. Every shop host goes to the storefront edge, a second
 # listener of this server (STOREFRONT_LISTEN on edgePort; the Service's port
@@ -1646,6 +1675,8 @@ networkPolicy:
   formsPortalFrom: []
   # Who may call the pay portal (the ingress controller); empty allows any peer.
   payPortalFrom: []
+  # Who may call the help site (the ingress controller); empty allows any peer.
+  docsFrom: []
   # Who may call the admin console (the ingress controller); empty allows any
   # peer. The console's own pods may always call the server.
   adminFrom: []
