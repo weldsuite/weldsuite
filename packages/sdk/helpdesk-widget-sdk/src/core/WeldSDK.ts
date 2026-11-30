@@ -117,7 +117,7 @@ export class WeldSDK {
     if (!event.source || event.origin === 'null') return false;
     for (const type of [IframeType.LAUNCHER, IframeType.WIDGET]) {
       const element = this.iframeManager.getIframeElement(type);
-      if (!element || element.contentWindow !== event.source) continue;
+      if (element?.contentWindow !== event.source) continue;
       try {
         return new URL(element.src).origin === event.origin;
       } catch {
