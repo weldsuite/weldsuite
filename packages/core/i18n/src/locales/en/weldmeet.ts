@@ -61,6 +61,8 @@ export const weldmeet = {
     },
   },
   inCall: {
+    /** The microphone menu's switch: AI noise removal on your own microphone. */
+    noiseCancellation: 'Noise cancellation',
     connection: {
       reconnecting: 'Connection lost. Reconnecting…',
       reconnected: 'You are back in the meeting',

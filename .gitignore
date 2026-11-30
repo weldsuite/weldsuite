@@ -36,6 +36,8 @@ dist
 
 # Rust build output (rust/Cargo.toml)
 rust/target/
+# The DeepFilterNet wasm crate's (its output, wasm/deepfilter.wasm, is committed)
+packages/core/df3-noise-suppression/deepfilter/target/
 
 
 # Debug

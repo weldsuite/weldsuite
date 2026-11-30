@@ -68,10 +68,14 @@ vi.mock('@cloudflare/realtimekit', () => ({
 }));
 
 vi.mock('@weldsuite/df3-noise-suppression', () => ({
-  createRnnoiseSuppressor: () => ({ dispose: async () => undefined }),
-  installGetUserMediaPatch: () => () => undefined,
+  createNoiseSuppressor: () => ({ dispose: async () => undefined, warm: () => undefined, setBypass: () => undefined }),
+  installGetUserMediaPatch: vi.fn(() => () => undefined),
+  deepFilterSupported: () => false,
+  loadDeepFilterModule: async () => ({}),
 }));
 vi.mock('@weldsuite/df3-noise-suppression/rnnoise-worker?worker&url', () => ({ default: 'rnnoise-worker.js' }));
+vi.mock('@weldsuite/df3-noise-suppression/deepfilter-worker?worker&url', () => ({ default: 'deepfilter-worker.js' }));
+vi.mock('@weldsuite/df3-noise-suppression/deepfilter.wasm?url', () => ({ default: 'deepfilter.wasm' }));
 vi.mock('@weldsuite/weldmeet-ui', () => ({
   enableMicrophone: vi.fn(async () => ({ enabled: true, blocked: false })),
   isMicrophonePermissionDenied: vi.fn(async () => false),
@@ -164,6 +168,7 @@ vi.mock('@weldsuite/realtime/react', async () => {
 import { WeldMeetCallProvider, useWeldMeetCall } from './weldmeet-call-context';
 import { ActiveCallProvider, useCallSwitchDialog, useCallSwitchOptional } from './active-call-context';
 import { setStartHandoff } from '@/lib/weldmeet/start-handoff';
+import { installGetUserMediaPatch } from '@weldsuite/df3-noise-suppression';
 
 const SUPERSEDED = 'You left this call because you joined another call or meeting.';
 const HOST_ENDED = 'The host ended the meeting';
@@ -343,6 +348,29 @@ describe('WeldMeetCallProvider · one call at a time', () => {
 
     expect(rtk.log).toContain('api:/meeting-sessions/ses_1/leave');
     expect(meetCall.status).toBe('idle');
+  });
+});
+
+describe('WeldMeetCallProvider · noise cancellation', () => {
+  it('cleans the microphone of a meeting joined muted, so unmuting later is suppressed too', async () => {
+    // The fake meeting has no device list to apply the preview's choice to.
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    mount();
+    await act(async () => {
+      await meetCall.joinMeeting('mtg_1', { title: 'Standup', meetingType: 'video' });
+    });
+    expect(meetCall.status).toBe('preview');
+    act(() => meetCall.togglePreviewAudio());
+    expect(meetCall.previewAudioEnabled).toBe(false);
+
+    setStartHandoff({ meetingId: 'mtg_1', sessionId: 'ses_1', authToken: 'tok_1', rtkMeetingId: 'rtk_1' });
+    await act(async () => {
+      void meetCall.confirmJoinFromPreview();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(installGetUserMediaPatch).toHaveBeenCalledTimes(1));
+    expect(meetCall.noiseCancellationAvailable).toBe(true);
   });
 });
 

@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
-import { CircleAlert, Mic, MicOff, VideoOff, MonitorUp, MonitorX, Phone, ChevronUp, Check, Hand, Image, Circle, Square, Pause, Play, EllipsisVertical, Maximize, Minimize, PictureInPicture2, Settings, Volume2, VolumeX, LogOut } from 'lucide-react';
+import { AudioLines, CircleAlert, Mic, MicOff, VideoOff, MonitorUp, MonitorX, Phone, ChevronUp, Check, Hand, Image, Circle, Square, Pause, Play, EllipsisVertical, Maximize, Minimize, PictureInPicture2, Settings, Volume2, VolumeX, LogOut } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -11,7 +12,7 @@ import {
   DropdownMenuLabel,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
-import type { ViewMode, RecordingState, MeetingClient, LeaveLabels } from '../types';
+import type { ViewMode, RecordingState, MeetingClient, LeaveLabels, NoiseCancellationControl } from '../types';
 import {
   DEFAULT_PERMISSION_HELP_LABELS,
   PermissionHelp,
@@ -71,6 +72,13 @@ export interface CallControlsBarProps {
   // Background effects (optional)
   onToggleEffects?: () => void;
   effectsOpen?: boolean;
+
+  /**
+   * The microphone menu's noise cancellation switch. Left out when the call
+   * doesn't clean the microphone (the host turned it off, or the deployment
+   * has it disabled).
+   */
+  noiseCancellation?: NoiseCancellationControl;
 
   // Recording (optional — weldmeet organizer only)
   isRecording?: boolean;
@@ -411,7 +419,8 @@ function DeviceList({
 
 /**
  * Chevron dropdown listing input devices (microphone / camera). The microphone
- * menu also lists the speakers (`output`), where the browser can switch them.
+ * menu also lists the speakers (`output`), where the browser can switch them,
+ * and ends with the noise cancellation switch when the call offers one.
  */
 function DeviceMenu({
   tooltip,
@@ -421,6 +430,7 @@ function DeviceMenu({
   onChange,
   fallbackPrefix,
   output,
+  noiseCancellation,
 }: Readonly<{
   tooltip: string;
   off: boolean;
@@ -433,9 +443,10 @@ function DeviceMenu({
     activeId: string;
     onChange: (deviceId: string) => void;
   };
+  noiseCancellation?: NoiseCancellationControl;
 }>) {
   const hasOutputs = !!output && output.devices.length > 0;
-  if (devices.length === 0 && !hasOutputs) return null;
+  if (devices.length === 0 && !hasOutputs && !noiseCancellation) return null;
   return (
     <DropdownMenu>
       <CallTooltip label={tooltip}>
@@ -465,6 +476,20 @@ function DeviceMenu({
               onChange={output.onChange}
               fallbackPrefix="Speaker"
             />
+          </>
+        )}
+        {noiseCancellation && (
+          <>
+            {(devices.length > 0 || hasOutputs) && <DropdownMenuSeparator />}
+            {/* Stays open on click, so the new state shows before the menu goes. */}
+            <DropdownMenuCheckboxItem
+              checked={noiseCancellation.enabled}
+              onSelect={(e) => e.preventDefault()}
+              onCheckedChange={(checked) => noiseCancellation.onChange(checked === true)}
+            >
+              <AudioLines aria-hidden="true" />
+              {noiseCancellation.label}
+            </DropdownMenuCheckboxItem>
           </>
         )}
       </DropdownMenuContent>
@@ -754,6 +779,7 @@ function MicControl({
   activeDeviceId,
   handleDeviceChange,
   speaker,
+  noiseCancellation,
 }: Readonly<{
   isMuted: boolean;
   micBlocked: boolean;
@@ -763,6 +789,7 @@ function MicControl({
   activeDeviceId: string;
   handleDeviceChange: (deviceId: string) => void;
   speaker: ReturnType<typeof useSpeakerDevices>;
+  noiseCancellation?: NoiseCancellationControl;
 }>) {
   return (
     <div className={cn("flex items-center rounded-[18px] overflow-hidden", !(isMuted || micBlocked) && "ring-1 ring-border")}>
@@ -794,6 +821,7 @@ function MicControl({
         onChange={handleDeviceChange}
         fallbackPrefix="Microphone"
         output={{ devices: speaker.devices, activeId: speaker.activeDeviceId, onChange: speaker.setDeviceId }}
+        noiseCancellation={noiseCancellation}
       />
     </div>
   );
@@ -1084,6 +1112,7 @@ export function CallControlsBar({
   permissionHelpLabels = DEFAULT_PERMISSION_HELP_LABELS,
   onToggleEffects,
   effectsOpen,
+  noiseCancellation,
   isRecording,
   recordingState,
   startRecording,
@@ -1157,6 +1186,7 @@ export function CallControlsBar({
         activeDeviceId={activeDeviceId}
         handleDeviceChange={handleDeviceChange}
         speaker={speaker}
+        noiseCancellation={noiseCancellation}
       />
 
       <CameraControl

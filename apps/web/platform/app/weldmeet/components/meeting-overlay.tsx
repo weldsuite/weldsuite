@@ -50,6 +50,7 @@ import {
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { isLiveKit } from '@/lib/video-provider';
+import { noiseCancellationControl } from '@/lib/noise-suppression';
 import { buildMeetingShareUrl } from '@/lib/weldmeet/share-link';
 import { MeetingInvitePicker } from './meeting-invite-picker';
 import { StartRecordingDialog } from './start-recording-dialog';
@@ -199,6 +200,9 @@ function MeetingRoomAdapter() {
     applyBlur,
     applyImage,
     removeBackground,
+    noiseCancellationAvailable,
+    noiseCancellation,
+    setNoiseCancellation,
     captions,
   } = useWeldMeetCall();
 
@@ -792,6 +796,12 @@ function MeetingRoomAdapter() {
       onRenameMeeting={handleRename}
       {...effectsControls(() => setShowEffects(v => !v), backgroundEffectsSlot)}
       effectsOpen={showEffects}
+      noiseCancellation={noiseCancellationControl(
+        noiseCancellationAvailable,
+        noiseCancellation,
+        setNoiseCancellation,
+        t.inCall.noiseCancellation,
+      )}
       chatPanelSlot={chatPanelSlot}
       invitePopoverSlot={invitePopoverSlot}
       peoplePanelSlot={peoplePanelSlot}

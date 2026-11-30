@@ -1,7 +1,7 @@
-export { NoiseSuppressor } from './NoiseSuppressor';
-export type { SuppressorOptions } from './types';
+export { NoiseSuppressor, deepFilterSupported, loadDeepFilterModule } from './NoiseSuppressor';
+export type { DeepFilterOptions, NoiseEngine, SuppressorOptions } from './types';
 export {
-  createRnnoiseSuppressor,
+  createNoiseSuppressor,
   installGetUserMediaPatch,
-  type CreateRnnoiseSuppressorOptions,
+  type CreateNoiseSuppressorOptions,
 } from './integration';

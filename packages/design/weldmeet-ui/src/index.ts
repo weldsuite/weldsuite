@@ -9,6 +9,7 @@ export type {
   MeetingClient,
   MeetingPeer,
   WaitlistedPeer,
+  NoiseCancellationControl,
 } from './types';
 
 // Chat

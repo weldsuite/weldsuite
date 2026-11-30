@@ -15,12 +15,14 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useLeaveCallGuard } from '@weldsuite/weldmeet-ui';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
+import type { NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
 import {
-  createRnnoiseSuppressor,
-  installGetUserMediaPatch,
-  type NoiseSuppressor,
-} from '@weldsuite/df3-noise-suppression';
-import rnnoiseWorkerUrl from '@weldsuite/df3-noise-suppression/rnnoise-worker?worker&url';
+  NOISE_SUPPRESSION_ASSET_URLS,
+  NOISE_SUPPRESSION_ENABLED,
+  installCallNoiseSuppressor,
+  preloadDeepFilter,
+} from '@/lib/noise-suppression';
+import { useCallNoiseCancellation } from '@/hooks/use-call-noise-cancellation';
 import { isApiError } from '@weldsuite/api-client';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
@@ -39,19 +41,10 @@ import type { WorkspaceEvent } from '@weldsuite/realtime';
 import { usePresenceMaybe } from '@/contexts/presence-context';
 import { apiUrl } from '@/lib/api/public-env';
 import { realtimeSocketUrl } from '@/lib/api/realtime-url';
-import { publicEnv } from '@/lib/runtime-config';
 import { isLiveKit, videoJoin } from '@/lib/video-provider';
 import { usersInCall, type CallParticipantEntry } from '@/app/weldchat/lib/call-peers';
 import { usePeerGoneHangUp } from '@/app/weldchat/hooks/use-peer-gone-hang-up';
 
-
-// RNNoise noise suppression flag. Default ON; set VITE_NOISE_SUPPRESSION=false
-// (legacy alias VITE_DF3_NOISE_SUPPRESSION=false) to disable.
-const NOISE_SUPPRESSION_ENABLED =
-  publicEnv('VITE_NOISE_SUPPRESSION') !== 'false' &&
-  publicEnv('VITE_DF3_NOISE_SUPPRESSION') !== 'false';
-
-const NOISE_WORKLET_URL = '/df3-worklet-processor.js';
 
 let realtimeKit: Promise<typeof import('@cloudflare/realtimekit')> | null = null;
 
@@ -82,18 +75,20 @@ function loadLiveKit(): Promise<typeof import('@weldsuite/weldmeet-ui/providers/
 let callAssetsRequested = false;
 
 /**
- * Download what connecting a call needs before anyone clicks: the RealtimeKit
- * SDK chunk and the RNNoise worker + worklet. Loading them on "accept" /
- * "call" put seconds of downloading between the click and being connected,
- * worst on the first call after a page load. Runs once per page (on idle,
- * and again as soon as a call rings or starts in case idle never came).
+ * Download what connecting a call needs before anyone clicks: the call SDK
+ * chunk and the noise suppressor's workers + worklet. Loading them on
+ * "accept" / "call" put seconds of downloading between the click and being
+ * connected, worst on the first call after a page load. Runs once per page
+ * (on idle, and again as soon as a call rings or starts in case idle never
+ * came). DeepFilterNet's module is larger and only fetched once a call is
+ * coming (`preloadDeepFilter`).
  */
 function prefetchCallAssets(): void {
   // The SDK this deployment joins with: LiveKit on the Kubernetes editions.
   (isLiveKit() ? loadLiveKit() : loadRealtimeKit()).catch(() => undefined);
   if (callAssetsRequested || !NOISE_SUPPRESSION_ENABLED) return;
   callAssetsRequested = true;
-  for (const url of [rnnoiseWorkerUrl, NOISE_WORKLET_URL]) {
+  for (const url of NOISE_SUPPRESSION_ASSET_URLS) {
     // Read to the end so the response lands in the HTTP cache.
     fetch(url)
       .then((res) => res.arrayBuffer())
@@ -391,6 +386,10 @@ interface WeldChatCallState {
   backgroundType: VirtualBackgroundType;
   backgroundValue: string | null;
   isBackgroundLoading: boolean;
+  /** The microphone menu offers noise cancellation (the deployment has it on). */
+  noiseCancellationAvailable: boolean;
+  /** Noise cancellation is on: the user's choice, kept for the next call. */
+  noiseCancellation: boolean;
 }
 
 interface WeldChatCallActions {
@@ -416,6 +415,7 @@ interface WeldChatCallActions {
   applyBlur: (intensity?: number) => Promise<void>;
   applyImage: (url: string) => Promise<void>;
   removeBackground: () => void;
+  setNoiseCancellation: (enabled: boolean) => void;
 }
 
 type WeldChatCallContextValue = WeldChatCallState & WeldChatCallActions;
@@ -514,6 +514,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
   // Noise suppression handles (active only when NOISE_SUPPRESSION_ENABLED).
   const suppressorRef = useRef<NoiseSuppressor | null>(null);
   const suppressorRestoreRef = useRef<(() => void) | null>(null);
+  const { noiseCancellation, setNoiseCancellation } = useCallNoiseCancellation(suppressorRef);
   const callIdRef = useRef<string | null>(null);
   const channelIdRef = useRef<string | null>(null);
 
@@ -701,9 +702,11 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
         callerName: event.data.callerName,
         callerAvatar: event.data.callerAvatar,
       });
-      // While it rings, get everything accepting needs: the SDK files and a
-      // token for the room. Answering is then just connecting.
+      // While it rings, get everything accepting needs: the SDK files, the
+      // noise suppressor's model and a token for the room. Answering is then
+      // just connecting.
       prefetchCallAssets();
+      preloadDeepFilter();
       prepareJoin(event.data.callId);
       // Busy (in a call or meeting): it still rings, but only as the toast. The
       // status stays what the live call needs, and accepting asks to switch.
@@ -799,27 +802,23 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
 
   /**
    * Start what connecting needs that does not wait for the server: the SDK
-   * download and, with the mic on, the noise suppressor (its worklet and
-   * RNNoise worker build in the background). Called from the click, so all of
-   * it overlaps the API request instead of following it. Idempotent per call.
+   * download and the noise suppressor. With the mic on, its pipeline (worklet,
+   * RNNoise worker, DeepFilterNet loading) builds in the background. Called
+   * from the click, so all of it overlaps the API request instead of following
+   * it. Idempotent per call.
    *
-   * Noise suppression path: getUserMedia is monkey-patched so RTK's internal
-   * mic acquisition flows through RNNoise (initMeeting then turns off RTK's
-   * browser-level NS so we don't double-process).
+   * Noise suppression path: getUserMedia is monkey-patched so the call
+   * client's mic acquisition flows through the suppressor (initMeeting then
+   * turns off the browser-level NS so we don't double-process). Installed with
+   * the mic off too, so unmuting later is suppressed as well.
    */
   const prepareMedia = useCallback((audioOn: boolean) => {
     prefetchCallAssets();
-    if (!NOISE_SUPPRESSION_ENABLED || !audioOn || suppressorRef.current) return;
-    const suppressor = createRnnoiseSuppressor({
-      workerUrl: rnnoiseWorkerUrl,
-      workletUrl: NOISE_WORKLET_URL,
-      // `import.meta.env.PROD` is Vite's build-time boolean, not a turbo-tracked
-      // process.env var — eslint-plugin-turbo doesn't distinguish the two.
-      logRtf: !import.meta.env.PROD,
-    });
-    suppressor.warm();
+    if (!NOISE_SUPPRESSION_ENABLED || suppressorRef.current) return;
+    preloadDeepFilter();
+    const { suppressor, restore } = installCallNoiseSuppressor(audioOn);
     suppressorRef.current = suppressor;
-    suppressorRestoreRef.current = installGetUserMediaPatch(suppressor);
+    suppressorRestoreRef.current = restore;
   }, []);
 
   // A connection drop still waiting to be announced (timer), or announced (shown).
@@ -989,8 +988,8 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
           url: join.url,
           token: authToken,
           defaults: { audio: audioOn, video: videoOn ?? (type === 'video') },
-          // LiveKit's capture goes through getUserMedia, so the RNNoise patch
-          // covers it; the browser's own suppression is off then.
+          // LiveKit's capture goes through getUserMedia, so the suppressor's
+          // patch covers it; the browser's own suppression is off then.
           noiseSuppression: !useNoiseSuppression,
         });
       } else {
@@ -1702,6 +1701,8 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
       backgroundType: virtualBackground.backgroundType,
       backgroundValue: virtualBackground.backgroundValue,
       isBackgroundLoading: virtualBackground.isLoading,
+      noiseCancellationAvailable: NOISE_SUPPRESSION_ENABLED,
+      noiseCancellation,
       startCall,
       joinCall,
       confirmJoinFromPreview,
@@ -1724,6 +1725,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
       applyBlur: virtualBackground.applyBlur,
       applyImage: virtualBackground.applyImage,
       removeBackground: virtualBackground.removeBackground,
+      setNoiseCancellation,
     }),
     [
       callId,
@@ -1751,6 +1753,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
       virtualBackground.backgroundType,
       virtualBackground.backgroundValue,
       virtualBackground.isLoading,
+      noiseCancellation,
       startCall,
       joinCall,
       confirmJoinFromPreview,
@@ -1773,6 +1776,7 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
       virtualBackground.applyBlur,
       virtualBackground.applyImage,
       virtualBackground.removeBackground,
+      setNoiseCancellation,
     ],
   );
 
