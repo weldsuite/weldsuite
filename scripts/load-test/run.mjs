@@ -52,6 +52,9 @@ const VALUE_OPTIONS = {
   '--duration': 'DURATION',
   '--env': 'WELD_ENV',
   '--workspace': 'WELD_WORKSPACE',
+  // WeldSuite Global is retired: settingsFor refuses any target but "eu",
+  // which old command lines still pass and which changes nothing.
+  '--target': 'WELD_TARGET',
 };
 /** Switches. */
 const FLAGS = {
@@ -66,15 +69,6 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') usage();
-    // WeldSuite Global is retired: the EU install is the only target. Refuse
-    // another one loudly; "eu" is still accepted, as a no-op.
-    if (arg === '--target') {
-      i++;
-      if (argv[i] === undefined) usage(`${arg} needs a value`);
-      const refusal = retiredTargetRefusal(argv[i]);
-      if (refusal) usage(refusal);
-      continue;
-    }
     if (Object.hasOwn(VALUE_OPTIONS, arg)) {
       i++;
       if (argv[i] === undefined) usage(`${arg} needs a value`);
