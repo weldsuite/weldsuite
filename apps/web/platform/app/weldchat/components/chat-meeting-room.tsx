@@ -35,6 +35,7 @@ import {
   type MeetingRoomViewProps,
 } from '@weldsuite/weldmeet-ui';
 import { useI18n } from '@/lib/i18n/provider';
+import { noiseCancellationControl } from '@/lib/noise-suppression';
 import { currentPeers, peerKey, waitingMembers } from '../lib/call-peers';
 import { createPeerChimes } from '../lib/peer-chimes';
 import { ChannelChatPanel } from './channel-chat-panel';

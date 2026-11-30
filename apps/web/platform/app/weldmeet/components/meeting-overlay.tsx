@@ -50,6 +50,7 @@ import {
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { isLiveKit } from '@/lib/video-provider';
+import { noiseCancellationControl } from '@/lib/noise-suppression';
 import { buildMeetingShareUrl } from '@/lib/weldmeet/share-link';
 import { MeetingInvitePicker } from './meeting-invite-picker';
 import { StartRecordingDialog } from './start-recording-dialog';
