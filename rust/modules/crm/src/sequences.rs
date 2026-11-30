@@ -25,7 +25,7 @@ use weldsuite_crm_domain::sequence_run::{
     EXECUTE_SEQUENCE_JOB, SEQUENCE_RESUME_EVENT, contact_snapshot, primary_employments,
     unfinished_step,
 };
-use weldsuite_db::{orm, utc_now};
+use weldsuite_db::{OrmConn, orm, orm_error, utc_now};
 use weldsuite_kit::validation::{Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_ports::{BoxFuture, DynJobs, JobRequest};
@@ -974,13 +974,6 @@ async fn run_enroll(
         .filter(|(_, _, status)| ENDED.contains(&status.as_str()))
         .map(|(id, _, _)| id.as_str())
         .collect();
-    if !ended.is_empty() {
-        enrollments::Entity::delete_many()
-            .filter(enrollments::Column::Id.is_in(ended))
-            .filter(enrollments::Column::Status.is_in(ENDED))
-            .exec(db)
-            .await?;
-    }
     let active = status.as_deref() == Some("active");
     let total_steps = match steps {
         Some(Value::Array(steps)) => steps.len(),
@@ -1008,21 +1001,35 @@ async fn run_enroll(
             ..Default::default()
         }
     });
-    // A person enrolled meanwhile is skipped (`on conflict do nothing`).
-    let inserted: Vec<(String, String)> = enrollments::Entity::insert_many(rows)
-        .on_conflict(
-            OnConflict::columns([
-                enrollments::Column::SequenceId,
-                enrollments::Column::CustomerId,
-            ])
-            .do_nothing()
-            .to_owned(),
-        )
-        .exec_with_returning(db)
-        .await?
-        .into_iter()
-        .map(|row| (row.id, row.customer_id))
-        .collect();
+    // The ended rows go and the new ones come in one transaction, so a failed
+    // insert keeps the old enrollment. A person enrolled meanwhile is skipped
+    // (`on conflict do nothing`).
+    let mut tx = caller.db.begin().await.map_err(orm_error)?;
+    let inserted: Vec<(String, String)> = {
+        let tx = OrmConn::new(&mut tx);
+        if !ended.is_empty() {
+            enrollments::Entity::delete_many()
+                .filter(enrollments::Column::Id.is_in(ended))
+                .filter(enrollments::Column::Status.is_in(ENDED))
+                .exec(&tx)
+                .await?;
+        }
+        enrollments::Entity::insert_many(rows)
+            .on_conflict(
+                OnConflict::columns([
+                    enrollments::Column::SequenceId,
+                    enrollments::Column::CustomerId,
+                ])
+                .do_nothing()
+                .to_owned(),
+            )
+            .exec_with_returning(&tx)
+            .await?
+            .into_iter()
+            .map(|row| (row.id, row.customer_id))
+            .collect()
+    };
+    tx.commit().await.map_err(orm_error)?;
     if active {
         start_runs(state, caller, &context(caller, sequence_id), &inserted).await;
     }
