@@ -5,7 +5,8 @@ import type { RefObject } from 'react';
 const getToken = vi.fn(async () => 'clerk_session_jwt');
 const mintSessionToken = vi.fn();
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ getToken }),
   useUser: () => ({ user: { id: 'usr_1', fullName: 'Ada Lovelace', firstName: 'Ada', imageUrl: '' } }),
 }));

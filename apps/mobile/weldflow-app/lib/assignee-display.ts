@@ -1,6 +1,6 @@
 /**
  * Resolve a human-readable assignee label from API-enriched task fields
- * and/or project member directory. Never prefer a raw Clerk user id when
+ * and/or project member directory. Never prefer a raw user id when
  * a name or email is available.
  */
 

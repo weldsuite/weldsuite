@@ -39,12 +39,9 @@ describe('runtime config (/config.json)', () => {
     expect(config?.modules).toEqual(['core', 'mail']);
   });
 
-  it('reads a Clerk document and an empty one', () => {
-    expect(parseRuntimeConfig({ auth: { provider: 'clerk', publishableKey: 'pk_test_x' } })?.auth).toEqual({
-      provider: 'clerk',
-      publishableKey: 'pk_test_x',
-    });
+  it('reads an empty document, and refuses a provider it does not know (Clerk is gone)', () => {
     expect(parseRuntimeConfig({})).toEqual({});
+    expect(parseRuntimeConfig({ auth: { provider: 'clerk', publishableKey: 'pk_test_x' } })).toBeNull();
   });
 
   it('treats an unknown signIn value as the provider pages and ignores unknown fields', () => {

@@ -119,7 +119,6 @@
     "./schemas/workspaces": "./src/schemas/workspaces.ts",
     "./schemas/invitations": "./src/schemas/invitations.ts",
     "./schemas/vat-number": "./src/schemas/vat-number.ts",
-    "./schemas/auth-desktop": "./src/schemas/auth-desktop.ts",
     "./schemas/cli-auth": "./src/schemas/cli-auth.ts",
     "./schemas/desk-portal": "./src/schemas/desk-portal.ts",
     "./schemas/desk-knowledge": "./src/schemas/desk-knowledge.ts",

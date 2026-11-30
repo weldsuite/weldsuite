@@ -33,7 +33,7 @@ Pass `--eas-init` to have the scaffolder run `eas init --force` in the new app f
 
 ## After scaffolding
 
-1. `.env` is copied from `.env.example`, fill in the Clerk publishable key (WeldSuite cloud's sign-in).
+1. `.env` is copied from `.env.example`; check the EU server address in it.
    Set `requiredModules` in `lib/server.ts` to the API modules the app needs, so the server picker
    refuses a server that doesn't run them.
 2. If you didn't use `--eas-init`, run `eas init` inside the new app to get a real EAS project id, then paste it into `app.json` (`expo.extra.eas.projectId` + `expo.updates.url`) and into `.env` (`EXPO_PUBLIC_EAS_PROJECT_ID`).
@@ -56,13 +56,13 @@ All occur as literal text inside files; the scaffolder does a plain string repla
 
 ## What's included
 
-- Server choice: WeldSuite cloud, WeldSuite EU or a self-hosted server (`lib/server.ts`,
+- Server choice: WeldSuite EU or a self-hosted server (`lib/server.ts`,
   `ServerRuntimeGate`, `ServerRow`; weldsuite-documentation/plans/mobile-server-choice.md). Off in production
   builds until `EXPO_PUBLIC_SERVER_PICKER=on`.
-- Sign-in through the auth facade (`@weldsuite/mobile-platform/auth`): Clerk on WeldSuite cloud,
-  the server's OIDC provider elsewhere, with `LoginScreen` from `@weldsuite/mobile-ui`
+- Sign-in through the auth facade (`@weldsuite/mobile-platform/auth`): the server's OIDC provider
+  (WeldID on EU), with `HostedLoginScreen` from `@weldsuite/mobile-ui`
 - AuthGuard + auto-select-first-org
-- `no-workspace` screen for users without a Clerk org
+- `no-workspace` screen for users without a workspace
 - Bottom tabs (Home + Settings)
 - `services/app-api.ts` targeting the unified app-api via `@weldsuite/app-api-client` domain clients (workspaces, dashboard, me, push tokens, add your own domains)
 - Realtime WebSocket provider (`@weldsuite/realtime/react`)

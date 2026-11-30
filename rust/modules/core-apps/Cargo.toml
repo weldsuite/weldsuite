@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-core-apps"
-description = "Core platform: WeldApps (user-created apps), the bundle host, CLI login and the desktop sign-in handoff (app-api's user-apps, public-user-apps, cli-auth and auth-desktop routes)"
+description = "Core platform: WeldApps (user-created apps), the bundle host and CLI login (app-api's user-apps, public-user-apps and cli-auth routes)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

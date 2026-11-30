@@ -3,9 +3,8 @@
 //! ten minutes. WeldConnect's install flow and WeldMerge's both sign and
 //! verify it here, so either callback accepts a state the other issued.
 //!
-//! The secret is the worker's `CLERK_SECRET_KEY`, else `INTERNAL_API_SECRET`
-//! on a deployment without Clerk ([`state_secret`]). `workspaceId` is
-//! whatever ref the issuer holds (`ws_…` or the Clerk org id). A state is
+//! The secret is `INTERNAL_API_SECRET` ([`state_secret`]). `workspaceId` is
+//! whatever ref the issuer holds (`ws_…` or the old Clerk org id). A state is
 //! single use: its nonce is kept in KV when it is issued
 //! ([`remember_install_nonce`]) and taken when it is redeemed
 //! ([`consume_install_nonce`]).
@@ -19,12 +18,10 @@ use sha2::Sha256;
 /// How long a state is valid (`signInstallStateJwt`'s default).
 pub const INSTALL_STATE_TTL_SECONDS: i64 = 600;
 
-/// The key a state is signed with: `CLERK_SECRET_KEY`, as on Global (so
-/// either backend opens the other's state), else `INTERNAL_API_SECRET`.
-pub fn state_secret(clerk_secret_key: Option<&str>, internal_api_secret: Option<&str>) -> String {
-    clerk_secret_key
+/// The key a state is signed with: `INTERNAL_API_SECRET`.
+pub fn state_secret(internal_api_secret: Option<&str>) -> String {
+    internal_api_secret
         .filter(|key| !key.is_empty())
-        .or_else(|| internal_api_secret.filter(|key| !key.is_empty()))
         .unwrap_or_default()
         .to_owned()
 }
@@ -160,8 +157,8 @@ mod tests {
 
     #[test]
     fn the_secret_falls_back_to_the_internal_one() {
-        assert_eq!(state_secret(Some("sk"), Some("int")), "sk");
-        assert_eq!(state_secret(Some(""), Some("int")), "int");
-        assert_eq!(state_secret(None, None), "");
+        assert_eq!(state_secret(Some("int")), "int");
+        assert_eq!(state_secret(Some("")), "");
+        assert_eq!(state_secret(None), "");
     }
 }

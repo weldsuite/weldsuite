@@ -159,7 +159,7 @@ export async function openJoinedWorkspace(
   // Survives the provider coming back with the previous workspace.
   setPendingOrganization(ref);
   await Promise.all([deps.revalidate?.().catch(() => undefined), delay(WELCOME_MS)]);
-  // Where switching is a local choice (Clerk, WeldID) the page then opens on
+  // Where switching is a local choice (WeldID) the page then opens on
   // the workspace at once; a provider round trip comes back to `target`.
   await deps.setActive?.({ organization: ref, returnTo: target }).catch(() => undefined);
   window.location.replace(target);

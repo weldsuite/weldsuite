@@ -10,7 +10,8 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: 'user_me' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: 'user_me' }) }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('@/hooks/use-is-app-installed', () => ({ useIsAppInstalled: () => state.installed }));
 vi.mock('@/lib/router', () => ({

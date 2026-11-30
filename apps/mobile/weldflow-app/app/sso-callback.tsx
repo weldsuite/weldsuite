@@ -1,3 +1,11 @@
+/**
+ * Where the sign-in page sends the browser sheet back to
+ * (`weldflow://sso-callback`, the redirect URI registered for the
+ * `weldsuite-mobile` client on WeldID). The auth session picks the code up
+ * from the sheet itself; this screen only shows while that finishes, then
+ * AuthGuard moves on to the app.
+ */
+
 import { View, ActivityIndicator } from 'react-native';
 
 export default function SSOCallbackScreen() {

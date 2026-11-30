@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev --port 3025",
     "build": "vite build",
-    "build:node": "vite build --mode node",
+    "build:node": "vite build",
     "start:node": "node node/server.mjs",
     "type-check": "tsc --noEmit",
     "preview": "vite preview",
@@ -29,21 +29,19 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.65.0",
-    "@cloudflare/workers-types": "^4.20250110.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
     "@weldsuite/eslint-config": "workspace:*",
     "@weldsuite/typescript-config": "workspace:*",
     "eslint": "^9.32.0",
     "tailwindcss": "^4.1.11",
     "typescript": "^5",
     "vite": "^8.3.5",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.152.0"
+    "vitest": "^4.1.12"
   },
   "type": "module"
 }

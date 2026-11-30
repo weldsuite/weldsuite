@@ -1,8 +1,7 @@
 /**
- * Choose the server the app talks to: WeldSuite cloud (Global), WeldSuite EU
- * (when the build knows its address) or a self-hosted server by address,
- * limited to the servers the app offers (an app past Global's retirement
- * shows EU and self-hosted only).
+ * Choose the server the app talks to: WeldSuite EU (when the build knows its
+ * address) or a self-hosted server by address, limited to the servers the app
+ * offers.
  * A server is checked before it is saved (`/config.json`, mobile sign-in,
  * the app's module); saving signs out and restarts the app on it
  * (`switchServer`, weldsuite-documentation/plans/mobile-server-choice.md).
@@ -51,7 +50,6 @@ export function serverCopy(language: ServerLanguage = 'en', copy?: Partial<Serve
 
 /** Display name for a server: the product name, or the host for a self-hosted one. */
 export function serverDisplayName(choice: ServerChoice, labels: ServerCopy): string {
-  if (choice.kind === 'global') return labels.globalName;
   if (choice.kind === 'eu') return labels.euName;
   return choice.origin ? hostOf(choice.origin) : labels.selfHostedName;
 }
@@ -94,7 +92,6 @@ function serverOptions(
   app: MobileAppIdentity,
 ): Array<{ kind: ServerKind; name: string; hint: string }> {
   const options: Array<{ kind: ServerKind; name: string; hint: string }> = [];
-  if (offersServer(app, 'global')) options.push({ kind: 'global', name: labels.globalName, hint: labels.globalHint });
   if (euOrigin && offersServer(app, 'eu')) options.push({ kind: 'eu', name: labels.euName, hint: labels.euHint });
   if (offersServer(app, 'self-hosted')) {
     options.push({ kind: 'self-hosted', name: labels.selfHostedName, hint: labels.selfHostedHint });
@@ -110,7 +107,7 @@ function canUseServer(kind: ServerKind, currentKind: ServerKind, check: CheckSta
 }
 
 function sameServer(a: ServerChoice, b: ServerChoice): boolean {
-  return a.kind === b.kind && (a.kind === 'global' || a.kind === 'eu' || a.origin === b.origin);
+  return a.kind === b.kind && (a.kind === 'eu' || a.origin === b.origin);
 }
 
 export function ServerPicker({
@@ -164,9 +161,7 @@ export function ServerPicker({
 
   const onUse = async () => {
     let next: ServerChoice;
-    if (kind === 'global') {
-      next = { kind: 'global' };
-    } else if (kind === 'eu') {
+    if (kind === 'eu') {
       if (!euOrigin) return;
       setCheck({ status: 'checking' });
       const result = showResult(await checkServerOrigin(euOrigin, app));

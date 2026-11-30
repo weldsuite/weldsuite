@@ -8,11 +8,6 @@ export interface DesktopSource {
   appIconDataUrl: string | null;
 }
 
-export interface AuthCallback {
-  url: string;
-  params: Record<string, string>;
-}
-
 export interface DesktopSettings {
   autoLaunch: boolean;
   startMinimized: boolean;
@@ -76,7 +71,6 @@ export interface WeldsuiteDesktopApi {
   }): Promise<boolean>;
   flashFrame(flag: boolean): Promise<void>;
   openExternal(url: string): Promise<boolean>;
-  signInExternally(opts?: { path?: string; returnTo?: string }): Promise<{ url: string; returnTo: string }>;
   /** Since 0.3.0. */
   oidcSignIn: OidcSignInApi;
   reloadApp(): Promise<boolean>;
@@ -85,7 +79,6 @@ export interface WeldsuiteDesktopApi {
   relaunch(): Promise<boolean>;
   settings: SettingsApi;
   onDeepLink(listener: (url: string) => void): () => void;
-  onAuthCallback(listener: (payload: AuthCallback) => void): () => void;
   onNotificationClick(listener: (payload: { actionUrl?: string }) => void): () => void;
   /**
    * Register the screen-share source picker.
@@ -135,7 +128,6 @@ const api: WeldsuiteDesktopApi = {
   showNotification: (opts) => ipcRenderer.invoke('weldsuite:show-notification', opts),
   flashFrame: (flag) => ipcRenderer.invoke('weldsuite:flash-frame', flag),
   openExternal: (url) => ipcRenderer.invoke('weldsuite:open-external', url),
-  signInExternally: (opts) => ipcRenderer.invoke('weldsuite:sign-in-external', opts ?? {}),
   oidcSignIn: {
     start: () => ipcRenderer.invoke('weldsuite:oidc-sign-in:start'),
     authorize: (opts) => ipcRenderer.invoke('weldsuite:oidc-sign-in:authorize', opts),
@@ -153,11 +145,6 @@ const api: WeldsuiteDesktopApi = {
     const handler = (_event: Electron.IpcRendererEvent, url: string) => listener(url);
     ipcRenderer.on('weldsuite:deep-link', handler);
     return () => ipcRenderer.removeListener('weldsuite:deep-link', handler);
-  },
-  onAuthCallback: (listener) => {
-    const handler = (_event: Electron.IpcRendererEvent, payload: AuthCallback) => listener(payload);
-    ipcRenderer.on('weldsuite:auth-callback', handler);
-    return () => ipcRenderer.removeListener('weldsuite:auth-callback', handler);
   },
   onNotificationClick: (listener) => {
     const handler = (

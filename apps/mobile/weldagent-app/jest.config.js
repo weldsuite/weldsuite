@@ -3,7 +3,7 @@
 // Deliberately NOT the `jest-expo` preset: under Expo SDK 54 + pnpm it drags in
 // Expo's "winter" runtime, which fails to load inside the jest sandbox in this
 // monorepo. The units under test are pure logic so a plain babel-jest
-// transform plus a few module stubs is sufficient. Matches weldbooks-app.
+// transform plus a few module stubs is sufficient.
 module.exports = {
   testEnvironment: 'node',
   transform: {

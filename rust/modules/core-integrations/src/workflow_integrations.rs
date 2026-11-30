@@ -1028,7 +1028,7 @@ async fn delete(
 
 // ── OAuth and the other connect flows (`oauth.ts`) ─────────────────────────
 
-/// `redirectUri(env)`, on the edition's return page
+/// `redirectUri(env)`, on the return page
 /// (`weldsuite_connect_domain::oauth_callback`, ADR INT-014).
 fn redirect_uri(caller: &Caller, state: &IntegrationsState) -> String {
     let base = caller
@@ -1039,7 +1039,7 @@ fn redirect_uri(caller: &Caller, state: &IntegrationsState) -> String {
     format!(
         "{}{}",
         base.strip_suffix('/').unwrap_or(&base),
-        weldsuite_connect_domain::oauth_callback::workflow_callback_path(state.connector_edition)
+        weldsuite_connect_domain::oauth_callback::SETTINGS_CALLBACK_PATH
     )
 }
 

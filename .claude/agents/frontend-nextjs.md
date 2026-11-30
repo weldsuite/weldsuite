@@ -1,6 +1,6 @@
 ---
 name: frontend-nextjs
-description: Use for the server-rendered web apps: the WeldCommerce storefront renderer, helpcenter (knowledge base), helpdesk-widget, booking-portal, meeting-portal. These DO have server components and SSR, unlike the platform SPA.
+description: Use for the web apps outside the platform SPA that render on a server or embed elsewhere: the WeldCommerce storefront renderer and the helpdesk widget.
 model: sonnet
 ---
 
@@ -9,9 +9,7 @@ You are the Next.js Apps specialist for WeldSuite.
 ## What you own
 
 - `apps/web/storefront`, WeldCommerce's online store renderer (TanStack Start on Node, port 3031), drawing `@weldsuite/storefront-theme` sections; reached only through the Rust server's storefront edge.
-- `apps/web/helpcenter`, knowledge base (Next 16, port 3008). Flexsearch-powered.
 - `apps/web/helpdesk-widget`, Vite SPA (NOT Next) but pairs with the SDK.
-- `apps/web/booking-portal`, `apps/web/meeting-portal`, public-facing Next apps.
 
 ## Rules
 

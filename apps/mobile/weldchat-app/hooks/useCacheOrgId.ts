@@ -1,11 +1,9 @@
 /**
  * Stable cache scope id for WeldChat.
  *
- * Latches the Clerk organization id so AsyncStorage cache keys don't thrash
+ * Latches the organization id so AsyncStorage cache keys don't thrash
  * when `useOrganization()` flaps null → value → null during iOS hydration.
  * On a real org switch or sign-out the previous org's cache is cleared.
- *
- * Mirrors weldmail-app/hooks/useCacheOrgId.ts.
  */
 
 import { useEffect, useSyncExternalStore } from 'react';

@@ -39,16 +39,11 @@ pub(crate) fn public_http() -> Option<OutboundHttp> {
 
 /// Custom collector domains through cert-manager (ADR PANEL-014), when
 /// `PANEL_CUSTOM_DOMAINS=cert-manager` and `PANEL_COLLECTOR_HOST` say so
-/// (`CertManagerSettings::from_env`), made once per process: the Kubernetes
-/// API over a client that trusts only the cluster's CA (as WeldAgent's
-/// sandbox reaches it), the CNAME looked up with the public-only client.
-/// `None` otherwise, and in conformance builds (their suites bring
-/// Cloudflare's settings per request).
+/// (`CertManagerSettings::from_env`), made once per process: the Kubernetes API
+/// over a client that trusts only the cluster's CA (as WeldAgent's sandbox
+/// reaches it), the CNAME looked up with the public-only client.
 pub(crate) fn collector_domains() -> Option<Arc<dyn CollectorDomains>> {
     static DOMAINS: OnceLock<Option<Arc<dyn CollectorDomains>>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     DOMAINS
         .get_or_init(|| {
             let settings = match CertManagerSettings::from_env(|name| std::env::var(name).ok()) {
@@ -83,23 +78,18 @@ pub(crate) fn collector_domains() -> Option<Arc<dyn CollectorDomains>> {
         .clone()
 }
 
-/// The monitoring routes' state: system mail, the public-only client, and
-/// the custom-domain provider ([`collector_domains`]). Conformance builds
-/// take the test's fetch stub and Cloudflare settings per request.
+/// The monitoring routes' state: system mail, the public-only client, and the
+/// custom-domain provider ([`collector_domains`]).
 pub(crate) fn monitor_state(
     state: &AppState,
     panel: weldsuite_panel::PanelState,
 ) -> weldsuite_panel::MonitorState {
-    let conformance = cfg!(feature = "conformance");
     weldsuite_panel::MonitorState {
         panel,
         mail: state.infra.mail.clone(),
-        http: (!conformance).then(public_http).flatten(),
-        // Expo push for the mentions in a WeldChat delivery; none in
-        // conformance builds.
-        push_http: (!conformance)
-            .then(crate::routes::shared_outbound)
-            .flatten(),
+        http: public_http(),
+        // Expo push for the mentions in a WeldChat delivery.
+        push_http: crate::routes::shared_outbound(),
         domains: collector_domains(),
     }
 }
@@ -146,11 +136,8 @@ pub(crate) async fn panel_schedule(config: Config) -> Result<(), Box<dyn std::er
         config.workspaces.clone(),
     ));
     let tracker = weldsuite_events::TaskTracker::new();
-    #[cfg(not(feature = "conformance"))]
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    #[cfg(feature = "conformance")]
-    let (infra, _) = crate::conformance::infra(tracker.clone());
     let sql = crate::panel_sql::engine(config.infra.panel.as_ref(), &master)?;
     // The tenant tables (erased ids, identified users); the cron writes none.
     let valkey = match &config.infra.valkey_url {
@@ -175,11 +162,8 @@ pub(crate) async fn panel_schedule(config: Config) -> Result<(), Box<dyn std::er
         events: infra.events.clone(),
         mail: infra.mail.clone(),
         http: public_http(),
-        // Expo push for the mentions in a WeldChat delivery; none in
-        // conformance builds.
-        push_http: (!cfg!(feature = "conformance"))
-            .then(crate::routes::shared_outbound)
-            .flatten(),
+        // Expo push for the mentions in a WeldChat delivery.
+        push_http: crate::routes::shared_outbound(),
         realtime: infra.realtime.clone(),
         cache: infra.cache.clone(),
         sql,

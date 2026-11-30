@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only';
 
 import { requireAdmin } from '@/lib/auth';
-import { loadPlatformStatus } from '@/lib/mail-api';
+import { loadPlatformStatus } from '@/lib/outbound-api';
 import { readFilters } from '@/lib/outbound-mail';
 import {
   CASE_LIST_LIMIT,

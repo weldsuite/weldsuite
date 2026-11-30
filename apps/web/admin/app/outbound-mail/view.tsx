@@ -65,7 +65,7 @@ export function OutboundMailPage({
           </Section>
         )}
 
-        <Section title="Platform" note="Live from mail-api">
+        <Section title="Platform" note="Live from the server">
           <PlatformStatusCard state={platform} events={platformEvents} />
         </Section>
 

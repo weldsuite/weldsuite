@@ -1,20 +1,11 @@
-//! Where the session token keys come from, as `verifyToken` in
-//! `@clerk/backend` gets them:
-//!
-//! - a fixed key: `CLERK_JWT_KEY` (PEM) or a mounted JWKS document;
-//! - fetched keys: the instance's JWKS from Clerk's Backend API with
-//!   `CLERK_SECRET_KEY`, or from any JWKS URL. Fetched on first use, reused
-//!   for an hour, and fetched again (at most every 30 seconds) when a token
-//!   names a key id the cached set doesn't have, which is how a key rotation
-//!   reaches us. After a failed fetch the next one waits 30 seconds too,
-//!   and the keys we have keep serving meanwhile.
-//!
-//! An OIDC provider's keys are fetched the same way, back-off included, from
-//! the `jwks_uri` of its discovery document
-//! (`{issuer}/.well-known/openid-configuration`, read on first use and again
-//! after a failed key fetch) or a configured JWKS URL.
-//! Which rules a token is checked against, Clerk's or OIDC's, is part of the
-//! verifier too, so the middleware is the same for both.
+//! Where the OIDC provider's keys come from: a fixed JWKS document (a mounted
+//! file, or tests) or keys fetched from a JWKS URL or from the `jwks_uri` of
+//! the issuer's discovery document (`{issuer}/.well-known/openid-configuration`,
+//! read on first use and again after a failed key fetch). Fetched on first
+//! use, reused for an hour, and fetched again (at most every 30 seconds) when
+//! a token names a key id the cached set doesn't have, which is how a key
+//! rotation reaches us. After a failed fetch the next one waits 30 seconds
+//! too, and the keys we have keep serving meanwhile.
 
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
@@ -24,13 +15,7 @@ use tokio::sync::Mutex;
 use weldsuite_kit::ApiError;
 
 use crate::oidc::{OidcRules, OidcSettings};
-use crate::verifier::{
-    AuthContext, ClerkRules, ClerkVerifier, KeyError, KeySet, PartyCheck, TokenError,
-    VerifiedSession,
-};
-
-/// Clerk's Backend API JWKS endpoint.
-pub const CLERK_JWKS_URL: &str = "https://api.clerk.com/v1/jwks";
+use crate::verifier::{AuthContext, KeyError, KeySet, TokenError, VerifiedSession};
 
 /// How long a fetched key set is reused.
 const KEYS_TTL: Duration = Duration::from_secs(3600);
@@ -47,8 +32,8 @@ struct Fetched {
 
 /// Where fetched keys come from.
 enum Source {
-    /// A JWKS URL, with `Authorization: Bearer` when set.
-    Url { url: String, bearer: Option<String> },
+    /// A JWKS URL.
+    Url { url: String },
     /// The `jwks_uri` of the issuer's discovery document, cached once read.
     Discovery {
         discovery_url: String,
@@ -83,55 +68,11 @@ struct Remote {
     fetching: Mutex<()>,
 }
 
-/// Which provider's rules a token is checked against.
-enum Rules {
-    Clerk(ClerkRules),
-    Oidc(OidcRules),
-}
-
-impl Rules {
-    fn verify(&self, keys: &KeySet, token: &str, now: u64) -> Result<AuthContext, TokenError> {
-        match self {
-            Self::Clerk(rules) => rules.verify(keys, token, now),
-            Self::Oidc(rules) => rules.verify(keys, token, now),
-        }
-    }
-
-    fn verify_claims(
-        &self,
-        keys: &KeySet,
-        token: &str,
-        now: u64,
-        parties: PartyCheck<'_>,
-    ) -> Result<VerifiedSession, TokenError> {
-        match self {
-            Self::Clerk(rules) => rules.verify_claims(keys, token, now, parties),
-            Self::Oidc(rules) => rules.verify_claims(keys, token, now),
-        }
-    }
-
-    fn provider(&self) -> &'static str {
-        match self {
-            Self::Clerk(_) => "Clerk",
-            Self::Oidc(_) => "OIDC",
-        }
-    }
-
-    /// Clerk's documents must load whole; an OIDC provider's may carry keys
-    /// that aren't for signing.
-    fn parse_jwks(&self, jwks: &str) -> Result<KeySet, KeyError> {
-        match self {
-            Self::Clerk(_) => KeySet::from_jwks_strict(jwks),
-            Self::Oidc(_) => KeySet::from_jwks_signing(jwks),
-        }
-    }
-}
-
-/// Verifies session tokens with a fixed key or keys fetched from a JWKS URL,
-/// against Clerk's rules or an OIDC provider's.
+/// Verifies an OIDC provider's session tokens, with a fixed key set or keys
+/// fetched from a JWKS URL or through discovery.
 pub struct SessionVerifier {
     keys: Keys,
-    rules: Rules,
+    rules: OidcRules,
     /// Sensitive actions ask for step-up ([`Self::with_step_up`]).
     step_up: bool,
 }
@@ -146,25 +87,14 @@ impl std::fmt::Debug for SessionVerifier {
         let kind = match &self.keys {
             Keys::Fixed(_) => "fixed",
             Keys::Remote(remote) => match &remote.source {
-                Source::Url { url, .. } => url.as_str(),
+                Source::Url { url } => url.as_str(),
                 Source::Discovery { discovery_url, .. } => discovery_url.as_str(),
             },
         };
         f.debug_struct("SessionVerifier")
-            .field("provider", &self.rules.provider())
             .field("keys", &kind)
             .field("step_up", &self.step_up)
-            .finish()
-    }
-}
-
-impl From<ClerkVerifier> for SessionVerifier {
-    fn from(verifier: ClerkVerifier) -> Self {
-        Self {
-            keys: Keys::Fixed(verifier.keys),
-            rules: Rules::Clerk(verifier.rules),
-            step_up: false,
-        }
+            .finish_non_exhaustive()
     }
 }
 
@@ -176,33 +106,6 @@ fn http_client() -> Result<reqwest::Client, KeyError> {
 }
 
 impl SessionVerifier {
-    /// Keys fetched from `url`, with `Authorization: Bearer <bearer>` when
-    /// given (Clerk's Backend API wants the secret key).
-    // `authorized_parties` stays owned: the signature callers already use.
-    #[allow(clippy::needless_pass_by_value)]
-    pub fn remote(
-        url: impl Into<String>,
-        bearer: Option<String>,
-        authorized_parties: Option<String>,
-    ) -> Result<Self, KeyError> {
-        Ok(Self {
-            keys: Keys::Remote(Box::new(Remote::new(Source::Url {
-                url: url.into(),
-                bearer,
-            })?)),
-            rules: Rules::Clerk(ClerkRules::new(authorized_parties.as_deref())),
-            step_up: false,
-        })
-    }
-
-    /// Keys from Clerk's Backend API, authenticated with `CLERK_SECRET_KEY`.
-    pub fn clerk_backend_api(
-        secret_key: String,
-        authorized_parties: Option<String>,
-    ) -> Result<Self, KeyError> {
-        Self::remote(CLERK_JWKS_URL, Some(secret_key), authorized_parties)
-    }
-
     /// An OIDC provider's tokens, with its keys fetched from
     /// `settings.jwks_url` or, without one, through discovery. Nothing is
     /// fetched until the first token arrives, so the server starts while the
@@ -210,10 +113,7 @@ impl SessionVerifier {
     pub fn oidc(settings: OidcSettings) -> Result<Self, KeyError> {
         Self::check_oidc(&settings)?;
         let source = match &settings.jwks_url {
-            Some(url) => Source::Url {
-                url: url.clone(),
-                bearer: None,
-            },
+            Some(url) => Source::Url { url: url.clone() },
             None => Source::Discovery {
                 discovery_url: settings.discovery_url(),
                 issuer: settings.issuer.clone(),
@@ -222,7 +122,7 @@ impl SessionVerifier {
         };
         Ok(Self {
             keys: Keys::Remote(Box::new(Remote::new(source)?)),
-            rules: Rules::Oidc(OidcRules { settings }),
+            rules: OidcRules { settings },
             step_up: false,
         })
     }
@@ -233,7 +133,7 @@ impl SessionVerifier {
         Self::check_oidc(&settings)?;
         Ok(Self {
             keys: Keys::Fixed(Arc::new(KeySet::from_jwks_signing(jwks)?)),
-            rules: Rules::Oidc(OidcRules { settings }),
+            rules: OidcRules { settings },
             step_up: false,
         })
     }
@@ -280,30 +180,24 @@ impl SessionVerifier {
         self.step_up
     }
 
-    /// `Clerk` or `OIDC`.
-    pub fn provider(&self) -> &'static str {
-        self.rules.provider()
-    }
-
     /// Verify a token at `now` (Unix seconds).
     pub async fn verify(&self, token: &str, now: u64) -> Result<AuthContext, TokenError> {
         let remote = match &self.keys {
             Keys::Fixed(keys) => return self.rules.verify(keys, token, now),
             Keys::Remote(remote) => remote,
         };
-        let keys = remote.keys(false, &self.rules).await?;
+        let keys = remote.keys(false).await?;
         match self.rules.verify(&keys, token, now) {
             // A key we don't have yet: the provider may have rotated keys.
             Err(TokenError::UnknownKey) => {
-                let keys = remote.keys(true, &self.rules).await?;
+                let keys = remote.keys(true).await?;
                 self.rules.verify(&keys, token, now)
             }
             result => result,
         }
     }
 
-    /// Check an `Authorization` header value, answering as `clerkMiddleware`
-    /// does.
+    /// Check an `Authorization` header value.
     pub async fn authenticate(
         &self,
         authorization: Option<&str>,
@@ -316,51 +210,46 @@ impl SessionVerifier {
         };
         self.verify(token, now)
             .await
-            .map_err(|error| crate::verifier::refusal(error, self.rules.provider()))
+            .map_err(crate::verifier::refusal)
     }
 }
 
 impl SessionVerifier {
-    /// [`SessionVerifier::verify`] with another authorized-party rule for a
-    /// Clerk token (`parties`), keeping every claim. OIDC tokens are checked
-    /// as always: their `azp` is a client id.
-    pub async fn verify_with(
+    /// [`SessionVerifier::verify`], keeping every claim. An OIDC token's
+    /// `azp` is a client id, so no authorized-party rule applies.
+    pub async fn verify_with_claims(
         &self,
         token: &str,
         now: u64,
-        parties: PartyCheck<'_>,
     ) -> Result<VerifiedSession, TokenError> {
         let remote = match &self.keys {
-            Keys::Fixed(keys) => return self.rules.verify_claims(keys, token, now, parties),
+            Keys::Fixed(keys) => return self.rules.verify_claims(keys, token, now),
             Keys::Remote(remote) => remote,
         };
-        let keys = remote.keys(false, &self.rules).await?;
-        match self.rules.verify_claims(&keys, token, now, parties) {
+        let keys = remote.keys(false).await?;
+        match self.rules.verify_claims(&keys, token, now) {
             Err(TokenError::UnknownKey) => {
-                let keys = remote.keys(true, &self.rules).await?;
-                self.rules.verify_claims(&keys, token, now, parties)
+                let keys = remote.keys(true).await?;
+                self.rules.verify_claims(&keys, token, now)
             }
             result => result,
         }
     }
 
-    /// [`SessionVerifier::authenticate`] with another authorized-party rule
-    /// (`verify_with`), for a surface outside the API's first-party
-    /// origins: personal-api's consumer apps.
-    pub async fn authenticate_with(
+    /// [`SessionVerifier::authenticate`], keeping every claim.
+    pub async fn authenticate_with_claims(
         &self,
         authorization: Option<&str>,
         now: u64,
-        parties: PartyCheck<'_>,
     ) -> Result<VerifiedSession, ApiError> {
         let Some(token) = authorization.and_then(|value| value.strip_prefix("Bearer ")) else {
             return Err(
                 ApiError::unauthorized().with_message("Missing or invalid Authorization header")
             );
         };
-        self.verify_with(token, now, parties)
+        self.verify_with_claims(token, now)
             .await
-            .map_err(|error| crate::verifier::refusal(error, self.rules.provider()))
+            .map_err(crate::verifier::refusal)
     }
 }
 
@@ -380,7 +269,7 @@ impl Remote {
     /// the refetch interval. Never within the refetch interval of a failed
     /// fetch: while the JWKS endpoint (or an OIDC discovery document) is down
     /// or slow, every request would otherwise wait out a fetch of its own.
-    async fn keys(&self, refresh: bool, rules: &Rules) -> Result<Arc<KeySet>, TokenError> {
+    async fn keys(&self, refresh: bool) -> Result<Arc<KeySet>, TokenError> {
         if let Some(cached) = self.cached(refresh) {
             return cached;
         }
@@ -389,7 +278,7 @@ impl Remote {
         if let Some(cached) = self.cached(refresh) {
             return cached;
         }
-        let fetched = self.fetch(rules).await;
+        let fetched = self.fetch().await;
         let mut state = self
             .state
             .write()
@@ -415,7 +304,7 @@ impl Remote {
 
     fn describe(&self) -> &str {
         match &self.source {
-            Source::Url { url, .. } => url,
+            Source::Url { url } => url,
             Source::Discovery { discovery_url, .. } => discovery_url,
         }
     }
@@ -442,11 +331,11 @@ impl Remote {
         fresh.then(|| Ok(Arc::clone(&fetched.keys)))
     }
 
-    async fn fetch(&self, rules: &Rules) -> Result<KeySet, KeyError> {
+    async fn fetch(&self) -> Result<KeySet, KeyError> {
         match &self.source {
-            Source::Url { url, bearer } => {
-                let body = self.get(url, bearer.as_deref()).await?;
-                rules.parse_jwks(&body)
+            Source::Url { url } => {
+                let body = self.get(url).await?;
+                KeySet::from_jwks_signing(&body)
             }
             Source::Discovery {
                 discovery_url,
@@ -467,9 +356,9 @@ impl Remote {
                     url
                 };
                 let keys = self
-                    .get(&url, None)
+                    .get(&url)
                     .await
-                    .and_then(|body| rules.parse_jwks(&body));
+                    .and_then(|body| KeySet::from_jwks_signing(&body));
                 if keys.is_err() {
                     // The provider may have moved its keys: discover again
                     // next time.
@@ -485,7 +374,7 @@ impl Remote {
     /// The discovery document's `jwks_uri`, after checking it describes the
     /// configured issuer (`OpenID` Connect Discovery 1.0, section 4.3).
     async fn discover(&self, discovery_url: &str, issuer: &str) -> Result<String, KeyError> {
-        let body = self.get(discovery_url, None).await?;
+        let body = self.get(discovery_url).await?;
         let document: Value = serde_json::from_str(&body)
             .map_err(|error| KeyError::new(format!("discovery document: {error}")))?;
         let announced = document.get("issuer").and_then(Value::as_str);
@@ -503,12 +392,10 @@ impl Remote {
             .ok_or_else(|| KeyError::new("the discovery document has no jwks_uri".to_owned()))
     }
 
-    async fn get(&self, url: &str, bearer: Option<&str>) -> Result<String, KeyError> {
-        let mut request = self.client.get(url);
-        if let Some(bearer) = bearer {
-            request = request.bearer_auth(bearer);
-        }
-        let response = request
+    async fn get(&self, url: &str) -> Result<String, KeyError> {
+        let response = self
+            .client
+            .get(url)
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)

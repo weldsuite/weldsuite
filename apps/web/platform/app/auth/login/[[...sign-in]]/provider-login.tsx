@@ -30,7 +30,7 @@ import { EmailCodeStep, LoginCredentialsView, TwoFactorStep } from '../../compon
 import { restartSignIn, sameOriginPath, signInErrorCode, signInErrorMessage } from '../../components/provider-sign-in';
 import { getSafeCallbackUrl } from '../../utils';
 
-/** `/auth/login` when Clerk is not the provider. */
+/** The `/auth/login` page. */
 export function ProviderLoginPage() {
   const searchParams = useSearchParams();
   const authRequest = searchParams.get('authRequest');

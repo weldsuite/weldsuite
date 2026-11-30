@@ -59,7 +59,7 @@ Also confirm the Apple App ID `com.weldsuite.weldagent` has the **Push Notificat
 cp .env.example .env
 ```
 
-`.env.example` already has the EAS project id + Clerk test keys.
+`.env.example` already has the EAS project id and the EU test server (2.0: WeldSuite EU and self-hosted only, WeldID sign-in; the server's `/config.json` names the API and realtime hosts).
 
 ### 4. First device build (required for push)
 

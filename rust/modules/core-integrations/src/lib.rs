@@ -95,11 +95,6 @@ pub struct IntegrationsState {
     /// the connector sync copies. A request's `StorageBuckets`
     /// (conformance) wins.
     pub storage: Option<Arc<dyn weldsuite_ports::DynFileStore>>,
-    /// The edition whose connectors the catalog lists (`editions` in
-    /// `catalog.ts`, ADR INT-012): `kubernetes` normally, `global` in
-    /// conformance builds, which compare against Global's TypeScript
-    /// catalog (it hides Odoo).
-    pub connector_edition: &'static str,
 }
 
 impl std::fmt::Debug for IntegrationsState {
@@ -112,7 +107,6 @@ impl std::fmt::Debug for IntegrationsState {
             .field("tenants", &self.tenants.is_some())
             .field("webhooks", &self.webhooks.is_some())
             .field("storage", &self.storage.is_some())
-            .field("connector_edition", &self.connector_edition)
             .finish_non_exhaustive()
     }
 }

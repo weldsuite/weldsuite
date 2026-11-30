@@ -11,7 +11,8 @@ vi.mock('@weldsuite/permissions/react', () => ({
   usePermissions: () => ({ can: (permission: string) => permissions.allowed.has(permission) }),
 }));
 const auth = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ userId: auth.userId }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ userId: auth.userId }) }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));

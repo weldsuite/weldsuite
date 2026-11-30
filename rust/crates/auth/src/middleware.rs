@@ -9,12 +9,12 @@ use weldsuite_kit::ApiError;
 
 use crate::{AuthContext, SessionVerifier, StepUpEnabled};
 
-/// Middleware: `axum::middleware::from_fn_with_state(verifier, clerk_auth)`.
+/// Middleware: `axum::middleware::from_fn_with_state(verifier, session_auth)`.
 /// Verifies the bearer token and puts the [`AuthContext`] in the request
-/// extensions, or answers 401 as `clerkMiddleware` does. With a verifier
+/// extensions, or answers 401. With a verifier
 /// built [`with_step_up`](SessionVerifier::with_step_up), [`StepUpEnabled`]
 /// goes in too.
-pub async fn clerk_auth(
+pub async fn session_auth(
     State(verifier): State<Arc<SessionVerifier>>,
     mut request: Request,
     next: Next,
@@ -38,7 +38,7 @@ pub async fn clerk_auth(
     }
 }
 
-/// Handlers take `AuthContext` as an argument. Without [`clerk_auth`] in
+/// Handlers take `AuthContext` as an argument. Without [`session_auth`] in
 /// front of the route there is none, which answers 401.
 impl<S: Send + Sync> FromRequestParts<S> for AuthContext {
     type Rejection = ApiError;

@@ -1,11 +1,11 @@
 /**
  * Which server the app talks to, with a way to change it:
- * - `variant="login"`: one line under the sign-in form ("Server: WeldSuite cloud · Change").
+ * - `variant="login"`: one line under the sign-in form ("Server: WeldSuite EU · Change").
  * - `variant="settings"`: a settings row ("Server  WeldSuite EU  ›"), with a
  *   note when the server can't send notifications.
  *
  * Renders nothing when the build has the server picker off
- * (`EXPO_PUBLIC_SERVER_PICKER`), so Global-only builds look as before.
+ * (`EXPO_PUBLIC_SERVER_PICKER`), so production builds on EU alone look plain.
  */
 
 import { useState } from 'react';
@@ -105,7 +105,7 @@ export function ServerRow({
 /**
  * Whether the settings screen has anything to show about the server: the
  * picker (when the build has it on) or the provider's account page (OIDC).
- * False on production Global builds, so their settings look as before.
+ * False on a production build without the picker, on a server with no account page.
  */
 export function useServerSettingsVisible(): boolean {
   const hosted = useHostedSignIn();
@@ -114,7 +114,7 @@ export function useServerSettingsVisible(): boolean {
 
 /**
  * The settings card with `ServerRow` and `ProviderAccountRow`, rendered only
- * when one of them has something to show (no empty card on production Global).
+ * when one of them has something to show (no empty card).
  */
 export function ServerSettingsSection({
   style,
@@ -132,7 +132,7 @@ export function ServerSettingsSection({
 
 /**
  * "Manage your account" on servers where the identity provider, not
- * WeldSuite, holds the account (OIDC). Null on Clerk.
+ * WeldSuite, holds the account (OIDC).
  */
 export function ProviderAccountRow({
   language = 'en',

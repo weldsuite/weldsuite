@@ -13,7 +13,6 @@ const routes = [
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/sso-callback',
-  '/auth/desktop-handoff',
   '/auth/error',
 ];
 

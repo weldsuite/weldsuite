@@ -1,7 +1,7 @@
 import '@tanstack/react-start/server-only';
 
 import { requireAdmin } from '@/lib/auth';
-import { isMailApiConfigured, loadOutboundInspect } from '@/lib/mail-api';
+import { isMailApiConfigured, loadOutboundInspect } from '@/lib/outbound-api';
 import { getOutboundWorkspace, listWorkspaceCases, listWorkspaceEvents } from '@/lib/outbound-mail-data';
 
 /** A workspace's outbound mail policy, live ledger, cases and trail; null when there is no such workspace. */

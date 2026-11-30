@@ -1,5 +1,5 @@
 //! What the handlers read from the request: the caller in a workspace
-//! ([`Caller`]), a signed-in user without one ([`SignedIn`]), or nobody
+//! ([`Caller`]), nobody
 //! ([`Public`]), each with the request's overrides of the app state's ports
 //! (conformance mode); the errors the routes answer with ([`AppsError`]);
 //! and body validation.
@@ -154,33 +154,6 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             })
         } else {
             tracing::error!("core-apps: a route without the session or tenant layer");
-            Err(ApiError::internal())
-        };
-        std::future::ready(caller)
-    }
-}
-
-/// A signed-in user, with or without a workspace (`clerkMiddleware()`
-/// only): `/api/auth-desktop`.
-pub(crate) struct SignedIn {
-    pub(crate) user_id: String,
-    pub(crate) overrides: Overrides,
-}
-
-impl<S: Send + Sync> FromRequestParts<S> for SignedIn {
-    type Rejection = ApiError;
-
-    fn from_request_parts(
-        parts: &mut Parts,
-        _state: &S,
-    ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send {
-        let caller = if let Some(auth) = parts.extensions.get::<AuthContext>() {
-            Ok(Self {
-                user_id: auth.user_id.clone(),
-                overrides: Overrides::from_parts(parts),
-            })
-        } else {
-            tracing::error!("core-apps: a signed-in route without the session layer");
             Err(ApiError::internal())
         };
         std::future::ready(caller)

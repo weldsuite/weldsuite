@@ -104,15 +104,16 @@ function AuthGuard({ children }: Readonly<{ children: React.ReactNode }>) {
 }
 
 const workspaceApi = {
-  // app-api has no single "current workspace" endpoint; returning a failure
-  // lets WorkspaceProvider fall back to the active Clerk org (the source of
-  // truth for which workspace is current).
+  // The API has no single "current workspace" endpoint; returning a failure
+  // lets WorkspaceProvider fall back to the session's active workspace (the
+  // source of truth for which workspace is current).
   getCurrentWorkspace: () => Promise.resolve({ success: false as const }),
   getUserWorkspaces: async () => {
     try {
       const { data: workspaces } = await appApi.workspaces.list();
       // WorkspaceProvider expects WorkspaceWithMembership[]. WorkspaceSummary.id
-      // is the Clerk org id (what setActive/switchWorkspace expects).
+      // is what setActive/switchWorkspace expects: `workspaces.id` on WeldID
+      // (membership mode), the organization id where the token names one.
       const mapped = workspaces.map((w) => ({
         id: w.id,
         clerkOrgId: w.id,
@@ -228,8 +229,9 @@ function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
         <ErrorBoundary>
-          {/* Which server (WeldSuite cloud, EU, self-hosted) and who signs people
-              in there: Clerk on cloud, the server's OIDC provider elsewhere. */}
+          {/* Which server (WeldSuite EU or self-hosted; WeldSocial has left
+              WeldSuite cloud) and its sign-in: WeldID on EU, the server's
+              OIDC provider on a self-hosted install. */}
           <ServerGate>
             <AuthProvider>
               <AuthLoaded>

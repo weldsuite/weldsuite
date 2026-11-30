@@ -6,11 +6,6 @@ export interface DesktopSource {
   appIconDataUrl: string | null;
 }
 
-export interface AuthCallback {
-  url: string;
-  params: Record<string, string>;
-}
-
 export interface DesktopSettings {
   autoLaunch: boolean;
   startMinimized: boolean;
@@ -81,7 +76,6 @@ export interface WeldsuiteDesktopApi {
   }): Promise<boolean>;
   flashFrame(flag: boolean): Promise<void>;
   openExternal(url: string): Promise<boolean>;
-  signInExternally(opts?: { path?: string; returnTo?: string }): Promise<{ url: string; returnTo: string }>;
   /** Not in shells older than 0.3.0; feature-detect (`desktopBrowserSignIn` in `lib/desktop-auth.ts`). */
   oidcSignIn?: OidcSignInApi;
   reloadApp(): Promise<boolean>;
@@ -94,7 +88,6 @@ export interface WeldsuiteDesktopApi {
   relaunch(): Promise<boolean>;
   settings: SettingsApi;
   onDeepLink(listener: (url: string) => void): () => void;
-  onAuthCallback(listener: (payload: AuthCallback) => void): () => void;
   /** Not in shells older than 0.2.0; feature-detect. */
   onNotificationClick?(listener: (payload: { actionUrl?: string }) => void): () => void;
   /**

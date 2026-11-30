@@ -29,8 +29,8 @@ const activeCall = (overrides: Record<string, unknown> = {}) => ({
 });
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
-vi.mock('@clerk/clerk-react', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@clerk/clerk-react')>()),
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useUser: () => ({ user: { id: 'user_1', fullName: 'Daniel S', imageUrl: undefined } }),
 }));
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));

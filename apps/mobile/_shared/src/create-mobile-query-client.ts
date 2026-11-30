@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, QueryClient } from '@tanstack/react-query';
 
 export interface CreateMobileQueryClientOptions {
   /** Default staleTime in ms. Default: 60_000. */
@@ -21,7 +21,7 @@ export function createMobileQueryClient(
         gcTime,
         retry: 1,
         refetchOnWindowFocus: false,
-        placeholderData: (previousData) => previousData,
+        placeholderData: keepPreviousData,
       },
     },
   });

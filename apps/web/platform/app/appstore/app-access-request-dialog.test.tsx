@@ -10,7 +10,8 @@ const api = vi.hoisted(() => ({
   appAccess: { get: vi.fn(), request: vi.fn() },
 }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useUser: () => ({ user: { fullName: 'Anna de Vries', primaryEmailAddress: { emailAddress: 'anna@acme.test' } } }),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));

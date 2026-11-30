@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 const auth = vi.hoisted(() => ({ userId: 'user_me' }));
 const callContext = vi.hoisted(() => ({ callId: null as string | null, joinCall: vi.fn() }));
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => auth }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => auth }));
 vi.mock('@/lib/i18n/provider', () => ({
   useI18n: () => ({
     t: {

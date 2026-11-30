@@ -9,7 +9,6 @@ import {
   usePendingMembers,
   useRemoveMember,
   useResendInvite,
-  useSyncTeamFromClerk,
   teamKeys,
 } from '@/hooks/queries/use-team-queries';
 import { useQueryClient } from '@tanstack/react-query';
@@ -75,17 +74,6 @@ export default function TeamSettingsPage() {
 
   // Fetch pending invitations for the separate section
   const { data: pendingResponse } = usePendingMembers(canReadMembers && canManageMembers);
-
-  // Sync from Clerk on mount (safety net against missed webhooks)
-  const { mutate: syncFromClerk } = useSyncTeamFromClerk();
-  React.useEffect(() => {
-    if (canReadMembers) {
-      syncFromClerk(undefined, {
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: teamKeys.all }),
-      });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canReadMembers]);
 
   const removeMember = useRemoveMember();
   const resendInvite = useResendInvite();

@@ -13,7 +13,7 @@
 //! ```
 //!
 //! The state is an HS256 JWT (`weldsuite_connect_domain::install_state`),
-//! signed with `CLERK_SECRET_KEY` (else `INTERNAL_API_SECRET`), ten
+//! signed with `INTERNAL_API_SECRET`, ten
 //! minutes: `{workspaceId, userId, returnTo?, nonce}`, good for one redirect
 //! (its nonce is kept in `WORKSPACE_CACHE`). The setup route runs before any
 //! session: the state decides the workspace, and `installation_id` counts
@@ -134,10 +134,7 @@ pub(crate) async fn install_url(
     }
     let nonce = install_state_nonce();
     claims.insert("nonce".into(), json!(nonce));
-    let secret = state_secret(
-        overrides.env(&state, "CLERK_SECRET_KEY").as_deref(),
-        overrides.env(&state, "INTERNAL_API_SECRET").as_deref(),
-    );
+    let secret = state_secret(overrides.env(&state, "INTERNAL_API_SECRET").as_deref());
     let token = sign_install_state(&claims, &secret);
     // The state is good for one setup redirect: it takes the nonce.
     remember_install_nonce(cache.as_ref(), &nonce, &caller.workspace_id)
@@ -216,10 +213,7 @@ pub(crate) async fn setup(
     else {
         return error_page(None, "missing_params");
     };
-    let secret = state_secret(
-        overrides.env(&state, "CLERK_SECRET_KEY").as_deref(),
-        overrides.env(&state, "INTERNAL_API_SECRET").as_deref(),
-    );
+    let secret = state_secret(overrides.env(&state, "INTERNAL_API_SECRET").as_deref());
     let Some(claims) = verify_install_state(&token, &secret) else {
         return error_page(None, "invalid_state");
     };

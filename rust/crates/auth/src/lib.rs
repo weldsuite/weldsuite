@@ -1,26 +1,12 @@
-//! Session token verification for the API: the Rust counterpart of
-//! `clerkMiddleware()` and `requireSecondFactor()` in worker-kit
-//! (`packages/core/worker-kit/src/middleware/{clerk,second-factor}.ts`).
+//! Session token verification for the API (ADR SEC-012): an OIDC provider's
+//! access or ID tokens (WeldID, Zitadel, or the customer's own) checked
+//! against the issuer, the audience and the provider's JWKS found through
+//! discovery, with the claims mapped onto an [`AuthContext`] (`oidc.rs`).
+//! OIDC is the only provider since Clerk sign-in left with the Global edition
+//! (ADR OPS-025).
 //!
-//! Two providers (ADR SEC-012), picked by configuration, behind one
-//! [`SessionVerifier`] and one middleware:
-//!
-//! - **Clerk**, the Global edition's provider and the default: its session
-//!   tokens, with the rules below.
-//! - **OIDC**, the EU and self-hosted editions' provider (Zitadel, or the
-//!   customer's own): access or ID tokens checked against the issuer, the
-//!   audience and the provider's JWKS found through discovery, with the
-//!   claims mapped onto the same [`AuthContext`] (`oidc.rs`).
-//!
-//! A request carries `Authorization: Bearer <token>`. A Clerk token must:
-//!
-//! - be an RS256/RS384/RS512 JWT (`typ`, when present, is `JWT`) signed by
-//!   the configured key;
-//! - carry `exp`, not be expired, and not be used before `nbf` or `iat`, each
-//!   with Clerk's 5-second clock skew;
-//! - name a subject (`sub`);
-//! - come from an authorized party (`azp`): a first-party origin, a
-//!   configured extra origin, or no claim at all (native apps).
+//! A request carries `Authorization: Bearer <token>`; [`session_auth`] is the
+//! middleware and [`SessionVerifier`] the verifier behind it.
 
 mod keys;
 mod middleware;
@@ -28,10 +14,8 @@ mod oidc;
 mod second_factor;
 mod verifier;
 
-pub use keys::{CLERK_JWKS_URL, SessionVerifier};
-pub use middleware::clerk_auth;
-/// [`clerk_auth`] under the name that fits both providers.
-pub use middleware::clerk_auth as session_auth;
+pub use keys::SessionVerifier;
+pub use middleware::session_auth;
 pub use oidc::{
     OIDC_CLOCK_SKEW_SECONDS, OidcSettings, WORKSPACE_HEADER, WorkspaceSource, ZITADEL_ORG_CLAIM,
     factor_verification_age, organization,
@@ -41,4 +25,4 @@ pub use second_factor::{
     SecondFactorCheck, StepUp, StepUpCheck, StepUpEnabled, StepUpGuard, StepUpLevel,
     check_second_factor, check_step_up, require_second_factor,
 };
-pub use verifier::{AuthContext, ClerkVerifier, KeyError, PartyCheck, TokenError, VerifiedSession};
+pub use verifier::{AuthContext, KeyError, TokenError, VerifiedSession};

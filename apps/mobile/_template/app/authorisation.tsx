@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useObserve } from 'expo-observe';
-import { LoginScreen } from '@weldsuite/mobile-ui/components/LoginScreen';
+// Signs in on the server's own page (WeldID on WeldSuite EU): the hosted screen.
+import { HostedLoginScreen } from '@weldsuite/mobile-ui/components/HostedLoginScreen';
 
 import { hideAppSplash } from '@/utils/splash';
 
@@ -13,12 +14,11 @@ export default function AuthorisationScreen() {
   }, [markInteractive]);
 
   return (
-    <LoginScreen
+    <HostedLoginScreen
       logo={require('../assets/images/logo.png')}
       logoSize={{ width: 40, height: 40 }}
       appName="{{APP_NAME}}"
       subtitle="{{APP_SUBTITLE}}"
-      showEmailLogin={true}
       accentColor="{{PRIMARY_COLOR}}"
     />
   );

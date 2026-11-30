@@ -1,6 +1,6 @@
 import { log, flush, sendToLogtail } from '@/lib/logger';
 import { isStaleChunkError, keepRouterFromReloading, reloadForStaleChunk } from '@/lib/chunk-reload';
-import { startApp } from '@boot';
+import { startApp } from './boot/runtime';
 
 // Intercept all console.error calls and forward to BetterStack.
 // This captures errors from the 222+ files that call console.error directly.
@@ -69,7 +69,5 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Boot: `@boot` is src/boot/global.tsx or src/boot/runtime.tsx, picked at build
-// time by VITE_RUNTIME_CONFIG (src/boot/mode.ts, vite.config.ts). Global renders
-// straight away; the Kubernetes builds read /config.json first.
+// Boot: read /config.json, pick the identity provider, then render the app.
 void startApp();

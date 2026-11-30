@@ -39,8 +39,8 @@ pnpm --filter weldcrm-app lint
 maestro test .maestro                    # e2e, see .maestro/README.md
 ```
 
-`.env` is gitignored; copy the `preview` profile env from `eas.json` (test API) plus the
-Clerk publishable key.
+`.env` is gitignored; copy the `preview` profile env from `eas.json` (the EU test server).
+Sign-in is WeldID on WeldSuite EU, or a self-hosted server's own provider.
 
 ## Images
 
