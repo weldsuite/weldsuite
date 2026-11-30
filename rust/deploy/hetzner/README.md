@@ -1157,6 +1157,7 @@ send from there):
 | `_spf.<domain>` | TXT | `v=spf1 ip4:<each mail IPv4> -all` (`mail_dns_records`) |
 | `bounces.<domain>` | MX | `10 mail<n>-<pool>.<domain>`, one per mail node |
 | `bounces.<domain>` | TXT | `v=spf1 include:_spf.<domain> -all` |
+| `<selector>._domainkey.bounces.<domain>` | TXT | what `weldsuite mta domains add bounces.<domain>` prints (below) |
 | system domain | TXT | `v=spf1 include:_spf.<domain> -all` |
 | `<selector>._domainkey.<system domain>` | TXT | what `weldsuite mta domains add` prints (below) |
 | `_dmarc.<system domain>` | TXT | `v=DMARC1; p=none; rua=mailto:<an address you read>` first; `p=quarantine`, then `p=reject`, once the reports show only your own mail passing |
@@ -1168,8 +1169,16 @@ for the `system` pool only:
 ```bash
 M="kubectl -n weldsuite-mail exec ds/weldsuite-mta-system -- weldsuite mta"
 $M domains add mail.<domain> --pool system   # prints the TXT record to publish
+$M domains add bounces.<domain> --pool system
 $M domains list
 ```
+
+The bounce domain needs a key of its own: the MTA's daily TLS-RPT reports
+come from `tlsrpt-noreply@bounces.<domain>` (`MTA_TLSRPT_FROM`), and Google
+relays the ones for Gmail inside its own network, where SPF can't pass.
+Unsigned, they fail DMARC in `<domain>`'s aggregate reports. A key
+registered for the customer pool (a workspace's WeldMail domain at the EU
+domain) doesn't sign system mail.
 
 Customers' sending domains are registered by the server (the mail domain
 routes, `MTA_API_URL`) for the `customer` pool; their DNS needs that DKIM
