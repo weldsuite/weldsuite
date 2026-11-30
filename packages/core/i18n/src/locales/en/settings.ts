@@ -800,8 +800,21 @@ export const settings = {
       state: 'State',
       cancelConfirm: 'Are you sure you want to cancel your subscription? It will remain active until the end of your current billing period.',
       free: 'Free',
-      active: 'active',
+      active: 'Active',
       canceling: 'Canceling',
+      statuses: {
+        active: 'Active',
+        trialing: 'Trial',
+        pastDue: 'Payment overdue',
+        unpaid: 'Unpaid',
+        incomplete: 'Incomplete',
+        paused: 'Paused',
+        canceled: 'Canceled',
+      },
+      cycles: {
+        monthly: 'Monthly',
+        yearly: 'Yearly',
+      },
       messages: {
         cancelSuccess: 'Subscription will be cancelled at end of billing period',
         cancelFailed: 'Failed to cancel subscription',

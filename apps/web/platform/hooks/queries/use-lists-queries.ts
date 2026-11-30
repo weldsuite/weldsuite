@@ -7,6 +7,7 @@
  * company lists and a People page only sees people lists.
  */
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -76,6 +77,7 @@ export function useLists(kind?: ListKind, search?: string, enabled = true) {
       );
     },
     enabled,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
   });
 }
 

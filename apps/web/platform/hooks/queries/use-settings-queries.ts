@@ -30,6 +30,7 @@
  * reaching the return statement IS the success signal.
  */
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { collectWorkspaceMemberPages } from './workspace-member-pages';
 import type { WorkspaceApiKey } from '@/components/settings/api-keys-section';
@@ -101,6 +102,7 @@ export function useWorkspaceSettings() {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: settingsKeys.workspace(),
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
       return client.get<{ data: { language?: string; country?: string | null; currency?: string | null } | null }>(
@@ -826,6 +828,7 @@ export function useCanManageApps() {
   const { getClient } = useAppApiClient();
   return useQuery({
     queryKey: [...settingsKeys.all, 'can-manage-apps'] as const,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
     queryFn: async () => {
       const client = await getClient();
       const result = await client.get<{ data: { canManage: boolean } }>('/appstore/can-manage-apps');

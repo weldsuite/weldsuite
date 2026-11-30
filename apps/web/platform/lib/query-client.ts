@@ -53,6 +53,15 @@ function explainLicenceError(error: unknown) {
   }
 }
 
+/**
+ * Freshness window for the queries the shell and the home page mount from
+ * several components at once (installed apps, calendars, accounting entities,
+ * custom objects, DM list, ...). Within it, a second component mounting the
+ * same query reuses the data instead of fetching again. Mutations and realtime
+ * events still invalidate these queries immediately.
+ */
+export const SHELL_QUERY_STALE_TIME_MS = 15_000;
+
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: explainLicenceError }),
   mutationCache: new MutationCache({ onError: explainLicenceError }),

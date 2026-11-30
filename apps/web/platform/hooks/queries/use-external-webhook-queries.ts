@@ -6,9 +6,11 @@ import { withQuery } from '@/lib/with-query';
 // Query Keys
 // =============================================================================
 
-const externalWebhookKeys = {
+export const externalWebhookKeys = {
   all: ['external-webhooks'] as const,
   events: () => [...externalWebhookKeys.all, 'events'] as const,
+  /** Prefix of every list query. Invalidate with this: a list restored from the persisted cache has `null` where the live key has `undefined`, so the full key never matches it. */
+  lists: () => [...externalWebhookKeys.all, 'list'] as const,
   list: (filters?: ExternalWebhookFilters) => [...externalWebhookKeys.all, 'list', filters] as const,
   detail: (id: string) => [...externalWebhookKeys.all, 'detail', id] as const,
   deliveries: (id: string, filters?: DeliveriesFilters) =>
@@ -163,9 +165,8 @@ export function useCreateExternalWebhook() {
       const client = await getClient();
       return client.post<{ data: ExternalWebhookWithSecret }>('/external-webhooks', input);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
-    },
+    // Returned, so the mutation settles once the list has refetched.
+    onSuccess: () => qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
   });
 }
 
@@ -177,10 +178,11 @@ export function useUpdateExternalWebhook() {
       const client = await getClient();
       return client.patch<{ data: ExternalWebhook }>(`/external-webhooks/${id}`, data);
     },
-    onSuccess: (_result, { id }) => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
-    },
+    onSuccess: (_result, { id }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) }),
+      ]),
   });
 }
 
@@ -192,9 +194,7 @@ export function useDeleteExternalWebhook() {
       const client = await getClient();
       return client.delete<void>(`/external-webhooks/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.list() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
   });
 }
 
@@ -206,9 +206,11 @@ export function useRotateExternalWebhookSecret() {
       const client = await getClient();
       return client.post<{ data: ExternalWebhookWithSecret }>(`/external-webhooks/${id}/rotate-secret`, {});
     },
-    onSuccess: (_result, id) => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
-    },
+    onSuccess: (_result, id) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) }),
+      ]),
   });
 }
 

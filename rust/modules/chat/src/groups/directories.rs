@@ -18,6 +18,7 @@ use time::PrimitiveDateTime;
 use weldsuite_chat_domain::unreadable_record_chat_ids;
 use weldsuite_db::orm;
 use weldsuite_kit::Data;
+use weldsuite_kit::escape_like;
 use weldsuite_kit::validation::{Format, Number, Presence, Text, js_date_iso};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{chat_channel_members as members, chat_channels, chat_messages};
@@ -52,7 +53,9 @@ async fn directory_channels(caller: Caller, RawQuery(raw): RawQuery) -> Response
     let search = match validate_query(raw.as_deref(), |issues, values| {
         issues.string(values, "search", false, None, None)
     }) {
-        Ok(search) => search.filter(|s| !s.is_empty()).map(|s| format!("%{s}%")),
+        Ok(search) => search
+            .filter(|s| !s.is_empty())
+            .map(|s| format!("%{}%", escape_like(&s))),
         Err(error) => return error.respond(""),
     };
     let result = async {
@@ -288,7 +291,7 @@ async fn search(caller: Caller, RawQuery(raw): RawQuery) -> Response {
             ])
             .filter(Column::DeletedAt.is_null())
             .filter(Column::ChannelId.is_in(accessible.iter().map(String::as_str)))
-            .filter(Column::Content.ilike(format!("%{}%", query.q)));
+            .filter(Column::Content.ilike(format!("%{}%", escape_like(&query.q))));
         if let Some(channel) = query.channel_id.as_deref().filter(|c| !c.is_empty()) {
             hits = hits.filter(Column::ChannelId.eq(channel));
         }

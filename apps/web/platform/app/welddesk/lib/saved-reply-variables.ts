@@ -23,6 +23,9 @@ export function savedReplyVariableHint(): string {
 }
 
 export interface SavedReplyContext {
+  /** The contact's first and last name, when known. */
+  customerFirstName?: string | null;
+  customerLastName?: string | null;
   customerName?: string | null;
   customerEmail?: string | null;
   agentName?: string | null;
@@ -35,15 +38,34 @@ function firstWord(name: string | null | undefined): string {
   return name?.trim().split(/\s+/)[0] ?? '';
 }
 
+/** The part of an email address before the @, e.g. `e2e-visitor` for `e2e-visitor@example.com`. */
+function emailLocalPart(email: string | null | undefined): string {
+  return email?.trim().split('@')[0]?.trim() ?? '';
+}
+
+/**
+ * The customer's display name: first and last name (trimmed) when the contact
+ * has them, else the conversation's own name, else the email's local part, so
+ * `{{customer.name}}` is never left empty or literal when the email is known.
+ */
+export function resolveCustomerName(context: SavedReplyContext): string {
+  const full = [context.customerFirstName, context.customerLastName]
+    .map((part) => part?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ');
+  return full || context.customerName?.trim() || emailLocalPart(context.customerEmail);
+}
+
 /**
  * The nested variables object for `POST /canned-responses/:id/use`. Only values
  * that are known and non-empty are present, so a visitor chat without a name
  * keeps `{{customer.name}}` in the text for the agent to fill in.
  */
 export function buildSavedReplyVariables(context: SavedReplyContext): Record<string, unknown> {
+  const customerName = resolveCustomerName(context);
   const flat: Record<(typeof SAVED_REPLY_VARIABLES)[number], string> = {
-    'customer.name': context.customerName?.trim() ?? '',
-    'customer.firstName': firstWord(context.customerName),
+    'customer.name': customerName,
+    'customer.firstName': context.customerFirstName?.trim() || firstWord(customerName),
     'customer.email': context.customerEmail?.trim() ?? '',
     'agent.name': context.agentName?.trim() ?? '',
     'agent.firstName': context.agentFirstName?.trim() || firstWord(context.agentName),

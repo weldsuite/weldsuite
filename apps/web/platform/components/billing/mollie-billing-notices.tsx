@@ -1,4 +1,4 @@
-import { format as formatDate } from 'date-fns';
+import { formatDate } from '@/lib/utils';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { useI18n } from '@/lib/i18n/provider';
@@ -9,8 +9,6 @@ import type {
   BillingScheduledChange,
 } from '@/lib/api/domains/billing';
 import { PaymentMethodNeededBanner } from './payment-method-needed-banner';
-
-const DATE_FORMAT = 'do MMM yyyy';
 
 /**
  * Mollie plan billing notices on the billing page: a plan without a payment
@@ -65,14 +63,14 @@ export function MollieBillingNotices({
         >
           {format(ts.pastDueBody, {
             amount: formatBillingAmount(outstanding.amount, outstanding.currency, language),
-            since: formatDate(new Date(outstanding.since), DATE_FORMAT),
+            since: formatDate(outstanding.since),
           })}
         </InfoBanner>
       )}
       {scheduledChange && (
         <InfoBanner variant="info">
           {format(ts.scheduledChange, {
-            date: formatDate(new Date(scheduledChange.effectiveAt), DATE_FORMAT),
+            date: formatDate(scheduledChange.effectiveAt),
             plan: scheduledChange.planName,
             seats: String(scheduledChange.seats),
             cycle: scheduledChange.cycle === 'yearly' ? ts.cycleYearly : ts.cycleMonthly,

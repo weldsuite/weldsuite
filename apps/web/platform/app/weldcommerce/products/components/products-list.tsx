@@ -10,6 +10,7 @@ import { useDeleteWeldstashProduct } from '@/hooks/queries/use-weldstash-queries
 import type { CommerceProduct } from '@/hooks/queries/use-commerce-queries';
 import { ProductDialog } from '@/app/weldstash/products/components/product-dialog';
 import { getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { useConfirmDelete } from '../../lib/use-confirm-delete';
 import { errorMessage } from '../../lib/text';
 import { buildProductColumns } from '../config/product-columns';
@@ -55,7 +56,10 @@ export function ProductsList({
   });
   const [editing, setEditing] = useState<CommerceProduct | undefined>();
 
-  const columns = useMemo(() => buildProductColumns(), []);
+  const workspaceFormat = useWorkspaceFormat();
+  // The format is a dependency so the cells re-format when it changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => buildProductColumns(), [workspaceFormat]);
 
   const confirmDelete = useConfirmDelete<CommerceProduct>({
     title: t.products.confirmDelete,

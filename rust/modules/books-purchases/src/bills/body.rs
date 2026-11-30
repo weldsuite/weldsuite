@@ -290,6 +290,14 @@ fn line(issues: &mut Issues, item: &Value) -> Option<BillLine> {
     let unit_price = issues.text(fields, "unitPrice", Presence::Required, None, None);
     let unit = text(issues, "unit", optional, Some(20));
     let discount = text(issues, "discountPercent", optional, None);
+    if let Some(percent) = &discount
+        && percent
+            .trim()
+            .parse::<f64>()
+            .is_ok_and(|v| !(0.0..=100.0).contains(&v))
+    {
+        issues.custom("discountPercent", "discountPercent must be from 0 to 100");
+    }
     let tax_rate_id = text(issues, "taxRateId", nullish, Some(30));
     let tax_rate = text(issues, "taxRate", optional, None);
     let account_id = text(issues, "accountId", nullish, Some(30));

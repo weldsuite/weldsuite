@@ -148,6 +148,17 @@ describe('buildTaxPreviewRequest: Dutch invoice', () => {
   });
 });
 
+describe('buildTaxPreviewRequest: negative lines', () => {
+  it('asks for a negative line (a discount or correction), so it carries negative tax', () => {
+    const request = buildTaxPreviewRequest(input({ salesTax: false, lines: [line({ quantity: -3, unitPrice: 10, taxRateId: 'tax_21' })] }));
+    expect(request?.items[0]).toMatchObject({ quantity: '-3', unitPrice: '10', taxRateId: 'tax_21' });
+  });
+
+  it('asks nothing while every line is empty or zero', () => {
+    expect(buildTaxPreviewRequest(input({ lines: [line({ quantity: 0 }), line({ unitPrice: 0 })] }))).toBeNull();
+  });
+});
+
 describe('buildTaxPreviewRequest: credit memo', () => {
   it('names the credited invoice and each credited line, and sends no tax settings of its own', () => {
     const request = buildTaxPreviewRequest(

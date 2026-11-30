@@ -81,6 +81,8 @@ export const deskInbox2 = {
     newMessages: 'New messages',
   },
   header: {
+    showDetails: 'Show details',
+    hideDetails: 'Hide details',
     backToList: 'Back to list',
     createTicket: 'Create ticket',
     ticketTypeLabel: 'Ticket type',

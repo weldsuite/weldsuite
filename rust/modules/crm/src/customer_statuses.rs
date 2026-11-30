@@ -20,7 +20,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_schema::tenant::crm_customer_statuses::{self as statuses, Column};
 
 use crate::orm_rows::json;
-use crate::schema::{self, OPT, REQ, Spec, int, partial, s};
+use crate::schema::{self, OPT, REQ, Spec, int, partial, s, st};
 use crate::{Answer, Caller, CrmState, answer, validate};
 
 const LOG: &str = "customer-statuses";
@@ -29,7 +29,7 @@ const LOG: &str = "customer-statuses";
 const BUILTIN_SLUGS: [&str; 5] = ["prospect", "active", "inactive", "churned", "blacklisted"];
 
 /// `createCustomerStatusSchema` without its slug, which has a regex.
-const NAME: Spec = Spec::new("name", s(Some(1), Some(60)), REQ);
+const NAME: Spec = Spec::new("name", st(Some(1), Some(60)), REQ);
 const COLOR: Spec = Spec::new("color", s(Some(1), Some(30)), REQ);
 const SORT_ORDER: Spec = Spec::new("sortOrder", int(None, None), OPT);
 

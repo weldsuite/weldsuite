@@ -234,6 +234,9 @@ export const common = {
       noSeatsAvailable: 'Geen plekken beschikbaar',
       allSeatsInUse: 'Alle {seats} zijn in gebruik.',
       purchaseMoreSeats: 'Koop meer plekken om leden uit te nodigen.',
+      seatsInUseTitle: 'Alle plekken zijn in gebruik',
+      seatsInUseDescription: 'Je hebt {seats} en die zijn allemaal in gebruik. Voeg plekken toe om meer teamleden uit te nodigen.',
+      addSeats: 'Plekken toevoegen',
       rolePlaceholder: 'Rol',
       customRole: '(Aangepast)',
       roles: {

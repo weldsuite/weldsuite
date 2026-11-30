@@ -20,6 +20,7 @@
  * pretending it is still there.
  */
 
+import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { isModuleOffered } from '@/lib/edition';
@@ -244,6 +245,7 @@ export function useCalendarEventsRange(startDate?: string, endDate?: string, cal
       return client.get<{ data: CalendarEvent[] }>(url);
     },
     enabled: !!startDate && !!endDate,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
   });
 }
 /**
@@ -605,6 +607,7 @@ export function useUserCalendars(enabled = true) {
       return client.get<{ data: UserCalendar[] }>('/calendars');
     },
     enabled,
+    staleTime: SHELL_QUERY_STALE_TIME_MS,
   });
 }
 

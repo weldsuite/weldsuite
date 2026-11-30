@@ -19,7 +19,7 @@ use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_schema::tenant::{crm_pipeline_stages, crm_pipelines};
 
 use crate::orm_rows::{after, cursor_row, insert_values, json, probe_limit, set_values};
-use crate::schema::{Kind, NULLISH, OPT, REQ, Spec, extend, partial, s};
+use crate::schema::{Kind, NULLISH, OPT, REQ, Spec, extend, partial, s, st};
 use crate::{
     Answer, Caller, CrmState, Refusal, answer, cut, js_limit, now, page, query_map, validate_specs,
 };
@@ -31,7 +31,7 @@ const PIPELINES: JsonTable = JsonTable::of::<crm_pipelines::Entity>();
 
 /// `createPipelineSchema`.
 const CREATE: [Spec; 7] = [
-    Spec::new("name", s(Some(1), Some(255)), REQ),
+    Spec::new("name", st(Some(1), Some(255)), REQ),
     Spec::new("description", s(None, Some(1000)), NULLISH),
     Spec::new("icon", s(None, Some(100)), NULLISH),
     Spec::new("color", s(None, Some(50)), NULLISH),

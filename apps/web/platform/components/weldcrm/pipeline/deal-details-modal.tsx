@@ -95,6 +95,62 @@ function getCustomerName(customer: Customer): string {
   return 'Unknown Customer';
 }
 
+const DEAL_FORM_ERRORS = {
+  valueNegative: 'sweep.weldcrm.dealDetailsModal.valueNegative',
+  nameRequired: 'sweep.weldcrm.dealDetailsModal.nameRequired',
+  recordRequired: 'sweep.weldcrm.dealDetailsModal.recordRequired',
+} as const;
+
+interface DealFormCheck {
+  /** The entered value; null when empty, not a number or negative. */
+  amountNumber: number | null;
+  amountIsNegative: boolean;
+  showTitleError: boolean;
+  showRecordError: boolean;
+  canSubmit: boolean;
+  /** The one message to show; missing fields only once the user tried to create. */
+  error: (typeof DEAL_FORM_ERRORS)[keyof typeof DEAL_FORM_ERRORS] | null;
+}
+
+/** The create-deal rules. A deal value is never below 0: a negative entry is flagged, not dropped. */
+export function checkDealForm(input: {
+  value: string;
+  title: string;
+  customerId?: string;
+  submitAttempted: boolean;
+}): DealFormCheck {
+  const parsed = input.value === '' ? Number.NaN : Number.parseFloat(input.value);
+  const amountIsNegative = parsed < 0;
+  const titleMissing = !input.title.trim();
+  const recordMissing = !input.customerId;
+  const showTitleError = input.submitAttempted && titleMissing;
+  const showRecordError = input.submitAttempted && recordMissing;
+
+  let error: DealFormCheck['error'] = null;
+  if (amountIsNegative) error = DEAL_FORM_ERRORS.valueNegative;
+  else if (showTitleError) error = DEAL_FORM_ERRORS.nameRequired;
+  else if (showRecordError) error = DEAL_FORM_ERRORS.recordRequired;
+
+  return {
+    amountNumber: Number.isFinite(parsed) && !amountIsNegative ? parsed : null,
+    amountIsNegative,
+    showTitleError,
+    showRecordError,
+    canSubmit: !titleMissing && !recordMissing && !amountIsNegative,
+    error,
+  };
+}
+
+/** Marks a field invalid and points it at the form error, only while it is flagged. */
+function errorAria(flagged: boolean) {
+  return flagged ? ({ 'aria-invalid': true, 'aria-describedby': 'deal-form-error' } as const) : {};
+}
+
+function amountLabel(amount: number | null, currency: string, placeholder: string): string {
+  if (amount === null) return placeholder;
+  return formatDealMoney(amount, currency, { fractionDigits: amount % 1 === 0 ? 0 : 2 });
+}
+
 export function DealDetailsModal({
   open,
   onOpenChange,
@@ -115,6 +171,8 @@ export function DealDetailsModal({
   const [stageId, setStageId] = useState(selectedStageId);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(false);
+  // Set once the user tries to create: the missing fields are only flagged then.
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
   // Record search state
   const [recordSearchQuery, setRecordSearchQuery] = useState('');
@@ -132,6 +190,7 @@ export function DealDetailsModal({
   useEffect(() => {
     if (open) {
       isSubmittingRef.current = false;
+      setSubmitAttempted(false);
       setStageId(selectedStageId);
       resetForm();
       // Pre-select locked customer
@@ -202,12 +261,19 @@ export function DealDetailsModal({
     resetForm();
   };
 
-  // Negative or non-numeric entries are dropped: a deal value is never < 0.
-  const parsedAmount = value === '' ? Number.NaN : Number.parseFloat(value);
-  const amountNumber = Number.isFinite(parsedAmount) && parsedAmount >= 0 ? parsedAmount : null;
+  const { amountNumber, amountIsNegative, showTitleError, showRecordError, canSubmit, error } = checkDealForm({
+    value,
+    title,
+    customerId: selectedCustomer?.id,
+    submitAttempted,
+  });
+  const formError = error && t(error);
 
   const handleSubmit = async () => {
-    if (!title.trim() || !selectedCustomer?.id || isSubmittingRef.current) return;
+    if (isSubmittingRef.current) return;
+    // Say what is missing instead of leaving the button silently dead.
+    setSubmitAttempted(true);
+    if (!canSubmit || !selectedCustomer) return;
 
     isSubmittingRef.current = true;
     setLoading(true);
@@ -217,7 +283,7 @@ export function DealDetailsModal({
         name: title.trim(),
         customerId: selectedCustomer.id,
         // No value entered = no amount (stored as 0), never a made-up 1.
-        amount: amountNumber !== null ? amountNumber : undefined,
+        amount: amountNumber ?? undefined,
         currency,
         // Unset probability: the server defaults it from the chosen stage.
         probability: probability ? Number.parseInt(probability) : undefined,
@@ -246,7 +312,7 @@ export function DealDetailsModal({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (title.trim() && !loading && !isSubmittingRef.current) {
+      if (!loading && !isSubmittingRef.current) {
         void handleSubmit();
       }
     }
@@ -304,6 +370,9 @@ export function DealDetailsModal({
             }}
             onKeyDown={handleKeyDown}
             placeholder={t('sweep.weldcrm.dealDetailsModal.dealNamePlaceholder')}
+            aria-label={t('sweep.weldcrm.dealDetailsModal.dealName')}
+            aria-required="true"
+            {...errorAria(showTitleError)}
             className="w-full text-sm font-medium border-none outline-none bg-transparent placeholder:text-gray-400 resize-none overflow-y-auto max-h-[200px] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700"
             rows={1}
           />
@@ -339,9 +408,7 @@ export function DealDetailsModal({
                     value && "bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800"
                   )}
                 >
-                  {amountNumber !== null
-                    ? formatDealMoney(amountNumber, currency, { fractionDigits: amountNumber % 1 === 0 ? 0 : 2 })
-                    : t('sweep.weldcrm.dealDetailsModal.value')}
+                  {amountLabel(amountNumber, currency, t('sweep.weldcrm.dealDetailsModal.value'))}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-60 p-2 space-y-2" align="start">
@@ -354,14 +421,13 @@ export function DealDetailsModal({
                     inputMode="decimal"
                     value={value}
                     onChange={(e) => {
-                      // A deal value is never negative: drop a leading minus.
-                      const next = e.target.value;
-                      if (next.startsWith('-')) return;
-                      setValue(next);
+                      setValue(e.target.value);
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === '-' || e.key === 'e' || e.key === 'E') e.preventDefault();
+                      if (e.key === 'e' || e.key === 'E') e.preventDefault();
                     }}
+                    aria-label={t('sweep.weldcrm.dealDetailsModal.value')}
+                    {...errorAria(amountIsNegative)}
                     placeholder="0"
                     className="h-8 text-sm"
                     autoFocus
@@ -518,8 +584,17 @@ export function DealDetailsModal({
                 <Button
                   variant="outline"
                   size="sm"
+                  role="combobox"
+                  aria-label={
+                    selectedCustomer
+                      ? `${t('sweep.weldcrm.dealDetailsModal.recordLabel')}: ${getCustomerName(selectedCustomer)}`
+                      : t('sweep.weldcrm.dealDetailsModal.recordLabel')
+                  }
+                  aria-required="true"
+                  {...errorAria(showRecordError)}
                   className={cn(
                     "h-7 text-xs font-normal gap-1.5",
+                    showRecordError && "border-destructive text-destructive",
                     selectedCustomer && "bg-purple-100 text-purple-800 border-purple-200 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800 pl-1"
                   )}
                 >
@@ -536,7 +611,10 @@ export function DealDetailsModal({
                       </Avatar>
                     );
                   })()}
-                  <span className="truncate">{selectedCustomer ? getCustomerName(selectedCustomer) : t('sweep.weldcrm.dealDetailsModal.selectRecord')}</span>
+                  <span className="truncate">
+                    {selectedCustomer ? getCustomerName(selectedCustomer) : t('sweep.weldcrm.dealDetailsModal.selectRecord')}
+                    {!selectedCustomer && <span aria-hidden="true" className="text-destructive"> *</span>}
+                  </span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[260px] p-0" align="start">
@@ -615,13 +693,18 @@ export function DealDetailsModal({
               </PopoverContent>
             </Popover>
             )}
+            {formError && (
+              <p id="deal-form-error" role="alert" className="basis-full text-xs text-destructive pt-1">
+                {formError}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
             <Button
               size="sm"
               onClick={handleSubmit}
-              disabled={!title.trim() || !selectedCustomer?.id || loading}
+              disabled={loading}
               className="h-7 text-xs px-3 bg-black hover:bg-gray-800 text-white"
             >
               {loading ? (

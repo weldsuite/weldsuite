@@ -38,7 +38,7 @@ vi.mock('@/hooks/queries/use-accounting-queries', () => ({
             id: 'je_1',
             date: '2026-02-03',
             entryNumber: 'JE-0001',
-            reference: 'Opening balance',
+            reference: 'tr_yKZT2k6zZd6TPh4CybuZJ',
             description: 'Year start',
             status: 'draft',
             sourceType: 'bank_reconciliation',
@@ -68,9 +68,17 @@ describe('JournalEntriesPage', () => {
     const user = userEvent.setup();
     renderWithProviders(<JournalEntriesPage />);
 
-    await user.click(await screen.findByRole('button', { name: 'Opening balance' }));
+    await user.click(await screen.findByRole('button', { name: 'JE-0001 - Year start' }));
     expect(openPanel).toHaveBeenCalledWith({ type: 'journal_entry', id: 'je_1' });
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('shows the entry number and description, never the internal transaction id', async () => {
+    renderWithProviders(<JournalEntriesPage />);
+
+    expect(await screen.findByRole('button', { name: 'JE-0001 - Year start' })).toBeInTheDocument();
+    expect(screen.getByText('JE-0001')).toBeInTheDocument();
+    expect(screen.queryByText(/tr_yKZT2k6zZd6TPh4CybuZJ/)).not.toBeInTheDocument();
   });
 
   it('shows whether an entry is a draft or posted', async () => {

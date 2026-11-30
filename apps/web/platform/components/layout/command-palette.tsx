@@ -33,7 +33,8 @@ import { RESULT_TYPE_ICON, resultTypeLabel } from '@/lib/search/result-types';
 import { paletteRecordGroups, paletteRecordTarget } from '@/lib/search/palette-records';
 import { booksSearchTypes, mergeSearchGroups } from '@/lib/search/books-search-types';
 import { pushRecent } from '@/lib/search/recents';
-import { getRecentCommands, pushRecentCommand, type RecentCommand } from '@/lib/search/command-recents';
+import { getRecentCommands, pushRecentCommand, resolveRecentCommands, type RecentCommand } from '@/lib/search/command-recents';
+import { paletteIntlLocale, paletteItemDetail } from '@/lib/search/palette-result-details';
 import { useEntitySheet } from '@/components/entity-sheet';
 import { useObjectPanel } from '@/components/object-panel';
 import { QuickAddCompanyDialog } from '@/app/weldcrm/companies/components/quick-add-company-dialog';
@@ -158,6 +159,7 @@ export function CommandPalette() {
   const newTabRef = useRef(false);
   const [createTarget, setCreateTarget] = useState<'company' | 'person' | null>(null);
   const copy = t.sweep.shared.commandPalette;
+  const intlLocale = paletteIntlLocale();
 
   const [recents, setRecents] = useState<RecentCommand[]>([]);
   useEffect(() => {
@@ -232,7 +234,7 @@ export function CommandPalette() {
         : {},
     );
 
-  const commands = visibleCommands([
+  const allCommands = [
     ...actionCommands(t, theme, {
       canSee,
       installedCodes,
@@ -243,7 +245,8 @@ export function CommandPalette() {
     ...navigationCommandsForApps(installed, pagesFor, getAppLucideIcon, canSee),
     ...agentNavigationCommands(t),
     ...settingsCommands(t, installedCodes, { includeDesktop: isDesktop() }),
-  ], query);
+  ];
+  const commands = visibleCommands(allCommands, query);
 
   const byGroup = (group: PaletteGroup) => commands.filter((command) => command.group === group);
 
@@ -373,7 +376,7 @@ export function CommandPalette() {
 
             {showRecents && (
               <CommandGroup heading={t.sweep.shared.recent}>
-                {recents.map((recent) => (
+                {resolveRecentCommands(recents, allCommands).map((recent) => (
                   <CommandItem
                     key={recent.id}
                     value={`recent:${recent.id}`}
@@ -433,7 +436,9 @@ export function CommandPalette() {
               const Icon = RESULT_TYPE_ICON[group.type] ?? Search;
               return (
                 <CommandGroup key={`records:${group.type}`} heading={resultTypeLabel(t, group.type)}>
-                  {group.items.map((item) => (
+                  {group.items.map((item) => {
+                    const detail = paletteItemDetail(item, t, intlLocale);
+                    return (
                     <CommandItem
                       key={`${item.type}-${item.id}`}
                       value={`record ${item.type} ${item.id}`}
@@ -444,13 +449,14 @@ export function CommandPalette() {
                     >
                       <Icon className="text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                      {item.subtitle && (
+                      {detail && (
                         <span className="ml-auto max-w-[45%] truncate pl-3 text-xs text-muted-foreground">
-                          {item.subtitle}
+                          {detail}
                         </span>
                       )}
                     </CommandItem>
-                  ))}
+                    );
+                  })}
                 </CommandGroup>
               );
             })}

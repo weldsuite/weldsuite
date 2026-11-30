@@ -58,6 +58,8 @@ import { DrawerFieldSettings } from '@weldsuite/ui/components/drawer-field-setti
 import { ComingSoonTab } from './coming-soon-tab';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import { cn } from '@/lib/utils';
+import { formatWeldbooksDate } from '@/lib/weldbooks/format';
+import { getWorkspaceFormat, useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
 const PANEL_WIDTH = 400;
 
@@ -272,6 +274,7 @@ function FieldGrid({ fields }: Readonly<{ fields: SimplePanelField[] }>) {
 }
 
 export function SimpleObjectPanel(props: Readonly<SimpleObjectPanelProps>) {
+  useWorkspaceFormat(); // re-render, not remount, when the amount and date format changes
   const {
     objectType,
     isLoading,
@@ -358,12 +361,15 @@ export function SimpleObjectPanel(props: Readonly<SimpleObjectPanelProps>) {
   );
 }
 
-/** Helper to format an ISO date for display. */
+/**
+ * Helper to format an ISO date for display, the way WeldBooks does (the
+ * workspace's locale and the user's date format, see `workspace-format`).
+ */
 export function formatPanelDate(iso: string | null | undefined): string | null {
   if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  const { dateLocale, dateFormat } = getWorkspaceFormat();
+  const text = formatWeldbooksDate(iso, { locale: dateLocale, dateFormat, empty: '' });
+  return text === '' ? null : text;
 }
 
 /** Helper to format a money value for display. */
@@ -375,7 +381,7 @@ export function formatPanelMoney(
   const num = typeof amount === 'number' ? amount : Number(amount);
   if (Number.isNaN(num)) return typeof amount === 'string' ? amount : null;
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(getWorkspaceFormat().moneyLocale, {
       style: 'currency',
       currency: currency || 'USD',
       minimumFractionDigits: 2,

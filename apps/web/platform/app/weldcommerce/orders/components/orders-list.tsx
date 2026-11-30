@@ -9,6 +9,7 @@ import type { OrderSummary } from '@/hooks/queries/use-commerce-orders-queries';
 import { useCommerceChannels } from '@/hooks/queries/use-commerce-channels-queries';
 import { useRouter } from '@/lib/router';
 import { getTranslations } from '@/lib/i18n';
+import { useWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 import { buildOrderColumns } from '../config/order-columns';
 import { OrderFilters, type OrderFilterKey, type OrderFilterValues } from './order-filters';
 
@@ -60,7 +61,10 @@ export function OrdersList({
   const channels = useCommerceChannels({}, canReadChannels).data?.data;
   const channelList = useMemo(() => (canReadChannels ? (channels ?? []) : []), [canReadChannels, channels]);
   const channelNames = useMemo(() => new Map(channelList.map((c) => [c.id, c.name] as const)), [channelList]);
-  const columns = useMemo(() => buildOrderColumns(channelNames), [channelNames]);
+  const workspaceFormat = useWorkspaceFormat();
+  // The format is a dependency so the cells re-format when it changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const columns = useMemo(() => buildOrderColumns(channelNames), [channelNames, workspaceFormat]);
   const isFiltered = search.trim() !== '' || Object.values(filters).some(Boolean);
   const create = canCreate ? { label: to.newButton, onClick: goToNew } : undefined;
 

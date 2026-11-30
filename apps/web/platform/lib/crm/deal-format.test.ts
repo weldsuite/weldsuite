@@ -97,3 +97,16 @@ describe('close date input helpers', () => {
     expect(fromDateInputValue('2026-11')).toBeNull();
   });
 });
+
+describe('deal money in the workspace locale', () => {
+  it('shows an NL entity in an English UI the way WeldBooks does (€ 12.500,50, 22 Nov 2026)', async () => {
+    const { setWorkspaceFormat } = await import('@/lib/weldbooks/workspace-format');
+    setWorkspaceFormat({ moneyLocale: 'nl-NL', dateLocale: 'en-NL' });
+    try {
+      expect(formatDealMoney(12500.5, 'EUR', { fractionDigits: 2 }).replace(/\s/g, ' ')).toBe('€ 12.500,50');
+      expect(formatDealDate('2026-11-22T12:00:00Z')).toBe('22 Nov 2026');
+    } finally {
+      setWorkspaceFormat({});
+    }
+  });
+});
