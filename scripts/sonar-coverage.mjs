@@ -10,20 +10,23 @@
  * changed source files outside sonar.coverage.exclusions. For each workspace
  * that has some and runs Vitest with @vitest/coverage-v8, it runs the tests
  * related to them (`vitest related`: every test that imports one, directly or
- * through other modules) with coverage of those files only. The lcov reports,
- * their paths made repo-relative, go to .sonar-changed/lcov/ and into the scan
- * settings as sonar.javascript.lcov.reportPaths.
+ * through other modules) with coverage of those files only. A workspace whose
+ * `test` script runs `node --test` (the CLI) has no `related`, so its whole
+ * suite runs, under node's own coverage; those suites are small. The lcov
+ * records of the changed files, their paths made repo-relative, go to
+ * .sonar-changed/lcov/ and into the scan settings as
+ * sonar.javascript.lcov.reportPaths.
  *
  * Only related tests run, not whole suites, to keep the scan short (ADR
  * OPS-010); a change to a module most of a workspace imports still runs most
  * of its tests. A changed file no test reaches is reported at 0%, as Sonar
- * counts it anyway. A workspace without Vitest coverage is skipped with a
- * warning (Sonar then counts its changed lines as uncovered). Failing tests
- * don't stop the scan: the run keeps what it covered, and the unit test jobs
- * report the failures.
+ * counts it anyway. A workspace with neither is skipped with a warning (Sonar
+ * then counts its changed lines as uncovered). Failing tests don't stop the
+ * scan: the run keeps what it covered, and the unit test jobs report the
+ * failures.
  */
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,51 +59,35 @@ function workspaceOf(file) {
   return null;
 }
 
-/** Why a workspace can't report coverage, or null when it can. */
-function whyNoCoverage(dir) {
+/** How a workspace reports coverage, `{ runner: 'vitest' | 'node' }`, or `{ why }` it can't. */
+function coverageRunner(dir) {
   const pkg = JSON.parse(readFileSync(path.join(repo, dir, 'package.json'), 'utf8'));
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-  if (!deps['@vitest/coverage-v8']) return 'no @vitest/coverage-v8';
-  if (!VITEST_CONFIGS.some(name => existsSync(path.join(repo, dir, name)))) return 'no Vitest config';
-  return null;
+  const hasVitestConfig = VITEST_CONFIGS.some(name => existsSync(path.join(repo, dir, name)));
+  if (deps['@vitest/coverage-v8'] && hasVitestConfig) return { runner: 'vitest' };
+  const testSteps = (pkg.scripts?.test ?? '').split('&&').map(step => step.trim());
+  if (testSteps.some(step => step.startsWith('node ') && step.includes('--test'))) return { runner: 'node' };
+  return { why: deps['@vitest/coverage-v8'] ? 'no Vitest config' : 'no @vitest/coverage-v8 or node --test' };
 }
 
-/** Vitest's CLI as the workspace resolves it, run with node: no shell, no pnpm. */
-function vitestCli(dir) {
+/** A package's CLI as the workspace resolves it, run with node: no shell, no pnpm. */
+function binOf(dir, name, bin) {
   const require = createRequire(path.join(repo, dir, 'package.json'));
-  const pkgPath = require.resolve('vitest/package.json');
-  return path.join(path.dirname(pkgPath), JSON.parse(readFileSync(pkgPath, 'utf8')).bin.vitest);
+  const pkgPath = require.resolve(`${name}/package.json`);
+  return path.join(path.dirname(pkgPath), JSON.parse(readFileSync(pkgPath, 'utf8')).bin[bin]);
 }
+
+// What is left of the budget for one run, never 0 (no timeout at all).
+const remaining = end => Math.max(1_000, end - Date.now());
 
 // A literal path as a coverage.include glob: `[id]` or `(group)` folders
 // would otherwise be read as patterns.
 const globLiteral = file => file.replace(/[*?[\]{}()!+@]/g, String.raw`\$&`);
 
-const byWorkspace = new Map();
-const skipped = [];
-for (const file of sources) {
-  const dir = workspaceOf(file);
-  const why = dir ? whyNoCoverage(dir) : 'not in a workspace';
-  if (why) {
-    skipped.push(`${file} (${why})`);
-    continue;
-  }
-  if (!byWorkspace.has(dir)) byWorkspace.set(dir, []);
-  byWorkspace.get(dir).push(path.posix.relative(dir, file));
-}
-
-mkdirSync(path.join(repo, LCOV_DIR), { recursive: true });
-const deadline = Date.now() + BUDGET_MS;
-const reports = [];
-const notes = [];
-for (const [dir, files] of byWorkspace) {
-  const timeout = deadline - Date.now();
-  if (timeout < 60_000) {
-    notes.push(`${dir}: skipped, the coverage budget is used up`);
-    continue;
-  }
+/** The tests related to the changed files, with coverage of those files only. */
+function runVitest(dir, files, end) {
   const args = [
-    vitestCli(dir),
+    binOf(dir, 'vitest', 'vitest'),
     'related',
     '--run',
     '--passWithNoTests',
@@ -114,12 +101,98 @@ for (const [dir, files] of byWorkspace) {
     ...files.map(file => `--coverage.include=${globLiteral(file)}`),
     ...files,
   ];
-  console.log(`\n── ${dir}: tests related to ${files.length} changed file(s) ──`);
+  return spawnSync(process.execPath, args, { cwd: path.join(repo, dir), stdio: 'inherit', timeout: remaining(end) });
+}
+
+/**
+ * The whole node:test suite under node's coverage. A TypeScript workspace
+ * first compiles its tests with tsconfig.test.json into that config's outDir,
+ * as its own `test` script does (the CLI finds its templates relative to the
+ * compiled files), plus source maps so the coverage lands on the .ts files.
+ */
+function runNodeTest(dir, end) {
+  const cwd = path.join(repo, dir);
+  const options = { cwd, stdio: 'inherit' };
+  rmSync(path.join(cwd, REPORTS_DIR), { recursive: true, force: true });
+  mkdirSync(path.join(cwd, REPORTS_DIR), { recursive: true });
+  const tests = [];
+  if (existsSync(path.join(cwd, 'tsconfig.test.json'))) {
+    const tsc = binOf(dir, 'typescript', 'tsc');
+    const tsconfig = ['-p', 'tsconfig.test.json'];
+    const shown = spawnSync(process.execPath, [tsc, ...tsconfig, '--showConfig'], {
+      ...options,
+      stdio: 'pipe',
+      encoding: 'utf8',
+      timeout: remaining(end),
+    });
+    if (shown.error || shown.status !== 0) return shown;
+    const outDir = JSON.parse(shown.stdout).compilerOptions?.outDir ?? '.';
+    const built = spawnSync(process.execPath, [tsc, ...tsconfig, '--sourceMap'], { ...options, timeout: remaining(end) });
+    if (built.error || built.status !== 0) return built;
+    tests.push(`${toPosix(path.normalize(outDir))}/**/*.test.js`);
+  }
+  const args = [
+    '--test',
+    '--experimental-test-coverage',
+    '--enable-source-maps',
+    `--test-timeout=${TEST_TIMEOUT_MS}`,
+    '--test-reporter=dot',
+    '--test-reporter-destination=stdout',
+    '--test-reporter=lcov',
+    `--test-reporter-destination=${REPORTS_DIR}/lcov.info`,
+    ...tests,
+  ];
+  return spawnSync(process.execPath, args, { ...options, timeout: remaining(end) });
+}
+
+/**
+ * The lcov records of the changed files, their paths made repo-relative: both
+ * runners write paths relative to the workspace, the scan resolves them from
+ * the repo root. node's coverage also reports every other file the tests load.
+ */
+function changedRecords(lcov, dir, files) {
+  const changed = new Set(files.map(file => path.posix.join(dir, file)));
+  const kept = [];
+  for (const record of lcov.split('end_of_record')) {
+    const source = /^SF:(.+)$/m.exec(record);
+    if (!source) continue;
+    const file = toPosix(path.relative(repo, path.resolve(repo, dir, source[1].trim())));
+    if (!changed.has(file)) continue;
+    const line = `SF:${file}`;
+    kept.push(`${record.trim().replace(source[0], () => line)}\nend_of_record\n`);
+  }
+  return kept.join('');
+}
+
+const byWorkspace = new Map();
+const skipped = [];
+for (const file of sources) {
+  const dir = workspaceOf(file);
+  const { runner, why } = dir ? coverageRunner(dir) : { why: 'not in a workspace' };
+  if (why) {
+    skipped.push(`${file} (${why})`);
+    continue;
+  }
+  if (!byWorkspace.has(dir)) byWorkspace.set(dir, { runner, files: [] });
+  byWorkspace.get(dir).files.push(path.posix.relative(dir, file));
+}
+
+mkdirSync(path.join(repo, LCOV_DIR), { recursive: true });
+const deadline = Date.now() + BUDGET_MS;
+const reports = [];
+const notes = [];
+for (const [dir, { runner, files }] of byWorkspace) {
+  if (deadline - Date.now() < 60_000) {
+    notes.push(`${dir}: skipped, the coverage budget is used up`);
+    continue;
+  }
+  const what = runner === 'vitest' ? 'tests related to' : 'node --test suite for';
+  console.log(`\n── ${dir}: ${what} ${files.length} changed file(s) ──`);
   const started = Date.now();
-  const run = spawnSync(process.execPath, args, { cwd: path.join(repo, dir), stdio: 'inherit', timeout });
+  const run = runner === 'vitest' ? runVitest(dir, files, deadline) : runNodeTest(dir, deadline);
   const took = `${Math.round((Date.now() - started) / 1000)}s`;
   if (run.error) notes.push(`${dir}: ${run.error.code === 'ETIMEDOUT' ? 'timed out' : run.error.message} after ${took}`);
-  else if (run.status !== 0) notes.push(`${dir}: Vitest exited with ${run.status} after ${took} (failing tests?)`);
+  else if (run.status !== 0) notes.push(`${dir}: ${runner} exited with ${run.status} after ${took} (failing tests?)`);
   else notes.push(`${dir}: ${took}`);
 
   const lcovPath = path.join(repo, dir, REPORTS_DIR, 'lcov.info');
@@ -127,14 +200,8 @@ for (const [dir, files] of byWorkspace) {
     notes.push(`${dir}: no coverage report`);
     continue;
   }
-  // Vitest writes paths relative to the workspace; the scan resolves them
-  // from the repo root.
-  const lcov = readFileSync(lcovPath, 'utf8').replace(
-    /^SF:(.+)$/gm,
-    (_, file) => `SF:${toPosix(path.relative(repo, path.resolve(repo, dir, file.trim())))}`,
-  );
   const report = `${LCOV_DIR}/${dir.replaceAll('/', '_')}.info`;
-  writeFileSync(path.join(repo, report), lcov);
+  writeFileSync(path.join(repo, report), changedRecords(readFileSync(lcovPath, 'utf8'), dir, files));
   reports.push(report);
 }
 
