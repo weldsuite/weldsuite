@@ -5,11 +5,14 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "build:deepfilter": "node scripts/build-deepfilter.mjs"
   },
   "exports": {
     ".": "./src/index.ts",
     "./rnnoise-worker": "./src/rnnoise-worker.ts",
+    "./deepfilter-worker": "./src/deepfilter-worker.ts",
+    "./deepfilter.wasm": "./wasm/deepfilter.wasm",
     "./worklet": "./src/df3-worklet-processor.js"
   },
   "bin": {
@@ -18,7 +21,8 @@
   },
   "files": [
     "src",
-    "scripts"
+    "scripts",
+    "wasm"
   ],
   "dependencies": {
     "@jitsi/rnnoise-wasm": "^0.2.1"

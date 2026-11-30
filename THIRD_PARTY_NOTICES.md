@@ -4,15 +4,39 @@ WeldSuite bundles or links to the following third-party software at runtime.
 This file is the central attribution point, module-level NOTICE files (e.g.
 `packages/core/df3-noise-suppression/NOTICE.md`) may carry additional detail.
 
+## DeepFilterNet
+
+- Project: https://github.com/Rikorose/DeepFilterNet
+- Author: Hendrik Schröter
+- License: MIT OR Apache-2.0
+- Used in: `packages/core/df3-noise-suppression`, the main noise-suppression
+  engine of WeldChat calls and WeldMeet meetings in the browser. Its Rust
+  library (`libDF`) and the DeepFilterNet3 model are compiled to WebAssembly
+  (`packages/core/df3-noise-suppression/deepfilter`) into
+  `wasm/deepfilter.wasm`, served from the platform's own origin.
+
+## tract
+
+- Project: https://github.com/sonos/tract
+- Copyright: Sonos, Inc.
+- License: MIT OR Apache-2.0
+- Used in: `deepfilter.wasm` (above), the neural-network inference engine
+  that runs the DeepFilterNet3 model. The other Rust crates compiled into that
+  module (rustfft, realfft, ndarray, flate2, tar, rust-ini and their
+  dependencies) are under permissive licenses: MIT and/or Apache-2.0 for
+  nearly all, Zlib for zlib-rs (flate2's backend); a few build-time macros are
+  Unicode-3.0 or CC0-1.0. Their versions are pinned in
+  `packages/core/df3-noise-suppression/deepfilter/Cargo.lock`.
+
 ## RNNoise
 
 - Project: https://github.com/xiph/rnnoise
 - Authors: Jean-Marc Valin / Xiph.Org Foundation / Mozilla
 - License: BSD-3-Clause
-- Used in: `packages/core/df3-noise-suppression`, the recurrent-neural-network
-  noise-suppression engine. Compiled to WebAssembly and bundled into the
-  `rnnoise-worker.js` Web Worker shipped by consuming apps (e.g.
-  `apps/web/meeting-portal/public/rnnoise-worker.js`).
+- Used in: `packages/core/df3-noise-suppression`, the light noise-suppression
+  engine: it runs while DeepFilterNet loads and where DeepFilterNet can't.
+  Compiled to WebAssembly and bundled into the `rnnoise-worker.js` Web Worker
+  shipped by consuming apps.
 
 ## @jitsi/rnnoise-wasm
 
@@ -23,11 +47,11 @@ This file is the central attribution point, module-level NOTICE files (e.g.
   RNNoise (above). The wasm is inlined (base64) into the worker; there is no
   separate `.wasm` served.
 
-> Note: the `df3-noise-suppression` package name is legacy. The DeepFilterNet
-> (DF3) engine and its `onnxruntime-web` runtime were removed on 2026-05-28;
-> RNNoise is now the sole engine. The package and the `df3-worklet-processor.js`
-> AudioWorklet (which is first-party, engine-agnostic code) keep the historical
-> name deliberately.
+> Note: the `df3-noise-suppression` package name dates from its first
+> DeepFilterNet3 engine (on `onnxruntime-web`, removed on 2026-05-28).
+> DeepFilterNet3 is back since 2026-11-30, as upstream's own Rust library
+> compiled to WebAssembly, with RNNoise as its fallback. The
+> `df3-worklet-processor.js` AudioWorklet is first-party, engine-agnostic code.
 
 ## Cloudflare RealtimeKit
 

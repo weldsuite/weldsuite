@@ -199,6 +199,9 @@ function MeetingRoomAdapter() {
     applyBlur,
     applyImage,
     removeBackground,
+    noiseCancellationAvailable,
+    noiseCancellation,
+    setNoiseCancellation,
     captions,
   } = useWeldMeetCall();
 
@@ -792,6 +795,11 @@ function MeetingRoomAdapter() {
       onRenameMeeting={handleRename}
       {...effectsControls(() => setShowEffects(v => !v), backgroundEffectsSlot)}
       effectsOpen={showEffects}
+      noiseCancellation={
+        noiseCancellationAvailable
+          ? { enabled: noiseCancellation, onChange: setNoiseCancellation, label: t.inCall.noiseCancellation }
+          : undefined
+      }
       chatPanelSlot={chatPanelSlot}
       invitePopoverSlot={invitePopoverSlot}
       peoplePanelSlot={peoplePanelSlot}

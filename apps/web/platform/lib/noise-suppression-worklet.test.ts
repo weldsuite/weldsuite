@@ -80,6 +80,105 @@ describe('df3 worklet · where frames go', () => {
   });
 });
 
+describe('df3 worklet · switching engines', () => {
+  /** A worklet on `first`, playing a frame of `value` (128 of its 480 samples played). */
+  function playingOn(first: FakePort, value: number): Processor {
+    const p = new Processor();
+    p.port.onmessage?.({ data: { type: 'connect', port: first } });
+    deliver(first, value);
+    render(p);
+    return p;
+  }
+
+  /** The next `blocks` render quanta, as one array. */
+  function renderBlocks(p: Processor, blocks: number): number[] {
+    const out: number[] = [];
+    for (let i = 0; i < blocks; i++) out.push(...render(p));
+    return out;
+  }
+
+  it('crossfades from the old engine to the new one (RNNoise → DeepFilterNet)', () => {
+    const rnnoise = fakePort();
+    const deepFilter = fakePort();
+    const p = playingOn(rnnoise, 1);
+    deliver(rnnoise, 1); // RNNoise's next frame, queued when the switch comes
+
+    p.port.onmessage?.({ data: { type: 'connect', port: deepFilter } });
+    deliver(deepFilter, 1);
+
+    // The rest of the frame playing (352 samples), RNNoise's queued frame
+    // fading out, DeepFilterNet's first frame fading in.
+    const out = renderBlocks(p, 11);
+    const old = out.slice(352, 352 + FRAME);
+    const next = out.slice(352 + FRAME, 352 + 2 * FRAME);
+    expect(out.slice(0, 352).every((v) => v === 1)).toBe(true);
+    expect(old[0]).toBeCloseTo(1);
+    expect(old[FRAME - 1]).toBeLessThan(0.01);
+    expect(next[0]).toBe(0);
+    expect(next[FRAME - 1]).toBeGreaterThan(0.99);
+
+    // Captured frames went to the new engine only.
+    expect(deepFilter.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'capture-frame' }),
+      expect.any(Array),
+    );
+    expect(rnnoise.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('drops a frame the old engine sends after the new one has answered', () => {
+    const deepFilter = fakePort();
+    const rnnoise = fakePort();
+    const p = playingOn(deepFilter, 0.2);
+
+    // DeepFilterNet can't keep up: back to RNNoise, which answers first.
+    p.port.onmessage?.({ data: { type: 'connect', port: rnnoise } });
+    deliver(rnnoise, 0.5);
+    deliver(deepFilter, 0.9); // late, from the engine the worklet left
+
+    const out = renderBlocks(p, 8);
+    expect(Math.max(...out)).toBeLessThanOrEqual(0.5);
+    expect(Math.max(...out)).toBeGreaterThan(0.45);
+  });
+
+  it('gives an engine that asks for more headroom a frame of silence inside the crossfade', () => {
+    const rnnoise = fakePort();
+    const deepFilter = fakePort();
+    const p = playingOn(rnnoise, 1);
+    deliver(rnnoise, 1);
+
+    p.port.onmessage?.({ data: { type: 'connect', port: deepFilter, jitterFrames: 2 } });
+    deliver(deepFilter, 1);
+
+    const out = renderBlocks(p, 15);
+    const old = out.slice(352, 352 + FRAME);
+    const gap = out.slice(352 + FRAME, 352 + 2 * FRAME);
+    const next = out.slice(352 + 2 * FRAME, 352 + 3 * FRAME);
+    expect(old[0]).toBeCloseTo(1);
+    expect(old[FRAME - 1]).toBeLessThan(0.01);
+    expect(gap.every((v) => v === 0)).toBe(true);
+    expect(next[0]).toBe(0);
+    expect(next[FRAME - 1]).toBeGreaterThan(0.99);
+  });
+
+  it('starts with the headroom the first engine asks for', () => {
+    const deepFilter = fakePort();
+    const p = new Processor();
+    p.port.onmessage?.({ data: { type: 'connect', port: deepFilter, jitterFrames: 2 } });
+    deliver(deepFilter, 0.4);
+    expect(render(p)[0]).toBe(0); // one frame is not enough yet
+    deliver(deepFilter, 0.4);
+    expect(render(p)[0]).toBeCloseTo(0.4);
+  });
+
+  it('plays the first engine without a fade when nothing has played yet', () => {
+    const rnnoise = fakePort();
+    const p = new Processor();
+    p.port.onmessage?.({ data: { type: 'connect', port: rnnoise } });
+    deliver(rnnoise, 0.7);
+    expect(render(p)[0]).toBeCloseTo(0.7);
+  });
+});
+
 describe('df3 worklet · latency', () => {
   it('plays every frame in order while they arrive on time', () => {
     const p = new Processor();

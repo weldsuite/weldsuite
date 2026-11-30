@@ -1,26 +1,32 @@
 import { NoiseSuppressor } from './NoiseSuppressor';
+import type { DeepFilterOptions, NoiseEngine } from './types';
 
-export interface CreateRnnoiseSuppressorOptions {
+export interface CreateNoiseSuppressorOptions {
+  /** The RNNoise worker (`@weldsuite/df3-noise-suppression/rnnoise-worker`). */
   workerUrl: string;
   workletUrl: string;
+  /** DeepFilterNet3. Left out, only RNNoise runs. */
+  deepFilter?: DeepFilterOptions;
   logRtf?: boolean;
+  /** Start with suppression switched off (the user turned it off). */
+  initialBypass?: boolean;
+  onEngineChange?: (engine: NoiseEngine) => void;
 }
 
 /**
- * Builds the RNNoise noise-suppression pipeline (worklet + worker bridge).
- * RNNoise's wasm is inlined in the worker bundle, so there are no model URLs
- * to fetch — just point at the worker and worklet bundles.
+ * Builds the noise-suppression pipeline (worklet + workers). With
+ * `deepFilter`, the microphone is cleaned by DeepFilterNet3 as soon as its
+ * module is loaded, and by RNNoise until then (and wherever DeepFilterNet
+ * can't run). Every file comes from the app's own origin.
  */
-export function createRnnoiseSuppressor(options: CreateRnnoiseSuppressorOptions): NoiseSuppressor {
-  // eslint-disable-next-line no-console
-  console.info('[noise] createRnnoiseSuppressor', {
-    workerUrl: options.workerUrl,
-    workletUrl: options.workletUrl,
-  });
+export function createNoiseSuppressor(options: CreateNoiseSuppressorOptions): NoiseSuppressor {
   return new NoiseSuppressor({
     workerUrl: options.workerUrl,
     workletUrl: options.workletUrl,
+    deepFilter: options.deepFilter,
     logRtf: options.logRtf,
+    initialBypass: options.initialBypass,
+    onEngineChange: options.onEngineChange,
   });
 }
 
@@ -42,12 +48,8 @@ export function createRnnoiseSuppressor(options: CreateRnnoiseSuppressorOptions)
 export function installGetUserMediaPatch(suppressor: NoiseSuppressor): () => void {
   const mediaDevices = navigator.mediaDevices;
   const original = mediaDevices.getUserMedia.bind(mediaDevices);
-  // eslint-disable-next-line no-console
-  console.info('[noise] getUserMedia patch installed');
 
   const patched = async (constraints?: MediaStreamConstraints): Promise<MediaStream> => {
-    // eslint-disable-next-line no-console
-    console.info('[noise] patched getUserMedia called', { constraints });
     const wantsAudio = !!constraints?.audio;
     if (!wantsAudio) return original(constraints);
 

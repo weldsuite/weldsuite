@@ -23,11 +23,31 @@
  * stay as extra delay for the rest of the call. Beyond MAX_QUEUED_FRAMES the
  * oldest frames are dropped: a 10 ms skip once, instead of a voice that lags
  * further behind with every hiccup.
+ *
+ * SWITCHING ENGINES: a second `connect` moves the worklet to another worker
+ * (RNNoise to DeepFilterNet once that has loaded, or back when a device can't
+ * keep up). Frames are tagged with the connection they came back on. The old
+ * worker's frames still in flight play until the new engine's first frame
+ * arrives; any of them arriving later are dropped rather than played out of
+ * order. The last old frame fades out and the first new one fades in, so the
+ * switch is not heard as a click.
+ *
+ * Each connection says how many frames of headroom its engine needs
+ * (`jitterFrames`): RNNoise answers in well under a millisecond, but
+ * DeepFilterNet now and then takes a whole 10 ms frame, which one frame of
+ * headroom would play as a gap. Moving to an engine that needs more, the
+ * extra frames go in as silence between the fade-out and the fade-in.
  */
 
 const FRAME_SIZE = 480;
-const JITTER_FRAMES = 1; // pre-buffer this many frames before starting output
-const MAX_QUEUED_FRAMES = 3; // past this (30 ms), drop the oldest frames
+const JITTER_FRAMES = 1; // default: pre-buffer this many frames before starting output
+const MAX_EXTRA_FRAMES = 2; // past jitter + this (30 ms by default), drop the oldest frames
+
+/** Multiplies `pcm` by a linear ramp: up from silence, or down to it. */
+function ramp(pcm, up) {
+  const n = pcm.length;
+  for (let i = 0; i < n; i++) pcm[i] *= up ? i / n : 1 - i / n;
+}
 
 class DF3Processor extends AudioWorkletProcessor {
   constructor() {
@@ -44,16 +64,26 @@ class DF3Processor extends AudioWorkletProcessor {
     this._started = false;
     /** The worker's end of the direct channel, once connected. */
     this._workerPort = null;
+    /** Connections so far; frames carry the one they came back on (0: the main-thread relay). */
+    this._generation = 0;
+    /** The connection of the newest frame queued. */
+    this._queuedGeneration = 0;
+    /** Frames of headroom the current engine needs, and what each connection asked for. */
+    this._jitterFrames = JITTER_FRAMES;
+    this._jitterByGeneration = new Map();
     this.port.onmessage = (ev) => {
       const m = ev.data;
       if (m.type === 'processed-frame') {
-        this._enqueue(m.pcm);
+        this._enqueue(m.pcm, this._queuedGeneration);
       } else if (m.type === 'set-bypass') {
         this._bypass = !!m.bypass;
       } else if (m.type === 'connect' && m.port) {
+        const generation = ++this._generation;
+        this._jitterByGeneration.set(generation, m.jitterFrames || JITTER_FRAMES);
         this._workerPort = m.port;
+        // The previous port keeps its handler: its frames in flight still come back.
         this._workerPort.onmessage = (portEv) => {
-          if (portEv.data.type === 'processed-frame') this._enqueue(portEv.data.pcm);
+          if (portEv.data.type === 'processed-frame') this._enqueue(portEv.data.pcm, generation);
         };
       }
     };
@@ -74,10 +104,10 @@ class DF3Processor extends AudioWorkletProcessor {
 
     this._captureInput(inCh);
 
-    // Jitter buffer: wait until we have at least JITTER_FRAMES * FRAME_SIZE
+    // Jitter buffer: wait until we have at least jitterFrames * FRAME_SIZE
     // samples queued before starting playback. After that, play continuously.
     if (!this._started) {
-      if (this._queuedSamples < JITTER_FRAMES * FRAME_SIZE) {
+      if (this._queuedSamples < this._jitterFrames * FRAME_SIZE) {
         outCh.fill(0);
         return true;
       }
@@ -88,17 +118,37 @@ class DF3Processor extends AudioWorkletProcessor {
     return true;
   }
 
-  _enqueue(pcm) {
-    this._outQueue.push(pcm);
-    this._queuedSamples += pcm.length;
-    // Latency cap: past MAX_QUEUED_FRAMES, trim back to the jitter target plus
-    // one frame of headroom. Trimming only down to the cap would leave the
-    // extra frames as permanent delay, since output drains at the input rate.
-    if (this._outQueue.length > MAX_QUEUED_FRAMES) {
-      while (this._outQueue.length > JITTER_FRAMES + 1) {
+  _enqueue(pcm, generation) {
+    // A late frame from the engine the worklet has already left.
+    if (generation < this._queuedGeneration) return;
+    if (generation > this._queuedGeneration) {
+      const jitter = this._jitterByGeneration.get(generation) || JITTER_FRAMES;
+      // The new engine's first frame: crossfade, unless nothing played yet.
+      if (this._started) {
+        const last = this._outQueue[this._outQueue.length - 1];
+        if (last) ramp(last, false);
+        ramp(pcm, true);
+        // More headroom for this engine: silence while the old one fades out.
+        for (let k = this._jitterFrames; k < jitter; k++) this._push(new Float32Array(FRAME_SIZE));
+      }
+      this._jitterFrames = jitter;
+      this._queuedGeneration = generation;
+    }
+    this._push(pcm);
+    // Latency cap: past the jitter target plus MAX_EXTRA_FRAMES, trim back to
+    // the target plus one frame of headroom. Trimming only down to the cap
+    // would leave the extra frames as permanent delay, since output drains at
+    // the input rate.
+    if (this._outQueue.length > this._jitterFrames + MAX_EXTRA_FRAMES) {
+      while (this._outQueue.length > this._jitterFrames + 1) {
         this._queuedSamples -= this._outQueue.shift().length;
       }
     }
+  }
+
+  _push(pcm) {
+    this._outQueue.push(pcm);
+    this._queuedSamples += pcm.length;
   }
 
   // Accumulate input into 480-sample frames and send to worker.

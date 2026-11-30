@@ -1303,8 +1303,8 @@ same call UI:
   admits with `UpdateParticipant`, rejects with `RemoveParticipant`), host
   mute and remove (`MutePublishedTrack`, `RemoveParticipant` with the host's
   token; the server-side removal and "end for all" go through the meet API
-  as on Global), and RNNoise noise suppression (the same `getUserMedia`
-  patch). Not on LiveKit, hidden there: recording and transcripts
+  as on Global), and noise suppression (DeepFilterNet3, RNNoise while it
+  loads; the same `getUserMedia` patch). Not on LiveKit, hidden there: recording and transcripts
   (`meet-recordings`, `meet-transcription`), RealtimeKit's live transcript,
   captions, translation, polls and live stream (the tools panel leaves out
   what the client lacks), and background effects (RealtimeKit video
