@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
+import { WeldAgentIcon } from '@weldsuite/ui/components/weldagent-icon';
 import { WeldAgentInput, type AttachmentPreview } from '@weldsuite/ui/components/weldagent-input';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -1782,12 +1783,7 @@ export default function ConversationDetailClient({
                   className="relative flex-shrink-0 p-1 ml-1 text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded opacity-0 group-hover:opacity-100 transition-all disabled:opacity-100"
                   title={ti.generateSubjectWithAI}
                 >
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 889.29 618.69" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M759.79,0v129.48H129.48v359.69c-29.88-8.21-56.62-24.07-77.92-45.32C19.72,411.96,0,367.95,0,319.32v-143.22C0,78.84,78.84,0,176.1,0h583.7Z"/>
-                    <path d="M129.49,618.69v-129.48h630.32V129.51c29.88,8.21,56.62,24.07,77.92,45.32,31.84,31.89,51.56,75.9,51.56,124.53v143.22c0,97.26-78.84,176.1-176.1,176.1H129.49Z"/>
-                    <path d="M419.29,349.82h-161.9c0-44.73,36.22-80.95,80.95-80.95s80.95,36.22,80.95,80.95Z"/>
-                    <path d="M631.9,349.82h-161.9c0-44.73,36.22-80.95,80.95-80.95s80.95,36.22,80.95,80.95Z"/>
-                  </svg>
+                  <WeldAgentIcon className="h-3.5 w-3.5" />
                 </Button>
               </div>
             )}
