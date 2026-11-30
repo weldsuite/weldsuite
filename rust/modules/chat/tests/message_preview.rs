@@ -258,4 +258,41 @@ async fn scenario(db: &PgPool, app: &Router, user: &str) {
     let (status, body) = call(app, "DELETE", &format!("/api/chat-messages/{older}"), None).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
     assert_eq!(preview(db, &channel, &older).await.0, None);
+
+    // A forward without a comment previews as the forward does when posted.
+    let channel = self::channel(db, "after", 1).await;
+    let forward = forwarded(db, &channel, user, "the original", 2).await;
+    let after = message(db, &channel, user, "after", 1).await;
+    let (status, body) = call(app, "DELETE", &format!("/api/chat-messages/{after}"), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    assert_eq!(
+        preview(db, &channel, &forward).await,
+        (Some("Forwarded: the original".to_owned()), true)
+    );
+}
+
+/// A forward of a message reading `original`, with no comment, posted `minutes_ago`.
+async fn forwarded(
+    db: &PgPool,
+    channel: &str,
+    author: &str,
+    original: &str,
+    minutes_ago: i32,
+) -> String {
+    let id = generate_id("chm");
+    sqlx::query(
+        "insert into chat_messages (id, channel_id, author_id, author_name, content, forwarded_from, created_at, updated_at) \
+         values ($1, $2, $3, 'Author', '', $4, \
+                 (now() at time zone 'utc') - make_interval(mins => $5), \
+                 (now() at time zone 'utc') - make_interval(mins => $5))",
+    )
+    .bind(&id)
+    .bind(channel)
+    .bind(author)
+    .bind(json!({ "content": original }))
+    .bind(minutes_ago)
+    .execute(db)
+    .await
+    .unwrap();
+    id
 }

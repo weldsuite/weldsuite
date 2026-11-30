@@ -15,6 +15,7 @@ use weldsuite_schema::tenant::{
 
 use crate::access::Caller;
 use crate::groups::channels::js;
+use crate::post::preview_source;
 
 /// One copy (`ForwardedMessage`).
 pub(crate) struct Forwarded {
@@ -258,15 +259,8 @@ pub(crate) async fn forward_message(
         .map(|c| weldsuite_chat_domain::text::js_trim(c).to_owned())
         .unwrap_or_default();
     let at = utc_now();
-    let preview_source = if content.is_empty() {
-        format!(
-            "Forwarded: {}",
-            forwarded_from["content"].as_str().unwrap_or_default()
-        )
-    } else {
-        content.clone()
-    };
-    let preview = build_message_preview(db, &preview_source).await;
+    let source = preview_source(&content, Some(&forwarded_from));
+    let preview = build_message_preview(db, &source).await;
     let mut forwarded = Vec::new();
     for target in unique {
         let id = generate_id("msg");

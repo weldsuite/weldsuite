@@ -4,7 +4,9 @@
 //! fan-out, mention / thread / DM notifications, and agent room dispatch.
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Set};
+use sea_orm::{
+    ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Set,
+};
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
 use weldsuite_chat_domain::entity::{self, can_post_in_record_chat};
@@ -661,6 +663,21 @@ async fn bump_channel(
     }))
 }
 
+/// The text a channel's preview is built from: the message's own content,
+/// or, for a forward without a comment, `Forwarded: ` and the forwarded
+/// message's content (what `forward.rs` writes).
+pub(crate) fn preview_source(content: &str, forwarded_from: Option<&Value>) -> String {
+    match forwarded_from {
+        Some(from) if content.is_empty() => {
+            format!(
+                "Forwarded: {}",
+                from["content"].as_str().unwrap_or_default()
+            )
+        }
+        _ => content.to_owned(),
+    }
+}
+
 /// After a message created at `created_at` is edited or deleted: when the
 /// channel's preview is that message's (nothing newer moved
 /// `last_message_at` past it), point `last_message_at` and
@@ -680,6 +697,7 @@ pub(crate) async fn refresh_channel_preview(
     else {
         return Ok(());
     };
+    // A fast way out; the update below checks it again, in the statement.
     if channel
         .last_message_at
         .is_some_and(|last| last > created_at)
@@ -693,10 +711,19 @@ pub(crate) async fn refresh_channel_preview(
         .order_by_desc(messages::Column::CreatedAt)
         .one(&conn)
         .await?;
-    let update = channels::Entity::update_many().filter(channels::Column::Id.eq(channel_id));
+    // Only while nothing newer has been posted: a post that lands between
+    // the read above and this statement keeps its preview and position.
+    let update = channels::Entity::update_many()
+        .filter(channels::Column::Id.eq(channel_id))
+        .filter(
+            Condition::any()
+                .add(channels::Column::LastMessageAt.is_null())
+                .add(channels::Column::LastMessageAt.lte(created_at)),
+        );
     let update = match newest {
         Some(message) => {
-            let preview = build_message_preview(db, &message.content).await;
+            let source = preview_source(&message.content, message.forwarded_from.as_ref());
+            let preview = build_message_preview(db, &source).await;
             update
                 .col_expr(
                     channels::Column::LastMessageAt,
