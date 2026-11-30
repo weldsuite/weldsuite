@@ -9,7 +9,8 @@ import { preferencesKey } from '@/hooks/queries/use-settings-queries';
 const getMock = vi.fn();
 const routerPrefetchMock = vi.fn();
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useUser: () => ({ user: { id: 'user_1' } }),
 }));
 

@@ -10,141 +10,88 @@ use std::time::Duration;
 
 use weldsuite_db::{Keyring, WorkspaceConfig};
 
-/// Where the Clerk session token key comes from.
-#[derive(Clone)]
-pub(crate) enum ClerkKey {
-    /// `CLERK_JWT_KEY`: the instance's PEM public key.
-    Pem(String),
-    /// `CLERK_JWKS_FILE`: a JWKS document on disk (a mounted `ConfigMap`).
-    Jwks(String),
-    /// `CLERK_JWKS_URL`: a JWKS document fetched and refreshed over HTTP.
-    JwksUrl(String),
-    /// `CLERK_SECRET_KEY`: the keys fetched from Clerk's Backend API.
-    SecretKey(String),
-}
-
-/// Who signs people in (`AUTH_PROVIDER`, ADR SEC-012).
-#[derive(Clone)]
-pub(crate) enum AuthConfig {
-    /// `clerk`, the default: Clerk session tokens, as the workers verify them.
-    Clerk {
-        key: ClerkKey,
-        /// `CLERK_AUTHORIZED_PARTIES`: extra origins allowed as `azp`.
-        authorized_parties: Option<String>,
-    },
-    /// `oidc`: an OIDC provider's tokens (Zitadel, or the customer's own).
-    Oidc {
-        settings: weldsuite_auth::OidcSettings,
-        /// `OIDC_WEB_CLIENT_ID`: the platform's public PKCE client, told to
-        /// the frontends by `/config.json`.
-        web_client_id: Option<String>,
-        /// `OIDC_MOBILE_CLIENT_ID`: the mobile apps' public native client
-        /// (PKCE, `<app scheme>://sso-callback` redirects), told to the
-        /// apps by `/config.json`. Without it the apps can't sign in here.
-        mobile_client_id: Option<String>,
-        /// `OIDC_DESKTOP_CLIENT_ID`: the desktop app's public native client
-        /// (PKCE, the loopback redirect `http://127.0.0.1/callback` on any
-        /// port, RFC 8252), told to the platform by `/config.json`. Without
-        /// it the desktop app signs in inside its window with the web client.
-        desktop_client_id: Option<String>,
-        /// `OIDC_EXTENSION_CLIENT_ID`: the WeldPass browser extension's public
-        /// client (PKCE, `https://<extension id>.chromiumapp.org/` redirects,
-        /// ADR PASS-009), told to the extension by `/config.json`. Without it
-        /// the extension can't sign in to this server.
-        extension_client_id: Option<String>,
-        /// `OIDC_SIGN_IN=platform`: the platform shows its own sign-in
-        /// screens and this server is the provider's login client behind
-        /// them (`/api/sign-in`, ADR SEC-016). Unset or `provider`: the
-        /// provider's own pages.
-        platform_sign_in: bool,
-    },
-}
-
-impl fmt::Debug for AuthConfig {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Clerk {
-                authorized_parties, ..
-            } => f
-                .debug_struct("Clerk")
-                .field("authorized_parties", authorized_parties)
-                .finish_non_exhaustive(),
-            Self::Oidc {
-                settings,
-                web_client_id,
-                mobile_client_id,
-                desktop_client_id,
-                extension_client_id,
-                platform_sign_in,
-            } => f
-                .debug_struct("Oidc")
-                .field("settings", settings)
-                .field("web_client_id", web_client_id)
-                .field("mobile_client_id", mobile_client_id)
-                .field("desktop_client_id", desktop_client_id)
-                .field("extension_client_id", extension_client_id)
-                .field("platform_sign_in", platform_sign_in)
-                .finish(),
-        }
-    }
+/// Who signs people in: an OIDC provider (WeldID, Zitadel, or the customer's
+/// own; ADR SEC-012). The only provider since Clerk sign-in left with the
+/// Global edition (ADR OPS-025).
+#[derive(Clone, Debug)]
+pub(crate) struct AuthConfig {
+    pub(crate) settings: weldsuite_auth::OidcSettings,
+    /// `OIDC_WEB_CLIENT_ID`: the platform's public PKCE client, told to
+    /// the frontends by `/config.json`.
+    pub(crate) web_client_id: Option<String>,
+    /// `OIDC_MOBILE_CLIENT_ID`: the mobile apps' public native client
+    /// (PKCE, `<app scheme>://sso-callback` redirects), told to the
+    /// apps by `/config.json`. Without it the apps can't sign in here.
+    pub(crate) mobile_client_id: Option<String>,
+    /// `OIDC_DESKTOP_CLIENT_ID`: the desktop app's public native client
+    /// (PKCE, the loopback redirect `http://127.0.0.1/callback` on any
+    /// port, RFC 8252), told to the platform by `/config.json`. Without
+    /// it the desktop app signs in inside its window with the web client.
+    pub(crate) desktop_client_id: Option<String>,
+    /// `OIDC_EXTENSION_CLIENT_ID`: the WeldPass browser extension's public
+    /// client (PKCE, `https://<extension id>.chromiumapp.org/` redirects,
+    /// ADR PASS-009), told to the extension by `/config.json`. Without it
+    /// the extension can't sign in to this server.
+    pub(crate) extension_client_id: Option<String>,
+    /// `OIDC_SIGN_IN=platform`: the platform shows its own sign-in
+    /// screens and this server is the provider's login client behind
+    /// them (`/api/sign-in`, ADR SEC-016). Unset or `provider`: the
+    /// provider's own pages.
+    pub(crate) platform_sign_in: bool,
 }
 
 impl AuthConfig {
-    fn from_lookup(
-        lookup: &impl Fn(&str) -> Option<String>,
-        read_file: &impl Fn(&str) -> std::io::Result<String>,
-        problems: &mut Vec<String>,
-    ) -> Self {
+    /// `AUTH_PROVIDER` may be left unset or be `oidc`; the server does not
+    /// start without `OIDC_ISSUER` and `OIDC_AUDIENCE`.
+    fn from_lookup(lookup: &impl Fn(&str) -> Option<String>, problems: &mut Vec<String>) -> Self {
         match lookup("AUTH_PROVIDER").as_deref() {
-            None | Some("clerk") => Self::Clerk {
-                key: clerk_key(lookup, read_file, problems),
-                authorized_parties: lookup("CLERK_AUTHORIZED_PARTIES"),
-            },
-            Some("oidc") => {
-                let issuer = lookup("OIDC_ISSUER").unwrap_or_else(|| {
-                    problems.push("OIDC_ISSUER is required with AUTH_PROVIDER=oidc".to_owned());
-                    String::new()
-                });
-                let audiences: Vec<String> = lookup("OIDC_AUDIENCE")
-                    .unwrap_or_default()
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|aud| !aud.is_empty())
-                    .map(str::to_owned)
-                    .collect();
-                if audiences.is_empty() {
-                    problems.push("OIDC_AUDIENCE is required with AUTH_PROVIDER=oidc".to_owned());
-                }
-                let mut settings = weldsuite_auth::OidcSettings::new(issuer, audiences);
-                if let Some(claim) = lookup("OIDC_ORG_CLAIM") {
-                    settings.org_claim = claim;
-                }
-                settings.jwks_url = lookup("OIDC_JWKS_URL");
-                settings.workspace_source = workspace_source(lookup, problems);
-                let platform_sign_in = match lookup("OIDC_SIGN_IN").as_deref() {
-                    None | Some("" | "provider") => false,
-                    Some("platform") => true,
-                    Some(_) => {
-                        problems.push("OIDC_SIGN_IN must be provider or platform".to_owned());
-                        false
-                    }
-                };
-                Self::Oidc {
-                    settings,
-                    web_client_id: lookup("OIDC_WEB_CLIENT_ID"),
-                    mobile_client_id: lookup("OIDC_MOBILE_CLIENT_ID"),
-                    desktop_client_id: lookup("OIDC_DESKTOP_CLIENT_ID"),
-                    extension_client_id: lookup("OIDC_EXTENSION_CLIENT_ID"),
-                    platform_sign_in,
-                }
-            }
+            None | Some("" | "oidc") => {}
+            Some("clerk") => problems.push(
+                "AUTH_PROVIDER=clerk is no longer supported: sign-in is OIDC only (set OIDC_ISSUER and OIDC_AUDIENCE, and drop AUTH_PROVIDER)"
+                    .to_owned(),
+            ),
+            Some(_) => problems.push("AUTH_PROVIDER must be oidc (or unset)".to_owned()),
+        }
+        let issuer = lookup("OIDC_ISSUER")
+            .filter(|issuer| !issuer.trim().is_empty())
+            .unwrap_or_else(|| {
+                problems.push(
+                    "OIDC_ISSUER is required: sign-in is OIDC only (WeldID's or Zitadel's issuer URL)"
+                        .to_owned(),
+                );
+                String::new()
+            });
+        let audiences: Vec<String> = lookup("OIDC_AUDIENCE")
+            .unwrap_or_default()
+            .split(',')
+            .map(str::trim)
+            .filter(|aud| !aud.is_empty())
+            .map(str::to_owned)
+            .collect();
+        if audiences.is_empty() {
+            problems.push("OIDC_AUDIENCE is required: sign-in is OIDC only".to_owned());
+        }
+        let mut settings = weldsuite_auth::OidcSettings::new(issuer, audiences);
+        if let Some(claim) = lookup("OIDC_ORG_CLAIM") {
+            settings.org_claim = claim;
+        }
+        settings.jwks_url = lookup("OIDC_JWKS_URL");
+        settings.workspace_source = workspace_source(lookup, problems);
+        let platform_sign_in = match lookup("OIDC_SIGN_IN").as_deref() {
+            None | Some("" | "provider") => false,
+            Some("platform") => true,
             Some(_) => {
-                problems.push("AUTH_PROVIDER must be clerk or oidc".to_owned());
-                Self::Clerk {
-                    key: ClerkKey::Pem(String::new()),
-                    authorized_parties: None,
-                }
+                problems.push("OIDC_SIGN_IN must be provider or platform".to_owned());
+                false
             }
+        };
+        Self {
+            settings,
+            web_client_id: lookup("OIDC_WEB_CLIENT_ID"),
+            mobile_client_id: lookup("OIDC_MOBILE_CLIENT_ID"),
+            desktop_client_id: lookup("OIDC_DESKTOP_CLIENT_ID"),
+            extension_client_id: lookup("OIDC_EXTENSION_CLIENT_ID"),
+            platform_sign_in,
         }
     }
 }
@@ -182,78 +129,29 @@ fn workspace_source(
 impl AuthConfig {
     /// The workspace comes from the request's header (membership mode).
     pub(crate) fn workspace_from_header(&self) -> bool {
-        matches!(self, Self::Oidc { settings, .. }
-            if settings.workspace_source == weldsuite_auth::WorkspaceSource::Header)
+        self.settings.workspace_source == weldsuite_auth::WorkspaceSource::Header
     }
 
     /// WeldID authenticates through OIDC and shows its own screens: the
     /// platform's (`/api/sign-in`) are Zitadel's login client.
     fn check_weldid(&self, infra: &InfraConfig, problems: &mut Vec<String>) {
-        if infra.weldid.is_none() {
-            return;
-        }
-        match self {
-            Self::Clerk { .. } => problems.push(
-                "IDENTITY_PROVIDER=weldid needs AUTH_PROVIDER=oidc (OIDC_ISSUER is WeldID's issuer)"
-                    .to_owned(),
-            ),
-            Self::Oidc {
-                platform_sign_in: true,
-                ..
-            } => problems.push(
+        if infra.weldid.is_some() && self.platform_sign_in {
+            problems.push(
                 "IDENTITY_PROVIDER=weldid needs OIDC_SIGN_IN=provider: WeldID shows its own sign-in screens, and /api/sign-in is Zitadel's"
                     .to_owned(),
-            ),
-            Self::Oidc { .. } => {}
+            );
         }
     }
 
     /// The platform's own sign-in screens are served by the provider's
     /// login API: without it there is nothing behind them.
     fn check_sign_in_screens(&self, infra: &InfraConfig, problems: &mut Vec<String>) {
-        if matches!(
-            self,
-            Self::Oidc {
-                platform_sign_in: true,
-                ..
-            }
-        ) && infra.identity.is_none()
-            && infra.weldid.is_none()
-        {
+        if self.platform_sign_in && infra.identity.is_none() && infra.weldid.is_none() {
             problems.push(
                 "OIDC_SIGN_IN=platform needs ZITADEL_API_URL, ZITADEL_SERVICE_TOKEN and ZITADEL_PROJECT_ID"
                     .to_owned(),
             );
         }
-    }
-}
-
-/// In order of preference: a fixed key, then keys fetched over HTTP.
-fn clerk_key(
-    lookup: &impl Fn(&str) -> Option<String>,
-    read_file: &impl Fn(&str) -> std::io::Result<String>,
-    problems: &mut Vec<String>,
-) -> ClerkKey {
-    if let Some(pem) = lookup("CLERK_JWT_KEY") {
-        ClerkKey::Pem(pem.replace("\\n", "\n"))
-    } else if let Some(path) = lookup("CLERK_JWKS_FILE") {
-        read_file(&path).map_or_else(
-            |error| {
-                problems.push(format!("CLERK_JWKS_FILE {path} cannot be read: {error}"));
-                ClerkKey::Jwks(String::new())
-            },
-            ClerkKey::Jwks,
-        )
-    } else if let Some(url) = lookup("CLERK_JWKS_URL") {
-        ClerkKey::JwksUrl(url)
-    } else if let Some(secret) = lookup("CLERK_SECRET_KEY") {
-        ClerkKey::SecretKey(secret)
-    } else {
-        problems.push(
-            "one of CLERK_JWT_KEY, CLERK_JWKS_FILE, CLERK_JWKS_URL or CLERK_SECRET_KEY is required"
-                .to_owned(),
-        );
-        ClerkKey::Pem(String::new())
     }
 }
 
@@ -369,7 +267,6 @@ pub(crate) enum FlagSourceKind {
 /// without it the server runs, and the side effect it carries is skipped with
 /// a warning, as the workers do without the binding.
 #[derive(Clone)]
-#[cfg_attr(feature = "conformance", allow(dead_code))]
 pub(crate) struct InfraConfig {
     /// `VALKEY_URL`: cache and realtime publish.
     pub(crate) valkey_url: Option<String>,
@@ -413,7 +310,7 @@ pub(crate) struct InfraConfig {
     pub(crate) jobs: JobsConfig,
     /// `ZITADEL_API_URL` and friends: the identity provider's management
     /// API (onboarding, team routes, the identity sync). Unset: no identity
-    /// provider, as the workers without a Clerk key. Always `None` with
+    /// provider. Always `None` with
     /// `IDENTITY_PROVIDER=weldid`.
     pub(crate) identity: Option<IdentityConfig>,
     /// `IDENTITY_PROVIDER=weldid` and `WELDID_*`: WeldID's admin API, with
@@ -612,7 +509,6 @@ impl JobsConfig {
 /// The S3 buckets behind the file stores (the workers' R2 `PRIVATE_STORAGE`
 /// and `STORAGE`). One endpoint and key pair for both.
 #[derive(Clone, Debug)]
-#[cfg_attr(feature = "conformance", allow(dead_code))]
 pub(crate) struct FilesConfig {
     /// `S3_BUCKET_PRIVATE` on `S3_ENDPOINT`.
     pub(crate) private: weldsuite_adapters_oss::S3Options,
@@ -807,18 +703,16 @@ impl std::error::Error for ConfigError {}
 
 impl Config {
     pub(crate) fn from_env() -> Result<Self, ConfigError> {
-        Self::from_lookup(env_value, |path| std::fs::read_to_string(path))
+        Self::from_lookup(env_value)
     }
 
-    /// `lookup` reads a variable, `read_file` a file; both injectable for
-    /// tests.
+    /// `lookup` reads a variable; injectable for tests.
     #[allow(
         clippy::too_many_lines,
         reason = "one variable after the other, as ConsumeConfig::from_lookup"
     )]
     pub(crate) fn from_lookup(
         lookup: impl Fn(&str) -> Option<String>,
-        read_file: impl Fn(&str) -> std::io::Result<String>,
     ) -> Result<Self, ConfigError> {
         let mut problems = Vec::new();
         let number = |problems: &mut Vec<String>, name: &str, default: u64| -> u64 {
@@ -871,18 +765,12 @@ impl Config {
             v2: lookup("DATABASE_ENCRYPTION_KEY_V2"),
         };
 
-        let auth = AuthConfig::from_lookup(&lookup, &read_file, &mut problems);
+        let auth = AuthConfig::from_lookup(&lookup, &mut problems);
         auth.check_sign_in_screens(&infra, &mut problems);
         auth.check_weldid(&infra, &mut problems);
         if let Some(identity) = &mut infra.identity {
             // The platform's own sign-in screens take invitations too.
-            identity.accept_on_platform = matches!(
-                auth,
-                AuthConfig::Oidc {
-                    platform_sign_in: true,
-                    ..
-                }
-            );
+            identity.accept_on_platform = auth.platform_sign_in;
         }
         let ai = weldsuite_ai::AiConfig::from_lookup(&lookup, &mut problems);
         let mut edition = crate::edition::EditionConfig::from_lookup(&lookup, &mut problems);
@@ -1010,19 +898,11 @@ pub(crate) const PUBLIC_URL_SETTINGS: &[&str] = &[
 
 /// The settings still on a default that assumes the Global edition, one
 /// sentence each with the setting that fixes it. Not problems: the server
-/// starts (conformance and the kind test run on Global's defaults on
-/// purpose), but an EU or self-hosted install should have none.
+/// starts (the kind test runs on Global's defaults on purpose), but an
+/// EU or self-hosted install should have none.
 pub(crate) fn global_defaults(lookup: &impl Fn(&str) -> Option<String>) -> Vec<String> {
     let set = |name: &str| lookup(name).is_some_and(|value| !value.trim().is_empty());
     let mut out = Vec::new();
-    if lookup("AUTH_PROVIDER").is_none_or(|provider| provider == "clerk") {
-        out.push(
-            "AUTH_PROVIDER is clerk: sign-in takes Global's Clerk session tokens; an EU or \
-             self-hosted install signs in through its OIDC provider (AUTH_PROVIDER=oidc, chart \
-             config.auth.provider)"
-                .to_owned(),
-        );
-    }
     let unset: Vec<&str> = PUBLIC_URL_SETTINGS
         .iter()
         .copied()
@@ -1080,31 +960,23 @@ mod tests {
             .iter()
             .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
             .collect();
-        Config::from_lookup(
-            |name| vars.get(name).cloned(),
-            |path| {
-                (path == "/etc/clerk/jwks.json")
-                    .then(|| r#"{"keys":[]}"#.to_owned())
-                    .ok_or_else(|| std::io::Error::other("missing"))
-            },
-        )
+        Config::from_lookup(|name| vars.get(name).cloned())
     }
 
     #[test]
     fn defaults_and_required_values() {
         let config = config(&[
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ])
         .expect("valid");
         assert_eq!(config.listen.to_string(), "0.0.0.0:8080");
         assert_eq!(config.log_format, LogFormat::Json);
         assert!(!config.permissions_app_enforce);
         assert_eq!(config.trusted_proxies, 1);
-        assert!(matches!(
-            &config.auth,
-            AuthConfig::Clerk { key: ClerkKey::Pem(pem), .. } if pem.contains('\n')
-        ));
+        assert_eq!(config.auth.settings.issuer, "https://idp.example");
+        assert_eq!(config.auth.settings.audiences, ["weldsuite"]);
         assert!(!format!("{config:?}").contains("postgres://master"));
     }
 
@@ -1112,7 +984,8 @@ mod tests {
     fn metrics_listen_apart_from_the_api_unless_off() {
         let base = [
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ];
         let with = |value: Option<&'static str>| {
             let mut vars = base.to_vec();
@@ -1146,7 +1019,8 @@ mod tests {
     fn the_helpdesk_widget_is_served_on_the_hosts_named_for_it() {
         let base = [
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ];
         let without = config(&base).expect("valid");
         assert_eq!(without.helpdesk_widget_hosts, Vec::<String>::new());
@@ -1196,11 +1070,8 @@ mod tests {
     fn mail_is_optional_and_its_url_stays_out_of_logs() {
         let base = [
             ("DATABASE_URL_MASTER", "postgres://master"),
-            (
-                "CLERK_JWT_KEY",
-                "-----BEGIN PUBLIC KEY-----
-abc",
-            ),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ];
         assert!(config(&base).expect("valid").infra.smtp_url.is_none());
         let mut vars = base.to_vec();
@@ -1220,7 +1091,8 @@ abc",
     fn object_storage_is_optional_but_complete() {
         let base = [
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ];
         assert!(config(&base).expect("valid").infra.files.is_none());
 
@@ -1248,37 +1120,39 @@ abc",
             ("S3_ENDPOINT", "http://s3:9000"),
             ("S3_FORCE_PATH_STYLE", "yes"),
         ]);
-        let error = super::Config::from_lookup(
-            |name| {
-                incomplete
-                    .iter()
-                    .find(|(k, _)| *k == name)
-                    .map(|(_, v)| (*v).to_owned())
-            },
-            |_| Err(std::io::Error::other("missing")),
-        )
+        let error = super::Config::from_lookup(|name| {
+            incomplete
+                .iter()
+                .find(|(k, _)| *k == name)
+                .map(|(_, v)| (*v).to_owned())
+        })
         .expect_err("incomplete");
         assert_eq!(error.0.len(), 4, "{error}");
     }
 
     #[test]
-    fn reads_a_jwks_file() {
-        let config = config(&[
+    fn a_server_without_oidc_settings_does_not_start() {
+        let error = config(&[("DATABASE_URL_MASTER", "postgres://master")])
+            .expect_err("no sign-in settings");
+        assert_eq!(error.0.len(), 2, "{error}");
+        assert!(error.0.iter().all(|problem| problem.contains("OIDC_")));
+
+        // Clerk sign-in is gone: its key is no way to start, and naming it
+        // says so.
+        let error = config(&[
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWKS_FILE", "/etc/clerk/jwks.json"),
+            ("AUTH_PROVIDER", "clerk"),
+            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----"),
         ])
-        .expect("valid");
-        assert!(matches!(
-            config.auth,
-            AuthConfig::Clerk {
-                key: ClerkKey::Jwks(_),
-                ..
-            }
-        ));
+        .expect_err("clerk is gone");
+        assert!(
+            error.0[0].contains("AUTH_PROVIDER=clerk is no longer supported"),
+            "{error}"
+        );
     }
 
     #[test]
-    fn oidc_needs_an_issuer_and_audience_and_no_clerk_key() {
+    fn oidc_needs_an_issuer_and_audience() {
         let oidc = config(&[
             ("DATABASE_URL_MASTER", "postgres://master"),
             ("AUTH_PROVIDER", "oidc"),
@@ -1290,17 +1164,14 @@ abc",
             ("OIDC_EXTENSION_CLIENT_ID", "300000000000000600"),
         ])
         .expect("valid");
-        let AuthConfig::Oidc {
+        let AuthConfig {
             settings,
             web_client_id,
             mobile_client_id,
             desktop_client_id,
             extension_client_id,
             platform_sign_in,
-        } = &oidc.auth
-        else {
-            panic!("oidc expected");
-        };
+        } = &oidc.auth;
         assert!(!platform_sign_in, "the provider's own pages by default");
         assert_eq!(settings.issuer, "https://auth.eu.example");
         assert_eq!(
@@ -1338,12 +1209,11 @@ abc",
             ("OIDC_JWKS_URL", "http://zitadel:8080/oauth/v2/keys"),
         ])
         .expect("valid");
-        assert!(matches!(
-            &claim.auth,
-            AuthConfig::Oidc { settings, .. }
-                if settings.org_claim == "urn:zitadel:iam:org:project:roles"
-                    && settings.jwks_url.is_some()
-        ));
+        assert_eq!(
+            claim.auth.settings.org_claim,
+            "urn:zitadel:iam:org:project:roles"
+        );
+        assert!(claim.auth.settings.jwks_url.is_some());
     }
 
     #[test]
@@ -1367,13 +1237,7 @@ abc",
             ("PLATFORM_URL", "https://app.eu.example"),
         ]);
         let config_with = config(&vars).expect("valid");
-        assert!(matches!(
-            config_with.auth,
-            AuthConfig::Oidc {
-                platform_sign_in: true,
-                ..
-            }
-        ));
+        assert!(config_with.auth.platform_sign_in);
         let identity = config_with.infra.identity.expect("identity");
         assert_eq!(identity.login_token.as_deref(), Some("login"));
         assert!(
@@ -1455,12 +1319,6 @@ abc",
                 .workspace_from_header()
         );
 
-        let mut clerk = WELDID.to_vec();
-        clerk[1] = ("AUTH_PROVIDER", "clerk");
-        clerk.push(("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"));
-        let error = config(&clerk).expect_err("weldid signs in through OIDC");
-        assert!(error.0[0].contains("AUTH_PROVIDER=oidc"), "{error}");
-
         let incomplete: Vec<_> = WELDID
             .iter()
             .copied()
@@ -1530,7 +1388,8 @@ abc",
     fn jobs_run_in_process_unless_restate_is_set() {
         let base = [
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
         ];
         let jobs = config(&base).expect("valid").infra.jobs;
         assert_eq!(jobs.restate_ingress_url, None);
@@ -1573,7 +1432,6 @@ abc",
             ("SMTP_URL", "smtp://relay:25"),
         ]);
         for start in [
-            "AUTH_PROVIDER is clerk",
             "PUBLIC_URL is not set",
             "S3_PUBLIC_URL is not set",
             "SYSTEM_EMAIL_FROM is not set",
@@ -1632,7 +1490,8 @@ abc",
     fn reads_the_public_app_url() {
         let config = config(&[
             ("DATABASE_URL_MASTER", "postgres://master"),
-            ("CLERK_JWT_KEY", "-----BEGIN PUBLIC KEY-----\\nabc"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
             ("PUBLIC_APP_URL", "https://weldsuite.example.com"),
         ])
         .expect("valid");
@@ -1640,6 +1499,6 @@ abc",
             config.public_app_url.as_deref(),
             Some("https://weldsuite.example.com")
         );
-        assert!(!config.global_defaults.is_empty(), "clerk, no video");
+        assert!(!config.global_defaults.is_empty(), "no video");
     }
 }

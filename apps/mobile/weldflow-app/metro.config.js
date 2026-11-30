@@ -41,7 +41,6 @@ const singletons = [
   'react',
   'react-native',
   'expo',
-  '@clerk/expo',
   'react-native-reanimated',
   'react-native-worklets',
   'react-native-gesture-handler',

@@ -50,16 +50,15 @@ RUN --mount=type=cache,id=weldsuite-pnpm-store,target=/pnpm/store \
 COPY packages packages
 
 # ── The platform SPA, built for Kubernetes ──────────────────────────────────
-# VITE_RUNTIME_CONFIG=on: the app reads /config.json before it starts and,
-# with `backend: "rust"`, calls the API on its own origin
-# (apps/web/platform/lib/runtime-config.ts). Nothing else is baked in: one
-# image serves every cluster. Then a .br and a .gz of every text file.
+# The app reads /config.json before it starts and calls the API on its own
+# origin (apps/web/platform/lib/runtime-config.ts). Nothing else is baked in:
+# one image serves every cluster. Then a .br and a .gz of every text file.
 FROM web-deps AS spa
 COPY apps/web/platform apps/web/platform
 COPY rust/docker/precompress.mjs /usr/local/lib/precompress.mjs
 RUN set -eux; \
     cd apps/web/platform; \
-    VITE_RUNTIME_CONFIG=on NODE_OPTIONS=--max-old-space-size=6144 pnpm build; \
+    NODE_OPTIONS=--max-old-space-size=6144 pnpm build; \
     rm -f dist/stats.html; \
     UV_THREADPOOL_SIZE=16 node /usr/local/lib/precompress.mjs dist; \
     mv dist /spa

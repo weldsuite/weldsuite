@@ -1,9 +1,9 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import path from 'node:path';
-import { bootMode, withoutGoogleFonts } from './src/boot/mode';
+import { withoutGoogleFonts } from './src/boot/fonts';
 
 function i18nChunkName(normalizedId: string): string | undefined {
   const i18nMatch = /\/packages\/i18n\/src\/locales\/(en|nl|fr)\/([^/]+)\.ts/.exec(normalizedId);
@@ -44,7 +44,6 @@ const VENDOR_CHUNKS_EXACT = new Map<string, string>([
 ]);
 
 const VENDOR_CHUNKS_PREFIX: ReadonlyArray<readonly [string, string]> = [
-  ['@clerk/', 'clerk-vendor'],
   ['d3-', 'charts-vendor'],
   ['@radix-ui/', 'radix-vendor'],
   ['@dnd-kit/', 'dnd-kit-vendor'],
@@ -59,12 +58,8 @@ function vendorChunkName(pkg: string): string | undefined {
   return VENDOR_CHUNKS_PREFIX.find(([prefix]) => pkg.startsWith(prefix))?.[1];
 }
 
-export default defineConfig(async ({ mode }) => {
+export default defineConfig(async () => {
   const { visualizer } = await import('rollup-plugin-visualizer');
-  // VITE_RUNTIME_CONFIG=on (Kubernetes builds) reads /config.json before the
-  // app starts; unset or off (Global, the Pages deploys) doesn't. See
-  // src/boot/mode.ts. From the shell or a .env file.
-  const boot = bootMode(loadEnv(mode, __dirname, 'VITE_').VITE_RUNTIME_CONFIG);
   return {
   plugins: [
     tanstackRouter({
@@ -76,10 +71,10 @@ export default defineConfig(async ({ mode }) => {
     react(),
     tailwindcss(),
     {
-      // The Kubernetes builds (EU, self-hosted) load nothing from Google:
-      // see `withoutGoogleFonts` in src/boot/mode.ts. Global keeps the fonts.
+      // The builds (EU, self-hosted) load nothing from Google: see
+      // `withoutGoogleFonts` in src/boot/fonts.ts.
       name: 'weldsuite-edition-fonts',
-      transformIndexHtml: (html: string) => (boot === 'runtime' ? withoutGoogleFonts(html) : html),
+      transformIndexHtml: (html: string) => withoutGoogleFonts(html),
     },
     visualizer({
       filename: 'dist/stats.html',
@@ -95,7 +90,7 @@ export default defineConfig(async ({ mode }) => {
         manualChunks(id: string) {
           // Pin Rollup's CJS interop helpers into react-vendor. Without this,
           // Rollup hoists the helper into whatever consumer chunk it picks
-          // (charts-vendor, clerk-vendor, …), and react-vendor then imports
+          // (charts-vendor, lucide-vendor, …), and react-vendor then imports
           // back from that chunk — a circular chunk dep. When the consumer
           // evaluates first it calls into half-initialised React (var X is
           // hoisted but still undefined), crashing at module init with
@@ -146,7 +141,6 @@ export default defineConfig(async ({ mode }) => {
   },
   resolve: {
     alias: {
-      '@boot': path.resolve(__dirname, 'src/boot', boot === 'runtime' ? 'runtime.tsx' : 'global.tsx'),
       '@': path.resolve(__dirname, '.'),
     },
     // Packages that keep module-level state and must exist once in the bundle.

@@ -30,7 +30,8 @@ const permissions = vi.hoisted(() => ({ can: vi.fn() }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: permissions.can, isOwner: false }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ orgSlug: 'acme', orgId: 'org_acme' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ orgSlug: 'acme', orgId: 'org_acme' }) }));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => router.navigate,
   useSearch: () => router.search,

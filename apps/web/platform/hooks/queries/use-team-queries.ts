@@ -172,13 +172,6 @@ export function usePendingMembers(enabled = true) {
 // Mutations
 // ============================================================================
 
-export function useSyncTeamFromClerk() {
-  const { teamMembers: team } = useAppApi();
-
-  return useMutation({
-    mutationFn: () => team.syncFromClerk(),
-  });
-}
 export function useRemoveMember() {
   const { teamMembers: team } = useAppApi();
   const qc = useQueryClient();

@@ -1,8 +1,8 @@
 /**
  * Meeting Chat Notification — Google-Meet-style incoming-message popup.
  *
- * Pure presentational + self-contained detection logic, shared by both the
- * platform (apps/web/platform) and the meeting-portal (apps/web/meeting-portal). When a
+ * Pure presentational + self-contained detection logic, used by the
+ * platform (apps/web/platform). When a
  * new message arrives from another participant *while the chat panel is closed*,
  * a small toast slides up in the bottom-left corner of the meeting view. It
  * auto-dismisses after a few seconds, can be dismissed manually, and opens the

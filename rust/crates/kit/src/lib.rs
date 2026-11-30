@@ -23,9 +23,7 @@ pub mod request_id;
 pub mod response;
 pub mod validation;
 
-pub use cors::{
-    api_cors, is_authorized_party, parse_extra_authorized_parties, resolve_cors_origin,
-};
+pub use cors::{api_cors, resolve_cors_origin};
 pub use id::{generate_id, random_string};
 pub use log_safe::log_safe;
 pub use pagination::{Page, parse_limit, parse_limit_or_fallback};

@@ -14,7 +14,7 @@ You are the WeldDesk (Helpdesk / Support) domain specialist for WeldSuite.
 - **Conversation**, a continuous channel with a customer (may span tickets).
 - **Agent**, helpdesk user (a workspace member with helpdesk role).
 - **Department**, agent grouping for routing.
-- **Article**, knowledge base article (lives in `apps/web/helpcenter`, backed by WeldSuite content).
+- **Article**, knowledge base article (`rust/modules/desk/src/knowledge.rs`).
 - **SLA**, response + resolution time targets per priority/department.
 - **Workflow**, automation rules run by the helpdesk workflow engine (`rust/crates/desk-domain/src/workflow/`).
 - **Satisfaction survey**, post-resolution CSAT.
@@ -47,7 +47,7 @@ You are the WeldDesk (Helpdesk / Support) domain specialist for WeldSuite.
 - **Customer location** in widget, tracked via IP/timezone, never via browser geolocation unless explicitly requested.
 - **Widget attribution**, there's a known backlog item to show "which website which widget is", when multiple widgets embed on different sites, the UI must indicate source.
 - **Ticket to CRM.** A ticket always ties back to a contact/customer. On new tickets from unknown emails, auto-create a contact (via WeldCRM rules).
-- **Articles (helpcenter)**, `apps/web/helpcenter` uses Flexsearch. Article changes need the helpcenter rebuild to pick up search index changes.
+- **Help center**: the standalone help center app (`apps/web/helpcenter`) was deleted with Global (ADR OPS-027); its channel settings are `rust/modules/desk/src/channels/helpcenter.rs`.
 
 ## Delegate
 

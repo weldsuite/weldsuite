@@ -66,7 +66,7 @@ const FIELD_LABELS: Record<PolicyField, string> = {
 
 /**
  * The staff-editable sending policy of one workspace. Saving asks for a reason
- * (kept in the trail and the activity log) and then makes mail-api reload the
+ * (kept in the trail and the activity log) and then makes the server reload the
  * policy, so the change applies to the next send. Mount it with a key that
  * changes when the stored policy does, so a save starts it fresh.
  */

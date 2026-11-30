@@ -3,7 +3,6 @@ import {
   fetchRuntimeConfig,
   getHelpdeskWidgetUrl,
   getRuntimeConfig,
-  isRuntimeConfigEnabled,
   isRuntimeEnv,
   loadRuntimeConfig,
   parseRuntimeConfig,
@@ -95,28 +94,14 @@ describe('fetchRuntimeConfig', () => {
   });
 });
 
-describe('loadRuntimeConfig with VITE_RUNTIME_CONFIG=on (Kubernetes builds)', () => {
+describe('loadRuntimeConfig', () => {
   it('keeps the document for later readers', async () => {
-    vi.stubEnv('VITE_RUNTIME_CONFIG', 'on');
-    expect(isRuntimeConfigEnabled()).toBe(true);
     await loadRuntimeConfig(async () => response(JSON.stringify(rustConfig)));
     expect(getRuntimeConfig()?.modules).toEqual(['core', 'know']);
   });
 
   it('falls back to the build-time settings when there is none', async () => {
-    vi.stubEnv('VITE_RUNTIME_CONFIG', 'on');
     await loadRuntimeConfig(async () => response('', { status: 404 }));
-    expect(getRuntimeConfig()).toBeNull();
-  });
-});
-
-describe('loadRuntimeConfig with the switch unset or off', () => {
-  it.each([undefined, '', 'off', 'true'])('requests nothing for %s', async (value) => {
-    if (value !== undefined) vi.stubEnv('VITE_RUNTIME_CONFIG', value);
-    const fetchImpl = vi.fn(async () => response(JSON.stringify(rustConfig)));
-    await expect(loadRuntimeConfig(fetchImpl)).resolves.toBeNull();
-    expect(fetchImpl).not.toHaveBeenCalled();
-    expect(isRuntimeConfigEnabled()).toBe(false);
     expect(getRuntimeConfig()).toBeNull();
   });
 });
@@ -189,15 +174,12 @@ describe('publicEnv', () => {
   it('prefers the runtime env map and the structured fields', () => {
     vi.stubEnv('VITE_MAPBOX_ACCESS_TOKEN', 'pk.build');
     vi.stubEnv('VITE_APP_API_URL', 'https://app-api.weldsuite.org');
-    vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', 'pk_live_build');
     setRuntimeConfig({
       apiBaseUrl: 'https://weldsuite.example.eu',
-      auth: { provider: 'clerk', publishableKey: 'pk_live_runtime' },
       env: { VITE_MAPBOX_ACCESS_TOKEN: 'pk.runtime' },
     });
     expect(publicEnv('VITE_MAPBOX_ACCESS_TOKEN')).toBe('pk.runtime');
     expect(publicEnv('VITE_APP_API_URL')).toBe('https://weldsuite.example.eu');
-    expect(publicEnv('VITE_CLERK_PUBLISHABLE_KEY')).toBe('pk_live_runtime');
     expect(isRuntimeEnv('VITE_APP_API_URL')).toBe(true);
   });
 });

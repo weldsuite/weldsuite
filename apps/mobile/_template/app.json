@@ -43,7 +43,6 @@
           }
         }
       ],
-      "@clerk/expo",
       [
         "expo-splash-screen",
         {

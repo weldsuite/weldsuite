@@ -7,12 +7,9 @@
  * and the production rule live in `targets.mjs`, which the runner shares.
  */
 
-import { describeTarget, envOf, platformBase, productionRefusal, publicBase, targetOf } from './targets.mjs';
+import { describeTarget, envOf, platformBase, productionRefusal, publicBase } from './targets.mjs';
 
 export const WELD_ENV = envOf(__ENV);
-/** `global` (Cloudflare Workers + Clerk) or `eu` (the Rust server + WeldID). */
-export const WELD_TARGET = targetOf(__ENV);
-export const IS_EU = WELD_TARGET === 'eu';
 export const TARGET_LABEL = describeTarget(__ENV);
 export const PROFILE = (__ENV.PROFILE || 'smoke').toLowerCase();
 export const RUN_ID = __ENV.RUN_ID || String(Date.now());
@@ -23,16 +20,15 @@ export const WRITE_RATIO = clamp(Number(__ENV.WRITE_RATIO ?? 0.2), 0, 1);
 export const MARKER = 'loadtest';
 
 /**
- * Host for a first-party module (`crm`, `desk`, `flow`, `stash`, `app`).
- * Global: the module's worker (crm-api-test.weldsuite.org), as the platform
- * SPA calls it, or app-api's forwarder with VIA_APP_API=1. EU: the one
- * server (api.test.weldsuite.eu) for every module. BASE_URL pins one host.
+ * Host of the first-party API: the one server (api.test.weldsuite.eu) for
+ * every module (the client's `module` argument is not needed). BASE_URL
+ * pins one host.
  */
-export function platformHost(module) {
-  return platformBase(__ENV, module);
+export function platformHost() {
+  return platformBase(__ENV);
 }
 
-/** Public API base; the scenario adds `/v1/…`. On EU the same host as the platform's. */
+/** Public API base; the scenario adds `/v1/…`. By default the same host as the platform's. */
 export function publicApiHost() {
   return publicBase(__ENV);
 }
@@ -53,7 +49,7 @@ export function forThisVu(list) {
 }
 
 /**
- * EU: the test workspaces (WELD_WORKSPACE, `ws_…` ids or slugs, comma
+ * The test workspaces (WELD_WORKSPACE, `ws_…` ids or slugs, comma
  * separated). Each server pod holds one connection per workspace database
  * (the chart's tenantPoolMaxConnections), so one workspace measures what a
  * single busy workspace gets; several measure the cluster.
@@ -61,15 +57,14 @@ export function forThisVu(list) {
 export const WORKSPACES = listOf(__ENV.WELD_WORKSPACE);
 
 /**
- * Headers that pick the workspace. EU runs WeldID in membership mode: the
- * token names no workspace, so every request names it in X-Weld-Workspace
+ * Headers that pick the workspace. WeldID runs in membership mode: the token
+ * names no workspace, so every request names it in X-Weld-Workspace
  * (`workspaces.id`, or its slug), as the platform does
  * (apps/web/platform/lib/api/workspace-header.ts), and the server checks the
- * member belongs to it. Global takes the workspace from the Clerk session's
- * org claim instead.
+ * member belongs to it.
  */
 export function workspaceHeaders(workspace = forThisVu(WORKSPACES)) {
-  return IS_EU && workspace ? { 'X-Weld-Workspace': workspace } : {};
+  return workspace ? { 'X-Weld-Workspace': workspace } : {};
 }
 
 /** Refuse to run against production unless explicitly allowed (targets.mjs). */
@@ -154,7 +149,7 @@ export function scenarioFor(exec) {
 
 /**
  * Pass/fail criteria. Only requests tagged with `api` count, so the token
- * calls (Clerk, the local WeldID token broker) never skew the result. On
+ * calls (the local WeldID token broker) never skew the result. On
  * `breakpoint` the latency and error
  * limits abort the run: the moment they trip is the answer.
  */

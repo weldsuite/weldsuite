@@ -15,7 +15,7 @@ inputs:
   node-version:
     description: 'Node.js version to use'
     required: false
-    # Wrangler v4 requires Node >= 22 (deploy:* steps fail otherwise).
+    # The repo needs Node 22 or later (root AGENTS.md).
     default: '22'
   pnpm-version:
     description: 'pnpm version to use'

@@ -6,8 +6,7 @@
  * form keeps what was typed. Requests refused while the dialog is open wait
  * for the same confirmation, at the strongest level any of them asked for.
  *
- * Mounted once, at the root, and only where the provider can do this (OIDC);
- * on Clerk the clients' refusals are thrown as before.
+ * Mounted once, at the root.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';

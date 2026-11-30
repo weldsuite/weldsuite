@@ -44,13 +44,9 @@ pub(crate) fn dmarc_reports_address(read: &impl Fn(&str) -> Option<String>) -> O
         })
 }
 
-/// The process's adapter; conformance builds have none (their mail suites
-/// run the worker's checks, without one).
+/// The process's adapter.
 pub(crate) fn mail_domains() -> Option<Arc<dyn MailDomains>> {
     static DOMAINS: OnceLock<Option<Arc<dyn MailDomains>>> = OnceLock::new();
-    if cfg!(feature = "conformance") {
-        return None;
-    }
     DOMAINS
         .get_or_init(|| {
             let read = |name: &str| std::env::var(name).ok().filter(|v| !v.trim().is_empty());

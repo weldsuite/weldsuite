@@ -316,7 +316,6 @@ import { Route as AuthResetPasswordIndexRouteImport } from './routes/auth/reset-
 import { Route as AuthMcpWorkspaceIndexRouteImport } from './routes/auth/mcp-workspace/index'
 import { Route as AuthForgotPasswordIndexRouteImport } from './routes/auth/forgot-password/index'
 import { Route as AuthErrorIndexRouteImport } from './routes/auth/error/index'
-import { Route as AuthDesktopHandoffIndexRouteImport } from './routes/auth/desktop-handoff/index'
 import { Route as AppstoreCodeIndexRouteImport } from './routes/appstore/$code/index'
 import { Route as AppsManageIndexRouteImport } from './routes/apps/manage/index'
 import { Route as AppsAppCodeIndexRouteImport } from './routes/apps/$appCode/index'
@@ -533,8 +532,6 @@ import { Route as PreviewWeldformsFormIdLogicRouteImport } from './routes/previe
 import { Route as PreviewWeldformsFormIdIntegrationsRouteImport } from './routes/preview/weldforms/$formId/integrations'
 import { Route as PreviewWeldformsFormIdEditRouteImport } from './routes/preview/weldforms/$formId/edit'
 import { Route as PreviewWeldformsFormIdDesignRouteImport } from './routes/preview/weldforms/$formId/design'
-import { Route as AuthRegisterTasksSplatRouteImport } from './routes/auth/register/tasks/$'
-import { Route as AuthLoginTasksSplatRouteImport } from './routes/auth/login/tasks/$'
 import { Route as WeldflowProjectProjectIdScopeRouteRouteImport } from './routes/weldflow/project/$projectId/scope/route'
 import { Route as WeldflowProjectProjectIdRaidRouteRouteImport } from './routes/weldflow/project/$projectId/raid/route'
 import { Route as WeldflowProjectProjectIdGovernanceRouteRouteImport } from './routes/weldflow/project/$projectId/governance/route'
@@ -2247,11 +2244,6 @@ const AuthErrorIndexRoute = AuthErrorIndexRouteImport.update({
   path: '/error/',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const AuthDesktopHandoffIndexRoute = AuthDesktopHandoffIndexRouteImport.update({
-  id: '/desktop-handoff/',
-  path: '/desktop-handoff/',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
 const AppstoreCodeIndexRoute = AppstoreCodeIndexRouteImport.update({
   id: '/$code/',
   path: '/$code/',
@@ -3488,16 +3480,6 @@ const PreviewWeldformsFormIdDesignRoute =
     path: '/design',
     getParentRoute: () => PreviewWeldformsFormIdRouteRoute,
   } as any)
-const AuthRegisterTasksSplatRoute = AuthRegisterTasksSplatRouteImport.update({
-  id: '/register/tasks/$',
-  path: '/register/tasks/$',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthLoginTasksSplatRoute = AuthLoginTasksSplatRouteImport.update({
-  id: '/login/tasks/$',
-  path: '/login/tasks/$',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
 const WeldflowProjectProjectIdScopeRouteRoute =
   WeldflowProjectProjectIdScopeRouteRouteImport.update({
     id: '/scope',
@@ -4465,7 +4447,6 @@ export interface FileRoutesByFullPath {
   '/apps/$appCode/': typeof AppsAppCodeIndexRoute
   '/apps/manage/': typeof AppsManageIndexRoute
   '/appstore/$code/': typeof AppstoreCodeIndexRoute
-  '/auth/desktop-handoff/': typeof AuthDesktopHandoffIndexRoute
   '/auth/error/': typeof AuthErrorIndexRoute
   '/auth/forgot-password/': typeof AuthForgotPasswordIndexRoute
   '/auth/mcp-workspace/': typeof AuthMcpWorkspaceIndexRoute
@@ -4678,8 +4659,6 @@ export interface FileRoutesByFullPath {
   '/weldflow/project/$projectId/governance': typeof WeldflowProjectProjectIdGovernanceRouteRouteWithChildren
   '/weldflow/project/$projectId/raid': typeof WeldflowProjectProjectIdRaidRouteRouteWithChildren
   '/weldflow/project/$projectId/scope': typeof WeldflowProjectProjectIdScopeRouteRouteWithChildren
-  '/auth/login/tasks/$': typeof AuthLoginTasksSplatRoute
-  '/auth/register/tasks/$': typeof AuthRegisterTasksSplatRoute
   '/preview/weldforms/$formId/design': typeof PreviewWeldformsFormIdDesignRoute
   '/preview/weldforms/$formId/edit': typeof PreviewWeldformsFormIdEditRoute
   '/preview/weldforms/$formId/integrations': typeof PreviewWeldformsFormIdIntegrationsRoute
@@ -5075,7 +5054,6 @@ export interface FileRoutesByTo {
   '/apps/$appCode': typeof AppsAppCodeIndexRoute
   '/apps/manage': typeof AppsManageIndexRoute
   '/appstore/$code': typeof AppstoreCodeIndexRoute
-  '/auth/desktop-handoff': typeof AuthDesktopHandoffIndexRoute
   '/auth/error': typeof AuthErrorIndexRoute
   '/auth/forgot-password': typeof AuthForgotPasswordIndexRoute
   '/auth/mcp-workspace': typeof AuthMcpWorkspaceIndexRoute
@@ -5281,8 +5259,6 @@ export interface FileRoutesByTo {
   '/weldstash/stock': typeof WeldstashStockIndexRoute
   '/weldstash/suppliers': typeof WeldstashSuppliersIndexRoute
   '/weldstash/warehouses': typeof WeldstashWarehousesIndexRoute
-  '/auth/login/tasks/$': typeof AuthLoginTasksSplatRoute
-  '/auth/register/tasks/$': typeof AuthRegisterTasksSplatRoute
   '/preview/weldforms/$formId/design': typeof PreviewWeldformsFormIdDesignRoute
   '/preview/weldforms/$formId/edit': typeof PreviewWeldformsFormIdEditRoute
   '/preview/weldforms/$formId/integrations': typeof PreviewWeldformsFormIdIntegrationsRoute
@@ -5731,7 +5707,6 @@ export interface FileRoutesById {
   '/apps/$appCode/': typeof AppsAppCodeIndexRoute
   '/apps/manage/': typeof AppsManageIndexRoute
   '/appstore/$code/': typeof AppstoreCodeIndexRoute
-  '/auth/desktop-handoff/': typeof AuthDesktopHandoffIndexRoute
   '/auth/error/': typeof AuthErrorIndexRoute
   '/auth/forgot-password/': typeof AuthForgotPasswordIndexRoute
   '/auth/mcp-workspace/': typeof AuthMcpWorkspaceIndexRoute
@@ -5944,8 +5919,6 @@ export interface FileRoutesById {
   '/weldflow/project/$projectId/governance': typeof WeldflowProjectProjectIdGovernanceRouteRouteWithChildren
   '/weldflow/project/$projectId/raid': typeof WeldflowProjectProjectIdRaidRouteRouteWithChildren
   '/weldflow/project/$projectId/scope': typeof WeldflowProjectProjectIdScopeRouteRouteWithChildren
-  '/auth/login/tasks/$': typeof AuthLoginTasksSplatRoute
-  '/auth/register/tasks/$': typeof AuthRegisterTasksSplatRoute
   '/preview/weldforms/$formId/design': typeof PreviewWeldformsFormIdDesignRoute
   '/preview/weldforms/$formId/edit': typeof PreviewWeldformsFormIdEditRoute
   '/preview/weldforms/$formId/integrations': typeof PreviewWeldformsFormIdIntegrationsRoute
@@ -6396,7 +6369,6 @@ export interface FileRouteTypes {
     | '/apps/$appCode/'
     | '/apps/manage/'
     | '/appstore/$code/'
-    | '/auth/desktop-handoff/'
     | '/auth/error/'
     | '/auth/forgot-password/'
     | '/auth/mcp-workspace/'
@@ -6609,8 +6581,6 @@ export interface FileRouteTypes {
     | '/weldflow/project/$projectId/governance'
     | '/weldflow/project/$projectId/raid'
     | '/weldflow/project/$projectId/scope'
-    | '/auth/login/tasks/$'
-    | '/auth/register/tasks/$'
     | '/preview/weldforms/$formId/design'
     | '/preview/weldforms/$formId/edit'
     | '/preview/weldforms/$formId/integrations'
@@ -7006,7 +6976,6 @@ export interface FileRouteTypes {
     | '/apps/$appCode'
     | '/apps/manage'
     | '/appstore/$code'
-    | '/auth/desktop-handoff'
     | '/auth/error'
     | '/auth/forgot-password'
     | '/auth/mcp-workspace'
@@ -7212,8 +7181,6 @@ export interface FileRouteTypes {
     | '/weldstash/stock'
     | '/weldstash/suppliers'
     | '/weldstash/warehouses'
-    | '/auth/login/tasks/$'
-    | '/auth/register/tasks/$'
     | '/preview/weldforms/$formId/design'
     | '/preview/weldforms/$formId/edit'
     | '/preview/weldforms/$formId/integrations'
@@ -7661,7 +7628,6 @@ export interface FileRouteTypes {
     | '/apps/$appCode/'
     | '/apps/manage/'
     | '/appstore/$code/'
-    | '/auth/desktop-handoff/'
     | '/auth/error/'
     | '/auth/forgot-password/'
     | '/auth/mcp-workspace/'
@@ -7874,8 +7840,6 @@ export interface FileRouteTypes {
     | '/weldflow/project/$projectId/governance'
     | '/weldflow/project/$projectId/raid'
     | '/weldflow/project/$projectId/scope'
-    | '/auth/login/tasks/$'
-    | '/auth/register/tasks/$'
     | '/preview/weldforms/$formId/design'
     | '/preview/weldforms/$formId/edit'
     | '/preview/weldforms/$formId/integrations'
@@ -10391,13 +10355,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthErrorIndexRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/auth/desktop-handoff/': {
-      id: '/auth/desktop-handoff/'
-      path: '/desktop-handoff'
-      fullPath: '/auth/desktop-handoff/'
-      preLoaderRoute: typeof AuthDesktopHandoffIndexRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
     '/appstore/$code/': {
       id: '/appstore/$code/'
       path: '/$code'
@@ -11910,20 +11867,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWeldformsFormIdDesignRouteImport
       parentRoute: typeof PreviewWeldformsFormIdRouteRoute
     }
-    '/auth/register/tasks/$': {
-      id: '/auth/register/tasks/$'
-      path: '/register/tasks/$'
-      fullPath: '/auth/register/tasks/$'
-      preLoaderRoute: typeof AuthRegisterTasksSplatRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/auth/login/tasks/$': {
-      id: '/auth/login/tasks/$'
-      path: '/login/tasks/$'
-      fullPath: '/auth/login/tasks/$'
-      preLoaderRoute: typeof AuthLoginTasksSplatRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
     '/weldflow/project/$projectId/scope': {
       id: '/weldflow/project/$projectId/scope'
       path: '/scope'
@@ -12905,27 +12848,21 @@ const AppstoreRouteRouteWithChildren = AppstoreRouteRoute._addFileChildren(
 interface AuthRouteRouteChildren {
   AuthLoginSplatRoute: typeof AuthLoginSplatRoute
   AuthRegisterSplatRoute: typeof AuthRegisterSplatRoute
-  AuthDesktopHandoffIndexRoute: typeof AuthDesktopHandoffIndexRoute
   AuthErrorIndexRoute: typeof AuthErrorIndexRoute
   AuthForgotPasswordIndexRoute: typeof AuthForgotPasswordIndexRoute
   AuthMcpWorkspaceIndexRoute: typeof AuthMcpWorkspaceIndexRoute
   AuthResetPasswordIndexRoute: typeof AuthResetPasswordIndexRoute
   AuthSsoCallbackIndexRoute: typeof AuthSsoCallbackIndexRoute
-  AuthLoginTasksSplatRoute: typeof AuthLoginTasksSplatRoute
-  AuthRegisterTasksSplatRoute: typeof AuthRegisterTasksSplatRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthLoginSplatRoute: AuthLoginSplatRoute,
   AuthRegisterSplatRoute: AuthRegisterSplatRoute,
-  AuthDesktopHandoffIndexRoute: AuthDesktopHandoffIndexRoute,
   AuthErrorIndexRoute: AuthErrorIndexRoute,
   AuthForgotPasswordIndexRoute: AuthForgotPasswordIndexRoute,
   AuthMcpWorkspaceIndexRoute: AuthMcpWorkspaceIndexRoute,
   AuthResetPasswordIndexRoute: AuthResetPasswordIndexRoute,
   AuthSsoCallbackIndexRoute: AuthSsoCallbackIndexRoute,
-  AuthLoginTasksSplatRoute: AuthLoginTasksSplatRoute,
-  AuthRegisterTasksSplatRoute: AuthRegisterTasksSplatRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(

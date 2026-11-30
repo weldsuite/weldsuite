@@ -9,7 +9,8 @@ const cancelMeeting = vi.hoisted(() => vi.fn());
 const createEvent = vi.hoisted(() => vi.fn());
 const updateEvent = vi.hoisted(() => vi.fn());
 
-vi.mock('@clerk/clerk-react', () => ({ useAuth: () => ({ orgId: 'org_123' }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => ({ orgId: 'org_123' }) }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'org_123' }));
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: vi.fn() }) }),

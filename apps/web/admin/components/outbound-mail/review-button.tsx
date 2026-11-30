@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { requestOutboundReview } from '@/actions/outbound-mail';
 
-/** Ask mail-api for an AI review of the workspace's biggest template today. */
+/** Ask the server for an AI review of the workspace's biggest template today. */
 export function RequestReviewButton({ workspaceId, disabled }: Readonly<{ workspaceId: string; disabled?: boolean }>) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -33,7 +33,7 @@ export function RequestReviewButton({ workspaceId, disabled }: Readonly<{ worksp
       variant="outline"
       disabled={disabled || isPending}
       onClick={run}
-      title={disabled ? 'mail-api is not configured for this console' : undefined}
+      title={disabled ? "The server's outbound API is not configured for this console" : undefined}
     >
       <Sparkles className="h-4 w-4" />
       {isPending ? 'Queuing…' : 'Run AI review'}

@@ -1,12 +1,10 @@
 /**
- * The invitation screens, without an invitation behind them: Global's Clerk
- * invite client (`invite-client.tsx`) and the provider invite page on the
- * Kubernetes editions (`provider-invite.tsx`, ADR SEC-016) both render these,
- * so an invitee sees the same screens in every edition.
+ * The invitation screens, without an invitation behind them: the provider
+ * invite page (`provider-invite.tsx`, ADR SEC-016) renders them.
  */
 
 import { useEffect, useRef } from 'react';
-import { Loader2, CheckCircle, XCircle, Lock, Mail, User, Clock, UserCheck } from 'lucide-react';
+import { Loader2, CheckCircle, Lock, Mail, User, Clock, UserCheck } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { getTranslations } from '@/lib/i18n';
 import {
@@ -60,7 +58,7 @@ export interface PasswordRequiredViewProps {
   isLoading: boolean;
   /**
    * The identity provider's rules, shown as a checklist under the field.
-   * Without them: Clerk's eight characters, as a hint.
+   * Without them: eight characters, as a hint.
    */
   passwordPolicy?: PasswordPolicy;
   onPasswordChange: (value: string) => void;
@@ -270,83 +268,6 @@ export function AlreadyUsedView({ orgName, onDashboard }: Readonly<{ orgName?: s
             className="w-full h-[42px] rounded-lg bg-black hover:bg-black/90 text-white text-[14px] font-medium"
           >
             {t.invite.goToDashboard}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Signed in as someone the invitation isn't for: sign out to use the invited address. */
-export function WrongAccountView({
-  userEmail,
-  isLoading,
-  onSignOut,
-  onCancel,
-}: Readonly<{ userEmail?: string; isLoading: boolean; onSignOut: () => void; onCancel: () => void }>) {
-  const t = getTranslations('common');
-  const [before, after] = t.invite.wrongAccountDescription.split('{email}');
-  return (
-    <div className="min-h-screen bg-white flex relative">
-      <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
-        <div className="w-full max-w-[448px] mx-auto">
-          <div className="mb-[32px]">
-            <h1 className="text-[26px] font-semibold text-gray-900 mb-2">{t.invite.wrongAccountTitle}</h1>
-            <p className="text-gray-600">
-              {before}
-              <span className="font-medium">{userEmail}</span>
-              {after}
-            </p>
-          </div>
-
-          <div className="space-y-[10px]">
-            <Button
-              variant="ghost"
-              onClick={onSignOut}
-              disabled={isLoading}
-              className="w-full h-[42px] rounded-lg bg-black hover:bg-black/90 text-white text-[14px] font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              <LoadingLabel isLoading={isLoading} loadingLabel={t.invite.signingOut} label={t.invite.signOutAndUseOtherAccount} />
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={onCancel}
-              disabled={isLoading}
-              className="w-full h-[42px] rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-50 text-[14px] transition-colors"
-            >
-              {t.invite.cancel}
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function TicketErrorView({ error, onLogin }: Readonly<{ error: string | null; onLogin: () => void }>) {
-  const t = getTranslations('common');
-  return (
-    <div className="min-h-screen bg-white flex relative">
-      <div className="flex-1 flex flex-col justify-center px-8 py-12 lg:px-16">
-        <div className="w-full max-w-[448px] mx-auto">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 mb-6">
-              <XCircle className="h-8 w-8 text-red-600" />
-            </div>
-            <h1 className="text-[26px] font-semibold text-gray-900 mb-2">
-              {t.invite.unableToProcessTitle}
-            </h1>
-            <p className="text-gray-600">
-              {error || t.invite.thereWasAnIssue}
-            </p>
-          </div>
-
-          <Button
-            variant="ghost"
-            onClick={onLogin}
-            className="w-full h-[42px] rounded-lg bg-black hover:bg-black/90 text-white text-[14px] font-medium"
-          >
-            {t.invite.goToLogin}
           </Button>
         </div>
       </div>

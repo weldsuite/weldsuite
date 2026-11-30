@@ -1,10 +1,8 @@
 /**
- * Both boot modes (`./mode.ts`): Global renders without asking for
- * `/config.json`; the Kubernetes boot reads it first, picks the identity
- * provider, and only then imports the app.
+ * The boot reads `/config.json` first, picks the identity provider, and only
+ * then imports the app.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bootMode, isRuntimeConfigOn } from './mode';
 
 const calls = vi.hoisted(() => ({ order: [] as string[] }));
 
@@ -32,7 +30,6 @@ import { renderApp } from '../app';
 import { setAuthImplementation } from '@/lib/auth';
 import { createOidcAuth } from '@/lib/auth/oidc';
 import { setRuntimeConfig } from '@/lib/runtime-config';
-import { startApp as startGlobal } from './global';
 import { startApp as startRuntime } from './runtime';
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -57,31 +54,7 @@ afterEach(() => {
   setRuntimeConfig(null);
 });
 
-describe('the switch', () => {
-  it('is on only for "on"', () => {
-    expect(isRuntimeConfigOn('on')).toBe(true);
-    expect(isRuntimeConfigOn(' ON ')).toBe(true);
-    for (const value of [undefined, null, '', 'off', 'true', '1']) expect(isRuntimeConfigOn(value)).toBe(false);
-  });
-
-  it('picks the boot file vite.config.ts aliases @boot to', () => {
-    expect(bootMode(undefined)).toBe('global');
-    expect(bootMode('off')).toBe('global');
-    expect(bootMode('on')).toBe('runtime');
-  });
-});
-
-describe('Global boot (switch unset or off)', () => {
-  it('renders after the locale without requesting /config.json', async () => {
-    await startGlobal();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(calls.order).toEqual(['locale', 'render']);
-  });
-});
-
-describe('Kubernetes boot (VITE_RUNTIME_CONFIG=on)', () => {
-  beforeEach(() => vi.stubEnv('VITE_RUNTIME_CONFIG', 'on'));
-
+describe('boot', () => {
   it('reads /config.json before importing and rendering the app', async () => {
     serve({ backend: 'rust', modules: ['core'] });
     await startRuntime();
@@ -126,7 +99,7 @@ describe('Kubernetes boot (VITE_RUNTIME_CONFIG=on)', () => {
     expect(createOidcAuth).toHaveBeenCalledWith(auth);
   });
 
-  it('stays on Clerk when the OIDC block has no client id', async () => {
+  it('stays signed out when the OIDC block has no client id', async () => {
     serve({ auth: { provider: 'oidc', issuer: 'https://id.example.eu', clientId: null } });
     await startRuntime();
     expect(setAuthImplementation).not.toHaveBeenCalled();
@@ -136,6 +109,7 @@ describe('Kubernetes boot (VITE_RUNTIME_CONFIG=on)', () => {
   it('still renders when /config.json is missing', async () => {
     fetchMock.mockResolvedValue(new Response('not found', { status: 404 }));
     await startRuntime();
+    expect(setAuthImplementation).not.toHaveBeenCalled();
     expect(renderApp).toHaveBeenCalledTimes(1);
   });
 });

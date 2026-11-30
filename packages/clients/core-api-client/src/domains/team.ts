@@ -80,11 +80,6 @@ export function createTeamApi(api: ClientApi) {
       );
     },
 
-    // Clerk sync (safety-net reconciliation)
-    syncFromClerk(): Promise<DataResponse<{ synced: boolean }>> {
-      return api.post<DataResponse<{ synced: boolean }>>('/team/members/sync');
-    },
-
     // Invite a new member
     inviteMember(data: InviteMemberInput): Promise<DataResponse<{ memberId: string }>> {
       return api.post<DataResponse<{ memberId: string }>>('/team/members/invite', data);

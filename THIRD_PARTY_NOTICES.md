@@ -11,8 +11,8 @@ This file is the central attribution point, module-level NOTICE files (e.g.
 - License: BSD-3-Clause
 - Used in: `packages/core/df3-noise-suppression`, the recurrent-neural-network
   noise-suppression engine. Compiled to WebAssembly and bundled into the
-  `rnnoise-worker.js` Web Worker shipped by consuming apps (e.g.
-  `apps/web/meeting-portal/public/rnnoise-worker.js`).
+  `rnnoise-worker.js` Web Worker shipped by consuming apps (the platform's
+  WeldMeet and WeldChat calls).
 
 ## @jitsi/rnnoise-wasm
 
@@ -34,8 +34,7 @@ This file is the central attribution point, module-level NOTICE files (e.g.
 - Project: https://www.cloudflare.com/ (RealtimeKit, formerly Dyte)
 - License: Proprietary / commercial (closed-source SDK, distributed via npm)
 - Used in: WeldMeet real-time audio/video, `apps/web/platform`,
-  `apps/web/meeting-portal`, `packages/design/weldmeet-ui`,
-  `apps/mobile/weldmeet-app`, `apps/mobile/weldchat-app`.
+  `packages/design/weldmeet-ui`, `apps/mobile/weldchat-app`.
 - Note: this is a proprietary SDK. WeldMeet requires your own Cloudflare
   RealtimeKit account and credentials to function; the SDK is not covered by
   WeldSuite's AGPL license.

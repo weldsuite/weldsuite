@@ -3,25 +3,24 @@
  * Run a WeldSuite pressure test with k6.
  *
  *   pnpm load-test <platform|public|all|cleanup> [profile] [options]
- *   pnpm load-test login  --target eu      sign the EU test member in (once)
- *   pnpm load-test logout --target eu      revoke and forget that sign-in
+ *   pnpm load-test login                   sign the test member in (once)
+ *   pnpm load-test logout                  revoke and forget that sign-in
+ *
+ * It tests the EU install: the Rust server on Kubernetes, WeldID sign-in.
  *
  *   profile          smoke (default) | load | stress | spike | soak | breakpoint
- *   --target T       global (default): Cloudflare Workers + Clerk
- *                    eu: the Rust server on Kubernetes + WeldID
  *   --env NAME       test (default) | production (also needs ALLOW_PRODUCTION=yes)
- *   --workspace W    EU: the test workspace (ws_… id or slug), sent as X-Weld-Workspace
+ *   --workspace W    the test workspace (ws_… id or slug), sent as X-Weld-Workspace
  *   --scale N        multiply users / request rate (0.2 = gentle, 2 = double)
  *   --writes R       share of iterations that create/update/delete (default 0.2)
  *   --duration D     hold time for load/soak, ramp time for breakpoint (e.g. 10m)
- *   --via-app-api    Global: send first-party calls through app-api's forwarder
  *   --no-dashboard   skip the live dashboard + HTML report
  *   --no-cleanup     don't sweep leftover `loadtest` records afterwards
  *   --no-browser     login: print the sign-in link without opening a browser
  *
  * Settings and credentials come from scripts/load-test/.env (see
- * .env.example). Reports land in scripts/load-test/results/. On EU the
- * runner also holds the WeldID session and hands the VUs access tokens
+ * .env.example). Reports land in scripts/load-test/results/. The runner
+ * also holds the WeldID session and hands the VUs access tokens
  * (lib/weldid.mjs), so k6 runs as its child, not on its own.
  */
 
@@ -29,7 +28,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformBase, productionRefusal, targetName, targetOf, truthy } from './lib/targets.mjs';
+import { platformBase, productionRefusal, retiredTargetRefusal, targetName } from './lib/targets.mjs';
 import { describeFailure, login, logout, printable, sessionFile, startTokenBroker } from './lib/weldid.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -40,8 +39,8 @@ const COMMANDS = new Set(['platform', 'public', 'all', 'cleanup', 'login', 'logo
 function usage(message) {
   if (message) console.error(`\n${message}\n`);
   console.error(
-    'Usage: pnpm load-test <platform|public|all|cleanup> [smoke|load|stress|spike|soak|breakpoint] [--target global|eu] [--env test] [--workspace ws_…] [--scale N] [--writes R] [--duration D] [--via-app-api] [--no-dashboard] [--no-cleanup]\n' +
-      '       pnpm load-test <login|logout> --target eu [--env test] [--no-browser]',
+    'Usage: pnpm load-test <platform|public|all|cleanup> [smoke|load|stress|spike|soak|breakpoint] [--env test] [--workspace ws_…] [--scale N] [--writes R] [--duration D] [--no-dashboard] [--no-cleanup]\n' +
+      '       pnpm load-test <login|logout> [--env test] [--no-browser]',
   );
   process.exit(2);
 }
@@ -52,12 +51,10 @@ const VALUE_OPTIONS = {
   '--writes': 'WRITE_RATIO',
   '--duration': 'DURATION',
   '--env': 'WELD_ENV',
-  '--target': 'WELD_TARGET',
   '--workspace': 'WELD_WORKSPACE',
 };
 /** Switches. */
 const FLAGS = {
-  '--via-app-api': (opts) => (opts.env.VIA_APP_API = '1'),
   '--no-dashboard': (opts) => (opts.dashboard = false),
   '--no-cleanup': (opts) => (opts.cleanup = false),
   '--no-browser': (opts) => (opts.browser = false),
@@ -69,6 +66,15 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') usage();
+    // WeldSuite Global is retired: the EU install is the only target. Refuse
+    // another one loudly; "eu" is still accepted, as a no-op.
+    if (arg === '--target') {
+      i++;
+      if (argv[i] === undefined) usage(`${arg} needs a value`);
+      const refusal = retiredTargetRefusal(argv[i]);
+      if (refusal) usage(refusal);
+      continue;
+    }
     if (Object.hasOwn(VALUE_OPTIONS, arg)) {
       i++;
       if (argv[i] === undefined) usage(`${arg} needs a value`);
@@ -78,7 +84,7 @@ function parseArgs(argv) {
     else positional.push(arg);
   }
   [opts.command, opts.profile = 'smoke'] = positional;
-  if (!COMMANDS.has(opts.command)) usage('Pick what to test: platform, public, all or cleanup (or login / logout for EU).');
+  if (!COMMANDS.has(opts.command)) usage('Pick what to test: platform, public, all, cleanup, login or logout.');
   if (!PROFILES.has(opts.profile)) usage(`Unknown profile "${opts.profile}".`);
   return opts;
 }
@@ -110,7 +116,7 @@ function findK6() {
 }
 
 /**
- * k6 as a child process, without blocking: on EU the token broker in this
+ * k6 as a child process, without blocking: the token broker in this
  * process must keep answering while k6 runs.
  */
 function runK6(k6, scenario, label, env, opts) {
@@ -173,7 +179,7 @@ function reportWorkspaces(workspaces, env) {
 }
 
 async function runLogin(env, opts) {
-  const apiBase = platformBase(env, 'app');
+  const apiBase = platformBase(env);
   const file = sessionFile(here, apiBase);
   if (opts.command === 'logout') {
     await logout({ file });
@@ -198,29 +204,24 @@ function settingsFor(opts) {
   env.PROFILE = opts.profile;
   env.RUN_ID = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   env.RESULTS_DIR = 'results';
-  let target;
-  try {
-    target = targetOf(env);
-  } catch {
-    usage('Unknown target (WELD_TARGET / --target): use global or eu.');
-  }
+  const retired = retiredTargetRefusal(env.WELD_TARGET);
+  if (retired) usage(retired);
   const refusal = productionRefusal(env);
   if (refusal) usage(refusal);
-  if (target === 'eu' && truthy(env.VIA_APP_API)) usage('--via-app-api is for Global: the EU install serves every module from one server.');
-  return { env, target };
+  return env;
 }
 
 /**
- * EU: one WeldID refresher for every VU (lib/weldid.mjs), started on first
+ * One WeldID refresher for every VU (lib/weldid.mjs), started on first
  * need. `session({ required })` gives the k6 settings that reach it; without
  * `required`, no stored sign-in just means none (cleanup then uses WELD_API_KEY).
  */
-function memberSessions(env, target) {
+function memberSessions(env) {
   let broker = null;
-  const file = sessionFile(here, platformBase(env, 'app'));
+  const file = sessionFile(here, platformBase(env));
   return {
     async session({ required }) {
-      if (target !== 'eu' || env.WELD_TOKEN) return {};
+      if (env.WELD_TOKEN) return {};
       if (!required && !existsSync(file)) return {};
       broker ??= await startTokenBroker({ file });
       return { TOKEN_BROKER_URL: broker.url, TOKEN_BROKER_KEY: broker.key };
@@ -249,10 +250,9 @@ async function runSuites(k6, env, opts, sessions) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const { env, target } = settingsFor(opts);
+  const env = settingsFor(opts);
 
   if (opts.command === 'login' || opts.command === 'logout') {
-    if (target !== 'eu') usage(`${opts.command} is for the EU install (WeldID): add --target eu. Global uses a Clerk session id (README).`);
     await runLogin(env, opts);
     return 0;
   }
@@ -260,7 +260,7 @@ async function main() {
   console.log(`Target: ${targetName(env)}`);
   mkdirSync(path.join(here, 'results'), { recursive: true });
   const k6 = findK6();
-  const sessions = memberSessions(env, target);
+  const sessions = memberSessions(env);
   let exitCode;
   try {
     exitCode =

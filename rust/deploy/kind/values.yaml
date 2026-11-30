@@ -1,5 +1,6 @@
-# Chart values for the kind smoke test (smoke-test.sh). The Clerk key is set
-# by the script from a throwaway key it generates (mint-token.mjs).
+# Chart values for the kind smoke test (smoke-test.sh). Sign-in is a stand-in
+# OIDC issuer (oidc-issuer.yaml) whose keys the script generates
+# (mint-token.mjs).
 image:
   repository: weldsuite
   tag: dev
@@ -7,10 +8,12 @@ image:
 replicaCount: 1
 config:
   environment: kind
-  # The script signs Clerk-style session tokens with its own key; its OIDC
-  # step switches to oidc later.
+  # The script signs Zitadel-shaped session tokens with its own key, served
+  # by the stand-in issuer; its audience is weldsuite-smoke.
   auth:
-    provider: clerk
+    oidc:
+      issuer: http://oidc-issuer
+      audience: weldsuite-smoke
   logFormat: text
   shutdownDelaySeconds: 1
   nats:
@@ -31,7 +34,6 @@ secret:
     S3_ACCESS_KEY_ID: weldsuite
     S3_SECRET_ACCESS_KEY: weldsuite-kind
     SMTP_URL: smtp://mailpit:1025
-    CLERK_JWT_KEY: set by smoke-test.sh
     SIGN_PORTAL_SECRET: kind-portal-secret
     # Keys signer sessions: without it the portal endpoints answer 503.
     SIGN_SESSION_SECRET: kind-session-secret

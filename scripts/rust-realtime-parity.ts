@@ -12,7 +12,9 @@
  * It builds a master and a tenant database from the journaled migrations
  * (scripts/rust-test-db.ts) on the Postgres it is given (a pgvector image),
  * seeds one workspace with three members and a public chat channel, signs
- * Clerk-shaped session tokens with a key made for the run, and checks:
+ * OIDC access tokens with a key made for the run (its JWKS served by this
+ * script, `OIDC_JWKS_URL`; the organization claim names the workspace), and
+ * checks:
  * connect, auth refusals, subscribe, an event published on one pod reaching
  * subscribers on both with one eventId, personal topics, presence join, idle
  * and leave across pods, ping/pong, a pod going away and the client
@@ -24,7 +26,7 @@ import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { createWriteStream, mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { request } from 'node:http';
+import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,25 +61,32 @@ const WORKSPACE = 'ws_parity';
 const CHANNEL = 'ch_parity';
 
 // ---------------------------------------------------------------------------
-// Session tokens, shaped like Clerk's
+// Session tokens, shaped like a Zitadel access token (claim mode)
 // ---------------------------------------------------------------------------
 
 const keys = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const otherKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
-const publicKeyPem = keys.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+const KID = 'parity-oidc';
+const ISSUER = 'https://idp.parity.test';
+const AUDIENCE = 'weldsuite-parity';
+const ORG_CLAIM = 'urn:zitadel:iam:org:id';
+const jwks = JSON.stringify({
+  keys: [{ ...keys.publicKey.export({ format: 'jwk' }), kid: KID, alg: 'RS256', use: 'sig' }],
+});
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 function token(user: string, org: string | null = ORG, key = keys.privateKey): string {
   const now = Math.floor(Date.now() / 1000);
-  const head = b64({ alg: 'RS256', typ: 'JWT', kid: 'ins_parity' });
+  const head = b64({ alg: 'RS256', typ: 'JWT', kid: KID });
   const body = b64({
+    iss: ISSUER,
     sub: user,
+    aud: [AUDIENCE],
     sid: `sess_${user}`,
     iat: now - 10,
     nbf: now - 10,
     exp: now + 3600,
-    v: 2,
-    ...(org ? { o: { id: org, rol: 'member' } } : {}),
+    ...(org ? { [ORG_CLAIM]: org } : {}),
   });
   const signature = sign('sha256', Buffer.from(`${head}.${body}`), key).toString('base64url');
   return `${head}.${body}.${signature}`;
@@ -160,6 +169,19 @@ async function dropDatabases(): Promise<void> {
 
 const pods: (ChildProcess | null)[] = [null, null];
 
+// The provider's keys: the pods fetch them from here (`OIDC_JWKS_URL`).
+let jwksUrl = '';
+const jwksServer = createServer((_req, res) => {
+  res.setHeader('content-type', 'application/json');
+  res.end(jwks);
+});
+async function serveJwks(): Promise<void> {
+  await new Promise<void>((resolve) => jwksServer.listen(0, '127.0.0.1', resolve));
+  const address = jwksServer.address();
+  if (!address || typeof address === 'string') throw new Error('no JWKS port');
+  jwksUrl = `http://127.0.0.1:${address.port}/keys`;
+}
+
 function startPod(index: 0 | 1): ChildProcess {
   const log = createWriteStream(path.join(logs, `pod-${index}.log`), { flags: 'a' });
   const child = spawn(bin, ['serve'], {
@@ -172,7 +194,9 @@ function startPod(index: 0 | 1): ChildProcess {
       LOG_FORMAT: 'text',
       RUST_LOG: 'info',
       DATABASE_URL_MASTER: masterUrl,
-      CLERK_JWT_KEY: publicKeyPem,
+      OIDC_ISSUER: ISSUER,
+      OIDC_AUDIENCE: AUDIENCE,
+      OIDC_JWKS_URL: jwksUrl,
       VALKEY_URL: valkey,
       VALKEY_REALTIME_PREFIX: `rt-parity:${run}:`,
       VALKEY_CACHE_PREFIX: `rt-parity-cache:${run}:`,
@@ -484,6 +508,7 @@ async function checks(): Promise<void> {
 async function main(): Promise<void> {
   console.log(`realtime parity: pods on ${ports.join(', ')}, logs in ${logs}`);
   await createDatabases();
+  await serveJwks();
   try {
     startPod(0);
     startPod(1);
@@ -492,6 +517,7 @@ async function main(): Promise<void> {
   } finally {
     await stopPod(0);
     await stopPod(1);
+    jwksServer.close();
     await dropDatabases();
   }
   const failed = results.filter((result) => result.error);

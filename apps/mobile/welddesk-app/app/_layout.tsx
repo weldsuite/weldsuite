@@ -276,8 +276,8 @@ function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <ErrorBoundary>
-            {/* Which server (WeldSuite cloud, EU, self-hosted) and who signs people
-                in there: Clerk on cloud, the server's OIDC provider elsewhere. */}
+            {/* Which server (EU, self-hosted) and who signs people
+                in there: the server's OIDC provider. */}
             <ServerAuthRoot app={APP} build={BUILD} language={persisted.language} accentColor={BRAND} onFailed={hideAppSplash}>
               <AuthenticatedApp />
             </ServerAuthRoot>

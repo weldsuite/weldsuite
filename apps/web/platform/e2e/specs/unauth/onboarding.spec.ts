@@ -2,14 +2,13 @@
  * Full E2E spec: new-user signup + workspace creation (onboarding).
  *
  * Placement: `e2e/specs/unauth/` so it runs in the `chromium-unauth`
- * Playwright project (no saved Clerk session — starts as an anonymous
- * visitor). The `testMatch` in playwright.config.ts picks it up automatically.
+ * Playwright project (no saved session — starts as an anonymous visitor). The `testMatch` in playwright.config.ts picks it up automatically.
  *
  * What this covers:
- *   1. `/auth/register`  — custom Clerk useSignUp() form (not Clerk's hosted UI)
- *   2. Email OTP         — Clerk test-mode fixed code 424242
+ *   1. `/auth/register`  — WeldSuite's sign-up form over the OIDC provider
+ *   2. Email OTP         — the verification code the test instance accepts
  *   3. `/onboarding`     — workspace name + optional location/apps
- *   4. Provisioning      — real Clerk org + Neon tenant-DB creation (~1–3 min)
+ *   4. Provisioning      — real workspace + tenant-DB creation (~1–3 min)
  *   5. `/`              — assert an authenticated dashboard marker
  *   6. Teardown          — deletes the throwaway org + tenant DB via the
  *                          `/test-fixtures/teardown-workspace` endpoint (Part A).
@@ -17,29 +16,23 @@
  * Prerequisites:
  *   - `.env.test` must have TEST_API_URL, TEST_FIXTURES_TOKEN, TEST_WORKSPACE_ID
  *     (so teardown can authenticate). The spec skips if any are absent.
- *   - The Clerk instance must be a TEST instance (Test mode on) so the
- *     +clerk_test email trick and the fixed OTP 424242 work. In Test mode Clerk
- *     sends no email at all to a +clerk_test address, so this spec never needs
- *     an inbox.
- *   - CLERK_SECRET_KEY + VITE_CLERK_PUBLISHABLE_KEY must point at the test instance.
+ *   - TEST_SIGNUP_CODE: the email verification code a test install accepts for
+ *     any `@example.com` address, so the spec never needs an inbox. The spec
+ *     skips without it.
  */
 
 import { test, expect } from '../../fixtures';
 import { testFixtures, isTestFixturesConfigured } from '../../helpers/test-fixtures-client';
-import { setupClerkTestingToken } from '@clerk/testing/playwright';
 
 // ---------------------------------------------------------------------------
 // Per-run identity
 // ---------------------------------------------------------------------------
 
 const stamp = Date.now();
-// A +clerk_test address verifies with OTP 424242, and in Test mode Clerk sends
-// it no email of any kind (codes, links, invitations, notices). The subaddress
-// must be exactly `+clerk_test`, so the per-run stamp goes before the `+`:
-// anything else is a real address that Clerk mails, and example.com bounces.
-const email = `weldsuite-e2e-${stamp}+clerk_test@example.com`;
-// Password meets: 8+ chars, uppercase, lowercase, digit.
+const email = `weldsuite-e2e-${stamp}@example.com`;
+// Password meets: 10+ chars, uppercase, lowercase, digit, symbol.
 const password = `E2eTest!${stamp}`;
+const signupCode = process.env.TEST_SIGNUP_CODE ?? '';
 const orgName = `E2E Onboarding ${stamp}`;
 const firstName = 'E2E';
 const lastName = 'Tester';
@@ -57,8 +50,8 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
   test.beforeAll(() => {
     // Skipped: Seeds and cleans up through app-api /test-fixtures, so it needs TEST_API_URL, TEST_FIXTURES_TOKEN and TEST_WORKSPACE_ID.
     test.skip(
-      !isTestFixturesConfigured(),
-      'TEST_API_URL / TEST_FIXTURES_TOKEN / TEST_WORKSPACE_ID not set — skipping onboarding teardown spec',
+      !isTestFixturesConfigured() || !signupCode,
+      'TEST_API_URL / TEST_FIXTURES_TOKEN / TEST_WORKSPACE_ID / TEST_SIGNUP_CODE not set — skipping onboarding teardown spec',
     );
   });
 
@@ -71,22 +64,11 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     // 1. Sign-up page
     // ------------------------------------------------------------------
 
-    // Inject the Clerk Testing Token so the test instance trusts this
-    // automated browser — same pattern as auth.setup.ts.
-    await setupClerkTestingToken({ page });
-
+    // `/auth/register` starts the OIDC redirect; the provider sends the
+    // browser back to `/auth/login?authRequest=…` and on to the sign-up form.
     await page.goto('/auth/register');
 
-    // Wait for Clerk to initialise before interacting — useSignUp().isLoaded
-    // must flip true or the form submit is a silent no-op.
-    await page.waitForFunction(
-      () =>
-        (window as { Clerk?: { loaded?: boolean } }).Clerk?.loaded === true,
-      null,
-      { timeout: 30_000 },
-    );
-
-    await expect(page.locator('h1')).toContainText('Create an account');
+    await expect(page.locator('h1')).toContainText('Create an account', { timeout: 30_000 });
 
     // Fill registration fields.
     await page.locator('#firstName').fill(firstName);
@@ -95,9 +77,8 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     await page.locator('#password').fill(password);
     await page.locator('#confirmPassword').fill(password);
 
-    // The Create Account button is disabled until passwords match AND the
-    // Clerk hook is loaded. Assert it is enabled before clicking — a
-    // regression in Clerk load timing would fail loudly here.
+    // The Create Account button is disabled until the passwords match and meet
+    // the provider's rules.
     const createAccountBtn = page.getByRole('button', { name: 'Create Account' });
     await expect(createAccountBtn).toBeEnabled({ timeout: 10_000 });
 
@@ -119,9 +100,9 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     // Playwright types character-by-character into whichever slot has focus.
     const otpInput = page.locator('[data-input-otp]');
     await otpInput.focus();
-    await otpInput.type('424242');
+    await otpInput.type(signupCode);
 
-    // The onChange handler auto-clicks #verify-btn when 6 digits are
+    // The onChange handler auto-clicks #verify-btn when the whole code is
     // entered. Wait for the redirect rather than clicking verify-btn manually
     // — but fall back to clicking it if the redirect hasn't started after 3 s.
     const verifyBtn = page.locator('#verify-btn');
@@ -182,41 +163,32 @@ test.describe('Onboarding — new-user signup + workspace creation', () => {
     // `/w/{orgId}/`, which the shell swaps for `/w/{slug}/` (FE-013).
     await page.waitForURL(/\/w\/[^/]+\/$/, { timeout: 200_000 });
 
-    // Capture the Clerk org id for teardown. At this point setActive has run
-    // so Clerk.organization.id should be populated.
-    createdOrgId = await page.evaluate(() => {
-      const clerk = (
-        window as {
-          Clerk?: {
-            organization?: { id?: string } | null;
-          };
-        }
-      ).Clerk;
-      return clerk?.organization?.id ?? null;
-    });
+    // Capture the workspace's organization id for teardown from the answer to
+    // the `/onboarding/complete` request above.
+    const completeResponse = await (await completeRequest).response();
+    const completed = (await completeResponse?.json().catch(() => null)) as {
+      data?: { clerkOrgId?: string | null; workspaceId?: string | null };
+    } | null;
+    createdOrgId = completed?.data?.clerkOrgId ?? completed?.data?.workspaceId ?? null;
 
     test.info().annotations.push({
       type: 'created-org-id',
       description: createdOrgId ?? '(not captured)',
     });
 
-    // Confirm an authenticated dashboard surface is visible. The home shell
-    // renders after the Clerk session is active.
-    // We check Clerk.user rather than a specific testid because the dashboard
+    // Confirm the signed-in session: oidc-client-ts keeps it in localStorage.
+    // We check that rather than a specific testid because the dashboard
     // sidebar (data-testid="app-sidebar") only mounts on module routes — the
     // home route renders a different shell (same pattern as auth.setup.ts).
     await page.waitForFunction(
-      () =>
-        Boolean(
-          (window as { Clerk?: { user?: unknown } }).Clerk?.user,
-        ),
+      () => Object.keys(window.localStorage).some((key) => key.startsWith('oidc.user:')),
       null,
       { timeout: 30_000 },
     );
   });
 
   // --------------------------------------------------------------------------
-  // Teardown: remove the throwaway Clerk org + tenant DB.
+  // Teardown: remove the throwaway workspace + tenant DB.
   // Best-effort — a failure here must NOT mask a real test failure above.
   // --------------------------------------------------------------------------
 

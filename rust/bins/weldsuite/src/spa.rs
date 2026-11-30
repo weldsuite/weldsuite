@@ -1,7 +1,6 @@
 //! The platform SPA from the same origin as the API (`SPA_DIR`), for the
 //! Kubernetes editions (ADR OPS-013): the image carries the platform's Vite
-//! build, made with `VITE_RUNTIME_CONFIG=on`, so the app reads `/config.json`
-//! and calls the API on its own origin.
+//! build, whose app reads `/config.json` and calls the API on its own origin.
 //!
 //! The SPA is the root router's fallback and nothing else, so every route
 //! the server has keeps precedence: `/api`, `/config.json`, the probes. It

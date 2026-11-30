@@ -4,8 +4,7 @@
  *
  * WeldChat no longer runs on WeldSuite cloud (Global is retired, ADR
  * OPS-025, MOB-007): it starts on the WeldSuite EU server its build names,
- * signs in through that server's identity provider (WeldID) and ships no
- * Clerk. With the picker on, "Change server" offers a self-hosted server
+ * signs in through that server's identity provider (WeldID). With the picker on, "Change server" offers a self-hosted server
  * instead.
  *
  * `<ServerAuthRoot app={APP} build={BUILD}>` in `app/_layout.tsx` boots the

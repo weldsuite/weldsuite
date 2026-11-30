@@ -1,29 +1,16 @@
 /**
- * Payment methods — settings → billing.
+ * Payment methods: settings → billing.
  *
- * Cards are collected by Stripe Elements against a SetupIntent minted by
- * app-api, so raw card data never touches WeldSuite. Stripe is also the only
- * store: "primary" is its own default payment method, read back on every
- * refetch rather than mirrored locally.
- *
- * iDEAL and Bancontact are offered alongside card and SEPA. Both are redirect
- * methods, so confirmation may navigate away and return to
- * `/settings/billing?setup_intent=…` — handled by the `redirect: 'if_required'`
- * branch plus the return-URL effect below.
+ * A method is added on Mollie's hosted checkout, which creates the mandate (a
+ * card is €0) and returns to this page with `?checkout=bpy_…`, which the
+ * billing page reads. Mollie is also the only store: "primary" is the mandate
+ * the plan is charged on, read back on every refetch rather than mirrored
+ * locally.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe, type Appearance, type Stripe } from '@stripe/stripe-js';
+import { useState } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@weldsuite/ui/components/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,24 +35,10 @@ import {
   useRemovePaymentMethod,
   useSetDefaultPaymentMethod,
 } from '@/hooks/queries/use-billing-queries';
-import { useTheme } from '@/hooks/use-theme';
-import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 import { useI18n } from '@/lib/i18n/provider';
-import { publicEnv } from '@/lib/runtime-config';
-import { billingProvider } from '@/lib/edition';
 import { apiErrorCode } from '@/lib/partner/api-errors';
 
-/**
- * Stripe.js is loaded once per page load and shared by every dialog mount.
- * `loadStripe` is deliberately called outside the component — calling it on
- * each render would re-inject the script tag. On the Mollie editions Stripe.js
- * is never loaded: a method is added on Mollie's hosted checkout instead.
- */
-const publishableKey = publicEnv('VITE_STRIPE_PUBLISHABLE_KEY');
-const stripePromise: Promise<Stripe | null> | null =
-  publishableKey && billingProvider() !== 'mollie' ? loadStripe(publishableKey) : null;
-
-/** Card brands Stripe returns, mapped to the labels printed on the card. */
+/** Card brands, mapped to the labels printed on the card. */
 const CARD_BRAND_LABELS: Record<string, string> = {
   visa: 'Visa',
   mastercard: 'Mastercard',
@@ -101,228 +74,34 @@ function isExpired(method: BillingPaymentMethodResponse): boolean {
 }
 
 // ============================================================================
-// Add-method form (inside <Elements>, so it can use the Stripe hooks)
-// ============================================================================
-
-function AddPaymentMethodForm({
-  onAdded,
-  onCancel,
-}: Readonly<{
-  /** Receives the saved payment method id so the caller can promote it. */
-  onAdded: (paymentMethodId: string | null) => void;
-  onCancel: () => void;
-}>) {
-  const { t } = useI18n();
-  const ts = t.settings.billing.paymentMethods;
-  const stripe = useStripe();
-  const elements = useElements();
-  const workspaceUrl = useWorkspaceUrl();
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!stripe || !elements) return;
-
-    setSubmitting(true);
-    setErrorMessage(null);
-
-    const { error: submitError } = await elements.submit();
-    if (submitError) {
-      setErrorMessage(submitError.message ?? ts.addFailed);
-      setSubmitting(false);
-      return;
-    }
-
-    // `if_required` keeps card and SEPA inline; iDEAL and Bancontact still
-    // redirect, and come back to the return_url handled by the parent.
-    const { error: confirmError, setupIntent } = await stripe.confirmSetup({
-      elements,
-      confirmParams: {
-        return_url: workspaceUrl('/settings/billing?payment_method=added'),
-      },
-      redirect: 'if_required',
-    });
-
-    if (confirmError) {
-      setErrorMessage(confirmError.message ?? ts.addFailed);
-      setSubmitting(false);
-      return;
-    }
-
-    setSubmitting(false);
-
-    const savedId = setupIntent?.payment_method;
-    onAdded(typeof savedId === 'string' ? savedId : (savedId?.id ?? null));
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <PaymentElement options={{ layout: 'tabs' }} />
-
-      {errorMessage && <p className="text-sm text-destructive">{errorMessage}</p>}
-
-      <div className="flex justify-end gap-3 pt-2">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>
-          {t.common.actions.cancel}
-        </Button>
-        <Button type="submit" disabled={!stripe || submitting}>
-          {submitting && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-          {ts.save}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-// ============================================================================
 // Section
 // ============================================================================
 
 export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boolean }>) {
   const { t } = useI18n();
-  const isMollie = billingProvider() === 'mollie';
   const ts = t.settings.billing.paymentMethods;
-  const { resolvedTheme } = useTheme();
 
-  const { data: methods = [], isLoading, refetch } = usePaymentMethods();
+  const { data: methods = [], isLoading } = usePaymentMethods();
   const createSetupIntent = useCreateSetupIntent();
   const setDefaultMutation = useSetDefaultPaymentMethod();
   const removeMutation = useRemovePaymentMethod();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  // Only one add is in flight at a time, and leaving the page for Mollie's
+  // checkout is the end of it.
+  const [redirecting, setRedirecting] = useState(false);
 
-  // Elements is themed to match the app rather than inheriting Stripe's default
-  // light palette, which reads as a broken panel in dark mode.
-  const appearance: Appearance = useMemo(
-    () => ({
-      theme: resolvedTheme === 'dark' ? 'night' : 'stripe',
-      variables: { borderRadius: '8px' },
-    }),
-    [resolvedTheme],
-  );
-
-  /**
-   * Confirming a SetupIntent only attaches the method to the customer — Stripe
-   * writes no default anywhere. Without this, a workspace adding its very first
-   * method would end up with a saved card, no primary, and nothing selected on
-   * its subscriptions at renewal. Later additions are left alone so an explicit
-   * primary is never silently replaced.
-   */
-  const promoteIfNoPrimary = async (paymentMethodId: string | null) => {
-    if (!paymentMethodId) return;
-
-    const { data: latest } = await refetch();
-    if (!latest || latest.length === 0 || latest.some((m) => m.isDefault)) return;
-
+  const handleAdd = async () => {
     try {
-      const result = await setDefaultMutation.mutateAsync(paymentMethodId);
-      // Same caveat as the manual path: some subscriptions may still hold the
-      // old method, and staying silent here would hide that.
-      if (result.partial) toast.warning(ts.setPrimaryPartial);
+      const { url } = await createSetupIntent.mutateAsync();
+      if (url) {
+        setRedirecting(true);
+        window.location.href = url;
+        return;
+      }
     } catch {
-      // The method is saved either way; the user can still promote it by hand.
-      toast.error(ts.setPrimaryFailed);
+      // Falls through to the shared failure message.
     }
-  };
-
-  // Returning from an iDEAL/Bancontact redirect.
-  //
-  // Stripe sends the browser back to `return_url` whatever the outcome, so the
-  // query param alone proves nothing — a cancelled or failed authorization
-  // lands here identically to a successful one. The SetupIntent is the only
-  // trustworthy signal, so nothing is reported until it has been read back.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('payment_method') !== 'added') return;
-
-    const clientSecretParam = params.get('setup_intent_client_secret');
-
-    ['payment_method', 'setup_intent', 'setup_intent_client_secret', 'redirect_status'].forEach(
-      (key) => params.delete(key),
-    );
-    const qs = params.toString();
-    const search = qs ? `?${qs}` : '';
-    window.history.replaceState({}, '', `${window.location.pathname}${search}`);
-
-    void (async () => {
-      const stripe = stripePromise ? await stripePromise : null;
-
-      // Nothing to verify against (hand-typed URL, or Stripe.js unavailable).
-      // The refetched list is the honest answer — claiming either outcome here
-      // would be a guess.
-      if (!stripe || !clientSecretParam) {
-        void refetch();
-        return;
-      }
-
-      const { error, setupIntent } = await stripe.retrieveSetupIntent(clientSecretParam);
-
-      if (error || setupIntent?.status !== 'succeeded') {
-        void refetch();
-        toast.error(error?.message ?? ts.addFailed);
-        return;
-      }
-
-      toast.success(ts.addSuccess);
-
-      // The redirect carries no payment method id, so it comes off the
-      // SetupIntent before deciding whether to promote.
-      const savedId = setupIntent.payment_method;
-      await promoteIfNoPrimary(typeof savedId === 'string' ? savedId : (savedId?.id ?? null));
-    })();
-    // Runs once per redirect return — the query param is stripped above, so a
-    // re-run cannot double-fire.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleOpenDialog = async () => {
-    if (isMollie) {
-      // A hosted checkout creates the mandate (a card is €0), then returns to this
-      // page with `?checkout=bpy_…`, which the billing page reads.
-      try {
-        const { url } = await createSetupIntent.mutateAsync();
-        if (url) {
-          window.location.href = url;
-          return;
-        }
-      } catch {
-        // Falls through to the shared failure message.
-      }
-      toast.error(ts.addFailed);
-      return;
-    }
-
-    if (!stripePromise) {
-      toast.error(ts.stripeNotConfigured);
-      return;
-    }
-
-    try {
-      const { clientSecret: secret } = await createSetupIntent.mutateAsync();
-      if (!secret) {
-        toast.error(ts.addFailed);
-        return;
-      }
-      setClientSecret(secret);
-      setDialogOpen(true);
-    } catch {
-      toast.error(ts.addFailed);
-    }
-  };
-
-  const handleDialogChange = (open: boolean) => {
-    setDialogOpen(open);
-    // Each client secret backs a single confirmation attempt — drop it on close
-    // so reopening mints a fresh SetupIntent.
-    if (!open) setClientSecret(null);
-  };
-
-  const handleAdded = (paymentMethodId: string | null) => {
-    handleDialogChange(false);
-    toast.success(ts.addSuccess);
-    void promoteIfNoPrimary(paymentMethodId);
+    toast.error(ts.addFailed);
   };
 
   const handleSetDefault = async (id: string) => {
@@ -344,11 +123,9 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
       await removeMutation.mutateAsync(method.id);
       toast.success(ts.removeSuccess);
     } catch (err) {
-      // A 400 on DELETE has exactly one cause: the API refuses to detach the
-      // primary method while a subscription is billing against it. Keyed on
-      // status rather than the message text, which is server-side English.
+      // The only mandate of a running plan can't be removed; the server's
+      // message says why.
       if (apiErrorCode(err) === 'MANDATE_IN_USE') {
-        // Mollie: the only mandate of a running plan. The server's message says why.
         toast.error(err instanceof Error && err.message ? err.message : ts.removeInUse);
         return;
       }
@@ -472,10 +249,10 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
           <Button
             variant="outline"
             size="sm"
-            onClick={handleOpenDialog}
-            disabled={createSetupIntent.isPending}
+            onClick={handleAdd}
+            disabled={createSetupIntent.isPending || redirecting}
           >
-            {createSetupIntent.isPending ? (
+            {createSetupIntent.isPending || redirecting ? (
               <Loader2 className="w-3.5 h-3.5 mr-0.5 animate-spin" />
             ) : (
               <Plus className="w-3.5 h-3.5 mr-0.5" />
@@ -485,8 +262,7 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
         )}
       </div>
       <p className="text-sm text-muted-foreground mb-4">
-        {ts.description}
-        {isMollie && ` ${ts.addDescriptionMollie}`}
+        {ts.description} {ts.addDescriptionMollie}
       </p>
 
       <div className="overflow-hidden rounded-md border">
@@ -504,30 +280,6 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
           </TableBody>
         </Table>
       </div>
-
-      <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>{ts.addMethod}</DialogTitle>
-            <DialogDescription>{ts.addDescription}</DialogDescription>
-          </DialogHeader>
-
-          {stripePromise && clientSecret && (
-            <Elements
-              stripe={stripePromise}
-              // Remounts Elements when a new secret is minted — Stripe does not
-              // allow swapping clientSecret on a live instance.
-              key={clientSecret}
-              options={{ clientSecret, appearance }}
-            >
-              <AddPaymentMethodForm
-                onAdded={handleAdded}
-                onCancel={() => handleDialogChange(false)}
-              />
-            </Elements>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

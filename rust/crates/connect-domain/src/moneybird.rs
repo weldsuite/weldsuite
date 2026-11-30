@@ -1431,13 +1431,13 @@ fn administration_name(row: &Value) -> String {
 
 // ── OAuth (`moneybird/auth.ts`) ─────────────────────────────────────────────
 
-/// `moneybirdRedirectUri(publicAppUrl)`, on `edition`'s return page
+/// `moneybirdRedirectUri(publicAppUrl)`, on the return page
 /// ([`crate::oauth_callback`], ADR INT-014).
-pub fn redirect_uri(public_app_url: &str, edition: &str) -> String {
+pub fn redirect_uri(public_app_url: &str) -> String {
     format!(
         "{}{}",
         public_app_url.trim_end_matches('/'),
-        crate::oauth_callback::connector_callback_path(edition)
+        crate::oauth_callback::SETTINGS_CALLBACK_PATH
     )
 }
 

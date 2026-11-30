@@ -1,7 +1,6 @@
 //! OIDC access and ID tokens from the Kubernetes editions' identity provider:
 //! Zitadel in EU and bundled self-host, the customer's own provider otherwise
-//! (ADR SEC-012). The token is checked the way the Clerk verifier checks a
-//! session token, against the provider's rules:
+//! (ADR SEC-012). The token is checked against the provider's rules:
 //!
 //! - signed with an asymmetric algorithm (`RS*`, `PS*`, `ES256`, `ES384`,
 //!   `EdDSA`; never `HS*` or `none`) by a key of the provider's JWKS, whose
@@ -42,8 +41,8 @@ use crate::verifier::{
 /// client asks for it with the `urn:zitadel:iam:org:id:{id}` scope.
 pub const ZITADEL_ORG_CLAIM: &str = "urn:zitadel:iam:org:id";
 
-/// Allowed clock drift between the provider and us. Wider than Clerk's 5
-/// seconds: a customer's own provider may run on another clock.
+/// Allowed clock drift between the provider and us: a customer's own
+/// provider may run on another clock.
 pub const OIDC_CLOCK_SKEW_SECONDS: f64 = 30.0;
 
 /// The request header naming the active workspace in
@@ -254,13 +253,13 @@ pub fn organization(value: Option<&Value>) -> Option<String> {
     }
 }
 
-/// Clerk's `fva` from OIDC claims: minutes since `auth_time` for the first
+/// The factor verification age from OIDC claims: minutes since `auth_time` for the first
 /// factor, the same for the second when `amr` has `mfa`, else -1 (none in
 /// this session). Without `auth_time` there is nothing to go on (`None`,
 /// which step-up answers with `REVERIFICATION_REQUIRED`).
 ///
 /// Zitadel puts `mfa` in `amr` when two factors were checked, and for a
-/// passkey (`["user", "mfa"]`), which Clerk's `fva` would not count. An OIDC
+/// passkey (`["user", "mfa"]`), which would not count as a second factor otherwise. An OIDC
 /// client gets a fresh `auth_time` by signing in again (`prompt=login` or
 /// `max_age`).
 pub fn factor_verification_age(claims: &Map<String, Value>, now: u64) -> Option<[f64; 2]> {

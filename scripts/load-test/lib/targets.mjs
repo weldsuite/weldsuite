@@ -1,23 +1,23 @@
 /**
- * Where a run goes: the hosts of each target and environment, and which
- * hosts are production. Plain functions over an env object, so the k6
- * scripts (`__ENV`) and the Node runner (`run.mjs`, `.env` + process.env)
- * apply the same rules. No k6 or Node imports here.
+ * Where a run goes: the host of the environment, and which hosts are
+ * production. Plain functions over an env object, so the k6 scripts
+ * (`__ENV`) and the Node runner (`run.mjs`, `.env` + process.env) apply the
+ * same rules. No k6 or Node imports here.
  *
- *   global  WeldSuite Global (being retired): Hono on Cloudflare Workers, a
- *           host per module worker (crm-api-test.weldsuite.org, …) plus
- *           app-api, Clerk sign-in, the public API on api(-test).weldsuite.org.
- *   eu      The EU install: one Rust server on Kubernetes serves every module
- *           on api.<domain> (api.test.weldsuite.eu, api.weldsuite.eu), WeldID
- *           sign-in, and the public API at /v1 on that same host.
+ * The target is the EU install: one Rust server on Kubernetes serves every
+ * module on api.<domain> (api.test.weldsuite.eu, api.weldsuite.eu), with
+ * WeldID sign-in, and the public API at /v1 on that same host.
  */
 
-export const TARGETS = ['global', 'eu'];
-
-export function targetOf(env) {
-  const target = String(env.WELD_TARGET || 'global').toLowerCase();
-  if (!TARGETS.includes(target)) throw new Error('Unknown target (WELD_TARGET / --target): use global or eu.');
-  return target;
+/**
+ * Fixed refusal text when a setting or option still names another target, or
+ * null when there is nothing to refuse. WeldSuite Global is retired, so the
+ * EU install is the only target; "eu" is still accepted because old command
+ * lines pass it.
+ */
+export function retiredTargetRefusal(value) {
+  if (value === undefined || value === '' || String(value).toLowerCase() === 'eu') return null;
+  return 'WeldSuite Global is retired: the EU install is the only target. Drop --target / WELD_TARGET (only "eu" is still accepted).';
 }
 
 export function envOf(env) {
@@ -42,33 +42,24 @@ export function euDomain(env) {
   return weldEnv === 'production' ? 'weldsuite.eu' : `${weldEnv}.weldsuite.eu`;
 }
 
-const globalSuffix = (env) => (envOf(env) === 'production' ? '' : `-${envOf(env)}`);
-
 /**
- * Base URL of the first-party API for `module` (`crm`, `desk`, `flow`,
- * `stash`, `app`). Global: the module's own worker, the way the platform SPA
- * calls it (VITE_API_MODULES=all), or app-api's forwarder with VIA_APP_API=1.
- * EU: the one server, whatever the module. BASE_URL pins a single host (e.g.
- * local `pnpm dev:api` on http://localhost:8789, or a local Rust server).
+ * Base URL of the first-party API: the one server, whatever the module.
+ * BASE_URL pins a single host (a local Rust server, for instance).
  */
-export function platformBase(env, module) {
+export function platformBase(env) {
   if (env.BASE_URL) return trimSlash(env.BASE_URL);
-  if (targetOf(env) === 'eu') return `https://api.${euDomain(env)}`;
-  if (truthy(env.VIA_APP_API)) return `https://app-api${globalSuffix(env)}.weldsuite.org`;
-  return `https://${module}-api${globalSuffix(env)}.weldsuite.org`;
+  return `https://api.${euDomain(env)}`;
 }
 
-/** Base URL of the public API; the scenarios add `/v1/…`. On EU it is the platform's host. */
+/** Base URL of the public API; the scenarios add `/v1/…`. By default the platform's host. */
 export function publicBase(env) {
   if (env.PUBLIC_API_URL) return trimSlash(env.PUBLIC_API_URL);
-  if (targetOf(env) === 'eu') return platformBase(env, 'app');
-  return `https://api${globalSuffix(env)}.weldsuite.org`;
+  return platformBase(env);
 }
 
 /** Every base URL a run of this env can reach (for the production check). */
 export function allBases(env) {
-  const modules = ['app', 'crm', 'desk', 'flow', 'stash'];
-  return [...new Set([...modules.map((module) => platformBase(env, module)), publicBase(env)])];
+  return [...new Set([platformBase(env), publicBase(env)])];
 }
 
 function hostOf(url) {
@@ -79,15 +70,17 @@ function hostOf(url) {
 /**
  * Whether a URL is a production host: `<name>.weldsuite.eu` (api., app.;
  * the test cluster is one level down, `api.test.weldsuite.eu`), or
- * `<name>.weldsuite.org` without `-test` (crm-api.weldsuite.org, not
- * crm-api-test.weldsuite.org).
+ * `<name>.weldsuite.org` without `-test`. The .org hosts are Global's old
+ * names (crm-api.weldsuite.org, api.weldsuite.org, …); they now answer as
+ * aliases of the EU install, so they reach EU production, while
+ * crm-api-test.weldsuite.org and the like are the test side.
  */
 export function isProductionUrl(url) {
   const host = hostOf(url);
   const eu = /^([^.]+)\.weldsuite\.eu$/.exec(host);
-  if (eu || host === 'weldsuite.eu') return true;
-  const global = /^([^.]+)\.weldsuite\.org$/.exec(host);
-  return Boolean(global && !global[1].endsWith('-test'));
+  if (eu || host === 'weldsuite.eu' || host === 'weldsuite.org') return true;
+  const alias = /^([^.]+)\.weldsuite\.org$/.exec(host);
+  return Boolean(alias && !alias[1].endsWith('-test'));
 }
 
 /**
@@ -115,16 +108,14 @@ export function productionRefusal(env) {
  * runner's environment also holds keys and tokens).
  */
 export function targetName(env) {
-  const eu = targetOf(env) === 'eu';
   const weldEnv = envOf(env);
-  if (env.BASE_URL || env.PUBLIC_API_URL || (eu && env.EU_DOMAIN)) return eu ? 'EU (custom host)' : 'Global (custom host)';
-  if (weldEnv === 'production') return eu ? 'EU production (api.weldsuite.eu)' : 'Global production (*-api.weldsuite.org)';
-  if (weldEnv === 'test') return eu ? 'EU test (api.test.weldsuite.eu)' : 'Global test (*-api-test.weldsuite.org)';
-  return eu ? 'EU (another environment)' : 'Global (another environment)';
+  if (env.BASE_URL || env.PUBLIC_API_URL || env.EU_DOMAIN) return 'EU (custom host)';
+  if (weldEnv === 'production') return 'EU production (api.weldsuite.eu)';
+  if (weldEnv === 'test') return 'EU test (api.test.weldsuite.eu)';
+  return 'EU (another environment)';
 }
 
 /** "EU test (https://api.test.weldsuite.eu)", for the k6 reports. */
 export function describeTarget(env) {
-  const target = targetOf(env) === 'eu' ? 'EU' : 'Global';
-  return `${target} ${envOf(env)} (${platformBase(env, '<module>')})`;
+  return `EU ${envOf(env)} (${platformBase(env)})`;
 }

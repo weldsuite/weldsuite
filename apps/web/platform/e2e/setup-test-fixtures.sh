@@ -7,8 +7,8 @@
 # envs, then prints the values you need to paste into the three GitHub
 # Actions secrets.
 #
-# What you still need to do by hand (Clerk has no public API for this):
-#   1. Create a dedicated test workspace in the test-env Clerk dashboard.
+# What you still need to do by hand (the install has no public API for this):
+#   1. Create a dedicated test workspace in the test install.
 #   2. Note its `org_…` id and pass it via --workspace-id=… OR paste it
 #      into the prompts.
 #   3. Add the printed values to GitHub Actions → Settings → Secrets.
@@ -29,7 +29,7 @@ print_usage() {
 Usage: $0 [options]
 
   --token=TOKEN              Use this token instead of generating one.
-  --workspace-id=ORG_ID      Clerk org id of the dedicated test workspace.
+  --workspace-id=ORG_ID      org id of the dedicated test workspace.
   --api-url=URL              app-api hostname (default: $API_URL).
   --skip-wrangler            Skip the \`wrangler secret put\` calls.
   -h, --help                 Show this help.
@@ -57,7 +57,7 @@ fi
 
 # 2. Workspace id
 if [[ -z "$WORKSPACE_ID" ]]; then
-  read -p "Clerk org id of the dedicated test workspace (org_…): " WORKSPACE_ID
+  read -p "org id of the dedicated test workspace (org_…): " WORKSPACE_ID
 fi
 if [[ ! "$WORKSPACE_ID" =~ ^org_ ]]; then
   echo "✗ Workspace id should start with 'org_'. Got: $WORKSPACE_ID" >&2

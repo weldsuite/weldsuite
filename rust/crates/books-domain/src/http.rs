@@ -73,13 +73,6 @@ pub struct BooksState {
     /// `TRUSTED_PROXIES`: where the member's address sits in
     /// `X-Forwarded-For`, counted from the right ([`Caller::client_ip`]).
     pub trusted_proxies: usize,
-    /// Starting a bank link asks for a second factor verified in the last
-    /// 10 minutes (`requireSecondFactor`, from Clerk's `fva`). With OIDC
-    /// sign-in the request's `weldsuite_auth::StepUpGuard` decides instead:
-    /// on with WeldID, whose access tokens carry `auth_time` and `amr`; off
-    /// with Zitadel, which puts them only in the ID token, so every link
-    /// would be refused.
-    pub second_factor_step_up: bool,
     /// The install's Digipoort connection (`DIGIPOORT_*`,
     /// `weldsuite_digipoort`): the BTW-aangifte, the Opgaaf ICP and the
     /// jaarrekening are delivered over it. `None` without one: filing then
@@ -128,7 +121,6 @@ impl BooksState {
             env: Arc::default(),
             rates: Arc::default(),
             trusted_proxies: 1,
-            second_factor_step_up: true,
             digipoort: None,
             ai: None,
             mail: None,

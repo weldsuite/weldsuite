@@ -31,7 +31,7 @@ import {
 import { restartSignIn, signInErrorCode, signInErrorMessage } from '../../components/provider-sign-in';
 import { RegisterFormView, RegisterVerifyView } from '../../components/register-views';
 
-/** `/auth/register` when Clerk is not the provider. */
+/** The `/auth/register` page. */
 export function ProviderRegisterPage() {
   const authRequest = useSearchParams().get('authRequest');
   if (authRequest) return <PlatformRegisterPage authRequest={authRequest} />;

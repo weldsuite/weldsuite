@@ -10,7 +10,7 @@
  *
  *   1. The standalone Call Room page (`/call-room`). It's a top-level route
  *      opened by the mobile app's webview; it reads its auth token from the URL
- *      and needs no Clerk session or backend. With no token it lands straight in
+ *      and needs no sign-in session or backend. With no token it lands straight in
  *      the error state — pure client state, zero network, fully deterministic.
  *
  *   2. The call entry points in the channel header (the Video / Voice buttons).

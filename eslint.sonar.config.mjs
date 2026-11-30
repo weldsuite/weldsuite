@@ -112,13 +112,6 @@ const REVIEWED = [
     ],
   },
   {
-    rule: 'sonarjs/redundant-type-aliases',
-    reason: 'Documented any/driver-type aliases that are part of a public API.',
-    files: [
-      'apps/mobile/weldmail-app/components/EmailDetailPanel.tsx',
-    ],
-  },
-  {
     rule: 'sonarjs/no-clear-text-protocols',
     reason: 'XML/XBRL namespace and scheme URIs in Digipoort, XAF, BTW and ICP documents, not network requests.',
     files: [

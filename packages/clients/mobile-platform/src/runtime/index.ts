@@ -4,7 +4,7 @@
  * ```ts
  * // lib/server.ts in an app
  * export const APP = { code: 'weldmail', name: 'WeldMail', requiredModules: ['mail'] };
- * export const BUILD = { appApiUrl: process.env.EXPO_PUBLIC_APP_API_URL, ... };
+ * export const BUILD = { euServerUrl: process.env.EXPO_PUBLIC_EU_SERVER_URL, ... };
  *
  * // app/_layout.tsx
  * <ServerRuntimeGate app={APP} build={BUILD}>…</ServerRuntimeGate>
@@ -38,7 +38,7 @@ export * from './types';
 export { hostOf, normaliseServerAddress, type AddressResult } from './address';
 export { getMobileRuntime, NoServerError, peekMobileRuntime, setMobileRuntime, type BootResult } from './state';
 export { onClearServerData, onLeaveServer } from './switch';
-export { isServerPickerEnabled, euOriginOf, offersServer, shipsClerk } from './build';
+export { isServerPickerEnabled, euOriginOf, offersServer } from './build';
 
 const store: KeyValueStore = AsyncStorage;
 
@@ -110,7 +110,7 @@ export async function switchServer(next: ServerChoice): Promise<void> {
   });
 }
 
-/** The server the app runs against, for display ("WeldSuite cloud", a host). */
+/** The server the app runs against, for display ("WeldSuite EU", a host). */
 export function currentServer(): ServerChoice {
   return getMobileRuntime().server;
 }

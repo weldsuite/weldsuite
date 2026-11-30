@@ -1037,13 +1037,13 @@ pub const CONNECT_SCOPE: &str = "read_write";
 pub const OAUTH_STATE_PREFIX: &str = "stripe_";
 pub const AUTH_STATE_TTL_SECONDS: u64 = 15 * 60;
 
-/// `stripeRedirectUri(publicAppUrl)`, on `edition`'s return page
+/// `stripeRedirectUri(publicAppUrl)`, on the return page
 /// ([`crate::oauth_callback`], ADR INT-014).
-pub fn redirect_uri(public_app_url: &str, edition: &str) -> String {
+pub fn redirect_uri(public_app_url: &str) -> String {
     format!(
         "{}{}",
         public_app_url.trim_end_matches('/'),
-        crate::oauth_callback::connector_callback_path(edition)
+        crate::oauth_callback::SETTINGS_CALLBACK_PATH
     )
 }
 
