@@ -147,21 +147,33 @@ const CLEANUP: &str = "
     delete from chat_channels where name = 'preview_test';
 ";
 
-/// A public channel whose preview is `preview`, as of `minutes_ago`.
-async fn channel(db: &PgPool, preview: &str, minutes_ago: i32) -> String {
+/// A public channel with no preview yet; `shows` sets it.
+async fn channel(db: &PgPool) -> String {
     let id = generate_id("chch");
     sqlx::query(
-        "insert into chat_channels (id, name, slug, type, last_message_preview, last_message_at) \
-         values ($1, 'preview_test', $1, 'public', $2, \
-                 (now() at time zone 'utc') - make_interval(mins => $3))",
+        "insert into chat_channels (id, name, slug, type) values ($1, 'preview_test', $1, 'public')",
     )
     .bind(&id)
-    .bind(preview)
-    .bind(minutes_ago)
     .execute(db)
     .await
     .unwrap();
     id
+}
+
+/// Points the channel's preview at `message`, as posting it does: its text,
+/// and `last_message_at` at its `created_at`. Stamping the channel with its
+/// own `now()` would put it a few milliseconds off the message.
+async fn shows(db: &PgPool, channel: &str, message: &str) {
+    sqlx::query(
+        "update chat_channels c \
+         set last_message_preview = m.content, last_message_at = m.created_at \
+         from chat_messages m where c.id = $1 and m.id = $2",
+    )
+    .bind(channel)
+    .bind(message)
+    .execute(db)
+    .await
+    .unwrap();
 }
 
 /// A message by `author`, posted `minutes_ago`.
@@ -219,10 +231,11 @@ async fn edits_and_deletes_keep_the_channel_preview_current() {
 }
 
 async fn scenario(db: &PgPool, app: &Router, user: &str) {
-    let channel = channel(db, "newest", 1).await;
+    let channel = channel(db).await;
     let oldest = message(db, &channel, user, "oldest", 3).await;
     let older = message(db, &channel, user, "older", 2).await;
     let newest = message(db, &channel, user, "newest", 1).await;
+    shows(db, &channel, &newest).await;
 
     // An older message going leaves the preview on the newest.
     let (status, body) = call(app, "DELETE", &format!("/api/chat-messages/{oldest}"), None).await;
@@ -260,9 +273,10 @@ async fn scenario(db: &PgPool, app: &Router, user: &str) {
     assert_eq!(preview(db, &channel, &older).await.0, None);
 
     // A forward without a comment previews as the forward does when posted.
-    let channel = self::channel(db, "after", 1).await;
+    let channel = self::channel(db).await;
     let forward = forwarded(db, &channel, user, "the original", 2).await;
     let after = message(db, &channel, user, "after", 1).await;
+    shows(db, &channel, &after).await;
     let (status, body) = call(app, "DELETE", &format!("/api/chat-messages/{after}"), None).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
     assert_eq!(
