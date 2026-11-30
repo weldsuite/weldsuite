@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createPortal } from 'react-dom';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DropArea, DropAreaOverlay } from './drop-area';
 
@@ -13,6 +14,20 @@ function dataTransfer(files: File[]) {
     files,
     items: files.map((file) => ({ kind: 'file', type: file.type, getAsFile: () => file })),
     types: ['Files'],
+  };
+}
+
+/**
+ * A drag that starts on an element of the page: the same drag data, which page
+ * code may add to while the drag starts, as the browser allows.
+ */
+function inPageDrag(files: File[]) {
+  const drag = dataTransfer(files);
+  return {
+    ...drag,
+    setData: (type: string) => {
+      if (!drag.types.includes(type)) drag.types.push(type);
+    },
   };
 }
 
@@ -63,6 +78,42 @@ describe('DropArea', () => {
     // react-dropzone reads the files asynchronously; give it the chance to call back.
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(onDrop).not.toHaveBeenCalled();
+  });
+
+  it('ignores an image dragged inside the page, such as one shown full screen', async () => {
+    const onDrop = vi.fn();
+    render(
+      <DropArea onDrop={onDrop} data-testid="area">
+        {/* A lightbox: a portal outside the area's element, inside its React tree. */}
+        {createPortal(<img src="photo.png" alt="Mountains at sunrise, full screen" />, document.body)}
+        <DropAreaOverlay title="Upload to #general" />
+      </DropArea>,
+    );
+    const image = screen.getByAltText('Mountains at sunrise, full screen');
+    // The browser drags an image as a file, so it looks like a drag from outside.
+    const drag = inPageDrag([photo]);
+    fireEvent.dragStart(image, { dataTransfer: drag });
+    fireEvent.dragEnter(image, { dataTransfer: drag });
+    fireEvent.dragOver(image, { dataTransfer: drag });
+    fireEvent.drop(image, { dataTransfer: drag });
+    fireEvent.dragEnd(image, { dataTransfer: drag });
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(screen.queryByText('Upload to #general')).toBeNull();
+    expect(screen.getByTestId('area').dataset.dragActive).toBeUndefined();
+  });
+
+  it('still takes files from outside after a drag inside the page', async () => {
+    const { area, onDrop } = renderArea();
+    const drag = inPageDrag([photo]);
+    fireEvent.dragStart(area, { dataTransfer: drag });
+    fireEvent.drop(area, { dataTransfer: drag });
+    fireEvent.dragEnd(area, { dataTransfer: drag });
+
+    fireEvent.drop(area, { dataTransfer: dataTransfer([notes]) });
+    await waitFor(() => expect(onDrop).toHaveBeenCalledWith([notes]));
+    expect(onDrop).toHaveBeenCalledTimes(1);
   });
 
   it('leaves clicks to the content', () => {
