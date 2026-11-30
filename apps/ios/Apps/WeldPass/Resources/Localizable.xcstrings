@@ -1606,6 +1606,23 @@
         }
       }
     },
+    "item.deletePersonalMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This removes the item from your personal vault. This cannot be undone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het item verdwijnt uit je persoonlijke kluis. Dit kan niet ongedaan worden gemaakt."
+          }
+        }
+      }
+    },
     "item.deleteTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -3612,6 +3629,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wat je hier toevoegt, wordt gedeeld met iedereen in de kluis."
+          }
+        }
+      }
+    },
+    "vaults.noItemsPersonalDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items added here are only visible to you."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je hier toevoegt, zie alleen jij."
           }
         }
       }

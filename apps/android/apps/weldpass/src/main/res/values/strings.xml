@@ -97,6 +97,7 @@
     <string name="weldpass_item_copy_username">Copy username</string>
     <string name="weldpass_item_cvc">Security code</string>
     <string name="weldpass_item_delete_message">This removes the item for everyone who can see it in this vault. This cannot be undone.</string>
+    <string name="weldpass_item_delete_personal_message">This removes the item from your personal vault. This cannot be undone.</string>
     <string name="weldpass_item_delete_title">Delete “%1$s”?</string>
     <string name="weldpass_item_deleted">Item deleted</string>
     <string name="weldpass_item_expiry">Expiry</string>
@@ -220,6 +221,7 @@
     </plurals>
     <string name="weldpass_vaults_no_items">This vault is empty</string>
     <string name="weldpass_vaults_no_items_description">Items added here are shared with everyone in the vault.</string>
+    <string name="weldpass_vaults_no_items_personal_description">Items added here are only visible to you.</string>
     <string name="weldpass_vaults_not_member">As a workspace admin you can manage who has access to this vault, but you can’t see the passwords in it. Add yourself as a member to open them.</string>
     <string name="weldpass_vaults_not_member_title">You’re not a member of this vault</string>
     <string name="weldpass_vaults_personal">Personal</string>

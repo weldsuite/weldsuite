@@ -189,6 +189,8 @@ enum PassStrings {
     static var itemCvc: String { tr("item.cvc") }
     /// This removes the item for everyone who can see it in this vault. This cannot be undone.
     static var itemDeleteMessage: String { tr("item.deleteMessage") }
+    /// This removes the item from your personal vault. This cannot be undone.
+    static var itemDeletePersonalMessage: String { tr("item.deletePersonalMessage") }
     /// Delete “{title}”?
     static func itemDeleteTitle(title: String) -> String { tr("item.deleteTitle", title) }
     /// Item deleted
@@ -417,6 +419,8 @@ enum PassStrings {
     static var vaultsNoItems: String { tr("vaults.noItems") }
     /// Items added here are shared with everyone in the vault.
     static var vaultsNoItemsDescription: String { tr("vaults.noItemsDescription") }
+    /// Items added here are only visible to you.
+    static var vaultsNoItemsPersonalDescription: String { tr("vaults.noItemsPersonalDescription") }
     /// As a workspace admin you can manage who has access to this vault, but you can’t see the passwords in it. Add yourself as a member to open them.
     static var vaultsNotMember: String { tr("vaults.notMember") }
     /// You’re not a member of this vault

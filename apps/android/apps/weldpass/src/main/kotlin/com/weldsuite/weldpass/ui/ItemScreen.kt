@@ -71,6 +71,7 @@ import kotlinx.coroutines.launch
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.TotpCode
+import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
 import org.weldsuite.ui.OutlinedButton
@@ -150,7 +151,18 @@ fun ItemScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.weldpass_item_delete_title, item.title)) },
-            text = { Text(stringResource(R.string.weldpass_item_delete_message)) },
+            // A personal vault has no one else to remove it for.
+            text = {
+                Text(
+                    stringResource(
+                        if (vault?.kind == Vault.Kind.PERSONAL) {
+                            R.string.weldpass_item_delete_personal_message
+                        } else {
+                            R.string.weldpass_item_delete_message
+                        },
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {

@@ -64,17 +64,6 @@ struct ItemView: View {
                 }
             }
         }
-        .confirmationDialog(
-            PassStrings.itemDeleteTitle(title: item?.title ?? ""),
-            isPresented: $confirmDelete,
-            titleVisibility: .visible
-        ) {
-            Button(PassStrings.commonDelete, role: .destructive) { delete() }
-                .accessibilityIdentifier("confirm-delete")
-            Button(PassStrings.commonCancel, role: .cancel) {}
-        } message: {
-            Text(PassStrings.itemDeleteMessage)
-        }
         .onChange(of: scenePhase) { _, phase in
             // Back from the background: everything hidden again.
             if phase == .background { revealed = nil }
@@ -116,6 +105,20 @@ struct ItemView: View {
                     .buttonStyle(.borderless)
                     .disabled(deleting)
                     .accessibilityIdentifier("delete-item")
+                    // On the button rather than the screen, so the popover
+                    // iOS shows it in points at Delete.
+                    .confirmationDialog(
+                        PassStrings.itemDeleteTitle(title: item.title),
+                        isPresented: $confirmDelete,
+                        titleVisibility: .visible
+                    ) {
+                        Button(PassStrings.commonDelete, role: .destructive) { delete() }
+                            .accessibilityIdentifier("confirm-delete")
+                        Button(PassStrings.commonCancel, role: .cancel) {}
+                    } message: {
+                        // A personal vault has no one else to remove it for.
+                        Text(vault?.kind == .personal ? PassStrings.itemDeletePersonalMessage : PassStrings.itemDeleteMessage)
+                    }
                 }
             }
             .padding(Tokens.Spacing.l)

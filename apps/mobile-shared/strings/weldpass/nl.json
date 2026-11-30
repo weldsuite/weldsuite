@@ -97,6 +97,7 @@
     },
     "noItems": "Deze kluis is leeg",
     "noItemsDescription": "Wat je hier toevoegt, wordt gedeeld met iedereen in de kluis.",
+    "noItemsPersonalDescription": "Wat je hier toevoegt, zie alleen jij.",
     "readOnly": "Je mag deze kluis bekijken, niet wijzigen.",
     "notMember": "Als werkruimtebeheerder kun je beheren wie toegang heeft tot deze kluis, maar je ziet de wachtwoorden erin niet. Voeg jezelf toe als lid om ze te openen.",
     "notMemberTitle": "Je bent geen lid van deze kluis"
@@ -127,6 +128,7 @@
     "copiedSecret": "{field} gekopieerd. Het wordt na 30 seconden van het klembord gewist.",
     "deleteTitle": "“{title}” verwijderen?",
     "deleteMessage": "Het item verdwijnt voor iedereen die het in deze kluis kan zien. Dit kan niet ongedaan worden gemaakt.",
+    "deletePersonalMessage": "Het item verdwijnt uit je persoonlijke kluis. Dit kan niet ongedaan worden gemaakt.",
     "deleted": "Item verwijderd",
     "notFound": "Dit item bestaat niet meer",
     "totpExpired": "Code verlopen.",
