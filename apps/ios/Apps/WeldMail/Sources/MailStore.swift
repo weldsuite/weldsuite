@@ -585,6 +585,8 @@ final class MailStore {
                 body: content.body,
                 html: content.html
             )
+            // The drawer's Drafts count.
+            if lastDraftID != nil { await loadLabels() }
         }
     }
 
@@ -594,6 +596,8 @@ final class MailStore {
         guard let id = lastDraftID else { return }
         try? await repository.deleteDraft(id)
         lastDraftID = nil
+        // Else the drawer kept counting the discarded draft.
+        await loadLabels()
     }
 
     /// "Undo" on the "Draft discarded" bar.

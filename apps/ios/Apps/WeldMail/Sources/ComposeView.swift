@@ -277,12 +277,20 @@ struct ComposeView: View {
     private let fieldLabelWidth: CGFloat = 72
 
     /// A compose field: its muted label in the label column, then the value.
-    private func fieldRow<Content: View>(_ label: String, invalid: Bool = false, @ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .center, spacing: 0) {
+    /// A label and its field. `alignment` is `.top` for a field that can wrap
+    /// onto more lines, so the label stays beside the first one.
+    private func fieldRow<Content: View>(
+        _ label: String,
+        invalid: Bool = false,
+        alignment: VerticalAlignment = .center,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack(alignment: alignment, spacing: 0) {
             Text(label)
                 .font(.inter(.subheadline))
                 .foregroundStyle(invalid ? Tokens.Status.danger : Tokens.Palette.mutedForeground)
                 .frame(width: fieldLabelWidth, alignment: .leading)
+                .frame(minHeight: Self.fieldLineHeight)
             content()
         }
         .frame(minHeight: 40)
@@ -356,7 +364,9 @@ struct ComposeView: View {
         invalid: Bool,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        fieldRow(label, invalid: invalid) {
+        // Top: the typing field wraps under the chips, and a centred label
+        // (and Cc / Bcc) then sat between the two lines.
+        fieldRow(label, invalid: invalid, alignment: .top) {
             FlowLayout(spacing: Tokens.Spacing.xs) {
                 ForEach(Array(chips.wrappedValue.enumerated()), id: \.offset) { index, email in
                     recipientToken(email) {
@@ -383,9 +393,12 @@ struct ComposeView: View {
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
-            trailing()
+            trailing().frame(minHeight: Self.fieldLineHeight)
         }
     }
+
+    /// One line of a field row: a 28pt chip or field with 6pt above and below.
+    private static let fieldLineHeight: CGFloat = 40
 
     private func fieldName(_ field: Field) -> String {
         switch field {
