@@ -1,6 +1,6 @@
 /**
  * Support video: "How to create a project" (WeldFlow).
- * Embedded in src/app/weldflow/create-project/page.md.
+ * Embedded in src/content/weldflow/create-project.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

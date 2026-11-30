@@ -16,7 +16,7 @@ Guide images must be **real screenshots** of production components, not SVG mock
 
 | Layer | Path |
 | --- | --- |
-| Markdoc guides | `apps/web/docs/src/app/**/*.md` |
+| Markdoc guides | `apps/web/docs/src/content/**/*.md` (`weldhost/index.md` is `/weldhost`, `weldhost/register-domain.md` is `/weldhost/register-domain`) |
 | Screenshot manifest | `apps/web/docs/scripts/screenshots.config.mjs` |
 | Capture scripts | `apps/web/docs/scripts/capture-screenshots*.mjs` |
 | PNG output | `apps/web/docs/public/images/help/*.png` |
@@ -43,14 +43,14 @@ After **any** change that affects what help docs show, you must update docs **an
 
 **Docs triggers**:
 
-- `apps/web/docs/src/app/**` (copy, steps, new guides)
+- `apps/web/docs/src/content/**` (copy, steps, new guides)
 - `apps/web/docs/scripts/screenshots.config.mjs` (new image / scene)
 
 ## Workflow
 
 ### 1. Update copy (if needed)
 
-Edit Markdoc under `apps/web/docs/src/app/`. Reference PNGs only:
+Edit Markdoc under `apps/web/docs/src/content/`. Reference PNGs only:
 
 ```markdown
 {% figure src="/images/help/dns-add-record.png" alt="..." caption="..." /%}
@@ -162,4 +162,4 @@ Help URLs must match app catalog links (`help.weldsuite.org/weldhost`, etc.):
 - `/weldhost` — overview
 - `/weldhost/manage-dns-records` — DNS guide
 
-Navigation sidebar: `apps/web/docs/src/lib/navigation.ts`
+Navigation sidebar: `apps/web/docs/src/lib/navigation.ts`. A new guide needs a link there: `pnpm --filter docs test` fails on a guide missing from the navigation, a link to a guide that does not exist, or a weldsuite.org host in a guide.

@@ -1,6 +1,6 @@
 /**
  * Support video: "How to handle a support conversation" (WeldDesk).
- * Embedded in src/app/welddesk/handle-tickets/page.md.
+ * Embedded in src/content/welddesk/handle-tickets.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

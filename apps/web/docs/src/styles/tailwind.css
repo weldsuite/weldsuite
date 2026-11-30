@@ -1,9 +1,25 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
 @import './prism.css';
+
+/* Tailwind finds class names by scanning the app, minus what .gitignore lists.
+   The image build (rust/Dockerfile) has no .gitignore, so the server build
+   would also scan the client build in dist/ and link a stylesheet the client
+   never wrote. */
+@source not '../../dist';
 
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Lexend, the headings' face (OFL, src/fonts/lexend.txt). */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/lexend.woff2') format('woff2');
+}
 
 @theme {
   --text-*: initial;
@@ -34,8 +50,8 @@
   --text-9xl: 8rem;
   --text-9xl--line-height: 1;
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-lexend);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --font-display--font-feature-settings: 'ss01';
 
   --container-8xl: 88rem;

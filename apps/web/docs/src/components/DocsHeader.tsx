@@ -1,12 +1,9 @@
-'use client'
-
-import { usePathname } from 'next/navigation'
-
 import { navigation } from '@/lib/navigation'
+import { usePathname } from '@/lib/use-pathname'
 
 export function DocsHeader({ title }: Readonly<{ title?: string }>) {
-  let pathname = usePathname()
-  let section = navigation.find((section) =>
+  const pathname = usePathname()
+  const section = navigation.find((section) =>
     section.links.find((link) => link.href === pathname),
   )
 

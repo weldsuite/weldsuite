@@ -118,8 +118,10 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   host through the Rust server's storefront edge) and `pay-portal` (3033,
   WeldBooks' public page for invoices and quotes at `pay.<domain>`: a
   customer views, downloads, pays (Mollie) and accepts, by the token in the
-  link from the e-mail; ADR BOOKS-014).
-- Next.js: `api-docs` (3009), `docs` (3010, help.weldsuite.org),
+  link from the e-mail; ADR BOOKS-014) and `docs` (3010, the help site at
+  `help.<domain>` and help.weldsuite.org: Markdoc guides under
+  `src/content`, compiled at build time).
+- Next.js: `api-docs` (3009),
   `commerce-starter` (3030, the MIT-licensed WeldCommerce starter shop on
   `@weldsuite/commerce-sdk`: a template to fork, never deployed, no internal
   imports; its static Vite variant with a publishable key, for

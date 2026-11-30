@@ -1,6 +1,6 @@
 /**
  * Support video: "How to send an email" (WeldMail).
- * Embedded in src/app/weldmail/send-email/page.md.
+ * Embedded in src/content/weldmail/send-email.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

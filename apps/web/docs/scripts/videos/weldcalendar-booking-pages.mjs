@@ -1,6 +1,6 @@
 /**
  * Support video: "How to create a booking page" (WeldCalendar).
- * Embedded in src/app/weldcalendar/booking-pages/page.md.
+ * Embedded in src/content/weldcalendar/booking-pages.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

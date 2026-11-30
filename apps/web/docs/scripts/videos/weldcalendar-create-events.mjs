@@ -1,6 +1,6 @@
 /**
  * Support video: "How to create an event" (WeldCalendar).
- * Embedded in src/app/weldcalendar/create-events/page.md.
+ * Embedded in src/content/weldcalendar/create-events.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

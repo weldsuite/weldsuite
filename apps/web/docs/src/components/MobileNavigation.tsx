@@ -1,8 +1,5 @@
-'use client'
-
-import { Suspense, useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation } from '@tanstack/react-router'
 import { Dialog, DialogPanel } from '@headlessui/react'
 
 import { Logomark } from '@/components/Logo'
@@ -39,22 +36,21 @@ function CloseIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
 }
 
 function CloseOnNavigation({ close }: { close: () => void }) {
-  let pathname = usePathname()
-  let searchParams = useSearchParams()
+  const href = useLocation({ select: (location) => location.pathname + location.searchStr })
 
   useEffect(() => {
     close()
-  }, [pathname, searchParams, close])
+  }, [href, close])
 
   return null
 }
 
 export function MobileNavigation() {
-  let [isOpen, setIsOpen] = useState(false)
-  let close = useCallback(() => setIsOpen(false), [setIsOpen])
+  const [isOpen, setIsOpen] = useState(false)
+  const close = useCallback(() => setIsOpen(false), [setIsOpen])
 
   function onLinkClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    let link = event.currentTarget
+    const link = event.currentTarget
     if (
       link.pathname + link.search + link.hash ===
       window.location.pathname + window.location.search + window.location.hash
@@ -73,9 +69,7 @@ export function MobileNavigation() {
       >
         <MenuIcon className="h-6 w-6 stroke-slate-500" />
       </button>
-      <Suspense fallback={null}>
-        <CloseOnNavigation close={close} />
-      </Suspense>
+      <CloseOnNavigation close={close} />
       <Dialog
         open={isOpen}
         onClose={() => close()}
@@ -91,7 +85,7 @@ export function MobileNavigation() {
             >
               <CloseIcon className="h-6 w-6 stroke-slate-500" />
             </button>
-            <Link href="/" className="ml-6" aria-label="Home page">
+            <Link to="/" className="ml-6" aria-label="Home page">
               <Logomark className="h-9 w-9" />
             </Link>
           </div>
