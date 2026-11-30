@@ -130,7 +130,7 @@ export function BreadcrumbHeader({
   const { t } = useI18n();
   // Browser tab title from the trail (a page that sets its own title wins).
   usePageTitle(segments.map((segment) => segment.label));
-  const lastLabel = segments.length > 0 ? segments[segments.length - 1].label : '';
+  const lastLabel = segments.at(-1)?.label ?? '';
   const pageHasOwnH1 = useContentHasH1(lastLabel);
   // Edition flags (4.F3): the agent button needs its module.
   const agentOffered = isModuleOffered('agent');

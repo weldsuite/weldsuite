@@ -7,7 +7,7 @@ export function buildPageTitle(labels: readonly string[]): string {
   const parts: string[] = [];
   for (const label of [...labels].reverse()) {
     const text = label.trim();
-    if (!text || text === BASE_TITLE || parts[parts.length - 1] === text) continue;
+    if (!text || text === BASE_TITLE || parts.at(-1) === text) continue;
     parts.push(text);
   }
   return [...parts, BASE_TITLE].join(' · ');
