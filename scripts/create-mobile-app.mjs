@@ -262,7 +262,7 @@ async function main() {
   console.log(`\x1b[32m✔ Done.\x1b[0m`);
   console.log('');
   console.log('Next steps:');
-  console.log(`  1. Fill in apps/mobile/${slug}/.env (Clerk publishable key).`);
+  console.log(`  1. Check the EU server address in apps/mobile/${slug}/.env (EXPO_PUBLIC_EU_SERVER_URL).`);
   if (!easLinked) {
     console.log(`  2. Run \`eas init\` inside the app folder (or re-run this script with --eas-init).`);
     console.log(`     Paste the resulting id into app.json (expo.extra.eas.projectId + expo.updates.url)`);

@@ -5,7 +5,7 @@ import { setAppApiTokenGetter } from './app-api-browser-client';
 import { setProjectsApiTokenProvider } from '@/app/weldflow/lib/api-client';
 
 /**
- * Wires the module-level API client singletons to Clerk's `getToken`.
+ * Wires the module-level API client singletons to the auth facade's `getToken`.
  *
  * The platform is a Vite SPA with no server context, so each singleton needs the
  * token pushed in from React instead. This component supplies no context of its
@@ -17,10 +17,9 @@ import { setProjectsApiTokenProvider } from '@/app/weldflow/lib/api-client';
 export function ApiClientProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const { getToken } = useAuth();
 
-  // Without the `appApi` line every domain client falls back to polling
-  // `window.Clerk`. That fallback is correct for route loaders that fire before
-  // this provider mounts, but it should not be the steady-state path once
-  // Clerk's own cached `getToken` is available here.
+  // Route loaders that fire before this provider mounts use `getAuthToken()`
+  // (`@/lib/auth`, waiting for the session to load); once it mounts, the
+  // singletons use the session's own `getToken` instead.
   useEffect(() => {
     setWeldbooksTokenGetter(() => getToken());
     setAppApiTokenGetter(() => getToken());
@@ -30,9 +29,9 @@ export function ApiClientProvider({ children }: Readonly<{ children: React.React
     };
   }, [getToken]);
 
-  // The WeldFlow api-client otherwise reads `window.Clerk.session.getToken()`,
-  // which races the Clerk bootstrap and can briefly return null on first paint,
-  // blanking the project sidebar and project-name header on a fresh load.
+  // The WeldFlow api-client otherwise reads the token before the session has
+  // loaded, which can briefly return null on first paint, blanking the project
+  // sidebar and project-name header on a fresh load.
   useEffect(() => {
     setProjectsApiTokenProvider(() => getToken());
   }, [getToken]);

@@ -98,7 +98,6 @@ pub(crate) struct ServePorts {
 /// is empty and the collector has no project state (the live view,
 /// identities, people and groups are off, as panel-ingest without
 /// `PANEL_PROJECT`); without NATS the rows are not written.
-#[cfg_attr(feature = "conformance", allow(dead_code))]
 pub(crate) async fn serve_ports(
     config: &crate::config::InfraConfig,
     workspaces: &Arc<Workspaces>,

@@ -1,18 +1,16 @@
 /**
  * Pressure test for the public API, authenticated with a workspace API key
- * (`wsk_…`): external-api on Global (api-test.weldsuite.org), `/v1` on the
- * Rust server's own host on EU (api.test.weldsuite.eu/v1,
+ * (`wsk_…`): `/v1` on the Rust server's own host (api.test.weldsuite.eu/v1,
  * rust/modules/external-api).
  *
  * The public API is rate-limited per workspace by plan tier (60 / 300 / 1000
- * / 5000 requests per minute; apps/workers/external-api/src/middleware/
- * rate-limit.ts, and the same tiers in rust/modules/external-api/src/gates.rs).
+ * / 5000 requests per minute; rust/modules/external-api/src/gates.rs).
  * A 429 is therefore counted separately and not as a failure: past the limit,
  * this test checks that the limiter holds and the API stays healthy behind
  * it. Use a workspace on the enterprise tier to push the server itself.
  *
  * Key needs scopes people:*, companies:*, tasks:*, tickets:read.
- * (`/v1/products` left with WeldCommerce: neither backend serves it now.)
+ * (`/v1/products` left with WeldCommerce: the server doesn't serve it now.)
  */
 
 import http from 'k6/http';

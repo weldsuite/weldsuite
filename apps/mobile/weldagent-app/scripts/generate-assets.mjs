@@ -3,7 +3,8 @@
  *
  * Source of truth is the platform SVG
  * (apps/web/platform/public/assets/images/weldagent/icon.svg) so the mobile
- * icon stays in lockstep with the sidebar / app-store mark.
+ * icon stays in lockstep with the sidebar / app-store mark: a violet squircle
+ * with a face (two eyes and a smile) cut out of it.
  */
 import sharp from 'sharp';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -25,30 +26,53 @@ if (outRelative.startsWith('..') || path.isAbsolute(outRelative)) {
 }
 
 const PURPLE = '#8d65ef';
-const VB_W = 889.29;
-const VB_H = 618.69;
 
 const SRC = path.resolve(
   here,
   '../../../../apps/web/platform/public/assets/images/weldagent/icon.svg',
 );
 
-function extractPaths(svg) {
-  return [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]);
+function stripXmlDeclAndComments(input) {
+  let current = input;
+  let previous;
+  do {
+    previous = current;
+    current = current
+      .replace(/<\?xml[^>]*>/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+  } while (current !== previous);
+  return current.trim();
 }
 
-function markSvg(size, fill, markRatio, paths) {
-  const h = size * markRatio;
-  const w = h * (VB_W / VB_H);
-  const x = (size - w) / 2;
-  const y = (size - h) / 2;
-  const inner = paths.map((d) => `<path fill="${fill}" fill-rule="evenodd" d="${d}"/>`).join('');
+const source = await readFile(SRC, 'utf8');
+const mark = stripXmlDeclAndComments(source);
+const viewBox = /viewBox="([^"]+)"/.exec(mark)?.[1];
+if (!viewBox || !mark.includes(`fill="${PURPLE}"`)) {
+  throw new Error(`${SRC} is not the violet WeldAgent mark this script expects`);
+}
+
+/**
+ * The mark centred on a square canvas, `ratio` of its width.
+ *
+ * - `fill` recolours the tile (white for the monochrome notification icon).
+ * - `background` paints the whole canvas first (opaque store icons).
+ * - `faceColor` fills the cut-out face. On its own the face is a hole that shows
+ *   whatever is behind the tile; over a violet background it would vanish, so
+ *   a card in this colour sits behind the face and the tile covers the rest.
+ */
+function markSvg(size, ratio, { fill = PURPLE, background = null, faceColor = null } = {}) {
+  const m = size * ratio;
+  const o = (size - m) / 2;
+  const place = `x="${o}" y="${o}" width="${m}" height="${m}"`;
+  const tile = mark
+    .replaceAll(`fill="${PURPLE}"`, `fill="${fill}"`)
+    .replace('<svg ', `<svg ${place} `);
+  const bg = background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : '';
+  const face = faceColor
+    ? `<svg ${place} viewBox="${viewBox}"><rect x="6" y="6" width="12" height="12" fill="${faceColor}"/></svg>`
+    : '';
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${VB_W} ${VB_H}">
-    ${inner}
-  </svg>
-</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${bg}${face}${tile}</svg>`,
   );
 }
 
@@ -59,18 +83,18 @@ async function render(svg, size, file, background) {
   console.log(`  ${file}  ${size}x${size}${background ? ' opaque' : ' alpha'}`);
 }
 
-const source = await readFile(SRC, 'utf8');
-const paths = extractPaths(source);
-if (paths.length === 0) throw new Error(`No paths found in ${SRC}`);
-
 await mkdir(OUT, { recursive: true });
 
-await render(markSvg(1024, PURPLE, 0.62, paths), 1024, 'icon.png', '#FFFFFF');
-await render(markSvg(512, PURPLE, 0.62, paths), 512, 'icon-512.png', '#FFFFFF');
-await render(markSvg(1024, PURPLE, 0.44, paths), 1024, 'adaptive-icon.png', null);
-await render(markSvg(1024, PURPLE, 0.68, paths), 1024, 'splash-icon.png', null);
-await render(markSvg(96, '#FFFFFF', 0.78, paths), 96, 'notification-icon.png', null);
-await render(markSvg(512, PURPLE, 0.82, paths), 512, 'logo.png', null);
+// Store icons are full-bleed violet with a white face; the stores mask the
+// corners, so the tile edge disappears into the background.
+const storeIcon = { background: PURPLE, faceColor: '#FFFFFF' };
+await render(markSvg(1024, 1, storeIcon), 1024, 'icon.png', PURPLE);
+await render(markSvg(512, 1, storeIcon), 512, 'icon-512.png', PURPLE);
+// The adaptive background is the same violet, so only the white face shows.
+await render(markSvg(1024, 0.6, { faceColor: '#FFFFFF' }), 1024, 'adaptive-icon.png', null);
+await render(markSvg(1024, 0.68), 1024, 'splash-icon.png', null);
+await render(markSvg(96, 0.86, { fill: '#FFFFFF' }), 96, 'notification-icon.png', null);
+await render(markSvg(512, 0.86), 512, 'logo.png', null);
 
 await writeFile(
   path.join(OUT, 'README.md'),
@@ -83,9 +107,9 @@ stays in lockstep with the sidebar and app-store mark. Regenerate with
 
 | File | Spec | Purpose |
 |---|---|---|
-| \`icon.png\` | 1024x1024, opaque, no alpha, no rounded corners | iOS/Android app icon (stores mask it) |
-| \`icon-512.png\` | 512x512, opaque, no alpha | Play Console high-res icon |
-| \`adaptive-icon.png\` | 1024x1024 foreground on transparent, mark within the 66% safe zone | Android adaptive icon foreground |
+| \`icon.png\` | 1024x1024, opaque violet, white face, no rounded corners | iOS/Android app icon (stores mask it) |
+| \`icon-512.png\` | 512x512, opaque violet, white face | Play Console high-res icon |
+| \`adaptive-icon.png\` | 1024x1024 foreground on transparent, face within the 66% safe zone | Android adaptive icon foreground |
 | \`splash-icon.png\` | 1024x1024 transparent, rendered at \`imageWidth: 200\` | Splash screen |
 | \`notification-icon.png\` | 96x96 monochrome white on transparent | Android notification tray icon |
 | \`logo.png\` | 512x512 transparent | Login screen logo |

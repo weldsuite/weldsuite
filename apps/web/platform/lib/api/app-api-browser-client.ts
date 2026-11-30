@@ -23,7 +23,7 @@ import { getAuthToken } from '@/lib/auth';
 
 let browserTokenGetter: (() => Promise<string | null>) | null = null;
 
-/** Injected by `ApiClientProvider` so calls reuse Clerk's cached session token. */
+/** Injected by `ApiClientProvider` so calls reuse the session's cached token. */
 export function setAppApiTokenGetter(getter: (() => Promise<string | null>) | null) {
   browserTokenGetter = getter;
 }

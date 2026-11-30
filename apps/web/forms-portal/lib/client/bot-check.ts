@@ -4,9 +4,9 @@
  * after a token is taken the next one is prepared for the next request.
  *
  * - `none`: no token.
- * - Turnstile (Global): Cloudflare's script and widget, `interaction-only` so
- *   most visitors never see anything.
- * - ALTCHA (Kubernetes): proof of work solved here, no third party. The
+ * - Turnstile, where an install configures it: Cloudflare's script and widget,
+ *   `interaction-only` so most visitors never see anything.
+ * - ALTCHA: proof of work solved here, no third party. The
  *   challenge comes from forms-api (`GET /public/forms/altcha/challenge`, via
  *   the portal's /api/altcha/challenge). The widget is this adapter; there is
  *   no UI, the work runs in the background after the page loads.

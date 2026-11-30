@@ -41,10 +41,6 @@ app.kubernetes.io/component: api
 {{- default (include "weldsuite.fullname" .) .Values.secret.existingSecret }}
 {{- end }}
 
-{{- define "weldsuite.jwksConfigMap" -}}
-{{- default (printf "%s-clerk-jwks" (include "weldsuite.fullname" .)) .Values.clerkJwks.existingConfigMap }}
-{{- end }}
-
 {{/*
 The environment of every container that runs the binary: the server, the
 cron jobs and the migration Job read the same settings
@@ -115,13 +111,13 @@ settings, which weldsuite.env adds.
 {{- end }}
 {{- end }}
 {{- with .Values.config.auth }}
-- name: AUTH_PROVIDER
-  value: {{ .provider | quote }}
-{{- if eq .provider "oidc" }}
+{{- if and .provider (ne .provider "oidc") }}
+{{- fail "config.auth.provider: sign-in is OIDC only (Clerk sign-in was removed with the Global edition); drop the key" }}
+{{- end }}
 - name: OIDC_ISSUER
-  value: {{ required "config.auth.oidc.issuer is required with config.auth.provider oidc" .oidc.issuer | quote }}
+  value: {{ required "config.auth.oidc.issuer is required: sign-in is OIDC only" .oidc.issuer | quote }}
 - name: OIDC_AUDIENCE
-  value: {{ required "config.auth.oidc.audience is required with config.auth.provider oidc" .oidc.audience | toString | quote }}
+  value: {{ required "config.auth.oidc.audience is required: sign-in is OIDC only" .oidc.audience | toString | quote }}
 - name: OIDC_ORG_CLAIM
   value: {{ .oidc.orgClaim | quote }}
 {{- with .oidc.jwksUrl }}
@@ -166,13 +162,6 @@ settings, which weldsuite.env adds.
 - name: OIDC_WORKSPACE_SOURCE
   value: {{ $source | quote }}
 {{- end }}
-{{- else if ne .provider "clerk" }}
-{{- fail "config.auth.provider must be clerk or oidc" }}
-{{- end }}
-{{- end }}
-{{- with .Values.config.clerkAuthorizedParties }}
-- name: CLERK_AUTHORIZED_PARTIES
-  value: {{ . | quote }}
 {{- end }}
 - name: DATABASE_MASTER_MAX_CONNECTIONS
   value: {{ .Values.config.masterMaxConnections | quote }}
@@ -274,10 +263,6 @@ settings, which weldsuite.env adds.
 - name: MAIL_DMARC_OPERATOR_DOMAINS
   value: {{ . | quote }}
 {{- end }}
-{{- if .Values.clerkJwks.enabled }}
-- name: CLERK_JWKS_FILE
-  value: /etc/weldsuite/clerk/jwks.json
-{{- end }}
 {{- with .Values.config.flow.projectPortalUrl }}
 - name: PROJECT_PORTAL_URL
   value: {{ . | quote }}
@@ -354,9 +339,6 @@ settings, which weldsuite.env adds.
 {{- with .Values.config.identity }}
 {{- $provider := .provider | default "" }}
 {{- if eq $provider "weldid" }}
-{{- if ne $.Values.config.auth.provider "oidc" }}
-{{- fail "config.identity.provider weldid needs config.auth.provider oidc, with WeldID's issuer" }}
-{{- end }}
 - name: IDENTITY_PROVIDER
   value: "weldid"
 - name: WELDID_ADMIN_URL

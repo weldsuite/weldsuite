@@ -146,8 +146,8 @@ export const nl: Translations = {
   noWorkspace: {
     title: 'Maak je werkruimte aan',
     description:
-      'Om met WeldStash te beginnen maak je op onze website je werkruimte aan. Zodra die klaar is, kom je hier terug om in te loggen.',
-    goToWebsite: 'Ga naar weldsuite.com',
+      'Om met WeldStash te beginnen maak je in de WeldSuite-webapp je werkruimte aan. Zodra die klaar is, kom je hier terug om in te loggen.',
+    goToWebsite: 'Open WeldSuite op het web',
     checking: 'Controleren...',
     created: 'Ik heb mijn werkruimte aangemaakt',
     signOut: 'Uitloggen',

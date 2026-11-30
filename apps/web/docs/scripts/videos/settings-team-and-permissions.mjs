@@ -51,7 +51,6 @@ function mockRoutes(page, env) {
       'GET /api/team-members',
       ({ url }) => (url.searchParams.get('status') === 'PENDING' ? list(pending) : list(active)),
     ],
-    ['POST /api/team-members/sync', () => ({ data: { synced: true } })],
     ['GET /api/roles', () => ({ data: roles })],
     ['GET /api/member-limits', () => ({ data: { limit: null, current: active.length, atLimit: false, planName: 'Business' } })],
     ['GET /api/prepaid-seats', () => ({ data: { prepaidSeats: 10, usedSeats: active.length, availableSeats: 10 - active.length, canAddMore: true } })],

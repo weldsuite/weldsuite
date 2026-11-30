@@ -1,5 +1,5 @@
 //! The request bodies, as `@weldsuite/app-api-client/schemas/user-apps`
-//! (and the cli-auth / auth-desktop inputs) validate them: fields in the
+//! (and the cli-auth inputs) validate them: fields in the
 //! schemas' order, refinements after every other check (`zValidator` parses
 //! asynchronously), and the manifest of an upload with `safeParse` (inline
 //! refinements, issues flattened).
@@ -277,21 +277,6 @@ pub fn cli_approve(issues: &mut Issues, body: &Map<String, Value>) -> String {
         .text(body, "userCode", Presence::Required, Some(4), Some(32))
         .into_option()
         .unwrap_or_default()
-}
-
-/// `createDesktopTicketInput`: `returnTo`.
-pub fn desktop_ticket(issues: &mut Issues, body: &Map<String, Value>) -> Option<String> {
-    issues
-        .text_with(
-            body,
-            "returnTo",
-            Presence::Optional,
-            Text {
-                format: Some(Format::Url),
-                ..Text::default()
-            },
-        )
-        .into_option()
 }
 
 // ── the manifest (`weldapp.json`) ────────────────────────────────────────────

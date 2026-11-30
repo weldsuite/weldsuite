@@ -88,7 +88,8 @@ vi.mock('@/lib/api/public-env', () => ({
   apiUrl: (path: string) => `https://api.test${path}`,
 }));
 vi.mock('@/lib/router', () => ({ usePathname: () => '/weldmeet/mtg_1/room' }));
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ getToken: async () => 'jwt_test', userId: 'user_me' }),
 }));
 vi.mock('sonner', () => ({ toast }));

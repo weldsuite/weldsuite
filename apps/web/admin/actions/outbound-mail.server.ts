@@ -9,7 +9,7 @@ import { guardWrite } from '@/lib/auth';
 import { recordConsoleAudit, recordConsoleAuditOrRefuse } from '@/lib/audit';
 import { getMasterDb, masterSchema } from '@/lib/db';
 import { generateId } from '@/lib/id';
-import { queueOutboundReview, refreshOutboundLedger } from '@/lib/mail-api';
+import { queueOutboundReview, refreshOutboundLedger } from '@/lib/outbound-api';
 import {
   CASE_STATUS_LABELS,
   DEFAULT_POLICY,
@@ -34,12 +34,12 @@ const { outboundMailPolicies: policies, outboundMailCases: cases, outboundMailEv
  * guarded master-DB write, a row in `outbound_mail_events` where the guard's
  * trail has a kind for it, and an admin audit row.
  *
- * The mail-api ledger reloads a workspace's policy within a minute on its own;
+ * The server's ledger reloads a workspace's policy within a minute on its own;
  * a policy change also asks it to reload at once (best effort).
  */
 
 const CONFLICT = 'Someone else (or the guard itself) just changed this. Reload the page and try again.';
-const NOT_CONFIGURED = 'mail-api is not configured for this console (MAIL_API_URL, OUTBOUND_ADMIN_SECRET).';
+const NOT_CONFIGURED = "The server's outbound API is not configured for this console (MAIL_API_URL, OUTBOUND_ADMIN_SECRET).";
 
 function isId(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= max;
@@ -176,7 +176,7 @@ function reloadWarning(result: { code: string; error: string }): string {
   if (result.code === 'NOT_CONFIGURED') {
     return 'Saved. Live refresh is not configured here, so sending picks up the change within a minute.';
   }
-  return `Saved, but mail-api did not reload the policy (${result.error}). Sending picks it up within a minute.`;
+  return `Saved, but the server did not reload the policy (${result.error}). Sending picks it up within a minute.`;
 }
 
 /**
@@ -353,7 +353,7 @@ export async function revealOutboundSnippet(caseId: string): Promise<ActionResul
 // AI review
 // ---------------------------------------------------------------------------
 
-/** Ask mail-api to run the AI review on the workspace's biggest template today. */
+/** Ask the server to run the AI review on the workspace's biggest template today. */
 export async function requestOutboundReview(workspaceId: string): Promise<ActionResult<{ queued: boolean }>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };

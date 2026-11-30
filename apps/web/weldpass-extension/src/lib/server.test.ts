@@ -59,7 +59,7 @@ describe('profileFromConfig', () => {
       ok: false,
       problem: 'no-extension-sign-in',
     });
-    expect(profileFromConfig('https://x', { ...config, auth: { provider: 'clerk', publishableKey: 'pk' } })).toEqual({
+    expect(profileFromConfig('https://x', { ...config, auth: undefined })).toEqual({
       ok: false,
       problem: 'no-extension-sign-in',
     });

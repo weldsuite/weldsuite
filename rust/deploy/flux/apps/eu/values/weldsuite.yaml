@@ -20,7 +20,6 @@ config:
   # platform's application are made once in Zitadel's console (Hetzner
   # runbook, step 7); their ids go in the cluster settings.
   auth:
-    provider: oidc
     oidc:
       issuer: https://auth.${DOMAIN}
       audience: "${ZITADEL_PROJECT_ID}"
@@ -226,7 +225,7 @@ migrations:
   concurrency: 4
   activeDeadlineSeconds: 1500
 
-# The identity sync every minute (what Clerk's webhooks do on Global), the
+# The identity sync every minute, the
 # scheduled workspace deletions daily, unfinished teardowns hourly.
 cron:
   jobs:

@@ -4,15 +4,13 @@
  * `loadtest` marker: people named `loadtest …` / emailed `loadtest+…`, and
  * companies, tickets and tasks whose name/subject/title starts with `loadtest `.
  *
- * Uses the first-party API when there is a member session (Clerk on Global,
- * WeldID on EU), otherwise the public API key. `pnpm load-test cleanup`
- * (add `--target eu` for the EU install).
+ * Uses the first-party API when there is a member session (WeldID),
+ * otherwise the public API key. `pnpm load-test cleanup`.
  */
 
 import http from 'k6/http';
 import {
   assertSafeTarget,
-  IS_EU,
   listOf,
   MARKER,
   platformHost,
@@ -45,15 +43,14 @@ export function setup() {
   assertSafeTarget();
   console.log(`Cleanup on ${TARGET_LABEL} through the ${usePlatform ? 'first-party' : 'public'} API`);
   if (usePlatform) return { platform: true, token: initialToken() };
-  if (!__ENV.WELD_API_KEY) throw new Error('Set a member session (Clerk, or WeldID with --target eu) or WELD_API_KEY in scripts/load-test/.env');
+  if (!__ENV.WELD_API_KEY) throw new Error('Set a member session (`pnpm load-test login`) or WELD_API_KEY in scripts/load-test/.env');
   return { platform: false };
 }
 
-/** A member session's passes: each of WELD_WORKSPACE on EU, the Clerk session's one workspace on Global. */
+/** A member session's passes: one per workspace of WELD_WORKSPACE. */
 function platformPasses(token) {
-  const workspaces = IS_EU ? WORKSPACES : [undefined];
-  return workspaces.map((workspace) => ({
-    label: workspace ? ` (${workspace})` : '',
+  return WORKSPACES.map((workspace) => ({
+    label: ` (${workspace})`,
     headers: () => ({ Authorization: `Bearer ${bearerToken(token)}`, Accept: 'application/json', ...workspaceHeaders(workspace) }),
   }));
 }
@@ -69,7 +66,7 @@ function publicPasses() {
 export default function (shared) {
   // One pass per test workspace.
   const passes = shared.platform ? platformPasses(shared.token) : publicPasses();
-  const base = (target) => (shared.platform ? `${platformHost(target.module)}${target.platformPath}` : `${publicApiHost()}${target.publicPath}`);
+  const base = (target) => (shared.platform ? `${platformHost()}${target.platformPath}` : `${publicApiHost()}${target.publicPath}`);
 
   for (const pass of passes) {
     for (const target of TARGETS) {

@@ -225,14 +225,11 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=rust-sandbox
           cache-to: type=gha,mode=max,scope=rust-sandbox
-      - name: The image runs, without the conformance feature
+      - name: The image runs
         run: |
           set -euo pipefail
           version="$(docker run --rm "ghcr.io/weldsuite/weldsuite:${{ steps.tag.outputs.tag }}" version)"
           echo "$version"
-          case "$version" in
-            *conformance*) echo "the image was built with the test-only conformance feature" >&2; exit 1 ;;
-          esac
       - name: Push
         env:
           TAG: ${{ steps.tag.outputs.tag }}

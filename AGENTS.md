@@ -7,7 +7,7 @@ read it before changing code there:
 | Folder | Covers |
 |---|---|
 | [`apps/web/platform/AGENTS.md`](apps/web/platform/AGENTS.md) | The platform SPA: routing, auth facade, API client, UI library, E2E |
-| [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md) | The Expo apps and the Global/EU/self-hosted server choice |
+| [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md) | The Expo apps and the EU/self-hosted server choice |
 | [`apps/ios/AGENTS.md`](apps/ios/AGENTS.md) | The native iOS apps (Swift, SwiftUI) replacing the Expo apps |
 | [`apps/android/AGENTS.md`](apps/android/AGENTS.md) | The native Android apps (Kotlin, Compose) replacing the Expo apps |
 | [`packages/sdk/AGENTS.md`](packages/sdk/AGENTS.md) | WeldApps and the published SDKs, whose protocols change in lockstep |
@@ -112,8 +112,8 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
 - `platform` (3000): the main SPA. Every module's UI lives here.
 - TanStack Start on Node, run by the Helm chart: `admin` (3001, staff
   console), `sign-portal` (3023, the WeldSign signer portal, a thin client of
-  the backend), `forms-portal` (3025; it still has a Cloudflare Worker build
-  next to `build:node`), `storefront` (3031, WeldCommerce's online store
+  the backend), `forms-portal` (3025, the WeldForms
+  respondent page), `storefront` (3031, WeldCommerce's online store
   renderer: shops built in the platform's editor, served on the shop's own
   host through the Rust server's storefront edge) and `pay-portal` (3033,
   WeldBooks' public page for invoices and quotes at `pay.<domain>`: a
@@ -131,8 +131,9 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   partner and developer APIs (phase 9 of the Global retirement plan).
 - `weldpass-extension`: WeldPass browser extension, built and loaded by hand.
 
-**`apps/mobile/`**: one Expo app per module, plus `_template` and `_shared`.
-They are being replaced by native apps, one at a time, WeldPass first
+**`apps/mobile/`**: the Expo apps not yet replaced (WeldAgent, WeldChat, WeldCRM,
+WeldDesk, WeldFlow, WeldPass, WeldSocial, WeldStash), plus `_template` and
+`_shared`. They are being replaced by native apps, one at a time, WeldPass first
 (plan `weldsuite-documentation/plans/native-mobile-apps.md`): **`apps/ios/`**
 (Swift, SwiftUI, Tuist) and **`apps/android/`** (Kotlin, Compose, Gradle),
 both built from **`apps/mobile-shared/`** (the OpenAPI contract, strings and

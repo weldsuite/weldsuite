@@ -21,9 +21,9 @@ data is fetched in the browser.
 - **`src/routeTree.gen.ts` is generated. Never edit it.**
 - `@` is the platform root (`@/app/…`, `@/hooks/…`, `@/lib/…`). Env vars are
   `VITE_*`.
-- **Boot** (`src/main.tsx` → `@boot`): `VITE_RUNTIME_CONFIG` picks
-  `src/boot/global.tsx` (Global, renders straight away) or
-  `src/boot/runtime.tsx` (Kubernetes editions, reads `/config.json` first).
+- **Boot** (`src/main.tsx` → `src/boot/runtime.tsx`): reads `/config.json`
+  first, picks the identity provider from its `auth` block, then imports and
+  renders the app. There is no other boot and no build-time switch.
 - **Editions**: `lib/edition.ts` says which modules and features this
   deployment offers, from `/config.json`'s `modules` (`ApiModuleId`s,
   `@weldsuite/app-api-client/schemas/runtime-config`) and
@@ -32,15 +32,17 @@ data is fetched in the browser.
 
 ## Auth goes through the facade
 
-Sign-in is Clerk on Global and OIDC (Zitadel) on the Kubernetes editions.
-**Only `lib/auth/` may import `@clerk/*`**;
-`lib/auth/no-direct-clerk-imports.test.ts` fails CI otherwise. Use the facade:
+Sign-in is OIDC (WeldID or Zitadel, any OIDC provider), and `lib/auth/` is
+its only implementation: boot picks it from `/config.json`'s `auth` block, and
+until then (or when the block names no provider) nobody is signed in. Use the
+facade:
 
 ```ts
 import { useAuth, useUser, useOrganization, getAuthToken } from '@/lib/auth';
 ```
 
-Tests may still `vi.mock('@clerk/clerk-react')`.
+Tests that need a signed-in person mock the facade, not a provider library:
+`vi.mock('@/lib/auth', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/auth')>()), useAuth: () => … }))`.
 
 ## Data
 
@@ -112,7 +114,7 @@ When you build a new app or add settings to an existing one:
   the page inside the settings column (`app/settings/settings-layout-client.tsx`).
 - **No redirects.** When moving settings out of an app, delete the old route;
   don't leave a redirect behind. Repoint every link, and every backend that
-  sends people back to the page (OAuth and install callbacks, Stripe returns),
+  sends people back to the page (OAuth and install callbacks, payment returns),
   at the new URL, in TypeScript and Rust.
 - A contextual link from the app into its settings is fine ("Set up sales
   tax" on an empty state, "Add an account" in a picker). Before navigating,
@@ -147,8 +149,8 @@ Needs the platform on 3000, the backend (`weldsuite serve`, `rust/README.md`
 `e2e/helpers/test-fixtures-client.ts` still call the deleted app-api's
 `/test-fixtures` router, which the Rust server doesn't have.
 
-The sign-in page is a custom React Hook Form (`#email`, `#password`), not
-Clerk's `<SignIn>`. `page.fill()` does not update the form state, so the submit
+The sign-in page is a custom React Hook Form (`#email`, `#password`).
+`page.fill()` does not update the form state, so the submit
 sends an empty identifier; type per character instead
 (`locator.pressSequentially(value, { delay })`).
 

@@ -3,7 +3,7 @@
  * is the endpoint the rest of the e2e suite leans on to seed and
  * reset state — if it breaks, every CRUD spec silently regresses.
  *
- * Runs in the `api` Playwright project (no browser, no Clerk session).
+ * Runs in the `api` Playwright project (no browser, no sign-in session).
  */
 
 import { test, expect } from '@playwright/test';

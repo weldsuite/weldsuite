@@ -12,7 +12,8 @@ vi.mock('sonner', () => ({ toast: toastMock }));
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
-vi.mock('@clerk/clerk-react', () => ({ useOrganization: () => ({ organization: { slug: 'acme' } }) }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()), useOrganization: () => ({ organization: { slug: 'acme' } }) }));
 
 const pathname = vi.hoisted(() => ({ current: '/weldcalendar' }));
 vi.mock('@/lib/router', () => ({ usePathname: () => pathname.current }));
@@ -56,9 +57,15 @@ beforeEach(() => {
 
 describe('BookingPagesSidebarSection', () => {
   it('names the link-copy and menu icon buttons', () => {
-    renderSection();
-    expect(screen.getByRole('button', { name: 'Copy booking link for Intro call' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Options for Intro call' })).toBeInTheDocument();
+    // The copy button shows only when the install names a booking portal.
+    vi.stubEnv('VITE_BOOKING_PORTAL_URL', 'https://book.example.eu');
+    try {
+      renderSection();
+      expect(screen.getByRole('button', { name: 'Copy booking link for Intro call' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Options for Intro call' })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('marks an inactive page and leaves active ones unmarked', () => {

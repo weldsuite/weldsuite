@@ -2,12 +2,10 @@
  * Pressure test for the first-party API: what the platform SPA and the mobile
  * apps call, authenticated as a real member.
  *
- * - Global: the module workers (crm-api, desk-api, flow-api, stash-api) plus
- *   app-api, each on its own host, through a Clerk session.
- * - EU: the Rust server, every path on one host (api.test.weldsuite.eu),
- *   through a WeldID session, with the workspace named in X-Weld-Workspace
- *   (several workspaces: the VUs spread over them). It serves the same
- *   /api/<object> paths (rust/modules/*), so the mix is the same on both.
+ * The Rust server serves every path on one host (api.test.weldsuite.eu),
+ * through a WeldID session, with the workspace named in X-Weld-Workspace
+ * (several workspaces: the VUs spread over them), at /api/<object>
+ * (rust/modules/*).
  *
  * Each iteration is one "user action", picked by weight: mostly list/search
  * reads, and WRITE_RATIO of the time a full create → read → update → delete
@@ -21,7 +19,6 @@ import { sleep } from 'k6';
 import {
   assertSafeTarget,
   baseOptions,
-  IS_EU,
   isWriteIteration,
   MARKER,
   pickWeighted,
@@ -55,14 +52,13 @@ export function setup() {
   console.log(`Target: ${TARGET_LABEL}`);
   const token = initialToken();
   // Fail fast on a wrong host, revoked session or missing permission instead of
-  // spending ten minutes producing 401s. On EU, in every workspace: a 403
-  // there means the member isn't in that workspace.
+  // spending ten minutes producing 401s. In every workspace: a 403 there
+  // means the member isn't in that workspace.
   const api = client(token);
-  for (const workspace of IS_EU ? WORKSPACES : [undefined]) {
+  for (const workspace of WORKSPACES) {
     const res = api.get('my_role', 'app', '/api/my-role', { headers: workspaceHeaders(workspace) });
     if (res.status !== 200) {
-      const where = workspace ? ` in workspace ${workspace}` : '';
-      throw new Error(`Pre-flight GET /api/my-role${where} returned ${res.status}: ${String(res.body).slice(0, 300)}`);
+      throw new Error(`Pre-flight GET /api/my-role in workspace ${workspace} returned ${res.status}: ${String(res.body).slice(0, 300)}`);
     }
   }
   return token;

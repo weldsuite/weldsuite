@@ -334,7 +334,7 @@ async fn a_discovery_document_for_another_issuer_is_refused() {
             Err(TokenError::UnknownKey)
         );
     }
-    // The failed fetch holds off the next, as for Clerk's JWKS.
+    // The failed fetch holds off the next.
     assert_eq!(
         provider.discovery_hits.load(Ordering::SeqCst),
         1,
@@ -352,7 +352,6 @@ async fn a_discovery_document_for_another_issuer_is_refused() {
 #[tokio::test]
 async fn the_middleware_puts_the_oidc_context_on_the_request() {
     let verifier = Arc::new(verifier_with(settings(), "jwks"));
-    assert_eq!(verifier.provider(), "OIDC");
     let app = Router::new()
         .route(
             "/me",

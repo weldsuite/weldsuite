@@ -9,7 +9,6 @@
  *   GET    /team-members/:id                      — single member
  *   PATCH  /team-members/:id                      — change role
  *   DELETE /team-members/:id                      — remove / cancel invite (204)
- *   POST   /team-members/sync                     — reconcile vs Clerk
  *   POST   /team-members/invite                   — invite member / guest
  *   POST   /team-members/:id/resend-invite        — re-issue invitation
  *   GET/PATCH  /team-members/user/:userId/profile — member profile
@@ -90,11 +89,7 @@ export function createTeamMembersApi(api: ClientApi) {
       return api.get<DataResponse<Member>>(`/team-members/${id}`);
     },
 
-    // ── Manage (Clerk-synced) ──────────────────────────────────────────────
-
-    syncFromClerk(): Promise<DataResponse<{ synced: boolean }>> {
-      return api.post<DataResponse<{ synced: boolean }>>('/team-members/sync');
-    },
+    // ── Manage ─────────────────────────────────────────────────────────────
 
     inviteMember(data: InviteMemberInput): Promise<DataResponse<InviteMemberResult>> {
       return api.post<DataResponse<InviteMemberResult>>('/team-members/invite', data);

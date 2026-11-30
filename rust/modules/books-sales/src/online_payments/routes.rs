@@ -19,14 +19,14 @@
 
 use std::sync::Arc;
 
+use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, patch, post};
-use axum::{Extension, Router};
 use http::{HeaderMap, StatusCode};
 use serde_json::{Map, Value, json};
-use weldsuite_auth::{AuthContext, StepUp, StepUpGuard};
+use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_books_domain::entity_context::resolve_entity_id;
 use weldsuite_books_domain::guards::{AuditInput, write_accounting_audit};
 use weldsuite_books_domain::http::{
@@ -101,20 +101,13 @@ async fn entity_of(caller: &Caller) -> Result<String, Refusal> {
         .ok_or_else(|| Refusal::bad_request("No accounting entity resolved"))
 }
 
-/// A second factor verified in the last 10 minutes (with Clerk sign-in, or
-/// on an install that asks for step-up), as linking a bank asks.
+/// A second factor verified in the last 10 minutes (on an install that asks
+/// for step-up), as linking a bank asks.
 #[allow(clippy::result_large_err, reason = "the Err is the response to send")]
-fn second_factor(
-    state: &BooksState,
-    auth: &AuthContext,
-    step_up: &StepUpGuard,
-) -> Result<(), Response> {
-    let refused = if state.second_factor_step_up {
-        weldsuite_auth::require_second_factor(auth, 10)
-    } else {
-        step_up.require(StepUp::SecondFactor)
-    };
-    refused.map_err(IntoResponse::into_response)
+fn second_factor(step_up: &StepUpGuard) -> Result<(), Response> {
+    step_up
+        .require(StepUp::SecondFactor)
+        .map_err(IntoResponse::into_response)
 }
 
 // ── GET / ───────────────────────────────────────────────────────────────────
@@ -161,12 +154,11 @@ pub(super) fn return_target(app_url: &str, wanted: &str) -> Option<String> {
 async fn authorize(
     caller: Caller,
     State(state): State<BooksState>,
-    Extension(auth): Extension<AuthContext>,
     step_up: StepUpGuard,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if let Err(refused) = second_factor(&state, &auth, &step_up) {
+    if let Err(refused) = second_factor(&step_up) {
         return refused;
     }
     let wanted = match validate(&headers, &body, |issues, fields| {
@@ -248,13 +240,12 @@ fn read_key(issues: &mut Issues, fields: &Map<String, Value>) -> Option<KeyBody>
 async fn api_key(
     caller: Caller,
     State(state): State<BooksState>,
-    Extension(auth): Extension<AuthContext>,
     step_up: StepUpGuard,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
     const FAILED: &str = "Failed to connect Mollie";
-    if let Err(refused) = second_factor(&state, &auth, &step_up) {
+    if let Err(refused) = second_factor(&step_up) {
         return refused;
     }
     let input = match validate(&headers, &body, read_key) {
@@ -526,11 +517,10 @@ async fn read_methods_of(caller: &Caller, state: &BooksState, id: &str) -> Reply
 async fn disconnect(
     caller: Caller,
     State(state): State<BooksState>,
-    Extension(auth): Extension<AuthContext>,
     step_up: StepUpGuard,
     Path(id): Path<String>,
 ) -> Response {
-    if let Err(refused) = second_factor(&state, &auth, &step_up) {
+    if let Err(refused) = second_factor(&step_up) {
         return refused;
     }
     reply(

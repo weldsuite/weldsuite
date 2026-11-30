@@ -1,5 +1,5 @@
 /**
- * Copy for choosing a server (WeldSuite cloud, EU, self-hosted) and signing
+ * Copy for choosing a server (EU, self-hosted) and signing
  * in on one that hosts its own sign-in, in every language the mobile apps
  * ship. Same pattern as `login-copy.ts`: pick a catalog with `language`,
  * override single strings with `copy`. `{app}`, `{server}` and `{version}`
@@ -12,10 +12,8 @@ export interface ServerCopy {
   /** Row under the sign-in form and in settings. */
   serverLabel: string;
   change: string;
-  globalName: string;
   euName: string;
   selfHostedName: string;
-  globalHint: string;
   euHint: string;
   selfHostedHint: string;
 
@@ -47,8 +45,6 @@ export interface ServerCopy {
   /** Boot gate. */
   bootFailedTitle: string;
   tryAgain: string;
-  useCloud: string;
-  /** For apps that run on WeldSuite EU and self-hosted servers only. */
   useEu: string;
   changeServer: string;
 
@@ -68,10 +64,8 @@ export interface ServerCopy {
 const STRINGS: Record<keyof ServerCopy, readonly [en: string, nl: string]> = {
   serverLabel: ['Server', 'Server'],
   change: ['Change', 'Wijzigen'],
-  globalName: ['WeldSuite cloud', 'WeldSuite cloud'],
   euName: ['WeldSuite EU', 'WeldSuite EU'],
   selfHostedName: ['Your own server', 'Eigen server'],
-  globalHint: ['The standard WeldSuite service.', 'De standaard WeldSuite-dienst.'],
   euHint: ['Your data stays in the EU, on WeldSuite’s EU servers.', 'Je gegevens blijven in de EU, op de EU-servers van WeldSuite.'],
   selfHostedHint: ['A WeldSuite server your organisation runs.', 'Een WeldSuite-server die je organisatie zelf draait.'],
   pickerTitle: ['Choose a server', 'Kies een server'],
@@ -96,7 +90,6 @@ const STRINGS: Record<keyof ServerCopy, readonly [en: string, nl: string]> = {
   appUnavailable: ['{app} isn’t available on this server.', '{app} is niet beschikbaar op deze server.'],
   bootFailedTitle: ['Can’t open {server}', '{server} kan niet worden geopend'],
   tryAgain: ['Try again', 'Opnieuw proberen'],
-  useCloud: ['Use WeldSuite cloud', 'WeldSuite cloud gebruiken'],
   useEu: ['Use WeldSuite EU', 'WeldSuite EU gebruiken'],
   changeServer: ['Change server', 'Andere server kiezen'],
   hostedSignIn: ['Sign in', 'Inloggen'],

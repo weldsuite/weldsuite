@@ -52,7 +52,7 @@ describe('getAllEnv', () => {
     expect(all.VITE_API_BASE_URL).toBe('https://meta');
     // Keys we didn't stub are still present (undefined or empty); the
     // shape contract is what we care about.
-    expect(all).toHaveProperty('VITE_CLERK_PUBLISHABLE_KEY');
+    expect(all).toHaveProperty('VITE_API_BASE_URL');
     expect(all).toHaveProperty('VITE_MIXPANEL_TOKEN');
   });
 });

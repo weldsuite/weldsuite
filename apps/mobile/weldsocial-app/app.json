@@ -2,7 +2,7 @@
   "expo": {
     "name": "WeldSocial",
     "slug": "weldsocial-app",
-    "version": "1.0.2",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "weldsocial",
@@ -28,7 +28,6 @@
     },
     "plugins": [
       "expo-router",
-      "expo-apple-authentication",
       [
         "expo-build-properties",
         {

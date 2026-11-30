@@ -117,17 +117,9 @@ you need from it; add a field only if no existing one fits.
   writes a row with the new entry's id.
 - The ECB rates are cached per `caller.rate_scope()`: one cache for the app,
   one per test file under conformance (as the worker's module variable).
-- A `GET` that writes (the settings row on first read) goes in
-  `WRITING_READS` in `worker-kit/src/testing/conformance.ts`; a value stamped
-  with the time (`fetchedAt`) in `conformance-volatile.ts`.
 - Workspace clippy is pedantic with `-D warnings`: a function that mirrors a
   long TypeScript one carries `#[allow(clippy::too_many_lines)]` with a reason;
   tests use `expect`, not `unwrap`.
-- A quick loop: build `weldsuite` with `--features conformance`, start it
-  with the env of `D:/ws-rust-targets/tools/integ-conf.mjs`, and run the test
-  files with `CONFORMANCE_TARGET=rust CONFORMANCE_STRICT=0
-  CONFORMANCE_REPORT_DIR=<dir>`; the `.jsonl` lines in the report dir list
-  every difference.
 
 ## Areas
 
@@ -361,8 +353,7 @@ by one agent only. Status: **done** (ported and used by a passing suite),
 
 1. Foundation: the shared modules marked foundation, `books` (ledger) with its
    suite at zero differences, the books routers mounted behind
-   `mounts("books")` (conformance builds always mount them; production only
-   once `books` is marked ported).
+   `mounts("books")` (production only once `books` is marked ported).
 2. In parallel: sales-tax starts with `books_domain::sales_tax`; sales with
    `books_domain::tax`; purchases with `contacts` and `vendor_tax`; banking
    and reports with their own groups. Every area can start with the groups

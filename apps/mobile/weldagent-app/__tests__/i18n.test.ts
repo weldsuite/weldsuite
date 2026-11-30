@@ -49,7 +49,7 @@ describe('English and Dutch catalogs', () => {
 
   it('actually translates a representative sample rather than copying English', () => {
     expect(nl.settings.language).toBe('Taal');
-    expect(nl.auth.signIn).toBe('Inloggen');
+    expect(nl.auth.signInTitle).not.toBe(en.auth.signInTitle);
     expect(nl.credits.balance).toBe('Saldo');
     expect(nl.credits.balance).not.toBe(en.credits.balance);
     expect(nl.chat.composerPlaceholder).not.toBe(en.chat.composerPlaceholder);

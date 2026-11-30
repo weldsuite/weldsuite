@@ -17,7 +17,8 @@ const router = vi.hoisted(() => ({
   history: { replace: vi.fn(), location: { state: { __TSR_index: 0 } } },
 }));
 
-vi.mock('@clerk/clerk-react', () => ({
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
   useAuth: () => ({ isLoaded: true, isSignedIn: true, orgId: clerk.orgId, orgSlug: clerk.orgSlug }),
   useOrganizationList: () => ({
     isLoaded: true,

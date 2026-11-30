@@ -8,7 +8,7 @@ description: >-
 
 inputs:
   app-dir:
-    description: Path to the Expo app, e.g. apps/mobile/weldmail-app.
+    description: Path to the Expo app, e.g. apps/mobile/weldchat-app.
     required: true
   channel:
     description: >-

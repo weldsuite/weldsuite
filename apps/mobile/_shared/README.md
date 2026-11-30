@@ -11,7 +11,7 @@ only shares the shell helpers.
 | Import | Purpose |
 |---|---|
 | `RealtimeSyncBridge` | Mount inside `QueryClientProvider` + realtime provider |
-| `MobileRealtimeProvider` | Simple Clerk-token `/ws` provider |
+| `MobileRealtimeProvider` | Simple session-token `/ws` provider (names the active workspace on WeldID) |
 | `createMobileQueryClient` | Default QueryClient options for mobile shells |
 | `useQueryKeyInvalidation` | Imperative screens listening to sync-map invalidations |
 | `inv` | Invalidate-only sync-map entry (re-export) |

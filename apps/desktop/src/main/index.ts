@@ -247,16 +247,6 @@ function routeDeepLink(url: string) {
   if (!wc) return;
   focusMainWindow();
   wc.send('weldsuite:deep-link', url);
-  try {
-    const parsed = new URL(url);
-    if (parsed.host === 'auth' || parsed.pathname.startsWith('/auth')) {
-      const params: Record<string, string> = {};
-      parsed.searchParams.forEach((v, k) => { params[k] = v; });
-      wc.send('weldsuite:auth-callback', { url, params });
-    }
-  } catch {
-    // ignore malformed deep links
-  }
 }
 
 function focusMainWindow() {
@@ -680,23 +670,7 @@ function registerIpc() {
     windowsStore: STORE_BUILD,
   }));
 
-  ipcMain.handle('weldsuite:sign-in-external', (_event, opts: { path?: string; returnTo?: string } = {}) => {
-    const appOrigin = new URL(appUrl()).origin;
-    const returnTo = `${DEEP_LINK_SCHEME}://auth`;
-    const targetPath = opts.path ?? '/auth/login';
-    const url = new URL(targetPath, appOrigin);
-    // An absolute or protocol-relative `path` would override the base origin;
-    // never hand the system browser a URL outside the WeldSuite app.
-    if (url.origin !== appOrigin) {
-      throw new Error('weldsuite:sign-in-external path must stay on the app origin');
-    }
-    url.searchParams.set('desktop', '1');
-    url.searchParams.set('return_to', opts.returnTo ?? returnTo);
-    shell.openExternal(url.toString());
-    return { url: url.toString(), returnTo };
-  });
-
-  // Sign-in on the OIDC editions (docs/auth-handoff.md, "OIDC editions"):
+  // Sign-in (docs/auth-handoff.md):
   // the page builds the authorization request and redeems the code; this
   // side opens a one-shot loopback listener and the system browser, and
   // hands back the callback URL once its `state` matches. No token passes here.
