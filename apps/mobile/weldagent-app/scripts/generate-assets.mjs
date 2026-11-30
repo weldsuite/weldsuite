@@ -32,11 +32,20 @@ const SRC = path.resolve(
   '../../../../apps/web/platform/public/assets/images/weldagent/icon.svg',
 );
 
+function stripXmlDeclAndComments(input) {
+  let current = input;
+  let previous;
+  do {
+    previous = current;
+    current = current
+      .replace(/<\?xml[^>]*>/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+  } while (current !== previous);
+  return current.trim();
+}
+
 const source = await readFile(SRC, 'utf8');
-const mark = source
-  .replace(/<\?xml[^>]*>/, '')
-  .replace(/<!--[\s\S]*?-->/g, '')
-  .trim();
+const mark = stripXmlDeclAndComments(source);
 const viewBox = /viewBox="([^"]+)"/.exec(mark)?.[1];
 if (!viewBox || !mark.includes(`fill="${PURPLE}"`)) {
   throw new Error(`${SRC} is not the violet WeldAgent mark this script expects`);
