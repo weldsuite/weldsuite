@@ -139,12 +139,14 @@ describe('the server', () => {
     expect(head.status).toBe(200)
   })
 
-  it('keeps a path that starts with // on this host', async () => {
-    const raw = await rawGet('//evil.com/weldhost', {})
-    expect(raw.headers.location).toBeUndefined()
-    const seen = app.fetch.mock.calls.at(-1)?.[0] as Request
-    expect(new URL(seen.url).host).toBe(new URL(base).host)
-    expect(new URL(seen.url).pathname).toBe('//evil.com/weldhost')
+  it('keeps a path that starts with // on this host, dot segments too', async () => {
+    for (const path of ['//evil.com/weldhost', '/.//evil.com/weldhost', '/..//evil.com/weldhost']) {
+      const raw = await rawGet(path, {})
+      // No redirect of its own: Start sends such a path on to /evil.com/…, on this host.
+      expect(raw.headers.location, path).toBeUndefined()
+      const seen = app.fetch.mock.calls.at(-1)?.[0] as Request
+      expect(new URL(seen.url).host, path).toBe(new URL(base).host)
+    }
   })
 
   it('never serves a file outside the build', async () => {
