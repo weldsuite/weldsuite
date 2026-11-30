@@ -109,6 +109,7 @@ const REVIEWED = [
       'scripts/sonar-changed.mjs',
       'scripts/rust-differ-fixtures.ts',
       'packages/sdk/cli/src/commands/dev.ts',
+      'packages/core/df3-noise-suppression/scripts/build-deepfilter.mjs',
     ],
   },
   {

@@ -488,11 +488,12 @@ function ChatMeetingRoomAdapter() {
       iconHeaderButtons
       onToggleEffects={() => setShowEffects((v) => !v)}
       effectsOpen={showEffects}
-      noiseCancellation={
-        noiseCancellationAvailable
-          ? { enabled: noiseCancellation, onChange: setNoiseCancellation, label: t.weldchat.calling.noiseCancellation }
-          : undefined
-      }
+      noiseCancellation={noiseCancellationControl(
+        noiseCancellationAvailable,
+        noiseCancellation,
+        setNoiseCancellation,
+        t.weldchat.calling.noiseCancellation,
+      )}
       backgroundEffectsSlot={backgroundEffectsSlot}
       headerStatusSlot={<ConnectionIndicator quality={connection} labels={t.weldchat.calling.connection} />}
       poorConnectionPeers={poorConnectionPeers}

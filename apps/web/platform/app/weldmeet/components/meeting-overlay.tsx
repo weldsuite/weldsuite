@@ -795,11 +795,12 @@ function MeetingRoomAdapter() {
       onRenameMeeting={handleRename}
       {...effectsControls(() => setShowEffects(v => !v), backgroundEffectsSlot)}
       effectsOpen={showEffects}
-      noiseCancellation={
-        noiseCancellationAvailable
-          ? { enabled: noiseCancellation, onChange: setNoiseCancellation, label: t.inCall.noiseCancellation }
-          : undefined
-      }
+      noiseCancellation={noiseCancellationControl(
+        noiseCancellationAvailable,
+        noiseCancellation,
+        setNoiseCancellation,
+        t.inCall.noiseCancellation,
+      )}
       chatPanelSlot={chatPanelSlot}
       invitePopoverSlot={invitePopoverSlot}
       peoplePanelSlot={peoplePanelSlot}

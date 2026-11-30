@@ -112,6 +112,16 @@ track.
   compiled from its bytes instead.
 - No COOP/COEP needed (no SharedArrayBuffer), and the module needs no imports.
 
+## Tests
+
+```bash
+pnpm --filter @weldsuite/df3-noise-suppression test
+```
+
+Vitest in Node: the engine switching and fallback (`test/engines.test.ts`,
+with fake Web Audio and workers), the worklet, the `getUserMedia` patch, and
+both workers, the DeepFilterNet one against the real `wasm/deepfilter.wasm`.
+
 ## Rebuilding `deepfilter.wasm`
 
 `wasm/deepfilter.wasm` is committed, so apps build without a Rust toolchain.

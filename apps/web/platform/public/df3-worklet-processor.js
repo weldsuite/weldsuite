@@ -125,7 +125,7 @@ class DF3Processor extends AudioWorkletProcessor {
       const jitter = this._jitterByGeneration.get(generation) || JITTER_FRAMES;
       // The new engine's first frame: crossfade, unless nothing played yet.
       if (this._started) {
-        const last = this._outQueue[this._outQueue.length - 1];
+        const last = this._outQueue.at(-1);
         if (last) ramp(last, false);
         ramp(pcm, true);
         // More headroom for this engine: silence while the old one fades out.

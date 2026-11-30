@@ -8,8 +8,8 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
-import { installGetUserMediaPatch, type NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
-import { NOISE_SUPPRESSION_ENABLED, createCallNoiseSuppressor, preloadDeepFilter } from '@/lib/noise-suppression';
+import type { NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
+import { NOISE_SUPPRESSION_ENABLED, installCallNoiseSuppressor, preloadDeepFilter } from '@/lib/noise-suppression';
 import { useCallNoiseCancellation } from '@/hooks/use-call-noise-cancellation';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { createWeldmeetRecordingsApi } from '@weldsuite/app-api-client/domains/weldmeet-recordings';
@@ -1027,10 +1027,9 @@ export function WeldMeetCallProvider({ children }: Readonly<{ children: React.Re
     // so unmuting later is suppressed as well.
     const useNoiseSuppression = NOISE_SUPPRESSION_ENABLED && noiseSupressionOn;
     if (useNoiseSuppression) {
-      const suppressor = createCallNoiseSuppressor();
-      if (audioOn) suppressor.warm();
+      const { suppressor, restore } = installCallNoiseSuppressor(audioOn);
       suppressorRef.current = suppressor;
-      suppressorRestoreRef.current = installGetUserMediaPatch(suppressor);
+      suppressorRestoreRef.current = restore;
     }
     setNoiseCancellationAvailable(useNoiseSuppression);
 

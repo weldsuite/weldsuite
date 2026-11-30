@@ -9,9 +9,11 @@
 import {
   createNoiseSuppressor,
   deepFilterSupported,
+  installGetUserMediaPatch,
   loadDeepFilterModule,
   type NoiseSuppressor,
 } from '@weldsuite/df3-noise-suppression';
+import type { NoiseCancellationControl } from '@weldsuite/weldmeet-ui';
 import rnnoiseWorkerUrl from '@weldsuite/df3-noise-suppression/rnnoise-worker?worker&url';
 import deepFilterWorkerUrl from '@weldsuite/df3-noise-suppression/deepfilter-worker?worker&url';
 import deepFilterWasmUrl from '@weldsuite/df3-noise-suppression/deepfilter.wasm?url';
@@ -41,21 +43,46 @@ export const NOISE_SUPPRESSION_ASSET_URLS: readonly string[] = [
 
 const PREFERENCE_KEY = 'weldsuite-noise-cancellation';
 
-/** The user's choice from the microphone menu, kept for the next call: on unless turned off. */
+/**
+ * The user's choice from the microphone menu: one preference for the page,
+ * shared by every call provider (WeldChat's and WeldMeet's are both mounted
+ * for the whole session) and kept for the next call. Without localStorage it
+ * lives in memory for this page.
+ */
+let preferenceInMemory = true;
+const preferenceListeners = new Set<() => void>();
+
+/** On unless the user turned it off. */
 export function readNoiseCancellationPreference(): boolean {
   try {
-    return localStorage.getItem(PREFERENCE_KEY) !== 'off';
+    const stored = localStorage.getItem(PREFERENCE_KEY);
+    return stored === null ? preferenceInMemory : stored !== 'off';
   } catch {
-    return true;
+    return preferenceInMemory;
   }
 }
 
 export function storeNoiseCancellationPreference(enabled: boolean): void {
+  preferenceInMemory = enabled;
   try {
     localStorage.setItem(PREFERENCE_KEY, enabled ? 'on' : 'off');
   } catch {
-    /* storage unavailable: the choice holds for this call only */
+    /* storage unavailable: the in-memory copy holds it for this page */
   }
+  for (const listener of preferenceListeners) listener();
+}
+
+/** Calls `listener` when the preference changes, on this page or in another tab. */
+export function subscribeNoiseCancellationPreference(listener: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === PREFERENCE_KEY) listener();
+  };
+  preferenceListeners.add(listener);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    preferenceListeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
 }
 
 /** The suppressor for one call, switched off from the start if the user turned it off. */
@@ -69,6 +96,28 @@ export function createCallNoiseSuppressor(): NoiseSuppressor {
     logRtf: !import.meta.env.PROD,
     initialBypass: !readNoiseCancellationPreference(),
   });
+}
+
+/**
+ * Routes the call client's microphone through a new suppressor: its own
+ * `getUserMedia` calls (RealtimeKit, LiveKit) come back cleaned. With the mic
+ * on from the start, the pipeline is built now, while the call connects.
+ * `restore` puts `getUserMedia` back; call it before disposing the suppressor.
+ */
+export function installCallNoiseSuppressor(audioOn: boolean): { suppressor: NoiseSuppressor; restore: () => void } {
+  const suppressor = createCallNoiseSuppressor();
+  if (audioOn) suppressor.warm();
+  return { suppressor, restore: installGetUserMediaPatch(suppressor) };
+}
+
+/** The microphone menu's switch, or nothing when this call doesn't clean the microphone. */
+export function noiseCancellationControl(
+  available: boolean,
+  enabled: boolean,
+  onChange: (enabled: boolean) => void,
+  label: string,
+): NoiseCancellationControl | undefined {
+  return available ? { enabled, onChange, label } : undefined;
 }
 
 /**

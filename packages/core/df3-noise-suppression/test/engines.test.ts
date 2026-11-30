@@ -1,14 +1,13 @@
 /**
- * Which engine the microphone runs through (@weldsuite/df3-noise-suppression):
- * RNNoise first, DeepFilterNet3 as soon as it is ready, back to RNNoise when
- * DeepFilterNet fails or can't keep up, and never DeepFilterNet in a browser
- * that can't compile it. Tested here because the package itself has no test
- * runner. Web Audio and the workers are fakes; the worklet's side of a switch
- * is covered in noise-suppression-worklet.test.ts.
+ * Which engine the microphone runs through: RNNoise first, DeepFilterNet3 as
+ * soon as it is ready, back to RNNoise when DeepFilterNet fails or can't keep
+ * up, and never DeepFilterNet in a browser that can't compile it. Web Audio
+ * and the workers are fakes; the worklet's side of a switch is covered in
+ * worklet.test.ts, the workers in their own tests.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NoiseSuppressor, type NoiseEngine } from '@weldsuite/df3-noise-suppression';
+import { NoiseSuppressor, type NoiseEngine } from '../src';
 
 interface Posted {
   type: string;
@@ -253,5 +252,164 @@ describe('noise suppressor · engines', () => {
     expect(FakeWorkletNode.all[0].port.postMessage).toHaveBeenLastCalledWith({ type: 'set-bypass', bypass: true });
 
     await s.dispose();
+  });
+});
+
+describe('noise suppressor · one microphone pipeline', () => {
+  /** RNNoise only: these are about the pipeline, not the engines. */
+  const rnnoiseOnly = (extra: Partial<ConstructorParameters<typeof NoiseSuppressor>[0]> = {}) =>
+    new NoiseSuppressor({ workerUrl: 'rnnoise.js', workletUrl: 'worklet.js', ...extra });
+
+  it('builds ahead with warm(), so opening the mic reuses that pipeline', async () => {
+    const s = rnnoiseOnly();
+    s.warm();
+    s.warm(); // idempotent
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    workerFor('rnnoise.js')!.ready('rnnoise');
+
+    await s.process(micStream());
+
+    expect(FakeWorker.all).toHaveLength(1);
+    await s.dispose();
+  });
+
+  it('drops a failed warm-up and builds the pipeline when the mic opens', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = rnnoiseOnly();
+    s.warm();
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    workerFor('rnnoise.js')!.onerror?.({ message: '404' });
+    await vi.waitFor(() => expect(FakeWorker.all[0].terminated).toBe(true));
+
+    const processed = s.process(micStream());
+    await vi.waitFor(() => expect(FakeWorker.all).toHaveLength(2));
+    FakeWorker.all[1].ready('rnnoise');
+    await processed;
+    await s.dispose();
+  });
+
+  it('fails the mic open when RNNoise does not start, so the caller keeps the raw mic', async () => {
+    const s = rnnoiseOnly();
+    const processed = s.process(micStream());
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    workerFor('rnnoise.js')!.send({ type: 'error', message: 'wasm crashed' });
+    await expect(processed).rejects.toThrow('[noise] rnnoise: wasm crashed');
+    expect(workerFor('rnnoise.js')!.terminated).toBe(true);
+  });
+
+  it('frees the pipeline and the raw mic when the processed track is stopped', async () => {
+    const raw = fakeTrack();
+    const s = rnnoiseOnly();
+    const processed = s.process({ getAudioTracks: () => [raw] } as unknown as MediaStream);
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    workerFor('rnnoise.js')!.ready('rnnoise');
+    const [track] = (await processed).getAudioTracks();
+
+    track.stop();
+
+    await vi.waitFor(() => expect(raw.stop).toHaveBeenCalled());
+    expect(workerFor('rnnoise.js')!.terminated).toBe(true);
+  });
+
+  it('ends the processed track when the raw mic ends, so the client opens a new one', async () => {
+    const raw = fakeTrack();
+    const s = rnnoiseOnly();
+    const processed = s.process({ getAudioTracks: () => [raw] } as unknown as MediaStream);
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    workerFor('rnnoise.js')!.ready('rnnoise');
+    const [track] = (await processed).getAudioTracks() as unknown as ReturnType<typeof fakeTrack>[];
+    const onEnded = raw.addEventListener.mock.calls.find(([name]) => name === 'ended')![1] as () => void;
+
+    onEnded();
+
+    expect(track.dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'ended' }));
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')!.terminated).toBe(true));
+  });
+
+  it('relays frames through the main thread for a worker without the direct port', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const s = rnnoiseOnly({ logRtf: true });
+    const processed = s.process(micStream());
+    await vi.waitFor(() => expect(workerFor('rnnoise.js')).toBeDefined());
+    const worker = workerFor('rnnoise.js')!;
+    worker.send({ type: 'ready' }); // an older worker: no directPort
+    await processed;
+    const node = FakeWorkletNode.all[0];
+    expect(node.connects).toBe(0);
+
+    // Worklet → main thread → worker …
+    const onWorklet = node.port.onmessage as (ev: { data: unknown }) => void;
+    onWorklet({ data: { type: 'capture-frame', pcm: new Float32Array(480), seq: 1 } });
+    expect(worker.posted.at(-1)).toMatchObject({ type: 'frame', seq: 1 });
+
+    // … and back, with the RTF logged once a second.
+    for (let i = 0; i < 100; i++) worker.send({ type: 'frame', pcm: new Float32Array(480), seq: i, processingMs: 1 });
+    expect(node.port.postMessage).toHaveBeenCalledWith(
+      { type: 'processed-frame', pcm: expect.any(Float32Array) },
+      expect.any(Array),
+    );
+    expect(console.info).toHaveBeenCalledWith(expect.stringContaining('RTF over last 1 s — mean 0.100'));
+
+    worker.send({ type: 'rtf', mean: 0.2, max: 0.3 });
+    expect(console.info).toHaveBeenCalledWith(expect.stringContaining('rnnoise RTF over last 1 s — mean 0.200'));
+    await s.dispose();
+  });
+
+  it('says so when RNNoise fails mid-call: there is nothing lighter to go to', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const s = rnnoiseOnly();
+    await openMic(s);
+    workerFor('rnnoise.js')!.send({ type: 'error', message: 'trap' });
+    workerFor('rnnoise.js')!.send({ type: 'error', message: 'trap again' });
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith('[noise] rnnoise: trap');
+    await s.dispose();
+  });
+
+  it('stays on RNNoise when the DeepFilterNet worker does not start', async () => {
+    vi.spyOn(WebAssembly, 'compileStreaming').mockResolvedValue({} as WebAssembly.Module);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const engines: NoiseEngine[] = [];
+    const s = suppressor((engine) => engines.push(engine));
+    await openMic(s);
+    await vi.waitFor(() => expect(workerFor('deepfilter.js')).toBeDefined());
+
+    workerFor('deepfilter.js')!.send({ type: 'error', message: 'the model could not be loaded' });
+
+    await vi.waitFor(() => expect(workerFor('deepfilter.js')!.terminated).toBe(true));
+    expect(engines).toEqual(['rnnoise']);
+    await s.dispose();
+  });
+
+  it('warns when the browser ignores the 48 kHz sample rate', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeAudioContext {
+        sampleRate = 44100;
+      },
+    );
+    const s = rnnoiseOnly();
+    await openMic(s);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('sampleRate is 44100'));
+    await s.dispose();
+  });
+});
+
+describe('deepFilterSupported', () => {
+  it('needs WebAssembly SIMD and at least four cores', async () => {
+    const { deepFilterSupported } = await import('../src');
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8 });
+    expect(deepFilterSupported()).toBe(true);
+    vi.stubGlobal('navigator', { hardwareConcurrency: 2 });
+    expect(deepFilterSupported()).toBe(false);
+    vi.stubGlobal('navigator', {});
+    expect(deepFilterSupported()).toBe(true); // unknown core count: the watchdog judges
+    vi.spyOn(WebAssembly, 'validate').mockReturnValue(false);
+    expect(deepFilterSupported()).toBe(false);
+    vi.spyOn(WebAssembly, 'validate').mockImplementation(() => {
+      throw new Error('no WebAssembly');
+    });
+    expect(deepFilterSupported()).toBe(false);
   });
 });

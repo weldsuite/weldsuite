@@ -1,9 +1,9 @@
 /**
- * The noise-suppression worklet the platform serves (public/df3-worklet-processor.js,
- * copied from @weldsuite/df3-noise-suppression): frames go to the worker over a
- * direct port when one is connected (never through the main thread), and a
- * burst of frames after a stall cannot leave the voice permanently delayed.
- * Tested here because the package itself has no test runner.
+ * The noise-suppression worklet (src/df3-worklet-processor.js, which apps copy
+ * into their public/ folder): frames go to the worker over a direct port when
+ * one is connected (never through the main thread), a burst of frames after a
+ * stall cannot leave the voice permanently delayed, and a switch to another
+ * engine is crossfaded.
  */
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -29,10 +29,9 @@ beforeAll(async () => {
   (globalThis as Record<string, unknown>).registerProcessor = (_name: string, ctor: new () => Processor) => {
     Processor = ctor;
   };
-  // A worklet is a script that registers itself, not a module with exports,
-  // so it is imported for its side effect through a non-literal specifier.
-  const worklet = '@weldsuite/df3-noise-suppression/worklet';
-  await import(/* @vite-ignore */ worklet);
+  // A worklet is a script that registers itself, not a module with exports:
+  // it is loaded by URL for its side effect, as addModule() does.
+  await import(/* @vite-ignore */ new URL('../src/df3-worklet-processor.js', import.meta.url).href);
 });
 
 const FRAME = 480;

@@ -15,11 +15,11 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useLeaveCallGuard } from '@weldsuite/weldmeet-ui';
 import type RealtimeKitClient from '@cloudflare/realtimekit';
-import { installGetUserMediaPatch, type NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
+import type { NoiseSuppressor } from '@weldsuite/df3-noise-suppression';
 import {
   NOISE_SUPPRESSION_ASSET_URLS,
   NOISE_SUPPRESSION_ENABLED,
-  createCallNoiseSuppressor,
+  installCallNoiseSuppressor,
   preloadDeepFilter,
 } from '@/lib/noise-suppression';
 import { useCallNoiseCancellation } from '@/hooks/use-call-noise-cancellation';
@@ -816,10 +816,9 @@ export function WeldChatCallProvider({ children }: Readonly<{ children: React.Re
     prefetchCallAssets();
     if (!NOISE_SUPPRESSION_ENABLED || suppressorRef.current) return;
     preloadDeepFilter();
-    const suppressor = createCallNoiseSuppressor();
-    if (audioOn) suppressor.warm();
+    const { suppressor, restore } = installCallNoiseSuppressor(audioOn);
     suppressorRef.current = suppressor;
-    suppressorRestoreRef.current = installGetUserMediaPatch(suppressor);
+    suppressorRestoreRef.current = restore;
   }, []);
 
   // A connection drop still waiting to be announced (timer), or announced (shown).
