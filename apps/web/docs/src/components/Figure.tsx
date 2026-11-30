@@ -1,5 +1,3 @@
-'use client'
-
 import { useCallback, useEffect, useState } from 'react'
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import clsx from 'clsx'
@@ -100,7 +98,6 @@ export function Figure({
           className="group relative block w-full cursor-zoom-in text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950"
           aria-label={`View larger: ${alt}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={alt} className="block h-auto w-full" />
           <span className="pointer-events-none absolute inset-0 bg-slate-900/0 transition group-hover:bg-slate-900/5 dark:group-hover:bg-slate-950/20" />
           <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-slate-900/75 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -175,7 +172,6 @@ export function Figure({
                   className="relative mx-auto"
                   style={{ maxWidth: scale === 1 ? 'min(96vw, 1200px)' : 'none' }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
                     alt={alt}

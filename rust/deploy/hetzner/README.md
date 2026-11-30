@@ -49,6 +49,7 @@ servers later; only this OpenTofu module is replaced by Talos on bare metal.
 | weldsuite sign portal | this repository | `sign.<domain>`, 2 replicas (Node; ADR FE-017) |
 | weldsuite forms portal | this repository | `forms.<domain>`, 2 replicas (Node; ADR FORMS-002) |
 | weldsuite pay portal (off) | this repository | `pay.<domain>`, 2 replicas (Node; ADR BOOKS-014): WeldBooks' public invoice and quote page, calls the server's `/public/weldbooks`. On with `PAY_PORTAL_ENABLED` once `pay.` resolves |
+| weldsuite help site (off) | this repository | `help.<domain>`, 2 replicas (Node): the help guides (`apps/web/docs`). On with `DOCS_ENABLED` once `help.` resolves |
 | weldsuite storefront renderer (off) | this repository | WeldCommerce's online stores: the server's storefront edge takes every shop host (`*.<shop domain>`, merchants' own domains CNAMEd to `shops.<domain>`) and proxies builder shops to the renderer, 2 replicas (Node; ADR COM-015), reached only by the edge. On once the shop domain is picked (`STOREFRONT_ENABLED`, "DNS" below) |
 | LiveKit | chart 1.9.0 (livekit-server v1.13.10) | WeldMeet and WeldChat calls: one pod on each of two general workers, host network; `livekit.<domain>` and TURN at `turn.<domain>` ("Video" below) |
 | weldsuite MTA | this repository (`weldsuite mta`) | Outgoing mail from the mail nodes' own addresses, pools `system` and `customer`; bounce MX at `bounces.<domain>` ("Mail" below) |

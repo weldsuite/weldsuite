@@ -1,8 +1,5 @@
-'use client'
-
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link } from '@tanstack/react-router'
 import clsx from 'clsx'
 
 import { Hero } from '@/components/Hero'
@@ -11,6 +8,7 @@ import { MobileNavigation } from '@/components/MobileNavigation'
 import { Navigation } from '@/components/Navigation'
 import { Search } from '@/components/Search'
 import { ThemeSelector } from '@/components/ThemeSelector'
+import { usePathname } from '@/lib/use-pathname'
 
 function ExternalLinkIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
   return (
@@ -27,7 +25,7 @@ function ExternalLinkIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>
 }
 
 function Header() {
-  let [isScrolled, setIsScrolled] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
 
   useEffect(() => {
     function onScroll() {
@@ -53,7 +51,7 @@ function Header() {
         <MobileNavigation />
       </div>
       <div className="relative flex grow basis-0 items-center">
-        <Link href="/" aria-label="WeldSuite Help home">
+        <Link to="/" aria-label="WeldSuite Help home">
           <Logomark className="h-9 w-9 lg:hidden" />
           <Logo className="hidden h-9 w-auto lg:block" />
         </Link>
@@ -63,21 +61,21 @@ function Header() {
       </div>
       <div className="relative flex basis-0 justify-end gap-6 sm:gap-8 md:grow">
         <ThemeSelector className="relative z-10" />
-        <Link
-          href="https://app.weldsuite.org"
+        <a
+          href="https://app.weldsuite.eu"
           className="group flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
         >
           Open app
           <ExternalLinkIcon className="h-4 w-4 stroke-current" />
-        </Link>
+        </a>
       </div>
     </header>
   )
 }
 
 export function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  let pathname = usePathname()
-  let isHomePage = pathname === '/'
+  const pathname = usePathname()
+  const isHomePage = pathname === '/'
 
   return (
     <div className="flex w-full flex-col">

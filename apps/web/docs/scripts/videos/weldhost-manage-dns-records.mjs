@@ -1,6 +1,6 @@
 /**
  * Support video: "How to add a DNS record" (WeldHost).
- * Embedded in src/app/weldhost/manage-dns-records/page.md.
+ * Embedded in src/content/weldhost/manage-dns-records.md.
  */
 import { mockApi } from '../mock-api.mjs'
 import { domain, zoneFor, dnsRecord } from './weldhost-fixtures.mjs'

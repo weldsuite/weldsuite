@@ -1,6 +1,6 @@
 /**
  * Support video: "How to find and save leads" (WeldData).
- * Embedded in src/app/welddata/find-leads/page.md.
+ * Embedded in src/content/welddata/find-leads.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

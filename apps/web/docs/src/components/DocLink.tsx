@@ -1,0 +1,40 @@
+import { Link } from '@tanstack/react-router'
+
+type DocLinkProps = Omit<React.ComponentPropsWithoutRef<'a'>, 'href'> & {
+  href: string
+}
+
+/**
+ * A link from a page: another help page navigates in the app (the router's
+ * Link); anything else (another site, mailto:, a file under public/, a
+ * heading on this page) is a plain link.
+ */
+export function DocLink({ href, children, ...props }: DocLinkProps) {
+  const [path = '', hash] = href.split('#', 2)
+  const isPage =
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !/\.[a-z0-9]+$/i.test(path) &&
+    !path.includes('?')
+
+  if (!isPage) {
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    )
+  }
+  const splat = path.replace(/^\/+|\/+$/g, '')
+  if (splat === '') {
+    return (
+      <Link to="/" hash={hash} {...props}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <Link to="/$" params={{ _splat: splat }} hash={hash} {...props}>
+      {children}
+    </Link>
+  )
+}

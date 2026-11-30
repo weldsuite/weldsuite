@@ -1,6 +1,6 @@
 /**
  * Support video: "How to invite a teammate" (Settings > Team).
- * Embedded in src/app/settings/team-and-permissions/page.md.
+ * Embedded in src/content/settings/team-and-permissions.md.
  */
 import { mockApi } from '../mock-api.mjs'
 

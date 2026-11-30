@@ -397,6 +397,32 @@ payPortal:
         hosts:
           - pay.${DOMAIN}
 
+# The help site at help.${DOMAIN} (apps/web/docs): the guides, their
+# screenshots and videos. Its image is the `docs` target of rust/Dockerfile,
+# released with the server's. It calls nothing and needs no secret. Off until
+# help.${DOMAIN} resolves (DOCS_ENABLED, cluster settings). EU production also
+# serves it on Global's help.weldsuite.org, an Ingress of the deploy
+# repository's org-aliases layer.
+docs:
+  enabled: ${DOCS_ENABLED:=false}
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-docs
+    tag: ${WELDSUITE_IMAGE_TAG}
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    hosts:
+      - host: help.${DOMAIN}
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: weldsuite-help-tls
+        hosts:
+          - help.${DOMAIN}
+
 # The staff admin console at admin.${DOMAIN} (ADR FE-018): access requests,
 # workspaces, the app catalog, warmup and outbound mail. Its image is the
 # `admin` target of rust/Dockerfile, released with the server's. Staff sign in

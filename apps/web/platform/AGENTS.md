@@ -156,6 +156,6 @@ sends an empty identifier; type per character instead
 
 Guide images in `apps/web/docs` are screenshots of preview scenes at
 `/preview/help-docs?scene=…` (`app/preview/help-docs/`). When you change a
-documented screen: update the Markdoc copy in `apps/web/docs/src/app/`, adjust
+documented screen: update the Markdoc copy in `apps/web/docs/src/content/`, adjust
 the scene if needed, run `pnpm --filter docs capture-screenshots:all` and
 commit the PNGs with the UI change (skill `help-docs`).

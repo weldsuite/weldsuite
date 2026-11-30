@@ -4,7 +4,8 @@
 *
 
 # The pnpm workspace, for the platform SPA, the sign and forms portals, the
-# admin console, the storefront renderer, the pay portal and the helpdesk widget.
+# admin console, the storefront renderer, the pay portal, the help site and
+# the helpdesk widget.
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
@@ -17,6 +18,7 @@
 !apps/web/admin
 !apps/web/storefront
 !apps/web/pay-portal
+!apps/web/docs
 !apps/web/helpdesk-widget
 # The collab-rooms service, which bundles the room classes of
 # packages/domains/{docs,sheets,board}.
@@ -58,3 +60,6 @@ apps/web/platform/test-results
 apps/web/helpdesk-widget/e2e
 apps/web/helpdesk-widget/playwright-report
 apps/web/helpdesk-widget/test-results
+# The help site's screenshot and video tooling, and its tests.
+apps/web/docs/scripts
+apps/web/docs/tests

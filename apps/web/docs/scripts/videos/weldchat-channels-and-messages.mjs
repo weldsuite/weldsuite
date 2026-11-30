@@ -1,6 +1,6 @@
 /**
  * Support video: "How to send a message in a channel" (WeldChat).
- * Embedded in src/app/weldchat/channels-and-messages/page.md.
+ * Embedded in src/content/weldchat/channels-and-messages.md.
  *
  * Messages come straight from the API fixtures (no realtime connection is
  * needed): the sent message is echoed by the POST response and added to the

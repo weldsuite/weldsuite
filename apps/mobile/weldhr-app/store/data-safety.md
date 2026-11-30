@@ -11,7 +11,7 @@ Background and the reasoning per data type: `privacy.md`.
 ## Do you provide a way for users to request that their data is deleted?
 **Yes**, in the app (Profile → Delete account) and via https://help.weldsuite.org/settings/delete-account.
 Play also asks for a **web URL** for deletion requests: https://help.weldsuite.org/settings/delete-account
-(`apps/web/docs/src/app/settings/delete-account/page.md`).
+(`apps/web/docs/src/content/settings/delete-account.md`).
 
 ## Collected data types
 

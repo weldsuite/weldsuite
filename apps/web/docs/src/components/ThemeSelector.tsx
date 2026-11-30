@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useTheme } from 'next-themes'
 import {
   Label,
   Listbox,
@@ -8,6 +7,8 @@ import {
   ListboxOptions,
 } from '@headlessui/react'
 import clsx from 'clsx'
+
+import { isTheme, useTheme } from '@/lib/theme'
 
 const themes = [
   { name: 'Light', value: 'light', icon: LightIcon },
@@ -54,11 +55,10 @@ function SystemIcon(props: Readonly<React.ComponentPropsWithoutRef<'svg'>>) {
 export function ThemeSelector(
   props: Readonly<React.ComponentPropsWithoutRef<typeof Listbox<'div'>>>,
 ) {
-  let { theme, setTheme } = useTheme()
-  let [mounted, setMounted] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 
@@ -67,7 +67,14 @@ export function ThemeSelector(
   }
 
   return (
-    <Listbox as="div" value={theme} onChange={setTheme} {...props}>
+    <Listbox
+      as="div"
+      value={theme}
+      onChange={(value: unknown) => {
+        if (isTheme(value)) setTheme(value)
+      }}
+      {...props}
+    >
       <Label className="sr-only">Theme</Label>
       <ListboxButton
         className="flex h-6 w-6 items-center justify-center rounded-lg shadow-md ring-1 shadow-black/5 ring-black/5 dark:bg-slate-700 dark:ring-white/5 dark:ring-inset"

@@ -1,5 +1,6 @@
-import Link from 'next/link'
 import clsx from 'clsx'
+
+import { DocLink } from '@/components/DocLink'
 
 const variantStyles = {
   primary:
@@ -11,7 +12,7 @@ const variantStyles = {
 type ButtonProps = {
   variant?: keyof typeof variantStyles
 } & (
-  | React.ComponentPropsWithoutRef<typeof Link>
+  | React.ComponentPropsWithoutRef<typeof DocLink>
   | (React.ComponentPropsWithoutRef<'button'> & { href?: undefined })
 )
 
@@ -25,6 +26,6 @@ export function Button({
   return props.href === undefined ? (
     <button className={className} {...props} />
   ) : (
-    <Link className={className} {...props} />
+    <DocLink className={className} {...props} />
   )
 }

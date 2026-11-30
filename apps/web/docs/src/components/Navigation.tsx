@@ -1,8 +1,8 @@
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 
+import { DocLink } from '@/components/DocLink'
 import { navigation } from '@/lib/navigation'
+import { usePathname } from '@/lib/use-pathname'
 
 export function Navigation({
   className,
@@ -11,7 +11,7 @@ export function Navigation({
   className?: string
   onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>
 }>) {
-  let pathname = usePathname()
+  const pathname = usePathname()
 
   return (
     <nav className={clsx('text-base lg:text-sm', className)}>
@@ -26,7 +26,7 @@ export function Navigation({
             >
               {section.links.map((link) => (
                 <li key={link.href} className="relative">
-                  <Link
+                  <DocLink
                     href={link.href}
                     onClick={onLinkClick}
                     className={clsx(
@@ -37,7 +37,7 @@ export function Navigation({
                     )}
                   >
                     {link.title}
-                  </Link>
+                  </DocLink>
                 </li>
               ))}
             </ul>
