@@ -37,5 +37,5 @@ export function enrollmentErrorStepName(message: string | null | undefined): str
 /** The address(es) in `... suppressed (a@b.c)`, when the engine listed them. */
 export function suppressedAddresses(message: string | null | undefined): string | null {
   const match = /every recipient is suppressed \(([^)]*)\)/i.exec(message ?? '');
-  return match && match[1].trim() ? match[1].trim() : null;
+  return match?.[1].trim() || null;
 }

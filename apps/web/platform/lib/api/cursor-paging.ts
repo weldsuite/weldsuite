@@ -41,7 +41,7 @@ export type CursorStack = readonly (string | undefined)[];
 export const FIRST_PAGE: CursorStack = [undefined];
 
 export function currentCursor(stack: CursorStack): string | undefined {
-  return stack[stack.length - 1];
+  return stack.at(-1);
 }
 
 export function pageIndex(stack: CursorStack): number {
