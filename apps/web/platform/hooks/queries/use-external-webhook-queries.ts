@@ -165,9 +165,8 @@ export function useCreateExternalWebhook() {
       const client = await getClient();
       return client.post<{ data: ExternalWebhookWithSecret }>('/external-webhooks', input);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
-    },
+    // Returned, so the mutation settles once the list has refetched.
+    onSuccess: () => qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
   });
 }
 
@@ -179,10 +178,11 @@ export function useUpdateExternalWebhook() {
       const client = await getClient();
       return client.patch<{ data: ExternalWebhook }>(`/external-webhooks/${id}`, data);
     },
-    onSuccess: (_result, { id }) => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
-    },
+    onSuccess: (_result, { id }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) }),
+      ]),
   });
 }
 
@@ -194,9 +194,7 @@ export function useDeleteExternalWebhook() {
       const client = await getClient();
       return client.delete<void>(`/external-webhooks/${id}`);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
   });
 }
 
@@ -208,10 +206,11 @@ export function useRotateExternalWebhookSecret() {
       const client = await getClient();
       return client.post<{ data: ExternalWebhookWithSecret }>(`/external-webhooks/${id}/rotate-secret`, {});
     },
-    onSuccess: (_result, id) => {
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() });
-      qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) });
-    },
+    onSuccess: (_result, id) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.lists() }),
+        qc.invalidateQueries({ queryKey: externalWebhookKeys.detail(id) }),
+      ]),
   });
 }
 
