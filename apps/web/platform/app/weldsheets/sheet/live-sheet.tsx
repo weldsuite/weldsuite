@@ -23,7 +23,7 @@ import { SheetConnection } from '../collab/sheet-connection';
 import { sheetsQueryKey, useSheetMutations } from '../store/use-sheet-store';
 import { MissingSheet, PanelToggle, SheetHeader, type SheetStatus } from './sheet-chrome';
 import { DownloadMenu } from './download-menu';
-import { PeerAvatars } from './peer-avatars';
+import { CollabPresence } from '@/components/collab-peer-avatar';
 import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
 import { SheetAgentContext } from './sheet-agent-context';
@@ -72,7 +72,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
   const sheetsApi = useRef(appApi.sheets);
   sheetsApi.current = appApi.sheets;
   const canUpdate = useCan('sheets:update');
-  const { t, language } = useI18n();
+  const { t, language, format } = useI18n();
   const tw = t.weldsheets;
   const queryClient = useQueryClient();
   const { rename } = useSheetMutations();
@@ -232,8 +232,11 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
   return (
     <div className="flex h-full min-h-0 flex-col">
       <SheetHeader name={name} canRename={canEdit && !!record.data?.canEdit} onRename={onRename} status={status} onBack={onBack}>
-        <PeerAvatars
+        <CollabPresence
           peers={peers}
+          label={tw.editor.collaborators}
+          viewingLabel={(peerName) => format(tw.editor.viewing, { name: peerName })}
+          className="max-sm:hidden"
           onSelect={(peer) => {
             if (peer.presence) controller.goTo(peer.presence.sheetId, peer.presence.active.row, peer.presence.active.col);
           }}
