@@ -157,8 +157,10 @@ describe('AbsenceDialog', () => {
       expect(toast.success).not.toHaveBeenCalled();
     });
 
+    // The two calendar tests keep the fake Date (2026-11-23, beforeEach) so the
+    // calendar opens on November 2026; only Date is faked, so user-event's
+    // timers still run.
     it('disables the days before the first sick day on the last-day field', async () => {
-      vi.useRealTimers();
       const user = userEvent.setup();
       renderDialog({ kind: 'create' });
       await user.click(screen.getByLabelText(t.lastSickDay));
@@ -166,7 +168,6 @@ describe('AbsenceDialog', () => {
     });
 
     it('allows a future first sick day for HR', async () => {
-      vi.useRealTimers();
       const user = userEvent.setup();
       renderDialog({ kind: 'create' });
       await user.click(screen.getByLabelText(t.firstSickDay));
