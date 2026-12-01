@@ -157,9 +157,8 @@ describe('AbsenceDialog', () => {
       expect(toast.success).not.toHaveBeenCalled();
     });
 
-    // The two calendar tests keep the fake Date (2026-11-23, beforeEach) so the
-    // calendar opens on November 2026; only Date is faked, so user-event's
-    // timers still run.
+    // These two keep the fake Date (2026-11-23, beforeEach) too: the calendar
+    // opens on the first sick day's month, which is today's month by default.
     it('disables the days before the first sick day on the last-day field', async () => {
       const user = userEvent.setup();
       renderDialog({ kind: 'create' });
