@@ -157,8 +157,9 @@ describe('AbsenceDialog', () => {
       expect(toast.success).not.toHaveBeenCalled();
     });
 
+    // These two keep the fake Date (2026-11-23, beforeEach) too: the calendar
+    // opens on the first sick day's month, which is today's month by default.
     it('disables the days before the first sick day on the last-day field', async () => {
-      vi.useRealTimers();
       const user = userEvent.setup();
       renderDialog({ kind: 'create' });
       await user.click(screen.getByLabelText(t.lastSickDay));
@@ -166,7 +167,6 @@ describe('AbsenceDialog', () => {
     });
 
     it('allows a future first sick day for HR', async () => {
-      vi.useRealTimers();
       const user = userEvent.setup();
       renderDialog({ kind: 'create' });
       await user.click(screen.getByLabelText(t.firstSickDay));
