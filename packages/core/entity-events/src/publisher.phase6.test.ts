@@ -3,7 +3,7 @@ import { publishEntityEventRaw } from './publisher';
 
 function mockQueue() {
   return {
-    send: vi.fn(async () => undefined),
+    send: vi.fn(async (_message: unknown) => undefined),
   };
 }
 

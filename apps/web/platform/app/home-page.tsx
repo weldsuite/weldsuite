@@ -59,9 +59,7 @@ function HomeWidgetsArea() {
         if (!def) return null;
         const Render = def.HomeRender;
         const title = t.weldsuiteHome.widgets[slot.widgetId].title;
-        // Every widget module but `analytics` is an app at `/<module>`. Not
-        // `lib/apps/catalog`: it imports the master database client, which
-        // can't be bundled for the browser.
+        // Every widget module but `analytics` is an app at `/<module>`.
         const appPath = def.module === 'analytics' ? undefined : `/${def.module}`;
         return (
           <section key={`${i}-${slot.widgetId}`} aria-label={title} className="flex flex-col gap-2">

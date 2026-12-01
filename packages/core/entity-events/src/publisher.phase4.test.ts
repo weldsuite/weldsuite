@@ -3,7 +3,7 @@ import { publishEntityEventRaw } from './publisher';
 
 function mockQueue() {
   return {
-    send: vi.fn(async () => undefined),
+    send: vi.fn(async (_message: unknown) => undefined),
   };
 }
 
@@ -21,8 +21,9 @@ describe('publishEntityEventRaw Phase 4 WeldConnect cutover', () => {
     await publishEntityEventRaw({
       env: {
         ENTITY_EVENTS: ENTITY_EVENTS as unknown as Queue,
+        // A leftover binding: no longer on EntityEventPublisherEnv.
         EXECUTE_WORKFLOW: { create },
-      },
+      } as never,
       db: {} as never,
       workspaceId: 'org_1',
       userId: 'user_test',

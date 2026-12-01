@@ -73,11 +73,18 @@ import {
 } from '@/hooks/queries/use-helpdesk-queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { ChartLayout } from '@/lib/db/schema/helpdesk-analytics-charts';
-import type { ChartDataPoint } from '../../lib/analytics-data';
 import { reportDimensionOf, reportLabel } from '../../lib/report-labels';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { ReportShareActions } from '../../schedules/report-share-actions';
+
+/** One point of a chart, as `/helpdesk-analytics/charts/batch-data` returns it. */
+export interface ChartDataPoint {
+  label: string;
+  value: number;
+  fill?: string;
+  [key: string]: string | number | undefined;
+}
 
 interface ReportViewClientProps {
   report: AnalyticsReport;

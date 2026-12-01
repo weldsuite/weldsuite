@@ -7,7 +7,6 @@ import { Label } from "@weldsuite/ui/components/label";
 import { getTranslations } from "@/lib/i18n";
 import { isFeatureAvailable } from "@/lib/edition";
 import { cn } from "@/lib/utils";
-import type { AppDefinition } from "@/lib/apps/catalog";
 import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from "@/lib/constants/legal";
 import {
   getAppIcon,
@@ -52,6 +51,16 @@ const DEFAULT_APP_PREFERENCE = [
   "welddesk",
   "weldmail",
 ];
+
+/** An app of the App Store catalog the workspace can start with. */
+export interface AppDefinition {
+  code: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  path: string;
+}
 
 /** Pick the best available app to start with, or none if the catalog is empty. */
 function pickDefaultApps(apps: AppDefinition[]): string[] {

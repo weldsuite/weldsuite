@@ -1,64 +1,13 @@
 // @weldsuite/db - Database utilities
-// Re-exports all database connection and utility functions
+//
+// No connections: whoever needs a database opens it with its own driver
+// (admin console, collab-rooms) and types it with `TenantDb`.
 
-// Core database connection
-export { db, type DB } from './db';
+// Any driver's handle on the tenant schema
+export { type TenantDb } from './any-db';
 
-// Master database connection
-export { masterDb, type MasterDB } from './master';
-
-// Workers database factories (for Cloudflare Workers with Hyperdrive)
-export {
-  createMasterDbFromHyperdrive,
-  createPersonalDbFromHyperdrive,
-  createPersonalDbFromUrl,
-  type MasterDb as WorkersMasterDb,
-  type PersonalDb as WorkersPersonalDb,
-} from './db-workers';
-
-// Tenant database routing and management
-export {
-  type TenantInfo,
-  getTenantInfo,
-  getTenantDb,
-  getTenantDbByWorkspaceId,
-  getExistingTenantDb,
-  TenantNotFoundError,
-  isTenantNotFoundError,
-  type TenantDb,
-} from './tenant';
-
-// Scoped database utilities (workspace-filtered queries)
-export { createScopedDb, type ScopedDb, type ScopedDbOptions } from './scoped';
-
-// Auth-aware database utilities (platform-specific, requires Clerk)
-export {
-  getUserId,
-  getUserIdOptional,
-  getScopedDb,
-  getScopedDbOptional,
-  getScopedDbForWorkspace,
-  getWorkspaceId,
-  getTenant,
-  autoAcceptPendingInvites,
-} from './auth';
-
-// Admin database operations (platform-specific, requires Clerk)
-export {
-  getMasterDb,
-  getSharedDb,
-  requireAdmin,
-  isAdmin,
-  adminWorkspaces,
-  adminPlans,
-  adminDomainPricing,
-  adminSettings,
-  adminUsers,
-  adminEnterpriseInquiries,
-  adminFeatureRequests,
-  adminAppCatalog,
-  adminAppScreenshots,
-} from './admin';
+// The tenant database URL stored on a master `workspaces` row
+export { resolveWorkspaceDatabaseUrl } from './workspace-database-url';
 
 // Mail contact upsert helpers (used by mail-inbound-worker, api-worker,
 // core-api, and the trigger.dev backfill job).

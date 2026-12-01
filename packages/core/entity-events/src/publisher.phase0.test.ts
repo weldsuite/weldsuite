@@ -3,7 +3,7 @@ import { publishEntityEventRaw } from './publisher';
 
 function mockQueue() {
   return {
-    send: vi.fn(async () => undefined),
+    send: vi.fn(async (_message: unknown) => undefined),
   };
 }
 
@@ -16,7 +16,7 @@ describe('publishEntityEventRaw Phase 0 orphan sinks', () => {
     const env = {
       ENTITY_EVENTS,
       WORKFLOW_EVENTS,
-    } as Parameters<typeof publishEntityEventRaw>[0]['env'] & {
+    } as unknown as Parameters<typeof publishEntityEventRaw>[0]['env'] & {
       WORKFLOW_EVENTS: ReturnType<typeof mockQueue>;
     };
 
