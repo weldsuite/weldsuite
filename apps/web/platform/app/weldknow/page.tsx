@@ -16,9 +16,10 @@ import { CreateSpaceDialog } from './components/create-space-dialog';
 
 /**
  * WeldKnow index — the module has no home screen, so opening it lands on the
- * most recently updated page the caller can reach. Only when there is nothing
- * to open does it render: a CTA to create the first teamspace when no space
- * exists, otherwise a CTA to write the first page.
+ * most recently updated page in the caller's own spaces: their private space
+ * and the teamspaces they joined, the ones the sidebar lists. Only when there
+ * is nothing to open does it render: a CTA to create the first teamspace when
+ * no space exists, otherwise a CTA to write the first page.
  */
 export default function WeldKnowIndexPage() {
   const t = getTranslations('weldknow');
@@ -33,13 +34,20 @@ export default function WeldKnowIndexPage() {
 
   const spaces = useMemo(() => spacesData?.data ?? [], [spacesData]);
 
+  // The tree also holds the pages of open teamspaces the caller has not
+  // joined: readable, but not in their sidebar, so never a place to land.
+  const ownSpaceIds = useMemo(
+    () => new Set(spaces.filter((s) => s.kind === 'personal' || s.isMember).map((s) => s.id)),
+    [spaces],
+  );
+
   const latestPageId = useMemo(() => {
-    const nodes = treeData?.data ?? [];
+    const nodes = (treeData?.data ?? []).filter((node) => ownSpaceIds.has(node.spaceId));
     if (nodes.length === 0) return null;
     return nodes.reduce((latest, node) =>
       new Date(node.updatedAt).getTime() > new Date(latest.updatedAt).getTime() ? node : latest,
     ).id;
-  }, [treeData]);
+  }, [treeData, ownSpaceIds]);
 
   // The first page goes in the caller's private space, like the sidebar's
   // "New page", or else in the first teamspace they can write in.
@@ -81,8 +89,8 @@ export default function WeldKnowIndexPage() {
     }
   };
 
-  // There are spaces but no pages at all: the sidebar has nothing to choose
-  // from, so offer to write the first page instead of "select a page".
+  // There are spaces but no pages in the caller's own: the sidebar has nothing
+  // to choose from, so offer to write the first page instead of "select a page".
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-center px-6">
       <BookOpen className="h-10 w-10 text-muted-foreground/40" />
