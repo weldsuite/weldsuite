@@ -656,7 +656,7 @@ async fn one_undo_takes_back_a_payment_match_an_ignore_and_the_rest() {
     sqlx::query(
         "insert into invoices (id, entity_id, invoice_number, type, status, contact_id, contact_name, \
            issue_date, due_date, currency, total, amount_paid, balance_due) \
-         values ($1, $2, 'UN-1', 'invoice', 'sent', $3, 'Acme', '2026-11-01', '2026-12-01', 'EUR', 100, 0, 100)",
+         values ($1, $2, 'UN-1', 'invoice', 'sent', $3, 'Acme', '2026-11-01', '2099-12-01', 'EUR', 100, 0, 100)",
     )
     .bind(&invoice)
     .bind(&entity)
@@ -948,7 +948,7 @@ async fn credit_left_on_a_contact_is_applied_to_an_open_document_later() {
             sqlx::query(
                 "insert into invoices (id, entity_id, invoice_number, type, status, contact_id, contact_name, \
                    issue_date, due_date, currency, total, amount_paid, balance_due) \
-                 values ($1, $2, $3, 'invoice', 'sent', $4, 'X', '2026-11-01', '2026-12-01', 'EUR', $5, 0, $5)",
+                 values ($1, $2, $3, 'invoice', 'sent', $4, 'X', '2026-11-01', '2099-12-01', 'EUR', $5, 0, $5)",
             )
             .bind(&id)
             .bind(&entity)
