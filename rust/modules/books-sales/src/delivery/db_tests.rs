@@ -720,7 +720,10 @@ async fn requests_are_rate_limited_per_token() {
     let router = app(&world, tenant(&world));
     let uri = format!("/public/weldbooks/documents/{text}/pdf");
     let mut limited = false;
-    for i in 0..80 {
+    // The token's limit (60) counts per clock minute. A loop that crosses into
+    // the next minute splits its requests over two counters, so send more than
+    // twice the limit: one of the two minutes then always goes over it.
+    for i in 0..121 {
         // Each request from a different address: only the token's counter can stop them.
         let (status, headers, _) = call(
             &router,

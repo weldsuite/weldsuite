@@ -19,7 +19,13 @@ function fakeDb(current: Partial<DeskConversation>) {
     select: () => ({
       from: () => ({ where: () => Object.assign(Promise.resolve([]), { limit: async () => [current] }) }),
     }),
-    insert: () => ({ values: (row: Record<string, unknown>) => ({ returning: async () => [row] }) }),
+    insert: () => ({
+      values: (row: Record<string, unknown>) => {
+        const returning = async () => [row];
+        // The message insert skips a duplicate id (`onConflictDoNothing`).
+        return { returning, onConflictDoNothing: () => ({ returning }) };
+      },
+    }),
     update: () => ({
       set: (values: Record<string, unknown>) => {
         updates.push(values);

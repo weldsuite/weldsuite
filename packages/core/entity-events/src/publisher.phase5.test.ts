@@ -4,7 +4,7 @@ import { registerWeldAgentEventRunner } from './agent-dispatch';
 
 function mockQueue() {
   return {
-    send: vi.fn(async () => undefined),
+    send: vi.fn(async (_message: unknown) => undefined),
   };
 }
 

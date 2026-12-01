@@ -235,7 +235,7 @@ describe('matchAndDispatchWorkflowTriggers', () => {
   });
 
   it('omits instance id when eventId is absent', async () => {
-    const create = vi.fn(async () => undefined);
+    const create = vi.fn(async (_options: unknown) => undefined);
     const db = fakeDb([
       {
         workflowId: 'wf_1',

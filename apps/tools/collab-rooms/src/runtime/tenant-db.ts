@@ -1,10 +1,8 @@
 /**
  * The rooms' tenant databases on Node (each room's `tenantDb`, src/app.ts).
- * On Global a room opens its workspace's database over Neon's HTTP driver
- * through worker-kit; on Kubernetes the databases are plain Postgres
- * (CloudNativePG), opened with postgres.js. The workspace's URL is read from
- * the master database and opened with the same keyring the Rust server and
- * the workers use (`DATABASE_ENCRYPTION_KEY`, `_V2`).
+ * The databases are plain Postgres (CloudNativePG), opened with postgres.js.
+ * The workspace's URL is read from the master database and opened with the
+ * same keyring the Rust server uses (`DATABASE_ENCRYPTION_KEY`, `_V2`).
  */
 
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -12,7 +10,7 @@ import postgres from 'postgres';
 import * as schema from '@weldsuite/db/schema';
 import * as masterSchema from '@weldsuite/db/schema/master';
 import { matchWorkspaceRef } from '@weldsuite/db/lib/workspace-ref';
-import { resolveDatabaseUrl } from '@weldsuite/db/lib/neon-resolve';
+import { resolveWorkspaceDatabaseUrl } from '@weldsuite/db/lib/workspace-database-url';
 
 export { schema, masterSchema };
 
@@ -53,27 +51,12 @@ export async function getTenantDbForWorkspace(env: DbEnv, ref: string): Promise<
   const cached = urls.get(ref);
   if (cached && Date.now() - cached.at < URL_TTL_MS) return databaseFor(cached.url, env);
   const [workspace] = await masterDb(env)
-    .select({
-      id: masterSchema.workspaces.id,
-      neonProjectId: masterSchema.workspaces.neonProjectId,
-      neonBranchId: masterSchema.workspaces.neonBranchId,
-      neonRoleName: masterSchema.workspaces.neonRoleName,
-      neonDatabaseName: masterSchema.workspaces.neonDatabaseName,
-      databaseUrl: masterSchema.workspaces.databaseUrl,
-    })
+    .select({ id: masterSchema.workspaces.id, databaseUrl: masterSchema.workspaces.databaseUrl })
     .from(masterSchema.workspaces)
     .where(matchWorkspaceRef(ref))
     .limit(1);
   if (!workspace) throw new Error(`Workspace ${ref} not found`);
-  if (!workspace.databaseUrl) throw new Error(`Workspace ${ref} has no database URL`);
-  // A stored URL is all Kubernetes has: the Neon fields only matter without one.
-  const neon = {
-    neonProjectId: workspace.neonProjectId ?? '',
-    neonBranchId: workspace.neonBranchId ?? '',
-    neonRoleName: workspace.neonRoleName ?? '',
-    neonDatabaseName: workspace.neonDatabaseName ?? '',
-  };
-  const url = await resolveDatabaseUrl('', { ...workspace, ...neon }, {
+  const url = await resolveWorkspaceDatabaseUrl(workspace, {
     v1: env.DATABASE_ENCRYPTION_KEY,
     v2: env.DATABASE_ENCRYPTION_KEY_V2,
   });

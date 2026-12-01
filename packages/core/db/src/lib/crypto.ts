@@ -29,7 +29,7 @@
  * from FIELD_ENCRYPTION_AAD_WRITES) until every reader understands it.
  *
  * Rollout of v3 (order matters, a reader that predates it cannot open a v3 row):
- *   1. Ship this code. Every reader goes through resolveDatabaseUrl(), which
+ *   1. Ship this code. Every reader goes through resolveWorkspaceDatabaseUrl(), which
  *      passes the row's id to decryptWorkspaceDatabaseUrl(); nothing writes v3
  *      yet (flag unset), so rows stay v1/v2 and everything keeps working.
  *   2. Confirm every reader is redeployed: all Workers and Vercel apps that

@@ -95,9 +95,6 @@ const REVIEWED = [
       'apps/web/platform/app/weldmail/inbox/inbox-client.tsx',
       'apps/web/platform/components/objects/task/task-panel.tsx',
       'apps/web/platform/hooks/queries/use-app-settings-queries.ts',
-      'packages/core/db/src/lib/admin.ts',
-      'packages/core/db/src/lib/auth.ts',
-      'packages/core/db/src/lib/tenant.ts',
     ],
   },
   {
