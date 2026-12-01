@@ -185,7 +185,7 @@ export const paymentRunDetailSchema = paymentRunSummarySchema
           action: z.string(),
           userId: nullableString,
           at: z.string(),
-          changes: z.record(z.unknown()).nullable(),
+          changes: z.record(z.string(), z.unknown()).nullable(),
         })
         .passthrough(),
     ),
@@ -229,8 +229,8 @@ export const checkPrintDataSchema = z
         id: z.string(),
         label: z.string(),
         page: z.object({ width: z.number(), height: z.number() }).passthrough(),
-        faces: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.unknown()) }).passthrough()),
-        vouchers: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.unknown()) }).passthrough()),
+        faces: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).loose()),
+        vouchers: z.array(z.object({ top: z.number(), height: z.number(), fields: z.record(z.string(), z.unknown()) }).loose()),
       })
       .passthrough(),
     settings: z
@@ -339,7 +339,7 @@ const checkRegisterRowSchema = z
 export const checkRegisterPageSchema = z
   .object({
     data: z.array(checkRegisterRowSchema),
-    summary: z.record(z.object({ count: z.number().int(), total: money }).passthrough()).optional(),
+    summary: z.record(z.string(), z.object({ count: z.number().int(), total: money }).loose()).optional(),
     pagination: z.object({ totalCount: z.number().int(), hasMore: z.boolean(), cursor: nullableString }).passthrough(),
   })
   .passthrough();
@@ -368,7 +368,7 @@ export const nachaFileResultSchema = z
         entryHash: z.string(),
         totalCredit: money,
         totalDebit: money,
-        originator: z.record(z.string()),
+        originator: z.record(z.string(), z.string()),
         payments: z.array(
           z
             .object({
@@ -435,7 +435,7 @@ export const bankPaymentSettingsSchema = z
     checkSettings: z
       .object({
         layout: z.string(),
-        alignment: z.record(z.number()),
+        alignment: z.record(z.string(), z.number()),
         printMicr: z.boolean(),
         micrLayout: z.enum(['business', 'personal']),
         checkNumberWidth: z.number().int(),
@@ -475,7 +475,7 @@ export const bankPaymentSettingsSchema = z
       })
       .passthrough(),
     positivePayFormat: z.string(),
-    positivePayConfig: z.record(z.unknown()),
+    positivePayConfig: z.record(z.string(), z.unknown()),
     readiness: z.object({ checks: readinessSchema, ach: readinessSchema, positivePay: readinessSchema }).passthrough(),
     layouts: z.array(z.object({ id: z.string(), label: z.string(), description: z.string() }).passthrough()),
     positivePayFormats: z.array(positivePayFormatSchema),

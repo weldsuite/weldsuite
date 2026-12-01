@@ -1,6 +1,6 @@
 /**
  * The wire format between the browser SDK (@weldsuite/panel-sdk) and the
- * collector (panel-ingest). Zod v3, used by the collector only: the SDK has
+ * collector (panel-ingest). Zod 4, used by the collector only: the SDK has
  * its own plain TypeScript copy of these shapes to stay small, and a
  * panel-ingest test checks that what the SDK sends passes {@link eventBatchSchema}.
  *
@@ -120,9 +120,12 @@ export const USER_ID = /^[^\u0000-\u001f\u007f-\u009f]{1,255}$/;
 
 const propertyValue = z.union([z.string().max(MAX_STRING), z.number().finite(), z.boolean(), z.null()]);
 
+/** The three patterns {@link EVENT_PROPERTY_KEY} tries, for the issue a refused key gets. */
+const EVENT_KEY_PATTERNS = [PROPERTY_KEY, PAGE_EVENT_KEY, DEVICE_EVENT_KEY].map(String).join(' | ');
+
 /** A key {@link EVENT_PROPERTY_KEY} accepts; any other fails with the issue a `.regex()` check gives. */
 const eventPropertyKey = z.string().superRefine((key, ctx) => {
-  if (!EVENT_PROPERTY_KEY.test(key)) ctx.addIssue({ code: z.ZodIssueCode.invalid_string, validation: 'regex' });
+  if (!EVENT_PROPERTY_KEY.test(key)) ctx.addIssue({ code: 'invalid_format', format: 'regex', origin: 'string', pattern: EVENT_KEY_PATTERNS, input: key });
 });
 
 const eventProps = z
@@ -351,7 +354,7 @@ export function parseServerBatch(body: unknown, maxEvents: number): ParsedServer
         {
           code: 'too_big',
           maximum: maxEvents,
-          type: 'array',
+          origin: 'array',
           inclusive: true,
           exact: false,
           message: `Array must contain at most ${maxEvents} element(s)`,

@@ -24,11 +24,11 @@ export const updatePersonCompanySchema = createPersonCompanySchema
 
 export const listPersonCompaniesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(200).default(100),
+  limit: z.coerce.number<number>().min(1).max(200).default(100),
   personId: z.string().optional(),
   companyId: z.string().optional(),
   /** Include rows with `endedAt` set (historical employments). Default false. */
-  includeEnded: z.coerce.boolean().optional(),
+  includeEnded: z.coerce.boolean<boolean>().optional(),
 });
 
 export type CreatePersonCompanyInput = z.infer<typeof createPersonCompanySchema>;

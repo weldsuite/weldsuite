@@ -3,7 +3,7 @@ import { z } from 'zod';
 // ============================================================================
 // The integration workers' public webhook receivers
 // (apps/workers/integration-webhook-worker): what each answers a provider.
-// The conformance suite validates both backends' answers against them. Zod v3.
+// The conformance suite validates both backends' answers against them. Zod 4.
 // ============================================================================
 
 /** `POST /webhooks/bank-feeds/:provider`: a verified delivery. */

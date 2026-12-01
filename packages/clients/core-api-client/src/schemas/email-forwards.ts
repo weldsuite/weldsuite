@@ -1,5 +1,5 @@
 /**
- * Email forward schemas (Zod v3) — powers /api/email-forwards/*.
+ * Email forward schemas (Zod 4) — powers /api/email-forwards/*.
  *
  * Supersedes the thin host-email-forwards.ts that the original CRUD stub
  * shipped with. Forwards are stored rules; Cloudflare Email Routing
@@ -12,10 +12,10 @@ export const emailForwardStatusEnum = z.enum(['active', 'pending', 'disabled', '
 
 export const listEmailForwardsQuery = z.object({
   domainId: z.string().optional(),
-  enabled: z.coerce.boolean().optional(),
+  enabled: z.coerce.boolean<boolean>().optional(),
   status: emailForwardStatusEnum.optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const createEmailForwardSchema = z.object({

@@ -22,7 +22,7 @@ export type UpdateNotificationInput = z.infer<typeof updateNotificationSchema>;
 
 export const listNotificationsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   category: z.string().optional(),
   isRead: z.enum(['true', 'false']).optional(),
   severity: z.string().optional(),
@@ -108,7 +108,7 @@ export const notificationRowSchema = z.object({
   actorId: z.string().nullable(),
   icon: z.string().nullable(),
   severity: z.string(),
-  data: z.record(z.unknown()).nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
   isRead: z.boolean(),
   readAt: z.string().nullable(),
   deliveredInApp: z.boolean(),

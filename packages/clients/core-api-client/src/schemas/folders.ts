@@ -1,5 +1,5 @@
 /**
- * Folder schemas (Zod v3) — powers /api/folders/*.
+ * Folder schemas (Zod 4) — powers /api/folders/*.
  */
 
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { driveGeneralAccessSchema, type DriveAccessRole, type DriveGeneralAccess
 
 export const listFoldersQuery = z.object({
   parentId: z.string().optional(),
-  all: z.coerce.boolean().optional(),
+  all: z.coerce.boolean<boolean>().optional(),
 });
 
 export const createFolderSchema = z.object({
@@ -47,7 +47,7 @@ export const driveFolderSchema = z.object({
   icon: z.string().nullable(),
   createdById: z.string().nullable(),
   generalAccess: driveGeneralAccessSchema,
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().nullable(),

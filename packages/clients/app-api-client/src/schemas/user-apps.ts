@@ -65,7 +65,7 @@ export const agentToolSchema = z.object({
     .regex(/^[a-z][a-z0-9_]*$/, 'lowercase snake_case'),
   description: z.string().min(1).max(1000),
   /** JSON Schema for the tool input. */
-  parameters: z.record(z.unknown()).optional(),
+  parameters: z.record(z.string(), z.unknown()).optional(),
   action: agentToolActionSchema,
 });
 
@@ -274,15 +274,15 @@ export const consentUserAppScopesSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export const appRecordCreateSchema = z.object({
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
 });
 
 export const appRecordUpdateSchema = z.object({
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
 });
 
 export const appRecordListQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
   cursor: z.string().optional(),
   /** jsonb containment filter, e.g. {"status":"open"} (JSON-encoded). */
   filter: z.string().optional(),
@@ -341,7 +341,7 @@ export const DEV_SESSION_TTL_MS = 5 * 60 * 1000;
 // ---------------------------------------------------------------------------
 
 const scopeListSchema = z.array(z.string());
-const jsonObjectSchema = z.record(z.unknown());
+const jsonObjectSchema = z.record(z.string(), z.unknown());
 
 /** A `user_apps` row. */
 export const userAppSchema = z.object({

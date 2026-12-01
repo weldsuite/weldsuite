@@ -311,8 +311,10 @@ mod db_tests {
         assert_eq!(empty["reason"], "end_of_last_month");
         assert!(empty.get("blockingItem").is_none());
         let date = empty["suggestedDate"].as_str().unwrap();
+        // The entity has no time zone, so the route counts in UTC; `now()` alone
+        // would count in the session's zone and disagree around month-end.
         let today: (String, String) = sqlx::query_as(
-            "select to_char(date_trunc('month', now()) - interval '1 day', 'YYYY-MM-DD'), 'x'",
+            "select to_char(date_trunc('month', now() at time zone 'UTC') - interval '1 day', 'YYYY-MM-DD'), 'x'",
         )
         .fetch_one(&db)
         .await

@@ -22,7 +22,7 @@ You are the backend specialist for WeldSuite. The backend is the Rust workspace 
 
 1. **Route**: a handler in `rust/modules/<module>/src/<object>.rs`, added to the crate's `router()`. Logic that two crates share goes in `rust/crates/<module>-domain`.
 2. **New path prefix**: add it to the module's entry in `rust/catalogs/api-modules.json` (edited by hand now) and mount it in `bins/weldsuite/src/routes/mod.rs`.
-3. **Client**: Zod v3 schema in `@weldsuite/app-api-client/schemas/<entity>`, typed wrapper in `packages/clients/app-api-client/src/domains/`.
+3. **Client**: Zod schema in `@weldsuite/app-api-client/schemas/<entity>`, typed wrapper in `packages/clients/app-api-client/src/domains/`.
 4. **Hook**: `apps/web/platform/hooks/queries/use-<entity>-queries.ts` (hand the UI to `frontend-platform`).
 
 ## Building blocks

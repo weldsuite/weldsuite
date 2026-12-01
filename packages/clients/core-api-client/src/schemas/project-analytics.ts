@@ -183,7 +183,7 @@ export const analyticsChartRowSchema = z.object({
   sortOrder: z.string().nullable(),
   limit: z.number().nullable(),
   compareWith: z.string().nullable(),
-  layout: z.record(z.unknown()).nullable(),
+  layout: z.record(z.string(), z.unknown()).nullable(),
   sortIndex: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -198,6 +198,7 @@ export const analyticsLayoutsUpdatedSchema = z.object({ updated: z.number() });
 
 /** `POST …/chart-data`: each chart's series, by chart id. */
 export const analyticsChartsDataSchema = z.record(
+  z.string(),
   z.array(z.object({ label: z.string(), value: z.number(), date: z.string().optional() })),
 );
 

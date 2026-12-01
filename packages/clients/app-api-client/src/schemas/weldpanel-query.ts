@@ -8,7 +8,7 @@
  * filters and the time bound come from the authenticated context, never from
  * the spec.
  *
- * Zod v3. Event names and property keys mirror the collector's patterns in
+ * Zod 4. Event names and property keys mirror the collector's patterns in
  * `@weldsuite/panel-domain/wire` (`CUSTOM_EVENT_NAME`, `PROPERTY_KEY`); a
  * panel-domain test keeps the copies in step.
  */
@@ -274,7 +274,7 @@ const FORMULA_TEXT = /^[A-Za-z0-9 .+\-*/()−×÷]+$/;
 
 const base = {
   projectId: z.string().min(1).max(30),
-  dateRange: panelDateRangeSchema.default({ preset: '30d' }),
+  dateRange: panelDateRangeSchema.prefault({ preset: '30d' }),
   timezone: timezoneSchema,
   filters: filtersSchema,
 };
@@ -454,7 +454,7 @@ const funnelFields = {
   /** Time allowed from the first step to the last. */
   window: z
     .object({ value: z.number().int().min(1).max(366), unit: z.enum(PANEL_WINDOW_UNITS) })
-    .default({ value: 7, unit: 'day' }),
+    .prefault({ value: 7, unit: 'day' }),
   /** `loose`: other events may happen between steps. `strict`: each step must be the very next event. `any`: any order. */
   order: z.enum(PANEL_FUNNEL_ORDERS).default('loose'),
   /** The property's value on the first step; one result per top value. */

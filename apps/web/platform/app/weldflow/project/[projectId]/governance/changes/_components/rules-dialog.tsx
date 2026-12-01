@@ -36,8 +36,8 @@ export function RulesForm({ projectId, control, members, canEdit, onClose }: Rea
   const nameOf = (userId: string) => members.find((member) => member.userId === userId)?.name ?? userId;
 
   const schema = z.object({
-    costLimit: z.coerce.number({ invalid_type_error: copy.costRequired }).min(0, copy.costRequired),
-    scheduleLimitDays: z.coerce.number({ invalid_type_error: copy.daysRequired }).int(copy.daysRequired).min(0, copy.daysRequired),
+    costLimit: z.coerce.number<number>({ error: copy.costRequired }).min(0, copy.costRequired),
+    scheduleLimitDays: z.coerce.number<number>({ error: copy.daysRequired }).int(copy.daysRequired).min(0, copy.daysRequired),
     boardMemberIds: z.array(z.string()),
   });
   type Values = z.infer<typeof schema>;

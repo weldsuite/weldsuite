@@ -22,7 +22,7 @@ export const publicHelpcenterConfigSchema = z.object({
   metaDescription: z.string().nullable(),
   ogImage: z.string().nullable(),
   footerText: z.string().nullable(),
-  socialLinks: z.record(z.string()).nullable(),
+  socialLinks: z.record(z.string(), z.string()).nullable(),
   customCss: z.string().nullable(),
   googleAnalyticsId: z.string().nullable(),
 });

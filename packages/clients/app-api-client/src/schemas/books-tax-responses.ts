@@ -199,7 +199,7 @@ export const annualReportSchema = z
     adoptionDate: nullableString,
     filingReference: nullableString,
     /** What Digipoort answered when the report was sent (`environment`: `preprod` or `production`). */
-    digipoortResponse: z.record(z.unknown()).nullable().optional(),
+    digipoortResponse: z.record(z.string(), z.unknown()).nullable().optional(),
     filedAt: nullableString,
     acceptedAt: nullableString,
     rejectedAt: nullableString,
@@ -229,13 +229,13 @@ export const gstWorksheetSchema = z
     entityStateCode: nullableString,
     gstr1: z
       .object({
-        b2b: z.array(z.object({ gstin: z.string(), name: z.string(), lines: z.array(z.record(z.unknown())) }).passthrough()),
-        b2cLarge: z.array(z.record(z.unknown())),
-        b2cSmall: z.array(z.record(z.unknown())),
-        exports: z.array(z.record(z.unknown())),
-        nilExempt: z.array(z.record(z.unknown())),
-        creditNotes: z.array(z.record(z.unknown())),
-        hsn: z.array(z.record(z.unknown())),
+        b2b: z.array(z.object({ gstin: z.string(), name: z.string(), lines: z.array(z.record(z.string(), z.unknown())) }).loose()),
+        b2cLarge: z.array(z.record(z.string(), z.unknown())),
+        b2cSmall: z.array(z.record(z.string(), z.unknown())),
+        exports: z.array(z.record(z.string(), z.unknown())),
+        nilExempt: z.array(z.record(z.string(), z.unknown())),
+        creditNotes: z.array(z.record(z.string(), z.unknown())),
+        hsn: z.array(z.record(z.string(), z.unknown())),
         totals: gstOutwardSchema,
       })
       .passthrough(),
@@ -245,7 +245,7 @@ export const gstWorksheetSchema = z
         zeroRated: gstOutwardSchema,
         nilExempt: z.object({ taxableValue: z.number() }),
         reverseCharge: gstOutwardSchema,
-        interStateUnregistered: z.array(z.record(z.unknown())),
+        interStateUnregistered: z.array(z.record(z.string(), z.unknown())),
         itc: z.object({ other: gstHeadsSchema, reverseCharge: gstHeadsSchema, total: gstHeadsSchema }),
         payment: z
           .object({
@@ -315,8 +315,8 @@ export const brApuracaoSchema = z
   .object({
     period: z.string(),
     regime: z.string(),
-    simples: z.record(z.unknown()).nullable(),
-    mei: z.record(z.unknown()).nullable(),
+    simples: z.record(z.string(), z.unknown()).nullable(),
+    mei: z.record(z.string(), z.unknown()).nullable(),
     taxes: z.array(
       z.object({
         code: z.string(),
@@ -327,9 +327,9 @@ export const brApuracaoSchema = z
         dueDate: nullableString,
       }),
     ),
-    withholdingsToPay: z.array(z.record(z.unknown())),
-    withheldByCustomers: z.record(z.number()),
-    quarterly: z.record(z.unknown()).nullable(),
+    withholdingsToPay: z.array(z.record(z.string(), z.unknown())),
+    withheldByCustomers: z.record(z.string(), z.number()),
+    quarterly: z.record(z.string(), z.unknown()).nullable(),
     informational: z.object({ cbs: z.number(), ibs: z.number() }),
     total: z.number(),
     warnings: z.array(z.string()),
@@ -432,14 +432,14 @@ export const receivedFiscalDocumentSummarySchema = z
     source: z.string(),
     billId: nullableString,
     hasXml: z.boolean(),
-    summary: z.record(z.unknown()).nullable(),
+    summary: z.record(z.string(), z.unknown()).nullable(),
   })
   .passthrough();
 
 /** A received NF-e with its XML and parsed note. */
 export const receivedFiscalDocumentSchema = receivedFiscalDocumentSummarySchema
   .omit({ hasXml: true, summary: true })
-  .extend({ xml: nullableString, parsed: z.record(z.unknown()).nullable() });
+  .extend({ xml: nullableString, parsed: z.record(z.string(), z.unknown()).nullable() });
 
 /** `POST /api/received-fiscal-documents/sync`. */
 export const receivedSyncSchema = z.object({
@@ -460,7 +460,7 @@ export const receivedBillCreatedSchema = z.object({
       status: z.literal('draft'),
       contactId: z.string(),
       total: z.string(),
-      items: z.array(z.record(z.unknown())),
+      items: z.array(z.record(z.string(), z.unknown())),
     })
     .passthrough(),
   document: receivedFiscalDocumentSummarySchema,

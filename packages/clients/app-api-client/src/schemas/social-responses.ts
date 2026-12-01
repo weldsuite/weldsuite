@@ -3,7 +3,7 @@ import { z } from 'zod';
 // ============================================================================
 // WeldSocial (social-api) response shapes, matching the interfaces of
 // `../domains/social.ts`. The conformance suite validates both backends'
-// answers against them. Zod v3.
+// answers against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();

@@ -20,7 +20,7 @@ const money = z.string();
 const dateRangeSchema = z.object({ from: z.string(), to: z.string() }).passthrough();
 const reportColumnSchema = z.object({ key: z.string(), label: z.string(), from: nullableString, to: z.string() }).passthrough();
 const deltaSchema = z.object({ amount: money, percent: z.number().nullable() });
-const valueSetSchema = z.object({ values: z.record(z.string()), delta: deltaSchema.optional() }).passthrough();
+const valueSetSchema = z.object({ values: z.record(z.string(), z.string()), delta: deltaSchema.optional() }).loose();
 
 // ---------------------------------------------------------------------------
 // Accounting reports
@@ -49,7 +49,7 @@ export const reportPrintDocumentSchema = z
               kind: z.enum(['section', 'account', 'subtotal', 'total', 'note']),
               depth: z.number(),
               label: z.string(),
-              values: z.record(z.union([z.string(), z.number(), z.null()])),
+              values: z.record(z.string(), z.union([z.string(), z.number(), z.null()])),
             })
             .passthrough(),
         ),
@@ -86,7 +86,7 @@ export const profitLossReportSchema = report(
       totalRevenue: money,
       totalExpenses: money,
       netProfit: money,
-      totals: z.record(valueSetSchema),
+      totals: z.record(z.string(), valueSetSchema),
     })
     .passthrough(),
 );
@@ -104,7 +104,7 @@ export const balanceSheetReportSchema = report(
       totalLiabilities: money,
       totalEquity: money,
       isBalanced: z.boolean(),
-      totals: z.record(valueSetSchema),
+      totals: z.record(z.string(), valueSetSchema),
     })
     .passthrough(),
 );
@@ -137,7 +137,7 @@ export const agedReportSchema = report(
   z
     .object({
       asOf: z.string(),
-      buckets: z.record(z.union([money, z.object({ total: money, count: z.number() })])),
+      buckets: z.record(z.string(), z.union([money, z.object({ total: money, count: z.number() })])),
       total: money,
       contacts: z.array(z.object({ contactId: z.string(), contactName: nullableString, total: money }).passthrough()),
       documents: z.array(
@@ -215,7 +215,7 @@ export const taxWorksheetSchema = report(
 // ---------------------------------------------------------------------------
 // Dashboard
 
-const agingSchema = z.record(z.object({ total: money, count: z.number() }));
+const agingSchema = z.record(z.string(), z.object({ total: money, count: z.number() }));
 
 export const accountingDashboardSchema = z
   .object({
@@ -613,7 +613,7 @@ export const deMinimisCheckSchema = z.object({
 // ---------------------------------------------------------------------------
 // Form 1099
 
-const boxAmountsSchema = z.record(z.number());
+const boxAmountsSchema = z.record(z.string(), z.number());
 
 /** A vendor row of the yearly 1099 review: the last four of the TIN only. */
 export const form1099VendorRowSchema = z
@@ -658,10 +658,10 @@ export const form1099SummarySchema = z.object({
     general: z.number().nullable(),
     royalty: z.number().nullable(),
     fixed600: z.number().nullable(),
-    boxes: z.record(z.number().nullable()),
+    boxes: z.record(z.string(), z.number().nullable()),
   }),
   deadlines: form1099DeadlinesSchema,
-  summary: z.record(z.number()),
+  summary: z.record(z.string(), z.number()),
   totals: z.object({ nec: z.number(), misc: z.number(), withheld: z.number() }),
   vendors: z.array(form1099VendorRowSchema),
   warnings: z.array(z.string()),
@@ -698,7 +698,7 @@ export const tinMatchingFileSchema = z.object({
 
 export const tinMatchingResultsSchema = z.object({
   updated: z.array(z.string()),
-  byStatus: z.record(z.number()),
+  byStatus: z.record(z.string(), z.number()),
   problems: z.array(z.object({ partyId: z.string(), name: nullableString, status: z.string(), backupWithholding: z.boolean(), suggestion: z.string() })),
   stale: z.array(z.object({ partyId: z.string(), name: nullableString })),
   unknownAccounts: z.array(z.object({ line: z.number(), accountNumber: z.string() })),
@@ -716,7 +716,7 @@ export const form1099FilingSchema = z
     status: z.enum(['draft', 'reviewed', 'generated', 'filed', 'corrected']),
     lineCount: z.number(),
     totals: z.object({ amount: z.number(), withheld: z.number() }),
-    statusCounts: z.record(z.number()),
+    statusCounts: z.record(z.string(), z.number()),
   })
   .passthrough();
 

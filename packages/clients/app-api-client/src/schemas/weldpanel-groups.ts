@@ -1,5 +1,5 @@
 /**
- * WeldPanel group analytics: group types and group profiles. Zod v3 inputs,
+ * WeldPanel group analytics: group types and group profiles. Zod 4 inputs,
  * plain interfaces for outputs.
  *
  * The SDKs call `group('company', 'acme', props)`; events then carry the
@@ -106,14 +106,14 @@ export const panelGroupListQuerySchema = z.object({
   type: panelGroupTypeSchema,
   search: z.string().trim().max(200).optional(),
   cursor: z.string().max(500).nullish(),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().int().min(1).max(100).default(50),
 });
 export type PanelGroupListParams = z.input<typeof panelGroupListQuerySchema>;
 
 export const panelGroupProfileQuerySchema = z.object({
   projectId,
   /** Look back this many days for events, members and the count. */
-  days: z.coerce.number().int().min(7).max(365).default(90),
+  days: z.coerce.number<number>().int().min(7).max(365).default(90),
 });
 export type PanelGroupProfileParams = z.input<typeof panelGroupProfileQuerySchema>;
 

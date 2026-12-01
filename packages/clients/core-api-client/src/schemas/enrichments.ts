@@ -18,14 +18,14 @@ export const listEnrichmentResultsQuery = z.object({
 
 export const listEnrichmentDefinitionsQuery = z.object({
   entityType: z.string(),
-  enabled: z.coerce.boolean().optional(),
+  enabled: z.coerce.boolean<boolean>().optional(),
 });
 
 export const listEnrichmentLogsQuery = z.object({
   entityType: z.string().optional(),
   entityId: z.string().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
 });
 
 export type ListEnrichmentResultsQuery = z.infer<typeof listEnrichmentResultsQuery>;

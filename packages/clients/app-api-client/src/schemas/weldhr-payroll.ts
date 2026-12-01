@@ -1,6 +1,6 @@
 /**
  * WeldHR payroll request schemas — shared by hr-api (validation) and the
- * platform (form typing). Zod v3. Routes: /api/weldhr/payroll/* and the
+ * platform (form typing). Zod 4. Routes: /api/weldhr/payroll/* and the
  * payroll parts of /api/weldhr/me and the workforce portal.
  *
  * Money in requests is a decimal number in currency units (`2750.5`); the

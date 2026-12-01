@@ -1,6 +1,6 @@
 /**
  * WeldSheets connected tables — which WeldSuite records a sheet can list, and
- * the definition of one listing. Zod v3, shared by the platform and sheets-api.
+ * the definition of one listing. Zod 4, shared by the platform and sheets-api.
  *
  * A connected table fills a range of a sheet with records of one object
  * (companies, tickets, invoices, …): the chosen fields as columns, filtered,

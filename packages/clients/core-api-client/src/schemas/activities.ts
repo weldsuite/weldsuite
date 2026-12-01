@@ -83,7 +83,7 @@ export const updateActivitySchema = createActivitySchema.partial();
 
 export const listActivitiesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   type: activityType.optional(),
   status: z.string().optional(),
   assignedToId: z.string().optional(),

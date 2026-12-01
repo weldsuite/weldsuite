@@ -55,8 +55,8 @@ export const accountingContactSchema = z
     kvkNumber: nullableString,
     notes: nullableString,
     paymentTermsDays: z.number().nullable(),
-    billingAddress: z.record(z.unknown()).nullable(),
-    shippingAddress: z.record(z.unknown()).nullable(),
+    billingAddress: z.record(z.string(), z.unknown()).nullable(),
+    shippingAddress: z.record(z.string(), z.unknown()).nullable(),
     outstandingBalance: nullishString,
     archivedAt: nullishString,
     hasTin: z.boolean(),
@@ -167,7 +167,7 @@ export const billSchema = z
 
 /** `GET /api/bills/:id`: the bill with its live lines and payments. */
 export const billDetailSchema = billSchema.and(
-  z.object({ items: z.array(billItemSchema), payments: z.array(z.record(z.unknown())) }).passthrough(),
+  z.object({ items: z.array(billItemSchema), payments: z.array(z.record(z.string(), z.unknown())) }).loose(),
 );
 
 /** `POST /api/bills/from-document/:documentId`: what the form pre-fills. */

@@ -113,7 +113,7 @@ export const createCarrierSchema = z.object({
   code: z.enum(CARRIER_CODES),
   name: z.string().trim().max(120).optional(),
   contract: z.enum(['own', 'weldsuite']),
-  credentials: z.record(z.string()).optional(),
+  credentials: z.record(z.string(), z.string()).optional(),
   settings: carrierSettingsSchema.optional(),
   isDefault: z.boolean().optional(),
   isActive: z.boolean().optional(),
@@ -292,7 +292,7 @@ export const createLabelsSchema = z.object({
     .object({
       id: z.string(),
       name: z.string(),
-      address: z.record(z.string().nullable().optional()),
+      address: z.record(z.string(), z.string().nullable().optional()),
       networkId: z.string().nullable().optional(),
     })
     .optional(),

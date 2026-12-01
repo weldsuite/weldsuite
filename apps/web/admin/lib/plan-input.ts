@@ -34,6 +34,7 @@ export const planFields = {
   color: z.string().trim().max(20).nullable(),
   // PlanFeatures: flat flags/limits, plus the nested creditRates object.
   features: z.record(
+    z.string(),
     z.union([
       z.object({ aiTokens: z.number(), parcelLabel: z.number(), meetingBotMinute: z.number() }),
       z.string().max(500),

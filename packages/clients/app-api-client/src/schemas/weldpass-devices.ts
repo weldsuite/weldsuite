@@ -1,5 +1,5 @@
 /**
- * WeldPass devices and the offline copy (ADR PASS-010), Zod v3.
+ * WeldPass devices and the offline copy (ADR PASS-010), Zod 4.
  *
  * A device (a phone with the WeldPass app, or any other client that keeps a
  * copy) registers itself, then syncs: it sends a cursor per vault and gets
@@ -42,7 +42,7 @@ export const syncDeviceSchema = z.object({
    */
   cursors: z
     .record(z.string().min(1).max(30), syncCursorSchema)
-    .default({})
+    .prefault({})
     .refine((cursors) => Object.keys(cursors).length <= MAX_SYNC_VAULTS, {
       message: `At most ${MAX_SYNC_VAULTS} vaults`,
     }),

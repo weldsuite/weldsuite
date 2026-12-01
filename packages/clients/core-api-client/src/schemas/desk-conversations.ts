@@ -12,7 +12,7 @@ export const DESK_MAX_TAGS = 20;
 export const DESK_MAX_TAG_LENGTH = 50;
 
 /**
- * A boolean query flag. `z.coerce.boolean()` is `Boolean(value)`, so
+ * A boolean query flag. `z.coerce.boolean<boolean>()` is `Boolean(value)`, so
  * `?unassigned=false` would read as true; this takes `true` / `false`
  * as strings, and real booleans from JSON callers.
  */
@@ -43,7 +43,7 @@ export const listConversationsQuerySchema = z.object({
   tag: z.string().trim().min(1).max(DESK_MAX_TAG_LENGTH).optional(),
   sort: z.enum(DESK_CONVERSATION_SORTS).optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const getConversationQuerySchema = z.object({
@@ -53,7 +53,7 @@ export const getConversationQuerySchema = z.object({
 /** `GET /v1/conversations/:id/messages`: the timeline, oldest first, a page at a time. */
 export const listConversationMessagesQuerySchema = z.object({
   cursor: z.string().max(20).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 
 export const deskMessageAttachmentSchema = z.object({
@@ -131,12 +131,12 @@ export const deskMessageSchema = z
     authorType: z.enum(['visitor', 'agent', 'bot', 'system']),
     authorId: z.string().nullable(),
     attachments: z.array(deskMessageAttachmentSchema.passthrough()).nullable(),
-    metadata: z.record(z.unknown()).nullable(),
+    metadata: z.record(z.string(), z.unknown()).nullable(),
   })
   .passthrough();
 
 /** The type's custom field values, slug → value. */
-const deskConversationCustomFieldsSchema = z.record(z.unknown());
+const deskConversationCustomFieldsSchema = z.record(z.string(), z.unknown());
 
 /** GET /api/desk/conversations/:id: the conversation and its custom fields, with its timeline under `?include=messages`. */
 export const deskConversationDetailSchema = deskConversationSchema.extend({

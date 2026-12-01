@@ -27,7 +27,7 @@ export const updateTranscriptionSchema = z.object({
   errorMessage: z.string().nullable().optional(),
   processingStartedAt: z.string().nullable().optional(),
   processingCompletedAt: z.string().nullable().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const createTranscriptSegmentsSchema = z.object({

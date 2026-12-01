@@ -5,7 +5,7 @@ import { z } from 'zod';
 // (`VoipCall`, `VoipPhoneNumber`, `CallStats` in
 // apps/web/platform/lib/api/domains/call-intelligence.ts, and the phone
 // number and porting hooks). The conformance suite validates both backends'
-// answers against them. Zod v3.
+// answers against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();
@@ -202,7 +202,7 @@ export const deskPhoneRouteSchema = z.object({
   action: z.enum(['ai_agent', 'forward', 'hangup', 'agents', 'voicemail', 'menu']),
   voiceAgentId: nullableText,
   forwardToE164: nullableText,
-  schedule: z.record(z.unknown()).nullable(),
+  schedule: z.record(z.string(), z.unknown()).nullable(),
   options: deskPhoneRouteOptionsResponseSchema.nullable(),
 });
 
@@ -332,7 +332,7 @@ export const portingOrderSchema = z.object({
   actualFocAt: timestamp.nullable(),
   authorizedName: nullableText,
   businessName: nullableText,
-  serviceAddress: z.record(z.unknown()).nullable(),
+  serviceAddress: z.record(z.string(), z.unknown()).nullable(),
   currentCarrier: nullableText,
   currentAccountNumber: nullableText,
   currentPin: nullableText,

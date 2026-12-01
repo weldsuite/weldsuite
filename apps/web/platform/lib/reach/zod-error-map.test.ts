@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { appAccessRequestInputSchema, createReachMailboxSchema } from '@weldsuite/app-api-client/schemas/reach';
 import { createReachSchemaOptions } from './zod-error-map';
 
@@ -58,5 +59,23 @@ describe('createReachSchemaOptions', () => {
       type: 'shared',
     });
     expect(issues.localPart).toBe('Letters, digits, dots, dashes and underscores only');
+  });
+});
+
+describe('createReachSchemaOptions on other issues', () => {
+  const message = (schema: z.ZodType, value: unknown) => schema.safeParse(value, createReachSchemaOptions(t)).error?.issues[0]?.message;
+
+  it('translates number and list bounds', () => {
+    expect(message(z.number().min(5), 1)).toBe('reach.validation.tooSmallNumber:{"min":5}');
+    expect(message(z.array(z.string()).max(1), ['a', 'b'])).toBe('reach.validation.invalid');
+  });
+
+  it('translates web addresses and other formats', () => {
+    expect(message(z.string().url(), 'nope')).toBe('reach.validation.invalidUrl');
+    expect(message(z.string().regex(/^a$/), 'b')).toBe('reach.validation.invalid');
+  });
+
+  it("keeps Zod's message for an issue it has no words for", () => {
+    expect(message(z.object({}).strict(), { extra: 1 })).toBe('Unrecognized key: "extra"');
   });
 });

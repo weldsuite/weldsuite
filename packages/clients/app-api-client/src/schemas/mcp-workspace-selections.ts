@@ -6,7 +6,7 @@
  * workspace the connection is for. The answer goes into the connection's
  * access tokens, and the MCP server checks it against the person's
  * memberships on every request. Served by the Rust backend only; on Global,
- * Clerk's consent screen picks the organization. Zod v3.
+ * Clerk's consent screen picks the organization. Zod 4.
  */
 
 import { z } from 'zod';

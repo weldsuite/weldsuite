@@ -4,7 +4,7 @@ import { getWeldFormsPage } from '@/app/weldforms/fn';
 import { WeldFormsPage } from '@/app/weldforms/view';
 
 const searchSchema = z.object({
-  status: z.coerce.string().optional().catch(undefined),
+  status: z.coerce.string<string>().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_admin/weldforms')({

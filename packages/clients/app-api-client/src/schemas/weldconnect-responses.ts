@@ -288,7 +288,7 @@ export const workflowTriggerRowSchema = z
     workflowId: z.string(),
     name: z.string(),
     category: z.string(),
-    config: z.record(z.unknown()),
+    config: z.record(z.string(), z.unknown()),
     isEnabled: z.boolean(),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -348,7 +348,7 @@ export const workflowErrorLogRowSchema = z
 export const workflowErrorLogsSchema = z.object({
   total: z.number(),
   unacknowledged: z.number(),
-  byType: z.record(z.number()),
+  byType: z.record(z.string(), z.number()),
   byWorkflow: z.array(z.object({ workflowId: z.string().nullable(), workflowName: z.string().nullable(), count: z.number() })),
   items: z.array(workflowErrorLogRowSchema.extend({ workflowName: z.string().nullable() })),
   page: z.number(),

@@ -116,7 +116,7 @@ export const exemptionCertificateSchema = z
     blanket: z.boolean(),
     status: z.string(),
     storedStatus: z.string(),
-    expiryByState: z.record(nullableString),
+    expiryByState: z.record(z.string(), nullableString),
     expiredStates: z.array(z.string()),
     effectiveExpiresOn: nullableString,
     daysUntilExpiry: nullableNumber,
@@ -149,7 +149,7 @@ export const salesTaxRegistrationCheckSchema = z.object({
 
 /** POST /api/sales-tax/validate-address. */
 export const salesTaxAddressValidationSchema = z
-  .object({ engine: z.string(), valid: z.boolean(), normalized: z.record(z.string()).optional(), messages: z.array(z.string()).optional() })
+  .object({ engine: z.string(), valid: z.boolean(), normalized: z.record(z.string(), z.string()).optional(), messages: z.array(z.string()).optional() })
   .passthrough();
 
 /** POST /api/sales-tax/calculate: the totals a draft will carry. */

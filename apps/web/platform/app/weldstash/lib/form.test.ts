@@ -9,8 +9,8 @@ import {
   optionalText,
 } from './form';
 
-function messages(schema: z.ZodTypeAny, value: unknown): string[] {
-  const result = schema.safeParse(value, { errorMap: createFormErrorMap() });
+function messages(schema: z.ZodType, value: unknown): string[] {
+  const result = schema.safeParse(value, { error: createFormErrorMap() });
   return result.success ? [] : result.error.issues.map((issue) => issue.message);
 }
 
@@ -35,6 +35,15 @@ describe('createFormErrorMap', () => {
     expect(messages(z.object({ n: z.number() }), { n: undefined })).toEqual(['Fill in this field.']);
     expect(messages(z.object({ code: z.string().length(3) }), { code: 'EURO' })).toEqual(['Use exactly 3 characters.']);
     expect(messages(z.object({ email: z.string().email() }), { email: 'nope' })).toEqual(['Enter a valid email address.']);
+  });
+
+  it('covers the bounds and formats the dialogs meet', () => {
+    expect(messages(z.object({ qty: z.number().max(10) }), { qty: 11 })).toEqual(['Enter 10 or less.']);
+    expect(messages(z.object({ tags: z.array(z.string()).min(1) }), { tags: [] })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ tags: z.array(z.string()).max(1) }), { tags: ['a', 'b'] })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ on: z.boolean() }), { on: 'yes' })).toEqual(['This value is not valid.']);
+    expect(messages(z.object({ site: z.string().url() }), { site: 'nope' })).toEqual(['Enter a valid web address, such as https://example.com.']);
+    expect(messages(z.object({}).strict(), { extra: 1 })).toEqual(['Unrecognized key: "extra"']);
   });
 
   it('keeps a message the schema wrote itself', () => {

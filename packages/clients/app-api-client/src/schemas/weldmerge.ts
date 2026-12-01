@@ -1,6 +1,6 @@
 /**
  * WeldMerge — the contract between merge-api (and its Rust twin,
- * rust/modules/merge) and the platform. Zod v3.
+ * rust/modules/merge) and the platform. Zod 4.
  *
  * Phase 1: teams, issues, labels, cycles, comments; GitHub connections by
  * adopting the workspace's GitHub App installation; repositories; the pull
@@ -200,7 +200,7 @@ export const updateMergeIssueSchema = z
   .refine((v) => Object.keys(v).length > 0, nonEmptyPatch);
 export type UpdateMergeIssueInput = z.input<typeof updateMergeIssueSchema>;
 
-const csv = <T extends z.ZodTypeAny>(item: T) =>
+const csv = <T extends z.ZodType<string, string>>(item: T) =>
   z
     .string()
     .optional()
@@ -218,7 +218,7 @@ export const listMergeIssuesQuerySchema = z.object({
   parentIssueId: z.string().optional(),
   /** Matches the title, or an exact key (`PLAT-209`). */
   q: z.string().trim().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
+  limit: z.coerce.number<number>().int().min(1).max(200).default(50),
   cursor: z.string().optional(),
 });
 export type ListMergeIssuesQuery = z.input<typeof listMergeIssuesQuerySchema>;
@@ -266,7 +266,7 @@ export const listMergePullRequestsQuerySchema = z.object({
   repositoryId: z.string().optional(),
   teamId: z.string().optional(),
   q: z.string().trim().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
+  limit: z.coerce.number<number>().int().min(1).max(200).default(50),
   cursor: z.string().optional(),
 });
 export type ListMergePullRequestsQuery = z.input<typeof listMergePullRequestsQuerySchema>;
@@ -592,7 +592,7 @@ export const mergeGithubEventEnvelopeSchema = z.object({
   /** The `X-GitHub-Delivery` header, for logs. */
   deliveryId: z.string().nullish(),
   /** The verified webhook body. */
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 });
 export type MergeGithubEventEnvelope = z.infer<typeof mergeGithubEventEnvelopeSchema>;
 

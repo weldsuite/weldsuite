@@ -30,8 +30,8 @@ export const updateMailDomainSchema = createMailDomainSchema
   .partial();
 
 export const listMailDomainsQuery = z.object({
-  isActive: z.coerce.boolean().optional(),
-  isPrimary: z.coerce.boolean().optional(),
+  isActive: z.coerce.boolean<boolean>().optional(),
+  isPrimary: z.coerce.boolean<boolean>().optional(),
 });
 
 export type CreateMailDomainInput = z.infer<typeof createMailDomainSchema>;

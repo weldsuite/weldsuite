@@ -12,13 +12,13 @@ export const helpdeskSettingsRowSchema = z
     createdAt: z.string(),
     updatedAt: z.string(),
     deletedAt: z.string().nullable(),
-    general: z.record(z.unknown()).nullable(),
-    tickets: z.record(z.unknown()).nullable(),
-    notifications: z.record(z.unknown()).nullable(),
-    satisfaction: z.record(z.unknown()).nullable(),
-    integrations: z.record(z.unknown()).nullable(),
-    customization: z.record(z.unknown()).nullable(),
-    automation: z.record(z.unknown()).nullable(),
+    general: z.record(z.string(), z.unknown()).nullable(),
+    tickets: z.record(z.string(), z.unknown()).nullable(),
+    notifications: z.record(z.string(), z.unknown()).nullable(),
+    satisfaction: z.record(z.string(), z.unknown()).nullable(),
+    integrations: z.record(z.string(), z.unknown()).nullable(),
+    customization: z.record(z.string(), z.unknown()).nullable(),
+    automation: z.record(z.string(), z.unknown()).nullable(),
   })
   .passthrough();
 

@@ -1,6 +1,6 @@
 /**
  * WeldMerge phase 3 contract: GitLab, Bitbucket and Azure DevOps. OAuth
- * connections, member accounts, and the forwarded provider webhook. Zod v3.
+ * connections, member accounts, and the forwarded provider webhook. Zod 4.
  *
  * Design: weldsuite-documentation/plans/weldmerge-phases-2-5.md.
  */
@@ -140,7 +140,7 @@ export const mergeProviderEventEnvelopeSchema = z.object({
   /** The repository's `webhook_key` from the URL. */
   key: z.string().min(1),
   /** Allow-listed request headers, lower-case names. */
-  headers: z.record(z.string()),
+  headers: z.record(z.string(), z.string()),
   /** The raw request body (the signature covers its exact bytes). */
   body: z.string(),
 });

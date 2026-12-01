@@ -51,10 +51,10 @@ export function PoLineDialog({ open, onOpenChange, orderId, currency, line }: Re
         name: z.string().min(1, t.lineForm.nameRequired).max(255),
         sku: z.string().max(100),
         quantityOrdered: z
-          .number({ invalid_type_error: t.lineForm.quantityInvalid })
+          .number({ error: t.lineForm.quantityInvalid })
           .int(t.lineForm.quantityInvalid)
           .min(1, t.lineForm.quantityInvalid),
-        unitPrice: z.number({ invalid_type_error: t.lineForm.priceInvalid }).min(0, t.lineForm.priceInvalid),
+        unitPrice: z.number({ error: t.lineForm.priceInvalid }).min(0, t.lineForm.priceInvalid),
         discountPercent: z.number().min(0).max(100),
         taxPercent: z.number().min(0).max(100),
         notes: z.string(),

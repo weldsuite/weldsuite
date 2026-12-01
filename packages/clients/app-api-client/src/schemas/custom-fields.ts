@@ -94,7 +94,7 @@ export const createCustomFieldSchema = z.object({
   description: z.string().max(500).optional(),
   fieldType: z.enum(FIELD_TYPES),
   options: z.array(selectOptionSchema).optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
   required: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
   group: z.string().max(100).optional(),
@@ -114,7 +114,7 @@ export const updateCustomFieldSchema = z.object({
   description: z.string().max(500).optional(),
   fieldType: z.enum(FIELD_TYPES).optional(),
   options: z.array(selectOptionSchema).optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
   required: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
   group: z.string().max(100).optional(),
@@ -138,7 +138,7 @@ export const customFieldDefinitionSchema = z.object({
   description: z.string().nullable(),
   fieldType: z.string(),
   options: z.array(selectOptionSchema).nullable(),
-  config: z.record(z.unknown()).nullable(),
+  config: z.record(z.string(), z.unknown()).nullable(),
   required: z.boolean().nullable(),
   sortOrder: z.number().nullable(),
   group: z.string().nullable(),
@@ -149,7 +149,7 @@ export const customFieldDefinitionSchema = z.object({
 });
 
 /** `GET /api/custom-fields/all`: definitions grouped by entity type. */
-export const customFieldDefinitionsByEntityTypeSchema = z.record(z.array(customFieldDefinitionSchema));
+export const customFieldDefinitionsByEntityTypeSchema = z.record(z.string(), z.array(customFieldDefinitionSchema));
 
 /** `DELETE /api/custom-fields/:id`. */
 export const customFieldDeletedSchema = z.object({ deleted: z.literal(true) });
@@ -175,12 +175,12 @@ export const customFieldValueSchema = z.union([
   z.number(),
   z.boolean(),
   z.array(z.string()),
-  z.record(z.unknown()),
+  z.record(z.string(), z.unknown()),
   z.null(),
 ]);
 
 /** `{ [slug]: value }` — the patch used by entity create/update routes. */
-export const setCustomFieldValuesSchema = z.record(customFieldValueSchema);
+export const setCustomFieldValuesSchema = z.record(z.string(), customFieldValueSchema);
 
 export type CustomFieldValueInput = z.infer<typeof customFieldValueSchema>;
 export type SetCustomFieldValuesInput = z.infer<typeof setCustomFieldValuesSchema>;

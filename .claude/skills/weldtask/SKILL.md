@@ -145,7 +145,7 @@ Review the diff yourself for:
 - a permission gate on every new or changed route
 - an entity event (`publish_entity_event`) on every new mutation route
   (except WeldPass)
-- input validated on the server, Zod v3 schemas in the client
+- input validated on the server, Zod schemas in the client
 - every new user-visible string in both `en/` and `nl/` under
   `packages/core/i18n/src/locales/`
 - no `console.log`, `any`, or `@ts-ignore`; no edits to `routeTree.gen.ts`

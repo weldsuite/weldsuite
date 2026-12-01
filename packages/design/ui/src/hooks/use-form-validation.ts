@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
-import { z, ZodSchema, ZodError } from 'zod';
+import { z, ZodError, type ZodType } from 'zod';
 
 type ValidationErrors = Record<string, string>;
 
 interface UseFormValidationOptions<T> {
-  schema: ZodSchema<T>;
+  schema: ZodType<T>;
   onSubmit?: (data: T) => void | Promise<void>;
   initialValues?: Partial<T>;
 }
@@ -39,7 +39,7 @@ export function useFormValidation<T>({
         if (error instanceof ZodError) {
           setErrors((prev) => ({
             ...prev,
-            [name]: error.errors[0]?.message || 'Invalid value',
+            [name]: error.issues[0]?.message || 'Invalid value',
           }));
           return false;
         }
@@ -77,7 +77,7 @@ export function useFormValidation<T>({
     } catch (error) {
       if (error instanceof ZodError) {
         const newErrors: ValidationErrors = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           const path = err.path.join('.');
           if (!newErrors[path]) {
             newErrors[path] = err.message;

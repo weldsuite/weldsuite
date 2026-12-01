@@ -27,7 +27,7 @@ export type ResolveCompanyLogosInput = z.infer<typeof resolveCompanyLogosSchema>
  * stored logo; `null` means there is none (and the caller shows its initials).
  */
 export const companyLogosResultSchema = z.object({
-  logos: z.record(z.string().nullable()),
+  logos: z.record(z.string(), z.string().nullable()),
 });
 
 export type CompanyLogosResult = z.infer<typeof companyLogosResultSchema>;

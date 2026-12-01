@@ -30,7 +30,7 @@ export const updatePipelineStageSchema = createPipelineStageSchema.partial();
 export const listPipelineStagesQuery = z.object({
   pipeline: z.string().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(200).default(100),
+  limit: z.coerce.number<number>().min(1).max(200).default(100),
 });
 
 export const reorderPipelineStagesSchema = z.object({

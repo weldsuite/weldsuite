@@ -82,7 +82,7 @@ export const decideDeskApprovalSchema = z.object({
 /** GET /api/desk/catalog/approvals. */
 export const deskCatalogApprovalsQuerySchema = z.object({
   scope: z.enum(['mine', 'all']).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 
 /** GET /api/desk/catalog: `all=1` includes switched-off items. */

@@ -17,7 +17,7 @@ export const createProjectDocumentSchema = z.object({
   projectId: z.string().min(1),
   title: z.string().nullable().optional(),
   content: z.string().nullable().optional(),
-  contentJson: z.array(z.record(z.unknown())).nullable().optional(),
+  contentJson: z.array(z.record(z.string(), z.unknown())).nullable().optional(),
   contentType: z.enum(['html', 'markdown', 'json']).optional(),
   coverImage: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
@@ -30,7 +30,7 @@ export const createProjectDocumentSchema = z.object({
 export const updateProjectDocumentSchema = z.object({
   title: z.string().nullable().optional(),
   content: z.string().nullable().optional(),
-  contentJson: z.array(z.record(z.unknown())).nullable().optional(),
+  contentJson: z.array(z.record(z.string(), z.unknown())).nullable().optional(),
   contentType: z.enum(['html', 'markdown', 'json']).optional(),
   coverImage: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),

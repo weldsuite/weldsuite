@@ -168,7 +168,7 @@ export const createCompanySchema = z.object({
 
   // Tags / notes
   tags: z.array(z.string()).optional(),
-  customFields: z.record(z.unknown()).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
   notes: z.string().optional(),
   internalNotes: z.string().optional(),
 });
@@ -188,12 +188,12 @@ export const updateCompanySchema = createCompanySchema.partial().extend({
 
 export const listCompaniesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
   ownerId: z.string().optional(),
-  isSupplier: z.coerce.boolean().optional(),
-  isLead: z.coerce.boolean().optional(),
+  isSupplier: z.coerce.boolean<boolean>().optional(),
+  isLead: z.coerce.boolean<boolean>().optional(),
   industry: z.string().optional(),
   /** Restrict to companies that are members of the given list (kind='company'). */
   listId: z.string().optional(),
@@ -223,10 +223,10 @@ export const listCompaniesQuery = z.object({
 });
 
 export const companyDetailQuery = z.object({
-  activitiesLimit: z.coerce.number().min(1).max(50).default(10),
-  ordersLimit: z.coerce.number().min(1).max(50).default(10),
-  opportunitiesLimit: z.coerce.number().min(1).max(50).default(10),
-  peopleLimit: z.coerce.number().min(1).max(50).default(20),
+  activitiesLimit: z.coerce.number<number>().min(1).max(50).default(10),
+  ordersLimit: z.coerce.number<number>().min(1).max(50).default(10),
+  opportunitiesLimit: z.coerce.number<number>().min(1).max(50).default(10),
+  peopleLimit: z.coerce.number<number>().min(1).max(50).default(20),
 });
 
 export const companyNavigationQuery = z.object({
@@ -304,7 +304,7 @@ export const importCompanyRecordSchema = z.object({
   isLead: z.boolean().optional(),
   // User-defined custom fields, keyed by definition slug. Values are
   // already coerced (number/boolean/array) client-side per field type.
-  customFields: z.record(z.unknown()).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
 });
 
 /**
@@ -333,7 +333,7 @@ export const importRecordValidationSchema = z.object({
     (v) => (typeof v === 'string' ? emptyToUndefined(v.trim().toLowerCase().replace(/[\s-]+/g, '_')) : v),
     z
       .enum(LIFECYCLE_STAGES, {
-        errorMap: () => ({ message: `Lifecycle stage must be one of: ${LIFECYCLE_STAGES.join(', ')}` }),
+        error: `Lifecycle stage must be one of: ${LIFECYCLE_STAGES.join(', ')}`,
       })
       .optional(),
   ),
@@ -528,8 +528,8 @@ export const companyRowSchema = z.object({
   phone: z.string().nullish(),
   mobile: z.string().nullish(),
   fax: z.string().nullish(),
-  primaryAddress: z.record(z.unknown()).nullish(),
-  addresses: z.array(z.record(z.unknown())).nullish(),
+  primaryAddress: z.record(z.string(), z.unknown()).nullish(),
+  addresses: z.array(z.record(z.string(), z.unknown())).nullish(),
   avatarUrl: z.string().nullish(),
   createdBy: z.string().nullish(),
   ownerId: z.string().nullish(),
@@ -541,7 +541,7 @@ export const companyRowSchema = z.object({
   isFavorite: z.boolean(),
   leadScore: z.number().nullish(),
   tags: z.array(z.string()).nullish(),
-  customFields: z.record(z.unknown()).nullish(),
+  customFields: z.record(z.string(), z.unknown()).nullish(),
   partyCode: z.string().nullish(),
   attributes: z
     .object({
@@ -590,7 +590,7 @@ export const companyDetailSchema = z.object({
   orders: z.array(z.object({ id: z.string() })),
   invoices: z.array(z.unknown()),
   lists: z.array(z.object({ id: z.string(), name: z.string() })),
-  counts: z.record(z.number()),
+  counts: z.record(z.string(), z.number()),
   lastActivity: z.string().nullable(),
 });
 

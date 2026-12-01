@@ -1,5 +1,5 @@
 /**
- * WeldSheets — the contract between sheets-api and the platform. Zod v3.
+ * WeldSheets — the contract between sheets-api and the platform. Zod 4.
  *
  * A spreadsheet is a WeldDrive file (`files`) plus a `sheets` row. These
  * routes create, list, rename and trash it and open a session on it; the
@@ -45,7 +45,7 @@ export type UpdateSheetInput = z.infer<typeof updateSheetSchema>;
 
 export const listSheetsQuerySchema = z.object({
   search: z.string().trim().max(255).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
   /** A WeldFlow project's sheets instead of the ones that belong to no project. */
   projectId: z.string().min(1).max(255).optional(),
@@ -106,7 +106,7 @@ export type UpdateSheetVersionInput = z.infer<typeof updateSheetVersionSchema>;
 
 /** `GET /api/sheets/:id/versions`: newest first; `cursor` is the previous page's `pagination.cursor`. */
 export const listSheetVersionsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().min(1).max(255).optional(),
 });
 export type ListSheetVersionsQuery = z.infer<typeof listSheetVersionsQuerySchema>;
@@ -310,7 +310,7 @@ export const sheetVersionSchema = z.object({
 
 export const sheetVersionSnapshotSchema = z.object({
   revision: z.number().int(),
-  snapshot: z.record(z.unknown()),
+  snapshot: z.record(z.string(), z.unknown()),
 });
 
 export const sheetRestoreResultSchema = z.object({

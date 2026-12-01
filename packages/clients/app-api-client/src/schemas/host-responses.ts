@@ -4,11 +4,11 @@ import { z } from 'zod';
 // WeldHost (host-api) response shapes, matching the interfaces of
 // `@weldsuite/core-api-client/schemas/{domains,dns-zones,dns-records,
 // domain-transfers,email-forwards}`. The conformance suite validates both
-// backends' answers against them. Zod v3.
+// backends' answers against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();
-const record = z.record(z.unknown());
+const record = z.record(z.string(), z.unknown());
 
 export const hostDnsZoneSchema = z.object({
   id: z.string(),

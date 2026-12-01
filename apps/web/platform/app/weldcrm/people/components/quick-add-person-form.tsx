@@ -31,7 +31,7 @@ const schema = z
     directPhone: z.string().optional(),
     mobilePhone: z.string().optional(),
     department: z.string().optional(),
-    customFields: z.record(z.unknown()).optional(),
+    customFields: z.record(z.string(), z.unknown()).optional(),
   })
   .passthrough()
   .refine((v) => !!(v.firstName || v.lastName || v.email), {

@@ -1,5 +1,5 @@
 /**
- * Files schemas (Zod v3) — powers /api/files/*.
+ * Files schemas (Zod 4) — powers /api/files/*.
  *
  * Single source of truth for the drive-native file store (`files` table).
  * Types lifted from the legacy `apps/web/platform/lib/api/domains/welddrive.ts`.
@@ -78,8 +78,8 @@ export const driveNameSchema = z
 // ============================================================================
 
 export const listFilesQuery = z.object({
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(200).optional(),
+  page: z.coerce.number<number>().int().min(1).optional(),
+  pageSize: z.coerce.number<number>().int().min(1).max(200).optional(),
   search: z.string().optional(),
   type: z.string().optional(),
   source: z.string().optional(),
@@ -113,7 +113,7 @@ export const createFileSchema = z.object({
   isPublic: z.boolean().optional(),
   entityType: z.string().optional(),
   entityId: z.string().nullish(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const updateFileSchema = z.object({
@@ -247,7 +247,7 @@ export const driveFileSchema = z.object({
   generalAccess: driveGeneralAccessSchema,
   entityType: z.string().nullable(),
   entityId: z.string().nullable(),
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deletedAt: z.string().nullable(),

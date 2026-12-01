@@ -39,7 +39,7 @@ export const createWmsSupplierSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
   notes: z.string().optional(),
 
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   tags: z.array(z.string()).optional(),
 });
 

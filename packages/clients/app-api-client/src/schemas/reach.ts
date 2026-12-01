@@ -1,6 +1,6 @@
 /**
  * WeldReach — the contract between reach-api, app-api (access requests), the
- * admin console and the platform. Zod v3 request schemas, response types and
+ * admin console and the platform. Zod 4 request schemas, response types and
  * the shared constants (limits, labels, consumer domains, rendering helpers)
  * every side has to agree on.
  *
@@ -88,7 +88,7 @@ export const appAccessViewSchema = z.object({
       termsAcceptedBy: z.string(),
     })
     .nullable(),
-  limits: z.record(z.unknown()),
+  limits: z.record(z.string(), z.unknown()),
   rejectionReason: z.string().nullable(),
   suspendedReason: z.string().nullable(),
   requestedAt: z.string().nullable(),
@@ -677,7 +677,7 @@ export const reachInboxFilterSchema = z.object({
   mailboxId: z.string().max(30).optional(),
   state: z.enum(['unread', 'open', 'handled', 'all']).optional(),
   cursor: z.string().max(100).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 export type ReachInboxFilter = z.infer<typeof reachInboxFilterSchema>;
 

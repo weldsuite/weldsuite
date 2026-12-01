@@ -296,7 +296,7 @@ export function createSlaFormSchema(m: SlaFormMessages) {
       warnBefore: cell,
       operationalHours: z.enum(['business', '24x7', 'custom']),
       timezone: z.string(),
-      days: z.record(z.object({ isOpen: z.boolean(), openTime: z.string(), closeTime: z.string() })),
+      days: z.record(z.string(), z.object({ isOpen: z.boolean(), openTime: z.string(), closeTime: z.string() })),
       holidays: z.array(z.object({ date: z.string(), name: z.string(), isRecurring: z.boolean() })),
     })
     .superRefine((values, ctx) => {

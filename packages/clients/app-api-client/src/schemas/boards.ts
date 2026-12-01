@@ -1,5 +1,5 @@
 /**
- * WeldBoard: the contract between board-api and the platform. Zod v3.
+ * WeldBoard: the contract between board-api and the platform. Zod 4.
  *
  * A board is a WeldDrive file (`files`) plus a `whiteboards` row. These
  * routes create, list, rename and trash it and open a session on it; the
@@ -63,7 +63,7 @@ export type UpdateBoardInput = z.infer<typeof updateBoardSchema>;
 
 export const listBoardsQuerySchema = z.object({
   search: z.string().trim().max(255).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().regex(/^\d+$/).optional(),
   /** Only this project's boards (old WeldFlow whiteboards not converted yet included). */
   projectId: z.string().min(1).max(255).optional(),
@@ -158,7 +158,7 @@ export const updateBoardVersionSchema = z.object({ name: versionName });
 export type UpdateBoardVersionInput = z.infer<typeof updateBoardVersionSchema>;
 
 export const listBoardVersionsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().min(1).max(255).optional(),
 });
 export type ListBoardVersionsQuery = z.input<typeof listBoardVersionsQuerySchema>;
@@ -431,7 +431,7 @@ export const boardRestoreResultSchema = z.object({
 }) satisfies z.ZodType<BoardRestoreResult>;
 
 export const resolveBoardRecordsResultSchema = z.object({
-  views: z.record(z.object({ title: z.string(), subtitle: z.string().nullable(), status: z.string().nullable() }).nullable()),
+  views: z.record(z.string(), z.object({ title: z.string(), subtitle: z.string().nullable(), status: z.string().nullable() }).nullable()),
 }) satisfies z.ZodType<ResolveBoardRecordsResult>;
 
 export const boardTasksResultSchema = z.object({

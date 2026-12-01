@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 export const listActivityQuerySchema = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   filter: z.enum(['all', 'mentions', 'replies', 'dms']).default('all'),
 });
 

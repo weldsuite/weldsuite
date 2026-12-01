@@ -90,7 +90,7 @@ export const hrEmployeeSchema = z.object({
   timezone: nullableString,
   weeklyHours: z.number().nullable(),
   workLocationIds: z.array(z.string()).nullable(),
-  customFields: z.record(z.unknown()).nullable(),
+  customFields: z.record(z.string(), z.unknown()).nullable(),
   hasSensitive: z.boolean(),
   createdBy: nullableString,
   createdAt: instant,
@@ -456,7 +456,7 @@ export const hrAttendanceSummarySchema = z.object({
   records: count,
   workedMinutes: z.number(),
   lateMinutes: z.number(),
-  byStatus: z.record(count),
+  byStatus: z.record(z.string(), count),
   attendanceRate: z.number().nullable(),
 });
 
@@ -746,11 +746,11 @@ export const hrSettingsSchema = z.object({
 });
 
 export const hrDashboardSchema = z.object({
-  headcount: z.object({ total: count, byStatus: z.record(count) }),
+  headcount: z.object({ total: count, byStatus: z.record(z.string(), count) }),
   today: z.object({
     date: isoDate,
     clockedIn: count,
-    byStatus: z.record(count),
+    byStatus: z.record(z.string(), count),
     onLeave: z.array(
       z.object({ employeeId: z.string(), employeeName: z.string(), leaveTypeName: nullableString, endDate: isoDate }),
     ),

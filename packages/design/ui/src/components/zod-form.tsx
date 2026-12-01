@@ -1,16 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { z, ZodSchema } from "zod";
+import type { ZodType } from "zod";
 import { useFormValidation } from "../hooks/use-form-validation";
 import { FormInput, FormTextarea, FormSelect, FormCheckbox } from "./form-field";
 import { Button } from "./button";
 import { cn } from "../lib/utils";
 
-interface ZodFormProps<T extends ZodSchema> {
-  schema: T;
-  onSubmit: (data: z.infer<T>) => void | Promise<void>;
-  initialValues?: Partial<z.infer<T>>;
+interface ZodFormProps<T> {
+  schema: ZodType<T>;
+  onSubmit: (data: T) => void | Promise<void>;
+  initialValues?: Partial<T>;
   className?: string;
   children?: React.ReactNode;
   submitLabel?: string;
@@ -18,7 +18,7 @@ interface ZodFormProps<T extends ZodSchema> {
   showReset?: boolean;
 }
 
-export function ZodForm<T extends ZodSchema>({
+export function ZodForm<T>({
   schema,
   onSubmit,
   initialValues,

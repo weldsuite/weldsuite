@@ -2,7 +2,7 @@
  * Workspace AI settings (`/api/ai-settings`, plan weldsuite-documentation/plans/eu-ai-mistral.md,
  * ADR AI-012): which AI providers a workspace allows, where each feature runs
  * and what has been spent. Served by the Rust backend on the Kubernetes
- * editions only; Global does not offer the route. Zod v3, shared by the
+ * editions only; Global does not offer the route. Zod 4, shared by the
  * platform and the Rust route tests' fixtures.
  */
 
@@ -101,7 +101,7 @@ export const updateAiSettingsSchema = z.object({
     })
     .optional(),
   defaultProvider: aiProviderIdSchema.nullable().optional(),
-  featureOverrides: z.record(aiFeatureOverrideSchema.nullable()).optional(),
+  featureOverrides: z.record(z.string(), aiFeatureOverrideSchema.nullable()).optional(),
   /** Required (true) when this change enables a provider outside the EU. */
   acknowledgedOutsideEu: z.boolean().optional(),
 });

@@ -32,7 +32,7 @@ export const weldagentConversationRowSchema = z
     hasAttachments: z.boolean(),
     tags: z.array(z.string()).nullable(),
     labels: z.array(z.string()).nullable(),
-    metadata: z.record(z.unknown()).nullable(),
+    metadata: z.record(z.string(), z.unknown()).nullable(),
   })
   .passthrough();
 
@@ -54,7 +54,7 @@ export const weldagentConversationMessageRowSchema = z
     status: z.string().nullable(),
     isRead: z.boolean(),
     attachments: z.array(z.unknown()).nullable(),
-    metadata: z.record(z.unknown()).nullable(),
+    metadata: z.record(z.string(), z.unknown()).nullable(),
   })
   .passthrough();
 

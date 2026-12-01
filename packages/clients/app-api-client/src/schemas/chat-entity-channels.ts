@@ -20,8 +20,8 @@ export const sendEntityMessageSchema = z.object({
   parentId: z.string().nullish(),
   mentions: z.array(z.string()).optional(),
   mentionsEveryone: z.boolean().optional(),
-  attachments: z.array(z.record(z.any())).optional(),
-  metadata: z.record(z.any()).optional(),
+  attachments: z.array(z.record(z.string(), z.any())).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export type SendEntityMessageInput = z.infer<typeof sendEntityMessageSchema>;
@@ -96,7 +96,7 @@ export const listEntityChannelsQuerySchema = z.object({
   search: z.string().trim().max(200).optional(),
   /** The id of the last chat on the previous page. */
   cursor: z.string().max(30).optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().int().min(1).max(100).default(25),
 });
 
 export type ListEntityChannelsQuery = z.input<typeof listEntityChannelsQuerySchema>;

@@ -44,7 +44,7 @@ export const createStockAdjustmentSchema = z.object({
   // Approval
   requiresApproval: z.boolean().default(false),
 
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type CreateStockAdjustmentInput = z.infer<typeof createStockAdjustmentSchema>;

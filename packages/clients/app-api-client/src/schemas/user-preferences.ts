@@ -13,8 +13,8 @@ export const userPreferencesSchema = z.object({
   dateFormat: z.string(),
   timeFormat: z.string(),
   timezone: z.string(),
-  notifications: z.record(z.unknown()),
-  uiPreferences: z.record(z.unknown()),
+  notifications: z.record(z.string(), z.unknown()),
+  uiPreferences: z.record(z.string(), z.unknown()),
   workingHours: z.unknown().nullable(),
 });
 

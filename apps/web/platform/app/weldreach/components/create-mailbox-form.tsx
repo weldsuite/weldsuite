@@ -199,7 +199,7 @@ export function CreateMailboxForm({
                 </div>
                 {localPartError && (
                   <p className="text-sm text-destructive">
-                    {localPartError.type === 'invalid_string'
+                    {localPartError.type === 'invalid_format'
                       ? t('reach.validation.localPart')
                       : localPartError.message}
                   </p>

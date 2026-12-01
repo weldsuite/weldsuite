@@ -210,7 +210,7 @@ export function valuesToInput(voipPhoneNumberId: string, values: PhoneRouteFormV
   }
 }
 
-type PathSegment = string | number;
+type PathSegment = PropertyKey;
 
 const SIMPLE_KEYS = new Set([
   'greeting',

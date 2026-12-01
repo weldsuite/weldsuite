@@ -41,7 +41,7 @@ export const flowProjectSchema = z
     isBillable: z.boolean(),
     budgetedHours: numericText,
     hourlyRate: numericText,
-    settings: z.record(z.unknown()).nullable(),
+    settings: z.record(z.string(), z.unknown()).nullable(),
     totalTasks: z.number().int(),
     completedTasks: z.number().int(),
     openTasks: z.number().int(),
@@ -49,7 +49,7 @@ export const flowProjectSchema = z
     completedMilestones: z.number().int(),
     progress: z.string(),
     actualHours: z.string(),
-    customFields: z.record(z.unknown()).optional(),
+    customFields: z.record(z.string(), z.unknown()).optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
     deletedAt: nullableString,
@@ -350,7 +350,7 @@ export const flowMessageSchema = z
     replyToId: nullableString,
     editedAt: nullableString,
     isRead: z.boolean(),
-    reactions: z.record(z.array(z.string())).nullable(),
+    reactions: z.record(z.string(), z.array(z.string())).nullable(),
     createdAt: z.string(),
   })
   .passthrough();
@@ -375,7 +375,7 @@ export const flowMessageUpdatedSchema = z
   .strict();
 
 /** `POST /api/project-messages/:id/reactions`. */
-export const flowMessageReactionsSchema = z.object({ id: z.string(), reactions: z.record(z.array(z.string())) });
+export const flowMessageReactionsSchema = z.object({ id: z.string(), reactions: z.record(z.string(), z.array(z.string())) });
 
 // ── files and documents ────────────────────────────────────────────────────
 
@@ -415,7 +415,7 @@ export const flowDocSchema = z
   .object({
     id: z.string(),
     fileId: z.string(),
-    content: z.array(z.record(z.unknown())).nullable(),
+    content: z.array(z.record(z.string(), z.unknown())).nullable(),
     updatedById: nullableString,
     createdAt: z.string(),
     updatedAt: z.string(),
@@ -433,7 +433,7 @@ export const flowDocVersionSummarySchema = z.object({
 
 /** A whole document version. */
 export const flowDocVersionSchema = flowDocVersionSummarySchema.extend({
-  content: z.array(z.record(z.unknown())),
+  content: z.array(z.record(z.string(), z.unknown())),
 });
 
 // ── personal lists, digest settings ────────────────────────────────────────
@@ -521,7 +521,7 @@ export const flowTaskSchema = z
       .passthrough()
       .nullable()
       .optional(),
-    customFields: z.record(z.unknown()).nullable().optional(),
+    customFields: z.record(z.string(), z.unknown()).nullable().optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
     assignee: flowTaskAssigneeSchema.nullable().optional(),
@@ -789,7 +789,7 @@ export const flowAnalyticsChartSchema = z
     sortOrder: nullableString,
     limit: z.number().int().nullable(),
     compareWith: nullableString,
-    layout: z.record(z.unknown()).nullable(),
+    layout: z.record(z.string(), z.unknown()).nullable(),
     sortIndex: z.number().int(),
     createdAt: z.string(),
     updatedAt: z.string(),
@@ -805,6 +805,7 @@ export const flowAnalyticsReportDetailSchema = z.object({
 
 /** `POST /api/project-analytics/reports/:reportId/charts-data`: points by chart id. */
 export const flowChartsDataSchema = z.record(
+  z.string(),
   z.array(z.object({ label: z.string(), value: z.number(), date: z.string().optional() })),
 );
 

@@ -1,5 +1,5 @@
 /**
- * Drive cross-cutting view schemas (Zod v3) — powers /api/drive/*.
+ * Drive cross-cutting view schemas (Zod 4) — powers /api/drive/*.
  *
  * - /all   — unified file feed across drive, projects, documents,
  *            whiteboards, mail attachments, voip + meeting recordings, social.
@@ -13,8 +13,8 @@ import { driveFolderSchema, type DriveFolder } from './folders';
 import { driveShareRoleSchema } from './drive-shares';
 
 export const listAllFilesQuery = z.object({
-  page: z.coerce.number().int().min(1).optional(),
-  pageSize: z.coerce.number().int().min(1).max(200).optional(),
+  page: z.coerce.number<number>().int().min(1).optional(),
+  pageSize: z.coerce.number<number>().int().min(1).max(200).optional(),
   search: z.string().optional(),
   type: z.string().optional(),
   source: z.string().optional(),
@@ -59,7 +59,7 @@ export interface DriveTrash {
 export const driveStatsSchema = z.object({
   totalFiles: z.number(),
   recentCount: z.number(),
-  bySource: z.record(z.number()),
+  bySource: z.record(z.string(), z.number()),
 });
 
 /** GET /api/drive/trash. */

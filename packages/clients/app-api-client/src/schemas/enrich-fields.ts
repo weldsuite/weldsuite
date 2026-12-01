@@ -19,7 +19,7 @@ export const createEnrichFieldSchema = z.object({
   slug: z.string().min(1).max(100).regex(/^[a-z0-9_]+$/),
   enabled: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
 // provider / operation / entityType are immutable — omit from updates.
@@ -27,7 +27,7 @@ export const updateEnrichFieldSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   enabled: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const reorderEnrichFieldsSchema = z.object({

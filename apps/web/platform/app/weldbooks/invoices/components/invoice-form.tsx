@@ -117,15 +117,15 @@ function createInvoiceFormSchema(
     .object({
       description: z.string().min(1, st('sweep.weldbooks.invoiceDialog.descriptionRequired')),
       // Negative quantities are allowed (corrections, discount lines): they carry negative tax.
-      quantity: z.coerce.number().default(1),
-      unitPrice: z.coerce.number().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
+      quantity: z.coerce.number<number>().default(1),
+      unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.invoiceDialog.mustBeAtLeastZero')).default(0),
       taxRateId: z.string().nullable().optional(),
       accountId: z.string().nullable().optional(),
       unit: z.string().optional().default(''),
       /** India GST: HSN or SAC code (4 to 8 digits). */
       hsnSac: z.string().optional().default(''),
       discountPercent: z.coerce
-        .number()
+        .number<number>()
         .min(0, st('sweep.weldbooks.invoiceDialog.discountPercentRange'))
         .max(100, st('sweep.weldbooks.invoiceDialog.discountPercentRange'))
         .default(0),

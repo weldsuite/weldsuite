@@ -59,7 +59,7 @@ export const updateMailRuleSchema = z.object(ruleBaseFields).omit({ accountId: t
 
 export const listMailRulesQuery = z.object({
   accountId: z.string().optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: z.coerce.boolean<boolean>().optional(),
 });
 
 export const reorderMailRulesSchema = z.object({

@@ -41,7 +41,7 @@ export type SearchEntityType = z.infer<typeof searchEntityTypeSchema>;
 export const searchInputSchema = z.object({
   q: z.string().trim().min(1).max(200),
   types: z.array(searchEntityTypeSchema).optional(),
-  limit: z.coerce.number().int().min(1).max(20).optional().default(5),
+  limit: z.coerce.number<number>().int().min(1).max(20).optional().default(5),
 });
 
 export type SearchInput = z.infer<typeof searchInputSchema>;

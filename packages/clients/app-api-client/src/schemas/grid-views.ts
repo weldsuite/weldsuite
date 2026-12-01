@@ -7,8 +7,8 @@ import { z } from 'zod';
 // ============================================================================
 
 export const gridViewSettingsSchema = z.object({
-  columnVisibility: z.record(z.boolean()),
-  columnWidths: z.record(z.number()),
+  columnVisibility: z.record(z.string(), z.boolean()),
+  columnWidths: z.record(z.string(), z.number()),
 });
 
 /** `GET` and `PUT /api/grid-views/:gridName`. */

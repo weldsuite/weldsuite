@@ -33,7 +33,7 @@ export const helpdeskWorkflowSchema = z
     version: z.number(),
     triggers: z.array(z.unknown()).nullable(),
     steps: z.array(z.unknown()).nullable(),
-    settings: z.record(z.unknown()).nullable(),
+    settings: z.record(z.string(), z.unknown()).nullable(),
     createdBy: z.string().nullable(),
     folderId: z.string().nullable(),
     tags: z.array(z.string()).nullable(),

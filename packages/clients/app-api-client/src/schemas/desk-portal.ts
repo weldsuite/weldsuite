@@ -97,7 +97,7 @@ export const deskPortalCreateRequestSchema = z.object({
   title: z.string().trim().min(1).max(DESK_PORTAL_TITLE_MAX),
   description: z.string().trim().max(DESK_PORTAL_BODY_MAX).optional(),
   /** Field key → value, for the type's customer-visible fields. */
-  fields: z.record(z.unknown()).optional(),
+  fields: z.record(z.string(), z.unknown()).optional(),
 });
 export type DeskPortalCreateRequest = z.infer<typeof deskPortalCreateRequestSchema>;
 
@@ -123,7 +123,7 @@ export type DeskPortalCatalogItem = z.infer<typeof deskPortalCatalogItemSchema>;
 export const deskPortalCatalogRequestSchema = z.object({
   title: z.string().trim().min(1).max(DESK_PORTAL_TITLE_MAX).optional(),
   description: z.string().trim().max(DESK_PORTAL_BODY_MAX).optional(),
-  fields: z.record(z.unknown()).optional(),
+  fields: z.record(z.string(), z.unknown()).optional(),
 });
 export type DeskPortalCatalogRequest = z.infer<typeof deskPortalCatalogRequestSchema>;
 
@@ -185,7 +185,7 @@ export const deskPortalReplySchema = z.object({
 export const deskPortalListRequestsQuerySchema = z.object({
   status: z.enum(['open', 'closed']).optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(50).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(50).optional(),
 });
 
 // ── widget visitor session ─────────────────────────────────────────────────

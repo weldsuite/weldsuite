@@ -86,7 +86,7 @@ interface StoredPolicy {
   current: PolicySnapshot;
 }
 
-function issueMessage(issue: { path: (string | number)[]; message: string } | undefined, fallback: string): string {
+function issueMessage(issue: { path: PropertyKey[]; message: string } | undefined, fallback: string): string {
   if (!issue) return fallback;
   const where = issue.path.join('.') || 'policy';
   return `${where}: ${issue.message}`;

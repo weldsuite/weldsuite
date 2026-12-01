@@ -39,7 +39,7 @@ export const bankAccountSchema = z
     currentBalance: nullishString,
     isActive: z.boolean().optional(),
     isDefault: z.boolean().nullish(),
-    importSettings: z.record(z.unknown()).nullish(),
+    importSettings: z.record(z.string(), z.unknown()).nullish(),
     hasAccountNumber: z.boolean(),
   })
   .passthrough()
@@ -81,7 +81,7 @@ export const reconciliationRuleSchema = z
     priority: z.number().nullish(),
     matchMode: nullishString,
     conditions: z.array(ruleConditionSchema).nullish(),
-    actions: z.record(z.unknown()).nullish(),
+    actions: z.record(z.string(), z.unknown()).nullish(),
     isActive: z.boolean().nullish(),
     matchCount: z.number().nullish(),
   })
@@ -115,7 +115,7 @@ export const createdBankTransactionSchema = bankTransactionSchema.extend({
 const parseIssueSchema = z.object({ line: z.number().optional(), message: z.string() });
 const csvProposalSchema = z
   .object({
-    format: z.record(z.unknown()),
+    format: z.record(z.string(), z.unknown()),
     headers: z.array(z.string()),
     sampleRows: z.array(z.array(z.string())),
     dateOrderAmbiguous: z.boolean(),
@@ -132,7 +132,7 @@ export const importPreviewSchema = z
     totalParsed: z.number().optional(),
     duplicates: z.number().nullable().optional(),
     errors: z.array(parseIssueSchema).optional(),
-    sample: z.array(z.record(z.unknown())).optional(),
+    sample: z.array(z.record(z.string(), z.unknown())).optional(),
   })
   .passthrough();
 
@@ -157,7 +157,7 @@ export const autoReconcileResultSchema = z.object({
   reconciledCount: z.number(),
   results: z.array(
     z
-      .object({ transactionId: z.string(), suggestions: z.array(z.record(z.unknown())), autoReconciled: z.boolean() })
+      .object({ transactionId: z.string(), suggestions: z.array(z.record(z.string(), z.unknown())), autoReconciled: z.boolean() })
       .passthrough(),
   ),
 });
@@ -280,7 +280,7 @@ export const reconciliationHistorySchema = z
 
 /** `GET /api/bank-reconciliations/:id/report`: the stored report, or a live preview. */
 export const reconciliationReportSchema = z
-  .object({ status: z.string(), version: z.number(), summary: z.record(z.unknown()), preview: z.boolean().optional() })
+  .object({ status: z.string(), version: z.number(), summary: z.record(z.string(), z.unknown()), preview: z.boolean().optional() })
   .passthrough();
 
 // ── bank-feed connections ───────────────────────────────────────────────────

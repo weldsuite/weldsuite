@@ -4,7 +4,7 @@ import { getWorkspacesPage } from '@/app/workspaces/fn';
 import { WorkspacesPage } from '@/app/workspaces/view';
 
 const searchSchema = z.object({
-  search: z.coerce.string().optional().catch(undefined),
+  search: z.coerce.string<string>().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_admin/workspaces/')({

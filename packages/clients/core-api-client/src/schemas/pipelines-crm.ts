@@ -25,7 +25,7 @@ export const updatePipelineSchema = createPipelineSchema.partial().extend({
 
 export const listPipelinesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
   archived: z.enum(['active', 'archived', 'all']).default('active'),
 });

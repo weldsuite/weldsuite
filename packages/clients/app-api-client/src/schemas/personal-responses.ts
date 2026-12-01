@@ -112,7 +112,7 @@ export const personalCalendarEventSchema = z.object({
   notes: z.string().nullable(),
   attachments: z.array(z.string()).nullable(),
   tags: z.array(z.string()).nullable(),
-  customFields: z.record(z.unknown()).nullable(),
+  customFields: z.record(z.string(), z.unknown()).nullable(),
   createdAt: timestamp,
   updatedAt: timestamp,
   deletedAt: nullableTimestamp,
@@ -182,7 +182,7 @@ export const personalBookingSchema = z.object({
   startTime: timestamp,
   endTime: timestamp,
   status: z.string(),
-  answers: z.record(z.unknown()).nullable(),
+  answers: z.record(z.string(), z.unknown()).nullable(),
   notes: z.string().nullable(),
   guests: z.array(z.object({ email: z.string(), name: z.string().optional() })).nullable(),
   timezone: z.string().nullable(),
@@ -202,7 +202,7 @@ export const personalMailAccountSchema = z.object({
   provider: z.string(),
   status: z.string(),
   signature: z.string().nullable(),
-  aiSettings: z.record(z.unknown()).nullable(),
+  aiSettings: z.record(z.string(), z.unknown()).nullable(),
   dailySendLimit: z.number().nullable(),
   sentToday: z.number(),
   isDefault: z.boolean(),
@@ -308,7 +308,7 @@ export const personalSentMessageSchema = personalMailMessageSchema.extend({
 
 export const personalUnreadCountSchema = z.object({
   total: z.number(),
-  byAccount: z.record(z.number()),
+  byAccount: z.record(z.string(), z.number()),
 });
 
 export const personalMailAttachmentSchema = z

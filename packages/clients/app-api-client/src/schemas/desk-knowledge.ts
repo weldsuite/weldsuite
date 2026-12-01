@@ -46,7 +46,7 @@ export type DeskArticleSuggestions = z.infer<typeof deskArticleSuggestionsSchema
 
 export const deskArticleSuggestionsQuerySchema = z.object({
   q: z.string().trim().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(10).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(10).optional(),
 });
 
 // ============================================================================

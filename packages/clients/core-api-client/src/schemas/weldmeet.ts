@@ -123,8 +123,8 @@ export {
 } from './meetings';
 
 export const listMeetingsQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  page: z.coerce.number<number>().int().positive().default(1),
+  pageSize: z.coerce.number<number>().int().min(1).max(100).default(20),
   search: z.string().optional(),
   status: z.string().optional(),
 });
@@ -132,8 +132,8 @@ export const listMeetingsQuerySchema = z.object({
 export type ListMeetingsQuery = z.infer<typeof listMeetingsQuerySchema>;
 
 export const upcomingMeetingsQuerySchema = z.object({
-  days: z.coerce.number().int().positive().max(365).default(7),
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  days: z.coerce.number<number>().int().positive().max(365).default(7),
+  limit: z.coerce.number<number>().int().positive().max(100).default(20),
 });
 
 export type UpcomingMeetingsQuery = z.infer<typeof upcomingMeetingsQuerySchema>;

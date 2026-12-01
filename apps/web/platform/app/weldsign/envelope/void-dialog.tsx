@@ -45,10 +45,7 @@ function VoidForm({ envelopeId, title, onClose }: Readonly<Omit<VoidDialogProps,
 
   const schemaOptions = useMemo(
     () => ({
-      errorMap: (issue: z.ZodIssueOptionalMessage, ctx: z.ErrorMapCtx) =>
-        issue.path[0] === 'reason' ? { message: tv.reasonRequired } : { message: ctx.defaultError },
-      path: [] as Array<string | number>,
-      async: false,
+      error: (issue: z.core.$ZodRawIssue) => (issue.path?.[0] === 'reason' ? tv.reasonRequired : undefined),
     }),
     [tv.reasonRequired],
   );

@@ -17,7 +17,7 @@ export const createPickerSchema = z.object({
   status: z.enum(['active', 'inactive', 'on_break']).default('active'),
   skills: z.array(z.string()).optional(),
   notes: z.string().optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const updatePickerSchema = createPickerSchema.partial();

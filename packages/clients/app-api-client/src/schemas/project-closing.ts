@@ -352,7 +352,7 @@ export const blueprintStageSchema = z
 
 /** One gate criterion: a catalogue key with its parameters, or a manual criterion (text). */
 export const blueprintGateCriterionSchema = z.union([
-  z.object({ key: z.string().min(1).max(100), params: z.record(z.unknown()).optional() }).strict(),
+  z.object({ key: z.string().min(1).max(100), params: z.record(z.string(), z.unknown()).optional() }).strict(),
   z.object({ manual: z.string().trim().min(1).max(1_000) }).strict(),
 ]);
 
@@ -599,7 +599,7 @@ export const templateFromProjectSchema = z
     name: z.string().trim().min(1).max(255),
     description: z.string().max(2_000).nullish(),
     shared: z.boolean().optional(),
-    roleLabels: z.record(z.string().trim().min(1).max(100)).optional(),
+    roleLabels: z.record(z.string(), z.string().trim().min(1).max(100)).optional(),
   })
   .strict();
 export type TemplateFromProjectInput = z.infer<typeof templateFromProjectSchema>;
@@ -626,7 +626,7 @@ export const instantiateTemplateSchema = z
     /** The project's start. Dates of the template are counted in working days from it. */
     startDate: calendarDate,
     /** The person for each role of the template. A role left out stays empty. */
-    roles: z.record(identifier).optional(),
+    roles: z.record(z.string(), identifier).optional(),
     /** The client (a WeldCRM company). */
     clientId: identifier.nullish(),
     copy: instantiateCopySchema.optional(),

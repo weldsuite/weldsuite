@@ -102,7 +102,7 @@ export function CarrierDialog({ open, onOpenChange, catalog, carrier }: Readonly
         .object({
           code: z.enum(['postnl', 'dhl_parcel_nl']),
           contract: z.enum(['own', 'weldsuite']),
-          credentials: z.record(z.string()),
+          credentials: z.record(z.string(), z.string()),
           sandbox: z.boolean(),
           labelFormat: z.enum(['pdf_a6', 'pdf_a4', 'zpl']),
           name: z.string().trim().max(120),

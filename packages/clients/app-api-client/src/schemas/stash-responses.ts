@@ -20,7 +20,7 @@ const nullableInt = z.number().int().nullable();
 const nullableBool = z.boolean().nullable();
 /** A Drizzle `numeric` column: read back as a string. */
 const numericText = z.string().nullable();
-const jsonObject = z.record(z.unknown()).nullable();
+const jsonObject = z.record(z.string(), z.unknown()).nullable();
 
 /** `{ id }`: what most creates and updates answer. */
 export const stashIdRefSchema = z.object({ id: z.string() });
@@ -555,7 +555,7 @@ export const productRowSchema = z
     height: nullableString,
     status: z.string(),
     visibility: nullableString,
-    images: z.array(z.record(z.unknown())).nullable(),
+    images: z.array(z.record(z.string(), z.unknown())).nullable(),
     featuredImageUrl: nullableString,
     productType: nullableString,
     vendor: nullableString,

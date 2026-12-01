@@ -1,6 +1,6 @@
 /**
  * WeldHR request schemas — shared by app-api (validation) and the platform
- * (form typing). Zod v3.
+ * (form typing). Zod 4.
  */
 
 import { z } from 'zod';
@@ -106,7 +106,7 @@ export const createHrEmployeeSchema = z.object({
   weeklyHours: z.number().min(0).max(168).nullable().optional(),
   /** Work locations this employee may clock in at; null or empty is any of them. */
   workLocationIds: z.array(id).max(50).nullable().optional(),
-  customFields: z.record(z.unknown()).optional(),
+  customFields: z.record(z.string(), z.unknown()).optional(),
   /** Requires `employees:sensitive`; ignored with a 403 otherwise. */
   sensitive: hrEmployeeSensitiveSchema.optional(),
   /** Start this onboarding template right away. */
@@ -128,7 +128,7 @@ export const createHrEmployeeFromMemberSchema = createHrEmployeeSchema
 /** Members who can become an employee: active, INTERNAL or EMPLOYEE, not linked yet. */
 export const listHrAvailableMembersQuerySchema = z.object({
   search: z.string().max(200).optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
 });
 
 export const listHrEmployeesQuerySchema = z.object({
@@ -137,7 +137,7 @@ export const listHrEmployeesQuerySchema = z.object({
   departmentId: id.optional(),
   managerId: id.optional(),
   companyId: id.optional(),
-  limit: z.coerce.number().int().min(1).max(200).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(200).optional(),
   cursor: z.string().max(60).optional(),
 });
 

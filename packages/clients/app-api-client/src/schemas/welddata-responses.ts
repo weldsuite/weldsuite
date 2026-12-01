@@ -4,7 +4,7 @@ import { z } from 'zod';
 // WeldData (data-api) response shapes: the lead database, lists, saved leads,
 // enrichment columns and cells (the interfaces in `./welddata.ts`), the
 // enrich field definitions and the enrichment views. The conformance suite
-// validates both backends' answers against them. Zod v3.
+// validates both backends' answers against them. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();
@@ -40,7 +40,7 @@ export const lemlistSearchRowSchema = z.object({
   companySize: optionalText,
   linkedinUrl: optionalText,
   avatarUrl: optionalText,
-  raw: z.record(z.unknown()),
+  raw: z.record(z.string(), z.unknown()),
 });
 
 export const lemlistSearchResultSchema = z.object({
@@ -75,7 +75,7 @@ export const welddataLeadSchema = z.object({
   addedBy: z.string().nullable(),
   kind,
   lemlistId: z.string().nullable(),
-  data: z.record(z.unknown()).nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
   name: optionalText,
   email: optionalText,
   title: optionalText,
@@ -119,7 +119,7 @@ export const welddataColumnSchema = z.object({
   listId: z.string(),
   name: z.string(),
   type: z.enum(['ai', 'email_finder', 'phone_finder']),
-  config: z.record(z.unknown()),
+  config: z.record(z.string(), z.unknown()),
   sortOrder: z.number().int(),
   createdBy: z.string().nullable(),
 });
@@ -132,7 +132,7 @@ export const welddataCellSchema = z.object({
   leadId: z.string(),
   status: z.enum(['pending', 'running', 'done', 'error']),
   value: z.string().nullable(),
-  data: z.record(z.unknown()).nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
   error: z.string().nullable(),
   creditsUsed: z.number().nullable(),
   ranAt: timestamp.nullable(),
@@ -154,7 +154,7 @@ export const enrichFieldDefinitionSchema = z.object({
   slug: z.string(),
   enabled: z.boolean(),
   sortOrder: z.number().int(),
-  config: z.record(z.unknown()).nullable(),
+  config: z.record(z.string(), z.unknown()).nullable(),
 });
 
 export const enrichFieldsReorderedSchema = z.object({ reordered: z.number().int() });
@@ -170,7 +170,7 @@ export const enrichFieldResultSchema = z.object({
   provider: z.string(),
   operation: z.string(),
   status: z.string(),
-  resultData: z.record(z.unknown()).nullable(),
+  resultData: z.record(z.string(), z.unknown()).nullable(),
   enrichmentLogId: z.string().nullable(),
 });
 
@@ -184,8 +184,8 @@ export const enrichmentLogSchema = z.object({
   entityId: z.string(),
   userId: z.string(),
   workspaceId: z.string(),
-  requestParams: z.record(z.unknown()).nullable(),
-  responseData: z.record(z.unknown()).nullable(),
+  requestParams: z.record(z.string(), z.unknown()).nullable(),
+  responseData: z.record(z.string(), z.unknown()).nullable(),
   status: z.string(),
   errorMessage: z.string().nullable(),
   creditsUsed: z.number().int().nullable(),

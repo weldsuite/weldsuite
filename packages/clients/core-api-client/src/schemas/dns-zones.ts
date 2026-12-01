@@ -1,5 +1,5 @@
 /**
- * DNS zone schemas (Zod v3).
+ * DNS zone schemas (Zod 4).
  *
  * Powers the `/api/dns-zones/*` surface on `app-api`. Successor to the
  * thin host-dns-records.ts file from the api-worker era.
@@ -14,7 +14,7 @@ export const listDnsZonesQuery = z.object({
   domainId: z.string().optional(),
   status: dnsZoneStatusEnum.optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().int().min(1).max(100).optional(),
 });
 
 export const createDnsZoneSchema = z.object({

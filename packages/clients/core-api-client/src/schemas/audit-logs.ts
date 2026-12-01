@@ -20,12 +20,12 @@ export const auditLogSchema = z.object({
   entityId: z.string(),
   action: z.string(),
   description: z.string(),
-  changes: z.record(z.unknown()).nullable(),
-  data: z.record(z.unknown()).nullable(),
+  changes: z.record(z.string(), z.unknown()).nullable(),
+  data: z.record(z.string(), z.unknown()).nullable(),
   performedBy: z.string().nullable(),
   performedByName: z.string().nullable(),
   ipAddress: z.string().nullable(),
-  metadata: z.record(z.unknown()).nullable(),
+  metadata: z.record(z.string(), z.unknown()).nullable(),
 });
 
 /** POST / and PATCH /:id: the row's id. */

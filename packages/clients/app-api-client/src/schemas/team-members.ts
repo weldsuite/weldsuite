@@ -248,7 +248,7 @@ export interface CommonConceptsResponse {
 
 export const listMemberActivityQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
 });
 
 export type ListMemberActivityQuery = z.infer<typeof listMemberActivityQuery>;

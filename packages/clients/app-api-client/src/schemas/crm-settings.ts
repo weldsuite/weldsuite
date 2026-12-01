@@ -4,7 +4,7 @@
  * people it emails or who answer its email, the external people its members
  * invite to meetings, the helpdesk requesters its agents reply to), and can
  * link them to the company of their email domain. Served by the Rust backend
- * (the `crm-auto-add` edition feature). Zod v3.
+ * (the `crm-auto-add` edition feature). Zod 4.
  */
 
 import { z } from 'zod';

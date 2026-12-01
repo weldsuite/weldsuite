@@ -27,7 +27,7 @@ import type { AppAccessStatus } from './reach';
 
 /** Optional body for POST /:code/install — app-specific settings JSON. */
 export const installCatalogAppSchema = z.object({
-  settings: z.record(z.any()).optional(),
+  settings: z.record(z.string(), z.any()).optional(),
 });
 
 export type InstallCatalogAppInput = z.infer<typeof installCatalogAppSchema>;
@@ -111,7 +111,7 @@ export const catalogCodesSchema = z.array(z.string());
 export const catalogAppInstallationSchema = z.object({
   id: z.string(),
   installedAt: z.string().nullable(),
-  settings: z.record(z.unknown()).nullable(),
+  settings: z.record(z.string(), z.unknown()).nullable(),
 });
 
 /** GET /:code. */
@@ -125,7 +125,7 @@ export const installedCatalogAppSchema = z.object({
   appCode: z.string(),
   isActive: z.boolean(),
   displayOrder: z.number().int().nullable(),
-  settings: z.record(z.unknown()).nullable(),
+  settings: z.record(z.string(), z.unknown()).nullable(),
   installedAt: z.string().nullable(),
 });
 
@@ -145,7 +145,7 @@ export const workspaceInstalledAppSchema = z.object({
   appType: z.string(),
   userAppId: z.string().nullable(),
   grantedScopes: z.array(z.string()).nullable(),
-  settings: z.record(z.unknown()).nullable(),
+  settings: z.record(z.string(), z.unknown()).nullable(),
   installedAt: z.string().nullable(),
   installedBy: z.string().nullable(),
   createdAt: z.string(),

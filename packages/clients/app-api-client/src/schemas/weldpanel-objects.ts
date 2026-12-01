@@ -1,7 +1,7 @@
 /**
  * WeldPanel (phases 2-7): saved objects (reports, dashboards, cohorts,
  * lexicon), people, recordings, AI summaries, heatmap pages, live, usage and
- * secret keys. Zod v3 inputs, plain interfaces for outputs.
+ * secret keys. Zod 4 inputs, plain interfaces for outputs.
  *
  * Saved-object shapes match `packages/core/db/src/schema/weldpanel.ts`; the
  * person and live shapes match `@weldsuite/panel-domain/project-object` (a

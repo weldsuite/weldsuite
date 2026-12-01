@@ -49,13 +49,11 @@ function CorrectRecipientForm({ envelopeId, recipient, onClose }: Readonly<{ env
   // The contract's own schema, with its messages in the UI language.
   const schemaOptions = useMemo(
     () => ({
-      errorMap: (issue: z.ZodIssueOptionalMessage, ctx: z.ErrorMapCtx) => {
-        if (issue.path[0] === 'name') return { message: tr.nameRequired };
-        if (issue.path[0] === 'email') return { message: tr.invalidEmail };
-        return { message: ctx.defaultError };
+      error: (issue: z.core.$ZodRawIssue) => {
+        if (issue.path?.[0] === 'name') return tr.nameRequired;
+        if (issue.path?.[0] === 'email') return tr.invalidEmail;
+        return undefined;
       },
-      path: [] as Array<string | number>,
-      async: false,
     }),
     [tr.nameRequired, tr.invalidEmail],
   );

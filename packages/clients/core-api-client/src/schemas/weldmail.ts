@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 export const listAccountsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
   status: z.string().optional(),
   provider: z.string().optional(),
@@ -31,7 +31,7 @@ export interface MailAccount {
 export const listLabelsQuery = z.object({
   accountId: z.string().optional(),
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
 });
 
 export type ListLabelsQuery = z.infer<typeof listLabelsQuery>;

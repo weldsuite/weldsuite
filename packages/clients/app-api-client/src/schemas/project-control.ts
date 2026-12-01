@@ -132,7 +132,7 @@ const commonCreateFields = {
   ownerId: identifier.nullish(),
   /** Next review (risk), validate by (assumption), resolve by (issue) or needed by (dependency). */
   dueAt: isoDateTime.nullish(),
-  customFields: z.record(z.unknown()).nullish(),
+  customFields: z.record(z.string(), z.unknown()).nullish(),
 };
 
 const commonUpdateFields = {
@@ -141,7 +141,7 @@ const commonUpdateFields = {
   category: z.string().trim().max(100).nullish(),
   ownerId: identifier.nullish(),
   dueAt: isoDateTime.nullish(),
-  customFields: z.record(z.unknown()).nullish(),
+  customFields: z.record(z.string(), z.unknown()).nullish(),
 };
 
 const riskFields = {
@@ -372,7 +372,7 @@ export const raidItemSchema = z
     ownerId: nullableString,
     dueAt: nullableString,
     closedAt: nullableString,
-    customFields: z.record(z.unknown()).nullable(),
+    customFields: z.record(z.string(), z.unknown()).nullable(),
     probability: nullableInt,
     impact: nullableInt,
     score: nullableInt,

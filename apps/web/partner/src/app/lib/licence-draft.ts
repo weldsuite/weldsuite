@@ -142,7 +142,7 @@ const FIELD_ERROR: Record<LicenceDraftField, LicenceErrorKey> = {
   minSeats: 'invalidSeats',
 };
 
-function fieldOfIssue(path: ReadonlyArray<string | number>): LicenceDraftField | null {
+function fieldOfIssue(path: ReadonlyArray<PropertyKey>): LicenceDraftField | null {
   const [head, tail] = path;
   if (head === 'resalePricing') {
     if (tail === 'amount') return 'amount';

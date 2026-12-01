@@ -71,13 +71,13 @@ export const forwardMailMessageSchema = z.object({
 
 export const listMailMessagesQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).optional(),
+  limit: z.coerce.number<number>().min(1).max(100).optional(),
   accountId: z.string().optional(),
   search: z.string().optional(),
-  isRead: z.coerce.boolean().optional(),
-  isStarred: z.coerce.boolean().optional(),
-  isFlagged: z.coerce.boolean().optional(),
-  hasAttachments: z.coerce.boolean().optional(),
+  isRead: z.coerce.boolean<boolean>().optional(),
+  isStarred: z.coerce.boolean<boolean>().optional(),
+  isFlagged: z.coerce.boolean<boolean>().optional(),
+  hasAttachments: z.coerce.boolean<boolean>().optional(),
   threadId: z.string().optional(),
   label: z.string().optional(),
   /** Exact address match — the CRM Emails tab (mailbox-store design §5). */

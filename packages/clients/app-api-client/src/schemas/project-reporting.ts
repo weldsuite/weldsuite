@@ -158,7 +158,7 @@ export const statusAreaComputedSchema = z.object({
   colour: z.enum(STATUS_COLOURS),
   /** `schedule.behind`, `budget.no_data`, ... The UI has a sentence for each. */
   code: z.string(),
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
 });
 
 export const statusReportAreaSchema = z.object({
@@ -228,7 +228,7 @@ export const statusReportSnapshotSchema = z
     /** What the data suggested when the snapshot was taken; the areas' colours may differ by override. */
     computed: z.object({
       overall: z.enum(STATUS_COLOURS),
-      areas: z.record(statusAreaComputedSchema),
+      areas: z.record(z.string(), statusAreaComputedSchema),
     }),
     /** Raw figures behind the colours. Budget is only filled when the project has a finance snapshot. */
     figures: z

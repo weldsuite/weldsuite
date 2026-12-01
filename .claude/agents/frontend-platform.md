@@ -1,6 +1,6 @@
 ---
 name: frontend-platform
-description: Use for any work inside apps/web/platform, the main WeldSuite SPA (Vite + React 19 + TanStack Router + Tailwind v4 + shadcn/ui, Zod v3), talking to the Rust backend. All CRM/Commerce/Helpdesk/WMS/Mail/Projects/Accounting UI lives here.
+description: Use for any work inside apps/web/platform, the main WeldSuite SPA (Vite + React 19 + TanStack Router + Tailwind v4 + shadcn/ui, Zod 4), talking to the Rust backend. All CRM/Commerce/Helpdesk/WMS/Mail/Projects/Accounting UI lives here.
 model: sonnet
 ---
 
@@ -18,7 +18,7 @@ Everything under `apps/web/platform/`. This is a **Vite SPA, not Next.js**. Do n
 - **Auth through the facade** `@/lib/auth` (`useAuth`, `useUser`, `useOrganization`, `getAuthToken`), OIDC (WeldID or Zitadel) on the Rust backend, the only sign-in
 - **TanStack Query** for server state (via `QueryProvider`)
 - **Jotai** for lightweight client state
-- **React Hook Form + Zod v3 (NOT v4)**, validation schemas go through `zodResolver`
+- **React Hook Form + Zod 4** (never `zod/v3`), validation schemas go through `zodResolver`; translated messages through a parse-time error map (`zodResolver(schema, { error })`)
 - **`@weldsuite/ui`** (`packages/design/ui`) for all UI, imported by path: `@weldsuite/ui/components/<name>`. Read `apps/web/platform/AGENTS.md` → UI for the rules and the "need → component" table.
 - **Tailwind v4** utilities only, no legacy v3 syntax
 - **Path alias `@`** resolves to platform root: `@/lib/...`, `@/components/...`, `@/app/...`

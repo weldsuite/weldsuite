@@ -44,7 +44,7 @@ const envelope = z.object({
     locale: z.string(),
     visibility: z.string(),
     preview: z.boolean(),
-    version: z.object({ id: z.string(), number: z.number().nullable(), document: z.record(z.unknown()) }),
+    version: z.object({ id: z.string(), number: z.number().nullable(), document: z.record(z.string(), z.unknown()) }),
     channel: z.object({
       id: z.string(),
       name: z.string(),

@@ -54,7 +54,7 @@ async function call(url: string, init: RequestInit = {}): Promise<Response | nul
   }
 }
 
-async function callJson<S extends z.ZodTypeAny>(url: string, schema: S, init?: RequestInit): Promise<Result<z.infer<S>['data']>> {
+async function callJson<S extends z.ZodType<{ data: unknown }>>(url: string, schema: S, init?: RequestInit): Promise<Result<z.infer<S>['data']>> {
   const response = await call(url, init)
   if (!response) return failure('network')
   if (!response.ok) return failure(reasonForStatus(response.status))

@@ -51,7 +51,7 @@ function maxLengthOf(definition: SettingDefinition): number {
 }
 
 /** The schema of one setting's value. Empty is allowed for text-like settings, as the theme then draws nothing. */
-export function settingSchema(definition: SettingDefinition): z.ZodTypeAny {
+export function settingSchema(definition: SettingDefinition): z.ZodType<SettingValue, SettingValue> {
   const t = getTranslations('commerce').onlineStore.validation;
   const tooLong = fill(t.tooLong, { max: maxLengthOf(definition) });
   switch (definition.type) {
@@ -88,7 +88,7 @@ export function settingSchema(definition: SettingDefinition): z.ZodTypeAny {
       const min = definition.min ?? Number.MIN_SAFE_INTEGER;
       const max = definition.max ?? Number.MAX_SAFE_INTEGER;
       const range = definition.min !== undefined && definition.max !== undefined ? fill(t.numberRange, { min, max }) : t.number;
-      return z.number({ required_error: range, invalid_type_error: range }).min(min, range).max(max, range);
+      return z.number({ error: range }).min(min, range).max(max, range);
     }
     case 'categories':
     case 'products':
@@ -99,7 +99,8 @@ export function settingSchema(definition: SettingDefinition): z.ZodTypeAny {
     case 'page':
       return z.string();
     default:
-      return z.unknown();
+      // A setting type this version does not know: any value passes.
+      return z.custom<SettingValue>();
   }
 }
 

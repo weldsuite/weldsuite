@@ -106,10 +106,10 @@ function createBillFormSchema(st: (key: string) => string, brMessages: { line: B
   const lineItemSchema = z
     .object({
     description: z.string().min(1, st('sweep.weldbooks.billForm.descriptionRequired')),
-    quantity: z.coerce.number().min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
-    unitPrice: z.coerce.number().min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
+    quantity: z.coerce.number<number>().min(0.01, st('sweep.weldbooks.billForm.quantityMin')),
+    unitPrice: z.coerce.number<number>().min(0, st('sweep.weldbooks.billForm.unitPriceMin')),
     unit: z.string().optional(),
-    discountPercent: z.coerce.number().min(0).max(100).optional(),
+    discountPercent: z.coerce.number<number>().min(0).max(100).optional(),
     taxRateId: z.string().optional(),
     vendorTaxRate: z.string().default(''),
     accountId: z.string().optional(),

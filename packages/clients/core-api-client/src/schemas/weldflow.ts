@@ -38,11 +38,11 @@ export const taskTypeEnum = z.enum([
 
 export const listProjectsQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(25),
+  limit: z.coerce.number<number>().min(1).max(100).default(25),
   search: z.string().optional(),
   status: z.string().optional(),
   customerId: z.string().optional(),
-  isActive: z.coerce.boolean().optional(),
+  isActive: z.coerce.boolean<boolean>().optional(),
 });
 
 export const createProjectSchema = z.object({
@@ -72,7 +72,7 @@ export const updateProjectSchema = createProjectSchema.partial();
 
 export const listTasksQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
   status: z.string().optional(),
   priority: z.string().optional(),
@@ -85,7 +85,7 @@ export const listTasksQuery = z.object({
 
 export const listMyTasksQuery = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().min(1).max(100).default(50),
+  limit: z.coerce.number<number>().min(1).max(100).default(50),
   search: z.string().optional(),
   status: z.string().optional(),
   priority: z.string().optional(),

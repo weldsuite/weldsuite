@@ -1,5 +1,5 @@
 /**
- * WeldPanel — the contract between the Rust `panel` module and the platform. Zod v3.
+ * WeldPanel — the contract between the Rust `panel` module and the platform. Zod 4.
  *
  * Phase 1 (weldsuite-documentation/plans/weldpanel.md): projects, their token and settings, and
  * the install check. Reports, recordings and people build on the same module.

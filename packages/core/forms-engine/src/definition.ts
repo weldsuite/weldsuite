@@ -111,22 +111,22 @@ const baseFieldShape = {
 export const shortTextFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('short_text'),
-  properties: z.object({ placeholder: z.string().max(200).optional(), maxLength: z.number().int().min(1).max(1000).optional() }).default({}),
+  properties: z.object({ placeholder: z.string().max(200).optional(), maxLength: z.number().int().min(1).max(1000).optional() }).prefault({}),
 });
 export const longTextFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('long_text'),
-  properties: z.object({ placeholder: z.string().max(200).optional(), maxLength: z.number().int().min(1).max(10000).optional() }).default({}),
+  properties: z.object({ placeholder: z.string().max(200).optional(), maxLength: z.number().int().min(1).max(10000).optional() }).prefault({}),
 });
 export const emailFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('email'),
-  properties: z.object({ placeholder: z.string().max(200).optional() }).default({}),
+  properties: z.object({ placeholder: z.string().max(200).optional() }).prefault({}),
 });
 export const phoneFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('phone'),
-  properties: z.object({ defaultCountry: z.string().length(2).optional() }).default({}),
+  properties: z.object({ defaultCountry: z.string().length(2).optional() }).prefault({}),
 });
 export const numberFieldSchema = z.object({
   ...baseFieldShape,
@@ -138,12 +138,12 @@ export const numberFieldSchema = z.object({
       /** Allowed decimal places; 0 = whole numbers only. */
       decimals: z.number().int().min(0).max(6).default(0),
     })
-    .default({}),
+    .prefault({}),
 });
 export const websiteFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('website'),
-  properties: z.object({ placeholder: z.string().max(200).optional() }).default({}),
+  properties: z.object({ placeholder: z.string().max(200).optional() }).prefault({}),
 });
 export const dateFieldSchema = z.object({
   ...baseFieldShape,
@@ -155,7 +155,7 @@ export const dateFieldSchema = z.object({
       min: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       max: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     })
-    .default({}),
+    .prefault({}),
 });
 export const multipleChoiceFieldSchema = z.object({
   ...baseFieldShape,
@@ -194,12 +194,12 @@ export const pictureChoiceFieldSchema = z.object({
 export const yesNoFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('yes_no'),
-  properties: z.object({}).default({}),
+  properties: z.object({}).prefault({}),
 });
 export const legalFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('legal'),
-  properties: z.object({}).default({}),
+  properties: z.object({}).prefault({}),
 });
 export const ratingFieldSchema = z.object({
   ...baseFieldShape,
@@ -209,7 +209,7 @@ export const ratingFieldSchema = z.object({
       steps: z.number().int().min(3).max(10).default(5),
       shape: z.enum(['star', 'heart', 'thumb', 'circle']).default('star'),
     })
-    .default({}),
+    .prefault({}),
 });
 export const opinionScaleFieldSchema = z.object({
   ...baseFieldShape,
@@ -218,16 +218,16 @@ export const opinionScaleFieldSchema = z.object({
     .object({
       start: z.union([z.literal(0), z.literal(1)]).default(1),
       end: z.number().int().min(5).max(10).default(10),
-      labels: z.object({ left: z.string().max(100).optional(), center: z.string().max(100).optional(), right: z.string().max(100).optional() }).default({}),
+      labels: z.object({ left: z.string().max(100).optional(), center: z.string().max(100).optional(), right: z.string().max(100).optional() }).prefault({}),
     })
-    .default({}),
+    .prefault({}),
 });
 export const npsFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('nps'),
   properties: z
-    .object({ labels: z.object({ left: z.string().max(100).optional(), right: z.string().max(100).optional() }).default({}) })
-    .default({}),
+    .object({ labels: z.object({ left: z.string().max(100).optional(), right: z.string().max(100).optional() }).prefault({}) })
+    .prefault({}),
 });
 export const rankingFieldSchema = z.object({
   ...baseFieldShape,
@@ -256,12 +256,12 @@ export const fileUploadFieldSchema = z.object({
       maxSizeMb: z.number().int().min(1).max(25).default(10),
       accept: z.enum(['any', 'images', 'documents', 'pdf']).default('any'),
     })
-    .default({}),
+    .prefault({}),
 });
 export const signatureFieldSchema = z.object({
   ...baseFieldShape,
   type: z.literal('signature'),
-  properties: z.object({}).default({}),
+  properties: z.object({}).prefault({}),
 });
 export const contactInfoFieldSchema = z.object({
   ...baseFieldShape,
@@ -270,15 +270,15 @@ export const contactInfoFieldSchema = z.object({
     .object({
       fields: z
         .object({
-          firstName: subFieldSchema.default({ enabled: true, required: true }),
-          lastName: subFieldSchema.default({ enabled: true, required: true }),
-          email: subFieldSchema.default({ enabled: true, required: true }),
-          phone: subFieldSchema.default({ enabled: true, required: false }),
-          company: subFieldSchema.default({ enabled: true, required: false }),
+          firstName: subFieldSchema.prefault({ enabled: true, required: true }),
+          lastName: subFieldSchema.prefault({ enabled: true, required: true }),
+          email: subFieldSchema.prefault({ enabled: true, required: true }),
+          phone: subFieldSchema.prefault({ enabled: true, required: false }),
+          company: subFieldSchema.prefault({ enabled: true, required: false }),
         })
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
 });
 export const addressFieldSchema = z.object({
   ...baseFieldShape,
@@ -287,16 +287,16 @@ export const addressFieldSchema = z.object({
     .object({
       fields: z
         .object({
-          line1: subFieldSchema.default({ enabled: true, required: true }),
-          line2: subFieldSchema.default({ enabled: true, required: false }),
-          city: subFieldSchema.default({ enabled: true, required: true }),
-          state: subFieldSchema.default({ enabled: true, required: false }),
-          postalCode: subFieldSchema.default({ enabled: true, required: true }),
-          country: subFieldSchema.default({ enabled: true, required: true }),
+          line1: subFieldSchema.prefault({ enabled: true, required: true }),
+          line2: subFieldSchema.prefault({ enabled: true, required: false }),
+          city: subFieldSchema.prefault({ enabled: true, required: true }),
+          state: subFieldSchema.prefault({ enabled: true, required: false }),
+          postalCode: subFieldSchema.prefault({ enabled: true, required: true }),
+          country: subFieldSchema.prefault({ enabled: true, required: true }),
         })
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
 });
 
 export const fieldBlockSchema = z.discriminatedUnion('type', [
@@ -336,7 +336,7 @@ export const statementBlockSchema = z.object({
   title: titleSchema,
   description: textSchema.optional(),
   media: mediaSchema.optional(),
-  properties: z.object({ buttonText: z.string().max(60).optional() }).default({}),
+  properties: z.object({ buttonText: z.string().max(60).optional() }).prefault({}),
 });
 export type StatementBlock = z.infer<typeof statementBlockSchema>;
 
@@ -348,7 +348,7 @@ export const groupBlockSchema = z.object({
   title: titleSchema,
   description: textSchema.optional(),
   media: mediaSchema.optional(),
-  properties: z.object({ buttonText: z.string().max(60).optional() }).default({}),
+  properties: z.object({ buttonText: z.string().max(60).optional() }).prefault({}),
   children: z.array(z.union([fieldBlockSchema, statementBlockSchema])).max(50),
 });
 export type GroupBlock = z.infer<typeof groupBlockSchema>;
@@ -563,7 +563,7 @@ export const presentationSchema = z
     /** Conversational: allow going back to the previous question. */
     allowBack: z.boolean().default(true),
   })
-  .default({});
+  .prefault({});
 export type FormPresentation = z.infer<typeof presentationSchema>;
 
 // ---------------------------------------------------------------------------
@@ -583,14 +583,14 @@ export const formThemeTokensSchema = z.object({
       button: colorSchema.default('#171717'),
       buttonText: colorSchema.default('#fafafa'),
     })
-    .default({}),
+    .prefault({}),
   background: z
     .object({
       imageUrl: z.string().url().max(2000).optional(),
       /** 0 (none) to 100 (opaque) darkening over the image. */
       overlay: z.number().int().min(0).max(100).default(0),
     })
-    .default({}),
+    .prefault({}),
   logoUrl: z.string().url().max(2000).optional(),
   radius: z.enum(['none', 'small', 'medium', 'large', 'full']).default('medium'),
   alignment: z.enum(['left', 'center']).default('left'),

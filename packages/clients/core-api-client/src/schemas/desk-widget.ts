@@ -91,7 +91,7 @@ export const deskWidgetSettingsSchema = z
     allowedDomains: z.array(z.string()).nullable(),
     identityRequired: z.boolean(),
     officeHours: z
-      .object({ enabled: z.boolean(), days: z.record(z.object({ start: z.string(), end: z.string() }).nullable()) })
+      .object({ enabled: z.boolean(), days: z.record(z.string(), z.object({ start: z.string(), end: z.string() }).nullable()) })
       .passthrough()
       .nullable(),
     timezone: z.string().nullable(),

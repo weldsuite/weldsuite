@@ -1,5 +1,5 @@
 /**
- * Storage upload schemas (Zod v3) — powers /api/storage/*.
+ * Storage upload schemas (Zod 4) — powers /api/storage/*.
  *
  * 3-step worker-proxied upload flow:
  *   1. POST /generate-upload-url  -> { uploadUrl, uploadToken, fileKey }
@@ -74,7 +74,7 @@ export const signedObjectUrlSchema = z.object({
 });
 
 /** `POST /sign` → `{ data }`: each reference of the caller's workspace to its signed URL. */
-export const signedObjectUrlsSchema = z.record(signedObjectUrlSchema);
+export const signedObjectUrlsSchema = z.record(z.string(), signedObjectUrlSchema);
 export type SignedObjectUrls = z.infer<typeof signedObjectUrlsSchema>;
 
 /** `POST /migrate-private` → `{ data }`: one batch of moving private drive files. */
