@@ -1,4 +1,4 @@
-import { app, BrowserWindow, WebContentsView, Tray, Menu, ipcMain, shell, nativeImage, desktopCapturer, session, Notification, net } from 'electron';
+import { app, BrowserWindow, WebContentsView, Tray, Menu, ipcMain, shell, nativeImage, nativeTheme, desktopCapturer, session, Notification, net } from 'electron';
 import electronUpdater from 'electron-updater';
 const { autoUpdater } = electronUpdater;
 import path from 'node:path';
@@ -30,6 +30,14 @@ process.on('uncaughtException', (err) => {
 process.on('unhandledRejection', (reason) => {
   console.error('[weldsuite-desktop] unhandledRejection:', reason);
 });
+
+// Dev runs get their own profile. The installed app and `pnpm dev` are both
+// named "desktop", so they would share ~/Library/Application Support/desktop:
+// the single-instance lock then makes the dev shell quit while the installed
+// app is open, and the two would overwrite each other's session and settings.
+if (process.env.NODE_ENV === 'development') {
+  app.setPath('userData', path.join(app.getPath('appData'), 'desktop-dev'));
+}
 
 // Read settings synchronously BEFORE app.whenReady() so we can honour the
 // `hardwareAcceleration` flag — it must be disabled pre-ready or it's a no-op.
@@ -107,10 +115,48 @@ function shouldOpenExternally(targetUrl: string): boolean {
   }
 }
 
-// Brand-chrome color — matches the WeldSuite app's dark sidebar/background so
-// the titlebar flows visually into the content below. Tweak here to re-theme.
-const CHROME_BG = '#0b0b0f';
-const CHROME_FG = '#e6e6ea';
+// Titlebar chrome follows the app's page background in light and dark mode, so
+// the strip flows into the content below, with a line along its bottom in the
+// page's divider colour. The app view reports its real colours once it loads
+// (`weldsuite:page-theme`); these are the platform's `--background` and
+// `--border` (apps/web/platform/app/globals.css) and only cover the moment
+// before that, picked from the OS appearance.
+interface ChromeTheme {
+  background: string;
+  dark: boolean;
+  /** The line under the strip: the page's `--border`, the colour of its dividers. */
+  border: string | null;
+}
+
+const CHROME_THEMES: Record<'light' | 'dark', ChromeTheme> = {
+  light: { background: '#ffffff', dark: false, border: '#e5e5e5' },
+  dark: { background: '#1c1d1f', dark: true, border: '#2e3238' },
+};
+const CHROME_FG_LIGHT = '#0a0a0a';
+const CHROME_FG_DARK = '#ffffff';
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+let chromeTheme: ChromeTheme | null = null;
+
+function currentChromeTheme(): ChromeTheme {
+  chromeTheme ??= nativeTheme.shouldUseDarkColors ? CHROME_THEMES.dark : CHROME_THEMES.light;
+  return chromeTheme;
+}
+
+function applyChromeTheme(theme: ChromeTheme) {
+  chromeTheme = theme;
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.setBackgroundColor(theme.background);
+  appView?.setBackgroundColor(theme.background);
+  if (process.platform === 'win32') {
+    mainWindow.setTitleBarOverlay({
+      color: theme.background,
+      symbolColor: theme.dark ? CHROME_FG_DARK : CHROME_FG_LIGHT,
+      height: TITLEBAR_HEIGHT,
+    });
+  }
+  mainWindow.webContents.send('weldsuite:chrome-theme', theme);
+}
 
 let mainWindow: BrowserWindow | null = null;
 let appView: WebContentsView | null = null;
@@ -257,21 +303,22 @@ function focusMainWindow() {
 }
 
 function createMainWindow() {
+  const theme = currentChromeTheme();
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
     minWidth: 960,
     minHeight: 600,
     show: false,
-    backgroundColor: CHROME_BG,
+    backgroundColor: theme.background,
     icon: getTrayIcon(),
     // BrowserWindow's own webContents renders our titlebar HTML at the top;
     // the app renders below in a WebContentsView shifted down by TITLEBAR_HEIGHT.
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     ...(process.platform === 'win32' ? {
       titleBarOverlay: {
-        color: CHROME_BG,
-        symbolColor: CHROME_FG,
+        color: theme.background,
+        symbolColor: theme.dark ? CHROME_FG_DARK : CHROME_FG_LIGHT,
         height: TITLEBAR_HEIGHT,
       },
     } : {}),
@@ -328,7 +375,7 @@ function createMainWindow() {
     },
   });
   mainWindow.contentView.addChildView(appView);
-  appView.setBackgroundColor(CHROME_BG);
+  appView.setBackgroundColor(theme.background);
   resizeAppView();
 
   mainWindow.on('resize', resizeAppView);
@@ -821,6 +868,21 @@ function registerIpc() {
   });
 
   ipcMain.handle('weldsuite:nav-state', () => readNavState());
+
+  // The app view reports its page background whenever the theme changes; the
+  // titlebar asks for the current one when it loads.
+  ipcMain.on('weldsuite:page-theme', (event, payload: { background?: unknown; dark?: unknown; border?: unknown }) => {
+    if (event.sender !== appWebContents()) return;
+    const background = payload?.background;
+    if (typeof background !== 'string' || !HEX_COLOR.test(background)) return;
+    const border = typeof payload.border === 'string' && HEX_COLOR.test(payload.border) ? payload.border.toLowerCase() : null;
+    const theme: ChromeTheme = { background: background.toLowerCase(), dark: payload.dark === true, border };
+    const current = currentChromeTheme();
+    if (current.background === theme.background && current.dark === theme.dark && current.border === theme.border) return;
+    applyChromeTheme(theme);
+  });
+
+  ipcMain.handle('weldsuite:chrome-theme', () => currentChromeTheme());
 }
 
 /**

@@ -171,6 +171,70 @@ const api: WeldsuiteDesktopApi = {
 
 contextBridge.exposeInMainWorld('weldsuiteDesktop', api);
 
+// Report the page background to the shell so the titlebar strip above the app
+// matches it in light and dark mode, with a line under it in the page's
+// divider colour (`--border`, the sidebar's and the headers' lines). The
+// platform switches theme by toggling `light` / `dark` on <html>, so watch
+// that and re-read the computed colours. A canvas pixel resolves any CSS
+// colour (oklch included) to sRGB.
+let lastReportedTheme = '';
+let themeReadQueued = false;
+
+function readPageTheme(): { background: string; dark: boolean; border: string | null } | null {
+  if (!document.body) return null;
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  const rgba = (css: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a };
+  };
+  const hex = (...channels: number[]) =>
+    `#${channels.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
+  const borderCss = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+  for (const el of [document.body, document.documentElement]) {
+    const { r, g, b, a } = rgba(getComputedStyle(el).backgroundColor);
+    if (a === 0) continue;
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    // A translucent divider shows the background through it.
+    let border: string | null = null;
+    if (borderCss) {
+      const line = rgba(borderCss);
+      const mix = (fg: number, bg: number) => fg * (line.a / 255) + bg * (1 - line.a / 255);
+      if (line.a > 0) border = hex(mix(line.r, r), mix(line.g, g), mix(line.b, b));
+    }
+    return { background: hex(r, g, b), dark: luminance < 0.5, border };
+  }
+  return null;
+}
+
+function reportPageTheme() {
+  if (themeReadQueued) return;
+  themeReadQueued = true;
+  requestAnimationFrame(() => {
+    themeReadQueued = false;
+    const theme = readPageTheme();
+    if (!theme) return;
+    const key = `${theme.background}:${theme.dark}:${theme.border}`;
+    if (key === lastReportedTheme) return;
+    lastReportedTheme = key;
+    ipcRenderer.send('weldsuite:page-theme', theme);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const observer = new MutationObserver(reportPageTheme);
+  const watched = { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] };
+  observer.observe(document.documentElement, watched);
+  if (document.body) observer.observe(document.body, watched);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reportPageTheme);
+  reportPageTheme();
+});
+window.addEventListener('load', reportPageTheme);
+
 // Alt+Left / Alt+Right browser-style shortcuts — route to the shell.
 window.addEventListener('keydown', (e) => {
   if (!e.altKey) return;
