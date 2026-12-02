@@ -7,7 +7,7 @@ import { ApiError } from '@weldsuite/api-client';
 import { makeEnv, makeEpic, makeItem, makeSprint, renderApp } from './backlog-test-fixtures';
 import { BacklogEnvProvider, useBacklogEnv, type BacklogEnv } from './backlog-context';
 import { SectionDropZone, SectionEmptyRow } from './backlog-list';
-import { PointsChip, SortableBacklogRow } from './backlog-row';
+import { BacklogRowOverlay, PointsChip, SortableBacklogRow } from './backlog-row';
 import { BulkBar } from './bulk-bar';
 import { EpicMenu, epicPercent } from './epic-menu';
 import { ActiveSprintHeader, PlannedSprintHeader } from './sprint-sections';
@@ -224,6 +224,19 @@ describe('Backlog rows and the item menu', () => {
   });
 });
 
+describe('BacklogRowOverlay', () => {
+  it('draws the dragged row without its controls', () => {
+    inEnv(
+      makeEnv(),
+      <BacklogRowOverlay item={makeItem({ id: 'a', title: 'Alpha', storyPoints: 2, assigneeName: 'Ada Lovelace' })} />,
+    );
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open Alpha' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Actions for Alpha' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Select Alpha' })).toBeDisabled();
+  });
+});
+
 describe('BulkBar', () => {
   it('renders nothing without a selection or for a reader', () => {
     const clear = vi.fn();
@@ -362,6 +375,31 @@ describe('EpicMenu', () => {
     expect(screen.queryByPlaceholderText('Epic title')).toBeNull();
   });
 
+  it('says the epics are loading', async () => {
+    const user = userEvent.setup();
+    picker({ loading: true, epics: [] });
+    await open(user);
+    expect(await screen.findByText('Loading...')).toBeInTheDocument();
+    expect(screen.queryByText(/No epics yet/)).toBeNull();
+  });
+
+  it('closes New epic with Escape or Cancel without creating', async () => {
+    const user = userEvent.setup();
+    const props = picker();
+    const startNew = async () => {
+      await open(user);
+      await user.click(await screen.findByRole('menuitem', { name: 'New epic' }));
+      await screen.findByPlaceholderText('Epic title');
+    };
+    await startNew();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByPlaceholderText('Epic title')).toBeNull());
+    await startNew();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByPlaceholderText('Epic title')).toBeNull());
+    expect(props.onCreate).not.toHaveBeenCalled();
+  });
+
   it('offers no New epic when the user cannot create', async () => {
     const user = userEvent.setup();
     picker({ canCreate: false });
@@ -482,6 +520,14 @@ describe('Sprint headers', () => {
     expect(screen.getByTitle(/average velocity/)).toBeInTheDocument();
   });
 
+  it('starts Edit goal empty for a sprint without a goal', async () => {
+    const user = userEvent.setup();
+    planned({ goal: null });
+    await user.click(screen.getByRole('button', { name: 'Actions for Sprint 2' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit goal' }));
+    expect(await screen.findByLabelText('Sprint goal')).toHaveValue('');
+  });
+
   it('explains a missing forecast', () => {
     planned({ forecast: null, goal: null });
     expect(screen.getByTitle(/No forecast yet/)).toHaveTextContent('8 points planned');
@@ -560,7 +606,8 @@ describe('Backlog board', () => {
 
   it('lists each planned sprint, empty ones too, with its own quick create', () => {
     const sprints = [makeSprint({ id: 's2', name: 'Sprint 2' }), makeSprint({ id: 's3', name: 'Sprint 3' })];
-    board({ sections: { s2: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's2' })], s3: [], backlog: [] }, sprints });
+    // Sprint 3 has no entry in the sections at all: it still shows, empty.
+    board({ sections: { s2: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's2' })], backlog: [] }, sprints });
     expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
     expect(screen.getByRole('group', { name: 'Sprint 3' })).toHaveTextContent('Nothing planned yet. Drag items in from the backlog.');
     expect(screen.getByPlaceholderText('Add an item to Sprint 2')).toBeInTheDocument();
@@ -592,6 +639,17 @@ describe('Backlog board', () => {
     expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
     await user.click(toggle);
     expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
+  });
+
+  it('picks a row up with the keyboard from the row itself, not from a control inside it', async () => {
+    // dnd-kit scrolls the picked-up row into view; jsdom has no scrollIntoView.
+    Element.prototype.scrollIntoView ??= () => {};
+    board({ sections: { backlog: [makeItem({ id: 'a', title: 'Alpha' })] } });
+    const row = screen.getByRole('button', { name: 'Drag Alpha' });
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Select Alpha' }), { key: ' ', code: 'Space' });
+    expect(row).not.toHaveAttribute('aria-pressed');
+    fireEvent.keyDown(row, { key: ' ', code: 'Space' });
+    await waitFor(() => expect(row).toHaveAttribute('aria-pressed', 'true'));
   });
 
   it('shows only the backlog without sprints', () => {

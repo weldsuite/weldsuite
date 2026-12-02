@@ -760,7 +760,8 @@ function SidebarItemWithSubItems({ item, pathname, isActive }: Readonly<{ item: 
   );
 }
 
-function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>) {
+/** The ⋮ menu of a colored-square item (exported for its test). */
+export function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>) {
   const { t } = useI18n();
   const tm = t.common.sidebarItemMenu;
   const moreActionsLabel = useMoreActionsLabel();
@@ -1010,7 +1011,8 @@ function ChangeIconEntries({ item }: Readonly<{ item: MenuItemProps }>) {
   );
 }
 
-function ColoredItemContextContent({ item }: Readonly<{ item: MenuItemProps }>) {
+/** The right-click menu of a colored-square item (exported for its test). */
+export function ColoredItemContextContent({ item }: Readonly<{ item: MenuItemProps }>) {
   const { t } = useI18n();
   const tm = t.common.sidebarItemMenu;
   return (
@@ -1139,7 +1141,8 @@ function isItemActive(item: MenuItemProps, pathname: string, allMenuItems: MenuI
   return item.isActive ?? (isExactMatch || isChildRoute);
 }
 
-function hasColoredContextMenu(item: MenuItemProps): boolean {
+/** Whether a colored-square item gets the ⋮ and right-click menus (exported for its test). */
+export function hasColoredContextMenu(item: MenuItemProps): boolean {
   return item.iconStyle === 'colored-square' &&
     !!(item.onDelete || item.onDuplicate || item.onChangeColor || item.onChangeIcon || item.onImport || item.onExport || item.onRename || hasExtraActions(item));
 }

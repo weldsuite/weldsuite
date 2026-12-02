@@ -22,9 +22,26 @@ const prefs = vi.hoisted(() => ({
   setOrder: vi.fn(),
 }));
 
+const nav = vi.hoisted(() => ({ push: vi.fn() }));
+const perms = vi.hoisted(() => ({ templates: false }));
+
 vi.mock('@/lib/router', () => ({
   usePathname: () => '/weldflow/projects',
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: nav.push, replace: vi.fn() }),
+}));
+vi.mock('@weldsuite/permissions/react', () => ({
+  usePermissionsMaybe: () => ({ can: (key: string) => key === 'project_templates:manage' && perms.templates }),
+}));
+vi.mock('../components/save-template-dialog', () => ({
+  SaveTemplateDialog: ({ open, projectId, defaultName, onClose }: { open: boolean; projectId?: string; defaultName?: string; onClose: () => void }) =>
+    open ? (
+      <div role="dialog">
+        {`save ${projectId} as ${defaultName}`}
+        <button type="button" onClick={onClose}>
+          close-template
+        </button>
+      </div>
+    ) : null,
 }));
 vi.mock('@/hooks/queries/use-weldflow-preferences', () => ({
   useSidebarProjectOrder: () => ({ order: prefs.order, setOrder: prefs.setOrder, isLoaded: true }),
@@ -235,5 +252,56 @@ describe('useProjectsSidebarItems: general pages', () => {
     render(<GeneralPagesHarness />);
     await act(async () => {});
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([en.projects.sidebar.myTasks]);
+  });
+});
+
+function ActionsHarness() {
+  const { menuGroups, dialogs } = useProjectsSidebarItems(true);
+  const projects = menuGroups.find((g) => g.onAdd)?.items ?? [];
+  return (
+    <>
+      {projects.map((item) =>
+        (item.extraActions ?? []).map((action) => (
+          <button key={`${item.href}-${action.label}`} type="button" onClick={action.onClick}>
+            {`${item.title}: ${action.label}`}
+          </button>
+        )),
+      )}
+      {dialogs}
+    </>
+  );
+}
+
+describe('useProjectsSidebarItems: project menu actions', () => {
+  beforeEach(() => {
+    api.list.mockReset().mockResolvedValue({
+      success: true,
+      data: [
+        { id: 'p1', name: 'Alpha' },
+        { id: 'p2', name: 'Beta', isAdmin: false },
+      ],
+    });
+    prefs.order = null;
+    nav.push.mockReset();
+    perms.templates = false;
+  });
+
+  it('offers Close project to people who manage the project, and opens its close page', async () => {
+    render(<ActionsHarness />);
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Beta: Close project' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Alpha: Save as template' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha: Close project' }));
+    expect(nav.push).toHaveBeenCalledWith('/weldflow/project/p1/close');
+  });
+
+  it('offers Save as template to template managers, with the project named', async () => {
+    perms.templates = true;
+    render(<ActionsHarness />);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'Beta: Save as template' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('save p2 as Beta');
+    fireEvent.click(screen.getByText('close-template'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
