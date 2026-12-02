@@ -119,6 +119,9 @@ pub struct ExternalApiState {
     /// the server hands over where WeldPanel is served, as panel-api's
     /// service binding (`PANEL_INTERNAL`) was on Global. `None` answers 503.
     pub panel: Option<Router>,
+    /// The collab-rooms service: a WeldKnow page's live room is reset when
+    /// `/v1` replaces the page's content (ADR KNOW-005). `None` without it.
+    pub collab: Option<Arc<dyn weldsuite_ports::CollabRooms>>,
 }
 
 /// What `/v1/mail-*` sends through (`SEND_EMAIL`, `OUTBOUND_LEDGER`, …):
@@ -136,6 +139,7 @@ impl std::fmt::Debug for ExternalApiState {
             .field("events", &self.events)
             .field("cache", &self.cache.is_some())
             .field("panel", &self.panel.is_some())
+            .field("collab", &self.collab.is_some())
             .finish_non_exhaustive()
     }
 }

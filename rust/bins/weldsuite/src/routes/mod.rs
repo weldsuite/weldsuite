@@ -133,6 +133,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
+            collab: crate::collab::rooms(state),
         };
         router.nest(
             "/knowledge",
@@ -2115,7 +2116,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(merge_public(state))
         // The integration workers' webhook receivers (no module id: always).
         .merge(integrations::public(state));
-    let router = if mounts("docs") || mounts("sheets") {
+    let router = if mounts("docs") || mounts("sheets") || mounts("board") || mounts("know") {
         router.merge(crate::collab::public(state))
     } else {
         router
@@ -3200,6 +3201,8 @@ fn external_api_state(state: &AppState) -> weldsuite_external_api::ExternalApiSt
         // `/v1/panel` (ADR PANEL-013): WeldPanel's read API, run in process
         // where WeldPanel is served ([`panel_read_api`]).
         panel: panel_read_api(state),
+        // WeldKnow's live rooms, reset when `/v1` replaces a page's content.
+        collab: crate::collab::rooms(state),
     }
 }
 

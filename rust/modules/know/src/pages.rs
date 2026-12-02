@@ -408,6 +408,13 @@ pub(crate) async fn update(
             .filter(pages::Column::Id.eq(&id))
             .exec(&orm(db))
             .await?;
+        // Locking or unlocking changes who may edit: the people on the page
+        // come back with a ticket that says so.
+        if let Some(locked) = is_locked.as_set()
+            && page["isLocked"] != *locked
+        {
+            crate::live::rejoin(&state, &caller, &id).await;
+        }
         let title = title
             .as_set()
             .map_or_else(|| page["title"].clone(), |title| json!(title));

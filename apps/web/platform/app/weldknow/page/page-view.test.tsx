@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement, Ref } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
+import type { KnowPeer } from '@weldsuite/know-domain/protocol';
 import PageView from './page-view';
+import type { LivePageEvents, LivePageState } from './use-live-page';
 
 type Page = {
   id: string;
@@ -17,6 +19,7 @@ type Page = {
 
 let page: Page;
 const updateMetaMutate = vi.fn();
+const saveContentMutate = vi.fn();
 const fakeEditor = {
   document: [] as { id: string; type: string; content: unknown[] }[],
   setTextCursorPosition: vi.fn(),
@@ -39,22 +42,53 @@ vi.mock('@weldsuite/ui/components/page-loader', () => ({
 // What the editor would do on a load from the server, and how it reports a local edit.
 const replaceContent = vi.fn();
 let editBody: ((blocks: unknown[]) => void) | undefined;
+let editorProps: { editable?: boolean; collaboration?: { fragment: unknown; user: { name: string; color: string } } } = {};
 
 vi.mock('@/components/block-editor/block-editor', () => ({
   BlockEditor: ({
     onEditorReady,
     onContentChange,
     ref,
+    editable,
+    collaboration,
   }: {
     onEditorReady: (editor: unknown) => void;
     onContentChange?: (blocks: unknown[]) => void;
     ref?: Ref<{ replaceContent: typeof replaceContent }>;
+    editable?: boolean;
+    collaboration?: typeof editorProps.collaboration;
   }) => {
     onEditorReady(fakeEditor);
     editBody = onContentChange;
+    editorProps = { editable, collaboration };
     if (ref && typeof ref === 'object') ref.current = { replaceContent };
     return <div data-testid="block-editor" />;
   },
+}));
+
+// The page's live room: off (edited over REST) unless a test opens it.
+let live: LivePageState | null = null;
+let liveEvents: LivePageEvents | undefined;
+vi.mock('./use-live-page', () => ({
+  useLivePage: (_pageId: string, _enabled: boolean, events: LivePageEvents) => {
+    liveEvents = events;
+    return live;
+  },
+}));
+
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
+  useUser: () => ({ isLoaded: true, isSignedIn: true, user: { id: 'user_me', fullName: 'Me Myself' } }),
+}));
+
+vi.mock('@/components/collab-peer-avatar', () => ({
+  CollabPresence: ({ peers, label, viewingLabel }: { peers: KnowPeer[]; label: string; viewingLabel: (name: string) => string }) => (
+    <ul aria-label={label}>
+      {peers.map((peer) => (
+        <li key={peer.clientId}>{peer.canEdit ? peer.name : viewingLabel(peer.name)}</li>
+      ))}
+    </ul>
+  ),
 }));
 
 vi.mock('@/components/block-editor/heading-outline', () => ({
@@ -69,7 +103,7 @@ vi.mock('@/hooks/queries/use-knowledge-queries', () => ({
   }),
   useUpdateKnowledgePageMeta: () => ({ mutate: updateMetaMutate }),
   useJoinKnowledgeSpace: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useSaveKnowledgePageContent: () => ({ mutate: vi.fn() }),
+  useSaveKnowledgePageContent: () => ({ mutate: saveContentMutate }),
   useCreateKnowledgePage: () => ({ mutateAsync: vi.fn() }),
 }));
 
@@ -285,5 +319,174 @@ describe('WeldKnow page body sync', () => {
     serverHas('Mine', rerender);
     expect(replaceContent).toHaveBeenLastCalledWith(body('Mine'));
     expect(replaceContent).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('WeldKnow page, edited live', () => {
+  const body = (text: string) => [{ id: 'blk_1', type: 'paragraph', content: [{ type: 'text', text }] }];
+  const connection = { doc: { guid: 'doc_1' }, awareness: { states: 'awareness' }, fragment: { name: 'document-store' } };
+  const peer = (fields: Partial<KnowPeer>): KnowPeer => ({
+    clientId: 'client_1',
+    userId: 'user_ada',
+    name: 'Ada',
+    picture: null,
+    color: '#2563eb',
+    canEdit: true,
+    ...fields,
+  });
+  const liveState = (fields: Partial<LivePageState> = {}): LivePageState => ({
+    connection: connection as unknown as LivePageState['connection'],
+    status: 'live',
+    synced: true,
+    canEdit: true,
+    color: '#dc2626',
+    peers: [],
+    failed: false,
+    ...fields,
+  });
+  const notice = () => screen.getByRole('status').textContent;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    page = {
+      id: 'kpag_1',
+      spaceId: 'ks_1',
+      parentId: null,
+      title: 'Onboarding Guide',
+      icon: null,
+      coverImage: null,
+      isLocked: false,
+      contentJson: body('Hello'),
+    };
+    fakeEditor.document = body('Hello') as typeof fakeEditor.document;
+    live = liveState();
+  });
+
+  afterEach(() => {
+    live = null;
+    vi.useRealTimers();
+  });
+
+  it("edits the room's document once it is in sync, under this person's name and colour", () => {
+    render(<PageView pageId="kpag_1" />);
+
+    expect(editorProps.editable).toBe(true);
+    expect(editorProps.collaboration).toMatchObject({
+      fragment: connection.fragment,
+      user: { name: 'Me Myself', color: '#dc2626' },
+    });
+  });
+
+  it('shows the stored page read-only until the room is in sync', () => {
+    live = liveState({ status: 'syncing', synced: false });
+    render(<PageView pageId="kpag_1" />);
+
+    expect(editorProps.editable).toBe(false);
+    expect(editorProps.collaboration).toBeUndefined();
+  });
+
+  it('is read-only when the room lets this person only watch', () => {
+    live = liveState({ canEdit: false });
+    render(<PageView pageId="kpag_1" />);
+
+    expect(editorProps.editable).toBe(false);
+    expect(editorProps.collaboration).toBeDefined();
+  });
+
+  it("shows who else is on the page, without this person's own other tabs", () => {
+    live = liveState({
+      peers: [
+        peer({}),
+        peer({ clientId: 'client_2', userId: 'user_grace', name: 'Grace', canEdit: false }),
+        peer({ clientId: 'client_3', userId: 'user_me', name: 'Me Myself' }),
+      ],
+    });
+    render(<PageView pageId="kpag_1" />);
+
+    const people = screen.getByRole('list', { name: en.weldknow.page.peopleHere });
+    expect([...people.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Ada', 'Grace (viewing)']);
+  });
+
+  it('shows no one when nobody else is here', () => {
+    render(<PageView pageId="kpag_1" />);
+
+    expect(screen.queryByRole('list', { name: en.weldknow.page.peopleHere })).toBeNull();
+  });
+
+  it('saves the stored page from the editor once typing pauses, and never reloads it into the editor', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<PageView pageId="kpag_1" />);
+    act(() => {
+      liveEvents?.onChange();
+      vi.advanceTimersByTime(1500);
+    });
+
+    expect(saveContentMutate).toHaveBeenCalledWith(
+      { id: 'kpag_1', data: { contentJson: body('Hello'), contentText: 'Hello' } },
+      expect.anything(),
+    );
+    // A save (anyone's) echoes back through the realtime refetch: the room already has it.
+    page = { ...page, contentJson: body('Older') };
+    rerender(<PageView pageId="kpag_1" />);
+    expect(replaceContent).not.toHaveBeenCalled();
+  });
+
+  it('saves at least every ten seconds while typing goes on', () => {
+    vi.useFakeTimers();
+    render(<PageView pageId="kpag_1" />);
+    act(() => {
+      for (let second = 0; second < 12; second++) {
+        liveEvents?.onChange();
+        vi.advanceTimersByTime(1000);
+      }
+    });
+
+    expect(saveContentMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops an unsaved change when the page is replaced, instead of saving it over the restore', () => {
+    vi.useFakeTimers();
+    render(<PageView pageId="kpag_1" />);
+    act(() => {
+      liveEvents?.onChange();
+      liveEvents?.onReset();
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(saveContentMutate).not.toHaveBeenCalled();
+  });
+
+  it('saves a change still waiting when the page is closed', () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<PageView pageId="kpag_1" />);
+    act(() => liveEvents?.onChange());
+    unmount();
+
+    expect(saveContentMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('says when it is reconnecting, and when live editing is unavailable', () => {
+    live = liveState({ status: 'reconnecting' });
+    const { rerender } = render(<PageView pageId="kpag_1" />);
+    expect(notice()).toBe(en.weldknow.page.liveReconnecting);
+    // Edits made meanwhile stay in the document and go out once it is back.
+    expect(editorProps.editable).toBe(true);
+
+    live = liveState({ status: 'closed', synced: false, failed: true });
+    rerender(<PageView pageId="kpag_1" />);
+    expect(notice()).toBe(en.weldknow.page.liveUnavailable);
+    expect(editorProps.editable).toBe(false);
+  });
+
+  it('says it is connecting only when opening takes long', () => {
+    vi.useFakeTimers();
+    live = liveState({ status: 'connecting', synced: false });
+    render(<PageView pageId="kpag_1" />);
+    expect(notice()).toBe('');
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(notice()).toBe(en.weldknow.page.liveConnecting);
   });
 });

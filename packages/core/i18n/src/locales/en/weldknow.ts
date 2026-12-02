@@ -113,6 +113,12 @@ export const weldknow = {
     readOnlyBanner: 'You can read this page but not edit it.',
     joinBanner: 'You are reading a teamspace you have not joined.',
     joinToEdit: 'Join to edit',
+    peopleHere: 'People on this page',
+    viewing: '{name} (viewing)',
+    liveConnecting: 'Connecting…',
+    liveReconnecting: 'Reconnecting… Your changes are kept.',
+    liveUnavailable: 'Live editing is unavailable right now, so this page is read-only.',
+    liveReloaded: 'This page was replaced, for example by restoring a version, and has been reloaded.',
   },
   move: {
     title: 'Move page',

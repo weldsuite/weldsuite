@@ -5,7 +5,7 @@
 //! Teamspaces and each person's private space (CRUD, members, join, leave),
 //! nested pages (tree, detail, create, metadata, content autosave, move,
 //! soft-delete with the subtree, trash, restore), throttled version history,
-//! and per-user favorites.
+//! per-user favorites, and the live-editing session ([`live`], ADR KNOW-005).
 //!
 //! Two layers of access, both required: the workspace permissions
 //! (`knowledge:read|create|update|delete`, `knowledge:manage` to see and fix
@@ -18,6 +18,7 @@
 
 mod access;
 mod favorites;
+mod live;
 mod pages;
 mod spaces;
 mod versions;
@@ -44,11 +45,24 @@ use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event}
 use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Issues, json_body};
 use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
+use weldsuite_ports::CollabRooms;
 
 /// What the know handlers share.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct KnowState {
     pub events: EntityEventPublisher,
+    /// The collab-rooms service, where the pages' live rooms are (ADR
+    /// KNOW-005); `None` without it, and pages are edited over REST alone.
+    pub collab: Option<Arc<dyn CollabRooms>>,
+}
+
+impl std::fmt::Debug for KnowState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("KnowState")
+            .field("events", &self.events)
+            .field("collab", &self.collab.is_some())
+            .finish()
+    }
 }
 
 /// `/api/knowledge`, to nest under `/api` behind the session, tenant
@@ -107,6 +121,12 @@ where
             "/pages/{id}/restore",
             post(pages::restore).route_layer(update()),
         )
+        // Live editing: a ticket for the page's room. Readers get one too,
+        // to watch the page change; the room drops their edits.
+        .route(
+            "/pages/{id}/session",
+            post(live::session).route_layer(read()),
+        )
         // Versions
         .route(
             "/pages/{id}/versions",
@@ -146,6 +166,10 @@ pub(crate) struct Caller {
     pub(crate) events: EventContext,
     /// The master database (account pictures), when the request has one.
     pub(crate) master: Option<PgPool>,
+    /// `workspaces.id`: the pages' rooms are named by it.
+    pub(crate) workspace_id: String,
+    /// The workspace is read-only: a live session only watches.
+    pub(crate) read_only: bool,
 }
 
 impl Caller {
@@ -193,6 +217,8 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
                         .extensions
                         .get::<weldsuite_db::MasterDb>()
                         .map(|master| master.0.clone()),
+                    workspace_id: tenant.workspace_id.clone(),
+                    read_only: tenant.read_only_reason().is_some(),
                 })
             } else {
                 tracing::error!("know: a route without the session, tenant or permission layer");

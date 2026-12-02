@@ -27,22 +27,17 @@ const READ_ONLY_ALLOWED_PREFIXES: [&str; 5] = [
     "/api/push-tokens",
 ];
 
-/// `POST /api/docs/:id/session` and `POST /api/sheets/:id/session` only mint
-/// a ticket for the room socket; the handler downgrades to view mode itself.
+/// `POST /api/docs/:id/session`, `POST /api/sheets/:id/session` and
+/// `POST /api/knowledge/pages/:id/session` only mint a ticket for the room
+/// socket; the handler downgrades to view mode itself.
 fn is_session_ticket(path: &str) -> bool {
     let path = path.strip_suffix('/').unwrap_or(path);
-    let mut segments = path.split('/');
-    matches!(
-        (
-            segments.next(),
-            segments.next(),
-            segments.next(),
-            segments.next(),
-            segments.next(),
-            segments.next(),
-        ),
-        (Some(""), Some("api"), Some("docs" | "sheets"), Some(id), Some("session"), None) if !id.is_empty()
-    )
+    let segments: Vec<&str> = path.split('/').collect();
+    match segments.as_slice() {
+        ["", "api", "docs" | "sheets", id, "session"]
+        | ["", "api", "knowledge", "pages", id, "session"] => !id.is_empty(),
+        _ => false,
+    }
 }
 
 /// May this request run in a read-only workspace (`isReadOnlyRequestAllowed`)?
@@ -137,6 +132,10 @@ mod tests {
         assert!(!allowed(Method::PUT, "/api/docs/doc_1/session"));
         assert!(!allowed(Method::POST, "/api/docs/doc_1/session/extra"));
         assert!(!allowed(Method::POST, "/api/docs//session"));
+        assert!(allowed(Method::POST, "/api/knowledge/pages/kpg_1/session"));
+        assert!(!allowed(Method::POST, "/api/knowledge/pages//session"));
+        assert!(!allowed(Method::POST, "/api/knowledge/pages/kpg_1/content"));
+        assert!(!allowed(Method::PUT, "/api/knowledge/pages/kpg_1/content"));
         assert!(!allowed(Method::POST, "/api/weldagent/templates/export"));
     }
 

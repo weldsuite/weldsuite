@@ -10,6 +10,9 @@
  *   SHEET_ENGINE  sheetEngineFor(tenantDb) (@weldsuite/sheets-domain/engine-ops)
  *   BOARD_ROOM  BoardRoom (@weldsuite/board-domain/room/board-room)
  *   BOARD_ENGINE  boardEngine (@weldsuite/board-domain/engine-ops)
+ *   KNOW_ROOM   KnowRoom  (@weldsuite/know-domain/room/know-room): a WeldKnow
+ *               page's Yjs room (ADR KNOW-005). Written for this service
+ *               alone; it never opens the tenant database.
  *
  * The build bundles them with this service's runtime in place of
  * `cloudflare:workers`, and refuses worker-kit, which goes with the workers
@@ -22,6 +25,7 @@ import { SheetRoom, type SheetRoomEnv } from '@weldsuite/sheets-domain/room/shee
 import { sheetEngineFor } from '@weldsuite/sheets-domain/engine-ops';
 import { BoardRoom, type BoardRoomEnv } from '@weldsuite/board-domain/room/board-room';
 import { boardEngine } from '@weldsuite/board-domain/engine-ops';
+import { KnowRoom } from '@weldsuite/know-domain/room/know-room';
 import { RoomNamespace, type RoomFactory } from './runtime/host';
 import { r2Bucket, type ObjectStore } from './runtime/objects';
 import { getTenantDbForWorkspace, type DbEnv } from './runtime/tenant-db';
@@ -101,11 +105,17 @@ export function createCollabApp(config: CollabConfig): CollabServer {
     DOC_ROOM: namespace('DOC_ROOM', (ctx, roomEnv) => new NodeDocRoom(ctx as DurableObjectState, roomEnv as never)),
     SHEET_ROOM: namespace('SHEET_ROOM', (ctx, roomEnv) => new NodeSheetRoom(ctx as DurableObjectState, roomEnv as never)),
     BOARD_ROOM: namespace('BOARD_ROOM', (ctx, roomEnv) => new NodeBoardRoom(ctx as DurableObjectState, roomEnv as never)),
+    KNOW_ROOM: namespace('KNOW_ROOM', (ctx, roomEnv) => new KnowRoom(ctx as never, roomEnv)),
   };
   return createCollabServer({
     rooms,
     engines: { DOC_ENGINE: docEngine, SHEET_ENGINE: sheetEngineFor((workspaceId) => getTenantDbForWorkspace(env as DbEnv, workspaceId)), BOARD_ENGINE: boardEngine },
-    connectPaths: { '/api/docs/connect': 'DOC_ROOM', '/api/sheets/connect': 'SHEET_ROOM', '/api/boards/connect': 'BOARD_ROOM' },
+    connectPaths: {
+      '/api/docs/connect': 'DOC_ROOM',
+      '/api/sheets/connect': 'SHEET_ROOM',
+      '/api/boards/connect': 'BOARD_ROOM',
+      '/api/knowledge/connect': 'KNOW_ROOM',
+    },
     secret: config.secret,
     owns: config.owns,
     sweepMs: config.sweepMs,

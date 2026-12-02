@@ -216,6 +216,8 @@ pub(crate) async fn restore(
             .filter(pages::Column::Id.eq(&id))
             .exec(&orm(db))
             .await?;
+        // Whoever is on the page would otherwise save the old document over it.
+        crate::live::reset(&state, &caller, &id).await;
         caller.publish(
             &state,
             KNOWLEDGE_PAGE_UPDATED,

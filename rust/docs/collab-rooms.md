@@ -1,4 +1,4 @@
-# Collaborative rooms on Kubernetes (WeldDocs, WeldSheets, WeldBoard)
+# Collaborative rooms on Kubernetes (WeldDocs, WeldSheets, WeldBoard, WeldKnow)
 
 On Global every open document, spreadsheet or board is one Durable Object
 (`DocRoom`, `SheetRoom` and `BoardRoom`, run by docs-api, sheets-api and
@@ -29,7 +29,7 @@ bundles may import `@weldsuite/worker-kit`, which goes with the workers
 browser ──/api/{docs,sheets,boards}/*──▶ weldsuite serve (Rust: modules/docs, modules/sheets, modules/board)
    │                                          │  POST /rpc {binding, name, method, args}
    │                                          ▼  (owner pod by room id)
-   └──wss /api/{docs,sheets,boards}/connect──▶ Rust proxy ──▶ collab-rooms-N (Node: DocRoom, SheetRoom, BoardRoom)
+   └──wss /api/{docs,sheets,boards,knowledge}/connect──▶ Rust proxy ──▶ collab-rooms-N (Node: DocRoom, SheetRoom, BoardRoom, KnowRoom)
                                                           │ S3 (private bucket), tenant Postgres,
                                                           └─ entity events → POST /internal/collab/events
 ```
@@ -92,8 +92,36 @@ checkpoint); `apps/tools/collab-rooms/scripts/e2e.ts` (the Rust server,
 this service and an S3 stand-in on real databases, or `--pglite`); the
 kind smoke test opens a room socket through the server.
 
+## WeldKnow: a Yjs room
+
+WeldKnow's pages are BlockNote documents, so their room is not an OT room:
+`KnowRoom` (`packages/domains/know/src/room/know-room.ts`, ADR KNOW-005)
+relays Yjs updates and awareness (cursors) between the people on a page,
+the y-websocket wire format plus a few JSON control messages
+(`src/protocol.ts`). It was written for this service and never opens the
+tenant database:
+
+- `POST /api/knowledge/pages/:id/session` (Rust, `modules/know/src/live.rs`)
+  admits the caller (`KNOW_ROOM`, room name `<workspaces.id>:<page id>`) with
+  their name, colour and whether they may edit (the update permission, the
+  editor role in the teamspace, the page not locked, the workspace not
+  read-only), and answers the ticket for `/api/knowledge/connect`.
+- An empty room asks the first editor to seed it: the client turns the
+  stored `contentJson` into the Yjs document (BlockNote's `blocksToYDoc`)
+  and sends it. A seeded room has an epoch; a client holding a document from
+  another epoch starts over instead of merging it in.
+- The room batches updates (200 ms) into create-only `op:` keys and folds
+  them into `doc` every 100 batches and when the last person leaves.
+- The stored page stays `knowledge_pages.content_json`: the client that made
+  a change saves it over REST (`PUT /pages/:id/content`) once typing pauses,
+  at the latest every 10 s. A version restore and a content change through
+  `/v1` call the room's `reset` (everyone starts over from the stored page);
+  a lock change calls `rejoin` (everyone comes back with a new ticket).
+- Without the service, the platform edits pages over REST alone, as before.
+
 ## Status
 
+- WeldKnow: live (`modules/know`, `KNOW_ROOM`).
 - WeldDocs: ported (`modules/docs`, suite `docs`).
 - WeldSheets: ported (`modules/sheets`, suite `sheets`). The REST routes
   are Rust; the rooms are `SheetRoom` and the engine work its

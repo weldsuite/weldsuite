@@ -104,6 +104,17 @@ export interface KnowledgePage {
   deletedAt: string | null;
 }
 
+/**
+ * `POST /knowledge/pages/:id/session`: a single-use ticket for the page's live
+ * room (ADR KNOW-005), what the room will let this person do, and their
+ * cursor colour. Opened by `useLivePage` (app/weldknow/page/use-live-page.ts).
+ */
+export interface KnowledgePageSession {
+  ticket: string;
+  canEdit: boolean;
+  color: string;
+}
+
 export interface KnowledgePageVersionSummary {
   id: string;
   pageId: string;

@@ -113,6 +113,12 @@ export const weldknow = {
     readOnlyBanner: 'Je kunt deze pagina lezen maar niet bewerken.',
     joinBanner: 'Je leest een teamruimte waar je niet aan deelneemt.',
     joinToEdit: 'Deelnemen om te bewerken',
+    peopleHere: 'Mensen op deze pagina',
+    viewing: '{name} (kijkt mee)',
+    liveConnecting: 'Verbinden…',
+    liveReconnecting: 'Opnieuw verbinden… Je wijzigingen blijven bewaard.',
+    liveUnavailable: 'Live bewerken is nu niet beschikbaar, dus deze pagina is alleen-lezen.',
+    liveReloaded: 'Deze pagina is vervangen, bijvoorbeeld door een versie terug te zetten, en opnieuw geladen.',
   },
   move: {
     title: 'Pagina verplaatsen',

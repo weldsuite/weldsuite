@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-know-domain"
-description = "WeldKnow rules the know API and the public API share: who may see, read, write and manage which teamspace (@weldsuite/know-domain/access)"
+description = "WeldKnow rules the know API and the public API share: who may see, read, write and manage which teamspace (@weldsuite/know-domain/access), and the pages' live rooms"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 weldsuite-db = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-ports = { workspace = true }
 weldsuite-schema = { workspace = true }
 axum = { workspace = true }
 sea-orm = { workspace = true }
@@ -18,6 +19,9 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }
 tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt"] }
 
 [lints]
 workspace = true

@@ -1,6 +1,6 @@
-//! The collaborative rooms of WeldDocs, WeldSheets and WeldBoard (`rust/docs/collab-rooms.md`):
-//! on Global one Durable Object per document (`DocRoom`, `SheetRoom`, `BoardRoom`), on
-//! Kubernetes the same classes in the `collab-rooms` Node service. A route
+//! The collaborative rooms of WeldDocs, WeldSheets, WeldBoard and WeldKnow
+//! (`rust/docs/collab-rooms.md`): one room per document (`DocRoom`,
+//! `SheetRoom`, `BoardRoom`, `KnowRoom`) in the `collab-rooms` Node service. A route
 //! calls a room as the workers do, `ns.get(ns.idFromName(name))[method](...args)`,
 //! and the engine work it cannot do in Rust (a new document's checkpoint, an
 //! import, an export) on the `DOC_ENGINE` / `SHEET_ENGINE` / `BOARD_ENGINE` bindings.
@@ -20,6 +20,8 @@ use crate::{BoxFuture, PortError};
 pub const DOC_ROOM: &str = "DOC_ROOM";
 pub const SHEET_ROOM: &str = "SHEET_ROOM";
 pub const BOARD_ROOM: &str = "BOARD_ROOM";
+/// A WeldKnow page's Yjs room (`KnowRoom`, ADR KNOW-005). It has no engine.
+pub const KNOW_ROOM: &str = "KNOW_ROOM";
 /// The engines' functions.
 pub const DOC_ENGINE: &str = "DOC_ENGINE";
 pub const SHEET_ENGINE: &str = "SHEET_ENGINE";
