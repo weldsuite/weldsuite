@@ -9,6 +9,7 @@ import {
   toFrames,
   type ClientMessage,
   type CommittedOp,
+  type Peer,
   type ServerMessage,
 } from './protocol';
 import { RoomCore, type Outgoing } from './room';
@@ -291,5 +292,36 @@ describe('co-editing a toy document', () => {
       expect(c.state!.items).toEqual(net.room.state.items);
     }
     expect(net.room.revision).toBeGreaterThan(150);
+  });
+});
+
+describe('presence', () => {
+  const peer = (clientId: string): Peer<Cursor> => ({ clientId, userId: clientId, name: clientId, color: '#000', canEdit: true });
+  const welcome = (peers: Peer<Cursor>[]): ServerMessage<ListOp, string[], Cursor> => ({
+    type: 'welcome',
+    clientId: 'me',
+    revision: 0,
+    peers,
+    canEdit: true,
+    snapshot: [],
+  });
+
+  it('keeps presence that arrives before its peer, as the room sends it past the output gate', () => {
+    const client: Client = new CollabClient(listAdapter, { send: () => undefined, sessionId: 's' });
+    // Ahead of the welcome, from someone already there.
+    client.receive({ type: 'presence', clientId: 'bob', presence: { index: 2 } });
+    client.receive(welcome([{ ...peer('bob'), presence: { index: 1 } }]));
+    expect(client.peerList()).toEqual([{ ...peer('bob'), presence: { index: 2 } }]);
+
+    // Ahead of the peerJoined, from someone new; a cleared presence counts too.
+    client.receive({ type: 'presence', clientId: 'cara', presence: { index: 4 } });
+    client.receive({ type: 'presence', clientId: 'dan', presence: null });
+    client.receive({ type: 'peerJoined', peer: peer('cara') });
+    client.receive({ type: 'peerJoined', peer: { ...peer('dan'), presence: { index: 9 } } });
+    expect(client.peerList()).toEqual([
+      { ...peer('bob'), presence: { index: 2 } },
+      { ...peer('cara'), presence: { index: 4 } },
+      peer('dan'),
+    ]);
   });
 });

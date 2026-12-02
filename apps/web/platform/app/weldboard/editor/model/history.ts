@@ -8,7 +8,7 @@
  * long drag stays one small step.
  */
 
-import { batch, isNoop, normalize, transform, unbatch, type Op } from '@weldsuite/board-engine';
+import { batch, footprint, isNoop, meets, normalize, transform, unbatch, type Op } from '@weldsuite/board-engine';
 
 export interface HistoryEntry {
   op: Op;
@@ -84,12 +84,19 @@ export class History {
     if (last) last.gesture = undefined;
   }
 
-  /** Someone else's op, as it applies to the local state now. */
+  /**
+   * Someone else's op, as it applies to the local state now. Steps that touch
+   * nothing it touches stay as they are (transforming them would leave them
+   * so), which keeps a long history cheap while others edit elsewhere.
+   */
   remote(op: Op): void {
+    // What `against` becomes only ever touches less than `op`.
+    const touched = footprint(op);
     for (const stack of [this.undoStack, this.redoStack]) {
       let against = op;
       for (let i = stack.length - 1; i >= 0; i--) {
         const entry = stack[i]!;
+        if (touched && !meets(entry.inverse, touched)) continue;
         const inverse = transform(entry.inverse, against, true);
         against = transform(against, entry.inverse, false);
         entry.inverse = inverse;

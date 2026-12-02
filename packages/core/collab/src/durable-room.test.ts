@@ -12,7 +12,7 @@ import {
 } from './durable-room';
 import { encode, toFrames, type ClientMessage, type CommittedOp, type ServerMessage } from './protocol';
 import { RoomCore, type RoomOptions } from './room';
-import { FakeBucket, FakeSocket, fakeObjectState } from './test-support/fakes';
+import { FakeBucket, FakeSocket, FakeUngatedSocket, fakeObjectState } from './test-support/fakes';
 import { listAdapter, type Cursor, type ListOp, type ListState } from './test-support/list-adapter';
 
 // A room around the toy list document: its checkpoints are `{ revision, items }`,
@@ -110,9 +110,13 @@ let bucket: FakeBucket;
 let env: ListEnv;
 const meta: ListMeta = { workspaceId: 'ws_test', listId: 'list_1', snapshotKey: 'lists/list_1/list.json.gz' };
 
-async function join(room: ListRoom, userId: string, rights: { canEdit?: boolean; canComment?: boolean } = {}): Promise<FakeSocket> {
+async function join<S extends FakeSocket = FakeSocket>(
+  room: ListRoom,
+  userId: string,
+  rights: { canEdit?: boolean; canComment?: boolean } = {},
+  socket: S = new FakeSocket() as S,
+): Promise<S> {
   const ticket = await room.admit({ ...meta, userId, name: userId, picture: null, color: '#2563eb', canEdit: rights.canEdit ?? true, canComment: rights.canComment ?? false });
-  const socket = new FakeSocket();
   expect(await room.accept(socket.asSocket(), ticket.split('.')[1]!)).toBe('ok');
   await send(room, socket, { type: 'hello', revision: null });
   return socket;
@@ -270,6 +274,56 @@ describe('CollabRoom editing', () => {
     expect(broken).toMatchObject({ committed: null, refused: 'the op failed to apply' });
     expect(alice.closed).toEqual({ code: 1012, reason: 'Reloading the list' });
     expect(logs()).toContain('[test/room] a server op failed to apply; rebuilding the room from its checkpoint');
+  });
+});
+
+describe('CollabRoom and the output gate', () => {
+  it('sends presence and pongs past the gate where the host can, edits through it', async () => {
+    const room = new ListRoom(state.ctx, env);
+    const alice = await join(room, 'alice', {}, new FakeUngatedSocket());
+    const bob = await join(room, 'bob', {}, new FakeUngatedSocket());
+    await send(room, alice, { type: 'presence', presence: { index: 1 } });
+    await send(room, alice, { type: 'ping' });
+    await insert(room, alice, 'a:1', 0, 'x');
+
+    const types = (frames: string[]) => frames.map((f) => (JSON.parse(f) as { type: string }).type);
+    expect(types(bob.ungated)).toEqual(['presence']);
+    expect(types(alice.ungated)).toEqual(['pong']);
+    expect(ofType(bob, 'op')).toHaveLength(1);
+    expect(ofType(alice, 'ack')).toHaveLength(1);
+  });
+
+  it('records who edited once per change of editor, without holding sends', async () => {
+    const room = new ListRoom(state.ctx, env);
+    const alice = await join(room, 'alice');
+    const bob = await join(room, 'bob');
+    await insert(room, alice, 'a:1', 0, 'x');
+    await insert(room, alice, 'a:2', 1, 'y');
+    await insert(room, alice, 'a:3', 2, 'z');
+    await insert(room, bob, 'b:1', 3, 'w');
+
+    const writes = state.storage.writes;
+    expect(writes.filter((w) => w.key === 'lastEditor')).toEqual([
+      { key: 'lastEditor', deleted: false, confirmed: false },
+      { key: 'lastEditor', deleted: false, confirmed: false },
+    ]);
+    expect(state.storage.data.get('lastEditor')).toBe('bob');
+    // Ops are what acks promise: those hold the gate.
+    expect(writes.filter((w) => w.key.startsWith('op:')).every((w) => w.confirmed)).toBe(true);
+  });
+
+  it('trims the log without holding sends', async () => {
+    const room = new ListRoom(state.ctx, env);
+    const alice = await join(room, 'alice');
+    // A checkpoint every 200 edits; each trims the log to the last 500 ops.
+    for (let round = 1; round <= 3; round++) {
+      for (let i = (round - 1) * 200; i < round * 200; i++) await insert(room, alice, `a:${i}`, i, `item${i}`);
+      await vi.waitFor(() => expect(env.records.at(-1)?.checkpoint.revision).toBe(round * 200));
+    }
+    await vi.waitFor(() => expect(logged()).toHaveLength(500));
+    const trims = state.storage.writes.filter((w) => w.key.startsWith('op:') && w.deleted);
+    expect(trims).toHaveLength(100);
+    expect(trims.every((w) => !w.confirmed)).toBe(true);
   });
 });
 

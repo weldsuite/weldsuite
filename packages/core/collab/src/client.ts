@@ -57,6 +57,12 @@ export class CollabClient<State, Op, Snapshot, Presence> {
   private inflight: { batchId: string; ops: Unacked<Op>[] } | null = null;
   private buffer: Unacked<Op>[] = [];
   private readonly peers = new Map<string, Peer<Presence>>();
+  /**
+   * Presence of peers this client doesn't know yet. The room sends presence
+   * past its output gate, so it can arrive before the `peerJoined` (or the
+   * `welcome`) still waiting there; it is newer than what those carry.
+   */
+  private readonly earlyPresence = new Map<string, Presence | null>();
   private batchCounter = 0;
 
   constructor(
@@ -79,9 +85,28 @@ export class CollabClient<State, Op, Snapshot, Presence> {
     if (!this.state) throw new Error('Not connected');
     const normalized = this.adapter.normalize(op);
     const inverse = this.adapter.apply(this.state, normalized);
-    this.buffer.push({ op: normalized, inverse });
+    this.queue({ op: normalized, inverse });
     this.flush();
     return inverse;
+  }
+
+  /**
+   * Adds an edit to the buffer, folded into the one before it where the
+   * adapter can (`compose`): while a batch is in flight, a drag's moves
+   * become one op instead of one per pointer event.
+   */
+  private queue(next: Unacked<Op>): void {
+    const last = this.buffer[this.buffer.length - 1];
+    const compose = this.adapter.compose;
+    if (last && compose) {
+      const op = compose(last.op, next.op);
+      const inverse = op && compose(next.inverse, last.inverse);
+      if (op && inverse) {
+        this.buffer[this.buffer.length - 1] = { op, inverse };
+        return;
+      }
+    }
+    this.buffer.push(next);
   }
 
   setPresence(presence: Presence | null): void {
@@ -111,11 +136,12 @@ export class CollabClient<State, Op, Snapshot, Presence> {
         this.options.onRestored?.({ versionId: msg.versionId, userId: msg.userId, revision: msg.revision });
         return;
       case 'peerJoined':
-        this.peers.set(msg.peer.clientId, msg.peer);
+        this.peers.set(msg.peer.clientId, this.withEarlyPresence(msg.peer));
         this.options.onPeers?.(this.peerList());
         return;
       case 'peerLeft':
         this.peers.delete(msg.clientId);
+        this.earlyPresence.delete(msg.clientId);
         this.options.onPeers?.(this.peerList());
         return;
       case 'presence':
@@ -134,7 +160,7 @@ export class CollabClient<State, Op, Snapshot, Presence> {
     this.clientId = msg.clientId;
     this.canEdit = msg.canEdit;
     this.peers.clear();
-    for (const p of msg.peers) this.peers.set(p.clientId, p);
+    for (const p of msg.peers) this.peers.set(p.clientId, this.withEarlyPresence(p));
     this.options.onPeers?.(this.peerList());
     if (msg.snapshot) {
       this.reset(msg.snapshot, msg.revision, this.hasPending);
@@ -222,9 +248,24 @@ export class CollabClient<State, Op, Snapshot, Presence> {
 
   private updatePresence(clientId: string, presence: Presence | null): void {
     const peer = this.peers.get(clientId);
-    if (!peer) return;
+    if (!peer) {
+      // Ahead of its peer (see `earlyPresence`). A peer that never turns up leaves one entry behind, cleared on its peerLeft.
+      this.earlyPresence.set(clientId, presence);
+      return;
+    }
     if (presence) peer.presence = presence;
     else delete peer.presence;
     this.options.onPeers?.(this.peerList());
+  }
+
+  /** `peer` with the presence that arrived before it, if any. */
+  private withEarlyPresence(peer: Peer<Presence>): Peer<Presence> {
+    if (!this.earlyPresence.has(peer.clientId)) return peer;
+    const presence = this.earlyPresence.get(peer.clientId) ?? null;
+    this.earlyPresence.delete(peer.clientId);
+    const next = { ...peer };
+    if (presence) next.presence = presence;
+    else delete next.presence;
+    return next;
   }
 }

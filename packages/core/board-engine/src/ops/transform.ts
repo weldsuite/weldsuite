@@ -14,20 +14,35 @@
  * - Text edits move by position, as in any text OT. Text inserted inside a
  *   range someone else deletes survives: the delete splits around it.
  * - A `set` replacing an element's whole text drops concurrent text edits.
+ *
+ * Ops whose footprints don't meet (footprint.ts) leave each other as they
+ * are, so batches skip the pairs that have nothing in common: two people
+ * dragging different things transform in time linear in the ops, not their
+ * product. The result is exactly what transforming every pair would give.
  */
 
 import type { MarksPatch } from '../model/text';
+import { footprint, meets } from './footprint';
 import { NOOP, batch, normalize, type MarksRun, type Op, type OpOf, type SimpleOp } from './types';
 
 export function transform(a: Op, b: Op, aWins: boolean): Op {
   if (b.type === 'batch') {
+    // What `a` becomes only ever touches less than `a`, so its footprint stays a bound.
+    const touched = b.ops.length > 1 ? footprint(a) : null;
     let out = a;
-    for (const bi of b.ops) out = transform(out, bi, aWins);
-    return out;
+    let skipped = false;
+    for (const bi of b.ops) {
+      if (touched && !meets(bi, touched)) skipped = true;
+      else out = transform(out, bi, aWins);
+    }
+    return skipped ? normalize(out) : out;
   }
   if (a.type === 'batch') {
+    // Likewise `against` only ever touches less than `b`.
+    const touched = a.ops.length > 1 ? footprint(b) : null;
     let against: Op = b;
     const ops = a.ops.map((ai) => {
+      if (touched && ai.type !== 'batch' && !meets(ai, touched)) return ai;
       const t = transform(ai, against, aWins);
       against = transform(against, ai, !aWins);
       return t;

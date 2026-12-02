@@ -6,7 +6,11 @@
  * - Socket messages reach `webSocketMessage` one at a time per socket, in
  *   order; a close reaches `webSocketClose` after that socket's messages.
  * - Output gate: whatever a socket sends waits until every storage write
- *   issued before it is durable.
+ *   issued before it is durable (writes issued after it, or made with
+ *   `allowUnconfirmed`, don't hold it), and sends leave in order. A message
+ *   that depends on no write (presence, a pong) may go at once instead
+ *   (`sendUngated`): the gate holds it back for nothing, and every write to
+ *   the object store is a round trip.
  * - Alarms are timers. The handler is retried with backoff when it throws,
  *   and the time is kept in the alarm index (`collab-alarms/…`), so a room
  *   whose pod restarted or dropped it is woken again (`RoomNamespace.wake`).
@@ -18,6 +22,7 @@
 
 import { createHash } from 'node:crypto';
 import type { WebSocket as Ws } from 'ws';
+import type { UngatedSend } from '@weldsuite/collab/durable-room';
 import type { ObjectStore } from './objects';
 import { RoomStorage } from './storage';
 
@@ -40,7 +45,7 @@ export function roomId(binding: string, name: string): string {
 }
 
 /** A socket as a Durable Object holds it, on top of a `ws` socket attached once the upgrade completes. */
-export class HostedSocket {
+export class HostedSocket implements UngatedSend {
   private ws: Ws | null = null;
   private readonly early: (string | ArrayBuffer)[] = [];
   private attachment: unknown = null;
@@ -63,6 +68,11 @@ export class HostedSocket {
 
   send(frame: string | ArrayBuffer): void {
     this.host.gate(() => this.sendNow(frame));
+  }
+
+  /** Sends past the output gate, ahead of gated sends still waiting (see `UngatedSend` in @weldsuite/collab). */
+  sendUngated(frame: string): void {
+    this.sendNow(frame);
   }
 
   private sendNow(frame: string | ArrayBuffer): void {
@@ -139,11 +149,20 @@ export class RoomHost {
     this.lastActive = Date.now();
   }
 
-  /** Holds `send` until the writes issued before it are durable. */
+  /**
+   * Holds `send` until the writes issued before it are durable, behind the
+   * sends before it. A failed write drops the send (the room is being
+   * dropped; its clients reconnect and catch up).
+   */
   gate(send: () => void): void {
+    // Taken now: writes issued while this send waits don't hold it back.
+    const durable = this.storage.gate();
+    // Handled now as well: it may fail while earlier sends still wait.
+    durable?.catch(() => undefined);
     this.outbox = this.outbox
-      .then(() => (this.storage.pending ? this.storage.written() : undefined))
-      .then(send, () => undefined);
+      .then(() => durable)
+      .then(send, () => undefined)
+      .catch((error: unknown) => console.error(`[collab-rooms] ${this.binding} ${this.id}: a socket send failed:`, error));
   }
 
   deliver(socket: HostedSocket, event: (object: RoomObject) => Promise<void>): void {

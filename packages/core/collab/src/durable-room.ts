@@ -12,6 +12,12 @@
  *     peer, so a room that wakes up re-admits the people still connected.
  *   - Every committed op is written to this object's storage before the ack
  *     can leave (the output gate holds sends until writes are durable).
+ *     Writes nothing a client is told depends on (who edited last, trimming
+ *     the log) are `allowUnconfirmed`, so they hold no send. Presence and
+ *     pongs depend on no write at all: a host whose storage is slow
+ *     (collab-rooms, where each write is a round trip to the object store)
+ *     sends them past the gate (`UngatedSend`), so cursors keep moving while
+ *     edits are being written.
  *   - Checkpoints: the whole document goes to R2 (one object per document,
  *     see checkpoint.ts) every CHECKPOINT_EVERY ops, CHECKPOINT_DELAY_MS after
  *     an edit, and when the last person leaves. Ops older than the checkpoint
@@ -96,6 +102,17 @@ export interface ServerCommit<Op> {
   refused?: string;
 }
 
+/**
+ * A socket that can send past the output gate (collab-rooms' sockets on
+ * Node). Such a message may overtake gated ones still waiting for their
+ * writes, so only messages whose order against those doesn't matter go this
+ * way: presence (the client keeps presence that arrives before its peer, see
+ * `CollabClient`) and pongs.
+ */
+export interface UngatedSend {
+  sendUngated(frame: string): void;
+}
+
 interface Ticket<Presence> {
   peer: Omit<Peer<Presence>, 'clientId'>;
   expires: number;
@@ -154,6 +171,8 @@ export abstract class CollabRoom<
   private frameCounter = 0;
   /** A restore in progress: messages, versions and alarms wait for it. */
   private restoring: Promise<unknown> | null = null;
+  /** Who edited last, as last written to `LAST_EDITOR` (null: not written since this object started). */
+  private lastEditor: string | null = null;
 
   // ---- What each kind of document fills in ----
 
@@ -182,6 +201,11 @@ export abstract class CollabRoom<
   protected abstract saveAutoVersion(meta: Meta, version: AutoVersion): Promise<void>;
   /** Where the automatic version a restore saves first goes in R2. */
   protected abstract versionKeyFor(snapshotKey: string, versionId: string): string;
+
+  /** Sockets connected now (a closing one no longer counts once its close handler runs). */
+  protected get connections(): number {
+    return this.sockets.size;
+  }
 
   /** Who may commit what beyond editors' rights (`mayComment`, `mayCommit`). */
   protected accessRules(): Pick<RoomOptions<Op, State, Presence>, 'mayComment' | 'mayCommit'> {
@@ -500,7 +524,13 @@ export abstract class CollabRoom<
   }
 
   private edited(room: Core, userId: string): void {
-    this.ctx.storage.put(LAST_EDITOR, userId).catch((err) => console.error(`${this.logPrefix} recording the editor failed:`, err));
+    // Once per change of editor, not per op; read only by the next checkpoint, so it holds no send.
+    if (this.lastEditor !== userId) {
+      this.lastEditor = userId;
+      this.ctx.storage
+        .put(LAST_EDITOR, userId, { allowUnconfirmed: true })
+        .catch((err) => console.error(`${this.logPrefix} recording the editor failed:`, err));
+    }
     if (room.revision - this.checkpointed >= CHECKPOINT_EVERY) {
       this.checkpoint().catch((err) => console.error(`${this.logPrefix} checkpoint failed:`, err));
     } else {
@@ -511,13 +541,14 @@ export abstract class CollabRoom<
   protected dispatch(room: Core, out: Outgoing<Op, Snapshot, Presence>[]): void {
     for (const o of out) {
       const frames = toFrames(encode(o.msg), `f${++this.frameCounter}`);
+      const ungated = o.msg.type === 'presence' || o.msg.type === 'pong';
       const targets =
         o.to === null
           ? [...this.sockets].filter(([id]) => id !== o.except && room.isReady(id)).map(([, ws]) => ws)
           : [this.sockets.get(o.to)].filter((ws): ws is WebSocket => !!ws);
       for (const ws of targets) {
         try {
-          for (const frame of frames) ws.send(frame);
+          for (const frame of frames) sendFrame(ws, frame, ungated);
         } catch {
           // Closing; its close handler cleans up.
         }
@@ -589,6 +620,7 @@ export abstract class CollabRoom<
     this.dispatch(next, [{ to: null, msg: { type: 'restored', revision, snapshot, versionId: request.versionId, userId: request.userId } }]);
 
     await this.ctx.storage.put(LAST_EDITOR, request.userId);
+    this.lastEditor = request.userId;
     await this.trimLog(revision - 1);
     try {
       await this.recordCheckpoint(meta, { revision, snapshotKey: meta.snapshotKey, size, userId: request.userId }, false);
@@ -633,11 +665,14 @@ export abstract class CollabRoom<
     if (room.revision > this.checkpointed) await this.scheduleCheckpoint();
   }
 
-  /** Drops logged ops up to and including `revision`. */
+  /**
+   * Drops logged ops up to and including `revision`. Unconfirmed: no client
+   * waits on it, and ops that outlive a crash are skipped on replay.
+   */
   private async trimLog(revision: number): Promise<void> {
     if (revision < 1) return;
     const keys = [...(await this.ctx.storage.list({ prefix: OP_PREFIX, end: opKey(revision + 1) })).keys()];
-    for (let i = 0; i < keys.length; i += 128) await this.ctx.storage.delete(keys.slice(i, i + 128));
+    for (let i = 0; i < keys.length; i += 128) await this.ctx.storage.delete(keys.slice(i, i + 128), { allowUnconfirmed: true });
   }
 
   /** Tells the tenant DB where the checkpoint is, and everyone else that the document changed. */
@@ -660,6 +695,13 @@ export abstract class CollabRoom<
 export function replyCode(code: number): number {
   const sendable = (code >= 1000 && code <= 1003) || (code >= 1007 && code <= 1014) || (code >= 3000 && code <= 4999);
   return sendable ? code : 1000;
+}
+
+/** Sends one frame, past the output gate when `ungated` and the socket can (see `UngatedSend`). */
+function sendFrame(ws: WebSocket, frame: string, ungated: boolean): void {
+  const socket = ws as WebSocket & Partial<UngatedSend>;
+  if (ungated && typeof socket.sendUngated === 'function') socket.sendUngated(frame);
+  else ws.send(frame);
 }
 
 function socketState<Presence>(ws: WebSocket): SocketState<Presence> | null {

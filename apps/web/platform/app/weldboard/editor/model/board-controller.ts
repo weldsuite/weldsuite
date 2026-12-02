@@ -77,6 +77,15 @@ export interface TextEditing {
 /** What a text box's lines depend on: a change to any of them can move its bottom. */
 const TEXT_LAYOUT_KEYS = ['text', 'fontSize', 'fontFamily', 'w', 'h'];
 
+/**
+ * What the editor's React side shows of the others: who is here (avatars,
+ * names, colours, rights) and who is presenting. Equal keys, nothing for
+ * React to redraw; cursors, selections and viewports are the overlay's.
+ */
+export function peerRoster(peers: readonly BoardPeer[]): string {
+  return JSON.stringify(peers.map((p) => [p.clientId, p.userId, p.name, p.picture ?? null, p.color, p.canEdit, !!p.canComment, !!p.presence?.presenting]));
+}
+
 let measurerSingleton: CachedMeasurer | null = null;
 /** One shared canvas measurer with a width cache in front (cleared when web fonts finish loading). */
 function browserMeasurer(): TextMeasurer {
@@ -106,6 +115,8 @@ export class BoardController {
   /** May add, move and resolve comment pins while read-only. */
   canComment = false;
   peers: BoardPeer[] = [];
+  /** `peerRoster(peers)` as React last heard of it. */
+  private roster = '';
   /** The client id being followed (their viewport drives this one). */
   following: string | null = null;
   presenting = false;
@@ -442,14 +453,29 @@ export class BoardController {
     return p;
   }
 
+  /**
+   * The others on the board, after any change to who is here or where they
+   * are. Cursors, selections and viewports arrive many times a second per
+   * person and only the overlay draws them, so React hears of a change only
+   * when the roster does (see `peerRoster`), or the zoom while following.
+   */
   setPeers(peers: BoardPeer[]): void {
     this.peers = peers;
+    const roster = peerRoster(peers);
+    let react = roster !== this.roster;
+    this.roster = roster;
     if (this.following) {
       const peer = peers.find((p) => p.clientId === this.following);
-      if (!peer) this.following = null;
-      else this.followViewport(peer);
+      if (!peer) {
+        this.following = null;
+        react = true;
+      } else {
+        const zoom = this.camera.zoom;
+        this.followViewport(peer);
+        react ||= this.camera.zoom !== zoom;
+      }
     }
-    this.changed();
+    this.changed(react);
   }
 
   follow(clientId: string | null): void {
@@ -465,8 +491,14 @@ export class BoardController {
     this.camera = fitRect({ x: vp[0], y: vp[1], w: vp[2], h: vp[3] }, this.viewport.width, this.viewport.height, { margin: 0, maxZoom: 40 });
   }
 
-  /** Jumps to where a collaborator is. */
-  goToPeer(peer: BoardPeer): void {
+  /**
+   * Jumps to where a collaborator is now. Takes their client id, not a peer
+   * from React state: that is only refreshed when the roster changes, so its
+   * presence may be long out of date.
+   */
+  goToPeer(clientId: string): void {
+    const peer = this.peers.find((p) => p.clientId === clientId);
+    if (!peer) return;
     const vp = peer.presence?.viewport;
     if (vp) this.showRect({ x: vp[0], y: vp[1], w: vp[2], h: vp[3] }, { margin: 0, maxZoom: 40 });
     else if (peer.presence?.cursor) {
