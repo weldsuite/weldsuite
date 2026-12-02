@@ -20,7 +20,7 @@ export function PeerAvatars({ controller: c, peers }: { controller: BoardControl
       menu={(peer) => (
         <>
           <DropdownMenuLabel>{peer.name}</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => c.goToPeer(peer)}>{format(tp.goTo, { name: peer.name })}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => c.goToPeer(peer.clientId)}>{format(tp.goTo, { name: peer.name })}</DropdownMenuItem>
           {c.following === peer.clientId ? (
             <DropdownMenuItem onSelect={() => c.follow(null)}>{tp.stopFollowing}</DropdownMenuItem>
           ) : (

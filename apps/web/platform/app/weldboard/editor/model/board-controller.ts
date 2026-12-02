@@ -491,8 +491,14 @@ export class BoardController {
     this.camera = fitRect({ x: vp[0], y: vp[1], w: vp[2], h: vp[3] }, this.viewport.width, this.viewport.height, { margin: 0, maxZoom: 40 });
   }
 
-  /** Jumps to where a collaborator is. */
-  goToPeer(peer: BoardPeer): void {
+  /**
+   * Jumps to where a collaborator is now. Takes their client id, not a peer
+   * from React state: that is only refreshed when the roster changes, so its
+   * presence may be long out of date.
+   */
+  goToPeer(clientId: string): void {
+    const peer = this.peers.find((p) => p.clientId === clientId);
+    if (!peer) return;
     const vp = peer.presence?.viewport;
     if (vp) this.showRect({ x: vp[0], y: vp[1], w: vp[2], h: vp[3] }, { margin: 0, maxZoom: 40 });
     else if (peer.presence?.cursor) {

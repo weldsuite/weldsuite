@@ -75,6 +75,18 @@ describe('others on the board', () => {
     expect(c.camera.zoom).toBe(0.5);
     expect(zoomed.react).toBe(1);
   });
+
+  it('are gone to where they are now, not where React last saw them', () => {
+    const c = controller();
+    c.setViewport(800, 600);
+    // The roster React holds: Bob as he joined, top left.
+    c.setPeers([peer({ viewport: [0, 0, 800, 600] })]);
+    // He works far to the right since; only his presence changed, so React was not told.
+    expect(notifications(c, () => c.setPeers([peer({ viewport: [5000, 3000, 800, 600] })])).react).toBe(0);
+    c.goToPeer('c-bob');
+    expect(c.camera.x).toBe(5000);
+    expect(c.camera.y).toBe(3000);
+  });
 });
 
 describe('undo history while others edit', () => {
