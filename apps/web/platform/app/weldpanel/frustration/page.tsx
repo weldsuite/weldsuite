@@ -13,7 +13,7 @@
  * All numbers come from the trends query; nothing here needs a recording.
  */
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { PlayCircle } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelDateRange, PanelFilter, PanelTrendsResult, PanelTrendsSpec } from '@weldsuite/app-api-client/schemas/weldpanel-query';
@@ -127,12 +127,154 @@ function SignalList({ title, rows, loading, error, onRetry, emptyText, onSelect,
   );
 }
 
-function Frustration({ project }: Readonly<{ project: PanelProjectDto }>) {
-  const { t, language, format } = useI18n();
+type TrendsSeries = PanelTrendsResult['series'][number];
+
+/** A signal's line in the overview result: the series at its place in `FRUSTRATION_TYPES`. */
+function seriesOf(result: PanelTrendsResult | undefined, kind: FrustrationKind): TrendsSeries | undefined {
+  return result?.series.find((s) => s.seriesIndex === FRUSTRATION_TYPES.indexOf(kind));
+}
+
+/** The headline's points: each bucket with the same bucket of the period before, when it compares. */
+function headlinePoints(series: TrendsSeries | undefined, interval: PanelTrendsResult['interval'], language: string): PanelLinePoint[] {
+  return (series?.points ?? []).map((point, i) => {
+    const before = series?.previous?.points[i];
+    return {
+      label: formatBucket(point.bucket, interval, language),
+      bucket: point.bucket,
+      value: point.value,
+      previous: before?.value,
+      previousLabel: before ? formatBucket(before.bucket, interval, language) : undefined,
+    };
+  });
+}
+
+/** Under a figure: its change against the period before (a rise is bad news), or that there was none then. */
+function ChangeNote({ current, previous }: Readonly<{ current: number; previous: number | undefined }>) {
+  const { t } = useI18n();
+  if (relativeChange(current, previous) === null) return <>{t.weldpanel.observe.frustration.noneBefore}</>;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <ChangeBadge current={current} previous={previous} lowerIsBetter /> {t.weldpanel.analytics.overview.kpi.vsPrevious}
+    </span>
+  );
+}
+
+/** The five signals as figures, each with its change while the page compares. */
+function SignalFigures({ result, compare, loading }: Readonly<{ result: PanelTrendsResult | undefined; compare: boolean; loading: boolean }>) {
+  const { t, language } = useI18n();
+  const tf = t.weldpanel.observe.frustration;
+  const items = FRUSTRATION_TYPES.map((kind) => {
+    const series = seriesOf(result, kind);
+    const total = series?.total ?? 0;
+    const note = compare && result ? <ChangeNote current={total} previous={series?.previous?.total} /> : undefined;
+    return { key: kind, label: tf.types[kind], value: formatNumber(total, language), note };
+  });
+  return <FigureRow columns={5} items={items} loading={loading} />;
+}
+
+interface FrustrationToolbarProps {
+  projectId: string;
+  range: PanelDateRange;
+  onRangeChange: (range: PanelDateRange) => void;
+  compare: boolean;
+  onCompareChange: (compare: boolean) => void;
+  filters: PanelFilter[];
+  onFiltersChange: (filters: PanelFilter[]) => void;
+  /** The signal whose recordings *Watch recordings* opens. */
+  selected: FrustrationKind;
+}
+
+/** The bar under the header: the period, the comparison and the filters, then the way to the recordings. */
+function FrustrationToolbar({ projectId, range, onRangeChange, compare, onCompareChange, filters, onFiltersChange, selected }: Readonly<FrustrationToolbarProps>) {
+  const { t } = useI18n();
   const tf = t.weldpanel.observe.frustration;
   const tr = t.weldpanel.analytics.range;
+  const canWatch = useCan('panel_recordings:read');
+  return (
+    <ListToolbar
+      leading={
+        <>
+          <DateRangePicker value={range} onChange={onRangeChange} align="start" />
+          <ToolbarSelect
+            label={tr.compareLabel}
+            value={compare ? 'previous' : 'off'}
+            options={[
+              { value: 'previous', label: tr.comparePrevious },
+              { value: 'off', label: tr.compareOff },
+            ]}
+            onValueChange={(choice) => onCompareChange(choice === 'previous')}
+            display={compare ? tr.comparedToPrevious : tr.compareOff}
+          />
+          <FilterBuilder projectId={projectId} filters={filters} onChange={onFiltersChange} />
+        </>
+      }
+      actionButtons={
+        canWatch ? (
+          <Button asChild size="sm" variant="outline" className="h-8">
+            <Link href={frustrationHref(selected, { range, project: projectId })}>
+              <PlayCircle />
+              {tf.watch}
+            </Link>
+          </Button>
+        ) : (
+          <p className="text-xs text-muted-foreground">{tf.noRecordingsPermission}</p>
+        )
+      }
+    />
+  );
+}
+
+interface SignalListsProps {
+  projectId: string;
+  range: PanelDateRange;
+  filters: PanelFilter[];
+  selected: FrustrationKind;
+}
+
+/** The picked signal's pages and elements, two across; a page opens the recordings that show the signal there. */
+function SignalLists({ projectId, range, filters, selected }: Readonly<SignalListsProps>) {
+  const { t, language, format } = useI18n();
+  const tf = t.weldpanel.observe.frustration;
   const router = useRouter();
   const canWatch = useCan('panel_recordings:read');
+  const hasElement = HAS_ELEMENT[selected];
+  const pagesSpec = useMemo(() => trendsSpec(projectId, range, [FRUSTRATION_EVENTS[selected]], filters, false, 'path'), [projectId, range, selected, filters]);
+  const elementsSpec = useMemo(() => trendsSpec(projectId, range, [FRUSTRATION_EVENTS[selected]], filters, false, 'el_selector'), [projectId, range, selected, filters]);
+  const pages = useWeldPanelTrends(pagesSpec);
+  const elements = useWeldPanelTrends(elementsSpec, { enabled: hasElement });
+
+  return (
+    <div className={DASHBOARD_LIST_GRID}>
+      <SignalList
+        title={tf.topPages}
+        rows={rankedRows(pages.data?.result, language)}
+        loading={pages.isLoading}
+        error={pages.error}
+        onRetry={() => void pages.refetch()}
+        emptyText={tf.emptyDescription}
+        onSelect={canWatch ? (page) => router.push(frustrationHref(selected, { range, page, project: projectId })) : undefined}
+        itemLabel={canWatch ? (page) => format(tf.watchPage, { value: page }) : undefined}
+      />
+      {hasElement ? (
+        <SignalList
+          title={tf.topElements}
+          rows={rankedRows(elements.data?.result, language)}
+          loading={elements.isLoading}
+          error={elements.error}
+          onRetry={() => void elements.refetch()}
+          emptyText={tf.emptyDescription}
+        />
+      ) : (
+        // Only clicks carry the element clicked; the others say so instead of looking empty.
+        <SignalList title={tf.topElements} rows={[]} loading={false} error={undefined} onRetry={() => undefined} emptyText={tf.elementsHint} />
+      )}
+    </div>
+  );
+}
+
+function Frustration({ project }: Readonly<{ project: PanelProjectDto }>) {
+  const { t, language } = useI18n();
+  const tf = t.weldpanel.observe.frustration;
   const [range, setRange] = useDateRange();
   const [compare, setCompare] = useState(true);
   const [selected, setSelected] = useState<FrustrationKind>('rage');
@@ -142,78 +284,22 @@ function Frustration({ project }: Readonly<{ project: PanelProjectDto }>) {
     () => trendsSpec(project.id, range, FRUSTRATION_TYPES.map((k) => FRUSTRATION_EVENTS[k]), filters, compare),
     [project.id, range, filters, compare],
   );
-  const pagesSpec = useMemo(() => trendsSpec(project.id, range, [FRUSTRATION_EVENTS[selected]], filters, false, 'path'), [project.id, range, selected, filters]);
-  const elementsSpec = useMemo(() => trendsSpec(project.id, range, [FRUSTRATION_EVENTS[selected]], filters, false, 'el_selector'), [project.id, range, selected, filters]);
-
   const overview = useWeldPanelTrends(overviewSpec);
-  const pages = useWeldPanelTrends(pagesSpec);
-  const elements = useWeldPanelTrends(elementsSpec, { enabled: HAS_ELEMENT[selected] });
 
   const result = overview.data?.result;
-  const seriesOf = (kind: FrustrationKind) => result?.series.find((s) => s.seriesIndex === FRUSTRATION_TYPES.indexOf(kind));
-  const interval = result?.interval ?? 'day';
   const span = result ? spanOf(result.range, language) : { current: '', previous: '' };
-
-  const picked = seriesOf(selected);
-  const points: PanelLinePoint[] = (picked?.points ?? []).map((point, i) => {
-    const before = picked?.previous?.points[i];
-    return {
-      label: formatBucket(point.bucket, interval, language),
-      bucket: point.bucket,
-      value: point.value,
-      previous: before?.value,
-      previousLabel: before ? formatBucket(before.bucket, interval, language) : undefined,
-    };
-  });
-
-  const figures = FRUSTRATION_TYPES.map((kind) => {
-    const series = seriesOf(kind);
-    const total = series?.total ?? 0;
-    const before = series?.previous?.total;
-    let note: ReactNode;
-    if (compare && result) {
-      note =
-        relativeChange(total, before) === null ? (
-          tf.noneBefore
-        ) : (
-          <span className="inline-flex items-center gap-1">
-            <ChangeBadge current={total} previous={before} lowerIsBetter /> {t.weldpanel.analytics.overview.kpi.vsPrevious}
-          </span>
-        );
-    }
-    return { key: kind, label: tf.types[kind], value: formatNumber(total, language), note };
-  });
+  const picked = seriesOf(result, selected);
 
   const toolbar = (
-    <ListToolbar
-      leading={
-        <>
-          <DateRangePicker value={range} onChange={setRange} align="start" />
-          <ToolbarSelect
-            label={tr.compareLabel}
-            value={compare ? 'previous' : 'off'}
-            options={[
-              { value: 'previous', label: tr.comparePrevious },
-              { value: 'off', label: tr.compareOff },
-            ]}
-            onValueChange={(choice) => setCompare(choice === 'previous')}
-            display={compare ? tr.comparedToPrevious : tr.compareOff}
-          />
-          <FilterBuilder projectId={project.id} filters={filters} onChange={setFilters} />
-        </>
-      }
-      actionButtons={
-        canWatch ? (
-          <Button asChild size="sm" variant="outline" className="h-8">
-            <Link href={frustrationHref(selected, { range, project: project.id })}>
-              <PlayCircle />
-              {tf.watch}
-            </Link>
-          </Button>
-        ) : (
-          <p className="text-xs text-muted-foreground">{tf.noRecordingsPermission}</p>
-        )
-      }
+    <FrustrationToolbar
+      projectId={project.id}
+      range={range}
+      onRangeChange={setRange}
+      compare={compare}
+      onCompareChange={setCompare}
+      filters={filters}
+      onFiltersChange={setFilters}
+      selected={selected}
     />
   );
 
@@ -231,36 +317,17 @@ function Frustration({ project }: Readonly<{ project: PanelProjectDto }>) {
             value={formatNumber(picked?.total ?? 0, language)}
             note={tf.typeHelp[selected]}
             previous={compare && picked?.previous ? { value: formatNumber(picked.previous.total, language), note: span.previous } : null}
-            points={points}
+            points={headlinePoints(picked, result?.interval ?? 'day', language)}
             formatValue={(value) => formatNumber(value, language)}
             formatAxisValue={(value) => formatCompact(value, language)}
             loading={overview.isLoading}
             emptyText={tf.trendEmpty}
           />
-          <FigureRow columns={5} items={figures} loading={overview.isLoading} />
+          <SignalFigures result={result} compare={compare} loading={overview.isLoading} />
         </>
       )}
 
-      <div className={DASHBOARD_LIST_GRID}>
-        <SignalList
-          title={tf.topPages}
-          rows={rankedRows(pages.data?.result, language)}
-          loading={pages.isLoading}
-          error={pages.error}
-          onRetry={() => void pages.refetch()}
-          emptyText={tf.emptyDescription}
-          onSelect={canWatch ? (page) => router.push(frustrationHref(selected, { range, page, project: project.id })) : undefined}
-          itemLabel={canWatch ? (page) => format(tf.watchPage, { value: page }) : undefined}
-        />
-        <SignalList
-          title={tf.topElements}
-          rows={HAS_ELEMENT[selected] ? rankedRows(elements.data?.result, language) : []}
-          loading={HAS_ELEMENT[selected] && elements.isLoading}
-          error={HAS_ELEMENT[selected] ? elements.error : undefined}
-          onRetry={() => void elements.refetch()}
-          emptyText={HAS_ELEMENT[selected] ? tf.emptyDescription : tf.elementsHint}
-        />
-      </div>
+      <SignalLists projectId={project.id} range={range} filters={filters} selected={selected} />
     </DashboardShell>
   );
 }
