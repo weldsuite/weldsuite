@@ -16,6 +16,12 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: en, language: 'en' }) };
 });
 
+// The form shows who will own the new record: the signed-in person.
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
+  useAuth: () => ({ userId: 'user_me' }),
+}));
+
 vi.mock('@/hooks/queries/use-companies-queries', () => ({
   useCreateCompany: () => ({ mutateAsync, isPending: false }),
 }));
@@ -54,5 +60,16 @@ describe('QuickAddCompanyForm', () => {
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
     expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ name: 'Acme' }));
+  });
+
+  it('saves the company as owned by whoever adds it, with the Prospect status', async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'cmp_2', displayName: 'Globex' } });
+
+    render(<QuickAddCompanyForm initialName="Globex" onCancel={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddCompany.saveButton' }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'user_me', status: 'prospect' }));
   });
 });
