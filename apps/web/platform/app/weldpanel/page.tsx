@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ChartSpline, Code, Filter, Pencil, Plus, PlayCircle } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelProjectDto } from '@weldsuite/app-api-client/schemas/weldpanel';
@@ -14,31 +14,30 @@ import {
   type PanelWebSpec,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
-import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { Switch } from '@weldsuite/ui/components/switch';
-import { Label } from '@weldsuite/ui/components/label';
-import { Tabs, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
+import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
+import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
+import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { RankedBars, RankedBarsColumnHeadings } from '@weldsuite/ui/components/ranked-bars';
+import { Skeleton } from '@weldsuite/ui/components/skeleton';
+import { ToolbarSelect } from '@weldsuite/ui/components/toolbar-select';
 import { useWeldPanelLive, useWeldPanelWeb } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter, useSearchParams } from '@/lib/router';
 import { AnalyticsPage } from './components/analytics-page';
-import { BreakdownList, type BreakdownListRow } from './components/breakdown-list';
-import { ChartCard } from './components/chart-card';
 import { CreateProjectDialog } from './components/create-project-dialog';
+import { DASHBOARD_LIST_GRID, DashboardShell } from './components/dashboard-shell';
 import { DateRangePicker } from './components/date-range-picker';
 import { PanelDefinitionsProvider } from './components/definitions';
 import { FilterBuilder } from './components/filter-builder';
-import { FreshnessBadge } from './components/freshness-badge';
 import { InstallStatus } from './components/install-status';
 import { QueryErrorState } from './components/query-error-state';
 import { GoalsDialog, GoalsTable, parseGoalsParam } from './components/results/web-goals';
 import { WebChart, WebKpis } from './components/results/web-result';
-import { csvFilename, type CsvExport, type CsvRow } from './lib/csv';
 import { browserTimezone, useDateRange } from './lib/date-range';
-import { breakdownCsvRows, goalsCsvRows } from './lib/explore-csv';
-import { countryName } from './lib/format';
+import { countryName, formatNumber } from './lib/format';
 import { toggleColumnFilter } from './lib/filters';
 import { searchHref } from './lib/links';
 import { isAnalyticsUnavailable } from './lib/query-error';
@@ -58,6 +57,14 @@ const SOURCE_COLUMN: Partial<Record<SourcesTab, PanelFilterColumn>> = {
 };
 const LOCATION_COLUMN: Record<LocationsTab, PanelFilterColumn> = { countries: 'country', regions: 'region', cities: 'city' };
 const DEVICE_COLUMN: Partial<Record<DevicesTab, PanelFilterColumn>> = { devices: 'device_type', browsers: 'browser', operatingSystems: 'os' };
+
+/** A row of a breakdown: the value a filter would use, what is shown, and its numbers. */
+interface BreakdownRow {
+  key: string;
+  label: string;
+  primary: number;
+  secondary?: number;
+}
 
 function selectedValues(filters: readonly PanelFilter[], field: PanelFilterColumn | undefined): string[] {
   if (!field) return [];
@@ -81,12 +88,12 @@ function filterPicker(onToggle: ToggleFilter, field: PanelFilterColumn | undefin
     : undefined;
 }
 
-function toBreakdownRows(rows: PanelBreakdownRow[] | undefined, label: (value: string) => string): BreakdownListRow[] {
+function toBreakdownRows(rows: PanelBreakdownRow[] | undefined, label: (value: string) => string): BreakdownRow[] {
   return (rows ?? []).map((row) => ({ key: row.value, label: label(row.value), primary: row.visitors, secondary: row.events }));
 }
 
 /** Rows of a list that filters on a column, labelled for it: country names, device names, "Direct" for no referrer. */
-function useColumnRows(): (rows: PanelBreakdownRow[] | undefined, field: PanelFilterColumn) => BreakdownListRow[] {
+function useColumnRows(): (rows: PanelBreakdownRow[] | undefined, field: PanelFilterColumn) => BreakdownRow[] {
   const { t, language } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const unknown = t.weldpanel.analytics.common.unknown;
@@ -99,25 +106,6 @@ function useColumnRows(): (rows: PanelBreakdownRow[] | undefined, field: PanelFi
   return (rows, field) => toBreakdownRows(rows, (v) => labelFor(field, v));
 }
 
-/** A card's "Export CSV": the file is named after the page and the card. */
-function cardCsv(pageTitle: string, title: string, rows: CsvRow[]): () => CsvExport {
-  return () => ({ filename: csvFilename(`${pageTitle} ${title}`), rows });
-}
-
-function BreakdownTabs<T extends string>({ value, onChange, items, label }: Readonly<{ value: T; onChange: (next: T) => void; items: { value: T; label: string }[]; label: string }>) {
-  return (
-    <Tabs value={value} onValueChange={(next) => onChange(next as T)}>
-      <TabsList className="h-7 max-w-full overflow-x-auto" aria-label={label}>
-        {items.map((item) => (
-          <TabsTrigger key={item.value} value={item.value} className="px-2 text-xs">
-            {item.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  );
-}
-
 function LiveVisitors({ projectId }: Readonly<{ projectId: string }>) {
   const { t, format } = useI18n();
   const to = t.weldpanel.analytics.overview;
@@ -125,23 +113,20 @@ function LiveVisitors({ projectId }: Readonly<{ projectId: string }>) {
   if (!data) return null;
   const online = data.visitors > 0;
   return (
-    <Link href="/weldpanel/live" className="flex items-center gap-2 rounded-md border px-3 py-1 text-sm hover:bg-muted" title={to.liveHint}>
+    <Link href="/weldpanel/live" className="flex h-8 items-center gap-2 rounded-md border px-3 text-sm hover:bg-muted" title={to.liveHint}>
       <span className={online ? 'size-2 animate-pulse rounded-full bg-emerald-500' : 'size-2 rounded-full bg-muted-foreground/40'} aria-hidden />
       <span>{online ? format(to.live, { count: data.visitors }) : to.liveNone}</span>
     </Link>
   );
 }
 
-function GoalsCard({ goals, result, loading, onEdit }: Readonly<{ goals: PanelWebGoal[]; result: PanelWebResult | undefined; loading: boolean; onEdit: () => void }>) {
+function GoalsSection({ goals, result, loading, onEdit }: Readonly<{ goals: PanelWebGoal[]; result: PanelWebResult | undefined; loading: boolean; onEdit: () => void }>) {
   const { t } = useI18n();
-  const to = t.weldpanel.analytics.overview;
   const tx = t.weldpanel.explore.overview;
   const hasGoals = goals.length > 0;
   return (
-    <ChartCard
+    <ChartSection
       title={tx.goals.title}
-      loading={loading && hasGoals}
-      csv={result?.goals && result.goals.length > 0 ? cardCsv(to.title, tx.goals.title, goalsCsvRows(result.goals)) : undefined}
       actions={
         <Button type="button" variant="outline" size="sm" className="h-7" onClick={onEdit}>
           {hasGoals ? <Pencil /> : <Plus />}
@@ -149,13 +134,66 @@ function GoalsCard({ goals, result, loading, onEdit }: Readonly<{ goals: PanelWe
         </Button>
       }
     >
-      <GoalsTable goals={hasGoals ? result?.goals : undefined} />
-    </ChartCard>
+      {loading && hasGoals ? <Skeleton className="h-24 w-full" /> : <GoalsTable goals={hasGoals ? result?.goals : undefined} />}
+    </ChartSection>
   );
 }
 
-/** What every breakdown card of the overview gets: the result, its own tab and the page's filters. */
-interface BreakdownCardProps<T extends string> {
+interface BreakdownSectionProps<T extends string> {
+  /** The block's name, for the list's accessible name. */
+  title: string;
+  /** The lists the block switches between, picked in its title. */
+  tabs: { value: T; label: string }[];
+  tab: T;
+  onTabChange: (tab: T) => void;
+  rows: BreakdownRow[];
+  loading: boolean;
+  /** Over the numbers that size the bars, and over the second numbers when there are any. */
+  primaryLabel: string;
+  secondaryLabel?: string;
+  /** Rows the page is filtered on are outlined. */
+  selectedKeys: readonly string[];
+  /** Clicking a row filters the page on it; absent for a list that cannot filter. */
+  onSelect?: (key: string) => void;
+  /** Under the list (the geolocation credit). */
+  footer?: ReactNode;
+}
+
+/** One list of the overview: a picker of its lists as the title, the rows as ranked bars. */
+function BreakdownSection<T extends string>({ title, tabs, tab, onTabChange, rows, loading, primaryLabel, secondaryLabel, selectedKeys, onSelect, footer }: Readonly<BreakdownSectionProps<T>>) {
+  const { t, language } = useI18n();
+  const to = t.weldpanel.analytics.overview;
+  const items = rows.map((row) => ({
+    key: row.key,
+    label: row.label,
+    value: row.primary,
+    display: formatNumber(row.primary, language),
+    secondary: row.secondary === undefined ? undefined : formatNumber(row.secondary, language),
+    selected: selectedKeys.includes(row.key),
+  }));
+  const columns = { value: primaryLabel, secondary: secondaryLabel };
+  return (
+    <ChartSection
+      title={<MetricPicker options={tabs} value={tab} onValueChange={onTabChange} />}
+      actions={<RankedBarsColumnHeadings columns={columns} />}
+    >
+      <RankedBars
+        items={items}
+        columns={columns}
+        hideHeadings
+        loading={loading}
+        emptyText={t.weldpanel.analytics.common.noData}
+        onSelect={onSelect ? (item) => onSelect(item.key) : undefined}
+        itemLabel={(item) => to.filterRow.replace('{value}', item.label)}
+        label={title}
+      />
+      {footer}
+    </ChartSection>
+  );
+}
+
+/** What every list of the overview gets: the result, its own tab and the page's filters. */
+interface ListProps<T extends string> {
   result: PanelWebResult | undefined;
   loading: boolean;
   tab: T;
@@ -164,11 +202,11 @@ interface BreakdownCardProps<T extends string> {
   onToggle: ToggleFilter;
 }
 
-function PagesCard({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<BreakdownCardProps<PagesTab>>) {
+function PagesSection({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<ListProps<PagesTab>>) {
   const { t } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const unknown = t.weldpanel.analytics.common.unknown;
-  const rows: BreakdownListRow[] = useMemo(() => {
+  const rows: BreakdownRow[] = useMemo(() => {
     if (!result) return [];
     if (tab === 'top') return result.topPages.map((r) => ({ key: r.value, label: r.value, primary: r.visitors, secondary: r.events }));
     if (tab === 'hostnames') return (result.hostnames ?? []).map((r) => ({ key: r.value, label: r.value || unknown, primary: r.visitors, secondary: r.events }));
@@ -180,38 +218,27 @@ function PagesCard({ result, loading, tab, onTabChange, filters, onToggle }: Rea
   const column: PanelFilterColumn = tab === 'hostnames' ? 'host' : 'path';
 
   return (
-    <ChartCard
+    <BreakdownSection
       title={to.pages.title}
+      tabs={[
+        { value: 'top', label: to.pages.top },
+        { value: 'entry', label: to.pages.entry },
+        { value: 'exit', label: to.pages.exit },
+        { value: 'hostnames', label: t.weldpanel.explore.overview.hostnames },
+      ]}
+      tab={tab}
+      onTabChange={onTabChange}
+      rows={rows}
       loading={loading}
-      csv={result ? cardCsv(to.title, to.pages.title, rows.map((r) => ({ value: r.key, primary: r.primary, secondary: r.secondary ?? null }))) : undefined}
-      actions={
-        <BreakdownTabs
-          value={tab}
-          onChange={onTabChange}
-          items={[
-            { value: 'top', label: to.pages.top },
-            { value: 'entry', label: to.pages.entry },
-            { value: 'exit', label: to.pages.exit },
-            { value: 'hostnames', label: t.weldpanel.explore.overview.hostnames },
-          ]}
-          label={to.pages.title}
-        />
-      }
-    >
-      <BreakdownList
-        rows={rows}
-        primaryLabel={{ top: to.columns.visitors, entry: to.pages.entries, exit: to.pages.exits, hostnames: to.columns.visitors }[tab]}
-        secondaryLabel={tab === 'top' || tab === 'hostnames' ? to.columns.pageviews : undefined}
-        selectedKeys={selectedValues(filters, column)}
-        onSelect={filterPicker(onToggle, column)}
-        rowLabel={to.filterRow}
-        emptyText={t.weldpanel.analytics.common.noData}
-      />
-    </ChartCard>
+      primaryLabel={{ top: to.columns.visitors, entry: to.pages.entries, exit: to.pages.exits, hostnames: to.columns.visitors }[tab]}
+      secondaryLabel={tab === 'top' || tab === 'hostnames' ? to.columns.pageviews : undefined}
+      selectedKeys={selectedValues(filters, column)}
+      onSelect={filterPicker(onToggle, column)}
+    />
   );
 }
 
-function SourcesCard({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<BreakdownCardProps<SourcesTab>>) {
+function SourcesSection({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<ListProps<SourcesTab>>) {
   const { t } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const tx = t.weldpanel.explore.overview;
@@ -222,39 +249,28 @@ function SourcesCard({ result, loading, tab, onTabChange, filters, onToggle }: R
   const column = SOURCE_COLUMN[tab];
 
   return (
-    <ChartCard
+    <BreakdownSection
       title={to.sources.title}
+      tabs={[
+        { value: 'referrers', label: to.sources.referrers },
+        { value: 'channels', label: tx.channels },
+        { value: 'utmSource', label: to.sources.utmSource },
+        { value: 'utmMedium', label: to.sources.utmMedium },
+        { value: 'utmCampaign', label: to.sources.utmCampaign },
+      ]}
+      tab={tab}
+      onTabChange={onTabChange}
+      rows={rows}
       loading={loading}
-      csv={data ? cardCsv(to.title, to.sources.title, breakdownCsvRows(data)) : undefined}
-      actions={
-        <BreakdownTabs
-          value={tab}
-          onChange={onTabChange}
-          items={[
-            { value: 'referrers', label: to.sources.referrers },
-            { value: 'channels', label: tx.channels },
-            { value: 'utmSource', label: to.sources.utmSource },
-            { value: 'utmMedium', label: to.sources.utmMedium },
-            { value: 'utmCampaign', label: to.sources.utmCampaign },
-          ]}
-          label={to.sources.title}
-        />
-      }
-    >
-      <BreakdownList
-        rows={rows}
-        primaryLabel={to.columns.visitors}
-        secondaryLabel={to.columns.pageviews}
-        selectedKeys={selectedValues(filters, column)}
-        onSelect={filterPicker(onToggle, column)}
-        rowLabel={to.filterRow}
-        emptyText={t.weldpanel.analytics.common.noData}
-      />
-    </ChartCard>
+      primaryLabel={to.columns.visitors}
+      secondaryLabel={to.columns.pageviews}
+      selectedKeys={selectedValues(filters, column)}
+      onSelect={filterPicker(onToggle, column)}
+    />
   );
 }
 
-function LocationsCard({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<BreakdownCardProps<LocationsTab>>) {
+function LocationsSection({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<ListProps<LocationsTab>>) {
   const { t } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const tx = t.weldpanel.explore.overview;
@@ -266,43 +282,34 @@ function LocationsCard({ result, loading, tab, onTabChange, filters, onToggle }:
   const selectedKeys = tab === 'countries' ? selectedValues(filters, 'country') : rows.filter((r) => selectedValues(filters, column).includes(placePart(r.key))).map((r) => r.key);
 
   return (
-    <ChartCard
+    <BreakdownSection
       title={tx.locations}
+      tabs={[
+        { value: 'countries', label: tx.countries },
+        { value: 'regions', label: tx.regions },
+        { value: 'cities', label: tx.cities },
+      ]}
+      tab={tab}
+      onTabChange={onTabChange}
+      rows={rows}
       loading={loading}
-      csv={data ? cardCsv(to.title, tx.locations, breakdownCsvRows(data)) : undefined}
-      actions={
-        <BreakdownTabs
-          value={tab}
-          onChange={onTabChange}
-          items={[
-            { value: 'countries', label: tx.countries },
-            { value: 'regions', label: tx.regions },
-            { value: 'cities', label: tx.cities },
-          ]}
-          label={tx.locations}
-        />
+      primaryLabel={to.columns.visitors}
+      secondaryLabel={to.columns.pageviews}
+      selectedKeys={selectedKeys}
+      onSelect={filterPicker(onToggle, column, tab === 'countries' ? undefined : placePart)}
+      footer={
+        // The server places visitors with DB-IP's free City Lite database (CC BY 4.0), which asks for this link.
+        <p className="mt-3 text-xs text-muted-foreground">
+          <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+            {tx.geoAttribution}
+          </a>
+        </p>
       }
-    >
-      <BreakdownList
-        rows={rows}
-        primaryLabel={to.columns.visitors}
-        secondaryLabel={to.columns.pageviews}
-        selectedKeys={selectedKeys}
-        onSelect={filterPicker(onToggle, column, tab === 'countries' ? undefined : placePart)}
-        rowLabel={to.filterRow}
-        emptyText={t.weldpanel.analytics.common.noData}
-      />
-      {/* The server places visitors with DB-IP's free City Lite database (CC BY 4.0), which asks for this link. */}
-      <p className="mt-3 text-xs text-muted-foreground">
-        <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
-          {tx.geoAttribution}
-        </a>
-      </p>
-    </ChartCard>
+    />
   );
 }
 
-function DevicesCard({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<BreakdownCardProps<DevicesTab>>) {
+function DevicesSection({ result, loading, tab, onTabChange, filters, onToggle }: Readonly<ListProps<DevicesTab>>) {
   const { t } = useI18n();
   const to = t.weldpanel.analytics.overview;
   const tx = t.weldpanel.explore.overview;
@@ -313,34 +320,23 @@ function DevicesCard({ result, loading, tab, onTabChange, filters, onToggle }: R
   const column = DEVICE_COLUMN[tab];
 
   return (
-    <ChartCard
+    <BreakdownSection
       title={to.devices.title}
+      tabs={[
+        { value: 'devices', label: to.devices.devices },
+        { value: 'browsers', label: to.devices.browsers },
+        { value: 'operatingSystems', label: to.devices.operatingSystems },
+        { value: 'screenSizes', label: tx.screenSizes },
+      ]}
+      tab={tab}
+      onTabChange={onTabChange}
+      rows={rows}
       loading={loading}
-      csv={data ? cardCsv(to.title, to.devices.title, breakdownCsvRows(data)) : undefined}
-      actions={
-        <BreakdownTabs
-          value={tab}
-          onChange={onTabChange}
-          items={[
-            { value: 'devices', label: to.devices.devices },
-            { value: 'browsers', label: to.devices.browsers },
-            { value: 'operatingSystems', label: to.devices.operatingSystems },
-            { value: 'screenSizes', label: tx.screenSizes },
-          ]}
-          label={to.devices.title}
-        />
-      }
-    >
-      <BreakdownList
-        rows={rows}
-        primaryLabel={to.columns.visitors}
-        secondaryLabel={to.columns.pageviews}
-        selectedKeys={selectedValues(filters, column)}
-        onSelect={filterPicker(onToggle, column)}
-        rowLabel={to.filterRow}
-        emptyText={t.weldpanel.analytics.common.noData}
-      />
-    </ChartCard>
+      primaryLabel={to.columns.visitors}
+      secondaryLabel={to.columns.pageviews}
+      selectedKeys={selectedValues(filters, column)}
+      onSelect={filterPicker(onToggle, column)}
+    />
   );
 }
 
@@ -352,7 +348,7 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
   const [range, setRange] = useDateRange();
   const [filters, setFilters] = useState<PanelFilter[]>([]);
   const [compare, setCompare] = useState(true);
-  // The tabs live here, not in the cards, so they survive an error or an empty state.
+  // The tabs live here, not in the lists, so they survive an error or an empty state.
   const [pagesTab, setPagesTab] = useState<PagesTab>('top');
   const [sourcesTab, setSourcesTab] = useState<SourcesTab>('referrers');
   const [locationsTab, setLocationsTab] = useState<LocationsTab>('countries');
@@ -391,77 +387,75 @@ function Overview({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   const toggleFilter: ToggleFilter = (field, value) => setFilters((current) => toggleColumnFilter(current, field, value));
 
-  // The page title row belongs to AnalyticsPage; the toolbar opens the body.
-  const toolbar = (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <LiveVisitors projectId={project.id} />
-      <DateRangePicker value={range} onChange={setRange} />
-    </div>
-  );
+  const tr = t.weldpanel.analytics.range;
+  // On the left of the toolbar, as on the WeldBooks dashboard: the period, the comparison, then the filters.
+  const rangePicker = <DateRangePicker value={range} onChange={setRange} align="start" />;
+  const liveVisitors = <LiveVisitors projectId={project.id} />;
 
   if (unavailable) {
     return (
-      <>
-        {toolbar}
+      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
         <QueryErrorState error={error} />
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
-      </>
+      </DashboardShell>
     );
   }
 
   // A project that never received an event: the install instructions, not a page of zeros.
   if (noTraffic && filters.length === 0 && !isFetching) {
     return (
-      <>
-        {toolbar}
+      <DashboardShell title={to.title} toolbar={<ListToolbar leading={rangePicker} actionButtons={liveVisitors} />}>
         <InstallStatus projectId={project.id} paused={project.status === 'paused'} showLink />
         <EmptyState icon={ChartSpline} title={to.waitingTitle} description={to.waitingDescription} />
-      </>
+      </DashboardShell>
     );
   }
 
-  const cardProps = { result, loading: isLoading, filters, onToggle: toggleFilter };
+  const listProps = { result, loading: isLoading, filters, onToggle: toggleFilter };
+  const toolbar = (
+    <ListToolbar
+      leading={
+        <>
+          {rangePicker}
+          <ToolbarSelect
+            label={tr.compareLabel}
+            value={compare ? 'previous' : 'off'}
+            options={[
+              { value: 'previous', label: tr.comparePrevious },
+              { value: 'off', label: tr.compareOff },
+            ]}
+            onValueChange={(choice) => setCompare(choice === 'previous')}
+            display={compare ? tr.comparedToPrevious : tr.compareOff}
+          />
+          <FilterBuilder projectId={project.id} filters={filters} onChange={setFilters} />
+        </>
+      }
+      actionButtons={liveVisitors}
+    />
+  );
 
   return (
-    <>
-      {toolbar}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <FilterBuilder projectId={project.id} filters={filters} onChange={setFilters} />
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Switch id="weldpanel-compare" checked={compare} onCheckedChange={setCompare} />
-            <Label htmlFor="weldpanel-compare" className="text-sm font-normal">
-              {t.weldpanel.analytics.range.compare}
-            </Label>
-          </div>
-          <FreshnessBadge dataAsOf={data?.dataAsOf} cached={data?.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={result?.range.clampedToRetention} />
-        </div>
-      </div>
-
+    <DashboardShell title={to.title} toolbar={toolbar}>
       {error ? (
         <QueryErrorState error={error} onRetry={() => void refetch()} />
       ) : (
         <>
+          <WebChart result={result} loading={isLoading} />
           <WebKpis result={result} loading={isLoading} />
 
-          <ChartCard title={to.chart.title} loading={isLoading} empty={result !== undefined && result.series.length === 0}>
-            {result && <WebChart result={result} />}
-          </ChartCard>
-
-          <GoalsCard goals={goals} result={result} loading={isLoading} onEdit={() => setEditingGoals(true)} />
-
-          <p className="-mb-3 text-xs text-muted-foreground">{to.clickToFilter}</p>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <PagesCard {...cardProps} tab={pagesTab} onTabChange={setPagesTab} />
-            <SourcesCard {...cardProps} tab={sourcesTab} onTabChange={setSourcesTab} />
-            <LocationsCard {...cardProps} tab={locationsTab} onTabChange={setLocationsTab} />
-            <DevicesCard {...cardProps} tab={devicesTab} onTabChange={setDevicesTab} />
+          <div className={DASHBOARD_LIST_GRID}>
+            <PagesSection {...listProps} tab={pagesTab} onTabChange={setPagesTab} />
+            <SourcesSection {...listProps} tab={sourcesTab} onTabChange={setSourcesTab} />
+            <LocationsSection {...listProps} tab={locationsTab} onTabChange={setLocationsTab} />
+            <DevicesSection {...listProps} tab={devicesTab} onTabChange={setDevicesTab} />
           </div>
+
+          <GoalsSection goals={goals} result={result} loading={isLoading} onEdit={() => setEditingGoals(true)} />
         </>
       )}
 
       <GoalsDialog projectId={project.id} goals={goals} open={editingGoals} onOpenChange={setEditingGoals} onApply={setGoals} />
-    </>
+    </DashboardShell>
   );
 }
 
@@ -488,7 +482,8 @@ export default function WeldPanelHome() {
 
   if (projects.length > 0) {
     return (
-      <AnalyticsPage title={t.weldpanel.analytics.overview.title} description={t.weldpanel.analytics.overview.description}>
+      // Bare: the Overview lays out its own page, as the WeldBooks dashboard does (`DashboardShell`).
+      <AnalyticsPage title={t.weldpanel.analytics.overview.title} description={t.weldpanel.analytics.overview.description} bare>
         {(project) => (
           <PanelDefinitionsProvider key={project.id} projectId={project.id}>
             <Overview project={project} />

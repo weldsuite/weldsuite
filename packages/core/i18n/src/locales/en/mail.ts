@@ -708,6 +708,18 @@ export const mail = {
       pin: 'Pin',
       backToList: 'Back to list',
       recipients: 'Recipients ({n})',
+      // The details popover behind the arrow after "to me" (Gmail's "show details")
+      details: {
+        show: 'Show details',
+        from: 'From',
+        replyTo: 'Reply-to',
+        to: 'To',
+        cc: 'Cc',
+        bcc: 'Bcc',
+        date: 'Date',
+        subject: 'Subject',
+        security: 'Security',
+      },
       noRecipients: 'No recipients',
       draft: 'Draft',
       replyPlaceholder: 'Type your reply...',

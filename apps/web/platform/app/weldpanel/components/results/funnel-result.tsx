@@ -17,8 +17,10 @@ import {
   type PanelFunnelStepResult,
   type PanelTimeToConvertStats,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
+import { ColumnBars } from '@weldsuite/ui/components/column-bars';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
+import { FunnelChart } from '@weldsuite/ui/components/funnel-chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { cn } from '@weldsuite/ui/lib/utils';
@@ -26,8 +28,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
 import { formatBucket, formatDuration, formatNumber, formatPercent } from '../../lib/format';
 import { recordingsHref } from '../../lib/links';
+import { PanelLineChart } from '../charts/panel-line-chart';
 import { useDefinitionLabels } from '../definitions';
-import { CategoryBarChart, ValueLineChart } from './charts';
 
 interface FunnelResultViewProps {
   result: PanelFunnelResult;
@@ -39,13 +41,12 @@ interface FunnelResultViewProps {
   compact?: boolean;
 }
 
-function StepBar({
+/** A step's figures under the funnel chart: its name, people, conversion from the step before and time to get there. */
+function StepRow({
   step,
-  ratio,
   language,
 }: Readonly<{
   step: PanelFunnelStepResult;
-  ratio: number;
   language: string;
 }>) {
   const { t } = useI18n();
@@ -66,11 +67,6 @@ function StepBar({
           {step.index > 0 && <span> · {tf.fromPrevious.replace('{percent}', formatPercent(step.conversionFromPrevious, language))}</span>}
         </p>
       </div>
-      <div className="h-8 overflow-hidden rounded-md bg-muted">
-        <div className="flex h-full items-center rounded-md bg-primary/80 px-2 text-xs font-medium text-primary-foreground" style={{ width: `${Math.max(ratio * 100, 1)}%` }}>
-          {ratio >= 0.12 && formatPercent(ratio, language)}
-        </div>
-      </div>
       {step.avgSecondsFromPrevious !== null && (
         <p className="text-xs text-muted-foreground">{tf.avgTimeValue.replace('{duration}', formatDuration(step.avgSecondsFromPrevious))}</p>
       )}
@@ -87,14 +83,12 @@ function FunnelTrendView({ result }: Readonly<{ result: PanelFunnelResult }>) {
   const data = trend.map((p) => ({ label: formatBucket(p.bucket, result.interval ?? 'day', language), bucket: p.bucket, conversion: p.conversion }));
   return (
     <div className="grid gap-3">
-      <ValueLineChart
-        data={data}
-        series={[{ key: 'conversion', label: tx.conversion }]}
-        locale={language}
-        format={(v) => formatPercent(v, language)}
-        axisFormat={(v) => formatPercent(v, language, 0)}
-        yDomain={[0, 1]}
-        legend={false}
+      <PanelLineChart
+        points={data.map((p) => ({ label: p.label, bucket: p.bucket, value: p.conversion }))}
+        label={tx.conversion}
+        compareLabel={t.weldpanel.analytics.common.previous}
+        formatValue={(v) => formatPercent(v, language)}
+        formatAxisValue={(v) => formatPercent(v, language, 0)}
       />
       <div className="overflow-x-auto">
         <Table>
@@ -127,6 +121,12 @@ function bucketLabel(from: number, to: number | null, labels: { range: string; o
   return labels.range.replace('{from}', formatDuration(from)).replace('{to}', formatDuration(to));
 }
 
+/** A bucket's start for the column axis ("30s", "1m", "2h"; "3d+" for the last), where the full range doesn't fit. */
+function bucketTick(from: number, to: number | null): string {
+  const short = formatDuration(from).replace(/ 00[sm]$/, '');
+  return to === null ? `${short}+` : short;
+}
+
 /** How long converting took: overall, or between two steps. */
 function TimeToConvertView({ result }: Readonly<{ result: PanelFunnelResult }>) {
   const { t, language, format } = useI18n();
@@ -136,7 +136,7 @@ function TimeToConvertView({ result }: Readonly<{ result: PanelFunnelResult }>) 
   if (!ttc) return <EmptyText>{tx.none}</EmptyText>;
   const stats: PanelTimeToConvertStats = scope === 'overall' ? ttc.overall : (ttc.steps.find((s) => String(s.index) === scope) ?? ttc.overall);
   const duration = (seconds: number | null) => (seconds === null ? '–' : formatDuration(seconds));
-  const data = stats.histogram.map((b) => ({ label: bucketLabel(b.fromSeconds, b.toSeconds, tx), count: b.count }));
+  const data = stats.histogram.map((b) => ({ label: bucketLabel(b.fromSeconds, b.toSeconds, tx), tick: bucketTick(b.fromSeconds, b.toSeconds), count: b.count }));
 
   return (
     <div className="grid gap-4">
@@ -155,13 +155,27 @@ function TimeToConvertView({ result }: Readonly<{ result: PanelFunnelResult }>) 
           </SelectContent>
         </Select>
       )}
-      <KpiGrid className="sm:grid-cols-4">
-        <KpiCard label={tx.median} value={duration(stats.medianSeconds)} />
-        <KpiCard label={tx.p90} value={duration(stats.p90Seconds)} />
-        <KpiCard label={tx.average} value={duration(stats.avgSeconds)} />
-        <KpiCard label={tx.people} value={formatNumber(stats.count, language)} hint={format(tx.converted, { count: formatNumber(stats.count, language) })} />
-      </KpiGrid>
-      {stats.count === 0 ? <EmptyText>{tx.none}</EmptyText> : <CategoryBarChart data={data} series={[{ key: 'count', label: tx.people }]} locale={language} legend={false} />}
+      <FigureRow
+        columns={4}
+        items={[
+          { key: 'median', label: tx.median, value: duration(stats.medianSeconds) },
+          { key: 'p90', label: tx.p90, value: duration(stats.p90Seconds) },
+          { key: 'average', label: tx.average, value: duration(stats.avgSeconds) },
+          { key: 'people', label: tx.people, value: formatNumber(stats.count, language), note: format(tx.converted, { count: formatNumber(stats.count, language) }) },
+        ]}
+      />
+      {stats.count === 0 ? (
+        <EmptyText>{tx.none}</EmptyText>
+      ) : (
+        <ColumnBars
+          height={208}
+          items={data.map((b, i) => ({ key: String(i), label: b.label, value: b.count, display: formatNumber(b.count, language), axisLabel: b.tick }))}
+          valueLabel={tx.people}
+          periodLabel={t.weldpanel.explore.funnels.display.time_to_convert}
+          label={tx.people}
+          formatAxis={(v) => formatNumber(v, language)}
+        />
+      )}
     </div>
   );
 }
@@ -181,16 +195,27 @@ export function FunnelResultView({ result, spec, projectId, canWatch = false, co
   const stepName = (step: PanelFunnelStepResult) => (step.label && step.label !== step.event ? step.label : labels.event(step.event));
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-baseline gap-x-3">
-        <p className="text-sm text-muted-foreground">{tf.overall}</p>
-        <p className="text-2xl font-semibold tabular-nums">{formatPercent(result.overallConversion, language)}</p>
-        {result.steps.length > 1 && (
-          <p className="text-xs text-muted-foreground">
-            {tf.overallHint.replace('{last}', formatNumber(result.steps[result.steps.length - 1]!.count, language)).replace('{first}', formatNumber(result.steps[0]!.count, language))}
-          </p>
-        )}
-      </div>
+    <div className="grid gap-6">
+      <FigureRow
+        columns="auto"
+        items={[
+          {
+            key: 'overall',
+            label: tf.overall,
+            value: formatPercent(result.overallConversion, language),
+            note:
+              result.steps.length > 1
+                ? tf.overallHint.replace('{last}', formatNumber(result.steps[result.steps.length - 1]!.count, language)).replace('{first}', formatNumber(result.steps[0]!.count, language))
+                : undefined,
+          },
+        ]}
+      />
+
+      <FunnelChart
+        steps={result.steps.map((step) => ({ key: String(step.index), label: stepName(step), value: step.count, display: formatNumber(step.count, language) }))}
+        formatPercent={(share) => formatPercent(share, language)}
+        conversionLabel={(share) => tf.fromPrevious.replace('{percent}', formatPercent(share, language))}
+      />
 
       <ol className="grid gap-1">
         {result.steps.map((step, index) => (
@@ -209,7 +234,7 @@ export function FunnelResultView({ result, spec, projectId, canWatch = false, co
                 )}
               </div>
             )}
-            <StepBar step={step} ratio={step.conversionFromFirst} language={language} />
+            <StepRow step={step} language={language} />
             {watch && step.count > 0 && (
               <Link
                 href={recordingsHref(funnelStepRecordingsSearch(spec, index, projectId))}

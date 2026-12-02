@@ -30,8 +30,8 @@ interface SidebarScopeSwitcherProps {
   options: ScopeOption[];
   currentId: string | null | undefined;
   onSelect: (id: string) => void;
-  /** Menu heading, e.g. "Legal entity". */
-  label: string;
+  /** Menu heading, e.g. "Legal entity". Left out, the menu starts with the options. */
+  label?: string;
   /** Trigger text while nothing is selected. */
   placeholder: string;
   addLabel?: string;
@@ -43,13 +43,17 @@ interface SidebarScopeSwitcherProps {
  * top right, the first in front at the bottom left. The gap between them is
  * cut out of the back square, so it reads on any background (hover, menu).
  */
-function StackAvatar({ names, size }: { names: string[]; size: 'sm' | 'lg' }) {
+type ScopeAvatarSize = 'sm' | 'lg' | 'xl';
+
+const AVATAR_BOX: Record<ScopeAvatarSize, string> = { sm: 'h-5 w-5', lg: 'h-[25px] w-[25px]', xl: 'h-[28px] w-[28px]' };
+
+function StackAvatar({ names, size }: { names: string[]; size: ScopeAvatarSize }) {
   const maskId = useId();
   const [front, back] = names;
   // The sidebar button shrinks a direct svg child to 16px, and the menu item any
   // svg without a size- class: hence the sized span and size-full.
   return (
-    <span className={cn('flex shrink-0', size === 'lg' ? 'h-7 w-7' : 'h-5 w-5')}>
+    <span className={cn('flex shrink-0', AVATAR_BOX[size])}>
       <svg viewBox="0 0 28 28" aria-hidden="true" className="size-full">
         {back ? (
           <>
@@ -61,7 +65,7 @@ function StackAvatar({ names, size }: { names: string[]; size: 'sm' | 'lg' }) {
           </>
         ) : null}
         <rect y="8" width="20" height="20" rx="7" fill={getAvatarColor(front)} />
-        {size === 'lg' ? (
+        {size === 'sm' ? null : (
           <text
             x="10"
             y="18"
@@ -72,29 +76,29 @@ function StackAvatar({ names, size }: { names: string[]; size: 'sm' | 'lg' }) {
           >
             {front.trim().charAt(0).toUpperCase()}
           </text>
-        ) : null}
+        )}
       </svg>
     </span>
   );
 }
 
 /** Letter (or icon) on a colour picked from the name, like the conversation-list avatars. */
-function ScopeAvatar({ option, size }: { option: ScopeOption; size: 'sm' | 'lg' }) {
+function ScopeAvatar({ option, size }: { option: ScopeOption; size: ScopeAvatarSize }) {
   const Icon = option.icon;
   if (option.stack && option.stack.length > 0) {
     return <StackAvatar names={option.stack} size={size} />;
   }
   return (
-    <Avatar className={cn(size === 'lg' ? 'h-7 w-7' : 'h-5 w-5')}>
+    <Avatar className={AVATAR_BOX[size]}>
       <AvatarFallback
         className={cn(
-          size === 'lg' ? 'text-xs' : 'text-[10px]',
+          size === 'sm' ? 'text-[10px]' : 'text-xs',
           'font-semibold text-white',
         )}
         style={{ backgroundColor: getAvatarColor(option.name) }}
       >
         {Icon ? (
-          <Icon className={size === 'lg' ? 'h-4 w-4' : 'h-3 w-3'} />
+          <Icon className={size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'} />
         ) : (
           option.name.trim().charAt(0).toUpperCase() || '?'
         )}
@@ -143,12 +147,17 @@ export function SidebarScopeSwitcher({
             sideOffset={4}
             className="w-(--radix-dropdown-menu-trigger-width) min-w-[240px]"
           >
-            <DropdownMenuLabel>{label}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
+            {label ? (
+              <>
+                <DropdownMenuLabel>{label}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+              </>
+            ) : null}
             {options.map((option) => (
               <DropdownMenuItem key={option.id} onClick={() => onSelect(option.id)}>
                 <div className="flex items-center gap-2 w-full">
-                  <ScopeAvatar option={option} size="sm" />
+                  {/* A row with a second line gets a bigger avatar, to fill both lines. */}
+                  <ScopeAvatar option={option} size={option.description ? 'xl' : 'sm'} />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{option.name}</div>
                     {option.description ? (

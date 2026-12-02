@@ -1,41 +1,65 @@
 /**
- * A heatmap of counts by two dimensions, such as weekday by hour: rounded
- * cells in steps of one colour, the busiest at full strength, row names on
+ * A heatmap of values by two dimensions, such as weekday by hour: rounded
+ * cells in steps of one colour, the largest at full strength, row names on
  * the left, a few column names underneath and, optionally, a Less–More key.
- * Under the pointer a cell gets a ring and a card with its name and count, in
+ * Under the pointer a cell gets a ring and a card with its name and value, in
  * the style of dub.co's analytics.
  *
- * It is a table: each row has a row header, each column a hidden column
- * header and each cell its count as text, so assistive tech reads every
- * value. The component holds no text of its own: names, the count's label and
- * the key's words come in as props.
+ * With `showValues` it is a grid to read rather than a pattern to see, such
+ * as retention by cohort: each cell writes its value, every column is named
+ * above the grid, a `rowNote` column can follow the row names (each cohort's
+ * size) and a bold `summary` row can lead (the average). A `null` value is a
+ * blank cell, such as a period a cohort hasn't reached yet. A grid wider than
+ * its space scrolls sideways with the row names pinned.
+ *
+ * Cell text keeps the page's text colour: on every shade of the chart colours
+ * that reads at 4.5:1 or better (dark on light, light on dark), so it never
+ * switches to white on the strong cells.
+ *
+ * It is a table: each row has a row header, each column a column header and
+ * each cell its value as text, so assistive tech reads every value. The
+ * component holds no text of its own: names, the value's label and the key's
+ * words come in as props.
  */
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { ChartHoverCard } from '@weldsuite/ui/components/chart-hover-card';
 import { ChartTooltipRow } from '@weldsuite/ui/components/chart-tooltip-row';
 import { cn } from '@weldsuite/ui/lib/utils';
 
 export interface HeatmapProps {
-  /** The row names, such as weekdays. */
+  /** The row names, such as weekdays or cohorts. */
   rows: string[];
-  /** The column names, such as hours. */
+  /** The column names, such as hours or periods. */
   columns: string[];
-  /** Counts as `values[row][column]`; missing cells count as zero. */
-  values: number[][];
-  /** The columns whose names show under the grid; four spread across by default. */
+  /** Values as `values[row][column]`; a missing cell counts as zero and a `null` one is left blank. */
+  values: ReadonlyArray<ReadonlyArray<number | null>>;
+  /** The columns whose names show under the grid; four spread across by default. Not used with `showValues`. */
   columnTicks?: number[];
   /** The cells' colour; `--chart-1` by default. */
   color?: string;
+  /** A value as text: in the cells (`showValues`), in the card and for assistive tech. */
   formatValue?: (value: number) => string;
-  /** What a count is, in the card: "Tickets". */
+  /** What a value is, in the card: "Tickets". */
   valueLabel: string;
   /** The card's title for a cell; the row and column names by default. */
   cellTitle?: (row: string, column: string) => string;
+  /** The card's value for a cell of `rows` ("56% · 1,215 of 2,169"); `formatValue` by default. */
+  cellDetail?: (row: number, column: number, value: number) => string;
   /** Words at the ends of the key; no key without them. */
   legend?: { less: string; more: string };
-  /** Names the table for assistive tech. */
+  /** Names the table for assistive tech, and the scrolling region with `showValues`. */
   caption?: string;
+  /** Writes each value in its cell, in taller cells, with every column named above the grid. */
+  showValues?: boolean;
+  /** The value shaded at full strength (1 for shares); the largest value by default. */
+  max?: number;
+  /** The heading above the row names, shown with `showValues`: "Cohort". */
+  rowLabel?: string;
+  /** A column of text between the row names and the cells, such as each cohort's size. */
+  rowNote?: { label: string; values: string[] };
+  /** A bold row above the others, such as each column's average. */
+  summary?: { label: string; values: ReadonlyArray<number | null> };
   className?: string;
 }
 
@@ -49,6 +73,11 @@ function defaultTicks(count: number): number[] {
   return Array.from({ length: Math.ceil(count / step) }, (_, i) => i * step);
 }
 
+/** Which cell the card is for: a row of `rows`, or the summary row (-1). */
+type Hovered = { row: number; column: number; left: number; top: number };
+
+const SUMMARY = -1;
+
 export function Heatmap({
   rows,
   columns,
@@ -58,15 +87,27 @@ export function Heatmap({
   formatValue = String,
   valueLabel,
   cellTitle = (row, column) => `${row} ${column}`,
+  cellDetail,
   legend,
   caption,
+  showValues = false,
+  max: fullAt,
+  rowLabel,
+  rowNote,
+  summary,
   className,
 }: Readonly<HeatmapProps>) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState<{ row: number; column: number; left: number; top: number } | null>(null);
-  const valueAt = (row: number, column: number) => values[row]?.[column] ?? 0;
-  const max = Math.max(0, ...rows.flatMap((_, row) => columns.map((__, column) => valueAt(row, column))));
+  const [hovered, setHovered] = useState<Hovered | null>(null);
+  const valueAt = (row: number, column: number): number | null => {
+    if (row === SUMMARY) return summary?.values[column] ?? null;
+    const value = values[row]?.[column];
+    return value === undefined ? 0 : value;
+  };
+  const largest = Math.max(0, ...values.flatMap((row) => row.map((value) => value ?? 0)), ...(summary?.values ?? []).map((value) => value ?? 0));
+  const max = fullAt ?? largest;
   const ticks = new Set(columnTicks ?? defaultTicks(columns.length));
+  const intensity = (value: number) => (max > 0 ? Math.min(Math.max(value, 0) / max, 1) : 0);
 
   const show = (row: number, column: number, cell: HTMLElement) => {
     const box = boxRef.current?.getBoundingClientRect();
@@ -77,45 +118,98 @@ export function Heatmap({
     setHovered({ row, column, left, top: rect.bottom - box.top + 6 });
   };
 
-  return (
-    <div ref={boxRef} className={cn('relative grid gap-2', className)}>
-      <table className="w-full table-fixed border-separate border-spacing-0.5">
-        {caption && <caption className="sr-only">{caption}</caption>}
-        <thead>
-          <tr>
+  const cell = (row: number, column: number) => {
+    const value = valueAt(row, column);
+    const key = columns[column];
+    if (value === null) return <td key={key} className="p-0" />;
+    const active = hovered?.row === row && hovered.column === column;
+    return (
+      <td key={key} className="p-0">
+        <div
+          aria-hidden={!showValues}
+          className={cn(
+            'rounded-[4px]',
+            showValues ? 'flex h-8 items-center justify-center px-1 text-xs tabular-nums' : 'h-5',
+            active && 'ring-1 ring-foreground',
+          )}
+          style={{ backgroundColor: shade(color, intensity(value)) }}
+          onPointerEnter={(event) => show(row, column, event.currentTarget)}
+          onPointerLeave={() => setHovered(null)}
+        >
+          {showValues && formatValue(value)}
+        </div>
+        {!showValues && <span className="sr-only">{formatValue(value)}</span>}
+      </td>
+    );
+  };
+
+  // The row names stay in view while a wide grid scrolls; the shadow fills the
+  // gaps between the cells (the table's spacing), so nothing shows through them.
+  const rowHeader = cn(
+    'truncate p-0 pr-2 text-left text-xs font-normal text-muted-foreground',
+    showValues && 'sticky left-0 z-[1] bg-background shadow-[0_0_0_0.25rem_var(--background)]',
+  );
+  const tableStyle: CSSProperties | undefined = showValues
+    ? { minWidth: `${7 + (rowNote ? 4 : 0) + columns.length * 3.25}rem` }
+    : undefined;
+
+  const table = (
+    <table
+      className={cn('w-full table-fixed border-separate', showValues ? 'border-spacing-1' : 'border-spacing-0.5')}
+      style={tableStyle}
+    >
+      {caption && <caption className="sr-only">{caption}</caption>}
+      <thead>
+        <tr>
+          {showValues ? (
+            <th scope="col" className={cn(rowHeader, 'w-28 pb-1')}>
+              {rowLabel}
+            </th>
+          ) : (
             <td className="w-10 p-0" />
-            {columns.map((column) => (
-              <th key={column} scope="col" className="p-0">
-                <span className="sr-only">{column}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, r) => (
-            <tr key={row}>
-              <th scope="row" className="truncate p-0 pr-2 text-left text-xs font-normal text-muted-foreground">
-                {row}
-              </th>
-              {columns.map((column, c) => {
-                const value = valueAt(r, c);
-                const active = hovered?.row === r && hovered.column === c;
-                return (
-                  <td key={column} className="p-0">
-                    <div
-                      aria-hidden
-                      className={cn('h-5 rounded-[4px]', active && 'ring-1 ring-foreground')}
-                      style={{ backgroundColor: shade(color, max > 0 ? Math.max(value, 0) / max : 0) }}
-                      onPointerEnter={(event) => show(r, c, event.currentTarget)}
-                      onPointerLeave={() => setHovered(null)}
-                    />
-                    <span className="sr-only">{formatValue(value)}</span>
-                  </td>
-                );
-              })}
-            </tr>
+          )}
+          {rowNote && (
+            <th scope="col" className="w-16 p-0 pr-2 pb-1 text-right text-xs font-normal text-muted-foreground">
+              {rowNote.label}
+            </th>
+          )}
+          {columns.map((column) => (
+            <th
+              key={column}
+              scope="col"
+              className={cn('p-0', showValues && 'truncate pb-1 text-center text-xs font-normal text-muted-foreground')}
+            >
+              <span className={cn(!showValues && 'sr-only')}>{column}</span>
+            </th>
           ))}
-        </tbody>
+        </tr>
+      </thead>
+      <tbody>
+        {summary && (
+          <>
+            <tr className="font-medium">
+              <th scope="row" className={cn(rowHeader, 'font-medium text-foreground')}>
+                {summary.label}
+              </th>
+              {rowNote && <td className="p-0" />}
+              {columns.map((_, c) => cell(SUMMARY, c))}
+            </tr>
+            <tr aria-hidden className="h-1" />
+          </>
+        )}
+        {rows.map((row, r) => (
+          <tr key={row}>
+            <th scope="row" className={rowHeader}>
+              {row}
+            </th>
+            {rowNote && (
+              <td className="truncate p-0 pr-2 text-right text-xs tabular-nums text-muted-foreground">{rowNote.values[r]}</td>
+            )}
+            {columns.map((_, c) => cell(r, c))}
+          </tr>
+        ))}
+      </tbody>
+      {!showValues && (
         <tfoot aria-hidden>
           <tr>
             <td className="p-0" />
@@ -126,7 +220,22 @@ export function Heatmap({
             ))}
           </tr>
         </tfoot>
-      </table>
+      )}
+    </table>
+  );
+
+  const hoveredValue = hovered ? valueAt(hovered.row, hovered.column) : null;
+  return (
+    <div ref={boxRef} className={cn('relative grid gap-2', className)}>
+      {showValues ? (
+        // A focusable region, so a keyboard can scroll a grid wider than its space.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll container needs focus to scroll by keyboard
+        <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {table}
+        </div>
+      ) : (
+        table
+      )}
       {legend && (
         <div aria-hidden className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
           <span className="mr-1">{legend.less}</span>
@@ -136,14 +245,19 @@ export function Heatmap({
           <span className="ml-1">{legend.more}</span>
         </div>
       )}
-      {hovered && (
+      {hovered && hoveredValue !== null && (
         <ChartHoverCard
           aria-hidden
-          title={cellTitle(rows[hovered.row], columns[hovered.column])}
+          title={cellTitle(hovered.row === SUMMARY ? (summary?.label ?? '') : rows[hovered.row], columns[hovered.column])}
           className="pointer-events-none absolute z-10 w-max -translate-x-1/2"
           style={{ left: hovered.left, top: hovered.top }}
         >
-          <ChartTooltipRow swatch="square" color={color} label={valueLabel} value={formatValue(valueAt(hovered.row, hovered.column))} />
+          <ChartTooltipRow
+            swatch="square"
+            color={color}
+            label={valueLabel}
+            value={hovered.row !== SUMMARY && cellDetail ? cellDetail(hovered.row, hovered.column, hoveredValue) : formatValue(hoveredValue)}
+          />
         </ChartHoverCard>
       )}
     </div>

@@ -1134,6 +1134,8 @@ export const sweep = {
     "unknown": "Onbekend",
     "noSubject": "(Geen onderwerp)",
     "unreadCount": "{count} ongelezen",
+    "messageCount": "{count} berichten",
+    "conversationCount": "{count} gesprekken",
     "noConversationsFound": "Geen gesprekken gevonden",
     "searchPlaceholder": "Zoeken...",
     "failedToLoadMessages": "Berichten laden mislukt",

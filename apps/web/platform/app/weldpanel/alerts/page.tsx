@@ -80,31 +80,31 @@ function AlertsList({
     {
       id: 'watch',
       header: ta.detail.watching,
-      width: 'hidden lg:block lg:w-[200px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[200px]',
       render: (alert) => <span className="block truncate text-muted-foreground">{watchText(alert, reportsById)}</span>,
     },
     {
       id: 'condition',
       header: ta.columns.condition,
-      width: 'hidden md:block md:w-[180px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[180px]',
       render: (alert) => <span className="block truncate">{conditionText(alert.condition)}</span>,
     },
     {
       id: 'interval',
       header: ta.columns.interval,
-      width: 'hidden lg:block lg:w-[100px]',
+      width: 'hidden shrink-0 @6xl/list:block w-[100px]',
       render: (alert) => <span className="block truncate text-muted-foreground">{ta.intervals[alert.checkInterval]}</span>,
     },
     {
       id: 'state',
       header: ta.columns.state,
-      width: 'w-[110px]',
+      width: 'w-[160px] shrink-0',
       render: (alert) => <AlertStateBadge alert={alert} />,
     },
     {
       id: 'snoozed',
       header: ta.actions.snooze,
-      width: 'hidden xl:block xl:w-[170px]',
+      width: 'hidden shrink-0 @min-[82rem]/list:block w-[170px]',
       render: (alert) =>
         alert.snoozedUntil !== null && Date.parse(alert.snoozedUntil) > Date.now() ? (
           <span className="block truncate text-muted-foreground">
@@ -119,7 +119,7 @@ function AlertsList({
     {
       id: 'lastChecked',
       header: ta.columns.lastChecked,
-      width: 'hidden md:block md:w-[150px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[150px]',
       render: (alert) => (
         <span className="block truncate whitespace-nowrap tabular-nums text-muted-foreground">
           {alert.lastCheckedAt ? formatDateTime(alert.lastCheckedAt, language) : ta.detail.never}

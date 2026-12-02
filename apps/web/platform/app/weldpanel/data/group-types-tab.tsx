@@ -170,7 +170,7 @@ export function GroupTypesTab({ projectId, canCreate, canUpdate, canDelete }: Re
     {
       id: 'names',
       header: tx.columns.names,
-      width: 'hidden sm:block sm:w-[220px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[220px]',
       render: ({ type }) =>
         type.configured ? (
           <span className="block truncate">
@@ -183,13 +183,13 @@ export function GroupTypesTab({ projectId, canCreate, canUpdate, canDelete }: Re
     {
       id: 'crm',
       header: tx.columns.crm,
-      width: 'hidden md:block md:w-[180px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[180px]',
       render: ({ type }) => <span className="block truncate font-mono text-xs text-muted-foreground">{type.crmMatchProperty ?? '–'}</span>,
     },
     {
       id: 'status',
       header: tx.columns.status,
-      width: 'w-[130px]',
+      width: 'w-[130px] shrink-0',
       render: ({ type }) => <SoftBadge tone={type.collecting ? 'success' : 'neutral'}>{type.collecting ? tx.statuses.collecting : tx.statuses.notCollecting}</SoftBadge>,
     },
   ];

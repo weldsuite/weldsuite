@@ -2,7 +2,12 @@
  * A row of figures, as under the WeldBooks dashboard's chart (Stripe's
  * "balance / payouts" row): per figure a title, the value in larger tabular
  * numbers and one muted line under it. No boxes: the figures sit on the page
- * and wrap into fewer columns on narrow screens. A title can be a link.
+ * and wrap into fewer columns on narrow screens. A title or note can be a
+ * link (underlined on hover).
+ *
+ * `columns="auto"` is the headline above a chart: the figures side by side at
+ * their own width, such as this year's total next to last year's, the first
+ * title a `MetricPicker`.
  *
  * With `onSelect` the figures pick something (a signal, a metric): each is a
  * button, and the picked one is underlined on the line under the row (give
@@ -15,7 +20,7 @@ import { cn } from '@weldsuite/ui/lib/utils';
 
 export interface FigureRowItem {
   key: string;
-  /** What the figure is, such as "Cash balance"; may be a link to the list behind it. */
+  /** What the figure is, such as "Cash balance"; may be a link to the list behind it, or a `MetricPicker`. */
   label: ReactNode;
   /** The figure as shown, such as "€ 1.200,00" or "47". */
   value: ReactNode;
@@ -23,12 +28,17 @@ export interface FigureRowItem {
   note?: ReactNode;
   /** Shows the note in the destructive colour, for something overdue. */
   warn?: boolean;
+  /** Colours the value: `muted` for a figure it is compared with (last year), `destructive` for a loss. */
+  tone?: 'muted' | 'destructive';
 }
 
 export interface FigureRowProps {
   items: FigureRowItem[];
-  /** Columns on wide screens: 4 (the default; 2 on small screens), 5, or 2 (for a narrow column). */
-  columns?: 2 | 4 | 5;
+  /**
+   * Columns on wide screens: 4 (the default; 2 on small screens), 5, or 2 (for
+   * a narrow column); `auto` for a chart's headline, each figure at its own width.
+   */
+  columns?: 2 | 4 | 5 | 'auto';
   /** Shows a placeholder in place of each value. */
   loading?: boolean;
   /** Makes the figures pick: each is a button, the `selected` one underlined. */
@@ -40,22 +50,34 @@ export interface FigureRowProps {
   className?: string;
 }
 
-const COLUMNS = { 2: 'grid-cols-2', 4: 'sm:grid-cols-2 lg:grid-cols-4', 5: 'sm:grid-cols-3 lg:grid-cols-5' } as const;
+const COLUMNS = {
+  2: 'grid grid-cols-2',
+  4: 'grid sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid sm:grid-cols-3 lg:grid-cols-5',
+} as const;
+const TONE = { muted: 'text-muted-foreground', destructive: 'text-destructive' } as const;
 
 function FigureContent({ item, loading }: Readonly<{ item: FigureRowItem; loading: boolean }>) {
   return (
     <>
-      <div className="text-sm font-medium">{item.label}</div>
-      {loading ? <Skeleton className="h-7 w-16" /> : <p className="text-xl tabular-nums">{item.value}</p>}
-      {item.note && <p className={cn('text-xs', item.warn ? 'text-destructive' : 'text-muted-foreground')}>{item.note}</p>}
+      <div className="w-fit text-sm font-medium [&_a:hover]:underline">{item.label}</div>
+      {loading ? (
+        <Skeleton className="h-7 w-16" />
+      ) : (
+        <p className={cn('text-xl tabular-nums', item.tone && TONE[item.tone])}>{item.value}</p>
+      )}
+      {item.note && (
+        <p className={cn('text-xs [&_a:hover]:underline', item.warn ? 'text-destructive' : 'text-muted-foreground')}>{item.note}</p>
+      )}
     </>
   );
 }
 
 export function FigureRow({ items, columns = 4, loading = false, onSelect, selected, label, className }: Readonly<FigureRowProps>) {
+  const layout = columns === 'auto' ? 'flex flex-wrap gap-x-16 gap-y-4' : cn(COLUMNS[columns], 'gap-x-8');
   if (onSelect) {
     return (
-      <fieldset className={cn('grid min-w-0 gap-x-8', COLUMNS[columns], className)}>
+      <fieldset className={cn('min-w-0', layout, className)}>
         {label && <legend className="sr-only">{label}</legend>}
         {items.map((item) => (
           <button
@@ -76,7 +98,7 @@ export function FigureRow({ items, columns = 4, loading = false, onSelect, selec
     );
   }
   return (
-    <div className={cn('grid gap-x-8 gap-y-6', COLUMNS[columns], className)}>
+    <div className={cn(layout, columns !== 'auto' && 'gap-y-6', className)}>
       {items.map((item) => (
         <div key={item.key} className="min-w-0 space-y-1">
           <FigureContent item={item} loading={loading} />

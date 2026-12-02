@@ -24,7 +24,6 @@ import { BreakdownsPicker, completeBreakdowns } from '../components/breakdown-pi
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider, useDefinitionLabels, usePanelDefinitions } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { EventPicker, PropertyPicker } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -89,7 +88,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
       display: chartType === 'cumulative' ? 'cumulative' : undefined,
     };
   }, [draft, projectId, range, effectiveInterval, chartType]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelTrends(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelTrends(spec, { enabled: ready });
 
   const updateSeries = (index: number, patch: Partial<SeriesDraft>) =>
     setDraft((d) => ({ ...d, series: d.series.map((s, i) => (i === index ? { ...s, ...patch } : s)) }));
@@ -285,10 +284,7 @@ function Builder({ project }: Readonly<{ project: PanelProjectDto }>) {
         }
       >
         {data && (
-          <div className="grid gap-3">
-            <TrendsResultView result={data.result} chartType={chartType} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <TrendsResultView result={data.result} chartType={chartType} />
         )}
       </ChartCard>
 

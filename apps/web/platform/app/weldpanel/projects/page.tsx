@@ -76,19 +76,19 @@ export default function WeldPanelProjectsPage() {
     {
       id: 'kind',
       header: tp.table.kind,
-      width: 'hidden sm:block sm:w-[110px]',
+      width: 'hidden shrink-0 @lg/list:block w-[110px]',
       render: (project) => <ProjectKindBadge kind={project.kind} />,
     },
     {
       id: 'status',
       header: tp.table.status,
-      width: 'w-[110px]',
+      width: 'w-[110px] shrink-0',
       render: (project) => <ProjectStatusBadge status={project.status} />,
     },
     {
       id: 'domains',
       header: tp.table.domains,
-      width: 'hidden md:block md:w-[240px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[240px]',
       render: (project) => {
         if (project.allowedDomains.length === 0) return <span className="text-sm text-muted-foreground">{tp.anySite}</span>;
         const extra = project.allowedDomains.length - DOMAINS_SHOWN;
@@ -103,7 +103,7 @@ export default function WeldPanelProjectsPage() {
     {
       id: 'created',
       header: tp.table.created,
-      width: 'hidden lg:block lg:w-[120px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[120px]',
       render: (project) => (
         <time dateTime={project.createdAt} className="text-sm tabular-nums text-muted-foreground">
           {dateFormat.format(new Date(project.createdAt))}

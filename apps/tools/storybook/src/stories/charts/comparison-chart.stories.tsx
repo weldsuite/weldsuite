@@ -71,6 +71,31 @@ export const WithoutComparison: Story = {
   args: { points: lastTwelveMonths(14_000).map(({ month, value }) => ({ month, value })) },
 };
 
+/**
+ * Lines the chart draws itself: a threshold across (kept in view, so the grid
+ * reaches it) and a dashed marker on a month with a badge of its own, as
+ * WeldPanel's annotations. An app passes data, never Recharts layers: those
+ * would come from the app's copy of Recharts and draw nothing here.
+ */
+export const ReferenceLines: Story = {
+  name: 'Reference lines',
+  args: {
+    points: lastTwelveMonths(14_000),
+    referenceLines: [
+      { key: 'target', y: 30_000, stroke: 'var(--destructive)', strokeDasharray: '4 4', label: 'Target' },
+      {
+        key: 'launch',
+        x: lastTwelveMonths(14_000)[5]!.month,
+        stroke: 'var(--muted-foreground)',
+        strokeDasharray: '3 3',
+        renderLabel: ({ x, y, height }) => (
+          <circle cx={x} cy={(y ?? 0) + (height ?? 0) - 6} r={5} fill="var(--background)" stroke="var(--muted-foreground)" strokeWidth={1.5} />
+        ),
+      },
+    ],
+  },
+};
+
 /** The "Today" chart: this year's running total, stopping at the current month, against all of last year. */
 export const Hero: Story = {
   args: {

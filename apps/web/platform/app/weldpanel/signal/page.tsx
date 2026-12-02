@@ -12,7 +12,6 @@ import { AnalyticsListPage } from '../components/analytics-page';
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { EventPicker } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -52,7 +51,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
     () => ({ ...draft, projectId, dateRange: range, candidates: draft.candidates && draft.candidates.length > 0 ? draft.candidates : undefined }),
     [draft, projectId, range],
   );
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelSignal(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelSignal(spec, { enabled: ready });
   const setCandidates = (next: string[]) => setDraft((d) => ({ ...d, candidates: next.length > 0 ? next : undefined }));
 
   if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
@@ -163,10 +162,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? tx.title), rows: signalCsvRows(data.result) }) : undefined}
       >
         {data && (
-          <div className="grid gap-4">
-            <SignalResultView result={data.result} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <SignalResultView result={data.result} />
         )}
       </ChartCard>
     </ReportLayout>

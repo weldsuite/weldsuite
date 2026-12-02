@@ -98,10 +98,10 @@ function DomainDetail({ projectId, domain, onBack }: Readonly<{ projectId: strin
   const td = t.weldpanel.collab.domains;
   const records: RecordRow[] = domain.records.map((r) => ({ ...r, id: `${r.type}:${r.name}:${r.value}` }));
   const columns: ColumnDef<RecordRow>[] = [
-    { id: 'type', header: td.records.type, width: 'w-[80px]', render: (r) => <span className="font-mono text-xs">{r.type}</span> },
+    { id: 'type', header: td.records.type, width: 'w-[80px] shrink-0', render: (r) => <span className="font-mono text-xs">{r.type}</span> },
     { id: 'name', header: td.records.name, width: 'flex-1 min-w-[140px]', render: (r) => <CopyValue value={r.name} label={td.records.name} /> },
     { id: 'value', header: td.records.value, width: 'flex-1 min-w-[140px]', render: (r) => <CopyValue value={r.value} label={td.records.value} /> },
-    { id: 'purpose', header: td.records.purpose, width: 'hidden sm:block sm:w-[120px]', render: (r) => <span className="text-muted-foreground">{td.purposes[r.purpose]}</span> },
+    { id: 'purpose', header: td.records.purpose, width: 'hidden shrink-0 @2xl/list:block w-[120px]', render: (r) => <span className="text-muted-foreground">{td.purposes[r.purpose]}</span> },
   ];
   return (
     <div data-testid="weldpanel-domain">
@@ -228,7 +228,7 @@ export function DomainsSection({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'status',
       header: t.weldpanel.observe.keys.columns.status,
-      width: 'w-[150px]',
+      width: 'w-[150px] shrink-0',
       render: (domain) => <SoftBadge tone={STATUS_TONES[domain.status]}>{td.statuses[domain.status]}</SoftBadge>,
     },
   ];

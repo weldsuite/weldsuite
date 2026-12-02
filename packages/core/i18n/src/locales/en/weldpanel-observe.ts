@@ -6,7 +6,6 @@
  */
 export const weldpanelObserve = {
   common: {
-    rankTop: '#1 {name}',
     showAll: 'Show all {count}',
     retry: 'Try again',
     loadMore: 'Load more',
@@ -394,12 +393,7 @@ export const weldpanelObserve = {
   frustration: {
     title: 'Frustration',
     description: 'Rage clicks, dead clicks, quick backs, excessive scrolling and errors, and the recordings behind them.',
-    signals: 'Signals',
-    versusBefore: '{change} vs the period before',
     noneBefore: 'None the period before',
-    periodBefore: 'The period before',
-    device: 'Device',
-    search: 'Search pages and elements',
     types: { rage: 'Rage clicks', dead: 'Dead clicks', quickback: 'Quick backs', excessive_scroll: 'Excessive scrolling', errors: 'Errors' },
     typeHelp: {
       rage: 'Three or more fast clicks on the same spot.',
@@ -413,8 +407,6 @@ export const weldpanelObserve = {
     trendEmpty: 'No frustration signals in this period.',
     topPages: 'Pages with the most signals',
     topElements: 'Elements with the most signals',
-    page: 'Page',
-    element: 'Element',
     count: 'Count',
     watch: 'Watch recordings',
     watchPage: 'Watch recordings of {value}',

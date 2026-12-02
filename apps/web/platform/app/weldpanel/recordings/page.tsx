@@ -153,6 +153,10 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
   };
   const open = (session: PanelSessionRow) => router.push(`/weldpanel/recordings/${encodeURIComponent(session.sessionId)}?project=${encodeURIComponent(project.id)}`);
 
+  // Columns hide by the list's own width (`@…/list`, the container PanelEntityList
+  // sets), not the viewport's: beside the sidebars the list is far narrower than
+  // the window. Each step adds a column only once the row has room for it, and
+  // the fixed columns never shrink, so nothing runs into its neighbour.
   const columns: ColumnDef<SessionListRow>[] = [
     {
       id: 'person',
@@ -174,25 +178,25 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
     {
       id: 'started',
       header: to.columns.started,
-      width: 'hidden sm:block sm:w-[160px]',
-      render: (session) => <span className="whitespace-nowrap text-muted-foreground">{formatDateTime(session.startedAt, language)}</span>,
+      width: 'hidden shrink-0 @xl/list:block w-[172px]',
+      render: (session) => <span className="block truncate whitespace-nowrap text-muted-foreground">{formatDateTime(session.startedAt, language)}</span>,
     },
     {
       id: 'duration',
       header: to.columns.duration,
-      width: 'w-[80px]',
+      width: 'w-[80px] shrink-0',
       render: (session) => <span className="whitespace-nowrap tabular-nums">{formatDuration(session.durationSeconds)}</span>,
     },
     {
       id: 'pages',
       header: to.columns.pages,
-      width: 'hidden md:block md:w-[60px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[60px]',
       render: (session) => <span className="tabular-nums">{session.pageviews}</span>,
     },
     {
       id: 'signals',
       header: to.columns.signals,
-      width: 'hidden lg:block lg:w-[220px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[200px]',
       // One line, like every row: the badges that don't fit are cut off.
       render: (session) => (
         <div className="flex min-w-0 flex-nowrap overflow-hidden [&>*]:flex-nowrap [&>*]:whitespace-nowrap">
@@ -203,7 +207,7 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
     {
       id: 'entry',
       header: to.columns.entry,
-      width: 'hidden xl:block xl:w-[200px]',
+      width: 'hidden shrink-0 @7xl/list:block w-[180px]',
       render: (session) => (
         <span className="block truncate text-muted-foreground" title={session.entryPage ?? undefined}>
           {session.entryPage ?? '–'}
@@ -213,7 +217,7 @@ function RecordingsList({ project, search }: Readonly<{ project: PanelProjectDto
     {
       id: 'where',
       header: to.columns.where,
-      width: 'hidden lg:block lg:w-[220px]',
+      width: 'hidden shrink-0 @6xl/list:block w-[200px]',
       render: (session) => <span className="block truncate text-muted-foreground">{whereText(session, t.weldpanel.observe.common.devices, language)}</span>,
     },
   ];

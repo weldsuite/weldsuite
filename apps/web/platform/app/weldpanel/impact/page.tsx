@@ -15,7 +15,6 @@ import { AnalyticsListPage } from '../components/analytics-page';
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { EventPicker, PropertyPicker } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -48,7 +47,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   const ready = isImpactReady(draft);
   const spec = useMemo<PanelImpactSpec>(() => ({ ...draft, projectId }), [draft, projectId]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelImpact(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelImpact(spec, { enabled: ready });
   const math: ImpactMath = draft.metric.math ?? 'total';
   const setMetric = (patch: Partial<ImpactDraft['metric']>) => setDraft((d) => ({ ...d, metric: { ...d.metric, ...patch } }));
   const windowChoices = WINDOWS.includes((draft.windowDays ?? 28) as (typeof WINDOWS)[number]) ? WINDOWS : [...WINDOWS, draft.windowDays ?? 28].sort((a, b) => a - b);
@@ -149,10 +148,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? tx.title), rows: impactCsvRows(data.result) }) : undefined}
       >
         {data && (
-          <div className="grid gap-4">
-            <ImpactResultView result={data.result} math={math} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <ImpactResultView result={data.result} math={math} />
         )}
       </ChartCard>
     </ReportLayout>

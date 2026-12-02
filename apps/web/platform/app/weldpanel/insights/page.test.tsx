@@ -150,11 +150,6 @@ describe('Insights', () => {
     expect(screen.getByText('120')).toBeTruthy();
   });
 
-  it('shows how fresh the result is', () => {
-    render(<InsightsPage />);
-    expect(screen.getByText(/Data as of/)).toBeTruthy();
-  });
-
   it('shows a calm notice when analytics is not configured', () => {
     state.trends = { data: undefined, error: new ApiError('unavailable', 503), isLoading: false, isFetching: false, refetch: vi.fn() };
     render(<InsightsPage />);

@@ -1,7 +1,7 @@
 /**
  * WeldPanel analysepagina's (fase 2-3): Overzicht, Inzichten, Funnels,
  * Retentie, Stromen, Rapporten, Dashboards, Cohorten en Lexicon, plus wat ze
- * delen (periode, filters, kiezers, versheid). Hangt als `weldpanel.analytics`
+ * delen (periode, filters, kiezers). Hangt als `weldpanel.analytics`
  * in `weldpanel.ts`.
  */
 export const weldpanelAnalytics = {
@@ -31,14 +31,10 @@ export const weldpanelAnalytics = {
     apply: 'Toepassen',
     invalid: 'Kies een startdatum die niet na de einddatum ligt.',
     compare: 'Vergelijk met vorige periode',
-  },
-
-  freshness: {
-    asOf: 'Gegevens van {time}',
-    cached: 'uit cache',
-    hint: 'Nieuwe events verschijnen binnen ongeveer vijf minuten nadat ze gebeuren en resultaten blijven twee minuten bewaard.',
-    refresh: 'Vernieuwen',
-    clamped: 'Ingekort tot wat je abonnement bewaart.',
+    compareLabel: 'Vergelijken met',
+    comparePrevious: 'Vorige periode',
+    compareOff: 'Geen vergelijking',
+    comparedToPrevious: 'Vergeleken met vorige periode',
   },
 
   errors: {
@@ -86,7 +82,6 @@ export const weldpanelAnalytics = {
     privateHint: 'Alleen jij ziet dit.',
     workspaceHint: 'Iedereen in de werkruimte ziet dit.',
     mine: 'Van mij',
-    shared: 'Gedeeld met de werkruimte',
     ownedByYou: 'Jij',
   },
 
@@ -226,7 +221,6 @@ export const weldpanelAnalytics = {
     live: '{count} nu online',
     liveNone: 'Nu niemand online',
     liveHint: 'Bezoekers met activiteit in de laatste vijf minuten.',
-    clickToFilter: 'Klik op een rij om de hele pagina te filteren.',
     waitingTitle: 'Wachten op de eerste events',
     waitingDescription: 'Plaats de snippet op je site. Zodra de eerste paginaweergave binnenkomt, vult deze pagina zich.',
     kpi: {
@@ -398,6 +392,7 @@ export const weldpanelAnalytics = {
     size: 'Gebruikers',
     average: 'Gemiddeld',
     completeHint: 'Kies het eerste event om retentie te zien.',
+    cameBack: 'Kwam terug',
     cellTitle: '{count} van {size} gebruikers ({percent})',
     globalFilters: 'Filters',
   },

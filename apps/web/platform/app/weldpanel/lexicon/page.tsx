@@ -97,7 +97,7 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'seen',
       header: tl.columns.seen,
-      width: 'hidden sm:block sm:w-[140px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[140px]',
       render: (entry) => {
         let seenText = tl.notSeen;
         if (entry.seen) {
@@ -109,19 +109,19 @@ function Lexicon({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'description',
       header: tl.columns.description,
-      width: 'hidden md:block md:w-[320px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[320px]',
       render: (entry) => <DescriptionCell entry={entry} canEdit={canEdit} onChange={(patch) => void change(entry, patch)} />,
     },
     {
       id: 'hidden',
       header: tl.columns.hidden,
-      width: 'w-[80px]',
+      width: 'w-[80px] shrink-0',
       render: (entry) => <Switch checked={entry.hidden} disabled={!canEdit} onCheckedChange={(hidden) => void change(entry, { hidden })} aria-label={tl.hiddenLabel.replace('{name}', entry.name)} />,
     },
     {
       id: 'verified',
       header: tl.columns.verified,
-      width: 'w-[80px]',
+      width: 'w-[80px] shrink-0',
       render: (entry) => <Switch checked={entry.verified} disabled={!canEdit} onCheckedChange={(verified) => void change(entry, { verified })} aria-label={tl.verifiedLabel.replace('{name}', entry.name)} />,
     },
   ];

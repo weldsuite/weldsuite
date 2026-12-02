@@ -141,7 +141,10 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
               variant="ghost"
               onClick={() => handleDateClick(date)}
               className={cn(
-                'relative text-[12px] font-medium h-8 w-full flex items-center justify-center transition-colors',
+                // No padding and no hover fill of its own: the button's default 14px
+                // side padding squeezed the badge out of square, and only the badge
+                // shows the hover.
+                'relative text-[12px] font-medium h-8 w-full p-0 flex items-center justify-center transition-colors hover:bg-transparent dark:hover:bg-transparent',
                 !current && 'text-muted-foreground/50',
                 current && !todayDate && !selected && 'text-foreground',
               )}
@@ -149,7 +152,7 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
               <span
                 className={cn(
                   'inline-block text-center tabular-nums rounded-[9px] transition-colors',
-                  'w-7 h-7 leading-7',
+                  'size-7 shrink-0 leading-7',
                   todayDate && 'text-[#2563eb] font-semibold',
                   selected && !todayDate && 'bg-zinc-200/70 dark:bg-zinc-700/70 text-foreground font-semibold',
                   !todayDate && !selected && current && 'hover:bg-black/[0.05] dark:hover:bg-black/20',

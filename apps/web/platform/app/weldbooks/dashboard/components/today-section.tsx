@@ -1,6 +1,6 @@
 /**
- * The top of the dashboard, laid out like Stripe's "Today": a header row
- * like "Your overview" (heading over a hairline), a metric picker with this
+ * The top of the dashboard, laid out like Stripe's "Today" without its
+ * heading (the section keeps the name for assistive tech): a metric picker with this
  * year's running total and last year's figure above the chart, then the
  * balances you act on (cash, receivables, payables, documents), each title
  * linking to its list: the receivables and payables tiles open the open
@@ -8,15 +8,9 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { ComparisonChart } from '@weldsuite/ui/components/comparison-chart';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@weldsuite/ui/components/dropdown-menu';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
+import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
 import type { Dashboard } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
@@ -43,6 +37,7 @@ export function TodaySection({ dashboard }: Readonly<{ dashboard: Dashboard }>) 
     expenses: tc.expenses,
     profit: tc.netProfit,
   };
+  const metrics: Metric[] = hasTrend ? ['revenue', 'expenses', 'profit'] : ['revenue'];
   const through = ytd.throughMonth;
   // "Jan – Oct 2026": January of `year` up to this year's current month.
   const span = (year: number) => {
@@ -53,38 +48,33 @@ export function TodaySection({ dashboard }: Readonly<{ dashboard: Dashboard }>) 
   };
 
   return (
-    <section className="min-w-0 space-y-14">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b pb-4">
-        <h2 className="text-2xl font-medium leading-6">{tc.today}</h2>
-      </div>
-
+    <section aria-label={tc.today} className="min-w-0 space-y-14">
       <div className="space-y-6">
-        <div className="flex flex-wrap gap-x-16 gap-y-4">
-          <div className="space-y-1">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium outline-none hover:text-foreground/80">
-                {metricLabels[activeMetric]}
-                <ChevronDown className="size-3.5 text-muted-foreground" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuRadioGroup value={activeMetric} onValueChange={(v) => setMetric(v as Metric)}>
-                  {(hasTrend ? (['revenue', 'expenses', 'profit'] as const) : (['revenue'] as const)).map((m) => (
-                    <DropdownMenuRadioItem key={m} value={m}>
-                      {metricLabels[m]}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <p className={`text-xl tabular-nums ${total < 0 ? 'text-destructive' : ''}`}>{format.formatMoney(total)}</p>
-            <p className="text-xs text-muted-foreground">{span(ytd.year)}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-medium">{tc.lastYear}</p>
-            <p className="text-xl tabular-nums text-muted-foreground">{format.formatMoney(lastYearTotal)}</p>
-            <p className="text-xs text-muted-foreground">{span(ytd.year - 1)}</p>
-          </div>
-        </div>
+        <FigureRow
+          columns="auto"
+          items={[
+            {
+              key: 'current',
+              label: (
+                <MetricPicker
+                  options={metrics.map((m) => ({ value: m, label: metricLabels[m] }))}
+                  value={activeMetric}
+                  onValueChange={setMetric}
+                />
+              ),
+              value: format.formatMoney(total),
+              note: span(ytd.year),
+              tone: total < 0 ? 'destructive' : undefined,
+            },
+            {
+              key: 'lastYear',
+              label: tc.lastYear,
+              value: format.formatMoney(lastYearTotal),
+              note: span(ytd.year - 1),
+              tone: 'muted',
+            },
+          ]}
+        />
 
         <ComparisonChart
           variant="hero"
@@ -173,24 +163,14 @@ function Balances({ dashboard }: Readonly<{ dashboard: Dashboard }>) {
   ];
 
   return (
-    <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((item) => (
-        <div key={item.key} className="min-w-0 space-y-1">
-          <Link href={item.href} className="block w-fit text-sm font-medium hover:underline">
-            {item.label}
-          </Link>
-          <p className="text-xl tabular-nums">{item.value}</p>
-          <p className={`text-xs ${item.warn ? 'text-destructive' : 'text-muted-foreground'}`}>
-            {item.subHref ? (
-              <Link href={item.subHref} className="hover:underline">
-                {item.sub}
-              </Link>
-            ) : (
-              item.sub
-            )}
-          </p>
-        </div>
-      ))}
-    </div>
+    <FigureRow
+      items={items.map((item) => ({
+        key: item.key,
+        label: <Link href={item.href}>{item.label}</Link>,
+        value: item.value,
+        note: item.subHref ? <Link href={item.subHref}>{item.sub}</Link> : item.sub,
+        warn: item.warn,
+      }))}
+    />
   );
 }

@@ -10,7 +10,6 @@ import { AnalyticsListPage } from '../components/analytics-page';
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { AggregateByPicker, EventPicker, useHasGroupTypes } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -43,7 +42,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   const ready = isStickinessReady(draft);
   const spec = useMemo<PanelStickinessSpec>(() => ({ ...draft, projectId, dateRange: range }), [draft, projectId, range]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelStickiness(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelStickiness(spec, { enabled: ready });
   const measure = draft.measure ?? 'intervals';
 
   if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
@@ -117,10 +116,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? tx.title), rows: stickinessCsvRows(data.result) }) : undefined}
       >
         {data && (
-          <div className="grid gap-4">
-            <StickinessResultView result={data.result} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <StickinessResultView result={data.result} />
         )}
       </ChartCard>
     </ReportLayout>

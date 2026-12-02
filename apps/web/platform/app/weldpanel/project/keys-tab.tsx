@@ -151,23 +151,23 @@ export function KeysTab({ project }: Readonly<{ project: PanelProjectDto }>) {
 
   const columns: ColumnDef<PanelKeyDto>[] = [
     { id: 'name', header: tk.columns.name, width: 'flex-1 min-w-[140px]', render: (key) => <span className="block truncate font-medium">{key.name}</span> },
-    { id: 'key', header: tk.columns.key, width: 'hidden sm:block sm:w-[140px]', render: (key) => <span className="block truncate font-mono text-xs">{key.prefix}…</span> },
+    { id: 'key', header: tk.columns.key, width: 'hidden shrink-0 @xl/list:block w-[140px]', render: (key) => <span className="block truncate font-mono text-xs">{key.prefix}…</span> },
     {
       id: 'created',
       header: tk.columns.created,
-      width: 'hidden lg:block lg:w-[120px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[120px]',
       render: (key) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(key.createdAt, language)}</span>,
     },
     {
       id: 'lastUsed',
       header: tk.columns.lastUsed,
-      width: 'hidden md:block md:w-[170px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[170px]',
       render: (key) => <span className="block truncate whitespace-nowrap text-muted-foreground">{key.lastUsedAt ? formatDateTime(key.lastUsedAt, language) : tk.neverUsed}</span>,
     },
     {
       id: 'status',
       header: tk.columns.status,
-      width: 'w-[160px]',
+      width: 'w-[160px] shrink-0',
       render: (key) =>
         key.revokedAt ? <SoftBadge tone="neutral">{format(tk.revoked, { date: formatDate(key.revokedAt, language) })}</SoftBadge> : <SoftBadge tone="success">{tk.active}</SoftBadge>,
     },

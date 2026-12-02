@@ -98,7 +98,13 @@ export function ListToolbar({
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      {/*
+        Too many controls for the width (a period, a comparison and filters
+        next to a right-hand button): they scroll sideways, the last one cut
+        off as the hint, instead of running under the right-hand side. The
+        padding keeps their focus rings from being clipped.
+      */}
+      <div className="-m-1 flex min-w-0 items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
         {leading}
         <div className="hidden md:flex items-center gap-2">
           {filterSlot ??
@@ -116,7 +122,7 @@ export function ListToolbar({
 
       {/* Mobile: search always visible */}
       {showSearch ? (
-        <div className="md:hidden flex-1 mr-2">
+        <div className="md:hidden flex-1">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
@@ -131,7 +137,8 @@ export function ListToolbar({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2">
+      {/* Keeps its size; the padding leaves a gap after controls that scroll. */}
+      <div className="flex shrink-0 items-center gap-2 pl-3">
         {/* Desktop: Search toggle */}
         {showSearch ? (
           <div className="relative hidden md:flex items-center">

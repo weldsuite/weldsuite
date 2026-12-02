@@ -385,19 +385,19 @@ function CohortsList({
     {
       id: 'description',
       header: tcm.description,
-      width: 'hidden lg:block lg:w-[240px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[240px]',
       render: (cohort) => <span className="block truncate text-muted-foreground">{cohort.description || '–'}</span>,
     },
     {
       id: 'rule',
       header: tc.columns.rule,
-      width: 'hidden md:block md:w-[300px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[300px]',
       render: (cohort) => <span className="block truncate text-muted-foreground">{summariseCohortFilter(cohort.filter, tc.summary, t.weldpanel.analytics.filters)}</span>,
     },
     {
       id: 'updated',
       header: tc.columns.updated,
-      width: 'hidden sm:block sm:w-[120px]',
+      width: 'hidden shrink-0 @sm/list:block w-[120px]',
       render: (cohort) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(cohort.updatedAt, language)}</span>,
     },
   ];

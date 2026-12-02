@@ -4,10 +4,12 @@ import { useMemo, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
 import type { PanelGroupDto } from '@weldsuite/app-api-client/schemas/weldpanel-groups';
+import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
+import { memberInitials } from '@/components/member-avatar';
 import { PanelEntityList, type ColumnDef } from '@/components/panel-entity-list';
 import { useWeldPanelGroupTypes, useWeldPanelGroups } from '@/hooks/queries/use-weldpanel-analysis-queries';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -52,24 +54,37 @@ function GroupsList({ projectId }: Readonly<{ projectId: string }>) {
       id: 'name',
       header: tx.columns.name,
       width: 'flex-1 min-w-[180px]',
-      render: (group) => <span className="block truncate font-medium">{group.name?.trim() || group.groupKey}</span>,
+      render: (group) => {
+        const name = group.name?.trim() || group.groupKey;
+        // Initials, like the people on Users and the group's own panel.
+        return (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Avatar className="h-6 w-6 shrink-0" aria-hidden>
+              <AvatarFallback className="bg-gray-200 text-[10px] font-medium text-gray-600 dark:bg-accent dark:text-muted-foreground">
+                {memberInitials(name)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="truncate font-medium">{name}</span>
+          </div>
+        );
+      },
     },
     {
       id: 'key',
       header: tx.columns.key,
-      width: 'hidden sm:block sm:w-[260px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[260px]',
       render: (group) => <span className="block truncate font-mono text-xs text-muted-foreground">{group.groupKey}</span>,
     },
     {
       id: 'lastSeen',
       header: tx.columns.lastSeen,
-      width: 'w-[120px]',
+      width: 'w-[120px] shrink-0',
       render: (group) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(group.lastSeen, language)}</span>,
     },
     {
       id: 'firstSeen',
       header: tx.columns.firstSeen,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[120px]',
       render: (group) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(group.firstSeen, language)}</span>,
     },
   ];

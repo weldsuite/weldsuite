@@ -71,6 +71,12 @@ function setData(result = makeWebResult()) {
   state.web = { data: { result, dataAsOf: DATA_AS_OF, cached: true }, error: null, isLoading: false, isFetching: false, refetch: vi.fn() };
 }
 
+/** A list's title picks what it lists, as the metric picker on the WeldBooks dashboard. */
+async function pickList(current: string, next: string) {
+  await userEvent.click(screen.getByRole('button', { name: current }));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: next }));
+}
+
 describe('WeldPanel home', () => {
   beforeEach(() => {
     state.locale = 'en';
@@ -177,13 +183,6 @@ describe('WeldPanel home', () => {
       expect(screen.getAllByText('+20%').length).toBeGreaterThan(0);
     });
 
-    it('shows how fresh the data is, and that it was cached', () => {
-      setData();
-      render(<WeldPanelHome />);
-      expect(screen.getByText(/Data as of/)).toBeTruthy();
-      expect(screen.getByText(en.weldpanel.analytics.freshness.cached)).toBeTruthy();
-    });
-
     it('shows the visitors online now', () => {
       setData();
       render(<WeldPanelHome />);
@@ -202,7 +201,7 @@ describe('WeldPanel home', () => {
       setData();
       render(<WeldPanelHome />);
       expect(screen.getByText('/pricing')).toBeTruthy();
-      await userEvent.click(screen.getByRole('tab', { name: to.pages.entry }));
+      await pickList(to.pages.top, to.pages.entry);
       expect(screen.queryByText('/pricing')).toBeNull();
       expect(screen.getByText('/checkout')).toBeTruthy();
     });
@@ -246,7 +245,9 @@ describe('WeldPanel home', () => {
     it('turns the comparison off', async () => {
       setData();
       render(<WeldPanelHome />);
-      await userEvent.click(screen.getByRole('switch', { name: en.weldpanel.analytics.range.compare }));
+      const tr = en.weldpanel.analytics.range;
+      await userEvent.click(screen.getByRole('button', { name: `${tr.compareLabel}: ${tr.comparedToPrevious}` }));
+      await userEvent.click(await screen.findByRole('menuitemradio', { name: tr.compareOff }));
       expect(lastSpec().compare).toBe(false);
     });
 
@@ -278,7 +279,8 @@ describe('WeldPanel home', () => {
     it('shows skeletons while the first result loads', () => {
       state.web = { data: undefined, error: null, isLoading: true, isFetching: true, refetch: vi.fn() };
       render(<WeldPanelHome />);
-      expect(screen.getByText(to.kpi.visitors)).toBeTruthy();
+      // The headline's picker and the figure below both say Visitors.
+      expect(screen.getAllByText(to.kpi.visitors).length).toBeGreaterThan(0);
       expect(screen.queryByText('1,200')).toBeNull();
     });
 
@@ -294,13 +296,13 @@ describe('WeldPanel home', () => {
       render(<WeldPanelHome />);
       expect(lastSpec().panels).toEqual(expect.arrayContaining(['hostnames', 'regions', 'cities', 'channels', 'screenSizes']));
       const tx = en.weldpanel.explore.overview;
-      await userEvent.click(screen.getByRole('tab', { name: tx.hostnames }));
+      await pickList(to.pages.top, tx.hostnames);
       expect(screen.getByText('shop.example.com')).toBeTruthy();
-      await userEvent.click(screen.getByRole('tab', { name: tx.channels }));
+      await pickList(to.sources.referrers, tx.channels);
       expect(screen.getByText(tx.channelNames['Organic Search'])).toBeTruthy();
-      await userEvent.click(screen.getByRole('tab', { name: tx.screenSizes }));
+      await pickList(to.devices.devices, tx.screenSizes);
       expect(screen.getByText(tx.screenSizeNames.laptop)).toBeTruthy();
-      await userEvent.click(screen.getByRole('tab', { name: tx.regions }));
+      await pickList(tx.countries, tx.regions);
       await userEvent.click(screen.getByRole('button', { name: to.filterRow.replace('{value}', 'NL / Noord-Holland') }));
       expect(lastSpec().filters).toEqual([{ source: 'column', field: 'region', operator: 'eq', value: 'Noord-Holland' }]);
     });

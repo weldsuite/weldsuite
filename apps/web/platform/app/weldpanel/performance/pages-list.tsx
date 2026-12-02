@@ -136,14 +136,14 @@ export function PerformancePagesList({ projectId }: Readonly<{ projectId: string
       (metric): ColumnDef<VitalsPageRow> => ({
         id: metric,
         header: tx.metrics[metric],
-        width: 'hidden sm:block sm:w-[120px]',
+        width: 'hidden shrink-0 @xl/list:block w-[120px]',
         render: (row) => <VitalCell row={row[metric]} metric={metric} />,
       }),
     ),
     {
       id: 'views',
       header: tx.columns.samples,
-      width: 'w-[110px] text-right',
+      width: 'w-[110px] shrink-0 text-right',
       headerClassName: 'text-right',
       render: (row) => <span className="tabular-nums text-muted-foreground">{formatNumber(row.views, language)}</span>,
     },

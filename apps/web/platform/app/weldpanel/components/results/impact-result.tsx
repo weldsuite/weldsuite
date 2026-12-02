@@ -6,12 +6,13 @@
 
 import type { PanelImpactResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatBucket, formatNumber, formatPercent, formatSignedPercent } from '../../lib/format';
-import { ValueLineChart } from './charts';
+import { PanelLineChart } from '../charts/panel-line-chart';
 
 interface ImpactResultViewProps {
   result: PanelImpactResult;
@@ -39,33 +40,40 @@ export function ImpactResultView({ result, math, compact = false }: Readonly<Imp
   const data = result.adoption.map((p) => ({ label: formatBucket(p.bucket, 'day', language), bucket: p.bucket, rate: p.rate }));
 
   return (
-    <div className="grid gap-5">
-      <KpiGrid className="sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label={tx.differenceInDifferences} value={<span className={tone(result.differenceInDifferences)}>{signed(result.differenceInDifferences)}</span>} hint={tx.differenceHint} />
-        <KpiCard
-          label={tx.relativeImpact}
-          value={<span className={tone(result.relativeImpact)}>{result.relativeImpact === null ? '–' : formatSignedPercent(result.relativeImpact, language)}</span>}
-          hint={tx.relativeHint}
-        />
-        <KpiCard label={tx.adopters} value={formatNumber(result.adopters.users, language)} />
-        <KpiCard label={tx.nonAdopters} value={formatNumber(result.nonAdopters.users, language)} />
-      </KpiGrid>
+    <div className="grid gap-8">
+      <FigureRow
+        columns={4}
+        items={[
+          {
+            key: 'did',
+            label: tx.differenceInDifferences,
+            value: <span className={tone(result.differenceInDifferences)}>{signed(result.differenceInDifferences)}</span>,
+            note: tx.differenceHint,
+          },
+          {
+            key: 'relative',
+            label: tx.relativeImpact,
+            value: <span className={tone(result.relativeImpact)}>{result.relativeImpact === null ? '–' : formatSignedPercent(result.relativeImpact, language)}</span>,
+            note: tx.relativeHint,
+          },
+          { key: 'adopters', label: tx.adopters, value: formatNumber(result.adopters.users, language) },
+          { key: 'nonAdopters', label: tx.nonAdopters, value: formatNumber(result.nonAdopters.users, language) },
+        ]}
+      />
 
       {result.adopters.users === 0 ? (
         <EmptyText>{tx.noAdopters}</EmptyText>
       ) : (
         !compact && (
-          <section className="grid gap-2" aria-label={tx.adoption}>
-            <h3 className="text-sm font-medium">{tx.adoption}</h3>
-            <ValueLineChart
-              data={data}
-              series={[{ key: 'rate', label: tx.adoptionRate }]}
-              locale={language}
-              format={(v) => formatPercent(v, language)}
-              axisFormat={(v) => formatPercent(v, language, 0)}
-              legend={false}
+          <ChartSection title={tx.adoption}>
+            <PanelLineChart
+              points={data.map((p) => ({ label: p.label, bucket: p.bucket, value: p.rate }))}
+              label={tx.adoptionRate}
+              compareLabel={t.weldpanel.analytics.common.previous}
+              formatValue={(v) => formatPercent(v, language)}
+              formatAxisValue={(v) => formatPercent(v, language, 0)}
             />
-          </section>
+          </ChartSection>
         )
       )}
 

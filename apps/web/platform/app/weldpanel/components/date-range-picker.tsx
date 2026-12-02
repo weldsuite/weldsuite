@@ -1,12 +1,17 @@
-/** Date range picker: presets and a custom from/to (both days included). */
+/**
+ * Date range picker: presets and a custom from/to (both days included). Its
+ * button is the toolbar's (`ToolbarSelectButton`), so it sits beside the other
+ * toolbar choices looking the same.
+ */
 
 import { useState } from 'react';
-import { Calendar, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { PANEL_DATE_PRESETS, type PanelDateRange } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import { ToolbarSelectButton } from '@weldsuite/ui/components/toolbar-select';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { isCustomRange, todayYmd } from '../lib/date-range';
@@ -15,10 +20,12 @@ import { formatDay } from '../lib/format';
 interface DateRangePickerProps {
   value: PanelDateRange;
   onChange: (range: PanelDateRange) => void;
+  /** Which edge of the button the menu lines up with: `end` for a picker at the right of a header. */
+  align?: 'start' | 'end';
   className?: string;
 }
 
-export function DateRangePicker({ value, onChange, className }: Readonly<DateRangePickerProps>) {
+export function DateRangePicker({ value, onChange, align = 'end', className }: Readonly<DateRangePickerProps>) {
   const { t, language } = useI18n();
   const tr = t.weldpanel.analytics.range;
   const [open, setOpen] = useState(false);
@@ -38,12 +45,14 @@ export function DateRangePicker({ value, onChange, className }: Readonly<DateRan
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" className={cn('h-8 gap-2 font-normal', className)} aria-label={`${tr.label}: ${label}`}>
-          <Calendar className="size-4 text-muted-foreground" />
-          <span className="truncate">{label}</span>
-        </Button>
+        <ToolbarSelectButton className={className} aria-label={`${tr.label}: ${label}`}>
+          {label}
+        </ToolbarSelectButton>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-2">
+      <PopoverContent align={align} className="w-72 p-1">
+        {/* Headed like the toolbar's other menus (`ToolbarSelect`). */}
+        <p className="px-2 py-1.5 text-xs text-muted-foreground">{tr.label}</p>
+        <div className="-mx-1 my-1 h-px bg-border" />
         <ul className="grid gap-0.5" aria-label={tr.label}>
           {PANEL_DATE_PRESETS.map((preset) => {
             const active = !custom && value.preset === preset;

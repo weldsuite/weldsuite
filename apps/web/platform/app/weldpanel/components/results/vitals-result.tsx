@@ -8,13 +8,14 @@
 import type { ReactNode } from 'react';
 import type { PanelVitalsResult, PanelVitalsRating, PanelVitalsRow } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { SegmentedBar } from '@weldsuite/ui/components/segmented-bar';
 import { SoftBadge, type SoftTone } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useI18n } from '@/lib/i18n/provider';
 import { countryName, formatBucket, formatNumber, formatPercent } from '../../lib/format';
-import { ValueLineChart } from './charts';
+import { PanelLineChart } from '../charts/panel-line-chart';
 
 const RATING_TONES: Record<PanelVitalsRating, SoftTone> = { good: 'success', needs_improvement: 'warning', poor: 'danger' };
 
@@ -86,24 +87,32 @@ export function VitalsSummaryView({ result }: Readonly<{ result: PanelVitalsResu
   const fmt = (v: number) => formatVital(v, result.unit, language);
 
   return (
-    <div className="grid gap-5">
-      <KpiGrid className="sm:grid-cols-3">
-        <KpiCard
-          label={format(tx.value, { percentile: result.percentile })}
-          value={
-            <span className="flex flex-wrap items-center gap-2">
-              {formatVital(result.value, result.unit, language)}
-              <RatingBadge rating={result.rating} />
-            </span>
-          }
-          hint={format(tx.thresholds, { good: fmt(result.thresholds.good), poor: fmt(result.thresholds.poor) })}
-        />
-        <KpiCard label={tx.score} value={result.score === null ? '–' : formatNumber(Math.round(result.score), language)} hint={tx.scoreHint} />
-        <KpiCard label={tx.columns.samples} value={formatNumber(result.samples, language)} hint={format(tx.samples, { count: formatNumber(result.samples, language) })} />
-      </KpiGrid>
+    <div className="grid gap-8">
+      <FigureRow
+        columns="auto"
+        items={[
+          {
+            key: 'value',
+            label: format(tx.value, { percentile: result.percentile }),
+            value: (
+              <span className="flex flex-wrap items-center gap-2">
+                {formatVital(result.value, result.unit, language)}
+                <RatingBadge rating={result.rating} />
+              </span>
+            ),
+            note: format(tx.thresholds, { good: fmt(result.thresholds.good), poor: fmt(result.thresholds.poor) }),
+          },
+          { key: 'score', label: tx.score, value: result.score === null ? '–' : formatNumber(Math.round(result.score), language), note: tx.scoreHint },
+          {
+            key: 'samples',
+            label: tx.columns.samples,
+            value: formatNumber(result.samples, language),
+            note: format(tx.samples, { count: formatNumber(result.samples, language) }),
+          },
+        ]}
+      />
 
-      <section className="grid gap-2" aria-label={tx.distribution}>
-        <h3 className="text-sm font-medium">{tx.distribution}</h3>
+      <ChartSection title={tx.distribution}>
         <SegmentedBar
           label={tx.distribution}
           formatShare={(share) => formatPercent(share, language, 0)}
@@ -113,22 +122,22 @@ export function VitalsSummaryView({ result }: Readonly<{ result: PanelVitalsResu
             { key: 'poor', label: tx.ratings.poor, value: result.shares.poor, tone: 'danger' },
           ]}
         />
-      </section>
+      </ChartSection>
 
-      <section className="grid gap-2" aria-label={tx.overTime}>
-        <h3 className="text-sm font-medium">{tx.overTime}</h3>
-        <ValueLineChart
-          data={data}
-          series={[{ key: 'value', label: format(tx.value, { percentile: result.percentile }) }]}
-          locale={language}
-          format={fmt}
-          legend={false}
+      <ChartSection title={tx.overTime}>
+        <PanelLineChart
+          points={data.map((p) => ({ label: p.label, bucket: p.bucket, value: p.value }))}
+          label={format(tx.value, { percentile: result.percentile })}
+          compareLabel={t.weldpanel.analytics.common.previous}
+          formatValue={fmt}
+          formatAxisValue={fmt}
+          // Google's thresholds, kept in view even when every value is far from them.
           referenceLines={[
-            { y: result.thresholds.good, label: tx.ratings.good, color: 'var(--color-emerald-500, #10b981)' },
-            { y: result.thresholds.poor, label: tx.ratings.poor, color: 'var(--destructive)' },
+            { key: 'good', y: result.thresholds.good, stroke: 'var(--color-emerald-500, #10b981)', strokeDasharray: '4 4', label: tx.ratings.good },
+            { key: 'poor', y: result.thresholds.poor, stroke: 'var(--destructive)', strokeDasharray: '4 4', label: tx.ratings.poor },
           ]}
         />
-      </section>
+      </ChartSection>
     </div>
   );
 }

@@ -267,6 +267,39 @@ export const WithListTable: Story = {
 };
 
 /**
+ * A dashboard's toolbar in a narrow space: the period, the comparison and the
+ * filter (`leading`) don't fit next to the button on the right, so they scroll
+ * sideways, the last one cut off, and the right-hand side keeps its size.
+ */
+export const NarrowWithManyControls: Story = {
+  name: 'Narrow: the controls scroll',
+  render: () => (
+    <div className="w-[420px] rounded-md border">
+      <ListToolbar
+        leading={
+          <>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Last 30 days
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Compared to previous period
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 shadow-none">
+              Filter
+            </Button>
+          </>
+        }
+        actionButtons={
+          <Button variant="outline" size="sm" className="h-8 shadow-none">
+            Watch recordings
+          </Button>
+        }
+      />
+    </div>
+  ),
+};
+
+/**
  * A detail page's toolbar: a back button first (`leading`), the app's own
  * filter pills (`filterSlot`, here a stand-in), search and a picker on the right.
  */

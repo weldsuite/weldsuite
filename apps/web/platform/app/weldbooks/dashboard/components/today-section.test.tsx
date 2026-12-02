@@ -39,7 +39,9 @@ function dashboard(extra: Partial<Dashboard> = {}): Dashboard {
   } as Dashboard;
 }
 
-const cashCard = () => screen.getByRole('link', { name: /Cash balance/i }).parentElement as HTMLElement;
+/** The figure (label, value, note) a label sits in: FigureRow wraps the label in its own line first. */
+const figureOf = (label: HTMLElement) => label.parentElement?.parentElement as HTMLElement;
+const cashCard = () => figureOf(screen.getByRole('link', { name: /Cash balance/i }));
 
 describe('TodaySection cash balance', () => {
   it('shows the ledger balance of the money accounts when the API has one', () => {
@@ -62,7 +64,8 @@ describe('TodaySection cash balance', () => {
     const values = JSON.parse(screen.getByTestId('hero-chart').dataset.values ?? '[]') as number[];
     expect(values.length).toBeGreaterThan(0);
     expect(values.every((v) => v === 0)).toBe(true);
-    const thisYear = screen.getByRole('button', { name: 'Revenue' }).parentElement as HTMLElement;
+    const thisYear = figureOf(screen.getByRole('button', { name: 'Revenue' }));
+    // A plain-text label is the label line itself.
     const lastYear = screen.getByText('Last year').parentElement as HTMLElement;
     expect(within(thisYear).getByText('€0.00')).toBeInTheDocument();
     expect(within(lastYear).getByText('€0.00')).toBeInTheDocument();

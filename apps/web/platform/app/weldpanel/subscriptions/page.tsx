@@ -137,25 +137,25 @@ function SubscriptionsList({
     {
       id: 'target',
       header: ts.columns.target,
-      width: 'hidden sm:block sm:w-[180px]',
+      width: 'hidden shrink-0 @xl/list:block w-[180px]',
       render: (subscription) => <span className="block truncate">{names.get(subscription.targetId) ?? ts.missingTarget}</span>,
     },
     {
       id: 'targetType',
       header: t.weldpanel.analytics.common.type,
-      width: 'hidden lg:block lg:w-[100px]',
+      width: 'hidden shrink-0 @6xl/list:block w-[100px]',
       render: (subscription) => <span className="block truncate text-muted-foreground">{ts.targetTypes[subscription.targetType]}</span>,
     },
     {
       id: 'schedule',
       header: ts.columns.schedule,
-      width: 'hidden md:block md:w-[260px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[260px]',
       render: (subscription) => <span className="block truncate">{scheduleText(subscription.schedule, ts.scheduleText, language, format)}</span>,
     },
     {
       id: 'channels',
       header: ts.columns.channels,
-      width: 'hidden lg:block lg:w-[160px]',
+      width: 'hidden shrink-0 @7xl/list:block w-[160px]',
       render: (subscription) => (
         <span className="block truncate text-muted-foreground">
           <ChannelsSummary channels={subscription.channels} />
@@ -165,7 +165,7 @@ function SubscriptionsList({
     {
       id: 'nextRun',
       header: ts.columns.nextRun,
-      width: 'hidden md:block md:w-[150px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[150px]',
       render: (subscription) => (
         <span className="block truncate whitespace-nowrap tabular-nums text-muted-foreground">
           {subscription.nextRunAt && subscription.enabled ? formatDateTime(subscription.nextRunAt, language) : '–'}
@@ -175,14 +175,14 @@ function SubscriptionsList({
     {
       id: 'lastError',
       header: '',
-      width: 'hidden xl:block xl:w-[200px]',
+      width: 'hidden shrink-0 @min-[93rem]/list:block w-[200px]',
       render: (subscription) =>
         subscription.lastError ? <span className="block truncate text-destructive">{format(ts.lastError, { error: subscription.lastError })}</span> : null,
     },
     {
       id: 'enabled',
       header: ts.columns.enabled,
-      width: 'w-[70px]',
+      width: 'w-[70px] shrink-0',
       render: (subscription) => <EnabledSwitch subscription={subscription} canChange={canUpdate && mayChange(subscription)} />,
     },
   ];

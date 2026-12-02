@@ -87,7 +87,7 @@ function PathTester({ projectId, rules }: Readonly<{ projectId: string; rules: r
     {
       id: 'matched',
       header: tx.matched,
-      width: 'hidden sm:block sm:w-[120px]',
+      width: 'hidden shrink-0 @xl/list:block w-[120px]',
       render: (r) => <span className="text-xs tabular-nums text-muted-foreground">{r.matched.map((m) => m + 1).join(', ')}</span>,
     },
   ];
@@ -164,7 +164,7 @@ export function PathRulesTab({ projectId, canChange }: Readonly<{ projectId: str
     {
       id: 'order',
       header: '#',
-      width: 'w-[32px]',
+      width: 'w-[32px] shrink-0',
       render: (rule) => <span className="text-xs tabular-nums text-muted-foreground">{indexOf(rule) + 1}</span>,
     },
     {
@@ -188,7 +188,7 @@ export function PathRulesTab({ projectId, canChange }: Readonly<{ projectId: str
     {
       id: 'replacement',
       header: tx.replacement,
-      width: 'hidden sm:block sm:w-[220px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[220px]',
       render: (rule) => (
         <Input
           value={rule.replacement}
@@ -205,7 +205,7 @@ export function PathRulesTab({ projectId, canChange }: Readonly<{ projectId: str
     {
       id: 'note',
       header: tx.note,
-      width: 'hidden lg:block lg:w-[220px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[220px]',
       render: (rule) => <Input value={rule.description} onChange={(e) => update(rule.id, { description: e.target.value })} aria-label={tx.note} className="h-8" disabled={!canChange} maxLength={500} autoComplete="off" />,
     },
     ...(canChange
@@ -213,7 +213,7 @@ export function PathRulesTab({ projectId, canChange }: Readonly<{ projectId: str
           {
             id: 'order-buttons',
             header: '',
-            width: 'w-[64px]',
+            width: 'w-[64px] shrink-0',
             render: (rule: RuleDraft) => {
               const index = indexOf(rule);
               const n = index + 1;

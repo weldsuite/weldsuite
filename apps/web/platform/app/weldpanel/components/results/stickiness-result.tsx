@@ -1,21 +1,27 @@
 /** A stickiness result: how many people (or groups) were active in 1, 2, 3… days or weeks, or did the event so many times. */
 
 import type { PanelStickinessResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
+import { ColumnBars } from '@weldsuite/ui/components/column-bars';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatNumber, formatPercent } from '../../lib/format';
-import { CategoryBarChart } from './charts';
 
 export function StickinessResultView({ result, compact = false }: Readonly<{ result: PanelStickinessResult; compact?: boolean }>) {
   const { t, language, format } = useI18n();
   const tx = t.weldpanel.explore.stickiness;
   const axis = result.measure === 'count' ? tx.axis.count : tx.axis[result.interval];
-  const data = result.buckets.map((b) => ({ label: b.label, count: b.count }));
 
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">{format(tx.total, { count: formatNumber(result.total, language) })}</p>
-      <CategoryBarChart data={data} series={[{ key: 'count', label: tx.columns.count }]} locale={language} legend={false} />
+      <ColumnBars
+        height={208}
+        items={result.buckets.map((b) => ({ key: b.label, label: b.label, value: b.count, display: formatNumber(b.count, language), axisLabel: b.label }))}
+        valueLabel={tx.columns.count}
+        periodLabel={axis}
+        label={axis}
+        formatAxis={(v) => formatNumber(v, language)}
+      />
       <p className="text-center text-xs text-muted-foreground">{axis}</p>
       {!compact && (
         <div className="overflow-x-auto">

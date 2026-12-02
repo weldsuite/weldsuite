@@ -1,7 +1,7 @@
 /**
  * WeldPanel analytics pages (phases 2-3): Overview, Insights, Funnels,
  * Retention, Flows, Reports, Dashboards, Cohorts and Lexicon, plus the pieces
- * they share (date range, filters, pickers, freshness). Mounted as
+ * they share (date range, filters, pickers). Mounted as
  * `weldpanel.analytics` in `weldpanel.ts`.
  */
 export const weldpanelAnalytics = {
@@ -31,14 +31,11 @@ export const weldpanelAnalytics = {
     apply: 'Apply',
     invalid: 'Choose a start date that is not after the end date.',
     compare: 'Compare with previous period',
-  },
-
-  freshness: {
-    asOf: 'Data as of {time}',
-    cached: 'cached',
-    hint: 'New events show up within about five minutes of happening, and results are kept for two minutes.',
-    refresh: 'Refresh',
-    clamped: 'Shortened to what your plan keeps.',
+    /** The overview's comparison menu: its heading, its options and the button's text. */
+    compareLabel: 'Compare to',
+    comparePrevious: 'Previous period',
+    compareOff: 'No comparison',
+    comparedToPrevious: 'Compared to previous period',
   },
 
   errors: {
@@ -86,7 +83,6 @@ export const weldpanelAnalytics = {
     privateHint: 'Only you can see it.',
     workspaceHint: 'Everyone in the workspace can see it.',
     mine: 'Mine',
-    shared: 'Shared with the workspace',
     ownedByYou: 'You',
   },
 
@@ -227,7 +223,6 @@ export const weldpanelAnalytics = {
     live: '{count} online now',
     liveNone: 'Nobody online right now',
     liveHint: 'Visitors with activity in the last five minutes.',
-    clickToFilter: 'Click a row to filter the whole page.',
     waitingTitle: 'Waiting for the first events',
     waitingDescription: 'Add the snippet to your site. As soon as the first pageview arrives, this page fills in.',
     kpi: {
@@ -402,6 +397,7 @@ export const weldpanelAnalytics = {
     size: 'Users',
     average: 'Average',
     completeHint: 'Choose the first event to see retention.',
+    cameBack: 'Came back',
     cellTitle: '{count} of {size} users ({percent})',
     globalFilters: 'Filters',
   },

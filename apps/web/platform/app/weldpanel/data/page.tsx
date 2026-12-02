@@ -91,13 +91,13 @@ function Kinds({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'description',
       header: tx.columns.description,
-      width: 'hidden md:block flex-1 min-w-0',
+      width: 'hidden @2xl/list:block flex-1 min-w-0',
       render: (row) => <span className="block truncate text-muted-foreground">{row.description}</span>,
     },
     {
       id: 'count',
       header: tx.columns.count,
-      width: 'w-[90px] text-right',
+      width: 'w-[90px] shrink-0 text-right',
       headerClassName: 'text-right',
       render: (row) => <span className="tabular-nums">{row.count === undefined ? '–' : formatNumber(row.count, language)}</span>,
     },

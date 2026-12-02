@@ -99,13 +99,13 @@ function PageGroups({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'pattern',
       header: th.columns.pattern,
-      width: 'hidden sm:block sm:w-[280px]',
+      width: 'hidden shrink-0 @xl/list:block w-[280px]',
       render: (group) => <span className="block truncate font-mono text-xs text-muted-foreground">{group.urlPattern}</span>,
     },
     {
       id: 'updated',
       header: th.columns.updated,
-      width: 'hidden md:block md:w-[140px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[140px]',
       render: (group) => <span className="text-muted-foreground tabular-nums">{formatDate(group.updatedAt, language)}</span>,
     },
   ];

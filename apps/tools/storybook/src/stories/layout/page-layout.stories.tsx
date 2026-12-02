@@ -7,6 +7,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { FieldGrid } from '@weldsuite/ui/components/field-grid';
 import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
+import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { SectionCard } from '@weldsuite/ui/components/section-card';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 
@@ -131,6 +132,34 @@ export const ChartPageColumn: Story = {
           </SectionCard>
         </div>
       </PageColumn>
+    </div>
+  ),
+};
+
+/**
+ * `PageColumn belowToolbar` under a `ListToolbar`, as on the WeldBooks and
+ * WeldPanel overviews: 64px above the content on a wide page, the sides'
+ * padding once the page is narrower than the column. Resize the canvas to see it.
+ */
+export const BelowToolbar: Story = {
+  name: 'Below a toolbar',
+  render: () => (
+    <div className="flex h-[520px] flex-col border">
+      <ListToolbar
+        leading={
+          <Button variant="outline" size="sm">
+            Last 30 days
+          </Button>
+        }
+      />
+      <div className="flex-1 overflow-y-auto">
+        <PageColumn belowToolbar className="space-y-6 pb-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="h-[160px] rounded-md bg-muted" />
+            <div className="h-[160px] rounded-md bg-muted" />
+          </div>
+        </PageColumn>
+      </div>
     </div>
   ),
 };

@@ -6,8 +6,11 @@
  */
 
 import type { PanelRetentionCohort, PanelRetentionResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
+import { Heatmap } from '@weldsuite/ui/components/heatmap';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatDay, formatNumber, formatPercent } from '../../lib/format';
+import { PanelLineChart } from '../charts/panel-line-chart';
 import { ValueLineChart, type ExploreDatum, type ExploreSeries } from './charts';
 
 interface RetentionResultViewProps {
@@ -16,79 +19,39 @@ interface RetentionResultViewProps {
   gridOnly?: boolean;
 }
 
-/** Cell background: the primary color at a strength that follows the share (0-1). */
-function cellStyle(share: number): { backgroundColor: string; color?: string } {
-  const strength = Math.round(Math.min(1, Math.max(0, share)) * 85);
-  return { backgroundColor: `color-mix(in oklab, var(--primary) ${strength}%, transparent)`, color: share > 0.55 ? 'var(--primary-foreground)' : undefined };
-}
-
+/** A cohort grid: one row per cohort, one column per period, each cell the share that came back. */
 function RetentionGrid({ result, cohorts, averageRetention, label }: Readonly<{ result: PanelRetentionResult; cohorts: PanelRetentionCohort[]; averageRetention: number[]; label?: string }>) {
-  const { t, language } = useI18n();
+  const { t, language, format } = useI18n();
   const tr = t.weldpanel.analytics.retention;
-  const columns = Array.from({ length: result.periods + 1 }, (_, n) => n);
+  const columns = Array.from({ length: result.periods + 1 }, (_, n) => tr.periodLabel[result.interval].replace('{n}', String(n)));
+  const share = (cohort: PanelRetentionCohort, n: number): number | null => {
+    const count = cohort.counts[n];
+    if (count === undefined) return null;
+    return cohort.size > 0 ? count / cohort.size : 0;
+  };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-separate border-spacing-1 text-sm" aria-label={label}>
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <th scope="col" className="px-2 py-1 text-left font-medium">
-              {tr.cohort}
-            </th>
-            <th scope="col" className="px-2 py-1 text-right font-medium">
-              {tr.size}
-            </th>
-            {columns.map((n) => (
-              <th key={n} scope="col" className="min-w-16 px-2 py-1 text-center font-medium">
-                {tr.periodLabel[result.interval].replace('{n}', String(n))}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {cohorts.map((cohort) => (
-            <tr key={cohort.cohort}>
-              <th scope="row" className="whitespace-nowrap px-2 py-1 text-left font-normal">
-                {formatDay(cohort.cohort, language)}
-              </th>
-              <td className="px-2 py-1 text-right tabular-nums text-muted-foreground">{formatNumber(cohort.size, language)}</td>
-              {columns.map((n) => {
-                const count = cohort.counts[n];
-                if (count === undefined) return <td key={n} className="rounded bg-muted/30" />;
-                const share = cohort.size > 0 ? count / cohort.size : 0;
-                return (
-                  <td
-                    key={n}
-                    className="rounded px-2 py-1 text-center tabular-nums"
-                    style={cellStyle(share)}
-                    title={tr.cellTitle
-                      .replace('{count}', formatNumber(count, language))
-                      .replace('{size}', formatNumber(cohort.size, language))
-                      .replace('{percent}', formatPercent(share, language))}
-                  >
-                    {formatPercent(share, language, 0)}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-          <tr className="font-medium">
-            <th scope="row" className="px-2 py-1 text-left">
-              {tr.average}
-            </th>
-            <td />
-            {columns.map((n) => {
-              const share = averageRetention[n];
-              return (
-                <td key={n} className="rounded px-2 py-1 text-center tabular-nums" style={share === undefined ? undefined : cellStyle(share)}>
-                  {share === undefined ? '' : formatPercent(share, language, 0)}
-                </td>
-              );
-            })}
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <Heatmap
+      showValues
+      rows={cohorts.map((cohort) => formatDay(cohort.cohort, language))}
+      columns={columns}
+      values={cohorts.map((cohort) => columns.map((_, n) => share(cohort, n)))}
+      max={1}
+      formatValue={(value) => formatPercent(value, language, 0)}
+      valueLabel={tr.cameBack}
+      rowLabel={tr.cohort}
+      rowNote={{ label: tr.size, values: cohorts.map((cohort) => formatNumber(cohort.size, language)) }}
+      summary={{ label: tr.average, values: columns.map((_, n) => averageRetention[n] ?? null) }}
+      cellTitle={(row, column) => `${row} · ${column}`}
+      cellDetail={(row, n, value) =>
+        format(tr.cellTitle, {
+          count: formatNumber(cohorts[row]?.counts[n] ?? 0, language),
+          size: formatNumber(cohorts[row]?.size ?? 0, language),
+          percent: formatPercent(value, language),
+        })
+      }
+      caption={label ?? tr.title}
+    />
   );
 }
 
@@ -135,17 +98,27 @@ export function RetentionResultView({ result, gridOnly = false }: Readonly<Reten
   return (
     <div className="grid gap-6 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0">{grids}</div>
-      <section className="grid content-start gap-2" aria-label={tx.curve}>
-        <h3 className="text-sm font-medium">{tx.curve}</h3>
-        <ValueLineChart
-          data={curve.data}
-          series={curve.series}
-          locale={language}
-          format={(v) => formatPercent(v, language)}
-          axisFormat={(v) => formatPercent(v, language, 0)}
-          yDomain={[0, 1]}
-        />
-      </section>
+      <ChartSection title={tx.curve} className="content-start">
+        {curve.series.length === 1 ? (
+          <PanelLineChart
+            points={curve.data.map((row) => ({ label: row.label, value: row[curve.series[0]!.key] === null ? null : Number(row[curve.series[0]!.key]) }))}
+            label={curve.series[0]!.label}
+            compareLabel={t.weldpanel.analytics.common.previous}
+            formatValue={(v) => formatPercent(v, language)}
+            formatAxisValue={(v) => formatPercent(v, language, 0)}
+          />
+        ) : (
+          // A line per breakdown value: WeldPanel's own chart until the library has one for several lines.
+          <ValueLineChart
+            data={curve.data}
+            series={curve.series}
+            locale={language}
+            format={(v) => formatPercent(v, language)}
+            axisFormat={(v) => formatPercent(v, language, 0)}
+            yDomain={[0, 1]}
+          />
+        )}
+      </ChartSection>
     </div>
   );
 }

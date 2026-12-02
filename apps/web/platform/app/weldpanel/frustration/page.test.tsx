@@ -12,7 +12,7 @@ import FrustrationPage from './page';
 const state = vi.hoisted(() => ({
   perms: new Set<string>(['panel_recordings:read']),
   specs: [] as { spec: PanelTrendsSpec; options: { enabled?: boolean } | undefined }[],
-  overview: { error: null as unknown, isLoading: false, empty: false },
+  overview: { error: null as unknown, isLoading: false, empty: false, previous: null as number[] | null },
   push: vi.fn(),
 }));
 
@@ -26,21 +26,39 @@ vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' })
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: state.push, replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
     </a>
   ),
 }));
-vi.mock('@weldsuite/ui/components/comparison-chart', () => ({
-  ComparisonChart: ({ points }: { points: unknown[] }) => <div data-testid="chart">{points.length} points</div>,
+vi.mock('../components/charts/panel-line-chart', () => ({
+  PanelLineChart: ({ points }: { points: unknown[] }) => <div data-testid="chart">{points.length} points</div>,
 }));
+vi.mock('../components/filter-builder', () => ({
+  FilterBuilder: ({ onChange }: { onChange: (filters: unknown[]) => void }) => (
+    <button type="button" onClick={() => onChange([{ source: 'column', field: 'device_type', operator: 'eq', value: 'mobile' }])}>
+      add device filter
+    </button>
+  ),
+}));
+vi.mock('@/hooks/queries/use-weldpanel-analysis-queries', async () => (await import('../explore-test-mocks')).analysisHooksMock());
 
-const result = (series: { seriesIndex: number; breakdownValue: string | null; total: number }[]) => ({
+const points = (total: number) => [
+  { bucket: '2026-11-13', value: total },
+  { bucket: '2026-11-14', value: 1 },
+];
+const result = (series: { seriesIndex: number; breakdownValue: string | null; total: number; previous?: number }[]) => ({
   result: {
     range: RANGE,
     interval: 'day',
-    series: series.map((s) => ({ ...s, label: 'x', points: [{ bucket: '2026-11-13', value: s.total }, { bucket: '2026-11-14', value: 1 }], previous: null })),
+    series: series.map(({ previous, ...s }) => ({
+      ...s,
+      label: 'x',
+      points: points(s.total),
+      previous: previous === undefined ? null : { total: previous, points: points(previous) },
+    })),
   },
   dataAsOf: DATA_AS_OF,
   cached: false,
@@ -68,20 +86,33 @@ vi.mock('@/hooks/queries/use-weldpanel-queries', () => ({
     if (state.overview.error) return { ...base, data: undefined, error: state.overview.error };
     if (state.overview.isLoading) return { ...base, data: undefined, isLoading: true };
     const totals = state.overview.empty ? [0, 0, 0, 0, 0] : [30, 12, 5, 2, 7];
-    return { ...base, data: result(totals.map((total, seriesIndex) => ({ seriesIndex, breakdownValue: null, total }))) };
+    return { ...base, data: result(totals.map((total, seriesIndex) => ({ seriesIndex, breakdownValue: null, total, previous: state.overview.previous?.[seriesIndex] }))) };
   },
 }));
 
+// Radix menus read pointer capture, which jsdom lacks.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => undefined;
+Element.prototype.releasePointerCapture ??= () => undefined;
+
 const tf = en.weldpanel.observe.frustration;
-/** A signal's figure: a button named by its label, value and change. */
-const signal = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
+const tr = en.weldpanel.analytics.range;
+/** A signal's figure under the chart: its label, value and change. */
+const figure = (label: string) => screen.getByText(label, { selector: 'div' }).parentElement!;
 const lastWith = (predicate: (spec: PanelTrendsSpec) => boolean) => [...state.specs].reverse().find((s) => predicate(s.spec))!;
+
+/** Picks a signal in the chart's title, as the Overview picks its metric. */
+async function pick(from: string, to: string) {
+  await userEvent.click(screen.getByRole('button', { name: from }));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: to }));
+}
 
 describe('Frustration', () => {
   beforeEach(() => {
     state.perms = new Set(['panel_recordings:read']);
     state.specs = [];
-    state.overview = { error: null, isLoading: false, empty: false };
+    state.overview = { error: null, isLoading: false, empty: false, previous: null };
+    state.push.mockReset();
     window.localStorage.clear();
     resetCurrentProjectChoice();
   });
@@ -93,26 +124,56 @@ describe('Frustration', () => {
     expect(spec.series.every((s) => s.math === 'total')).toBe(true);
   });
 
-  it('shows a count per signal and the trend', () => {
+  it('shows a count per signal and the picked signal as the headline chart', () => {
     render(<FrustrationPage />);
-    expect(signal(tf.types.rage).textContent).toContain('30');
-    expect(signal(tf.types.errors).textContent).toContain('7');
+    expect(figure(tf.types.rage).textContent).toContain('30');
+    expect(figure(tf.types.errors).textContent).toContain('7');
+    // The headline: the picked signal, what it counts, its line.
+    expect(screen.getByRole('button', { name: tf.types.rage })).toBeTruthy();
+    expect(screen.getByText(tf.typeHelp.rage)).toBeTruthy();
     expect(screen.getByTestId('chart').textContent).toBe('2 points');
   });
 
-  it('compares the overview with the period before', () => {
+  it('compares the signals with the period before', () => {
     render(<FrustrationPage />);
     expect(lastWith((s) => !s.breakdown).spec.compare).toBe(true);
-    expect(signal(tf.types.rage).textContent).toContain(tf.noneBefore);
+    expect(figure(tf.types.rage).textContent).toContain(tf.noneBefore);
+  });
+
+  it('shows a rise in a signal as bad news', () => {
+    state.overview.previous = [20, 12, 10, 2, 7];
+    render(<FrustrationPage />);
+    const rise = within(figure(tf.types.rage)).getByText('+50%');
+    expect(rise.className).toContain('text-destructive');
+    const fall = within(figure(tf.types.quickback)).getByText('-50%');
+    expect(fall.className).toContain('text-emerald-600');
+    // The previous period's total sits next to the picked signal's.
+    expect(screen.getByText(en.weldpanel.analytics.common.previous)).toBeTruthy();
+  });
+
+  it('turns the comparison off', async () => {
+    render(<FrustrationPage />);
+    await userEvent.click(screen.getByRole('button', { name: `${tr.compareLabel}: ${tr.comparedToPrevious}` }));
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: tr.compareOff }));
+    expect(lastWith((s) => !s.breakdown).spec.compare).toBe(false);
+    expect(figure(tf.types.rage).textContent).not.toContain(tf.noneBefore);
+  });
+
+  it('narrows every number with the filters', async () => {
+    render(<FrustrationPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'add device filter' }));
+    const filtered = [{ source: 'column', field: 'device_type', operator: 'eq', value: 'mobile' }];
+    expect(lastWith((s) => !s.breakdown).spec.filters).toEqual(filtered);
+    expect(lastWith((s) => s.breakdown?.source === 'column' && s.breakdown.field === 'path').spec.filters).toEqual(filtered);
   });
 
   it('lists the pages with the most rage clicks, biggest first, each opening its recordings', async () => {
     render(<FrustrationPage />);
-    const pages = within(screen.getByRole('region', { name: tf.topPages }));
-    // Each row reads label, share (shown on hover) and count; the share is left out here.
-    expect(pages.getAllByRole('button').map((b) => b.textContent?.replace(/\s+/g, '').replace(/\d+%/, ''))).toEqual(
-      expect.arrayContaining([expect.stringContaining('/checkout20'), expect.stringContaining('/pricing9')]),
-    );
+    const pages = within(screen.getByRole('list', { name: tf.topPages }));
+    expect(pages.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Watch recordings of /checkout',
+      'Watch recordings of /pricing',
+    ]);
     await userEvent.click(pages.getByRole('button', { name: /\/checkout/ }));
     const href = state.push.mock.calls.at(-1)![0] as string;
     expect(href).toContain('/weldpanel/recordings?');
@@ -123,20 +184,21 @@ describe('Frustration', () => {
 
   it('lists the elements for click signals', () => {
     render(<FrustrationPage />);
-    expect(screen.getByText('#buy')).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: tf.topElements })).getByText('#buy')).toBeTruthy();
   });
 
   it('switches to another signal, asks again for its pages, and drops the elements it does not have', async () => {
     render(<FrustrationPage />);
-    await userEvent.click(signal(tf.types.quickback));
+    await pick(tf.types.rage, tf.types.quickback);
     expect(lastWith((s) => s.breakdown !== undefined).spec.series[0]!.event).toBe('$quickback');
     expect(lastWith((s) => s.breakdown?.source === 'column' && s.breakdown.field === 'el_selector').options).toMatchObject({ enabled: false });
     expect(screen.getByText(tf.elementsHint)).toBeTruthy();
+    expect(screen.getByText(tf.typeHelp.quickback)).toBeTruthy();
   });
 
   it('links the chosen signal to its recordings with the period', async () => {
     render(<FrustrationPage />);
-    await userEvent.click(signal(tf.types.errors));
+    await pick(tf.types.rage, tf.types.errors);
     const href = decodeURIComponent(screen.getByRole('link', { name: tf.watch }).getAttribute('href')!);
     expect(href).toContain('errors=true');
     expect(href).toContain('sort=errors_desc');
@@ -148,12 +210,14 @@ describe('Frustration', () => {
     render(<FrustrationPage />);
     expect(screen.queryByRole('link', { name: tf.watch })).toBeNull();
     expect(screen.getByText(tf.noRecordingsPermission)).toBeTruthy();
+    // The pages still list, but no longer open recordings.
+    expect(within(screen.getByRole('list', { name: tf.topPages })).queryAllByRole('button')).toHaveLength(0);
   });
 
   it('draws zeros when nothing frustrates anyone', () => {
     state.overview.empty = true;
     render(<FrustrationPage />);
-    expect(signal(tf.types.rage).textContent).toContain('0');
+    expect(figure(tf.types.rage).textContent).toContain('0');
     expect(screen.getByTestId('chart').textContent).toBe('2 points');
   });
 

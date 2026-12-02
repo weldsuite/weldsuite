@@ -171,7 +171,7 @@ function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'destination',
       header: te.columns.destination,
-      width: 'hidden md:block md:w-[220px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[220px]',
       render: (item) => {
         const prefix = item.destination.prefix ? `/${item.destination.prefix}` : '';
         return <span className="block truncate text-muted-foreground">{`${te.providers[item.destination.provider]} · ${item.destination.bucket}${prefix}`}</span>;
@@ -180,25 +180,25 @@ function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'tables',
       header: te.columns.tables,
-      width: 'hidden xl:block xl:w-[180px]',
+      width: 'hidden shrink-0 @6xl/list:block w-[180px]',
       render: (item) => <span className="block truncate text-muted-foreground">{item.tables.map((table) => te.tables[table]).join(', ')}</span>,
     },
     {
       id: 'frequency',
       header: te.columns.frequency,
-      width: 'hidden sm:block sm:w-[100px]',
+      width: 'hidden shrink-0 @lg/list:block w-[100px]',
       render: (item) => <span className="block truncate text-muted-foreground">{te.frequencies[item.frequency]}</span>,
     },
     {
       id: 'status',
       header: te.columns.status,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0',
       render: (item) => <SoftBadge tone={STATUS_TONES[item.status]}>{te.statuses[item.status]}</SoftBadge>,
     },
     {
       id: 'exportedUntil',
       header: te.columns.exportedUntil,
-      width: 'hidden md:block md:w-[150px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[150px]',
       render: (item) => (
         <span className="block truncate whitespace-nowrap tabular-nums text-muted-foreground">{item.exportedUntil ? formatDateTime(item.exportedUntil, language) : te.notYet}</span>
       ),
@@ -206,7 +206,7 @@ function ProjectExports({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'lastError',
       header: '',
-      width: 'hidden xl:block xl:w-[200px]',
+      width: 'hidden shrink-0 @7xl/list:block w-[200px]',
       render: (item) =>
         item.lastError ? (
           <span className="block truncate text-destructive" title={item.lastError}>

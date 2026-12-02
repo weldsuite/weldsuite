@@ -140,8 +140,9 @@ function ItemHeader({
         </span>
         {item.messageCount > 1 && (
           <span
-            className="h-[18px] min-w-[18px] flex items-center justify-center rounded-[6px] px-0.5 text-[10px] font-medium tabular-nums text-muted-foreground border border-gray-200 dark:border-border bg-gray-50 dark:bg-secondary/50 flex-shrink-0 select-none"
-            style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}
+            role="img"
+            aria-label={t('sweep.shared.messageCount', { count: item.messageCount })}
+            className="h-[16px] min-w-[16px] flex items-center justify-center rounded-full border border-gray-200 dark:border-border px-[4px] text-[10.5px] leading-none font-medium tabular-nums text-muted-foreground flex-shrink-0 select-none"
           >
             {item.messageCount}
           </span>
@@ -160,7 +161,7 @@ function ItemHeader({
           />
         )}
         {item.isStarred && (
-          <Star className="h-3 w-3 text-yellow-500 fill-yellow-500 -translate-y-[1.5px]" />
+          <Star className="size-[11.5px] text-yellow-500 fill-yellow-500 -translate-y-[1.5px]" />
         )}
         <span className="text-[11.5px] text-gray-400 dark:text-muted-foreground">
           {formatListDate(new Date(item.date))}

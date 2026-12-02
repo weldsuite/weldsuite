@@ -86,7 +86,7 @@ describe('filter builder with groups', () => {
   it('adds a filter on a property of the event’s group', async () => {
     const onChange = vi.fn();
     render(wrap(<FilterBuilder projectId="wpp_1" filters={[]} onChange={onChange} />));
-    await userEvent.click(screen.getByRole('button', { name: tf.add }));
+    await userEvent.click(screen.getByRole('button', { name: en.common.actions.filter }));
     await userEvent.click(screen.getByRole('combobox', { name: tf.source }));
     await userEvent.click(await screen.findByRole('option', { name: tx.filters.sources.group }));
     await userEvent.click(screen.getByRole('combobox', { name: tf.property }));
@@ -99,7 +99,7 @@ describe('filter builder with groups', () => {
   it('offers computed properties for event properties, by name', async () => {
     const onChange = vi.fn();
     render(wrap(<FilterBuilder projectId="wpp_1" filters={[]} onChange={onChange} />));
-    await userEvent.click(screen.getByRole('button', { name: tf.add }));
+    await userEvent.click(screen.getByRole('button', { name: en.common.actions.filter }));
     await userEvent.click(screen.getByRole('combobox', { name: tf.source }));
     await userEvent.click(await screen.findByRole('option', { name: tf.sources.event }));
     await userEvent.click(screen.getByRole('combobox', { name: tf.property }));

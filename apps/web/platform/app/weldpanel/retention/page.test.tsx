@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { en } from '@weldsuite/i18n/locales/en';
@@ -68,7 +68,9 @@ describe('Retention', () => {
     render(<RetentionPage />);
     expect(screen.getByRole('columnheader', { name: 'Week 0' })).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: 'Week 2' })).toBeTruthy();
-    expect(screen.getByTitle('40 of 100 users (40%)')).toBeTruthy();
+    // A cell's counts show in the card while the pointer is on it.
+    fireEvent.pointerEnter(screen.getByText('40%'));
+    expect(screen.getByText('40 of 100 users (40%)')).toBeTruthy();
     expect(screen.getByText(tr.average)).toBeTruthy();
     expect(screen.getByText('39%')).toBeTruthy();
   });

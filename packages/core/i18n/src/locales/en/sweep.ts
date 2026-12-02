@@ -1134,6 +1134,8 @@ export const sweep = {
     "unknown": "Unknown",
     "noSubject": "(No subject)",
     "unreadCount": "{count} unread",
+    "messageCount": "{count} messages",
+    "conversationCount": "{count} conversations",
     "noConversationsFound": "No conversations found",
     "searchPlaceholder": "Search...",
     "failedToLoadMessages": "Failed to load messages",

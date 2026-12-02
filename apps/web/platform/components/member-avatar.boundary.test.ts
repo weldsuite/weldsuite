@@ -78,6 +78,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'components/welddesk/phone/desk-incoming-call-card.tsx': "caller's phone icon",
 
   // Analytics visitors
+  'app/weldpanel/groups/page.tsx': 'WeldPanel groups (companies, teams)',
   'app/weldpanel/live/live-panel.tsx': 'anonymous visitors',
   'app/weldpanel/recordings/page.tsx': 'anonymous visitors',
   'app/weldpanel/users/page.tsx': 'analytics visitors',

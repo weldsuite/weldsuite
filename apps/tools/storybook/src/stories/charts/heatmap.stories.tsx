@@ -67,3 +67,46 @@ export const NoData: Story = {
   name: 'No data',
   args: { values: days.map(() => hours.map(() => 0)) },
 };
+
+/** Weekly cohorts: how many people came back each week, the later cohorts with fewer weeks behind them. */
+const cohorts: Array<{ name: string; size: number; counts: number[] }> = [
+  { name: 'Oct 26, 2026', size: 2410, counts: [2410, 1398, 1084, 868, 771, 699] },
+  { name: 'Nov 2, 2026', size: 2169, counts: [2169, 1215, 976, 737, 738] },
+  { name: 'Nov 9, 2026', size: 2596, counts: [2596, 1376, 1090, 909] },
+  { name: 'Nov 16, 2026', size: 3014, counts: [3014, 1477, 1326] },
+  { name: 'Nov 23, 2026', size: 2516, counts: [2516, 1384] },
+  { name: 'Nov 30, 2026', size: 1351, counts: [1351] },
+];
+const weeks = Array.from({ length: 6 }, (_, n) => `Week ${n}`);
+const shares = cohorts.map((c) => weeks.map((_, n) => (c.counts[n] === undefined ? null : c.counts[n] / c.size)));
+const average = weeks.map((_, n) => {
+  const reached = shares.map((row) => row[n]).filter((share): share is number => share !== null);
+  return reached.length === 0 ? null : reached.reduce((sum, share) => sum + share, 0) / reached.length;
+});
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+/**
+ * `showValues`: a grid to read, as WeldPanel's retention. Each cell writes its
+ * share, the columns are named above, the cohort size follows the cohort and
+ * the average leads in bold. The weeks a cohort hasn't reached are blank.
+ */
+export const RetentionByCohort: Story = {
+  name: 'Retention by cohort (values in the cells)',
+  args: {
+    showValues: true,
+    rows: cohorts.map((c) => c.name),
+    columns: weeks,
+    values: shares,
+    max: 1,
+    formatValue: percent,
+    valueLabel: 'Came back',
+    rowLabel: 'Cohort',
+    rowNote: { label: 'Users', values: cohorts.map((c) => c.size.toLocaleString('en-US')) },
+    summary: { label: 'Average', values: average },
+    cellTitle: (row, column) => `${row} · ${column}`,
+    cellDetail: (row, column, share) =>
+      `${percent(share)} · ${(cohorts[row]!.counts[column] ?? 0).toLocaleString('en-US')} of ${cohorts[row]!.size.toLocaleString('en-US')}`,
+    legend: undefined,
+    caption: 'Retention by weekly cohort',
+  },
+};

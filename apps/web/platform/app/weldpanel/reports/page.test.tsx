@@ -29,6 +29,16 @@ vi.mock('@weldsuite/permissions/react', () => ({ useCan: (key: string) => state.
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: () => undefined }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ userId: 'user_1' }) }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_1' }));
+vi.mock('../components/use-members', () => ({
+  useMembers: () => ({
+    members: [],
+    isLoading: false,
+    me: 'user_1',
+    nameOf: () => 'Someone',
+    memberOf: (id: string) => (id === 'user_1' ? { userId: 'user_1', name: 'Sanne de Vries', email: 'sanne@example.com' } : undefined),
+  }),
+}));
+vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: () => undefined }));
 vi.mock('@/lib/router', () => ({
   useRouter: () => ({ push: state.push, replace: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -77,6 +87,14 @@ describe('Reports', () => {
     expect(screen.getByText('Weekly signups')).toBeTruthy();
     expect(screen.getByText(en.weldpanel.analytics.kinds.funnel)).toBeTruthy();
     expect(screen.getByText(en.weldpanel.analytics.common.workspace)).toBeTruthy();
+  });
+
+  it("shows each report's owner by name, and Unknown once they have left", () => {
+    state.reports = [makeReport({ id: 'wpr_1', name: 'Weekly signups' }), makeReport({ id: 'wpr_2', name: 'Old funnel', ownerUserId: 'user_gone' })];
+    render(<ReportsPage />);
+    expect(screen.getByText('Sanne de Vries')).toBeTruthy();
+    expect(screen.getByText('SD')).toBeTruthy();
+    expect(screen.getByText(en.weldpanel.analytics.common.unknown)).toBeTruthy();
   });
 
   it('opens a report in the builder of its kind from its row', async () => {

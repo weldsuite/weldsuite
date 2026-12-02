@@ -101,7 +101,8 @@ describe('retention', () => {
     expect(curve.series).toEqual([{ key: 'b0', label: 'NL' }]);
     expect(curve.data[1]).toEqual({ label: 'Week 1', b0: 0.5 });
     render(<RetentionResultView result={result} />);
-    expect(screen.getByText('Breakdown: NL')).toBeTruthy();
+    // The grid's caption repeats the heading for assistive tech.
+    expect(screen.getByRole('heading', { name: 'Breakdown: NL' })).toBeTruthy();
     expect(screen.getByText(en.weldpanel.explore.retention.curve)).toBeTruthy();
   });
 });

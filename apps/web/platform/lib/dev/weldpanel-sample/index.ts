@@ -26,6 +26,15 @@ function isPanelPath(path: string): boolean {
   return path === '/panel' || path.startsWith('/panel/') || path.startsWith('/panel?');
 }
 
+/**
+ * The sample's people as workspace members, so the reports, comments and
+ * alerts they own show a name and an avatar. Only called with the flag on.
+ */
+export async function loadWeldPanelSampleMembers(): Promise<Array<{ userId: string; name: string; email: string }>> {
+  const { MEMBERS } = await import('./dataset');
+  return MEMBERS.map((member) => ({ ...member }));
+}
+
 /** `api` with WeldPanel's paths answered from sample data when the flag is on; `api` itself otherwise. */
 export function withWeldPanelSampleData(api: ClientApi): ClientApi {
   if (!WELDPANEL_SAMPLE_DATA) return api;
