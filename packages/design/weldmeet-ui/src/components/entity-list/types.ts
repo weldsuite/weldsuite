@@ -50,6 +50,21 @@ export interface GroupConfig<T> {
   rightContent?: ReactNode;
   /** Optional content rendered on the left side of the group header, before the label. */
   leadingContent?: ReactNode;
+  /** Keep the group (its header and `emptyContent`) when no item falls in it. */
+  showWhenEmpty?: boolean;
+  /** Shown under the header while the group has no items (with `showWhenEmpty`). */
+  emptyContent?: ReactNode;
+  /** Shown under the group's rows, such as an add-item row. */
+  footer?: ReactNode;
+  /** Wraps the group's rows (or its `emptyContent`), such as in a drop target. */
+  wrapItems?: (content: ReactNode) => ReactNode;
+  /**
+   * With this, the group's name in its header row is a button with a chevron
+   * that folds the group (only the header row shows) and unfolds it again.
+   */
+  onToggleCollapsed?: () => void;
+  /** Folded: the group shows its header row only. */
+  collapsed?: boolean;
 }
 
 // Handlers passed to row renderers

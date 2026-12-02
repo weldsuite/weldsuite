@@ -1,17 +1,17 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, picture?: string | null) => picture ?? undefined }));
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DndContext } from '@dnd-kit/core';
+import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { ApiError } from '@weldsuite/api-client';
 import { makeEnv, makeEpic, makeItem, makeSprint, renderApp } from './backlog-test-fixtures';
 import { BacklogEnvProvider, useBacklogEnv, type BacklogEnv } from './backlog-context';
-import { BacklogList } from './backlog-list';
-import { PointsChip } from './backlog-row';
+import { SectionDropZone, SectionEmptyRow } from './backlog-list';
+import { PointsChip, SortableBacklogRow } from './backlog-row';
 import { BulkBar } from './bulk-bar';
-import { EpicsPanel, epicPercent } from './epics-panel';
-import { ActiveSprintCard, PlannedSprintSection } from './sprint-sections';
-import { BacklogBoard, BacklogFilterBanner, BacklogSection, DeleteBacklogItemsDialog, PlannedSprints } from './backlog-sections';
+import { EpicMenu, epicPercent } from './epic-menu';
+import { ActiveSprintHeader, PlannedSprintHeader } from './sprint-sections';
+import { BacklogBoard, DeleteBacklogItemsDialog } from './backlog-sections';
 
 const m = vi.hoisted(() => ({
   startSprint: vi.fn(),
@@ -20,10 +20,12 @@ const m = vi.hoisted(() => ({
   reorder: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
+  push: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { error: m.toastError, success: m.toastSuccess } }));
 vi.mock('@/lib/router', () => ({
+  useRouter: () => ({ push: m.push }),
   Link: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -44,10 +46,16 @@ beforeEach(() => vi.clearAllMocks());
 
 const noop = async () => {};
 
+/** Drags start after a few pixels, as on the page, so a click stays a click. */
+function TestDnd({ children }: Readonly<{ children: React.ReactNode }>) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  return <DndContext sensors={sensors}>{children}</DndContext>;
+}
+
 function inEnv(env: BacklogEnv, ui: React.ReactNode) {
   return renderApp(
     <BacklogEnvProvider value={env}>
-      <DndContext>{ui}</DndContext>
+      <TestDnd>{ui}</TestDnd>
     </BacklogEnvProvider>,
   );
 }
@@ -77,7 +85,7 @@ describe('PointsChip', () => {
   });
 });
 
-describe('BacklogList rows and the item menu', () => {
+describe('Backlog rows and the item menu', () => {
   const sprints = [makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' }), makeSprint({ id: 's2', name: 'Sprint 2' })];
   const epics = [makeEpic({ id: 'e1', title: 'Checkout' }), makeEpic({ id: 'e2', title: 'Search' })];
   const items = [
@@ -92,19 +100,31 @@ describe('BacklogList rows and the item menu', () => {
       epicsById: new Map(epics.map((e) => [e.id, e])),
       ...over,
     });
-    inEnv(env, <BacklogList sectionId="backlog" items={items} label="Backlog list" emptyText="nothing" />);
+    inEnv(
+      env,
+      <SectionDropZone sectionId="backlog" items={items} label="Backlog list">
+        {items.map((item) => (
+          <SortableBacklogRow key={item.id} item={item} />
+        ))}
+      </SectionDropZone>,
+    );
     return env;
   }
 
-  it('shows the empty text for an empty section', () => {
-    inEnv(makeEnv(), <BacklogList sectionId="backlog" items={[]} label="Backlog list" emptyText="nothing here" />);
-    expect(screen.getByText('nothing here')).toBeInTheDocument();
+  it('names the section and shows the empty text of an empty one', () => {
+    inEnv(
+      makeEnv(),
+      <SectionDropZone sectionId="backlog" items={[]} label="Backlog list">
+        <SectionEmptyRow>nothing here</SectionEmptyRow>
+      </SectionDropZone>,
+    );
+    expect(screen.getByRole('group', { name: 'Backlog list' })).toHaveTextContent('nothing here');
   });
 
   it('renders the row parts and wires select, open and the epic chip', async () => {
     const user = userEvent.setup();
     const env = renderList();
-    expect(screen.getByText('#4')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Assigned to Ada Lovelace' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Epic: Checkout' })).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
@@ -254,12 +274,12 @@ describe('BulkBar', () => {
   });
 });
 
-describe('EpicsPanel', () => {
+describe('EpicMenu', () => {
   const epics = [
     makeEpic({ id: 'e1', title: 'Checkout', points: 10, donePoints: 4 }),
     makeEpic({ id: 'e2', title: 'Search', items: 4, done: 1 }),
   ];
-  function panel(over: Partial<React.ComponentProps<typeof EpicsPanel>> = {}) {
+  function picker(over: Partial<React.ComponentProps<typeof EpicMenu>> = {}) {
     const props = {
       epics,
       loading: false,
@@ -273,9 +293,11 @@ describe('EpicsPanel', () => {
       onCreate: vi.fn(async () => {}),
       ...over,
     };
-    const view = renderApp(<EpicsPanel {...props} />);
+    const view = renderApp(<EpicMenu {...props} />);
     return { ...props, view };
   }
+  const open = (user: ReturnType<typeof userEvent.setup>, label = 'All items') =>
+    user.click(screen.getByRole('button', { name: `Epics: ${label}` }));
 
   it('computes the percentage from points, else items', () => {
     expect(epicPercent({ items: 0, done: 0, points: 0, donePoints: 0 })).toBe(0);
@@ -283,43 +305,52 @@ describe('EpicsPanel', () => {
     expect(epicPercent({ items: 4, done: 1, points: 10, donePoints: 4 })).toBe(40);
   });
 
-  it('filters by an epic and by "without an epic", and opens the epic page', async () => {
+  it('filters by an epic, by "without an epic" and by all items', async () => {
     const user = userEvent.setup();
-    const props = panel();
-    await user.click(screen.getByRole('button', { name: /Checkout/ }));
+    const props = picker();
+    await open(user);
+    expect(await screen.findByText('40%')).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitemradio', { name: /Checkout/ }));
     expect(props.onSelect).toHaveBeenCalledWith('e1');
-    await user.click(screen.getByRole('button', { name: 'Items without an epic' }));
+    await open(user);
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Items without an epic' }));
     expect(props.onSelect).toHaveBeenCalledWith('none');
-    await user.click(screen.getByRole('button', { name: 'All items' }));
+    await open(user);
+    await user.click(await screen.findByRole('menuitemradio', { name: 'All items' }));
     expect(props.onSelect).toHaveBeenCalledWith(null);
-    expect(screen.getByRole('link', { name: 'Open epic page: Checkout' })).toHaveAttribute('href', expect.stringContaining('e1'));
-    expect(screen.getByText('40%')).toBeInTheDocument();
   });
 
-  it('clears the filter when the selected epic is clicked again', async () => {
+  it('names the picked epic and opens its page', async () => {
     const user = userEvent.setup();
-    const props = panel({ selected: 'e1' });
-    await user.click(screen.getByRole('button', { name: /Checkout/ }));
-    expect(props.onSelect).toHaveBeenCalledWith(null);
+    picker({ selected: 'e1' });
+    await open(user, 'Checkout');
+    await user.click(await screen.findByRole('menuitem', { name: 'Open epic page' }));
+    expect(m.push).toHaveBeenCalledWith(expect.stringContaining('e1'));
   });
 
-  it('shows the failed and empty states', () => {
-    const first = panel({ failed: true, epics: [] });
-    expect(screen.getByText('The epics couldn’t be loaded.')).toBeInTheDocument();
+  it('names the items without an epic', () => {
+    picker({ selected: 'none' });
+    expect(screen.getByRole('button', { name: 'Epics: Items without an epic' })).toBeInTheDocument();
+  });
+
+  it('shows the failed and empty states', async () => {
+    const user = userEvent.setup();
+    const first = picker({ failed: true, epics: [] });
+    await open(user);
+    expect(await screen.findByText('The epics couldn’t be loaded.')).toBeInTheDocument();
     first.view.unmount();
-    const second = panel({ epics: [] });
-    expect(screen.getByText(/No epics yet/)).toBeInTheDocument();
-    second.view.unmount();
-    panel({ loading: true, epics: [] });
-    expect(screen.queryByText(/No epics yet/)).toBeNull();
+    picker({ epics: [] });
+    await open(user);
+    expect(await screen.findByText(/No epics yet/)).toBeInTheDocument();
   });
 
   it('creates an epic by title, and keeps the title when it fails', async () => {
     const user = userEvent.setup();
     const onCreate = vi.fn().mockRejectedValueOnce(new Error('no')).mockResolvedValueOnce(undefined);
-    panel({ onCreate });
-    await user.click(screen.getByRole('button', { name: 'New epic' }));
-    const input = screen.getByPlaceholderText('Epic title');
+    picker({ onCreate });
+    await open(user);
+    await user.click(await screen.findByRole('menuitem', { name: 'New epic' }));
+    const input = await screen.findByPlaceholderText('Epic title');
     await user.type(input, '   {Enter}');
     expect(onCreate).not.toHaveBeenCalled();
     await user.clear(input);
@@ -331,32 +362,26 @@ describe('EpicsPanel', () => {
     expect(screen.queryByPlaceholderText('Epic title')).toBeNull();
   });
 
-  it('closes the form with Escape', async () => {
+  it('offers no New epic when the user cannot create', async () => {
     const user = userEvent.setup();
-    panel();
-    await user.click(screen.getByRole('button', { name: 'New epic' }));
-    await user.type(screen.getByPlaceholderText('Epic title'), '{Escape}');
-    expect(screen.queryByPlaceholderText('Epic title')).toBeNull();
-  });
-
-  it('hides the add button when the user cannot create', () => {
-    panel({ canCreate: false });
-    expect(screen.queryByRole('button', { name: 'New epic' })).toBeNull();
+    picker({ canCreate: false });
+    await open(user);
+    await screen.findByRole('menuitemradio', { name: 'All items' });
+    expect(screen.queryByRole('menuitem', { name: 'New epic' })).toBeNull();
   });
 });
 
-describe('Sprint sections', () => {
+describe('Sprint headers', () => {
   const sprintDates = { startDate: '2026-11-02T00:00:00.000Z', endDate: '2099-11-16T00:00:00.000Z' };
 
-  it('summarises the active sprint with its goal, progress and a link to the board', () => {
+  it('summarises the active sprint with its goal, points and a link to the board', () => {
     const items = [makeItem({ id: 'a', storyPoints: 3, status: 'done' }), makeItem({ id: 'b', storyPoints: 5 })];
     inEnv(
       makeEnv(),
-      <ActiveSprintCard sprint={makeSprint({ id: 's1', name: 'Sprint 1', status: 'active', goal: 'Ship it', ...sprintDates })} items={items} projectId="p1" canWrite />,
+      <ActiveSprintHeader sprint={makeSprint({ id: 's1', name: 'Sprint 1', status: 'active', goal: 'Ship it', ...sprintDates })} items={items} projectId="p1" canWrite />,
     );
-    expect(screen.getByRole('heading', { name: 'Sprint 1' })).toBeInTheDocument();
     expect(screen.getByText('Goal: Ship it')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38');
+    expect(screen.getByText('3 of 8 points done')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open board' })).toHaveAttribute('href', '/weldflow/project/p1/sprints/s1');
   });
 
@@ -366,25 +391,23 @@ describe('Sprint sections', () => {
   ])('labels an active sprint ending %s', (endDate, text) => {
     inEnv(
       makeEnv(),
-      <ActiveSprintCard sprint={makeSprint({ id: 's1', status: 'active', endDate, startDate: '1999-12-01T00:00:00.000Z' })} items={[]} projectId="p1" canWrite={false} />,
+      <ActiveSprintHeader sprint={makeSprint({ id: 's1', status: 'active', endDate, startDate: '1999-12-01T00:00:00.000Z' })} items={[]} projectId="p1" canWrite={false} />,
     );
     expect(screen.getByText(new RegExp(text))).toBeInTheDocument();
   });
 
   function planned(over: { forecast?: number | null; activeSprint?: ReturnType<typeof makeSprint>; canWrite?: boolean; goal?: string | null } = {}) {
-    const sprint = makeSprint({ id: 's2', name: 'Sprint 2', goal: over.goal ?? 'Old goal', ...sprintDates });
+    const sprint = makeSprint({ id: 's2', name: 'Sprint 2', goal: over.goal === undefined ? 'Old goal' : over.goal, ...sprintDates });
     inEnv(
       makeEnv(),
-      <PlannedSprintSection
+      <PlannedSprintHeader
         sprint={sprint}
         items={[makeItem({ id: 'a', storyPoints: 8 })]}
         forecast={over.forecast === undefined ? 5 : over.forecast}
         activeSprint={over.activeSprint}
         projectId="p1"
         canWrite={over.canWrite ?? true}
-      >
-        <p>children</p>
-      </PlannedSprintSection>,
+      />,
     );
   }
 
@@ -402,104 +425,162 @@ describe('Sprint sections', () => {
     expect(m.toastError).toHaveBeenLastCalledWith('The sprint couldn’t be started.');
   });
 
-  it('blocks Start while another sprint is active', () => {
+  it('says to complete the active sprint instead of offering Start', () => {
     planned({ activeSprint: makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' }) });
-    expect(screen.getByRole('button', { name: 'Start sprint' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull();
     expect(screen.getByText('Complete Sprint 1 first')).toBeInTheDocument();
   });
 
-  it('saves a changed goal on blur, clears it with an empty one, and skips an unchanged one', async () => {
+  it('edits the goal from the menu, and clears it with an empty one', async () => {
     const user = userEvent.setup();
     planned();
-    const goal = screen.getByLabelText('Sprint goal');
-    await user.click(goal);
-    await user.tab();
-    expect(m.updateSprint).not.toHaveBeenCalled();
+    expect(screen.getByText('Goal: Old goal')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Actions for Sprint 2' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit goal' }));
+    const goal = await screen.findByLabelText('Sprint goal');
+    expect(goal).toHaveValue('Old goal');
     await user.clear(goal);
-    await user.type(goal, 'New goal{Enter}');
+    await user.type(goal, 'New goal');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
     const [vars, options] = m.updateSprint.mock.calls[0]!;
     expect(vars).toEqual({ id: 's2', input: { goal: 'New goal' } });
     options.onError(new Error('x'));
     expect(m.toastError).toHaveBeenCalled();
     await user.clear(goal);
-    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(m.updateSprint.mock.calls[1]![0]).toEqual({ id: 's2', input: { goal: null } });
+    m.updateSprint.mock.calls[1]![1].onSuccess();
+    expect(m.toastSuccess).toHaveBeenCalledWith('Goal saved');
   });
 
   it('shows over the forecast', () => {
     planned({ forecast: 5 });
-    expect(screen.getByText('Over the forecast')).toBeInTheDocument();
+    expect(screen.getByText(/Over the forecast/)).toBeInTheDocument();
+    expect(screen.getByText('8 points planned · forecast 5 points', { exact: false })).toBeInTheDocument();
   });
 
   it('shows within the forecast', () => {
     planned({ forecast: 20 });
-    expect(screen.getByText('Within the forecast')).toBeInTheDocument();
+    expect(screen.queryByText(/Over the forecast/)).toBeNull();
+    expect(screen.getByTitle(/average velocity/)).toBeInTheDocument();
   });
 
-  it('shows the no-forecast hint', () => {
-    planned({ forecast: null });
-    expect(screen.getByText(/No forecast yet/)).toBeInTheDocument();
+  it('explains a missing forecast', () => {
+    planned({ forecast: null, goal: null });
+    expect(screen.getByTitle(/No forecast yet/)).toHaveTextContent('8 points planned');
+    expect(screen.queryByText(/Goal:/)).toBeNull();
   });
 
-  it('collapses, and a reader cannot start or edit the goal', async () => {
-    const user = userEvent.setup();
+  it('gives a reader neither Start nor the menu', () => {
     planned({ canWrite: false });
     expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull();
-    expect(screen.getByLabelText('Sprint goal')).toHaveAttribute('readonly');
-    await user.click(screen.getByRole('button', { name: 'Collapse Sprint 2' }));
-    expect(screen.queryByText('children')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Expand Sprint 2' }));
-    expect(screen.getByText('children')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions for Sprint 2' })).toBeNull();
   });
 });
 
-describe('Backlog sections', () => {
+describe('Backlog board', () => {
   const create = vi.fn((_sprintId: string | null) => vi.fn(noop));
   const baseCreate = { canWrite: true, types: ['epic', 'story', 'bug'] as never[], naming: 'pbi' as const, featureLevel: false, createInSection: create };
+  const toolbar = { leftActionButtons: null, search: '', onSearchChange: vi.fn(), searchPlaceholder: 'Search items' };
 
-  it('lists the backlog with its totals, the unestimated hint and the quick create', async () => {
+  function board({
+    sections,
+    sprints = [],
+    activeSprint,
+    usesSprints = true,
+    filtering = false,
+    canWrite = true,
+  }: {
+    sections: Record<string, ReturnType<typeof makeItem>[]>;
+    sprints?: ReturnType<typeof makeSprint>[];
+    activeSprint?: ReturnType<typeof makeSprint>;
+    usesSprints?: boolean;
+    filtering?: boolean;
+    canWrite?: boolean;
+  }) {
+    inEnv(
+      makeEnv({ usesSprints, canWrite }),
+      <BacklogBoard
+        projectId="p1"
+        sections={sections}
+        itemsById={new Map(Object.values(sections).flat().map((i) => [i.id, i]))}
+        allSprints={activeSprint ? [activeSprint, ...sprints] : sprints}
+        usesSprints={usesSprints}
+        activeSprint={activeSprint}
+        plannedSprints={sprints}
+        forecast={null}
+        filtering={filtering}
+        toolbar={toolbar}
+        {...baseCreate}
+        canWrite={canWrite}
+      />,
+    );
+  }
+
+  it('lists the backlog with its points, the unestimated hint and the quick create', async () => {
     const user = userEvent.setup();
     const onCreate = vi.fn(noop);
     create.mockReturnValue(onCreate);
-    inEnv(
-      makeEnv(),
-      <BacklogSection items={[makeItem({ id: 'a', storyPoints: 2 }), makeItem({ id: 'b' })]} usesSprints filtering={false} {...baseCreate} />,
-    );
-    expect(screen.getByText(/2 items · 2 points estimated/)).toBeInTheDocument();
+    board({ sections: { backlog: [makeItem({ id: 'a', storyPoints: 2 }), makeItem({ id: 'b' })] } });
+    expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
+    expect(screen.getByText('2 points estimated')).toBeInTheDocument();
     expect(screen.getByText('1 item has no estimate')).toBeInTheDocument();
     await user.type(screen.getByLabelText('New item title'), '/bug Broken link{Enter}');
     expect(create).toHaveBeenCalledWith(null);
     expect(onCreate).toHaveBeenCalledWith({ title: 'Broken link', type: 'bug' });
   });
 
-  it('uses the kanban hint and the no-matches text', () => {
-    inEnv(makeEnv(), <BacklogSection items={[]} usesSprints={false} filtering {...baseCreate} />);
-    expect(screen.getByText('Ordered by priority. Drag to reorder.')).toBeInTheDocument();
+  it('says when nothing matches the filter', () => {
+    board({ sections: { backlog: [] }, usesSprints: false, filtering: true });
     expect(screen.getByText('No items match.')).toBeInTheDocument();
   });
 
-  it('hides the hint and quick create for a reader', () => {
-    inEnv(makeEnv({ canWrite: false }), <BacklogSection items={[]} usesSprints filtering={false} {...baseCreate} canWrite={false} />);
+  it('hides the quick create for a reader', () => {
+    board({ sections: { backlog: [] }, canWrite: false });
     expect(screen.queryByLabelText('New item title')).toBeNull();
     expect(screen.getByText('The backlog is empty.')).toBeInTheDocument();
   });
 
-  it('renders each planned sprint with its own quick create', () => {
+  it('lists each planned sprint, empty ones too, with its own quick create', () => {
     const sprints = [makeSprint({ id: 's2', name: 'Sprint 2' }), makeSprint({ id: 's3', name: 'Sprint 3' })];
-    inEnv(
-      makeEnv(),
-      <PlannedSprints
-        sprints={sprints}
-        sections={{ s2: [makeItem({ id: 'a', sprintId: 's2' })] }}
-        forecast={null}
-        activeSprint={undefined}
-        projectId="p1"
-        {...baseCreate}
-      />,
-    );
+    board({ sections: { s2: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's2' })], s3: [], backlog: [] }, sprints });
+    expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('group', { name: 'Sprint 3' })).toHaveTextContent('Nothing planned yet. Drag items in from the backlog.');
     expect(screen.getByPlaceholderText('Add an item to Sprint 2')).toBeInTheDocument();
-    expect(screen.getByText('Nothing planned yet. Drag items in from the backlog.')).toBeInTheDocument();
     expect(create).toHaveBeenCalledWith('s3');
+  });
+
+  it('lists the active sprint first, with its items and a link to its board', () => {
+    const active = makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' });
+    const planned = makeSprint({ id: 's2', name: 'Sprint 2' });
+    board({ sections: { s1: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's1' })], s2: [], backlog: [makeItem({ id: 'b' })] }, sprints: [planned], activeSprint: active });
+    const groups = screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
+    expect(groups).toEqual(['Sprint 1', 'Sprint 2', 'Backlog']);
+    expect(screen.getByRole('group', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('link', { name: 'Open board' })).toHaveAttribute('href', '/weldflow/project/p1/sprints/s1');
+    expect(screen.getByText('Complete Sprint 1 first')).toBeInTheDocument();
+  });
+
+  it('folds a sprint to its header row from its name, and unfolds it again', async () => {
+    const user = userEvent.setup();
+    const sprints = [makeSprint({ id: 's2', name: 'Sprint 2' })];
+    board({ sections: { s2: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's2' })], backlog: [] }, sprints });
+    const toggle = screen.getByRole('button', { name: 'Sprint 2' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'Sprint 2' })).toBeNull();
+    expect(screen.queryByText('Alpha')).toBeNull();
+    expect(screen.queryByPlaceholderText('Add an item to Sprint 2')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
+    await user.click(toggle);
+    expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
+  });
+
+  it('shows only the backlog without sprints', () => {
+    board({ sections: { backlog: [makeItem({ id: 'b' })] }, usesSprints: false });
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Backlog']);
+    expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull();
   });
 
   it('confirms a delete of one or several items', async () => {
@@ -521,67 +602,5 @@ describe('Backlog sections', () => {
   it('renders no dialog when nothing is pending', () => {
     renderApp(<DeleteBacklogItemsDialog pendingDelete={null} itemsById={new Map()} loading={false} onCancel={vi.fn()} onConfirm={noop} />);
     expect(screen.queryByRole('alertdialog')).toBeNull();
-  });
-
-  it('names the filter, or no epic, and clears it', async () => {
-    const user = userEvent.setup();
-    const onClear = vi.fn();
-    const view = renderApp(<BacklogFilterBanner epicId="e1" epicTitle="Checkout" onClear={onClear} />);
-    expect(screen.getByText('Showing items of Checkout')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Show all items' }));
-    expect(onClear).toHaveBeenCalled();
-    view.unmount();
-    renderApp(<BacklogFilterBanner epicId="none" epicTitle={undefined} onClear={onClear} />);
-    expect(screen.getByText('Showing items without an epic')).toBeInTheDocument();
-  });
-
-  it('renders nothing without a filter', () => {
-    const { container } = renderApp(<BacklogFilterBanner epicId={null} epicTitle={undefined} onClear={vi.fn()} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it('lays out the board: active sprint, planned sprints and the backlog', () => {
-    const active = makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' });
-    const planned = makeSprint({ id: 's2', name: 'Sprint 2' });
-    const sections = { s1: [makeItem({ id: 'a', sprintId: 's1' })], s2: [], backlog: [makeItem({ id: 'b' })] };
-    inEnv(
-      makeEnv(),
-      <BacklogBoard
-        projectId="p1"
-        sections={sections}
-        itemsById={new Map(Object.values(sections).flat().map((i) => [i.id, i]))}
-        allSprints={[active, planned]}
-        usesSprints
-        activeSprint={active}
-        plannedSprints={[planned]}
-        forecast={null}
-        filtering={false}
-        {...baseCreate}
-      />,
-    );
-    expect(within(screen.getByRole('region', { name: 'Sprint 1' })).getByText('Open board')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Sprint 2' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Backlog' })).toBeInTheDocument();
-  });
-
-  it('lays out the board without sprints', () => {
-    const sections = { backlog: [makeItem({ id: 'b' })] };
-    inEnv(
-      makeEnv({ usesSprints: false }),
-      <BacklogBoard
-        projectId="p1"
-        sections={sections}
-        itemsById={new Map([['b', sections.backlog[0]!]])}
-        allSprints={[]}
-        usesSprints={false}
-        activeSprint={undefined}
-        plannedSprints={[]}
-        forecast={null}
-        filtering={false}
-        {...baseCreate}
-      />,
-    );
-    expect(screen.getByRole('heading', { name: 'Backlog' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull();
   });
 });

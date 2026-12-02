@@ -21,6 +21,7 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
+  ChevronRight,
 } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { FilterPills } from './filter-pills';
@@ -28,6 +29,7 @@ import { useIsMobile } from '../../hooks/use-is-mobile';
 import type {
   EntityListProps,
   ActiveFilter,
+  GroupConfig,
   RowHandlers,
 } from './types';
 import { asText } from '@weldsuite/text';
@@ -276,24 +278,29 @@ export function EntityList<T extends { id: string }>({
   }, [items, searchQuery, searchFields, activeFilters, applyFilters, isSearchControlled, isFiltersControlled]);
 
   // Group items if groups are configured
-  const groupedItems = useMemo(() => {
+  const groupedItems = useMemo((): Array<Omit<GroupConfig<T>, 'filter'> & { items: T[] }> => {
     if (!groups || groups.length === 0) {
       return [{ id: 'all', label: '', items: filteredItems, sortOrder: 0 }];
     }
 
     const sorted = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
-    const result: Array<{ id: string; label: string; items: T[]; sortOrder: number; rightContent?: React.ReactNode; leadingContent?: React.ReactNode }> = [];
+    const result: Array<Omit<GroupConfig<T>, 'filter'> & { items: T[] }> = [];
 
     for (const group of sorted) {
       const groupItems = filteredItems.filter(group.filter);
-      if (groupItems.length > 0) {
+      if (groupItems.length > 0 || group.showWhenEmpty) {
         result.push({
           id: group.id,
           label: group.label,
-          items: groupItems,
           sortOrder: group.sortOrder,
           rightContent: group.rightContent,
           leadingContent: group.leadingContent,
+          emptyContent: group.emptyContent,
+          footer: group.footer,
+          wrapItems: group.wrapItems,
+          collapsed: group.collapsed,
+          onToggleCollapsed: group.onToggleCollapsed,
+          items: groupItems,
         });
       }
     }
@@ -325,11 +332,29 @@ export function EntityList<T extends { id: string }>({
   };
 
   // Render group header
-  const renderGroupHeader = (label: string, count: number, rightContent?: React.ReactNode, leadingContent?: React.ReactNode) => (
+  const renderGroupHeader = (
+    label: string,
+    count: number,
+    rightContent?: React.ReactNode,
+    leadingContent?: React.ReactNode,
+    fold?: { collapsed: boolean; onToggle: () => void },
+  ) => (
     <div className="relative flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-b border-border/70 sticky z-[9]" style={{ top: 35 + stickyOffset }}>
       <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
       {leadingContent && <div className="relative flex items-center">{leadingContent}</div>}
-      <span className="relative text-xs font-medium text-muted-foreground">{label}</span>
+      {fold ? (
+        <button
+          type="button"
+          aria-expanded={!fold.collapsed}
+          onClick={fold.onToggle}
+          className="relative -ml-1 flex items-center gap-1 rounded text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ChevronRight aria-hidden className={cn('h-3.5 w-3.5 motion-safe:transition-transform', !fold.collapsed && 'rotate-90')} />
+          {label}
+        </button>
+      ) : (
+        <span className="relative text-xs font-medium text-muted-foreground">{label}</span>
+      )}
       <span className="relative text-[10px] font-mono text-muted-foreground bg-muted border border-border min-w-[16px] h-[16px] px-1 flex items-center justify-center rounded-[5px] -translate-y-px">
         {/* Rows are still being paged in: the count covers the loaded rows only, so it reads "N+". */}
         <span className="translate-y-[1px]">{hasMore ? `${count}+` : count}</span>
@@ -337,6 +362,15 @@ export function EntityList<T extends { id: string }>({
       {rightContent && <div className="relative ml-auto flex items-center">{rightContent}</div>}
     </div>
   );
+
+  // A group's rows, or its empty content, wrapped as the group asks.
+  const renderGroupItems = (group: (typeof groupedItems)[number]) => {
+    const rows = group.items.length === 0
+      ? (group.emptyContent ?? null)
+      : group.items.map((item) => renderRow ? renderRow(item, rowHandlers) : defaultRenderRow(item));
+    const content = itemsClassName ? <div className={itemsClassName}>{rows}</div> : rows;
+    return group.wrapItems ? group.wrapItems(content) : content;
+  };
 
   // Default row actions
   const renderDefaultRowActions = (item: T) => (
@@ -571,13 +605,19 @@ export function EntityList<T extends { id: string }>({
                   '[&>:last-child]:!border-b-transparent',
               )}
             >
-              {group.label && renderGroupHeader(group.label, group.items.length, group.rightContent, group.leadingContent)}
-              {itemsClassName ? (
-                <div className={itemsClassName}>
-                  {group.items.map((item) => renderRow ? renderRow(item, rowHandlers) : defaultRenderRow(item))}
-                </div>
-              ) : (
-                group.items.map((item) => renderRow ? renderRow(item, rowHandlers) : defaultRenderRow(item))
+              {group.label &&
+                renderGroupHeader(
+                  group.label,
+                  group.items.length,
+                  group.rightContent,
+                  group.leadingContent,
+                  group.onToggleCollapsed ? { collapsed: !!group.collapsed, onToggle: group.onToggleCollapsed } : undefined,
+                )}
+              {group.collapsed ? null : (
+                <>
+                  {renderGroupItems(group)}
+                  {group.footer}
+                </>
               )}
             </div>
           ))}
