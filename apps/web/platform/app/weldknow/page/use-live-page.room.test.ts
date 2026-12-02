@@ -23,7 +23,7 @@ class MemoryStorage implements RoomStorage {
     return keys.filter((key) => this.data.delete(key)).length;
   }
   async list<T>({ prefix }: { prefix: string }) {
-    const keys = [...this.data.keys()].filter((key) => key.startsWith(prefix)).sort();
+    const keys = [...this.data.keys()].filter((key) => key.startsWith(prefix)).sort((a, b) => (a < b ? -1 : 1));
     return new Map(keys.map((key) => [key, structuredClone(this.data.get(key)) as T]));
   }
   async sync() {}

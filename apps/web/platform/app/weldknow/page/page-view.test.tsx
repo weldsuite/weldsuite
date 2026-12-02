@@ -489,4 +489,18 @@ describe('WeldKnow page, edited live', () => {
     });
     expect(notice()).toBe(en.weldknow.page.liveConnecting);
   });
+
+  it('says nothing to a reader waiting for an editor to open the page, which shows as stored', () => {
+    // Only an editor can turn the stored page into the room's document; on a
+    // locked page nobody can, so this lasts as long as the page is open.
+    vi.useFakeTimers();
+    live = liveState({ status: 'waiting', synced: false, canEdit: false });
+    render(<PageView pageId="kpag_1" />);
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    expect(notice()).toBe('');
+    expect(editorProps.editable).toBe(false);
+  });
 });

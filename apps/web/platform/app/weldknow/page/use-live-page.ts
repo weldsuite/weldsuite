@@ -114,20 +114,20 @@ export function useLivePage(pageId: string, enabled: boolean, events: LivePageEv
           if (status === 'live' && wasSynced && connection.canEdit) eventsRef.current.onChange();
           wasSynced = connection.synced;
           setState((current) =>
-            current && current.connection === connection
+            current?.connection === connection
               ? { ...current, status, synced: connection.synced, canEdit: connection.canEdit, color }
               : current,
           );
         },
         onPeers: (peers) => {
-          setState((current) => (current && current.connection === connection ? { ...current, peers } : current));
+          setState((current) => (current?.connection === connection ? { ...current, peers } : current));
         },
         onReset: () => {
           eventsRef.current.onReset();
           setGeneration((n) => n + 1);
         },
         onRefused: () => {
-          setState((current) => (current && current.connection === connection ? { ...current, failed: true } : current));
+          setState((current) => (current?.connection === connection ? { ...current, failed: true } : current));
         },
       },
     });

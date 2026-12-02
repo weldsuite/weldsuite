@@ -51,7 +51,7 @@ function PresenceAvatars({
   max = 5,
   formatMore = (count) => `+${count}`,
   className,
-}: PresenceAvatarsProps) {
+}: Readonly<PresenceAvatarsProps>) {
   const unique = [...new Map(people.map((person) => [person.id, person])).values()]
   if (unique.length === 0) return null
   const shown = unique.slice(0, Math.max(1, max))
@@ -83,7 +83,7 @@ function PresenceAvatars({
   )
 }
 
-function PresenceAvatar({ person }: { person: PresencePerson }) {
+function PresenceAvatar({ person }: Readonly<{ person: PresencePerson }>) {
   if (person.menu) {
     return (
       <DropdownMenu>

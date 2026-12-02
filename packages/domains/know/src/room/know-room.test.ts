@@ -155,6 +155,7 @@ describe('KnowRoom', () => {
     ada.type(' offline');
     await until(() => live(ada), 5_000);
     await until(() => grace.text() === 'Stored page offline');
+    expect(ada.text()).toBe('Stored page offline');
   });
 
   it('keeps the document across a reload, folding its batches into one copy', async () => {
@@ -192,6 +193,7 @@ describe('KnowRoom', () => {
     const grace = join(room, { userId: 'grace' });
     await until(() => live(grace));
     await until(() => grace.text() === `Stored page${'x'.repeat(compactEvery + 1)}`, 5_000);
+    expect(room.storage.data.has('doc')).toBe(true);
   });
 
   it('sends everyone back to the stored page when it was replaced, and seeds from it again', async () => {

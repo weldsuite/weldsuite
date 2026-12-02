@@ -29,7 +29,7 @@ import {
   useUpdateKnowledgePageMeta,
 } from '@/hooks/queries/use-knowledge-queries';
 import { DEFAULT_PAGE_TITLE } from './default-title';
-import { useLivePage } from './use-live-page';
+import { useLivePage, type LivePageState } from './use-live-page';
 
 const AUTOSAVE_DELAY_MS = 1500;
 /**
@@ -70,6 +70,42 @@ function extractText(blocks: unknown): string {
   };
   walk(blocks);
   return parts.join(' ').trim();
+}
+
+/**
+ * What the page shows of live editing: the room's document to edit, whether
+ * the body is read-only, and the status line.
+ */
+function useLiveView(live: LivePageState | null, readOnly: boolean) {
+  const t = getTranslations('weldknow');
+  // The body is edited in the room's document once it is in sync, and only
+  // when the room agrees (its ticket says so). Until then, or when live
+  // editing fails, the stored page shows read-only: editing it over REST
+  // beside the others would overwrite what they type.
+  const liveDoc = live?.synced && !live.failed ? live.connection : null;
+  const bodyReadOnly = readOnly || (!!live && (!liveDoc || !live.canEdit));
+
+  // "Connecting…" only when opening takes long; a quick open says nothing.
+  // A reader in a room nobody has opened yet waits for an editor to (only an
+  // editor can turn the stored page into the room's document), which on a
+  // locked page lasts as long as it is open. Meanwhile the stored page they
+  // see is the current one, so there is nothing to wait for on screen.
+  const waitingForEditor = live?.status === 'waiting' && !live.canEdit;
+  const connecting = !!live && !live.synced && !live.failed && !waitingForEditor;
+  const [slowConnect, setSlowConnect] = useState(false);
+  useEffect(() => {
+    setSlowConnect(false);
+    if (!connecting) return;
+    const timer = setTimeout(() => setSlowConnect(true), SLOW_CONNECT_MS);
+    return () => clearTimeout(timer);
+  }, [connecting]);
+
+  let liveNotice = '';
+  if (live?.failed) liveNotice = t.page.liveUnavailable;
+  else if (live?.status === 'reconnecting') liveNotice = t.page.liveReconnecting;
+  else if (connecting && slowConnect) liveNotice = t.page.liveConnecting;
+
+  return { liveDoc, bodyReadOnly, liveNotice };
 }
 
 interface PageViewProps {
@@ -397,12 +433,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const space = spacesData?.data.find((s) => s.id === page?.spaceId);
   const canWrite = canUpdate && (space?.canWrite ?? false);
   const readOnly = !canWrite || !!page?.isLocked;
-  // Live, the body is edited in the room's document once it is in sync, and
-  // only when the room agrees (its ticket says so). Until then, or when live
-  // editing fails, the stored page shows read-only: editing it over REST
-  // beside the others would overwrite what they type.
-  const liveDoc = live?.synced && !live.failed ? live.connection : null;
-  const bodyReadOnly = readOnly || (!!live && (!liveDoc || !live.canEdit));
+  const { liveDoc, bodyReadOnly, liveNotice } = useLiveView(live, readOnly);
 
   // A page without a title (a new one) opens with the caret in the title, once
   // per page — and only once the teamspace says it is writable.
@@ -418,21 +449,6 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const livePeers = live?.peers;
   const others = useMemo(() => (livePeers ?? []).filter((peer) => peer.userId !== userId), [livePeers, userId]);
   const userName = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || '';
-
-  // "Connecting…" only when opening takes long; a quick open says nothing.
-  const connecting = !!live && !live.synced && !live.failed;
-  const [slowConnect, setSlowConnect] = useState(false);
-  useEffect(() => {
-    setSlowConnect(false);
-    if (!connecting) return;
-    const timer = setTimeout(() => setSlowConnect(true), SLOW_CONNECT_MS);
-    return () => clearTimeout(timer);
-  }, [connecting]);
-
-  let liveNotice = '';
-  if (live?.failed) liveNotice = t.page.liveUnavailable;
-  else if (live?.status === 'reconnecting') liveNotice = t.page.liveReconnecting;
-  else if (connecting && slowConnect) liveNotice = t.page.liveConnecting;
 
   if (isLoading) return <PageLoader fullScreen={false} />;
 
@@ -468,9 +484,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
           no "Saving…/Saved" text; a failed save still raises a toast. */}
       <div className="flex h-9 shrink-0 items-center justify-end gap-2 px-5 sm:px-6">
         {/* Always rendered, so screen readers announce a notice when it appears. */}
-        <p role="status" className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
-          {liveNotice}
-        </p>
+        <output className="mr-auto min-w-0 truncate text-xs text-muted-foreground">{liveNotice}</output>
         {others.length > 0 && (
           <CollabPresence
             peers={others}

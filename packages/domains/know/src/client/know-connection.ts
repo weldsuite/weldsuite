@@ -248,7 +248,7 @@ export class KnowConnection {
     switch (message.type) {
       case 'welcome':
         this.canEdit = message.canEdit;
-        if (!this.pingTimer) this.pingTimer = setInterval(() => this.sendControl({ type: 'ping' }), PING_MS);
+        this.pingTimer ??= setInterval(() => this.sendControl({ type: 'ping' }), PING_MS);
         // A document from before the page was replaced must not be merged into the new one.
         if (this.epoch !== null && message.epoch !== this.epoch) return this.reset();
         if (message.epoch !== null) return this.join(message.epoch);

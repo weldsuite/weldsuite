@@ -269,7 +269,7 @@ export class KnowRoom {
     const gone: AwarenessEntry[] = [];
     for (const clientID of client.awareness) {
       const entry = this.awareness.get(clientID);
-      if (!entry || entry.owner !== socket) continue;
+      if (entry?.owner !== socket) continue;
       this.awareness.delete(clientID);
       gone.push({ clientID, clock: entry.clock + 1, state: null });
     }

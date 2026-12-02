@@ -7,7 +7,7 @@ import { PresenceAvatars, type PresencePerson } from "@weldsuite/ui/components/p
 
 // The platform passes its CollabPeerAvatar (the member's picture, ringed in
 // their cursor color); this stand-in draws the same ring and fill.
-function PeerAvatar({ name, color }: { name: string; color: string }) {
+function PeerAvatar({ name, color }: Readonly<{ name: string; color: string }>) {
   return (
     <Avatar className="size-7 border-2 border-background" style={{ boxShadow: `0 0 0 2px ${color}` }}>
       <AvatarFallback className="text-[10px] font-medium text-white" style={{ backgroundColor: color }}>

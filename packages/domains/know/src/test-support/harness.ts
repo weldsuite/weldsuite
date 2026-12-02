@@ -29,11 +29,14 @@ export class MemoryStorage implements RoomStorage {
   }
 
   async list<T>(options: { prefix: string }): Promise<Map<string, T>> {
-    const keys = [...this.data.keys()].filter((key) => key.startsWith(options.prefix)).sort();
+    // Keys are unique, and storage lists them in code unit order.
+    const keys = [...this.data.keys()].filter((key) => key.startsWith(options.prefix)).sort((a, b) => (a < b ? -1 : 1));
     return new Map(keys.map((key) => [key, structuredClone(this.data.get(key)) as T]));
   }
 
-  async sync(): Promise<void> {}
+  async sync(): Promise<void> {
+    // Every write above is durable at once.
+  }
 }
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -46,36 +49,29 @@ class Pair {
   private toRoom: Promise<void> = Promise.resolve();
   private open = false;
   private closed = false;
-  private early: (string | ArrayBuffer)[] = [];
+  private readonly early: (string | ArrayBuffer)[] = [];
 
   constructor(private readonly room: () => KnowRoom) {
-    const pair = this;
     this.server = {
-      send(frame) {
-        if (!pair.open) pair.early.push(frame);
-        else pair.deliver(frame);
+      send: (frame) => {
+        if (this.open) this.deliver(frame);
+        else this.early.push(frame);
       },
-      close(code = 1000, reason = '') {
-        pair.shut(code, reason);
-      },
+      close: (code = 1000, reason = '') => this.shut(code, reason),
     };
-    this.client = {
-      binaryType: 'arraybuffer',
-      get readyState() {
-        return pair.closed ? 3 : pair.open ? 1 : 0;
-      },
-      send(data) {
-        if (pair.closed) return;
-        pair.toRoom = pair.toRoom.then(tick).then(() => (pair.closed ? undefined : pair.room().webSocketMessage(pair.server, data)));
-      },
-      close(code = 1000, reason = '') {
-        pair.shut(code, reason);
-      },
-      onopen: null,
-      onmessage: null,
-      onclose: null,
-      onerror: null,
-    };
+    this.client = new ClientEnd(this);
+  }
+
+  /** The client end's `readyState`, as a WebSocket's. */
+  get readyState(): number {
+    if (this.closed) return 3;
+    return this.open ? 1 : 0;
+  }
+
+  /** What the client end sends reaches the room in order, after a network hop. */
+  fromClient(data: string | ArrayBuffer): void {
+    if (this.closed) return;
+    this.toRoom = this.toRoom.then(tick).then(() => (this.closed ? undefined : this.room().webSocketMessage(this.server, data)));
   }
 
   async accept(secret: string): Promise<void> {
@@ -99,13 +95,36 @@ class Pair {
     });
   }
 
-  private shut(code: number, reason: string): void {
+  shut(code: number, reason: string): void {
     if (this.closed) return;
     this.closed = true;
     const room = this.room();
     // Frames already sent arrive first, as over a socket.
     this.toClient = this.toClient.then(tick).then(() => this.client.onclose?.({ code, reason }));
     this.toRoom = this.toRoom.then(() => (this.open ? room.webSocketClose(this.server, code, reason) : undefined));
+  }
+}
+
+/** The client end of a pair, as the browser's WebSocket. */
+class ClientEnd implements SocketLike {
+  binaryType = 'arraybuffer';
+  onopen: SocketLike['onopen'] = null;
+  onmessage: SocketLike['onmessage'] = null;
+  onclose: SocketLike['onclose'] = null;
+  onerror: SocketLike['onerror'] = null;
+
+  constructor(private readonly pair: Pair) {}
+
+  get readyState(): number {
+    return this.pair.readyState;
+  }
+
+  send(data: string | ArrayBuffer): void {
+    this.pair.fromClient(data);
+  }
+
+  close(code = 1000, reason = ''): void {
+    this.pair.shut(code, reason);
   }
 }
 
