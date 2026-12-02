@@ -31,21 +31,31 @@ export class FakeBucket {
 /** Durable Object storage's key-value API, with values copied in and out like the real one. */
 export class FakeStorage {
   readonly data = new Map<string, unknown>();
+  /** Every key written or deleted, in order, and whether the write held the output gate. */
+  readonly writes: { key: string; deleted: boolean; confirmed: boolean }[] = [];
   alarm: number | null = null;
 
   get<T>(key: string): Promise<T | undefined> {
     return Promise.resolve(structuredClone(this.data.get(key)) as T | undefined);
   }
 
-  put(keyOrEntries: string | Record<string, unknown>, value?: unknown): Promise<void> {
-    const entries = typeof keyOrEntries === 'string' ? { [keyOrEntries]: value } : keyOrEntries;
-    for (const [k, v] of Object.entries(entries)) this.data.set(k, structuredClone(v));
+  put(keyOrEntries: string | Record<string, unknown>, valueOrOptions?: unknown, options?: { allowUnconfirmed?: boolean }): Promise<void> {
+    const single = typeof keyOrEntries === 'string';
+    const entries = single ? { [keyOrEntries]: valueOrOptions } : keyOrEntries;
+    const confirmed = !(single ? options : (valueOrOptions as typeof options))?.allowUnconfirmed;
+    for (const [k, v] of Object.entries(entries)) {
+      this.data.set(k, structuredClone(v));
+      this.writes.push({ key: k, deleted: false, confirmed });
+    }
     return Promise.resolve();
   }
 
-  delete(keys: string | string[]): Promise<number> {
+  delete(keys: string | string[], options?: { allowUnconfirmed?: boolean }): Promise<number> {
     let count = 0;
-    for (const k of Array.isArray(keys) ? keys : [keys]) if (this.data.delete(k)) count++;
+    for (const k of Array.isArray(keys) ? keys : [keys]) {
+      if (this.data.delete(k)) count++;
+      this.writes.push({ key: k, deleted: true, confirmed: !options?.allowUnconfirmed });
+    }
     return Promise.resolve(count);
   }
 
@@ -107,6 +117,16 @@ export class FakeSocket {
 
   asSocket(): WebSocket {
     return this as unknown as WebSocket;
+  }
+}
+
+/** A socket of a host that can send past the output gate (collab-rooms): records which frames went that way. */
+export class FakeUngatedSocket extends FakeSocket {
+  readonly ungated: string[] = [];
+
+  sendUngated(frame: string): void {
+    this.send(frame);
+    this.ungated.push(frame);
   }
 }
 

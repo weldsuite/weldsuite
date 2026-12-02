@@ -108,6 +108,27 @@ describe('BoardRoom', () => {
     expect(svg).toContain('Idea');
   });
 
+  it('redraws the thumbnail now and then while people edit, and once the last of them leaves', async () => {
+    const room = new TestBoardRoom(state.ctx, env);
+    const alice = await join(room, 'alice');
+    await send(room, alice, { type: 'hello', revision: null });
+    const thumbnail = () => readThumbnail(bucket.asBinding(), snapshotKeyFor(WORKSPACE, BOARD));
+
+    await send(room, alice, { type: 'submit', batchId: 'a:1', baseRevision: 0, op: create(sticky('s1', 'First')) });
+    await room.alarm();
+    expect(await thumbnail()).toContain('First');
+
+    // Checkpointed again a moment later, people still on the board: the thumbnail waits.
+    await send(room, alice, { type: 'submit', batchId: 'a:2', baseRevision: 1, op: create(sticky('s2', 'Second')) });
+    await room.alarm();
+    expect((await readSnapshot(bucket.asBinding(), snapshotKeyFor(WORKSPACE, BOARD)))?.revision).toBe(2);
+    expect(await thumbnail()).not.toContain('Second');
+
+    // Nothing new to checkpoint when she leaves, but the thumbnail catches up.
+    await room.webSocketClose(alice.asSocket(), 1000, 'bye');
+    expect(await thumbnail()).toContain('Second');
+  });
+
   it('lets a viewer only watch and a commenter only add and resolve comment pins', async () => {
     const room = new TestBoardRoom(state.ctx, env);
     const viewer = await join(room, 'vera', false);

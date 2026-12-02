@@ -26,6 +26,13 @@ export interface OtAdapter<State, Op, Snapshot, Presence> {
   batch(ops: Op[]): Op;
   /** The ops of a batch in order; any other op is `[op]`. The room applies them one by one so it can undo a batch that fails halfway. */
   unbatch(op: Op): Op[];
+  /**
+   * Optional: one op with the same effect as `first` then `second`, or null
+   * when the adapter can't fold them. The client folds local edits that pile
+   * up while a batch is in flight (a drag's moves), so it sends and rebases
+   * fewer ops. Two inverses fold newest first: `compose(inverse2, inverse1)`.
+   */
+  compose?(first: Op, second: Op): Op | null;
   /** Shape check of untrusted JSON: every field `normalize`, `transform` and `apply` read has the type they expect. */
   isWellFormedOp(v: unknown): v is Op;
   /** Checks a well-formed op against the state (the things it refers to exist, sizes in range). Null when it may be applied, else why not. */

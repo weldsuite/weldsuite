@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { BoardPeer } from '@weldsuite/board-engine';
 import { CollabPresence } from '@/components/collab-peer-avatar';
 import { Button } from '@weldsuite/ui/components/button';
@@ -7,6 +8,8 @@ import type { BoardController } from '../editor/model/board-controller';
 
 /** The others on the board, one avatar per person; each one's menu goes to them or follows them. */
 export function PeerAvatars({ controller: c, peers }: { controller: BoardController; peers: BoardPeer[] }) {
+  // `peers` changes only with the roster; following someone is the controller's.
+  useSyncExternalStore(c.subscribe, c.getVersion);
   const { t, format } = useI18n();
   const tp = t.weldboard.editor.peers;
   return (
@@ -31,6 +34,7 @@ export function PeerAvatars({ controller: c, peers }: { controller: BoardControl
 
 /** A banner while someone is presenting or being followed. */
 export function FollowBanner({ controller: c, peers }: { controller: BoardController; peers: BoardPeer[] }) {
+  useSyncExternalStore(c.subscribe, c.getVersion);
   const { t, format } = useI18n();
   const tp = t.weldboard.editor.peers;
   const followed = c.following ? peers.find((p) => p.clientId === c.following) : undefined;

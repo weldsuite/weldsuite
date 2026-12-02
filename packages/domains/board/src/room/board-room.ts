@@ -8,7 +8,11 @@
  * for DocRoom and SheetRoom. This class adds what is particular to boards:
  *
  *   - Checkpoints and versions are `{ revision, board }` objects in R2
- *     (snapshot.ts), with a fresh SVG thumbnail next to the checkpoint. The
+ *     (snapshot.ts), with an SVG thumbnail next to the checkpoint. The
+ *     thumbnail is drawn on the thread every room of the host shares, so
+ *     while people are on the board it is redrawn at most every
+ *     THUMBNAIL_EVERY_MS (and after a restore), and once more when the last
+ *     of them leaves. The
  *     tenant DB's `boards` row records each checkpoint, and a `board.updated`
  *     entity event reports the change.
  *   - Server writes (`applyOps`): an op made on the server (the legacy
@@ -87,6 +91,8 @@ export interface ServerWriteResult {
 
 /** A thumbnail draws at most this many elements (the rest of a huge board is not worth the bytes). */
 const THUMBNAIL_ELEMENTS = 1500;
+/** While people are on the board, its thumbnail is redrawn at most this often. */
+export const THUMBNAIL_EVERY_MS = 5 * 60_000;
 
 const thumbnailMeasurer = new CachedMeasurer(new MetricsMeasurer(), 50_000);
 
@@ -97,6 +103,11 @@ export abstract class BoardRoom<E extends BoardRoomEnv = BoardRoomEnv> extends C
   protected readonly logPrefix = '[board-api/room]';
   protected readonly noun = 'board';
   protected readonly shapeChecks = shapeChecks;
+  /** When the thumbnail was last drawn, and the board revision it shows. */
+  private thumbnailAt = 0;
+  private thumbnailRevision = -1;
+  /** Restores running: the whole board changes, so its thumbnail is redrawn at once. */
+  private restores = 0;
 
   /** The tenant database of `workspaceId` (the room meta's, a Clerk org id or `workspaces.id`). */
   protected abstract tenantDb(workspaceId: string): Promise<TenantDb>;
@@ -109,7 +120,12 @@ export abstract class BoardRoom<E extends BoardRoomEnv = BoardRoomEnv> extends C
 
   /** Replaces the board with a saved version (RPC from the restore route; see `restoreTo`). */
   async restoreVersion(req: RestoreRequest): Promise<RestoreOutcome> {
-    return this.restoreTo(req.board, req);
+    this.restores++;
+    try {
+      return await this.restoreTo(req.board, req);
+    } finally {
+      this.restores--;
+    }
   }
 
   /** The board as plain text (search, AI, agents). */
@@ -156,8 +172,29 @@ export abstract class BoardRoom<E extends BoardRoomEnv = BoardRoomEnv> extends C
     };
   }
 
-  /** A small SVG of the board next to each checkpoint, for the home page and WeldDrive. */
+  /**
+   * A small SVG of the board next to the checkpoint, for the home page and
+   * WeldDrive: at each checkpoint while nobody is connected (the last one
+   * left, server writes) and after a restore, else at most every
+   * THUMBNAIL_EVERY_MS.
+   */
   protected async afterCheckpoint(room: BoardRoomCore, meta: RoomMeta): Promise<void> {
+    const recent = Date.now() - this.thumbnailAt < THUMBNAIL_EVERY_MS;
+    if (recent && this.restores === 0 && this.connections > 0) return;
+    await this.drawThumbnail(room, meta);
+  }
+
+  /** The last person left: a thumbnail skipped while they edited is drawn now (the checkpoint may have nothing new to write). */
+  async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
+    await super.webSocketClose(ws, code, reason);
+    const room = this.room;
+    const meta = this.meta;
+    if (room && meta && this.connections === 0 && room.revision !== this.thumbnailRevision) await this.drawThumbnail(room, meta);
+  }
+
+  private async drawThumbnail(room: BoardRoomCore, meta: RoomMeta): Promise<void> {
+    this.thumbnailAt = Date.now();
+    this.thumbnailRevision = room.revision;
     await this.thumbnail(room.state, meta).catch((err) => console.error('[board-api/room] thumbnail failed:', err));
   }
 

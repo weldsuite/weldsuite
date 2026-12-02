@@ -18,6 +18,7 @@ import { Board } from '../model/board';
 import { isId } from '../model/schema';
 import type { BoardSnapshot } from '../model/types';
 import { applyOp } from '../ops/apply';
+import { composeSets } from '../ops/compose';
 import { isWellFormedOp } from '../ops/shape';
 import { transform } from '../ops/transform';
 import { batch, normalize, unbatch, type Op } from '../ops/types';
@@ -58,6 +59,7 @@ export function boardAdapter(): BoardAdapter {
     normalize: (op) => normalize(op),
     batch: (ops) => batch(ops),
     unbatch: (op) => unbatch(op),
+    compose: (first, second) => composeSets(first, second),
     isWellFormedOp: (v): v is Op => isWellFormedOp(v),
     validate: (board, op) => validateOp(board, op),
     isPresence,

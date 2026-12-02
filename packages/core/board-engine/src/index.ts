@@ -18,6 +18,8 @@ export * from './model/facilitation';
 
 export { applyOp } from './ops/apply';
 export { transform, runsLength } from './ops/transform';
+export { footprint, meets } from './ops/footprint';
+export { composeSets } from './ops/compose';
 export { NOOP, batch, isNoop, normalize, touchedIds, unbatch } from './ops/types';
 export type { MarksRun, Op, OpOf, OpType, SimpleOp } from './ops/types';
 export { isWellFormedOp } from './ops/shape';

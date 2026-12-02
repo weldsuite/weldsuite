@@ -16,7 +16,7 @@ import { getAppApiUrl } from '@/lib/api/public-env';
 import { useI18n } from '@/lib/i18n/provider';
 import { BoardConnection } from '../collab/board-connection';
 import { BoardEditor, type BoardEditorProps, type BoardStatus } from '../editor/board-editor';
-import { BoardController } from '../editor/model/board-controller';
+import { BoardController, peerRoster } from '../editor/model/board-controller';
 import { boardsQueryKey, useBoardMutations } from '../store/use-board-store';
 import { useImageLoader, useUploadFile, useUploadImage } from '../use-board-files';
 import { BackLink, MissingBoard } from './board-chrome';
@@ -101,6 +101,9 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
     if (!ready) return;
     let current: BoardController | null = null;
     let latestPeers: BoardPeer[] = [];
+    // React state changes only with the roster: presence alone arrives many times a second per person.
+    let roster = '';
+    let status = '';
     const conn = new BoardConnection({
       openSession: async () => {
         const { data } = await boardsApi.current.session(boardId);
@@ -122,10 +125,19 @@ export function LiveBoard({ boardId, backTo = '/weldboard', backLabel, breadcrum
         onRemoteOp: (op) => current?.remoteOp(op),
         onPeers: (next) => {
           latestPeers = next;
-          setPeers(next);
           current?.setPeers(next);
+          const key = peerRoster(next);
+          if (key === roster) return;
+          roster = key;
+          setPeers(next);
         },
-        onStatus: () => setTick((n) => n + 1),
+        // Every local edit reports here; the header only changes with the connection or the unsent edits.
+        onStatus: () => {
+          const key = `${conn.status}|${conn.pending}`;
+          if (key === status) return;
+          status = key;
+          setTick((n) => n + 1);
+        },
         onGone: () => setGone(true),
         onRestored: () => {
           toast.info(strings.current.editor.restored);
