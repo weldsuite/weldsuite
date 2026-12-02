@@ -61,10 +61,10 @@ function makeLogo(appCode: string, opts?: { iconClassName?: string }): AppLogo {
 // mark needs a new URL or browsers keep the old three-door warehouse.
 const WELDSTASH_ASSETS: AppAssets = {
   lucideIcon: Warehouse,
-  icon: '/assets/images/weldstash/icon.svg?v=2',
+  icon: '/assets/images/weldstash/icon.svg?v=3',
   logo: {
-    iconLight: '/assets/images/weldstash/logo-light.svg?v=2',
-    iconDark: '/assets/images/weldstash/logo-dark.svg?v=2',
+    iconLight: '/assets/images/weldstash/logo-light.svg?v=3',
+    iconDark: '/assets/images/weldstash/logo-dark.svg?v=3',
   },
   sidebarIconClass: 'h-6 w-6 object-contain',
 };
@@ -340,8 +340,8 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },
-  // WeldStash (platform + mobile). Icon-only two-tone mark: Lucide's warehouse
-  // filled, with a lighter three-slat shutter in the doorway — wordmark
+  // WeldStash (platform + mobile). Icon-only one-colour mark: a package seen
+  // from a corner, its three faces pulled apart, no tile. Wordmark
   // variants need the brand typeface and can be added later.
   // `wms` is the legacy catalog code; keep both keys so APP_REGISTRY[code]
   // lookups (settings, member details) resolve without going through aliases.
