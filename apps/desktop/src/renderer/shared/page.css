@@ -1,5 +1,6 @@
-/* The shell's own pages (server/, offline/): the chrome's colours
-   (CHROME_BG and CHROME_FG in src/main/index.ts), in light and dark. */
+/* The shell's own pages (server/, offline/), in light and dark. The titlebar
+   takes the background of whatever page the app view shows, these included
+   (`weldsuite:page-theme` in src/main/index.ts). */
 :root {
   color-scheme: light dark;
   --bg: #f6f6f8;
