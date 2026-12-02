@@ -680,7 +680,7 @@ export function EntityList<T extends { id: string }>({
                       className="bg-primary text-primary-foreground hover:bg-primary/90"
                       onClick={emptyState.action.onClick}
                     >
-                      <Plus className="h-4 w-4 mr-0.5" />
+                      {emptyState.action.icon ?? <Plus className="h-4 w-4 mr-0.5" />}
                       <span>{emptyState.action.label}</span>
                     </Button>
                   )}
