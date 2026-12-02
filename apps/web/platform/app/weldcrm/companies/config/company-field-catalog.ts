@@ -1,4 +1,5 @@
 import type { TemplateFieldSpec } from '@/app/settings/object-templates/types';
+import { CRM_SHARED_FIELDS } from '@/app/weldcrm/config/shared-field-catalog';
 
 /**
  * Built-in Company fields available to object templates.
@@ -8,7 +9,7 @@ import type { TemplateFieldSpec } from '@/app/settings/object-templates/types';
  * at runtime by the template renderer with a `cf:` prefix.
  */
 export const COMPANY_FIELDS: TemplateFieldSpec[] = [
-  { slug: 'name', label: 'Name', group: 'identity', inputType: 'text', required: true, maxLength: 255 },
+  { slug: 'name', label: 'Name', group: 'identity', inputType: 'text', required: true, maxLength: 255, wide: true },
   { slug: 'tradingName', label: 'Trading Name', group: 'identity', inputType: 'text', maxLength: 255 },
   { slug: 'registrationNumber', label: 'Registration Number', group: 'identity', inputType: 'text', maxLength: 100 },
   { slug: 'vatNumber', label: 'VAT Number', group: 'identity', inputType: 'text', maxLength: 50 },
@@ -20,4 +21,6 @@ export const COMPANY_FIELDS: TemplateFieldSpec[] = [
 
   { slug: 'industry', label: 'Industry', group: 'profile', inputType: 'text', maxLength: 100 },
   { slug: 'employeeCount', label: 'Employees', group: 'profile', inputType: 'text', maxLength: 50 },
+
+  ...CRM_SHARED_FIELDS,
 ];

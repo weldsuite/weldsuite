@@ -25,6 +25,9 @@ import { useI18n } from '@/lib/i18n/provider';
 interface MemberSelectProps {
   value: string | undefined | null;
   onChange: (value: string) => void;
+  /** 'default' variant: id of the trigger button, so a form `<Label htmlFor>` names it. */
+  id?: string;
+  /** Offer a way to clear the member. Default true. */
   allowClear?: boolean;
   disabled?: boolean;
   className?: string;
@@ -98,6 +101,7 @@ function AssigneeAvatar({ id, name, picture, className }: Readonly<AssigneeAvata
 export function MemberSelect({
   value,
   onChange,
+  id,
   allowClear = true,
   disabled = false,
   className,
@@ -271,6 +275,7 @@ export function MemberSelect({
     <Popover open={open} onOpenChange={(o) => !isDisabled && setOpen(o)}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant="ghost"
           disabled={isDisabled}
@@ -330,22 +335,26 @@ export function MemberSelect({
                 </CommandItem>
               );
             })}
-            <div className="h-px bg-border my-1" />
-            <CommandItem
-              value="__clear__"
-              onSelect={() => {
-                onChange('');
-                setOpen(false);
-              }}
-              className="px-1.5 text-red-600 data-[selected=true]:text-red-600 data-[selected=true]:bg-red-50 dark:data-[selected=true]:bg-red-950"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="h-5 w-5 flex items-center justify-center shrink-0">
-                  <Trash2 className="h-3.5 w-3.5 text-red-600" />
-                </div>
-                <span>{tm.clear}</span>
-              </div>
-            </CommandItem>
+            {allowClear && (
+              <>
+                <div className="h-px bg-border my-1" />
+                <CommandItem
+                  value="__clear__"
+                  onSelect={() => {
+                    onChange('');
+                    setOpen(false);
+                  }}
+                  className="px-1.5 text-red-600 data-[selected=true]:text-red-600 data-[selected=true]:bg-red-50 dark:data-[selected=true]:bg-red-950"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="h-5 w-5 flex items-center justify-center shrink-0">
+                      <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                    </div>
+                    <span>{tm.clear}</span>
+                  </div>
+                </CommandItem>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>
