@@ -297,7 +297,7 @@ export function EntityList<T extends { id: string }>({
           leadingContent: group.leadingContent,
           emptyContent: group.emptyContent,
           footer: group.footer,
-          wrapItems: group.wrapItems,
+          renderItems: group.renderItems,
           collapsed: group.collapsed,
           onToggleCollapsed: group.onToggleCollapsed,
           items: groupItems,
@@ -363,13 +363,13 @@ export function EntityList<T extends { id: string }>({
     </div>
   );
 
-  // A group's rows, or its empty content, wrapped as the group asks.
+  // A group's rows, or its empty content, inside what the group renders around them.
   const renderGroupItems = (group: (typeof groupedItems)[number]) => {
     const rows = group.items.length === 0
       ? (group.emptyContent ?? null)
       : group.items.map((item) => renderRow ? renderRow(item, rowHandlers) : defaultRenderRow(item));
     const content = itemsClassName ? <div className={itemsClassName}>{rows}</div> : rows;
-    return group.wrapItems ? group.wrapItems(content) : content;
+    return group.renderItems ? group.renderItems(content) : content;
   };
 
   // Default row actions

@@ -85,7 +85,7 @@ describe('BacklogPage', () => {
     m.delivery = { ...deliveryFor('scrum'), isLoading: true };
     renderApp(<BacklogPage />);
     expect(m.replace).not.toHaveBeenCalled();
-    expect(screen.queryByRole('group', { name: 'Backlog' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Backlog' })).toBeNull();
   });
 
   it('sends a task list, or an edition without agile delivery, to the list', () => {
@@ -96,9 +96,9 @@ describe('BacklogPage', () => {
 
   it('shows the sprints, the backlog and the epics of a scrum project', () => {
     renderApp(<BacklogPage />);
-    expect(screen.getByRole('group', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
-    expect(screen.getByRole('group', { name: 'Sprint 2' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'Sprint 2' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Backlog' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Epics: All items' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'List' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('BacklogPage', () => {
     m.delivery = deliveryFor('kanban');
     renderApp(<BacklogPage />);
     expect(screen.queryByRole('button', { name: 'New sprint' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Sprint 2' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Sprint 2' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe('BacklogPage', () => {
   it('shows the loader while the items load', () => {
     m.items = itemsQuery(undefined, { isLoading: true });
     renderApp(<BacklogPage />);
-    expect(screen.queryByRole('group', { name: 'Backlog' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Backlog' })).toBeNull();
   });
 
   it('shows an error with a retry when the items fail to load', async () => {
@@ -148,7 +148,7 @@ describe('BacklogPage', () => {
   it('says so for an empty backlog', () => {
     m.items = itemsQuery([]);
     renderApp(<BacklogPage />);
-    expect(screen.getByRole('group', { name: 'Backlog' })).toHaveTextContent('The backlog is empty.');
+    expect(screen.getByRole('list', { name: 'Backlog' })).toHaveTextContent('The backlog is empty.');
   });
 
   it('filters by the search text, and says when nothing matches', async () => {

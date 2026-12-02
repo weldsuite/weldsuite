@@ -1,7 +1,7 @@
 /**
- * The rows of one section (a sprint or the backlog) as a sortable drop target,
- * so an empty section accepts items too. The Backlog list wraps each of its
- * groups in one.
+ * The rows of one section (a sprint or the backlog) as a list named after it
+ * and a sortable drop target, so an empty section accepts items too. The
+ * Backlog list renders each of its groups' rows in one.
  */
 
 import type { ReactNode } from 'react';
@@ -19,14 +19,14 @@ export function SectionDropZone({
   const { setNodeRef, isOver } = useDroppable({ id: sectionId });
   return (
     <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-      <div ref={setNodeRef} role="group" aria-label={label} className={cn('transition-colors', isOver && 'bg-blue-50/60 dark:bg-blue-500/5')}>
+      <ol ref={setNodeRef} aria-label={label} className={cn('m-0 list-none p-0 transition-colors', isOver && 'bg-blue-50/60 dark:bg-blue-500/5')}>
         {children}
-      </div>
+      </ol>
     </SortableContext>
   );
 }
 
 /** What an empty section says, in a row of the list. */
 export function SectionEmptyRow({ children }: Readonly<{ children: ReactNode }>) {
-  return <div className="border-b border-gray-200/70 px-4 py-3 text-sm text-muted-foreground dark:border-border">{children}</div>;
+  return <li className="list-none border-b border-gray-200/70 px-4 py-3 text-sm text-muted-foreground dark:border-border">{children}</li>;
 }

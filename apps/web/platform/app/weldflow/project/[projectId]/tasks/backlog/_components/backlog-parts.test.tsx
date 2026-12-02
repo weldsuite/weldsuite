@@ -118,7 +118,7 @@ describe('Backlog rows and the item menu', () => {
         <SectionEmptyRow>nothing here</SectionEmptyRow>
       </SectionDropZone>,
     );
-    expect(screen.getByRole('group', { name: 'Backlog list' })).toHaveTextContent('nothing here');
+    expect(screen.getByRole('list', { name: 'Backlog list' })).toHaveTextContent('nothing here');
   });
 
   it('renders the row parts and wires select, open and the epic chip', async () => {
@@ -585,7 +585,7 @@ describe('Backlog board', () => {
     const onCreate = vi.fn(noop);
     create.mockReturnValue(onCreate);
     board({ sections: { backlog: [makeItem({ id: 'a', storyPoints: 2 }), makeItem({ id: 'b' })] } });
-    expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Backlog' })).toBeInTheDocument();
     expect(screen.getByText('2 points estimated')).toBeInTheDocument();
     expect(screen.getByText('1 item has no estimate')).toBeInTheDocument();
     await user.type(screen.getByLabelText('New item title'), '/bug Broken link{Enter}');
@@ -608,8 +608,8 @@ describe('Backlog board', () => {
     const sprints = [makeSprint({ id: 's2', name: 'Sprint 2' }), makeSprint({ id: 's3', name: 'Sprint 3' })];
     // Sprint 3 has no entry in the sections at all: it still shows, empty.
     board({ sections: { s2: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's2' })], backlog: [] }, sprints });
-    expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
-    expect(screen.getByRole('group', { name: 'Sprint 3' })).toHaveTextContent('Nothing planned yet. Drag items in from the backlog.');
+    expect(screen.getByRole('list', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'Sprint 3' })).toHaveTextContent('Nothing planned yet. Drag items in from the backlog.');
     expect(screen.getByPlaceholderText('Add an item to Sprint 2')).toBeInTheDocument();
     expect(create).toHaveBeenCalledWith('s3');
   });
@@ -618,9 +618,9 @@ describe('Backlog board', () => {
     const active = makeSprint({ id: 's1', name: 'Sprint 1', status: 'active' });
     const planned = makeSprint({ id: 's2', name: 'Sprint 2' });
     board({ sections: { s1: [makeItem({ id: 'a', title: 'Alpha', sprintId: 's1' })], s2: [], backlog: [makeItem({ id: 'b' })] }, sprints: [planned], activeSprint: active });
-    const groups = screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
+    const groups = screen.getAllByRole('list').map((list) => list.getAttribute('aria-label'));
     expect(groups).toEqual(['Sprint 1', 'Sprint 2', 'Backlog']);
-    expect(screen.getByRole('group', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
     expect(screen.getByRole('link', { name: 'Open board' })).toHaveAttribute('href', '/weldflow/project/p1/sprints/s1');
     expect(screen.getByText('Complete Sprint 1 first')).toBeInTheDocument();
   });
@@ -633,12 +633,12 @@ describe('Backlog board', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('group', { name: 'Sprint 2' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Sprint 2' })).toBeNull();
     expect(screen.queryByText('Alpha')).toBeNull();
     expect(screen.queryByPlaceholderText('Add an item to Sprint 2')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Backlog' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Backlog' })).toBeInTheDocument();
     await user.click(toggle);
-    expect(screen.getByRole('group', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'Sprint 2' })).toHaveTextContent('Alpha');
   });
 
   it('picks a row up with the keyboard from the row itself, not from a control inside it', async () => {
@@ -654,7 +654,7 @@ describe('Backlog board', () => {
 
   it('shows only the backlog without sprints', () => {
     board({ sections: { backlog: [makeItem({ id: 'b' })] }, usesSprints: false });
-    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Backlog']);
+    expect(screen.getAllByRole('list').map((list) => list.getAttribute('aria-label'))).toEqual(['Backlog']);
     expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull();
   });
 

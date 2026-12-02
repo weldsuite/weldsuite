@@ -218,20 +218,22 @@ export function SortableBacklogRow({ item }: Readonly<{ item: BacklogItem }>) {
       }
     : {};
   return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn('outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', isDragging && 'relative z-10 opacity-40')}
-      {...dragProps}
-    >
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <div>
-            <RowBody item={item} />
-          </div>
-        </ContextMenuTrigger>
-        <BacklogItemMenu item={item} />
-      </ContextMenu>
-    </div>
+    <li className="list-none">
+      <div
+        ref={setNodeRef}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+        className={cn('outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', isDragging && 'relative z-10 opacity-40')}
+        {...dragProps}
+      >
+        <ContextMenu>
+          <ContextMenuTrigger asChild>
+            <div>
+              <RowBody item={item} />
+            </div>
+          </ContextMenuTrigger>
+          <BacklogItemMenu item={item} />
+        </ContextMenu>
+      </div>
+    </li>
   );
 }

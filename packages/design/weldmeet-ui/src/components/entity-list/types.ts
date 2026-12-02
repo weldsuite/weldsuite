@@ -56,8 +56,8 @@ export interface GroupConfig<T> {
   emptyContent?: ReactNode;
   /** Shown under the group's rows, such as an add-item row. */
   footer?: ReactNode;
-  /** Wraps the group's rows (or its `emptyContent`), such as in a drop target. */
-  wrapItems?: (content: ReactNode) => ReactNode;
+  /** Renders the group's rows (or its `emptyContent`) inside something, such as a drop target. */
+  renderItems?: (content: ReactNode) => ReactNode;
   /**
    * With this, the group's name in its header row is a button with a chevron
    * that folds the group (only the header row shows) and unfolds it again.

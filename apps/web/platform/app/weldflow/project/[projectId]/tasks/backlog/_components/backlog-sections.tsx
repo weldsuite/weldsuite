@@ -167,7 +167,7 @@ export function BacklogBoard({
       showWhenEmpty: true,
       collapsed: folded.has(section.id),
       onToggleCollapsed: () => toggleFolded(section.id),
-      wrapItems: (content: ReactNode) => (
+      renderItems: (content: ReactNode) => (
         <SectionDropZone sectionId={section.id} items={sectionItems} label={section.label}>
           {content}
         </SectionDropZone>

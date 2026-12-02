@@ -49,8 +49,8 @@ describe('EntityList groups', () => {
   it('wraps the rows, or the empty content, and puts the footer under them', () => {
     const wrap = (content: unknown) => createElement('section', { 'data-zone': '' }, content as never);
     const html = render([
-      { id: 'one', label: 'One', sortOrder: 0, filter: inSection('one'), wrapItems: wrap, footer: createElement('p', null, 'Add one') },
-      { id: 'two', label: 'Two', sortOrder: 1, filter: inSection('two'), showWhenEmpty: true, emptyContent: 'Empty two', wrapItems: wrap },
+      { id: 'one', label: 'One', sortOrder: 0, filter: inSection('one'), renderItems: wrap, footer: createElement('p', null, 'Add one') },
+      { id: 'two', label: 'Two', sortOrder: 1, filter: inSection('two'), showWhenEmpty: true, emptyContent: 'Empty two', renderItems: wrap },
     ]);
     expect(html).toMatch(/<section data-zone="">.*Alpha.*Beta.*<\/section><p>Add one<\/p>/);
     expect(html).toMatch(/<section data-zone="">Empty two<\/section>/);
