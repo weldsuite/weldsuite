@@ -169,44 +169,17 @@ function emptyStateFor({
   };
 }
 
-/** `vaultId` narrows the list to the inside of one vault; without it, every item. */
-export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: string }>) {
-  const t = useTranslations();
-  const tp = usePasswordsT();
-
+/**
+ * The list's URL: the opened item (`?item=`) and, on the Passwords page, the
+ * vault filter (`?vault=`), kept in step with the "vault" pill.
+ */
+function useListSearch(scopedVaultId: string | undefined) {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as PasswordsSearch;
   // Inside a vault the route is the vault; `?vault=` plays no part.
   const urlVault = scopedVaultId ? undefined : search.vault;
-
-  const vaultsQuery = useWeldPassVaults();
-  const itemsQuery = useWeldPassItems();
-  const [query, setQuery] = useState('');
   const [pills, setPills] = useState<ActiveFilter[]>(() =>
     withVaultPill([], urlVault, vaultLinkPill),
-  );
-  const [dialog, setDialog] = useState<Dialog>(null);
-
-  const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
-  const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
-  const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
-  const items = useMemo(() => {
-    const all = itemsQuery.data ?? [];
-    return scopedVaultId ? all.filter((item) => item.vaultId === scopedVaultId) : all;
-  }, [itemsQuery.data, scopedVaultId]);
-
-  // A personal vault is shown by a translated label, never its stored name.
-  // Keyed on the label itself, so it follows a language switch.
-  const personalLabel = tp('vaults.personal');
-  const vaultLabel = useCallback(
-    (vault: WeldPassVault) => (vault.kind === 'personal' ? personalLabel : vault.name),
-    [personalLabel],
-  );
-
-  usePassBreadcrumbs(
-    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
-    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
-    scopedVault && { label: vaultLabel(scopedVault) },
   );
 
   const setSearch = useCallback(
@@ -249,6 +222,53 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     const vaultId = vaultIdFromPills(next);
     if (vaultId !== urlVault) setSearch({ vault: vaultId });
   }
+
+  return { search, pills, setSearch, changePills };
+}
+
+/** Passwords, or Passwords › Vaults › the vault when the list is the inside of one. */
+function useListBreadcrumbs(
+  tp: PasswordsT,
+  scopedVaultId: string | undefined,
+  scopedVault: WeldPassVault | undefined,
+  vaultLabel: (vault: WeldPassVault) => string,
+) {
+  usePassBreadcrumbs(
+    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
+    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
+    scopedVault && { label: vaultLabel(scopedVault) },
+  );
+}
+
+/** `vaultId` narrows the list to the inside of one vault; without it, every item. */
+export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: string }>) {
+  const t = useTranslations();
+  const tp = usePasswordsT();
+
+  const { search, pills, setSearch, changePills } = useListSearch(scopedVaultId);
+
+  const vaultsQuery = useWeldPassVaults();
+  const itemsQuery = useWeldPassItems();
+  const [query, setQuery] = useState('');
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
+  const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
+  const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
+  const items = useMemo(() => {
+    const all = itemsQuery.data ?? [];
+    return scopedVaultId ? all.filter((item) => item.vaultId === scopedVaultId) : all;
+  }, [itemsQuery.data, scopedVaultId]);
+
+  // A personal vault is shown by a translated label, never its stored name.
+  // Keyed on the label itself, so it follows a language switch.
+  const personalLabel = tp('vaults.personal');
+  const vaultLabel = useCallback(
+    (vault: WeldPassVault) => (vault.kind === 'personal' ? personalLabel : vault.name),
+    [personalLabel],
+  );
+
+  useListBreadcrumbs(tp, scopedVaultId, scopedVault, vaultLabel);
 
   const selectedVault =
     (scopedVaultId ? scopedVault : vaultsById.get(vaultIdFromPills(pills) ?? '')) ?? null;
@@ -336,9 +356,8 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     },
   ];
 
-  const columns = scopedVaultId
-    ? allColumns.filter((column) => column.id !== 'vault')
-    : allColumns;
+  // Inside a vault every row is in it.
+  const columns = allColumns.filter((column) => !scopedVaultId || column.id !== 'vault');
 
   const createButton = canAdd
     ? { label: tp('toolbar.addItem'), onClick: () => setDialog({ kind: 'create' }) }
