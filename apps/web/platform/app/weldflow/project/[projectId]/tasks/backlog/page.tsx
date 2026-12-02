@@ -1,19 +1,15 @@
 /**
- * Tasks › Backlog: sprint planning for an agile project (ADR FLOW-022). The
- * epics on the left filter it; the sprints (when the approach has them) and the
- * ordered backlog on the right take items by drag and drop, by menu or in bulk.
- * Where the project is a task list, or the edition has no agile delivery, this
- * sends you to the List.
+ * Tasks › Backlog: sprint planning for an agile project (ADR FLOW-022), as one
+ * list in the task list's design. The sprints (when the approach has them) and
+ * the ordered backlog are its groups and take items by drag and drop, by menu
+ * or in bulk; the epic picker in the toolbar filters it. Where the project is a
+ * task list, or the edition has no agile delivery, this sends you to the List.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ItemType, TaskAgileInput } from '@weldsuite/app-api-client/schemas/flow-agile';
-import { Button } from '@weldsuite/ui/components/button';
-import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { ListToolbar } from '@weldsuite/ui/components/list-toolbar';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SubNavSwitch, type SubNavItem } from '@/app/weldflow/components/sub-nav';
 import { useProjectPermissions } from '@/app/weldflow/contexts/project-permission-context';
@@ -30,8 +26,8 @@ import { useParams, useRouter } from '@/lib/router';
 import { apiMessage } from '../../close/_lib/api-error';
 import { BacklogEnvProvider, type BacklogActions, type BacklogEnv } from './_components/backlog-context';
 import { BulkBar } from './_components/bulk-bar';
-import { EpicsPanel } from './_components/epics-panel';
-import { BacklogBoard, BacklogFilterBanner, DeleteBacklogItemsDialog } from './_components/backlog-sections';
+import { EpicMenu } from './_components/epic-menu';
+import { BacklogBoard, DeleteBacklogItemsDialog } from './_components/backlog-sections';
 import { useBacklogData } from './_components/use-backlog-data';
 
 export default function BacklogPage() {
@@ -64,7 +60,6 @@ export default function BacklogPage() {
   const {
     itemsQuery,
     epicsQuery,
-    items,
     itemsById,
     allSprints,
     epics,
@@ -167,6 +162,7 @@ export default function BacklogPage() {
   };
 
   const newSprint = () => {
+    if (createSprint.isPending) return;
     const draft = nextSprintDraft(allSprints, settings.sprintLengthDays, new Date(), copy.sprint.newName);
     createSprint.mutate(draft, {
       onSuccess: () => toast.success(copy.backlog.sprintCreated),
@@ -186,8 +182,6 @@ export default function BacklogPage() {
 
   if (delivery.isLoading || !available) return <PageLoader fullScreen={false} />;
 
-  const filteredEpic = filter.epicId && filter.epicId !== NO_EPIC ? epicsById.get(filter.epicId) : undefined;
-  const showEmpty = !itemsQuery.isLoading && items.length === 0 && !isFiltering(filter);
   const createProps = {
     canWrite,
     types,
@@ -195,75 +189,59 @@ export default function BacklogPage() {
     featureLevel: settings.itemTypes.featureLevel,
     createInSection,
   };
+  const epicMenu = (
+    <EpicMenu
+      epics={epics}
+      loading={epicsQuery.isLoading}
+      failed={epicsQuery.isError}
+      selected={filter.epicId}
+      onSelect={(epicId) => setFilter((previous) => ({ ...previous, epicId }))}
+      naming={settings.itemTypes.naming}
+      featureLevel={settings.itemTypes.featureLevel}
+      projectId={projectId}
+      canCreate={canWrite && types.includes('epic')}
+      onCreate={createEpic}
+    />
+  );
 
   return (
     <BacklogEnvProvider value={env}>
       <div className="flex min-h-0 flex-1 flex-col">
-        <ListToolbar
-          className="shrink-0 pt-2 pb-2"
-          leftActionButtons={viewSwitch}
-          search={filter.search}
-          onSearchChange={(search) => setFilter((previous) => ({ ...previous, search }))}
-          searchPlaceholder={copy.backlog.searchPlaceholder}
-          actionButtons={
-            canWrite && delivery.usesSprints ? (
-              <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={newSprint} disabled={createSprint.isPending}>
-                <Plus aria-hidden className="h-4 w-4" />
-                {copy.backlog.newSprint}
-              </Button>
-            ) : undefined
-          }
-        />
-        <div className="shrink-0 overflow-x-auto border-b border-border px-3 py-2 md:hidden">{viewSwitch}</div>
-
-        <div className="px-3 pt-4 pb-8 md:px-4">
-          {itemsQuery.isLoading ? <PageLoader fullScreen={false} /> : null}
-          {itemsQuery.isError && !itemsQuery.data ? (
+        {itemsQuery.isLoading ? <PageLoader fullScreen={false} /> : null}
+        {itemsQuery.isError && !itemsQuery.data ? (
+          <div className="px-3 pt-4 md:px-4">
             <ErrorState message={copy.backlog.loadFailed} onRetry={() => void itemsQuery.refetch()} retryLabel={t.flowAgile.shared.retry} />
-          ) : null}
+          </div>
+        ) : null}
 
-          {!itemsQuery.isLoading && !(itemsQuery.isError && !itemsQuery.data) ? (
-            <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-              <EpicsPanel
-                epics={epics}
-                loading={epicsQuery.isLoading}
-                failed={epicsQuery.isError}
-                selected={filter.epicId}
-                onSelect={(epicId) => setFilter((previous) => ({ ...previous, epicId }))}
-                naming={settings.itemTypes.naming}
-                featureLevel={settings.itemTypes.featureLevel}
-                projectId={projectId}
-                canCreate={canWrite && types.includes('epic')}
-                onCreate={createEpic}
-              />
+        {!itemsQuery.isLoading && !(itemsQuery.isError && !itemsQuery.data) ? (
+          <BacklogBoard
+            projectId={projectId}
+            sections={sections}
+            itemsById={itemsById}
+            allSprints={allSprints}
+            usesSprints={delivery.usesSprints}
+            activeSprint={activeSprint}
+            plannedSprints={plannedSprints}
+            forecast={forecast}
+            filtering={isFiltering(filter)}
+            toolbar={{
+              leftActionButtons: (
+                <>
+                  {viewSwitch}
+                  {epicMenu}
+                </>
+              ),
+              search: filter.search,
+              onSearchChange: (search) => setFilter((previous) => ({ ...previous, search })),
+              searchPlaceholder: copy.backlog.searchPlaceholder,
+              createButton: canWrite && delivery.usesSprints ? { label: copy.backlog.newSprint, onClick: newSprint } : undefined,
+            }}
+            {...createProps}
+          />
+        ) : null}
 
-              <div className="flex min-w-0 flex-col gap-4">
-                <BacklogFilterBanner
-                  epicId={filter.epicId}
-                  epicTitle={filteredEpic?.title}
-                  onClear={() => setFilter((previous) => ({ ...previous, epicId: null }))}
-                />
-
-                {showEmpty ? <EmptyState title={copy.backlog.emptyTitle} description={copy.backlog.emptyDescription} /> : null}
-
-                <BacklogBoard
-                  projectId={projectId}
-                  sections={sections}
-                  itemsById={itemsById}
-                  allSprints={allSprints}
-                  usesSprints={delivery.usesSprints}
-                  activeSprint={activeSprint}
-                  plannedSprints={plannedSprints}
-                  forecast={forecast}
-                  filtering={isFiltering(filter)}
-                  {...createProps}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          <BulkBar ids={selectedIds} onClear={clearSelection} />
-        </div>
+        <BulkBar ids={selectedIds} onClear={clearSelection} />
       </div>
 
       <DeleteBacklogItemsDialog

@@ -85,7 +85,7 @@ describe('BacklogPage', () => {
     m.delivery = { ...deliveryFor('scrum'), isLoading: true };
     renderApp(<BacklogPage />);
     expect(m.replace).not.toHaveBeenCalled();
-    expect(screen.queryByText('Backlog')).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Backlog' })).toBeNull();
   });
 
   it('sends a task list, or an edition without agile delivery, to the list', () => {
@@ -96,10 +96,10 @@ describe('BacklogPage', () => {
 
   it('shows the sprints, the backlog and the epics of a scrum project', () => {
     renderApp(<BacklogPage />);
-    expect(screen.getByRole('region', { name: 'Sprint 1' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Sprint 2' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Backlog' })).toBeInTheDocument();
-    expect(screen.getByRole('complementary', { name: 'Epics' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Sprint 1' })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('list', { name: 'Sprint 2' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Backlog' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Epics: All items' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'List' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe('BacklogPage', () => {
     m.delivery = deliveryFor('kanban');
     renderApp(<BacklogPage />);
     expect(screen.queryByRole('button', { name: 'New sprint' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Sprint 2' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Sprint 2' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe('BacklogPage', () => {
   it('shows the loader while the items load', () => {
     m.items = itemsQuery(undefined, { isLoading: true });
     renderApp(<BacklogPage />);
-    expect(screen.queryByRole('heading', { name: 'Backlog' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Backlog' })).toBeNull();
   });
 
   it('shows an error with a retry when the items fail to load', async () => {
@@ -145,13 +145,13 @@ describe('BacklogPage', () => {
     expect(m.refetch).toHaveBeenCalled();
   });
 
-  it('shows the empty state for an empty backlog', () => {
+  it('says so for an empty backlog', () => {
     m.items = itemsQuery([]);
     renderApp(<BacklogPage />);
-    expect(screen.getByText('The backlog is empty')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Backlog' })).toHaveTextContent('The backlog is empty.');
   });
 
-  it('filters by the search text, and shows no empty state while filtering', async () => {
+  it('filters by the search text, and says when nothing matches', async () => {
     const user = userEvent.setup();
     renderApp(<BacklogPage />);
     await user.type(screen.getAllByPlaceholderText('Search items')[0]!, 'Beta');
@@ -159,27 +159,31 @@ describe('BacklogPage', () => {
     expect(screen.queryByRole('button', { name: 'Open Gamma' })).toBeNull();
     await user.clear(screen.getAllByPlaceholderText('Search items')[0]!);
     await user.type(screen.getAllByPlaceholderText('Search items')[0]!, 'zzz');
-    expect(screen.queryByText('The backlog is empty')).toBeNull();
+    expect(screen.queryByText('The backlog is empty.')).toBeNull();
+    expect(screen.getByText('No items match.')).toBeInTheDocument();
   });
 
   it('filters by an epic, creates in it, and clears the filter', async () => {
     const user = userEvent.setup();
     renderApp(<BacklogPage />);
-    await user.click(screen.getByRole('button', { name: /Checkout/ }));
-    expect(screen.getByText('Showing items of Checkout')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Epics: All items' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: /Checkout/ }));
+    expect(screen.getByRole('button', { name: 'Epics: Checkout' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Open Beta' })).toBeNull();
     await user.type(screen.getAllByLabelText('New item title')[0]!, 'Child{Enter}');
     await waitFor(() => expect(m.createItem).toHaveBeenCalled());
     expect(m.createItem).toHaveBeenCalledWith(expect.objectContaining({ title: 'Child', epicId: 'e1' }));
-    await user.click(screen.getByRole('button', { name: 'Show all items' }));
-    expect(screen.queryByText('Showing items of Checkout')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Epics: Checkout' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'All items' }));
+    expect(screen.getByRole('button', { name: 'Open Beta' })).toBeInTheDocument();
   });
 
   it('filters by "without an epic"', async () => {
     const user = userEvent.setup();
     renderApp(<BacklogPage />);
-    await user.click(screen.getByRole('button', { name: 'Items without an epic' }));
-    expect(screen.getByText('Showing items without an epic')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Epics: All items' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Items without an epic' }));
+    expect(screen.getByRole('button', { name: 'Epics: Items without an epic' })).toBeInTheDocument();
     await user.type(screen.getAllByLabelText('New item title')[0]!, 'Loose{Enter}');
     await waitFor(() => expect(m.createItem).toHaveBeenCalledWith(expect.objectContaining({ title: 'Loose', epicId: null })));
   });
@@ -203,15 +207,20 @@ describe('BacklogPage', () => {
     expect(screen.getByPlaceholderText('Add an item')).toHaveValue('Nope');
   });
 
-  it('creates an epic from the panel and reports a failure', async () => {
+  it('creates an epic from the epic picker and reports a failure', async () => {
     const user = userEvent.setup();
     renderApp(<BacklogPage />);
-    await user.click(screen.getByRole('button', { name: 'New epic' }));
-    await user.type(screen.getByPlaceholderText('Epic title'), 'Payments{Enter}');
+    const newEpic = async () => {
+      await user.click(screen.getByRole('button', { name: 'Epics: All items' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'New epic' }));
+    };
+    await newEpic();
+    await user.type(await screen.findByPlaceholderText('Epic title'), 'Payments{Enter}');
     await waitFor(() => expect(m.createItem).toHaveBeenCalledWith({ title: 'Payments', type: 'epic' }));
+    await waitFor(() => expect(screen.queryByPlaceholderText('Epic title')).toBeNull());
     m.createItem.mockRejectedValueOnce(new Error('x'));
-    await user.click(screen.getByRole('button', { name: 'New epic' }));
-    await user.type(screen.getByPlaceholderText('Epic title'), 'Again{Enter}');
+    await newEpic();
+    await user.type(await screen.findByPlaceholderText('Epic title'), 'Again{Enter}');
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith('The epic couldn’t be created.'));
   });
 
@@ -331,10 +340,12 @@ describe('BacklogPage', () => {
     await waitFor(() => expect(m.toastError).toHaveBeenCalledWith('The items couldn’t be deleted.'));
   });
 
-  it('shows the epics panel failing to load', () => {
+  it('shows the epics failing to load in the epic picker', async () => {
+    const user = userEvent.setup();
     m.epicsState = { isLoading: false, isError: true };
     m.epics = [];
     renderApp(<BacklogPage />);
-    expect(screen.getByText('The epics couldn’t be loaded.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Epics: All items' }));
+    expect(await screen.findByText('The epics couldn’t be loaded.')).toBeInTheDocument();
   });
 });

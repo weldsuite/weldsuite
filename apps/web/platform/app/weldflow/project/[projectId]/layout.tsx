@@ -38,7 +38,6 @@ import {
 } from '@weldsuite/ui/components/dialog';
 import { EyeOff, ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { ProjectPermissionProvider } from '@/app/weldflow/contexts/project-permission-context';
-import { ProjectActionsMenu } from '@/app/weldflow/components/project-actions-menu';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { isApiError } from '@weldsuite/api-client';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
@@ -556,7 +555,6 @@ function ProjectLayoutBody({
             ) : (
               <div className="h-7 md:h-8 w-40 bg-muted/50 rounded animate-pulse" />
             )}
-            <ProjectActionsMenu projectId={projectId} />
           </div>
         </div>
 

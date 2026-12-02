@@ -36,6 +36,7 @@ export const flowAgileBacklog = {
     expand: '{name} uitklappen',
     moveFailed: 'Het item kon niet worden verplaatst.',
     updateFailed: 'Het item kon niet worden bijgewerkt.',
+    columns: { item: 'Item', epic: 'Epic', assignee: 'Toegewezen aan', points: 'Punten' },
   },
 
   epics: {
@@ -76,6 +77,8 @@ export const flowAgileBacklog = {
     emptySprint: 'Nog niets gepland. Sleep items hierheen vanuit de backlog.',
     progress: '{done} van {total} klaar',
     pointsProgress: '{done} van {total} punten klaar',
+    editGoal: 'Doel bewerken',
+    actions: 'Acties voor {name}',
   },
 
   row: {

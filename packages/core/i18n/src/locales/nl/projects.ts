@@ -1396,7 +1396,6 @@ export const projects = {
       moveRight: 'Naar Rechts',
       openProjectChat: 'Projectchat openen',
       closeProjectChat: 'Projectchat sluiten',
-      projectActions: 'Projectacties',
       closeProject: 'Project afsluiten',
       hidePageTitle: 'Pagina verbergen',
       hidePageDescription: 'De pagina "{name}" verbergen in uw project? Er gaan geen gegevens verloren, u kunt het altijd weer toevoegen.',

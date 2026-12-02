@@ -148,6 +148,11 @@ export interface MenuItemProps {
   onMoveUp?: () => void;
   /** Handler for moving the item down */
   onMoveDown?: () => void;
+  /**
+   * Item-specific entries for a colored-square item's menu (dots button and
+   * right-click), listed after the built-in entries and before Delete.
+   */
+  extraActions?: ItemAction[];
 }
 
 export interface MenuGroupProps {
@@ -755,7 +760,8 @@ function SidebarItemWithSubItems({ item, pathname, isActive }: Readonly<{ item: 
   );
 }
 
-function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>) {
+/** The ⋮ menu of a colored-square item (exported for its test). */
+export function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>) {
   const { t } = useI18n();
   const tm = t.common.sidebarItemMenu;
   const moreActionsLabel = useMoreActionsLabel();
@@ -823,7 +829,21 @@ function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>) {
             {tm.import}
           </DropdownMenuItem>
         )}
-        {(item.onDuplicate || item.onExport || item.onImport || item.onRename) && item.onDelete && (
+        {hasExtraActions(item) && (
+          <>
+            {hasBuiltInEntries(item) && <DropdownMenuSeparator />}
+            {item.extraActions.map((action) => {
+              const ActionIcon = action.icon;
+              return (
+                <DropdownMenuItem key={action.label} onClick={action.onClick} className="gap-2">
+                  {ActionIcon && <ActionIcon className="h-4 w-4" />}
+                  {action.label}
+                </DropdownMenuItem>
+              );
+            })}
+          </>
+        )}
+        {(hasBuiltInEntries(item) || hasExtraActions(item)) && item.onDelete && (
           <DropdownMenuSeparator />
         )}
         {item.onDelete && (
@@ -991,7 +1011,8 @@ function ChangeIconEntries({ item }: Readonly<{ item: MenuItemProps }>) {
   );
 }
 
-function ColoredItemContextContent({ item }: Readonly<{ item: MenuItemProps }>) {
+/** The right-click menu of a colored-square item (exported for its test). */
+export function ColoredItemContextContent({ item }: Readonly<{ item: MenuItemProps }>) {
   const { t } = useI18n();
   const tm = t.common.sidebarItemMenu;
   return (
@@ -1043,6 +1064,20 @@ function ColoredItemContextContent({ item }: Readonly<{ item: MenuItemProps }>) 
               {tm.export}
             </ContextMenuItem>
           )}
+        </>
+      )}
+      {hasExtraActions(item) && (
+        <>
+          {hasBuiltInEntries(item) && <ContextMenuSeparator />}
+          {item.extraActions.map((action) => {
+            const ActionIcon = action.icon;
+            return (
+              <ContextMenuItem key={action.label} onClick={action.onClick} className="gap-2">
+                {ActionIcon && <ActionIcon className="h-4 w-4" />}
+                {action.label}
+              </ContextMenuItem>
+            );
+          })}
         </>
       )}
       {item.onChangeColor && <ChangeColorEntries item={item} />}
@@ -1106,9 +1141,19 @@ function isItemActive(item: MenuItemProps, pathname: string, allMenuItems: MenuI
   return item.isActive ?? (isExactMatch || isChildRoute);
 }
 
-function hasColoredContextMenu(item: MenuItemProps): boolean {
+/** Whether a colored-square item gets the ⋮ and right-click menus (exported for its test). */
+export function hasColoredContextMenu(item: MenuItemProps): boolean {
   return item.iconStyle === 'colored-square' &&
-    !!(item.onDelete || item.onDuplicate || item.onChangeColor || item.onChangeIcon || item.onImport || item.onExport || item.onRename);
+    !!(item.onDelete || item.onDuplicate || item.onChangeColor || item.onChangeIcon || item.onImport || item.onExport || item.onRename || hasExtraActions(item));
+}
+
+function hasExtraActions(item: MenuItemProps): item is MenuItemProps & { extraActions: ItemAction[] } {
+  return !!item.extraActions && item.extraActions.length > 0;
+}
+
+/** Whether a colored item's menu shows any built-in entry above its extra actions. */
+function hasBuiltInEntries(item: MenuItemProps): boolean {
+  return !!(item.onRename || item.onMoveUp || item.onMoveDown || item.onDuplicate || item.onExport || item.onImport);
 }
 
 function renderSidebarItem(

@@ -36,6 +36,7 @@ export const flowAgileBacklog = {
     expand: 'Expand {name}',
     moveFailed: 'The item couldn’t be moved.',
     updateFailed: 'The item couldn’t be updated.',
+    columns: { item: 'Item', epic: 'Epic', assignee: 'Assignee', points: 'Points' },
   },
 
   epics: {
@@ -76,6 +77,8 @@ export const flowAgileBacklog = {
     emptySprint: 'Nothing planned yet. Drag items in from the backlog.',
     progress: '{done} of {total} done',
     pointsProgress: '{done} of {total} points done',
+    editGoal: 'Edit goal',
+    actions: 'Actions for {name}',
   },
 
   row: {

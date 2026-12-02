@@ -1396,7 +1396,6 @@ export const projects = {
       moveRight: 'Move Right',
       openProjectChat: 'Open project chat',
       closeProjectChat: 'Close project chat',
-      projectActions: 'Project actions',
       closeProject: 'Close project',
       hidePageTitle: 'Hide page',
       hidePageDescription: 'Hide the "{name}" page from your project? No data will be lost, you can add it back anytime.',
