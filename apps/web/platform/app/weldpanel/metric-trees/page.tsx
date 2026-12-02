@@ -74,25 +74,25 @@ function TreeList({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'description',
       header: tc.description,
-      width: 'hidden lg:block lg:w-[260px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[260px]',
       render: (tree) => <span className="block truncate text-muted-foreground">{tree.description || '–'}</span>,
     },
     {
       id: 'metrics',
       header: tx.columns.metrics,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0',
       render: (tree) => <span className="block truncate tabular-nums">{format(tx.metricCount, { count: tree.nodes.length })}</span>,
     },
     {
       id: 'visibility',
       header: tx.columns.visibility,
-      width: 'hidden md:block md:w-[110px]',
+      width: 'hidden shrink-0 @lg/list:block w-[110px]',
       render: (tree) => <span className="block truncate text-muted-foreground">{tree.visibility === 'private' ? tc.private : tc.workspace}</span>,
     },
     {
       id: 'updated',
       header: tx.columns.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[120px]',
       render: (tree) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(tree.updatedAt, language)}</span>,
     },
   ];

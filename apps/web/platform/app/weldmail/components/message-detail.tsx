@@ -28,6 +28,9 @@ import {
   Inbox,
   X,
   Clock,
+  CircleCheck,
+  CircleX,
+  CircleMinus,
   Pin,
   ChevronLeft,
   FileText,
@@ -94,6 +97,7 @@ import {
   useUnsnoozeEmail,
 } from '@/hooks/queries/use-mail-queries';
 import { useSenderUnsubscribe } from '../hooks/use-sender-unsubscribe';
+import { useOpenAtMessage } from '../hooks/use-open-at-message';
 import { UnsubscribeSenderButton } from './unsubscribe-sender-button';
 import { isSystemLabel } from '../lib/label-config';
 import { hasLabel, userLabelsOf, withLabel, withoutLabel } from '../lib/message-labels';
@@ -427,8 +431,6 @@ interface ThreadDraft {
   updatedAt: string;
 }
 
-const RECIPIENT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899'];
-
 // "jane.doe@example.com" -> "Jane Doe"
 function emailToDisplayName(email: string): string {
   return email.split('@')[0].split('.').map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
@@ -676,12 +678,20 @@ function SenderAvatar({ userId, email, avatarUrl, sender, fallbackClassName }: R
       email={email}
       name={extractName(sender)}
       picture={avatarUrl}
-      className="size-7 flex-shrink-0"
+      className="size-[28px] flex-shrink-0 rounded-[calc(32%+1px)]"
       fallbackClassName={fallbackClassName}
       fallbackStyle={{ backgroundColor: getAvatarColor(sender) }}
       alt={extractName(sender)}
     />
   );
+}
+
+/**
+ * The earlier messages shown open: the unread ones, and the clicked message
+ * (it is only among them when it isn't the newest).
+ */
+function initialExpandedIds(thread: EmailMessage[], clickedId: string): Set<string> {
+  return new Set([...thread.filter((t) => !t.isRead).map((t) => t.id), clickedId]);
 }
 
 /**
@@ -695,7 +705,7 @@ function MessageDate({ date }: Readonly<{ date: Date | undefined }>) {
   if (isToday(value)) pattern = 'p';
   else if (isThisYear(value)) pattern = 'd MMM, p';
   return (
-    <span className="whitespace-nowrap text-xs text-muted-foreground" title={formatLocalized(value, 'PPpp')}>
+    <span className="mr-1 whitespace-nowrap text-[12px] text-muted-foreground" title={formatLocalized(value, 'PPpp')}>
       {formatLocalized(value, pattern)}
     </span>
   );
@@ -714,64 +724,105 @@ function recipientsLine(
   return names.length ? `${labels.toWord} ${names.join(', ')}` : '';
 }
 
-/** Content-based React keys that stay unique when two items share the same base key. */
-function uniqueKeys(baseKeys: string[]): string[] {
-  const seen = new Map<string, number>();
-  return baseKeys.map((base) => {
-    const occurrence = seen.get(base) ?? 0;
-    seen.set(base, occurrence + 1);
-    return occurrence === 0 ? base : `${base}#${occurrence}`;
-  });
+/** One SPF, DKIM or DMARC result, as the details popover shows it. */
+function AuthResult({ name, status }: Readonly<{ name: string; status: string | null | undefined }>) {
+  if (!status) return null;
+  const passed = status === 'pass';
+  const failed = status === 'fail' || status === 'softfail';
+  let Icon = CircleMinus;
+  if (passed) Icon = CircleCheck;
+  else if (failed) Icon = CircleX;
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <Icon
+        aria-hidden="true"
+        className={cn('size-3.5', passed && 'text-green-600 dark:text-green-500', failed && 'text-red-600 dark:text-red-500', !passed && !failed && 'text-muted-foreground')}
+      />
+      {name} {status}
+    </span>
+  );
 }
 
-function RecipientsPopover({ allRecipients, open, onOpenChange, onSelect }: Readonly<{
-  allRecipients: { email: string; type: 'To' | 'Cc' }[];
+/**
+ * The arrow after "to me": the message's details, as Gmail's "show details"
+ * lists them (from, reply-to, recipients, date, subject, and the sender
+ * checks the server ran). The sender's address lives here rather than on the
+ * header line.
+ */
+function MessageDetailsPopover({ msg, open, onOpenChange, onSelect, triggerClassName }: Readonly<{
+  msg: EmailMessage;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (email: string, name: string) => void;
+  triggerClassName?: string;
 }>) {
   const { t } = useI18n();
-  const recipientKeys = uniqueKeys(allRecipients.map((r) => `${r.type}:${r.email}`));
-  const triggerLabel = t.mail.messageDetail.recipients.replace('{n}', String(allRecipients.length));
+  const d = t.mail.messageDetail.details;
+  const fromDisplay = fromDisplayString(msg.from);
+  const fromEmail = msg.fromEmail || extractEmail(fromDisplay);
+  const fromName = extractName(fromDisplay);
+  const replyTo = msg.replyTo?.email && msg.replyTo.email.toLowerCase() !== fromEmail?.toLowerCase() ? msg.replyTo : null;
+  const groups: Array<[label: string, emails: string[]]> = [
+    [d.to, addressListToEmails(msg.to)],
+    [d.cc, addressListToEmails(msg.cc)],
+    [d.bcc, addressListToEmails(msg.bcc)],
+  ];
+  const hasAuth = Boolean(msg.spfStatus || msg.dkimStatus || msg.dmarcStatus);
+
+  const person = (email: string, name: string | undefined, key: string) => (
+    <Button
+      key={key}
+      variant="link"
+      type="button"
+      onClick={() => onSelect(email, name || emailToDisplayName(email))}
+      className="h-auto p-0 font-normal text-foreground text-left justify-start whitespace-normal break-all block max-w-full"
+    >
+      {name && name !== email ? (
+        <>
+          <span className="font-medium">{name}</span> <span className="text-muted-foreground">&lt;{email}&gt;</span>
+        </>
+      ) : (
+        email
+      )}
+    </Button>
+  );
+  const row = (label: string, value: React.ReactNode) => (
+    <>
+      <dt className="text-right text-muted-foreground whitespace-nowrap">{label}</dt>
+      <dd className="min-w-0 break-words">{value}</dd>
+    </>
+  );
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={triggerLabel} title={triggerLabel} className="size-5 text-muted-foreground">
+        <Button variant="ghost" size="icon" aria-label={d.show} title={d.show} className={cn('size-5 text-muted-foreground', triggerClassName)}>
           <ChevronDown className="size-3.5" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0" align="start">
-        <div className="px-3 py-2 border-b">
-          <p className="text-xs font-medium text-gray-500">{t.mail.messageDetail.recipients.replace('{n}', String(allRecipients.length))}</p>
-        </div>
-        <div className="p-2 space-y-1">
-          {allRecipients.map((recipient, index) => {
-            const name = emailToDisplayName(recipient.email);
-            return (
-              <Button
-                variant="ghost"
-                key={recipientKeys[index]}
-                onClick={() => onSelect(recipient.email, name)}
-                className="flex items-center gap-3 w-full text-left hover:bg-gray-100 px-2 py-1.5 rounded-md"
-              >
-                <MemberAvatar
-                  name={name}
-                  email={recipient.email}
-                  className="h-7 w-7"
-                  fallbackClassName="text-xs text-white"
-                  fallbackStyle={{ backgroundColor: RECIPIENT_COLORS[index % RECIPIENT_COLORS.length] }}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium truncate">{name}</div>
-                  <div className="text-xs text-gray-500 flex items-center gap-1">
-                    {recipient.email}
-                    {recipient.type === 'Cc' && <span className="text-[10px] px-1 bg-gray-100 rounded">CC</span>}
-                  </div>
-                </div>
-              </Button>
-            );
-          })}
-        </div>
+      <PopoverContent className="w-[min(28rem,calc(100vw-2rem))] p-4" align="start">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px] leading-snug">
+          {fromEmail && row(d.from, person(fromEmail, fromName, 'from'))}
+          {replyTo && row(d.replyTo, person(replyTo.email, replyTo.name, 'reply-to'))}
+          {groups.map(([label, emails]) =>
+            emails.length > 0 ? (
+              <React.Fragment key={label}>
+                {row(label, <div className="space-y-0.5">{emails.map((email, i) => person(email, undefined, `${label}:${email}:${i}`))}</div>)}
+              </React.Fragment>
+            ) : null,
+          )}
+          {msg.date && row(d.date, formatLocalized(msg.date, 'PPp'))}
+          {msg.subject && row(d.subject, msg.subject)}
+          {hasAuth &&
+            row(
+              d.security,
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                <AuthResult name="SPF" status={msg.spfStatus} />
+                <AuthResult name="DKIM" status={msg.dkimStatus} />
+                <AuthResult name="DMARC" status={msg.dmarcStatus} />
+              </div>,
+            )}
+        </dl>
       </PopoverContent>
     </Popover>
   );
@@ -885,9 +936,46 @@ function ThreadMessageCard({
   const sender = fromDisplayString(threadMsg.from);
   const senderEmail = threadMsg.fromEmail || extractEmail(sender);
   const starLabel = isStarred ? t.mail.messageDetail.removeStar : t.mail.messageDetail.addStar;
+  const [recipientsOpen, setRecipientsOpen] = useState(false);
+  // Date and star, plus reply and more once open, at the end of the row.
+  const controls = (
+    <div className="relative z-[1] flex items-center flex-shrink-0">
+      <MessageDate date={threadMsg.date} />
+      <Button variant="ghost" size="icon" type="button" onClick={onToggleStar} aria-label={starLabel} title={starLabel} className="size-7 text-muted-foreground">
+        <Star className={cn('size-4', isStarred && 'text-yellow-500 fill-yellow-500')} />
+      </Button>
+      {isExpanded && (
+        <>
+          <Button variant="ghost" size="icon" type="button" onClick={onReply} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-7 text-muted-foreground">
+            <Reply className="size-4" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" type="button" aria-label={t.mail.messageDetail.moreActions} title={t.mail.messageDetail.moreActions} className="size-7 text-muted-foreground">
+                <MoreVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={onReply}>
+                <Reply /> {t.mail.compose.reply}
+              </DropdownMenuItem>
+              {canReplyAll && (
+                <DropdownMenuItem onClick={onReplyAll}>
+                  <ReplyAll /> {t.mail.compose.replyAll}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => toast.success(t.mail.messageDetail.forwardComingSoon)}>
+                <Forward /> {t.mail.compose.forward}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      )}
+    </div>
+  );
   return (
-    <div className="border-b border-border">
-      <div className={cn('relative flex gap-3 px-3 md:px-4 py-4', isExpanded ? 'items-center' : 'items-start')}>
+    <div className="border-b border-border" data-thread-message={threadMsg.id}>
+      <div className={cn('relative flex items-center gap-3 px-3 md:px-4', isExpanded ? 'py-4' : 'py-3')}>
         <button
           type="button"
           aria-expanded={isExpanded}
@@ -901,8 +989,11 @@ function ThreadMessageCard({
           sender={sender}
           fallbackClassName="text-white text-sm font-medium"
         />
-        <div className="min-w-0 flex-1 pointer-events-none">
-          <div className="flex items-baseline gap-1.5 min-w-0">
+        {/* Collapsed, a message is one line (Gmail): the name in a fixed
+            column, so the previews line up, then as much preview as fits. */}
+        <div className={cn('min-w-0 flex-1 pointer-events-none', !isExpanded && 'flex items-center gap-3')}>
+          {/* The name column gives way only once the preview is gone (a narrow pane). */}
+          <div className={cn('flex min-w-0', !isExpanded && 'w-[120px]')}>
             <Button
               variant="link"
               type="button"
@@ -910,54 +1001,34 @@ function ThreadMessageCard({
                 e.stopPropagation();
                 onOpenContact(senderEmail, extractName(sender));
               }}
-              className="pointer-events-auto relative z-[1] h-auto p-0 text-sm font-semibold text-foreground min-w-0 max-w-[60%] shrink-0"
+              className="pointer-events-auto relative z-[1] h-auto p-0 text-[14px] leading-[18px] font-semibold text-foreground min-w-0 shrink justify-start"
               title={t.mail.messageDetail.viewContactDetails}
             >
               <span className="truncate">{extractName(sender)}</span>
             </Button>
-            {isExpanded && senderEmail && <span className="truncate text-xs text-muted-foreground">&lt;{senderEmail}&gt;</span>}
-            {isExpanded && <span className="truncate text-[13px] text-muted-foreground">{toLine}</span>}
           </div>
-          {!isExpanded && <div className="truncate text-[13px] text-muted-foreground">{threadMsg.preview}</div>}
-        </div>
-        <div className="relative z-[1] flex items-center gap-0.5 flex-shrink-0">
-          <MessageDate date={threadMsg.date} />
-          <Button variant="ghost" size="icon" type="button" onClick={onToggleStar} aria-label={starLabel} title={starLabel} className="size-8 text-muted-foreground">
-            <Star className={cn('size-4', isStarred && 'text-yellow-500 fill-yellow-500')} />
-          </Button>
-          {isExpanded && (
-            <>
-              <Button variant="ghost" size="icon" type="button" onClick={onReply} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-8 text-muted-foreground">
-                <Reply className="size-4" />
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" type="button" aria-label={t.mail.messageDetail.moreActions} title={t.mail.messageDetail.moreActions} className="size-8 text-muted-foreground">
-                    <MoreVertical className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={onReply}>
-                    <Reply /> {t.mail.compose.reply}
-                  </DropdownMenuItem>
-                  {canReplyAll && (
-                    <DropdownMenuItem onClick={onReplyAll}>
-                      <ReplyAll /> {t.mail.compose.replyAll}
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={() => toast.success(t.mail.messageDetail.forwardComingSoon)}>
-                    <Forward /> {t.mail.compose.forward}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
+          {isExpanded ? (
+            <div className="flex items-center gap-0.5 min-w-0 text-[12px] leading-4 text-muted-foreground">
+              <span className="truncate">{toLine}</span>
+              <MessageDetailsPopover
+                msg={threadMsg}
+                open={recipientsOpen}
+                onOpenChange={setRecipientsOpen}
+                onSelect={(email, name) => {
+                  setRecipientsOpen(false);
+                  onOpenContact(email, name);
+                }}
+                triggerClassName="pointer-events-auto relative z-[1] -my-0.5"
+              />
+            </div>
+          ) : (
+            <div className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{threadMsg.preview}</div>
           )}
         </div>
+        {controls}
       </div>
       {isExpanded && (
-        <div className="pl-10">
-          <ThreadMessageContent threadMsg={threadMsg} />
-        </div>
+        <ThreadMessageContent threadMsg={threadMsg} />
       )}
     </div>
   );
@@ -1202,8 +1273,12 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   const [isUpdatingLabels, setIsUpdatingLabels] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [localThread, setLocalThread] = useState<EmailMessage[]>(thread);
-  // Earlier messages start collapsed to one line, except unread ones (as in Gmail).
-  const [expandedThreadIds, setExpandedThreadIds] = useState<Set<string>>(() => new Set(thread.filter((t) => !t.isRead).map((t) => t.id)));
+  // Earlier messages start collapsed to one line, except unread ones (as in
+  // Gmail) and the one that was clicked, when that isn't the newest.
+  const [expandedThreadIds, setExpandedThreadIds] = useState<Set<string>>(() => initialExpandedIds(thread, message.id));
+  // The conversation opens on the clicked message, not the top of the thread.
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  useOpenAtMessage(scrollAreaRef, message.id);
   // Stars set on earlier messages before the server confirms them.
   const [threadStarOverrides, setThreadStarOverrides] = useState<Record<string, boolean>>({});
   const [showAllRecipients, setShowAllRecipients] = useState(false);
@@ -1242,8 +1317,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // Sync local thread with prop
   useEffect(() => {
     setLocalThread(thread);
-    setExpandedThreadIds(new Set(thread.filter((t) => !t.isRead).map((t) => t.id)));
-  }, [thread]);
+    setExpandedThreadIds(initialExpandedIds(thread, message.id));
+  }, [thread, message.id]);
 
   // Fetch user labels on mount
   useEffect(() => {
@@ -1913,11 +1988,6 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
   };
 
-  const allRecipients = [
-    ...addressListToEmails(newestMessage.to).map((email) => ({ email, type: 'To' as const })),
-    ...addressListToEmails(newestMessage.cc).map((email) => ({ email, type: 'Cc' as const })),
-  ];
-
   // Get the RFC messageId for the message being replied to (for inReplyTo header)
   const getReplyToRfcMessageId = (): string | undefined => {
     if (!replyToMessageId) return undefined;
@@ -2350,8 +2420,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             <LabelBadges messageLabels={messageLabels} availableLabels={availableLabels} onRemove={handleToggleLabel} />
           )}
         </div>
-        <div className="flex items-center gap-0.5 md:gap-1 flex-shrink-0">
-          {/* Essential actions visible on mobile */}
+        <div className="flex items-center gap-0.5 flex-shrink-0">
+          {/* The everyday actions stay one click away; pin, snooze and labels sit in the menu after them */}
           <HeaderIconButton
             label={actionLabels.star}
             onClick={handleToggleStar}
@@ -2360,67 +2430,55 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           >
             <Star className={cn(isStarred && "fill-current")} />
           </HeaderIconButton>
-          {/* Pin button - hidden on mobile */}
-          <HeaderIconButton
-            label={actionLabels.pin}
-            onClick={handleTogglePin}
-            className={cn("hidden md:flex", isPinned && "text-blue-500 dark:text-blue-500")}
-          >
-            <Pin className={cn(isPinned && "fill-current")} />
-          </HeaderIconButton>
           <HeaderIconButton label={actionLabels.archive} onClick={handleArchive}>
             <Archive />
           </HeaderIconButton>
-          {/* Snooze menu - hidden on mobile */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <HeaderIconButton label={t.mail.messageList.snooze} className="hidden md:flex">
-                <Clock />
-              </HeaderIconButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              {SNOOZE_PRESETS.map((preset) => (
-                <DropdownMenuItem key={preset.id} onClick={() => handleSnooze(preset)}>
-                  {t.mail.messageList[preset.labelKey]}
-                </DropdownMenuItem>
-              ))}
-              {isSnoozed && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleUnsnooze}>{t.mail.snoozed.unsnooze}</DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          {/* Labels menu - hidden on mobile */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                aria-label={t.mail.messageDetail.labelAs}
-                title={t.mail.messageDetail.labelAs}
-                className="hidden md:flex h-7 p-1.5 has-[>svg]:px-1.5 hover:bg-gray-100 dark:hover:bg-secondary data-[state=open]:bg-gray-100 dark:data-[state=open]:bg-secondary rounded-md transition-colors items-center gap-1 text-gray-500 dark:text-muted-foreground"
-              >
-                <Tag className="h-4 w-4" />
-                {messageLabels.length > 0 && (
-                  <span className="inline-flex items-center justify-center size-5 text-[10px] font-mono font-medium text-muted-foreground bg-muted border border-border rounded-md">
-                    {messageLabels.length}
-                  </span>
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end">
-              <LabelsMenuContent
-                messageLabels={messageLabels}
-                availableLabels={availableLabels}
-                isUpdatingLabels={isUpdatingLabels}
-                onToggleLabel={handleToggleLabel}
-              />
-            </DropdownMenuContent>
-          </DropdownMenu>
           <HeaderIconButton label={actionLabels.remove} onClick={handleDelete} destructive>
             <Trash2 />
           </HeaderIconButton>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <HeaderIconButton label={t.mail.messageDetail.moreActions}>
+                <MoreVertical />
+              </HeaderIconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onClick={handleTogglePin} className="gap-2">
+                <Pin className={cn("h-4 w-4 mr-0.5", isPinned && "fill-current text-blue-500")} /> {actionLabels.pin}
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="gap-2">
+                  <Clock className="h-4 w-4 mr-0.5" /> {t.mail.messageList.snooze}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-48">
+                  {SNOOZE_PRESETS.map((preset) => (
+                    <DropdownMenuItem key={preset.id} onClick={() => handleSnooze(preset)}>
+                      {t.mail.messageList[preset.labelKey]}
+                    </DropdownMenuItem>
+                  ))}
+                  {isSnoozed && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleUnsnooze}>{t.mail.snoozed.unsnooze}</DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="gap-2">
+                  <Tag className="h-4 w-4 mr-0.5" /> {t.mail.messageList.labelAs}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-56">
+                  <LabelsMenuContent
+                    messageLabels={messageLabels}
+                    availableLabels={availableLabels}
+                    isUpdatingLabels={isUpdatingLabels}
+                    onToggleLabel={handleToggleLabel}
+                  />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -2437,7 +2495,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       {/* Scrollable Content Area.
           Person panels open via ObjectPanelHost (flex sibling of ModuleContent),
           so no right-margin reservation is needed here. */}
-      <div className="flex-1 overflow-y-auto">
+      <div ref={scrollAreaRef} className="flex-1 overflow-y-auto">
         {/* Earlier messages, oldest first and collapsed to one line (Gmail) */}
         {olderMessages.length > 0 && (
           <div>
@@ -2474,7 +2532,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         )}
 
         {/* The newest message, open at the bottom of the conversation (Gmail) */}
-        <div className="px-3 md:px-4 pt-5 pb-2">
+        <div className="px-3 md:px-4 pt-5 pb-2" data-thread-message={newestMessage.id}>
           <div className="flex items-center gap-3">
             <SenderAvatar
               email={senderAddressOf(newestMessage)}
@@ -2483,53 +2541,53 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
               fallbackClassName="text-white font-semibold text-sm"
             />
             <div className="min-w-0 flex-1">
-              <div className="flex items-baseline gap-1.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <Button
                   variant="link"
+                  type="button"
                   onClick={() => customerPanel?.openPanel(newestMessage.fromEmail || extractEmail(fromDisplayString(newestMessage.from)), extractName(fromDisplayString(newestMessage.from)))}
-                  className="h-auto p-0 font-semibold text-foreground text-sm focus:outline-none max-w-[60%] shrink-0 min-w-0"
+                  className="h-auto p-0 text-[14px] leading-[18px] font-semibold text-foreground min-w-0 shrink justify-start"
                 >
                   <span className="truncate">{extractName(fromDisplayString(newestMessage.from))}</span>
                 </Button>
-                {(newestMessage.fromEmail || extractEmail(fromDisplayString(newestMessage.from))) && (
-                  <span className="truncate text-xs text-muted-foreground">
-                    &lt;{newestMessage.fromEmail || extractEmail(fromDisplayString(newestMessage.from))}&gt;
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-0.5 min-w-0 text-[13px] text-muted-foreground">
-                  <span className="truncate">{recipientsLine(newestMessage, { toWord: t.mail.messageDetail.toWord, me: t.mail.messageDetail.me }, accountEmail)}</span>
-                  {allRecipients.length > 0 && (
-                    <RecipientsPopover
-                      allRecipients={allRecipients}
-                      open={showAllRecipients}
-                      onOpenChange={setShowAllRecipients}
-                      onSelect={(email, name) => {
-                        setShowAllRecipients(false);
-                        customerPanel?.openPanel(email, name);
-                      }}
-                    />
-                  )}
+                {/* The negative margin keeps the button from making the name line taller. */}
+                <span className="-my-1 inline-flex shrink-0">
+                  <UnsubscribeSenderButton subscription={senderUnsubscribe.subscription} />
                 </span>
-                <UnsubscribeSenderButton subscription={senderUnsubscribe.subscription} />
+              </div>
+              <div className="flex items-center gap-0.5 min-w-0 text-[12px] leading-4 text-muted-foreground">
+                <span className="truncate">{recipientsLine(newestMessage, { toWord: t.mail.messageDetail.toWord, me: t.mail.messageDetail.me }, accountEmail)}</span>
+                <MessageDetailsPopover
+                  msg={newestMessage}
+                  open={showAllRecipients}
+                  onOpenChange={setShowAllRecipients}
+                  onSelect={(email, name) => {
+                    setShowAllRecipients(false);
+                    customerPanel?.openPanel(email, name);
+                  }}
+                  triggerClassName="-my-0.5"
+                />
               </div>
             </div>
-            <div className="flex items-center gap-0.5 text-muted-foreground flex-shrink-0">
+            <div className="flex items-center text-muted-foreground flex-shrink-0">
               <MessageDate date={newestMessage.date} />
-              <Button variant="ghost" size="icon" type="button" onClick={handleToggleStar} aria-label={actionLabels.star} title={actionLabels.star} className="size-8 text-muted-foreground">
+              <Button variant="ghost" size="icon" type="button" onClick={handleToggleStar} aria-label={actionLabels.star} title={actionLabels.star} className="size-7 text-muted-foreground">
                 <Star className={cn('size-4', isStarred && 'text-yellow-500 fill-yellow-500')} />
               </Button>
-              <Button variant="ghost" size="icon" type="button" onClick={handleReplyToggle} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-8 text-muted-foreground">
+              <Button variant="ghost" size="icon" type="button" onClick={handleReplyToggle} aria-label={t.mail.compose.reply} title={t.mail.compose.reply} className="size-7 text-muted-foreground">
                 <Reply className="size-4" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
+                    size="icon"
+                    type="button"
                     aria-label={t.mail.messageDetail.moreActions}
                     title={t.mail.messageDetail.moreActions}
-                    className="p-1 hover:bg-gray-100 data-[state=open]:bg-gray-100 rounded-md transition-colors focus:outline-none focus-visible:outline-none"
+                    className="size-7 text-muted-foreground data-[state=open]:bg-accent"
                   >
-                    <MoreVertical className="h-4 w-4" />
+                    <MoreVertical className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -2622,7 +2680,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         {/* Email Content */}
         <div
           data-action-bar={showActionBar}
-          className="pl-[calc(0.75rem+40px)] pr-3 md:pl-[calc(1rem+40px)] md:pr-4 group/email pb-6 data-[action-bar=true]:pb-1 md:data-[action-bar=true]:pb-3"
+          className="px-3 md:px-4 group/email pb-6 data-[action-bar=true]:pb-1 md:data-[action-bar=true]:pb-3"
         >
           <MailThreatBanner threats={newestMessage.threats} className="mb-3" />
           <div className="text-gray-700 dark:text-foreground text-sm leading-relaxed overflow-x-auto">
@@ -2671,7 +2729,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           <div
             ref={actionBarRef}
             data-floating={actionBarFloating}
-            className="sticky -bottom-px z-10 border-t border-transparent data-[floating=true]:border-border bg-white dark:bg-background pl-[calc(0.75rem+40px)] pr-3 md:pl-[calc(1rem+40px)] md:pr-4 py-3"
+            className="sticky -bottom-px z-10 border-t border-transparent data-[floating=true]:border-border bg-white dark:bg-background px-3 md:px-4 py-3"
           >
           <div className="flex items-center justify-start gap-2">
             {isFeatureAvailable('mail-ai') && (

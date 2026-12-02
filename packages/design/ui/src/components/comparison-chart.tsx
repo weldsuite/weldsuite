@@ -20,7 +20,7 @@
  * labels and every value goes through the formatters it is given.
  */
 
-import { useId, useMemo } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@weldsuite/ui/components/chart';
 import { ChartTooltipRow } from '@weldsuite/ui/components/chart-tooltip-row';
@@ -53,6 +53,15 @@ export interface ComparisonPoint {
   compareValue?: number;
 }
 
+/**
+ * What a click on the plot reports: the index of the point under the pointer,
+ * empty for a click off the data. Recharts 2 (this library) and 3 (the
+ * platform) both send it, so a handler written for either fits.
+ */
+export interface ChartClickState {
+  activeTooltipIndex?: number | string | null;
+}
+
 export interface ComparisonChartProps {
   points: ComparisonPoint[];
   variant: 'hero' | 'card';
@@ -73,6 +82,12 @@ export interface ComparisonChartProps {
   shape?: 'line' | 'area' | 'bar';
   /** The period's colour; `--chart-1` by default. */
   color?: string;
+  /** More layers drawn over the lines, such as reference lines that mark dates (WeldPanel's annotations). */
+  children?: ReactNode;
+  /** A click on the plot, with the point under the pointer. */
+  onClick?: (state: ChartClickState) => void;
+  /** `false` hides the tooltip, for example while a marker shows its own card. */
+  tooltipActive?: boolean;
 }
 
 /**
@@ -104,6 +119,9 @@ export function ComparisonChart({
   className,
   shape = 'line',
   color = CURRENT_COLOR,
+  children,
+  onClick,
+  tooltipActive,
 }: Readonly<ComparisonChartProps>) {
   const fillId = `fill-${useId().replace(/:/g, '')}`;
   const config = {
@@ -136,6 +154,7 @@ export function ComparisonChart({
         margin={{ top: 8, left: 0, right: 0, bottom: 0 }}
         barCategoryGap="15%"
         maxBarSize={56}
+        onClick={onClick}
       >
         <CartesianGrid vertical={false} stroke="var(--border)" horizontalCoordinatesGenerator={gridLines} />
         <YAxis
@@ -171,6 +190,7 @@ export function ComparisonChart({
         />
         <ChartTooltip
           {...FOLLOWING_TOOLTIP_PROPS}
+          active={tooltipActive}
           cursor={shape === 'bar' ? { fill: 'var(--muted)', opacity: 0.6 } : { stroke: 'var(--border)' }}
           content={(props) => (
             <FollowingTooltip active={props.active} coordinate={props.coordinate}>
@@ -242,6 +262,7 @@ export function ComparisonChart({
             isAnimationActive={false}
           />
         )}
+        {children}
       </ComposedChart>
     </ChartContainer>
   );

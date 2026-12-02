@@ -262,19 +262,19 @@ export function ComputedPropertiesTab({ projectId, canCreate, canUpdate, canDele
     {
       id: 'definition',
       header: tx.columns.definition,
-      width: 'hidden sm:block sm:w-[280px]',
+      width: 'hidden shrink-0 @xl/list:block w-[280px]',
       render: (property) => <span className="block truncate font-mono text-xs text-muted-foreground">{definitionSummary(property, filterColumns)}</span>,
     },
     {
       id: 'description',
       header: tc.description,
-      width: 'hidden lg:block lg:w-[240px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[240px]',
       render: (property) => <span className="block truncate text-muted-foreground">{property.description ?? '–'}</span>,
     },
     {
       id: 'updated',
       header: tx.columns.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[120px]',
       render: (property) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(property.updatedAt, language)}</span>,
     },
   ];

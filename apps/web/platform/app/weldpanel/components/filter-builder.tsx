@@ -6,7 +6,7 @@
  * whose filters come from clicking a row.
  */
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Plus, X } from 'lucide-react';
 import {
   PANEL_FILTER_COLUMNS,
@@ -16,6 +16,7 @@ import {
   type PanelFilterOperator,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
+import { FilterAddButton, FilterButton } from '@weldsuite/ui/components/filter-button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
@@ -274,21 +275,33 @@ interface FilterBuilderProps {
   compact?: boolean;
 }
 
-/** Chips plus an "Add filter" popover. */
+/**
+ * Chips plus a popover that adds a filter. Its trigger is the library's, as
+ * on every list toolbar: "Filter" while none is set, then the dashed "+"
+ * after the chips. A series or step row (`compact`) keeps a small "Add filter".
+ */
 export function FilterBuilder({ projectId, filters, onChange, allowCohort = true, compact = false }: Readonly<FilterBuilderProps>) {
   const { t } = useI18n();
   const tf = t.weldpanel.analytics.filters;
   const [open, setOpen] = useState(false);
+  let trigger: ReactNode;
+  if (compact) {
+    trigger = (
+      <Button type="button" variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs">
+        <Plus className="size-3.5" />
+        {tf.add}
+      </Button>
+    );
+  } else if (filters.length > 0) {
+    trigger = <FilterAddButton aria-label={tf.add} title={tf.add} />;
+  } else {
+    trigger = <FilterButton type="button">{t.common.actions.filter}</FilterButton>;
+  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       <FilterChips filters={filters} onChange={onChange} projectId={projectId} />
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button type="button" variant="outline" size={compact ? 'sm' : 'default'} className={compact ? 'h-7 gap-1 px-2 text-xs' : 'h-8 gap-1.5'}>
-            <Plus className="size-3.5" />
-            {tf.add}
-          </Button>
-        </PopoverTrigger>
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <FilterForm
             projectId={projectId}

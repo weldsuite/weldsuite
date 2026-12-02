@@ -1,14 +1,14 @@
 /**
- * One block of "Your overview", bare on the page (no border, background or
- * footer): a title, in the figures' regular weight, that links to the full report or list and explains
- * the figure in a tooltip on hover, then the body. A user's own chart has no
- * link when it has no description, and carries its menu (`actions`) on the
- * title row.
+ * One block of "Your overview": the library's `ChartSection` (bare on the
+ * page, the title in the figures' regular weight, explained in a tooltip on
+ * hover), its title linking to the full report or list. A user's own chart
+ * has no link when it has no description, and carries its menu (`actions`)
+ * on the title row.
  */
 
 import type { ReactNode } from 'react';
 import { Link, type LinkProps } from '@tanstack/react-router';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
+import { ChartSection } from '@weldsuite/ui/components/chart-section';
 
 export function OverviewCard({
   title,
@@ -26,23 +26,8 @@ export function OverviewCard({
   );
 
   return (
-    <div className="group/card flex min-w-0 flex-col">
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <h3 className="min-w-0 truncate text-sm">
-          {info ? (
-            <Tooltip>
-              <TooltipTrigger asChild>{heading}</TooltipTrigger>
-              <TooltipContent side="top" align="start" className="max-w-60">
-                {info}
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            heading
-          )}
-        </h3>
-        {actions}
-      </div>
-      <div className="mt-3 flex flex-1 flex-col">{children}</div>
-    </div>
+    <ChartSection title={heading} info={info} actions={actions}>
+      {children}
+    </ChartSection>
   );
 }

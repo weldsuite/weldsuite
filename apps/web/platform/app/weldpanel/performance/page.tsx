@@ -38,7 +38,6 @@ import { ChartCard } from '../components/chart-card';
 import { DateRangePicker } from '../components/date-range-picker';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { ReportActions } from '../components/report-actions';
 import { ReportLayout } from '../components/report-layout';
 import { VitalsList, VitalsSummaryView } from '../components/results/vitals-result';
@@ -106,7 +105,7 @@ function Builder({ projectId, path, onBack }: Readonly<{ projectId: string; path
       interval: defaultInterval(range),
     };
   }, [draft, projectId, range, path]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelVitals(spec);
+  const { data, error, isLoading, refetch } = useWeldPanelVitals(spec);
   const metric: PanelVitalsMetric = draft.metric ?? 'lcp';
   const device = deviceOf(draft.filters);
   const result = data?.result;
@@ -153,10 +152,7 @@ function Builder({ projectId, path, onBack }: Readonly<{ projectId: string; path
     >
       {result && noSamples && <EmptyState icon={Gauge} title={tx.noSamplesTitle} description={tx.noSamples} />}
       {result && !noSamples && (
-        <div className="grid gap-4">
-          <VitalsSummaryView result={result} />
-          {data && <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={result.range.clampedToRetention} />}
-        </div>
+        <VitalsSummaryView result={result} />
       )}
     </ChartCard>
   );

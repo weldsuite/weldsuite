@@ -72,3 +72,38 @@ export const ViewAll: Story = {
   name: 'View all',
   args: { items: customers, limit: 5, onShowAll: fn(), showAllLabel: 'View all' },
 };
+
+/**
+ * With `columns`: a heading row and a second number per row, as WeldPanel's
+ * top pages (pageviews next to the visitors that size the bars). A row the
+ * page is filtered on is outlined.
+ */
+export const WithColumns: Story = {
+  name: 'With columns',
+  args: {
+    columns: { value: 'Visitors', secondary: 'Pageviews' },
+    onSelect: fn(),
+    items: [
+      ['/', 9_487, 32_953],
+      ['/pricing', 4_913, 16_723],
+      ['/features/crm', 2_510, 8_875],
+      ['/signup', 2_295, 7_540],
+      ['/features/helpdesk', 2_209, 7_953],
+    ].map(([page, visitors, views], i) => ({
+      key: String(page),
+      label: String(page),
+      value: Number(visitors),
+      display: Number(visitors).toLocaleString('en-GB'),
+      secondary: Number(views).toLocaleString('en-GB'),
+      selected: i === 1,
+    })),
+  },
+};
+
+export const Loading: Story = {
+  args: { loading: true, columns: { value: 'Visitors', secondary: 'Pageviews' } },
+};
+
+export const Empty: Story = {
+  args: { items: [], emptyText: 'No data for this period.', columns: { value: 'Visitors' } },
+};

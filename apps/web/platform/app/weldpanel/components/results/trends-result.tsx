@@ -7,13 +7,17 @@
 
 import { useMemo } from 'react';
 import type { PanelFormulaPoint, PanelTrendPoint, PanelTrendsDisplay, PanelTrendsResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
+import { PieChart } from '@weldsuite/ui/components/pie-chart';
+import { StackedAreaChart } from '@weldsuite/ui/components/stacked-area-chart';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
-import { formatBucket, formatNumber, formatSignedPercent, relativeChange } from '../../lib/format';
+import { formatBucket, formatCompact, formatNumber, formatSignedPercent, relativeChange } from '../../lib/format';
+import { PanelLineChart } from '../charts/panel-line-chart';
 import { TimeSeriesChart, type ChartDatum, type ChartSeries } from '../charts/time-series-chart';
 import { useDefinitionLabels } from '../definitions';
-import { StackedAreaChart, TotalsPieChart } from './charts';
+import { paletteColor } from './charts';
 
 export type TrendsChartType = PanelTrendsDisplay;
 
@@ -75,16 +79,18 @@ export function trendBuckets(lines: readonly TrendLine[]): string[] {
 interface ChangeProps {
   current: number;
   previous: number | null | undefined;
+  /** For counts where less is good (errors, rage clicks): a rise is red, a fall green. */
+  lowerIsBetter?: boolean;
   className?: string;
 }
 
-export function ChangeBadge({ current, previous, className }: Readonly<ChangeProps>) {
+export function ChangeBadge({ current, previous, lowerIsBetter = false, className }: Readonly<ChangeProps>) {
   const { language } = useI18n();
   const change = relativeChange(current, previous);
   if (change === null) return null;
+  const better = lowerIsBetter ? change < 0 : change > 0;
   let tone = 'text-muted-foreground';
-  if (change > 0) tone = 'text-emerald-600 dark:text-emerald-400';
-  else if (change < 0) tone = 'text-destructive';
+  if (change !== 0) tone = better ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive';
   return <span className={cn('tabular-nums', tone, className)}>{formatSignedPercent(change, language)}</span>;
 }
 
@@ -128,19 +134,21 @@ export function TrendsResultView({ result, chartType, className }: Readonly<Tren
 
   if (chartType === 'number') {
     return (
-      <div className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
-        {lines.map((line) => (
-          <div key={line.key} className="rounded-lg border p-4">
-            <p className="truncate text-sm text-muted-foreground">{line.label}</p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">{formatValue(line.total, language)}</p>
-            {line.previous && line.total !== null && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t.weldpanel.analytics.common.previous}: {formatValue(line.previous.total, language)} <ChangeBadge current={line.total} previous={line.previous.total} />
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
+      <FigureRow
+        columns="auto"
+        className={className}
+        items={lines.map((line) => ({
+          key: line.key,
+          label: line.label,
+          value: formatValue(line.total, language),
+          note:
+            line.previous && line.total !== null ? (
+              <>
+                <ChangeBadge current={line.total} previous={line.previous.total} /> {t.weldpanel.analytics.common.previous}: {formatValue(line.previous.total, language)}
+              </>
+            ) : undefined,
+        }))}
+      />
     );
   }
 
@@ -171,13 +179,52 @@ export function TrendsResultView({ result, chartType, className }: Readonly<Tren
   }
 
   if (chartType === 'pie') {
-    return <TotalsPieChart slices={lines.map((l) => ({ key: l.key, label: l.label, value: l.total ?? 0 }))} locale={language} className={className} />;
+    const slices = lines
+      .filter((l) => (l.total ?? 0) > 0)
+      .map((l) => ({ key: l.key, label: l.label, value: l.total ?? 0, display: formatValue(l.total, language) }));
+    return <PieChart variant="donut" slices={slices} label={ti.title} className={className} />;
   }
+
+  const buckets = data.map((row) => String(row.bucket ?? ''));
+  const bucketText = (bucket: string) => formatBucket(bucket, result.interval, language);
 
   if (chartType === 'area') {
-    return <StackedAreaChart data={data} series={series} locale={language} className={className} />;
+    return (
+      <StackedAreaChart
+        periods={buckets}
+        series={lines.map((line, i) => ({ key: line.key, label: line.label, color: paletteColor(i), values: data.map((row) => Number(row[line.key] ?? 0)) }))}
+        formatTick={bucketText}
+        formatAxisValue={(v) => formatCompact(v, language)}
+        formatValue={(v) => formatNumber(v, language)}
+        totalLabel={ti.columns.total}
+        className={className}
+      />
+    );
   }
 
+  // One line: the overview's chart, against the previous period when it is compared.
+  const only = lines.length === 1 ? lines[0] : undefined;
+  if (only) {
+    const previous = only.previous?.points ?? [];
+    return (
+      <PanelLineChart
+        shape={chartType === 'bar' ? 'bar' : 'line'}
+        points={data.map((row, j) => ({
+          label: row.label,
+          bucket: row.bucket,
+          value: row[only.key] === null ? null : Number(row[only.key]),
+          ...(previous[j] ? { previous: previous[j].value, previousLabel: bucketText(previous[j].bucket) } : {}),
+        }))}
+        label={only.label}
+        compareLabel={t.weldpanel.analytics.common.previous}
+        formatValue={(v) => formatNumber(v, language)}
+        formatAxisValue={(v) => formatCompact(v, language)}
+        className={className}
+      />
+    );
+  }
+
+  // Several lines: WeldPanel's own chart until the library has one for them.
   // `cumulative` results already hold running totals: drawn as lines.
   return <TimeSeriesChart data={data} series={series} type={chartType === 'bar' ? 'bar' : 'line'} locale={language} className={className} />;
 }

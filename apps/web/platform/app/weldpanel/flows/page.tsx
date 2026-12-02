@@ -8,7 +8,6 @@ import { AnalyticsListPage } from '../components/analytics-page';
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { EventPicker } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -42,7 +41,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   const ready = isFlowsReady(draft);
   const spec = useMemo<PanelFlowsSpec>(() => ({ ...draft, projectId, dateRange: range }), [draft, projectId, range]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelFlows(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelFlows(spec, { enabled: ready });
 
   if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
 
@@ -143,10 +142,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? tf.title), rows: flowsCsvRows(data.result, tf.left) }) : undefined}
       >
         {data && (
-          <div className="grid gap-4">
-            <FlowsResultView result={data.result} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <FlowsResultView result={data.result} />
         )}
       </ChartCard>
     </ReportLayout>

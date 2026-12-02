@@ -22,7 +22,6 @@ import { useRouter } from '@/lib/router';
 import { ChartCard } from '../../components/chart-card';
 import { DateRangePicker } from '../../components/date-range-picker';
 import { PanelDefinitionsProvider } from '../../components/definitions';
-import { FreshnessBadge } from '../../components/freshness-badge';
 import { QueryErrorState } from '../../components/query-error-state';
 import { isNotFoundError } from '../../lib/api-errors';
 import { csvFilename } from '../../lib/csv';
@@ -123,7 +122,6 @@ function TreeView({ treeId }: Readonly<{ treeId: string }>) {
                     <NodeCard key={node.id} node={node} depth={depth} parentLabel={node.parentId ? (labelOf.get(node.parentId) ?? null) : null} />
                   ))}
                 </ol>
-                <FreshnessBadge dataAsOf={values.data.dataAsOf} fetching={values.isFetching} onRefresh={() => void values.refetch()} clampedToRetention={values.data.range?.clampedToRetention} />
               </div>
             )}
           </ChartCard>

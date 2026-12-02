@@ -180,7 +180,7 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
     {
       id: 'page',
       header: tl.page,
-      width: 'hidden sm:block sm:w-[240px]',
+      width: 'hidden shrink-0 @2xl/list:block w-[240px]',
       render: (session) => (
         <span className="block truncate text-muted-foreground" title={session.title ?? undefined}>
           {session.path}
@@ -190,13 +190,13 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
     {
       id: 'where',
       header: tl.where,
-      width: 'hidden md:block md:w-[150px]',
+      width: 'hidden shrink-0 @6xl/list:block w-[150px]',
       render: (session) => <span className="block truncate text-muted-foreground">{session.country ? countryName(session.country, language) : '–'}</span>,
     },
     {
       id: 'since',
       header: tl.since,
-      width: 'hidden sm:block sm:w-[100px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[100px]',
       render: (session) => (
         <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDuration(Math.max(0, (Date.parse(session.ts) - Date.parse(session.startedAt)) / 1000))}</span>
       ),
@@ -204,7 +204,7 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
     {
       id: 'last',
       header: tl.lastActive,
-      width: 'w-[100px]',
+      width: 'w-[100px] shrink-0',
       render: (session) => {
         const minutes = minutesSince(session.ts, now);
         return <span className="whitespace-nowrap tabular-nums text-muted-foreground">{minutes < 1 ? tl.now : format(tl.minutesAgo, { count: minutes })}</span>;
@@ -213,7 +213,7 @@ function SessionsList({ live, canSeePeople }: Readonly<{ live: PanelLiveDto; can
     {
       id: 'pageviews',
       header: tl.pageviews,
-      width: 'hidden sm:block sm:w-[90px] text-right',
+      width: 'hidden shrink-0 @4xl/list:block w-[90px] text-right',
       headerClassName: 'text-right',
       render: (session) => <span className="tabular-nums">{session.pageviews}</span>,
     },

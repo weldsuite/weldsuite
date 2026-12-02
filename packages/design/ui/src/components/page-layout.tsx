@@ -115,10 +115,34 @@ export function TabBody({ children, className }: Readonly<{ children: ReactNode;
 }
 
 /**
- * The centred column of a chart page, up to 1280px wide with 24px sides: the
- * WeldBooks dashboard and the WeldFlow analytics reports share it, so they
- * stay the same width. Vertical spacing is the page's, via `className`.
+ * The centred column of a chart page, up to 1280px wide: the WeldBooks
+ * dashboard, the WeldPanel overview and the WeldFlow analytics reports share
+ * it, so they stay the same width. Its sides are the `ListToolbar`'s (12px,
+ * 16px from `md`), so once the page is narrower than the column the content
+ * lines up under the toolbar's buttons. Vertical spacing is the page's, via
+ * `className`.
+ *
+ * `belowToolbar` is for a column right under a `ListToolbar` (the overviews):
+ * a roomy 64px above the content while the page is wide, and the sides'
+ * padding once the page is narrower than the column, so the content has an
+ * even frame. It wraps the column in a size container, so use it only where
+ * the column is a plain block, not a flex child.
  */
-export function PageColumn({ children, className }: Readonly<{ children: ReactNode; className?: string }>) {
-  return <div className={cn('mx-auto w-full max-w-7xl px-6', className)}>{children}</div>;
+export function PageColumn({
+  children,
+  className,
+  belowToolbar = false,
+}: Readonly<{ children: ReactNode; className?: string; belowToolbar?: boolean }>) {
+  const column = (
+    <div
+      className={cn(
+        'mx-auto w-full max-w-7xl [--page-side:0.75rem] md:[--page-side:1rem] px-(--page-side)',
+        belowToolbar && 'pt-16 @max-7xl:pt-(--page-side)',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+  return belowToolbar ? <div className="@container">{column}</div> : column;
 }

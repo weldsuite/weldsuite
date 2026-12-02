@@ -5,7 +5,7 @@
  */
 
 import type { PanelLifecycleResult } from '@weldsuite/app-api-client/schemas/weldpanel-query';
-import { KpiCard, KpiGrid } from '@weldsuite/ui/components/kpi-card';
+import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatBucket, formatNumber } from '../../lib/format';
 import { CategoryBarChart } from './charts';
@@ -32,13 +32,12 @@ export function LifecycleResultView({ result, compact = false }: Readonly<{ resu
   }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       {!compact && (
-        <KpiGrid className="sm:grid-cols-2 lg:grid-cols-4">
-          {STATUSES.map((status) => (
-            <KpiCard key={status} label={tx.statuses[status]} value={formatNumber(result.totals[status], language)} hint={tx.statusHints[status]} />
-          ))}
-        </KpiGrid>
+        <FigureRow
+          columns={4}
+          items={STATUSES.map((status) => ({ key: status, label: tx.statuses[status], value: formatNumber(result.totals[status], language), note: tx.statusHints[status] }))}
+        />
       )}
       <CategoryBarChart
         data={data}

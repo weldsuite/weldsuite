@@ -33,7 +33,6 @@ import { TrendsResultView } from './results/trends-result';
 import { VitalsSummaryView } from './results/vitals-result';
 import { WebChart, WebKpis } from './results/web-result';
 import { QueryErrorState } from './query-error-state';
-import { FreshnessBadge } from './freshness-badge';
 
 /** A stored spec as the query schema reads it today, or null when it no longer fits. */
 export function parseReportSpec(spec: Record<string, unknown>, projectId: string): PanelQuerySpec | null {
@@ -91,7 +90,7 @@ interface ReportViewProps {
 
 export function ReportView({ report, spec: override, className }: Readonly<ReportViewProps>) {
   const spec = useMemo(() => parseReportSpec(override ?? report.spec, report.projectId), [override, report.spec, report.projectId]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelQuery(spec ?? { kind: 'web', projectId: '' }, { enabled: spec !== null });
+  const { data, error, isLoading, refetch } = useWeldPanelQuery(spec ?? { kind: 'web', projectId: '' }, { enabled: spec !== null });
 
   if (!spec) return <QueryErrorState error={new Error('Invalid report')} onRetry={undefined} className={className} />;
   if (error) return <QueryErrorState error={error} onRetry={() => void refetch()} className={className} />;
@@ -103,9 +102,6 @@ export function ReportView({ report, spec: override, className }: Readonly<Repor
       <ChartAnnotationsProvider projectId={report.projectId} reportId={report.id}>
         <ReportResultBody data={data} spec={spec} projectId={report.projectId} />
       </ChartAnnotationsProvider>
-      <div className="mt-2">
-        <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} />
-      </div>
     </div>
   );
 }

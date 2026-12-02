@@ -31,7 +31,6 @@ import { ChartCard } from '../components/chart-card';
 import { ClampedNumberInput } from '../components/clamped-number-input';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { AggregateByPicker, EventPicker, useHasGroupTypes } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -112,7 +111,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
   const ready = isFunnelReady(draft);
   const fallbackInterval = defaultInterval(range);
   const spec = useMemo<PanelFunnelSpec>(() => funnelSpecFromDraft(draft, projectId, range, fallbackInterval), [draft, projectId, range, fallbackInterval]);
-  const { data, error, isLoading, isFetching, isPlaceholderData, refetch } = useWeldPanelFunnel(spec, { enabled: ready });
+  const { data, error, isLoading, isPlaceholderData, refetch } = useWeldPanelFunnel(spec, { enabled: ready });
 
   const correlationSpec = useMemo<PanelFunnelCorrelationSpec>(
     () => ({ ...spec, kind: 'funnel_correlation', display: undefined, interval: undefined, breakdowns: undefined, limit: 10 }),
@@ -409,10 +408,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
             csv={funnelCsvExport(data?.result, display, csvName)}
           >
             {data && (
-              <div className="grid gap-4">
-                <FunnelResultView result={data.result} spec={spec} projectId={projectId} canWatch={canWatch && !isPlaceholderData} />
-                <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-              </div>
+              <FunnelResultView result={data.result} spec={spec} projectId={projectId} canWatch={canWatch && !isPlaceholderData} />
             )}
           </ChartCard>
         </TabsContent>
@@ -430,10 +426,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
           >
             <p className="mb-4 text-sm text-muted-foreground">{tx.correlation.description}</p>
             {correlation.data && (
-              <div className="grid gap-4">
-                <CorrelationResultView result={correlation.data.result} spec={spec} projectId={projectId} canWatch={canWatch && !correlation.isPlaceholderData} />
-                <FreshnessBadge dataAsOf={correlation.data.dataAsOf} cached={correlation.data.cached} fetching={correlation.isFetching} onRefresh={() => void correlation.refetch()} />
-              </div>
+              <CorrelationResultView result={correlation.data.result} spec={spec} projectId={projectId} canWatch={canWatch && !correlation.isPlaceholderData} />
             )}
           </ChartCard>
         </TabsContent>

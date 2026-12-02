@@ -12,11 +12,9 @@ import type { PanelMetricTreeValues } from '@weldsuite/app-api-client/schemas/we
 import type { TrendLine } from '../components/results/trends-result';
 import { RANGE, makeFunnelResult, makeRetentionResult } from '../analytics-fixtures';
 import {
-  breakdownCsvRows,
   correlationCsvRows,
   funnelCsvRows,
   funnelTrendCsvRows,
-  goalsCsvRows,
   impactCsvRows,
   lifecycleCsvRows,
   metricTreeCsvRows,
@@ -241,18 +239,6 @@ describe('new report kinds', () => {
     expect(metricTreeCsvRows(values)).toEqual([
       { id: 'root', label: 'Revenue', parent: null, relation: null, value: 100, previous: 80, change_percent: 0.25, correlation_with_parent: null },
       { id: 'orders', label: 'Orders', parent: 'root', relation: 'influence', value: null, previous: null, change_percent: null, correlation_with_parent: 0.9 },
-    ]);
-  });
-});
-
-describe('web rows', () => {
-  it('breakdown rows keep value, visitors and events', () => {
-    expect(breakdownCsvRows([{ value: '/pricing', visitors: 5, events: 9 }])).toEqual([{ value: '/pricing', visitors: 5, events: 9 }]);
-  });
-
-  it('goal rows use plain column names', () => {
-    expect(goalsCsvRows([{ label: 'Signed up', conversions: 12, uniqueConverters: 10, conversionRate: 0.05 }])).toEqual([
-      { goal: 'Signed up', conversions: 12, unique_converters: 10, conversion_rate: 0.05 },
     ]);
   });
 });

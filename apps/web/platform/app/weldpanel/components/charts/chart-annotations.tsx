@@ -18,7 +18,8 @@
 
 import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StickyNote } from 'lucide-react';
-import { ReferenceLine, type MouseHandlerDataParam } from 'recharts';
+import { ReferenceLine } from 'recharts';
+import type { ChartClickState } from '@weldsuite/ui/components/comparison-chart';
 import type { PanelAnnotationDto } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
 import { useCan } from '@weldsuite/permissions/react';
 import { useWeldPanelAnnotations } from '@/hooks/queries/use-weldpanel-collab-queries';
@@ -139,7 +140,7 @@ export function annotationMarkLines(api: ChartAnnotationsApi): ReactNode[] {
 }
 
 /** The chart's `onClick`: add an annotation at the row clicked, where that may be done. */
-export function annotationChartClick(api: ChartAnnotationsApi, rows: readonly unknown[]): ((state: MouseHandlerDataParam) => void) | undefined {
+export function annotationChartClick(api: ChartAnnotationsApi, rows: readonly unknown[]): ((state: ChartClickState) => void) | undefined {
   const pick = api.onPickIndex;
   if (!pick) return undefined;
   return (state) => {

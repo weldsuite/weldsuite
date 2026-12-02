@@ -165,7 +165,7 @@ export function CustomEventsTab({ projectId, canCreate, canUpdate, canDelete }: 
     {
       id: 'matches',
       header: tx.columns.matches,
-      width: 'hidden sm:block sm:w-[280px]',
+      width: 'hidden shrink-0 @xl/list:block w-[280px]',
       render: (event) => (
         <span className="block truncate text-muted-foreground">{event.definition.match.map((m) => (m.filters.length > 0 ? `${m.event} (${m.filters.length})` : m.event)).join(', ')}</span>
       ),
@@ -173,13 +173,13 @@ export function CustomEventsTab({ projectId, canCreate, canUpdate, canDelete }: 
     {
       id: 'description',
       header: tc.description,
-      width: 'hidden lg:block lg:w-[240px]',
+      width: 'hidden shrink-0 @5xl/list:block w-[240px]',
       render: (event) => <span className="block truncate text-muted-foreground">{event.description ?? '–'}</span>,
     },
     {
       id: 'updated',
       header: tx.columns.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden shrink-0 @3xl/list:block w-[120px]',
       render: (event) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(event.updatedAt, language)}</span>,
     },
   ];

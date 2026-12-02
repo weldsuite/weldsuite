@@ -27,8 +27,10 @@ export interface CloseDoneButtonsProps {
   className?: string
 }
 
-const buttonClass = "h-full w-7 p-1 transition-colors hover:bg-gray-100 dark:hover:bg-secondary"
-const iconClass = "h-3.5 w-3.5 text-gray-500 dark:text-muted-foreground"
+// The size of the other toolbar buttons (Filter, Compose, a search icon button):
+// h-8, square icon halves, size-4 icons.
+const buttonClass = "h-full w-8 p-1 transition-colors hover:bg-gray-100 dark:hover:bg-secondary"
+const iconClass = "size-4 text-gray-500 dark:text-muted-foreground"
 
 function CloseDoneButtons({
   onClose,
@@ -43,7 +45,7 @@ function CloseDoneButtons({
   return (
     <div
       data-slot="close-done-buttons"
-      className={cn("flex h-7 flex-shrink-0 items-center overflow-hidden rounded-md border border-border", className)}
+      className={cn("flex h-8 flex-shrink-0 items-center overflow-hidden rounded-[calc(var(--radius-md)+2px)] border border-border", className)}
     >
       <Button
         type="button"

@@ -13,7 +13,6 @@ import { BreakdownPicker, isBreakdownComplete } from '../components/breakdown-pi
 import { ChartCard } from '../components/chart-card';
 import { PanelDefinitionsProvider } from '../components/definitions';
 import { FilterBuilder } from '../components/filter-builder';
-import { FreshnessBadge } from '../components/freshness-badge';
 import { LabeledField } from '../components/labeled-field';
 import { AggregateByPicker, EventPicker, useHasGroupTypes } from '../components/pickers';
 import { ReportSaveButtons, ReportTools } from '../components/report-actions';
@@ -52,7 +51,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
 
   const ready = isRetentionReady(draft) && isBreakdownComplete(draft.breakdown);
   const spec = useMemo<PanelRetentionSpec>(() => ({ ...draft, projectId, dateRange: range, unbounded: draft.unbounded || undefined }), [draft, projectId, range]);
-  const { data, error, isLoading, isFetching, refetch } = useWeldPanelRetention(spec, { enabled: ready });
+  const { data, error, isLoading, refetch } = useWeldPanelRetention(spec, { enabled: ready });
   const mode: ModeChoice = draft.mode ?? RANGE_MODE;
 
   if (saved.isLoading) return <PageLoader fullScreen={false} label={t.weldpanel.analytics.insights.loadingReport} />;
@@ -167,10 +166,7 @@ function Builder({ projectId }: Readonly<{ projectId: string }>) {
         csv={data ? () => ({ filename: csvFilename(saved.report?.name ?? tr.title), rows: retentionCsvRows(data.result) }) : undefined}
       >
         {data && (
-          <div className="grid gap-4">
-            <RetentionResultView result={data.result} />
-            <FreshnessBadge dataAsOf={data.dataAsOf} cached={data.cached} fetching={isFetching} onRefresh={() => void refetch()} clampedToRetention={data.result.range.clampedToRetention} />
-          </div>
+          <RetentionResultView result={data.result} />
         )}
       </ChartCard>
     </ReportLayout>

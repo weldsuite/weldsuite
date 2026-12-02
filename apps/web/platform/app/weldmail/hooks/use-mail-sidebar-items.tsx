@@ -810,7 +810,6 @@ export function useMailSidebarItems(isActive: boolean): {
         options={accountOptions}
         currentId={isUnified ? 'unified' : currentAccount?.id}
         onSelect={handleAccountSwitch}
-        label={t.mail.sidebar.emailAccounts}
         placeholder={t.mail.sidebar.emailAccounts}
         addLabel={t.mail.sidebar.addAccount}
         onAdd={handleAccountAdd}

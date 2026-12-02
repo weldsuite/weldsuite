@@ -1,5 +1,4 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { useAuth } from '@/lib/auth';
 import { BarChart3, ChevronDown, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
@@ -11,12 +10,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { MemberAvatar } from '@/components/member-avatar';
 import { PanelEntityList, type ActiveFilter, type ColumnDef, type FilterConfig } from '@/components/panel-entity-list';
 import { useDeleteWeldPanelReport, useUpdateWeldPanelReport, useWeldPanelReports } from '@/hooks/queries/use-weldpanel-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link, useRouter } from '@/lib/router';
 import { AnalyticsListPage } from '../components/analytics-page';
 import { NameDialog } from '../components/name-dialog';
+import { useMembers } from '../components/use-members';
 import { formatDate } from '../lib/format';
 import { reportBuilderHref } from '../lib/links';
 
@@ -90,7 +91,7 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
   const tr = t.weldpanel.analytics.reports;
   const tk = t.weldpanel.analytics.kinds;
   const tc = t.weldpanel.analytics.common;
-  const { userId } = useAuth();
+  const { memberOf } = useMembers();
   const canCreate = useCan('panel_reports:create');
   const router = useRouter();
   const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
@@ -132,25 +133,42 @@ function ReportsList({ projectId }: Readonly<{ projectId: string }>) {
     {
       id: 'type',
       header: tr.columns.type,
-      width: 'w-[120px]',
+      width: 'w-[120px] shrink-0',
       render: (report) => <SoftBadge tone="neutral">{tk[report.kind]}</SoftBadge>,
     },
     {
       id: 'visibility',
       header: tr.columns.visibility,
-      width: 'hidden sm:block sm:w-[120px]',
+      width: 'hidden shrink-0 @xl/list:block w-[120px]',
       render: (report) => <SoftBadge tone={report.visibility === 'workspace' ? 'success' : 'neutral'}>{report.visibility === 'workspace' ? tc.workspace : tc.private}</SoftBadge>,
     },
     {
       id: 'owner',
       header: tr.columns.owner,
-      width: 'hidden md:block md:w-[120px]',
-      render: (report) => <span className="text-muted-foreground">{report.ownerUserId === userId ? tc.ownedByYou : tc.shared}</span>,
+      width: 'hidden shrink-0 @3xl/list:block w-[180px]',
+      render: (report) => {
+        // Avatar and name, as everywhere a person shows; "Unknown" once they have left the workspace.
+        const owner = memberOf(report.ownerUserId);
+        const name = owner?.name || owner?.email || tc.unknown;
+        return (
+          <span className="flex min-w-0 items-center gap-2">
+            <MemberAvatar
+              userId={report.ownerUserId}
+              name={owner?.name}
+              email={owner?.email}
+              picture={owner?.picture}
+              className="size-6 shrink-0"
+              fallbackClassName="bg-muted text-[10px] font-semibold text-foreground/80"
+            />
+            <span className="truncate">{name}</span>
+          </span>
+        );
+      },
     },
     {
       id: 'updated',
       header: tr.columns.updated,
-      width: 'hidden md:block md:w-[120px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[120px]',
       render: (report) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(report.updatedAt, language)}</span>,
     },
   ];

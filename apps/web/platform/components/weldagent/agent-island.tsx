@@ -1,13 +1,13 @@
 /**
- * The AI island: at rest a small pill with a sparkle (as in Google Workspace)
- * at the bottom centre of what it works on; hovered or clicked, it opens into
+ * The AI island: at rest a small pill with the WeldAgent mark at the bottom
+ * centre of what it works on; hovered or clicked, it opens into
  * the WeldAgent composer (`AgentChatInput`, stacked, as in the agent panel)
  * with the surface's own actions in its button row. One component for every
  * surface that has one (the mail composer, the whiteboard), so they look and
  * behave the same.
  */
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Plus, Sparkle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { getAppIcon } from '@/lib/apps/app-registry';
 import { cn } from '@/lib/utils';
 import { AGENT_INPUT_ICON_BUTTON, AgentChatInput } from './agent-chat-input';
 
@@ -220,7 +221,7 @@ export function AgentIsland({
       // Seen on any background (a light canvas as much as a page): a border and a shadow, and a 24px target.
       className="pointer-events-auto h-6 w-[92px] rounded-full border border-border p-0 shadow-sm"
     >
-      <Sparkle aria-hidden="true" className="size-3 fill-current" />
+      <img src={getAppIcon('weldagent')} alt="" className="size-[14px]" draggable={false} />
     </Button>
   );
 

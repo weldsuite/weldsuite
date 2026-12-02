@@ -5,7 +5,6 @@
  */
 
 import type {
-  PanelBreakdownRow,
   PanelFunnelCorrelationResult,
   PanelFunnelResult,
   PanelImpactResult,
@@ -15,7 +14,6 @@ import type {
   PanelStickinessResult,
   PanelVitalsResult,
   PanelVitalsRow,
-  PanelWebGoalResult,
 } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import type { PanelMetricTreeValues } from '@weldsuite/app-api-client/schemas/weldpanel-analysis';
 import type { CsvRow } from './csv';
@@ -155,12 +153,4 @@ export function metricTreeCsvRows(values: PanelMetricTreeValues): CsvRow[] {
     change_percent: n.changePercent,
     correlation_with_parent: n.correlationWithParent,
   }));
-}
-
-export function breakdownCsvRows(rows: readonly PanelBreakdownRow[]): CsvRow[] {
-  return rows.map((r) => ({ value: r.value, visitors: r.visitors, events: r.events }));
-}
-
-export function goalsCsvRows(goals: readonly PanelWebGoalResult[]): CsvRow[] {
-  return goals.map((g) => ({ goal: g.label, conversions: g.conversions, unique_converters: g.uniqueConverters, conversion_rate: g.conversionRate }));
 }

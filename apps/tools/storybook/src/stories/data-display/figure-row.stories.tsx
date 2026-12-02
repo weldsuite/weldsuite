@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
 
 import { FigureRow } from '@weldsuite/ui/components/figure-row';
+import { MetricPicker } from '@weldsuite/ui/components/metric-picker';
 
 const meta = {
   title: 'Data Display/FigureRow',
@@ -55,6 +56,54 @@ export const TwoInANarrowColumn: Story = {
 };
 
 export const Loading: Story = { args: { loading: true } };
+
+/** Linked titles and an overdue note that links too: each is underlined on hover. */
+export const WithLinks: Story = {
+  name: 'With links',
+  args: {
+    items: [
+      { key: 'cash', label: <a href="#banking">Cash balance</a>, value: '€ 12.480,00', note: '2 bank accounts' },
+      {
+        key: 'receive',
+        label: <a href="#invoices">To receive</a>,
+        value: '€ 3.150,00',
+        note: <a href="#overdue">€ 900,00 overdue</a>,
+        warn: true,
+      },
+      { key: 'pay', label: <a href="#bills">To pay</a>, value: '€ 1.240,00', note: '4 open bills' },
+      { key: 'documents', label: <a href="#documents">Documents to process</a>, value: '3', note: 'Waiting to be booked' },
+    ],
+  },
+};
+
+/**
+ * `columns="auto"`: the headline above a chart, each figure at its own width.
+ * The first title picks the chart's metric; the figure it is compared with is muted.
+ */
+export const ChartHeadline: Story = {
+  name: 'Chart headline',
+  args: {
+    columns: 'auto',
+    items: [
+      {
+        key: 'current',
+        label: (
+          <MetricPicker
+            options={[
+              { value: 'revenue', label: 'Revenue' },
+              { value: 'expenses', label: 'Expenses' },
+            ]}
+            value="revenue"
+            onValueChange={fn()}
+          />
+        ),
+        value: '€ 48.200,00',
+        note: 'Jan – Oct 2026',
+      },
+      { key: 'compare', label: 'Last year', value: '€ 41.900,00', note: 'Jan – Oct 2025', tone: 'muted' },
+    ],
+  },
+};
 
 /** Figures that pick a signal: the picked one is underlined on the line under the row. */
 export const Picking: Story = {

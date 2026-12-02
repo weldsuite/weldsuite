@@ -99,8 +99,13 @@ export function ConversationList({
               <div className="relative -mt-px flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-t border-b border-border/70">
                 <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
                 <span className="relative text-xs font-medium text-muted-foreground">{dateLabel}</span>
-                <span className="relative text-[10px] font-mono text-muted-foreground bg-muted border border-border min-w-[16px] px-[3px] h-[16px] flex items-center justify-center rounded-[5px] -translate-y-px">
-                  <span className="translate-y-[1px]">{group.length}</span>
+                {/* Styled like the message count beside a sender in the list. */}
+                <span
+                  role="img"
+                  aria-label={t('sweep.shared.conversationCount', { count: group.length })}
+                  className="relative h-[16px] min-w-[16px] flex items-center justify-center rounded-full border border-gray-200 dark:border-border px-[4px] text-[10.5px] leading-none font-medium tabular-nums text-muted-foreground flex-shrink-0 select-none"
+                >
+                  {group.length}
                 </span>
               </div>
             )}

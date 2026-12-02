@@ -9,7 +9,6 @@ import type { PanelDateRange, PanelFilter, PanelReportSpec } from '@weldsuite/ap
 import { makeCohort, makeLexicon, makeReport } from '../analytics-fixtures';
 import { DateRangePicker } from './date-range-picker';
 import { FilterBuilder } from './filter-builder';
-import { FreshnessBadge } from './freshness-badge';
 import { QueryErrorState } from './query-error-state';
 import { ReportActions } from './report-actions';
 
@@ -118,7 +117,8 @@ describe('FilterBuilder', () => {
   const current = () => JSON.parse(screen.getByTestId('filters').textContent ?? '[]') as PanelFilter[];
 
   async function openForm() {
-    await userEvent.click(screen.getByRole('button', { name: en.weldpanel.analytics.filters.add }));
+    // With no filters set, the trigger is the library's "Filter" button.
+    await userEvent.click(screen.getByRole('button', { name: en.common.actions.filter }));
     return screen.findByRole('button', { name: en.weldpanel.analytics.filters.apply });
   }
 
@@ -215,23 +215,6 @@ describe('QueryErrorState', () => {
     render(<QueryErrorState error={new Error('boom')} onRetry={onRetry} />);
     await userEvent.click(screen.getByRole('button', { name: en.weldpanel.analytics.errors.retry }));
     expect(onRetry).toHaveBeenCalled();
-  });
-});
-
-describe('FreshnessBadge', () => {
-  it('shows the time, whether it was cached and a refresh button', async () => {
-    const onRefresh = vi.fn();
-    render(<FreshnessBadge dataAsOf="2026-11-14T12:30:00.000Z" cached onRefresh={onRefresh} clampedToRetention />);
-    expect(screen.getByText(/Data as of/)).toBeTruthy();
-    expect(screen.getByText(en.weldpanel.analytics.freshness.cached)).toBeTruthy();
-    expect(screen.getByText(en.weldpanel.analytics.freshness.clamped)).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: en.weldpanel.analytics.freshness.refresh }));
-    expect(onRefresh).toHaveBeenCalled();
-  });
-
-  it('shows nothing before there is data', () => {
-    const { container } = render(<FreshnessBadge dataAsOf={undefined} />);
-    expect(container.firstChild).toBeNull();
   });
 });
 

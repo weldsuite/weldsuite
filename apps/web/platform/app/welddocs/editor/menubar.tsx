@@ -132,7 +132,7 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
           {tm.pageless}
         </Item>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger inset>{tm.zoom}</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>{tm.zoom}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             {ZOOMS.map((z) => (
               <Item key={z} checked={controller.zoom === z} onSelect={() => controller.setZoom(z)}>
@@ -190,10 +190,10 @@ export function Menubar({ controller, name, onRename }: { controller: DocControl
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>{tm.headersFooters}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <Item inset disabled={!!controller.doc.props.pageless} onSelect={() => controller.editHeader('header', controller.caretPage())}>
+              <Item disabled={!!controller.doc.props.pageless} onSelect={() => controller.editHeader('header', controller.caretPage())}>
                 {tm.header}
               </Item>
-              <Item inset disabled={!!controller.doc.props.pageless} onSelect={() => controller.editHeader('footer', controller.caretPage())}>
+              <Item disabled={!!controller.doc.props.pageless} onSelect={() => controller.editHeader('footer', controller.caretPage())}>
                 {tm.footer}
               </Item>
               <DropdownMenuSeparator />
@@ -332,24 +332,19 @@ function TopMenu({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/**
- * A menu command; one that is on or off (`checked` set) is a checkbox item.
- * `inset` lines a plain command up with the checkbox items in its menu.
- */
+/** A menu command; one that is on or off (`checked` set) is a checkbox item. */
 function Item({
   children,
   onSelect,
   shortcut,
   checked,
   disabled,
-  inset,
 }: {
   children: ReactNode;
   onSelect: () => void;
   shortcut?: string;
   checked?: boolean;
   disabled?: boolean;
-  inset?: boolean;
 }) {
   // A label that carries its shortcut in brackets (the toolbar's "Left align
   // (Ctrl+Shift+L)") shows it at the right, like every other command here.
@@ -368,7 +363,7 @@ function Item({
   );
   if (checked === undefined) {
     return (
-      <DropdownMenuItem inset={inset} onSelect={select} disabled={disabled}>
+      <DropdownMenuItem onSelect={select} disabled={disabled}>
         {content}
       </DropdownMenuItem>
     );

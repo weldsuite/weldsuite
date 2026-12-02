@@ -6,7 +6,6 @@
  */
 export const weldpanelObserve = {
   common: {
-    rankTop: '#1 {name}',
     showAll: 'Alle {count} tonen',
     retry: 'Opnieuw proberen',
     loadMore: 'Meer laden',
@@ -394,12 +393,7 @@ export const weldpanelObserve = {
   frustration: {
     title: 'Frustratie',
     description: 'Rage clicks, dode klikken, snelle terugkeer, overmatig scrollen en fouten, en de opnames erachter.',
-    signals: 'Signalen',
-    versusBefore: '{change} t.o.v. de periode ervoor',
     noneBefore: 'Geen in de periode ervoor',
-    periodBefore: 'De periode ervoor',
-    device: 'Apparaat',
-    search: 'Pagina’s en elementen zoeken',
     types: { rage: 'Rage clicks', dead: 'Dode klikken', quickback: 'Snelle terugkeer', excessive_scroll: 'Overmatig scrollen', errors: 'Fouten' },
     typeHelp: {
       rage: 'Drie of meer snelle klikken op dezelfde plek.',
@@ -413,8 +407,6 @@ export const weldpanelObserve = {
     trendEmpty: 'Geen frustratiesignalen in deze periode.',
     topPages: 'Pagina’s met de meeste signalen',
     topElements: 'Elementen met de meeste signalen',
-    page: 'Pagina',
-    element: 'Element',
     count: 'Aantal',
     watch: 'Opnames bekijken',
     watchPage: 'Bekijk opnames van {value}',

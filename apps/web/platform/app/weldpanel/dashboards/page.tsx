@@ -39,19 +39,19 @@ function DashboardsList({ projectId, creating, onCreatingChange }: Readonly<{ pr
     {
       id: 'visibility',
       header: tc.visibility,
-      width: 'w-[120px]',
+      width: 'w-[120px] shrink-0',
       render: (dashboard) => <SoftBadge tone={dashboard.visibility === 'workspace' ? 'success' : 'neutral'}>{dashboard.visibility === 'workspace' ? tc.workspace : tc.private}</SoftBadge>,
     },
     {
       id: 'description',
       header: tc.description,
-      width: 'hidden md:block md:w-[320px]',
+      width: 'hidden shrink-0 @4xl/list:block w-[320px]',
       render: (dashboard) => <span className="block truncate text-muted-foreground">{dashboard.description ?? '–'}</span>,
     },
     {
       id: 'updated',
       header: tc.updated,
-      width: 'hidden sm:block sm:w-[120px]',
+      width: 'hidden shrink-0 @xl/list:block w-[120px]',
       render: (dashboard) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{formatDate(dashboard.updatedAt, language)}</span>,
     },
   ];

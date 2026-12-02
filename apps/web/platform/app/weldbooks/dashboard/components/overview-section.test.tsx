@@ -39,13 +39,24 @@ vi.mock('./dashboard-series', async (importOriginal) => ({
   dashboardTrend: () => [],
 }));
 
-import { CHART_BUILDER_PATH, OverviewSection } from './overview-section';
+import { CHART_BUILDER_PATH, OverviewSection, OverviewToolbar, useOverviewControls } from './overview-section';
 
 const tc = en.accounting.dashboard.charts;
 const tb = en.accounting.dashboard.builder;
 
+/** The toolbar and the grid, sharing their controls as on the dashboard page. */
+function Overview() {
+  const controls = useOverviewControls();
+  return (
+    <>
+      <OverviewToolbar controls={controls} />
+      <OverviewSection dashboard={{} as Dashboard} controls={controls} />
+    </>
+  );
+}
+
 function renderOverview() {
-  render(<OverviewSection dashboard={{} as Dashboard} />);
+  render(<Overview />);
 }
 
 /** Opens the menu behind `trigger` and picks `option`. */
@@ -54,7 +65,7 @@ async function choose(trigger: string | RegExp, option: string) {
   await userEvent.click(await screen.findByRole('menuitemradio', { name: option }));
 }
 
-describe('OverviewSection header', () => {
+describe('Overview toolbar', () => {
   beforeEach(() => {
     push.mockReset();
     toastError.mockReset();
@@ -62,17 +73,18 @@ describe('OverviewSection header', () => {
     charts.setCharts = vi.fn().mockResolvedValue(undefined);
   });
 
-  it('heads the overview with the period, and says what it is compared to', () => {
+  it('shows the period and what it is compared to as buttons in one row, with no heading', () => {
     renderOverview();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(tc.last12Months);
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: new RegExp(`^${tc.dateRange}:`) })).toHaveTextContent(tc.last12Months);
     expect(screen.getByText(tc.comparedToPreviousMonths.replace('{count}', '12'))).toBeInTheDocument();
     expect(screen.getByRole('region', { name: tc.overview })).toBeInTheDocument();
   });
 
-  it('changes the period from the heading, and the comparison line with it', async () => {
+  it('changes the period from its button, and the comparison with it', async () => {
     renderOverview();
     await choose(new RegExp(`^${tc.dateRange}:`), tc.last6Months);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(tc.last6Months);
+    expect(screen.getByRole('button', { name: new RegExp(`^${tc.dateRange}:`) })).toHaveTextContent(tc.last6Months);
     expect(screen.getByText(tc.comparedToPreviousMonths.replace('{count}', '6'))).toBeInTheDocument();
   });
 
