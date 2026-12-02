@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "WeldDocs', WeldSheets' and WeldBoard's rooms (the workers' DocRoom, SheetRoom and BoardRoom) on Node, for the Kubernetes editions (rust/docs/collab-rooms.md)",
+  "description": "WeldDocs', WeldSheets', WeldBoard's and WeldKnow's rooms (DocRoom, SheetRoom, BoardRoom and KnowRoom) on Node, for the Kubernetes editions (rust/docs/collab-rooms.md)",
   "scripts": {
     "build": "node build.mjs",
     "start": "node dist/server.mjs",
@@ -27,10 +27,12 @@
     "@weldsuite/collab": "workspace:*",
     "@weldsuite/docs-domain": "workspace:*",
     "@weldsuite/docs-engine": "workspace:*",
+    "@weldsuite/know-domain": "workspace:*",
     "@weldsuite/sheets-domain": "workspace:*",
     "@weldsuite/sheets-engine": "workspace:*",
     "esbuild": "^0.28.1",
     "typescript": "^5.9.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "yjs": "^13.6.30"
   }
 }

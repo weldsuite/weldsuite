@@ -474,6 +474,7 @@ export const weldboard = {
       },
     },
     peers: {
+      collaborators: 'People on this board',
       you: 'You',
       following: 'Following {name}',
       stopFollowing: 'Stop following',

@@ -24,6 +24,7 @@ use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_kit::id::generate_id;
 use weldsuite_know_domain::KnowError;
 use weldsuite_know_domain::access::{self, SpaceAccess};
+use weldsuite_know_domain::live;
 use weldsuite_schema::tenant::{knowledge_pages, knowledge_spaces};
 
 use crate::ExternalApiState;
@@ -654,6 +655,10 @@ async fn update_page(
             update.insert(key.into(), value.clone());
         }
     }
+    let replaced = content.is_some();
+    let lock_changed = body
+        .get("isLocked")
+        .is_some_and(|locked| *locked != page["isLocked"]);
     if let Some((blocks, text)) = content {
         update.insert("contentJson".into(), blocks);
         update.insert("contentText".into(), json!(text));
@@ -662,6 +667,16 @@ async fn update_page(
         .patch(&caller.db, &id, &update, false, &["updatedAt"])
         .await?
         .ok_or_else(|| not_found("Knowledge page", &id))?;
+    // The page's live room (ADR KNOW-005): new content means whoever is on
+    // the page starts over from it, instead of saving the old document over
+    // it; a lock change means they come back with a ticket that says what
+    // they may do now.
+    let workspace_id = &caller.session.workspace_id;
+    if replaced {
+        live::reset_room(state.collab.as_ref(), workspace_id, &id).await;
+    } else if lock_changed {
+        live::rejoin_room(state.collab.as_ref(), workspace_id, &id).await;
+    }
     caller.publish(
         &state.events,
         KNOWLEDGE_PAGE_UPDATED,

@@ -93,9 +93,6 @@ const NOT_A_MEMBER: Record<string, string> = {
   'app/weldmerge/settings/accounts-section.tsx': 'connected Git accounts',
 
   // Not a person
-  'app/weldboard/board/peer-avatars.tsx': '"+N more" chip',
-  'app/welddocs/doc/peer-avatars.tsx': '"+N more" chip',
-  'app/weldsheets/sheet/peer-avatars.tsx': '"+N more" chip',
   'app/weldmail/components/compose-surface.tsx': 'mail account label',
   'app/weldmail/scheduled/scheduled-client.tsx': 'scheduled-send icon',
   'components/home/app-cards.tsx': 'demo content',

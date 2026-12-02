@@ -41,6 +41,7 @@
     "@weldsuite/forms-engine": "workspace:*",
     "@weldsuite/forms-renderer": "workspace:*",
     "@weldsuite/i18n": "workspace:*",
+    "@weldsuite/know-domain": "workspace:*",
     "@weldsuite/panel-domain": "workspace:*",
     "@weldsuite/payroll-domain": "workspace:*",
     "@weldsuite/permissions": "workspace:*",
@@ -86,6 +87,7 @@
     "uqr": "0.1.2",
     "ws": "^8.21.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yjs": "^13.6.30",
     "zod": "^4.6.7",
     "zustand": "^5.0.6"
   },

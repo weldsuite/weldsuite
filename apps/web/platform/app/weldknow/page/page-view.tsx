@@ -5,7 +5,10 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { useCan } from '@weldsuite/permissions/react';
 import { getTranslations } from '@/lib/i18n';
+import { interpolate } from '@/lib/i18n/provider';
+import { useUser } from '@/lib/auth';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { CollabPresence } from '@/components/collab-peer-avatar';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useMobileNavActionsOptional } from '@/contexts/mobile-nav-context';
 import {
@@ -26,8 +29,17 @@ import {
   useUpdateKnowledgePageMeta,
 } from '@/hooks/queries/use-knowledge-queries';
 import { DEFAULT_PAGE_TITLE } from './default-title';
+import { useLivePage, type LivePageState } from './use-live-page';
 
 const AUTOSAVE_DELAY_MS = 1500;
+/**
+ * Live editing saves the stored page once typing pauses, and at the latest
+ * this long after the first unsaved change: the others see each edit at once
+ * anyway; this is for search, versions and the public API.
+ */
+const LIVE_SAVE_MAX_WAIT_MS = 10_000;
+/** How long the live editor may take to open before the page says it is still connecting. */
+const SLOW_CONNECT_MS = 2000;
 /** How many of this editor's own saves to remember when recognising their echo. */
 const SENT_CONTENT_HISTORY = 10;
 
@@ -58,6 +70,42 @@ function extractText(blocks: unknown): string {
   };
   walk(blocks);
   return parts.join(' ').trim();
+}
+
+/**
+ * What the page shows of live editing: the room's document to edit, whether
+ * the body is read-only, and the status line.
+ */
+function useLiveView(live: LivePageState | null, readOnly: boolean) {
+  const t = getTranslations('weldknow');
+  // The body is edited in the room's document once it is in sync, and only
+  // when the room agrees (its ticket says so). Until then, or when live
+  // editing fails, the stored page shows read-only: editing it over REST
+  // beside the others would overwrite what they type.
+  const liveDoc = live?.synced && !live.failed ? live.connection : null;
+  const bodyReadOnly = readOnly || (!!live && (!liveDoc || !live.canEdit));
+
+  // "Connecting…" only when opening takes long; a quick open says nothing.
+  // A reader in a room nobody has opened yet waits for an editor to (only an
+  // editor can turn the stored page into the room's document), which on a
+  // locked page lasts as long as it is open. Meanwhile the stored page they
+  // see is the current one, so there is nothing to wait for on screen.
+  const waitingForEditor = live?.status === 'waiting' && !live.canEdit;
+  const connecting = !!live && !live.synced && !live.failed && !waitingForEditor;
+  const [slowConnect, setSlowConnect] = useState(false);
+  useEffect(() => {
+    setSlowConnect(false);
+    if (!connecting) return;
+    const timer = setTimeout(() => setSlowConnect(true), SLOW_CONNECT_MS);
+    return () => clearTimeout(timer);
+  }, [connecting]);
+
+  let liveNotice = '';
+  if (live?.failed) liveNotice = t.page.liveUnavailable;
+  else if (live?.status === 'reconnecting') liveNotice = t.page.liveReconnecting;
+  else if (connecting && slowConnect) liveNotice = t.page.liveConnecting;
+
+  return { liveDoc, bodyReadOnly, liveNotice };
 }
 
 interface PageViewProps {
@@ -265,6 +313,50 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
     [flushTitleSave, title],
   );
 
+  // Live editing (ADR KNOW-005): the page's room relays every edit as it is
+  // made, and whoever made a change saves the stored page from the editor.
+  const liveSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const liveDirtySince = useRef<number | null>(null);
+
+  const cancelLiveSave = useCallback(() => {
+    if (liveSaveTimeout.current) clearTimeout(liveSaveTimeout.current);
+    liveSaveTimeout.current = null;
+    liveDirtySince.current = null;
+  }, []);
+
+  const saveLivePage = useCallback(
+    (id: string) => {
+      cancelLiveSave();
+      const blocks = editorRef.current?.document;
+      if (!blocks) return;
+      const contentJson = blocks as unknown as Record<string, unknown>[];
+      saveContent.mutate(
+        { id, data: { contentJson, contentText: extractText(contentJson) } },
+        { onError: () => toast.error(t.page.saveContentError) },
+      );
+    },
+    [cancelLiveSave, saveContent, t],
+  );
+  const saveLivePageRef = useRef(saveLivePage);
+  saveLivePageRef.current = saveLivePage;
+
+  const scheduleLiveSave = useCallback(() => {
+    const now = Date.now();
+    liveDirtySince.current ??= now;
+    if (liveSaveTimeout.current) clearTimeout(liveSaveTimeout.current);
+    const latest = liveDirtySince.current + LIVE_SAVE_MAX_WAIT_MS - now;
+    liveSaveTimeout.current = setTimeout(() => saveLivePageRef.current(pageId), Math.max(0, Math.min(AUTOSAVE_DELAY_MS, latest)));
+  }, [pageId]);
+
+  const live = useLivePage(pageId, !!page, {
+    onChange: scheduleLiveSave,
+    onReset: () => {
+      // The page was replaced (a version restore): saving this tab's copy would undo that.
+      cancelLiveSave();
+      toast.info(t.page.liveReloaded);
+    },
+  });
+
   const handleContentChange = useCallback(
     (blocks: Block[]) => {
       currentBlocksRef.current = blocks;
@@ -298,8 +390,10 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   // Every autosave comes back as a realtime-triggered refetch. Only load server
   // content into the open editor when it is not our own save echoing back
   // (an edit made elsewhere), and never over unsaved edits.
+  // Live, the room keeps the editor in sync; reloading the stored page into
+  // it would undo what the others typed since it was saved.
   useEffect(() => {
-    if (!page) return;
+    if (!page || live) return;
     const seen = seenContentRef.current;
     seenContentRef.current = { pageId: page.id, contentJson: page.contentJson };
     if (seen?.pageId !== page.id) {
@@ -324,6 +418,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   useEffect(() => {
     return () => {
       if (titleSaveTimeout.current) clearTimeout(titleSaveTimeout.current);
+      if (liveSaveTimeout.current) saveLivePageRef.current(pageId);
       if (contentSaveTimeout.current) {
         clearTimeout(contentSaveTimeout.current);
         if (currentBlocksRef.current) {
@@ -338,6 +433,7 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
   const space = spacesData?.data.find((s) => s.id === page?.spaceId);
   const canWrite = canUpdate && (space?.canWrite ?? false);
   const readOnly = !canWrite || !!page?.isLocked;
+  const { liveDoc, bodyReadOnly, liveNotice } = useLiveView(live, readOnly);
 
   // A page without a title (a new one) opens with the caret in the title, once
   // per page — and only once the teamspace says it is writable.
@@ -346,6 +442,13 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
     autoFocusedPageRef.current = page.id;
     if (editableTitle(page.title) === '') titleRef.current?.focus();
   }, [page?.id, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Everyone else on the page, once per person (this person's other tabs left out).
+  const { user } = useUser();
+  const userId = user?.id;
+  const livePeers = live?.peers;
+  const others = useMemo(() => (livePeers ?? []).filter((peer) => peer.userId !== userId), [livePeers, userId]);
+  const userName = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || '';
 
   if (isLoading) return <PageLoader fullScreen={false} />;
 
@@ -376,10 +479,19 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Page status (the Locked badge) — breadcrumbs live in the shared
-          AppHeader. Autosave shows no "Saving…/Saved" text; a failed save
-          still raises a toast. */}
+      {/* Page status (the live connection, who else is here, the Locked
+          badge) — breadcrumbs live in the shared AppHeader. Autosave shows
+          no "Saving…/Saved" text; a failed save still raises a toast. */}
       <div className="flex h-9 shrink-0 items-center justify-end gap-2 px-5 sm:px-6">
+        {/* Always rendered, so screen readers announce a notice when it appears. */}
+        <output className="mr-auto min-w-0 truncate text-xs text-muted-foreground">{liveNotice}</output>
+        {others.length > 0 && (
+          <CollabPresence
+            peers={others}
+            label={t.page.peopleHere}
+            viewingLabel={(name) => interpolate(t.page.viewing, { name })}
+          />
+        )}
         {page.isLocked && (
           <Badge variant="secondary" className="gap-1">
             <Lock className="h-3 w-3" />
@@ -441,15 +553,26 @@ export default function PageView({ pageId }: Readonly<PageViewProps>) {
             space && <p className="mb-4 text-sm text-muted-foreground">{t.page.readOnlyBanner}</p>
           )}
 
+          {/* Live, a new editor binds to the room's document once it is in
+              sync (and again after a reset, on a new document). */}
           <BlockEditor
             ref={blockEditorRef}
-            key={page.id}
+            key={liveDoc ? `${page.id}:${liveDoc.doc.guid}` : page.id}
             className="weldknow-editor"
             initialContent={initialContent}
-            editable={!readOnly}
+            collaboration={
+              liveDoc && live
+                ? {
+                    provider: { awareness: liveDoc.awareness },
+                    fragment: liveDoc.fragment,
+                    user: { name: userName, color: live.color },
+                  }
+                : undefined
+            }
+            editable={!bodyReadOnly}
             entityId={page.id}
-            onContentChange={handleContentChange}
-            pageLinks={readOnly ? undefined : pageLinks}
+            onContentChange={live ? undefined : handleContentChange}
+            pageLinks={bodyReadOnly ? undefined : pageLinks}
             selectionToolbar={selectionToolbar}
             onEditorReady={(ready) => {
               editorRef.current = ready;

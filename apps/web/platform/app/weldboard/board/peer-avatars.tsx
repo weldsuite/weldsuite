@@ -1,47 +1,31 @@
 import type { BoardPeer } from '@weldsuite/board-engine';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
-import { CollabPeerAvatar } from '@/components/collab-peer-avatar';
+import { CollabPresence } from '@/components/collab-peer-avatar';
 import { Button } from '@weldsuite/ui/components/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@weldsuite/ui/components/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuLabel } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
 import type { BoardController } from '../editor/model/board-controller';
-
-const MAX_SHOWN = 5;
 
 /** The others on the board, one avatar per person; each one's menu goes to them or follows them. */
 export function PeerAvatars({ controller: c, peers }: { controller: BoardController; peers: BoardPeer[] }) {
   const { t, format } = useI18n();
   const tp = t.weldboard.editor.peers;
-  const people = [...new Map(peers.map((p) => [p.userId, p])).values()];
-  if (people.length === 0) return null;
-  const shown = people.slice(0, MAX_SHOWN);
-  const more = people.length - shown.length;
   return (
-    <div className="flex items-center -space-x-1.5" role="group">
-      {shown.map((peer) => (
-        <DropdownMenu key={peer.userId}>
-          <DropdownMenuTrigger asChild>
-            <button type="button" aria-label={peer.name} className="rounded-[32%]">
-              <CollabPeerAvatar peer={peer} />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{peer.name}</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => c.goToPeer(peer)}>{format(tp.goTo, { name: peer.name })}</DropdownMenuItem>
-            {c.following === peer.clientId ? (
-              <DropdownMenuItem onSelect={() => c.follow(null)}>{tp.stopFollowing}</DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onSelect={() => c.follow(peer.clientId)}>{tp.follow}</DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ))}
-      {more > 0 && (
-        <Avatar className="size-7 ring-2 ring-background">
-          <AvatarFallback className="bg-muted text-[10px] font-medium">{format(tp.others, { count: more })}</AvatarFallback>
-        </Avatar>
+    <CollabPresence
+      peers={peers}
+      label={tp.collaborators}
+      formatMore={(count) => format(tp.others, { count })}
+      menu={(peer) => (
+        <>
+          <DropdownMenuLabel>{peer.name}</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => c.goToPeer(peer)}>{format(tp.goTo, { name: peer.name })}</DropdownMenuItem>
+          {c.following === peer.clientId ? (
+            <DropdownMenuItem onSelect={() => c.follow(null)}>{tp.stopFollowing}</DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={() => c.follow(peer.clientId)}>{tp.follow}</DropdownMenuItem>
+          )}
+        </>
       )}
-    </div>
+    />
   );
 }
 

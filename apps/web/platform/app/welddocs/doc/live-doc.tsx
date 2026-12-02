@@ -19,7 +19,7 @@ import { DocController } from '../editor/model/doc-controller';
 import { docsQueryKey, useDocMutations } from '../store/use-doc-store';
 import { MissingDoc, type DocStatus } from './doc-chrome';
 import { DocSkeleton } from './doc-skeleton';
-import { PeerAvatars } from './peer-avatars';
+import { CollabPresence } from '@/components/collab-peer-avatar';
 import { VersionsPanel } from './versions-panel';
 import { CommentsPanel } from '../editor/comments-panel';
 import { commentTexts } from '../comment-texts';
@@ -43,7 +43,7 @@ export function LiveDoc({ docId }: { docId: string }) {
   const docsApi = useRef(appApi.docs);
   docsApi.current = appApi.docs;
   const canUpdate = useCan('docs:update');
-  const { t, language } = useI18n();
+  const { t, language, format } = useI18n();
   const tw = t.welddocs;
   const queryClient = useQueryClient();
   const { rename } = useDocMutations();
@@ -203,7 +203,14 @@ export function LiveDoc({ docId }: { docId: string }) {
       status={status}
       canRename={canEdit && !!record.data?.canEdit}
       onRename={onRename}
-      headerExtra={<PeerAvatars peers={peers} onSelect={(peer) => controller.goToPeer(peer)} />}
+      headerExtra={
+        <CollabPresence
+          peers={peers}
+          label={tw.editor.collaborators}
+          viewingLabel={(peerName) => format(tw.editor.viewing, { name: peerName })}
+          onSelect={(peer) => controller.goToPeer(peer)}
+        />
+      }
       share={
         <>
           {record.data && (

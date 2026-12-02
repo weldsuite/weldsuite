@@ -2,10 +2,12 @@
 //! (`modules/external-api`): `@weldsuite/know-domain`.
 //!
 //! [`access`] is who may see, read, write and manage which space; a
-//! workspace API key (no user) reaches open teamspaces only. Queries go
-//! through the SeaORM entities of `weldsuite-schema` (ADR DATA-019).
+//! workspace API key (no user) reaches open teamspaces only. [`live`] is the
+//! pages' live rooms (ADR KNOW-005). Queries go through the SeaORM entities
+//! of `weldsuite-schema` (ADR DATA-019).
 
 pub mod access;
+pub mod live;
 pub mod pages;
 
 use axum::response::{IntoResponse, Response};

@@ -88,6 +88,7 @@ fn server(panel: &FakePanel) -> McpState {
         http: None,
         mail: MailBindings::default(),
         panel: Some(Router::new().fallback(answer).with_state(panel.clone())),
+        collab: None,
     };
     let v1 = weldsuite_external_api::router::<()>(external, &|module| module == "panel");
     McpState::new(v1, lazy_pool(), workspaces, None, None, Arc::default())
