@@ -132,9 +132,7 @@ export function CustomFieldsEditor({
 
   return (
     <div className="space-y-3">
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
+      <output className="sr-only">{announcement}</output>
 
       {fields.length > 0 && (
         <ol className="space-y-3">

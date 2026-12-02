@@ -112,6 +112,13 @@ function ReadOnlyField({
   );
 }
 
+/** The button a field with a link gets, by kind: open, mail or call. */
+const LINK_ACTIONS = {
+  url: { icon: ExternalLink, label: 'customFields.openLink' },
+  email: { icon: Mail, label: 'customFields.sendEmail' },
+  phone: { icon: Phone, label: 'customFields.call' },
+} as const;
+
 /** One revealed custom field, shown the way its kind wants it. */
 function CustomFieldRow({
   field,
@@ -130,13 +137,9 @@ function CustomFieldRow({
   else if (kind === 'date') value = formatCustomFieldDate(field.value, intlLocale);
 
   const href = customFieldHref(kind, field.value);
-  const linkLabel =
-    kind === 'email'
-      ? tp('customFields.sendEmail')
-      : kind === 'phone'
-        ? tp('customFields.call')
-        : tp('customFields.openLink');
-  const LinkIcon = kind === 'email' ? Mail : kind === 'phone' ? Phone : ExternalLink;
+  const link = kind === 'email' || kind === 'phone' ? LINK_ACTIONS[kind] : LINK_ACTIONS.url;
+  const linkLabel = tp(link.label);
+  const LinkIcon = link.icon;
   const toggleLabel = tp(shown ? 'customFields.hide' : 'customFields.show', { label });
 
   return (

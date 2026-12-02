@@ -1,7 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '@weldsuite/api-client';
+import { MAX_WORKSPACE_TEMPLATES } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 import { en } from '@weldsuite/i18n/locales/en';
+
+beforeAll(() => {
+  // Radix Select needs pointer capture, which jsdom lacks.
+  const proto = Element.prototype as unknown as Record<string, unknown>;
+  proto.hasPointerCapture ??= () => false;
+  proto.setPointerCapture ??= () => undefined;
+  proto.releasePointerCapture ??= () => undefined;
+});
 
 const m = vi.hoisted(() => ({
   canManage: true,
@@ -272,6 +282,132 @@ describe('WeldPass settings page', () => {
       expect(within(dialog).getByText(tt.deleteDescription)).toBeInTheDocument();
       await userEvent.click(within(dialog).getByRole('button', { name: tt.delete }));
       expect(m.deleteTemplate).toHaveBeenCalledWith('wpl_1');
+    });
+
+    it('edits a template: its name, type and icon', async () => {
+      m.tab = 'templates';
+      m.templates = { ...m.templates, data: [template()] };
+      m.updateTemplate.mockResolvedValue({ data: {} });
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(
+        screen.getByRole('button', { name: tt.editLabel.replace('{name}', 'Router') }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(tt.form.editTitle.replace('{name}', 'Router'))).toBeInTheDocument();
+
+      const name = within(dialog).getByLabelText(tt.form.name);
+      await userEvent.clear(name);
+      await userEvent.type(name, 'Home router');
+      await userEvent.click(within(dialog).getByRole('combobox', { name: tt.form.type }));
+      await userEvent.click(
+        await screen.findByRole('option', { name: en.weldpass.passwords.types.note }),
+      );
+      await userEvent.click(within(dialog).getByRole('combobox', { name: tt.form.icon }));
+      await userEvent.click(await screen.findByRole('option', { name: tt.form.iconDefault }));
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+
+      expect(m.updateTemplate).toHaveBeenCalledWith({
+        templateId: 'wpl_1',
+        template: {
+          name: 'Home router',
+          icon: null,
+          type: 'note',
+          fields: [
+            { id: 'model', label: 'Model', kind: 'text' },
+            { id: 'admin_pin', label: 'Admin PIN', kind: 'hidden' },
+          ],
+        },
+      });
+      expect(m.toastSuccess).toHaveBeenCalledWith(tt.saved);
+    });
+
+    it('copies one of the workspace templates', async () => {
+      m.tab = 'templates';
+      m.templates = { ...m.templates, data: [template()] };
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(
+        screen.getByRole('button', { name: tt.duplicateLabel.replace('{name}', 'Router') }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+      expect(m.createTemplate).toHaveBeenCalledWith(
+        expect.objectContaining({ name: tt.copyName.replace('{name}', 'Router'), icon: 'router' }),
+      );
+    });
+
+    it('asks for a name and a label for every field', async () => {
+      m.tab = 'templates';
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(screen.getByRole('button', { name: tt.add }));
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: en.weldpass.passwords.customFields.add }),
+      );
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+
+      expect(await within(dialog).findByText(tt.form.nameRequired)).toBeInTheDocument();
+      expect(within(dialog).getByText(en.weldpass.passwords.customFields.labelRequired)).toBeInTheDocument();
+      expect(m.createTemplate).not.toHaveBeenCalled();
+    });
+
+    it('says the name is taken when the server answers 409', async () => {
+      m.tab = 'templates';
+      m.createTemplate.mockRejectedValueOnce(new ApiError('A template has that name', 409));
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(screen.getByRole('button', { name: tt.add }));
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.type(within(dialog).getByLabelText(tt.form.name), 'Router');
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+
+      expect(await within(dialog).findByText(tt.form.nameTaken)).toBeInTheDocument();
+      expect(m.toastSuccess).not.toHaveBeenCalled();
+    });
+
+    it('keeps the dialog open with the reason when saving fails', async () => {
+      m.tab = 'templates';
+      m.createTemplate.mockRejectedValueOnce('offline');
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(screen.getByRole('button', { name: tt.add }));
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.type(within(dialog).getByLabelText(tt.form.name), 'Router');
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+
+      expect(await within(dialog).findByText(tt.saveFailed)).toBeInTheDocument();
+    });
+
+    it('says so when deleting fails', async () => {
+      m.tab = 'templates';
+      m.templates = { ...m.templates, data: [template()] };
+      m.deleteTemplate.mockRejectedValueOnce('offline');
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(
+        screen.getByRole('button', { name: tt.deleteLabel.replace('{name}', 'Router') }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(within(dialog).getByRole('button', { name: tt.delete }));
+      expect(m.toastError).toHaveBeenCalledWith(tt.deleteFailed);
+    });
+
+    it('stops adding at the limit and says why', () => {
+      m.tab = 'templates';
+      m.templates = {
+        ...m.templates,
+        data: Array.from({ length: MAX_WORKSPACE_TEMPLATES }, (_, i) =>
+          template({ id: `wpl_${i}`, name: `Template ${i}` }),
+        ),
+      };
+      render(<WeldPassSettingsPage />);
+      expect(screen.getByRole('button', { name: tt.add })).toBeDisabled();
+      expect(
+        screen.getByText(tt.limit.replace('{max}', String(MAX_WORKSPACE_TEMPLATES))),
+      ).toBeInTheDocument();
+    });
+
+    it('says so when the templates fail to load', () => {
+      m.tab = 'templates';
+      m.templates = { data: undefined, isLoading: false, isError: true, refetch: vi.fn() };
+      render(<WeldPassSettingsPage />);
+      expect(screen.getByText(tt.loadFailed)).toBeInTheDocument();
     });
 
     it('is read-only for someone who cannot manage passwords', () => {

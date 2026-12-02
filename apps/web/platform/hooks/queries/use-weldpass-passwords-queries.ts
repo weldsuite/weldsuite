@@ -363,9 +363,7 @@ export function useCreateWeldPassTemplate() {
 
   return useMutation({
     mutationFn: (input: WeldPassTemplateInput) => weldpassPasswords.createTemplate(input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
   });
 }
 
@@ -376,9 +374,7 @@ export function useUpdateWeldPassTemplate() {
   return useMutation({
     mutationFn: (input: { templateId: string; template: WeldPassTemplateUpdate }) =>
       weldpassPasswords.updateTemplate(input.templateId, input.template),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
   });
 }
 
@@ -388,8 +384,6 @@ export function useDeleteWeldPassTemplate() {
 
   return useMutation({
     mutationFn: (templateId: string) => weldpassPasswords.deleteTemplate(templateId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
   });
 }

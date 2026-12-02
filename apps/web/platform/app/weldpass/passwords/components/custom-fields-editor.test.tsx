@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CustomFieldFormValue } from '@weldsuite/app-api-client/schemas/weldpass-templates';
@@ -40,6 +40,14 @@ const three: CustomFieldFormValue[] = [
 ];
 
 const order = () => screen.getByTestId('order').textContent;
+
+beforeAll(() => {
+  // Radix Select needs pointer capture, which jsdom lacks.
+  const proto = Element.prototype as unknown as Record<string, unknown>;
+  proto.hasPointerCapture ??= () => false;
+  proto.setPointerCapture ??= () => undefined;
+  proto.releasePointerCapture ??= () => undefined;
+});
 
 describe('CustomFieldsEditor', () => {
   it('adds an empty text field and puts focus in its label', async () => {
@@ -112,5 +120,73 @@ describe('CustomFieldsEditor', () => {
     render(<Harness initial={three} max={3} />);
     expect(screen.getByRole('button', { name: k('add') })).toBeDisabled();
     expect(screen.getByText(`${k('limit')} {"max":3}`)).toBeInTheDocument();
+  });
+
+  it('edits each kind of value with the input that suits it', () => {
+    render(
+      <Harness
+        initial={[
+          { id: 'm', label: 'Key', kind: 'multiline', value: 'line 1\nline 2' },
+          { id: 'u', label: 'Admin', kind: 'url', value: 'https://acme.test' },
+          { id: 'e', label: 'Owner', kind: 'email', value: 'it@acme.test' },
+          { id: 'p', label: 'Hotline', kind: 'phone', value: '+31 20 123' },
+          { id: 'd', label: 'Expires', kind: 'date', value: '2027-01-31' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByLabelText('Key').tagName).toBe('TEXTAREA');
+    expect(screen.getByLabelText('Admin')).toHaveAttribute('inputmode', 'url');
+    expect(screen.getByLabelText('Owner')).toHaveAttribute('inputmode', 'email');
+    expect(screen.getByLabelText('Hotline')).toHaveAttribute('type', 'tel');
+    expect(screen.getByLabelText('Expires')).toHaveAttribute('type', 'date');
+  });
+
+  it('changes a field and its kind', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ id: 'a', label: '', kind: 'text', value: '' }]} />);
+
+    await user.type(screen.getByRole('textbox', { name: k('label') }), 'Port');
+    await user.type(screen.getByLabelText('Port'), '5432');
+
+    expect(order()).toBe('Port');
+    expect(screen.getByLabelText('Port')).toHaveValue('5432');
+
+    await user.click(screen.getByRole('combobox', { name: `${k('kind')}: Port` }));
+    await user.click(await screen.findByRole('option', { name: k('kinds.multiline') }));
+    expect(screen.getByLabelText('Port').tagName).toBe('TEXTAREA');
+    expect(screen.getByLabelText('Port')).toHaveValue('5432');
+  });
+
+  it('fills a hidden value from the generator and shows it', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ id: 'c', label: 'Secret', kind: 'hidden', value: '' }]} />);
+
+    const open = screen.getByRole('button', { name: 'weldpass.passwords.generator.open' });
+    await user.click(open);
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByRole('button', { name: 'weldpass.passwords.generator.use' }));
+
+    const secret = screen.getByLabelText('Secret');
+    expect(secret).toHaveAttribute('type', 'text');
+    expect((secret as HTMLInputElement).value.length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('button', { name: 'weldpass.passwords.generator.use' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the errors it is given, tied to their inputs', () => {
+    render(
+      <CustomFieldsEditor
+        fields={[{ id: 'd', label: '', kind: 'date', value: 'soon' }]}
+        onChange={() => undefined}
+        errors={() => ({ label: 'Enter a label.', value: 'Use YYYY-MM-DD.' })}
+      />,
+    );
+
+    const label = screen.getByRole('textbox', { name: k('label') });
+    expect(label).toHaveAttribute('aria-invalid', 'true');
+    expect(label).toHaveAccessibleDescription('Enter a label.');
+    expect(screen.getByLabelText(k('unnamed'))).toHaveAccessibleDescription('Use YYYY-MM-DD.');
   });
 });
