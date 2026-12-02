@@ -48,13 +48,8 @@ function remainingLabel(
 
 const sprintBoardHref = (projectId: string, sprintId: string) => `/weldflow/project/${projectId}/sprints/${sprintId}`;
 
-/** Edits a sprint's goal; an empty goal clears it. */
-function SprintGoalDialog({
-  sprint,
-  projectId,
-  open,
-  onOpenChange,
-}: Readonly<{ sprint: Sprint; projectId: string; open: boolean; onOpenChange: (open: boolean) => void }>) {
+/** The goal field and its buttons. Mounted per opening, so it starts from the sprint's current goal. */
+function SprintGoalForm({ sprint, projectId, onClose }: Readonly<{ sprint: Sprint; projectId: string; onClose: () => void }>) {
   const { t } = useI18n();
   const copy = t.flowAgileBacklog.sprint;
   const shared = t.flowAgile.shared;
@@ -68,7 +63,7 @@ function SprintGoalDialog({
       {
         onSuccess: () => {
           toast.success(copy.goalSaved);
-          onOpenChange(false);
+          onClose();
         },
         onError: (error) => toast.error(apiMessage(error, shared.saveFailed)),
       },
@@ -76,36 +71,49 @@ function SprintGoalDialog({
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) setGoal(sprint.goal ?? '');
-        onOpenChange(next);
-      }}
-    >
+    <>
+      <Textarea
+        value={goal}
+        onChange={(event) => setGoal(event.target.value)}
+        placeholder={copy.goalPlaceholder}
+        aria-label={copy.goalLabel}
+        maxLength={2000}
+        rows={3}
+        autoFocus
+      />
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {shared.cancel}
+        </Button>
+        <Button type="button" onClick={save} disabled={updateSprint.isPending}>
+          {updateSprint.isPending ? shared.saving : shared.save}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+/**
+ * Edits a sprint's goal; an empty goal clears it. The form mounts each time
+ * the dialog opens, so a discarded draft is gone and a goal changed elsewhere
+ * since is what it starts from.
+ */
+function SprintGoalDialog({
+  sprint,
+  projectId,
+  open,
+  onOpenChange,
+}: Readonly<{ sprint: Sprint; projectId: string; open: boolean; onOpenChange: (open: boolean) => void }>) {
+  const { t } = useI18n();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {copy.goalLabel} · {sprint.name}
+            {t.flowAgileBacklog.sprint.goalLabel} · {sprint.name}
           </DialogTitle>
         </DialogHeader>
-        <Textarea
-          value={goal}
-          onChange={(event) => setGoal(event.target.value)}
-          placeholder={copy.goalPlaceholder}
-          aria-label={copy.goalLabel}
-          maxLength={2000}
-          rows={3}
-          autoFocus
-        />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {shared.cancel}
-          </Button>
-          <Button type="button" onClick={save} disabled={updateSprint.isPending}>
-            {updateSprint.isPending ? shared.saving : shared.save}
-          </Button>
-        </DialogFooter>
+        {open ? <SprintGoalForm sprint={sprint} projectId={projectId} onClose={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   );

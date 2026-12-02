@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 vi.mock('@/hooks/use-member-avatar', () => ({ useMemberAvatar: (_id: unknown, picture?: string | null) => picture ?? undefined }));
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { ApiError } from '@weldsuite/api-client';
@@ -451,6 +451,23 @@ describe('Sprint headers', () => {
     expect(m.updateSprint.mock.calls[1]![0]).toEqual({ id: 's2', input: { goal: null } });
     m.updateSprint.mock.calls[1]![1].onSuccess();
     expect(m.toastSuccess).toHaveBeenCalledWith('Goal saved');
+  });
+
+  it('drops a cancelled goal draft when Edit goal opens again', async () => {
+    const user = userEvent.setup();
+    planned();
+    const openEditor = async () => {
+      await user.click(screen.getByRole('button', { name: 'Actions for Sprint 2' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Edit goal' }));
+      return screen.findByLabelText('Sprint goal');
+    };
+    const first = await openEditor();
+    await user.clear(first);
+    await user.type(first, 'Draft I discard');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByLabelText('Sprint goal')).toBeNull());
+    expect(await openEditor()).toHaveValue('Old goal');
+    expect(m.updateSprint).not.toHaveBeenCalled();
   });
 
   it('shows over the forecast', () => {
