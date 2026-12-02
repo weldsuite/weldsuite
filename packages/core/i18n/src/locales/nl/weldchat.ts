@@ -923,6 +923,7 @@ export const weldchat = {
       messageNotFound: 'Dat bericht is niet gevonden. Het is mogelijk verwijderd.',
       loadError: 'Berichten konden niet worden geladen.',
       tryAgain: 'Opnieuw proberen',
+      jumpToLatest: 'Naar de nieuwste berichten',
     },
     chatFiltersPanel: {
       attachment: 'bijlage',

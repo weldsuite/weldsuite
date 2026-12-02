@@ -49,7 +49,7 @@ vi.mock('@/lib/auth', async (importOriginal) => ({
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApiClient: () => ({ getClient: vi.fn() }) }));
 vi.mock('@/lib/i18n', () => ({
   getTranslations: () => ({
-    messageList: { loadOlderMessages: 'Load older', messageNotFound: 'Message not found' },
+    messageList: { loadOlderMessages: 'Load older', messageNotFound: 'Message not found', jumpToLatest: 'Jump to latest' },
     unreadSeparator: 'New messages',
   }),
 }));
@@ -346,6 +346,63 @@ describe('MessageList deep link lifecycle', () => {
     rerender(<MessageList channelId="ch_2" />);
 
     expect(scroller.scrollTop).toBe(1000); // pinned to the bottom again
+  });
+});
+
+describe('MessageList follows your own message', () => {
+  /** A list scrolled `fromBottom` px up from the bottom of 5000px of messages in a 500px view. */
+  function scrolledUp(fromBottom: number) {
+    mocks.messages = [msg({ id: 'm1' }), msg({ id: 'm2', createdAt: at(30) })];
+    const view = render(<MessageList channelId="ch_1" />);
+    const scroller = document.querySelector('[data-testid="chat-message-list"]')?.parentElement as HTMLElement;
+    let top = 0;
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 5000 });
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 500 });
+    Object.defineProperty(scroller, 'scrollTop', {
+      configurable: true,
+      get: () => top,
+      set: (v: number) => {
+        top = v;
+      },
+    });
+    scroller.scrollTop = 4500 - fromBottom;
+    fireEvent.scroll(scroller);
+    const add = (over: Partial<TestMessage> & { id: string }) => {
+      mocks.messages = [...mocks.messages, msg({ createdAt: at(40), ...over })];
+      view.rerender(<MessageList channelId="ch_1" />);
+    };
+    return { scroller, add };
+  }
+
+  it('goes to the bottom when you send from a little way up', () => {
+    const { scroller, add } = scrolledUp(600);
+    add({ id: 'mine', authorId: 'user_me' });
+    expect(scroller.scrollTop).toBe(5000);
+  });
+
+  it('stays put when you send from far up', () => {
+    const { scroller, add } = scrolledUp(3000);
+    add({ id: 'mine', authorId: 'user_me' });
+    expect(scroller.scrollTop).toBe(1500);
+  });
+
+  it('offers a jump to the latest messages while you are scrolled up', () => {
+    const { scroller } = scrolledUp(600);
+    const jump = document.querySelector('[aria-label="Jump to latest"]') as HTMLElement;
+    fireEvent.click(jump);
+    expect(scroller.scrollTop).toBe(5000);
+    expect(document.querySelector('[aria-label="Jump to latest"]')).toBeNull();
+  });
+
+  it('hides the jump button near the bottom', () => {
+    scrolledUp(100);
+    expect(document.querySelector('[aria-label="Jump to latest"]')).toBeNull();
+  });
+
+  it("stays put for someone else's message", () => {
+    const { scroller, add } = scrolledUp(600);
+    add({ id: 'theirs' });
+    expect(scroller.scrollTop).toBe(3900);
   });
 });
 
