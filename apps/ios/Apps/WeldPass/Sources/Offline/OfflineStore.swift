@@ -244,7 +244,9 @@ final class OfflineStore {
         }
     }
 
-    /// The copy on the phone for `owner`. A missing file, or one that doesn't open or isn't theirs, is an empty copy.
+    /// The copy on the phone for `owner`. A missing file, or one that doesn't
+    /// open, isn't theirs or is of an older format, is an empty copy: the
+    /// sync after it sends no cursors and gets every vault in full.
     private func load(_ owner: CopyOwner) -> OfflineCopy {
         guard let key, let file = files.read(owner.workspaceId) else { return CopyRules.empty(owner) }
         if let json = try? CopyEnvelope.open(file, owner: owner, key: key),

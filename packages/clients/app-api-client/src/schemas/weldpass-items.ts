@@ -10,15 +10,22 @@
 import { z } from 'zod';
 import {
   ANDROID_PACKAGE_PATTERN,
+  CUSTOM_FIELD_DATE_PATTERN,
+  MAX_CUSTOM_FIELDS,
+  MAX_CUSTOM_FIELD_LABEL,
+  MAX_CUSTOM_FIELD_VALUE,
   MAX_LOGIN_APPS,
   itemInputSchema,
+  weldpassCustomFieldKindSchema,
   weldpassItemTypeSchema,
 } from './weldpass-passwords';
+import { customFieldsToForm, type CustomFieldFormValue } from './weldpass-templates';
 import type {
   WeldPassItem,
   WeldPassItemFields,
   WeldPassItemInput,
   WeldPassItemType,
+  WeldPassRevealedItem,
   WeldPassVault,
 } from '../domains/weldpass-passwords';
 
@@ -29,6 +36,8 @@ import type {
 /** Filter field ids shared by the item list's filter pills and the `?vault=` link. */
 export const VAULT_FILTER = 'vault';
 export const TYPE_FILTER = 'type';
+/** The template an item was made from (`templateId`). */
+export const TEMPLATE_FILTER = 'template';
 
 /** The shape of an active filter pill in the shared entity list. */
 export interface FilterPill {
@@ -72,6 +81,7 @@ export function filterItems(items: readonly WeldPassItem[], filter: ItemFilter):
     .filter((item) => {
       if (!pillsAccept(pills, VAULT_FILTER, item.vaultId)) return false;
       if (!pillsAccept(pills, TYPE_FILTER, item.type)) return false;
+      if (!pillsAccept(pills, TEMPLATE_FILTER, item.templateId ?? '')) return false;
       if (words.length === 0) return true;
 
       const haystack = [item.title, item.subtitle, item.url, item.host]
@@ -249,6 +259,10 @@ export interface ItemFormValues {
    * the form left out would be wiped.
    */
   apps: string[];
+  /** The template the item was made from: a built-in slug or a workspace template's id. */
+  templateId: string | null;
+  /** The item's own fields, in order: any type can have them. */
+  customFields: CustomFieldFormValue[];
 }
 
 export function emptyItemForm(
@@ -270,17 +284,22 @@ export function emptyItemForm(
     expiry: '',
     cvc: '',
     apps: [],
+    templateId: null,
+    customFields: [],
   };
 }
 
 /** Prefill the form from a revealed item, for editing. */
 export function itemToFormValues(
-  item: Pick<WeldPassItem, 'type' | 'vaultId' | 'title' | 'url'>,
+  item: Pick<WeldPassItem, 'type' | 'vaultId' | 'title' | 'url'> &
+    Partial<Pick<WeldPassRevealedItem, 'templateId' | 'customFields'>>,
   fields: WeldPassItemFields,
 ): ItemFormValues {
   const values = emptyItemForm(item.type, item.vaultId);
   values.title = item.title;
   values.url = item.url ?? '';
+  values.templateId = item.templateId ?? null;
+  values.customFields = customFieldsToForm(item.customFields);
 
   if ('username' in fields) {
     values.username = fields.username;
@@ -305,7 +324,32 @@ export function itemToFormValues(
  * the authority; this only catches the empty title before a round trip and
  * lets the form show its message in the user's language.
  */
-export function createItemFormSchema(messages: { titleRequired: string }) {
+export function createItemFormSchema(messages: {
+  titleRequired: string;
+  /** A custom field without a label. */
+  fieldLabelRequired?: string;
+  /** A date field that isn't YYYY-MM-DD. */
+  dateInvalid?: string;
+}) {
+  const customField = z
+    .object({
+      id: z.string().min(1),
+      label: z
+        .string()
+        .trim()
+        .min(1, messages.fieldLabelRequired ?? 'Enter a label.')
+        .max(MAX_CUSTOM_FIELD_LABEL),
+      kind: weldpassCustomFieldKindSchema,
+      value: z.string().max(MAX_CUSTOM_FIELD_VALUE),
+    })
+    .refine(
+      (field) =>
+        field.kind !== 'date' ||
+        field.value === '' ||
+        CUSTOM_FIELD_DATE_PATTERN.test(field.value),
+      { message: messages.dateInvalid ?? 'Use YYYY-MM-DD.', path: ['value'] },
+    );
+
   return z.object({
     type: weldpassItemTypeSchema,
     vaultId: z.string().min(1),
@@ -321,6 +365,8 @@ export function createItemFormSchema(messages: { titleRequired: string }) {
     expiry: z.string().trim().max(10),
     cvc: z.string().trim().max(10),
     apps: z.array(z.string()).max(MAX_LOGIN_APPS),
+    templateId: z.string().nullable(),
+    customFields: z.array(customField).max(MAX_CUSTOM_FIELDS),
   });
 }
 
@@ -345,10 +391,20 @@ export function invalidApps(apps: readonly string[]): string[] {
 /**
  * The whole item the API takes. Only the fields of the chosen type are sent,
  * so a login never carries a stale card number from a type that was switched
- * away from before saving.
+ * away from before saving. Custom fields and the template always go along:
+ * the form shows every one of them, so `[]` means the person removed them.
  */
 export function toItemInput(values: ItemFormValues): WeldPassItemInput {
   const title = values.title.trim();
+  const extras = {
+    templateId: values.templateId,
+    customFields: values.customFields.map((field) => ({
+      id: field.id,
+      label: field.label.trim(),
+      kind: field.kind,
+      value: field.value,
+    })),
+  };
 
   switch (values.type) {
     case 'login':
@@ -364,12 +420,14 @@ export function toItemInput(values: ItemFormValues): WeldPassItemInput {
           // Left out when there are none, so the sealed text stays as it was.
           ...(values.apps.length > 0 ? { apps: values.apps } : {}),
         },
+        ...extras,
       });
     case 'note':
       return itemInputSchema.parse({
         type: 'note',
         title,
         fields: { content: values.content },
+        ...extras,
       });
     case 'card':
       return itemInputSchema.parse({
@@ -382,8 +440,39 @@ export function toItemInput(values: ItemFormValues): WeldPassItemInput {
           cvc: values.cvc,
           notes: values.notes,
         },
+        ...extras,
       });
   }
+}
+
+/**
+ * A custom field's value as a link target: http(s) only, like `safeHref`.
+ * A `mailto:` for an email field, a `tel:` for a phone number.
+ */
+export function customFieldHref(kind: string, value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (kind === 'url') return safeHref(trimmed);
+  if (kind === 'email') return /^[^\s@]+@[^\s@]+$/.test(trimmed) ? `mailto:${trimmed}` : null;
+  if (kind === 'phone') {
+    const dialable = trimmed.replace(/[^\d+]/g, '');
+    return dialable.length >= 3 ? `tel:${dialable}` : null;
+  }
+  return null;
+}
+
+/**
+ * A date field's value (YYYY-MM-DD) as the reader's calendar date, in
+ * `locale`. It is a day, not an instant: it is formatted in UTC so no time
+ * zone moves it to the day before. Anything else is shown as it was typed.
+ */
+export function formatCustomFieldDate(value: string, locale: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return value;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return value;
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
 }
 
 /**

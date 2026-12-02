@@ -20,7 +20,9 @@ use crate::envelope::{
     RootKeyring, SecretLocation, checksum_for, create_vault_key, seal_secret, sha256_hex,
     unwrap_vault_key,
 };
-use crate::password_items::{create_items, delete_item};
+use crate::password_items::{
+    Replace, create_items, delete_item, restore_item_version, reveal_item, update_item,
+};
 use crate::password_vaults::{
     create_shared_vault, delete_vault, ensure_personal_vault, list_vaults, open_password_vault,
     require_vault_access,
@@ -377,4 +379,116 @@ async fn a_device_keeps_its_copy_in_sync() {
     let listed = list_devices(&db, ws, OWNER).await.expect("listed");
     assert_eq!(listed.len(), 1);
     assert_eq!(listed[0]["revokedBy"], "user_admin");
+}
+
+/// Custom fields (ADR PASS-012): a save that leaves them out keeps them, `[]`
+/// removes them, a restore brings back the version as it was, and the
+/// template id is copied to its column.
+#[tokio::test]
+async fn an_update_keeps_custom_fields_a_restore_replaces_them() {
+    const WORKSPACE: &str = "org_db_tests_custom_fields";
+    let Some(db) = tenant() else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    for statement in [
+        "delete from weldpass_item_versions where vault_id in (select id from weldpass_vaults where workspace_id = $1)",
+        "delete from weldpass_items where vault_id in (select id from weldpass_vaults where workspace_id = $1)",
+        "delete from weldpass_vault_members where vault_id in (select id from weldpass_vaults where workspace_id = $1)",
+        "delete from weldpass_vaults where workspace_id = $1",
+    ] {
+        sqlx::query(statement)
+            .bind(WORKSPACE)
+            .execute(&db)
+            .await
+            .expect("clean");
+    }
+    let keyring = RootKeyring::from_values(Some(ROOT), None);
+    ensure_personal_vault(&db, Some(WORKSPACE), &keyring, OWNER)
+        .await
+        .expect("personal");
+    let vault = list_vaults(&db, Some(WORKSPACE), OWNER, false)
+        .await
+        .expect("listed")[0]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let key = open_password_vault(&db, &keyring, &vault)
+        .await
+        .expect("key");
+    let created = create_items(
+        &db,
+        &key,
+        &vault,
+        &[document(&json!({
+            "type": "note",
+            "title": "Wifi",
+            "fields": { "content": "" },
+            "templateId": "wifi",
+            "customFields": [{ "id": "password", "label": "Password", "kind": "hidden", "value": "hunter2" }],
+        }))],
+        OWNER,
+    )
+    .await
+    .expect("created")
+    .remove(0);
+    assert_eq!(created.json["templateId"], "wifi");
+
+    let save = async |body: serde_json::Value| {
+        update_item(
+            &db,
+            &key,
+            &vault,
+            &created.id,
+            &document(&body),
+            Replace::KeepExtras,
+            OWNER,
+            "updated",
+        )
+        .await
+        .expect("saved")
+    };
+    let reveal = async || {
+        reveal_item(&db, &key, &vault, &created.id)
+            .await
+            .expect("revealed")
+            .1
+            .custom_fields_json()
+    };
+
+    // An app that doesn't know custom fields saves the item.
+    let updated =
+        save(json!({ "type": "note", "title": "Home wifi", "fields": { "content": "" } })).await;
+    assert!(updated.changed);
+    assert_eq!(updated.item.json["templateId"], "wifi");
+    assert_eq!(reveal().await[0]["value"], "hunter2");
+
+    // Sending them unchanged is no new version.
+    let unchanged = save(json!({
+        "type": "note",
+        "title": "Home wifi",
+        "fields": { "content": "" },
+        "customFields": [{ "id": "password", "label": "Password", "kind": "hidden", "value": "hunter2" }],
+    }))
+    .await;
+    assert!(!unchanged.changed);
+
+    // `[]` and `null` clear them.
+    let cleared = save(json!({
+        "type": "note", "title": "Home wifi", "fields": { "content": "" }, "customFields": [], "templateId": null,
+    }))
+    .await;
+    assert!(cleared.item.json["templateId"].is_null());
+    assert_eq!(reveal().await, json!([]));
+
+    // Restoring the first version brings them back.
+    let restored = restore_item_version(&db, &key, &vault, &created.id, 1, OWNER)
+        .await
+        .expect("restored");
+    assert_eq!(restored.item.json["templateId"], "wifi");
+    let (_, opened) = reveal_item(&db, &key, &vault, &created.id)
+        .await
+        .expect("revealed");
+    assert_eq!(opened.custom_fields_json()[0]["id"], "password");
+    assert!(!opened.to_json_string().contains("Home wifi"));
 }

@@ -60,6 +60,13 @@ pub struct Model {
     pub updated_at: TimeDateTimeWithTimeZone,
     #[serde(rename = "deletedAt", with = "crate::js::timestamptz::option")]
     pub deleted_at: Option<TimeDateTimeWithTimeZone>,
+    /// The template the item was made from (ADR PASS-012): a built-in
+    /// template's slug or a `weldpass_item_templates` id. Copied from the
+    /// sealed document on each write, for the list's icon and filter; the
+    /// template may be gone.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "templateId")]
+    pub template_id: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

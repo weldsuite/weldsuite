@@ -91,4 +91,48 @@ final class PassLogicTests: XCTestCase {
         XCTAssertNil(PassLogic.safeHref(""))
         XCTAssertNil(PassLogic.safeHref(nil))
     }
+
+    func testCustomFieldActions() {
+        XCTAssertEqual(PassLogic.customFieldHref(kind: "url", value: " example.com ")?.absoluteString, "https://example.com")
+        XCTAssertNil(PassLogic.customFieldHref(kind: "url", value: "javascript:alert(1)"))
+        XCTAssertEqual(PassLogic.customFieldHref(kind: "email", value: "me@example.com")?.absoluteString, "mailto:me@example.com")
+        XCTAssertNil(PassLogic.customFieldHref(kind: "email", value: "not an email"))
+        // Digits and a leading +, at least three digits.
+        XCTAssertEqual(PassLogic.customFieldHref(kind: "phone", value: "+31 (0)6 1234")?.absoluteString, "tel:+31061234")
+        XCTAssertEqual(PassLogic.customFieldHref(kind: "phone", value: "112")?.absoluteString, "tel:112")
+        XCTAssertNil(PassLogic.customFieldHref(kind: "phone", value: "+12"))
+        // Other kinds, a kind this build doesn't know and empty values have none.
+        XCTAssertNil(PassLogic.customFieldHref(kind: "text", value: "example.com"))
+        XCTAssertNil(PassLogic.customFieldHref(kind: "barcode", value: "example.com"))
+        XCTAssertNil(PassLogic.customFieldHref(kind: "url", value: "  "))
+    }
+
+    func testRevealHintOnlyForTemplateItemsBeforeTheReveal() {
+        var fromTemplate = item("1", "Box")
+        fromTemplate.templateId = "server"
+        XCTAssertTrue(PassLogic.showsCustomFieldsHint(fromTemplate, revealed: false))
+        XCTAssertFalse(PassLogic.showsCustomFieldsHint(fromTemplate, revealed: true))
+        XCTAssertFalse(PassLogic.showsCustomFieldsHint(item("2", "Plain"), revealed: false))
+    }
+
+    func testCustomDatesShowAsDates() {
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(PassLogic.formatCustomDate("2026-05-01", locale: us), "May 1, 2026")
+        // Not a date: shown as it is.
+        XCTAssertEqual(PassLogic.formatCustomDate("2026-13-01", locale: us), "2026-13-01")
+        XCTAssertEqual(PassLogic.formatCustomDate("soon", locale: us), "soon")
+        let date = PassCustomField(id: "d", label: "Expires", kind: "date", value: "2026-05-01")
+        XCTAssertEqual(PassLogic.customFieldText(date, locale: us), "May 1, 2026")
+        let text = PassCustomField(id: "t", label: "Note", kind: "text", value: "2026-05-01")
+        XCTAssertEqual(PassLogic.customFieldText(text, locale: us), "2026-05-01")
+    }
+
+    func testPickedDaysRoundTripInTheirTimeZone() throws {
+        for zone in ["America/Los_Angeles", "Pacific/Auckland", "UTC"] {
+            let timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            let day = try XCTUnwrap(PassLogic.parseCustomDate("2026-05-01", timeZone: timeZone))
+            XCTAssertEqual(PassLogic.customDateString(day, timeZone: timeZone), "2026-05-01", zone)
+        }
+        XCTAssertNil(PassLogic.parseCustomDate("2026-5-1", timeZone: .current))
+    }
 }

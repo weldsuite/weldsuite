@@ -379,7 +379,10 @@ pub(crate) async fn sync_copy(
             .map(|(item, document)| {
                 merge(
                     item.json,
-                    json!({ "fields": synced_fields(&document, shared) }),
+                    json!({
+                        "fields": synced_fields(&document, shared),
+                        "customFields": document.custom_fields_json(),
+                    }),
                 )
             })
             .collect();

@@ -54,13 +54,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.weldsuite.weldpass.CustomFieldProblems
 import com.weldsuite.weldpass.ItemFormValues
 import com.weldsuite.weldpass.PassForms
 import com.weldsuite.weldpass.PassLogic
 import com.weldsuite.weldpass.PassRepository
 import com.weldsuite.weldpass.R
+import com.weldsuite.weldpass.TemplateChoice
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.weldsuite.api.weldpass.models.Item
+import org.weldsuite.api.weldpass.models.Template
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
 import org.weldsuite.core.api.ApiException
@@ -77,7 +81,8 @@ private val ITEM_TYPES = listOf(Item.Type.LOGIN, Item.Type.NOTE, Item.Type.CARD)
  * The item form, as the platform's "Add item" and "Edit" dialogs: a new item
  * ([itemId] null, the type picked in the form) or an edit. Editing starts
  * with a reveal, which asks for biometrics and is audited, to fill in the
- * secret fields; saving sends the whole item.
+ * secret fields; saving sends the whole item. A new item can start from a
+ * template; every item edits its own custom fields.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,6 +108,22 @@ fun ItemFormScreen(
     var failed by remember { mutableStateOf<Int?>(null) }
     var saving by remember { mutableStateOf(false) }
     val editPrompt = stringResource(R.string.weldpass_lock_edit_prompt)
+    // A new item can start from a template: the built-in ones, then the workspace's own.
+    val builtInTemplates = remember { PassForms.builtinChoices { context.getString(it) } }
+    var workspaceTemplates by remember { mutableStateOf<List<Template>>(emptyList()) }
+    val templates = remember(workspaceTemplates) { builtInTemplates + PassForms.workspaceChoices(workspaceTemplates) }
+
+    LaunchedEffect(itemId) {
+        if (itemId != null) return@LaunchedEffect
+        // Offline, or refused: the built-in templates only, without a message.
+        workspaceTemplates = try {
+            repository.templates()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
 
     LaunchedEffect(itemId, vaults.data) {
         if (values != null) return@LaunchedEffect
@@ -153,6 +174,7 @@ fun ItemFormScreen(
                 initial = current,
                 editing = itemId != null,
                 vaults = if (itemId == null) writable else emptyList(),
+                templates = templates,
                 saving = saving,
                 modifier = Modifier.padding(padding),
                 onCancel = onDone,
@@ -160,7 +182,7 @@ fun ItemFormScreen(
                     saving = true
                     scope.launch {
                         try {
-                            val input = PassForms.toInput(submitted)
+                            val input = PassForms.toInput(submitted, editing = itemId != null)
                             if (itemId == null) {
                                 repository.create(submitted.vaultId, input)
                                 notify(context.getString(R.string.weldpass_form_created))
@@ -186,6 +208,7 @@ private fun ItemForm(
     initial: ItemFormValues,
     editing: Boolean,
     vaults: List<Vault>,
+    templates: List<TemplateChoice>,
     saving: Boolean,
     modifier: Modifier,
     onCancel: () -> Unit,
@@ -197,6 +220,8 @@ private fun ItemForm(
     var generating by remember { mutableStateOf(false) }
     var titleError by remember { mutableStateOf<String?>(null) }
     var appsError by remember { mutableStateOf<String?>(null) }
+    /** The custom fields' problems at the last save, by field id. */
+    var fieldErrors by remember { mutableStateOf<Map<String, CustomFieldProblems>>(emptyMap()) }
     val titleRequired = stringResource(R.string.weldpass_form_title_required)
     val context = LocalContext.current
 
@@ -209,7 +234,11 @@ private fun ItemForm(
         } else {
             context.getString(R.string.weldpass_form_apps_invalid, wrongApps.joinToString(", "))
         }
-        if (titleError == null && appsError == null) onSubmit(values.copy(apps = apps))
+        fieldErrors = values.customFields
+            .zip(PassForms.customFieldProblems(values.customFields))
+            .filterNot { (_, problems) -> problems.ok }
+            .associate { (field, problems) -> field.id to problems }
+        if (titleError == null && appsError == null && fieldErrors.isEmpty()) onSubmit(values.copy(apps = apps))
     }
     val plain = KeyboardOptions(autoCorrectEnabled = false)
     val secret = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
@@ -223,6 +252,16 @@ private fun ItemForm(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        if (!editing) {
+            // Sets the type and the custom fields; the item keeps its template once it exists.
+            LabeledField(
+                stringResource(R.string.weldpass_templates_start_from),
+                hint = stringResource(R.string.weldpass_templates_switch_hint),
+            ) {
+                TemplateSelect(templates, values.templateId) { choice -> values = PassForms.applyTemplate(values, choice) }
+            }
+        }
 
         if (editing) {
             // The type is fixed once the item exists.
@@ -391,6 +430,12 @@ private fun ItemForm(
                 NotesField(values.notes) { values = values.copy(notes = it) }
             }
         }
+
+        CustomFieldsEditor(
+            fields = values.customFields,
+            errors = fieldErrors,
+            onUpdate = { change -> values = values.copy(customFields = change(values.customFields)) },
+        )
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s, Alignment.End)) {
             OutlinedButton(onClick = onCancel, enabled = !saving) { Text(stringResource(R.string.weldpass_common_cancel)) }

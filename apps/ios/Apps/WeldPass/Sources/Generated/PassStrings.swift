@@ -19,6 +19,94 @@ enum PassStrings {
     static var autofillNoCopy: String { tr("autofill.noCopy") }
     /// Unlock WeldPass to fill in
     static var autofillUnlockReason: String { tr("autofill.unlockReason") }
+    /// Endpoint
+    static var builtInTemplatesApiKeyFieldsEndpoint: String { tr("builtInTemplates.api_key.fields.endpoint") }
+    /// Expires
+    static var builtInTemplatesApiKeyFieldsExpires: String { tr("builtInTemplates.api_key.fields.expires") }
+    /// Key ID
+    static var builtInTemplatesApiKeyFieldsKeyId: String { tr("builtInTemplates.api_key.fields.key_id") }
+    /// Secret
+    static var builtInTemplatesApiKeyFieldsSecret: String { tr("builtInTemplates.api_key.fields.secret") }
+    /// API key
+    static var builtInTemplatesApiKeyName: String { tr("builtInTemplates.api_key.name") }
+    /// Account holder
+    static var builtInTemplatesBankAccountFieldsAccountHolder: String { tr("builtInTemplates.bank_account.fields.account_holder") }
+    /// Bank
+    static var builtInTemplatesBankAccountFieldsBank: String { tr("builtInTemplates.bank_account.fields.bank") }
+    /// BIC
+    static var builtInTemplatesBankAccountFieldsBic: String { tr("builtInTemplates.bank_account.fields.bic") }
+    /// IBAN
+    static var builtInTemplatesBankAccountFieldsIban: String { tr("builtInTemplates.bank_account.fields.iban") }
+    /// Bank account
+    static var builtInTemplatesBankAccountName: String { tr("builtInTemplates.bank_account.name") }
+    /// Billing address
+    static var builtInTemplatesCardPinFieldsBillingAddress: String { tr("builtInTemplates.card_pin.fields.billing_address") }
+    /// PIN
+    static var builtInTemplatesCardPinFieldsPin: String { tr("builtInTemplates.card_pin.fields.pin") }
+    /// Card with PIN
+    static var builtInTemplatesCardPinName: String { tr("builtInTemplates.card_pin.name") }
+    /// Connection string
+    static var builtInTemplatesDatabaseFieldsConnectionString: String { tr("builtInTemplates.database.fields.connection_string") }
+    /// Database
+    static var builtInTemplatesDatabaseFieldsDatabase: String { tr("builtInTemplates.database.fields.database") }
+    /// Host
+    static var builtInTemplatesDatabaseFieldsHost: String { tr("builtInTemplates.database.fields.host") }
+    /// Port
+    static var builtInTemplatesDatabaseFieldsPort: String { tr("builtInTemplates.database.fields.port") }
+    /// Database
+    static var builtInTemplatesDatabaseName: String { tr("builtInTemplates.database.name") }
+    /// Country
+    static var builtInTemplatesIdentityDocumentFieldsCountry: String { tr("builtInTemplates.identity_document.fields.country") }
+    /// Date of birth
+    static var builtInTemplatesIdentityDocumentFieldsDateOfBirth: String { tr("builtInTemplates.identity_document.fields.date_of_birth") }
+    /// Document number
+    static var builtInTemplatesIdentityDocumentFieldsDocumentNumber: String { tr("builtInTemplates.identity_document.fields.document_number") }
+    /// Expires
+    static var builtInTemplatesIdentityDocumentFieldsExpires: String { tr("builtInTemplates.identity_document.fields.expires") }
+    /// Full name
+    static var builtInTemplatesIdentityDocumentFieldsFullName: String { tr("builtInTemplates.identity_document.fields.full_name") }
+    /// Issued
+    static var builtInTemplatesIdentityDocumentFieldsIssued: String { tr("builtInTemplates.identity_document.fields.issued") }
+    /// Identity document
+    static var builtInTemplatesIdentityDocumentName: String { tr("builtInTemplates.identity_document.name") }
+    /// Admin URL
+    static var builtInTemplatesServerFieldsAdminUrl: String { tr("builtInTemplates.server.fields.admin_url") }
+    /// Hostname
+    static var builtInTemplatesServerFieldsHostname: String { tr("builtInTemplates.server.fields.hostname") }
+    /// Port
+    static var builtInTemplatesServerFieldsPort: String { tr("builtInTemplates.server.fields.port") }
+    /// Server
+    static var builtInTemplatesServerName: String { tr("builtInTemplates.server.name") }
+    /// Email
+    static var builtInTemplatesSoftwareLicenceFieldsEmail: String { tr("builtInTemplates.software_licence.fields.email") }
+    /// Expires
+    static var builtInTemplatesSoftwareLicenceFieldsExpires: String { tr("builtInTemplates.software_licence.fields.expires") }
+    /// Licence key
+    static var builtInTemplatesSoftwareLicenceFieldsLicenceKey: String { tr("builtInTemplates.software_licence.fields.licence_key") }
+    /// Licensed to
+    static var builtInTemplatesSoftwareLicenceFieldsLicensedTo: String { tr("builtInTemplates.software_licence.fields.licensed_to") }
+    /// Purchased
+    static var builtInTemplatesSoftwareLicenceFieldsPurchased: String { tr("builtInTemplates.software_licence.fields.purchased") }
+    /// Software licence
+    static var builtInTemplatesSoftwareLicenceName: String { tr("builtInTemplates.software_licence.name") }
+    /// Fingerprint
+    static var builtInTemplatesSshKeyFieldsFingerprint: String { tr("builtInTemplates.ssh_key.fields.fingerprint") }
+    /// Passphrase
+    static var builtInTemplatesSshKeyFieldsPassphrase: String { tr("builtInTemplates.ssh_key.fields.passphrase") }
+    /// Private key
+    static var builtInTemplatesSshKeyFieldsPrivateKey: String { tr("builtInTemplates.ssh_key.fields.private_key") }
+    /// Public key
+    static var builtInTemplatesSshKeyFieldsPublicKey: String { tr("builtInTemplates.ssh_key.fields.public_key") }
+    /// SSH key
+    static var builtInTemplatesSshKeyName: String { tr("builtInTemplates.ssh_key.name") }
+    /// Network name
+    static var builtInTemplatesWifiFieldsNetworkName: String { tr("builtInTemplates.wifi.fields.network_name") }
+    /// Password
+    static var builtInTemplatesWifiFieldsPassword: String { tr("builtInTemplates.wifi.fields.password") }
+    /// Security
+    static var builtInTemplatesWifiFieldsSecurity: String { tr("builtInTemplates.wifi.fields.security") }
+    /// Wi-Fi network
+    static var builtInTemplatesWifiName: String { tr("builtInTemplates.wifi.name") }
     /// Add
     static var commonAdd: String { tr("common.add") }
     /// Back
@@ -49,6 +137,56 @@ enum PassStrings {
     static var commonSaving: String { tr("common.saving") }
     /// Try again
     static var commonTryAgain: String { tr("common.tryAgain") }
+    /// Add field
+    static var customFieldsAdd: String { tr("customFields.add") }
+    /// Call
+    static var customFieldsCall: String { tr("customFields.call") }
+    /// Copy {field}
+    static func customFieldsCopy(field: String) -> String { tr("customFields.copy", field) }
+    /// Use YYYY-MM-DD.
+    static var customFieldsDateInvalid: String { tr("customFields.dateInvalid") }
+    /// YYYY-MM-DD
+    static var customFieldsDatePlaceholder: String { tr("customFields.datePlaceholder") }
+    /// Kind
+    static var customFieldsKind: String { tr("customFields.kind") }
+    /// Date
+    static var customFieldsKindsDate: String { tr("customFields.kinds.date") }
+    /// Email
+    static var customFieldsKindsEmail: String { tr("customFields.kinds.email") }
+    /// Hidden
+    static var customFieldsKindsHidden: String { tr("customFields.kinds.hidden") }
+    /// Multi-line text
+    static var customFieldsKindsMultiline: String { tr("customFields.kinds.multiline") }
+    /// Phone
+    static var customFieldsKindsPhone: String { tr("customFields.kinds.phone") }
+    /// Text
+    static var customFieldsKindsText: String { tr("customFields.kinds.text") }
+    /// Link
+    static var customFieldsKindsUrl: String { tr("customFields.kinds.url") }
+    /// Label
+    static var customFieldsLabel: String { tr("customFields.label") }
+    /// Field name
+    static var customFieldsLabelPlaceholder: String { tr("customFields.labelPlaceholder") }
+    /// Enter a label.
+    static var customFieldsLabelRequired: String { tr("customFields.labelRequired") }
+    /// An item holds up to 50 custom fields.
+    static var customFieldsLimit: String { tr("customFields.limit") }
+    /// Move down
+    static var customFieldsMoveDown: String { tr("customFields.moveDown") }
+    /// Move up
+    static var customFieldsMoveUp: String { tr("customFields.moveUp") }
+    /// Open link
+    static var customFieldsOpenLink: String { tr("customFields.openLink") }
+    /// Remove field
+    static var customFieldsRemove: String { tr("customFields.remove") }
+    /// Reveal the item to see its custom fields.
+    static var customFieldsRevealHint: String { tr("customFields.revealHint") }
+    /// Send email
+    static var customFieldsSendEmail: String { tr("customFields.sendEmail") }
+    /// Custom fields
+    static var customFieldsTitle: String { tr("customFields.title") }
+    /// Value
+    static var customFieldsValue: String { tr("customFields.value") }
     /// WeldPass can’t open vaults on this server right now. Ask your administrator to check the WeldPass key.
     static var errorsCrypto: String { tr("errors.crypto") }
     /// You don’t have access to do this. Ask the vault’s manager.
@@ -397,6 +535,16 @@ enum PassStrings {
     static var tabsSettings: String { tr("tabs.settings") }
     /// Vaults
     static var tabsVaults: String { tr("tabs.vaults") }
+    /// No template
+    static var templatesBlank: String { tr("templates.blank") }
+    /// Built in
+    static var templatesBuiltIn: String { tr("templates.builtIn") }
+    /// Template
+    static var templatesStartFrom: String { tr("templates.startFrom") }
+    /// Switching keeps the fields you filled in.
+    static var templatesSwitchHint: String { tr("templates.switchHint") }
+    /// Your workspace
+    static var templatesWorkspace: String { tr("templates.workspace") }
     /// Card
     static var typesCard: String { tr("types.card") }
     /// Cards

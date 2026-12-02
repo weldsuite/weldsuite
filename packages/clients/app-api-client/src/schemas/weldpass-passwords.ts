@@ -88,9 +88,94 @@ export type WeldPassLoginFields = z.infer<typeof loginFieldsSchema>;
 export type WeldPassNoteFields = z.infer<typeof noteFieldsSchema>;
 export type WeldPassCardFields = z.infer<typeof cardFieldsSchema>;
 
+// ---------------------------------------------------------------------------
+// Custom fields and templates
+// ---------------------------------------------------------------------------
+
 /**
- * A whole item. Saving always sends every field: the fields are sealed as one
- * document, so there is no such thing as patching only the password.
+ * How a custom field is shown and edited. `hidden` is masked until revealed
+ * and keeps line breaks, so a private key pastes whole; `date` is
+ * `YYYY-MM-DD`. A client shows a kind it doesn't know as `text`
+ * ({@link customFieldKindOf}): a newer server may send one.
+ */
+export const WELDPASS_CUSTOM_FIELD_KINDS = [
+  'text',
+  'multiline',
+  'hidden',
+  'url',
+  'email',
+  'phone',
+  'date',
+] as const;
+export const weldpassCustomFieldKindSchema = z.enum(WELDPASS_CUSTOM_FIELD_KINDS);
+export type WeldPassCustomFieldKind = z.infer<typeof weldpassCustomFieldKindSchema>;
+
+export const MAX_CUSTOM_FIELDS = 50;
+export const MAX_CUSTOM_FIELD_LABEL = 100;
+export const MAX_CUSTOM_FIELD_VALUE = 10_000;
+/** A field's id within its item or template: made by the client, kept across edits. */
+export const CUSTOM_FIELD_ID_PATTERN = /^[A-Za-z0-9_-]{1,36}$/;
+/** A `date` field's value, when it has one. */
+export const CUSTOM_FIELD_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+/** A built-in template's slug (`server`) or a workspace template's id (`wpl_…`). */
+export const TEMPLATE_ID_PATTERN = /^[A-Za-z0-9_-]{1,30}$/;
+
+const customFieldId = z.string().regex(CUSTOM_FIELD_ID_PATTERN, 'Not a field id');
+const customFieldLabel = z.string().trim().min(1).max(MAX_CUSTOM_FIELD_LABEL);
+
+/** Whether every field of a list has its own id. */
+function uniqueIds(fields: readonly { id: string }[]): boolean {
+  return new Set(fields.map((field) => field.id)).size === fields.length;
+}
+
+/** One custom field of an item: sealed with it, label included. */
+export const customFieldSchema = z
+  .object({
+    id: customFieldId,
+    label: customFieldLabel,
+    kind: weldpassCustomFieldKindSchema,
+    value: z.string().max(MAX_CUSTOM_FIELD_VALUE).default(''),
+  })
+  .refine(
+    (field) =>
+      field.kind !== 'date' || field.value === '' || CUSTOM_FIELD_DATE_PATTERN.test(field.value),
+    { message: 'A date is YYYY-MM-DD', path: ['value'] },
+  );
+export type WeldPassCustomFieldInput = z.infer<typeof customFieldSchema>;
+
+export const customFieldsSchema = z
+  .array(customFieldSchema)
+  .max(MAX_CUSTOM_FIELDS)
+  .refine(uniqueIds, { message: 'Two fields share an id' });
+
+export const templateIdSchema = z.string().regex(TEMPLATE_ID_PATTERN, 'Not a template id');
+
+/** The kind to show a field as: its own, or `text` for one this build doesn't know. */
+export function customFieldKindOf(kind: string): WeldPassCustomFieldKind {
+  return (WELDPASS_CUSTOM_FIELD_KINDS as readonly string[]).includes(kind)
+    ? (kind as WeldPassCustomFieldKind)
+    : 'text';
+}
+
+/**
+ * What every item type can carry beside its own fields.
+ *
+ * - `customFields`: the item's own extra fields, in order. On an update,
+ *   leaving the key out keeps the stored ones (a client that doesn't know
+ *   custom fields can't wipe them); `[]` removes them.
+ * - `templateId`: the template the item was made from, for its icon and for
+ *   filtering. Left out keeps it on an update; `null` clears it. The server
+ *   checks its shape, not that the template exists.
+ */
+const itemExtras = {
+  templateId: templateIdSchema.nullish(),
+  customFields: customFieldsSchema.optional(),
+};
+
+/**
+ * A whole item. Saving always sends every field of its type: the fields are
+ * sealed as one document, so there is no such thing as patching only the
+ * password. `customFields` and `templateId` are the exception (see above).
  */
 export const itemInputSchema = z.discriminatedUnion('type', [
   z.object({
@@ -98,10 +183,44 @@ export const itemInputSchema = z.discriminatedUnion('type', [
     title,
     url: z.string().trim().max(2048).nullish(),
     fields: loginFieldsSchema,
+    ...itemExtras,
   }),
-  z.object({ type: z.literal('note'), title, fields: noteFieldsSchema }),
-  z.object({ type: z.literal('card'), title, fields: cardFieldsSchema }),
+  z.object({ type: z.literal('note'), title, fields: noteFieldsSchema, ...itemExtras }),
+  z.object({ type: z.literal('card'), title, fields: cardFieldsSchema, ...itemExtras }),
 ]);
+
+// Templates: a base type and the custom fields a new item starts with. No
+// values. Built-in ones ship with the clients (`schemas/weldpass-templates`);
+// a workspace's own are rows the server keeps.
+
+export const MAX_TEMPLATE_NAME = 100;
+export const MAX_WORKSPACE_TEMPLATES = 100;
+/** A lucide icon name, from `WELDPASS_TEMPLATE_ICONS`. */
+export const TEMPLATE_ICON_PATTERN = /^[a-z0-9-]{1,50}$/;
+
+export const templateFieldSchema = z.object({
+  id: customFieldId,
+  label: customFieldLabel,
+  kind: weldpassCustomFieldKindSchema,
+});
+export type WeldPassTemplateFieldInput = z.infer<typeof templateFieldSchema>;
+
+const templateFields = z
+  .array(templateFieldSchema)
+  .max(MAX_CUSTOM_FIELDS)
+  .refine(uniqueIds, { message: 'Two fields share an id' });
+
+export const createTemplateSchema = z.object({
+  name: z.string().trim().min(1).max(MAX_TEMPLATE_NAME),
+  icon: z.string().regex(TEMPLATE_ICON_PATTERN, 'Not an icon name').nullish(),
+  /** The item type the template builds on. */
+  type: weldpassItemTypeSchema,
+  fields: templateFields,
+});
+export type WeldPassTemplateInput = z.infer<typeof createTemplateSchema>;
+
+export const updateTemplateSchema = createTemplateSchema.partial();
+export type WeldPassTemplateUpdate = z.infer<typeof updateTemplateSchema>;
 
 export type WeldPassItemInput = z.infer<typeof itemInputSchema>;
 export type WeldPassItemFields = WeldPassItemInput['fields'];
@@ -350,10 +469,34 @@ export const weldpassItemSchema = z.object({
   updatedBy: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** The template the item was made from. A server older than templates leaves it out. */
+  templateId: z.string().nullable().optional(),
+});
+
+/** A custom field as an answer carries it: `kind` is any string (see `customFieldKindOf`). */
+export const weldpassCustomFieldSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  kind: z.string(),
+  value: z.string(),
 });
 
 export const weldpassRevealedItemSchema = weldpassItemSchema.extend({
   fields: z.union([loginFieldsSchema.strict(), noteFieldsSchema.strict(), cardFieldsSchema.strict()]),
+  /** A server older than custom fields leaves it out. */
+  customFields: z.array(weldpassCustomFieldSchema).optional(),
+});
+
+export const weldpassTemplateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  icon: z.string().nullable(),
+  type: weldpassItemTypeSchema,
+  fields: z.array(z.object({ id: z.string(), label: z.string(), kind: z.string() })),
+  createdBy: z.string().nullable(),
+  updatedBy: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
 });
 
 export const weldpassItemVersionSchema = z.object({

@@ -1,6 +1,13 @@
-/** Create and edit a password-manager item. Saving always sends the whole item. */
+/**
+ * Create and edit a password-manager item. Saving always sends the whole
+ * item, its custom fields included.
+ *
+ * A new item can start from a template (ADR PASS-012): picking one sets the
+ * type and adds the template's fields, empty. The item keeps its own copy, so
+ * the template can change later without touching it.
+ */
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Loader2, Wand2 } from 'lucide-react';
@@ -50,8 +57,16 @@ import {
   toItemInput,
   type ItemFormValues,
 } from '@weldsuite/app-api-client/schemas/weldpass-items';
+import {
+  switchTemplateFields,
+  type CustomFieldFormValue,
+  type TemplateChoice,
+} from '@weldsuite/app-api-client/schemas/weldpass-templates';
 import { usePasswordsT } from '../lib/use-passwords-t';
+import { useTemplateChoices } from '../lib/use-template-choices';
+import { CustomFieldsEditor } from './custom-fields-editor';
 import { ItemTypeIcon } from './item-type-icon';
+import { TemplatePicker } from './template-picker';
 import { PasswordGenerator, StrengthMeter } from './password-generator';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
@@ -83,7 +98,12 @@ export function ItemFormDialog({
   const [generating, setGenerating] = useState(false);
 
   const schema = useMemo(
-    () => createItemFormSchema({ titleRequired: tp('form.titleRequired') }),
+    () =>
+      createItemFormSchema({
+        titleRequired: tp('form.titleRequired'),
+        fieldLabelRequired: tp('customFields.labelRequired'),
+        dateInvalid: tp('customFields.dateInvalid'),
+      }),
     // `tp` is rebuilt on every render and only closes over the locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -98,9 +118,34 @@ export function ItemFormDialog({
 
   const type = form.watch('type');
   const password = form.watch('password');
+  const templateId = form.watch('templateId');
+  const customFields = form.watch('customFields');
   const pending = createItem.isPending || updateItem.isPending;
   const editing = Boolean(item);
   const currentVault = vaults.find((vault) => vault.id === form.watch('vaultId'));
+  // Only a new item picks a template; an edit keeps the one it was made from.
+  const { choices } = useTemplateChoices(!editing);
+  const customFieldsHeadingId = useId();
+
+  function setCustomFields(next: CustomFieldFormValue[]) {
+    form.setValue('customFields', next, {
+      shouldDirty: true,
+      shouldValidate: form.formState.isSubmitted,
+    });
+  }
+
+  function chooseTemplate(choice: TemplateChoice | null) {
+    form.setValue('templateId', choice?.id ?? null, { shouldDirty: true });
+    if (choice) form.setValue('type', choice.type);
+    setCustomFields(switchTemplateFields(form.getValues('customFields'), choice));
+  }
+
+  /** A type the chosen template isn't for drops the template, keeping filled-in fields. */
+  function chooseType(option: WeldPassItemType) {
+    form.setValue('type', option);
+    const template = choices.find((choice) => choice.id === form.getValues('templateId'));
+    if (template && template.type !== option) chooseTemplate(null);
+  }
 
   async function onSubmit(values: ItemFormValues) {
     setFailure(null);
@@ -119,7 +164,7 @@ export function ItemFormDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {editing ? tp('form.editTitle', { title: item?.title ?? '' }) : tp('form.addTitle')}
@@ -132,6 +177,15 @@ export function ItemFormDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
+
+            {!editing && (
+              <TemplatePicker
+                value={templateId}
+                choices={choices}
+                onChange={chooseTemplate}
+                hint={templateId ? tp('templates.switchHint') : undefined}
+              />
+            )}
 
             {editing ? (
               <div className="flex items-center gap-2 text-sm">
@@ -151,7 +205,7 @@ export function ItemFormDialog({
                       type="button"
                       role="radio"
                       aria-checked={type === option}
-                      onClick={() => form.setValue('type', option)}
+                      onClick={() => chooseType(option)}
                       className={cn(
                         'flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm transition-colors',
                         type === option
@@ -430,6 +484,22 @@ export function ItemFormDialog({
                 )}
               />
             )}
+
+            <section aria-labelledby={customFieldsHeadingId} className="space-y-2">
+              <h3 id={customFieldsHeadingId} className="text-sm font-medium">
+                {tp('customFields.title')}
+              </h3>
+              <CustomFieldsEditor
+                fields={customFields}
+                onChange={setCustomFields}
+                errors={(index) => {
+                  const errors = form.formState.errors.customFields?.[index];
+                  return errors
+                    ? { label: errors.label?.message, value: errors.value?.message }
+                    : undefined;
+                }}
+              />
+            </section>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={pending}>

@@ -42,8 +42,11 @@ import { errorMessage, isKeyUnavailable } from '../../components/shared';
 import { ImportDialog } from './import-dialog';
 import { ItemDetailDialog } from './item-detail-dialog';
 import { ItemFormDialog } from './item-form-dialog';
+import { ItemIcon } from './item-type-icon';
 import { MoveItemDialog } from './move-item-dialog';
+import { templateIconOf } from '@weldsuite/app-api-client/schemas/weldpass-templates';
 import {
+  TEMPLATE_FILTER,
   TYPE_FILTER,
   VAULT_FILTER,
   buildVaultGroups,
@@ -59,6 +62,7 @@ import {
   writableVaults,
 } from '@weldsuite/app-api-client/schemas/weldpass-items';
 import { usePasswordsT } from '../lib/use-passwords-t';
+import { useTemplateChoices } from '../lib/use-template-choices';
 
 type Dialog =
   | { kind: 'create' }
@@ -171,6 +175,13 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     }
   }, [search.item, itemsQuery.isSuccess, openItem, setSearch]);
 
+  // Only templates some item was made from are worth filtering by.
+  const { choices: templateChoices, workspace: workspaceTemplates } = useTemplateChoices();
+  const usedTemplateIds = new Set(items.map((item) => item.templateId).filter(Boolean));
+  const templateOptions = templateChoices
+    .filter((choice) => usedTemplateIds.has(choice.id))
+    .map((choice) => ({ value: choice.id, label: choice.name }));
+
   const writable = writableVaults(vaults);
   const canAdd = selectedVault ? canEditVault(selectedVault) : writable.length > 0;
   const createVaultId = defaultCreateVaultId(vaults, selectedVault?.id);
@@ -193,6 +204,9 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
         label: tp(`types.${type}`),
       })),
     },
+    ...(templateOptions.length > 0
+      ? [{ field: TEMPLATE_FILTER, label: tp('filters.template'), options: templateOptions }]
+      : []),
   ];
 
   // Personal first, then shared vaults by name — the vault structure is
@@ -209,6 +223,11 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
       width: 'flex-1',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-1.5">
+          <ItemIcon
+            type={item.type}
+            icon={templateIconOf(item.templateId, workspaceTemplates)}
+            className="text-muted-foreground"
+          />
           <span className="truncate font-medium">{item.title}</span>
           {item.hasTotp && (
             <ShieldCheck

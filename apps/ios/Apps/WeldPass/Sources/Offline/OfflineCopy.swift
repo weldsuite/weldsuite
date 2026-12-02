@@ -7,8 +7,17 @@ import WeldPassAPI
 ///
 /// One copy per workspace, bound to the server, the person and the device it
 /// was synced for: a copy that names anything else is never read.
+///
+/// The items are the server's `SyncedItem`s as they came, so their custom
+/// fields and `templateId` are kept with them.
 struct OfflineCopy: Codable, Equatable {
-    static let currentVersion = 1
+    /// 2: items carry their custom fields and template. A copy of another
+    /// version doesn't belong (`CopyRules.belongs`), so `OfflineStore.load`
+    /// deletes it and the next sync starts from an empty copy, with no
+    /// cursors: every vault comes in full. A v1 copy was written by a build
+    /// that dropped custom fields, and an incremental sync wouldn't send
+    /// unchanged items again.
+    static let currentVersion = 2
 
     var version = OfflineCopy.currentVersion
     /// The server's origin (`https://app.weldsuite.eu`).
@@ -115,6 +124,6 @@ enum CopyRules {
     }
 
     static func fields(_ copy: OfflineCopy, vaultID: String, itemID: String) -> PassFields? {
-        copy.vaults[vaultID]?.items[itemID].map { PassStore.fields($0.value2.fields) }
+        copy.vaults[vaultID]?.items[itemID].map { PassStore.fields($0.value2.fields, customFields: $0.value2.customFields) }
     }
 }

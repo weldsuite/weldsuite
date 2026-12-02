@@ -39,6 +39,8 @@ struct ItemRow {
     url: Option<String>,
     host: Option<String>,
     has_totp: bool,
+    /// The template it was made from, a built-in slug or a `wpl_` id.
+    template_id: Option<String>,
     #[serde(with = "weldsuite_schema::js::timestamptz::option")]
     password_changed_at: Option<OffsetDateTime>,
     version: i32,
@@ -61,6 +63,7 @@ impl ItemRow {
             I::Url,
             I::Host,
             I::HasTotp,
+            I::TemplateId,
             I::PasswordChangedAt,
             I::Version,
             I::CreatedBy,
@@ -82,6 +85,7 @@ impl From<items::Model> for ItemRow {
             url: row.url,
             host: row.host,
             has_totp: row.has_totp,
+            template_id: row.template_id,
             password_changed_at: row.password_changed_at,
             version: row.version,
             created_by: row.created_by,
@@ -142,11 +146,15 @@ struct Derived {
     url: Option<String>,
     host: Option<String>,
     has_totp: bool,
+    template_id: Option<String>,
 }
 
 fn derive(document: &ItemDocument) -> PassResult<Derived> {
+    let template_id = document.template_id().map(str::to_owned);
     match document {
-        ItemDocument::Login { title, url, fields } => {
+        ItemDocument::Login {
+            title, url, fields, ..
+        } => {
             if !fields.totp.is_empty()
                 && let Err(error) = parse_totp(&fields.totp)
             {
@@ -163,9 +171,10 @@ fn derive(document: &ItemDocument) -> PassResult<Derived> {
                 host: host_of(url.as_deref()),
                 url,
                 has_totp: !fields.totp.is_empty(),
+                template_id,
             })
         }
-        ItemDocument::Card { title, fields } => {
+        ItemDocument::Card { title, fields, .. } => {
             let digits: Vec<char> = fields.number.chars().filter(char::is_ascii_digit).collect();
             let subtitle = (digits.len() >= 4).then(|| {
                 let last: String = digits[digits.len() - 4..].iter().collect();
@@ -177,6 +186,7 @@ fn derive(document: &ItemDocument) -> PassResult<Derived> {
                 url: None,
                 host: None,
                 has_totp: false,
+                template_id,
             })
         }
         ItemDocument::Note { title, .. } => Ok(Derived {
@@ -185,6 +195,7 @@ fn derive(document: &ItemDocument) -> PassResult<Derived> {
             url: None,
             host: None,
             has_totp: false,
+            template_id,
         }),
     }
 }
@@ -375,6 +386,7 @@ pub(crate) async fn create_items(
             url: Set(row.derived.url.clone()),
             host: Set(row.derived.host.clone()),
             has_totp: Set(row.derived.has_totp),
+            template_id: Set(row.derived.template_id.clone()),
             ciphertext: Set(row.sealed.ciphertext.clone()),
             dek_wrapped: Set(row.sealed.dek_wrapped.clone()),
             password_changed_at: Set(row.password_changed_at),
@@ -411,13 +423,25 @@ pub(crate) struct Updated {
     pub(crate) password_changed: bool,
 }
 
+/// How an update treats what its body left out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Replace {
+    /// A client's save: a body without `customFields` or `templateId`
+    /// keeps the stored ones ([`ItemDocument::keep_extras_from`]).
+    KeepExtras,
+    /// A restore: the old version exactly, custom fields and all.
+    Exactly,
+}
+
 /// `updateItem`: an identical save is not a new version.
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn update_item(
     db: &PgPool,
     kek: &Key,
     vault_id: &str,
     item_id: &str,
     document: &ItemDocument,
+    replace: Replace,
     actor_id: &str,
     action: &str,
 ) -> PassResult<Updated> {
@@ -428,8 +452,12 @@ pub(crate) async fn update_item(
             "An item cannot change type — create a new one instead.",
         ));
     }
-    let derived = derive(document)?;
     let previous = open_document(kek, &location, &ciphertext, &dek_wrapped)?;
+    let mut document = document.clone();
+    if replace == Replace::KeepExtras {
+        document.keep_extras_from(&previous);
+    }
+    let derived = derive(&document)?;
     if previous.to_json_string() == document.to_json_string() {
         return Ok(Updated {
             item: existing,
@@ -468,6 +496,7 @@ pub(crate) async fn update_item(
         url: Set(derived.url),
         host: Set(derived.host),
         has_totp: Set(derived.has_totp),
+        template_id: Set(derived.template_id),
         ciphertext: Set(sealed.ciphertext),
         dek_wrapped: Set(sealed.dek_wrapped),
         password_changed_at: Set(password_changed_at),
@@ -598,7 +627,17 @@ pub(crate) async fn restore_item_version(
         &ciphertext,
         &dek_wrapped,
     )?;
-    update_item(db, kek, vault_id, item_id, &document, actor_id, "restored").await
+    update_item(
+        db,
+        kek,
+        vault_id,
+        item_id,
+        &document,
+        Replace::Exactly,
+        actor_id,
+        "restored",
+    )
+    .await
 }
 
 /// A vault's items for a device's offline copy (ADR PASS-010).

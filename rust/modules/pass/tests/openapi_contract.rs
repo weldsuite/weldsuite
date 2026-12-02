@@ -29,6 +29,8 @@ use weldsuite_permissions::{
 const ROOT: &str = "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e";
 /// `weldpass_*.workspace_id`: the organization id.
 const WORKSPACE: &str = "org_openapi_contract";
+/// `workspaces.id`, which the tables added since hold.
+const WORKSPACE_ID: &str = "ws_openapi_contract";
 const USER: &str = "user_openapi_contract";
 const SEED: &str = "JBSWY3DPEHPK3PXP";
 
@@ -86,7 +88,7 @@ fn app(db: PgPool) -> Router {
                     factor_verification_age: None,
                 });
                 request.extensions_mut().insert(Tenant {
-                    workspace_id: "ws_openapi_contract".to_owned(),
+                    workspace_id: WORKSPACE_ID.to_owned(),
                     clerk_org_id: Some(WORKSPACE.to_owned()),
                     db: db.clone(),
                     suspended: false,
@@ -131,6 +133,11 @@ async fn clean(db: &PgPool) {
             .await
             .expect("clean");
     }
+    sqlx::query("delete from weldpass_item_templates where workspace_id = $1")
+        .bind(WORKSPACE_ID)
+        .execute(db)
+        .await
+        .expect("clean");
 }
 
 /// A route the apps don't call (settings, creating a shared vault), for the
@@ -295,6 +302,99 @@ async fn weldpass_answers_what_the_native_apps_read() {
         )
         .await;
 
+    // The workspace's templates (admins make them on the web), and an item
+    // made from one, with custom fields of three kinds.
+    contract
+        .success(&app, "listTemplates", &[], &[], None)
+        .await;
+    let template = id(&setup(
+        &contract,
+        &app,
+        "POST",
+        "/templates",
+        &json!({
+            "name": "Router",
+            "icon": "router",
+            "type": "login",
+            "fields": [{ "id": "model", "label": "Model", "kind": "text" }],
+        }),
+        201,
+    )
+    .await);
+    setup(
+        &contract,
+        &app,
+        "POST",
+        "/templates",
+        &json!({ "name": "Plain", "type": "note", "fields": [] }),
+        201,
+    )
+    .await;
+    setup(
+        &contract,
+        &app,
+        "POST",
+        "/templates",
+        &json!({ "name": "ROUTER", "type": "note", "fields": [] }),
+        409,
+    )
+    .await;
+    let templates = contract
+        .success(&app, "listTemplates", &[], &[], None)
+        .await;
+    assert_eq!(templates["data"].as_array().map(Vec::len), Some(2));
+    let router = json!({
+        "type": "login",
+        "title": "Office router",
+        "url": "192.168.1.1",
+        "fields": { "username": "admin", "password": "a-long-and-unique-passphrase-7" },
+        "templateId": template,
+        "customFields": [
+            { "id": "model", "label": "Model", "kind": "text", "value": "RT-AX88U" },
+            { "id": "wifi", "label": "Wi-Fi password", "kind": "hidden", "value": "s3cret" },
+            { "id": "bought", "label": "Bought", "kind": "date", "value": "2026-01-31" },
+        ],
+    });
+    let router_id = id(&contract
+        .success(
+            &app,
+            "createItem",
+            &[("vaultId", personal)],
+            &[],
+            Some(&router),
+        )
+        .await);
+    // An app that doesn't edit custom fields replaces the item: they stay.
+    let without = json!({
+        "type": "login",
+        "title": "Office router",
+        "url": "192.168.1.1",
+        "fields": { "username": "admin", "password": "another-long-passphrase-8" },
+    });
+    contract
+        .success(
+            &app,
+            "updateItem",
+            &[("vaultId", personal), ("itemId", router_id.as_str())],
+            &[],
+            Some(&without),
+        )
+        .await;
+    let revealed = contract
+        .success(
+            &app,
+            "revealItem",
+            &[("vaultId", personal), ("itemId", router_id.as_str())],
+            &[],
+            None,
+        )
+        .await;
+    assert_eq!(
+        revealed["data"]["customFields"].as_array().map(Vec::len),
+        Some(3)
+    );
+    assert_eq!(revealed["data"]["templateId"], json!(template));
+
     contract.success(&app, "listItems", &[], &[], None).await;
     let logins = contract
         .success(
@@ -305,7 +405,7 @@ async fn weldpass_answers_what_the_native_apps_read() {
             None,
         )
         .await;
-    assert_eq!(logins["data"].as_array().map(Vec::len), Some(2));
+    assert_eq!(logins["data"].as_array().map(Vec::len), Some(3));
 
     // A whole item replaced.
     let renamed = json!({

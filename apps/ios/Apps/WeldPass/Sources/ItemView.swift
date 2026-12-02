@@ -39,6 +39,9 @@ struct ItemView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @State private var revealed: PassFields?
+    /// The `hidden` custom fields shown, by id: they stay masked after the
+    /// item is revealed until each is revealed on its own.
+    @State private var shownHidden: Set<String> = []
     @State private var revealing = false
     @State private var confirmDelete = false
     @State private var deleting = false
@@ -66,9 +69,18 @@ struct ItemView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the background: everything hidden again.
-            if phase == .background { revealed = nil }
+            if phase == .background { hideAll() }
+        }
+        .onChange(of: item?.version) { _, _ in
+            // Saved (here or elsewhere): what was revealed is the old version.
+            hideAll()
         }
         .preventsScreenCapture()
+    }
+
+    private func hideAll() {
+        revealed = nil
+        shownHidden = []
     }
 
     private func delete() {
@@ -93,6 +105,7 @@ struct ItemView: View {
                 case .note: noteField(item)
                 case .card: cardFields(item)
                 }
+                customFields(item)
                 meta(item, vault: vault)
                 if PassLogic.canEdit(vault) {
                     Button(role: .destructive) {
@@ -232,6 +245,107 @@ struct ItemView: View {
         }
     }
 
+    // MARK: - Custom fields
+
+    /// The item's own fields, after its type's, in their order. They're
+    /// sealed with the item, labels included, so they show once it's
+    /// revealed. Before that, an item made from a template (which most likely
+    /// has some) says so; any other item shows nothing, since there's no
+    /// knowing until the reveal.
+    @ViewBuilder private func customFields(_ item: PassItem) -> some View {
+        if PassLogic.showsCustomFieldsHint(item, revealed: revealed != nil) {
+            Text(PassStrings.customFieldsRevealHint)
+                .font(.inter(.footnote))
+                .foregroundStyle(Tokens.Palette.mutedForeground)
+                .accessibilityIdentifier("item-custom-fields-hint")
+        } else if let fields = revealed?.customFields, !fields.isEmpty {
+            VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
+                Text(PassStrings.customFieldsTitle)
+                    .font(.inter(.subheadline, weight: .semibold))
+                    .foregroundStyle(Tokens.Palette.foreground)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
+                    customFieldRow(item, field: field, index: index)
+                }
+            }
+        }
+    }
+
+    /// One custom field: its label over its value, with what can be done
+    /// with it. A `hidden` value stays masked until revealed and copies as a
+    /// secret; the others copy plainly. An empty one shows a dash and nothing else.
+    @ViewBuilder private func customFieldRow(_ item: PassItem, field: PassCustomField, index: Int) -> some View {
+        let id = "item-custom-field-\(index)"
+        let kind = field.knownKind
+        if field.value.isEmpty {
+            ReadOnlyField(label: field.label, value: "")
+                .accessibilityIdentifier(id)
+        } else {
+            let masked = kind == .hidden && !shownHidden.contains(field.id)
+            ReadOnlyField(
+                label: field.label,
+                value: masked ? maskedValue : PassLogic.customFieldText(field),
+                monospaced: kind == .hidden,
+                multiline: !masked && (kind == .multiline || kind == .hidden),
+                spokenValue: masked ? PassStrings.itemHidden : nil
+            ) {
+                if kind == .hidden {
+                    FieldIconButton(
+                        systemImage: masked ? "eye" : "eye.slash",
+                        label: masked ? PassStrings.itemShow : PassStrings.itemHide
+                    ) {
+                        toggleHidden(field)
+                    }
+                    .accessibilityIdentifier("\(id)-reveal")
+                }
+                if let href = PassLogic.customFieldHref(kind: field.kind, value: field.value) {
+                    customFieldAction(kind, href: href)
+                        .accessibilityIdentifier("\(id)-open")
+                }
+                CopyIconButton(label: PassStrings.customFieldsCopy(field: field.label)) {
+                    if kind == .hidden {
+                        return await copySecret(item, label: field.label) { fields in
+                            fields.customFields.first { $0.id == field.id }?.value
+                        }
+                    }
+                    PassClipboard.copyPlain(field.value)
+                    toast.show(PassStrings.itemCopied(field: field.label))
+                    return true
+                }
+                .accessibilityIdentifier("\(id)-copy")
+            }
+            .accessibilityIdentifier(id)
+        }
+    }
+
+    /// Open a link, write an email or call: the action a url, email or phone field has.
+    private func customFieldAction(_ kind: CustomFieldKind, href: URL) -> some View {
+        let (symbol, label): (String, String) = {
+            switch kind {
+            case .email: return ("envelope", PassStrings.customFieldsSendEmail)
+            case .phone: return ("phone", PassStrings.customFieldsCall)
+            default: return ("arrow.up.right.square", PassStrings.customFieldsOpenLink)
+            }
+        }()
+        return FieldIconButton(systemImage: symbol, label: label) {
+            UIApplication.shared.open(href)
+        }
+    }
+
+    /// Show a `hidden` field (after a confirmation, as for the item), or mask it again.
+    private func toggleHidden(_ field: PassCustomField) {
+        if shownHidden.contains(field.id) {
+            shownHidden.remove(field.id)
+            return
+        }
+        Task {
+            guard await env.lock.confirm(reason: PassStrings.lockRevealPrompt) else { return }
+            // Still revealed: hiding the item meanwhile drops this too.
+            guard revealed?.customFields.contains(where: { $0.id == field.id }) == true else { return }
+            shownHidden.insert(field.id)
+        }
+    }
+
     /// The platform's footer line: type, vault, when it changed and its version, and the audit note.
     private func meta(_ item: PassItem, vault: PassVault?) -> some View {
         let changed = PassStrings.itemUpdatedMeta(time: formatAgo(item.updatedAt), version: "\(item.version)")
@@ -263,7 +377,7 @@ struct ItemView: View {
     /// Reveal every field (after a confirmation), or hide them again and drop them.
     private func toggleReveal(_ item: PassItem) {
         if revealed != nil {
-            revealed = nil
+            hideAll()
             return
         }
         Task {

@@ -176,6 +176,124 @@
     "totpPlaceholder": "JBSWY3DPEHPK3PXP · otpauth://totp/…",
     "expiryPlaceholder": "MM/JJ"
   },
+  "customFields": {
+    "title": "Eigen velden",
+    "add": "Veld toevoegen",
+    "label": "Label",
+    "labelPlaceholder": "Naam van het veld",
+    "labelRequired": "Vul een label in.",
+    "value": "Waarde",
+    "kind": "Soort",
+    "remove": "Veld verwijderen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "dateInvalid": "Gebruik JJJJ-MM-DD.",
+    "datePlaceholder": "JJJJ-MM-DD",
+    "limit": "Een item heeft maximaal 50 eigen velden.",
+    "copy": "{field} kopiëren",
+    "openLink": "Link openen",
+    "sendEmail": "E-mail sturen",
+    "call": "Bellen",
+    "revealHint": "Toon het item om de eigen velden te zien.",
+    "kinds": {
+      "text": "Tekst",
+      "multiline": "Tekst met meerdere regels",
+      "hidden": "Verborgen",
+      "url": "Link",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "date": "Datum"
+    }
+  },
+  "templates": {
+    "startFrom": "Sjabloon",
+    "blank": "Geen sjabloon",
+    "builtIn": "Standaard",
+    "workspace": "Je werkruimte",
+    "switchHint": "Wisselen houdt de velden die je hebt ingevuld."
+  },
+  "builtInTemplates": {
+    "server": {
+      "name": "Server",
+      "fields": {
+        "hostname": "Hostnaam",
+        "port": "Poort",
+        "admin_url": "Beheer-URL"
+      }
+    },
+    "database": {
+      "name": "Database",
+      "fields": {
+        "host": "Host",
+        "port": "Poort",
+        "database": "Database",
+        "connection_string": "Verbindingsstring"
+      }
+    },
+    "api_key": {
+      "name": "API-sleutel",
+      "fields": {
+        "key_id": "Sleutel-ID",
+        "secret": "Geheim",
+        "endpoint": "Endpoint",
+        "expires": "Verloopt op"
+      }
+    },
+    "ssh_key": {
+      "name": "SSH-sleutel",
+      "fields": {
+        "public_key": "Publieke sleutel",
+        "private_key": "Privésleutel",
+        "passphrase": "Wachtwoordzin",
+        "fingerprint": "Vingerafdruk"
+      }
+    },
+    "wifi": {
+      "name": "Wifi-netwerk",
+      "fields": {
+        "network_name": "Netwerknaam",
+        "password": "Wachtwoord",
+        "security": "Beveiliging"
+      }
+    },
+    "software_licence": {
+      "name": "Softwarelicentie",
+      "fields": {
+        "licence_key": "Licentiesleutel",
+        "licensed_to": "Licentiehouder",
+        "email": "E-mail",
+        "purchased": "Gekocht op",
+        "expires": "Verloopt op"
+      }
+    },
+    "bank_account": {
+      "name": "Bankrekening",
+      "fields": {
+        "account_holder": "Rekeninghouder",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "bank": "Bank"
+      }
+    },
+    "identity_document": {
+      "name": "Identiteitsbewijs",
+      "fields": {
+        "document_number": "Documentnummer",
+        "full_name": "Volledige naam",
+        "date_of_birth": "Geboortedatum",
+        "issued": "Afgegeven op",
+        "expires": "Verloopt op",
+        "country": "Land"
+      }
+    },
+    "card_pin": {
+      "name": "Kaart met pincode",
+      "fields": {
+        "pin": "Pincode",
+        "billing_address": "Factuuradres"
+      }
+    }
+  },
   "generator": {
     "title": "Generator",
     "length": "Lengte: {count}",

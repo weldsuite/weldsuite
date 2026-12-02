@@ -88,6 +88,7 @@ let vaults: (typeof vault)[] = [vault];
 vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   useWeldPassVaults: () => ({ data: vaults, isLoading: false, isSuccess: true, error: null }),
   useWeldPassItems: () => ({ data: [item], isLoading: false, isSuccess: true, error: null }),
+  useWeldPassTemplates: () => ({ data: [], isLoading: false, isSuccess: true, error: null }),
   useWeldPassHealth: () => ({
     data: { checked: 1, items: [{ ...item, issues: ['weak'], reuseCount: 0, passwordChangedAt: null }] },
     isLoading: false,

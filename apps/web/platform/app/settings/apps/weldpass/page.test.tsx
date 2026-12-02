@@ -12,6 +12,12 @@ const m = vi.hoisted(() => ({
   revokeMutateAsync: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  tab: undefined as string | undefined,
+  navigate: vi.fn(),
+  templates: { data: [] as unknown, isLoading: false, isError: false, refetch: vi.fn() },
+  createTemplate: vi.fn(),
+  updateTemplate: vi.fn(),
+  deleteTemplate: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: m.toastSuccess, error: m.toastError } }));
@@ -30,6 +36,30 @@ vi.mock('@/hooks/queries/use-weldpass-devices-queries', () => ({
     return m.devices;
   },
   useRevokeWeldPassDevice: () => ({ mutateAsync: m.revokeMutateAsync }),
+}));
+
+vi.mock('@tanstack/react-router', () => ({
+  useSearch: () => ({ tab: m.tab }),
+  useNavigate: () => m.navigate,
+}));
+vi.mock('@weldsuite/i18n/client', async () => {
+  const { en: locale } = await import('@weldsuite/i18n/locales/en');
+  return {
+    useTranslations: () => (key: string, params?: Record<string, unknown>) => {
+      const value = key
+        .split('.')
+        .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], locale);
+      return String(value ?? key).replace(/\{(\w+)\}/g, (_, name: string) =>
+        String(params?.[name] ?? ''),
+      );
+    },
+  };
+});
+vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
+  useWeldPassTemplates: () => m.templates,
+  useCreateWeldPassTemplate: () => ({ mutateAsync: m.createTemplate, isPending: false }),
+  useUpdateWeldPassTemplate: () => ({ mutateAsync: m.updateTemplate, isPending: false }),
+  useDeleteWeldPassTemplate: () => ({ mutateAsync: m.deleteTemplate, isPending: false }),
 }));
 
 import WeldPassSettingsPage from './page';
@@ -61,6 +91,10 @@ describe('WeldPass settings page', () => {
     m.settings = { data: { offlineCopies: true }, isLoading: false, isError: false, refetch: vi.fn() };
     m.devices = { data: [device()], isLoading: false, isError: false, refetch: vi.fn() };
     m.revokeMutateAsync.mockResolvedValue(undefined);
+    m.tab = undefined;
+    m.templates = { data: [], isLoading: false, isError: false, refetch: vi.fn() };
+    m.createTemplate.mockResolvedValue({ data: {} });
+    m.deleteTemplate.mockResolvedValue(undefined);
   });
 
   it('shows the offline copy switch, on, with its explanation', () => {
@@ -147,5 +181,109 @@ describe('WeldPass settings page', () => {
     render(<WeldPassSettingsPage />);
     expect(screen.getByText(ts.offline.loadFailed)).toBeInTheDocument();
     expect(screen.getByText(ts.devices.loadFailed)).toBeInTheDocument();
+  });
+
+  describe('templates tab', () => {
+    const tt = ts.templates;
+
+    function template(overrides: Record<string, unknown> = {}) {
+      return {
+        id: 'wpl_1',
+        name: 'Router',
+        icon: 'router',
+        type: 'login',
+        fields: [
+          { id: 'model', label: 'Model', kind: 'text' },
+          { id: 'admin_pin', label: 'Admin PIN', kind: 'hidden' },
+        ],
+        createdBy: null,
+        updatedBy: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        ...overrides,
+      };
+    }
+
+    it('opens the tab from ?tab= and writes the tab to the URL', async () => {
+      render(<WeldPassSettingsPage />);
+      expect(screen.getByRole('switch', { name: ts.offline.switchLabel })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('tab', { name: ts.tabs.templates }));
+      expect(m.navigate).toHaveBeenCalledWith({
+        to: '/settings/apps/weldpass',
+        search: { tab: 'templates' },
+      });
+    });
+
+    it("lists the workspace's templates and the built-in ones", () => {
+      m.tab = 'templates';
+      m.templates = { ...m.templates, data: [template()] };
+      render(<WeldPassSettingsPage />);
+      const own = screen.getByRole('table', { name: tt.ownCaption });
+      expect(within(own).getByRole('rowheader', { name: 'Router' })).toBeInTheDocument();
+      expect(within(own).getByText('Model, Admin PIN')).toBeInTheDocument();
+      const builtIn = screen.getByRole('table', { name: tt.builtInCaption });
+      expect(
+        within(builtIn).getByRole('rowheader', {
+          name: en.weldpass.passwords.builtInTemplates.server.name,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('shows the empty state when the workspace has none of its own', () => {
+      m.tab = 'templates';
+      render(<WeldPassSettingsPage />);
+      expect(screen.getByText(tt.empty)).toBeInTheDocument();
+    });
+
+    it('creates a template from a copy of a built-in one', async () => {
+      m.tab = 'templates';
+      render(<WeldPassSettingsPage />);
+      const server = en.weldpass.passwords.builtInTemplates.server.name;
+      await userEvent.click(
+        screen.getByRole('button', { name: tt.duplicateLabel.replace('{name}', server) }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByLabelText(tt.form.name)).toHaveValue(
+        tt.copyName.replace('{name}', server),
+      );
+      await userEvent.click(within(dialog).getByRole('button', { name: en.weldpass.passwords.common.save }));
+      expect(m.createTemplate).toHaveBeenCalledWith({
+        name: tt.copyName.replace('{name}', server),
+        icon: 'server',
+        type: 'login',
+        fields: [
+          { id: 'hostname', label: 'Hostname', kind: 'text' },
+          { id: 'port', label: 'Port', kind: 'text' },
+          { id: 'admin_url', label: 'Admin URL', kind: 'url' },
+        ],
+      });
+      expect(m.toastSuccess).toHaveBeenCalledWith(tt.saved);
+    });
+
+    it('asks before deleting a template, and deletes on confirm', async () => {
+      m.tab = 'templates';
+      m.templates = { ...m.templates, data: [template()] };
+      render(<WeldPassSettingsPage />);
+      await userEvent.click(
+        screen.getByRole('button', { name: tt.deleteLabel.replace('{name}', 'Router') }),
+      );
+      expect(m.deleteTemplate).not.toHaveBeenCalled();
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(tt.deleteDescription)).toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole('button', { name: tt.delete }));
+      expect(m.deleteTemplate).toHaveBeenCalledWith('wpl_1');
+    });
+
+    it('is read-only for someone who cannot manage passwords', () => {
+      m.tab = 'templates';
+      m.canManage = false;
+      m.templates = { ...m.templates, data: [template()] };
+      render(<WeldPassSettingsPage />);
+      expect(screen.getByText(tt.readOnlyHint)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: tt.add })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: tt.deleteLabel.replace('{name}', 'Router') }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

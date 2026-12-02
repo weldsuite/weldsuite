@@ -110,6 +110,12 @@ const isInert = (file) =>
 const NATIVE_PATHS = ['apps/ios/', 'apps/android/', 'apps/mobile-shared/', 'scripts/mobile/'];
 
 /**
+ * Files inside a package that the native generator reads as well: WeldPass's
+ * built-in template catalog. They start the Native jobs and their package's.
+ */
+const NATIVE_PACKAGE_FILES = ['packages/clients/app-api-client/src/schemas/weldpass-templates.json'];
+
+/**
  * The API contract the native apps are generated from. Rust · checks reads it
  * too: `weldsuite_kit::openapi_contract` tests the server's answers against
  * it (`cargo test`).
@@ -351,6 +357,7 @@ function decideAreas(files) {
       if (file.startsWith(CONTRACT_DIR)) contract.push(file);
       continue;
     }
+    if (NATIVE_PACKAGE_FILES.includes(file)) on('native', file);
     // The image's files are decided in decide(), by IMAGE_PATHS.
     if (isRustNotCode(file)) continue;
     const rust = startsWithAny(file, RUST_PATHS);
