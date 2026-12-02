@@ -45,7 +45,7 @@ const platformCheckoutUrlSchema = z
   .url()
   .refine(isAllowedPlatformCheckoutUrl, {
     message:
-      'URL must use an allowed platform origin (app.weldsuite.org or local Vite ports)',
+      'URL must use an allowed platform origin (app.weldsuite.eu or local Vite ports)',
   });
 
 export const creditTopupCheckoutSchema = z.object({

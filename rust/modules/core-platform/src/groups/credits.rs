@@ -66,7 +66,7 @@ const PLATFORM_CHECKOUT_ORIGINS: [&str; 8] = [
 ];
 
 const CHECKOUT_URL_MESSAGE: &str =
-    "URL must use an allowed platform origin (app.weldsuite.org or local Vite ports)";
+    "URL must use an allowed platform origin (app.weldsuite.eu or local Vite ports)";
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<CorePlatformState>
 where
@@ -1106,14 +1106,23 @@ mod tests {
         assert!(!allowed_checkout_url("https://evil.example/x", None));
         assert!(!allowed_checkout_url("http://app.weldsuite.org/x", None));
         assert!(!allowed_checkout_url("nope", None));
-        // The install's own platform (EU, self-hosted), and only it.
-        let own = origin_of("https://app.weldsuite.eu/").expect("origin");
-        assert_eq!(own, "https://app.weldsuite.eu");
+        // The hosted EU install's platform, on test too.
+        assert!(allowed_checkout_url("https://app.weldsuite.eu/x", None));
         assert!(allowed_checkout_url(
-            "https://app.weldsuite.eu/w/acme/settings/billing?credits=success",
+            "https://app.test.weldsuite.eu/x",
+            None
+        ));
+        // A self-hosted install's own platform, and only on that install.
+        let own = origin_of("https://weldsuite.example.com/").expect("origin");
+        assert_eq!(own, "https://weldsuite.example.com");
+        assert!(allowed_checkout_url(
+            "https://weldsuite.example.com/w/acme/settings/billing?credits=success",
             Some(&own)
         ));
-        assert!(!allowed_checkout_url("https://app.weldsuite.eu/x", None));
+        assert!(!allowed_checkout_url(
+            "https://weldsuite.example.com/x",
+            None
+        ));
         assert!(!allowed_checkout_url("https://evil.example/x", Some(&own)));
         assert_eq!(origin_of("javascript:alert(1)"), None);
     }
