@@ -246,25 +246,30 @@ export class RoomStorage {
   }
 
   private async drain(key: string): Promise<void> {
-    const objectKey = `${this.prefix}${encodeURIComponent(key)}`;
     for (let next = this.queued.get(key); next !== undefined; next = this.queued.get(key)) {
       this.queued.delete(key);
       try {
-        if (next.value === DELETE) {
-          await this.store!.delete(objectKey);
-        } else {
-          const bytes = new TextEncoder().encode(JSON.stringify(next.value.value));
-          const createOnly = key.startsWith(CREATE_ONLY);
-          if ((await this.store!.put(objectKey, bytes, { contentType: 'application/json', createOnly })) === 'exists') {
-            throw new Error(`Another pod committed ${key} of this room`);
-          }
-        }
+        await this.writeThrough(key, next.value);
       } catch (error) {
         const err = error instanceof Error ? error : new Error(String(error));
         for (const w of next.writes) w.reject(err);
         throw err;
       }
       for (const w of next.writes) w.resolve();
+    }
+  }
+
+  /** One object-store call: `key`'s value, or its deletion. */
+  private async writeThrough(key: string, value: Queued['value']): Promise<void> {
+    const objectKey = `${this.prefix}${encodeURIComponent(key)}`;
+    if (value === DELETE) {
+      await this.store!.delete(objectKey);
+      return;
+    }
+    const bytes = new TextEncoder().encode(JSON.stringify(value.value));
+    const createOnly = key.startsWith(CREATE_ONLY);
+    if ((await this.store!.put(objectKey, bytes, { contentType: 'application/json', createOnly })) === 'exists') {
+      throw new Error(`Another pod committed ${key} of this room`);
     }
   }
 }
