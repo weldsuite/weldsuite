@@ -46,7 +46,7 @@ Project files are file attachments associated with a WeldFlow project. Each reco
     <CodeGroup title="Request" tag="GET" label="/v1/project-files">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/project-files \
+    curl -G https://api.weldsuite.eu/v1/project-files \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d projectId=proj_abc123
     ```
@@ -104,7 +104,7 @@ Project files are file attachments associated with a WeldFlow project. Each reco
     <CodeGroup title="Request" tag="POST" label="/v1/project-files">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/project-files \
+    curl https://api.weldsuite.eu/v1/project-files \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -150,7 +150,7 @@ Project files are file attachments associated with a WeldFlow project. Each reco
     <CodeGroup title="Request" tag="GET" label="/v1/project-files/pfile_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/project-files/pfile_abc123 \
+    curl https://api.weldsuite.eu/v1/project-files/pfile_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -185,7 +185,7 @@ Project files are file attachments associated with a WeldFlow project. Each reco
     <CodeGroup title="Request" tag="PATCH" label="/v1/project-files/pfile_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/project-files/pfile_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/project-files/pfile_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "fileName": "requirements-v2.pdf" }'
@@ -221,7 +221,7 @@ Project files are file attachments associated with a WeldFlow project. Each reco
     <CodeGroup title="Request" tag="DELETE" label="/v1/project-files/pfile_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/project-files/pfile_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/project-files/pfile_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

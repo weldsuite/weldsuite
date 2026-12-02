@@ -81,7 +81,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="GET" label="/v1/mail-messages">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/mail-messages \
+    curl -G https://api.weldsuite.eu/v1/mail-messages \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d accountId=mail_abc123 \
       -d label=inbox \
@@ -148,7 +148,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="GET" label="/v1/mail-messages/msg_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123 \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -210,7 +210,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="PATCH" label="/v1/mail-messages/msg_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/mail-messages/msg_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/mail-messages/msg_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "isRead": true, "isStarred": true }'
@@ -257,7 +257,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="POST" label="/v1/mail-messages/msg_abc123/labels">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123/labels \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123/labels \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "add": ["Billing"], "remove": ["Follow up"] }'
@@ -298,7 +298,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="POST" label="/v1/mail-messages/msg_abc123/move">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123/move \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123/move \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "location": "archive" }'
@@ -341,7 +341,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="POST" label="/v1/mail-messages/bulk">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/bulk \
+    curl https://api.weldsuite.eu/v1/mail-messages/bulk \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "ids": ["msg_abc123", "msg_def456"], "action": "markRead" }'
@@ -373,7 +373,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="DELETE" label="/v1/mail-messages/msg_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/mail-messages/msg_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/mail-messages/msg_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -401,7 +401,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="GET" label="/v1/mail-messages/msg_abc123/attachments">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123/attachments \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123/attachments \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -467,7 +467,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="POST" label="/v1/mail-messages/msg_abc123/reply">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123/reply \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123/reply \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -H "Idempotency-Key: ticket-881-reply-1" \
@@ -537,7 +537,7 @@ The single read returns the other stored fields of the message too (`inReplyTo`,
     <CodeGroup title="Request" tag="POST" label="/v1/mail-messages/msg_abc123/forward">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-messages/msg_abc123/forward \
+    curl https://api.weldsuite.eu/v1/mail-messages/msg_abc123/forward \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{

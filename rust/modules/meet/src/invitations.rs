@@ -20,9 +20,9 @@ use weldsuite_ports::DynCache;
 use crate::js::{now_ms, parse_ms};
 
 /// WeldSuite's own sending address (`SYSTEM_SENDER`).
-const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.org";
+const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 /// Where the platform runs when `PLATFORM_URL` is unset (as WeldForms' links).
-const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.org";
+const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.eu";
 /// The `.ics` event's length without an end (`DEFAULT_DURATION_MS`).
 const DEFAULT_DURATION_MS: i64 = 60 * 60 * 1000;
 
@@ -315,7 +315,7 @@ mod tests {
         );
         assert_eq!(
             join_url(None, None, "org 1", "wm-abc"),
-            "https://app.weldsuite.org/w/org%201/weldmeet/join/wm-abc"
+            "https://app.weldsuite.eu/w/org%201/weldmeet/join/wm-abc"
         );
     }
 }

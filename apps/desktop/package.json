@@ -5,7 +5,7 @@
   "private": true,
   "description": "WeldSuite desktop app — Electron shell around the platform SPA with native screen share, tray, notifications, and deep links.",
   "author": "Weld Corporation <info@weldsuite.org>",
-  "homepage": "https://weldsuite.org",
+  "homepage": "https://www.weldsuite.eu",
   "main": "dist/main/index.mjs",
   "scripts": {
     "dev": "cross-env NODE_ENV=development electron-vite dev",

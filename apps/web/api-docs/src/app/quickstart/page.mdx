@@ -1,6 +1,6 @@
 # Quickstart
 
-Get up and running with the WeldSuite API in just a few minutes. This guide walks you through creating an API key with the right scopes and making your first requests against `https://api.weldsuite.org/v1`. {{ className: 'lead' }}
+Get up and running with the WeldSuite API in just a few minutes. This guide walks you through creating an API key with the right scopes and making your first requests against `https://api.weldsuite.eu/v1`. {{ className: 'lead' }}
 
 ## Step 1: Create an API key
 
@@ -22,12 +22,12 @@ Send your key as a Bearer token (or in the `X-Api-Key` header) to list people:
 <CodeGroup tag="GET" label="/v1/people">
 
 ```bash {{ title: 'cURL' }}
-curl https://api.weldsuite.org/v1/people \
+curl https://api.weldsuite.eu/v1/people \
   -H "Authorization: Bearer wsk_your_api_key"
 ```
 
 ```js {{ title: 'JavaScript' }}
-const res = await fetch('https://api.weldsuite.org/v1/people', {
+const res = await fetch('https://api.weldsuite.eu/v1/people', {
   headers: { Authorization: 'Bearer wsk_your_api_key' },
 })
 
@@ -39,7 +39,7 @@ console.log(`Found ${pagination.totalCount} people`)
 import requests
 
 res = requests.get(
-    'https://api.weldsuite.org/v1/people',
+    'https://api.weldsuite.eu/v1/people',
     headers={'Authorization': 'Bearer wsk_your_api_key'},
 )
 
@@ -81,7 +81,7 @@ Creating a person requires the `people:write` scope. Note that updates use `PATC
 <CodeGroup tag="POST" label="/v1/people">
 
 ```bash {{ title: 'cURL' }}
-curl -X POST https://api.weldsuite.org/v1/people \
+curl -X POST https://api.weldsuite.eu/v1/people \
   -H "Authorization: Bearer wsk_your_api_key" \
   -H "Content-Type: application/json" \
   -d '{
@@ -93,7 +93,7 @@ curl -X POST https://api.weldsuite.org/v1/people \
 ```
 
 ```js {{ title: 'JavaScript' }}
-const res = await fetch('https://api.weldsuite.org/v1/people', {
+const res = await fetch('https://api.weldsuite.eu/v1/people', {
   method: 'POST',
   headers: {
     Authorization: 'Bearer wsk_your_api_key',
@@ -140,7 +140,7 @@ Here's a small wrapper that handles the base URL, auth, the `data` envelope, and
 class WeldSuiteClient {
   constructor(apiKey) {
     this.apiKey = apiKey
-    this.baseUrl = 'https://api.weldsuite.org/v1'
+    this.baseUrl = 'https://api.weldsuite.eu/v1'
   }
 
   async request(path, options = {}) {

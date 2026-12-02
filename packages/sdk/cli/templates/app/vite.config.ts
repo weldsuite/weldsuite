@@ -7,6 +7,8 @@ const FRAME_ANCESTORS = [
   'http://127.0.0.1:3000',
   'http://localhost:4173',
   'http://127.0.0.1:4173',
+  'https://app.test.weldsuite.eu',
+  'https://app.weldsuite.eu',
   'https://app-test.weldsuite.org',
   'https://app.weldsuite.org',
 ].join(' ');

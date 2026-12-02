@@ -43,7 +43,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
     <CodeGroup title="Request" tag="GET" label="/v1/channels">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/channels \
+    curl -G https://api.weldsuite.eu/v1/channels \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d type=public
     ```
@@ -96,7 +96,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
     <CodeGroup title="Request" tag="POST" label="/v1/channels">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/channels \
+    curl https://api.weldsuite.eu/v1/channels \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -141,7 +141,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
     <CodeGroup title="Request" tag="GET" label="/v1/channels/channel_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/channels/channel_abc123 \
+    curl https://api.weldsuite.eu/v1/channels/channel_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -176,7 +176,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
     <CodeGroup title="Request" tag="PATCH" label="/v1/channels/channel_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/channels/channel_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/channels/channel_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "description": "Company-wide announcements" }'
@@ -212,7 +212,7 @@ Channels are the primary conversation spaces in WeldChat, analogous to rooms or 
     <CodeGroup title="Request" tag="DELETE" label="/v1/channels/channel_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/channels/channel_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/channels/channel_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

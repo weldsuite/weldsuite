@@ -7,8 +7,8 @@
 #                    an interactive session key into GitHub)
 #
 # Variables (optional):
-#   WELD_API_URL   default https://api.weldsuite.org (production)
-#                  set to https://api-test.weldsuite.org for the test stack
+#   WELD_API_URL   default https://api.weldsuite.eu (production)
+#                  set to https://api.test.weldsuite.eu for the test stack
 #
 # Auth note: `weld login` is interactive (browser device code) and cannot run
 # in CI. Always use WELD_API_KEY here.
@@ -75,7 +75,7 @@ jobs:
             echo "::error::Missing secret WELD_API_KEY (wsk_… with user-apps:manage)"
             exit 1
           fi
-          # Optional repo variable — leave unset for production api.weldsuite.org
+          # Optional repo variable — leave unset for production api.weldsuite.eu
           if [ -n "${{ vars.WELD_API_URL }}" ]; then
             export WELD_API_URL="${{ vars.WELD_API_URL }}"
           fi

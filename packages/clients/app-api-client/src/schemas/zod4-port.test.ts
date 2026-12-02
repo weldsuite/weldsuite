@@ -52,7 +52,6 @@ import * as m_mail_templates from './mail-templates';
 import * as m_notification_preferences from './notification-preferences';
 import * as m_outbound_mail from './outbound-mail';
 import * as m_outside_eu_services from './outside-eu-services';
-import * as m_personal_responses from './personal-responses';
 import * as m_pickers from './pickers';
 import * as m_project_closing from './project-closing';
 import * as m_project_control from './project-control';
@@ -152,7 +151,6 @@ const modules: Record<string, Record<string, unknown>> = {
   'notification-preferences': m_notification_preferences,
   'outbound-mail': m_outbound_mail,
   'outside-eu-services': m_outside_eu_services,
-  'personal-responses': m_personal_responses,
   'pickers': m_pickers,
   'project-closing': m_project_closing,
   'project-control': m_project_control,

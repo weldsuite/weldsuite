@@ -30,7 +30,7 @@ use crate::common::{Ctx, Env, FormsResult, text, workspace_app_url};
 use crate::engine::FormThemeTokens;
 
 /// WeldSuite's own address, which the guard counts against the workspace.
-pub(crate) const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.org";
+pub(crate) const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 
 // ---------------------------------------------------------------------------
 // Brand
@@ -125,7 +125,7 @@ pub(crate) fn invitation_url(base: &str, public_id: &str, token: &str) -> String
 /// `resultsUrl(env, clerkOrgId, formId, query)`.
 pub(crate) fn results_url(env: &Env, clerk_org_id: &str, form_id: &str, query: &str) -> String {
     workspace_app_url(
-        &origin(env, "PLATFORM_URL", "https://app.weldsuite.org"),
+        &origin(env, "PLATFORM_URL", "https://app.weldsuite.eu"),
         clerk_org_id,
         &format!("/weldforms/{form_id}/results?{query}"),
     )
@@ -134,7 +134,7 @@ pub(crate) fn results_url(env: &Env, clerk_org_id: &str, form_id: &str, query: &
 /// `plansUrl(env, clerkOrgId)`.
 pub(crate) fn plans_url(env: &Env, clerk_org_id: &str) -> String {
     workspace_app_url(
-        &origin(env, "PLATFORM_URL", "https://app.weldsuite.org"),
+        &origin(env, "PLATFORM_URL", "https://app.weldsuite.eu"),
         clerk_org_id,
         "/settings/billing",
     )

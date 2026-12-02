@@ -30,8 +30,8 @@ pub(crate) const MAX_ATTACHMENT_BYTES: usize = 10 * 1024 * 1024;
 pub(crate) fn platform_url(environment: Option<&str>) -> &'static str {
     match environment.unwrap_or_default() {
         "development" => "http://localhost:3000",
-        "test" => "https://app-test.weldsuite.org",
-        _ => "https://app.weldsuite.org",
+        "test" => "https://app.test.weldsuite.eu",
+        _ => "https://app.weldsuite.eu",
     }
 }
 
@@ -485,11 +485,11 @@ mod tests {
 
     #[test]
     fn urls_and_names_like_typescript() {
-        assert_eq!(platform_url(Some("test")), "https://app-test.weldsuite.org");
-        assert_eq!(platform_url(None), "https://app.weldsuite.org");
+        assert_eq!(platform_url(Some("test")), "https://app.test.weldsuite.eu");
+        assert_eq!(platform_url(None), "https://app.weldsuite.eu");
         assert_eq!(
-            workspace_app_url("https://app.weldsuite.org/", "org_a b", "weldsign/sgn_1"),
-            "https://app.weldsuite.org/w/org_a%20b/weldsign/sgn_1"
+            workspace_app_url("https://app.weldsuite.eu/", "org_a b", "weldsign/sgn_1"),
+            "https://app.weldsuite.eu/w/org_a%20b/weldsign/sgn_1"
         );
         assert_eq!(
             app_base(Some(" https://weldsuite.example.com/ "), Some("production")),
@@ -497,9 +497,9 @@ mod tests {
         );
         assert_eq!(
             app_base(Some(" "), Some("test")),
-            "https://app-test.weldsuite.org"
+            "https://app.test.weldsuite.eu"
         );
-        assert_eq!(app_base(None, None), "https://app.weldsuite.org");
+        assert_eq!(app_base(None, None), "https://app.weldsuite.eu");
         assert_eq!(pdf_file_name(" a/b:c "), "a b c.pdf");
         assert_eq!(pdf_file_name("??"), "signed.pdf");
         assert_eq!(safe_title("x<>|y", "z"), "x y");

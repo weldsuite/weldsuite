@@ -1,6 +1,6 @@
 # {{APP_NAME}}
 
-A [WeldSuite](https://weldsuite.org) app scaffolded with `weld app init`. It runs inside the WeldSuite platform in a sandboxed iframe and uses [`@weldsuite/app-sdk`](https://www.npmjs.com/package/@weldsuite/app-sdk) for the host bridge and workspace-scoped API access (the WeldSuite App API at `https://api.weldsuite.org/v1`).
+A [WeldSuite](https://www.weldsuite.eu) app scaffolded with `weld app init`. It runs inside the WeldSuite platform in a sandboxed iframe and uses [`@weldsuite/app-sdk`](https://www.npmjs.com/package/@weldsuite/app-sdk) for the host bridge and workspace-scoped API access (the WeldSuite App API at `https://api.weldsuite.eu/v1`).
 
 ## Project layout
 
@@ -34,7 +34,7 @@ This scaffold includes [`.github/workflows/deploy-weld-app.yml`](.github/workflo
 
 1. Push the app to your own GitHub repository.
 2. Add repo secret **`WELD_API_KEY`** — a `wsk_…` key with scope `user-apps:manage` (WeldSuite **Settings → API keys**). `weld login` is interactive-only and cannot run in CI.
-3. Optionally set Actions variable **`WELD_API_URL`** to `https://api-test.weldsuite.org` for the test API (default is production `https://api.weldsuite.org`).
+3. Optionally set Actions variable **`WELD_API_URL`** to `https://api.test.weldsuite.eu` for the test API (default is production `https://api.weldsuite.eu`).
 4. Bump `version` in `weldapp.json` (semver) before each deploy commit — reusing a version fails.
 5. Push to `main`/`master` (or run **Actions → Deploy WeldApp → Run workflow**). The workflow builds and runs `weld app deploy`.
 

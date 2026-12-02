@@ -119,7 +119,7 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   WeldBooks' public page for invoices and quotes at `pay.<domain>`: a
   customer views, downloads, pays (Mollie) and accepts, by the token in the
   link from the e-mail; ADR BOOKS-014) and `docs` (3010, the help site at
-  `help.<domain>` and help.weldsuite.org: Markdoc guides under
+  `help.<domain>` (help.weldsuite.eu): Markdoc guides under
   `src/content`, compiled at build time).
 - Next.js: `api-docs` (3009),
   `commerce-starter` (3030, the MIT-licensed WeldCommerce starter shop on
@@ -153,7 +153,7 @@ never by path:
 - `config/`: eslint and TypeScript configs.
 - `core/`: shared primitives: `db` (the Drizzle schema, frozen since the
   schema moved to Rust and read by the admin console and collab-rooms; the
-  personal database's migrations; the pglite test harness), `permissions`,
+  pglite test harness), `permissions`,
   `entity-events`, `feature-flags` (the flag catalog), `i18n`, `ai` (the AI
   catalog and rates, exported to Rust), `emails` (system email templates),
   `realtime` (the realtime client and React hooks), `collab` and the docs,
@@ -164,7 +164,7 @@ never by path:
   WeldPanel's wire format.
 - `clients/`: `app-api-client` (typed client and the shared Zod schemas),
   `api-client` (the HTTP transport), `core-api-client` (still load-bearing
-  Zod schemas despite its name), `personal-api-client`, `mobile-platform`.
+  Zod schemas despite its name), `mobile-platform`.
 - `design/`: `ui` (the shared component library), `mobile-ui`,
   `storefront-theme` (WeldCommerce's online store theme: the site document,
   the section catalog the Rust backend validates against, the sections),
@@ -202,7 +202,6 @@ applied by `weldsuite migrate`; ADR DATA-019):
 pnpm db:generate --name <slug>                     # tenant migration from the entities
 pnpm db:generate:master --name <slug>              # master migration
 pnpm db:generate --name <slug> --custom            # empty migration for hand-written SQL
-pnpm --filter @weldsuite/db db:generate:personal   # personal-account migration (still Drizzle)
 ```
 
 Rust: `pnpm rust:lint`, `pnpm rust:test`, `pnpm rust:catalogs`; see
@@ -240,9 +239,7 @@ Rust: `pnpm rust:lint`, `pnpm rust:test`, `pnpm rust:catalogs`; see
   schemas are the SeaORM entities in `rust/crates/schema/src/{master,tenant}/`,
   one per table with its DDL (ADR DATA-019). The Drizzle schema in
   `packages/core/db/src/schema/` is frozen: the admin console and collab-rooms
-  still read it, but schema changes go into the entities. The personal DB of
-  the retired consumer product (ADR DATA-011) keeps its Drizzle migrations in
-  `@weldsuite/db`.
+  still read it, but schema changes go into the entities.
 - **Scope every tenant query by workspace.**
 - `workspaces.id` (`ws_…`) identifies a workspace everywhere; the old Clerk
   org id (`org_…`, `clerk_org_id`) is only for stores still keyed by it. Store
@@ -252,7 +249,7 @@ Rust: `pnpm rust:lint`, `pnpm rust:test`, `pnpm rust:catalogs`; see
 - Ids are `varchar(30)` with a type prefix (`rust/crates/kit/src/id.rs`).
 - **Changing the entities is fine. Creating a migration is not, until the user
   approves it.** Then generate it with `pnpm db:generate --name <slug>` (or
-  `db:generate:master`; `db:generate:personal` for the personal schema) and
+  `db:generate:master`) and
   commit the SQL, its `meta/<n>_snapshot.json`, the `_journal.json` entry and
   the pruned old snapshots together. Never hand-write a migration or a journal
   entry. CI fails when the entities and the newest snapshot disagree, or a

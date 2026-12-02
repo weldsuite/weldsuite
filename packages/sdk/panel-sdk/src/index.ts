@@ -19,7 +19,7 @@ import { LIB_VERSION } from './event';
 export interface InitOptions {
   /** The project token, `wpk_…` (Settings → Install in WeldPanel). */
   token: string;
-  /** The collector. Defaults to `https://pnl.weldsuite.org`. */
+  /** The collector. Defaults to `https://app.weldsuite.eu`. */
   host?: string;
   /**
    * Where events, the project config and recordings are sent, when that is not `host`: a reverse

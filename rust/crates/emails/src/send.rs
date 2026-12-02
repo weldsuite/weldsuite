@@ -12,7 +12,7 @@ use crate::{EmailBrand, RenderedEmail};
 /// The one address every system email is sent from. The display name varies
 /// (module, workspace); replies that should reach a person go through
 /// Reply-To.
-pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
+pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.eu";
 
 /// The header every system email carries (RFC 3834).
 const AUTO_SUBMITTED: (&str, &str) = ("Auto-Submitted", "auto-generated");

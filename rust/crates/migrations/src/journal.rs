@@ -31,10 +31,6 @@ pub enum Folder {
     Master,
     /// `rust/migrations/tenant`.
     Tenant,
-    /// `packages/core/db/drizzle/personal-migrations`: the shared personal
-    /// database of personal-api (ADR DATA-011), migrated by
-    /// `pnpm db:migrate:personal` (drizzle-kit, as the master).
-    Personal,
 }
 
 impl Folder {
@@ -45,7 +41,7 @@ impl Folder {
     /// the tenants, as the workspace worker's applier does.
     pub fn schema(self) -> &'static str {
         match self {
-            Self::Master | Self::Personal => "drizzle",
+            Self::Master => "drizzle",
             Self::Tenant => "public",
         }
     }
@@ -54,7 +50,6 @@ impl Folder {
         match self {
             Self::Master => "master",
             Self::Tenant => "tenant",
-            Self::Personal => "personal",
         }
     }
 }
@@ -129,7 +124,7 @@ pub struct Journal {
     migrations: Vec<Migration>,
 }
 
-static EMBEDDED: LazyLock<[Journal; 3]> = LazyLock::new(|| {
+static EMBEDDED: LazyLock<[Journal; 2]> = LazyLock::new(|| {
     let load = |folder, entries: &'static [RawEntry]| Journal {
         folder,
         migrations: entries
@@ -140,7 +135,6 @@ static EMBEDDED: LazyLock<[Journal; 3]> = LazyLock::new(|| {
     [
         load(Folder::Master, generated::MASTER),
         load(Folder::Tenant, generated::TENANT),
-        load(Folder::Personal, generated::PERSONAL),
     ]
 });
 
@@ -154,7 +148,6 @@ impl Journal {
         match folder {
             Folder::Master => &EMBEDDED[0],
             Folder::Tenant => &EMBEDDED[1],
-            Folder::Personal => &EMBEDDED[2],
         }
     }
 

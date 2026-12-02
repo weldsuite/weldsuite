@@ -98,6 +98,10 @@ mod tests {
             resolve_cors_origin(Some("https://app.weldsuite.org")),
             Some("https://app.weldsuite.org")
         );
+        assert_eq!(
+            resolve_cors_origin(Some("https://app.weldsuite.eu")),
+            Some("https://app.weldsuite.eu")
+        );
         assert_eq!(resolve_cors_origin(Some("https://evil.example")), None);
         assert_eq!(resolve_cors_origin(Some("https://acme.welddesk.org")), None);
         assert_eq!(resolve_cors_origin(None), None);

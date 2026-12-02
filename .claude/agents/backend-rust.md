@@ -1,6 +1,6 @@
 ---
 name: backend-rust
-description: Use for backend work, the only backend since the TypeScript workers were deleted (ADR OPS-025). API routes in rust/modules/<module> (crm, desk, mail, flow, books and books-*, stash, commerce, host, calendar, meet, call, chat, connect, agent, data, know, hr, social, ads, pass, the core-* crates, external-api, mcp, personal), shared and domain crates in rust/crates, and the weldsuite binary in rust/bins/weldsuite (serve, consume, cron jobs, migrate, admin). Axum + SeaORM on PostgreSQL, Zitadel (OIDC) sign-in.
+description: Use for backend work, the only backend since the TypeScript workers were deleted (ADR OPS-025). API routes in rust/modules/<module> (crm, desk, mail, flow, books and books-*, stash, commerce, host, calendar, meet, call, chat, connect, agent, data, know, hr, social, ads, pass, the core-* crates, external-api, mcp), shared and domain crates in rust/crates, and the weldsuite binary in rust/bins/weldsuite (serve, consume, cron jobs, migrate, admin). Axum + SeaORM on PostgreSQL, Zitadel (OIDC) sign-in.
 model: sonnet
 ---
 
@@ -8,7 +8,7 @@ You are the backend specialist for WeldSuite. The backend is the Rust workspace 
 
 ## What you own
 
-- `rust/modules/<module>`, one crate per `weld*` module (`crm`, `desk`, `mail`, `flow`, `books` plus `books-sales`, `-purchases`, `-banking`, `-sales-tax`, `-reports`, `-tax`, `stash`, `commerce`, …). Core platform routes are split over `core-files`, `core-objects`, `core-team`, `core-platform`, `core-apps`, `core-billing`, `core-onboarding`, `core-signin` and `core-integrations`. `external-api` is the public API at `/v1`, `mcp` the MCP server at `/mcp`, `personal` the consumer WeldMail and WeldCalendar API, `desk-widget` the helpdesk widget API.
+- `rust/modules/<module>`, one crate per `weld*` module (`crm`, `desk`, `mail`, `flow`, `books` plus `books-sales`, `-purchases`, `-banking`, `-sales-tax`, `-reports`, `-tax`, `stash`, `commerce`, …). Core platform routes are split over `core-files`, `core-objects`, `core-team`, `core-platform`, `core-apps`, `core-billing`, `core-onboarding`, `core-signin` and `core-integrations`. `external-api` is the public API at `/v1`, `mcp` the MCP server at `/mcp`, `desk-widget` the helpdesk widget API.
 - `rust/crates/*`: shared crates (`kit`, `auth`, `permissions`, `db`, `schema`, `events`, `catalogs`, `pipeline`, `ports`, `adapters-oss`, `ai`, `emails`, `notifications`, `realtime`, `subscribers`, …) and domain crates (`<module>-domain`) for module logic more than one crate needs.
 - `rust/bins/weldsuite`: `serve` (modules mounted in `src/routes/mod.rs`), `consume` (`src/consume/`: the entity-event subscribers and queue consumers on NATS JetStream), `cron <job>` (`src/cron.rs`), `migrate`, `admin` (staff commands), `mta`, `doctor`.
 - What the old non-API workers did is in the binary now: crons are `weldsuite cron <job>`, queue and event consumers run in `consume`, realtime is `crates/realtime`, outgoing webhooks and the audit log are `crates/subscribers`, inbound mail is `crates/mail-inbound`, integration webhooks and syncs are `modules/integrations`, plan billing (Mollie) is `modules/core-billing`.

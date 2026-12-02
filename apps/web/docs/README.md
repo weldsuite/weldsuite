@@ -2,9 +2,10 @@
 
 WeldSuite's public help site: setup guides for every module, with real
 screenshots and short videos. It runs on the EU install as `help.<domain>`
-(the chart's `docs`, image `ghcr.io/weldsuite/weldsuite-docs`), and EU
-production also answers on **https://help.weldsuite.org**, the address the
-platform, the MCP server and the app stores link to.
+(the chart's `docs`, image `ghcr.io/weldsuite/weldsuite-docs`): EU
+production's is **https://help.weldsuite.eu**, the address the platform, the
+MCP server and the app stores link to. Global's old address,
+https://help.weldsuite.org, still answers.
 
 TanStack Start on Node, Markdoc guides, Tailwind CSS (from the Tailwind Plus
 Syntax template, see `LICENSE.md`).

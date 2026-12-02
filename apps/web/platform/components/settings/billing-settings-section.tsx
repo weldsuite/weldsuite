@@ -111,7 +111,7 @@ const getEmailPrice = (_planName: string, creditCount: number, currency: string)
   return Math.round(creditCount * PRICE_PER_CREDIT_CENTS);
 };
 
-// Feature comparison table data (matching weldsuite.org/pricing). Labels live in
+// Feature comparison table data (matching www.weldsuite.eu/pricing). Labels live in
 // the settings locale under `billingComparison`; a string value that is one of
 // COMPARISON_VALUE_TOKENS is resolved there too, any other string (`3–25`, `25MB`) is shown as is.
 const COMPARISON_VALUE_TOKENS = ['unlimited', 'custom', 'days7', 'days30', 'days90', 'addOn'] as const;

@@ -1,7 +1,7 @@
 # Pricing rollouts
 
 Scripts that move the platform's `plans` catalog in step with the marketing site
-(weldsuite.org/pricing). Three rollouts so far, newest first.
+(www.weldsuite.eu/pricing). Three rollouts so far, newest first.
 
 The EU edition has its own master database: `eu-free-plan.sql` sets Free to
 2 members there (adding the row if it is missing) and moves the workspaces

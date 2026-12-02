@@ -1,5 +1,5 @@
 /**
- * Record support videos for help.weldsuite.org docs.
+ * Record support videos for help.weldsuite.eu docs.
  *
  * Prerequisite: the platform running on PLATFORM_URL (default
  * http://127.0.0.1:3000), e.g. `pnpm --filter platform dev`.

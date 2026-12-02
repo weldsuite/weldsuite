@@ -46,7 +46,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="GET" label="/v1/reach/lists">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/lists \
+    curl https://api.weldsuite.eu/v1/reach/lists \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -99,7 +99,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="POST" label="/v1/reach/lists">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/lists \
+    curl https://api.weldsuite.eu/v1/reach/lists \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "name": "Trade fair leads", "description": "Met at LogiMAT 2026" }'
@@ -139,7 +139,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="GET" label="/v1/reach/lists/rpl_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/lists/rpl_abc123 \
+    curl https://api.weldsuite.eu/v1/reach/lists/rpl_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -170,7 +170,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="PATCH" label="/v1/reach/lists/rpl_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/reach/lists/rpl_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/reach/lists/rpl_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "name": "Logistics NL, Q4" }'
@@ -196,7 +196,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="DELETE" label="/v1/reach/lists/rpl_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/reach/lists/rpl_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/reach/lists/rpl_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -236,7 +236,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="POST" label="/v1/reach/lists/rpl_abc123/members">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/lists/rpl_abc123/members \
+    curl https://api.weldsuite.eu/v1/reach/lists/rpl_abc123/members \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "prospectIds": ["rpro_abc123", "rpro_def456"] }'
@@ -278,7 +278,7 @@ A prospect list groups [prospects](/reach-prospects), for example everyone from 
     <CodeGroup title="Request" tag="POST" label="/v1/reach/lists/rpl_abc123/members/remove">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/lists/rpl_abc123/members/remove \
+    curl https://api.weldsuite.eu/v1/reach/lists/rpl_abc123/members/remove \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "prospectIds": ["rpro_def456"] }'

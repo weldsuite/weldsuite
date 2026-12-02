@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 /** Delivers a message to the window as if the iframe sent it. */
-function deliver(iframe: HTMLIFrameElement, data: unknown, origin = 'https://forms.weldsuite.org') {
+function deliver(iframe: HTMLIFrameElement, data: unknown, origin = 'https://forms.weldsuite.eu') {
   window.dispatchEvent(new MessageEvent('message', { data, origin, source: iframe.contentWindow }));
 }
 
@@ -79,7 +79,7 @@ describe('createWidget', () => {
     const iframe = widget.iframe as HTMLIFrameElement;
     deliver(iframe, portalMessage('ready', 'frm_1', {}), 'https://evil.example.com');
     deliver(iframe, portalMessage('ready', 'frm_other', {}));
-    window.dispatchEvent(new MessageEvent('message', { data: portalMessage('ready', 'frm_1', {}), origin: 'https://forms.weldsuite.org', source: window }));
+    window.dispatchEvent(new MessageEvent('message', { data: portalMessage('ready', 'frm_1', {}), origin: 'https://forms.weldsuite.eu', source: window }));
     expect(onReady).not.toHaveBeenCalled();
   });
 

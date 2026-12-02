@@ -8,7 +8,7 @@ A read-only OData 4.0 feed of your helpdesk data, for Power BI, Excel and any ot
 
 ## The feed
 
-The service root is `https://api.weldsuite.org/v1/odata`. It serves:
+The service root is `https://api.weldsuite.eu/v1/odata`. It serves:
 
 | Request | Answers |
 | --- | --- |
@@ -38,11 +38,11 @@ A key without `reports:read` answers `403`.
 
 ```bash {{ title: 'cURL (Basic)' }}
 curl -u "powerbi:wsk_your_api_key" \
-  "https://api.weldsuite.org/v1/odata/Conversations?\$top=2&\$select=id,title,state"
+  "https://api.weldsuite.eu/v1/odata/Conversations?\$top=2&\$select=id,title,state"
 ```
 
 ```bash {{ title: 'cURL (header)' }}
-curl "https://api.weldsuite.org/v1/odata/Conversations?\$top=2" \
+curl "https://api.weldsuite.eu/v1/odata/Conversations?\$top=2" \
   -H "X-Api-Key: wsk_your_api_key"
 ```
 
@@ -50,7 +50,7 @@ curl "https://api.weldsuite.org/v1/odata/Conversations?\$top=2" \
 
 ```json {{ title: 'Response' }}
 {
-  "@odata.context": "https://api.weldsuite.org/v1/odata/$metadata#Conversations(id,title,state)",
+  "@odata.context": "https://api.weldsuite.eu/v1/odata/$metadata#Conversations(id,title,state)",
   "value": [
     { "id": "cnv_abc123", "title": "Printer broken", "state": "open" },
     { "id": "cnv_abc124", "title": "Invoice question", "state": "closed" }
@@ -361,10 +361,10 @@ A response holds at most 1,000 rows. When there are more, it ends with `@odata.n
 
 ```json {{ title: 'Response' }}
 {
-  "@odata.context": "https://api.weldsuite.org/v1/odata/$metadata#Messages(id)",
+  "@odata.context": "https://api.weldsuite.eu/v1/odata/$metadata#Messages(id)",
   "@odata.count": 2300,
   "value": [ "…1000 rows…" ],
-  "@odata.nextLink": "https://api.weldsuite.org/v1/odata/Messages?$select=id&$count=true&$skiptoken=eyJrIjoibXNnXzAxMDAwIn0"
+  "@odata.nextLink": "https://api.weldsuite.eu/v1/odata/Messages?$select=id&$count=true&$skiptoken=eyJrIjoibXNnXzAxMDAwIn0"
 }
 ```
 
@@ -398,7 +398,7 @@ Errors use the platform's envelope: `{ "error": { "code": "BadRequest", "message
 ## Power BI
 
 1. In Power BI Desktop choose **Get data**, then **OData feed**.
-2. Paste `https://api.weldsuite.org/v1/odata` and choose **OK**.
+2. Paste `https://api.weldsuite.eu/v1/odata` and choose **OK**.
 3. Choose **Basic**. Enter any username and your API key as the password, and choose **Connect**.
 4. Pick the tables and choose **Load**.
 
@@ -409,7 +409,7 @@ If you prefer to send the key in a header, use a blank query and Power Query M:
 ```text {{ title: 'Power Query M' }}
 let
     Source = OData.Feed(
-        "https://api.weldsuite.org/v1/odata",
+        "https://api.weldsuite.eu/v1/odata",
         null,
         [Headers = [#"X-Api-Key" = "wsk_your_api_key"]]
     )
@@ -422,6 +422,6 @@ Set the data source to **Anonymous** when you use the header form: the key trave
 ## Excel
 
 1. Open the **Data** tab and choose **Get Data**, **From Other Sources**, **From OData Feed**.
-2. Paste `https://api.weldsuite.org/v1/odata` and choose **OK**.
+2. Paste `https://api.weldsuite.eu/v1/odata` and choose **OK**.
 3. Choose **Basic**. Enter any username and your API key as the password.
 4. Pick the tables and choose **Load**.

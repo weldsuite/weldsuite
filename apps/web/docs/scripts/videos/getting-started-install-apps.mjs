@@ -101,7 +101,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/appstore`,
   readySelector: 'text=WeldStash',
   intro: { eyebrow: 'Getting started', title: 'How to install an app', subtitle: 'Add apps to your workspace from the App Store' },
-  outro: { eyebrow: 'Getting started', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'Getting started', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -349,7 +349,7 @@ export function CustomerDetailHeader({
       const origin =
         typeof window !== 'undefined' && !/^(localhost|127\.|0\.|192\.168\.)/.test(window.location.hostname)
           ? window.location.origin
-          : 'https://app.weldsuite.org';
+          : 'https://app.weldsuite.eu';
       await navigator.clipboard.writeText(`${origin}${path}`);
       toast.success(t('sweep.weldcrm.customerDetailHeader.linkCopied'));
     } catch {

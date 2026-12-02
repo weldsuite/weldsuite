@@ -137,7 +137,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/welddata`,
   readySelector: 'text=Current job title',
   intro: { eyebrow: 'WeldData', title: 'How to find and save leads', subtitle: 'Search the lead database and save prospects to a list' },
-  outro: { eyebrow: 'WeldData', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldData', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

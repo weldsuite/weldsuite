@@ -177,7 +177,7 @@ Request the **narrowest** scopes that work; the workspace admin sees and consent
 
 ## 6. weld CLI
 
-Env: `WELD_API_KEY` (a `wsk_…` workspace API key with `user-apps:manage`, from Settings → API keys) and optional `WELD_API_URL` (default `https://api.weldsuite.org`; test: `https://api-test.weldsuite.org`). `weld login` is interactive-only — CI always uses `WELD_API_KEY`.
+Env: `WELD_API_KEY` (a `wsk_…` workspace API key with `user-apps:manage`, from Settings → API keys) and optional `WELD_API_URL` (default `https://api.weldsuite.eu`; test: `https://api.test.weldsuite.eu`). `weld login` is interactive-only — CI always uses `WELD_API_KEY`.
 
 | Command | Purpose |
 | --- | --- |

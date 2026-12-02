@@ -121,8 +121,8 @@ fn invitation_redirect_url(caller: &Caller, org_id: &str) -> String {
         .filter(|url| !url.is_empty());
     let base = configured.unwrap_or_else(|| {
         match setting("ENVIRONMENT").as_deref() {
-            Some("test") => "https://app-test.weldsuite.org",
-            Some("production") => "https://app.weldsuite.org",
+            Some("test") => "https://app.test.weldsuite.eu",
+            Some("production") => "https://app.weldsuite.eu",
             _ => "http://localhost:3000",
         }
         .to_owned()

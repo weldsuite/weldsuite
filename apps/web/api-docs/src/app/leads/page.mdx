@@ -57,7 +57,7 @@ Leads represent potential customers who have shown interest but haven't been qua
     <CodeGroup title="Request" tag="GET" label="/v1/leads">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/leads \
+    curl -G https://api.weldsuite.eu/v1/leads \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d status=new
     ```
@@ -120,7 +120,7 @@ Leads represent potential customers who have shown interest but haven't been qua
     <CodeGroup title="Request" tag="POST" label="/v1/leads">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/leads \
+    curl https://api.weldsuite.eu/v1/leads \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -168,7 +168,7 @@ Leads represent potential customers who have shown interest but haven't been qua
     <CodeGroup title="Request" tag="GET" label="/v1/leads/lead_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/leads/lead_abc123 \
+    curl https://api.weldsuite.eu/v1/leads/lead_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -198,7 +198,7 @@ Leads represent potential customers who have shown interest but haven't been qua
     <CodeGroup title="Request" tag="PATCH" label="/v1/leads/lead_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/leads/lead_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/leads/lead_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "status": "qualified", "score": 85 }'
@@ -230,7 +230,7 @@ Leads represent potential customers who have shown interest but haven't been qua
     <CodeGroup title="Request" tag="DELETE" label="/v1/leads/lead_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/leads/lead_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/leads/lead_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

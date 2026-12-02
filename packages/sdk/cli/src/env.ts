@@ -2,21 +2,23 @@
  * Resolve app-api / developer-portal / external-api hosts for login + API calls.
  */
 
-const PROD_EXTERNAL = 'https://api.weldsuite.org';
-const TEST_EXTERNAL = 'https://api-test.weldsuite.org';
-const PROD_APP_API = 'https://app-api.weldsuite.org';
-const TEST_APP_API = 'https://app-api-test.weldsuite.org';
+const PROD_EXTERNAL = 'https://api.weldsuite.eu';
+const TEST_EXTERNAL = 'https://api.test.weldsuite.eu';
+// The EU install serves the app API on the platform's own host.
+const PROD_APP_API = 'https://app.weldsuite.eu';
+const TEST_APP_API = 'https://app.test.weldsuite.eu';
 const PROD_LOGIN = 'https://developer.weldsuite.org';
 const TEST_LOGIN = 'https://developer-test.weldsuite.org';
-const PROD_PLATFORM = 'https://app.weldsuite.org';
-const TEST_PLATFORM = 'https://app-test.weldsuite.org';
+const PROD_PLATFORM = 'https://app.weldsuite.eu';
+const TEST_PLATFORM = 'https://app.test.weldsuite.eu';
 
 function trimSlash(url: string): string {
   return url.replace(/(?<!\/)\/+$/, '');
 }
 
+/** EU's test hosts (`api.test.weldsuite.eu`), and Global's old `-test` names, which still answer. */
 function looksLikeTest(url: string): boolean {
-  return /api-test\.weldsuite\.org|app-api-test\.weldsuite\.org|developer-test\.weldsuite\.org|app-test\.weldsuite\.org|-test\./.test(
+  return /\.test\.weldsuite\.eu|api-test\.weldsuite\.org|app-api-test\.weldsuite\.org|developer-test\.weldsuite\.org|app-test\.weldsuite\.org|-test\./.test(
     url,
   );
 }

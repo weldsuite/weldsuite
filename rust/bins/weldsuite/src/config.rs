@@ -200,10 +200,10 @@ pub(crate) struct Config {
     /// hash of access codes; the same value as the TypeScript workers'.
     pub(crate) sign_session_secret: Option<String>,
     /// `SIGN_PORTAL_URL`: the signer portal's origin; signing links are
-    /// `<portal>/r/<token>` (default `https://sign.weldsuite.org`).
+    /// `<portal>/r/<token>` (default `https://sign.weldsuite.eu`).
     pub(crate) sign_portal_url: Option<String>,
     /// `PUBLIC_APP_URL`: the platform links in WeldSign's mail go to; unset,
-    /// Global's for the `ENVIRONMENT`.
+    /// the EU install's hosts for the `ENVIRONMENT`.
     pub(crate) public_app_url: Option<String>,
     /// Settings still on a default that names Global (`global_defaults`),
     /// one sentence each: logged at start, and for `weldsuite doctor`.
@@ -305,7 +305,7 @@ pub(crate) struct InfraConfig {
     /// `SEND_EMAIL` binding.
     pub(crate) smtp_url: Option<String>,
     /// `SYSTEM_EMAIL_FROM`: send from this address instead of
-    /// `notifications@mail.weldsuite.org` (a relay that only takes its own domain).
+    /// `notifications@mail.weldsuite.eu` (a relay that only takes its own domain).
     pub(crate) system_email_from: Option<String>,
     pub(crate) jobs: JobsConfig,
     /// `ZITADEL_API_URL` and friends: the identity provider's management
@@ -883,7 +883,9 @@ fn saturate(value: u64) -> u32 {
 /// `/v1`, the integration webhooks and the WeldPanel collector are all served
 /// there. The chart sets each to `config.publicUrl` (`PUBLIC_URL`) unless
 /// `extraEnv` names it (`weldsuite.publicUrlEnv` in `_helpers.tpl`); unset,
-/// the modules fall back to Global's `*.weldsuite.org` hosts.
+/// the modules fall back to the hosted EU install's `*.weldsuite.eu` hosts,
+/// and to Global's `*.weldsuite.org` aliases for the OAuth redirects and
+/// webhooks registered with a provider there.
 pub(crate) const PUBLIC_URL_SETTINGS: &[&str] = &[
     "PUBLIC_APP_URL",
     "APP_URL",
@@ -910,14 +912,16 @@ pub(crate) fn global_defaults(lookup: &impl Fn(&str) -> Option<String>) -> Vec<S
         .collect();
     if !set("PUBLIC_URL") && unset.len() == PUBLIC_URL_SETTINGS.len() {
         out.push(
-            "PUBLIC_URL is not set: links in mail, OAuth redirects and webhook registrations name \
-             Global's *.weldsuite.org hosts (chart config.publicUrl)"
+            "PUBLIC_URL is not set: links in mail name the hosted EU install's *.weldsuite.eu \
+             hosts, OAuth redirects and webhook registrations Global's *.weldsuite.org aliases \
+             (chart config.publicUrl)"
                 .to_owned(),
         );
     } else if !unset.is_empty() {
         out.push(format!(
-            "{} not set: those links name Global's *.weldsuite.org hosts (the chart sets them \
-             from config.publicUrl)",
+            "{} not set: those links name the hosted EU install's hosts (*.weldsuite.eu, or \
+             Global's *.weldsuite.org aliases for OAuth redirects and webhooks; the chart sets \
+             them from config.publicUrl)",
             match unset.as_slice() {
                 [one] => format!("{one} is"),
                 many => format!("{} are", many.join(", ")),
@@ -934,7 +938,7 @@ pub(crate) fn global_defaults(lookup: &impl Fn(&str) -> Option<String>) -> Vec<S
     if set("SMTP_URL") && !set("SYSTEM_EMAIL_FROM") {
         out.push(
             "SYSTEM_EMAIL_FROM is not set: system mail is sent from \
-             notifications@mail.weldsuite.org, which a relay may refuse and receivers may treat \
+             notifications@mail.weldsuite.eu, which a relay may refuse and receivers may treat \
              as spoofed (chart config.mail.from)"
                 .to_owned(),
         );

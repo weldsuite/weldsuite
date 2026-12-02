@@ -182,6 +182,8 @@ describe('public host names', () => {
     ['localhost', 'localhost'],
     ['WeldSuite itself', 'weldsuite.org'],
     ['a WeldSuite host', 'panel-api.weldsuite.org'],
+    ['EU WeldSuite itself', 'weldsuite.eu'],
+    ['an EU WeldSuite host', 'app.weldsuite.eu'],
     ['a .local name', 'nas.local'],
     ['an .internal name', 'minio.corp.internal'],
     ['a .localhost name', 'app.localhost'],
@@ -281,6 +283,8 @@ describe('collector host names', () => {
     expect(createPanelDomainSchema.parse({ hostname: '  Stats.Example.COM ' })).toEqual({ hostname: 'stats.example.com' });
     expect(issuesOf(createPanelDomainSchema, { hostname: 'weldsuite.org' })).toEqual(['hostname: Use a host name of your own']);
     expect(issuesOf(createPanelDomainSchema, { hostname: 'stats.weldsuite.org' })).toEqual(['hostname: Use a host name of your own']);
+    expect(issuesOf(createPanelDomainSchema, { hostname: 'weldsuite.eu' })).toEqual(['hostname: Use a host name of your own']);
+    expect(issuesOf(createPanelDomainSchema, { hostname: 'collect.weldsuite.eu' })).toEqual(['hostname: Use a host name of your own']);
     expect(issuesOf(createPanelDomainSchema, { hostname: 'stats' })).toEqual(['hostname: Enter a host name like stats.example.com']);
   });
 });

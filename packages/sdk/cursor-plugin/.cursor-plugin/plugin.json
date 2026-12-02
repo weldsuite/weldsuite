@@ -6,9 +6,9 @@
   "author": {
     "name": "WeldSuite",
     "email": "support@weldsuite.org",
-    "url": "https://weldsuite.org"
+    "url": "https://www.weldsuite.eu"
   },
-  "homepage": "https://weldsuite.org",
+  "homepage": "https://www.weldsuite.eu",
   "repository": "https://github.com/weldsuite/weldsuite",
   "license": "AGPL-3.0-only",
   "keywords": [

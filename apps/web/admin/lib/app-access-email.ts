@@ -19,9 +19,9 @@ function stripTrailingSlashes(value: string): string {
   return value.slice(0, end);
 }
 
-/** The platform the requester opens, e.g. https://app.weldsuite.org (PLATFORM_APP_URL on the console). */
+/** The platform the requester opens, e.g. https://app.weldsuite.eu (PLATFORM_APP_URL on the console). */
 export function platformUrl(): string {
-  return stripTrailingSlashes(process.env.PLATFORM_APP_URL?.trim() || 'https://app.weldsuite.org');
+  return stripTrailingSlashes(process.env.PLATFORM_APP_URL?.trim() || 'https://app.weldsuite.eu');
 }
 
 export async function sendAccessApprovedEmail(params: {

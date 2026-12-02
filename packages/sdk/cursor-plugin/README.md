@@ -1,12 +1,12 @@
 # WeldSuite Cursor Plugin
 
-Connect [Cursor](https://cursor.com) to [WeldSuite](https://weldsuite.org) so agents can read and update **WeldFlow** tasks, then implement the work in your repository.
+Connect [Cursor](https://cursor.com) to [WeldSuite](https://www.weldsuite.eu) so agents can read and update **WeldFlow** tasks, then implement the work in your repository.
 
 ## What you get
 
 | Component | Purpose |
 | --- | --- |
-| **MCP** (`mcp.weldsuite.org`) | OAuth-backed tools: `get_task`, `search_tasks`, `update_task`, `search_projects`, … |
+| **MCP** (`mcp.weldsuite.eu`) | OAuth-backed tools: `get_task`, `search_tasks`, `update_task`, `search_projects`, … |
 | **Skills** | `/fix-task`, `/list-tasks`, `/claim-task`, `/done-task`, `/enrich-task` |
 | **Agents** | `weldflow-dispatcher` (classify) → `weldflow-task-fixer` (implement + close the loop) |
 | **Rule** | Prefer WeldSuite MCP as the source of truth for task state |
@@ -59,7 +59,7 @@ The dispatcher loads the task, the fixer claims it, implements against **your op
 
 ## Auth notes
 
-- MCP URL: `https://mcp.weldsuite.org/mcp`
+- MCP URL: `https://mcp.weldsuite.eu/mcp`
 - Auth is **OAuth via Clerk** (no API token in the plugin). Dynamic client registration must be enabled on the WeldSuite Clerk instance.
 - Tokens need `user:org:read` so the server can resolve your workspace.
 

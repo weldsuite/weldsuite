@@ -1,9 +1,8 @@
-//! JavaScript date semantics the calendar routes depend on, shared by
-//! WeldCalendar (`modules/calendar`) and personal WeldCalendar
-//! (`modules/personal`): `new Date(text)`, IANA zones as `Intl` reads them,
-//! and the booking-page slot helpers of `services/calendar-slots.ts`
-//! (`fromZonedTime`, `weekdayNameForDate`), which calendar-api and
-//! personal-api each carry a copy of.
+//! JavaScript date semantics the calendar routes depend on, used by
+//! WeldCalendar (`modules/calendar`): `new Date(text)`, IANA zones as `Intl`
+//! reads them, and the booking-page slot helpers of the deleted
+//! calendar-api's `services/calendar-slots.ts` (`fromZonedTime`,
+//! `weekdayNameForDate`).
 
 /// One day in milliseconds.
 pub const DAY_MS: i64 = 24 * 60 * 60 * 1000;

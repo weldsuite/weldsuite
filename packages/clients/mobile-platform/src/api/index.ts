@@ -91,7 +91,7 @@ export function createMobileApiClient(options: MobileApiClientOptions) {
 /**
  * A client whose base URL comes from the runtime: built on first use (never at
  * import time, before the runtime boots) and rebuilt if `origin()` changes.
- * For clients that only take a fixed base URL, such as personal-api's.
+ * For clients that only take a fixed base URL.
  */
 export function lazyClient<T extends object>(origin: () => string, build: (origin: string) => T): T {
   let instance: T | null = null;

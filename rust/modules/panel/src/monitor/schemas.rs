@@ -353,7 +353,7 @@ pub(crate) const SUBSCRIPTION_LIST_QUERY: Z = Z::Obj(
 // ---------------------------------------------------------------------------
 
 /// Suffixes no outbound request may go to (`PRIVATE_SUFFIXES`).
-const PRIVATE_SUFFIXES: [&str; 8] = [
+const PRIVATE_SUFFIXES: [&str; 9] = [
     ".localhost",
     ".local",
     ".internal",
@@ -362,6 +362,7 @@ const PRIVATE_SUFFIXES: [&str; 8] = [
     ".corp",
     ".intranet",
     ".weldsuite.org",
+    ".weldsuite.eu",
 ];
 
 /// `isPublicHostname(hostname)`: a dotted DNS name, no IP literal,
@@ -379,7 +380,7 @@ pub(crate) fn is_public_hostname(hostname: &str) -> bool {
                 .iter()
                 .all(|p| (1..=3).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit()))
     };
-    if ipv4 || host == "localhost" || host == "weldsuite.org" {
+    if ipv4 || host == "localhost" || host == "weldsuite.org" || host == "weldsuite.eu" {
         return false;
     }
     !PRIVATE_SUFFIXES.iter().any(|suffix| host.ends_with(suffix))
@@ -615,7 +616,10 @@ fn refine_hostname(value: Option<&Value>, hook: &mut Hook) {
 
 fn refine_own_hostname(value: Option<&Value>, hook: &mut Hook) {
     if let Some(host) = text(value)
-        && (host == "weldsuite.org" || host.ends_with(".weldsuite.org"))
+        && (host == "weldsuite.org"
+            || host.ends_with(".weldsuite.org")
+            || host == "weldsuite.eu"
+            || host.ends_with(".weldsuite.eu"))
     {
         hook.fail("Use a host name of your own");
     }
@@ -654,6 +658,8 @@ mod tests {
             "printer.local",
             "weldsuite.org",
             "x.weldsuite.org",
+            "weldsuite.eu",
+            "x.weldsuite.eu",
             "[fe80::1]",
         ] {
             assert!(!is_public_hostname(host), "{host}");

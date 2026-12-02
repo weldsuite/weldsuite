@@ -54,7 +54,7 @@ fn app_link(ctx: &Ctx, form_id: &str, response_id: &str) -> String {
     let base = ctx
         .env()
         .non_empty("PLATFORM_URL")
-        .unwrap_or_else(|| "https://app.weldsuite.org".to_owned());
+        .unwrap_or_else(|| "https://app.weldsuite.eu".to_owned());
     let base = base.strip_suffix('/').unwrap_or(&base);
     format!("{base}/weldforms/{form_id}/results?tab=responses&response={response_id}")
 }

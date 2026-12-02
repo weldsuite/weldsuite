@@ -63,7 +63,7 @@ export type ProxyRecipeKind = 'nextjs' | 'vercel' | 'cloudflare-worker' | 'nginx
 export interface ProxyRecipeOptions {
   /** Where the proxy lives on the site, `/wp` by default. */
   path?: string;
-  /** The collector, `https://pnl.weldsuite.org` by default. */
+  /** The collector, `https://app.weldsuite.eu` by default. */
   collector?: string;
 }
 

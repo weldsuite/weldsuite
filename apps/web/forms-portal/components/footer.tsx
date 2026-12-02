@@ -19,7 +19,7 @@ export function Footer({ showBadge, embedded, onReport }: Readonly<FooterProps>)
             {t.footer.report}
           </button>
           {showBadge ? (
-            <a href="https://weldsuite.org" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.weldsuite.eu" target="_blank" rel="noopener noreferrer">
               {t.footer.badge}
             </a>
           ) : null}

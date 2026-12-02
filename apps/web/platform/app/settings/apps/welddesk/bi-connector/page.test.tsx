@@ -52,7 +52,7 @@ afterEach(cleanup);
 
 describe('feedUrl', () => {
   it('is the public API plus /v1/odata, from the runtime config when there is one', () => {
-    expect(feedUrl()).toBe('https://api.weldsuite.org/v1/odata');
+    expect(feedUrl()).toBe('https://api.weldsuite.eu/v1/odata');
     state.env = 'https://api-test.weldsuite.org/';
     expect(feedUrl()).toBe('https://api-test.weldsuite.org/v1/odata');
   });
@@ -82,10 +82,10 @@ describe('feedUrl', () => {
 describe('DeskBiConnectorPage', () => {
   it('shows the feed URL and copies it', async () => {
     render(<DeskBiConnectorPage />);
-    expect(screen.getByRole('textbox', { name: en.deskBi.feed.label }).textContent).toBe('https://api.weldsuite.org/v1/odata');
+    expect(screen.getByRole('textbox', { name: en.deskBi.feed.label }).textContent).toBe('https://api.weldsuite.eu/v1/odata');
     fireEvent.click(screen.getByRole('button', { name: en.deskBi.feed.copy }));
     await waitFor(() => expect(screen.getByRole('button', { name: en.deskBi.feed.copied })).toBeTruthy());
-    expect(written).toEqual(['https://api.weldsuite.org/v1/odata']);
+    expect(written).toEqual(['https://api.weldsuite.eu/v1/odata']);
   });
 
   it('says so when the copy fails', async () => {

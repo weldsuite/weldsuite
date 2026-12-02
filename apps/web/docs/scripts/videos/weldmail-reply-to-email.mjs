@@ -215,7 +215,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldmail/${ACCOUNT_ID}/inbox`,
   readySelector: `text=${INCOMING.subject}`,
   intro: { eyebrow: 'WeldMail', title: 'How to reply to an email', subtitle: 'Answer a message right from your inbox' },
-  outro: { eyebrow: 'WeldMail', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldMail', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

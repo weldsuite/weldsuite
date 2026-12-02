@@ -160,7 +160,7 @@ pub(crate) struct Delivery {
 pub(crate) fn app_base(platform_url: Option<&str>) -> String {
     let base = platform_url
         .filter(|url| !url.is_empty())
-        .unwrap_or("https://app.weldsuite.org");
+        .unwrap_or("https://app.weldsuite.eu");
     base.strip_suffix('/').unwrap_or(base).to_owned()
 }
 
@@ -922,7 +922,7 @@ mod tests {
                 .expect("lazy pool"),
             clerk_org_id: "org_a".to_owned(),
             actor_user_id: "user_alice".to_owned(),
-            platform_url: Some("https://app.weldsuite.org".to_owned()),
+            platform_url: Some("https://app.weldsuite.eu".to_owned()),
             keyring: Keyring::default(),
             mail: None,
             http: None,
@@ -1037,7 +1037,7 @@ mod tests {
                 .contains("Signups was 150 for November 17, 2026: above 100.")
         );
         assert!(payload.to_string().contains(
-            "<https://app.weldsuite.org/w/org_a/weldpanel/alerts?alert=pnal_1|Open alert>"
+            "<https://app.weldsuite.eu/w/org_a/weldpanel/alerts?alert=pnal_1|Open alert>"
         ));
     }
 
@@ -1047,7 +1047,7 @@ mod tests {
         let content = weldchat_content(&ctx, &alert_message(), EmailLocale::Nl);
         assert!(content.contains("**Signups <\u{200B}@everyone> gaat af**"));
         assert!(content.contains(
-            "[Open melding](https://app.weldsuite.org/w/org_a/weldpanel/alerts?alert=pnal_1)"
+            "[Open melding](https://app.weldsuite.eu/w/org_a/weldpanel/alerts?alert=pnal_1)"
         ));
     }
 

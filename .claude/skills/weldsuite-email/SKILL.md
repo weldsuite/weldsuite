@@ -7,7 +7,7 @@ description: "Design, add or change a WeldSuite system email (calendar invites, 
 
 Every email WeldSuite sends on its own behalf lives in **`packages/core/emails`**
 (`@weldsuite/emails`): React Email templates on **one shared layout**, en + nl copy,
-sent from `notifications@mail.weldsuite.org`. The React templates are the one
+sent from `notifications@mail.weldsuite.eu`. The React templates are the one
 source. The Rust backend sends them: `pnpm rust:emails` (`scripts/rust-emails.ts`)
 exports each template to minijinja under `rust/catalogs/emails/`, and
 `rust/crates/emails` (`weldsuite-emails`) fills them in and sends them through the

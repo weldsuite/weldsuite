@@ -1185,7 +1185,7 @@ async fn delivery_tries_every_channel_on_its_own() {
         db: tenant.clone(),
         clerk_org_id: "org_a".to_owned(),
         actor_user_id: "user_alice".to_owned(),
-        platform_url: Some("https://app.weldsuite.org".to_owned()),
+        platform_url: Some("https://app.weldsuite.eu".to_owned()),
         keyring: ring.clone(),
         mail: mail.map(|m| m as Arc<dyn weldsuite_ports::DynSystemMail>),
         http,
@@ -1263,7 +1263,7 @@ async fn delivery_tries_every_channel_on_its_own() {
     assert!(
         sent[0]
             .html
-            .contains("https://app.weldsuite.org/w/org_a/weldpanel/alerts?alert=pnal_1")
+            .contains("https://app.weldsuite.eu/w/org_a/weldpanel/alerts?alert=pnal_1")
     );
     // In-app: linked to the alert; WeldChat: the alert's name cannot ping anyone.
     assert_eq!(recorded.notifications.lock().expect("lock").len(), 2);

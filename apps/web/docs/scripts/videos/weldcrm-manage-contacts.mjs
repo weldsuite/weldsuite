@@ -125,7 +125,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldcrm/people`,
   readySelector: 'text=Priya Shah',
   intro: { eyebrow: 'WeldCRM', title: 'How to add a contact', subtitle: 'Create a person and open their record' },
-  outro: { eyebrow: 'WeldCRM', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldCRM', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

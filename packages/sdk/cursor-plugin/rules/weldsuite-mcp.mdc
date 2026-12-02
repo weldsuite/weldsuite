@@ -11,4 +11,4 @@ When the user mentions a WeldFlow / WeldSuite task, task id (`tsk_…`), task UR
 2. Treat WeldSuite as the system of record — do not invent task titles, status, assignees, or acceptance criteria.
 3. Prefer the plugin skills (`fix-task`, `list-tasks`, `claim-task`, `done-task`, `enrich-task`) over ad-hoc workflows.
 4. After meaningful progress or completion, update the task via MCP (comment + status) so the board stays in sync.
-5. If MCP auth fails or tools are unavailable, tell the user to open **Cursor Settings → MCP / Plugins**, enable **WeldSuite**, and complete the OAuth sign-in for `mcp.weldsuite.org`.
+5. If MCP auth fails or tools are unavailable, tell the user to open **Cursor Settings → MCP / Plugins**, enable **WeldSuite**, and complete the OAuth sign-in for `mcp.weldsuite.eu`.

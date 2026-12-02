@@ -10,7 +10,7 @@ import type { EmailTransport, Mailbox, OutgoingAttachment, SendResult } from './
  * (module, workspace, "Host via Workspace"); the address does not. Replies that
  * should reach a person go through Reply-To.
  */
-export const SYSTEM_FROM_ADDRESS = 'notifications@mail.weldsuite.org';
+export const SYSTEM_FROM_ADDRESS = 'notifications@mail.weldsuite.eu';
 
 type Recipient = string | Mailbox;
 

@@ -193,7 +193,7 @@ async fn session_token(
                 .overrides
                 .env(&state, "EXTERNAL_API_URL")
                 .filter(|url| !url.is_empty())
-                .unwrap_or("https://api.weldsuite.org");
+                .unwrap_or("https://api.weldsuite.eu");
             Ok(Data(json!({
                 "token": minted.token,
                 "expiresAt": minted.expires_at,
@@ -457,7 +457,7 @@ async fn forward(
         .overrides
         .env(state, "EXTERNAL_API_URL")
         .filter(|url| !url.is_empty())
-        .unwrap_or("https://api.weldsuite.org");
+        .unwrap_or("https://api.weldsuite.eu");
     let base = url::Url::parse(trim_slashes(configured)).map_err(|error| error.to_string())?;
     let base_origin = base.origin().ascii_serialization();
     let base_path = trim_slashes(base.path());

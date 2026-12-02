@@ -1,6 +1,6 @@
 //! System email, as `@weldsuite/emails` sends it from the workers: the same
 //! templates, the same subjects, HTML and plain text, sent from
-//! `notifications@mail.weldsuite.org` under the module's or the workspace's
+//! `notifications@mail.weldsuite.eu` under the module's or the workspace's
 //! name, through the `SystemMail` port (SMTP on Kubernetes).
 //!
 //! # Where the templates come from

@@ -60,7 +60,7 @@ In `Settings → Secrets → Actions` on the repo, add:
 | Secret | Value |
 |---|---|
 | `TEST_FIXTURES_TOKEN` | the `$TOKEN` from step 2 |
-| `TEST_API_URL` | `https://app-api-test.weldsuite.org` (or `https://app-api-preview.weldsuite.org` for preview env) |
+| `TEST_API_URL` | `https://app.test.weldsuite.eu` |
 | `TEST_WORKSPACE_ID` | the `org_…` id from step 1 |
 
 No workflow reads these today: the suite runs from the Playwright commands below, not in CI or the deploy.
@@ -69,7 +69,7 @@ No workflow reads these today: the suite runs from the Playwright commands below
 
 ```bash
 # apps/web/platform/.env.test
-TEST_API_URL=http://localhost:8789       # or https://app-api-test.weldsuite.org
+TEST_API_URL=http://localhost:8789       # or https://app.test.weldsuite.eu
 TEST_FIXTURES_TOKEN=<same as above>
 TEST_WORKSPACE_ID=<same as above>
 ```

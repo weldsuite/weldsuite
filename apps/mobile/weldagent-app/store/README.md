@@ -93,5 +93,5 @@ Listing copy: `store-listing-en.md`, privacy: `privacy-policy.md`, Play Data Saf
 - [ ] Credits empty state (402) shows top-up copy, no in-app purchase
 - [ ] Deep link `weldagent://` and push `actionUrl` `/weldagent/chat/<id>` resolve
 - [ ] Screenshots captured (see `screenshots/`)
-- [ ] Privacy policy URL `https://weldsuite.org/privacy`
+- [ ] Privacy policy URL `https://www.weldsuite.eu/privacy`
 - [ ] Listing copy copied from `store-listing-en.md`

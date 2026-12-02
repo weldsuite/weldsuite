@@ -279,15 +279,15 @@ pub(crate) async fn workspace_language(db: &PgPool) -> Option<String> {
 }
 
 /// WeldSuite's own sending address for system mail.
-const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.org";
+const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 
 /// `getPlatformUrl(environment)`.
 fn platform_url(environment: Option<&str>) -> &'static str {
     match environment {
         Some("development") => "http://localhost:3000",
-        Some("test") => "https://app-test.weldsuite.org",
+        Some("test") => "https://app.test.weldsuite.eu",
         Some("preview") => "https://app-preview.weldsuite.org",
-        _ => "https://app.weldsuite.org",
+        _ => "https://app.weldsuite.eu",
     }
 }
 

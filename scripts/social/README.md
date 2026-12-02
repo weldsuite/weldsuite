@@ -44,7 +44,7 @@ ffmpeg -y -i apps/web/docs/public/images/social/2026-W37/reel-silent.mp4 \
 
 After commit + docs deploy, assets are public at:
 
-`https://help.weldsuite.org/images/social/<YYYY-Www>/<file>`
+`https://help.weldsuite.eu/images/social/<YYYY-Www>/<file>`
 
 Register each URL with WeldSocial MCP `create_social_media`, then attach `mediaIds` on `create_social_post` drafts.
 

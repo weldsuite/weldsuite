@@ -155,7 +155,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldcrm/people`,
   readySelector: 'body:has([href*="pip_sales"]):has-text("Priya Shah")',
   intro: { eyebrow: 'WeldCRM', title: 'How to move a deal through your pipeline', subtitle: 'Open a pipeline and drag a deal to the next stage' },
-  outro: { eyebrow: 'WeldCRM', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldCRM', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

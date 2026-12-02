@@ -24,7 +24,6 @@ You are the WeldMail (Email) domain specialist for WeldSuite.
 - API: `rust/modules/mail/src/routes/`, one file per route group, e.g. `mail_accounts.rs`, `mail_messages.rs`, `mail_threads.rs`, `mail_drafts.rs`, `mail_templates.rs`, `mail_rules.rs`, `mail_campaigns.rs`, `mail_domains.rs`, `mail_sync.rs`. Jobs and consumers: `rust/modules/mail/src/cron/`, `consumers.rs`. Owned prefixes: the `mail` entry in `rust/catalogs/api-modules.json`.
 - Shared mail logic: `rust/crates/mail-domain` (send in `send.rs`, the outbound guard in `outbound/`, recipients, contacts, the mailbox store in `store.rs`).
 - Client domains: `packages/clients/app-api-client/src/domains/mail-*.ts`.
-- Personal (consumer) WeldMail: `rust/modules/personal` (not workspace-scoped, mounted under `/personal-api`).
 - Inbound: the MX (`rust/deploy/haraka`) hands each message to the `mail-inbound` consumer in `rust/crates/mail-inbound` (parsing, spam scoring, thread matching, rules). README "Inbound mail".
 - Outbound: WeldSuite's own MTA, `rust/crates/mta`. DMARC reports: `rust/crates/mail-dmarc`.
 

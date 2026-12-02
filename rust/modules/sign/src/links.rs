@@ -37,7 +37,7 @@ pub(crate) fn new_link_token() -> String {
 pub(crate) fn signing_link(portal_url: Option<&str>, token: &str) -> String {
     let base = portal_url
         .filter(|url| !url.is_empty())
-        .unwrap_or("https://sign.weldsuite.org");
+        .unwrap_or("https://sign.weldsuite.eu");
     format!("{}/r/{token}", base.strip_suffix('/').unwrap_or(base))
 }
 
@@ -211,10 +211,7 @@ mod tests {
             signing_link(Some("https://sign.test/"), "abc"),
             "https://sign.test/r/abc"
         );
-        assert_eq!(
-            signing_link(None, "abc"),
-            "https://sign.weldsuite.org/r/abc"
-        );
+        assert_eq!(signing_link(None, "abc"), "https://sign.weldsuite.eu/r/abc");
         assert_eq!(
             sha256_hex(b"abc"),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

@@ -226,7 +226,7 @@ The CLI serves a lightweight host page (app rail + content card) that iframes Vi
 Same `weld app dev` also registers a per-user preview for `/apps/{code}`:
 
 ```bash
-weld app dev                 # then open platform (WELD_PLATFORM_URL or app.weldsuite.org)
+weld app dev                 # then open platform (WELD_PLATFORM_URL or app.weldsuite.eu)
 weld app dev --tunnel        # hosted platform (HTTPS iframe via cloudflared)
 ```
 

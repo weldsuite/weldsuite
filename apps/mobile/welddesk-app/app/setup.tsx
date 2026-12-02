@@ -220,7 +220,7 @@ function WorkspaceStep({ data, onNext, isLoading, colors }: Readonly<{
 
       {slug ? (
         <Text style={[stepStyles.slugPreview, { color: colors.muted }]}>
-          weldsuite.org/{slug}
+          weldsuite.eu/{slug}
         </Text>
       ) : null}
 

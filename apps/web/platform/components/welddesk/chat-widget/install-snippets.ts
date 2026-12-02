@@ -2,7 +2,7 @@
  * The helpdesk widget's install code per framework. With `widgetUrl` (a
  * deployment's own widget host, `/config.json`'s `helpdeskWidgetUrl`) each one
  * points the SDK at it; without, the SDK's default
- * (`https://widget.weldsuite.org`) applies and the code stays as short as before.
+ * (`https://widget.weldsuite.eu`) applies and the code stays as short as before.
  * Vanilla, React and Vue pass it as `api.baseUrl`; the Svelte and Angular
  * components take `baseUrl`.
  */

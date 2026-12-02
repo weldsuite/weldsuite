@@ -381,8 +381,8 @@ pub(crate) fn is_allowed_origin(origin: Option<&str>, allowed_domains: &[String]
     })
 }
 
-/// `DEFAULT_HOST` of the SDK: Global's collector.
-pub(crate) const DEFAULT_HOST: &str = "https://pnl.weldsuite.org";
+/// `DEFAULT_HOST` of the SDK: the EU install's collector (it serves `/s.js`).
+pub(crate) const DEFAULT_HOST: &str = "https://app.weldsuite.eu";
 
 /// `trimTrailingSlashes(url)`.
 pub(crate) fn trim_trailing_slashes(url: &str) -> &str {

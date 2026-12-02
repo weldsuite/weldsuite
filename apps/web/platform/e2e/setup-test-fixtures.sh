@@ -21,7 +21,7 @@ ENV_FILE="$SCRIPT_DIR/../.env.test"
 
 TOKEN=""
 WORKSPACE_ID=""
-API_URL="https://app-api-test.weldsuite.org"
+API_URL="https://app.test.weldsuite.eu"
 SKIP_WRANGLER=0
 
 print_usage() {

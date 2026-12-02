@@ -1,5 +1,5 @@
 /**
- * Screen-recording helpers for help.weldsuite.org support videos.
+ * Screen-recording helpers for help.weldsuite.eu support videos.
  *
  * A "director" drives a Playwright page like a person would (smooth cursor
  * moves, clicks, human-speed typing) while an injected overlay draws the

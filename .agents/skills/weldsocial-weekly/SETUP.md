@@ -16,7 +16,7 @@ Cursor Automations cannot be created via API/MCP — activate this in the UI.
 
 ## Visual pipeline
 
-Higgsfield base → `scripts/social/brand_overlay.py` → host on help.weldsuite.org → `create_social_media` → WeldSocial draft.
+Higgsfield base → `scripts/social/brand_overlay.py` → host on help.weldsuite.eu → `create_social_media` → WeldSocial draft.
 
 If Higgsfield is unauthenticated or out of credits, the agent falls back to Pillow-only generators and flags it.
 
@@ -28,7 +28,7 @@ If Higgsfield is unauthenticated or out of credits, the agent falls back to Pill
 | Hardcoded Buffer channel IDs risk | `search_social_accounts` each run |
 | Buffer ideas overflow | Not needed |
 | `saveToDraft: true` | `create_social_post` with `status: "draft"` — never `publish` / `schedule` |
-| Host on www.weldsuite.org/social/ | Host on `help.weldsuite.org/images/social/<week>/` via docs public path |
+| Host on www.weldsuite.org/social/ | Host on `help.weldsuite.eu/images/social/<week>/` via docs public path |
 | Human reviews in Buffer | Human reviews at `/social/drafts`, then schedules in product |
 | Buffer queue owned the week | Buffer queue stays untouched; WeldSocial only adds non-colliding / delta drafts |
 

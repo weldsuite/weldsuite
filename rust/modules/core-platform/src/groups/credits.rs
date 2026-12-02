@@ -54,7 +54,9 @@ const BILLING_UNREACHABLE: &str = "fetch failed";
 
 /// The platform origins a checkout may return to (`PLATFORM_CHECKOUT_ORIGINS`
 /// in `@weldsuite/app-api-client/schemas/credits`).
-const PLATFORM_CHECKOUT_ORIGINS: [&str; 6] = [
+const PLATFORM_CHECKOUT_ORIGINS: [&str; 8] = [
+    "https://app.weldsuite.eu",
+    "https://app.test.weldsuite.eu",
     "https://app.weldsuite.org",
     "https://app-test.weldsuite.org",
     "https://app-preview.weldsuite.org",

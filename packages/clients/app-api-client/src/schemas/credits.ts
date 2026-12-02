@@ -10,10 +10,13 @@
 import { z } from 'zod';
 
 /**
- * Keep in sync with the CORS `allowed` list in
- * `apps/workers/app-api/src/index.ts` (platform SPA origins only).
+ * Keep in sync with `PLATFORM_CHECKOUT_ORIGINS` in
+ * `rust/modules/core-platform/src/groups/credits.rs` (platform SPA origins only).
+ * Global's `.org` hosts stay while they answer as aliases of the EU install.
  */
 export const PLATFORM_CHECKOUT_ORIGINS = [
+  'https://app.weldsuite.eu',
+  'https://app.test.weldsuite.eu',
   'https://app.weldsuite.org',
   'https://app-test.weldsuite.org',
   'https://app-preview.weldsuite.org',

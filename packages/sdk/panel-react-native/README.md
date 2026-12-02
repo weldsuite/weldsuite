@@ -48,7 +48,7 @@ Options:
 | Option | Default | |
 |---|---|---|
 | `token` | | The project token, `wpk_…`. |
-| `apiHost` | `https://pnl.weldsuite.org` | The collector. |
+| `apiHost` | `https://app.weldsuite.eu` | The collector. |
 | `storage` | memory | `AsyncStorage` or anything with the same three methods. |
 | `app` | | `{ id, version, build }`: the bundle id (sent as `$app_id`, WeldPanel's "host" for app events), version and build. |
 | `flushAt` | `20` | Send as soon as this many events wait (at most 100). |

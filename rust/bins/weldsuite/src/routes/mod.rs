@@ -13,7 +13,6 @@ mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
-pub(crate) mod personal;
 
 use std::sync::{Arc, OnceLock};
 

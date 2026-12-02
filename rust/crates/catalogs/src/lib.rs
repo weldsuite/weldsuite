@@ -316,6 +316,7 @@ mod tests {
             "sign_envelope.completed"
         );
         assert_eq!(flags::WELDMAIL_OUTBOUND_GUARD.default, "shadow");
+        assert!(FIRST_PARTY_ORIGINS.contains(&"https://app.weldsuite.eu"));
         assert!(FIRST_PARTY_ORIGINS.contains(&"https://app.weldsuite.org"));
     }
 

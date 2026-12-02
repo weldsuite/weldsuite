@@ -24,7 +24,7 @@ Settings → Install:
 <script>
 !function(w,p,s){p=w.weldpanel=w.weldpanel||{q:[]};if(!p.q)return;s=function(n){return function(){p.q.push([n,[].slice.call(arguments)])}};p.track=s("track");p.identify=s("identify");p.reset=s("reset");p.optOut=s("optOut");p.optIn=s("optIn");p.flush=s("flush");p.register=s("register");p.registerOnce=s("registerOnce");p.unregister=s("unregister");p.group=s("group");p.resetGroups=s("resetGroups");p.consent={grant:s("consent.grant"),revoke:s("consent.revoke")};p.people={set:s("people.set"),set_once:s("people.set_once"),unset:s("people.unset"),increment:s("people.increment")};p.groups={set:s("groups.set"),set_once:s("groups.set_once"),unset:s("groups.unset")}}(window);
 </script>
-<script async src="https://pnl.weldsuite.org/s.js" data-project="wpk_…"></script>
+<script async src="https://app.weldsuite.eu/s.js" data-project="wpk_…"></script>
 ```
 
 The first script is a stub: it defines `window.weldpanel` straight away and
@@ -59,7 +59,7 @@ panel.track('Signed up', { plan: 'pro' });
 
 `init({ token, host?, apiHost?, debug?, recorder?, webVitals?, vitals? })` returns at once. It fetches the
 project's settings from the collector (`host`, default
-`https://pnl.weldsuite.org`) and keeps the calls made in the meantime. On the
+`https://app.weldsuite.eu`) and keeps the calls made in the meantime. On the
 server (no `window`) it returns a client that does nothing, so it is safe to
 call during server rendering. For `recorder`, see "Session recordings".
 
@@ -313,7 +313,7 @@ Create a secret key (`wps_…`) in WeldPanel; keep it on the server.
 
 | Call | Does |
 |---|---|
-| `createPanelServer({ secretKey, collectorUrl?, fetch?, onError? })` | A client. `collectorUrl` defaults to `https://pnl.weldsuite.org`. |
+| `createPanelServer({ secretKey, collectorUrl?, fetch?, onError? })` | A client. `collectorUrl` defaults to `https://app.weldsuite.eu`. |
 | `track({ name, distinctId, userId?, anonId?, url?, title?, props?, groups?, timestamp?, eventId? })` | Queue an event. `groups` (`{ company: 'acme' }`) become `$group_<type>` properties. `distinctId` is required: whoever you count as the visitor. Timestamps up to 7 days old. `eventId` (8 to 64 characters) makes a repeat count once. |
 | `identify({ userId, anonId })` | Link a browser's anonymous id to a user, like the browser's `identify()`. |
 | `people.set` / `set_once` / `unset` / `increment` | As in the browser, with the user id first: `people.set(userId, props)`. |

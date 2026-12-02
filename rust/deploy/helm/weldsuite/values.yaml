@@ -39,8 +39,9 @@ config:
   # extraEnv (PUBLIC_APP_URL, APP_URL, PLATFORM_URL, APP_API_PUBLIC_URL,
   # PUBLIC_API_URL, CONNECT_API_URL, CONNECTOR_WEBHOOK_BASE_URL,
   # WEBHOOK_BASE_URL, PANEL_COLLECTOR_URL). Unset, the server falls back to
-  # Global's *.weldsuite.org hosts for links in mail, OAuth redirects and
-  # webhook registrations, and warns about it at start.
+  # the hosted EU install's *.weldsuite.eu hosts for links in mail, and to
+  # Global's *.weldsuite.org aliases for OAuth redirects and webhook
+  # registrations, and warns about it at start.
   publicUrl: ""
   # Public settings the platform would otherwise bake in at build time, by
   # their VITE_* name, served in /config.json's `env`. Anyone can read that
@@ -318,7 +319,7 @@ config:
     port: 9080
   # System mail goes through the SMTP relay in the Secret (SMTP_URL), or the
   # chart's own MTA with mta.enabled. Mail is sent from
-  # notifications@mail.weldsuite.org unless `from` names another address, for
+  # notifications@mail.weldsuite.eu unless `from` names another address, for
   # a relay that only takes its own domain.
   mail:
     from: ""
@@ -342,7 +343,7 @@ config:
     # whose reports are counted for the operator: weldsuite.eu,weldmail.eu.
     dmarcOperatorDomains: ""
   # WeldSign: the signer portal's origin; signing links are <portalUrl>/r/<token>
-  # (empty: https://sign.weldsuite.org). SIGN_SESSION_SECRET goes in the Secret.
+  # (empty: https://sign.weldsuite.eu). SIGN_SESSION_SECRET goes in the Secret.
   sign:
     portalUrl: ""
   # WeldHost: where customer DNS zones live (ADR HOST-008). `hetzner` keeps
@@ -358,7 +359,7 @@ config:
     dnsProvider: ""
     nameservers: []
   # WeldForms: the respondent page's origin; form and invitation links are
-  # <portalUrl>/f/<publicId> (empty: https://forms.weldsuite.org). The portal and
+  # <portalUrl>/f/<publicId> (empty: https://forms.weldsuite.eu). The portal and
   # the server share FORMS_PORTAL_SECRET (in the Secret); FORMS_SESSION_SECRET
   # signs respondent sessions. The bot check (ADR FORMS-005) is ALTCHA's
   # self-hosted proof of work on Kubernetes (ALTCHA_HMAC_KEY in the Secret);
@@ -556,10 +557,6 @@ config:
 #                                service user above, which then needs that role as well)
 #   WELDID_CLIENT_KEY            WeldID's admin API client's ES256 private key, PEM (with
 #                                config.identity.provider: weldid)
-#   DATABASE_URL_PERSONAL        personal-api's shared personal database (consumer WeldMail and
-#                                WeldCalendar on personal accounts, ADR DATA-011), a database of its
-#                                own: set, the server serves personal-api at /personal-api and the
-#                                migrations Job migrates it (optional; unset: no personal-api)
 #   TENANT_SHARDS                JSON list of tenant shards: name, adminUrl (the shard's primary,
 #                                as a role with CREATEDB and CREATEROLE), poolerHost (optional;
 #                                unset: no new workspaces)
@@ -776,11 +773,10 @@ restate:
 # database URLs. Turn it off only when the migrations run some other way.
 migrations:
   enabled: true
-  # weldsuite migrate's flags (weldsuite migrate --help): the master database,
-  # every active workspace's database, and personal-api's shared personal
-  # database when DATABASE_URL_PERSONAL is in the Secret (skipped otherwise).
+  # weldsuite migrate's flags (weldsuite migrate --help): the master database
+  # and every active workspace's database.
   # Add "--apply-skipped" to also apply migrations Drizzle skipped.
-  args: ["--master", "--tenants", "--personal"]
+  args: ["--master", "--tenants"]
   # Tenant databases migrated at once (the TypeScript runner does one).
   concurrency: 1
   # Retries of a failed run; every run starts where the last one stopped.

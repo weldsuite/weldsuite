@@ -6,9 +6,9 @@
  */
 
 /** The collector, which also serves the snippet. */
-export const DEFAULT_HOST = 'https://pnl.weldsuite.org';
+export const DEFAULT_HOST = 'https://app.weldsuite.eu';
 
-/** `https://pnl.weldsuite.org///` → `https://pnl.weldsuite.org`, without a backtracking regex. */
+/** `https://app.weldsuite.eu///` → `https://app.weldsuite.eu`, without a backtracking regex. */
 export function trimTrailingSlashes(url: string): string {
   let end = url.length;
   while (end > 0 && url[end - 1] === '/') end--;
@@ -37,7 +37,7 @@ export type ProxyRecipeKind = 'nextjs' | 'vercel' | 'cloudflare-worker' | 'nginx
 export interface ProxyRecipeOptions {
   /** Where the proxy lives on the site, `/wp` by default. */
   path?: string;
-  /** The collector, `https://pnl.weldsuite.org` by default. */
+  /** The collector, `https://app.weldsuite.eu` by default. */
   collector?: string;
 }
 

@@ -320,7 +320,7 @@ export type PanelExportRunStatus = (typeof PANEL_EXPORT_RUN_STATUSES)[number];
 
 /** Endpoint for a store other than AWS S3: an `https://` origin, no path, no credentials. */
 const IPV4_LITERAL = /^\d{1,3}(?:\.\d{1,3}){3}$/;
-const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home', '.corp', '.intranet', '.weldsuite.org'];
+const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home', '.corp', '.intranet', '.weldsuite.org', '.weldsuite.eu'];
 
 /**
  * A host name an outbound request from WeldSuite may go to: a dotted DNS name,
@@ -331,7 +331,7 @@ const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home', 
 export function isPublicHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, '');
   if (host === '' || !host.includes('.') || host.startsWith('[') || host.includes(':')) return false;
-  if (IPV4_LITERAL.test(host) || host === 'localhost' || host === 'weldsuite.org') return false;
+  if (IPV4_LITERAL.test(host) || host === 'localhost' || host === 'weldsuite.org' || host === 'weldsuite.eu') return false;
   return !PRIVATE_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }
 
@@ -523,6 +523,11 @@ export function isHostname(value: string): boolean {
   return labels.every((label) => LABEL.test(label) && !label.startsWith('-') && !label.endsWith('-'));
 }
 
+/** WeldSuite's own domains: EU's, and Global's `.org`, which still answers as its alias. */
+function isWeldSuiteHost(host: string): boolean {
+  return ['weldsuite.eu', 'weldsuite.org'].some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
 /** A host name of the customer's own (`stats.example.com`), lower-cased. WeldSuite's own hosts are refused. */
 export const createPanelDomainSchema = z.object({
   hostname: z
@@ -530,7 +535,7 @@ export const createPanelDomainSchema = z.object({
     .trim()
     .toLowerCase()
     .refine(isHostname, { message: 'Enter a host name like stats.example.com' })
-    .refine((h) => h !== 'weldsuite.org' && !h.endsWith('.weldsuite.org'), { message: 'Use a host name of your own' }),
+    .refine((h) => !isWeldSuiteHost(h), { message: 'Use a host name of your own' }),
 });
 export type CreatePanelDomainInput = z.input<typeof createPanelDomainSchema>;
 

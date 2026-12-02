@@ -21,10 +21,7 @@ You are the Database specialist for WeldSuite.
 
 `packages/core/db/src/schema/` (Drizzle) is frozen: a few TypeScript apps (the
 admin console, collab-rooms) still read it, but it no longer changes and nothing
-is generated from it. The personal database (`packages/core/db/src/schema/personal`,
-migrations in `packages/core/db/drizzle/personal-migrations`,
-`pnpm --filter @weldsuite/db db:generate:personal`) is still Drizzle's; the Rust
-`personal` module reads it and `weldsuite migrate --personal` applies it.
+is generated from it.
 
 ## Multi-tenant model, memorize this
 

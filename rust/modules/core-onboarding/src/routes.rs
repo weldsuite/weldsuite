@@ -433,7 +433,7 @@ async fn partner_request(
                 .unwrap_or_else(|| "https://partner.weldsuite.org".to_owned()),
             from: caller
                 .setting("SYSTEM_EMAIL_FROM")
-                .unwrap_or_else(|| "notifications@mail.weldsuite.org".to_owned()),
+                .unwrap_or_else(|| "notifications@mail.weldsuite.eu".to_owned()),
         };
         let partner_id = partner.id.clone();
         state.events.tracker().spawn(async move {
@@ -998,8 +998,8 @@ fn invitation_redirect_url(caller: &OnboardingCaller, org_id: &str) -> String {
         .filter(|url| !url.is_empty());
     let base = configured.unwrap_or_else(|| {
         match caller.setting("ENVIRONMENT").as_deref() {
-            Some("test") => "https://app-test.weldsuite.org",
-            Some("production") => "https://app.weldsuite.org",
+            Some("test") => "https://app.test.weldsuite.eu",
+            Some("production") => "https://app.weldsuite.eu",
             _ => "http://localhost:3000",
         }
         .to_owned()

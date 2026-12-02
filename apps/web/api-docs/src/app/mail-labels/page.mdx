@@ -53,7 +53,7 @@ A label is a tag on the messages of one mailbox, such as `Billing` or `Follow up
     <CodeGroup title="Request" tag="GET" label="/v1/mail-labels">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/mail-labels \
+    curl -G https://api.weldsuite.eu/v1/mail-labels \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d accountId=mail_abc123
     ```
@@ -119,7 +119,7 @@ A label is a tag on the messages of one mailbox, such as `Billing` or `Follow up
     <CodeGroup title="Request" tag="POST" label="/v1/mail-labels">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-labels \
+    curl https://api.weldsuite.eu/v1/mail-labels \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -166,7 +166,7 @@ A label is a tag on the messages of one mailbox, such as `Billing` or `Follow up
     <CodeGroup title="Request" tag="GET" label="/v1/mail-labels/label_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-labels/label_abc123 \
+    curl https://api.weldsuite.eu/v1/mail-labels/label_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -214,7 +214,7 @@ A label is a tag on the messages of one mailbox, such as `Billing` or `Follow up
     <CodeGroup title="Request" tag="PATCH" label="/v1/mail-labels/label_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/mail-labels/label_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/mail-labels/label_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "name": "Invoices" }'
@@ -251,7 +251,7 @@ A label is a tag on the messages of one mailbox, such as `Billing` or `Follow up
     <CodeGroup title="Request" tag="DELETE" label="/v1/mail-labels/label_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/mail-labels/label_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/mail-labels/label_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
