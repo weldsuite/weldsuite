@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { getTranslations } from '@/lib/i18n';
 import {
@@ -18,7 +18,7 @@ import { useQuery } from '@tanstack/react-query';
 import { MessageItem, type CommentRecord, type MessageItemMessage } from './message-item';
 import { MessageSkeleton } from './message-skeleton';
 import { Button } from '@weldsuite/ui/components/button';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { RoomClient } from '@weldsuite/realtime/client';
 import { useChatContext } from './chat-context';
@@ -69,6 +69,8 @@ interface ReadReceiptEntry {
 const MAX_JUMP_PAGES = 10;
 /** How long after a jump the list ignores scroll events for its pin-to-bottom decision. */
 const JUMP_SETTLE_MS = 1500;
+/** Sending a message scrolls back to the bottom from at most this many screens up. */
+const SEND_FOLLOW_SCREENS = 2;
 
 interface MessageListProps {
   channelId: string;
@@ -281,26 +283,63 @@ export function MessageList({
   // While a deep-link jump is settling (smooth scroll, pages loading above), scroll
   // events must not flip the list back to "pin to bottom".
   const jumpHoldUntilRef = useRef(0);
+  // The newest message at the last commit, to tell a message being added from a reload.
+  const lastMessageIdRef = useRef<string | null>(null);
   const holdPosition = useCallback(() => {
     userScrolledUpRef.current = true;
     jumpHoldUntilRef.current = Date.now() + JUMP_SETTLE_MS;
   }, []);
 
+  // Scrolled away from the newest messages: the "jump to latest" button shows.
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
+
   const handleScroll = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
+    const away = el.scrollHeight - el.scrollTop - el.clientHeight > 150;
+    setAwayFromBottom(away);
     if (Date.now() < jumpHoldUntilRef.current) return;
-    userScrolledUpRef.current =
-      el.scrollHeight - el.scrollTop - el.clientHeight > 150;
+    userScrolledUpRef.current = away;
+  };
+
+  const jumpToLatest = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    userScrolledUpRef.current = false;
+    jumpHoldUntilRef.current = 0;
+    setAwayFromBottom(false);
+    // The button is gone after this: keep keyboard focus in the list.
+    el.focus({ preventScroll: true });
+    el.scrollTop = el.scrollHeight;
   };
 
   // Scroll to bottom synchronously after every DOM commit that changes messages.
   // useLayoutEffect runs before paint, so the user never sees an un-scrolled frame.
   useLayoutEffect(() => {
-    if (userScrolledUpRef.current) return;
     const el = scrollContainerRef.current;
+    const last = messages.at(-1);
+    const previousLastId = lastMessageIdRef.current;
+    lastMessageIdRef.current = last?.id ?? null;
+    if (userScrolledUpRef.current) {
+      // Your own message just landed below the view: follow it when you were
+      // only a little way up, stay put when you were reading far back. The
+      // previous last message must still be there, or this is the sent message
+      // taking its server id rather than a new one.
+      const sentByMe =
+        !!el &&
+        !!last &&
+        !!previousLastId &&
+        last.id !== previousLastId &&
+        last.authorId === currentUserId &&
+        messages.some((m) => m.id === previousLastId);
+      if (!sentByMe) return;
+      const fromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (fromBottom > el.clientHeight * SEND_FOLLOW_SCREENS) return;
+      userScrolledUpRef.current = false;
+      jumpHoldUntilRef.current = 0;
+    }
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, currentUserId]);
 
   // Catch async height changes (images loading, embeds, live call timer, etc.)
   // Depends on isLoading so it re-attaches when the scroll container first mounts.
@@ -337,6 +376,7 @@ export function MessageList({
   // The list isn't remounted when the channel/thread changes: drop what belonged to the last one.
   useEffect(() => {
     userScrolledUpRef.current = false;
+    setAwayFromBottom(false);
     jumpHoldUntilRef.current = 0;
     jumpDoneRef.current = null;
     jumpPagesRef.current = 0;
@@ -428,7 +468,7 @@ export function MessageList({
         animation: pinned-flash 1s ease-out forwards;
       }
     `}</style>
-    <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-muted-foreground/20" style={{ scrollbarWidth: 'thin', scrollbarColor: 'transparent transparent' }} onMouseEnter={(e) => { e.currentTarget.style.scrollbarColor = 'rgba(150,150,150,0.2) transparent'; }} onMouseLeave={(e) => { e.currentTarget.style.scrollbarColor = 'transparent transparent'; }}>
+    <div ref={scrollContainerRef} tabIndex={-1} onScroll={handleScroll} className="flex-1 overflow-y-auto outline-none scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-muted-foreground/20" style={{ scrollbarWidth: 'thin', scrollbarColor: 'transparent transparent' }} onMouseEnter={(e) => { e.currentTarget.style.scrollbarColor = 'rgba(150,150,150,0.2) transparent'; }} onMouseLeave={(e) => { e.currentTarget.style.scrollbarColor = 'transparent transparent'; }}>
       {/* A thread starts with its first message right under the panel's header. */}
       {/* data-chat-image-scope: the image lightbox pages through this list's images. */}
       <div data-testid="chat-message-list" data-chat-image-scope className={cn('flex flex-col min-h-full pb-8', parentId ? 'pt-0' : 'pt-4')}>
@@ -540,6 +580,21 @@ export function MessageList({
           );
         })}
       </div>
+      {/* Sticks to the bottom of the view without taking up room in the list. */}
+      {awayFromBottom && (
+        <div className="pointer-events-none sticky bottom-4 z-10 h-0">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={jumpToLatest}
+            aria-label={t.messageList.jumpToLatest}
+            title={t.messageList.jumpToLatest}
+            className="pointer-events-auto absolute bottom-0 right-4 rounded-full shadow-md"
+          >
+            <ChevronDown className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
     </>
   );

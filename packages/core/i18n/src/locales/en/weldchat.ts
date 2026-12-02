@@ -925,6 +925,7 @@ export const weldchat = {
       messageNotFound: 'That message could not be found. It may have been deleted.',
       loadError: 'Could not load messages.',
       tryAgain: 'Try again',
+      jumpToLatest: 'Jump to latest messages',
     },
     chatFiltersPanel: {
       attachment: 'attachment',
