@@ -20,7 +20,6 @@ vi.mock('@/lib/router', () => ({
 }));
 vi.mock('@/components/project-chat/project-chat-panel', () => ({ ProjectChatPanel: () => null }));
 vi.mock('@/components/object-panel', () => ({ useObjectPanelStack: () => [] }));
-vi.mock('@/app/weldflow/components/project-actions-menu', () => ({ ProjectActionsMenu: () => null }));
 vi.mock('@/app/weldflow/contexts/project-permission-context', () => ({
   ProjectPermissionProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

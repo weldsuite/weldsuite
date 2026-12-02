@@ -8,6 +8,8 @@ import {
   BarChart3,
   ClipboardCheck,
   Inbox,
+  Archive,
+  LayoutTemplate,
   type LucideIcon,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
@@ -16,6 +18,8 @@ import type { MenuGroupProps, MenuItemProps } from '@/components/app-sidebar-lay
 import { coloredSquareColorLabel, coloredSquareColors, coloredSquareIconLabel, coloredSquareIcons, findColoredSquareIconByLabel } from '@/components/app-sidebar-layout';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { DeleteProjectDialog } from '../components/delete-project-dialog';
+import { SaveTemplateDialog } from '../components/save-template-dialog';
+import { usePermissionsMaybe } from '@weldsuite/permissions/react';
 import {
   Popover,
   PopoverContent,
@@ -116,6 +120,11 @@ export function useProjectsSidebarItems(isActive: boolean): {
   const [renameIcon, setRenameIcon] = React.useState<LucideIcon>(coloredSquareIcons[0].value);
   const [renameColorPopoverOpen, setRenameColorPopoverOpen] = React.useState(false);
   const [renameIconPopoverOpen, setRenameIconPopoverOpen] = React.useState(false);
+  // "Save as template" (FLOW-021) and "Close project" sit in each project's menu.
+  const canSaveTemplate = usePermissionsMaybe()?.can('project_templates:manage') ?? false;
+  const [manageableProjectIds, setManageableProjectIds] = React.useState<ReadonlySet<string>>(() => new Set());
+  const [showTemplateDialog, setShowTemplateDialog] = React.useState(false);
+  const [projectToTemplate, setProjectToTemplate] = React.useState<{ id: string; name: string } | null>(null);
 
   // Track which general pages are visible
   const [visibleGeneralPages, setVisibleGeneralPages] = React.useState<Set<string>>(
@@ -221,6 +230,8 @@ export function useProjectsSidebarItems(isActive: boolean): {
     const result = await projectsApi.list();
     if (result.success && result.data) {
       const projectsWithHandlers = transformProjectsToMenuItems(result.data);
+      // `isAdmin` is the API's `canManageProject`: who may close the project.
+      setManageableProjectIds(new Set(result.data.filter((p) => p.isAdmin ?? true).map((p) => p.id)));
       // Preserve existing sidebar order: match current items first, then append new ones
       setProjectPages((prev) => {
         // First load: the user's saved order (API order when there is none).
@@ -442,6 +453,29 @@ export function useProjectsSidebarItems(isActive: boolean): {
 
   const visibleGeneralItems = allGeneralPages.filter((page) => visibleGeneralPages.has(page.id));
 
+  const projectExtraActions = (page: MenuItemProps): NonNullable<MenuItemProps['extraActions']> => {
+    const projectId = projectIdFromHref(page.href);
+    const actions: NonNullable<MenuItemProps['extraActions']> = [];
+    if (canSaveTemplate) {
+      actions.push({
+        label: t.flowClosing.close.saveAsTemplate,
+        icon: LayoutTemplate,
+        onClick: () => {
+          setProjectToTemplate({ id: projectId, name: page.title });
+          setShowTemplateDialog(true);
+        },
+      });
+    }
+    if (manageableProjectIds.has(projectId)) {
+      actions.push({
+        label: t.projects.projectLayout.closeProject,
+        icon: Archive,
+        onClick: () => router.push(`${PROJECT_HREF_PREFIX}${projectId}/close`),
+      });
+    }
+    return actions;
+  };
+
   const menuGroups: MenuGroupProps[] = [
     {
       group: t.projects.sidebar.general,
@@ -455,6 +489,7 @@ export function useProjectsSidebarItems(isActive: boolean): {
         ...page,
         onMoveUp: index === 0 ? undefined : page.onMoveUp,
         onMoveDown: index === projectPages.length - 1 ? undefined : page.onMoveDown,
+        extraActions: projectExtraActions(page),
       })),
       onAdd: handleAddProject,
       // Keep the header + empty-state "Add project" button visible when there
@@ -743,6 +778,15 @@ export function useProjectsSidebarItems(isActive: boolean): {
         project={projectToDelete}
         onDeleted={handleProjectDeleted}
       />
+
+      {canSaveTemplate ? (
+        <SaveTemplateDialog
+          open={showTemplateDialog}
+          onClose={() => setShowTemplateDialog(false)}
+          projectId={projectToTemplate?.id}
+          defaultName={projectToTemplate?.name}
+        />
+      ) : null}
     </>
   );
 
