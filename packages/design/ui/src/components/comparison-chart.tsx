@@ -20,8 +20,8 @@
  * labels and every value goes through the formatters it is given.
  */
 
-import { useId, useMemo, type ReactNode } from 'react';
-import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { useId, useMemo, type ReactElement } from 'react';
+import { Area, Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@weldsuite/ui/components/chart';
 import { ChartTooltipRow } from '@weldsuite/ui/components/chart-tooltip-row';
 import { FOLLOWING_TOOLTIP_PROPS, FollowingTooltip } from '@weldsuite/ui/components/following-tooltip';
@@ -62,6 +62,39 @@ export interface ChartClickState {
   activeTooltipIndex?: number | string | null;
 }
 
+/** Where a reference line sits in the plot, in pixels, once the chart has laid out. */
+export interface ChartLineBox {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * A line across the plot, which the chart draws itself. Recharts' own layers
+ * (a `ReferenceLine` passed in) only work inside a chart from the same copy of
+ * Recharts, and an app's copy is not this library's: they would draw nothing.
+ */
+export interface ChartReferenceLine {
+  key: string;
+  /** A vertical line at a point (its `month`), such as a marker on a date. */
+  x?: string;
+  /** A horizontal line at a value, such as a threshold. It is kept in view. */
+  y?: number;
+  stroke: string;
+  strokeDasharray?: string;
+  /** A name in the line's top left corner. */
+  label?: string;
+  /** Draws something of its own at the line instead of `label`, such as a badge: an SVG element. */
+  renderLabel?: (box: ChartLineBox) => ReactElement<SVGElement>;
+}
+
+function referenceLabel({ label, renderLabel }: ChartReferenceLine) {
+  if (renderLabel) return (props: { viewBox?: ChartLineBox }) => renderLabel(props.viewBox ?? {});
+  if (label) return { value: label, position: 'insideTopLeft' as const, fontSize: 11, fill: 'var(--muted-foreground)' };
+  return undefined;
+}
+
 export interface ComparisonChartProps {
   points: ComparisonPoint[];
   variant: 'hero' | 'card';
@@ -82,8 +115,8 @@ export interface ComparisonChartProps {
   shape?: 'line' | 'area' | 'bar';
   /** The period's colour; `--chart-1` by default. */
   color?: string;
-  /** More layers drawn over the lines, such as reference lines that mark dates (WeldPanel's annotations). */
-  children?: ReactNode;
+  /** Lines over the plot: markers on dates (WeldPanel's annotations), thresholds. */
+  referenceLines?: ChartReferenceLine[];
   /** A click on the plot, with the point under the pointer. */
   onClick?: (state: ChartClickState) => void;
   /** `false` hides the tooltip, for example while a marker shows its own card. */
@@ -119,7 +152,7 @@ export function ComparisonChart({
   className,
   shape = 'line',
   color = CURRENT_COLOR,
-  children,
+  referenceLines = [],
   onClick,
   tooltipActive,
 }: Readonly<ComparisonChartProps>) {
@@ -132,7 +165,8 @@ export function ComparisonChart({
   const last = points[points.length - 1]?.month;
   const hasComparison = points.some((p) => p.compareValue !== undefined);
   const card = variant === 'card';
-  const values = points.flatMap((p) => [p.value ?? 0, p.compareValue ?? 0]);
+  // A threshold counts as a value, so the grid's ticks reach it.
+  const values = [...points.flatMap((p) => [p.value ?? 0, p.compareValue ?? 0]), ...referenceLines.flatMap((line) => (line.y === undefined ? [] : [line.y]))];
   const ticks = niceTicks(Math.min(0, ...values), Math.max(0, ...values));
   const yLabelWidth = useTextWidth(ticks.map((t) => formatAxisValue(t)));
   const domainMin = ticks[0];
@@ -262,7 +296,17 @@ export function ComparisonChart({
             isAnimationActive={false}
           />
         )}
-        {children}
+        {referenceLines.map((line) => (
+          <ReferenceLine
+            key={line.key}
+            x={line.x}
+            y={line.y}
+            stroke={line.stroke}
+            strokeDasharray={line.strokeDasharray}
+            ifOverflow="extendDomain"
+            label={referenceLabel(line)}
+          />
+        ))}
       </ComposedChart>
     </ChartContainer>
   );

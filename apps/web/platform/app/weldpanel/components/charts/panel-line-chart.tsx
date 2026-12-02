@@ -3,16 +3,18 @@
  * when there is one: the library's `ComparisonChart`, as the overview draws
  * it, with the project's annotations as markers along the bottom when the
  * points carry their `bucket`. Thresholds and other fixed lines come in as
- * `children` (recharts `ReferenceLine`s).
+ * `referenceLines`, which the library chart draws itself: a recharts
+ * `ReferenceLine` from this app would draw nothing in it (the library has its
+ * own copy of Recharts).
  *
  * Several lines at once (more events, a breakdown) still use
  * `TimeSeriesChart` until the library has a chart for them.
  */
 
-import { useMemo, type ReactNode } from 'react';
-import { ComparisonChart, type ComparisonPoint } from '@weldsuite/ui/components/comparison-chart';
+import { useMemo } from 'react';
+import { ComparisonChart, type ChartReferenceLine, type ComparisonPoint } from '@weldsuite/ui/components/comparison-chart';
 import { cn } from '@weldsuite/ui/lib/utils';
-import { ChartAnnotations, annotationChartClick, annotationMarkLines, annotationTooltipActive } from './chart-annotations';
+import { ChartAnnotations, annotationChartClick, annotationReferenceLines, annotationTooltipActive } from './chart-annotations';
 
 export interface PanelLinePoint {
   /** The x label ("Nov 3", "Week 2"). */
@@ -36,7 +38,8 @@ interface PanelLineChartProps {
   /** `hero` for a page's headline chart (no grid), `card` otherwise. */
   variant?: 'hero' | 'card';
   className?: string;
-  children?: ReactNode;
+  /** Fixed lines over the plot, such as thresholds. */
+  referenceLines?: ChartReferenceLine[];
 }
 
 export function PanelLineChart({
@@ -48,7 +51,7 @@ export function PanelLineChart({
   shape = 'line',
   variant = 'card',
   className,
-  children,
+  referenceLines = [],
 }: Readonly<PanelLineChartProps>) {
   // The chart's x is a unique key per point: the bucket where there is one, else the label.
   const keyed = useMemo(() => points.map((point, index) => ({ ...point, key: point.bucket ?? `${index}:${point.label}` })), [points]);
@@ -84,10 +87,8 @@ export function PanelLineChart({
             onClick={onClick}
             tooltipActive={annotationTooltipActive(annotations)}
             className={cn('aspect-auto h-64 w-full', onClick && 'cursor-crosshair', className)}
-          >
-            {children}
-            {annotationMarkLines(annotations)}
-          </ComparisonChart>
+            referenceLines={[...referenceLines, ...annotationReferenceLines(annotations)]}
+          />
         );
       }}
     </ChartAnnotations>

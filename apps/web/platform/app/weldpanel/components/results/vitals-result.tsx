@@ -8,7 +8,6 @@
 import type { ReactNode } from 'react';
 import type { PanelVitalsResult, PanelVitalsRating, PanelVitalsRow } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
-import { ReferenceLine } from 'recharts';
 import { ChartSection } from '@weldsuite/ui/components/chart-section';
 import { FigureRow } from '@weldsuite/ui/components/figure-row';
 import { SegmentedBar } from '@weldsuite/ui/components/segmented-bar';
@@ -132,11 +131,12 @@ export function VitalsSummaryView({ result }: Readonly<{ result: PanelVitalsResu
           compareLabel={t.weldpanel.analytics.common.previous}
           formatValue={fmt}
           formatAxisValue={fmt}
-        >
-          {/* Google's thresholds, kept in view even when every value is far from them. */}
-          <ReferenceLine y={result.thresholds.good} stroke="var(--color-emerald-500, #10b981)" strokeDasharray="4 4" ifOverflow="extendDomain" label={{ value: tx.ratings.good, position: 'insideTopLeft', fontSize: 11, fill: 'var(--muted-foreground)' }} />
-          <ReferenceLine y={result.thresholds.poor} stroke="var(--destructive)" strokeDasharray="4 4" ifOverflow="extendDomain" label={{ value: tx.ratings.poor, position: 'insideTopLeft', fontSize: 11, fill: 'var(--muted-foreground)' }} />
-        </PanelLineChart>
+          // Google's thresholds, kept in view even when every value is far from them.
+          referenceLines={[
+            { key: 'good', y: result.thresholds.good, stroke: 'var(--color-emerald-500, #10b981)', strokeDasharray: '4 4', label: tx.ratings.good },
+            { key: 'poor', y: result.thresholds.poor, stroke: 'var(--destructive)', strokeDasharray: '4 4', label: tx.ratings.poor },
+          ]}
+        />
       </ChartSection>
     </div>
   );

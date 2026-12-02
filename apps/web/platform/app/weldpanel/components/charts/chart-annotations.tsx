@@ -19,7 +19,7 @@
 import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StickyNote } from 'lucide-react';
 import { ReferenceLine } from 'recharts';
-import type { ChartClickState } from '@weldsuite/ui/components/comparison-chart';
+import type { ChartClickState, ChartReferenceLine } from '@weldsuite/ui/components/comparison-chart';
 import type { PanelAnnotationDto } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
 import { useCan } from '@weldsuite/permissions/react';
 import { useWeldPanelAnnotations } from '@/hooks/queries/use-weldpanel-collab-queries';
@@ -125,18 +125,31 @@ function MarkBadge({ viewBox, mark, active, onHover, onPick }: Readonly<MarkBadg
 
 /** The markers, as reference lines (drawn only while hovered) carrying them: render inside the recharts chart. */
 export function annotationMarkLines(api: ChartAnnotationsApi): ReactNode[] {
-  return api.marks.map((mark) => (
+  return annotationReferenceLines(api).map(({ key, x, stroke, strokeDasharray, renderLabel }) => (
     <ReferenceLine
-      key={`mark:${mark.label}`}
-      x={mark.label}
-      stroke={api.hoveredMark === mark ? 'var(--muted-foreground)' : 'transparent'}
-      strokeDasharray="3 3"
+      key={key}
+      x={x}
+      stroke={stroke}
+      strokeDasharray={strokeDasharray}
       ifOverflow="extendDomain"
-      label={(props: Pick<MarkBadgeProps, 'viewBox'>) => (
-        <MarkBadge viewBox={props.viewBox} mark={mark} active={api.hoveredMark === mark} onHover={api.setHovered} onPick={api.onPickMark} />
-      )}
+      label={(props: Pick<MarkBadgeProps, 'viewBox'>) => renderLabel?.(props.viewBox ?? {})}
     />
   ));
+}
+
+/**
+ * The same markers as lines for a library chart (`ComparisonChart`'s
+ * `referenceLines`), which draws them itself: a `ReferenceLine` from this
+ * app's Recharts draws nothing in a chart from the library's copy.
+ */
+export function annotationReferenceLines(api: ChartAnnotationsApi): ChartReferenceLine[] {
+  return api.marks.map((mark) => ({
+    key: `mark:${mark.label}`,
+    x: mark.label,
+    stroke: api.hoveredMark === mark ? 'var(--muted-foreground)' : 'transparent',
+    strokeDasharray: '3 3',
+    renderLabel: (box) => <MarkBadge viewBox={box} mark={mark} active={api.hoveredMark === mark} onHover={api.setHovered} onPick={api.onPickMark} />,
+  }));
 }
 
 /** The chart's `onClick`: add an annotation at the row clicked, where that may be done. */
