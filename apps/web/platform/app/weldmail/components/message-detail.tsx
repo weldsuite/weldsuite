@@ -112,8 +112,8 @@ import {
   recipientsForReplyTo,
   resolveReplyTarget,
 } from '../lib/reply-recipients';
-import { mailAccountFrom, senderColorKey } from '../lib/account-display';
-import { MailAccountAvatar } from './mail-account-avatar';
+import { findMailAccount, optimisticReplyFrom, senderColorKey } from '../lib/account-display';
+import { ReplyAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from '../lib/signature';
 import { useComposeSignature } from './compose-signature';
@@ -1389,10 +1389,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // The mailbox a reply goes out from. Its address is excluded from reply-all
   // recipients; its avatar sits beside the reply box.
   const { data: accountsData } = useMailAccounts();
-  const sendingAccount = useMemo(
-    () => (accountsData?.data ?? []).find((a) => a.id === accountId),
-    [accountsData, accountId],
-  );
+  const sendingAccount = useMemo(() => findMailAccount(accountsData?.data, accountId), [accountsData, accountId]);
   const accountEmail = sendingAccount?.email;
 
   // Every reply is addressed from the stored message it will actually answer
@@ -1500,7 +1497,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       subject: message.subject,
       // We sent it, so it is from this mailbox (not whoever the last mail went
       // to), named as the server's copy will be: the same name and avatar.
-      from: sendingAccount ? mailAccountFrom(sendingAccount) : newestMessage.to?.[0] || 'Me',
+      from: optimisticReplyFrom(sendingAccount, newestMessage.to?.[0]),
       fromEmail: accountEmail || addressToEmail(newestMessage.to?.[0]),
       to: [to],
       cc: [],
@@ -2133,14 +2130,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     // does not use.
     return (
       <div className="flex items-start gap-3 px-3 md:px-4 pt-2 pb-4">
-        {sendingAccount ? (
-          <MailAccountAvatar
-            account={sendingAccount}
-            className="size-[28px] flex-shrink-0 rounded-[calc(32%+1px)] text-sm"
-          />
-        ) : (
-          <span className="size-[28px] flex-shrink-0" aria-hidden="true" />
-        )}
+        <ReplyAccountAvatar account={sendingAccount} />
         <ComposeSurface
           key={composeRound}
           className="min-w-0 flex-1 overflow-hidden rounded-lg border border-border shadow-sm"

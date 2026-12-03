@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { getAvatarColor } from '@/components/shared/conversation-list/utils';
-import { mailAccountFrom, mailAccountName, senderColorKey } from './account-display';
+import {
+  findMailAccount,
+  mailAccountFrom,
+  mailAccountName,
+  optimisticReplyFrom,
+  senderColorKey,
+} from './account-display';
 
 const named = { email: 'weldhost@example.com', displayName: 'WeldHost' };
 const nameless = { email: 'weldhost@example.com', displayName: null };
@@ -23,6 +29,38 @@ describe('mailAccountFrom', () => {
 
   it('is the bare address without a display name', () => {
     expect(mailAccountFrom(nameless)).toBe('weldhost@example.com');
+  });
+});
+
+describe('findMailAccount', () => {
+  const accounts = [
+    { id: 'a1', ...named },
+    { id: 'a2', email: 'sales@example.com' },
+  ];
+
+  it('is the account with the id', () => {
+    expect(findMailAccount(accounts, 'a2')).toBe(accounts[1]);
+  });
+
+  it('is nothing for an unknown id, without an id or before the accounts load', () => {
+    expect(findMailAccount(accounts, 'a3')).toBeUndefined();
+    expect(findMailAccount(accounts, undefined)).toBeUndefined();
+    expect(findMailAccount(undefined, 'a1')).toBeUndefined();
+  });
+});
+
+describe('optimisticReplyFrom', () => {
+  // The bug: a reply just sent showed the bare address (another name and colour)
+  // until the thread refetched the server's copy.
+  it('is the sending account, named as the server stores it', () => {
+    expect(optimisticReplyFrom(named, 'jane@example.com')).toEqual({ name: 'WeldHost', email: 'weldhost@example.com' });
+    expect(optimisticReplyFrom(nameless, 'jane@example.com')).toBe('weldhost@example.com');
+  });
+
+  it('is the answered mail\'s recipient before the accounts load, else "Me"', () => {
+    const recipient = { name: 'WeldHost', email: 'weldhost@example.com' };
+    expect(optimisticReplyFrom(undefined, recipient)).toBe(recipient);
+    expect(optimisticReplyFrom(undefined, undefined)).toBe('Me');
   });
 });
 

@@ -31,6 +31,27 @@ export function mailAccountFrom(account: MailAccountIdentity): string | { name: 
   return name ? { name, email: account.email } : account.email;
 }
 
+/** The account with `id` among the workspace's mail accounts, if it is there (or they have loaded). */
+export function findMailAccount<T extends { id: string }>(
+  accounts: readonly T[] | undefined,
+  id: string | undefined,
+): T | undefined {
+  return id ? accounts?.find((account) => account.id === id) : undefined;
+}
+
+/**
+ * The sender of a reply shown before the server's copy arrives: the sending
+ * account, named as that copy will be. Before the accounts load, `fallback`
+ * (the address the answered mail went to), else "Me".
+ */
+export function optimisticReplyFrom<T>(
+  account: MailAccountIdentity | undefined,
+  fallback: T | undefined,
+): string | { name: string; email: string } | T {
+  if (account) return mailAccountFrom(account);
+  return fallback || 'Me';
+}
+
 /**
  * The name an avatar's colour is picked from for a "Name <address>" sender:
  * the name, else the address. List rows and the account switcher pick it from

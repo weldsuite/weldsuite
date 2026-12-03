@@ -5,6 +5,7 @@ import {
   earliestSnoozedUntil,
   isOutgoingFolder,
   outgoingRecipients,
+  outgoingRowFields,
   snoozedMessageIds,
   summarizeRecipients,
 } from './row-display';
@@ -77,6 +78,30 @@ describe('summarizeRecipients', () => {
 
   it('is null without recipients', () => {
     expect(summarizeRecipients([])).toBeNull();
+  });
+});
+
+describe('outgoingRowFields', () => {
+  const text = { toPrefix: 'To:', noRecipient: '(no recipient)' };
+
+  it("names the recipients and shows the first one's avatar, looked up by their address", () => {
+    expect(
+      outgoingRowFields([{ email: 'jane@example.com', name: 'Jane', avatarUrl: 'https://img/jane.png' }, { email: 'bob@example.com' }], text),
+    ).toEqual({
+      namePrefix: 'To:',
+      name: 'Jane, bob@example.com',
+      avatarUrl: 'https://img/jane.png',
+      avatarPerson: { name: 'Jane', email: 'jane@example.com' },
+    });
+  });
+
+  it('says there is no recipient, without an address to look up', () => {
+    expect(outgoingRowFields([], text)).toEqual({
+      namePrefix: 'To:',
+      name: '(no recipient)',
+      avatarUrl: undefined,
+      avatarPerson: { name: '(no recipient)', email: '' },
+    });
   });
 });
 

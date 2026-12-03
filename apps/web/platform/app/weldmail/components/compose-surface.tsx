@@ -66,8 +66,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 import { cn } from '@/lib/utils';
 import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
-import { mailAccountName } from '../lib/account-display';
-import { MailAccountAvatar } from './mail-account-avatar';
+import { MailAccountLabel, MailAccountOption } from './mail-account-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
@@ -147,36 +146,6 @@ function fieldLayout(showFromRow: boolean, showSubjectRow: boolean): { fieldLabe
   return { fieldLabel: FIELD_LABEL_INLINE, suggestionsMenu: SUGGESTIONS_MENU_INLINE };
 }
 
-type MailAccountOption = NonNullable<ReturnType<typeof useMailAccounts>['data']>['data'][number];
-
-/** An account's avatar and name, as the From row shows it: the same avatar as the account switcher. */
-function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
-  return (
-    <span className="flex items-center gap-1.5 min-w-0">
-      <MailAccountAvatar account={account} className="size-4 flex-shrink-0 text-[9px]" />
-      <span className="text-sm font-medium text-foreground truncate">{mailAccountName(account)}</span>
-    </span>
-  );
-}
-
-/** One account in the From picker: avatar, name and, under a display name, the address (as the account switcher's menu). */
-function FromAccountOption({ account }: Readonly<{ account: MailAccountOption }>) {
-  const name = mailAccountName(account);
-  const showAddress = name !== account.email;
-  return (
-    <span className="flex items-center gap-2 min-w-0">
-      <MailAccountAvatar
-        account={account}
-        className={cn('flex-shrink-0', showAddress ? 'size-7 text-xs' : 'size-5 text-[10px]')}
-      />
-      <span className="flex flex-col min-w-0">
-        <span className="text-sm truncate">{name}</span>
-        {showAddress && <span className="text-xs text-muted-foreground truncate">{account.email}</span>}
-      </span>
-    </span>
-  );
-}
-
 /**
  * "From" row: the sending account's avatar and name. With `onAccountChange` and
  * more than one account it is a picker of the account to send from.
@@ -205,7 +174,7 @@ function ComposeFromRow({
             data-testid={testId}
           >
             {account ? (
-              <FromAccountLabel account={account} />
+              <MailAccountLabel account={account} />
             ) : (
               <SelectValue placeholder={t.mail.floatingCompose.selectFromAccount} />
             )}
@@ -213,7 +182,7 @@ function ComposeFromRow({
           <SelectContent align="start">
             {accounts.map((option) => (
               <SelectItem key={option.id} value={option.id}>
-                <FromAccountOption account={option} />
+                <MailAccountOption account={option} />
               </SelectItem>
             ))}
           </SelectContent>
@@ -227,7 +196,7 @@ function ComposeFromRow({
       <span className={FIELD_LABEL}>{label}</span>
       {account && (
         <div className="flex items-center min-w-0" title={account.email}>
-          <FromAccountLabel account={account} />
+          <MailAccountLabel account={account} />
         </div>
       )}
     </div>

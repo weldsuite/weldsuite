@@ -68,6 +68,24 @@ export function summarizeRecipients(recipients: readonly RowRecipient[]): Recipi
   };
 }
 
+/**
+ * Sent, Drafts and Scheduled rows say who the mail goes to ("To: Jane"), not
+ * who sent it, and the avatar is the first recipient's: looked up by their
+ * address, not the sending mailbox's (which would show its owner's picture).
+ */
+export function outgoingRowFields(
+  recipients: readonly RowRecipient[],
+  text: Readonly<{ toPrefix: string; noRecipient: string }>,
+) {
+  const summary = summarizeRecipients(recipients);
+  return {
+    namePrefix: text.toPrefix,
+    name: summary?.names ?? text.noRecipient,
+    avatarUrl: summary?.avatarUrl,
+    avatarPerson: { name: summary?.avatarName ?? text.noRecipient, email: summary?.avatarEmail ?? '' },
+  };
+}
+
 /** The soonest wake time among the thread's snoozed messages, or null when none is snoozed. */
 export function earliestSnoozedUntil(messages: readonly ThreadListMessageRow[] | undefined): Date | null {
   let soonest: Date | null = null;
