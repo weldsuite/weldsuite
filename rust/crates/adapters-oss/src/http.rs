@@ -1,5 +1,7 @@
 //! Outbound HTTP to third parties (Expo push, APNs, a video provider's REST
-//! API) with a plain HTTP client: the `fetch` a Worker calls.
+//! API) with a plain HTTP client: the `fetch` a Worker calls. It offers
+//! HTTP/2 as well as HTTP/1.1 (reqwest's `http2` feature), which APNs
+//! requires: it answers an HTTP/1.1 request with HTTP/2 frames.
 
 use std::error::Error as StdError;
 use std::net::{IpAddr, SocketAddr};
@@ -310,6 +312,51 @@ mod tests {
             body.extend_from_slice(&chunk);
         }
         assert_eq!(body, b"data: one\n\ndata: two\n\n");
+    }
+
+    /// APNs only speaks HTTP/2, which a TLS client asks for in its hello
+    /// (ALPN). The server here reads that hello and nothing more.
+    #[tokio::test]
+    async fn the_client_offers_http2() {
+        use tokio::io::AsyncReadExt;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let address = listener.local_addr().expect("address");
+        let hello = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut acceptor = rustls::server::Acceptor::default();
+            let mut buffer = [0u8; 4096];
+            loop {
+                let read = socket.read(&mut buffer).await.expect("read");
+                assert!(read > 0, "the client closed before its hello");
+                acceptor.read_tls(&mut &buffer[..read]).expect("buffer");
+                match acceptor.accept() {
+                    Ok(Some(accepted)) => {
+                        let hello = accepted.client_hello();
+                        let protocols = hello.alpn().into_iter().flatten();
+                        return protocols.map(<[u8]>::to_vec).collect::<Vec<_>>();
+                    }
+                    Ok(None) => {}
+                    Err((error, _)) => return vec![error.to_string().into_bytes()],
+                }
+            }
+        });
+
+        let http = ReqwestOutbound::new(Duration::from_secs(5)).expect("client");
+        // The handshake never completes; only the hello matters.
+        let _ = http
+            .send(HttpRequest::empty(
+                "POST",
+                format!("https://{address}/3/device/00"),
+            ))
+            .await;
+        let protocols = hello.await.expect("hello");
+        assert!(
+            protocols.iter().any(|protocol| protocol == b"h2"),
+            "ALPN offered {protocols:?}"
+        );
     }
 
     #[tokio::test]
