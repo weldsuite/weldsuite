@@ -15,7 +15,8 @@ import type { Op } from './types';
 /** Cells one op may write; a paste larger than this is split by the client. */
 export const MAX_CELLS_PER_OP = 2_000_000;
 
-const MAX_SIZE = 5000;
+/** Largest row height or column width, in pixels. */
+export const MAX_DIM_SIZE = 5000;
 /** Ranges one conditional format or validation rule may cover. */
 const MAX_RULE_RANGES = 100;
 
@@ -153,7 +154,7 @@ function validRange(r: Range): boolean {
 }
 
 function validSize(size: number | null): boolean {
-  return size === null || (size >= 0 && size <= MAX_SIZE);
+  return size === null || (size >= 0 && size <= MAX_DIM_SIZE);
 }
 
 function countOk(at: number, count: number, max: number): boolean {

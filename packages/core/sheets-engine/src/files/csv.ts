@@ -4,8 +4,9 @@
  *
  * Reading treats every field like typed input (numbers, dates and
  * percentages in the reader's locale, with the number format typing would
- * give them). Writing gives each cell's displayed text, as Excel and Google
- * Sheets do; locales with a decimal comma separate fields with ';'.
+ * give them), or, with `convert: false`, keeps every field as the text it
+ * is. Writing gives each cell's displayed text, as Excel and Google Sheets
+ * do; locales with a decimal comma separate fields with ';'.
  */
 
 import type { Engine } from '../calc/engine';
@@ -22,6 +23,11 @@ export interface ReadCsvOptions extends ReadOptions {
   /** Field separator; found from the text when left out. */
   delimiter?: string;
   sheetName?: string;
+  /**
+   * Read fields like typed input: numbers, dates, percentages and formulas
+   * (default). False keeps every field as the text it is.
+   */
+  convert?: boolean;
 }
 
 const DEFAULT_MAX_CELLS = 5_000_000;
@@ -34,12 +40,13 @@ export function readCsv(text: string, options: ReadCsvOptions = {}): ImportResul
   const rows = parseCsv(body, delimiter);
   if (rows.length > MAX_ROWS) throw new ImportError('The file has more rows than a sheet can hold', 'too_large');
   let budget = options.maxCells ?? DEFAULT_MAX_CELLS;
+  const read = options.convert === false ? textCell : (field: string) => cellFor(field, locale);
   const cells: [number, number, Cell][] = [];
   let lastCol = -1;
   rows.forEach((fields, row) => {
     if (fields.length > MAX_COLS) throw new ImportError('The file has more columns than a sheet can hold', 'too_large');
     fields.forEach((field, col) => {
-      const cell = cellFor(field, locale);
+      const cell = read(field);
       if (!cell) return;
       if (--budget < 0) throw new ImportError('The file has more cells than WeldSheets can open yet', 'too_large');
       cells.push([row, col, cell]);
@@ -56,6 +63,11 @@ export function readCsv(text: string, options: ReadCsvOptions = {}): ImportResul
     cells,
   };
   return { workbook: { version: 1, sheets: [sheet] }, warnings: [] };
+}
+
+/** A field as the text it is; null for an empty field. */
+function textCell(field: string): Cell | null {
+  return field === '' ? null : { v: field };
 }
 
 /** A field as a cell, read like typed input; null for an empty field. */
