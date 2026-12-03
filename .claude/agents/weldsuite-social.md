@@ -15,7 +15,7 @@ You are the Social media specialist for WeldSuite.
 
 ## Where the code lives
 
-- Platform UI: `apps/web/platform/app/social/` (route wrappers in `src/routes/social/`). Mobile: `apps/mobile/weldsocial-app`.
+- Platform UI: `apps/web/platform/app/social/` (route wrappers in `src/routes/social/`). WeldSocial has no mobile app.
 - API: `rust/modules/social/src/`, e.g. `accounts.rs`, `posts.rs`, `analytics.rs`, `approvals.rs`, `settings.rs`, plus the PostPeer webhook (`webhook.rs`). Owned prefixes: the `social` entry in `rust/catalogs/api-modules.json`.
 - Publishing through PostPeer and its credits: `rust/crates/social-domain`.
 - Client domain: `packages/clients/app-api-client/src/domains/social.ts`.

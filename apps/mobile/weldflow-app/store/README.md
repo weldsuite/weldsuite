@@ -43,7 +43,7 @@ eas secret:create --scope project --name EXPO_PUBLIC_MIXPANEL_TOKEN --value xxx 
 ```
 
 ### 4. Assets
-Replace the placeholder images in `assets/images/` (copied from welddesk-app) with WeldFlow-branded versions. See `assets/images/README.md` for specs.
+Replace the placeholder images in `assets/images/` (copied from WeldDesk's Expo app) with WeldFlow-branded versions. See `assets/images/README.md` for specs.
 
 ### 5. Apple Developer account
 - App ID: `com.weldsuite.weldflow` (create in App Store Connect)

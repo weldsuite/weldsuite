@@ -131,10 +131,10 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   partner and developer APIs (phase 9 of the Global retirement plan).
 - `weldpass-extension`: WeldPass browser extension, built and loaded by hand.
 
-**`apps/mobile/`**: the Expo apps not yet replaced (WeldAgent, WeldChat, WeldCRM,
-WeldDesk, WeldFlow, WeldPass, WeldSocial, WeldStash), plus `_template` and
-`_shared`. They are being replaced by native apps, one at a time, WeldPass first
-(plan `weldsuite-documentation/plans/native-mobile-apps.md`): **`apps/ios/`**
+**`apps/mobile/`**: the Expo apps not yet replaced (WeldAgent, WeldCRM and
+WeldFlow), plus `_template` and `_shared`. They are being replaced by native
+apps (plan `weldsuite-documentation/plans/native-mobile-apps.md`; WeldStash
+and WeldSocial have no mobile app): **`apps/ios/`**
 (Swift, SwiftUI, Tuist) and **`apps/android/`** (Kotlin, Compose, Gradle),
 both built from **`apps/mobile-shared/`** (the OpenAPI contract, strings and
 design tokens; `pnpm mobile:generate`).

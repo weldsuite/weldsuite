@@ -56,24 +56,12 @@ on:
         required: true
         default: local
         options: [local, eas]
-      weldchat:
-        description: 'WeldChat'
-        type: boolean
-        default: false
       weldflow:
         description: 'WeldFlow'
         type: boolean
         default: false
       weldagent:
         description: 'WeldAgent'
-        type: boolean
-        default: false
-      welddesk:
-        description: 'WeldDesk'
-        type: boolean
-        default: false
-      weldpass:
-        description: 'WeldPass'
         type: boolean
         default: false
       auto-submit:
@@ -101,11 +89,8 @@ jobs:
       - name: Collect selected apps
         id: pick
         env:
-          WELDCHAT: ${{ inputs.weldchat }}
           WELDFLOW: ${{ inputs.weldflow }}
           WELDAGENT: ${{ inputs.weldagent }}
-          WELDDESK: ${{ inputs.welddesk }}
-          WELDPASS: ${{ inputs.weldpass }}
           CHANNEL: ${{ inputs.channel }}
           PLATFORM: ${{ inputs.platform }}
           BUILDER: ${{ inputs.builder }}
@@ -116,11 +101,8 @@ jobs:
           # on the final line would make the whole step exit non-zero.
           apps=()
           add() { if [ "$1" = "true" ]; then apps+=("$2"); fi; }
-          add "$WELDCHAT"  weldchat
           add "$WELDFLOW"  weldflow
           add "$WELDAGENT" weldagent
-          add "$WELDDESK" welddesk
-          add "$WELDPASS" weldpass
 
           if [ ${#apps[@]} -eq 0 ]; then
             echo "::error title=No apps selected::Tick at least one app to build."

@@ -30,7 +30,7 @@ You are the WeldDesk (Helpdesk / Support) domain specialist for WeldSuite.
 ## Where the code lives
 
 - Platform UI: `apps/web/platform/app/welddesk/*`.
-- Mobile: `apps/mobile/welddesk-app`, standalone Expo app for agents.
+- Mobile: the native WeldDesk app for agents, `apps/ios/Apps/WeldDesk` and `apps/android/apps/welddesk` (see `apps/ios/AGENTS.md`).
 - API: `rust/modules/desk/src/`, e.g. `tickets.rs`, `conversations.rs`, `departments.rs`, `kb.rs` (articles), `ticket_types.rs`, `channels/` (webchat, inbox, help center), `settings/`, `team/` (incl. workflows), and the SLA and report sweeps (`sla_sweep.rs`, `report_sweep.rs`). Owned prefixes: the `desk` entry in `rust/catalogs/api-modules.json`.
 - WeldKnow knowledge spaces/pages (`/api/knowledge`): `rust/modules/know`. Helpcenter articles stay in the desk module.
 - Shared desk logic: `rust/crates/desk-domain` (assignment, inbox, the SLA engine in `sla.rs`, webchat).

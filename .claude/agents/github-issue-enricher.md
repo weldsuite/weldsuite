@@ -59,7 +59,7 @@ Use `Grep` and `Read` directly (not a sub-agent). For each identified layer:
 
 - **Frontend (apps/web/platform):** `apps/web/platform/app/<weldmodule>/` for similar features; route patterns in `apps/web/platform/src/routes/`.
 - **Backend:** find the owning module for the path prefix in `rust/catalogs/api-modules.json`, then search `rust/modules/<module>/src/` (e.g. `rust/modules/chat/src/`) for the closest existing endpoints. Core platform objects (workspaces, members, roles, settings, drive, billing, credits, notifications, App Store) live in the `rust/modules/core-*` crates.
-- **Mobile:** `apps/mobile/<app>/` (e.g., `apps/mobile/weldchat-app/`) for the closest existing screens/hooks.
+- **Mobile:** the native apps in `apps/ios/Apps/<App>/` and `apps/android/apps/<app>/` (e.g., WeldChat), or an Expo app still in `apps/mobile/<app>/`, for the closest existing screens.
 - **Database:** `rust/crates/schema/src/tenant/` and `master/`, one entity per table; find related tables.
 - **Crons, queue consumers, webhooks:** identify the closest existing files (`rust/bins/weldsuite/src/cron.rs`, `rust/bins/weldsuite/src/consume/`, `rust/modules/integrations`).
 

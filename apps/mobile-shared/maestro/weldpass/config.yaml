@@ -1,0 +1,7 @@
+# Maestro workspace config: `maestro test apps/mobile-shared/maestro/weldpass`
+# runs every flow in flows/ against the native WeldPass app (iOS or Android).
+# Subflows (login, unlock) live in subflows/ and are not run on their own.
+flows:
+  - flows/*
+executionOrder:
+  continueOnFailure: true

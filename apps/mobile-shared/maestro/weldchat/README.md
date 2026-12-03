@@ -1,8 +1,8 @@
 # WeldChat e2e flows (Maestro)
 
 Black-box flows for the native WeldChat apps (`apps/ios/Apps/WeldChat`,
-`apps/android/apps/weldchat`), ported from the Expo app's `.maestro` flows
-(`apps/mobile/weldchat-app/.maestro`). They select on accessibility
+`apps/android/apps/weldchat`), ported from the Expo app's `.maestro` flows,
+which were deleted with it. They select on accessibility
 identifiers, which are the Android test tags too, so one flow runs on both:
 Home and the tabs, posting and deleting a channel message, and the record
 chats screen.
