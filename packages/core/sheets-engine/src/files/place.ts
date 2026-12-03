@@ -114,8 +114,11 @@ function uniqueName(base: string, taken: ReadonlySet<string>): string {
 /** A file's sheet as a new tab: its own id and name, without what belongs to the file's workbook only. */
 function tabSnapshot(sheet: SheetSnapshot, id: string, name: string): SheetSnapshot {
   // Comments and connected tables live in WeldSuite (WeldChat, data sources), not in files.
-  const { spills: _spills, comments: _comments, dataTables: _tables, ...rest } = sheet;
-  return { ...rest, id, name };
+  const tab: SheetSnapshot = { ...sheet, id, name };
+  delete tab.spills;
+  delete tab.comments;
+  delete tab.dataTables;
+  return tab;
 }
 
 /**

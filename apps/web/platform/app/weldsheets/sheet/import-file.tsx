@@ -375,6 +375,8 @@ function announceFailure(err: unknown, name: string, tf: FileStrings, format: I1
     readOnly: tf.readOnly,
   };
   const code = importFailureCode(err);
-  const description = err instanceof DriveReadError ? tf.driveFailed : code ? reasons[code] : undefined;
+  let description: string | undefined;
+  if (err instanceof DriveReadError) description = tf.driveFailed;
+  else if (code) description = reasons[code];
   toast.error(format(tf.failed, { name }), description ? { description } : undefined);
 }
