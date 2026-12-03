@@ -118,6 +118,76 @@ enum PassLogic {
         return parsed
     }
 
+    /// What a custom field's action opens: an http(s) link for a `url` (as
+    /// `safeHref`), `mailto:` for an `email`, `tel:` for a `phone` (its digits,
+    /// and a leading +, when there are at least three). Nil for anything else.
+    /// The platform's `customFieldHref`.
+    static func customFieldHref(kind: String, value: String) -> URL? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        switch CustomFieldKind(rawValue: kind) {
+        case .url:
+            return safeHref(trimmed)
+        case .email:
+            guard trimmed.range(of: #"^[^\s@]+@[^\s@]+$"#, options: .regularExpression) != nil else { return nil }
+            return URL(string: "mailto:\(trimmed)")
+        case .phone:
+            let digits = trimmed.filter { ("0"..."9").contains($0) }
+            guard digits.count >= 3 else { return nil }
+            return URL(string: "tel:\(trimmed.hasPrefix("+") ? "+" : "")\(digits)")
+        default:
+            return nil
+        }
+    }
+
+    /// Whether the item screen says "reveal to see its custom fields": not
+    /// yet revealed, and made from a template, so it most likely has some.
+    /// Any other item can't tell before the reveal, so it says nothing.
+    static func showsCustomFieldsHint(_ item: PassItem, revealed: Bool) -> Bool {
+        !revealed && item.templateId != nil
+    }
+
+    /// A custom field's value as the item screen shows it: a date as the
+    /// phone writes dates (medium style), anything else as it is.
+    static func customFieldText(_ field: PassCustomField, locale: Locale = .current) -> String {
+        field.knownKind == .date ? formatCustomDate(field.value, locale: locale) : field.value
+    }
+
+    /// A YYYY-MM-DD date in the medium style ("1 May 2026"); the text as it
+    /// is when it isn't one. Read and written in UTC, so the day never shifts.
+    static func formatCustomDate(_ value: String, locale: Locale = .current) -> String {
+        let utc = TimeZone(identifier: "UTC")!
+        guard let date = parseCustomDate(value, timeZone: utc) else { return value }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = utc
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
+
+    /// A YYYY-MM-DD date at the start of that day in `timeZone`; nil when it
+    /// isn't one ("2026-02-30" included).
+    static func parseCustomDate(_ value: String, timeZone: TimeZone) -> Date? {
+        guard PassForms.isCustomDate(value) else { return nil }
+        return customDateFormatter(timeZone).date(from: value)
+    }
+
+    /// The day `date` falls on in `timeZone`, as YYYY-MM-DD.
+    static func customDateString(_ date: Date, timeZone: TimeZone) -> String {
+        customDateFormatter(timeZone).string(from: date)
+    }
+
+    private static func customDateFormatter(_ timeZone: TimeZone) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false
+        return formatter
+    }
+
     /// An ISO 8601 timestamp from the server, with or without fractional seconds.
     static func parseDate(_ text: String) -> Date? {
         let withFraction = ISO8601DateFormatter()

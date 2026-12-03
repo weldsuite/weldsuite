@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.DeviceEvent
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.SyncResult
@@ -110,7 +111,37 @@ class OfflineCopyTest {
         val copy = CopyRules.empty(owner)
         assertTrue(CopyRules.belongsTo(copy, owner))
         assertTrue(!CopyRules.belongsTo(copy, owner.copy(deviceId = "dev_2")))
-        assertTrue(!CopyRules.belongsTo(copy.copy(version = 2), owner))
+        assertTrue(!CopyRules.belongsTo(copy.copy(version = 1), owner))
+    }
+
+    @Test
+    fun `a format 1 copy is not read, so the next sync fetches every vault in full`() {
+        // WeldJson leaves a value equal to its default out, so format 1 never wrote its version.
+        assertFalse(WeldJson.encodeToString(OfflineCopy.serializer(), CopyRules.empty(owner).copy(version = 1)).contains("\"version\""))
+        // As format 1 wrote it: no version, no custom fields.
+        val v1 = """{"server":"https://app.weldsuite.eu","userId":"user_1","workspaceId":"ws_1","deviceId":"dev_1",""" +
+            """"syncedAt":"2026-11-26T10:00:00Z","vaults":{"v1":{"vault":${WeldJson.encodeToString(Vault.serializer(), vault("v1"))},""" +
+            """"cursor":"c-v1","items":{}}}}"""
+        val decoded = WeldJson.decodeFromString(OfflineCopy.serializer(), v1)
+        assertEquals(1, decoded.version)
+        assertFalse(CopyRules.belongsTo(decoded, owner))
+        // What the store starts from instead: an empty copy, which sends no cursors.
+        assertEquals(emptyMap<String, String>(), CopyRules.cursorsOf(CopyRules.empty(owner)))
+    }
+
+    @Test
+    fun `the copy writes its format and keeps custom fields and the template`() {
+        val withFields = item("a", "v1").copy(
+            templateId = "server",
+            customFields = listOf(CustomField(id = "host", label = "Host", kind = "text", value = "db.example.com")),
+        )
+        val copy = updated(CopyRules.apply(CopyRules.empty(owner), result(synced("v1", true, listOf(withFields))))).copy
+        val json = WeldJson.encodeToString(OfflineCopy.serializer(), copy)
+        assertTrue(json.contains("\"version\":${OfflineCopy.COPY_VERSION}"))
+        val read = WeldJson.decodeFromString(OfflineCopy.serializer(), json)
+        assertTrue(CopyRules.belongsTo(read, owner))
+        assertEquals("db.example.com", CopyRules.find(read, "v1", "a")!!.customFields!!.single().value)
+        assertEquals("server", CopyRules.itemsOf(read).single().templateId)
     }
 
     @Test

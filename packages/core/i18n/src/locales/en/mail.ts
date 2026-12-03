@@ -989,15 +989,14 @@ export const mail = {
       noUnsubscribeOption: 'No unsubscribe option',
       empty: 'No subscriptions found',
       emptyDescription: 'Newsletters appear here as they arrive. Scan the mailbox to find the ones you already have.',
-      emptyUnsubscribed: 'You have not unsubscribed from anything yet',
-      noResults: 'No senders match your search',
+      noResults: 'No senders found',
+      noResultsDescription: 'No sender matches your search or filter.',
       noAccount: 'Connect an email account to manage subscriptions.',
       columns: {
         sender: 'Sender',
         latestSubject: 'Latest subject',
         emails: 'Emails',
         lastReceived: 'Last received',
-        action: 'Action',
       },
     },
 

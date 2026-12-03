@@ -13,7 +13,14 @@
 
 import { z } from 'zod';
 
-import { weldpassItemSchema, weldpassVaultSchema, loginFieldsSchema, noteFieldsSchema, cardFieldsSchema } from './weldpass-passwords';
+import {
+  weldpassCustomFieldSchema,
+  weldpassItemSchema,
+  weldpassVaultSchema,
+  loginFieldsSchema,
+  noteFieldsSchema,
+  cardFieldsSchema,
+} from './weldpass-passwords';
 
 export const weldpassDevicePlatformSchema = z.enum(['ios', 'android', 'other']);
 export type WeldPassDevicePlatform = z.infer<typeof weldpassDevicePlatformSchema>;
@@ -101,10 +108,12 @@ export type WeldPassDevice = z.infer<typeof weldpassDeviceSchema>;
 /**
  * An item in the copy: the list's metadata and its fields. A shared vault's
  * login comes with `totp` emptied (PASS-007: its codes still come from the
- * server); `hasTotp` still says it has one.
+ * server); `hasTotp` still says it has one. Custom fields come as they are.
  */
 export const weldpassSyncedItemSchema = weldpassItemSchema.extend({
   fields: z.union([loginFieldsSchema.strict(), noteFieldsSchema.strict(), cardFieldsSchema.strict()]),
+  /** A server older than custom fields leaves it out. */
+  customFields: z.array(weldpassCustomFieldSchema).optional(),
 });
 export type WeldPassSyncedItem = z.infer<typeof weldpassSyncedItemSchema>;
 

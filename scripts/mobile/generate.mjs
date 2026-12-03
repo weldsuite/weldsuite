@@ -8,7 +8,10 @@
  *   `values-nl/strings.xml` per Android module;
  * - tokens: `tokens.json` → `Tokens.swift` (WeldUI) and `Tokens.kt` (`:ui`);
  * - OpenAPI: `openapi/<module>.yaml` → a copy inside each Swift target that
- *   swift-openapi-generator builds from (Android's Gradle reads the originals).
+ *   swift-openapi-generator builds from (Android's Gradle reads the originals);
+ * - WeldPass's built-in item templates: the platform's catalog
+ *   (`@weldsuite/app-api-client`, `weldpass-templates.json`) →
+ *   `PassTemplates.swift` and `PassTemplates.kt`, named by WeldPass strings.
  *
  * `--check` writes nothing and exits 1 when a generated file is missing or
  * stale; CI runs it in the iOS and Android jobs. `--only <source>` (`core`,
@@ -366,6 +369,167 @@ function tokensKotlin(tokens) {
   return lines.join('\n');
 }
 
+// ── WeldPass's built-in templates ────────────────────────────────────────────
+
+/**
+ * The built-in item templates the platform also offers, from one catalog:
+ * the template ids, base types, icons and field ids and kinds. Their names
+ * and labels are WeldPass strings, `builtInTemplates.<id>.name` and
+ * `builtInTemplates.<id>.fields.<fieldId>`, which must match the catalog.
+ */
+const PASS_TEMPLATES = {
+  catalog: 'packages/clients/app-api-client/src/schemas/weldpass-templates.json',
+  swift: 'apps/ios/Apps/WeldPass/Sources/Generated/PassTemplates.swift',
+  kotlin: 'apps/android/apps/weldpass/src/main/kotlin/com/weldsuite/weldpass/generated/PassTemplates.kt',
+};
+
+function nameKey(template) {
+  return `builtInTemplates.${template.id}.name`;
+}
+
+function labelKey(template, field) {
+  return `builtInTemplates.${template.id}.fields.${field.id}`;
+}
+
+function passTemplates({ base }) {
+  const { templates } = readJson(join(ROOT, PASS_TEMPLATES.catalog));
+  const wanted = new Set(templates.flatMap((template) => [nameKey(template), ...template.fields.map((field) => labelKey(template, field))]));
+  const problems = [];
+  for (const key of wanted) if (!base.has(key)) problems.push(`weldpass/en.json lacks ${key}, a built-in template's text`);
+  for (const key of base.keys()) {
+    if (key.startsWith('builtInTemplates.') && !wanted.has(key)) problems.push(`weldpass/en.json has ${key}, which no built-in template uses`);
+  }
+  for (const key of wanted) if (base.has(key) && typeof base.get(key) !== 'string') problems.push(`weldpass: ${key} must be a plain string`);
+  if (problems.length > 0) throw new Error(problems.join('\n'));
+  return templates;
+}
+
+function passTemplatesSwift(templates) {
+  const lines = [
+    `// ${BANNER}`,
+    `// The catalog is ${PASS_TEMPLATES.catalog}.`,
+    '',
+    'import Foundation',
+    '',
+    "/// A field of a built-in template: a custom field an item made from it starts with, empty.",
+    'struct BuiltinTemplateField: Hashable, Sendable {',
+    '    let id: String',
+    '    /// text, multiline, hidden, url, email, phone or date.',
+    '    let kind: String',
+    "    /// In the app's language: it becomes the item's label.",
+    '    let label: String',
+    '}',
+    '',
+    '/// A built-in item template, the same set the web offers.',
+    'struct BuiltinTemplate: Identifiable, Hashable, Sendable {',
+    "    /// Stored as the item's `templateId`.",
+    '    let id: String',
+    '    /// The item type it makes: login, note or card.',
+    '    let type: String',
+    '    /// A lucide icon name.',
+    '    let icon: String',
+    '    let name: String',
+    '    let fields: [BuiltinTemplateField]',
+    '}',
+    '',
+    'enum PassTemplates {',
+    "    /// The built-in templates in the order the apps offer them, in the app's language.",
+    '    static var all: [BuiltinTemplate] {',
+    '        [',
+  ];
+  for (const template of templates) {
+    lines.push(
+      '            BuiltinTemplate(',
+      `                id: "${template.id}",`,
+      `                type: "${template.type}",`,
+      `                icon: "${template.icon}",`,
+      `                name: PassStrings.${swiftIdentifier(nameKey(template))},`,
+      '                fields: [',
+    );
+    for (const field of template.fields) {
+      lines.push(
+        `                    BuiltinTemplateField(id: "${field.id}", kind: "${field.kind}", label: PassStrings.${swiftIdentifier(labelKey(template, field))}),`,
+      );
+    }
+    lines.push('                ]', '            ),');
+  }
+  lines.push(
+    '        ]',
+    '    }',
+    '',
+    '    /// The built-in template with this id, if it is one.',
+    '    static func builtin(_ id: String?) -> BuiltinTemplate? {',
+    '        guard let id else { return nil }',
+    '        return all.first { $0.id == id }',
+    '    }',
+    '}',
+    '',
+  );
+  return lines.join('\n');
+}
+
+function passTemplatesKotlin(templates) {
+  const lines = [
+    `// ${BANNER}`,
+    `// The catalog is ${PASS_TEMPLATES.catalog}.`,
+    '',
+    'package com.weldsuite.weldpass.generated',
+    '',
+    'import androidx.annotation.StringRes',
+    'import com.weldsuite.weldpass.R',
+    '',
+    '/** A field of a built-in template: a custom field an item made from it starts with, empty. */',
+    'data class BuiltinTemplateField(',
+    '    val id: String,',
+    '    /** text, multiline, hidden, url, email, phone or date. */',
+    '    val kind: String,',
+    "    /** Its label, in the app's language: it becomes the item's label. */",
+    '    @StringRes val label: Int,',
+    ')',
+    '',
+    '/** A built-in item template, the same set the web offers. */',
+    'data class BuiltinTemplate(',
+    "    /** Stored as the item's `templateId`. */",
+    '    val id: String,',
+    '    /** The item type it makes: login, note or card. */',
+    '    val type: String,',
+    '    /** A lucide icon name. */',
+    '    val icon: String,',
+    '    @StringRes val name: Int,',
+    '    val fields: List<BuiltinTemplateField>,',
+    ')',
+    '',
+    'object PassTemplates {',
+    '    /** The built-in templates in the order the apps offer them. */',
+    '    val all: List<BuiltinTemplate> = listOf(',
+  ];
+  for (const template of templates) {
+    lines.push(
+      '        BuiltinTemplate(',
+      `            id = "${template.id}",`,
+      `            type = "${template.type}",`,
+      `            icon = "${template.icon}",`,
+      `            name = R.string.${androidName('weldpass', nameKey(template))},`,
+      '            fields = listOf(',
+    );
+    for (const field of template.fields) {
+      lines.push(
+        `                BuiltinTemplateField("${field.id}", "${field.kind}", R.string.${androidName('weldpass', labelKey(template, field))}),`,
+      );
+    }
+    lines.push('            ),', '        ),');
+  }
+  lines.push(
+    '    )',
+    '',
+    '    /** The built-in template with this id, if it is one. */',
+    '    fun builtin(id: String?): BuiltinTemplate? = id?.let { wanted -> all.firstOrNull { it.id == wanted } }',
+    '}',
+    '',
+  );
+  return lines.join('\n');
+}
+
 // ── run ──────────────────────────────────────────────────────────────────────
 
 function outputs(only) {
@@ -377,6 +541,11 @@ function outputs(only) {
     for (const locale of LOCALES) {
       const folder = locale === SOURCE_LOCALE ? 'values' : `values-${locale}`;
       files.set(`${entry.android.res}/${folder}/strings.xml`, stringsXml(loaded, locale, entry.android.prefix));
+    }
+    if (entry.source === 'weldpass') {
+      const templates = passTemplates(loaded);
+      files.set(PASS_TEMPLATES.swift, passTemplatesSwift(templates));
+      files.set(PASS_TEMPLATES.kotlin, passTemplatesKotlin(templates));
     }
   }
   const tokens = readJson(join(SHARED, 'tokens.json'));

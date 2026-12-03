@@ -36,6 +36,33 @@ struct PassItem: Identifiable, Equatable {
     let updatedAt: String
     /// Goes up with every save; the item screen shows it ("v3").
     var version: Int = 1
+    /// The template the item was made from: a built-in template's id
+    /// (`server`) or a workspace template's (`wpl_…`). It may be gone.
+    var templateId: String? = nil
+}
+
+/// How a custom field is shown and edited. A field keeps the kind the server
+/// sent (`PassCustomField.kind`), so one this build doesn't know goes back
+/// unchanged; it's shown and edited as text.
+enum CustomFieldKind: String, CaseIterable {
+    case text, multiline, hidden, url, email, phone, date
+}
+
+/// One of an item's own fields, after the fields of its type. Sealed with
+/// the item, label included, so it only arrives with a reveal (or in the
+/// offline copy).
+struct PassCustomField: Identifiable, Equatable {
+    /// Unique within the item, kept across edits.
+    let id: String
+    var label: String
+    /// As the server sent it: text, multiline, hidden, url, email, phone,
+    /// date, or one a later server added.
+    var kind: String
+    /// A `date` is YYYY-MM-DD or empty.
+    var value: String
+
+    /// The kind to show and edit it as: its own, or text for one this build doesn't know.
+    var knownKind: CustomFieldKind { CustomFieldKind(rawValue: kind) ?? .text }
 }
 
 /// An item's secret fields, once revealed.
@@ -50,6 +77,27 @@ struct PassFields: Equatable {
     var number: String?
     var expiry: String?
     var cvc: String?
+    /// The item's own fields, in order; empty when it has none.
+    var customFields: [PassCustomField] = []
+}
+
+/// A template the "Template" picker offers: a base type and the custom
+/// fields a new item starts with, without values. Built in (shipped with the
+/// app, `PassTemplates`) or the workspace's own (`GET /api/weldpass/templates`).
+struct PassTemplate: Identifiable, Equatable {
+    struct Field: Equatable {
+        let id: String
+        let label: String
+        /// As `PassCustomField.kind`.
+        let kind: String
+    }
+
+    /// What an item made from it keeps in `templateId`.
+    let id: String
+    let name: String
+    let kind: PassItem.Kind
+    let fields: [Field]
+    let builtIn: Bool
 }
 
 struct PassTotp: Equatable {
@@ -166,7 +214,8 @@ final class PassStore {
         do {
             switch try await client().revealItem(path: .init(vaultId: vaultID, itemId: itemID)) {
             case let .ok(ok):
-                return Self.fields(try ok.body.json.data.value2.fields)
+                let revealed = try ok.body.json.data.value2
+                return Self.fields(revealed.fields, customFields: revealed.customFields)
             case let .default(status, response):
                 throw APIError(status: status, code: try? response.body.json.error.code)
             }
@@ -197,7 +246,7 @@ final class PassStore {
     /// Add an item, then reload the lists.
     func create(vaultID: String, input: PassItemInput) async throws {
         do {
-            switch try await client().createItem(path: .init(vaultId: vaultID), body: .json(Self.generated(input))) {
+            switch try await client().createItem(path: .init(vaultId: vaultID), body: .json(Self.requestBody(input))) {
             case .created:
                 await refresh()
             case let .default(status, response):
@@ -211,7 +260,7 @@ final class PassStore {
     /// Replace an item (every field of its type), then reload the lists.
     func update(vaultID: String, itemID: String, input: PassItemInput) async throws {
         do {
-            switch try await client().updateItem(path: .init(vaultId: vaultID, itemId: itemID), body: .json(Self.generated(input))) {
+            switch try await client().updateItem(path: .init(vaultId: vaultID, itemId: itemID), body: .json(Self.requestBody(input))) {
             case .ok:
                 await refresh()
             case let .default(status, response):
@@ -263,14 +312,34 @@ final class PassStore {
         }
     }
 
+    /// The workspace's own templates, by name. The built-in ones ship with
+    /// the app (`PassTemplates`) and aren't listed.
+    func workspaceTemplates() async throws -> [PassTemplate] {
+        do {
+            switch try await client().listTemplates() {
+            case let .ok(ok):
+                return try ok.body.json.data
+                    .map(Self.template)
+                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            case let .default(status, response):
+                throw APIError(status: status, code: try? response.body.json.error.code)
+            }
+        } catch {
+            throw APIError.from(error)
+        }
+    }
+
     func clear() {
         workspace = nil
         serverVaults = Loadable()
         serverItems = Loadable()
     }
 
-    /// The generated request body. Unset fields stay out of the JSON.
-    private static func generated(_ input: PassItemInput) -> Components.Schemas.ItemInput {
+    /// The generated request body. Unset fields stay out of the JSON: a nil
+    /// `templateId` is left out, which a create reads as "none" and an edit
+    /// as "keep". The custom fields always go, the whole list: the form edits
+    /// them, and `[]` removes them (a PUT without them would keep the stored ones).
+    nonisolated static func requestBody(_ input: PassItemInput) -> Components.Schemas.ItemInput {
         let fields = input.fields
         return Components.Schemas.ItemInput(
             _type: {
@@ -293,7 +362,11 @@ final class PassStore {
                 number: fields.number,
                 expiry: fields.expiry,
                 cvc: fields.cvc
-            )
+            ),
+            templateId: input.templateId,
+            customFields: fields.customFields.map { field in
+                Components.Schemas.CustomFieldInput(id: field.id, label: field.label, kind: field.kind, value: field.value)
+            }
         )
     }
 
@@ -315,7 +388,25 @@ final class PassStore {
             host: item.host,
             hasTotp: item.hasTotp,
             updatedAt: item.updatedAt,
-            version: item.version
+            version: item.version,
+            templateId: item.templateId
+        )
+    }
+
+    /// A workspace template. Field kinds come through as they are.
+    nonisolated static func template(_ template: Components.Schemas.Template) -> PassTemplate {
+        PassTemplate(
+            id: template.id,
+            name: template.name,
+            kind: {
+                switch template._type {
+                case .login: return .login
+                case .note: return .note
+                case .card: return .card
+                }
+            }(),
+            fields: template.fields.map { PassTemplate.Field(id: $0.id, label: $0.label, kind: $0.kind) },
+            builtIn: false
         )
     }
 
@@ -355,7 +446,12 @@ final class PassStore {
         )
     }
 
-    nonisolated static func fields(_ fields: Components.Schemas.ItemFields) -> PassFields {
+    /// A revealed or copied item's fields. Custom fields missing from the
+    /// answer (an older server) are none; a kind this build doesn't know is kept.
+    nonisolated static func fields(
+        _ fields: Components.Schemas.ItemFields,
+        customFields: [Components.Schemas.CustomField]? = nil
+    ) -> PassFields {
         PassFields(
             username: fields.username,
             password: fields.password,
@@ -366,7 +462,10 @@ final class PassStore {
             cardholder: fields.cardholder,
             number: fields.number,
             expiry: fields.expiry,
-            cvc: fields.cvc
+            cvc: fields.cvc,
+            customFields: (customFields ?? []).map { field in
+                PassCustomField(id: field.id, label: field.label, kind: field.kind, value: field.value)
+            }
         )
     }
 }

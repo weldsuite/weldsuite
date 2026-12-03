@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useAuth } from '@/lib/auth';
 import { useCreateCompany, type Company } from '@/hooks/queries/use-companies-queries';
 import { useTemplatePicker } from '@/app/settings/object-templates/use-template-picker';
 import { TemplateFieldsRenderer } from '@/app/settings/object-templates/template-fields-renderer';
@@ -48,6 +49,11 @@ const schema = z
       .optional()
       .or(z.literal(''))
       .refine((v) => !v || /^\d+(-\d+)?\+?$/.test(v)),
+    ownerId: z.string().optional(),
+    accountManagerId: z.string().optional(),
+    status: z.string().optional(),
+    lifecycleStage: z.string().optional(),
+    preferredLanguage: z.string().optional(),
     customFields: z.record(z.string(), z.unknown()).optional(),
   })
   .passthrough();
@@ -65,6 +71,7 @@ interface Props {
 
 export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readonly<Props>) {
   const t = useTranslations();
+  const { userId } = useAuth();
   const create = useCreateCompany();
   const picker = useTemplatePicker('company');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,8 +81,17 @@ export function QuickAddCompanyForm({ initialName, onCreated, onCancel }: Readon
     defaultValues: {
       name: initialName?.trim() ?? '',
       email: '',
+      phone: '',
       website: '',
       industry: '',
+      // What the API gives a new company when these are left out: its creator
+      // as owner, and the "prospect" status. Shown, so they can be changed.
+      ownerId: userId ?? '',
+      accountManagerId: '',
+      status: 'prospect',
+      lifecycleStage: '',
+      vatNumber: '',
+      registrationNumber: '',
       customFields: {},
     },
   });

@@ -9,11 +9,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.weldsuite.api.weldpass.apis.DefaultApi
+import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.DeviceEvent
 import org.weldsuite.api.weldpass.models.HealthReport
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.ItemFields
 import org.weldsuite.api.weldpass.models.ItemInput
+import org.weldsuite.api.weldpass.models.Template
 import org.weldsuite.api.weldpass.models.TotpCode
 import org.weldsuite.api.weldpass.models.Vault
 import org.weldsuite.core.AppEnvironment
@@ -25,6 +27,16 @@ data class Loadable<T>(
     val data: T? = null,
     val loading: Boolean = false,
     val error: Throwable? = null,
+)
+
+/**
+ * What a reveal hands the screen that asked: the item's sealed fields and
+ * its custom fields, in order (empty when it has none, or the server sent
+ * none). Never kept outside that screen's state.
+ */
+data class RevealedFields(
+    val fields: ItemFields,
+    val customFields: List<CustomField> = emptyList(),
 )
 
 /**
@@ -78,17 +90,21 @@ class PassRepository(private val env: AppEnvironment, val offline: OfflineStore)
     }
 
     /**
-     * The item's secret fields: from the copy when it holds the item (the
-     * reveal is queued for the vault's trail), else from the server, which
-     * audits it.
+     * The item's secret fields and its custom fields: from the copy when it
+     * holds the item (the reveal is queued for the vault's trail), else from
+     * the server, which audits it.
      */
-    suspend fun reveal(vaultId: String, itemId: String): ItemFields {
+    suspend fun reveal(vaultId: String, itemId: String): RevealedFields {
         offline.snapshot.value.readable?.let { CopyRules.find(it, vaultId, itemId) }?.let { item ->
             offline.recordEvent(vaultId, itemId, DeviceEvent.Action.REVEALED)
-            return item.fields
+            return RevealedFields(item.fields, item.customFields.orEmpty())
         }
-        return apiCall { api.revealItem(vaultId, itemId) }.data.fields
+        val item = apiCall { api.revealItem(vaultId, itemId) }.data
+        return RevealedFields(item.fields, item.customFields.orEmpty())
     }
+
+    /** The workspace's own item templates. The built-in ones ship with the app (`PassTemplates`). */
+    suspend fun templates(): List<Template> = apiCall { api.listTemplates() }.data
 
     /** A secret copied from the copy goes into the vault's trail at the next sync; the server saw a server reveal. */
     fun recordCopy(vaultId: String, itemId: String) {

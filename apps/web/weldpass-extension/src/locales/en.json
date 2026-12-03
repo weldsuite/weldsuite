@@ -572,5 +572,24 @@
   },
   "searchClear": {
     "message": "Clear search"
+  },
+  "customFieldsHint": {
+    "message": "Show the password to see this login's custom fields."
+  },
+  "copyField": {
+    "message": "Copy $1",
+    "description": "$1 is the name of a custom field."
+  },
+  "fieldCopied": {
+    "message": "$1 copied.",
+    "description": "$1 is the name of a custom field."
+  },
+  "showField": {
+    "message": "Show $1",
+    "description": "$1 is the name of a custom field."
+  },
+  "hideField": {
+    "message": "Hide $1",
+    "description": "$1 is the name of a custom field."
   }
 }

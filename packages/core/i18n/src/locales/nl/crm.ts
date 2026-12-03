@@ -2193,6 +2193,7 @@ export const crm = {
       savingLabel: 'Aanmaken…',
       createdSuccess: 'Persoon aangemaakt',
       fieldTooLong: '{field} mag maximaal {max} tekens bevatten',
+      linkedinInvalid: 'Voer een geldige LinkedIn-URL in (bijv. linkedin.com/in/jane)',
       duplicateEmail: 'Er bestaat al een persoon met dit e-mailadres.',
       openExistingPerson: 'Bestaande persoon openen',
     },

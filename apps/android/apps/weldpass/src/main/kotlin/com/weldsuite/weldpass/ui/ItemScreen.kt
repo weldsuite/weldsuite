@@ -23,7 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
@@ -48,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -62,9 +65,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.weldsuite.weldpass.CustomFieldKinds
+import com.weldsuite.weldpass.CustomFieldRow
 import com.weldsuite.weldpass.PassLogic
 import com.weldsuite.weldpass.PassRepository
 import com.weldsuite.weldpass.R
+import com.weldsuite.weldpass.RevealedFields
 import com.weldsuite.weldpass.SensitiveClipboard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -208,7 +214,11 @@ private fun ItemDetail(
     val activity = LocalActivity.current as FragmentActivity
     val notify = LocalNotify.current
     val scope = rememberCoroutineScope()
-    var revealed by remember { mutableStateOf<ItemFields?>(null) }
+    var revealed by remember { mutableStateOf<RevealedFields?>(null) }
+    // The custom fields as the last reveal showed them, without the hidden
+    // values: they stay on screen once the secrets are hidden again. The
+    // list doesn't carry them, so they appear with the first reveal.
+    var knownFields by remember { mutableStateOf<List<CustomFieldRow>?>(null) }
     var revealing by remember { mutableStateOf(false) }
     val revealPrompt = stringResource(R.string.weldpass_lock_reveal_prompt)
     val copyPrompt = stringResource(R.string.weldpass_lock_copy_prompt)
@@ -217,10 +227,18 @@ private fun ItemDetail(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) revealed = null
+            if (event == Lifecycle.Event.ON_STOP) {
+                revealed = null
+                knownFields = null
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    /** Keep what a reveal showed of the custom fields, minus the hidden values. */
+    fun learn(source: RevealedFields) {
+        knownFields = PassLogic.customFieldRows(source.customFields, revealed = false)
     }
 
     /** Reveal every field (after a confirmation), or hide them again and drop them. */
@@ -232,7 +250,9 @@ private fun ItemDetail(
                 if (!env.lock.confirm(activity, revealPrompt)) return@launch
                 revealing = true
                 try {
-                    revealed = repository.reveal(item.vaultId, item.id)
+                    val source = repository.reveal(item.vaultId, item.id)
+                    revealed = source
+                    learn(source)
                 } catch (error: ApiException) {
                     notify(context.getString(passErrorMessage(error)))
                 } finally {
@@ -246,10 +266,10 @@ private fun ItemDetail(
      * Copies a secret. Read from the revealed fields when they're on screen;
      * otherwise fetched, copied and dropped, so the field stays masked.
      */
-    suspend fun copySecret(label: String, pick: (ItemFields) -> String?): Boolean {
+    suspend fun copySecret(label: String, pick: (RevealedFields) -> String?): Boolean {
         if (!env.lock.confirm(activity, copyPrompt)) return false
         val source = revealed ?: try {
-            repository.reveal(item.vaultId, item.id)
+            repository.reveal(item.vaultId, item.id).also(::learn)
         } catch (error: ApiException) {
             notify(context.getString(passErrorMessage(error)))
             return false
@@ -271,7 +291,8 @@ private fun ItemDetail(
             modifier = Modifier.tagged(tag),
         )
     }
-    val fields = revealed
+    val fields = revealed?.fields
+    val customRows = revealed?.let { PassLogic.customFieldRows(it.customFields, revealed = true) } ?: knownFields
     val password = stringResource(R.string.weldpass_item_password)
     val number = stringResource(R.string.weldpass_item_number)
     val cvc = stringResource(R.string.weldpass_item_cvc)
@@ -314,7 +335,7 @@ private fun ItemDetail(
                     actions = {
                         revealButton("field-password-toggle")
                         CopyIconButton(stringResource(R.string.weldpass_item_copy_password), Modifier.tagged("field-password-copy")) {
-                            copySecret(password) { it.password }
+                            copySecret(password) { it.fields.password }
                         }
                     },
                 )
@@ -354,7 +375,7 @@ private fun ItemDetail(
                 actions = {
                     revealButton("field-content-toggle")
                     CopyIconButton(stringResource(R.string.weldpass_common_copy), Modifier.tagged("field-content-copy")) {
-                        copySecret(content) { it.content }
+                        copySecret(content) { it.fields.content }
                     }
                 },
             )
@@ -367,7 +388,7 @@ private fun ItemDetail(
                     actions = {
                         revealButton("field-number-toggle")
                         CopyIconButton(stringResource(R.string.weldpass_item_copy_number), Modifier.tagged("field-number-copy")) {
-                            copySecret(number) { it.number }
+                            copySecret(number) { it.fields.number }
                         }
                     },
                 )
@@ -391,13 +412,29 @@ private fun ItemDetail(
                         modifier = Modifier.weight(1f).tagged("field-cvc"),
                         actions = {
                             CopyIconButton(stringResource(R.string.weldpass_item_copy_cvc), Modifier.tagged("field-cvc-copy")) {
-                                copySecret(cvc) { it.cvc }
+                                copySecret(cvc) { it.fields.cvc }
                             }
                         },
                     )
                 }
                 NotesAndApps(fields)
             }
+        }
+
+        if (!customRows.isNullOrEmpty()) {
+            CustomFieldsSection(
+                rows = customRows,
+                revealButton = revealButton,
+                onCopySecret = { row -> copySecret(row.label) { source -> source.customFields.firstOrNull { it.id == row.id }?.value } },
+            )
+        } else if (customRows == null && item.templateId != null) {
+            // Not revealed yet: an item made from a template likely has fields to show.
+            Text(
+                stringResource(R.string.weldpass_custom_fields_reveal_hint),
+                style = secondaryTextStyle(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.tagged("item-custom-fields-hint"),
+            )
         }
 
         // The platform's footer line: type, vault, when it changed and its version.
@@ -442,6 +479,84 @@ private fun NotesAndApps(fields: ItemFields?) {
     fields?.apps?.takeIf { it.isNotEmpty() }?.let { apps ->
         ReadOnlyField(stringResource(R.string.weldpass_item_apps), apps.joinToString("\n"), multiline = true)
     }
+}
+
+/**
+ * The item's custom fields, after its type's own, in their order: a label
+ * and a value each. A hidden value is masked until revealed, through the
+ * same reveal and the same 30-second clipboard as the password; other
+ * values copy plainly. A link, an email address and a phone number can be
+ * opened, a date shows as the phone writes dates, and an empty value is a
+ * dash with nothing to do.
+ */
+@Composable
+private fun CustomFieldsSection(
+    rows: List<CustomFieldRow>,
+    revealButton: @Composable (String) -> Unit,
+    onCopySecret: suspend (CustomFieldRow) -> Boolean,
+) {
+    val context = LocalContext.current
+    val notify = LocalNotify.current
+    val locale = LocalConfiguration.current.locales[0]
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.l)) {
+        Text(
+            stringResource(R.string.weldpass_custom_fields_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        rows.forEachIndexed { index, row ->
+            val tag = "item-custom-field-$index"
+            val hidden = row.kind == CustomFieldKinds.HIDDEN
+            val shown = when {
+                row.masked -> MASK
+                row.kind == CustomFieldKinds.DATE -> PassLogic.formatFieldDate(row.value, locale)
+                else -> row.value
+            }
+            val href = if (hidden || row.empty) null else PassLogic.customFieldHref(row.kind, row.value)
+            ReadOnlyField(
+                label = row.label,
+                value = shown,
+                monospace = hidden,
+                multiline = !row.masked && (row.kind == CustomFieldKinds.MULTILINE || hidden),
+                modifier = Modifier.tagged(tag),
+                actions = if (row.empty) {
+                    null
+                } else {
+                    {
+                        if (hidden) revealButton("$tag-reveal")
+                        if (href != null) CustomFieldLinkButton(row.kind, href, Modifier.tagged("$tag-open"))
+                        CopyIconButton(stringResource(R.string.weldpass_custom_fields_copy, row.label), Modifier.tagged("$tag-copy")) {
+                            if (hidden) {
+                                onCopySecret(row)
+                            } else {
+                                SensitiveClipboard.copyPlain(context, row.value)
+                                notify(context.getString(R.string.weldpass_item_copied, row.label))
+                                true
+                            }
+                        }
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Open a link field's page, write to an email field or call a phone field, in the app the phone picks. */
+@Composable
+private fun CustomFieldLinkButton(kind: String, href: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val (icon, label) = when (kind) {
+        CustomFieldKinds.EMAIL -> Icons.Outlined.Email to R.string.weldpass_custom_fields_send_email
+        CustomFieldKinds.PHONE -> Icons.Outlined.Call to R.string.weldpass_custom_fields_call
+        else -> Icons.AutoMirrored.Outlined.OpenInNew to R.string.weldpass_custom_fields_open_link
+    }
+    val action = if (kind == CustomFieldKinds.PHONE) Intent.ACTION_DIAL else Intent.ACTION_VIEW
+    FieldIconButton(
+        icon,
+        stringResource(label),
+        onClick = { runCatching { context.startActivity(Intent(action, href.toUri())) } },
+        modifier = modifier,
+    )
 }
 
 /**

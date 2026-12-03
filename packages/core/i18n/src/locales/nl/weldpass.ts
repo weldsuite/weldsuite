@@ -380,6 +380,131 @@ export const weldpass = {
       saved: 'Item opgeslagen',
     },
 
+    customFields: {
+      title: 'Eigen velden',
+      add: 'Veld toevoegen',
+      label: 'Label',
+      labelPlaceholder: 'Naam van het veld',
+      labelRequired: 'Vul een label in.',
+      value: 'Waarde',
+      kind: 'Soort',
+      remove: '{label} verwijderen',
+      moveUp: '{label} omhoog',
+      moveDown: '{label} omlaag',
+      moved: '{label} staat nu op plek {position} van {count}.',
+      dateInvalid: 'Vul een geldige datum in.',
+      limit: 'Een item heeft maximaal {max} eigen velden.',
+      copy: '{label} kopiëren',
+      show: '{label} tonen',
+      hide: '{label} verbergen',
+      openLink: 'Link openen',
+      sendEmail: 'E-mail sturen',
+      call: 'Bellen',
+      revealHint: 'Toon het item om de eigen velden te zien.',
+      unnamed: 'Veld zonder naam',
+      empty: 'Nog geen eigen velden.',
+      kinds: {
+        text: 'Tekst',
+        multiline: 'Tekst met meerdere regels',
+        hidden: 'Verborgen',
+        url: 'Link',
+        email: 'E-mail',
+        phone: 'Telefoon',
+        date: 'Datum',
+      },
+    },
+
+    templates: {
+      startFrom: 'Sjabloon',
+      blank: 'Geen sjabloon',
+      groupBuiltIn: 'Standaard',
+      groupWorkspace: 'Je werkruimte',
+      switchHint: 'Wisselen houdt de velden die je hebt ingevuld.',
+    },
+
+    builtInTemplates: {
+      server: {
+        name: 'Server',
+        fields: {
+          hostname: 'Hostnaam',
+          port: 'Poort',
+          admin_url: 'Beheer-URL',
+        },
+      },
+      database: {
+        name: 'Database',
+        fields: {
+          host: 'Host',
+          port: 'Poort',
+          database: 'Database',
+          connection_string: 'Verbindingsstring',
+        },
+      },
+      api_key: {
+        name: 'API-sleutel',
+        fields: {
+          key_id: 'Sleutel-ID',
+          secret: 'Geheim',
+          endpoint: 'Endpoint',
+          expires: 'Verloopt op',
+        },
+      },
+      ssh_key: {
+        name: 'SSH-sleutel',
+        fields: {
+          public_key: 'Publieke sleutel',
+          private_key: 'Privésleutel',
+          passphrase: 'Wachtwoordzin',
+          fingerprint: 'Vingerafdruk',
+        },
+      },
+      wifi: {
+        name: 'Wifi-netwerk',
+        fields: {
+          network_name: 'Netwerknaam',
+          password: 'Wachtwoord',
+          security: 'Beveiliging',
+        },
+      },
+      software_licence: {
+        name: 'Softwarelicentie',
+        fields: {
+          licence_key: 'Licentiesleutel',
+          licensed_to: 'Licentiehouder',
+          email: 'E-mail',
+          purchased: 'Gekocht op',
+          expires: 'Verloopt op',
+        },
+      },
+      bank_account: {
+        name: 'Bankrekening',
+        fields: {
+          account_holder: 'Rekeninghouder',
+          iban: 'IBAN',
+          bic: 'BIC',
+          bank: 'Bank',
+        },
+      },
+      identity_document: {
+        name: 'Identiteitsbewijs',
+        fields: {
+          document_number: 'Documentnummer',
+          full_name: 'Volledige naam',
+          date_of_birth: 'Geboortedatum',
+          issued: 'Afgegeven op',
+          expires: 'Verloopt op',
+          country: 'Land',
+        },
+      },
+      card_pin: {
+        name: 'Kaart met pincode',
+        fields: {
+          pin: 'Pincode',
+          billing_address: 'Factuuradres',
+        },
+      },
+    },
+
     move: {
       title: '"{title}" verplaatsen',
       description:
@@ -563,6 +688,7 @@ export const weldpass = {
     filters: {
       vault: 'Kluis',
       type: 'Soort',
+      template: 'Sjabloon',
     },
   },
 

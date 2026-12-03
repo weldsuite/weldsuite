@@ -19,6 +19,7 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { cn } from '@/lib/utils';
 import { useCustomFields } from '@/hooks/queries/use-settings-queries';
 import { getRegistration, TEMPLATE_REGISTRATIONS } from './registry';
+import { useTemplateFieldLabel } from './use-template-field-label';
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required').max(150),
@@ -79,15 +80,16 @@ export function TemplateDialog({
   const [slugTouched, setSlugTouched] = useState(false);
   const showEntityPicker = selectableEntity && !template;
 
+  const fieldLabel = useTemplateFieldLabel();
   const builtinOptions: FieldOption[] = useMemo(
     () =>
       entity.fields.map((f) => ({
         slug: f.slug,
-        label: f.label,
+        label: fieldLabel(f),
         group: f.group,
         required: !!f.required,
       })),
-    [entity],
+    [entity, fieldLabel],
   );
 
   const customOptions: FieldOption[] = useMemo(

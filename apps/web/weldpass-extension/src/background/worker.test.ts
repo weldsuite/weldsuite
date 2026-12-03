@@ -345,6 +345,9 @@ describe('save and update prompts', () => {
     const put = h.calls.find((call) => call.method === 'PUT');
     expect(put?.path).toBe('/api/weldpass/vaults/vault-1/items/item-good');
     expect(put?.body).toMatchObject({ fields: { password: 'brand new', notes: 'keep me' } });
+    // Left out, the server keeps the item's custom fields and template (ADR PASS-012).
+    expect(put?.body).not.toHaveProperty('customFields');
+    expect(put?.body).not.toHaveProperty('templateId');
   });
 
   it('asks nothing when a typed-in password equals the saved one', async () => {

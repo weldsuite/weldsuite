@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Smartphone } from 'lucide-react';
+import { LayoutTemplate, Smartphone } from 'lucide-react';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
+import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { SettingRow, SettingsSection } from '@weldsuite/ui/components/settings-layout';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Switch } from '@weldsuite/ui/components/switch';
@@ -20,6 +22,15 @@ import {
 } from '@/hooks/queries/use-weldpass-devices-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { TimeAgo, errorMessage } from '@/app/weldpass/components/shared';
+import { TemplatesTab } from './templates-tab';
+
+const TABS = ['offline', 'templates'] as const;
+type SettingsTab = (typeof TABS)[number];
+const DEFAULT_TAB: SettingsTab = 'offline';
+
+function isSettingsTab(value: string | undefined): value is SettingsTab {
+  return (TABS as readonly (string | undefined)[]).includes(value);
+}
 
 function OfflineCopySetting() {
   const { t } = useI18n();
@@ -169,23 +180,45 @@ function DevicesSection() {
 }
 
 /**
- * Settings → Apps → WeldPass: whether phones may keep an encrypted offline
- * copy of the vaults, and the phones that do (ADR PASS-010, Rust backend
- * only: the page is hidden on Global).
+ * Settings → Apps → WeldPass, in two tabs (`?tab=`):
+ * - Offline copies: whether phones may keep an encrypted offline copy of the
+ *   vaults, and the phones that do (ADR PASS-010).
+ * - Templates: the workspace's item templates (ADR PASS-012).
  */
 export default function WeldPassSettingsPage() {
   const { t } = useI18n();
   const ts = t.settings.weldpass;
+  const search = useSearch({ from: '/settings/apps/weldpass' });
+  const navigate = useNavigate();
+  const activeTab: SettingsTab = isSettingsTab(search.tab) ? search.tab : DEFAULT_TAB;
+
+  function setTab(tab: string) {
+    void navigate({
+      to: '/settings/apps/weldpass',
+      search: tab === DEFAULT_TAB ? {} : { tab },
+    });
+  }
+
+  const tabs: PageTab[] = [
+    { id: 'offline', label: ts.tabs.offline, icon: Smartphone },
+    { id: 'templates', label: ts.tabs.templates, icon: LayoutTemplate },
+  ];
 
   return (
-    // `min-w-0`: never wider than the settings column, so the device table scrolls inside it.
-    <div className="min-w-0 space-y-8">
+    // `min-w-0`: never wider than the settings column, so the tables scroll inside it.
+    <div className="min-w-0 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{ts.title}</h1>
         <p className="text-muted-foreground">{ts.description}</p>
       </div>
-      <OfflineCopySetting />
-      <DevicesSection />
+      <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={setTab} />
+      {activeTab === 'offline' && (
+        <div className="space-y-8">
+          <OfflineCopySetting />
+          <DevicesSection />
+        </div>
+      )}
+      {activeTab === 'templates' && <TemplatesTab />}
     </div>
   );
 }

@@ -123,6 +123,21 @@ paths:
                 $ref: '#/components/schemas/HealthReportResponse'
         default:
           $ref: '#/components/responses/Error'
+  /api/weldpass/templates:
+    get:
+      operationId: listTemplates
+      summary: |
+        The workspace's own item templates, by name. Built-in templates ship
+        with the app (`pnpm mobile:generate`) and are not listed.
+      responses:
+        '200':
+          description: The templates.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateList'
+        default:
+          $ref: '#/components/responses/Error'
   /api/weldpass/devices:
     post:
       operationId: registerDevice
@@ -358,6 +373,13 @@ components:
           type: string
         updatedAt:
           type: string
+        templateId:
+          type: string
+          nullable: true
+          description: |
+            The template the item was made from: a built-in template's id
+            (`server`) or a workspace template's (`wpl_…`). Null when none.
+            The template may be gone; show the type's icon then.
     ItemList:
       type: object
       required: [data]
@@ -399,6 +421,45 @@ components:
           type: string
         cvc:
           type: string
+    CustomField:
+      type: object
+      description: |
+        One of the item's own fields, after the fields of its type. `kind` is
+        text, multiline, hidden, url, email, phone or date, written as a plain
+        string rather than an enum: a later server may add a kind, which an
+        app shows as text. A `hidden` value is masked until revealed; a
+        `date` is YYYY-MM-DD or empty.
+      required: [id, label, kind, value]
+      properties:
+        id:
+          type: string
+          description: Unique within the item; keep it when the field is edited.
+        label:
+          type: string
+        kind:
+          type: string
+        value:
+          type: string
+    CustomFieldInput:
+      type: object
+      description: |
+        A custom field as sent. `kind` is a plain string so an app sends back
+        a kind it doesn't know unchanged; the server takes text, multiline,
+        hidden, url, email, phone and date.
+      required: [id, label, kind, value]
+      properties:
+        id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{1,36}$'
+        label:
+          type: string
+          minLength: 1
+          maxLength: 100
+        kind:
+          type: string
+        value:
+          type: string
+          maxLength: 10000
     ItemResponse:
       type: object
       required: [data]
@@ -411,6 +472,11 @@ components:
         A whole item, as created or replaced. Send only the fields of its
         `type` (see `ItemFields`); `url` is a login's only. The server's
         `itemInputSchema` is the authority on lengths and formats.
+
+        `customFields` and `templateId` are the exception to "send
+        everything": on a replace, leaving one out keeps what the item has,
+        so an app that doesn't edit them can't wipe them. `customFields: []`
+        removes them, `templateId: null` clears it.
       required: [type, title, fields]
       properties:
         type:
@@ -426,6 +492,15 @@ components:
           maxLength: 2048
         fields:
           $ref: '#/components/schemas/ItemFields'
+        templateId:
+          type: string
+          nullable: true
+          pattern: '^[A-Za-z0-9_-]{1,30}$'
+        customFields:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/CustomFieldInput'
     HealthEntry:
       allOf:
         - $ref: '#/components/schemas/Item'
@@ -474,6 +549,11 @@ components:
           properties:
             fields:
               $ref: '#/components/schemas/ItemFields'
+            customFields:
+              type: array
+              description: The item's own fields, in order; empty when it has none.
+              items:
+                $ref: '#/components/schemas/CustomField'
     RevealedItemResponse:
       type: object
       required: [data]
@@ -571,7 +651,64 @@ components:
           properties:
             fields:
               $ref: '#/components/schemas/ItemFields'
-      description: An item in the copy. A shared vault's login comes with `totp` emptied (PASS-007); `hasTotp` still says it has one.
+            customFields:
+              type: array
+              description: The item's own fields, in order; empty when it has none.
+              items:
+                $ref: '#/components/schemas/CustomField'
+      description: An item in the copy. A shared vault's login comes with `totp` emptied (PASS-007); `hasTotp` still says it has one. Custom fields come as they are.
+    TemplateField:
+      type: object
+      required: [id, label, kind]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        kind:
+          type: string
+          description: As `CustomField.kind`; show one the app doesn't know as text.
+    Template:
+      type: object
+      description: |
+        A workspace's own template: a base type and the custom fields an item
+        made from it starts with, without values. Creating from it copies the
+        fields into the item and sets `templateId`.
+      required: [id, name, icon, type, fields, createdBy, updatedBy, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          type: string
+          nullable: true
+          description: A lucide icon name (the built-in catalog lists them); null for the type's icon.
+        type:
+          type: string
+          enum: [login, note, card]
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateField'
+        createdBy:
+          type: string
+          nullable: true
+        updatedBy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    TemplateList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Template'
     SyncedVault:
       type: object
       required: [vault, cursor, full, items, deletedIds]

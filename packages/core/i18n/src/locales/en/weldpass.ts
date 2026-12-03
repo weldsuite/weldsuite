@@ -377,6 +377,131 @@ export const weldpass = {
       saved: 'Item saved',
     },
 
+    customFields: {
+      title: 'Custom fields',
+      add: 'Add field',
+      label: 'Label',
+      labelPlaceholder: 'Field name',
+      labelRequired: 'Enter a label.',
+      value: 'Value',
+      kind: 'Kind',
+      remove: 'Remove {label}',
+      moveUp: 'Move {label} up',
+      moveDown: 'Move {label} down',
+      moved: '{label} moved to position {position} of {count}.',
+      dateInvalid: 'Enter a valid date.',
+      limit: 'An item holds up to {max} custom fields.',
+      copy: 'Copy {label}',
+      show: 'Show {label}',
+      hide: 'Hide {label}',
+      openLink: 'Open link',
+      sendEmail: 'Send email',
+      call: 'Call',
+      revealHint: 'Reveal the item to see its custom fields.',
+      unnamed: 'Unnamed field',
+      empty: 'No custom fields yet.',
+      kinds: {
+        text: 'Text',
+        multiline: 'Multi-line text',
+        hidden: 'Hidden',
+        url: 'Link',
+        email: 'Email',
+        phone: 'Phone',
+        date: 'Date',
+      },
+    },
+
+    templates: {
+      startFrom: 'Template',
+      blank: 'No template',
+      groupBuiltIn: 'Built in',
+      groupWorkspace: 'Your workspace',
+      switchHint: 'Switching keeps the fields you filled in.',
+    },
+
+    builtInTemplates: {
+      server: {
+        name: 'Server',
+        fields: {
+          hostname: 'Hostname',
+          port: 'Port',
+          admin_url: 'Admin URL',
+        },
+      },
+      database: {
+        name: 'Database',
+        fields: {
+          host: 'Host',
+          port: 'Port',
+          database: 'Database',
+          connection_string: 'Connection string',
+        },
+      },
+      api_key: {
+        name: 'API key',
+        fields: {
+          key_id: 'Key ID',
+          secret: 'Secret',
+          endpoint: 'Endpoint',
+          expires: 'Expires',
+        },
+      },
+      ssh_key: {
+        name: 'SSH key',
+        fields: {
+          public_key: 'Public key',
+          private_key: 'Private key',
+          passphrase: 'Passphrase',
+          fingerprint: 'Fingerprint',
+        },
+      },
+      wifi: {
+        name: 'Wi-Fi network',
+        fields: {
+          network_name: 'Network name',
+          password: 'Password',
+          security: 'Security',
+        },
+      },
+      software_licence: {
+        name: 'Software licence',
+        fields: {
+          licence_key: 'Licence key',
+          licensed_to: 'Licensed to',
+          email: 'Email',
+          purchased: 'Purchased',
+          expires: 'Expires',
+        },
+      },
+      bank_account: {
+        name: 'Bank account',
+        fields: {
+          account_holder: 'Account holder',
+          iban: 'IBAN',
+          bic: 'BIC',
+          bank: 'Bank',
+        },
+      },
+      identity_document: {
+        name: 'Identity document',
+        fields: {
+          document_number: 'Document number',
+          full_name: 'Full name',
+          date_of_birth: 'Date of birth',
+          issued: 'Issued',
+          expires: 'Expires',
+          country: 'Country',
+        },
+      },
+      card_pin: {
+        name: 'Card with PIN',
+        fields: {
+          pin: 'PIN',
+          billing_address: 'Billing address',
+        },
+      },
+    },
+
     move: {
       title: 'Move "{title}"',
       description: 'Moving an item to a shared vault is how you share it with a team.',
@@ -556,6 +681,7 @@ export const weldpass = {
     filters: {
       vault: 'Vault',
       type: 'Type',
+      template: 'Template',
     },
   },
 

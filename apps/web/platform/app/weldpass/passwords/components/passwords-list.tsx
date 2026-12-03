@@ -42,8 +42,14 @@ import { errorMessage, isKeyUnavailable } from '../../components/shared';
 import { ImportDialog } from './import-dialog';
 import { ItemDetailDialog } from './item-detail-dialog';
 import { ItemFormDialog } from './item-form-dialog';
+import { ItemIcon } from './item-type-icon';
 import { MoveItemDialog } from './move-item-dialog';
 import {
+  templateIconOf,
+  type TemplateChoice,
+} from '@weldsuite/app-api-client/schemas/weldpass-templates';
+import {
+  TEMPLATE_FILTER,
   TYPE_FILTER,
   VAULT_FILTER,
   buildVaultGroups,
@@ -57,8 +63,10 @@ import {
   vaultIdFromPills,
   withVaultPill,
   writableVaults,
+  type ItemFilter,
 } from '@weldsuite/app-api-client/schemas/weldpass-items';
-import { usePasswordsT } from '../lib/use-passwords-t';
+import { usePasswordsT, type PasswordsT } from '../lib/use-passwords-t';
+import { useTemplateChoices } from '../lib/use-template-choices';
 
 type Dialog =
   | { kind: 'create' }
@@ -74,44 +82,104 @@ function vaultLinkPill(vaultId: string): ActiveFilter {
   return { id: 'vault-link', field: VAULT_FILTER, operator: 'is', value: vaultId };
 }
 
-/** `vaultId` narrows the list to the inside of one vault; without it, every item. */
-export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: string }>) {
-  const t = useTranslations();
-  const tp = usePasswordsT();
+/**
+ * The filter pills: vault (not inside one; pass `vaults: null` there), type,
+ * and template. Only templates some item was made from are worth filtering by.
+ */
+function filterConfigsFor({
+  tp,
+  vaults,
+  vaultLabel,
+  items,
+  templateChoices,
+}: Readonly<{
+  tp: PasswordsT;
+  vaults: readonly WeldPassVault[] | null;
+  vaultLabel: (vault: WeldPassVault) => string;
+  items: readonly WeldPassItem[];
+  templateChoices: readonly TemplateChoice[];
+}>): FilterConfig[] {
+  const configs: FilterConfig[] = [];
+  if (vaults) {
+    configs.push({
+      field: VAULT_FILTER,
+      label: tp('filters.vault'),
+      options: vaults.map((vault) => ({ value: vault.id, label: vaultLabel(vault) })),
+    });
+  }
+  configs.push({
+    field: TYPE_FILTER,
+    label: tp('filters.type'),
+    options: (['login', 'note', 'card'] as const).map((type) => ({
+      value: type,
+      label: tp(`types.${type}`),
+    })),
+  });
+  const used = new Set(items.map((item) => item.templateId).filter(Boolean));
+  const templateOptions = templateChoices
+    .filter((choice) => used.has(choice.id))
+    .map((choice) => ({ value: choice.id, label: choice.name }));
+  if (templateOptions.length > 0) {
+    configs.push({ field: TEMPLATE_FILTER, label: tp('filters.template'), options: templateOptions });
+  }
+  return configs;
+}
 
+/** What an empty list says: no access, an empty vault, no matches, or nothing yet. */
+function emptyStateFor({
+  tp,
+  selectedVault,
+  items,
+  filter,
+  createButton,
+}: Readonly<{
+  tp: PasswordsT;
+  selectedVault: WeldPassVault | null;
+  items: readonly WeldPassItem[];
+  filter: ItemFilter;
+  createButton: { label: string; onClick: () => void } | undefined;
+}>) {
+  if (selectedVault && isNonMemberView(selectedVault)) {
+    return {
+      icon: emptyIcon(Lock),
+      title: tp('vaults.notMemberTitle'),
+      description: tp('vaults.notMemberDescription'),
+    };
+  }
+  if (selectedVault && !items.some((item) => item.vaultId === selectedVault.id)) {
+    return {
+      icon: emptyIcon(LockKeyhole),
+      title: tp('empty.vaultTitle'),
+      description: tp('empty.vaultDescription'),
+      action: createButton,
+    };
+  }
+  if (isFiltering(filter)) {
+    return {
+      icon: emptyIcon(SearchX),
+      title: tp('empty.noResultsTitle'),
+      description: tp('empty.noResultsDescription'),
+    };
+  }
+  return {
+    icon: emptyIcon(LockKeyhole),
+    title: tp('empty.title'),
+    description: tp('empty.description'),
+    action: createButton,
+  };
+}
+
+/**
+ * The list's URL: the opened item (`?item=`) and, on the Passwords page, the
+ * vault filter (`?vault=`), kept in step with the "vault" pill.
+ */
+function useListSearch(scopedVaultId: string | undefined) {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as PasswordsSearch;
   // Inside a vault the route is the vault; `?vault=` plays no part.
   const urlVault = scopedVaultId ? undefined : search.vault;
-
-  const vaultsQuery = useWeldPassVaults();
-  const itemsQuery = useWeldPassItems();
-  const [query, setQuery] = useState('');
   const [pills, setPills] = useState<ActiveFilter[]>(() =>
     withVaultPill([], urlVault, vaultLinkPill),
-  );
-  const [dialog, setDialog] = useState<Dialog>(null);
-
-  const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
-  const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
-  const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
-  const items = useMemo(() => {
-    const all = itemsQuery.data ?? [];
-    return scopedVaultId ? all.filter((item) => item.vaultId === scopedVaultId) : all;
-  }, [itemsQuery.data, scopedVaultId]);
-
-  // A personal vault is shown by a translated label, never its stored name.
-  // Keyed on the label itself, so it follows a language switch.
-  const personalLabel = tp('vaults.personal');
-  const vaultLabel = useCallback(
-    (vault: WeldPassVault) => (vault.kind === 'personal' ? personalLabel : vault.name),
-    [personalLabel],
-  );
-
-  usePassBreadcrumbs(
-    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
-    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
-    scopedVault && { label: vaultLabel(scopedVault) },
   );
 
   const setSearch = useCallback(
@@ -155,6 +223,53 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     if (vaultId !== urlVault) setSearch({ vault: vaultId });
   }
 
+  return { search, pills, setSearch, changePills };
+}
+
+/** Passwords, or Passwords › Vaults › the vault when the list is the inside of one. */
+function useListBreadcrumbs(
+  tp: PasswordsT,
+  scopedVaultId: string | undefined,
+  scopedVault: WeldPassVault | undefined,
+  vaultLabel: (vault: WeldPassVault) => string,
+) {
+  usePassBreadcrumbs(
+    { label: tp('title'), href: scopedVaultId ? '/weldpass' : undefined },
+    scopedVaultId ? { label: tp('vaults.title'), href: '/weldpass/vaults' } : null,
+    scopedVault && { label: vaultLabel(scopedVault) },
+  );
+}
+
+/** `vaultId` narrows the list to the inside of one vault; without it, every item. */
+export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: string }>) {
+  const t = useTranslations();
+  const tp = usePasswordsT();
+
+  const { search, pills, setSearch, changePills } = useListSearch(scopedVaultId);
+
+  const vaultsQuery = useWeldPassVaults();
+  const itemsQuery = useWeldPassItems();
+  const [query, setQuery] = useState('');
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  const vaults = useMemo(() => sortVaults(vaultsQuery.data ?? []), [vaultsQuery.data]);
+  const vaultsById = useMemo(() => new Map(vaults.map((vault) => [vault.id, vault])), [vaults]);
+  const scopedVault = scopedVaultId ? vaultsById.get(scopedVaultId) : undefined;
+  const items = useMemo(() => {
+    const all = itemsQuery.data ?? [];
+    return scopedVaultId ? all.filter((item) => item.vaultId === scopedVaultId) : all;
+  }, [itemsQuery.data, scopedVaultId]);
+
+  // A personal vault is shown by a translated label, never its stored name.
+  // Keyed on the label itself, so it follows a language switch.
+  const personalLabel = tp('vaults.personal');
+  const vaultLabel = useCallback(
+    (vault: WeldPassVault) => (vault.kind === 'personal' ? personalLabel : vault.name),
+    [personalLabel],
+  );
+
+  useListBreadcrumbs(tp, scopedVaultId, scopedVault, vaultLabel);
+
   const selectedVault =
     (scopedVaultId ? scopedVault : vaultsById.get(vaultIdFromPills(pills) ?? '')) ?? null;
   const filter = useMemo(() => ({ pills, query }), [pills, query]);
@@ -171,29 +286,19 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     }
   }, [search.item, itemsQuery.isSuccess, openItem, setSearch]);
 
+  const { choices: templateChoices, workspace: workspaceTemplates } = useTemplateChoices();
+
   const writable = writableVaults(vaults);
   const canAdd = selectedVault ? canEditVault(selectedVault) : writable.length > 0;
   const createVaultId = defaultCreateVaultId(vaults, selectedVault?.id);
 
-  const filterConfigs: FilterConfig[] = [
-    ...(scopedVaultId
-      ? []
-      : [
-          {
-            field: VAULT_FILTER,
-            label: tp('filters.vault'),
-            options: vaults.map((vault) => ({ value: vault.id, label: vaultLabel(vault) })),
-          },
-        ]),
-    {
-      field: TYPE_FILTER,
-      label: tp('filters.type'),
-      options: (['login', 'note', 'card'] as const).map((type) => ({
-        value: type,
-        label: tp(`types.${type}`),
-      })),
-    },
-  ];
+  const filterConfigs = filterConfigsFor({
+    tp,
+    vaults: scopedVaultId ? null : vaults,
+    vaultLabel,
+    items,
+    templateChoices,
+  });
 
   // Personal first, then shared vaults by name — the vault structure is
   // visible without a sidebar.
@@ -209,6 +314,11 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
       width: 'flex-1',
       render: (item) => (
         <span className="flex min-w-0 items-center gap-1.5">
+          <ItemIcon
+            type={item.type}
+            icon={templateIconOf(item.templateId, workspaceTemplates)}
+            className="text-muted-foreground"
+          />
           <span className="truncate font-medium">{item.title}</span>
           {item.hasTotp && (
             <ShieldCheck
@@ -246,44 +356,14 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
     },
   ];
 
-  const columns = scopedVaultId
-    ? allColumns.filter((column) => column.id !== 'vault')
-    : allColumns;
+  // Inside a vault every row is in it.
+  const columns = allColumns.filter((column) => !scopedVaultId || column.id !== 'vault');
 
   const createButton = canAdd
     ? { label: tp('toolbar.addItem'), onClick: () => setDialog({ kind: 'create' }) }
     : undefined;
 
-  const emptyState = (() => {
-    if (selectedVault && isNonMemberView(selectedVault)) {
-      return {
-        icon: emptyIcon(Lock),
-        title: tp('vaults.notMemberTitle'),
-        description: tp('vaults.notMemberDescription'),
-      };
-    }
-    if (selectedVault && !items.some((item) => item.vaultId === selectedVault.id)) {
-      return {
-        icon: emptyIcon(LockKeyhole),
-        title: tp('empty.vaultTitle'),
-        description: tp('empty.vaultDescription'),
-        action: createButton,
-      };
-    }
-    if (isFiltering(filter)) {
-      return {
-        icon: emptyIcon(SearchX),
-        title: tp('empty.noResultsTitle'),
-        description: tp('empty.noResultsDescription'),
-      };
-    }
-    return {
-      icon: emptyIcon(LockKeyhole),
-      title: tp('empty.title'),
-      description: tp('empty.description'),
-      action: createButton,
-    };
-  })();
+  const emptyState = emptyStateFor({ tp, selectedVault, items, filter, createButton });
 
   const error = (vaultsQuery.error ?? itemsQuery.error) as Error | null;
 

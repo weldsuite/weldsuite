@@ -131,6 +131,8 @@ export interface EntityListProps<T extends { id: string }> {
     action?: {
       label: string;
       onClick: () => void;
+      /** Shown before the label instead of the plus, for an action that makes nothing new (a scan, an import). */
+      icon?: ReactNode;
     };
     secondaryAction?: {
       label: string;

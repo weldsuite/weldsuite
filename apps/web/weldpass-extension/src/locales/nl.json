@@ -572,5 +572,24 @@
   },
   "searchClear": {
     "message": "Zoekopdracht wissen"
+  },
+  "customFieldsHint": {
+    "message": "Toon het wachtwoord om de eigen velden van deze login te zien."
+  },
+  "copyField": {
+    "message": "$1 kopiëren",
+    "description": "$1 is the name of a custom field."
+  },
+  "fieldCopied": {
+    "message": "$1 gekopieerd.",
+    "description": "$1 is the name of a custom field."
+  },
+  "showField": {
+    "message": "$1 tonen",
+    "description": "$1 is the name of a custom field."
+  },
+  "hideField": {
+    "message": "$1 verbergen",
+    "description": "$1 is the name of a custom field."
   }
 }

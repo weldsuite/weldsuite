@@ -10,12 +10,14 @@ import {
   adoptOps,
   batch,
   connectorGeometry,
+  DEFAULT_FONT_SIZE,
   distance,
   elementBounds,
   elementInRect,
   elementTextLayout,
   facingSide,
   fitGroupOps,
+  fittedTextHeight,
   keyBetween,
   makeCard,
   makeConnector,
@@ -60,7 +62,18 @@ type Drag =
   | { kind: 'pan'; start: Point; camera: { x: number; y: number; zoom: number } }
   | { kind: 'marquee'; start: Point; base: Set<string> }
   | { kind: 'move'; start: Point; ids: string[]; startBounds: Rect; applied: Point; gesture: string; moved: boolean }
-  | { kind: 'resize'; handle: ResizeHandle; ids: string[]; startBox: Rect; rotation: number; origin: Map<string, BoardElement>; gesture: string; keepRatio: boolean }
+  | {
+      kind: 'resize';
+      handle: ResizeHandle;
+      ids: string[];
+      startBox: Rect;
+      rotation: number;
+      origin: Map<string, BoardElement>;
+      gesture: string;
+      keepRatio: boolean;
+      /** How far from the handle the pointer took hold of it: kept, so the handle doesn't jump to the pointer. */
+      grab: Point;
+    }
   | { kind: 'rotate'; center: Point; startAngle: number; origin: Map<string, BoardElement>; gesture: string }
   | { kind: 'create'; start: Point; current: Point }
   | { kind: 'connector'; from: ConnectorEnd; current: Point; target: ConnectorEnd | null; existing: { id: string; which: 'start' | 'end' } | null; gesture: string }
@@ -89,6 +102,9 @@ interface Placed {
 }
 
 const HANDLE_RADIUS = 7;
+/** The font sizes a resize scales text between. */
+const MIN_TEXT_SIZE = 4;
+const MAX_TEXT_SIZE = 1000;
 // Clear of the top connect handle (18px out, 5px round) with room to spare.
 const ROTATE_OFFSET = 34;
 const CONNECT_OFFSET = 18;
@@ -139,7 +155,7 @@ function connectorHandles(c: BoardController, el: BoardElement): HandleAt[] {
 
 const ALL_RESIZE_HANDLES: ResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const CORNER_HANDLES: ResizeHandle[] = ['nw', 'ne', 'se', 'sw'];
-/** A text box's height follows its text: only its width and (from a corner) its size change. */
+/** A text box's height follows its text: a side changes its width, a corner scales it whole. */
 const TEXT_HANDLES: ResizeHandle[] = ['nw', 'ne', 'e', 'se', 'sw', 'w'];
 const CONNECT_SIDES: Side[] = ['top', 'right', 'bottom', 'left'];
 const SIDE_HANDLE: Record<Side, ResizeHandle> = { top: 'n', right: 'e', bottom: 's', left: 'w' };
@@ -152,11 +168,10 @@ function resizeHandlesFor(single: BoardElement | null): ResizeHandle[] {
   return ALL_RESIZE_HANDLES;
 }
 
-/** The handles on a selection's box: resize, rotate, and (one connectable element, select tool) the connect handles. */
-function frameHandles(c: BoardController, { box, rotation }: { box: Rect; rotation: number }, single: BoardElement | null): HandleAt[] {
-  const out: HandleAt[] = [];
+/** Where each resize handle sits on a box, before rotating. */
+function handlePoints(box: Rect): Record<ResizeHandle, Point> {
   const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-  const local: Record<ResizeHandle, Point> = {
+  return {
     nw: { x: box.x, y: box.y },
     n: { x: center.x, y: box.y },
     ne: { x: box.x + box.w, y: box.y },
@@ -166,6 +181,13 @@ function frameHandles(c: BoardController, { box, rotation }: { box: Rect; rotati
     sw: { x: box.x, y: box.y + box.h },
     w: { x: box.x, y: center.y },
   };
+}
+
+/** The handles on a selection's box: resize, rotate, and (one connectable element, select tool) the connect handles. */
+function frameHandles(c: BoardController, { box, rotation }: { box: Rect; rotation: number }, single: BoardElement | null): HandleAt[] {
+  const out: HandleAt[] = [];
+  const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const local = handlePoints(box);
   // A comment pin is only moved: no resizing or turning.
   if (single?.type === 'comment') return out;
   const sides = resizeHandlesFor(single);
@@ -507,7 +529,19 @@ export class Interactions {
       case 'resize': {
         const frame = selectionFrame(c)!;
         const keepRatio = info.shift || els.some((e) => e.type === 'sticky' || e.type === 'image' || e.type === 'pen') || els.length > 1;
-        this.drag = { kind: 'resize', handle: handle.handle, ids: els.map((e) => e.id), startBox: frame.box, rotation: frame.rotation, origin, gesture: gestureId('resize'), keepRatio };
+        const center = { x: frame.box.x + frame.box.w / 2, y: frame.box.y + frame.box.h / 2 };
+        const at = rotatePoint(handlePoints(frame.box)[handle.handle], center, frame.rotation);
+        this.drag = {
+          kind: 'resize',
+          handle: handle.handle,
+          ids: els.map((e) => e.id),
+          startBox: frame.box,
+          rotation: frame.rotation,
+          origin,
+          gesture: gestureId('resize'),
+          keepRatio,
+          grab: { x: p.x - at.x, y: p.y - at.y },
+        };
         return;
       }
       case 'rotate': {
@@ -1150,16 +1184,27 @@ export class Interactions {
     const c = this.c;
     const { startBox: b, rotation } = drag;
     const center = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-    const local = rotatePoint(p, center, -rotation);
-    const { left, top, w, h } = resizedBox(drag, local, center, info);
-    // The new box's centre, rotated back.
-    const newCenterLocal = { x: left + w / 2, y: top + h / 2 };
-    const newCenter = rotatePoint(newCenterLocal, center, rotation);
-    const nb = { x: newCenter.x - w / 2, y: newCenter.y - h / 2, w, h };
-    const sx = b.w ? w / b.w : 1;
-    const sy = b.h ? h / b.h : 1;
+    const local = rotatePoint({ x: p.x - drag.grab.x, y: p.y - drag.grab.y }, center, -rotation);
+    const text = scaledTextOf(drag);
+    if (text) {
+      const fit = (el: BoardElement) => fittedTextHeight(el, { measurer: c.measurer, showAuthors: c.showAuthors });
+      const scaled = scaledTextBox(drag, text, local, center, info.alt, fit);
+      const nb = unrotatedBox(scaled.box, center, rotation);
+      c.apply({ type: 'set', id: text.id, patch: { ...nb, fontSize: scaled.fontSize } }, { gesture: drag.gesture });
+      return;
+    }
+    const box = resizedBox(drag, local, center, info);
+    const nb = unrotatedBox(box, center, rotation);
+    const sx = b.w ? box.w / b.w : 1;
+    const sy = b.h ? box.h / b.h : 1;
     c.apply(batch(resizeOps(drag, nb, sx, sy)), { gesture: drag.gesture });
   }
+}
+
+/** A box given in a start box's frame (turned by `rotation` about `center`), as the element's own box. */
+function unrotatedBox({ left, top, w, h }: LocalBox, center: Point, rotation: number): Rect {
+  const newCenter = rotatePoint({ x: left + w / 2, y: top + h / 2 }, center, rotation);
+  return { x: newCenter.x - w / 2, y: newCenter.y - h / 2, w, h };
 }
 
 type ResizeDrag = Extract<Drag, { kind: 'resize' }>;
@@ -1179,22 +1224,32 @@ interface LocalBox {
  */
 function resizedBox(drag: ResizeDrag, local: Point, center: Point, info: PointerInfo): LocalBox {
   const { startBox: b, handle } = drag;
-  const edges = draggedEdges(b, handle, local);
+  const minWidth = minWidthOf(drag);
+  const edges = draggedEdges(b, handle, local, minWidth);
   let box: LocalBox = { left: edges.left, top: edges.top, w: edges.right - edges.left, h: edges.bottom - edges.top };
   if ((drag.keepRatio || info.shift) && handle.length === 2 && b.w > 0 && b.h > 0) box = keepAspect(box, edges, b, handle);
   // Alt: resize from the centre.
-  if (info.alt) box = aboutCenter(box, local, center, handle);
+  if (info.alt) box = aboutCenter(box, local, center, handle, minWidth);
   return box;
 }
 
-/** The start box with the handle's edges moved to the pointer, at least 4 apart. */
-function draggedEdges(b: Rect, handle: ResizeHandle, local: Point): { left: number; top: number; right: number; bottom: number } {
+/**
+ * The narrowest a drag makes its box. A text box keeps room for a character:
+ * narrower, its letters would stick out of it, one to a line.
+ */
+function minWidthOf(drag: ResizeDrag): number {
+  const el = drag.ids.length === 1 && drag.origin.size === 1 ? drag.origin.get(drag.ids[0]!) : undefined;
+  return el?.type === 'text' && !el.autoFit ? Math.max(4, el.fontSize ?? DEFAULT_FONT_SIZE) : 4;
+}
+
+/** The start box with the handle's edges moved to the pointer, at least `minWidth` wide and 4 high. */
+function draggedEdges(b: Rect, handle: ResizeHandle, local: Point, minWidth: number): { left: number; top: number; right: number; bottom: number } {
   let left = b.x;
   let top = b.y;
   let right = b.x + b.w;
   let bottom = b.y + b.h;
-  if (handle.includes('w')) left = Math.min(local.x, right - 4);
-  if (handle.includes('e')) right = Math.max(local.x, left + 4);
+  if (handle.includes('w')) left = Math.min(local.x, right - minWidth);
+  if (handle.includes('e')) right = Math.max(local.x, left + minWidth);
   if (handle.includes('n')) top = Math.min(local.y, bottom - 4);
   if (handle.includes('s')) bottom = Math.max(local.y, top + 4);
   return { left, top, right, bottom };
@@ -1208,10 +1263,59 @@ function keepAspect(box: LocalBox, edges: { right: number; bottom: number }, b: 
   return { left: handle.includes('w') ? edges.right - w : box.left, top: handle.includes('n') ? edges.bottom - h : box.top, w, h };
 }
 
-function aboutCenter(box: LocalBox, local: Point, center: Point, handle: ResizeHandle): LocalBox {
-  const w = Math.abs(local.x - center.x) * (handle.includes('e') || handle.includes('w') ? 2 : 0) || box.w;
+function aboutCenter(box: LocalBox, local: Point, center: Point, handle: ResizeHandle, minWidth: number): LocalBox {
+  const w = Math.max(minWidth, Math.abs(local.x - center.x) * (handle.includes('e') || handle.includes('w') ? 2 : 0) || box.w);
   const h = Math.abs(local.y - center.y) * (handle.includes('n') || handle.includes('s') ? 2 : 0) || box.h;
   return { left: center.x - w / 2, top: center.y - h / 2, w, h };
+}
+
+/** The text box a corner drag scales whole, when that is what the drag is: one text box, sized by its text. */
+function scaledTextOf(drag: ResizeDrag): BoardElement | null {
+  if (drag.handle.length !== 2 || drag.ids.length !== 1 || drag.origin.size !== 1) return null;
+  const el = drag.origin.get(drag.ids[0]!);
+  return el?.type === 'text' && !el.autoFit ? el : null;
+}
+
+/**
+ * How much a corner drag scales its box: where the pointer falls on the
+ * diagonal from the corner that stays put (the centre, with Alt) through the
+ * dragged one. A box of text is wide and low, so the size follows the pointer
+ * along the text and hardly changes when it strays above or below the line.
+ */
+function diagonalScale(b: Rect, handle: ResizeHandle, local: Point, center: Point, fromCenter: boolean): number {
+  const dx = handle.includes('w') ? -b.w : b.w;
+  const dy = handle.includes('n') ? -b.h : b.h;
+  const anchor = fromCenter ? center : { x: dx > 0 ? b.x : b.x + b.w, y: dy > 0 ? b.y : b.y + b.h };
+  const diagonal = fromCenter ? { x: dx / 2, y: dy / 2 } : { x: dx, y: dy };
+  const length = diagonal.x * diagonal.x + diagonal.y * diagonal.y;
+  return length > 0 ? ((local.x - anchor.x) * diagonal.x + (local.y - anchor.y) * diagonal.y) / length : 1;
+}
+
+/**
+ * A text box dragged by a corner: its font size and its width scale together,
+ * so the lines break where they did and the box keeps its shape, and the
+ * opposite corner (the centre, with Alt) stays put. `fit` gives the height
+ * the scaled text needs. Scaling the width apart from the size would re-wrap
+ * the text under the pointer: the box's height would jump, and the size with it.
+ */
+function scaledTextBox(
+  drag: ResizeDrag,
+  el: BoardElement,
+  local: Point,
+  center: Point,
+  fromCenter: boolean,
+  fit: (el: BoardElement) => number | null,
+): { box: LocalBox; fontSize: number } {
+  const { startBox: b, handle } = drag;
+  const base = el.fontSize ?? DEFAULT_FONT_SIZE;
+  const wanted = base * diagonalScale(b, handle, local, center, fromCenter);
+  const fontSize = Math.min(MAX_TEXT_SIZE, Math.max(MIN_TEXT_SIZE, Math.round(wanted * 10) / 10));
+  // The scale the rounded size really has, so the width matches it.
+  const scale = fontSize / base;
+  const w = b.w * scale;
+  const h = fit({ ...el, w, h: b.h * scale, fontSize }) ?? b.h * scale;
+  if (fromCenter) return { box: { left: center.x - w / 2, top: center.y - h / 2, w, h }, fontSize };
+  return { box: { left: handle.includes('w') ? b.x + b.w - w : b.x, top: handle.includes('n') ? b.y + b.h - h : b.y, w, h }, fontSize };
 }
 
 /** The ops a resize to the box `nb` makes, `sx` and `sy` being its scale against the start box. */
@@ -1219,7 +1323,8 @@ function resizeOps(drag: ResizeDrag, nb: Rect, sx: number, sy: number): Op[] {
   const single = drag.ids.length === 1 ? drag.origin.get(drag.ids[0]!) : undefined;
   if (single && single.type !== 'pen' && drag.origin.size === 1) {
     const patch: Record<string, unknown> = { x: nb.x, y: nb.y, w: Math.max(4, nb.w), h: Math.max(4, nb.h) };
-    if (single.type === 'text' && drag.handle.length === 2 && single.fontSize) patch.fontSize = Math.max(4, Math.round(single.fontSize * sy * 10) / 10);
+    // Text that fits itself to its box (a text box sized by its text is scaled whole, see `scaledTextBox`).
+    if (single.type === 'text' && drag.handle.length === 2 && single.fontSize) patch.fontSize = Math.max(MIN_TEXT_SIZE, Math.round(single.fontSize * sy * 10) / 10);
     return [{ type: 'set', id: single.id, patch }];
   }
   const b = drag.startBox;
@@ -1247,7 +1352,7 @@ function scaledConnectorEnds(el: BoardElement, nb: Rect, b: Rect, sx: number, sy
 function scaledPatch(el: BoardElement, nb: Rect, b: Rect, sx: number, sy: number): Record<string, unknown> {
   const patch: Record<string, unknown> = { x: nb.x + (el.x - b.x) * sx, y: nb.y + (el.y - b.y) * sy, w: Math.max(2, el.w * sx), h: Math.max(2, el.h * sy) };
   if (el.type === 'pen' && el.points) patch.points = scalePoints(el.points, sx, sy);
-  if (el.type === 'text' && el.fontSize) patch.fontSize = Math.max(4, Math.round(el.fontSize * Math.min(sx, sy) * 10) / 10);
+  if (el.type === 'text' && el.fontSize) patch.fontSize = Math.max(MIN_TEXT_SIZE, Math.round(el.fontSize * Math.min(sx, sy) * 10) / 10);
   return patch;
 }
 

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.weldsuite.api.weldpass.models.CustomField
 import org.weldsuite.api.weldpass.models.HealthEntry
 import org.weldsuite.api.weldpass.models.Item
 import org.weldsuite.api.weldpass.models.Vault
@@ -141,5 +142,44 @@ class PassLogicTest {
         assertNull(PassLogic.safeHref("ftp://example.com"))
         assertNull(PassLogic.safeHref(""))
         assertNull(PassLogic.safeHref(null))
+    }
+
+    @Test
+    fun `custom fields link to http pages, email addresses and phone numbers only`() {
+        assertEquals("https://admin.example.com", PassLogic.customFieldHref("url", " admin.example.com "))
+        assertNull(PassLogic.customFieldHref("url", "javascript:alert(1)"))
+        assertEquals("mailto:it@example.com", PassLogic.customFieldHref("email", "it@example.com"))
+        assertNull(PassLogic.customFieldHref("email", "not an address"))
+        assertEquals("tel:+31201234567", PassLogic.customFieldHref("phone", "+31 20-123 4567"))
+        assertEquals("tel:0201234567", PassLogic.customFieldHref("phone", "020 123 45 67"))
+        assertNull(PassLogic.customFieldHref("phone", "+1 2"))
+        // Other kinds, and empty values, are never links.
+        assertNull(PassLogic.customFieldHref("text", "https://example.com"))
+        assertNull(PassLogic.customFieldHref("url", "  "))
+    }
+
+    @Test
+    fun `a date field shows as a medium date, or as typed when it isn't one`() {
+        assertEquals("Dec 2, 2026", PassLogic.formatFieldDate("2026-12-02", Locale.US))
+        assertEquals("next week", PassLogic.formatFieldDate("next week", Locale.US))
+        assertEquals("2026-02-30", PassLogic.formatFieldDate("2026-02-30", Locale.US))
+    }
+
+    @Test
+    fun `the item screen masks hidden values until revealed and shows unknown kinds as text`() {
+        val fields = listOf(
+            CustomField(id = "a", label = "Host", kind = "text", value = "db"),
+            CustomField(id = "b", label = "Key", kind = "hidden", value = "s3cr3t"),
+            CustomField(id = "c", label = "PIN", kind = "hidden", value = ""),
+            CustomField(id = "d", label = "Code", kind = "barcode", value = "123"),
+        )
+        val hidden = PassLogic.customFieldRows(fields, revealed = false)
+        assertEquals(CustomFieldRow("b", "Key", "hidden", "", masked = true), hidden[1])
+        assertFalse(hidden[1].empty)
+        // An empty hidden value has nothing to mask: a dash.
+        assertTrue(hidden[2].empty)
+        assertEquals("text", hidden[3].kind)
+        assertEquals("s3cr3t", PassLogic.customFieldRows(fields, revealed = true)[1].value)
+        assertTrue(PassLogic.customFieldRows(fields, revealed = true).none { it.masked })
     }
 }

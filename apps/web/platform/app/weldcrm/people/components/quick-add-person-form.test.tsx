@@ -22,6 +22,12 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: en, language: 'en' }) };
 });
 
+// The form shows who will own the new record: the signed-in person.
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth')>()),
+  useAuth: () => ({ userId: 'user_me' }),
+}));
+
 vi.mock('@/hooks/queries/use-people-queries', () => ({
   useCreatePerson: () => ({ mutateAsync, isPending: false }),
 }));
@@ -31,7 +37,7 @@ vi.mock('@/app/settings/object-templates/use-template-picker', () => ({
     templates: [],
     templateId: '',
     setTemplateId: vi.fn(),
-    visibleSlugs: ['firstName', 'lastName', 'email', 'directPhone', 'mobilePhone', 'title', 'department'],
+    visibleSlugs: ['firstName', 'lastName', 'email', 'directPhone', 'mobilePhone', 'title', 'department', 'linkedinUrl'],
     requiredSlugs: [],
     customFieldBySlug: {},
     buildPayload: (values: Record<string, unknown>) => {
@@ -113,5 +119,46 @@ describe('QuickAddPersonForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
     expect(screen.queryByText('crm.quickAddPerson.duplicateEmail')).not.toBeInTheDocument();
+  });
+
+  it('saves the person as owned by whoever adds them, with the Active status', async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'per_2', displayName: 'Ada Lovelace' } });
+    render(<QuickAddPersonForm initialName="Ada Lovelace" onCreated={vi.fn()} onCancel={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'user_me', status: 'active' }));
+  });
+
+  it('refuses a LinkedIn value that is not a web address', async () => {
+    mutateAsync.mockClear();
+    render(<QuickAddPersonForm initialName="Ada Lovelace" onCreated={vi.fn()} onCancel={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('sweep.entities.fieldLinkedIn'), { target: { value: 'not a link' } });
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
+
+    expect(await screen.findByText('crm.quickAddPerson.linkedinInvalid')).toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    // A word with no domain is not an address either.
+    fireEvent.change(screen.getByLabelText('sweep.entities.fieldLinkedIn'), { target: { value: 'ada' } });
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
+    await waitFor(() => expect(screen.getByText('crm.quickAddPerson.linkedinInvalid')).toBeInTheDocument());
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('accepts a LinkedIn address typed without https://', async () => {
+    mutateAsync.mockClear();
+    mutateAsync.mockResolvedValue({ data: { id: 'per_3', displayName: 'Ada Lovelace' } });
+    render(<QuickAddPersonForm initialName="Ada Lovelace" onCreated={vi.fn()} onCancel={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('sweep.entities.fieldLinkedIn'), { target: { value: ' linkedin.com/in/ada ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ linkedinUrl: 'linkedin.com/in/ada' }));
+    expect(screen.queryByText('crm.quickAddPerson.linkedinInvalid')).not.toBeInTheDocument();
   });
 });

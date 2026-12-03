@@ -86,6 +86,19 @@ export function peerRoster(peers: readonly BoardPeer[]): string {
   return JSON.stringify(peers.map((p) => [p.clientId, p.userId, p.name, p.picture ?? null, p.color, p.canEdit, !!p.canComment, !!p.presence?.presenting]));
 }
 
+/**
+ * The patch that makes a box `h` tall from its top edge. A turned box turns
+ * about its centre, which the new height moves: without moving the box along
+ * with it, the top edge would drift as lines come and go.
+ */
+function heightFromTop(el: BoardElement, h: number): Record<string, unknown> {
+  if (!el.rotation) return { h };
+  const half = (h - el.h) / 2;
+  const cx = el.x + el.w / 2 - half * Math.sin(el.rotation);
+  const cy = el.y + el.h / 2 + half * Math.cos(el.rotation);
+  return { x: cx - el.w / 2, y: cy - h / 2, h };
+}
+
 let measurerSingleton: CachedMeasurer | null = null;
 /** One shared canvas measurer with a width cache in front (cleared when web fonts finish loading). */
 function browserMeasurer(): TextMeasurer {
@@ -241,7 +254,7 @@ export class BoardController {
     for (const id of ids) {
       const el = this.board.get(id);
       const h = el ? fittedTextHeight(el, { measurer: this.measurer, showAuthors: this.showAuthors }) : null;
-      if (el && h !== null && Math.abs(h - el.h) >= 0.5) out.push({ type: 'set', id, patch: { h } });
+      if (el && h !== null && Math.abs(h - el.h) >= 0.5) out.push({ type: 'set', id, patch: heightFromTop(el, h) });
     }
     return out;
   }

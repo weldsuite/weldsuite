@@ -18,7 +18,14 @@ import org.weldsuite.api.weldpass.models.Vault
  */
 @Serializable
 data class OfflineCopy(
-    val version: Int = COPY_VERSION,
+    /**
+     * The copy's format. A copy in another one is never read: the phone
+     * starts again from an empty copy, so the next sync fetches every vault
+     * in full. Format 1 never wrote it (`WeldJson` leaves a value equal to
+     * its default out), so a copy without it reads as 1; [CopyRules.empty]
+     * sets the current one, which is then written.
+     */
+    val version: Int = FIRST_VERSION,
     /** The server's origin (`https://app.weldsuite.eu`). */
     val server: String,
     val userId: String,
@@ -31,7 +38,11 @@ data class OfflineCopy(
     fun owner(): CopyOwner = CopyOwner(server, userId, workspaceId, deviceId)
 
     companion object {
-        const val COPY_VERSION = 1
+        /** 2: items carry their custom fields and template, which a format 1 copy lacks. */
+        const val COPY_VERSION = 2
+
+        /** The format of a copy that doesn't say. */
+        const val FIRST_VERSION = 1
     }
 }
 
@@ -51,10 +62,15 @@ sealed interface SyncOutcome {
 }
 
 object CopyRules {
-    fun empty(owner: CopyOwner): OfflineCopy =
-        OfflineCopy(server = owner.server, userId = owner.userId, workspaceId = owner.workspaceId, deviceId = owner.deviceId)
+    fun empty(owner: CopyOwner): OfflineCopy = OfflineCopy(
+        version = OfflineCopy.COPY_VERSION,
+        server = owner.server,
+        userId = owner.userId,
+        workspaceId = owner.workspaceId,
+        deviceId = owner.deviceId,
+    )
 
-    /** Whether a copy read from storage belongs to [owner]. */
+    /** Whether a copy read from storage belongs to [owner] and is in this build's format. */
     fun belongsTo(copy: OfflineCopy, owner: CopyOwner): Boolean =
         copy.version == OfflineCopy.COPY_VERSION && copy.owner() == owner
 
@@ -122,5 +138,6 @@ object CopyRules {
         updatedBy = item.updatedBy,
         createdAt = item.createdAt,
         updatedAt = item.updatedAt,
+        templateId = item.templateId,
     )
 }

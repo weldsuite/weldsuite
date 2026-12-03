@@ -1,0 +1,126 @@
+{
+  "icons": [
+    "server",
+    "database",
+    "key-round",
+    "key",
+    "terminal",
+    "code",
+    "wifi",
+    "router",
+    "globe",
+    "cloud",
+    "hard-drive",
+    "smartphone",
+    "mail",
+    "lock",
+    "shield",
+    "badge-check",
+    "landmark",
+    "id-card",
+    "credit-card",
+    "building-2",
+    "user",
+    "file-text"
+  ],
+  "templates": [
+    {
+      "id": "server",
+      "type": "login",
+      "icon": "server",
+      "fields": [
+        { "id": "hostname", "kind": "text" },
+        { "id": "port", "kind": "text" },
+        { "id": "admin_url", "kind": "url" }
+      ]
+    },
+    {
+      "id": "database",
+      "type": "login",
+      "icon": "database",
+      "fields": [
+        { "id": "host", "kind": "text" },
+        { "id": "port", "kind": "text" },
+        { "id": "database", "kind": "text" },
+        { "id": "connection_string", "kind": "hidden" }
+      ]
+    },
+    {
+      "id": "api_key",
+      "type": "note",
+      "icon": "key-round",
+      "fields": [
+        { "id": "key_id", "kind": "text" },
+        { "id": "secret", "kind": "hidden" },
+        { "id": "endpoint", "kind": "url" },
+        { "id": "expires", "kind": "date" }
+      ]
+    },
+    {
+      "id": "ssh_key",
+      "type": "note",
+      "icon": "terminal",
+      "fields": [
+        { "id": "public_key", "kind": "multiline" },
+        { "id": "private_key", "kind": "hidden" },
+        { "id": "passphrase", "kind": "hidden" },
+        { "id": "fingerprint", "kind": "text" }
+      ]
+    },
+    {
+      "id": "wifi",
+      "type": "note",
+      "icon": "wifi",
+      "fields": [
+        { "id": "network_name", "kind": "text" },
+        { "id": "password", "kind": "hidden" },
+        { "id": "security", "kind": "text" }
+      ]
+    },
+    {
+      "id": "software_licence",
+      "type": "note",
+      "icon": "badge-check",
+      "fields": [
+        { "id": "licence_key", "kind": "hidden" },
+        { "id": "licensed_to", "kind": "text" },
+        { "id": "email", "kind": "email" },
+        { "id": "purchased", "kind": "date" },
+        { "id": "expires", "kind": "date" }
+      ]
+    },
+    {
+      "id": "bank_account",
+      "type": "note",
+      "icon": "landmark",
+      "fields": [
+        { "id": "account_holder", "kind": "text" },
+        { "id": "iban", "kind": "text" },
+        { "id": "bic", "kind": "text" },
+        { "id": "bank", "kind": "text" }
+      ]
+    },
+    {
+      "id": "identity_document",
+      "type": "note",
+      "icon": "id-card",
+      "fields": [
+        { "id": "document_number", "kind": "text" },
+        { "id": "full_name", "kind": "text" },
+        { "id": "date_of_birth", "kind": "date" },
+        { "id": "issued", "kind": "date" },
+        { "id": "expires", "kind": "date" },
+        { "id": "country", "kind": "text" }
+      ]
+    },
+    {
+      "id": "card_pin",
+      "type": "card",
+      "icon": "credit-card",
+      "fields": [
+        { "id": "pin", "kind": "hidden" },
+        { "id": "billing_address", "kind": "multiline" }
+      ]
+    }
+  ]
+}

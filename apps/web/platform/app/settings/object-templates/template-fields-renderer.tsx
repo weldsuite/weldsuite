@@ -12,14 +12,29 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
-import { Plus } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { Button } from '@weldsuite/ui/components/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@weldsuite/ui/components/command';
+import { ClearPickerItem, PickerCheck, PickerFooter, PickerScrollArea } from '@weldsuite/ui/components/picker-menu';
+import { ChevronDown, Plus } from 'lucide-react';
+import { useState, type ComponentProps } from 'react';
+import { useTranslations } from '@weldsuite/i18n/client';
 import { Link } from '@/lib/router';
+import { MemberSelect } from '@/components/team/member-select';
+import { cn } from '@/lib/utils';
 import { stripWorkspacePrefix } from '@/lib/workspace-url';
 import { useI18n } from '@/lib/i18n/provider';
 import type { CustomFieldDefinition } from '@/hooks/queries/use-settings-queries';
 import { getFieldSpec } from './registry';
-import type { TemplateInputType } from './types';
+import type { TemplateFieldOption, TemplateFieldSpec, TemplateInputType } from './types';
+import { useTemplateFieldLabel } from './use-template-field-label';
 import type { TemplatePickerTemplate } from './use-template-picker';
 
 interface Props<T extends FieldValues> {
@@ -43,13 +58,114 @@ function htmlInputType(t: TemplateInputType): string {
       return 'email';
     case 'number':
       return 'number';
-    case 'url':
     case 'phone':
+      return 'tel';
+    case 'url':
     case 'text':
     case 'textarea':
     default:
       return 'text';
   }
+}
+
+/** One field: its label above its control. `min-w-0` lets a long value truncate inside its column. */
+const FIELD_CLASS = 'min-w-0 space-y-2';
+/** A field that keeps the whole row in the two-column layout. */
+const FULL_ROW_CLASS = '@md:col-span-2';
+
+const NO_OPTIONS: TemplateFieldOption[] = [];
+function useNoOptions(): TemplateFieldOption[] {
+  return NO_OPTIONS;
+}
+
+/**
+ * A built-in field that picks from a list: a workspace member (`member`), or
+ * one of the choices its catalog entry supplies (`select`, the same searchable
+ * picker as the record panels). The value is a string under the field's slug;
+ * empty means not set.
+ */
+function PickerFieldInput<T extends FieldValues>({
+  spec,
+  label,
+  form,
+}: Readonly<{ spec: TemplateFieldSpec; label: string; form: UseFormReturn<T> }>) {
+  const translate = useTranslations();
+  // The catalog's own hook. A spec is a constant, so the hook never changes.
+  const useOptions = spec.useOptions ?? useNoOptions;
+  const options = useOptions();
+  const [open, setOpen] = useState(false);
+  const name = spec.slug as Path<T>;
+  const current = form.watch(name) as unknown;
+  const value = typeof current === 'string' ? current : '';
+  const placeholder = translate('sweep.entities.setFieldPlaceholder', { label });
+  const setValue = (next: string) => form.setValue(name, next as never, { shouldDirty: true });
+
+  if (spec.inputType === 'member') {
+    return (
+      <MemberSelect
+        id={spec.slug}
+        value={value}
+        onChange={setValue}
+        allowClear={spec.clearable !== false}
+        placeholder={placeholder}
+      />
+    );
+  }
+
+  // A value that is no longer a choice (a status since removed) still shows.
+  const display = options.find((o) => o.value === value)?.label ?? value;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          id={spec.slug}
+          type="button"
+          variant="ghost"
+          className="border-input flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-sm font-normal shadow-none"
+        >
+          <span className={display ? 'truncate' : 'text-muted-foreground truncate'}>{display || placeholder}</span>
+          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+        <Command>
+          <CommandInput placeholder={translate('sweep.entities.searchEllipsisPlaceholder')} />
+          <CommandList className="max-h-none overflow-visible">
+            <PickerScrollArea>
+              <CommandEmpty>{translate('sweep.entities.noResults')}</CommandEmpty>
+              <CommandGroup>
+                {options.map((opt) => (
+                  <CommandItem
+                    key={opt.value}
+                    value={opt.label}
+                    onSelect={() => {
+                      setValue(opt.value);
+                      setOpen(false);
+                    }}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    <PickerCheck selected={opt.value === value} />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </PickerScrollArea>
+            {value ? (
+              <PickerFooter>
+                <ClearPickerItem
+                  label={translate('sweep.entities.clear')}
+                  onSelect={() => {
+                    setValue('');
+                    setOpen(false);
+                  }}
+                />
+              </PickerFooter>
+            ) : null}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 /** Custom-field types that can't be entered in a create form (set them from the record panel). */
@@ -196,6 +312,7 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
 }: Readonly<Props<T>>) {
   const { t } = useI18n();
   const to = t.settings.objectTemplates;
+  const fieldLabel = useTemplateFieldLabel();
   const activeTab = templateId || 'none';
 
   const tabs: PageTab[] = [
@@ -223,47 +340,69 @@ export function TemplateFieldsRenderer<T extends FieldValues>({
         className="mb-5"
       />
 
-      {visibleSlugs.map((slug, idx) => {
-        if (slug.startsWith('cf:')) {
-          const cfSlug = slug.slice(3);
-          const def = customFieldBySlug[cfSlug];
-          if (!def || UNSUPPORTED_CUSTOM_FIELD_TYPES.has(def.fieldType)) return null;
-          return (
-            <div key={slug} className="space-y-2">
-              <Label htmlFor={`cf-${cfSlug}`}>
-                {def.name}
-                {def.required ? ' *' : ''}
-              </Label>
-              <CustomFieldInput def={def} form={form} />
-            </div>
-          );
-        }
+      {/* Two columns where the form is wide enough. A container query, not a
+          viewport one: the form also sits in narrow pickers, where it stays
+          one column. Fields keep their DOM order, so Tab reads row by row. */}
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
+          {visibleSlugs.map((slug, idx) => {
+            if (slug.startsWith('cf:')) {
+              const cfSlug = slug.slice(3);
+              const def = customFieldBySlug[cfSlug];
+              if (!def || UNSUPPORTED_CUSTOM_FIELD_TYPES.has(def.fieldType)) return null;
+              const wide = def.fieldType === 'textarea' || def.fieldType === 'multi_select';
+              return (
+                <div key={slug} className={cn(FIELD_CLASS, wide && FULL_ROW_CLASS)}>
+                  <Label htmlFor={`cf-${cfSlug}`}>
+                    {def.name}
+                    {def.required ? ' *' : ''}
+                  </Label>
+                  <CustomFieldInput def={def} form={form} />
+                </div>
+              );
+            }
 
-        const spec = getFieldSpec(entityType, slug);
-        if (!spec) return null;
+            const spec = getFieldSpec(entityType, slug);
+            if (!spec) return null;
+            const label = fieldLabel(spec);
+            const wide = spec.wide || spec.inputType === 'textarea';
 
-        const commonProps = {
-          id: slug,
-          autoFocus: idx === 0,
-          placeholder: spec.placeholder,
-          maxLength: spec.maxLength,
-          ...form.register(slug as Path<T>),
-        };
+            if (spec.inputType === 'select' || spec.inputType === 'member') {
+              return (
+                <div key={slug} className={cn(FIELD_CLASS, wide && FULL_ROW_CLASS)}>
+                  <Label htmlFor={slug}>
+                    {label}
+                    {spec.required ? ' *' : ''}
+                  </Label>
+                  <PickerFieldInput spec={spec} label={label} form={form} />
+                </div>
+              );
+            }
 
-        return (
-          <div key={slug} className="space-y-2">
-            <Label htmlFor={slug}>
-              {spec.label}
-              {spec.required ? ' *' : ''}
-            </Label>
-            {spec.inputType === 'textarea' ? (
-              <Textarea rows={3} {...commonProps} />
-            ) : (
-              <Input type={htmlInputType(spec.inputType)} {...commonProps} />
-            )}
-          </div>
-        );
-      })}
+            const commonProps = {
+              id: slug,
+              autoFocus: idx === 0,
+              placeholder: spec.placeholder,
+              maxLength: spec.maxLength,
+              ...form.register(slug as Path<T>),
+            };
+
+            return (
+              <div key={slug} className={cn(FIELD_CLASS, wide && FULL_ROW_CLASS)}>
+                <Label htmlFor={slug}>
+                  {label}
+                  {spec.required ? ' *' : ''}
+                </Label>
+                {spec.inputType === 'textarea' ? (
+                  <Textarea rows={3} {...commonProps} />
+                ) : (
+                  <Input type={htmlInputType(spec.inputType)} {...commonProps} />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </>
   );
 }
