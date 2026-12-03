@@ -39,10 +39,10 @@ const PROJECT: &str = "proj_contract_flow";
 const PARENT: &str = "task_contract_flow_a";
 const LABEL: &str = "plbl_contract_flow";
 
-/// Two projects the caller is a member of (so the list has a second page),
-/// three tasks (one done, one a subtask), a label, a workspace profile for
-/// the caller and two time entries, one without a project or task.
-const FIXTURES: &str = r#"
+/// What the test leaves in the shared test tenant, removed before and after
+/// it: other suites clear `projects` and `tasks` and would trip over the
+/// time entries' foreign keys (connect's `engine_parity`).
+const CLEAN: &str = "
 delete from time_entries where user_id = 'user_openapi_contract_flow';
 delete from active_timers where user_id = 'user_openapi_contract_flow';
 delete from tasks where project_id in ('proj_contract_flow', 'proj_contract_flow_old');
@@ -50,6 +50,12 @@ delete from project_members where project_id in ('proj_contract_flow', 'proj_con
 delete from project_labels where name like 'Contract flow %';
 delete from workspace_members where id = 'wm_contract_flow';
 delete from projects where id in ('proj_contract_flow', 'proj_contract_flow_old');
+";
+
+/// Two projects the caller is a member of (so the list has a second page),
+/// three tasks (one done, one a subtask), a label, a workspace profile for
+/// the caller and two time entries, one without a project or task.
+const FIXTURES: &str = r#"
 insert into projects
     (id, name, code, description, status, color, start_date, end_date, is_active, created_at, updated_at)
 values
@@ -256,11 +262,12 @@ async fn weldflow_answers_what_the_native_apps_read() {
     let Some(db) = tenant() else {
         return;
     };
+    sqlx::raw_sql(CLEAN).execute(&db).await.expect("clean");
     sqlx::raw_sql(FIXTURES)
         .execute(&db)
         .await
         .expect("fixtures");
-    let app = app(db);
+    let app = app(db.clone());
     let contract = Contract::load("weldflow");
 
     // Projects: one per page (so there is a cursor), the next page, a status
@@ -609,6 +616,7 @@ async fn weldflow_answers_what_the_native_apps_read() {
         )
         .await;
 
+    sqlx::raw_sql(CLEAN).execute(&db).await.expect("clean");
     contract.finish_only(&[
         "listProjects",
         "getProject",

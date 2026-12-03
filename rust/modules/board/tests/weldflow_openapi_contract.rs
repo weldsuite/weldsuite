@@ -35,14 +35,20 @@ const BOARD: &str = "board_contract_flow";
 /// An old project whiteboard, not converted yet.
 const LEGACY: &str = "pwb_contract_flow_old";
 
-/// A project the caller is a member of, with a converted board (a drive file
-/// of the project, uploaded by the caller) and an old whiteboard.
-const FIXTURES: &str = "
+/// What the test leaves in the shared test tenant, removed before and after
+/// it: other suites clear `projects` and would trip over the whiteboard's
+/// foreign key (connect's `engine_parity`).
+const CLEAN: &str = "
 delete from whiteboards where id = 'board_contract_flow';
 delete from files where id = 'fil_contract_flow_board';
 delete from project_whiteboards where project_id = 'proj_contract_flow_board';
 delete from project_members where project_id = 'proj_contract_flow_board';
 delete from projects where id = 'proj_contract_flow_board';
+";
+
+/// A project the caller is a member of, with a converted board (a drive file
+/// of the project, uploaded by the caller) and an old whiteboard.
+const FIXTURES: &str = "
 insert into projects (id, name, created_at, updated_at) values
     ('proj_contract_flow_board', 'Contract flow boards', now(), now());
 insert into project_members (id, project_id, user_id, role) values
@@ -180,11 +186,12 @@ async fn a_projects_boards_answer_what_the_native_apps_read() {
     let Some(db) = tenant() else {
         return;
     };
+    sqlx::raw_sql(CLEAN).execute(&db).await.expect("clean");
     sqlx::raw_sql(FIXTURES)
         .execute(&db)
         .await
         .expect("fixtures");
-    let app = app(db);
+    let app = app(db.clone());
     let contract = Contract::load("weldflow");
 
     let all = contract
@@ -254,5 +261,6 @@ async fn a_projects_boards_answer_what_the_native_apps_read() {
         .await;
     assert_eq!(legacy.status, 404);
 
+    sqlx::raw_sql(CLEAN).execute(&db).await.expect("clean");
     contract.finish_only(&["listProjectBoards", "convertBoard", "renderBoard"]);
 }

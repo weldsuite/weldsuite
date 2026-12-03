@@ -507,7 +507,7 @@ async fn pipeline(crm: &Crm) -> (String, String) {
         .await;
     crm.create(
         "/api/customer-statuses",
-        &json!({ "name": "Native CRM partner", "color": "#8b5cf6" }),
+        &json!({ "name": "Native CRM partner", "slug": "native_crm_partner", "color": "#8b5cf6" }),
     )
     .await;
     let pipelines = crm
