@@ -710,7 +710,7 @@ async fn merge_digest_sweep(config: Config) -> Result<(), Box<dyn std::error::Er
         master: Some(master.clone()),
         cache: infra.cache.clone(),
         realtime: infra.realtime.clone(),
-        // Expo push for the WeldChat posts' mentions.
+        // Push for the WeldChat posts' mentions.
         push_http: crate::routes::shared_outbound(),
         // The digest sends no mail.
         mail: weldsuite_mail_domain::outbound::OutboundBindings::default(),
@@ -785,7 +785,7 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
                 master: Some(master.clone()),
                 sandbox: sandboxes.is_some(),
                 sandboxes,
-                // Expo push for what the tools notify.
+                // Push for what the tools notify.
                 push_http: crate::routes::shared_outbound(),
                 ..weldsuite_agent::run::RunEnv::default()
             },

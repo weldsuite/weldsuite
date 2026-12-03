@@ -22,7 +22,6 @@ use weldsuite_mail_domain::messages::{
 use weldsuite_schema::tenant::mail_messages;
 
 use super::reads::locate;
-use crate::read_push::{clears_unread_banner, queue_mail_read_push};
 use crate::routes::mail_accounts::email_event_data;
 use crate::routes::mail_labels::{NO_ACCESS_SOME, group_by_account};
 use crate::util::{MailError, answer, strings, validate};
@@ -140,14 +139,6 @@ pub(super) async fn update(
         )
         .await;
         caller.publish(&state, EMAIL_UPDATED, &id, &event);
-        if clears_unread_banner(
-            patch.is_read,
-            patch.is_trash,
-            patch.is_spam,
-            labels.as_deref(),
-        ) {
-            queue_mail_read_push(&state, &caller, &account, vec![id.clone()]);
-        }
         let mut answer = Map::new();
         answer.insert("id".into(), Value::String(id.clone()));
         answer.extend(data);
@@ -287,11 +278,6 @@ pub(super) async fn bulk(
             anchor,
             &json!({ "id": anchor, "accountId": anchor_account, "subject": null, "from": null, "to": null }),
         );
-        if matches!(action.as_str(), "markRead" | "trash" | "delete") {
-            for (account, group) in groups {
-                queue_mail_read_push(&state, &caller, &account, group);
-            }
-        }
         Ok(Data(json!({ "affected": ids.len() })).into_response())
     }
     .await;
@@ -323,7 +309,6 @@ pub(super) async fn remove(
         )
         .await;
         caller.publish(&state, EMAIL_DELETED, &id, &event);
-        queue_mail_read_push(&state, &caller, &account, vec![id.clone()]);
         Ok(NoContent.into_response())
     }
     .await;

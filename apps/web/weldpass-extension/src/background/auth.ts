@@ -1,6 +1,6 @@
 /**
- * The extension's OIDC session: the same code as the mobile apps
- * (`@weldsuite/mobile-platform/oidc-session`), wired to the browser.
+ * The extension's OIDC session (`./oidc/session`, which began as the Expo
+ * apps' session), wired to the browser.
  *
  * It runs in the service worker, never in the popup: `launchWebAuthFlow`
  * opens a window, the popup loses focus and closes, and the PKCE verifier
@@ -16,7 +16,7 @@ import {
   type AuthSessionResult,
   type OidcSessionDeps,
   type SecureStoreLike,
-} from '@weldsuite/mobile-platform/oidc-session';
+} from './oidc/session';
 import type { ServerProfile } from '../lib/server';
 import type { KeyValueStore } from './stores';
 

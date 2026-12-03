@@ -1,7 +1,7 @@
 /**
- * `/api/push-tokens` — register / deactivate Expo (or FCM/APNs) device
- * tokens for push notifications. Mirrors the inline zod in
- * `apps/workers/app-api/src/routes/push-tokens/index.ts`.
+ * `/api/push-tokens`: register / deactivate the native apps' APNs and FCM
+ * device tokens for push notifications (`rust/modules/core-team`). Expo's
+ * push service is gone: the server refuses `expo` and `expo_call`.
  */
 
 import { z } from 'zod';
@@ -10,9 +10,10 @@ export const registerPushTokenSchema = z.object({
   token: z.string().min(1),
   platform: z.enum(['ios', 'android', 'web']),
   deviceId: z.string().min(1),
-  // voip / expo_call: a WeldChat device's call token (deviceId `<id>:call`),
-  // used only for the native incoming-call ring (@weldsuite/notifications call-push).
-  tokenType: z.enum(['expo', 'fcm', 'apns', 'voip', 'expo_call']).default('expo'),
+  // voip / fcm_call: a WeldChat device's call token (deviceId `<id>:call`),
+  // used only for the native incoming-call ring. Left out, the server takes
+  // `apns` on iOS and `fcm` on every other platform.
+  tokenType: z.enum(['fcm', 'apns', 'voip', 'fcm_call']).optional(),
   appCode: z.string().min(1).default('weldsuite'),
   deviceModel: z.string().optional(),
   osVersion: z.string().optional(),
@@ -50,7 +51,7 @@ export const pushTokenUnregisteredSchema = z.object({
   unregistered: z.literal(true),
 });
 
-/** `POST /test`: the delivered and failed counts, Expo's reasons. */
+/** `POST /test`: the delivered and failed counts, and the failure reasons. */
 export const pushTestResultSchema = z.object({
   sent: z.number().int(),
   failed: z.number().int(),

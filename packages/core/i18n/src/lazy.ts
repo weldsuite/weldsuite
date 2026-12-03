@@ -24,7 +24,6 @@ function cacheKey(locale: Language, ns: NamespaceName): string {
  *
  * Use cases:
  * - Next.js Server Components: `const helpdesk = await loadNamespace('en', 'helpdesk');`
- * - React Native (Expo): same, awaited at the screen level.
  *
  * The Vite SPA at apps/web/platform should stay on the eager `useI18n()` path —
  * its dashboard touches 8+ namespaces simultaneously, so lazy adds a network

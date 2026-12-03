@@ -95,7 +95,7 @@ pub struct InboundContext {
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
     /// The entity-event hub (`ENTITY_EVENTS`).
     pub events: EntityEventPublisher,
-    /// Expo push, and the notifications' push.
+    /// The new-email push, and the notifications' push.
     pub http: Option<OutboundHttp>,
     pub fan_out: FanOut,
     /// The helpdesk's per-workspace round robin (`/desk/assign` on

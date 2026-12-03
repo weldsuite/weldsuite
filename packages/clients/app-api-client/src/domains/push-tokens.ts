@@ -43,7 +43,7 @@ export function createPushTokensApi(api: ClientApi) {
       return api.post<DataResponse<RegisterPushTokenResult>>('/push-tokens', data);
     },
 
-    /** Fire a real Expo push to this user's registered devices. */
+    /** Send a real push (APNs, FCM) to this user's registered devices. */
     test(): Promise<DataResponse<TestPushResult>> {
       return api.post<DataResponse<TestPushResult>>('/push-tokens/test', {});
     },

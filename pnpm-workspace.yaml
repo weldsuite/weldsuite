@@ -1,8 +1,6 @@
 packages:
   - "apps/web/*"
   - "apps/tools/*"
-  - "apps/mobile/*"
-  - "!apps/mobile/_template"
   - "apps/hosted-apps/*"
   - "!apps/hosted-apps/_template"
   - "apps/desktop"
@@ -16,7 +14,6 @@ overrides:
   react: 19.2.3
   react-dom: 19.2.3
   use-sync-external-store: ^1.4.0
-  "@react-native-menu/menu": 2.0.0
 
   # Security fixes for transitive deps whose parent pins a vulnerable version,
   # which Dependabot can't update (security_update_not_possible). Each selector
@@ -24,15 +21,15 @@ overrides:
   # Drop an entry once its parent (in the comment) ships the fix.
   "@grpc/grpc-js@^1.0.0": ^1.13.6 # @firebase/firestore
   "builder-util-runtime@^9.0.0": ^9.7.0 # electron-updater 6
-  "cross-spawn@^7.0.0": ^7.1.2 # eslint, execa 5, @expo/spawn-async, cross-env, builder-util, @modelcontextprotocol/sdk
+  "cross-spawn@^7.0.0": ^7.1.2 # eslint, execa 5, cross-env, builder-util, @modelcontextprotocol/sdk
   "engine.io@^6.0.0": ^6.6.13 # socket.io 4.8
   "fast-xml-parser@^5.0.0": ^5.7.0 # @aws-sdk/xml-builder
   "http-cache-semantics@^4.0.0": ^4.3.0 # make-fetch-happen 9/10 (node-gyp 8/9)
   "postcss@^8.0.0": ^8.5.23 # next 15
   "undici@^6.0.0": ^6.28.1 # discord.js
   "undici@^7.0.0": ^7.29.1 # miniflare
-  "ws@^7.0.0": ^7.5.14 # react-native 0.86, metro, @react-native/dev-middleware, react-devtools-core, @microsoft/signalr
-  "ws@^8.0.0": ^8.23.1 # miniflare, viem, openai 4, jsdom, socket.io, @expo/cli, storybook 8
+  "ws@^7.0.0": ^7.5.14 # react-native 0.86 (panel-react-native), metro, @react-native/dev-middleware, react-devtools-core, @microsoft/signalr
+  "ws@^8.0.0": ^8.23.1 # miniflare, viem, openai 4, jsdom, socket.io, storybook 8
   # tar 8 (Nov 2026) is a rewrite without Node streams, callbacks or `sync`,
   # and no parent supports it yet: node-gyp pipes downloads into tar.extract(),
   # sqlite3 extracts with `sync: true`, app-builder-lib streams tar.create().
@@ -62,12 +59,6 @@ overrides:
   #   during iteration safe (tailwindcss 3, @tailwindcss/typography).
   # - @tootallnate/once 2 resolves with the event's args instead of the first
   #   one; http-proxy-agent 4 only awaits it.
-  # - decode-uri-component 0.5 is ESM-only, so query-string 7 is patched to
-  #   take its default export (patchedDependencies below).
-  # - @expo/plist 0.0.18 only calls `new DOMParser({ errorHandler })
-  #   .parseFromString(xml)`, the same call @expo/plist 0.3 makes on
-  #   @xmldom/xmldom ^0.8.8. The 0.7 line has no fixed release, and the newest
-  #   @bacons/apple-targets (5.0.0) still pins @bacons/xcode 1.0.0-alpha.32.
   # - websocket-driver 0.8's only breaking change turns the draft-75/76 server
   #   protocols off by default. faye-websocket 0.11.4 asks for >=0.5.1 and
   #   firebase only uses its client (hybi), so nothing else changes.
@@ -76,12 +67,11 @@ overrides:
   "@cloudflare/puppeteer>@puppeteer/browsers": ^3.2.5 # @cloudflare/puppeteer 1.4 (agent-runtime)
   "esbuild@<0.25.0": ^0.25.12 # drizzle-kit 0.30 (+ @esbuild-kit), electron-vite 2
   "esbuild@>=0.27.3 <0.28.1": ^0.28.2 # wrangler 4.95, tsx 4.21, tsup 8.5
-  "uuid@<11.1.1": ^11.1.1 # @telnyx/webrtc, xcode, svix, jest-junit, @blocknote/core, realtimekit, mixpanel-react-native, storybook 8
+  "uuid@<11.1.1": ^11.1.1 # @telnyx/webrtc, svix, @blocknote/core, realtimekit, storybook 8
   "jayson@^4.0.0": ^5.0.0 # @solana/web3.js 1.98 (-> stream-json 1)
   "postcss-selector-parser@<7.1.6": ^7.1.7 # tailwindcss 3, @tailwindcss/typography
   "@tootallnate/once@<2.0.1": ^2.0.1 # http-proxy-agent 4 (node-gyp 8 via sqlite3)
-  "decode-uri-component@<0.5.1": ^0.5.1 # query-string 7 (expo-router 57)
-  "@xmldom/xmldom@<0.8.15": ^0.8.15 # a floor for @expo/plist, mammoth and plist (@expo/plist 0.0.18, which needed it, left with WeldPass's Expo app)
+  "@xmldom/xmldom@<0.8.15": ^0.8.15 # a floor for mammoth and plist
   "faye-websocket>websocket-driver": ^0.8.3 # @firebase/database 1.1 pins faye-websocket 0.11.4
 
   # Exactly one prosemirror-model for every editor (BlockNote, tiptap).
@@ -101,8 +91,6 @@ patchedDependencies:
   # packages/core/db/src/lib). It now filters the relations once. Same result
   # types. Re-check on a drizzle-orm upgrade.
   drizzle-orm@0.45.2: patches/drizzle-orm@0.45.2.patch
-  # decode-uri-component 0.5 is ESM-only; take its default export.
-  query-string@7.1.3: patches/query-string@7.1.3.patch
   # Security backports for alerts with no fixed release yet. Drop each once
   # upstream ships one and the lockfile moves past the patched version.
   # GHSA-hp3w-g68c-fv3c: clamp %e/%f/%g precision instead of throwing a

@@ -94,7 +94,7 @@ impl Bindings {
             .unwrap_or_else(|| state.outbound.clone())
     }
 
-    /// Third-party HTTP (Expo push): the request's bridge in conformance
+    /// Third-party HTTP (unsubscribe requests): the request's bridge in conformance
     /// builds, else the app's.
     pub(crate) fn http(&self, state: &MailState) -> Option<OutboundHttp> {
         if self.env.is_some() {

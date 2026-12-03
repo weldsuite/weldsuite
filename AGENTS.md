@@ -7,9 +7,8 @@ read it before changing code there:
 | Folder | Covers |
 |---|---|
 | [`apps/web/platform/AGENTS.md`](apps/web/platform/AGENTS.md) | The platform SPA: routing, auth facade, API client, UI library, E2E |
-| [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md) | The Expo apps and the EU/self-hosted server choice |
-| [`apps/ios/AGENTS.md`](apps/ios/AGENTS.md) | The native iOS apps (Swift, SwiftUI) replacing the Expo apps |
-| [`apps/android/AGENTS.md`](apps/android/AGENTS.md) | The native Android apps (Kotlin, Compose) replacing the Expo apps |
+| [`apps/ios/AGENTS.md`](apps/ios/AGENTS.md) | The native iOS apps (Swift, SwiftUI) |
+| [`apps/android/AGENTS.md`](apps/android/AGENTS.md) | The native Android apps (Kotlin, Compose) |
 | [`packages/sdk/AGENTS.md`](packages/sdk/AGENTS.md) | WeldApps and the published SDKs, whose protocols change in lockstep |
 | [`rust/AGENTS.md`](rust/AGENTS.md) | The Rust backend, the only backend |
 | [`rust/modules/pass/AGENTS.md`](rust/modules/pass/AGENTS.md) | WeldPass: secret vaults and the password manager |
@@ -131,13 +130,14 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   partner and developer APIs (phase 9 of the Global retirement plan).
 - `weldpass-extension`: WeldPass browser extension, built and loaded by hand.
 
-**`apps/mobile/`**: the Expo apps not yet replaced (WeldAgent, WeldCRM and
-WeldFlow), plus `_template` and `_shared`. They are being replaced by native
-apps (plan `weldsuite-documentation/plans/native-mobile-apps.md`; WeldStash
-and WeldSocial have no mobile app): **`apps/ios/`**
-(Swift, SwiftUI, Tuist) and **`apps/android/`** (Kotlin, Compose, Gradle),
-both built from **`apps/mobile-shared/`** (the OpenAPI contract, strings and
-design tokens; `pnpm mobile:generate`).
+**`apps/ios/`** (Swift, SwiftUI, Tuist) and **`apps/android/`** (Kotlin,
+Compose, Gradle): the native mobile apps (WeldPass, WeldBooks, WeldMail,
+WeldCalendar, WeldChat, WeldDesk, WeldHR, WeldCRM, WeldFlow, WeldAgent and
+WeldMeet), both built from **`apps/mobile-shared/`** (the OpenAPI contract,
+strings, design tokens and Maestro flows; `pnpm mobile:generate`). They
+replaced the Expo apps (plan
+`weldsuite-documentation/plans/native-mobile-apps.md`); WeldStash and
+WeldSocial have no mobile app.
 **`apps/desktop/`**: Electron shell around the platform.
 **`apps/tools/`**: `storybook`, `test-dashboard`, `collab-rooms` (the
 Docs/Sheets/Board rooms on Node for Kubernetes).
@@ -164,8 +164,8 @@ never by path:
   WeldPanel's wire format.
 - `clients/`: `app-api-client` (typed client and the shared Zod schemas),
   `api-client` (the HTTP transport), `core-api-client` (still load-bearing
-  Zod schemas despite its name), `mobile-platform`.
-- `design/`: `ui` (the shared component library), `mobile-ui`,
+  Zod schemas despite its name).
+- `design/`: `ui` (the shared component library),
   `storefront-theme` (WeldCommerce's online store theme: the site document,
   the section catalog the Rust backend validates against, the sections),
   `weldmeet-ui`, `forms-renderer`.
@@ -180,7 +180,7 @@ pnpm install                 # after every pull
 pnpm dev                     # everything, through turbo
 pnpm build                   # also: pnpm lint, pnpm format
 pnpm storybook               # component playground
-pnpm create:mobile-app       # scaffold a mobile app from _template
+pnpm mobile:generate         # the native apps' API types, strings and tokens
 ```
 
 The backend runs locally as `weldsuite serve` on port 8080 (`rust/README.md`,
@@ -354,8 +354,8 @@ code: the user doesn't have to ask for it, and you don't ask whether to.
   renderer and theme, admin,
   partner, developer, docs, the helpdesk widget, the WeldPass extension and
   the hosted WeldApps. Not for the backend (Rust), SQL, CI, scripts,
-  test-only, config, copy or translation changes, or the Expo apps (React
-  Native has no DOM).
+  test-only, config, copy or translation changes, or the native mobile
+  apps (no DOM).
 - **Search** once per UI pattern or platform capability, with a 2–5 word
   generic English query and no framework, product or module names:
   `npx -y modern-web-guidance@latest search "light dismiss dialog"`
@@ -426,7 +426,7 @@ WeldSuite itself is the task tracker, through the WeldSuite MCP server
   (GitHub issues), `/enrich`, `/enrich-issue`, `/claim`, `/done`,
   `/list-bugs`, `/queue`, `/autopilot`.
 - Specialist agents in `.claude/agents/`: stack (`frontend-platform`,
-  `backend-rust`, `database`, `mobile-expo`, …), domain
+  `backend-rust`, `database`, `mobile-native`, …), domain
   (`weldcrm`, `welddesk-helpdesk`, `weldbooks-accounting`, …) and country
   accounting (`accounting-nl`, `-be`, `-de`, …).
 - Commit as `fix(<module>): …` or `feat(<module>): …`, ending with

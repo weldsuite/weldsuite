@@ -41,9 +41,9 @@ For each layer the bug likely touches:
 - Check for missing indexes on tenant-scoped queries
 - Verify migration was applied against both master and tenant DBs
 
-**Mobile (apps/mobile):**
-- Check platform-specific code (`Platform.OS === 'ios'`)
-- Check the AsyncStorage key vs. web localStorage key mismatch
+**Mobile (apps/ios, apps/android):**
+- Check both platforms: a bug in one app's store or repository usually has a twin in the other
+- Check the OpenAPI file in `apps/mobile-shared/openapi/` against what the Rust handler really sends
 
 ### 4. Write the fix plan
 

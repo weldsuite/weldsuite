@@ -1,4 +1,4 @@
-//! Outbound HTTP to third-party APIs (Expo push, APNs, a video provider's
+//! Outbound HTTP to third-party APIs (APNs, FCM, a video provider's
 //! REST API): the `fetch` a Worker calls. A port so conformance builds can
 //! send each call through the test harness's outbound bridge, where the
 //! test's own `fetch` stub answers it and the calls both backends made are

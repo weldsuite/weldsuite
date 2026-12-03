@@ -101,7 +101,7 @@ pub struct EngineDeps {
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
     /// Third-party HTTP (`http_request`, `webhook`, the providers).
     pub http: Option<OutboundHttp>,
-    /// The push (Expo) of the notifications the WeldSuite actions send (chat
+    /// The push of the notifications the WeldSuite actions send (chat
     /// mentions, task assignments, the inbox's team notices); `None`
     /// notifies in-app only. Conformance builds have none.
     pub push_http: Option<OutboundHttp>,

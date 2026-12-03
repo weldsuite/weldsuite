@@ -187,8 +187,8 @@ Root cause hypothesis: video track state isn't restored when toggled / when rout
 | 21 | `task_mnalejbqkpieuozf` | teammember overview page + admin view | feature |
 | 22 | `task_mnalhaco3llsfwjk` | groep calls + groep chats | WeldChat feature |
 | 23 | `task_mn9ge5feju82c4fc` | contact panel buttons per geïnstalleerde app | feature toggle logic |
-| 24 | `task_mndn09fpvnkzxgpg` | mobile DMs overview "No message yet" bug | mobile-expo |
-| 25 | `task_mn9g91lvvnjh6ucl` | mobile add email account werkend | mobile-expo |
+| 24 | `task_mndn09fpvnkzxgpg` | mobile DMs overview "No message yet" bug | mobile-native |
+| 25 | `task_mn9g91lvvnjh6ucl` | mobile add email account werkend | mobile-native |
 | 26 | `task_mo315gz2dx74wggs` | mobile websites widget shadow (Safari) | helpdesk-widget |
 | 27 | `task_mn6gmldqg7vgjbno` | helpdesk widget, premature "new conversation" alert | helpdesk-widget |
 | 28 | `task_mn1ugm8oedxglaoa` | messages overview names/preview text | WeldChat |

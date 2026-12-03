@@ -99,7 +99,7 @@ pub struct AgentState {
     pub master: Option<PgPool>,
     /// The realtime publisher, for room replies.
     pub realtime: Option<Arc<dyn weldsuite_ports::DynRealtimePublisher>>,
-    /// Outbound HTTP for push notifications (Expo): room replies' "replied
+    /// Outbound HTTP for push notifications: room replies' "replied
     /// to you" and mentions, the ticket tools' notices. Without it they go
     /// out in-app only. Conformance builds have none.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,

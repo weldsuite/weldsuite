@@ -80,7 +80,7 @@ pub struct ScheduleDeps {
     pub mail: Option<Arc<dyn DynSystemMail>>,
     /// Slack webhooks and the customers' stores: public addresses only.
     pub http: Option<OutboundHttp>,
-    /// The push (Expo) of the mention notifications a WeldChat delivery
+    /// The push of the mention notifications a WeldChat delivery
     /// sends; `None` notifies in-app only.
     pub push_http: Option<OutboundHttp>,
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,

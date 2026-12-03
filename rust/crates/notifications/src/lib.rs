@@ -1,10 +1,9 @@
 //! Notifications (`@weldsuite/notifications`): a `notifications` row, then
 //! delivery on every channel the recipient's preferences allow: in-app over
-//! the realtime port (`notification.<userId>`), push through Expo for the
-//! React Native apps and straight to APNs and FCM for the native apps'
-//! `apns` and `fcm` tokens ([`set_native_push`]), and the native call ring
-//! for an incoming call (Apple's `VoIP` push, a data-only FCM message, Expo
-//! data messages). Each channel's failure is logged and never reaches the
+//! the realtime port (`notification.<userId>`), push straight to
+//! APNs and FCM on the native apps' `apns` and `fcm` tokens
+//! ([`set_native_push`]), and the native call ring for an incoming call
+//! (Apple's `VoIP` push, a data-only FCM message). Each channel's failure is logged and never reaches the
 //! caller.
 //!
 //! Email follows the TypeScript gate: only for a recipient who is away
@@ -42,9 +41,9 @@ use weldsuite_schema::tenant::{chat_user_status, notification_preferences, notif
 
 pub use preview::{notification_preview, strip_markdown};
 pub use push::{
-    ApnsConfig, CALL_TOKEN_TYPES, CallCancelReason, ExpoResult, FcmConfig, NativeAlert,
-    NativeOutcome, NativePush, cancel_incoming_call_push, is_call_token_type, is_native_token_type,
-    native_push, send_expo_push, send_native_alert, set_native_push,
+    ApnsConfig, CALL_TOKEN_TYPES, CallCancelReason, FcmConfig, NativeAlert, NativeOutcome,
+    NativePush, cancel_incoming_call_push, is_call_token_type, is_native_token_type, native_push,
+    send_native_alert, set_native_push,
 };
 
 /// `pool` as a SeaORM connection, on its own connections (what
@@ -69,11 +68,11 @@ pub(crate) fn to_millis(at: OffsetDateTime) -> OffsetDateTime {
 static PUSH_SERVER: OnceLock<String> = OnceLock::new();
 
 /// Name this install in every push from now on: `server` in the data of the
-/// notifications' Expo pushes, of the call ring and its cancel (Expo and
+/// notifications' pushes, of the call ring and its cancel (FCM and
 /// `VoIP`) and of the new-mail push. The mobile apps act on a notification
-/// tap only when `server` is the origin they talk to
-/// (`isNotificationForThisServer` in `@weldsuite/mobile-platform`), which
-/// for an EU or self-hosted build is its platform origin. Global's workers
+/// tap only when `server` is the origin they talk to (the push payload's
+/// `server` in the native apps' core), which for an EU or self-hosted build
+/// is its platform origin. Global's workers
 /// name no server, so a process that never calls this (Global's
 /// conformance comparisons) sends none, as they do.
 ///
@@ -105,7 +104,7 @@ pub fn platform_origin(lookup: impl Fn(&str) -> Option<String>) -> Option<String
 
 /// Where notifications go out (`NotificationEnv`): the realtime port (in-app;
 /// `REALTIME`), live presence for the email gate, system mail
-/// (`SEND_EMAIL`), outbound HTTP (Expo, APNs, FCM) and the APNs key, each
+/// (`SEND_EMAIL`), outbound HTTP (APNs, FCM) and the APNs key, each
 /// optional as the bindings are in a worker. Without its own HTTP client or
 /// APNs key, the native senders use [`set_native_push`]'s; FCM's service
 /// account only comes from there.

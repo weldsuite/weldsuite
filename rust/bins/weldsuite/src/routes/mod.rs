@@ -369,7 +369,7 @@ fn connect(router: Router<AppState>, state: &AppState) -> Router<AppState> {
                 realtime: state.infra.realtime.clone(),
                 // Workflows call URLs their authors choose.
                 http: connect_http(),
-                // Expo push for the actions' notifications (chat mentions, task
+                // Push for the actions' notifications (chat mentions, task
                 // assignments, inbox notices).
                 push_http: shared_outbound(),
                 runs: Some(Arc::new(weldsuite_connect::JobsWorkflowRuns { jobs })),
@@ -457,7 +457,7 @@ fn workflow_actions_state(state: &AppState) -> weldsuite_connect::WorkflowAction
     weldsuite_connect::WorkflowActionsState {
         events: state.infra.events.clone(),
         realtime: state.infra.realtime.clone(),
-        // Expo push for the chat mentions and task assignments.
+        // Push for the chat mentions and task assignments.
         push_http: shared_outbound(),
         master: Some(state.workspaces.master().clone()),
         tenants: Some(workspace_tenants(state)),
@@ -871,7 +871,7 @@ pub(crate) fn agent_state(state: &AppState) -> weldsuite_agent::AgentState {
         default_model: weldsuite_agent::agents::POLICY_DEFAULT_MODEL.to_owned(),
         master: Some(state.workspaces.master().clone()),
         realtime: state.infra.realtime.clone(),
-        // Expo push for room replies ("replied to you", mentions) and the
+        // Push for room replies ("replied to you", mentions) and the
         // ticket tools' notices.
         push_http: shared_outbound(),
     }
@@ -920,7 +920,7 @@ pub(crate) fn merge_state(state: &AppState) -> weldsuite_merge::MergeState {
         // worth).
         cache: Some(upload_token_cache(state)),
         realtime: state.infra.realtime.clone(),
-        // Expo push for the WeldChat posts' mentions.
+        // Push for the WeldChat posts' mentions.
         push_http: shared_outbound(),
         // A release's notes by email: WeldMail's relay and ledgers.
         mail: deployment_outbound(state),
@@ -1517,7 +1517,7 @@ pub(crate) fn mail_state(state: &AppState) -> weldsuite_mail::MailState {
         files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         system_mail: state.infra.mail.clone(),
-        // Expo push.
+        // Push.
         http: {
             weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
         }
@@ -1756,7 +1756,7 @@ pub(crate) fn desk_widget(state: &AppState) -> Router {
         files: file_stores(state),
         cache: state.infra.cache.clone(),
         mail: state.infra.mail.clone(),
-        // Expo push for "new conversation" / "replied".
+        // Push for "new conversation" / "replied".
         push_http: shared_outbound(),
         master: Some(state.workspaces.master().clone()),
         workspaces: Some(Arc::clone(&state.workspaces)),
@@ -1869,7 +1869,7 @@ fn desk_state(state: &AppState) -> weldsuite_desk::DeskState {
         mail: state.infra.mail.clone(),
         workflow,
         http: Some(desk_http()),
-        // Expo push for ticket notifications.
+        // Push for ticket notifications.
         push_http: shared_outbound(),
         // Email replies go through WeldMail's relay and ledgers
         // ([`deployment_outbound`]).
@@ -1943,7 +1943,7 @@ pub(crate) fn flow_state(state: &AppState) -> weldsuite_flow::FlowState {
         public_files_url: state.files_public_url.clone(),
         calendar: Arc::new(weldsuite_flow::calendar::CalendarSync),
         realtime: state.infra.realtime.clone(),
-        // Expo push.
+        // Push.
         http: {
             weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
         }
@@ -1976,7 +1976,7 @@ fn hr_state(state: &AppState) -> weldsuite_hr::HrState {
         files: file_stores(state),
         // Payroll mail (payslip ready, bank details changed).
         mail: state.infra.mail.clone(),
-        // Expo push.
+        // Push.
         http: {
             weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
         }
@@ -2954,7 +2954,7 @@ fn chat_state(state: &AppState) -> weldsuite_chat::ChatState {
         files: file_stores(state),
         jobs: Some(Arc::clone(&state.infra.jobs)),
         unpin_jobs: true,
-        // Expo and APNs push.
+        // APNs and FCM push.
         http: {
             weldsuite_adapters_oss::ReqwestOutbound::new(std::time::Duration::from_secs(15)).ok()
         }

@@ -8,7 +8,7 @@
  *   saves, fill records and open menus.
  */
 
-import type { SecureStoreLike } from '@weldsuite/mobile-platform/oidc-session';
+import type { SecureStoreLike } from './oidc/session';
 import type { MemoryStore } from './save-queue';
 
 type Area = chrome.storage.StorageArea;

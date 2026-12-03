@@ -1,9 +1,8 @@
 # Store builds of the native apps (apps/ios, apps/android), started by hand.
-# They replace the Expo apps one at a time (plan
-# weldsuite-documentation/plans/native-mobile-apps.md); "Mobile native build"
-# (mobile-build.yml) still builds the Expo apps through EAS.
+# They replaced the Expo apps (plan
+# weldsuite-documentation/plans/native-mobile-apps.md).
 #
-# Signing happens here, not on EAS, with the secrets of the `mobile-release`
+# Signing happens here with the secrets of the `mobile-release`
 # environment (limited to main):
 #   - iOS: an App Store Connect API key with the Admin role
 #     (APP_STORE_CONNECT_API_KEY, the .p8 file's contents;
@@ -15,7 +14,8 @@
 #     base64-encoded; ANDROID_UPLOAD_KEYSTORE_PASSWORD; ANDROID_UPLOAD_KEY_ALIAS;
 #     ANDROID_UPLOAD_KEY_PASSWORD) and, to upload, a Google Play service
 #     account with release rights on the app (GOOGLE_PLAY_SERVICE_ACCOUNT_JSON).
-#     An app already in Play keeps the upload key EAS made for it, in one
+#     An app that was in Play as an Expo app keeps the upload key EAS made
+#     for it, in one
 #     secret named for the app (ANDROID_UPLOAD_WELDCHAT, …): a JSON object
 #     {"keystore": <base64>, "keystorePassword", "keyAlias", "keyPassword"}.
 #     It wins over the shared four.
@@ -44,7 +44,7 @@ on:
         type: choice
         required: true
         default: weldpass
-        options: [weldpass, weldbooks, weldmail, weldcalendar, weldchat, welddesk, weldhr]
+        options: [weldpass, weldbooks, weldmail, weldcalendar, weldchat, welddesk, weldhr, weldcrm, weldflow, weldagent, weldmeet]
       platform:
         description: 'Platforms'
         type: choice
@@ -114,6 +114,7 @@ jobs:
              || inputs.app == 'weldchat' && secrets.ANDROID_UPLOAD_WELDCHAT
              || inputs.app == 'welddesk' && secrets.ANDROID_UPLOAD_WELDDESK
              || inputs.app == 'weldhr' && secrets.ANDROID_UPLOAD_WELDHR
+             || inputs.app == 'weldflow' && secrets.ANDROID_UPLOAD_WELDFLOW
              || '' }}
           WELD_FCM_PROJECT_ID: ${{ vars.FCM_PROJECT_ID }}
           WELD_FCM_API_KEY: ${{ vars.FCM_API_KEY }}
@@ -172,10 +173,11 @@ jobs:
           releaseFiles: ${{ env.BUNDLE }}
           mappingFile: ${{ env.MAPPING }}
           track: internal
-          # WeldCalendar, WeldDesk and WeldHR are still draft apps in Play
-          # Console (never published), and a draft app takes only draft
-          # releases. Move an app to `completed` here once it is published.
-          status: ${{ (inputs.app == 'weldcalendar' || inputs.app == 'welddesk' || inputs.app == 'weldhr') && 'draft' || 'completed' }}
+          # WeldCRM, WeldAgent and WeldMeet are new in Play Console and stay
+          # draft apps until their first release is published by hand, and a
+          # draft app takes only draft releases. Move an app to `completed`
+          # here once it is published.
+          status: ${{ (inputs.app == 'weldcrm' || inputs.app == 'weldagent' || inputs.app == 'weldmeet') && 'draft' || 'completed' }}
 
       - name: Summary
         env:
@@ -256,6 +258,10 @@ jobs:
             weldchat) scheme=WeldChat ;;
             welddesk) scheme=WeldDesk ;;
             weldhr) scheme=WeldHR ;;
+            weldcrm) scheme=WeldCRM ;;
+            weldflow) scheme=WeldFlow ;;
+            weldagent) scheme=WeldAgent ;;
+            weldmeet) scheme=WeldMeet ;;
             *) echo "::error::No iOS scheme for $APP"; exit 1 ;;
           esac
           echo "SCHEME=$scheme" >> "$GITHUB_ENV"

@@ -22,7 +22,7 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Clerk PUBLISHABLE keys are public by design — they ship in every client bundle (eas.json, VITE_/EXPO_PUBLIC_ vars). Secret keys (sk_) are NOT covered by this."
+description = "Clerk PUBLISHABLE keys are public by design — they ship in every client bundle (VITE_ vars). Secret keys (sk_) are NOT covered by this."
 regexes = [
   '''pk_(test|live)_[A-Za-z0-9._-]{8,}''',
 ]
@@ -31,10 +31,4 @@ regexes = [
 description = "Obviously-fake mock API keys in UI component fixtures (truncated with '...', not real): packages/design/ui settings mock data"
 regexes = [
   '''sk_(live|test|mob|old)_\.\.\.[A-Za-z0-9]+''',
-]
-
-[[allowlists]]
-description = "Firebase Android client API keys in google-services.json are public by design (they ship inside the APK). Restrict them by package name + SHA in the GCP console rather than hiding them. Remove this entry if you decide to gitignore google-services.json instead."
-paths = [
-  '''apps/mobile/[^/]+/google-services\.json''',
 ]

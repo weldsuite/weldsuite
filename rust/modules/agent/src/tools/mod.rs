@@ -400,7 +400,7 @@ pub struct ToolContext {
     /// The master database and the realtime publisher, for tools that post.
     pub master: Option<PgPool>,
     pub realtime: Option<std::sync::Arc<dyn weldsuite_ports::DynRealtimePublisher>>,
-    /// Outbound HTTP for the push notifications tools send (Expo); `None`
+    /// Outbound HTTP for the push notifications tools send; `None`
     /// sends them in-app only ([`crate::run::RunEnv::push_http`]).
     pub push_http: Option<weldsuite_ports::OutboundHttp>,
     /// The AI, for tools that start other agents (`create_agent_group_chat`).

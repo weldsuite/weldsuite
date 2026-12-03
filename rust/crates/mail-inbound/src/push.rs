@@ -1,24 +1,22 @@
-//! `push-notifications.ts` and `expo-push.ts`: the WeldMail app's "new
-//! email" push to a member's devices through the Expo Push API, with the
-//! inbox badge, and invalid tokens switched off. Its data names the install
-//! it comes from (`server`, `weldsuite_notifications::set_push_server`).
+//! `push-notifications.ts`: the WeldMail app's "new email" push to a
+//! member's devices, straight to Apple and Google (ADR EVT-020), with the
+//! inbox badge, and dead tokens switched off. Its data names the install it
+//! comes from (`server`, `weldsuite_notifications::set_push_server`).
 //!
-//! Tokens are routed as the notifications' push routes them: `expo` (and a
-//! type this server doesn't know) through Expo as before, the native app's
-//! `apns` and `fcm` tokens straight to Apple and Google
-//! (`weldsuite_notifications::send_native_alert`), call tokens not at all.
-//! A native sender without its key leaves its tokens active.
-
-use std::time::Duration;
+//! Tokens are routed as the notifications' push routes them: the native
+//! app's `apns` and `fcm` tokens go to Apple and Google
+//! (`weldsuite_notifications::send_native_alert`); call tokens, the retired
+//! `expo` and `expo_call` rows and types this server doesn't know get
+//! nothing. A native sender without its key leaves its tokens active.
 
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_notifications::{
-    NativeAlert, NativeOutcome, is_call_token_type, is_native_token_type, send_native_alert,
+    NativeAlert, NativeOutcome, is_native_token_type, send_native_alert,
 };
-use weldsuite_ports::{HttpRequest, OutboundHttp};
+use weldsuite_ports::OutboundHttp;
 use weldsuite_schema::tenant::device_tokens;
 
 use crate::context::InboundContext;
@@ -26,125 +24,16 @@ use crate::parsed::ParsedEmail;
 use crate::recipients::RecipientAccount;
 use crate::store::{Stored, utf16_prefix};
 
-const EXPO_PUSH_URL: &str = "https://exp.host/--/api/v2/push/send";
-/// `EXPO_PROJECT_IDS.weldmail`: the WeldMail app's EAS project.
-const WELDMAIL_PROJECT_ID: &str = "07f1af16-fb8b-4a5d-95c1-0b8554016309";
-const MAX_PER_REQUEST: usize = 100;
-const MAX_RETRY_ATTEMPTS: u32 = 3;
-const BASE_RETRY_DELAY_MS: u64 = 500;
-
-/// Ticket errors that mean the token is gone for good.
-const PERMANENT_TOKEN_ERROR_CODES: [&str; 3] = [
-    "DeviceNotRegistered",
-    "MismatchSenderId",
-    "InvalidCredentials",
-];
-
-/// `sendChunkWithRetry`: one chunk, retried on 429 and 5xx; a full-length
-/// list of tickets either way.
-async fn send_chunk(http: Option<&OutboundHttp>, chunk: &[Value]) -> Vec<Value> {
-    let failed = |message: String| -> Vec<Value> {
-        chunk
-            .iter()
-            .map(|_| json!({ "status": "error", "message": message }))
-            .collect()
-    };
-    let Some(http) = http else {
-        return failed("no outbound HTTP".to_owned());
-    };
-    for attempt in 0..MAX_RETRY_ATTEMPTS {
-        let request = HttpRequest {
-            method: "POST".to_owned(),
-            url: EXPO_PUSH_URL.to_owned(),
-            headers: vec![
-                ("Content-Type".to_owned(), "application/json".to_owned()),
-                ("Accept".to_owned(), "application/json".to_owned()),
-                ("expo-project-id".to_owned(), WELDMAIL_PROJECT_ID.to_owned()),
-            ],
-            body: Some(Value::Array(chunk.to_vec()).to_string().into_bytes()),
-        };
-        match http.send(request).await {
-            Ok(response) if response.ok() => {
-                return response.json()["data"]
-                    .as_array()
-                    .cloned()
-                    .unwrap_or_default();
-            }
-            Ok(response) => {
-                let retryable = response.status == 429 || response.status >= 500;
-                if !retryable || attempt == MAX_RETRY_ATTEMPTS - 1 {
-                    tracing::error!(
-                        status = response.status,
-                        attempt = attempt + 1,
-                        "[ExpoPush] API error"
-                    );
-                    return failed(format!("HTTP {}", response.status));
-                }
-                tokio::time::sleep(Duration::from_millis(BASE_RETRY_DELAY_MS << attempt)).await;
-            }
-            Err(error) => {
-                tracing::error!(%error, "[ExpoPush] request failed");
-                return failed(error.to_string());
-            }
-        }
-    }
-    failed("Max retries exceeded".to_owned())
+/// A member's WeldMail tokens the new-email push goes to, as (token, type):
+/// the native app's. Call tokens, the retired Expo types and unknown types
+/// get no mail push.
+fn route_tokens(rows: Vec<(String, String)>) -> Vec<(String, String)> {
+    rows.into_iter()
+        .filter(|(token, token_type)| !token.is_empty() && is_native_token_type(token_type))
+        .collect()
 }
 
-/// `sendExpoPush(messages, { projectId: weldmail })`: the tickets, and the
-/// tokens to switch off.
-async fn send_expo_push(
-    http: Option<&OutboundHttp>,
-    messages: &[Value],
-) -> (Vec<Value>, Vec<String>) {
-    let mut tickets = Vec::new();
-    let mut invalid: Vec<String> = Vec::new();
-    for chunk in messages.chunks(MAX_PER_REQUEST) {
-        let answered = send_chunk(http, chunk).await;
-        for (index, ticket) in answered.iter().enumerate() {
-            if ticket["status"] != "error" {
-                continue;
-            }
-            let code = ticket["details"]["error"].as_str().unwrap_or_default();
-            if PERMANENT_TOKEN_ERROR_CODES.contains(&code)
-                && let Some(token) = chunk.get(index).and_then(|m| m["to"].as_str())
-                && !invalid.iter().any(|t| t == token)
-            {
-                invalid.push(token.to_owned());
-            }
-        }
-        tickets.extend(answered);
-    }
-    (tickets, invalid)
-}
-
-/// A member's WeldMail tokens by where they go: Expo's (in the order read),
-/// and the native app's as (token, type). Call tokens get no mail push.
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Routed {
-    expo: Vec<String>,
-    native: Vec<(String, String)>,
-}
-
-fn route_tokens(rows: Vec<(String, String)>) -> Routed {
-    let mut routed = Routed::default();
-    for (token, token_type) in rows {
-        if is_call_token_type(&token_type) {
-            continue;
-        }
-        if is_native_token_type(&token_type) {
-            if !token.is_empty() {
-                routed.native.push((token, token_type));
-            }
-            continue;
-        }
-        // `expo`, and a type this server doesn't know: Expo, as before.
-        routed.expo.push(token);
-    }
-    routed
-}
-
-/// The new-email alert as the native app gets it: the Expo message's title,
+/// The new-email alert as the native app gets it: the title,
 /// body, data and badge (the unread inbox count), in the `weldmail` thread on
 /// Android's `email` channel.
 fn native_alert<'a>(
@@ -231,11 +120,8 @@ pub async fn send_new_email_push(
             .into_tuple()
             .all(&conn)
             .await?;
-        let Routed {
-            expo: tokens,
-            native,
-        } = route_tokens(rows);
-        if tokens.is_empty() && native.is_empty() {
+        let native = route_tokens(rows);
+        if native.is_empty() {
             return Ok::<(), Box<dyn std::error::Error + Send + Sync>>(());
         }
         let sender = email
@@ -284,38 +170,15 @@ pub async fn send_new_email_push(
         if let Some(server) = weldsuite_notifications::push_server() {
             data.insert("server".to_owned(), json!(server));
         }
-        let messages: Vec<Value> = tokens
-            .iter()
-            .map(|token| {
-                let mut message = Map::new();
-                message.insert("to".to_owned(), json!(token));
-                message.insert("title".to_owned(), json!(title));
-                message.insert("body".to_owned(), json!(body));
-                message.insert("sound".to_owned(), json!("default"));
-                message.insert("priority".to_owned(), json!("high"));
-                message.insert("channelId".to_owned(), json!("email"));
-                if let Some(badge) = badge {
-                    message.insert("badge".to_owned(), json!(badge));
-                }
-                message.insert("data".to_owned(), Value::Object(data.clone()));
-                Value::Object(message)
-            })
-            .collect();
-        let (tickets, mut invalid) = send_expo_push(ctx.http.as_ref(), &messages).await;
         let alert = native_alert(&title, &body, &data, badge);
         let native_sent = send_native_pushes(ctx.http.as_ref(), &native, &alert).await;
-        let ok = tickets.iter().filter(|t| t["status"] == "ok").count() + native_sent.sent;
         tracing::info!(
             user_id,
-            ok,
-            failed = tickets.len() + native_sent.sent + native_sent.failed - ok,
+            ok = native_sent.sent,
+            failed = native_sent.failed,
             "[PushNotify] Sent"
         );
-        for token in native_sent.invalid {
-            if !invalid.contains(&token) {
-                invalid.push(token);
-            }
-        }
+        let invalid = native_sent.invalid;
         if !invalid.is_empty() {
             let now = crate::store::timestamp(weldsuite_mail_domain::outbound::clock::now_ms());
             for token in invalid {
@@ -341,7 +204,7 @@ pub async fn send_new_email_push(
 mod tests {
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use weldsuite_ports::{BoxFuture, DynOutboundHttp, HttpResponse, PortError};
+    use weldsuite_ports::{BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, PortError};
 
     use super::*;
 
@@ -365,25 +228,18 @@ mod tests {
             ("legacy-token", "legacy"),
             ("", "fcm"),
         ]));
+        // The retired Expo types and unknown types get nothing.
         assert_eq!(
             routed,
-            Routed {
-                // Unknown types go to Expo, as every token did before.
-                expo: vec![
-                    "ExponentPushToken[phone]".to_owned(),
-                    "legacy-token".to_owned()
-                ],
-                native: vec![
-                    (apns.clone(), "apns".to_owned()),
-                    ("fcm-token".to_owned(), "fcm".to_owned()),
-                ],
-            }
+            vec![
+                (apns.clone(), "apns".to_owned()),
+                ("fcm-token".to_owned(), "fcm".to_owned()),
+            ]
         );
-        assert_eq!(route_tokens(Vec::new()), Routed::default());
     }
 
     #[test]
-    fn the_native_alert_is_the_expo_message_in_the_mail_thread() {
+    fn the_native_alert_is_the_new_email_in_the_mail_thread() {
         let mut data = Map::new();
         data.insert("type".to_owned(), json!("new_email"));
         data.insert("inboxUnread".to_owned(), json!("4"));

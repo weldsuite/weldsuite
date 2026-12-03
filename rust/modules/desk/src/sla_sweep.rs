@@ -60,7 +60,7 @@ pub struct SweepServices {
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
     /// Notification email.
     pub mail: Option<Arc<dyn DynSystemMail>>,
-    /// Push notifications (Expo); without it they are skipped.
+    /// Push notifications ; without it they are skipped.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,
     /// Customer mail (a notice on an email ticket): the relay and the
     /// outbound guard's ledgers, as the desk API sends replies with.

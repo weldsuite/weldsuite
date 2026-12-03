@@ -50,7 +50,7 @@ with `ToolSearch` (`+get_task`, …) if deferred.
 |---|---|
 | "button doesn't work", "form not submitting", "modal", "UI", React, Vite, platform | frontend-platform |
 | marketing site, helpcenter, portals, Next.js | frontend-nextjs |
-| iOS, Android, Expo, native, push notification | mobile-expo |
+| iOS, Android, Swift, Kotlin, native, mobile app, push notification | mobile-native |
 | "500 error", "API returns", new endpoint, webhook, cron, queue, background job, external-api, MCP, helpdesk widget, billing, realtime, Rust | backend-rust |
 | schema, migration, SeaORM entity, tenant DB | database |
 

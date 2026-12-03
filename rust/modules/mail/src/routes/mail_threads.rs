@@ -19,8 +19,7 @@ use weldsuite_mail_domain::access::{accessible_account_ids, check_account_access
 use weldsuite_mail_domain::threads::{mark_folder_read, mark_thread_read};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 
-use crate::read_push::queue_mail_read_push;
-use crate::routes::mail_labels::{NO_ACCESS, group_by_account};
+use crate::routes::mail_labels::NO_ACCESS;
 use crate::util::{MailError, answer, query_map, validate};
 use crate::{Caller, MailState};
 
@@ -89,10 +88,6 @@ async fn read_all(
                 &json!({ "id": id, "accountId": account, "subject": null, "from": null, "to": null }),
             );
         }
-        for (account, mut ids) in group_by_account(&done.updated) {
-            ids.truncate(READ_ALL_PUSH_IDS);
-            queue_mail_read_push(&state, &caller, &account, ids);
-        }
         Ok(Data(json!({ "updatedCount": done.updated_count })).into_response())
     }
     .await;
@@ -144,9 +139,6 @@ async fn read_thread(
             );
         }
         let count = ids.len();
-        if is_read {
-            queue_mail_read_push(&state, &caller, &account, ids);
-        }
         Ok(Data(json!({ "updatedCount": count })).into_response())
     }
     .await;

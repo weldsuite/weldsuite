@@ -25,8 +25,9 @@ server names it in `/config.json` as `auth.extensionClientId`
 (`OIDC_EXTENSION_CLIENT_ID`).
 
 - The OIDC session runs in the **service worker** (`src/background/`), the
-  only part that holds tokens or calls the API. It is the mobile apps' session
-  (`@weldsuite/mobile-platform/oidc-session`) with the browser plugged in:
+  only part that holds tokens or calls the API. Its session
+  (`src/background/oidc/session.ts`, which began as the Expo apps' session)
+  has the browser plugged in:
   `chrome.identity.launchWebAuthFlow` opens WeldID's sign-in in its own window
   and comes back to `https://<extension id>.chromiumapp.org/`. The popup can't
   run the flow: it closes when that window takes focus.
@@ -148,8 +149,8 @@ on any change until PASS-009 is amended. The store wording is in
   queue, the worker against a fake server (`src/background/worker.test.ts`),
   sender rules, the session adapters, server choice, settings, the manifest
   and the store upload script (`scripts/store-publish.test.mjs`, against fake
-  store APIs). The shared session has its own tests in
-  `packages/clients/mobile-platform`.
+  store APIs), and the OIDC session itself
+  (`src/background/oidc/session.test.ts`).
 - Playwright (`pnpm --filter weldpass-extension test:e2e`, once
   `pnpm --filter weldpass-extension exec playwright install chromium`): loads
   the unpacked extension into Chromium against local login pages and a fake

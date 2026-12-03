@@ -19,7 +19,7 @@
 //!   `list-unsubscribe`, the mail-rule model).
 //! - [`recipients`], [`store`], [`deliver`], [`push`]: `email-storage.ts`'s
 //!   workspace path, `notify-recipients.ts`, `push-notifications.ts`,
-//!   `expo-push.ts`, `contact-upsert.ts`; realtime as `realtime.ts`.
+//!   `contact-upsert.ts`; realtime as `realtime.ts`.
 //! - [`fanout`]: `desk-inbound.ts` and the helpdesk and accounting inboxes,
 //!   each only when the edition serves its module.
 //! - [`auto_label`]: `mail-auto-label.ts`, Global's Jev auto-labels as one

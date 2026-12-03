@@ -1,11 +1,14 @@
-//! Push: Expo for the React Native apps (`channels/push.ts`), and straight
-//! to Apple and Google for the native apps: an APNs alert on `apns` tokens,
-//! an FCM HTTP v1 message on `fcm` tokens. For an incoming call, the native
-//! ring (`channels/call-push.ts`): Apple's `VoIP` push on `voip` tokens
-//! (`channels/apns.ts`), an Expo data message on `expo_call` tokens, a
-//! data-only FCM message on `fcm_call` tokens. Dead tokens are deactivated.
-//! Each one's data names the install it comes from (`server`,
-//! [`crate::set_push_server`]).
+//! Push straight to Apple and Google (ADR EVT-020): an APNs alert on `apns`
+//! tokens, an FCM HTTP v1 message on `fcm` tokens. For an incoming call, the
+//! native ring (`channels/call-push.ts`): Apple's `VoIP` push on `voip`
+//! tokens (`channels/apns.ts`), a data-only FCM message on `fcm_call`
+//! tokens. Dead tokens are deactivated. Each one's data names the install it
+//! comes from (`server`, [`crate::set_push_server`]).
+//!
+//! Expo's push service is gone: every app is native. A token of any other
+//! type (the old `expo` and `expo_call` rows still in the tenants'
+//! `device_tokens`, or a type this server doesn't know) is skipped, with one
+//! warning per process per type, and stays as it is.
 //!
 //! APNs and FCM take their keys from [`set_native_push`] (APNs also from a
 //! [`Notifier`]'s own key). A sender without its key is skipped, with one
@@ -33,8 +36,6 @@ use crate::{
 /// A device token as delivery reads it: token, app code, device id, type.
 type TokenTuple = (Option<String>, String, String, String);
 
-const EXPO_PUSH_URL: &str = "https://exp.host/--/api/v2/push/send";
-const MAX_PER_REQUEST: usize = 100;
 const CALL_DEVICE_SUFFIX: &str = ":call";
 const CALL_RING_TTL_MS: i64 = 60_000;
 const APNS_HOSTS: [&str; 2] = [
@@ -55,11 +56,8 @@ const FCM_SETTINGS: &str = "FCM is not configured (FCM_SERVICE_ACCOUNT)";
 
 /// The token types that ring a phone for a call (`deviceId` `<id>:call`):
 /// never for ordinary pushes.
-pub const CALL_TOKEN_TYPES: [&str; 3] = ["voip", "expo_call", "fcm_call"];
+pub const CALL_TOKEN_TYPES: [&str; 2] = ["voip", "fcm_call"];
 
-static EXPO_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(Exponent|Expo)PushToken\[.+\]$").expect("the Expo token pattern compiles")
-});
 static HEX_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[0-9a-fA-F]{64,200}$").expect("the hex pattern compiles"));
 
@@ -319,7 +317,7 @@ pub fn is_call_token_type(token_type: &str) -> bool {
 }
 
 /// Whether a token type is a native app's push token (`apns`, `fcm`), sent
-/// straight to Apple or Google rather than through Expo.
+/// straight to Apple or Google.
 pub fn is_native_token_type(token_type: &str) -> bool {
     matches!(push_route(token_type), PushRoute::Apns | PushRoute::Fcm)
 }
@@ -327,11 +325,13 @@ pub fn is_native_token_type(token_type: &str) -> bool {
 /// Where an ordinary push to a token goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PushRoute {
-    Expo,
     Apns,
     Fcm,
     /// A call token: rung for a call, never sent an ordinary push.
     Call,
+    /// Not a type this server sends to (the retired `expo`, or one it
+    /// never knew): skipped.
+    Unknown,
 }
 
 fn push_route(token_type: &str) -> PushRoute {
@@ -339,9 +339,7 @@ fn push_route(token_type: &str) -> PushRoute {
         "apns" => PushRoute::Apns,
         "fcm" => PushRoute::Fcm,
         kind if is_call_token_type(kind) => PushRoute::Call,
-        // `expo`, and a type this server doesn't know: Expo, where every
-        // push went before the native senders.
-        _ => PushRoute::Expo,
+        _ => PushRoute::Unknown,
     }
 }
 
@@ -374,12 +372,11 @@ fn call_token_device_id(device_id: &str) -> String {
         .to_owned()
 }
 
-/// Where a notification's ordinary pushes go: Expo tokens by app code (in
-/// first-seen order, one Expo request each), native tokens one by one.
-/// Call tokens, and devices the call ring already reached, get none.
+/// Where a notification's ordinary pushes go: native tokens one by one.
+/// Call tokens, devices the call ring already reached and tokens of an
+/// unknown type get none.
 #[derive(Default)]
 struct PushPlan<'a> {
-    expo_by_app: Vec<(String, Vec<String>)>,
     native: Vec<&'a TokenRow>,
 }
 
@@ -389,25 +386,33 @@ fn plan_push<'a>(tokens: &'a [TokenRow], rung_devices: &HashSet<String>) -> Push
         if rung_devices.contains(&row.device_id) {
             continue;
         }
-        let Some(token) = row.token.as_deref().filter(|t| !t.is_empty()) else {
+        if row.token.as_deref().is_none_or(str::is_empty) {
             continue;
-        };
+        }
         match push_route(&row.token_type) {
             PushRoute::Call => {}
             PushRoute::Apns | PushRoute::Fcm => plan.native.push(row),
-            PushRoute::Expo => match plan
-                .expo_by_app
-                .iter_mut()
-                .find(|(code, _)| *code == row.app_code)
-            {
-                Some((_, list)) => list.push(token.to_owned()),
-                None => plan
-                    .expo_by_app
-                    .push((row.app_code.clone(), vec![token.to_owned()])),
-            },
+            PushRoute::Unknown => warn_unknown_token_type(&row.token_type),
         }
     }
     plan
+}
+
+static UNKNOWN_TYPES_WARNED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A token of a type nothing sends to: one warning per process per type,
+/// never per push.
+fn warn_unknown_token_type(token_type: &str) {
+    let mut warned = UNKNOWN_TYPES_WARNED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !warned.iter().any(|seen| seen == token_type) {
+        warned.push(token_type.to_owned());
+        tracing::warn!(
+            %token_type,
+            "[Push] Skipping device tokens of a type this server doesn't send to; they stay as they are"
+        );
+    }
 }
 
 /// `deliverPush`: the active tokens of the category's apps; never fails.
@@ -465,7 +470,7 @@ async fn try_deliver_push(
         rung_devices = ring.delivered;
     }
     let plan = plan_push(&tokens, &rung_devices);
-    if plan.expo_by_app.is_empty() && plan.native.is_empty() && rung_devices.is_empty() {
+    if plan.native.is_empty() && rung_devices.is_empty() {
         tracing::warn!(
             user = %params.user_id,
             category = %params.category,
@@ -474,31 +479,6 @@ async fn try_deliver_push(
     }
     let (channel_id, priority) = android_delivery(&params.category, &params.notification_type);
     let data = push_data(params, push_server());
-    if !plan.expo_by_app.is_empty() {
-        let data = Value::Object(data.clone());
-        for (_, app_tokens) in plan.expo_by_app {
-            let messages: Vec<Value> = app_tokens
-                .iter()
-                .map(|token| {
-                    let mut message = json!({
-                        "to": token,
-                        "title": params.title,
-                        "body": params.body,
-                        "sound": "default",
-                        "badge": 1,
-                        "priority": priority,
-                        "data": data,
-                    });
-                    if let Some(channel) = channel_id {
-                        message["channelId"] = Value::from(channel);
-                    }
-                    message
-                })
-                .collect();
-            let sent = send_expo_push(notifier.http.as_ref(), messages).await;
-            invalid.extend(sent.invalid_tokens.into_iter().filter(|t| !t.is_empty()));
-        }
-    }
     if !plan.native.is_empty() {
         let alert = NativeAlert {
             title: &params.title,
@@ -558,143 +538,6 @@ async fn deactivate_device_tokens(db: &PgPool, tokens: &[String]) -> Result<(), 
     Ok(())
 }
 
-/// What `sendExpoPush` answers: the tickets, and the tokens Expo refused as
-/// not registered (to deactivate).
-#[derive(Debug, Default)]
-pub struct ExpoResult {
-    pub tickets: Vec<Value>,
-    pub invalid_tokens: Vec<String>,
-}
-
-/// `sendExpoPush(messages)` (`@weldsuite/notifications/push`).
-pub async fn send_expo_push(http: Option<&OutboundHttp>, messages: Vec<Value>) -> ExpoResult {
-    let mut result = ExpoResult::default();
-    let mut eligible = Vec::new();
-    for message in messages {
-        let to = message["to"].as_str().unwrap_or_default().to_owned();
-        if to.is_empty() || !EXPO_TOKEN.is_match(&to) {
-            tracing::warn!("[ExpoPush] Skipping non-Expo push token");
-            result.tickets.push(json!({
-                "status": "error",
-                "message": "Not an Expo push token (ExponentPushToken[…]). Re-open the app to re-register.",
-                "details": { "error": "InvalidCredentials" },
-            }));
-            if !to.is_empty() {
-                result.invalid_tokens.push(to);
-            }
-            continue;
-        }
-        eligible.push(message);
-    }
-    if eligible.is_empty() {
-        return result;
-    }
-    for chunk in eligible.chunks(MAX_PER_REQUEST) {
-        let tickets = post_expo_chunk(http, chunk).await;
-        for (index, ticket) in tickets.iter().enumerate() {
-            if ticket["status"] == "error" && ticket["details"]["error"] == "DeviceNotRegistered" {
-                let to = chunk
-                    .get(index)
-                    .and_then(|m| m["to"].as_str())
-                    .unwrap_or_default();
-                result.invalid_tokens.push(to.to_owned());
-            }
-        }
-        result.tickets.extend(tickets);
-    }
-    result
-}
-
-/// `formatExpoHttpError(status, body)`.
-fn format_expo_error(status: u16, body: &str) -> String {
-    let trimmed = body.trim();
-    if trimmed.is_empty() {
-        return format!("HTTP {status}");
-    }
-    if let Ok(parsed) = serde_json::from_str::<Value>(trimmed) {
-        let from_errors: Vec<String> = parsed["errors"]
-            .as_array()
-            .map(|errors| {
-                errors
-                    .iter()
-                    .map(|e| {
-                        [e["code"].as_str(), e["message"].as_str()]
-                            .into_iter()
-                            .flatten()
-                            .filter(|s| !s.is_empty())
-                            .collect::<Vec<_>>()
-                            .join(": ")
-                    })
-                    .filter(|s| !s.is_empty())
-                    .collect()
-            })
-            .unwrap_or_default();
-        if !from_errors.is_empty() {
-            return format!("HTTP {status}: {}", from_errors.join("; "));
-        }
-        if let Some(error) = parsed["error"].as_str().filter(|e| !e.is_empty()) {
-            return format!("HTTP {status}: {error}");
-        }
-        if let Some(message) = parsed["error"]["message"]
-            .as_str()
-            .filter(|e| !e.is_empty())
-        {
-            return format!("HTTP {status}: {message}");
-        }
-        if let Some(message) = parsed["message"].as_str().filter(|e| !e.is_empty()) {
-            return format!("HTTP {status}: {message}");
-        }
-    }
-    let cut: String = trimmed.chars().take(300).collect();
-    format!("HTTP {status}: {cut}")
-}
-
-/// `postExpoChunk`: one request; a rejected batch is retried one by one.
-fn post_expo_chunk<'a>(
-    http: Option<&'a OutboundHttp>,
-    chunk: &'a [Value],
-) -> std::pin::Pin<Box<dyn Future<Output = Vec<Value>> + Send + 'a>> {
-    Box::pin(async move {
-        let Some(http) = http else {
-            let message = "no outbound HTTP client";
-            return chunk
-                .iter()
-                .map(|_| json!({ "status": "error", "message": message }))
-                .collect();
-        };
-        let request = HttpRequest::json("POST", EXPO_PUSH_URL, &Value::Array(chunk.to_vec()))
-            .header("accept", "application/json");
-        let (status, body) = match http.send(request).await {
-            Ok(response) if response.ok() => {
-                let parsed = response.json();
-                return parsed["data"].as_array().cloned().unwrap_or_default();
-            }
-            Ok(response) => (response.status, response.text()),
-            Err(error) => {
-                let message = error.to_string();
-                tracing::error!(%message, "[ExpoPush] request failed");
-                return chunk
-                    .iter()
-                    .map(|_| json!({ "status": "error", "message": message }))
-                    .collect();
-            }
-        };
-        let message = format_expo_error(status, &body);
-        tracing::error!(%message, "[ExpoPush] API error");
-        if chunk.len() > 1 && (status == 400 || status == 403) {
-            let mut tickets = Vec::new();
-            for item in chunk {
-                tickets.extend(post_expo_chunk(Some(http), std::slice::from_ref(item)).await);
-            }
-            return tickets;
-        }
-        chunk
-            .iter()
-            .map(|_| json!({ "status": "error", "message": message }))
-            .collect()
-    })
-}
-
 // ── Native alerts: APNs and FCM ─────────────────────────────────────────────
 
 /// An alert as the native senders send it.
@@ -709,9 +552,9 @@ pub struct NativeAlert<'a> {
     pub high_priority: bool,
     /// The Android notification channel (`androidDelivery`).
     pub android_channel: Option<&'a str>,
-    /// The data the Expo message carries; FCM gets it as strings.
+    /// The data the push carries; FCM gets it as strings.
     pub data: &'a Map<String, Value>,
-    /// The app icon's badge on iOS (the Expo message's `badge`); 1 when none is given.
+    /// The app icon's badge on iOS ; 1 when none is given.
     pub badge: Option<i64>,
 }
 
@@ -796,7 +639,7 @@ async fn send_native(
                 .await
                 .into()
         }
-        PushRoute::Expo | PushRoute::Call => {
+        PushRoute::Call | PushRoute::Unknown => {
             NativeOutcome::Failed(format!("{token_type:?} is no native push token"))
         }
     }
@@ -811,8 +654,7 @@ fn bundle_id(app_code: &str) -> Option<String> {
     valid.then(|| format!("{BUNDLE_PREFIX}{app_code}"))
 }
 
-/// An alert push to an app. Always priority 10, as Expo sent every iOS alert
-/// (its `default` priority is `high` on iOS): at 5 Apple may hold, batch or
+/// An alert push to an app. Always priority 10: at 5 Apple may hold, batch or
 /// drop an alert to save power.
 fn apns_alert<'a>(topic: &'a str, payload: &'a Value) -> ApnsPush<'a> {
     ApnsPush {
@@ -1128,7 +970,7 @@ struct CallPush {
 }
 
 /// `sendToCallTokens`: `VoIP` to `voip` tokens, a data-only FCM message to
-/// `fcm_call` ones, Expo data to `expo_call` ones.
+/// `fcm_call` ones.
 async fn send_to_call_tokens(
     notifier: &Notifier,
     rows: &[&TokenRow],
@@ -1196,41 +1038,6 @@ async fn send_to_call_tokens(
             }
             (None, _) => warn_fcm_unconfigured(),
             (Some(_), None) => {}
-        }
-    }
-    // Expo data messages, by app code.
-    let mut by_app: Vec<(String, Vec<&TokenRow>)> = Vec::new();
-    for row in rows.iter().filter(|r| r.token_type == "expo_call") {
-        let Some(token) = row.token.as_deref() else {
-            continue;
-        };
-        if !EXPO_TOKEN.is_match(token) {
-            result.invalid_tokens.push(token.to_owned());
-            continue;
-        }
-        match by_app.iter_mut().find(|(code, _)| *code == row.app_code) {
-            Some((_, list)) => list.push(row),
-            None => by_app.push((row.app_code.clone(), vec![*row])),
-        }
-    }
-    let ttl = (CALL_RING_TTL_MS + 999) / 1000;
-    for (_, app_rows) in by_app {
-        let messages: Vec<Value> = app_rows
-            .iter()
-            .map(|row| json!({ "to": row.token, "data": data, "priority": "high", "ttl": ttl }))
-            .collect();
-        let sent = send_expo_push(notifier.http.as_ref(), messages).await;
-        result
-            .invalid_tokens
-            .extend(sent.invalid_tokens.into_iter().filter(|t| !t.is_empty()));
-        for (index, ticket) in sent.tickets.iter().enumerate() {
-            if ticket["status"] == "ok"
-                && let Some(row) = app_rows.get(index)
-            {
-                result
-                    .delivered
-                    .insert(call_token_device_id(&row.device_id));
-            }
         }
     }
     result
@@ -1492,31 +1299,32 @@ mod tests {
     }
 
     #[test]
-    fn call_tokens_are_voip_expo_call_and_fcm_call() {
-        for kind in ["voip", "expo_call", "fcm_call"] {
+    fn call_tokens_are_voip_and_fcm_call() {
+        for kind in ["voip", "fcm_call"] {
             assert!(is_call_token_type(kind), "{kind}");
             assert_eq!(push_route(kind), PushRoute::Call, "{kind}");
             assert!(!is_native_token_type(kind), "{kind}");
         }
-        for kind in ["expo", "apns", "fcm", ""] {
+        for kind in ["expo", "expo_call", "apns", "fcm", ""] {
             assert!(!is_call_token_type(kind), "{kind}");
         }
     }
 
     #[test]
     fn tokens_route_by_type() {
-        assert_eq!(push_route("expo"), PushRoute::Expo);
         assert_eq!(push_route("apns"), PushRoute::Apns);
         assert_eq!(push_route("fcm"), PushRoute::Fcm);
-        // A type this server doesn't know goes to Expo, as before.
-        assert_eq!(push_route("legacy"), PushRoute::Expo);
+        // The retired Expo types and a type this server doesn't know are
+        // skipped, not sent through anything.
+        for kind in ["expo", "expo_call", "legacy", ""] {
+            assert_eq!(push_route(kind), PushRoute::Unknown, "{kind}");
+            assert!(!is_native_token_type(kind), "{kind}");
+        }
         assert!(is_native_token_type("apns") && is_native_token_type("fcm"));
-        assert!(!is_native_token_type("expo"));
 
         let tokens = [
             row("ExponentPushToken[a]", "weldchat", "phone-a", "expo"),
-            row("ExponentPushToken[b]", "weldsuite", "phone-b", "expo"),
-            row("ExponentPushToken[c]", "weldchat", "phone-c", "expo"),
+            row("legacy-token", "weldsuite", "phone-b", "legacy"),
             row(&"ab".repeat(32), "weldchat", "iphone", "apns"),
             row("fcm-token", "weldchat", "pixel", "fcm"),
             row(&"cd".repeat(32), "weldchat", "iphone:call", "voip"),
@@ -1530,22 +1338,6 @@ mod tests {
             row("", "weldchat", "empty", "fcm"),
         ];
         let plan = plan_push(&tokens, &HashSet::new());
-        assert_eq!(
-            plan.expo_by_app,
-            vec![
-                (
-                    "weldchat".to_owned(),
-                    vec![
-                        "ExponentPushToken[a]".to_owned(),
-                        "ExponentPushToken[c]".to_owned()
-                    ]
-                ),
-                (
-                    "weldsuite".to_owned(),
-                    vec!["ExponentPushToken[b]".to_owned()]
-                ),
-            ]
-        );
         let native: Vec<&str> = plan.native.iter().map(|r| r.device_id.as_str()).collect();
         assert_eq!(native, ["iphone", "pixel"]);
 
@@ -1554,19 +1346,6 @@ mod tests {
         let plan = plan_push(&tokens, &rung);
         let native: Vec<&str> = plan.native.iter().map(|r| r.device_id.as_str()).collect();
         assert_eq!(native, ["iphone"]);
-        assert_eq!(
-            plan.expo_by_app,
-            vec![
-                (
-                    "weldsuite".to_owned(),
-                    vec!["ExponentPushToken[b]".to_owned()]
-                ),
-                (
-                    "weldchat".to_owned(),
-                    vec!["ExponentPushToken[c]".to_owned()]
-                ),
-            ]
-        );
     }
 
     #[test]

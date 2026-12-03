@@ -1,4 +1,4 @@
-//! Outbound HTTP to third parties (Expo push, APNs, a video provider's REST
+//! Outbound HTTP to third parties (APNs, FCM, a video provider's REST
 //! API) with a plain HTTP client: the `fetch` a Worker calls. It offers
 //! HTTP/2 as well as HTTP/1.1 (reqwest's `http2` feature), which APNs
 //! requires: it answers an HTTP/1.1 request with HTTP/2 frames.

@@ -81,7 +81,7 @@ pub struct ChatState {
     /// Whether a pin with an expiry starts the auto-unpin job (the workers'
     /// `UNPIN_EXPIRED_MESSAGE` binding; their tests run without it).
     pub unpin_jobs: bool,
-    /// Third-party HTTP (Expo push, APNs).
+    /// Third-party HTTP (APNs, FCM).
     pub http: Option<OutboundHttp>,
     /// Live presence from the realtime hub.
     pub presence: Option<PresenceReader>,

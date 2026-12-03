@@ -36,7 +36,7 @@ body:
         - Platform SPA (apps/web/platform)
         - Backend (rust/)
         - Portal or admin console (apps/web/*)
-        - Mobile app (apps/ios, apps/android, apps/mobile/*)
+        - Mobile app (apps/ios, apps/android)
         - Shared package (packages/*)
         - Database / schema (rust/crates/schema)
         - Not sure
