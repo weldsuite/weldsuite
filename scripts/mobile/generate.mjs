@@ -51,6 +51,10 @@ const APPS = [
   { code: 'weldchat', target: 'WeldChat', enumName: 'ChatStrings', api: 'WeldChatAPI' },
   { code: 'welddesk', target: 'WeldDesk', enumName: 'DeskStrings', api: 'WeldDeskAPI' },
   { code: 'weldhr', target: 'WeldHR', enumName: 'HRStrings', api: 'WeldHRAPI' },
+  { code: 'weldagent', target: 'WeldAgent', enumName: 'AgentStrings', api: 'WeldAgentAPI' },
+  { code: 'weldcrm', target: 'WeldCRM', enumName: 'CRMStrings', api: 'WeldCRMAPI' },
+  { code: 'weldflow', target: 'WeldFlow', enumName: 'FlowStrings', api: 'WeldFlowAPI' },
+  { code: 'weldmeet', target: 'WeldMeet', enumName: 'MeetStrings', api: 'WeldMeetAPI' },
 ];
 
 /**

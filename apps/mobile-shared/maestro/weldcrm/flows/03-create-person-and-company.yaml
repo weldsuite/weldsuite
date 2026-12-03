@@ -1,0 +1,61 @@
+appId: ${APP_ID || "com.weldsuite.weldcrm.dev"}
+name: Create a person and a company, then delete them
+tags: [writes]
+---
+# Creates "E2E Person <timestamp>" and "E2E Company <timestamp>", then
+# deletes both.
+- runFlow: ../subflows/login.yaml
+- evalScript: ${output.stamp = Date.now()}
+- tapOn:
+    id: tab-people
+- tapOn:
+    id: add-person
+# A first or last name is required.
+- tapOn:
+    id: form-submit
+- assertVisible: ".*required.*"
+- tapOn:
+    id: field-first-name
+- inputText: "E2E Person ${output.stamp}"
+- hideKeyboard
+- tapOn:
+    id: form-submit
+- extendedWaitUntil:
+    visible:
+      id: record-name
+      text: "E2E Person ${output.stamp}"
+    timeout: 15000
+- tapOn:
+    id: record-delete
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: contacts-search
+    timeout: 15000
+- tapOn:
+    id: tab-companies
+- tapOn:
+    id: add-company
+- tapOn:
+    id: form-submit
+- assertVisible: ".*required.*"
+- tapOn:
+    id: field-name
+- inputText: "E2E Company ${output.stamp}"
+- hideKeyboard
+- tapOn:
+    id: form-submit
+- extendedWaitUntil:
+    visible:
+      id: record-name
+      text: "E2E Company ${output.stamp}"
+    timeout: 15000
+- tapOn:
+    id: record-delete
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    visible:
+      id: contacts-search
+    timeout: 15000

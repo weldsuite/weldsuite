@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-notifications"
-description = "In-app and push notifications (@weldsuite/notifications): the notifications row, realtime, Expo push and the native call ring"
+description = "In-app and push notifications (@weldsuite/notifications): the notifications row, realtime, push to APNs and FCM and the native call ring"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -7,6 +7,7 @@ What `apps/ios` and `apps/android` are both built from:
 | `openapi/<module>.yaml` | The API contract per module, hand-written (OpenAPI 3.0). Both apps generate their clients from it at build time. |
 | `strings/<source>/{en,nl}.json` | The apps' strings: `core` for the shared screens, one folder per app. Nested keys, `{name}` placeholders, `{ one, other }` plurals on `{count}`. |
 | `tokens.json` | Design tokens taken from the web platform's theme: its light and dark palette, status colours, radii, spacing. |
+| `maestro/<app>/` | The apps' end-to-end flows, one set per app for both platforms ([`maestro/README.md`](maestro/README.md)). |
 
 After changing anything here, run from the repo root:
 
@@ -32,10 +33,14 @@ says `nullable`, the types, and enum values within the enum. A property the
 file doesn't list is fine. An error must decode as the file's
 `ErrorResponse`, a validation failure included.
 
-| File | Tested in |
-|---|---|
-| `openapi/weldpass.yaml` | `rust/modules/pass/tests/openapi_contract.rs` |
-| `openapi/core.yaml` | `getRuntimeConfig`: `rust/bins/weldsuite/src/server.rs`; `listWorkspaces`: `rust/modules/core-team/tests/openapi_contract.rs` |
+A file is tested in its module's `tests/openapi_contract.rs`
+(`openapi/weldpass.yaml` in `rust/modules/pass/tests/openapi_contract.rs`).
+An operation another module serves is tested there, in
+`tests/<app>_openapi_contract.rs` or `tests/openapi_contract_<app>.rs`
+(WeldCRM's mail operations in `rust/modules/mail/tests/weldcrm_openapi_contract.rs`).
+`openapi/core.yaml` is tested in `rust/bins/weldsuite/src/server.rs`
+(`getRuntimeConfig`) and `rust/modules/core-team/tests/openapi_contract.rs`
+(`listWorkspaces`).
 
 The checker is `weldsuite_kit::openapi_contract` (feature
 `openapi-contract`). It reads the YAML itself, a subset of YAML and of

@@ -38,17 +38,12 @@ The release workflows, run by hand, each read their own environment:
 | Environment | Branch | Workflow | Secrets |
 |---|---|---|---|
 | `desktop-release` | `main` | `release-desktop.yml` | `CLOUDFLARE_ACCOUNT_ID`, `R2_DOWNLOADS_API_TOKEN`, and optionally `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`, `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` (signing degrades to unsigned without them) |
-| `mobile-release` | `main` | `mobile-build.yml`, channel `production`; `mobile-native-release.yml` | `EXPO_TOKEN`; for the native apps `APP_STORE_CONNECT_API_KEY`, `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APPLE_TEAM_ID` (iOS) and `ANDROID_UPLOAD_KEYSTORE`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (Android) |
-| `mobile-preview` | `main` | `mobile-build.yml`, channel `preview` | `EXPO_TOKEN` |
+| `mobile-release` | `main` | `mobile-native-release.yml` | `APP_STORE_CONNECT_API_KEY`, `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APPLE_TEAM_ID` (iOS) and `ANDROID_UPLOAD_KEYSTORE`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, plus `ANDROID_UPLOAD_<APP>` for an app that was in Play as an Expo app (Android) |
 
-Store submission of the Expo apps (`auto-submit` in `mobile-build.yml`) needs
-**no GitHub secrets** beyond `EXPO_TOKEN`: the App Store Connect API key and
-the Google service account key are stored on EAS, per app, with
-`eas credentials`. The workflow header lists the one-time setup.
-
-The native apps (`mobile-native-release.yml`) sign and upload without EAS,
-with their own secrets in `mobile-release` (the table above). The workflow
-header says what each one is and the one-time setup per app.
+The native apps (`mobile-native-release.yml`) sign and upload with these
+secrets. The workflow header says what each one is and the one-time setup per
+app. The Expo apps' `EXPO_TOKEN` secret and the `mobile-preview` environment
+are no longer read by anything and can be deleted.
 
 ## Repo-level (npm publish)
 

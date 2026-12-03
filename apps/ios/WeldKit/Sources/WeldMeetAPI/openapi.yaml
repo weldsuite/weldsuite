@@ -1,0 +1,1088 @@
+openapi: 3.0.3
+info:
+  title: WeldMeet API (native apps)
+  version: 1.0.0
+  description: |
+    What the native WeldMeet apps call (`rust/modules/meet`): meetings,
+    their sessions (the LiveKit room a meeting runs in, ADR MEET-007), the
+    meeting chat, the host's waiting room, recordings and transcripts, and
+    the workspace's contacts for the People tab (`rust/modules/crm`).
+
+    Hand-written; the Rust server is the source of truth: change both
+    together, and see "Changing the contract" in apps/mobile-shared/README.md
+    for what apps already on phones can read.
+
+    Checked against the server in rust/modules/meet/tests/openapi_contract.rs
+    and, for the People tab, rust/modules/crm/tests/weldmeet_openapi_contract.rs.
+
+    Every request carries `Authorization: Bearer <WeldID access token>` and
+    names its workspace in `X-Weld-Workspace`.
+
+    Not in this file: `/config.json` (the install's `videoProvider` and
+    `videoUrl`, read by WeldCall's `LiveKitServer`), and the recording files
+    the app opens from the signed `url`s a recording carries.
+
+    Statuses, meeting types and access types are plain strings: the apps map
+    the values they know and show the rest as they come.
+servers:
+  - url: https://app.weldsuite.eu
+paths:
+  /api/meetings:
+    get:
+      operationId: listMeetings
+      summary: Meetings, newest first. `view=upcoming` is what is still to come or running, `view=history` what is over.
+      parameters:
+        - name: view
+          in: query
+          required: false
+          description: '`upcoming` or `history`; leave out for every meeting.'
+          schema:
+            type: string
+        - name: include
+          in: query
+          required: false
+          description: '`lastSession` adds each meeting''s newest session.'
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: personId
+          in: query
+          required: false
+          description: Meetings a contact is invited to.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of meetings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createMeeting
+      summary: Schedule a meeting (or create one without a time).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMeetingInput'
+      responses:
+        '201':
+          description: The new meeting's id and join code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedMeetingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/start-instant:
+    post:
+      operationId: startInstantMeeting
+      summary: Create a meeting, start its session and join it as the host, in one call.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstantMeetingInput'
+      responses:
+        '201':
+          description: The meeting and the token for its room.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstantMeetingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/join/{code}:
+    get:
+      operationId: getMeetingByJoinCode
+      summary: The meeting a join code (`wm-abc-def-ghi`) belongs to.
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The meeting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/{meetingId}:
+    get:
+      operationId: getMeeting
+      summary: One meeting.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      responses:
+        '200':
+          description: The meeting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateMeeting
+      summary: Rename a meeting, move it, or turn its waiting room on or off.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMeetingInput'
+      responses:
+        '200':
+          description: The meeting's id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/{meetingId}/cancel:
+    patch:
+      operationId: cancelMeeting
+      summary: Cancel a meeting. 400 when it already is.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/{meetingId}/invitations:
+    post:
+      operationId: inviteToMeeting
+      summary: Add people to a meeting by e-mail address, and send them the invitation.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteInput'
+      responses:
+        '200':
+          description: The meeting's attendees now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/{meetingId}/recording:
+    get:
+      operationId: getMeetingRecording
+      summary: The newest recording of a meeting, with signed links once it is ready; null when there is none.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      responses:
+        '200':
+          description: The recording.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordingResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings/{meetingId}/recording/transcription:
+    get:
+      operationId: getMeetingTranscription
+      summary: The transcript of a meeting's newest recording, and its summary. 404 when there is none.
+      parameters:
+        - $ref: '#/components/parameters/MeetingId'
+      responses:
+        '200':
+          description: The transcript.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranscriptionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-sessions/active:
+    get:
+      operationId: getActiveSession
+      summary: The meeting's running (or waiting) session; null when nobody started one.
+      parameters:
+        - name: meetingId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-sessions/start:
+    post:
+      operationId: startSession
+      summary: Start a meeting's session. With `join=true` the caller joins it too and gets the room's token.
+      parameters:
+        - name: join
+          in: query
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartSessionInput'
+      responses:
+        '201':
+          description: The session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartedSessionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-sessions/{sessionId}/join:
+    post:
+      operationId: joinSession
+      summary: |
+        Join a running session: the room's token. While the host must join
+        first and hasn't, `status` is `waiting` with a `reason` and no token.
+        403 when the meeting is locked.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: The token, or why there is none yet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinedSessionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-sessions/{sessionId}/leave:
+    post:
+      operationId: leaveSession
+      summary: Leave the session; the last one out ends it.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Left.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-sessions/{sessionId}/end:
+    post:
+      operationId: endSession
+      summary: End the meeting for everyone. 403 unless the caller organizes it.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-messages:
+    get:
+      operationId: listMeetingMessages
+      summary: A meeting's chat, newest first; `before` pages back.
+      parameters:
+        - name: meetingId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: before
+          in: query
+          required: false
+          description: A message id; the page holds the ones written before it.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingMessagesResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: sendMeetingMessage
+      summary: Write in a meeting's chat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageInput'
+      responses:
+        '201':
+          description: The message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingMessageResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-waitlist:
+    get:
+      operationId: listWaitlist
+      summary: Who is asking to be let into a session (guests from the meeting link).
+      parameters:
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: '`pending`, `admitted` or `denied`.'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The waiting room.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-waitlist/{entryId}/admit:
+    post:
+      operationId: admitWaitlistEntry
+      summary: Let someone in. Only the organizer; 400 once decided.
+      parameters:
+        - $ref: '#/components/parameters/EntryId'
+      responses:
+        '200':
+          description: The entry, admitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntryResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meeting-waitlist/{entryId}/deny:
+    post:
+      operationId: denyWaitlistEntry
+      summary: Turn someone away. Only the organizer; 400 once decided.
+      parameters:
+        - $ref: '#/components/parameters/EntryId'
+      responses:
+        '200':
+          description: The entry, denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntryResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people:
+    get:
+      operationId: listPeople
+      summary: The workspace's contacts (WeldCRM), for the People tab.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The contacts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonList'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  parameters:
+    MeetingId:
+      name: meetingId
+      in: path
+      required: true
+      schema:
+        type: string
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+    EntryId:
+      name: entryId
+      in: path
+      required: true
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  # Enums are written inline: the Kotlin generator marks a property that
+  # references an enum schema `@Contextual`. The server's value sets here
+  # (statuses, meeting types, roles) are open, so they are plain strings.
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Pagination:
+      type: object
+      required: [totalCount, hasMore, cursor]
+      properties:
+        totalCount:
+          type: integer
+        hasMore:
+          type: boolean
+        cursor:
+          type: string
+          nullable: true
+    OkResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [ok]
+          properties:
+            ok:
+              type: boolean
+    IdResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+    Meeting:
+      type: object
+      required: [id, title, organizerId, meetingType, status, accessType, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        organizerId:
+          type: string
+        organizer:
+          description: Who organizes it; in lists only.
+          allOf:
+            - $ref: '#/components/schemas/Organizer'
+          nullable: true
+        attendees:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/Attendee'
+        meetingType:
+          type: string
+          description: '`video` or `audio`.'
+        status:
+          type: string
+          description: '`scheduled`, `in_progress`, `completed`, `cancelled` or `failed`.'
+        accessType:
+          type: string
+          description: '`workspace`, `invited_only` or `anyone_with_link`.'
+        waitingRoom:
+          type: boolean
+          nullable: true
+        allowRecording:
+          type: boolean
+          nullable: true
+        allowScreenShare:
+          type: boolean
+          nullable: true
+        hostMustJoinFirst:
+          type: boolean
+          nullable: true
+        lockAfterStart:
+          type: boolean
+          nullable: true
+        joinCode:
+          type: string
+          nullable: true
+        activeSessionId:
+          type: string
+          nullable: true
+        scheduledStart:
+          type: string
+          nullable: true
+        scheduledEnd:
+          type: string
+          nullable: true
+        isRecurring:
+          type: boolean
+          nullable: true
+        lastSession:
+          description: The newest session; with `include=lastSession` only.
+          allOf:
+            - $ref: '#/components/schemas/SessionSummary'
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    Organizer:
+      type: object
+      required: [userId, name]
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+    Attendee:
+      type: object
+      properties:
+        userId:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+          description: '`pending`, `accepted`, `declined` or `tentative`.'
+        role:
+          type: string
+          nullable: true
+          description: '`organizer` or `attendee`.'
+        personId:
+          type: string
+          nullable: true
+    SessionSummary:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          description: '`waiting`, `active` or `ended`.'
+        startedAt:
+          type: string
+          nullable: true
+        endedAt:
+          type: string
+          nullable: true
+        duration:
+          type: integer
+          nullable: true
+          description: Seconds.
+        recordingStatus:
+          type: string
+          nullable: true
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/SessionParticipant'
+    SessionParticipant:
+      type: object
+      required: [userId]
+      properties:
+        userId:
+          type: string
+        userName:
+          type: string
+          nullable: true
+        userAvatar:
+          type: string
+          nullable: true
+        joinedAt:
+          type: string
+          nullable: true
+        leftAt:
+          type: string
+          nullable: true
+    MeetingList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Meeting'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    MeetingResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Meeting'
+    CreateMeetingInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        meetingType:
+          type: string
+          description: '`video` (the default) or `audio`.'
+        accessType:
+          type: string
+          description: '`workspace`, `invited_only` or `anyone_with_link`.'
+        waitingRoom:
+          type: boolean
+        scheduledStart:
+          type: string
+          nullable: true
+          description: An ISO 8601 instant with its offset.
+        scheduledEnd:
+          type: string
+          nullable: true
+    CreatedMeetingResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, joinCode]
+          properties:
+            id:
+              type: string
+            joinCode:
+              type: string
+    UpdateMeetingInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        waitingRoom:
+          type: boolean
+        scheduledStart:
+          type: string
+          nullable: true
+        scheduledEnd:
+          type: string
+          nullable: true
+    InstantMeetingInput:
+      type: object
+      properties:
+        title:
+          type: string
+        meetingType:
+          type: string
+          description: '`video` (the default) or `audio`.'
+    InstantMeetingResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [meetingId, sessionId, authToken, joinCode]
+          properties:
+            meetingId:
+              type: string
+            sessionId:
+              type: string
+            authToken:
+              type: string
+            joinCode:
+              type: string
+            participants:
+              type: array
+              items:
+                $ref: '#/components/schemas/SessionParticipant'
+    InviteInput:
+      type: object
+      required: [invitees]
+      properties:
+        invitees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitee'
+        sendEmail:
+          type: boolean
+    Invitee:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+    InviteResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [attendees]
+          properties:
+            attendees:
+              type: array
+              items:
+                $ref: '#/components/schemas/Attendee'
+    Session:
+      type: object
+      required: [id, meetingId, status]
+      properties:
+        id:
+          type: string
+        meetingId:
+          type: string
+        status:
+          type: string
+          description: '`waiting`, `active` or `ended`.'
+        startedAt:
+          type: string
+          nullable: true
+        participants:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/SessionParticipant'
+    SessionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Session'
+          nullable: true
+    StartSessionInput:
+      type: object
+      required: [meetingId]
+      properties:
+        meetingId:
+          type: string
+    StartedSessionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [sessionId, status]
+          properties:
+            sessionId:
+              type: string
+            status:
+              type: string
+            authToken:
+              type: string
+              nullable: true
+              description: With `join=true` only.
+            participants:
+              type: array
+              items:
+                $ref: '#/components/schemas/SessionParticipant'
+    JoinedSessionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [sessionId]
+          properties:
+            sessionId:
+              type: string
+            authToken:
+              type: string
+              description: The room's token; absent while waiting.
+            participants:
+              type: array
+              items:
+                $ref: '#/components/schemas/SessionParticipant'
+            status:
+              type: string
+              description: '`waiting` when there is no token yet.'
+            reason:
+              type: string
+              description: '`host_must_join_first`.'
+    MeetingMessage:
+      type: object
+      required: [id, meetingId, authorId, authorName, content, createdAt]
+      properties:
+        id:
+          type: string
+        meetingId:
+          type: string
+        authorId:
+          type: string
+        authorName:
+          type: string
+        authorAvatar:
+          type: string
+          nullable: true
+        content:
+          type: string
+        createdAt:
+          type: string
+    MeetingMessagesResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [messages, hasMore]
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: '#/components/schemas/MeetingMessage'
+            hasMore:
+              type: boolean
+            nextCursor:
+              type: string
+              nullable: true
+    SendMessageInput:
+      type: object
+      required: [meetingId, content]
+      properties:
+        meetingId:
+          type: string
+        content:
+          type: string
+    MeetingMessageResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/MeetingMessage'
+    WaitlistEntry:
+      type: object
+      required: [id, meetingId, name, email, status, requestedAt]
+      properties:
+        id:
+          type: string
+        meetingId:
+          type: string
+        sessionId:
+          type: string
+          nullable: true
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          description: '`pending`, `admitted` or `denied`.'
+        requestedAt:
+          type: string
+    WaitlistList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/WaitlistEntry'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    WaitlistEntryResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/WaitlistEntry'
+    Recording:
+      type: object
+      required: [sessionId]
+      properties:
+        sessionId:
+          type: string
+        status:
+          type: string
+          nullable: true
+          description: '`recording`, `processing`, `ready` or `failed`.'
+        durationSeconds:
+          type: integer
+          nullable: true
+        url:
+          type: string
+          nullable: true
+          description: The video, signed; once the recording is ready.
+        audioUrl:
+          type: string
+          nullable: true
+        expiresAt:
+          type: string
+          nullable: true
+    RecordingResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Recording'
+          nullable: true
+    TranscriptSegment:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        speakerName:
+          type: string
+          nullable: true
+        speakerLabel:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        startTime:
+          type: number
+          format: double
+          nullable: true
+          description: Seconds from the start of the recording.
+    Transcription:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          description: '`pending`, `processing`, `completed` or `failed`.'
+        fullText:
+          type: string
+          nullable: true
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranscriptSegment'
+        summary:
+          type: string
+          nullable: true
+        summaryStatus:
+          type: string
+          nullable: true
+    TranscriptionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Transcription'
+    Person:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+          description: Job title.
+        avatarUrl:
+          type: string
+          nullable: true
+        directPhone:
+          type: string
+          nullable: true
+        mobilePhone:
+          type: string
+          nullable: true
+    PersonList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        pagination:
+          $ref: '#/components/schemas/Pagination'

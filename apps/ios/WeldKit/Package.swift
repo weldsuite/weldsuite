@@ -27,6 +27,10 @@ let package = Package(
         .library(name: "WeldChatAPI", targets: ["WeldChatAPI"]),
         .library(name: "WeldDeskAPI", targets: ["WeldDeskAPI"]),
         .library(name: "WeldHRAPI", targets: ["WeldHRAPI"]),
+        .library(name: "WeldMeetAPI", targets: ["WeldMeetAPI"]),
+        .library(name: "WeldFlowAPI", targets: ["WeldFlowAPI"]),
+        .library(name: "WeldAgentAPI", targets: ["WeldAgentAPI"]),
+        .library(name: "WeldCRMAPI", targets: ["WeldCRMAPI"]),
         .library(name: "WeldCore", targets: ["WeldCore"]),
         .library(name: "WeldUI", targets: ["WeldUI"]),
     ],
@@ -75,6 +79,26 @@ let package = Package(
         ),
         .target(
             name: "WeldHRAPI",
+            dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+            plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
+        ),
+        .target(
+            name: "WeldMeetAPI",
+            dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+            plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
+        ),
+        .target(
+            name: "WeldFlowAPI",
+            dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+            plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
+        ),
+        .target(
+            name: "WeldAgentAPI",
+            dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
+            plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
+        ),
+        .target(
+            name: "WeldCRMAPI",
             dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")],
             plugins: [.plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")]
         ),

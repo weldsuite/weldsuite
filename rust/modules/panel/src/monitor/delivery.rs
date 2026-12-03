@@ -147,7 +147,7 @@ pub(crate) struct Delivery {
     pub(crate) mail: Option<Arc<dyn DynSystemMail>>,
     /// Slack's webhook (public addresses only).
     pub(crate) http: Option<OutboundHttp>,
-    /// The push (Expo) of the WeldChat posts' mention notifications; `None`
+    /// The push of the WeldChat posts' mention notifications; `None`
     /// notifies in-app only. Conformance builds have none.
     pub(crate) push_http: Option<OutboundHttp>,
     pub(crate) realtime: Option<Arc<dyn DynRealtimePublisher>>,

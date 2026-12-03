@@ -47,9 +47,9 @@ If the body already contains `## Enriched analysis`, STOP, don't re-enrich. Prin
 Use the project title + issue title to identify the WeldSuite domain and the keyword map in `.claude/agents/weldsuite-dispatcher.md` to identify stack layers. This determines which interview questions are relevant.
 
 Examples:
-- Project `WeldChat`, title about "channels aanmaken" → `mobile-expo`/`frontend-platform` + `backend-rust` (`rust/modules/chat`; there is no WeldChat domain agent)
+- Project `WeldChat`, title about "channels aanmaken" → `mobile-native`/`frontend-platform` + `backend-rust` (`rust/modules/chat`; there is no WeldChat domain agent)
 - "invoices VAT wrong in Belgium" → `weldbooks-accounting` + `accounting-be`
-- "push notification missing on mobile" → `mobile-expo` + `backend-rust`
+- "push notification missing on mobile" → `mobile-native` + `backend-rust`
 
 ### 3. Explore the codebase (lightly)
 
@@ -59,7 +59,7 @@ Use `Grep` and `Read` directly (not a sub-agent). For each identified layer:
 
 - **Frontend (apps/web/platform):** `apps/web/platform/app/<weldmodule>/` for similar features; route patterns in `apps/web/platform/src/routes/`.
 - **Backend:** find the owning module for the path prefix in `rust/catalogs/api-modules.json`, then search `rust/modules/<module>/src/` (e.g. `rust/modules/chat/src/`) for the closest existing endpoints. Core platform objects (workspaces, members, roles, settings, drive, billing, credits, notifications, App Store) live in the `rust/modules/core-*` crates.
-- **Mobile:** the native apps in `apps/ios/Apps/<App>/` and `apps/android/apps/<app>/` (e.g., WeldChat), or an Expo app still in `apps/mobile/<app>/`, for the closest existing screens.
+- **Mobile:** the native apps in `apps/ios/Apps/<App>/` and `apps/android/apps/<app>/` (e.g., WeldChat), for the closest existing screens.
 - **Database:** `rust/crates/schema/src/tenant/` and `master/`, one entity per table; find related tables.
 - **Crons, queue consumers, webhooks:** identify the closest existing files (`rust/bins/weldsuite/src/cron.rs`, `rust/bins/weldsuite/src/consume/`, `rust/modules/integrations`).
 
@@ -122,7 +122,7 @@ Record answers verbatim, you'll cite them in the enrichment.
 _Added by github-issue-enricher on <YYYY-MM-DD>. Original request preserved above (title + any original body)._
 
 **Domain:** <weldchat | weldflow | weldcrm | ...>
-**Stack layers touched:** <frontend-platform, mobile-expo, backend-rust, database, ...>
+**Stack layers touched:** <frontend-platform, mobile-native, backend-rust, database, ...>
 **Suggested specialist chain:** <comma-separated agent names, in dependency order>
 
 ### What the user is actually asking for

@@ -93,6 +93,42 @@ pub const CHECKED_IN: &[(&str, &[&str])] = &[
     ),
     ("weldhr", &["modules/hr/tests/openapi_contract.rs"]),
     (
+        "weldmeet",
+        &[
+            "modules/meet/tests/openapi_contract.rs",
+            "modules/crm/tests/weldmeet_openapi_contract.rs",
+        ],
+    ),
+    (
+        "weldagent",
+        &[
+            "modules/agent/tests/openapi_contract.rs",
+            "modules/core-platform/tests/openapi_contract_weldagent.rs",
+        ],
+    ),
+    (
+        "weldflow",
+        &[
+            "modules/flow/tests/openapi_contract.rs",
+            "modules/board/tests/weldflow_openapi_contract.rs",
+        ],
+    ),
+    (
+        "weldcrm",
+        &[
+            "modules/crm/tests/openapi_contract.rs",
+            "modules/core-team/tests/openapi_contract_weldcrm.rs",
+            "modules/core-objects/tests/weldcrm_openapi_contract.rs",
+            "modules/core-platform/tests/openapi_contract_weldcrm.rs",
+            "modules/core-files/tests/weldcrm_openapi_contract.rs",
+            "modules/flow/tests/weldcrm_openapi_contract.rs",
+            "modules/mail/tests/weldcrm_openapi_contract.rs",
+            "modules/call/tests/weldcrm_openapi_contract.rs",
+            "modules/meet/tests/weldcrm_openapi_contract.rs",
+            "modules/chat/tests/weldcrm_openapi_contract.rs",
+        ],
+    ),
+    (
         "core",
         &[
             "bins/weldsuite/src/server.rs",

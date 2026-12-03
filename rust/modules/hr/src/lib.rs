@@ -107,7 +107,7 @@ pub struct HrState {
     /// without it nothing is sent, as `workerTransport(env)` without the
     /// binding.
     pub mail: Option<Arc<dyn DynSystemMail>>,
-    /// Push delivery (Expo) for announcement notifications. A request's
+    /// Push delivery for announcement notifications. A request's
     /// `OutboundHttp` (conformance) wins.
     pub http: Option<OutboundHttp>,
     /// The master database (the payroll billing ledger,

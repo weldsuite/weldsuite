@@ -43,7 +43,7 @@ pub struct SystemMessageContext<'a> {
     pub author_name: &'a str,
     /// Who caused the post: only the mention notifications name them.
     pub invoker_user_id: &'a str,
-    /// Outbound HTTP for the mention notifications' push (Expo); `None`
+    /// Outbound HTTP for the mention notifications' push; `None`
     /// notifies in-app only. Conformance builds pass none.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,
 }

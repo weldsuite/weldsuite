@@ -1,0 +1,22 @@
+# The system's microphone and camera prompts, when the room asks. Android
+# asks for both in turn; iOS asks when LiveKit first opens each.
+appId: ${APP_ID || "com.weldsuite.weldmeet.dev"}
+---
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "While using the app"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
+- tapOn:
+    text: "OK"
+    optional: true
+- tapOn:
+    text: "Allow"
+    optional: true
+- tapOn:
+    text: "OK"
+    optional: true

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import WeldCall
 import WeldCore
 
 // What the calls and the rest of the app share (PARITY.md, "Interfaces
@@ -217,14 +218,9 @@ enum CallRules {
     /// The LiveKit server from `/config.json` (`videoProvider`, `videoUrl`):
     /// nil when the server runs another provider (RealtimeKit, WeldSuite
     /// cloud) or names no usable URL, so the call can't be joined.
+    /// WeldCall's `LiveKitServer` holds the rule, shared with WeldMeet.
     static func liveKitURL(provider: String?, url: String?) -> String? {
-        guard provider?.trimmingCharacters(in: .whitespaces).lowercased() == "livekit" else { return nil }
-        var server = (url ?? "").trimmingCharacters(in: .whitespaces)
-        while server.hasSuffix("/") { server.removeLast() }
-        let lower = server.lowercased()
-        let schemes = ["wss://", "ws://", "https://", "http://"]
-        guard schemes.contains(where: { lower.hasPrefix($0) && lower.count > $0.count }) else { return nil }
-        return server
+        LiveKitServer.url(provider: provider, url: url)
     }
 
     /// A DM ring the person may have missed while the app was away: rung by

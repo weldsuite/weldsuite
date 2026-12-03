@@ -75,7 +75,7 @@ pub struct MonitorState {
     /// Slack webhooks and the customers' stores: public addresses only.
     /// Conformance builds use the request's outbound bridge.
     pub http: Option<OutboundHttp>,
-    /// The push (Expo) of the mention notifications a WeldChat delivery
+    /// The push of the mention notifications a WeldChat delivery
     /// sends; `None` notifies in-app only. Conformance builds have none.
     pub push_http: Option<OutboundHttp>,
     /// Who serves custom collector domains (cert-manager on Kubernetes when

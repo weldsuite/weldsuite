@@ -88,7 +88,7 @@ pub(crate) fn monitor_state(
         panel,
         mail: state.infra.mail.clone(),
         http: public_http(),
-        // Expo push for the mentions in a WeldChat delivery.
+        // Push for the mentions in a WeldChat delivery.
         push_http: crate::routes::shared_outbound(),
         domains: collector_domains(),
     }
@@ -162,7 +162,7 @@ pub(crate) async fn panel_schedule(config: Config) -> Result<(), Box<dyn std::er
         events: infra.events.clone(),
         mail: infra.mail.clone(),
         http: public_http(),
-        // Expo push for the mentions in a WeldChat delivery.
+        // Push for the mentions in a WeldChat delivery.
         push_http: crate::routes::shared_outbound(),
         realtime: infra.realtime.clone(),
         cache: infra.cache.clone(),

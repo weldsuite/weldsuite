@@ -19,18 +19,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.weldsuite.weldchat.R
-import io.livekit.android.AudioOptions
-import io.livekit.android.LiveKit
-import io.livekit.android.LiveKitOverrides
-import io.livekit.android.RoomOptions
 import io.livekit.android.events.RoomEvent
-import io.livekit.android.room.Room
-import io.livekit.android.room.track.CameraPosition
-import io.livekit.android.room.track.LocalVideoTrack
-import io.livekit.android.room.track.Track
 import io.livekit.android.room.track.VideoTrack
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,15 +33,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import okhttp3.Request
 import org.weldsuite.api.core.models.PushTokenRegistration
+import org.weldsuite.call.CallAudio
+import org.weldsuite.call.CallRoom
+import org.weldsuite.call.LiveKitServer
 import org.weldsuite.core.AppEnvironment
-import org.weldsuite.core.WeldJson
 import org.weldsuite.core.push.PushPayload
 import org.weldsuite.core.realtime.RealtimeEvent
 
@@ -82,7 +69,8 @@ data class CallUiState(
  * Expo app): the ring (realtime `call_incoming` on `chat.user.<id>`, the
  * native ring's actions, recovery from `/chat-calls/active` when the app
  * comes back), the call lifecycle over `/chat-calls/...`, and the media on
- * LiveKit (ADR CHAT-008) with the call's audio routed by [CallAudio].
+ * LiveKit (ADR CHAT-008, the shared `:call` module) with the call's audio
+ * routed by [CallAudio].
  *
  * Everything runs on the environment's main scope.
  */
@@ -92,6 +80,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     private val api = CallApi(env)
     private val audio = CallAudio(app)
     private val sounds = CallSounds(app)
+    private val liveKit = LiveKitServer(env)
 
     private val stateFlow = MutableStateFlow(CallUiState())
     val state: StateFlow<CallUiState> = stateFlow.asStateFlow()
@@ -106,10 +95,10 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     /** The joined call's id; null when not in a call. */
     val inCallId: StateFlow<String?> = joinedCall.asStateFlow()
 
-    private val roomFlow = MutableStateFlow<Room?>(null)
+    private val roomFlow = MutableStateFlow<CallRoom?>(null)
 
     /** The media room of the joined call, for drawing its video. */
-    val room: StateFlow<Room?> = roomFlow.asStateFlow()
+    val room: StateFlow<CallRoom?> = roomFlow.asStateFlow()
 
     private val messageFlow = MutableSharedFlow<Int>(extraBufferCapacity = 4)
 
@@ -134,8 +123,6 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     private var ringTimeoutJob: Job? = null
     private var startedAt = 0L
     private var joinInFlight = false
-    private var videoUrl: String? = null
-    private var videoUrlLoaded = false
 
     /** An Answer or a ring tap that came before the session was ready (a cold start). */
     private var pending: Pair<String, IncomingCall>? = null
@@ -493,15 +480,15 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         }
         scope.launch {
             if (Manifest.permission.RECORD_AUDIO in asked && granted(Manifest.permission.RECORD_AUDIO)) {
-                quietly { room.localParticipant.setMicrophoneEnabled(true) }
+                quietly { room.setMicrophone(true) }
             }
             if (Manifest.permission.CAMERA in asked && granted(Manifest.permission.CAMERA)) {
-                quietly { room.localParticipant.setCameraEnabled(true) }
+                quietly { room.setCamera(true) }
             }
             stateFlow.update {
                 it.copy(
-                    micOn = room.localParticipant.isMicrophoneEnabled,
-                    cameraOn = room.localParticipant.isCameraEnabled,
+                    micOn = room.micEnabled,
+                    cameraOn = room.cameraEnabled,
                     mediaVersion = it.mediaVersion + 1,
                 )
             }
@@ -522,26 +509,22 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     private fun connect(session: CallSession) {
         roomJob?.cancel()
         roomJob = scope.launch {
-            val url = liveKitUrl()
+            val url = liveKit.url()
             if (url == null) {
                 messageFlow.tryEmit(R.string.weldchat_call_unjoinable)
                 leaveCall()
                 return@launch
             }
-            val room = LiveKit.create(
-                app,
-                RoomOptions(adaptiveStream = true, dynacast = true),
-                LiveKitOverrides(audioOptions = AudioOptions(audioHandler = audio)),
-            )
+            val room = CallRoom(app, audio)
             roomFlow.value = room
-            launch { room.events.events.collect { onRoomEvent(session, room, it) } }
+            launch { room.events.collect { onRoomEvent(session, room, it) } }
             try {
                 room.connect(url, session.token)
                 CallForegroundService.start(app, session.peerName, session.callType == CallType.VIDEO)
                 val mic = granted(Manifest.permission.RECORD_AUDIO)
-                room.localParticipant.setMicrophoneEnabled(mic)
+                room.setMicrophone(mic)
                 val camera = session.callType == CallType.VIDEO && granted(Manifest.permission.CAMERA)
-                if (camera) room.localParticipant.setCameraEnabled(true)
+                if (camera) room.setCamera(true)
                 stateFlow.update { it.copy(micOn = mic, cameraOn = camera) }
                 joined()
                 evaluatePresence(session, room)
@@ -565,7 +548,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         }
     }
 
-    private fun onRoomEvent(session: CallSession, room: Room, event: RoomEvent) {
+    private fun onRoomEvent(session: CallSession, room: CallRoom, event: RoomEvent) {
         when (event) {
             is RoomEvent.Connected, is RoomEvent.Reconnected -> {
                 joined()
@@ -592,8 +575,8 @@ class CallManager(context: Context, private val env: AppEnvironment) {
      * leaving doesn't end it server side while this phone is in the room, so
      * this hangs up after a grace period that rides out their reconnect.
      */
-    private fun evaluatePresence(session: CallSession, room: Room) {
-        val present = room.remoteParticipants.isNotEmpty()
+    private fun evaluatePresence(session: CallSession, room: CallRoom) {
+        val present = room.hasOthers
         val state = stateFlow.value
         if (state.session?.callId != session.callId) return
         if (!state.connected) {
@@ -602,7 +585,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
                     latchJob = scope.launch {
                         delay(CallRules.ANSWER_LATCH_MS)
                         latchJob = null
-                        if (room.remoteParticipants.isNotEmpty()) answered()
+                        if (room.hasOthers) answered()
                     }
                 }
             } else {
@@ -619,7 +602,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
             peerGoneJob = scope.launch {
                 delay(CallRules.PEER_GONE_GRACE_MS)
                 peerGoneJob = null
-                if (room.remoteParticipants.isEmpty() && !stateFlow.value.reconnecting) leaveCall()
+                if (!room.hasOthers && !stateFlow.value.reconnecting) leaveCall()
             }
         }
     }
@@ -638,20 +621,12 @@ class CallManager(context: Context, private val env: AppEnvironment) {
     }
 
     /** The other people's video, for the stage. */
-    fun remoteVideoTracks(): List<VideoTrack> {
-        val room = roomFlow.value ?: return emptyList()
-        return room.remoteParticipants.values.flatMap { participant ->
-            participant.videoTrackPublications.mapNotNull { (publication, track) ->
-                (track as? VideoTrack)?.takeIf { !publication.muted }
-            }
-        }
-    }
+    fun remoteVideoTracks(): List<VideoTrack> = roomFlow.value?.remoteVideoTracks().orEmpty()
 
     /** This phone's camera, for the preview. */
     fun localVideoTrack(): VideoTrack? {
         if (!stateFlow.value.cameraOn) return null
-        val room = roomFlow.value ?: return null
-        return room.localParticipant.getTrackPublication(Track.Source.CAMERA)?.track as? VideoTrack
+        return roomFlow.value?.localCamera()
     }
 
     fun toggleMic() {
@@ -662,8 +637,8 @@ class CallManager(context: Context, private val env: AppEnvironment) {
             return
         }
         scope.launch {
-            quietly { room.localParticipant.setMicrophoneEnabled(next) }
-            stateFlow.update { it.copy(micOn = room.localParticipant.isMicrophoneEnabled) }
+            quietly { room.setMicrophone(next) }
+            stateFlow.update { it.copy(micOn = room.micEnabled) }
         }
     }
 
@@ -675,16 +650,15 @@ class CallManager(context: Context, private val env: AppEnvironment) {
             return
         }
         scope.launch {
-            quietly { room.localParticipant.setCameraEnabled(next) }
-            stateFlow.update { it.copy(cameraOn = room.localParticipant.isCameraEnabled, mediaVersion = it.mediaVersion + 1) }
+            quietly { room.setCamera(next) }
+            stateFlow.update { it.copy(cameraOn = room.cameraEnabled, mediaVersion = it.mediaVersion + 1) }
         }
     }
 
     fun flipCamera() {
-        val track = roomFlow.value?.localParticipant?.getTrackPublication(Track.Source.CAMERA)?.track as? LocalVideoTrack ?: return
+        val room = roomFlow.value ?: return
         val front = stateFlow.value.frontCamera
-        runCatching { track.switchCamera(null, if (front) CameraPosition.BACK else CameraPosition.FRONT) }
-            .onSuccess { stateFlow.update { it.copy(frontCamera = !front, mediaVersion = it.mediaVersion + 1) } }
+        if (room.switchCamera(front = !front)) stateFlow.update { it.copy(frontCamera = !front, mediaVersion = it.mediaVersion + 1) }
     }
 
     fun toggleSpeaker() {
@@ -725,12 +699,7 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         peerGoneJob = null
         timerJob = null
         connectingJob = null
-        roomFlow.value?.let { room ->
-            runCatching {
-                room.disconnect()
-                room.release()
-            }
-        }
+        roomFlow.value?.release()
         roomFlow.value = null
         audio.stop()
         sounds.stop()
@@ -741,23 +710,6 @@ class CallManager(context: Context, private val env: AppEnvironment) {
             incoming = incoming,
         )
         joinedCall.value = null
-    }
-
-    /** `/config.json`'s LiveKit server, read once (the core doesn't keep it). */
-    private suspend fun liveKitUrl(): String? {
-        if (videoUrlLoaded) return videoUrl
-        val config = withContext(Dispatchers.IO) {
-            runCatching {
-                val request = Request.Builder().url("${env.serverOrigin}/config.json").build()
-                env.http.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) null else response.body?.string()
-                }
-            }.getOrNull()
-        } ?: return null
-        val json = runCatching { WeldJson.parseToJsonElement(config).jsonObject }.getOrNull() ?: return null
-        videoUrl = CallRules.liveKitUrl(json.text("videoProvider"), json.text("videoUrl"))
-        videoUrlLoaded = true
-        return videoUrl
     }
 
     private suspend fun quietly(block: suspend () -> Unit) {
@@ -774,8 +726,6 @@ class CallManager(context: Context, private val env: AppEnvironment) {
         const val ENDED_MEMORY_MS = 120_000L
     }
 }
-
-private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
 private fun Bundle.strings(): Map<String, String> = keySet().mapNotNull { key -> getString(key)?.let { key to it } }.toMap()
 

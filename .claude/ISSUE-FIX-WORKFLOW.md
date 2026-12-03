@@ -54,7 +54,7 @@ Read the enrichment's **Stack layers touched** + **Suggested specialist chain**.
 | Layer | Agent | Tests that gate it |
 |---|---|---|
 | `apps/web/platform` (web SPA) | `frontend-platform` | vitest + Playwright e2e |
-| `apps/mobile/<app>` | `mobile-expo` | Jest |
+| `apps/ios`, `apps/android`, `apps/mobile-shared` | `mobile-native` | Gradle unit tests + lint; `Native · iOS` on CI |
 | Backend: API endpoints, crons, queue consumers, webhooks, realtime (`rust/`) | `backend-rust` | `cargo test -p <crate>` + `pnpm rust:lint` |
 | Schema / migration | `database` | **ask before any migration file** |
 | Domain logic | `weldcrm`, `weldmail`, `weldbooks-accounting`, `weldflow-projects`, … | per-domain |
@@ -105,7 +105,7 @@ Locales live in **`packages/core/i18n/src/locales/`**, `en` (source of truth), `
 |---|---|---|
 | `apps/web/platform` (unit) | `pnpm test` | vitest |
 | `apps/web/platform` (e2e) | `pnpm test:e2e` | Playwright, Chromium only; needs platform on :3000, the backend running (`weldsuite serve` on :8080, or `VITE_APP_API_URL` pointing at a test server), `.env.test` with `TEST_USER_EMAIL`/`TEST_USER_PASSWORD`. Single spec: `pnpm exec playwright test e2e/specs/<area>/<file>.spec.ts` |
-| `apps/mobile/<app>` | `pnpm test` | Jest |
+| `apps/android` | `./gradlew testDebugUnitTest lintDebug assembleDebug` | JUnit; iOS (XCTest) builds only on CI or a Mac |
 | `rust/` (backend) | `cargo test -p <crate>` inside `rust/` | per touched crate (`weldsuite-<folder>`); tests that need Postgres, Valkey, NATS or S3 skip without the `WELDSUITE_TEST_*` variables and run on CI |
 
 Add or update a test for the behavior you changed. A bug fix should ship with a test that **fails before, passes after**. If e2e infra isn't runnable locally, say so explicitly in the PR, don't claim a green run you didn't do.

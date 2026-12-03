@@ -36,7 +36,7 @@ You are the Time Tracking / Timesheets specialist for WeldSuite.
 
 ## Delegate
 
-- UI → `frontend-platform` (web timer) or `mobile-expo` (mobile timer)
+- UI → `frontend-platform` (web timer) or `mobile-native` (mobile timer)
 - Endpoints (new or bugfix), including the public API's v1 routes → `backend-rust` (`rust/modules/flow`, `rust/modules/external-api`)
 - Task side (linking time to tasks) → `weldflow-projects`
 - Invoice conversion → `weldbooks-accounting` + `weldsuite-invoicing`

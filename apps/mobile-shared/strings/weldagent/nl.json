@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI-agents voor je workspace"
+  },
+  "tabs": {
+    "home": "Home",
+    "agents": "Agents",
+    "newChat": "Nieuwe chat",
+    "activity": "Activiteit",
+    "more": "Meer"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Aan het denken…",
+    "send": "Versturen",
+    "pause": "Pauzeren",
+    "activate": "Activeren",
+    "runNow": "Nu uitvoeren",
+    "running": "Bezig…",
+    "back": "Terug"
+  },
+  "status": {
+    "draft": "Concept",
+    "setup": "Wordt ingesteld…",
+    "active": "Actief",
+    "paused": "Gepauzeerd",
+    "queued": "In wachtrij",
+    "running": "Bezig",
+    "completed": "Voltooid",
+    "failed": "Mislukt",
+    "cancelled": "Geannuleerd",
+    "deferred": "Uitgesteld",
+    "success": "Gelukt"
+  },
+  "relativeTime": {
+    "never": "Nooit",
+    "justNow": "Zojuist",
+    "minutesAgo": "{count}m geleden",
+    "hoursAgo": "{count}u geleden",
+    "daysAgo": "{count}d geleden"
+  },
+  "home": {
+    "title": "Home",
+    "credits": "Credits",
+    "creditsSub": {
+      "one": "{count} over",
+      "other": "{count} over"
+    },
+    "creditsLow": "Bijna op",
+    "creditsEmpty": "Op",
+    "newChat": "Nieuwe chat",
+    "newChatSub": "Chat met een van je workspace-agents",
+    "newAgent": "Nieuwe agent",
+    "recentChats": "Recente chats",
+    "recentRuns": "Recente runs",
+    "emptyChats": "Nog geen gesprekken",
+    "emptyChatsSub": "Start een chat met een van je workspace-agents.",
+    "emptyRuns": "Nog geen agent-runs",
+    "emptyRunsSub": "Activeer een agent en voer hem uit, of wacht tot een event hem start."
+  },
+  "agents": {
+    "title": "Agents",
+    "searchPlaceholder": "Agents zoeken",
+    "createButton": "Nieuwe agent",
+    "emptyTitle": "Nog geen agents",
+    "emptySub": "Maak een workspace-agent met instructies en rechten.",
+    "noResultsTitle": "Geen agents gevonden",
+    "untitled": "Naamloze agent",
+    "readyPreview": "Klaar om te chatten",
+    "lastRun": "Laatste run {time}",
+    "runs": {
+      "one": "{count} run",
+      "other": "{count} runs"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Naam",
+    "namePlaceholder": "Lead-helper",
+    "description": "Beschrijving",
+    "descriptionPlaceholder": "Wat deze agent doet",
+    "instructions": "Instructies",
+    "instructionsPlaceholder": "Wanneer een nieuw contact wordt aangemaakt, toon recente personen…",
+    "permissions": "Rechten",
+    "permissionsHint": "Tools worden ontgrendeld wanneer de bijbehorende rechten zijn toegekend.",
+    "tools": "Beschikbare tools",
+    "noTools": "Nog geen tools. Ken hierboven rechten toe.",
+    "runs": "Recente runs",
+    "noRuns": "Nog geen runs",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "readOnly": "Alleen de eigenaar van de agent of een workspace-beheerder kan hem wijzigen.",
+    "delete": "Agent verwijderen",
+    "deleteConfirm": "Deze agent verwijderen? Run-geschiedenis blijft bewaard.",
+    "runNow": "Nu uitvoeren",
+    "runPromptPlaceholder": "Optioneel bericht voor deze run",
+    "runFailed": "Run mislukt",
+    "runSucceeded": "Run voltooid",
+    "eventSubscriptions": "Event-abonnementen",
+    "chat": "Chatten met deze agent"
+  },
+  "agentNew": {
+    "title": "Nieuwe agent",
+    "create": "Aanmaken"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "Nieuwe chat",
+    "pickAgent": "Wie moet antwoorden?",
+    "yourAgents": "Je agents",
+    "needsCredits": "Voor chats zijn credits nodig en je workspace heeft er geen meer. Laad bij om een chat te starten.",
+    "composerNoCredits": "Geen credits meer",
+    "composerPlaceholder": "Vraag wat je wilt…",
+    "empty": "Stuur een bericht om te beginnen",
+    "creditsEmpty": "Deze workspace heeft geen AI-credits meer. Laad bij op het web om verder te chatten.",
+    "aiUnavailable": "AI is op deze server nu niet beschikbaar.",
+    "topUp": "Credits bekijken"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Grafiek",
+      "stats": "Kerncijfers",
+      "table": "Tabel",
+      "records": "Records"
+    },
+    "expand": "Vergroten",
+    "share": "Gegevens delen",
+    "other": "Overig",
+    "showAllRows": {
+      "one": "{count} rij tonen",
+      "other": "Alle {count} rijen tonen"
+    },
+    "askPrompt": "Vertel me meer over “{label}” in “{title}”.",
+    "askPromptValue": "Vertel me meer over “{label}” ({value}) in “{title}”.",
+    "csv": {
+      "label": "Label",
+      "value": "Waarde",
+      "change": "Verandering (%)",
+      "type": "Type",
+      "status": "Status",
+      "details": "Details",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Activiteit",
+    "emptyTitle": "Nog niets",
+    "emptySub": "Agent-runs en antwoorden verschijnen hier.",
+    "triggerManual": "Handmatig",
+    "triggerEvent": "Event",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "Meer",
+    "workspace": "Workspace",
+    "credits": "Credits",
+    "creditsSub": "Saldo en verbruik",
+    "settings": "Instellingen",
+    "settingsSub": "Weergave, meldingen, uitloggen"
+  },
+  "credits": {
+    "title": "Credits",
+    "balance": "Saldo",
+    "remaining": {
+      "one": "{count} over",
+      "other": "{count} over"
+    },
+    "allocation": "Maandelijkse toewijzing",
+    "used": "{percent}% gebruikt deze periode",
+    "exhausted": "Deze workspace heeft geen AI-credits meer.",
+    "low": "Credits raken op.",
+    "topUpWeb": "Bijladen op het web",
+    "topUpHint": "Koop credits op het web — in-app aankoop is nog niet beschikbaar.",
+    "resets": "Reset over",
+    "daysRemaining": {
+      "one": "{count} dag",
+      "other": "{count} dagen"
+    }
+  },
+  "settings": {
+    "title": "Instellingen"
+  },
+  "notifications": {
+    "channel": "Agent-runs en antwoorden"
+  }
+}

@@ -14,7 +14,7 @@ import type {
   WeldPassPasswordsApi,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { hostOf, itemInputSchema } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
-import type { OidcMobileSession } from '@weldsuite/mobile-platform/oidc-session';
+import type { OidcMobileSession } from './oidc/session';
 import { createPasswordsApi, type ExtensionApi } from '../lib/api';
 import { evaluateFill, pageContext } from '../lib/fill-policy';
 import type {

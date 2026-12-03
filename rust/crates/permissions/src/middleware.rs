@@ -34,7 +34,9 @@ pub struct AppContext(pub &'static str);
 /// Middleware: `axum::middleware::from_fn(app_context)`. A missing header,
 /// `workspace` or an unknown code leaves no [`AppContext`], which makes checks
 /// fall back to "allowed in any app"; naming another app could never unlock
-/// more than that.
+/// more than that. The WeldAgent app sends `weldagent`, which is no permission
+/// app (its permission, `weldagent:use`, is workspace-level), so an unknown
+/// value is logged once per process, not on every request.
 pub async fn app_context(mut request: Request, next: Next) -> Response {
     let raw = request
         .headers()
@@ -46,10 +48,13 @@ pub async fn app_context(mut request: Request, next: Next) -> Response {
         if let Some(app) = normalize_app_code(raw) {
             request.extensions_mut().insert(AppContext(app));
         } else {
-            tracing::warn!(
-                value = %log_safe(raw),
-                "permissions: ignoring unknown {APP_CONTEXT_HEADER} value"
-            );
+            let value = log_safe(raw);
+            warn_once(&format!("app|{value}"), || {
+                tracing::warn!(
+                    value = %value,
+                    "permissions: ignoring unknown {APP_CONTEXT_HEADER} value"
+                );
+            });
         }
     }
     next.run(request).await

@@ -1,0 +1,80 @@
+appId: ${APP_ID || "com.weldsuite.weldcrm.dev"}
+name: Create, change, edit and delete a task
+tags: [smoke, writes]
+---
+# Creates one task per run ("E2E CRM task <timestamp>", due today, linked to
+# the first company in the workspace), changes its status, renames it, then
+# deletes it again so nothing accumulates in the test workspace. Needs at
+# least one company.
+- runFlow: ../subflows/login.yaml
+- evalScript: ${output.title = 'E2E CRM task ' + Date.now()}
+- tapOn:
+    id: tab-tasks
+- tapOn:
+    id: task-add
+- extendedWaitUntil:
+    visible:
+      id: task-sheet
+    timeout: 10000
+# A task without a title, or without a company or person, is refused.
+- tapOn:
+    id: task-save
+- assertVisible: "Title is required"
+- assertVisible: "Company or person is required"
+- tapOn:
+    id: task-title
+- inputText: ${output.title}
+- hideKeyboard
+- tapOn:
+    id: task-record
+- tapOn:
+    id: option-company
+- extendedWaitUntil:
+    visible:
+      id: picker-row
+    timeout: 15000
+- tapOn:
+    id: picker-row
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: date-preset-0
+    direction: DOWN
+- tapOn:
+    id: date-preset-0
+- tapOn:
+    id: task-save
+- extendedWaitUntil:
+    visible: ${output.title}
+    timeout: 15000
+- tapOn: ${output.title}
+- assertVisible:
+    id: task-detail-title
+# Change the status from the details.
+- tapOn:
+    id: task-detail-status
+- tapOn:
+    id: option-in_progress
+- extendedWaitUntil:
+    visible: "Status: In Progress"
+    timeout: 15000
+# Edit the title.
+- tapOn:
+    id: task-edit
+- tapOn:
+    id: task-title
+- inputText: " edited"
+- hideKeyboard
+- tapOn:
+    id: task-save
+- extendedWaitUntil:
+    visible: ${output.title + ' edited'}
+    timeout: 15000
+# Delete it, confirming the dialog.
+- tapOn:
+    id: task-delete
+- tapOn:
+    id: confirm
+- extendedWaitUntil:
+    notVisible: ${output.title + ' edited'}
+    timeout: 15000

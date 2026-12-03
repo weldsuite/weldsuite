@@ -85,9 +85,8 @@ jobs:
   # were worked down (ESLint v9 migration in @weldsuite/db; the platform type
   # errors from the schema/refactor work). Both are clean now, so both block.
   #
-  # Note on lint: only the three design packages run `--max-warnings 0`, so this
-  # job blocks on ERRORS. Warnings elsewhere still pass — notably the remaining
-  # react-hooks/exhaustive-deps ones in the mobile apps.
+  # Note on lint: only `@weldsuite/ui` and `@weldsuite/weldmeet-ui` run `--max-warnings 0`, so this
+  # job blocks on ERRORS. Warnings elsewhere still pass.
   #
   # The job NAMES are reused verbatim as required status checks in branch
   # protection, so don't rename them without updating that in the same change:
@@ -647,7 +646,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [WeldPass, WeldBooks, WeldMail, WeldCalendar, WeldChat, WeldDesk, WeldHR]
+        scheme: [WeldPass, WeldBooks, WeldMail, WeldCalendar, WeldChat, WeldDesk, WeldHR, WeldCRM, WeldFlow, WeldAgent, WeldMeet]
     # pipefail: xcodebuild's output goes through xcbeautify, which would
     # otherwise hide xcodebuild's exit code.
     defaults:
@@ -897,13 +896,10 @@ jobs:
       - name: Help site tests
         run: pnpm --filter docs test
       # The WeldPass extension (fill policy, form detection, the save queue,
-      # the worker) and the OIDC session it shares with the mobile apps. Its
-      # Playwright run needs a browser and runs on a release tag
-      # (release-weldpass-extension.yml).
-      - name: WeldPass extension and mobile-platform unit tests
-        run: |
-          pnpm --filter weldpass-extension test
-          pnpm --filter @weldsuite/mobile-platform test
+      # the worker, its OIDC session). Its Playwright run needs a browser and
+      # runs on a release tag (release-weldpass-extension.yml).
+      - name: WeldPass extension unit tests
+        run: pnpm --filter weldpass-extension test
 
   build:
     name: Build

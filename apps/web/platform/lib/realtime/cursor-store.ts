@@ -3,9 +3,6 @@
  *
  * Web implementation backs onto `localStorage`, scoped by workspaceId so
  * switching workspaces (or logging out) cleanly starts the cursor over.
- *
- * Mirror lives at apps/mobile/weldsuite-app/lib/realtime/cursor-store.ts and
- * backs onto AsyncStorage with the same key shape.
  */
 
 import type { CursorStore } from '@weldsuite/realtime';

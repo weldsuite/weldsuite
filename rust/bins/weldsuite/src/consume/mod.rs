@@ -816,7 +816,7 @@ fn handlers(
                             realtime: services.realtime.clone(),
                             sandbox: services.sandboxes.is_some(),
                             sandboxes: services.sandboxes.clone(),
-                            // Expo push for what the tools notify.
+                            // Push for what the tools notify.
                             push_http: crate::routes::shared_outbound(),
                         },
                     ),

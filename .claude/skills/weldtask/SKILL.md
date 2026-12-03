@@ -102,7 +102,7 @@ For a small, clear bug fix, just continue.
 
 Pick specialists from the plan (or run `weldsuite-dispatcher` when unclear).
 Order: `database` → `backend-rust` → `frontend-platform` /
-`frontend-nextjs` → `mobile-expo`, plus the domain agent (`weldcrm`,
+`frontend-nextjs` → `mobile-native`, plus the domain agent (`weldcrm`,
 `welddesk-helpdesk`, `weldflow-projects`, …) when the logic is module-specific.
 Run them in the foreground, one after another, each with the task, the
 enrichment, the triage plan and what earlier specialists changed. Tell each

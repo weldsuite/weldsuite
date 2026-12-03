@@ -45,7 +45,7 @@ Use the keyword map in `.claude/agents/weldsuite-dispatcher.md` to identify whic
 Examples:
 - "GitHub connection in WeldFlow" → `weldflow-projects` + `backend-rust` + `frontend-platform` → interview should cover integration auth, sync direction, UX placement, data model
 - "invoices VAT wrong in Belgium" → `weldbooks-accounting` + `accounting-be` → interview should cover exact VAT calculation, affected invoice types, backfill for historical data
-- "push notification missing on mobile" → `mobile-expo` + `backend-rust` → interview should cover trigger events, delivery guarantees, opt-out
+- "push notification missing on mobile" → `mobile-native` + `backend-rust` → interview should cover trigger events, delivery guarantees, opt-out
 
 ### 3. Explore the codebase (lightly)
 

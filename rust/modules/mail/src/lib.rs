@@ -16,7 +16,6 @@ mod caller;
 pub mod consumers;
 mod crm;
 pub mod cron;
-mod read_push;
 pub mod review;
 mod routes;
 pub mod scheduled;
@@ -60,7 +59,7 @@ pub struct MailState {
     pub jobs: Option<Arc<dyn DynJobs>>,
     /// System mail (`@weldsuite/emails`): the staff alerts.
     pub system_mail: Option<Arc<dyn DynSystemMail>>,
-    /// Third-party HTTP: Expo push for the mobile read sync.
+    /// Third-party HTTP (one-click unsubscribe requests).
     pub http: Option<OutboundHttp>,
     /// DNS-over-HTTPS for the recipients' MX lookup.
     pub doh: Option<Arc<dyn DnsOverHttps>>,

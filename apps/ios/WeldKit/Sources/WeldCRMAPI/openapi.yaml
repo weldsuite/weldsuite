@@ -1,0 +1,3226 @@
+openapi: 3.0.3
+info:
+  title: WeldCRM API (native apps)
+  version: 1.0.0
+  description: |
+    What the native WeldCRM apps call. Hand-written; the Rust server is the
+    source of truth: change both together, and see "Changing the contract"
+    in apps/mobile-shared/README.md for what apps already on phones can read.
+
+    Checked against the server in rust/modules/crm/tests/openapi_contract.rs
+    (companies, people, deals, activities, lists, sequences),
+    rust/modules/core-team/tests/openapi_contract_weldcrm.rs (members,
+    workspace settings), rust/modules/core-objects/tests/weldcrm_openapi_contract.rs
+    (custom field definitions), rust/modules/core-platform/tests/openapi_contract_weldcrm.rs
+    (a record's history), rust/modules/core-files/tests/weldcrm_openapi_contract.rs
+    (a record's files), rust/modules/flow/tests/weldcrm_openapi_contract.rs
+    (CRM tasks), rust/modules/mail/tests/weldcrm_openapi_contract.rs,
+    rust/modules/call/tests/weldcrm_openapi_contract.rs,
+    rust/modules/meet/tests/weldcrm_openapi_contract.rs and
+    rust/modules/chat/tests/weldcrm_openapi_contract.rs (a record's emails,
+    calls, meetings and chat).
+
+    Query parameters with a closed set of values are plain strings: the
+    Kotlin client sends an enum query parameter by its constant name
+    (`OPEN`), not its value.
+
+    Every request carries `Authorization: Bearer <WeldID access token>` and
+    names its workspace in `X-Weld-Workspace`.
+
+    Companies, people, deals and tasks carry `customFields`, the workspace's
+    own fields by slug, each value a string, number, boolean, list or null.
+    The generated Kotlin client can't type a value of any JSON type, so the
+    file leaves `customFields` out of the responses and the apps read it
+    from the response's JSON themselves (`CrmRepository` / `CrmStore`). The
+    changes (`updatePerson`, `updateCompany`, `updateOpportunity`,
+    `updateTask`) are sent by hand as JSON too, with `customFields` and with
+    `null` for a field that is cleared: both generated clients leave a null
+    property out. A history entry's `changes` (`{ field: { from, to } }`,
+    values of any type) is read the same way.
+
+    `createPerson` refuses a second person with the same email with 409;
+    the error's `details.existingPersonId` names the person who has it. The
+    apps read that from the error's JSON, as `details` is a list on a
+    validation failure.
+
+    Three calls aren't described here: a file for a record goes up with
+    `POST /api/storage/generate-upload-url` (the upload's URL and token),
+    a `PUT` of the bytes to that URL and `POST /api/storage/confirm-upload`,
+    which the apps send by hand as WeldBooks does; `createFile` then files
+    it on the record.
+servers:
+  - url: https://app.weldsuite.eu
+paths:
+  # ── People ────────────────────────────────────────────────────────────────
+  /api/people:
+    get:
+      operationId: listPeople
+      summary: People, newest first, a page at a time.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: companyId
+          in: query
+          description: People linked to this company.
+          schema:
+            type: string
+        - name: isLead
+          in: query
+          description: Only leads (any value means yes).
+          schema:
+            type: boolean
+        - name: isSupplier
+          in: query
+          description: Only suppliers (any value means yes).
+          schema:
+            type: boolean
+        - name: inCrm
+          in: query
+          description: Only people in the CRM, not mail correspondents (any value means yes).
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createPerson
+      summary: Add a person. 200 when a person kept outside the CRM by that address was taken up instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePersonInput'
+      responses:
+        '200':
+          description: An existing person, taken up into the CRM.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        '201':
+          description: The new person.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getPerson
+      responses:
+        '200':
+          description: The person.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updatePerson
+      summary: Change some of a person's fields (sent by hand, see the file's description).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePersonInput'
+      responses:
+        '200':
+          description: The person after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deletePerson
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people/{id}/archive:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: archivePerson
+      responses:
+        '200':
+          description: The person, archived.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people/{id}/unarchive:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: unarchivePerson
+      responses:
+        '200':
+          description: The person, back in the lists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/people/{id}/companies:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: listPersonCompanies
+      summary: The companies a person works for, the primary one first.
+      responses:
+        '200':
+          description: The links, each with its company.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonCompanyLinkList'
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Companies ─────────────────────────────────────────────────────────────
+  /api/companies:
+    get:
+      operationId: listCompanies
+      summary: Companies, newest first, a page at a time.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: isLead
+          in: query
+          description: Only leads (any value means yes).
+          schema:
+            type: boolean
+        - name: isSupplier
+          in: query
+          description: Only suppliers (any value means yes).
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createCompany
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCompanyInput'
+      responses:
+        '201':
+          description: The new company.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/companies/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getCompany
+      responses:
+        '200':
+          description: The company.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateCompany
+      summary: Change some of a company's fields (sent by hand, see the file's description).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCompanyInput'
+      responses:
+        '200':
+          description: The company after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteCompany
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/companies/{id}/archive:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: archiveCompany
+      responses:
+        '200':
+          description: The company, archived.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/companies/{id}/unarchive:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: unarchiveCompany
+      responses:
+        '200':
+          description: The company, back in the lists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/companies/{id}/people:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: listCompanyPeople
+      summary: The people of a company, the primary contacts first.
+      responses:
+        '200':
+          description: The links, each with its person.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyPersonLinkList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/person-companies:
+    post:
+      operationId: createPersonCompany
+      summary: Link a person to a company.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePersonCompanyInput'
+      responses:
+        '201':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonCompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/person-companies/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: updatePersonCompany
+      summary: Make a link the person's primary one, or change its role.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePersonCompanyInput'
+      responses:
+        '200':
+          description: The link after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonCompanyResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deletePersonCompany
+      responses:
+        '204':
+          description: Unlinked.
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Activities and notes ──────────────────────────────────────────────────
+  /api/activities:
+    get:
+      operationId: listActivities
+      summary: Activities and notes, newest first, a page at a time.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: type
+          in: query
+          description: call, email, meeting, task, note, …
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          description: A company's activities.
+          schema:
+            type: string
+        - name: personId
+          in: query
+          description: A person's activities (as the person or the contact).
+          schema:
+            type: string
+        - name: contactId
+          in: query
+          schema:
+            type: string
+        - name: opportunityId
+          in: query
+          description: A deal's activities.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createActivity
+      summary: Log an activity or write a note (`type` note, the body as HTML).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateActivityInput'
+      responses:
+        '201':
+          description: The new activity's id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/activities/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getActivity
+      responses:
+        '200':
+          description: The activity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateActivity
+      summary: Change a note's title and body, or pin it (`isFavorite`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateActivityInput'
+      responses:
+        '200':
+          description: The activity's id; read it again for its fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteActivity
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Deals ─────────────────────────────────────────────────────────────────
+  /api/pipelines:
+    get:
+      operationId: listPipelines
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The pipelines, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/pipeline-stages:
+    get:
+      operationId: listPipelineStages
+      parameters:
+        - name: pipeline
+          in: query
+          description: The stages of this pipeline (its id).
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: The stages, by position.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineStageList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/opportunities:
+    get:
+      operationId: listOpportunities
+      summary: Deals, newest first, a page at a time.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: pipeline
+          in: query
+          description: The deals of this pipeline (its id).
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          description: A company's deals.
+          schema:
+            type: string
+        - name: personId
+          in: query
+          description: The deals a person is on.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createOpportunity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOpportunityInput'
+      responses:
+        '201':
+          description: The new deal's id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/opportunities/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getOpportunity
+      responses:
+        '200':
+          description: The deal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateOpportunity
+      summary: Change some of a deal's fields (sent by hand, see the file's description).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOpportunityInput'
+      responses:
+        '200':
+          description: The deal's id; read it again for its fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteOpportunity
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/customer-statuses:
+    get:
+      operationId: listCustomerStatuses
+      summary: The workspace's own record statuses, by sort order.
+      responses:
+        '200':
+          description: The statuses.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerStatusList'
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Lists ─────────────────────────────────────────────────────────────────
+  /api/lists:
+    get:
+      operationId: listLists
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: kind
+          in: query
+          description: company or person.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The lists, newest first, with their member counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmListList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createList
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateListInput'
+      responses:
+        '201':
+          description: The new list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmListResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/lists/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getList
+      responses:
+        '200':
+          description: The list, with its member count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmListResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateList
+      summary: Rename a list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateListInput'
+      responses:
+        '200':
+          description: The list after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrmListResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteList
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/lists/{id}/members:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: listListMembers
+      summary: Every member of a list, newest first, each with its company or person.
+      responses:
+        '200':
+          description: The members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListMemberList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: addListMembers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddListMembersInput'
+      responses:
+        '200':
+          description: How many were added; 0 when they were members already.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddListMembersResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/lists/{id}/members/{entityId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: entityId
+        in: path
+        required: true
+        description: The company's or person's id.
+        schema:
+          type: string
+    delete:
+      operationId: removeListMember
+      responses:
+        '204':
+          description: Removed.
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Sequences ─────────────────────────────────────────────────────────────
+  /api/sequences:
+    get:
+      operationId: listSequences
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The sequences, with their enrollment counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SequenceList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getSequence
+      responses:
+        '200':
+          description: The sequence, with its enrollment counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SequenceResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/enrollments:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: listSequenceEnrollments
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          description: pending, active, paused, completed, failed or unenrolled.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The people in the sequence, with their progress.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SequenceEnrollmentList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/enroll:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: enrollInSequence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollInput'
+      responses:
+        '200':
+          description: How many were enrolled; the others were in it already.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/launch:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: launchSequence
+      summary: Start a draft sequence. 400 with the reason when it isn't ready.
+      responses:
+        '200':
+          description: Launched.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaunchResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/pause:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: pauseSequence
+      responses:
+        '200':
+          description: Paused, and the enrollments held.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PauseSequenceResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/resume:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      operationId: resumeSequence
+      responses:
+        '200':
+          description: Running again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeSequenceResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/enrollments/{enrollmentId}/pause:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/EnrollmentId'
+    patch:
+      operationId: pauseSequenceEnrollment
+      responses:
+        '200':
+          description: The person's run is held.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PausedResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/{id}/enrollments/{enrollmentId}/resume:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/EnrollmentId'
+    patch:
+      operationId: resumeSequenceEnrollment
+      summary: Run on for one person; refused while the sequence itself is paused.
+      responses:
+        '200':
+          description: The person's run goes on.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumedResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/sequences/enrollments/{enrollmentId}:
+    parameters:
+      - $ref: '#/components/parameters/EnrollmentId'
+    delete:
+      operationId: unenrollFromSequence
+      summary: Take a person out of a sequence; 409 for one who completed it.
+      responses:
+        '204':
+          description: Out of the sequence.
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Workspace: members, settings, custom fields ───────────────────────────
+  /api/team-members:
+    get:
+      operationId: listTeamMembers
+      summary: The workspace's members, for the owner and assignee pickers.
+      parameters:
+        - name: memberType
+          in: query
+          description: INTERNAL, EXTERNAL_GUEST, EMPLOYEE or all.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMemberList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/workspace-settings:
+    get:
+      operationId: getWorkspaceSettings
+      summary: The workspace's settings; the apps read its currency.
+      responses:
+        '200':
+          description: The settings, or null for a workspace without any.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceSettingsResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/custom-fields:
+    get:
+      operationId: listCustomFields
+      summary: The workspace's own fields for one kind of record.
+      parameters:
+        - name: entityType
+          in: query
+          description: company, person or opportunity.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The field definitions, by sort order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/audit-logs/{entityType}/{entityId}:
+    parameters:
+      - $ref: '#/components/parameters/EntityType'
+      - $ref: '#/components/parameters/EntityId'
+    get:
+      operationId: listRecordHistory
+      summary: A record's history, newest first.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: The entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEntryList'
+        default:
+          $ref: '#/components/responses/Error'
+  # ── A record's files ──────────────────────────────────────────────────────
+  /api/files:
+    get:
+      operationId: listFiles
+      summary: The files on a record.
+      parameters:
+        - name: entityType
+          in: query
+          description: company or person.
+          schema:
+            type: string
+        - name: entityId
+          in: query
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        '200':
+          description: The files.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createFile
+      summary: File an uploaded file on a record (see the file's description for the upload).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFileInput'
+      responses:
+        '201':
+          description: The file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/files/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    delete:
+      operationId: deleteFile
+      summary: Move a file to the trash.
+      responses:
+        '200':
+          description: In the trash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  # ── Tasks (WeldFlow tasks linked to a record) ─────────────────────────────
+  /api/tasks:
+    get:
+      operationId: listTasks
+      summary: Tasks, here the ones linked to a company or person.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: crmLinked
+          in: query
+          description: Only tasks linked to a company or person.
+          schema:
+            type: boolean
+        - name: assigneeId
+          in: query
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          description: A company's tasks.
+          schema:
+            type: string
+        - name: personId
+          in: query
+          description: A person's tasks.
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          description: dueDate, priority, createdAt, position, …
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          description: asc or desc.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskInput'
+      responses:
+        '201':
+          description: The new task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getTask
+      responses:
+        '200':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateTask
+      summary: Change some of a task's fields (sent by hand, see the file's description).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskInput'
+      responses:
+        '200':
+          description: The fields that changed; `nextTaskId` when completing a repeating task made the next one.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskUpdateResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteTask
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  # ── A record's emails, calls, meetings and chat ───────────────────────────
+  /api/mail-messages:
+    get:
+      operationId: listMailMessages
+      summary: Messages in the caller's mailboxes; here the ones that mention a record's email.
+      parameters:
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Cursor'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailMessageList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/calls:
+    get:
+      operationId: listCalls
+      summary: Phone calls, newest first.
+      parameters:
+        - name: customerId
+          in: query
+          description: A company's calls.
+          schema:
+            type: string
+        - name: contactId
+          in: query
+          description: A person's calls.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/meetings:
+    get:
+      operationId: listMeetings
+      summary: WeldMeet meetings, newest first.
+      parameters:
+        - name: counterpartyId
+          in: query
+          description: Meetings with a company.
+          schema:
+            type: string
+        - name: personId
+          in: query
+          description: Meetings with a person.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/chat-entity-channels/{entityType}/{entityId}/channel:
+    parameters:
+      - $ref: '#/components/parameters/EntityType'
+      - $ref: '#/components/parameters/EntityId'
+    get:
+      operationId: getRecordChannel
+      summary: A company's or person's chat, or null before its first message.
+      responses:
+        '200':
+          description: The chat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordChannelResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/chat-entity-channels/{entityType}/{entityId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/EntityType'
+      - $ref: '#/components/parameters/EntityId'
+    post:
+      operationId: postRecordChatMessage
+      summary: Write in a record's chat; the first message makes the chat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordChatMessageInput'
+      responses:
+        '201':
+          description: The chat and the message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordChatPostResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/chat-messages:
+    get:
+      operationId: listChatMessages
+      summary: A chat's messages, newest first.
+      parameters:
+        - name: channelId
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessageList'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    EnrollmentId:
+      name: enrollmentId
+      in: path
+      required: true
+      schema:
+        type: string
+    EntityType:
+      name: entityType
+      in: path
+      required: true
+      description: company or person.
+      schema:
+        type: string
+    EntityId:
+      name: entityId
+      in: path
+      required: true
+      schema:
+        type: string
+    Search:
+      name: search
+      in: query
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Pagination:
+      type: object
+      required: [totalCount, hasMore, cursor]
+      properties:
+        totalCount:
+          type: integer
+        hasMore:
+          type: boolean
+        cursor:
+          type: string
+          nullable: true
+    IdResult:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+    IdResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/IdResult'
+    SuccessResponse:
+      type: object
+      description: What deleting a file answers.
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [deleted]
+          properties:
+            deleted:
+              type: boolean
+    Address:
+      type: object
+      description: A postal address; every part optional.
+      properties:
+        line1:
+          type: string
+          nullable: true
+        line2:
+          type: string
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        houseNumber:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+    # ── People ──
+    Person:
+      type: object
+      description: |
+        A person. `status` is a built-in status (prospect, active, inactive,
+        churned, blacklisted) or one of the workspace's own (`listCustomerStatuses`);
+        `lifecycleStage` subscriber, lead, marketing_qualified, sales_qualified,
+        opportunity, customer or evangelist. `customFields` is read from the
+        JSON (see the file's description).
+      required: [id, displayName, status, isLead, isSupplier, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+        title:
+          type: string
+          nullable: true
+          description: The job title.
+        department:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        directPhone:
+          type: string
+          nullable: true
+        mobilePhone:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        ownerId:
+          type: string
+          nullable: true
+        accountManagerId:
+          type: string
+          nullable: true
+        status:
+          type: string
+        lifecycleStage:
+          type: string
+          nullable: true
+        preferredLanguage:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        isLead:
+          type: boolean
+        isSupplier:
+          type: boolean
+        notes:
+          type: string
+          nullable: true
+        archivedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    PersonList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    PersonResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Person'
+    CreatePersonInput:
+      type: object
+      description: A person needs a first or a last name (the apps check it); `ownerId` defaults to the caller.
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+        lastName:
+          type: string
+          maxLength: 100
+        title:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+        directPhone:
+          type: string
+          maxLength: 50
+        mobilePhone:
+          type: string
+          maxLength: 50
+        isLead:
+          type: boolean
+        companyIds:
+          type: array
+          items:
+            type: string
+        primaryCompanyId:
+          type: string
+    UpdatePersonInput:
+      type: object
+      description: |
+        The fields the apps change. Sent by hand: a cleared owner, manager or
+        address is `null`, a cleared language `''`, and `customFields` is the
+        whole map of the workspace's own fields.
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+        lastName:
+          type: string
+          maxLength: 100
+        title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+        directPhone:
+          type: string
+          maxLength: 50
+        mobilePhone:
+          type: string
+          maxLength: 50
+        linkedinUrl:
+          type: string
+          maxLength: 500
+        ownerId:
+          type: string
+          nullable: true
+        accountManagerId:
+          type: string
+          nullable: true
+        status:
+          type: string
+        lifecycleStage:
+          type: string
+          nullable: true
+          enum: [subscriber, lead, marketing_qualified, sales_qualified, opportunity, customer, evangelist]
+        preferredLanguage:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isLead:
+          type: boolean
+        isSupplier:
+          type: boolean
+        notes:
+          type: string
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+    CompanyCard:
+      type: object
+      description: The company of a link.
+      required: [id]
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        industry:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+    PersonCompanyLink:
+      type: object
+      description: A person's link to a company, with the company.
+      required: [id, personId, companyId, isPrimary, company]
+      properties:
+        id:
+          type: string
+        personId:
+          type: string
+        companyId:
+          type: string
+        role:
+          type: string
+          nullable: true
+        isPrimary:
+          type: boolean
+        company:
+          $ref: '#/components/schemas/CompanyCard'
+    PersonCompanyLinkList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonCompanyLink'
+    # ── Companies ──
+    Company:
+      type: object
+      description: |
+        A company. `status` and `lifecycleStage` as a person's;
+        `employeeCount` is a number or a range as text (`42`, `11-50`,
+        `500+`). `customFields` is read from the JSON (see the file's
+        description).
+      required: [id, name, displayName, status, isLead, isSupplier, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        displayName:
+          type: string
+        industry:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        linkedinUrl:
+          type: string
+          nullable: true
+        vatNumber:
+          type: string
+          nullable: true
+        registrationNumber:
+          type: string
+          nullable: true
+        employeeCount:
+          type: string
+          nullable: true
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+        ownerId:
+          type: string
+          nullable: true
+        accountManagerId:
+          type: string
+          nullable: true
+        status:
+          type: string
+        lifecycleStage:
+          type: string
+          nullable: true
+        preferredLanguage:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        isLead:
+          type: boolean
+        isSupplier:
+          type: boolean
+        archivedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    CompanyList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Company'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    CompanyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Company'
+    CreateCompanyInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        industry:
+          type: string
+          maxLength: 100
+        website:
+          type: string
+          maxLength: 500
+        email:
+          type: string
+        phone:
+          type: string
+          maxLength: 50
+        employeeCount:
+          type: string
+        isLead:
+          type: boolean
+    UpdateCompanyInput:
+      type: object
+      description: The fields the apps change; sent by hand, as a person's.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        industry:
+          type: string
+          maxLength: 100
+        website:
+          type: string
+          maxLength: 500
+        email:
+          type: string
+        phone:
+          type: string
+          maxLength: 50
+        mobile:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          maxLength: 5000
+        vatNumber:
+          type: string
+          maxLength: 50
+        registrationNumber:
+          type: string
+          maxLength: 100
+        employeeCount:
+          type: string
+        ownerId:
+          type: string
+          nullable: true
+        accountManagerId:
+          type: string
+          nullable: true
+        status:
+          type: string
+        lifecycleStage:
+          type: string
+          nullable: true
+          enum: [subscriber, lead, marketing_qualified, sales_qualified, opportunity, customer, evangelist]
+        preferredLanguage:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isLead:
+          type: boolean
+        isSupplier:
+          type: boolean
+        primaryAddress:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Address'
+    PersonCard:
+      type: object
+      description: The person of a link.
+      required: [id]
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+    CompanyPersonLink:
+      type: object
+      description: A company's link to a person, with the person.
+      required: [id, personId, companyId, isPrimary, person]
+      properties:
+        id:
+          type: string
+        personId:
+          type: string
+        companyId:
+          type: string
+        role:
+          type: string
+          nullable: true
+        isPrimary:
+          type: boolean
+        person:
+          $ref: '#/components/schemas/PersonCard'
+    CompanyPersonLinkList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyPersonLink'
+    PersonCompany:
+      type: object
+      description: A link as stored.
+      required: [id, personId, companyId, isPrimary]
+      properties:
+        id:
+          type: string
+        personId:
+          type: string
+        companyId:
+          type: string
+        role:
+          type: string
+          nullable: true
+        isPrimary:
+          type: boolean
+    PersonCompanyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/PersonCompany'
+    CreatePersonCompanyInput:
+      type: object
+      required: [personId, companyId]
+      properties:
+        personId:
+          type: string
+          minLength: 1
+        companyId:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          maxLength: 50
+        isPrimary:
+          type: boolean
+    UpdatePersonCompanyInput:
+      type: object
+      properties:
+        role:
+          type: string
+          maxLength: 50
+        isPrimary:
+          type: boolean
+    # ── Activities ──
+    Activity:
+      type: object
+      description: |
+        An activity: `type` call, email, meeting, task, note, sms, …; a
+        note's `description` is HTML. `relatedTo` names the kind of record
+        (`company`, `person`, `opportunity`) and `relatedToName` its name.
+        `isFavorite` pins a note.
+      required: [id, type, subject, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        customerId:
+          type: string
+          nullable: true
+        contactId:
+          type: string
+          nullable: true
+        personId:
+          type: string
+          nullable: true
+        opportunityId:
+          type: string
+          nullable: true
+        relatedTo:
+          type: string
+          nullable: true
+        relatedToId:
+          type: string
+          nullable: true
+        relatedToName:
+          type: string
+          nullable: true
+        assignedToId:
+          type: string
+          nullable: true
+        isFavorite:
+          type: boolean
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    ActivityList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    ActivityResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Activity'
+    CreateActivityInput:
+      type: object
+      required: [type, subject]
+      properties:
+        type:
+          type: string
+          enum: [call, email, meeting, task, note, sms]
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        status:
+          type: string
+        relatedTo:
+          type: string
+          maxLength: 20
+        relatedToId:
+          type: string
+        relatedToName:
+          type: string
+          maxLength: 255
+        customerId:
+          type: string
+        contactId:
+          type: string
+        personId:
+          type: string
+        opportunityId:
+          type: string
+    UpdateActivityInput:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        isFavorite:
+          type: boolean
+    # ── Deals ──
+    Pipeline:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        isDefault:
+          type: boolean
+          nullable: true
+    PipelineList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pipeline'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    PipelineStage:
+      type: object
+      description: A stage of a pipeline; `isWon` and `isLost` close a deal.
+      required: [id, name, position]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        position:
+          type: integer
+        probability:
+          type: integer
+          nullable: true
+        isWon:
+          type: boolean
+          nullable: true
+        isLost:
+          type: boolean
+          nullable: true
+        pipeline:
+          type: string
+          nullable: true
+    PipelineStageList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PipelineStage'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Opportunity:
+      type: object
+      description: |
+        A deal. `amount` is a decimal string (`1250.00`); `status` open, won,
+        lost or abandoned; `probability` 0 to 100. `customFields` is read
+        from the JSON (see the file's description).
+      required: [id, name, customerId, amount, stage, status, ownerId, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        customerId:
+          type: string
+        customerName:
+          type: string
+          nullable: true
+        companyDeleted:
+          type: boolean
+        primaryContactId:
+          type: string
+          nullable: true
+        amount:
+          type: string
+        currency:
+          type: string
+          nullable: true
+        stageId:
+          type: string
+          nullable: true
+        stage:
+          type: string
+        probability:
+          type: integer
+          nullable: true
+        pipeline:
+          type: string
+          nullable: true
+        status:
+          type: string
+        closeDate:
+          type: string
+          nullable: true
+        actualCloseDate:
+          type: string
+          nullable: true
+        ownerId:
+          type: string
+        leadSource:
+          type: string
+          nullable: true
+        type:
+          type: string
+          nullable: true
+        nextStep:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    OpportunityList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Opportunity'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    OpportunityResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Opportunity'
+    CreateOpportunityInput:
+      type: object
+      required: [name, customerId]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        customerId:
+          type: string
+        primaryContactId:
+          type: string
+        description:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+          maxLength: 3
+        stageId:
+          type: string
+        stage:
+          type: string
+        probability:
+          type: integer
+          minimum: 0
+          maximum: 100
+        pipeline:
+          type: string
+        closeDate:
+          type: string
+    UpdateOpportunityInput:
+      type: object
+      description: The fields the apps change; sent by hand, as a person's.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+          maxLength: 3
+        stageId:
+          type: string
+          nullable: true
+        stage:
+          type: string
+        status:
+          type: string
+        probability:
+          type: integer
+          minimum: 0
+          maximum: 100
+        closeDate:
+          type: string
+          nullable: true
+        ownerId:
+          type: string
+          nullable: true
+        primaryContactId:
+          type: string
+          nullable: true
+        leadSource:
+          type: string
+        type:
+          type: string
+        nextStep:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+    CustomerStatus:
+      type: object
+      description: A workspace's own status; `color` a hex value or a colour name.
+      required: [id, name, slug, color, sortOrder]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        color:
+          type: string
+        sortOrder:
+          type: integer
+    CustomerStatusList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerStatus'
+    # ── Lists ──
+    CrmList:
+      type: object
+      description: A list of companies or of people (`kind`); `type` static or smart.
+      required: [id, name, kind, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        type:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        memberCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    CrmListList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrmList'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    CrmListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/CrmList'
+    CreateListInput:
+      type: object
+      required: [name, kind]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        kind:
+          type: string
+          enum: [company, person]
+        type:
+          type: string
+          enum: [static, smart]
+    UpdateListInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+    ListMemberEntity:
+      type: object
+      description: The member's company (name, industry) or person (names, email, title).
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        fullName:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        industry:
+          type: string
+          nullable: true
+    ListMember:
+      type: object
+      required: [memberId, entityId, addedAt]
+      properties:
+        memberId:
+          type: string
+        entityId:
+          type: string
+        addedAt:
+          type: string
+        entity:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/ListMemberEntity'
+    ListMemberList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListMember'
+    AddListMembersInput:
+      type: object
+      required: [entityIds]
+      properties:
+        entityIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+    AddedMembers:
+      type: object
+      required: [id, added]
+      properties:
+        id:
+          type: string
+        added:
+          type: integer
+    AddListMembersResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AddedMembers'
+    # ── Sequences ──
+    SequenceStep:
+      type: object
+      description: A step of a sequence (send_email, wait, condition, …).
+      properties:
+        id:
+          type: string
+          nullable: true
+        type:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    Sequence:
+      type: object
+      description: An outreach sequence; `status` draft, active, paused, …
+      required: [id, name, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        steps:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/SequenceStep'
+        lastExecutedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        enrolledCount:
+          type: integer
+        activeEnrolledCount:
+          type: integer
+        pendingEnrolledCount:
+          type: integer
+        completedEnrolledCount:
+          type: integer
+          description: The detail only.
+        failedEnrolledCount:
+          type: integer
+          description: The detail only.
+    SequenceList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sequence'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    SequenceResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Sequence'
+    SequenceEnrollment:
+      type: object
+      description: A person in a sequence; `status` pending, active, paused, completed, failed or unenrolled.
+      required: [id, sequenceId, customerId, status]
+      properties:
+        id:
+          type: string
+        sequenceId:
+          type: string
+        customerId:
+          type: string
+          description: The person's id.
+        status:
+          type: string
+        currentStepIndex:
+          type: integer
+          nullable: true
+        totalSteps:
+          type: integer
+          nullable: true
+        enrolledAt:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        customerEmail:
+          type: string
+          nullable: true
+        customerFirstName:
+          type: string
+          nullable: true
+        customerLastName:
+          type: string
+          nullable: true
+        customerFullName:
+          type: string
+          nullable: true
+        customerCompanyName:
+          type: string
+          nullable: true
+    SequenceEnrollmentList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SequenceEnrollment'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    EnrollInput:
+      type: object
+      required: [personIds]
+      properties:
+        personIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+    Enrolled:
+      type: object
+      required: [enrolled]
+      properties:
+        enrolled:
+          type: integer
+        alreadyEnrolled:
+          type: integer
+    EnrollResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Enrolled'
+    Launched:
+      type: object
+      properties:
+        activated:
+          type: integer
+    LaunchResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Launched'
+    PausedSequence:
+      type: object
+      properties:
+        paused:
+          type: boolean
+        pausedEnrollments:
+          type: integer
+    PauseSequenceResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/PausedSequence'
+    ResumedSequence:
+      type: object
+      properties:
+        resumed:
+          type: boolean
+        activated:
+          type: integer
+        resumedEnrollments:
+          type: integer
+    ResumeSequenceResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/ResumedSequence'
+    Paused:
+      type: object
+      properties:
+        paused:
+          type: boolean
+    PausedResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Paused'
+    Resumed:
+      type: object
+      properties:
+        resumed:
+          type: boolean
+    ResumedResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Resumed'
+    # ── Workspace ──
+    TeamMember:
+      type: object
+      description: A workspace member. `email` only reaches admins and the member themselves.
+      required: [id, userId, role, status, memberType]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        picture:
+          type: string
+          nullable: true
+        role:
+          type: string
+        status:
+          type: string
+        memberType:
+          type: string
+    TeamMemberList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    WorkspaceSettings:
+      type: object
+      properties:
+        currency:
+          type: string
+          nullable: true
+          description: The workspace's default currency (ISO code).
+    WorkspaceSettingsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WorkspaceSettings'
+    CustomFieldOption:
+      type: object
+      properties:
+        label:
+          type: string
+          nullable: true
+        value:
+          type: string
+          nullable: true
+        color:
+          type: string
+          nullable: true
+    CustomField:
+      type: object
+      description: |
+        One of the workspace's own fields. `fieldType` text, textarea,
+        number, currency, date, boolean, single_select, multi_select, url,
+        email, phone, rating, file, user_ref or entity_ref; a select's
+        choices are its `options`.
+      required: [id, slug, name, fieldType]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        fieldType:
+          type: string
+        required:
+          type: boolean
+          nullable: true
+        options:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CustomFieldOption'
+    CustomFieldList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomField'
+    AuditEntry:
+      type: object
+      description: One change to a record; `changes` is read from the JSON (see the file's description).
+      required: [id, action, description, createdAt]
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+        description:
+          type: string
+        performedBy:
+          type: string
+          nullable: true
+        performedByName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+    AuditEntryList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+    # ── Files ──
+    StoredFile:
+      type: object
+      description: A file in WeldDrive; `url` opens it with the member's token.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        fileName:
+          type: string
+          nullable: true
+        mimeType:
+          type: string
+          nullable: true
+        fileSize:
+          type: integer
+          format: int64
+          nullable: true
+        url:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          nullable: true
+    FileList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoredFile'
+    FileResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/StoredFile'
+    CreateFileInput:
+      type: object
+      required: [fileName, mimeType, fileSize, storagePath]
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 500
+        mimeType:
+          type: string
+          minLength: 1
+        fileSize:
+          type: integer
+          format: int64
+        fileType:
+          type: string
+        fileKey:
+          type: string
+        storagePath:
+          type: string
+        url:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+    # ── Tasks ──
+    TaskPerson:
+      type: object
+      description: An assignee.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+    TaskRecord:
+      type: object
+      description: The company or person a task is linked to.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+    TaskRepeat:
+      type: object
+      description: How a task comes back once done.
+      properties:
+        frequency:
+          type: string
+          nullable: true
+          description: daily, weekly, biweekly, monthly, yearly or custom.
+        interval:
+          type: number
+          format: double
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+          description: days, weeks, months or years, for `custom`.
+    Task:
+      type: object
+      description: |
+        A task. `status` backlog, todo, in_progress, review, testing, done or
+        cancelled (older tasks may hold other values, which the apps map);
+        `priority` low, medium, high or urgent.
+      required: [id, title, status, priority, createdAt]
+      properties:
+        id:
+          type: string
+        number:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        labels:
+          type: array
+          nullable: true
+          items:
+            type: string
+        repeat:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRepeat'
+        assigneeIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+        assignee:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskPerson'
+        assignees:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/TaskPerson'
+        customerId:
+          type: string
+          nullable: true
+        personId:
+          type: string
+          nullable: true
+        contactId:
+          type: string
+          nullable: true
+        linkedCompany:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRecord'
+        linkedPerson:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRecord'
+        createdAt:
+          type: string
+    TaskList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    TaskResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+    TaskRepeatInput:
+      type: object
+      required: [frequency]
+      properties:
+        frequency:
+          type: string
+          enum: [daily, weekly, biweekly, monthly, yearly, custom]
+        interval:
+          type: number
+          format: double
+        unit:
+          type: string
+          enum: [days, weeks, months, years]
+    CreateTaskInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+          maxLength: 20
+        dueDate:
+          type: string
+        duration:
+          type: integer
+        labels:
+          type: array
+          items:
+            type: string
+        repeat:
+          $ref: '#/components/schemas/TaskRepeatInput'
+        assigneeIds:
+          type: array
+          items:
+            type: string
+        customerId:
+          type: string
+        personId:
+          type: string
+    UpdateTaskInput:
+      type: object
+      description: The fields the apps change; sent by hand, `null` clears.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+          maxLength: 20
+        dueDate:
+          type: string
+          nullable: true
+        labels:
+          type: array
+          items:
+            type: string
+        repeat:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TaskRepeatInput'
+        assigneeIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+        customerId:
+          type: string
+          nullable: true
+        personId:
+          type: string
+          nullable: true
+    TaskUpdate:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        nextTaskId:
+          type: string
+          description: The next one of a repeating task, made when this one was completed.
+    TaskUpdateResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/TaskUpdate'
+    # ── Emails, calls, meetings, chat ──
+    MailAddress:
+      type: object
+      properties:
+        email:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    MailMessage:
+      type: object
+      description: A message as the list has it (no bodies).
+      required: [id, sentDate, isRead, hasAttachments, createdAt]
+      properties:
+        id:
+          type: string
+        from:
+          $ref: '#/components/schemas/MailAddress'
+        subject:
+          type: string
+          nullable: true
+        preview:
+          type: string
+          nullable: true
+        sentDate:
+          type: string
+        receivedDate:
+          type: string
+          nullable: true
+        isRead:
+          type: boolean
+        hasAttachments:
+          type: boolean
+        createdAt:
+          type: string
+    MailMessageList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MailMessage'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Call:
+      type: object
+      description: A phone call; `direction` inbound or outbound, `duration` in seconds.
+      required: [id, direction, status, fromNumber, toNumber, initiatedAt]
+      properties:
+        id:
+          type: string
+        direction:
+          type: string
+        status:
+          type: string
+        fromNumber:
+          type: string
+        toNumber:
+          type: string
+        fromNumberFormatted:
+          type: string
+          nullable: true
+        toNumberFormatted:
+          type: string
+          nullable: true
+        initiatedAt:
+          type: string
+        duration:
+          type: integer
+          nullable: true
+    CallList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Call'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    MeetingAttendee:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+    Meeting:
+      type: object
+      required: [id, title, status, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        scheduledStart:
+          type: string
+          nullable: true
+        scheduledEnd:
+          type: string
+          nullable: true
+        attendees:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/MeetingAttendee'
+        createdAt:
+          type: string
+    MeetingList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Meeting'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    RecordChannel:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+    RecordChannelResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/RecordChannel'
+    ChatMessage:
+      type: object
+      required: [id, channelId, authorId, authorName, content, createdAt]
+      properties:
+        id:
+          type: string
+        channelId:
+          type: string
+        authorId:
+          type: string
+        authorName:
+          type: string
+        authorAvatar:
+          type: string
+          nullable: true
+        content:
+          type: string
+        createdAt:
+          type: string
+    ChatMessageList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    RecordChatMessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+    RecordChatPost:
+      type: object
+      required: [channel, message]
+      properties:
+        channel:
+          $ref: '#/components/schemas/RecordChannel'
+        message:
+          $ref: '#/components/schemas/ChatMessage'
+    RecordChatPostResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/RecordChatPost'
+security:
+  - bearer: []

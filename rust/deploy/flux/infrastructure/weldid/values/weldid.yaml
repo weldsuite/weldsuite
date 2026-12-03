@@ -106,8 +106,6 @@ clients:
       - weldmail://sso-callback
       - weldmeet://sso-callback
       - weldpass://sso-callback
-      - weldsocial://sso-callback
-      - weldstash://sso-callback
     grantTypes: [authorization_code, refresh_token]
     scopes: [openid, profile, email, offline_access]
     audience: [weldsuite-api]

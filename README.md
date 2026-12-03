@@ -31,7 +31,7 @@ WeldSuite is one platform built from modules that share the same customer, conta
 ## Tech stack
 
 - **Frontend (platform):** Vite + React 19 SPA, TanStack Router (file-based), OIDC sign-in, Tailwind v4, shadcn/ui
-- **Other frontends:** TanStack Start and Next.js (portals, admin console, docs), Expo / React Native and native iOS/Android (mobile apps), Electron (desktop)
+- **Other frontends:** TanStack Start and Next.js (portals, admin console, docs), native iOS (Swift) and Android (Kotlin) (mobile apps), Electron (desktop)
 - **Backend:** Rust (`rust/`): one `weldsuite` binary, one container image, a Helm chart
 - **Database:** PostgreSQL, a master database plus one database per workspace (SeaORM)
 - **Infra:** Kubernetes in the EU; NATS JetStream, Valkey, S3-compatible storage
@@ -42,7 +42,6 @@ WeldSuite is one platform built from modules that share the same customer, conta
 ```
 apps/
   web/        Browser frontends: platform (main SPA), admin, portals, docs
-  mobile/     Expo / React Native apps
   ios/        Native iOS apps
   android/    Native Android apps
   tools/      Dev tooling (storybook, collab-rooms, dashboards)

@@ -117,7 +117,7 @@ pub(crate) struct Performer<'a> {
     pub(crate) db: &'a PgPool,
     pub(crate) events: &'a EntityEventPublisher,
     pub(crate) realtime: Option<Arc<dyn DynRealtimePublisher>>,
-    /// The push (Expo) of the notifications an action sends (chat mentions,
+    /// The push of the notifications an action sends (chat mentions,
     /// task assignments); `None` notifies in-app only.
     pub(crate) push_http: Option<OutboundHttp>,
     pub(crate) master: Option<&'a PgPool>,
@@ -1728,7 +1728,7 @@ async fn assignment_notifications(
 pub struct WorkflowActionsState {
     pub events: EntityEventPublisher,
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
-    /// The push (Expo) of the actions' notifications (chat mentions, task
+    /// The push of the actions' notifications (chat mentions, task
     /// assignments); `None` notifies in-app only. Conformance builds have
     /// none.
     pub push_http: Option<OutboundHttp>,

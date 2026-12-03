@@ -1,0 +1,47 @@
+appId: ${APP_ID || "com.weldsuite.weldmeet.dev"}
+name: Schedule a meeting, see its page and code, and cancel it
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: upcoming-new
+- extendedWaitUntil:
+    visible:
+      id: new-title
+    timeout: 15000
+- tapOn:
+    id: new-title
+- inputText: "Maestro scheduled meeting"
+- hideKeyboard
+- tapOn:
+    id: duration-45
+- scrollUntilVisible:
+    element:
+      id: new-create
+    direction: DOWN
+- tapOn:
+    id: new-create
+# Its page: the title, the code to share, Start.
+- extendedWaitUntil:
+    visible:
+      id: meeting-title
+    timeout: 30000
+- assertVisible: "Maestro scheduled meeting"
+- assertVisible:
+    id: meeting-code
+- tapOn:
+    id: meeting-copy-code
+- assertVisible:
+    id: meeting-join
+# Cancelled again, so the test workspace doesn't fill up.
+- scrollUntilVisible:
+    element:
+      id: meeting-cancel
+    direction: DOWN
+- tapOn:
+    id: meeting-cancel
+- tapOn:
+    id: cancel-confirm
+- extendedWaitUntil:
+    visible: "Meeting cancelled"
+    timeout: 15000

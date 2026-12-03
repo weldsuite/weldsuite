@@ -83,7 +83,7 @@ Classifies the enriched task and routes to the correct specialist:
 
 - `frontend-platform` (Vite SPA, `apps/web/platform/`)
 - `frontend-nextjs` (sites, portals, helpcenter)
-- `mobile-expo` (`apps/mobile/*`)
+- `mobile-native` (`apps/ios`, `apps/android`, `apps/mobile-shared`)
 - `backend-rust` (`rust/`: routes, crons, queue consumers, webhooks, realtime)
 - `database` (`rust/crates/schema/`)
 - Domain agents: `weldcrm`, `weldmeet-meetings`, `welddesk-helpdesk`, `weldmail`, `weldflow-projects`, `weldsuite-wms`, `weldhost-domains`, `weldbooks-accounting`, `weldagent-ai`, `weldsuite-social`, `weldsuite-invoicing`, `weldsuite-time-tracking`, `weldcommerce`

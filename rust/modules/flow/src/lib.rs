@@ -133,7 +133,7 @@ pub struct FlowState {
     pub calendar: Arc<dyn calendar::TaskCalendar>,
     /// In-app notifications (`REALTIME`), when configured.
     pub realtime: Option<Arc<dyn DynRealtimePublisher>>,
-    /// Outbound HTTP for push notifications (Expo), when configured. A
+    /// Outbound HTTP for push notifications, when configured. A
     /// request's own (conformance) wins.
     pub http: Option<OutboundHttp>,
     /// `GITHUB_PROJECT_OUTBOUND`: the integration workers' job that pushes a

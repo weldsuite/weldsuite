@@ -40,6 +40,6 @@ You are the WeldMail (Email) domain specialist for WeldSuite.
 ## Delegate
 
 - UI → `frontend-platform`
-- Mobile → `mobile-expo`
+- Mobile → `mobile-native`
 - Endpoints (new or bugfix), inbound processing and the MTA → `backend-rust` (`rust/modules/mail`, `rust/crates/mail-inbound`, `rust/crates/mta`)
 - Schema change → `database`

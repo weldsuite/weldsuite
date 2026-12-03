@@ -1,0 +1,123 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Create, assign and complete a task
+# Writes to the test workspace: one task per run, with a unique title,
+# assigned to the test user and left Done, so the Open lists stay clean.
+# Needs a project the test user belongs to (see ../README.md).
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- evalScript: ${output.title = 'E2E task ' + Date.now()}
+
+# Open the first project and start a new task.
+- tapOn:
+    id: tab-projects
+- extendedWaitUntil:
+    visible:
+      id: project-row
+    timeout: 30000
+- tapOn:
+    id: project-row
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: project-new-task
+    timeout: 15000
+- tapOn:
+    id: project-new-task
+- extendedWaitUntil:
+    visible:
+      id: task-form-title
+    timeout: 15000
+
+# The title is required.
+- scrollUntilVisible:
+    element:
+      id: task-form-submit
+    direction: DOWN
+- tapOn:
+    id: task-form-submit
+- scrollUntilVisible:
+    element:
+      id: task-form-title-error
+    direction: UP
+
+# Fill it in and create it, assigned to the test user.
+- tapOn:
+    id: task-form-title
+- inputText: ${output.title}
+- tapOn:
+    id: task-form-description
+- inputText: "Created by the Maestro e2e suite"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: task-form-assignees
+    direction: DOWN
+- tapOn:
+    id: task-form-assignees
+- extendedWaitUntil:
+    visible:
+      id: assignee-option
+    timeout: 15000
+- tapOn: "Maestro.*"
+- tapOn:
+    id: assignees-done
+- scrollUntilVisible:
+    element:
+      id: task-form-submit
+    direction: DOWN
+- tapOn:
+    id: task-form-submit
+# Saved: back on the project, which lists it.
+- extendedWaitUntil:
+    visible: ${output.title}
+    timeout: 15000
+
+# It shows up under My tasks. Android shows the tabs on the tab pages only.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- tapOn:
+    id: tab-my-tasks
+- extendedWaitUntil:
+    visible: ${output.title}
+    timeout: 15000
+
+# Complete it from its page.
+- tapOn: ${output.title}
+- extendedWaitUntil:
+    visible:
+      id: task-status
+    timeout: 15000
+- tapOn:
+    id: task-status
+- tapOn:
+    id: status-option-done
+- extendedWaitUntil:
+    visible:
+      id: task-status
+    timeout: 15000
+- assertVisible: "Done"
+# Back to My tasks (on iOS the back button is named after it).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "My tasks"
+
+# Gone from Open, listed under Done.
+- extendedWaitUntil:
+    notVisible: ${output.title}
+    timeout: 15000
+- tapOn:
+    id: task-filter-done
+- extendedWaitUntil:
+    visible: ${output.title}
+    timeout: 15000

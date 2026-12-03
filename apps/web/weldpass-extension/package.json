@@ -18,7 +18,6 @@
   "dependencies": {
     "@weldsuite/api-client": "workspace:*",
     "@weldsuite/app-api-client": "workspace:*",
-    "@weldsuite/mobile-platform": "workspace:*",
     "@weldsuite/ui": "workspace:*",
     "@weldsuite/weldmeet-ui": "workspace:*",
     "lucide-react": "^0.544.0",

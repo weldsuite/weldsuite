@@ -66,7 +66,7 @@ pub struct RunEnv {
     /// The install's sandbox, where a turn's sandbox and web tools run
     /// ([`turn_sandbox`]). `None` without one.
     pub sandboxes: Option<weldsuite_sandbox::Sandboxes>,
-    /// Outbound HTTP for push notifications (Expo): a room reply's "replied
+    /// Outbound HTTP for push notifications: a room reply's "replied
     /// to you" and mentions, the ticket tools' team notices. Without it they
     /// go out in-app only. Conformance builds have none.
     pub push_http: Option<weldsuite_ports::OutboundHttp>,

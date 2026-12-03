@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import org.weldsuite.call.LiveKitServer
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -234,12 +235,7 @@ object CallRules {
     }
 
     /** The LiveKit server of `/config.json`'s `videoProvider` and `videoUrl`; null when there is none to join. */
-    fun liveKitUrl(provider: String?, url: String?): String? {
-        // No provider named is RealtimeKit (Global), whose tokens LiveKit can't use.
-        if (provider?.trim()?.lowercase() != "livekit") return null
-        val server = url?.trim()?.trimEnd('/') ?: return null
-        return server.takeIf { Regex("^(wss?|https?)://.+", RegexOption.IGNORE_CASE).matches(it) }
-    }
+    fun liveKitUrl(provider: String?, url: String?): String? = LiveKitServer.parse(provider, url)
 
     /** Phone-style recents: the time today, "Yesterday", the weekday this week, else the date. */
     fun recentsTime(

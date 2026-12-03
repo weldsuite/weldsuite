@@ -1,0 +1,47 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Home loads after sign-in, and its shortcuts open their tabs
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: kpi-open
+    timeout: 30000
+- assertVisible:
+    id: kpi-active
+- assertVisible:
+    id: kpi-overdue
+- assertVisible:
+    id: kpi-done
+- assertVisible: "Recent projects"
+- scrollUntilVisible:
+    element: "My open tasks"
+    direction: DOWN
+# The quick actions switch tabs.
+- scrollUntilVisible:
+    element:
+      id: action-projects
+    direction: UP
+- tapOn:
+    id: action-projects
+- assertVisible:
+    id: projects-search
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: action-my-tasks
+- assertVisible:
+    id: my-tasks-search
+# "New task" asks for the project first; cancel it.
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: action-new-task
+- extendedWaitUntil:
+    visible:
+      id: project-picker
+    timeout: 15000
+- tapOn:
+    id: project-picker-cancel
+- assertVisible:
+    id: my-tasks-search

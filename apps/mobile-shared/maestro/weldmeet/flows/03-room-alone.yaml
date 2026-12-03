@@ -1,0 +1,47 @@
+appId: ${APP_ID || "com.weldsuite.weldmeet.dev"}
+name: Start a meeting now, sit in its room alone, and end it for everyone
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: upcoming-new
+- tapOn:
+    id: new-title
+- inputText: "Maestro instant meeting"
+- hideKeyboard
+- tapOn:
+    id: new-start-now
+- runFlow: ../subflows/allow-microphone-and-camera.yaml
+- extendedWaitUntil:
+    visible:
+      id: room-mic
+    timeout: 45000
+- assertVisible:
+    id: room-title
+- assertVisible:
+    id: room-clock
+- assertVisible:
+    id: room-tile
+- assertVisible:
+    id: room-alone
+- assertVisible: "You're the only one here"
+# Mute and unmute, camera off and on.
+- tapOn:
+    id: room-mic
+- tapOn:
+    id: room-mic
+- tapOn:
+    id: room-camera
+- tapOn:
+    id: room-camera
+# The host ends it for everyone and lands on the meeting's page.
+- tapOn:
+    id: room-leave
+- tapOn:
+    id: room-end-all
+- extendedWaitUntil:
+    visible:
+      id: meeting-title
+    timeout: 30000
+- assertNotVisible:
+    id: room-return

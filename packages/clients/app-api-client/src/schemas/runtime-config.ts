@@ -5,9 +5,10 @@
  * `rust/bins/weldsuite/src/server.rs`).
  *
  * Shared by the platform (`apps/web/platform/lib/runtime-config.ts`, which
- * documents every field) and the mobile apps
- * (`@weldsuite/mobile-platform`, weldsuite-documentation/plans/mobile-server-choice.md), so both
- * read the same document the same way. Every field is optional and unknown
+ * documents every field) and the WeldPass browser extension, so both read
+ * the same document the same way. The native mobile apps read it too
+ * (`ServerConfigLoader` in their core, on both platforms;
+ * weldsuite-documentation/plans/mobile-server-choice.md). Every field is optional and unknown
  * fields are ignored, so the backend can grow it without a client release.
  * Zod 4.
  */
