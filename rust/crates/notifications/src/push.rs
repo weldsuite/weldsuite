@@ -704,7 +704,8 @@ pub struct NativeAlert<'a> {
     pub body: &'a str,
     /// APNs' `thread-id`: one category's notifications group together.
     pub thread_id: &'a str,
-    /// APNs priority 10 (else 5), FCM `HIGH` (else `NORMAL`).
+    /// FCM `HIGH` (else `NORMAL`). APNs alerts go at priority 10 either way
+    /// (`apns_alert`).
     pub high_priority: bool,
     /// The Android notification channel (`androidDelivery`).
     pub android_channel: Option<&'a str>,
@@ -779,14 +780,9 @@ async fn send_native(
                 return NativeOutcome::Failed(format!("no app has the code {app_code:?}"));
             };
             let payload = apns_alert_payload(alert);
-            let push = ApnsPush {
-                topic: &topic,
-                push_type: "alert",
-                priority: if alert.high_priority { 10 } else { 5 },
-                expiration: None,
-                payload: &payload,
-            };
-            send_apns(http, config, token, &push).await.into()
+            send_apns(http, config, token, &apns_alert(&topic, &payload))
+                .await
+                .into()
         }
         PushRoute::Fcm => {
             let Some(config) = fcm_config() else {
@@ -813,6 +809,19 @@ fn bundle_id(app_code: &str) -> Option<String> {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.');
     valid.then(|| format!("{BUNDLE_PREFIX}{app_code}"))
+}
+
+/// An alert push to an app. Always priority 10, as Expo sent every iOS alert
+/// (its `default` priority is `high` on iOS): at 5 Apple may hold, batch or
+/// drop an alert to save power.
+fn apns_alert<'a>(topic: &'a str, payload: &'a Value) -> ApnsPush<'a> {
+    ApnsPush {
+        topic,
+        push_type: "alert",
+        priority: 10,
+        expiration: None,
+        payload,
+    }
 }
 
 /// An APNs alert: the title and body, the sound and badge, the category as
@@ -1615,14 +1624,9 @@ mod tests {
         assert_eq!(bundle_id(""), None);
         assert_eq!(bundle_id("weld chat"), None);
 
+        // Not urgent on Android, still sent at once to an iPhone.
         let payload = apns_alert_payload(&alert(&data, false));
-        let push = ApnsPush {
-            topic: "com.weldsuite.weldchat",
-            push_type: "alert",
-            priority: 5,
-            expiration: None,
-            payload: &payload,
-        };
+        let push = apns_alert("com.weldsuite.weldchat", &payload);
         let token = "ab".repeat(32);
         let request = apns_request(APNS_HOSTS[0], &token, "jwt", &push);
         assert_eq!(request.method, "POST");
@@ -1636,7 +1640,7 @@ mod tests {
                 ("authorization", "bearer jwt"),
                 ("apns-topic", "com.weldsuite.weldchat"),
                 ("apns-push-type", "alert"),
-                ("apns-priority", "5"),
+                ("apns-priority", "10"),
                 ("content-type", "application/json"),
             ]
             .map(|(n, v)| (n.to_owned(), v.to_owned()))

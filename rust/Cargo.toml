@@ -179,7 +179,9 @@ jsonwebtoken = { version = "11.1.0", default-features = false, features = ["use_
 redis = { version = "1.8.0", default-features = false }
 regex = { version = "1.13.1", default-features = false, features = ["std", "perf"] }
 restate-sdk = { version = "0.13.0", default-features = false, features = ["http_server", "aws_lc_rs"] }
-reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+# `http2`: APNs (the native iOS apps' pushes and WeldChat's call ring) only
+# speaks HTTP/2; without it every push to an iPhone fails.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2"] }
 rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 rusty-s3 = { version = "0.11.0", default-features = false, features = ["aws-lc-rs", "full"] }
