@@ -11,7 +11,23 @@
 
 import type { LucideIcon } from 'lucide-react';
 
-export type TemplateInputType = 'text' | 'email' | 'url' | 'phone' | 'textarea' | 'number';
+export type TemplateInputType =
+  | 'text'
+  | 'email'
+  | 'url'
+  | 'phone'
+  | 'textarea'
+  | 'number'
+  /** A dropdown over the choices `useOptions` returns. */
+  | 'select'
+  /** A workspace member picker; the value is the member's user id. */
+  | 'member';
+
+/** One choice of a `select` field. */
+export interface TemplateFieldOption {
+  value: string;
+  label: string;
+}
 
 /**
  * A single field that can appear in a template for a given object type.
@@ -24,13 +40,29 @@ export type TemplateInputType = 'text' | 'email' | 'url' | 'phone' | 'textarea' 
  */
 export interface TemplateFieldSpec {
   slug: string;
+  /** The field's English name: shown when there is no `labelKey`. */
   label: string;
+  /** Translation path of the label, read with `useTranslations()`. */
+  labelKey?: string;
   group: string;
   inputType: TemplateInputType;
   required?: boolean;
   placeholder?: string;
   /** Mirrors the API's max length so the input stops typing at the limit. */
   maxLength?: number;
+  /** Keeps the whole row where the form has two columns (a textarea always does). */
+  wide?: boolean;
+  /**
+   * `select` only: a hook that returns the choices. A hook, so a catalog can
+   * offer translated or workspace-defined lists (statuses) the renderer knows
+   * nothing about. It must be the same function for the life of the field.
+   */
+  useOptions?: () => TemplateFieldOption[];
+  /**
+   * `member` only: `false` when the field can't be left empty, because the API
+   * fills it in anyway (a new record is owned by whoever creates it).
+   */
+  clearable?: boolean;
 }
 
 /**

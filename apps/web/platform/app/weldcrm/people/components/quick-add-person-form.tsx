@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { isApiError } from '@weldsuite/api-client';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useAuth } from '@/lib/auth';
 import { useObjectPanel } from '@/components/object-panel/use-object-panel';
 import { useCreatePerson, type Person } from '@/hooks/queries/use-people-queries';
 import { useTemplatePicker } from '@/app/settings/object-templates/use-template-picker';
@@ -22,6 +23,16 @@ import { personSeedFromQuery } from '@/app/weldcrm/people/lib/person-seed';
  * (a name, an email, or "Name <email>") and does not reset itself.
  */
 
+/** Same check as the API's: a URL once a missing `https://` is added. */
+function isValidUrlValue(raw: string): boolean {
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return url.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
+
 const schema = z
   .object({
     firstName: z.string().trim().max(100).optional(),
@@ -31,6 +42,16 @@ const schema = z
     directPhone: z.string().optional(),
     mobilePhone: z.string().optional(),
     department: z.string().optional(),
+    linkedinUrl: z
+      .string()
+      .trim()
+      .optional()
+      .refine((v) => !v || isValidUrlValue(v)),
+    ownerId: z.string().optional(),
+    accountManagerId: z.string().optional(),
+    status: z.string().optional(),
+    lifecycleStage: z.string().optional(),
+    preferredLanguage: z.string().optional(),
     customFields: z.record(z.string(), z.unknown()).optional(),
   })
   .passthrough()
@@ -62,6 +83,7 @@ interface Props {
 
 export function QuickAddPersonForm({ initialName, onCreated, onCancel }: Readonly<Props>) {
   const t = useTranslations();
+  const { userId } = useAuth();
   const create = useCreatePerson();
   const picker = useTemplatePicker('person');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,6 +104,14 @@ export function QuickAddPersonForm({ initialName, onCreated, onCancel }: Readonl
       directPhone: '',
       mobilePhone: '',
       department: '',
+      linkedinUrl: '',
+      // What the API gives a new person when these are left out: its creator
+      // as owner, and the "active" status. Shown, so they can be changed.
+      ownerId: userId ?? '',
+      accountManagerId: '',
+      status: 'active',
+      lifecycleStage: '',
+      preferredLanguage: '',
       customFields: {},
     },
   });
@@ -128,6 +158,10 @@ export function QuickAddPersonForm({ initialName, onCreated, onCancel }: Readonl
         <p className="text-xs text-destructive">
           {t('crm.quickAddPerson.fieldTooLong', { field: t('crm.quickAddPerson.fieldLastName'), max: 100 })}
         </p>
+      )}
+
+      {form.formState.errors.linkedinUrl && (
+        <p className="text-xs text-destructive">{t('crm.quickAddPerson.linkedinInvalid')}</p>
       )}
 
       {duplicatePersonId && (

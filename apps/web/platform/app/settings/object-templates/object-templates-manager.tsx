@@ -45,6 +45,7 @@ import {
   useDeleteObjectTemplate,
 } from '@/hooks/queries/use-object-templates-queries';
 import { TEMPLATE_REGISTRATIONS, getFieldSpec, getRegistration } from './registry';
+import { useTemplateFieldLabel } from './use-template-field-label';
 import { TemplateDialog, type TemplateFormValues } from './template-dialog';
 
 /** Sentinel entity value for the "All" view (every object type at once). */
@@ -79,12 +80,14 @@ export function ObjectTemplatesManager() {
   const createEntityType = isAll ? TEMPLATE_REGISTRATIONS[0].value : selectedEntity;
   const rows = templates ?? [];
 
+  const fieldLabel = useTemplateFieldLabel();
   const labelForSlug = useCallback(
     (slug: string, entityType: string): string => {
       if (slug.startsWith('cf:')) return slug.slice(3);
-      return getFieldSpec(entityType, slug)?.label ?? slug;
+      const spec = getFieldSpec(entityType, slug);
+      return spec ? fieldLabel(spec) : slug;
     },
-    [],
+    [fieldLabel],
   );
 
   const handleOpenCreate = () => {

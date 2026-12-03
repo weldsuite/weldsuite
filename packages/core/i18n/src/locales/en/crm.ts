@@ -2192,6 +2192,7 @@ export const crm = {
       savingLabel: 'Creating…',
       createdSuccess: 'Person created',
       fieldTooLong: '{field} can be at most {max} characters',
+      linkedinInvalid: 'LinkedIn must be a valid URL (e.g. linkedin.com/in/jane)',
       duplicateEmail: 'A person with this email already exists.',
       openExistingPerson: 'Open existing person',
     },
