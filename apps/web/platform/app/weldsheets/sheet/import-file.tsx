@@ -50,7 +50,7 @@ type Step = { kind: 'idle' } | { kind: 'picking' } | { kind: 'reading' } | { kin
  * from the WeldDrive picker (which has an upload tab); without it (the
  * signed-out preview, or no access to WeldDrive) from the computer only.
  */
-export function ImportButton({ controller, drive }: { controller: SheetController; drive: boolean }) {
+export function ImportButton({ controller, drive }: Readonly<{ controller: SheetController; drive: boolean }>) {
   const { t, format } = useI18n();
   const tf = t.weldsheets.files;
   const [step, setStep] = useState<Step>({ kind: 'idle' });
@@ -156,12 +156,12 @@ function ImportOptionsDialog({
   source,
   preview,
   onClose,
-}: {
+}: Readonly<{
   controller: SheetController;
   source: ImportSource;
   preview: ImportPreview;
   onClose: () => void;
-}) {
+}>) {
   const { t, format } = useI18n();
   const tf = t.weldsheets.files;
   const ids = useId();
@@ -327,8 +327,10 @@ function ImportOptionsDialog({
 }
 
 /** The first rows of delimited text as the separator splits them. */
-function PreviewTable({ rows, caption }: { rows: string[][]; caption: string }) {
+function PreviewTable({ rows, caption }: Readonly<{ rows: string[][]; caption: string }>) {
   const width = rows.reduce((n, row) => Math.max(n, row.length), 0);
+  // Each row is a line of the file, from the first: its line number names it.
+  const lines = rows.map((cells, index) => ({ line: index + 1, cells }));
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <span className="text-xs font-medium text-muted-foreground" aria-hidden>
@@ -338,11 +340,11 @@ function PreviewTable({ rows, caption }: { rows: string[][]; caption: string }) 
         <table className="w-full border-collapse text-xs">
           <caption className="sr-only">{caption}</caption>
           <tbody>
-            {rows.map((row, r) => (
-              <tr key={r} className="border-b border-border last:border-b-0">
+            {lines.map(({ line, cells }) => (
+              <tr key={line} className="border-b border-border last:border-b-0">
                 {Array.from({ length: width }, (_, c) => (
-                  <td key={c} className="max-w-32 truncate border-r border-border px-2 py-1 last:border-r-0" title={row[c] ?? ''}>
-                    {row[c] ?? ''}
+                  <td key={c} className="max-w-32 truncate border-r border-border px-2 py-1 last:border-r-0" title={cells[c] ?? ''}>
+                    {cells[c] ?? ''}
                   </td>
                 ))}
               </tr>
