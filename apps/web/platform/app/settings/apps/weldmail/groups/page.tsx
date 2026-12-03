@@ -82,21 +82,11 @@ export default function MailGroupsSettingsPage() {
         )}
       </div>
 
-      {noMailboxes && groups.length === 0 ? (
-        <EmptyState icon={Mail} title={tg.needsMailAccountsTitle} description={tg.needsMailAccountsDescription} />
-      ) : groups.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={tg.noGroups}
-          description={tg.noGroupsDescription}
-          action={
-            canCreate ? (
-              <Button onClick={() => openDialog(null)}>
-                <Plus className="h-4 w-4" />
-                {tg.newGroup}
-              </Button>
-            ) : undefined
-          }
+      {groups.length === 0 ? (
+        <GroupsEmptyState
+          noMailboxes={noMailboxes}
+          labels={tg}
+          onCreate={canCreate ? () => openDialog(null) : undefined}
         />
       ) : (
         <ul className="divide-y rounded-lg border" data-testid="group-list">
@@ -131,6 +121,28 @@ export default function MailGroupsSettingsPage() {
       />
     </div>
   );
+}
+
+/**
+ * No groups yet: a group needs mailboxes to deliver into, so without any the
+ * page says to add one first; otherwise it offers to create a group
+ * (`onCreate`, when the person may).
+ */
+function GroupsEmptyState({
+  noMailboxes,
+  labels,
+  onCreate,
+}: Readonly<{ noMailboxes: boolean; labels: GroupLabels; onCreate?: () => void }>) {
+  if (noMailboxes) {
+    return <EmptyState icon={Mail} title={labels.needsMailAccountsTitle} description={labels.needsMailAccountsDescription} />;
+  }
+  const action = onCreate && (
+    <Button onClick={onCreate}>
+      <Plus className="h-4 w-4" />
+      {labels.newGroup}
+    </Button>
+  );
+  return <EmptyState icon={Users} title={labels.noGroups} description={labels.noGroupsDescription} action={action} />;
 }
 
 function GroupRow({
