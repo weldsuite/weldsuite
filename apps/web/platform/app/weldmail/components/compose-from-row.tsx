@@ -4,7 +4,6 @@
  * the draft's `fromAddress`; the server checks membership again on send.
  */
 
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import {
   Select,
   SelectContent,
@@ -19,31 +18,10 @@ import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
 import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
 import { resolveSendAsGroup, sendAsGroupsFor } from '@/app/weldmail/lib/send-as';
 import { useI18n } from '@/lib/i18n/provider';
+import { sendAsIdentity } from '../lib/account-display';
+import { MailAccountLabel, MailAccountOption } from './mail-account-avatar';
 
-type MailAccountOption = NonNullable<ReturnType<typeof useMailAccounts>['data']>['data'][number];
-
-function accountDisplayName(account: MailAccountOption): string {
-  return account.displayName || account.name || account.email;
-}
-
-/** A sender's avatar and name, as the From row shows it (a mailbox, or a group it sends as). */
-function FromNameLabel({ name }: Readonly<{ name: string }>) {
-  return (
-    <span className="flex items-center gap-1.5 min-w-0">
-      <Avatar className="h-4 w-4 flex-shrink-0">
-        <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-          {name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <span className="text-sm font-medium text-foreground truncate">{name}</span>
-    </span>
-  );
-}
-
-/** An account's avatar and name, as the From row shows it. */
-function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
-  return <FromNameLabel name={accountDisplayName(account)} />;
-}
+type MailAccountRow = NonNullable<ReturnType<typeof useMailAccounts>['data']>['data'][number];
 
 // The From picker's option values: a mailbox or a group it may send as.
 const FROM_ACCOUNT = 'acc:';
@@ -52,7 +30,7 @@ const FROM_GROUP = 'grp:';
 type SendAsGroupOption = NonNullable<ReturnType<typeof useMailGroups>['data']>['data'][number];
 
 /** The picker's value: the group being sent as, else the mailbox. */
-function fromPickerValue(account: MailAccountOption | undefined, sendingAs: SendAsGroupOption | undefined): string {
+function fromPickerValue(account: MailAccountRow | undefined, sendingAs: SendAsGroupOption | undefined): string {
   if (sendingAs) return `${FROM_GROUP}${sendingAs.id}`;
   if (account) return `${FROM_ACCOUNT}${account.id}`;
   return '';
@@ -63,9 +41,9 @@ function FromPickerLabel({
   account,
   sendingAs,
   placeholder,
-}: Readonly<{ account?: MailAccountOption; sendingAs?: SendAsGroupOption; placeholder: string }>) {
-  if (sendingAs) return <FromNameLabel name={sendingAs.name || sendingAs.email} />;
-  if (account) return <FromAccountLabel account={account} />;
+}: Readonly<{ account?: MailAccountRow; sendingAs?: SendAsGroupOption; placeholder: string }>) {
+  if (sendingAs) return <MailAccountLabel account={sendAsIdentity(sendingAs)} />;
+  if (account) return <MailAccountLabel account={account} />;
   return <SelectValue placeholder={placeholder} />;
 }
 
@@ -87,8 +65,8 @@ function ComposeFromPicker({
   testId,
 }: Readonly<{
   accountId?: string;
-  account?: MailAccountOption;
-  accounts: MailAccountOption[];
+  account?: MailAccountRow;
+  accounts: MailAccountRow[];
   groups: SendAsGroupOption[];
   sendingAs?: SendAsGroupOption;
   label: string;
@@ -128,12 +106,7 @@ function ComposeFromPicker({
         <SelectContent align="start">
           {accounts.map((option) => (
             <SelectItem key={option.id} value={`${FROM_ACCOUNT}${option.id}`}>
-              <span className="flex flex-col min-w-0">
-                <span className="text-sm truncate">{accountDisplayName(option)}</span>
-                {accountDisplayName(option) !== option.email && (
-                  <span className="text-xs text-muted-foreground truncate">{option.email}</span>
-                )}
-              </span>
+              <MailAccountOption account={option} />
             </SelectItem>
           ))}
           {groups.length > 0 && (
@@ -143,10 +116,7 @@ function ComposeFromPicker({
                 <SelectLabel>{t.mail.floatingCompose.sendAsGroupHeading}</SelectLabel>
                 {groups.map((group) => (
                   <SelectItem key={group.id} value={`${FROM_GROUP}${group.id}`} data-testid={`${testId}-group-${group.id}`}>
-                    <span className="flex flex-col min-w-0">
-                      <span className="text-sm truncate">{group.name}</span>
-                      <span className="text-xs text-muted-foreground truncate">{group.email}</span>
-                    </span>
+                    <MailAccountOption account={sendAsIdentity(group)} />
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -213,7 +183,7 @@ export function ComposeFromRow({
       <span className={labelClassName}>{label}</span>
       {account && (
         <div className="flex items-center min-w-0" title={account.email}>
-          <FromAccountLabel account={account} />
+          <MailAccountLabel account={account} />
         </div>
       )}
     </div>

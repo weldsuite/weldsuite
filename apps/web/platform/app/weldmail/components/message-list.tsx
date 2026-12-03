@@ -40,8 +40,8 @@ import {
   earliestSnoozedUntil,
   isOutgoingFolder,
   outgoingRecipients,
+  outgoingRowFields,
   snoozedMessageIds,
-  summarizeRecipients,
   type RowRecipient,
 } from '../lib/row-display';
 import { AddMailTaskDialog, type MailTaskDraft } from './add-mail-task-dialog';
@@ -114,16 +114,6 @@ interface RowText {
   noRecipient: string;
   snoozedUntil: (date: string) => string;
   important: string;
-}
-
-/** Sent, Drafts and Scheduled rows say who the mail goes to ("To: Jane"), not who sent it. */
-function outgoingRowFields(recipients: readonly RowRecipient[], text: RowText) {
-  const summary = summarizeRecipients(recipients);
-  return {
-    namePrefix: text.toPrefix,
-    name: summary?.names ?? text.noRecipient,
-    avatarUrl: summary?.avatarUrl,
-  };
 }
 
 /**

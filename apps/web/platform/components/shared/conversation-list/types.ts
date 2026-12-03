@@ -7,6 +7,12 @@ export interface ConversationItem {
   namePrefix?: string;
   email?: string;
   avatarUrl?: string;
+  /**
+   * Whom the avatar shows when it isn't the sender in `name` and `email`: the
+   * first recipient on rows of mail the user sent ("To: Jane"). An empty
+   * `email` looks up no member. `avatarUrl` is then this person's picture.
+   */
+  avatarPerson?: { name: string; email: string };
   subject: string;
   preview: string;
   date: Date;

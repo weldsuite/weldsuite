@@ -28,6 +28,9 @@ export interface RowRecipient {
 export interface RecipientSummary {
   /** "Jane Doe, bob@example.com": names where there are any, addresses otherwise. */
   names: string;
+  /** The first recipient, whom the row's avatar shows: their name (else address) and address. */
+  avatarName: string;
+  avatarEmail: string;
   avatarUrl?: string;
 }
 
@@ -56,9 +59,30 @@ export function outgoingRecipients(thread: ThreadSummary, folder: string): RowRe
 export function summarizeRecipients(recipients: readonly RowRecipient[]): RecipientSummary | null {
   const named = recipients.filter((r) => r.email || r.name);
   if (named.length === 0) return null;
+  const nameOf = (r: RowRecipient) => r.name?.trim() || r.email;
   return {
-    names: named.map((r) => r.name?.trim() || r.email).join(', '),
+    names: named.map(nameOf).join(', '),
+    avatarName: nameOf(named[0]),
+    avatarEmail: named[0].email,
     avatarUrl: named[0].avatarUrl ?? undefined,
+  };
+}
+
+/**
+ * Sent, Drafts and Scheduled rows say who the mail goes to ("To: Jane"), not
+ * who sent it, and the avatar is the first recipient's: looked up by their
+ * address, not the sending mailbox's (which would show its owner's picture).
+ */
+export function outgoingRowFields(
+  recipients: readonly RowRecipient[],
+  text: Readonly<{ toPrefix: string; noRecipient: string }>,
+) {
+  const summary = summarizeRecipients(recipients);
+  return {
+    namePrefix: text.toPrefix,
+    name: summary?.names ?? text.noRecipient,
+    avatarUrl: summary?.avatarUrl,
+    avatarPerson: { name: summary?.avatarName ?? text.noRecipient, email: summary?.avatarEmail ?? '' },
   };
 }
 
