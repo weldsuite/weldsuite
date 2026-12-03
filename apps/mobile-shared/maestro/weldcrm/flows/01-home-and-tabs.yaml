@@ -1,0 +1,52 @@
+appId: ${APP_ID || "com.weldsuite.weldcrm.dev"}
+name: Sign in, Home and every tab and More page load
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- assertVisible:
+    id: home-greeting
+- tapOn:
+    id: tab-companies
+- assertVisible:
+    id: contacts-search
+- assertVisible:
+    id: filter-leads
+- tapOn:
+    id: tab-people
+- assertVisible:
+    id: contacts-search
+- tapOn:
+    id: tab-tasks
+- assertVisible:
+    id: tasks-search
+- assertVisible:
+    id: scope-mine
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-deals
+# The board, or the hint that the workspace has no pipeline yet.
+- extendedWaitUntil:
+    visible:
+      id: "deal-column|deals-no-pipeline"
+    timeout: 20000
+- back
+- tapOn:
+    id: more-notes
+- assertVisible:
+    id: notes-search
+- back
+- tapOn:
+    id: more-lists
+- assertVisible:
+    id: lists-search
+- back
+- tapOn:
+    id: more-sequences
+- assertVisible:
+    id: sequences-search
+- back
+- scrollUntilVisible:
+    element:
+      id: sign-out
+    direction: DOWN

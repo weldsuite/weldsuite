@@ -1,0 +1,46 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Every tab loads, and the list filters switch
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+# Projects: the search and the status filters.
+- tapOn:
+    id: tab-projects
+- assertVisible:
+    id: projects-search
+- tapOn:
+    id: project-filter-Active
+- tapOn:
+    id: project-filter-all
+# My tasks: the search and the status filters.
+- tapOn:
+    id: tab-my-tasks
+- assertVisible:
+    id: my-tasks-search
+- tapOn:
+    id: task-filter-done
+- tapOn:
+    id: task-filter-open
+- tapOn:
+    id: my-tasks-search
+- inputText: "zzz-no-such-task"
+- hideKeyboard
+- extendedWaitUntil:
+    notVisible:
+      id: my-task-row
+    timeout: 15000
+- tapOn:
+    id: my-tasks-search-clear
+# More: the account and sign-out.
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-account
+- scrollUntilVisible:
+    element:
+      id: sign-out
+    direction: DOWN
+# Back on Home.
+- tapOn:
+    id: tab-home
+- assertVisible: "Recent projects"

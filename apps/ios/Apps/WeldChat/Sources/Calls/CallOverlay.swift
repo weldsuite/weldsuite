@@ -1,5 +1,5 @@
-import LiveKit
 import SwiftUI
+import WeldCall
 import WeldCore
 import WeldUI
 
@@ -136,7 +136,7 @@ private struct InCallView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if let local {
-                SwiftUIVideoView(local.track)
+                CallVideoView(local.track)
                     .frame(width: 112, height: 160)
                     .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))
                     .padding(Tokens.Spacing.s)
@@ -262,7 +262,7 @@ private struct VideoGrid: View {
                 spacing: spacing
             ) {
                 ForEach(tiles) { tile in
-                    SwiftUIVideoView(tile.track)
+                    CallVideoView(tile.track)
                         .frame(height: height)
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.medium))

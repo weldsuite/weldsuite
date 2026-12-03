@@ -40,6 +40,9 @@ weldsuite-schema = { workspace = true }
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
 tower = { workspace = true, features = ["util"] }
+# The native WeldCRM apps' record files, held against their OpenAPI file
+# (tests/weldcrm_openapi_contract.rs).
+weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
 [lints]
 workspace = true

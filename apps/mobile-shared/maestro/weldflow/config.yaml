@@ -1,0 +1,7 @@
+# Maestro workspace config: `maestro test apps/mobile-shared/maestro/weldflow`
+# runs every flow in flows/ against the native WeldFlow app (iOS or Android).
+# Subflows (login) live in subflows/ and are not run on their own.
+flows:
+  - flows/*
+executionOrder:
+  continueOnFailure: true

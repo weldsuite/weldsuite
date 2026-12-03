@@ -1,8 +1,8 @@
 # WeldSuite for Android
 
-The native Android apps, in Kotlin and Jetpack Compose. They replace the Expo
-apps in `apps/mobile`: WeldPass, WeldBooks, WeldMail, WeldCalendar, WeldChat,
-WeldDesk and WeldHR so far.
+The native Android apps, in Kotlin and Jetpack Compose: WeldPass, WeldBooks,
+WeldMail, WeldCalendar, WeldChat, WeldDesk, WeldHR, WeldCRM, WeldFlow,
+WeldAgent and WeldMeet. They replaced the Expo apps.
 
 | Module | What |
 |---|---|
@@ -10,7 +10,8 @@ WeldDesk and WeldHR so far.
 | `:core` | The server and its `/config.json`, WeldID sign-in (AppAuth), the workspace, the API client, secure storage, the app lock, the realtime socket, push token registration, date and money formatting |
 | `:ui` | The Material 3 theme, the design tokens, `SessionGate` (the screens between launch and an app: sign-in, workspace, lock, server problems), the shared components and the settings every app has |
 | `:push` | Push for the apps that use it (all but WeldPass): Firebase Cloud Messaging, set up in code from build settings, the messaging service, notification channels and taps |
-| `:apps:<app>` | One per app, `com.weldsuite.<app>`: `weldpass`, `weldbooks`, `weldmail`, `weldcalendar`, `weldchat`, `welddesk`, `weldhr` |
+| `:call` | The LiveKit rooms WeldChat's calls and WeldMeet's meetings share: the room, its participants, video views and audio routes (speaker, earpiece, wired, Bluetooth) |
+| `:apps:<app>` | One per app, `com.weldsuite.<app>`: `weldpass`, `weldbooks`, `weldmail`, `weldcalendar`, `weldchat`, `welddesk`, `weldhr`, `weldcrm`, `weldflow`, `weldagent`, `weldmeet` |
 
 ## Build and run
 

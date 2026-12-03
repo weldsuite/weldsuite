@@ -1,0 +1,188 @@
+{
+  "appName": "WeldAgent",
+  "auth": {
+    "subtitle": "AI agents for your workspace"
+  },
+  "tabs": {
+    "home": "Home",
+    "agents": "Agents",
+    "newChat": "New chat",
+    "activity": "Activity",
+    "more": "More"
+  },
+  "common": {
+    "dash": "—",
+    "thinking": "Thinking…",
+    "send": "Send",
+    "pause": "Pause",
+    "activate": "Activate",
+    "runNow": "Run now",
+    "running": "Running…",
+    "back": "Back"
+  },
+  "status": {
+    "draft": "Draft",
+    "setup": "Setting up…",
+    "active": "Active",
+    "paused": "Paused",
+    "queued": "Queued",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "deferred": "Deferred",
+    "success": "Success"
+  },
+  "relativeTime": {
+    "never": "Never",
+    "justNow": "Just now",
+    "minutesAgo": "{count}m ago",
+    "hoursAgo": "{count}h ago",
+    "daysAgo": "{count}d ago"
+  },
+  "home": {
+    "title": "Home",
+    "credits": "Credits",
+    "creditsSub": {
+      "one": "{count} remaining",
+      "other": "{count} remaining"
+    },
+    "creditsLow": "Running low",
+    "creditsEmpty": "Empty",
+    "newChat": "New chat",
+    "newChatSub": "Chat with one of your workspace agents",
+    "newAgent": "New agent",
+    "recentChats": "Recent chats",
+    "recentRuns": "Recent runs",
+    "emptyChats": "No conversations yet",
+    "emptyChatsSub": "Start a chat with one of your workspace agents.",
+    "emptyRuns": "No agent runs yet",
+    "emptyRunsSub": "Activate an agent and run it, or wait for an event to trigger it."
+  },
+  "agents": {
+    "title": "Agents",
+    "searchPlaceholder": "Search agents",
+    "createButton": "New agent",
+    "emptyTitle": "No agents yet",
+    "emptySub": "Create a workspace agent with instructions and permissions.",
+    "noResultsTitle": "No matching agents",
+    "untitled": "Untitled agent",
+    "readyPreview": "Ready to chat",
+    "lastRun": "Last run {time}",
+    "runs": {
+      "one": "{count} run",
+      "other": "{count} runs"
+    }
+  },
+  "agentDetail": {
+    "title": "Agent",
+    "name": "Name",
+    "namePlaceholder": "Lead helper",
+    "description": "Description",
+    "descriptionPlaceholder": "What this agent does",
+    "instructions": "Instructions",
+    "instructionsPlaceholder": "When a new contact is created, list recent people…",
+    "permissions": "Permissions",
+    "permissionsHint": "Tools unlock when the matching permission is granted.",
+    "tools": "Unlocked tools",
+    "noTools": "No tools unlocked yet. Grant permissions above.",
+    "runs": "Recent runs",
+    "noRuns": "No runs yet",
+    "save": "Save",
+    "saved": "Saved",
+    "readOnly": "Only the agent's owner or a workspace admin can change it.",
+    "delete": "Delete agent",
+    "deleteConfirm": "Delete this agent? Existing run history is kept.",
+    "runNow": "Run now",
+    "runPromptPlaceholder": "Optional message for this run",
+    "runFailed": "Run failed",
+    "runSucceeded": "Run finished",
+    "eventSubscriptions": "Event subscriptions",
+    "chat": "Chat with this agent"
+  },
+  "agentNew": {
+    "title": "New agent",
+    "create": "Create"
+  },
+  "chat": {
+    "title": "Chat",
+    "newTitle": "New chat",
+    "pickAgent": "Who should reply?",
+    "yourAgents": "Your agents",
+    "needsCredits": "Chats need credits, and your workspace has none left. Top up to start a chat.",
+    "composerNoCredits": "Out of credits",
+    "composerPlaceholder": "Ask anything…",
+    "empty": "Send a message to start",
+    "creditsEmpty": "Your workspace is out of AI credits. Top up on the web to keep chatting.",
+    "aiUnavailable": "AI isn't available on this server right now.",
+    "topUp": "View credits"
+  },
+  "visuals": {
+    "kinds": {
+      "chart": "Chart",
+      "stats": "Figures",
+      "table": "Table",
+      "records": "Records"
+    },
+    "expand": "Expand",
+    "share": "Share data",
+    "other": "Other",
+    "showAllRows": {
+      "one": "Show {count} row",
+      "other": "Show all {count} rows"
+    },
+    "askPrompt": "Tell me more about “{label}” in “{title}”.",
+    "askPromptValue": "Tell me more about “{label}” ({value}) in “{title}”.",
+    "csv": {
+      "label": "Label",
+      "value": "Value",
+      "change": "Change (%)",
+      "type": "Type",
+      "status": "Status",
+      "details": "Details",
+      "id": "Id"
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "emptyTitle": "Nothing yet",
+    "emptySub": "Agent runs and replies will show up here.",
+    "triggerManual": "Manual",
+    "triggerEvent": "Event",
+    "triggerChat": "Chat",
+    "triggerRoutine": "Routine"
+  },
+  "more": {
+    "title": "More",
+    "workspace": "Workspace",
+    "credits": "Credits",
+    "creditsSub": "Balance and usage",
+    "settings": "Settings",
+    "settingsSub": "Appearance, notifications, sign out"
+  },
+  "credits": {
+    "title": "Credits",
+    "balance": "Balance",
+    "remaining": {
+      "one": "{count} remaining",
+      "other": "{count} remaining"
+    },
+    "allocation": "Monthly allocation",
+    "used": "{percent}% used this period",
+    "exhausted": "This workspace is out of AI credits.",
+    "low": "Credits are running low.",
+    "topUpWeb": "Top up on the web",
+    "topUpHint": "Buy credits on the web — in-app purchase is not available yet.",
+    "resets": "Resets in",
+    "daysRemaining": {
+      "one": "{count} day",
+      "other": "{count} days"
+    }
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "notifications": {
+    "channel": "Agent runs and replies"
+  }
+}

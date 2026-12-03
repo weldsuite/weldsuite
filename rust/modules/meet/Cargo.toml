@@ -42,6 +42,9 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+# The native WeldMeet apps' API file, held against the routes
+# (tests/openapi_contract.rs).
+weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
 [lints]
 workspace = true

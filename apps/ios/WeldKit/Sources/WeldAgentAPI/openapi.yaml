@@ -1,0 +1,855 @@
+openapi: 3.0.3
+info:
+  title: WeldAgent API (native apps)
+  version: 1.0.0
+  description: |
+    What the native WeldAgent apps call. Hand-written; the Rust server is the
+    source of truth: change both together, and see "Changing the contract"
+    in apps/mobile-shared/README.md for what apps already on phones can read.
+
+    Checked against the server in rust/modules/agent/tests/openapi_contract.rs
+    (agents, runs and chats) and
+    rust/modules/core-platform/tests/openapi_contract_weldagent.rs (the
+    credits wallet).
+
+    Query parameters with a closed set of values are plain strings: the
+    Kotlin client sends an enum query parameter by its constant name
+    (`ACTIVE`), not its value.
+
+    Every request carries `Authorization: Bearer <WeldID access token>` and
+    names its workspace in `X-Weld-Workspace`.
+
+    Some values the generated Kotlin client can't type are left out of the
+    schemas and read from the response's JSON by both apps
+    (`AgentRepository` / `AgentStore`): a message's tool steps' `args` (the
+    question of an `ask_user` step) and a run's `triggerData`.
+servers:
+  - url: https://app.weldsuite.eu
+paths:
+  /api/weldagent/agents:
+    get:
+      operationId: listAgents
+      summary: The workspace agents the caller can see, newest change first.
+      parameters:
+        - name: status
+          in: query
+          description: draft, active or paused.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The agents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAgent
+      summary: A new agent, owned by the caller, as a draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreateInput'
+      responses:
+        '201':
+          description: The agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/tools:
+    get:
+      operationId: listAgentTools
+      summary: The platform tools an agent can use, with the permissions each needs.
+      responses:
+        '200':
+          description: The tool catalog.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentToolList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/grantable-permissions:
+    get:
+      operationId: listGrantablePermissions
+      summary: The permission keys an agent can be granted.
+      responses:
+        '200':
+          description: The keys (`crm:customers:read`, ...).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StringList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getAgent
+      summary: One agent, with the tools its grants unlock.
+      responses:
+        '200':
+          description: The agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateAgent
+      summary: Change the agent (its owner only; 403 for anyone else).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentUpdateInput'
+      responses:
+        '200':
+          description: The agent after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAgent
+      summary: Delete the agent (its owner only); its run history is kept.
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/{id}/activate:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: activateAgent
+      summary: Set the agent active and settle its event subscriptions.
+      responses:
+        '200':
+          description: The agent after the change; `data` is null when it vanished meanwhile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentOptionalResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/{id}/pause:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: pauseAgent
+      summary: Pause the agent.
+      responses:
+        '200':
+          description: The agent after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/{id}/runs:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listAgentRuns
+      summary: The agent's runs, newest first.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The runs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/agents/{id}/run:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: runAgent
+      summary: Run the agent now and wait for it to finish (503 `ai_unavailable` without AI).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentRunInput'
+      responses:
+        '200':
+          description: How the run ended.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunOutcomeResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/conversations:
+    get:
+      operationId: listConversations
+      summary: The caller's chats, most recent first.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: agentId
+          in: query
+          description: One agent's chats; `none` for chats without an agent.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The chats.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createConversation
+      summary: A new chat, with an agent when `agentId` is set (404 for one the caller can't use).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateInput'
+      responses:
+        '201':
+          description: The chat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/conversations/{conversationId}/messages:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listConversationMessages
+      summary: The chat's latest messages, oldest first.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: before
+          in: query
+          description: The page just older than this message id.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentMessageList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/conversations/{conversationId}/complete-turn:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: completeConversationTurn
+      summary: |
+        Send a message. The message is saved first; the reply is generated in
+        the background (`pending`, poll the messages) unless `wait` is set.
+        402 when the workspace is out of AI credits, 503 `ai_unavailable`
+        without AI or for a chat without an agent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnInput'
+      responses:
+        '200':
+          description: The saved message, and the reply when it waited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/weldagent/conversations/{conversationId}/auto-title:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: autoTitleConversation
+      summary: Name an unnamed chat after its first message.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AutoTitleInput'
+      responses:
+        '200':
+          description: The chat's name, and whether it changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutoTitleResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/credits/balance:
+    get:
+      operationId: getCreditsBalance
+      summary: The workspace's AI credits wallet.
+      description: |
+        Keeps the old `{ success, data }` envelope, and its errors are
+        `{ error, message }` with `error` a string, not the API's error
+        object.
+      responses:
+        '200':
+          description: The wallet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditsBalanceResponse'
+        default:
+          description: An error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegacyErrorResponse'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    LegacyErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    StringList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: string
+    AgentCapabilities:
+      type: object
+      required: [canEdit]
+      properties:
+        canEdit:
+          type: boolean
+          description: Whether the caller owns the agent, and may change, pause or delete it.
+    AgentTool:
+      type: object
+      required: [id, name, requiredPermissions]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        requiredPermissions:
+          type: array
+          description: Every one must be granted (`object:*` and `*` cover their keys).
+          items:
+            type: string
+    Agent:
+      type: object
+      description: |
+        A workspace agent. `status` is draft, active or paused; a string so a
+        value added later doesn't break installed apps. `getAgent` adds
+        `availableTools`, `toolPermissions` and `memberIds`.
+      required: [id, name, status, systemPrompt, permissions, eventSubscriptions, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+        status:
+          type: string
+        systemPrompt:
+          type: string
+          description: The instructions; empty while the agent still needs setting up.
+        modelId:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        enabledTools:
+          type: array
+          items:
+            type: string
+        eventSubscriptions:
+          type: array
+          description: The entity events (`crm.lead.created`, ...) that run the agent.
+          items:
+            type: string
+        ownerId:
+          type: string
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        visibility:
+          type: string
+        totalRuns:
+          type: integer
+        successfulRuns:
+          type: integer
+        failedRuns:
+          type: integer
+        lastRunAt:
+          type: string
+          nullable: true
+        lastRunStatus:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        capabilities:
+          $ref: '#/components/schemas/AgentCapabilities'
+        availableTools:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentTool'
+        toolPermissions:
+          type: array
+          items:
+            type: string
+        memberIds:
+          type: array
+          items:
+            type: string
+    AgentList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Agent'
+    AgentResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Agent'
+    AgentOptionalResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Agent'
+    AgentToolList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentTool'
+    AgentCreateInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+    AgentUpdateInput:
+      type: object
+      description: |
+        Only what is sent changes. Granting a permission the caller doesn't
+        hold answers 403.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        systemPrompt:
+          type: string
+          maxLength: 20000
+        permissions:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [draft, active, paused]
+    AgentRunResult:
+      type: object
+      properties:
+        summary:
+          type: string
+          nullable: true
+          description: What the agent said it did.
+    AgentRun:
+      type: object
+      description: |
+        One run. `status` is queued, running, completed, failed, cancelled or
+        deferred; `triggerType` manual, event, chat or routine. Both are
+        strings so a value added later doesn't break installed apps.
+      required: [id, agentId, status, createdAt]
+      properties:
+        id:
+          type: string
+        agentId:
+          type: string
+        status:
+          type: string
+        triggerType:
+          type: string
+          nullable: true
+        startedAt:
+          type: string
+          nullable: true
+        completedAt:
+          type: string
+          nullable: true
+        durationMs:
+          type: integer
+          nullable: true
+        error:
+          type: string
+          nullable: true
+        result:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AgentRunResult'
+        createdAt:
+          type: string
+    AgentRunList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentRun'
+    AgentRunInput:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: What to do; without one the agent works from its instructions.
+    AgentRunOutcome:
+      type: object
+      required: [runId, success]
+      properties:
+        runId:
+          type: string
+        text:
+          type: string
+        success:
+          type: boolean
+        error:
+          type: string
+    AgentRunOutcomeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AgentRunOutcome'
+    Conversation:
+      type: object
+      description: A chat. `agentId` is null for a chat without an agent.
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: '"New Conversation" until the first message names it.'
+        moduleKey:
+          type: string
+          nullable: true
+        agentId:
+          type: string
+          nullable: true
+        isPinned:
+          type: boolean
+        lastMessageAt:
+          type: string
+          nullable: true
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+    ConversationList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+    ConversationResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Conversation'
+    ConversationCreateInput:
+      type: object
+      description: Without a name the chat is "New Conversation", which the first message renames.
+      properties:
+        name:
+          type: string
+        agentId:
+          type: string
+          minLength: 1
+          maxLength: 30
+    AgentToolInvocation:
+      type: object
+      description: |
+        One tool step of a reply. `state` is call or result. The step's
+        `args` aren't typed here (each tool has its own); the apps read an
+        `ask_user` step's question from the JSON.
+      properties:
+        toolName:
+          type: string
+        state:
+          type: string
+    AgentMessage:
+      type: object
+      description: A message of a chat. `role` is user or assistant.
+      required: [id, conversationId, role, content, createdAt]
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        role:
+          type: string
+        content:
+          type: string
+          description: |
+            The text. A reply's charts, figures, tables and record cards are
+            inline, each between two U+001E characters (`visual:{...}`).
+        toolInvocations:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/AgentToolInvocation'
+        createdAt:
+          type: string
+    AgentMessageList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentMessage'
+    TurnInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        agentId:
+          type: string
+          minLength: 1
+          maxLength: 30
+        wait:
+          type: boolean
+          description: Answer with the reply instead of generating it in the background.
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: The device's IANA time zone, so "every morning at 7" means 7 there.
+    Turn:
+      type: object
+      description: |
+        `status` is accepted (the reply is being generated: `pending`) or
+        completed (`wait`).
+      required: [status, pending, userMessage]
+      properties:
+        status:
+          type: string
+        pending:
+          type: boolean
+        userMessage:
+          $ref: '#/components/schemas/AgentMessage'
+        assistantMessage:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AgentMessage'
+        creditsUsed:
+          type: number
+          format: double
+        success:
+          type: boolean
+        error:
+          type: string
+    TurnResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Turn'
+    AutoTitleInput:
+      type: object
+      required: [firstUserMessage]
+      properties:
+        firstUserMessage:
+          type: string
+          minLength: 1
+    AutoTitle:
+      type: object
+      required: [id, name, generated]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        generated:
+          type: boolean
+    AutoTitleResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/AutoTitle'
+    CreditsBalance:
+      type: object
+      required: [currentBalance, monthlyAllocation, usagePercentage, isLow, isExhausted]
+      properties:
+        currentBalance:
+          type: integer
+        planCredits:
+          type: integer
+        subscribedCredits:
+          type: integer
+        monthlyAllocation:
+          type: integer
+        rolledOverCredits:
+          type: integer
+        periodStart:
+          type: string
+        periodEnd:
+          type: string
+        daysRemaining:
+          type: integer
+          nullable: true
+          description: Whole days until the period ends.
+        usagePercentage:
+          type: number
+          format: double
+          description: How much of this period's allocation is used, 0 to 100.
+        isLow:
+          type: boolean
+        isExhausted:
+          type: boolean
+    CreditsBalanceResponse:
+      type: object
+      required: [data]
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/CreditsBalance'
+security:
+  - bearer: []

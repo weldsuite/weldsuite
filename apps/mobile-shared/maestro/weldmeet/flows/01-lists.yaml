@@ -1,0 +1,57 @@
+appId: ${APP_ID || "com.weldsuite.weldmeet.dev"}
+name: Sign in, and the Upcoming, History, People and Settings tabs
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: upcoming-list
+    timeout: 30000
+- assertVisible:
+    id: upcoming-new
+- assertVisible:
+    id: upcoming-join-code
+# History, and a search nothing matches.
+- tapOn:
+    id: tab-history
+- extendedWaitUntil:
+    visible:
+      id: history-list
+    timeout: 30000
+- tapOn:
+    id: history-search
+- inputText: "zz-maestro-no-such-meeting"
+- extendedWaitUntil:
+    visible: "No meetings match your search"
+    timeout: 15000
+# People, the same.
+- tapOn:
+    id: tab-people
+- extendedWaitUntil:
+    visible:
+      id: people-list
+    timeout: 30000
+- tapOn:
+    id: people-search
+- inputText: "zz-maestro-no-such-person"
+- extendedWaitUntil:
+    visible: "No one matches your search"
+    timeout: 15000
+# Settings.
+- tapOn:
+    id: tab-settings
+- assertVisible:
+    id: settings
+- assertVisible:
+    id: appearance
+# Joining with a code that isn't one says so.
+- tapOn:
+    id: tab-upcoming
+- tapOn:
+    id: upcoming-join-code
+- tapOn:
+    id: new-join-input
+- inputText: "x"
+- tapOn:
+    id: new-join-button
+- assertVisible: "That isn't a meeting code or link"

@@ -1,0 +1,42 @@
+appId: ${APP_ID || "com.weldsuite.weldmeet.dev"}
+name: Leave the room without leaving the meeting, come back, then leave it
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: upcoming-new
+- tapOn:
+    id: new-title
+- inputText: "Maestro leave meeting"
+- hideKeyboard
+- tapOn:
+    id: new-start-now
+- runFlow: ../subflows/allow-microphone-and-camera.yaml
+- extendedWaitUntil:
+    visible:
+      id: room-mic
+    timeout: 45000
+# Out of the room to the meeting's page; the meeting goes on, with a way back.
+- tapOn:
+    id: room-minimize
+- extendedWaitUntil:
+    visible:
+      id: room-return
+    timeout: 15000
+- tapOn:
+    id: room-return
+- extendedWaitUntil:
+    visible:
+      id: room-mic
+    timeout: 15000
+# Leave: the host is asked, and leaves without ending it.
+- tapOn:
+    id: room-leave
+- tapOn:
+    id: room-leave-confirm
+- extendedWaitUntil:
+    visible:
+      id: meeting-title
+    timeout: 30000
+- assertNotVisible:
+    id: room-return

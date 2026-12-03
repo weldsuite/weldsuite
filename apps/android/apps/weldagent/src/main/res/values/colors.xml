@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The WeldAgent violet behind the adaptive icon's white face, as the Expo app had it. -->
+    <color name="ic_launcher_background">#8D65EF</color>
+</resources>

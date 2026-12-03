@@ -71,13 +71,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weldsuite.weldchat.R
-import io.livekit.android.renderer.TextureViewRenderer
-import io.livekit.android.room.Room
 import io.livekit.android.room.track.VideoTrack
-import livekit.org.webrtc.RendererCommon
+import org.weldsuite.call.CallRoom
+import org.weldsuite.call.CallVideoView
 import com.weldsuite.weldchat.ui.AvatarShape
 import com.weldsuite.weldchat.ui.ChatAvatar
 import org.weldsuite.ui.DayNight
@@ -202,7 +200,7 @@ private fun CallScreen(manager: CallManager, state: CallUiState, session: CallSe
                     PeerAvatar(session, size = 160)
                 }
                 if (video && current != null && local != null) {
-                    VideoView(
+                    CallVideoView(
                         current,
                         local,
                         mirror = state.frontCamera,
@@ -234,39 +232,16 @@ private fun PeerAvatar(session: CallSession, size: Int) {
 
 /** Up to four people's video, in a column (two) or two rows of two. */
 @Composable
-private fun VideoGrid(room: Room, tracks: List<VideoTrack>) {
+private fun VideoGrid(room: CallRoom, tracks: List<VideoTrack>) {
     val shown = tracks.take(4)
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
         shown.chunked(if (shown.size > 2) 2 else 1).forEach { row ->
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s)) {
                 row.forEach { track ->
-                    VideoView(room, track, mirror = false, modifier = Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(Tokens.Radius.medium)))
+                    CallVideoView(room, track, mirror = false, modifier = Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(Tokens.Radius.medium)))
                 }
             }
         }
-    }
-}
-
-/** A LiveKit video track drawn in a `TextureViewRenderer`. */
-@Composable
-private fun VideoView(room: Room, track: VideoTrack, mirror: Boolean, modifier: Modifier = Modifier) {
-    var renderer by remember { mutableStateOf<TextureViewRenderer?>(null) }
-    AndroidView(
-        factory = { context ->
-            TextureViewRenderer(context).also { view ->
-                room.initVideoRenderer(view)
-                view.setScalingType(RendererCommon.ScalingType.SCALE_ASPECT_FILL)
-                renderer = view
-            }
-        },
-        update = { it.setMirror(mirror) },
-        onRelease = { it.release() },
-        modifier = modifier,
-    )
-    val view = renderer
-    DisposableEffect(track, view) {
-        if (view != null) track.addRenderer(view)
-        onDispose { if (view != null) track.removeRenderer(view) }
     }
 }
 

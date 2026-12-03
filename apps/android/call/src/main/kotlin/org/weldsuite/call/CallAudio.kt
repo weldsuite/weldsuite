@@ -1,4 +1,4 @@
-package com.weldsuite.weldchat.calls
+package org.weldsuite.call
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -10,6 +10,54 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.livekit.android.audio.AudioHandler
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Where a call's sound goes. */
+enum class AudioRoute { EARPIECE, SPEAKER, WIRED, BLUETOOTH }
+
+/** Which route an audio device is, and the order the call screens list them in. */
+object AudioRoutes {
+    private val BLUETOOTH = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET)
+    private val WIRED = setOf(
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+    )
+
+    /** The route of an `AudioDeviceInfo` type; null for a device a call doesn't use. */
+    fun of(type: Int): AudioRoute? = when (type) {
+        in BLUETOOTH -> AudioRoute.BLUETOOTH
+        in WIRED -> AudioRoute.WIRED
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> AudioRoute.SPEAKER
+        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> AudioRoute.EARPIECE
+        else -> null
+    }
+
+    /** The routes of the devices of these types, once each, in the order of [AudioRoute]. */
+    fun available(types: List<Int>): List<AudioRoute> {
+        val found = types.mapNotNull(::of).toSet()
+        return AudioRoute.entries.filter { it in found }
+    }
+
+    /**
+     * Where the sound goes without a choice: a Bluetooth headset, else a
+     * wired one, else the speaker when [speakerOn] (or without an earpiece),
+     * else the earpiece. A route the person [chosen] wins while it's there.
+     */
+    fun pick(available: List<AudioRoute>, chosen: AudioRoute?, speakerOn: Boolean): AudioRoute? {
+        if (chosen != null && chosen in available) return chosen
+        return when {
+            AudioRoute.BLUETOOTH in available -> AudioRoute.BLUETOOTH
+            AudioRoute.WIRED in available -> AudioRoute.WIRED
+            speakerOn && AudioRoute.SPEAKER in available -> AudioRoute.SPEAKER
+            AudioRoute.EARPIECE in available -> AudioRoute.EARPIECE
+            AudioRoute.SPEAKER in available -> AudioRoute.SPEAKER
+            else -> null
+        }
+    }
+}
 
 /**
  * The phone's call audio while a call is joined, handed to LiveKit as its
@@ -18,7 +66,8 @@ import io.livekit.android.audio.AudioHandler
  * needs with `AudioManager` alone: communication mode and audio focus for
  * the call, a Bluetooth headset or a wired one when connected, else the
  * speaker for a video call (or when the person turns it on) and the
- * earpiece for a voice call.
+ * earpiece for a voice call. The person can pick another route ([choose]);
+ * [routes] and [route] say what there is and where the sound goes.
  */
 class CallAudio(context: Context) : AudioHandler {
     private val audio = context.applicationContext.getSystemService(AudioManager::class.java)
@@ -26,6 +75,17 @@ class CallAudio(context: Context) : AudioHandler {
     private var previousMode = AudioManager.MODE_NORMAL
     private var focus: AudioFocusRequest? = null
     private var started = false
+    private var chosen: AudioRoute? = null
+
+    private val routesFlow = MutableStateFlow<List<AudioRoute>>(emptyList())
+
+    /** The routes there are now, while the call's audio runs. */
+    val routes: StateFlow<List<AudioRoute>> = routesFlow.asStateFlow()
+
+    private val routeFlow = MutableStateFlow<AudioRoute?>(null)
+
+    /** Where the sound goes now; null while the call's audio doesn't run. */
+    val route: StateFlow<AudioRoute?> = routeFlow.asStateFlow()
 
     /** The speaker instead of the earpiece (no headset connected). Video calls start on it. */
     var speakerOn: Boolean = false
@@ -33,6 +93,14 @@ class CallAudio(context: Context) : AudioHandler {
             field = value
             if (started) route()
         }
+
+    /** Send the sound to [route] while it is there; null goes back to the default ([AudioRoutes.pick]). */
+    fun choose(route: AudioRoute?) {
+        chosen = route
+        if (route == AudioRoute.SPEAKER) speakerOn = true
+        if (route == AudioRoute.EARPIECE) speakerOn = false
+        if (started) route()
+    }
 
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = route()
@@ -65,6 +133,7 @@ class CallAudio(context: Context) : AudioHandler {
     override fun stop() {
         if (!started) return
         started = false
+        chosen = null
         audio.unregisterAudioDeviceCallback(devices)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             audio.clearCommunicationDevice()
@@ -78,17 +147,20 @@ class CallAudio(context: Context) : AudioHandler {
             abandonLegacyFocus()
         }
         focus = null
+        routesFlow.value = emptyList()
+        routeFlow.value = null
     }
 
     private fun route() {
         if (!started) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val available = audio.availableCommunicationDevices
-            val target = available.firstOrNull { it.type in HEADSETS_BLUETOOTH }
-                ?: available.firstOrNull { it.type in HEADSETS_WIRED }
-                ?: available.firstOrNull { it.type == if (speakerOn) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
-                ?: available.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-            if (target != null) audio.setCommunicationDevice(target)
+            val routes = AudioRoutes.available(available.map { it.type })
+            val target = AudioRoutes.pick(routes, chosen, speakerOn)
+            val device = target?.let { wanted -> available.firstOrNull { AudioRoutes.of(it.type) == wanted } }
+            if (device != null) audio.setCommunicationDevice(device)
+            routesFlow.value = routes
+            routeFlow.value = target
         } else {
             routeLegacy()
         }
@@ -100,9 +172,9 @@ class CallAudio(context: Context) : AudioHandler {
     @Suppress("DEPRECATION")
     private fun routeLegacy() {
         val outputs = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        val bluetooth = outputs.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
-        val wired = outputs.any { it.type in HEADSETS_WIRED }
-        if (bluetooth) {
+        val routes = AudioRoutes.available(outputs.map { it.type })
+        val target = AudioRoutes.pick(routes, chosen, speakerOn)
+        if (target == AudioRoute.BLUETOOTH) {
             audio.isSpeakerphoneOn = false
             audio.startBluetoothSco()
             audio.isBluetoothScoOn = true
@@ -111,8 +183,10 @@ class CallAudio(context: Context) : AudioHandler {
                 audio.isBluetoothScoOn = false
                 audio.stopBluetoothSco()
             }
-            audio.isSpeakerphoneOn = speakerOn && !wired
+            audio.isSpeakerphoneOn = target == AudioRoute.SPEAKER
         }
+        routesFlow.value = routes
+        routeFlow.value = target
     }
 
     @Suppress("DEPRECATION")
@@ -132,14 +206,5 @@ class CallAudio(context: Context) : AudioHandler {
     @Suppress("DEPRECATION")
     private fun abandonLegacyFocus() {
         audio.abandonAudioFocus(null)
-    }
-
-    private companion object {
-        val HEADSETS_BLUETOOTH = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET)
-        val HEADSETS_WIRED = setOf(
-            AudioDeviceInfo.TYPE_WIRED_HEADSET,
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-        )
     }
 }

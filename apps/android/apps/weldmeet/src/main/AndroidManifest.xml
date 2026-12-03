@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Audio routes and Bluetooth come with :call; the microphone and camera are
+         named here too, for the foreground service that needs them. A meeting keeps
+         going in the background in a microphone (and camera) foreground service. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+
+    <!-- A phone without a camera still joins, by voice. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- No backup: the data stays on the server, the session keys in the Keystore. -->
+    <application
+        android:name=".WeldMeetApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/weldmeet_app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WeldMeet"
+        tools:targetApi="tiramisu">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="false"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The Expo app's links: weldmeet://join, weldmeet://join/<code>,
+                 weldmeet://meeting/<id>, weldmeet://meeting/<id>/room,
+                 weldmeet://meeting/new, weldmeet://history, weldmeet://settings.
+                 AppAuth keeps weldmeet://sso-callback. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="weldmeet" />
+                <data android:host="join" />
+                <data android:host="meeting" />
+                <data android:host="history" />
+                <data android:host="settings" />
+            </intent-filter>
+        </activity>
+
+        <!-- Keeps a joined meeting going while the app is in the background. -->
+        <service
+            android:name=".room.MeetingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|camera" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+    </application>
+</manifest>

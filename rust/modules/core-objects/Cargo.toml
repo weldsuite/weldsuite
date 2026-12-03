@@ -33,6 +33,9 @@ weldsuite-schema = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+# The native WeldCRM apps' custom fields, held against their OpenAPI file
+# (tests/weldcrm_openapi_contract.rs).
+weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
 
 [lints]
 workspace = true

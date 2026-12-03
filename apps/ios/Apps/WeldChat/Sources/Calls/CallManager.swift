@@ -1,9 +1,9 @@
 import AudioToolbox
 import AVFoundation
 import Foundation
-import LiveKit
 import Observation
 import UIKit
+import WeldCall
 import WeldCore
 
 /// Where the call is.
@@ -14,18 +14,11 @@ enum CallStatus: Equatable, Sendable {
     case connected
 }
 
-/// A camera in the call, the person's own included.
-struct VideoTile: Identifiable {
-    let id: ObjectIdentifier
-    let name: String?
-    let track: VideoTrack
-    let isLocal: Bool
-}
-
 /// WeldChat's calls (port of the Expo app's `CallContext` and `CallHost`):
 /// rings (realtime `call_incoming` on `chat.user.<id>`, push taps, CallKit),
 /// the call lifecycle over `/api/chat-calls`, the LiveKit room the call's
-/// media runs in (ADR CHAT-008), and the state the call screens show.
+/// media runs in (ADR CHAT-008, through WeldCall's `CallRoom`), and the
+/// state the call screens show.
 @MainActor
 @Observable
 final class CallManager {
@@ -59,7 +52,7 @@ final class CallManager {
     private(set) var userID: String?
 
     @ObservationIgnored let env: AppEnvironment
-    @ObservationIgnored private var room: Room?
+    @ObservationIgnored private var room: CallRoom?
     @ObservationIgnored private var workspaceID: String?
     @ObservationIgnored private var joinInFlight = false
     @ObservationIgnored private var leaving = false
@@ -74,7 +67,7 @@ final class CallManager {
     @ObservationIgnored private var tileSignature: [ObjectIdentifier] = []
     /// Calls that stopped ringing or ended here, so a late ring can't bring them back.
     @ObservationIgnored private var ended: [String: Date] = [:]
-    @ObservationIgnored private var videoURL: String?
+    @ObservationIgnored private let liveKit: LiveKitServer
     @ObservationIgnored private var registeredVoIP: String?
     @ObservationIgnored private let sounds = CallSounds()
     @ObservationIgnored private var foregroundObserver: NSObjectProtocol?
@@ -88,6 +81,7 @@ final class CallManager {
 
     init(env: AppEnvironment) {
         self.env = env
+        liveKit = LiveKitServer(serverURL: env.serverURL)
         CallKitService.shared.setActionHandler { [weak self] action in
             self?.handleNative(action)
         }
@@ -433,21 +427,8 @@ final class CallManager {
 
     // MARK: - The room
 
-    /// The LiveKit server from the server's `/config.json`, read once.
-    private func liveKitURL() async -> String? {
-        if let videoURL { return videoURL }
-        let url = env.serverURL.appendingPathComponent("config.json")
-        guard let result = try? await URLSession.shared.data(from: url),
-              (result.1 as? HTTPURLResponse)?.statusCode == 200,
-              let json = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any]
-        else { return nil }
-        let target = CallRules.liveKitURL(provider: json["videoProvider"] as? String, url: json["videoUrl"] as? String)
-        videoURL = target
-        return target
-    }
-
     private func openRoom(for current: CallSession) async {
-        guard let url = await liveKitURL() else {
+        guard let url = await liveKit.url() else {
             // The server's tokens are for a provider this app can't join.
             guard session?.callID == current.callID else { return }
             notice = ChatStrings.callUnjoinable
@@ -455,7 +436,7 @@ final class CallManager {
             return
         }
         guard session?.callID == current.callID else { return }
-        let room = Room()
+        let room = CallRoom()
         self.room = room
         do {
             try await room.connect(url: url, token: current.authToken)
@@ -471,16 +452,16 @@ final class CallManager {
         roomJoined = true
         connectingTimeout?.cancel()
         if status == .connecting { status = .connected }
-        _ = try? await room.localParticipant.setMicrophone(enabled: micEnabled)
+        await room.setMicrophone(enabled: micEnabled)
         if current.callType == .video {
             cameraEnabled = true
-            _ = try? await room.localParticipant.setCamera(enabled: true)
+            await room.setCamera(enabled: true)
         }
         watch(room, callID: current.callID)
     }
 
     /// Follow the room four times a second: reconnecting, who's in it, cameras.
-    private func watch(_ room: Room, callID: String) {
+    private func watch(_ room: CallRoom, callID: String) {
         watchTask?.cancel()
         watchTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -491,18 +472,17 @@ final class CallManager {
         }
     }
 
-    private func tick(_ room: Room) {
-        let state = room.connectionState
-        let isReconnecting = state == .reconnecting
+    private func tick(_ room: CallRoom) {
+        let isReconnecting = room.isReconnecting
         if reconnecting != isReconnecting { reconnecting = isReconnecting }
-        if state == .disconnected {
+        if room.isDisconnected {
             // A dropped connection comes back by itself (`reconnecting`); this is a leave.
             Task { await leaveCall() }
             return
         }
         refreshTiles(room)
         let now = Date()
-        let present = !room.remoteParticipants.isEmpty
+        let present = room.hasOthers
         if !peerJoined {
             if present {
                 let since = latchSince ?? now
@@ -536,16 +516,8 @@ final class CallManager {
         }
     }
 
-    private func refreshTiles(_ room: Room) {
-        var next: [VideoTile] = []
-        for participant in room.remoteParticipants.values {
-            if let track = participant.firstCameraVideoTrack {
-                next.append(VideoTile(id: ObjectIdentifier(participant), name: participant.name, track: track, isLocal: false))
-            }
-        }
-        if cameraEnabled, let track = room.localParticipant.firstCameraVideoTrack {
-            next.append(VideoTile(id: ObjectIdentifier(room.localParticipant), name: nil, track: track, isLocal: true))
-        }
+    private func refreshTiles(_ room: CallRoom) {
+        let next = room.tiles(includeLocal: cameraEnabled)
         let signature = next.map { ObjectIdentifier($0.track as AnyObject) }
         guard signature != tileSignature else { return }
         tileSignature = signature
@@ -557,7 +529,7 @@ final class CallManager {
     func setMic(enabled: Bool) {
         micEnabled = enabled
         guard let room else { return }
-        Task { _ = try? await room.localParticipant.setMicrophone(enabled: enabled) }
+        Task { await room.setMicrophone(enabled: enabled) }
     }
 
     func toggleMic() {
@@ -569,19 +541,14 @@ final class CallManager {
         cameraEnabled = next
         guard let room else { return }
         Task {
-            _ = try? await room.localParticipant.setCamera(enabled: next)
+            await room.setCamera(enabled: next)
             self.refreshTiles(room)
         }
     }
 
     func flipCamera() {
         guard let room else { return }
-        Task {
-            guard let track = room.localParticipant.firstCameraVideoTrack as? LocalVideoTrack,
-                  let capturer = track.capturer as? CameraCapturer
-            else { return }
-            _ = try? await capturer.switchCameraPosition()
-        }
+        Task { await room.flipCamera() }
     }
 
     func minimize() {
@@ -652,22 +619,6 @@ final class CallManager {
     }
 }
 
-/// The phone's audio for a call the app (not CallKit) set up.
-enum CallAudio {
-    static func configure(video: Bool) {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(
-            .playAndRecord,
-            mode: video ? .videoChat : .voiceChat,
-            options: video ? [.allowBluetooth, .defaultToSpeaker] : [.allowBluetooth]
-        )
-        try? session.setActive(true)
-    }
-
-    static func release() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-}
 
 /// The ringtone of the app's own ring screen, and the caller's ringback.
 @MainActor

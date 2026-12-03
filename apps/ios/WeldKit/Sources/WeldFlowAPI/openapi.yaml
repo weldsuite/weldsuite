@@ -1,0 +1,1204 @@
+openapi: 3.0.3
+info:
+  title: WeldFlow API (native apps)
+  version: 1.0.0
+  description: |
+    What the native WeldFlow apps call. Hand-written; the Rust server is the
+    source of truth: change both together, and see "Changing the contract"
+    in apps/mobile-shared/README.md for what apps already on phones can read.
+
+    Checked against the server in rust/modules/flow/tests/openapi_contract.rs
+    (projects, tasks, labels, members, time tracking) and
+    rust/modules/board/tests/weldflow_openapi_contract.rs (a project's
+    whiteboards).
+
+    Query parameters with a closed set of values are plain strings: the
+    Kotlin client sends an enum query parameter by its constant name
+    (`OPEN`), not its value.
+
+    Statuses and priorities are plain strings too, because the server keeps
+    what the platform wrote. A task's status is one of backlog, todo,
+    in_progress, review, testing, done, cancelled (a workspace may add
+    stages); its priority low, medium, high or urgent. A project's status is
+    stored as Planning, Active, On Hold, Completed, Cancelled or Closed.
+
+    Every request carries `Authorization: Bearer <WeldID access token>` and
+    names its workspace in `X-Weld-Workspace`.
+servers:
+  - url: https://app.weldsuite.eu
+paths:
+  /api/projects:
+    get:
+      operationId: listProjects
+      summary: The projects the caller is a member of, newest first, a page at a time.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          description: The previous page's `pagination.cursor`.
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Planning, Active, OnHold, Completed (any spelling of a stored status).
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/projects/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getProject
+      summary: One project with its task counters.
+      responses:
+        '200':
+          description: The project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks:
+    get:
+      operationId: listProjectTasks
+      summary: |
+        A project's top-level tasks. The first page pages by offset
+        (`pageSize`); the next ones by the previous page's `pagination.cursor`
+        and `limit`, so the apps send both sizes.
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/my-tasks:
+    get:
+      operationId: listMyTasks
+      summary: The tasks assigned to the caller, across projects, by page number.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: excludeStatus
+          in: query
+          description: Statuses to leave out, comma-separated (done,cancelled).
+          schema:
+            type: string
+        - name: priority
+          in: query
+          schema:
+            type: string
+        - name: projectId
+          in: query
+          schema:
+            type: string
+        - name: dueDateBucket
+          in: query
+          description: overdue, today, this-week, later or no-date.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page; `pagination.cursor` is always null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getTask
+      summary: One task with its assignees and subtask counters.
+      responses:
+        '200':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateTask
+      summary: Change a task's fields. Only the fields sent change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: The task's id and the fields that changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskRefResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/{id}/status:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateTaskStatus
+      summary: Move a task to another status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskStatusRequest'
+      responses:
+        '200':
+          description: The task's id and new status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskStatusResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/{id}/subtasks:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listSubtasks
+      summary: A task's subtasks, all of them.
+      responses:
+        '200':
+          description: The subtasks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskArrayResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/tasks/projects/{projectId}:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: createTask
+      summary: A new task in the project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/project-labels:
+    get:
+      operationId: listLabels
+      summary: The workspace's task labels.
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createLabel
+      summary: A new label. A name already in use is a 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLabelRequest'
+      responses:
+        '201':
+          description: The label.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedLabelResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/project-members:
+    get:
+      operationId: listProjectMembers
+      summary: A project's active members, with their workspace profile.
+      parameters:
+        - name: projectId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectMemberListResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/time-entries:
+    get:
+      operationId: listTimeEntries
+      summary: The caller's own time entries, newest day first.
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: string
+        - name: taskId
+          in: query
+          schema:
+            type: string
+        - name: fromDate
+          in: query
+          description: First day, YYYY-MM-DD.
+          schema:
+            type: string
+        - name: toDate
+          in: query
+          description: Last day, YYYY-MM-DD.
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: The page; `pagination.cursor` is always null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntryList'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createTimeEntry
+      summary: Log time by hand. More than 24 hours on one day is a 400.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTimeEntryRequest'
+      responses:
+        '201':
+          description: The new entry's id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/time-entries/timer:
+    get:
+      operationId: getRunningTimer
+      summary: The caller's running timer, or null.
+      responses:
+        '200':
+          description: The timer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunningTimerResponse'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: discardTimer
+      summary: Throw the running timer away without logging it.
+      responses:
+        '204':
+          description: Discarded.
+        default:
+          $ref: '#/components/responses/Error'
+  /api/time-entries/timer/start:
+    post:
+      operationId: startTimer
+      summary: Start a timer. A timer already running is a 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTimerRequest'
+      responses:
+        '201':
+          description: The timer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimerResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/time-entries/timer/stop:
+    post:
+      operationId: stopTimer
+      summary: Stop the running timer and log it on the day it started (in `timeZone`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StopTimerRequest'
+      responses:
+        '201':
+          description: The entry it logged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoppedTimerResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/boards:
+    get:
+      operationId: listProjectBoards
+      summary: A project's whiteboards, the converted boards and the old ones.
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The page.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/boards/convert:
+    post:
+      operationId: convertBoard
+      summary: |
+        Make an old project whiteboard a board (in place, the id stays).
+        200 when it already was one, 201 when this call converted it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertBoardRequest'
+      responses:
+        '200':
+          description: The board, already converted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardSummaryResponse'
+        '201':
+          description: The board, converted now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardSummaryResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/boards/{id}/render:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: renderBoard
+      summary: The board drawn as one SVG, for a read-only view.
+      parameters:
+        - name: width
+          in: query
+          schema:
+            type: integer
+            minimum: 256
+            maximum: 4096
+      responses:
+        '200':
+          description: The drawing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardRenderResponse'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: An error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Pagination:
+      type: object
+      required: [totalCount, hasMore, cursor]
+      properties:
+        totalCount:
+          type: integer
+        hasMore:
+          type: boolean
+        cursor:
+          type: string
+          nullable: true
+    IdResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+    Project:
+      type: object
+      description: |
+        A project. `color` is a hex colour or a Tailwind class
+        (`bg-blue-500`); `progress` is a percentage with two decimals.
+      required: [id, name, status, isActive, totalTasks, completedTasks, openTasks, progress]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        code:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+        startDate:
+          type: string
+          nullable: true
+        endDate:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        color:
+          type: string
+          nullable: true
+        totalTasks:
+          type: integer
+        completedTasks:
+          type: integer
+        openTasks:
+          type: integer
+        progress:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    ProjectList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    ProjectResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Project'
+    TaskPerson:
+      type: object
+      description: An assignee, from the workspace's members.
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+    TaskProject:
+      type: object
+      description: The project of a task in My tasks.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+    Task:
+      type: object
+      description: |
+        A task. `labels` are label ids (older tasks may hold names);
+        `estimatedHours` and `progress` are decimals as text. My tasks adds
+        `project`; the project list and the detail add the subtask counters.
+      required: [id, title, status, priority]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+          nullable: true
+        parentTaskId:
+          type: string
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        number:
+          type: integer
+          nullable: true
+        status:
+          type: string
+        priority:
+          type: string
+        type:
+          type: string
+          nullable: true
+        progress:
+          type: string
+        labels:
+          type: array
+          nullable: true
+          items:
+            type: string
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+        assigneeId:
+          type: string
+          nullable: true
+        assigneeIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+        assignee:
+          allOf:
+            - $ref: '#/components/schemas/TaskPerson'
+          nullable: true
+        assignees:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskPerson'
+        startDate:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          nullable: true
+        completedDate:
+          type: string
+          nullable: true
+        estimatedHours:
+          type: string
+          nullable: true
+        isBillable:
+          type: boolean
+        subtaskCount:
+          type: integer
+        completedSubtaskCount:
+          type: integer
+        project:
+          allOf:
+            - $ref: '#/components/schemas/TaskProject'
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+    TaskList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    TaskResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+    TaskArrayResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    CreateTaskRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        type:
+          type: string
+        startDate:
+          type: string
+          description: YYYY-MM-DD.
+        dueDate:
+          type: string
+          description: YYYY-MM-DD.
+        estimatedHours:
+          type: string
+          description: Hours as a decimal, `1.5`.
+        labels:
+          type: array
+          items:
+            type: string
+        assigneeId:
+          type: string
+        assigneeIds:
+          type: array
+          items:
+            type: string
+        isBillable:
+          type: boolean
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 500
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        startDate:
+          type: string
+        dueDate:
+          type: string
+        estimatedHours:
+          type: string
+        labels:
+          type: array
+          items:
+            type: string
+        assigneeId:
+          type: string
+        assigneeIds:
+          type: array
+          items:
+            type: string
+    TaskRefResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+    UpdateTaskStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          minLength: 1
+    TaskStatusResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, status]
+          properties:
+            id:
+              type: string
+            status:
+              type: string
+            stageId:
+              type: string
+              nullable: true
+    Label:
+      type: object
+      required: [id, name, color]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        projectId:
+          type: string
+          nullable: true
+        usageCount:
+          type: integer
+    LabelList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    CreateLabelRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        color:
+          type: string
+    CreatedLabelResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, name, color]
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            color:
+              type: string
+    MemberUser:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+    ProjectMember:
+      type: object
+      required: [id, projectId, userId, role]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        userId:
+          type: string
+        role:
+          type: string
+        user:
+          allOf:
+            - $ref: '#/components/schemas/MemberUser'
+          nullable: true
+    ProjectMemberListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectMember'
+    TimeEntryTask:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+    TimeEntry:
+      type: object
+      description: |
+        A logged stretch of time. `date` is the day (YYYY-MM-DD),
+        `duration` minutes as a decimal (`90.00`). `task` is there when the
+        entry's task still has a title.
+      required: [id, userId, date, duration]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+          nullable: true
+        taskId:
+          type: string
+          nullable: true
+        userId:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+          nullable: true
+        endTime:
+          type: string
+          nullable: true
+        duration:
+          type: string
+        description:
+          type: string
+          nullable: true
+        billable:
+          type: boolean
+        status:
+          type: string
+        task:
+          $ref: '#/components/schemas/TimeEntryTask'
+        createdAt:
+          type: string
+    TimeEntryList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeEntry'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    CreateTimeEntryRequest:
+      type: object
+      required: [date, duration]
+      properties:
+        projectId:
+          type: string
+        taskId:
+          type: string
+        date:
+          type: string
+          description: YYYY-MM-DD.
+        duration:
+          type: integer
+          description: Minutes.
+          minimum: 1
+          maximum: 1440
+        description:
+          type: string
+    Timer:
+      type: object
+      required: [id, userId, startedAt, billable]
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+          nullable: true
+        taskId:
+          type: string
+          nullable: true
+        userId:
+          type: string
+        startedAt:
+          type: string
+        description:
+          type: string
+          nullable: true
+        billable:
+          type: boolean
+    RunningTimerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Timer'
+          nullable: true
+    TimerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Timer'
+    StartTimerRequest:
+      type: object
+      properties:
+        projectId:
+          type: string
+        taskId:
+          type: string
+    StopTimerRequest:
+      type: object
+      properties:
+        timeZone:
+          type: string
+          description: The device's IANA time zone, for the day the entry lands on.
+    StoppedTimerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, duration]
+          properties:
+            id:
+              type: string
+            duration:
+              type: string
+              description: Minutes as a decimal.
+            startTime:
+              type: string
+            endTime:
+              type: string
+    BoardSummary:
+      type: object
+      description: |
+        A whiteboard. `legacy` is an old project whiteboard not converted
+        yet: it has to be converted (convertBoard) before it can be drawn.
+      required: [id, name, revision, role, canEdit, legacy]
+      properties:
+        id:
+          type: string
+        fileId:
+          type: string
+          nullable: true
+        name:
+          type: string
+        folderId:
+          type: string
+          nullable: true
+        projectId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        createdById:
+          type: string
+          nullable: true
+        updatedById:
+          type: string
+          nullable: true
+        revision:
+          type: integer
+        role:
+          type: string
+        canEdit:
+          type: boolean
+        templateCategory:
+          type: string
+          nullable: true
+        legacy:
+          type: boolean
+    BoardList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    BoardSummaryResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/BoardSummary'
+    ConvertBoardRequest:
+      type: object
+      required: [whiteboardId]
+      properties:
+        whiteboardId:
+          type: string
+          minLength: 1
+    BoardRender:
+      type: object
+      description: |
+        The board as one SVG document, `width` wide. `drawn` of the
+        `elements` were drawn (a very large board is cut off).
+      required: [revision, svg, elements, drawn]
+      properties:
+        revision:
+          type: integer
+        svg:
+          type: string
+        elements:
+          type: integer
+        drawn:
+          type: integer
+    BoardRenderResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/BoardRender'
+security:
+  - bearer: []

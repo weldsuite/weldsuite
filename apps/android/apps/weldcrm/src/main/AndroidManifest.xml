@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- No backup: the data stays on the server, the session keys in the Keystore. -->
+    <application
+        android:name=".WeldCRMApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/weldcrm_app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WeldCRM"
+        tools:targetApi="tiramisu">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The Expo app's routes: weldcrm://company/<id>, person/<id>, deal/<id>,
+                 deals, lists/<id>, notes, note/<id>, sequences/<id>, tasks, activity/new
+                 and the tabs. AppAuth keeps weldcrm://sso-callback. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="weldcrm" />
+                <data android:host="company" />
+                <data android:host="person" />
+                <data android:host="deal" />
+                <data android:host="deals" />
+                <data android:host="lists" />
+                <data android:host="notes" />
+                <data android:host="note" />
+                <data android:host="sequences" />
+                <data android:host="tasks" />
+                <data android:host="activity" />
+                <data android:host="companies" />
+                <data android:host="people" />
+                <data android:host="more" />
+            </intent-filter>
+        </activity>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+    </application>
+</manifest>

@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Videovergaderen onderweg"
+  },
+  "tabs": {
+    "upcoming": "Gepland",
+    "history": "Geschiedenis",
+    "people": "Personen",
+    "settings": "Instellingen"
+  },
+  "upcoming": {
+    "title": "Gepland",
+    "liveNow": "Nu bezig",
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "later": "Later",
+    "noDate": "Niet ingepland",
+    "empty": "Geen geplande vergaderingen",
+    "emptyDescription": "Start nu een vergadering of plan er een voor later.",
+    "newMeeting": "Nieuwe vergadering",
+    "joinWithCode": "Deelnemen met een code"
+  },
+  "history": {
+    "title": "Geschiedenis",
+    "searchPlaceholder": "Vergaderingen zoeken",
+    "searchClear": "Zoekopdracht wissen",
+    "empty": "Geen eerdere vergaderingen",
+    "emptyDescription": "Afgelopen vergaderingen verschijnen hier.",
+    "noResults": "Geen vergaderingen gevonden",
+    "participants": {
+      "one": "{count} persoon",
+      "other": "{count} personen"
+    }
+  },
+  "people": {
+    "title": "Personen",
+    "searchPlaceholder": "Personen zoeken",
+    "empty": "Nog geen contacten",
+    "emptyDescription": "De contacten van je werkruimte verschijnen hier.",
+    "noResults": "Niemand gevonden",
+    "meetings": "Vergaderingen",
+    "noMeetings": "Nog geen vergaderingen met deze persoon",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "meetNow": "Nu vergaderen",
+    "meetNowHint": "Start een vergadering en mailt de link.",
+    "meetingWith": "Vergadering met {name}"
+  },
+  "list": {
+    "loadMoreError": "Meer laden mislukt.",
+    "untitled": "Vergadering zonder naam"
+  },
+  "status": {
+    "scheduled": "Gepland",
+    "inProgress": "Bezig",
+    "completed": "Afgelopen",
+    "cancelled": "Geannuleerd",
+    "failed": "Mislukt"
+  },
+  "meeting": {
+    "title": "Vergadering",
+    "join": "Deelnemen",
+    "start": "Vergadering starten",
+    "notScheduled": "Niet ingepland",
+    "organizer": "Organisator",
+    "you": "Jij",
+    "joinCode": "Deelnamecode",
+    "copyCode": "Code kopiëren",
+    "codeCopied": "Code gekopieerd",
+    "copyLink": "Link kopiëren",
+    "linkCopied": "Link gekopieerd",
+    "share": "Uitnodiging delen",
+    "shareText": "Neem deel aan mijn WeldMeet-vergadering \"{title}\": {link}",
+    "attendees": "Personen",
+    "noAttendees": "Nog alleen jij",
+    "invite": "Personen uitnodigen",
+    "inviteHint": "Ze krijgen een e-mail met de link.",
+    "inviteEmail": "E-mailadres",
+    "inviteSend": "Uitnodiging sturen",
+    "invited": "Uitnodiging verstuurd",
+    "invalidEmail": "Vul een geldig e-mailadres in",
+    "rename": "Naam wijzigen",
+    "renameTitle": "Naam van de vergadering wijzigen",
+    "renamed": "Naam gewijzigd",
+    "nameLabel": "Naam",
+    "waitingRoom": "Wachtruimte",
+    "waitingRoomHint": "Gasten via de link wachten tot je ze binnenlaat.",
+    "cancel": "Vergadering annuleren",
+    "cancelTitle": "Deze vergadering annuleren?",
+    "cancelMessage": "Iedereen die is uitgenodigd ziet dat ze geannuleerd is. Dit kan niet ongedaan worden gemaakt.",
+    "cancelKeep": "Behouden",
+    "cancelled": "Vergadering geannuleerd",
+    "chatHistory": "Chat",
+    "noChat": "Niemand schreef in de chat.",
+    "loadError": "Deze vergadering laden mislukt",
+    "actionFailed": "Dat lukte niet. Probeer het opnieuw.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} u {minutes} min"
+  },
+  "recording": {
+    "title": "Opname",
+    "recording": "Wordt nu opgenomen",
+    "processing": "De opname wordt verwerkt…",
+    "failed": "De opname is mislukt",
+    "play": "Opname bekijken",
+    "listen": "Beluisteren"
+  },
+  "transcript": {
+    "title": "Transcript",
+    "summary": "Samenvatting",
+    "processing": "Het transcript wordt gemaakt…",
+    "failed": "Het transcript kon niet worden gemaakt",
+    "empty": "Er is niets gezegd.",
+    "show": "Transcript tonen",
+    "speaker": "Spreker"
+  },
+  "newMeeting": {
+    "title": "Nieuwe vergadering",
+    "startNow": "Nu een vergadering starten",
+    "startNowHint": "Krijg een code om te delen en ga meteen naar binnen.",
+    "schedule": "Inplannen voor later",
+    "nameLabel": "Naam",
+    "description": "Beschrijving",
+    "date": "Datum",
+    "start": "Begint",
+    "duration": "Duur",
+    "minutes": "{minutes} minuten",
+    "audioOnly": "Alleen audio",
+    "waitingRoom": "Wachtruimte",
+    "create": "Inplannen",
+    "nameRequired": "Geef de vergadering een naam",
+    "created": "Vergadering ingepland",
+    "failed": "Vergadering aanmaken mislukt",
+    "joinTitle": "Deelnemen aan een vergadering",
+    "joinHint": "Vul een code in zoals wm-abc-def-ghi, of plak een vergaderlink.",
+    "joinPlaceholder": "Code of link",
+    "join": "Deelnemen"
+  },
+  "join": {
+    "title": "Deelnemen aan een vergadering",
+    "looking": "Vergadering zoeken…",
+    "invalid": "Dat is geen vergadercode of -link",
+    "notFound": "Geen vergadering met die code",
+    "otherWorkspace": "Deze link is voor een andere werkruimte. Wissel eerst van werkruimte in Instellingen."
+  },
+  "room": {
+    "connecting": "Deelnemen…",
+    "reconnecting": "Opnieuw verbinden…",
+    "waitingForHost": "Wachten op de organisator",
+    "waitingForHostHint": "De vergadering begint zodra de organisator deelneemt.",
+    "locked": "Deze vergadering is vergrendeld",
+    "unjoinable": "Vergaderingen op deze server kunnen niet vanuit de app worden bijgewoond.",
+    "failed": "Deelnemen aan de vergadering mislukt",
+    "ended": "De vergadering is afgelopen",
+    "leave": "Verlaten",
+    "leaveMeeting": "Vergadering verlaten",
+    "backToMeeting": "Terug naar de vergadering",
+    "minimize": "Terug naar de app (de vergadering gaat door)",
+    "endForAll": "Vergadering voor iedereen beëindigen",
+    "endTitle": "De vergadering verlaten?",
+    "endMessage": "Laat haar doorlopen voor de anderen, of beëindig haar voor iedereen.",
+    "mute": "Dempen",
+    "unmute": "Dempen opheffen",
+    "cameraOff": "Camera uitzetten",
+    "cameraOn": "Camera aanzetten",
+    "flipCamera": "Andere camera",
+    "audioRoute": "Geluid via",
+    "speaker": "Luidspreker",
+    "earpiece": "Telefoon",
+    "headset": "Koptelefoon",
+    "bluetooth": "Bluetooth",
+    "people": "Personen",
+    "chat": "Chat",
+    "you": "Jij",
+    "host": "Organisator",
+    "muted": "Gedempt",
+    "sharing": "{name} deelt het scherm",
+    "alone": "Je bent hier nog alleen",
+    "aloneHint": "Deel de code {code} om anderen uit te nodigen.",
+    "micDenied": "WeldMeet kan de microfoon niet gebruiken. Zet hem aan in Instellingen om gehoord te worden.",
+    "cameraDenied": "WeldMeet kan de camera niet gebruiken. Zet hem aan in Instellingen.",
+    "waiting": {
+      "one": "{count} wacht om deel te nemen",
+      "other": "{count} wachten om deel te nemen"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "Nog geen berichten",
+    "placeholder": "Bericht aan iedereen",
+    "send": "Versturen",
+    "failed": "Bericht versturen mislukt"
+  },
+  "waitlist": {
+    "title": "Wachtruimte",
+    "admit": "Binnenlaten",
+    "deny": "Weigeren",
+    "empty": "Er wacht niemand"
+  },
+  "settings": {
+    "title": "Instellingen"
+  },
+  "notifications": {
+    "channel": "Vergaderingen"
+  },
+  "service": {
+    "channel": "Lopende vergadering",
+    "title": "In een vergadering",
+    "text": "Tik om terug te gaan naar {title}"
+  }
+}

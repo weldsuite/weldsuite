@@ -1,0 +1,13 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Fresh install opens on the WeldFlow sign-in screen
+tags: [smoke, signed-out]
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in
+    timeout: 30000
+- assertVisible: "Projects & tasks on the go|Projecten en taken onderweg"
+- assertNotVisible:
+    id: tab-home

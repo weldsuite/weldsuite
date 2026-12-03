@@ -1,0 +1,67 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Settings and Privacy & account open from More, and sign-out works
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-more
+# Settings: the way to Privacy & account, then the settings every app shares.
+- tapOn:
+    id: more-settings
+- assertVisible:
+    id: settings-privacy
+- scrollUntilVisible:
+    element:
+      id: appearance
+    direction: DOWN
+- assertVisible:
+    id: language
+# Back to More (on iOS the back button is named after it).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "More"
+# Privacy & account: the policy links and account deletion (not confirmed).
+- tapOn:
+    id: more-privacy
+- assertVisible:
+    id: privacy-policy
+- tapOn:
+    id: delete-account
+- assertVisible: "Delete your account.*"
+- tapOn: "Cancel"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "More"
+# The theme row steps through system, light and dark; three taps is back to where it was.
+- tapOn:
+    id: more-theme
+- tapOn:
+    id: more-theme
+- tapOn:
+    id: more-theme
+- scrollUntilVisible:
+    element:
+      id: sign-out
+    direction: DOWN
+- tapOn:
+    id: sign-out
+- tapOn:
+    id: confirm-sign-out
+- extendedWaitUntil:
+    visible:
+      id: sign-in
+    timeout: 30000

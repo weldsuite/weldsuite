@@ -122,6 +122,24 @@ let weldPassTests: Target = .target(
     settings: .settings(base: ["SWIFT_VERSION": "5.0"])
 )
 
+// MARK: - Calls
+
+/// The LiveKit rooms WeldChat's calls and WeldMeet's meetings share (ADR
+/// CHAT-008, MEET-007). A framework here rather than part of WeldKit: LiveKit
+/// is this project's package, and CI tests WeldKit on its own. Static, so
+/// LiveKit is linked once, into the app.
+let weldCall: Target = .target(
+    name: "WeldCall",
+    destinations: [.iPhone, .iPad],
+    product: .staticFramework,
+    bundleId: "com.weldsuite.weldcall",
+    deploymentTargets: .iOS("17.0"),
+    infoPlist: .default,
+    sources: ["WeldCall/Sources/**"],
+    dependencies: [.package(product: "LiveKit")],
+    settings: .settings(base: ["SWIFT_VERSION": "5.0"])
+)
+
 // MARK: - The other apps
 
 /// One native app that replaces an Expo app in place: same bundle id
@@ -247,7 +265,7 @@ let nativeApps: [NativeApp] = [
         // Calls: audio keeps a call going in the background, VoIP pushes ring
         // through CallKit (ADR CHAT-005).
         backgroundModes: ["audio", "voip", "remote-notification"],
-        dependencies: [.package(product: "LiveKit")]
+        dependencies: [.target(name: "WeldCall"), .package(product: "LiveKit")]
     ),
     NativeApp(name: "WeldDesk", code: "welddesk", version: "3.0.0", api: "WeldDeskAPI", usage: [
         "NSCameraUsageDescription": "WeldDesk uses the camera to take a photo to attach to a reply.",
@@ -262,6 +280,22 @@ let nativeApps: [NativeApp] = [
             "NSLocationWhenInUseUsageDescription": "WeldHR records where you clock in and out, when your employer asks for it.",
         ]
     ),
+    NativeApp(
+        name: "WeldMeet",
+        code: "weldmeet",
+        version: "2.0.0",
+        api: "WeldMeetAPI",
+        usage: [
+            "NSCameraUsageDescription": "WeldMeet uses the camera so the others in a meeting can see you.",
+            "NSMicrophoneUsageDescription": "WeldMeet uses the microphone so the others in a meeting can hear you.",
+        ],
+        // A meeting keeps going in the background (ADR MEET-007).
+        backgroundModes: ["audio"],
+        dependencies: [.target(name: "WeldCall"), .package(product: "LiveKit")]
+    ),
+    NativeApp(name: "WeldFlow", code: "weldflow", version: "3.0.0", api: "WeldFlowAPI"),
+    NativeApp(name: "WeldAgent", code: "weldagent", version: "3.0.0", api: "WeldAgentAPI"),
+    NativeApp(name: "WeldCRM", code: "weldcrm", version: "3.0.0", api: "WeldCRMAPI"),
 ]
 
 let project = Project(
@@ -273,10 +307,11 @@ let project = Project(
     ),
     packages: [
         .local(path: "WeldKit"),
-        // WeldChat's calls (ADR CHAT-008).
+        // WeldCall's rooms: WeldChat's calls and WeldMeet's meetings (ADR
+        // CHAT-008, MEET-007).
         .remote(url: "https://github.com/livekit/client-sdk-swift", requirement: .upToNextMajor(from: "2.0.0")),
     ],
-    targets: [weldPass, weldPassAutofill, weldPassTests] + nativeApps.flatMap(targets),
+    targets: [weldPass, weldPassAutofill, weldPassTests, weldCall] + nativeApps.flatMap(targets),
     schemes: [
         .scheme(
             name: "WeldPass",

@@ -646,7 +646,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scheme: [WeldPass, WeldBooks, WeldMail, WeldCalendar, WeldChat, WeldDesk, WeldHR]
+        scheme: [WeldPass, WeldBooks, WeldMail, WeldCalendar, WeldChat, WeldDesk, WeldHR, WeldCRM, WeldFlow, WeldAgent, WeldMeet]
     # pipefail: xcodebuild's output goes through xcbeautify, which would
     # otherwise hide xcodebuild's exit code.
     defaults:

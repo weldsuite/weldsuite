@@ -1,0 +1,80 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: A project's page, its task filters and whiteboards; My time's weeks
+# Needs a project the test user belongs to (see ../README.md). Reads only.
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+# My time, from More: this week, the week before, and back.
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-my-time
+- extendedWaitUntil:
+    visible:
+      id: week-title
+    timeout: 15000
+- assertVisible:
+    id: week-total
+- tapOn:
+    id: week-previous
+- assertVisible:
+    id: week-title
+- tapOn:
+    id: week-next
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "More"
+# The first project: its numbers, the task filters, then its whiteboards.
+- tapOn:
+    id: tab-projects
+- extendedWaitUntil:
+    visible:
+      id: project-row
+    timeout: 30000
+- tapOn:
+    id: project-row
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: stat-total
+    timeout: 15000
+- assertVisible:
+    id: stat-progress
+- scrollUntilVisible:
+    element:
+      id: project-task-filter-done
+    direction: DOWN
+- tapOn:
+    id: project-task-filter-done
+- tapOn:
+    id: project-task-filter-all
+# In the top bar.
+- tapOn:
+    id: open-boards
+# The list, or the empty state when the project has none.
+- extendedWaitUntil:
+    visible: "Whiteboards|No whiteboards.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: project-board-row
+    commands:
+      - tapOn:
+          id: project-board-row
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: zoom-in
+          timeout: 30000
+      - tapOn:
+          id: zoom-in
+      - tapOn:
+          id: zoom-fit

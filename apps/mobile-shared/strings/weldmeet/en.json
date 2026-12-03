@@ -1,0 +1,212 @@
+{
+  "appName": "WeldMeet",
+  "auth": {
+    "subtitle": "Video meetings on the go"
+  },
+  "tabs": {
+    "upcoming": "Upcoming",
+    "history": "History",
+    "people": "People",
+    "settings": "Settings"
+  },
+  "upcoming": {
+    "title": "Upcoming",
+    "liveNow": "Live now",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "later": "Later",
+    "noDate": "Not scheduled",
+    "empty": "No upcoming meetings",
+    "emptyDescription": "Start a meeting now or schedule one for later.",
+    "newMeeting": "New meeting",
+    "joinWithCode": "Join with a code"
+  },
+  "history": {
+    "title": "History",
+    "searchPlaceholder": "Search meetings",
+    "searchClear": "Clear search",
+    "empty": "No past meetings",
+    "emptyDescription": "Meetings that are over show up here.",
+    "noResults": "No meetings match your search",
+    "participants": {
+      "one": "{count} person",
+      "other": "{count} people"
+    }
+  },
+  "people": {
+    "title": "People",
+    "searchPlaceholder": "Search people",
+    "empty": "No contacts yet",
+    "emptyDescription": "Your workspace's contacts show up here.",
+    "noResults": "No one matches your search",
+    "meetings": "Meetings",
+    "noMeetings": "No meetings with this person yet",
+    "email": "Email",
+    "phone": "Phone",
+    "meetNow": "Meet now",
+    "meetNowHint": "Starts a meeting and e-mails them the link.",
+    "meetingWith": "Meeting with {name}"
+  },
+  "list": {
+    "loadMoreError": "Could not load more.",
+    "untitled": "Untitled meeting"
+  },
+  "status": {
+    "scheduled": "Scheduled",
+    "inProgress": "Live",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "failed": "Failed"
+  },
+  "meeting": {
+    "title": "Meeting",
+    "join": "Join meeting",
+    "start": "Start meeting",
+    "notScheduled": "Not scheduled",
+    "organizer": "Organizer",
+    "you": "You",
+    "joinCode": "Join code",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "share": "Share invite",
+    "shareText": "Join my WeldMeet meeting \"{title}\": {link}",
+    "attendees": "People",
+    "noAttendees": "Only you so far",
+    "invite": "Invite people",
+    "inviteHint": "They get an e-mail with the link.",
+    "inviteEmail": "E-mail address",
+    "inviteSend": "Send invite",
+    "invited": "Invitation sent",
+    "invalidEmail": "Enter a valid e-mail address",
+    "rename": "Rename",
+    "renameTitle": "Rename meeting",
+    "renamed": "Meeting renamed",
+    "nameLabel": "Name",
+    "waitingRoom": "Waiting room",
+    "waitingRoomHint": "Guests from the link wait until you let them in.",
+    "cancel": "Cancel meeting",
+    "cancelTitle": "Cancel this meeting?",
+    "cancelMessage": "Everyone invited sees it as cancelled. This can't be undone.",
+    "cancelKeep": "Keep it",
+    "cancelled": "Meeting cancelled",
+    "chatHistory": "Chat",
+    "noChat": "No one wrote in the chat.",
+    "loadError": "Could not load this meeting",
+    "actionFailed": "That didn't work. Try again.",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h {minutes} min"
+  },
+  "recording": {
+    "title": "Recording",
+    "recording": "Recording now",
+    "processing": "Processing the recording…",
+    "failed": "The recording failed",
+    "play": "Watch recording",
+    "listen": "Listen"
+  },
+  "transcript": {
+    "title": "Transcript",
+    "summary": "Summary",
+    "processing": "The transcript is being made…",
+    "failed": "The transcript couldn't be made",
+    "empty": "Nothing was said.",
+    "show": "Show transcript",
+    "speaker": "Speaker"
+  },
+  "newMeeting": {
+    "title": "New meeting",
+    "startNow": "Start a meeting now",
+    "startNowHint": "Get a code to share and go straight in.",
+    "schedule": "Schedule for later",
+    "nameLabel": "Name",
+    "description": "Description",
+    "date": "Date",
+    "start": "Starts",
+    "duration": "Duration",
+    "minutes": "{minutes} minutes",
+    "audioOnly": "Audio only",
+    "waitingRoom": "Waiting room",
+    "create": "Schedule",
+    "nameRequired": "Give the meeting a name",
+    "created": "Meeting scheduled",
+    "failed": "Could not create the meeting",
+    "joinTitle": "Join a meeting",
+    "joinHint": "Enter a code like wm-abc-def-ghi, or paste a meeting link.",
+    "joinPlaceholder": "Code or link",
+    "join": "Join"
+  },
+  "join": {
+    "title": "Join a meeting",
+    "looking": "Finding the meeting…",
+    "invalid": "That isn't a meeting code or link",
+    "notFound": "No meeting has that code",
+    "otherWorkspace": "This link is for another workspace. Switch to it in Settings first."
+  },
+  "room": {
+    "connecting": "Joining…",
+    "reconnecting": "Reconnecting…",
+    "waitingForHost": "Waiting for the host",
+    "waitingForHostHint": "The meeting starts when the organizer joins.",
+    "locked": "This meeting is locked",
+    "unjoinable": "This server's meetings can't be joined from the app.",
+    "failed": "Could not join the meeting",
+    "ended": "The meeting has ended",
+    "leave": "Leave",
+    "leaveMeeting": "Leave meeting",
+    "backToMeeting": "Back to the meeting",
+    "minimize": "Back to the app (the meeting goes on)",
+    "endForAll": "End meeting for all",
+    "endTitle": "Leave the meeting?",
+    "endMessage": "Leave it running for the others, or end it for everyone.",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "cameraOff": "Turn camera off",
+    "cameraOn": "Turn camera on",
+    "flipCamera": "Switch camera",
+    "audioRoute": "Audio output",
+    "speaker": "Speaker",
+    "earpiece": "Phone",
+    "headset": "Headphones",
+    "bluetooth": "Bluetooth",
+    "people": "People",
+    "chat": "Chat",
+    "you": "You",
+    "host": "Host",
+    "muted": "Muted",
+    "sharing": "{name} is sharing their screen",
+    "alone": "You're the only one here",
+    "aloneHint": "Share the code {code} to invite others.",
+    "micDenied": "WeldMeet can't use the microphone. Turn it on in Settings to be heard.",
+    "cameraDenied": "WeldMeet can't use the camera. Turn it on in Settings.",
+    "waiting": {
+      "one": "{count} waiting to join",
+      "other": "{count} waiting to join"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "empty": "No messages yet",
+    "placeholder": "Message everyone",
+    "send": "Send",
+    "failed": "Could not send the message"
+  },
+  "waitlist": {
+    "title": "Waiting room",
+    "admit": "Admit",
+    "deny": "Deny",
+    "empty": "No one is waiting"
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "notifications": {
+    "channel": "Meetings"
+  },
+  "service": {
+    "channel": "Meeting in progress",
+    "title": "In a meeting",
+    "text": "Tap to go back to {title}"
+  }
+}

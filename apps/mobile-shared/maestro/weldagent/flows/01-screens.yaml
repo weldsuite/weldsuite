@@ -1,0 +1,80 @@
+appId: ${APP_ID || "com.weldsuite.weldagent.dev"}
+name: Home, agents, activity, credits, settings and the new-agent and new-chat screens load
+tags: [smoke]
+---
+# Read-only on purpose: creating an agent changes the workspace and a chat
+# spends AI credits, so this flow opens the screens without submitting.
+- runFlow: ../subflows/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: kpi-credits
+    timeout: 30000
+- assertVisible:
+    id: row-new-chat
+- tapOn:
+    id: tab-agents
+- assertVisible:
+    id: agents
+- tapOn:
+    id: tab-activity
+- assertVisible:
+    id: activity
+# More → Credits, and back.
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-credits
+- extendedWaitUntil:
+    visible:
+      id: credits-balance
+    timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "More"
+# More → Settings, and back.
+- tapOn:
+    id: more-settings
+- assertVisible:
+    id: settings
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "More"
+# Home → the new-agent form, and back.
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: row-new-agent
+- assertVisible:
+    id: agent-new-name
+- assertVisible: "Lead helper"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Home"
+# The new-chat tab opens the agent picker on top.
+- tapOn:
+    id: tab-new-chat
+- extendedWaitUntil:
+    visible:
+      id: chat-new
+    timeout: 30000

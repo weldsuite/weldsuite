@@ -1,0 +1,45 @@
+appId: ${APP_ID || "com.weldsuite.weldflow.dev"}
+name: Start a timer on a task, see it run, discard it
+# Writes to the test workspace and cleans up after itself: the timer is
+# discarded, so no time entry is left. Needs an open task assigned to the
+# test user (03-task-lifecycle leaves its task Done) and no timer running.
+tags: [writes]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-my-tasks
+- extendedWaitUntil:
+    visible:
+      id: my-task-row
+    timeout: 30000
+- tapOn:
+    id: my-task-row
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: task-status
+    timeout: 15000
+# The time card is further down.
+- scrollUntilVisible:
+    element:
+      id: log-time
+    direction: DOWN
+- runFlow:
+    when:
+      visible:
+        id: timer-start
+    commands:
+      - tapOn:
+          id: timer-start
+      - extendedWaitUntil:
+          visible:
+            id: timer-elapsed
+          timeout: 15000
+      - tapOn:
+          id: timer-discard
+      - tapOn:
+          id: confirm
+      - extendedWaitUntil:
+          visible:
+            id: timer-start
+          timeout: 15000

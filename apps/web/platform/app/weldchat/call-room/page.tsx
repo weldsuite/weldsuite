@@ -1,7 +1,8 @@
 /**
  * Standalone Call Room
  *
- * Opened by the mobile app via expo-web-browser.
+ * A call joined by link. The Expo apps opened it in a browser; the native
+ * apps join calls in the app (WeldCall), so nothing in them links here.
  * Does not require Clerk auth — connects directly to the call provider using
  * the `token` URL search param (obtained from the join call API): Cloudflare
  * RealtimeKit on Global, LiveKit on the Kubernetes editions (the runtime
