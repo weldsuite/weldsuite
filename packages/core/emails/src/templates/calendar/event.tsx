@@ -49,10 +49,18 @@ export interface CalendarEventEmailProps {
 /** Mails telling the recipient the event is no longer theirs: no join or app link. */
 export const isEndedKind = (kind: CalendarEventKind): boolean => kind === 'cancel' || kind === 'removed';
 
-/** WeldMeet rooms live on meet(-env).weldsuite.org; anything else is a third-party link. */
-function isWeldMeetUrl(url: string): boolean {
+/**
+ * A WeldMeet join link: on a host of the EU install (`*.weldsuite.eu`) or of
+ * Global's `*.weldsuite.org`, which stay as its aliases, either the meeting
+ * portal (`meet(-env).…`) or the platform's join page
+ * (`/w/{workspace}/weldmeet/join/{code}`). Anything else is a third-party link.
+ * Rust decides the same in `is_weldmeet_url` (`weldsuite_emails::calendar`).
+ */
+export function isWeldMeetUrl(url: string): boolean {
   try {
-    return /^meet(-[a-z]+)?\.weldsuite\.org$/i.test(new URL(url).hostname);
+    const { hostname, pathname } = new URL(url);
+    if (!/^.+\.weldsuite\.(?:eu|org)$/i.test(hostname)) return false;
+    return /^meet(?:-[a-z]+)?\./i.test(hostname) || pathname.split('/').includes('weldmeet');
   } catch {
     return false;
   }
@@ -132,8 +140,8 @@ export default defineTemplate<CalendarEventEmailProps>({
         endTime: '2026-10-12T14:30:00.000Z',
         location: 'Room 2.14, Amsterdam office',
         timezone: 'Europe/Amsterdam',
-        meetingUrl: 'https://meet.weldsuite.org/r/abc-defg-hij',
-        eventUrl: 'https://app.weldsuite.org/weldcalendar',
+        meetingUrl: 'https://app.weldsuite.eu/w/ws_1/weldmeet/join/abc-defg-hij',
+        eventUrl: 'https://app.weldsuite.eu/weldcalendar',
       },
     },
     reschedule: {

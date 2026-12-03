@@ -65,7 +65,10 @@ fn trimmed(value: Option<&str>) -> Option<&str> {
     value.map(str::trim).filter(|v| !v.is_empty())
 }
 
-/// WeldMeet rooms live on `meet(-env).weldsuite.org` (`isWeldMeetUrl`).
+/// A WeldMeet join link (`isWeldMeetUrl`): on a host of the EU install
+/// (`*.weldsuite.eu`) or of Global's `*.weldsuite.org`, which stay as its
+/// aliases, either the meeting portal (`meet(-env).…`) or the platform's join
+/// page (`/w/{workspace}/weldmeet/join/{code}`).
 fn is_weldmeet_url(value: &str) -> bool {
     let Ok(url) = url::Url::parse(value) else {
         return false;
@@ -74,13 +77,22 @@ fn is_weldmeet_url(value: &str) -> bool {
         return false;
     };
     let host = host.to_ascii_lowercase();
-    let Some(rest) = host.strip_suffix(".weldsuite.org") else {
+    let Some(rest) = host
+        .strip_suffix(".weldsuite.eu")
+        .or_else(|| host.strip_suffix(".weldsuite.org"))
+        .filter(|rest| !rest.is_empty())
+    else {
         return false;
     };
-    rest == "meet"
-        || rest
+    let first = rest.split('.').next().unwrap_or_default();
+    let portal = first == "meet"
+        || first
             .strip_prefix("meet-")
-            .is_some_and(|env| !env.is_empty() && env.bytes().all(|b| b.is_ascii_lowercase()))
+            .is_some_and(|env| !env.is_empty() && env.bytes().all(|b| b.is_ascii_lowercase()));
+    portal
+        || url
+            .path_segments()
+            .is_some_and(|mut segments| segments.any(|segment| segment == "weldmeet"))
 }
 
 /// The zone the props name when it is valid, else UTC (`zoneOr`).
@@ -172,10 +184,71 @@ mod tests {
     use super::*;
 
     #[test]
-    fn weldmeet_links_are_recognised() {
+    fn weldmeet_links_on_the_eu_install_are_recognised() {
+        assert!(is_weldmeet_url(
+            "https://app.weldsuite.eu/w/ws_1/weldmeet/join/wm-abc-def"
+        ));
+        assert!(is_weldmeet_url(
+            "https://app.test.weldsuite.eu/w/ws_1/weldmeet/join/wm-abc-def"
+        ));
+        assert!(is_weldmeet_url("https://meet.weldsuite.eu/ws_1/wm-abc-def"));
+    }
+
+    #[test]
+    fn weldmeet_links_on_global_hosts_are_still_recognised() {
         assert!(is_weldmeet_url("https://meet.weldsuite.org/r/abc"));
         assert!(is_weldmeet_url("https://meet-test.weldsuite.org/r/abc"));
+        assert!(is_weldmeet_url(
+            "https://app.weldsuite.org/w/org_1/weldmeet/join/wm-abc"
+        ));
+    }
+
+    #[test]
+    fn other_links_are_third_party() {
         assert!(!is_weldmeet_url("https://zoom.us/j/1"));
+        assert!(!is_weldmeet_url("https://meet.google.com/abc-defg-hij"));
+        assert!(!is_weldmeet_url("https://app.weldsuite.eu/weldcalendar"));
+        assert!(!is_weldmeet_url("https://weldsuite.eu/weldmeet/"));
+        assert!(!is_weldmeet_url(
+            "https://meet.weldsuite.eu.example.com/r/abc"
+        ));
+        assert!(!is_weldmeet_url("https://meet.notweldsuite.eu/r/abc"));
         assert!(!is_weldmeet_url("not a url"));
+    }
+
+    fn invite(meeting_url: &str) -> RenderedEmail {
+        event(
+            EmailLocale::En,
+            &EmailBrand::weldsuite("WeldCalendar"),
+            &CalendarEventEmail {
+                kind: CalendarEventKind::Invite,
+                organizer_name: "Sanne".to_owned(),
+                title: "Planning".to_owned(),
+                description: None,
+                start: 1_791_810_000_000,
+                end: EndTime::None,
+                old_start: None,
+                old_end: EndTime::None,
+                location: None,
+                timezone: None,
+                all_day: false,
+                meeting_url: Some(meeting_url.to_owned()),
+                event_url: None,
+            },
+        )
+        .expect("the invite renders")
+    }
+
+    #[test]
+    fn an_eu_join_link_is_labelled_as_weldmeet() {
+        let mail = invite("https://app.weldsuite.eu/w/ws_1/weldmeet/join/wm-abc-def");
+        assert!(mail.text.contains("Join WeldMeet meeting"));
+    }
+
+    #[test]
+    fn a_third_party_link_is_labelled_as_a_video_meeting() {
+        let mail = invite("https://zoom.us/j/1");
+        assert!(!mail.text.contains("Join WeldMeet meeting"));
+        assert!(mail.text.contains("Join video meeting"));
     }
 }

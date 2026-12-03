@@ -827,13 +827,15 @@ function deskReportSpec(): Spec {
  * WeldCalendar's attendee mail (`calendar.event`), one export per kind. The
  * time lines are `formatWhen`'s, which Rust formats (`weldsuite_emails::format_when`):
  * the samples' text becomes `{{ when }}` / `{{ was }}`. A WeldMeet join link
- * is rendered under a WeldMeet host, so the button reads "Join WeldMeet
- * meeting", and the host is cut off again around the sentinel.
+ * is rendered under the EU install's join page, so `isWeldMeetUrl` takes it
+ * and the button reads "Join WeldMeet meeting", and that prefix is cut off
+ * again around the sentinel. Rust sets the `weldmeet` flag with
+ * `is_weldmeet_url`, its twin.
  */
 function calendarSpecs(): Spec[] {
   const WHEN = { start: SAMPLE_DATE, end: '2001-02-03T13:00:00.000Z' };
   const WAS = { start: '2001-02-04T15:00:00.000Z', end: '2001-02-04T16:00:00.000Z' };
-  const WELDMEET = 'https://meet.weldsuite.org/x/';
+  const WELDMEET = 'https://app.weldsuite.eu/w/x/weldmeet/join/';
   const open = ['where', 'description', 'meeting', 'weldmeet', 'event_url'];
   const kinds: Array<{ kind: string; flags: string[] }> = [
     { kind: 'invite', flags: open },
