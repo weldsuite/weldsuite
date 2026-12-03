@@ -1,7 +1,8 @@
 /**
- * The add/edit item form with templates (ADR PASS-012): picking a template
- * sets the type and adds its fields, a type the template isn't for drops it,
- * and saving sends the item's own copy of the fields.
+ * The add/edit item form with templates (ADR PASS-012): each type offers its
+ * own templates under the type choice, picking one adds its fields, each type
+ * keeps its template when switching away and back, and saving sends the
+ * item's own copy of the fields.
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -87,12 +88,42 @@ async function pickTemplate(user: ReturnType<typeof userEvent.setup>, name: stri
 }
 
 const typeRadio = (type: string) => screen.getByRole('radio', { name: p(`types.${type}`) });
+const templatePicker = () => screen.getByRole('combobox', { name: p('templates.startFrom') });
+
+async function offeredTemplates(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(templatePicker());
+  const names = (await screen.findAllByRole('option')).map((option) => option.textContent);
+  await user.keyboard('{Escape}');
+  return names;
+}
 
 describe('ItemFormDialog', () => {
+  it("offers only the chosen type's templates, under the type choice", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    expect(
+      typeRadio('card').compareDocumentPosition(templatePicker()) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await offeredTemplates(user)).toEqual([
+      p('templates.blank'),
+      p('builtInTemplates.server.name'),
+      p('builtInTemplates.database.name'),
+    ]);
+
+    await user.click(typeRadio('card'));
+    expect(await offeredTemplates(user)).toEqual([
+      p('templates.blank'),
+      p('builtInTemplates.card_pin.name'),
+    ]);
+  });
+
   it('starts an item from a built-in template and saves its fields', async () => {
     const user = userEvent.setup();
     const props = renderForm();
 
+    await user.click(typeRadio('note'));
     await pickTemplate(user, p('builtInTemplates.wifi.name'));
 
     expect(typeRadio('note')).toHaveAttribute('aria-checked', 'true');
@@ -122,10 +153,11 @@ describe('ItemFormDialog', () => {
     expect(props.onSaved).toHaveBeenCalled();
   });
 
-  it("drops the template for a type it isn't for, keeping filled-in fields", async () => {
+  it("keeps each type's template when switching away and back, and filled-in fields", async () => {
     const user = userEvent.setup();
     renderForm();
 
+    await user.click(typeRadio('note'));
     await pickTemplate(user, p('builtInTemplates.wifi.name'));
     await user.type(
       screen.getByLabelText(p('builtInTemplates.wifi.fields.network_name')),
@@ -134,8 +166,16 @@ describe('ItemFormDialog', () => {
     await user.click(typeRadio('card'));
 
     expect(typeRadio('card')).toHaveAttribute('aria-checked', 'true');
+    expect(templatePicker()).toHaveTextContent(p('templates.blank'));
     expect(screen.queryByText(p('templates.switchHint'))).not.toBeInTheDocument();
     expect(screen.getAllByRole('textbox', { name: p('customFields.label') })).toHaveLength(1);
+    expect(screen.getByDisplayValue('acme-guest')).toBeInTheDocument();
+
+    await user.click(typeRadio('note'));
+
+    expect(templatePicker()).toHaveTextContent(p('builtInTemplates.wifi.name'));
+    expect(screen.getByText(p('templates.switchHint'))).toBeInTheDocument();
+    expect(screen.getAllByRole('textbox', { name: p('customFields.label') })).toHaveLength(3);
     expect(screen.getByDisplayValue('acme-guest')).toBeInTheDocument();
   });
 
@@ -144,7 +184,7 @@ describe('ItemFormDialog', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(screen.getByRole('combobox', { name: p('templates.startFrom') }));
+    await user.click(templatePicker());
     const listbox = await screen.findByRole('listbox');
     expect(within(listbox).getByText(p('templates.groupWorkspace'))).toBeInTheDocument();
     await user.click(within(listbox).getByRole('option', { name: 'VPN' }));
