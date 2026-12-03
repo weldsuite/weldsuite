@@ -95,7 +95,16 @@ function withSubscriptions(rows: MailSubscription[]) {
   state.subscriptions = { data: { data: rows }, isLoading: false };
 }
 
-const tab = (name: RegExp) => screen.getByRole('tab', { name });
+const rows = () => screen.queryAllByTestId('subscription-row');
+
+/** The search field. The list renders one for phones and one for desktop, on the same state. */
+const searchField = () => screen.getAllByRole('textbox', { name: 'Search senders' })[0];
+
+/** The count beside a group's header ("Subscribed 3"). */
+function groupCount(label: string): string | undefined {
+  const header = screen.getAllByText(label).find((el) => /^\d+$/.test(el.nextElementSibling?.textContent ?? ''));
+  return header?.nextElementSibling?.textContent ?? undefined;
+}
 
 beforeEach(() => {
   withAccounts('me@example.com');
@@ -116,31 +125,36 @@ describe('SubscriptionsPage', () => {
     state.accounts = { data: undefined, isLoading: true };
     render(<SubscriptionsPage />);
     expect(screen.getByText('Loading...')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Subscriptions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scan mailbox' })).not.toBeInTheDocument();
   });
 
   it('asks to connect a mailbox when there is none', () => {
     state.accounts = { data: { data: [] }, isLoading: false };
     render(<SubscriptionsPage />);
-    expect(screen.getByRole('heading', { name: 'Subscriptions' })).toBeInTheDocument();
     expect(screen.getByText('Connect an email account to manage subscriptions.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scan mailbox' })).not.toBeInTheDocument();
   });
 
-  it('lists the subscribed senders of the default mailbox, with counts on the tabs', () => {
+  it('lists the senders of the default mailbox, the subscribed ones above the unsubscribed', () => {
     render(<SubscriptionsPage />);
 
     expect(state.subscriptionsAccountId).toBe('macc_1');
-    expect(tab(/^Subscribed/)).toHaveTextContent('3');
-    expect(tab(/^Unsubscribed/)).toHaveTextContent('2');
+    expect(groupCount('Subscribed')).toBe('3');
+    expect(groupCount('Unsubscribed')).toBe('2');
 
-    expect(screen.getByText('Shop')).toBeInTheDocument();
-    expect(screen.getByText('Weekly deals')).toBeInTheDocument();
+    const [shop, digest, gitHost, oldShop, pushyShop] = rows();
+    expect(within(shop).getByText('Shop')).toBeInTheDocument();
+    expect(within(shop).getByText('news@shop.example')).toBeInTheDocument();
+    expect(within(shop).getByText('Weekly deals')).toBeInTheDocument();
+    expect(within(shop).getByRole('button', { name: 'Unsubscribe' })).toBeInTheDocument();
     // A sender without a name shows its address as the name.
-    expect(screen.getByText('digest@news.example')).toBeInTheDocument();
-    expect(screen.getByText('1 email · Last email', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('No unsubscribe option')).toBeInTheDocument();
+    expect(within(digest).getByText('digest@news.example')).toBeInTheDocument();
+    expect(within(digest).getByText('1 email · Last email', { exact: false })).toBeInTheDocument();
+    expect(within(gitHost).getByText('No unsubscribe option')).toBeInTheDocument();
+    expect(within(oldShop).getByText('Old shop')).toBeInTheDocument();
+    expect(within(pushyShop).getByText('Pushy shop')).toBeInTheDocument();
+
     expect(screen.getAllByRole('button', { name: 'Unsubscribe' })).toHaveLength(2);
-    expect(screen.queryByText('Old shop')).not.toBeInTheDocument();
     // One mailbox: no mailbox picker.
     expect(screen.queryByRole('combobox', { name: 'Mailbox' })).not.toBeInTheDocument();
   });
@@ -153,36 +167,47 @@ describe('SubscriptionsPage', () => {
 
   it('searches senders by name, address and subject', () => {
     render(<SubscriptionsPage />);
-    const search = screen.getByRole('textbox', { name: 'Search senders' });
 
-    fireEvent.change(search, { target: { value: 'MORNING' } });
+    fireEvent.change(searchField(), { target: { value: 'MORNING' } });
     expect(screen.getByText('digest@news.example')).toBeInTheDocument();
     expect(screen.queryByText('Shop')).not.toBeInTheDocument();
 
-    fireEvent.change(search, { target: { value: 'git.example' } });
+    fireEvent.change(searchField(), { target: { value: 'git.example' } });
     expect(screen.getByText('Git host')).toBeInTheDocument();
+    expect(rows()).toHaveLength(1);
 
-    fireEvent.change(search, { target: { value: 'nothing like this' } });
-    expect(screen.getByText('No senders match your search')).toBeInTheDocument();
-    // A search with no results offers no scan: only the header's button is there.
+    fireEvent.change(searchField(), { target: { value: 'nothing like this' } });
+    expect(screen.getByText('No senders found')).toBeInTheDocument();
+    expect(rows()).toHaveLength(0);
+    // A search with no results offers no scan: only the toolbar's button is there.
     expect(screen.getAllByRole('button', { name: 'Scan mailbox' })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(rows()).toHaveLength(5);
+  });
+
+  it('filters the list on Status', async () => {
+    render(<SubscriptionsPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Status' }));
+    // Status has one condition, so its values open at once.
+    fireEvent.click(await screen.findByRole('button', { name: 'Unsubscribed' }));
+
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(screen.getByText('Old shop')).toBeInTheDocument();
+    expect(screen.queryByText('Shop')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument();
   });
 
   it('marks senders that kept sending after an unsubscribe', () => {
     render(<SubscriptionsPage />);
-    fireEvent.click(tab(/^Unsubscribed/));
+    const [, , , oldShop, pushyShop] = rows();
 
-    expect(screen.getByText('Old shop')).toBeInTheDocument();
-    expect(screen.getByText('Pushy shop')).toBeInTheDocument();
-    expect(screen.getByText('Still sending')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument();
-  });
-
-  it('says so when nothing has been unsubscribed yet', () => {
-    withSubscriptions([sub()]);
-    render(<SubscriptionsPage />);
-    fireEvent.click(tab(/^Unsubscribed/));
-    expect(screen.getByText('You have not unsubscribed from anything yet')).toBeInTheDocument();
+    expect(within(oldShop).getByText('Unsubscribed')).toBeInTheDocument();
+    expect(within(pushyShop).getByText('Still sending')).toBeInTheDocument();
+    expect(within(oldShop).queryByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument();
+    expect(within(pushyShop).queryByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument();
   });
 
   it('shows no list while the subscriptions load', () => {
