@@ -152,9 +152,10 @@ export async function importInto(ctl: SheetController, source: ImportSource, cho
   const result = preview?.read ?? (await read(source, choices, ctl.options.locale));
   // Others may have edited while the dialog was open: the workbook as it is now decides where things go.
   if (ctl.readOnly) throw new ImportIntoError('readOnly');
+  // A cell edit still open goes in first, so the file is placed around what was typed.
+  if (!ctl.commitEdit()) ctl.cancelEdit();
   const placed = placeImport(ctl.engine, result.workbook, placementFor(ctl, choices));
   if (JSON.stringify(placed.op).length > MAX_IMPORT_OP_CHARS) throw new ImportIntoError('tooLargeHere');
-  if (!ctl.commitEdit()) ctl.cancelEdit();
   ctl.apply(placed.op);
   if (placed.sheetId !== ctl.activeSheetId) ctl.setActiveSheet(placed.sheetId);
   ctl.select(placed.range ? selectionOf(placed.range) : cellSelection(0, 0));

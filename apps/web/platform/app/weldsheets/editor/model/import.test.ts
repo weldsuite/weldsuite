@@ -91,6 +91,23 @@ describe('importing into the open spreadsheet', () => {
     expect(ctl.engine.getValue(ctl.activeSheetId, 2, 1)).toBe('1/2');
   });
 
+  it('places the file after a cell edit still open, as if it had been committed', async () => {
+    const ctl = make();
+    ctl.select(cellSelection(2, 0));
+    ctl.beginEdit({ text: 'Typed' });
+    await run(ctl, csv('x.csv', 'x\n'), choose({ location: 'append' }));
+    expect(ctl.editing).toBeNull();
+    expect(ctl.engine.getValue(ctl.activeSheetId, 2, 0)).toBe('Typed');
+    expect(ctl.engine.getValue(ctl.activeSheetId, 3, 0)).toBe('x');
+
+    const replaced = make();
+    replaced.select(cellSelection(8, 2));
+    replaced.beginEdit({ text: 'stray' });
+    await run(replaced, csv('x.csv', 'a\n'), choose({ location: 'replaceSheet' }));
+    expect(replaced.engine.getValue(replaced.activeSheetId, 8, 2)).toBeNull();
+    expect(replaced.engine.getValue(replaced.activeSheetId, 0, 0)).toBe('a');
+  });
+
   it('replaces the tab with the sheet chosen from an .xlsx', async () => {
     const ctl = make();
     const outcome = await run(ctl, await xlsx(), choose({ location: 'replaceSheet', source: 1 }));
