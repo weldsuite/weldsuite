@@ -94,6 +94,10 @@ export const weldmergeSync = {
     verified: 'Geverifieerd',
     typedOnly: 'Getypt, niet geverifieerd',
     typedHint: 'Wordt alleen gebruikt voor review-verzoeken. Koppel het account om vanuit WeldMerge te reviewen en te mergen.',
+    verify: 'Verifiëren met {provider}',
+    verifyHint:
+      'Deze gebruikersnaam is ingetypt, niet bevestigd door GitHub. Verifieer hem om hem te houden: zodra GitHub hem bevestigt, kan niemand anders hem claimen.',
+    signInWithGithub: 'Inloggen met GitHub',
     selfManaged: 'Zelf gehost op {host}',
   },
   repositories: {

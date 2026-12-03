@@ -93,6 +93,10 @@ export const weldmergeSync = {
     verified: 'Verified',
     typedOnly: 'Typed, not verified',
     typedHint: 'Matches review requests only. Link the account to review and merge from WeldMerge.',
+    verify: 'Verify with {provider}',
+    verifyHint:
+      'This username was typed in, not confirmed by GitHub. Verify it to keep it: once GitHub confirms it, nobody else can claim it.',
+    signInWithGithub: 'Sign in with GitHub',
     selfManaged: 'Self-managed at {host}',
   },
   repositories: {
