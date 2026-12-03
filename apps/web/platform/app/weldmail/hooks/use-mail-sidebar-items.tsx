@@ -78,6 +78,8 @@ import { useAppApi } from '@/lib/api/use-app-api';
 import type { MailLabelRow as MailLabel } from '@weldsuite/app-api-client/domains/mail-labels';
 import type { MailAccountRow } from '@weldsuite/app-api-client/domains/mail-accounts';
 import { isSystemLabel } from '../lib/label-config';
+import { mailAccountName } from '../lib/account-display';
+import { MailAccountAvatar } from '../components/mail-account-avatar';
 import { getLabelColor } from '@/components/shared/conversation-list';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -766,17 +768,19 @@ export function useMailSidebarItems(isActive: boolean): {
             id: 'unified',
             name: t.mail.sidebar.allAccounts,
             description: t.mail.sidebar.accountCount.replace('{count}', String(localEmailAccounts.length)),
-            stack: localEmailAccounts.map((acc) => acc.displayName || acc.email),
+            stack: localEmailAccounts.map(mailAccountName),
           },
         ]
       : []),
     ...localEmailAccounts.map((acc) => {
       const isDefault = defaultEmailAccountId === acc.id;
       const defaultToggleLabel = isDefault ? t.mail.sidebar.defaultAccount : t.mail.sidebar.setAsDefault;
+      const name = mailAccountName(acc);
       return {
         id: acc.id,
-        name: acc.displayName || acc.email,
-        description: acc.displayName ? acc.email : undefined,
+        name,
+        description: name === acc.email ? undefined : acc.email,
+        avatar: (className: string) => <MailAccountAvatar account={acc} className={className} />,
         trailing: (
           <button
             type="button"

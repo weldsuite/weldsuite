@@ -57,7 +57,22 @@ describe('summarizeRecipients', () => {
         { email: 'jane@example.com', name: 'Jane Doe', avatarUrl: 'https://img/jane.png' },
         { email: 'bob@example.com', name: null },
       ]),
-    ).toEqual({ names: 'Jane Doe, bob@example.com', avatarUrl: 'https://img/jane.png' });
+    ).toEqual({
+      names: 'Jane Doe, bob@example.com',
+      avatarName: 'Jane Doe',
+      avatarEmail: 'jane@example.com',
+      avatarUrl: 'https://img/jane.png',
+    });
+  });
+
+  // The avatar looks the recipient up by their own address (a member's picture),
+  // never the sending mailbox's.
+  it('names the first recipient for the avatar, by address when they have no name', () => {
+    expect(summarizeRecipients([{ email: 'bob@example.com' }, { email: 'jane@example.com', name: 'Jane' }])).toMatchObject({
+      avatarName: 'bob@example.com',
+      avatarEmail: 'bob@example.com',
+      avatarUrl: undefined,
+    });
   });
 
   it('is null without recipients', () => {

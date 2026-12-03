@@ -40,6 +40,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { CloseDoneButtons } from '@weldsuite/ui/components/close-done-buttons';
 import { HeaderIconButton } from '@weldsuite/ui/components/header-icon-button';
 import { MemberAvatar } from '@/components/member-avatar';
+import { getAvatarColor } from '@/components/shared/conversation-list/utils';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import {
@@ -59,7 +60,6 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { cn } from '@/lib/utils';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
-import { useUser } from '@/lib/auth';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
@@ -112,6 +112,8 @@ import {
   recipientsForReplyTo,
   resolveReplyTarget,
 } from '../lib/reply-recipients';
+import { mailAccountFrom, senderColorKey } from '../lib/account-display';
+import { MailAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from '../lib/signature';
 import { useComposeSignature } from './compose-signature';
@@ -131,18 +133,6 @@ import { copyText } from '@/lib/clipboard';
 import { MailAiBadge } from '@/components/ai/mail-ai-badge';
 
 type EmailMessage = MailTypes.Email;
-
-function getAvatarColor(name: string): string {
-  const colors = [
-    '#4F46E5', '#7C3AED', '#EC4899', '#EF4444', '#F97316',
-    '#EAB308', '#22C55E', '#14B8A6', '#06B6D4', '#3B82F6',
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.codePointAt(i)! + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
 
 // Extract email from "Name <email>" format or return the string if it's just an email
 function extractEmail(sender: string): string {
@@ -665,8 +655,7 @@ function DraftReplyCard({ draft, className, deleteButtonClassName, onOpen, onDel
   );
 }
 
-function SenderAvatar({ userId, email, avatarUrl, sender, fallbackClassName }: Readonly<{
-  userId?: string | null;
+function SenderAvatar({ email, avatarUrl, sender, fallbackClassName }: Readonly<{
   email?: string | null;
   avatarUrl?: string;
   sender: string;
@@ -674,13 +663,12 @@ function SenderAvatar({ userId, email, avatarUrl, sender, fallbackClassName }: R
 }>) {
   return (
     <MemberAvatar
-      userId={userId}
       email={email}
       name={extractName(sender)}
       picture={avatarUrl}
       className="size-[28px] flex-shrink-0 rounded-[calc(32%+1px)]"
       fallbackClassName={fallbackClassName}
-      fallbackStyle={{ backgroundColor: getAvatarColor(sender) }}
+      fallbackStyle={{ backgroundColor: getAvatarColor(senderColorKey(sender)) }}
       alt={extractName(sender)}
     />
   );
@@ -1209,7 +1197,6 @@ function messageActionLabels(
 
 export function MessageDetail({ message, thread = [], accountId, folder, availableLabels = [], onLabelsChange, threadId, drafts = [], onClose }: Readonly<MessageDetailProps>) {
   const { t, plural } = useI18n();
-  const { user } = useUser();
   const notifySendError = useNotifySendError();
   const router = useRouter();
   const pathname = usePathname();
@@ -1399,12 +1386,14 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
   // The header's sender as a mailing list this mailbox can unsubscribe from.
   const senderUnsubscribe = useSenderUnsubscribe(accountId, senderAddressOf(newestMessage));
 
-  // Our own address on this mailbox — excluded from reply-all recipients.
+  // The mailbox a reply goes out from. Its address is excluded from reply-all
+  // recipients; its avatar sits beside the reply box.
   const { data: accountsData } = useMailAccounts();
-  const accountEmail = useMemo(
-    () => (accountsData?.data ?? []).find((a) => a.id === accountId)?.email,
+  const sendingAccount = useMemo(
+    () => (accountsData?.data ?? []).find((a) => a.id === accountId),
     [accountsData, accountId],
   );
+  const accountEmail = sendingAccount?.email;
 
   // Every reply is addressed from the stored message it will actually answer
   // (`resolveReplyTarget`): a reply sent a moment ago is only an optimistic
@@ -1509,8 +1498,9 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
       messageId: '',
       subject: message.subject,
-      // We sent it, so it is from this mailbox (not whoever the last mail went to).
-      from: accountEmail || newestMessage.to?.[0] || 'Me',
+      // We sent it, so it is from this mailbox (not whoever the last mail went
+      // to), named as the server's copy will be: the same name and avatar.
+      from: sendingAccount ? mailAccountFrom(sendingAccount) : newestMessage.to?.[0] || 'Me',
       fromEmail: accountEmail || addressToEmail(newestMessage.to?.[0]),
       to: [to],
       cc: [],
@@ -2135,17 +2125,22 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       modeLabel = t.mail.compose.replyAll;
     }
 
-    // Gmail's reply: your avatar beside the reply box. The box is the compose
-    // window itself (To row, AI island, toolbar), without From, Subject, Cc/Bcc
-    // and scheduling, which a reply does not use.
+    // Gmail's reply: the sender's avatar beside the reply box. The sender is
+    // the mailbox the reply goes out from, so this is its avatar as the account
+    // switcher and the thread show it (a shared mailbox is not the person
+    // typing). The box is the compose window itself (To row, AI island,
+    // toolbar), without From, Subject, Cc/Bcc and scheduling, which a reply
+    // does not use.
     return (
       <div className="flex items-start gap-3 px-3 md:px-4 pt-2 pb-4">
-        <SenderAvatar
-          userId={user?.id}
-          email={accountEmail}
-          sender={user?.fullName || accountEmail || ''}
-          fallbackClassName="text-white text-sm font-medium"
-        />
+        {sendingAccount ? (
+          <MailAccountAvatar
+            account={sendingAccount}
+            className="size-[28px] flex-shrink-0 rounded-[calc(32%+1px)] text-sm"
+          />
+        ) : (
+          <span className="size-[28px] flex-shrink-0" aria-hidden="true" />
+        )}
         <ComposeSurface
           key={composeRound}
           className="min-w-0 flex-1 overflow-hidden rounded-lg border border-border shadow-sm"

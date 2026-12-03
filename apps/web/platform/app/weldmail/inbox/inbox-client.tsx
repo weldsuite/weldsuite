@@ -71,6 +71,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { ButtonGroup } from '@weldsuite/ui/components/button-group';
 import { MemberAvatar } from '@/components/member-avatar';
+import { getAvatarColor } from '@/components/shared/conversation-list/utils';
+import { senderColorKey } from '../lib/account-display';
 import { Separator } from '@weldsuite/ui/components/separator';
 import { Card, CardContent, CardDescription, CardTitle } from '@weldsuite/ui/components/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal } from '@weldsuite/ui/components/dropdown-menu';
@@ -2209,30 +2211,6 @@ export function InboxClient({
     }
   });
 
-  // Generate avatar color based on sender name
-  const getAvatarColor = (name: string) => {
-    const colors = [
-      '#fbbf24', // yellow
-      '#ef4444', // red
-      '#3b82f6', // blue
-      '#10b981', // green
-      '#8b5cf6', // purple
-      '#f59e0b', // orange
-      '#ec4899', // pink
-      '#14b8a6', // teal
-      '#6366f1', // indigo
-      '#f97316', // orange-red
-    ];
-
-    // Generate a consistent index based on the name
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-      hash = name.codePointAt(i)! + ((hash << 5) - hash);
-    }
-    const index = Math.abs(hash) % colors.length;
-    return colors[index];
-  };
-
   const handleMarkAsRead = (messageId: string) => {
     markReadMutation.mutate({ id: messageId, isRead: true }, {
       onSuccess: () => {
@@ -2880,7 +2858,7 @@ export function InboxClient({
                           email={email.fromEmail}
                           className="w-6 h-6"
                           fallbackClassName="text-white font-semibold text-[10px]"
-                          fallbackStyle={{ backgroundColor: getAvatarColor(fromDisplayString(email.from)) }}
+                          fallbackStyle={{ backgroundColor: getAvatarColor(senderColorKey(fromDisplayString(email.from))) }}
                         />
                       </div>
 

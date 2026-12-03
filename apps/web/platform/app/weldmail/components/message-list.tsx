@@ -116,13 +116,18 @@ interface RowText {
   important: string;
 }
 
-/** Sent, Drafts and Scheduled rows say who the mail goes to ("To: Jane"), not who sent it. */
+/**
+ * Sent, Drafts and Scheduled rows say who the mail goes to ("To: Jane"), not
+ * who sent it, and the avatar is the first recipient's: looked up by their
+ * address, not the sending mailbox's (which would show its owner's picture).
+ */
 function outgoingRowFields(recipients: readonly RowRecipient[], text: RowText) {
   const summary = summarizeRecipients(recipients);
   return {
     namePrefix: text.toPrefix,
     name: summary?.names ?? text.noRecipient,
     avatarUrl: summary?.avatarUrl,
+    avatarPerson: { name: summary?.avatarName ?? text.noRecipient, email: summary?.avatarEmail ?? '' },
   };
 }
 

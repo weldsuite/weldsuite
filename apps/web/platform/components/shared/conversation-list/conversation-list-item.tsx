@@ -69,15 +69,16 @@ function useLabelDrop(onLabelDrop: LabelDropHandler) {
 }
 
 function ItemAvatar({ item, showUnreadDot }: Readonly<{ item: ConversationItem; showUnreadDot: boolean }>) {
+  const person = item.avatarPerson ?? { name: item.name, email: item.email };
   return (
     <div className="relative flex-shrink-0 mt-[3px]">
       <MemberAvatar
-        name={item.name}
-        email={item.email}
+        name={person.name}
+        email={person.email}
         picture={item.avatarUrl}
         className="w-7 h-7"
         fallbackClassName="text-white font-semibold text-xs"
-        fallbackStyle={{ backgroundColor: getAvatarColor(item.name || '') }}
+        fallbackStyle={{ backgroundColor: getAvatarColor(person.name || '') }}
       />
       {showUnreadDot && (
         <div className="absolute top-1/2 -translate-y-1/2 -left-2.5 w-1.5 h-1.5 rounded-full bg-blue-600" />

@@ -35,7 +35,6 @@ import {
 } from 'lucide-react';
 import { format, addDays, startOfDay } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import {
   Select,
   SelectContent,
@@ -67,6 +66,8 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
 import { cn } from '@/lib/utils';
 import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
+import { mailAccountName } from '../lib/account-display';
+import { MailAccountAvatar } from './mail-account-avatar';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
@@ -148,21 +149,30 @@ function fieldLayout(showFromRow: boolean, showSubjectRow: boolean): { fieldLabe
 
 type MailAccountOption = NonNullable<ReturnType<typeof useMailAccounts>['data']>['data'][number];
 
-function accountDisplayName(account: MailAccountOption): string {
-  return account.displayName || account.name || account.email;
-}
-
-/** An account's avatar and name, as the From row shows it. */
+/** An account's avatar and name, as the From row shows it: the same avatar as the account switcher. */
 function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
-  const name = accountDisplayName(account);
   return (
     <span className="flex items-center gap-1.5 min-w-0">
-      <Avatar className="h-4 w-4 flex-shrink-0">
-        <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-          {name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <span className="text-sm font-medium text-foreground truncate">{name}</span>
+      <MailAccountAvatar account={account} className="size-4 flex-shrink-0 text-[9px]" />
+      <span className="text-sm font-medium text-foreground truncate">{mailAccountName(account)}</span>
+    </span>
+  );
+}
+
+/** One account in the From picker: avatar, name and, under a display name, the address (as the account switcher's menu). */
+function FromAccountOption({ account }: Readonly<{ account: MailAccountOption }>) {
+  const name = mailAccountName(account);
+  const showAddress = name !== account.email;
+  return (
+    <span className="flex items-center gap-2 min-w-0">
+      <MailAccountAvatar
+        account={account}
+        className={cn('flex-shrink-0', showAddress ? 'size-7 text-xs' : 'size-5 text-[10px]')}
+      />
+      <span className="flex flex-col min-w-0">
+        <span className="text-sm truncate">{name}</span>
+        {showAddress && <span className="text-xs text-muted-foreground truncate">{account.email}</span>}
+      </span>
     </span>
   );
 }
@@ -203,12 +213,7 @@ function ComposeFromRow({
           <SelectContent align="start">
             {accounts.map((option) => (
               <SelectItem key={option.id} value={option.id}>
-                <span className="flex flex-col min-w-0">
-                  <span className="text-sm truncate">{accountDisplayName(option)}</span>
-                  {accountDisplayName(option) !== option.email && (
-                    <span className="text-xs text-muted-foreground truncate">{option.email}</span>
-                  )}
-                </span>
+                <FromAccountOption account={option} />
               </SelectItem>
             ))}
           </SelectContent>

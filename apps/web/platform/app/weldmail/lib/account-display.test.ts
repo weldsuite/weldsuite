@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { getAvatarColor } from '@/components/shared/conversation-list/utils';
+import { mailAccountFrom, mailAccountName, senderColorKey } from './account-display';
+
+const named = { email: 'weldhost@example.com', displayName: 'WeldHost' };
+const nameless = { email: 'weldhost@example.com', displayName: null };
+
+describe('mailAccountName', () => {
+  it('is the display name the mail is sent with', () => {
+    expect(mailAccountName(named)).toBe('WeldHost');
+  });
+
+  it('is the address without a display name', () => {
+    expect(mailAccountName(nameless)).toBe('weldhost@example.com');
+    expect(mailAccountName({ email: 'weldhost@example.com', displayName: '  ' })).toBe('weldhost@example.com');
+  });
+});
+
+describe('mailAccountFrom', () => {
+  it('is the name and address the server stores on sent mail', () => {
+    expect(mailAccountFrom(named)).toEqual({ name: 'WeldHost', email: 'weldhost@example.com' });
+  });
+
+  it('is the bare address without a display name', () => {
+    expect(mailAccountFrom(nameless)).toBe('weldhost@example.com');
+  });
+});
+
+describe('senderColorKey', () => {
+  it('is the name of a "Name <address>" sender', () => {
+    expect(senderColorKey('WeldHost <weldhost@example.com>')).toBe('WeldHost');
+  });
+
+  it('is the address of a sender without a name', () => {
+    expect(senderColorKey('weldhost@example.com')).toBe('weldhost@example.com');
+    expect(senderColorKey('<weldhost@example.com>')).toBe('weldhost@example.com');
+  });
+
+  it('is a plain name as it is', () => {
+    expect(senderColorKey('WeldHost')).toBe('WeldHost');
+  });
+
+  // The bug: the thread coloured an account's own mail from "Name <address>",
+  // the account switcher and the compose window from the name alone.
+  it('gives an account the same colour in the thread as in the account switcher', () => {
+    for (const account of [named, nameless]) {
+      const from = mailAccountFrom(account);
+      const sender = typeof from === 'string' ? from : `${from.name} <${from.email}>`;
+      expect(getAvatarColor(senderColorKey(sender))).toBe(getAvatarColor(mailAccountName(account)));
+    }
+  });
+});

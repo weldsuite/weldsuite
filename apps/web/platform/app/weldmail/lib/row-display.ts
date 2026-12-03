@@ -28,6 +28,9 @@ export interface RowRecipient {
 export interface RecipientSummary {
   /** "Jane Doe, bob@example.com": names where there are any, addresses otherwise. */
   names: string;
+  /** The first recipient, whom the row's avatar shows: their name (else address) and address. */
+  avatarName: string;
+  avatarEmail: string;
   avatarUrl?: string;
 }
 
@@ -56,8 +59,11 @@ export function outgoingRecipients(thread: ThreadSummary, folder: string): RowRe
 export function summarizeRecipients(recipients: readonly RowRecipient[]): RecipientSummary | null {
   const named = recipients.filter((r) => r.email || r.name);
   if (named.length === 0) return null;
+  const nameOf = (r: RowRecipient) => r.name?.trim() || r.email;
   return {
-    names: named.map((r) => r.name?.trim() || r.email).join(', '),
+    names: named.map(nameOf).join(', '),
+    avatarName: nameOf(named[0]),
+    avatarEmail: named[0].email,
     avatarUrl: named[0].avatarUrl ?? undefined,
   };
 }

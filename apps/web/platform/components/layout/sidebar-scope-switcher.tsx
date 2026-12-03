@@ -22,6 +22,12 @@ export interface ScopeOption {
   icon?: ComponentType<{ className?: string }>;
   /** Names shown as two overlapping coloured squares, the first in front (e.g. "All accounts"). */
   stack?: string[];
+  /**
+   * Draws the avatar instead of the name's initial, e.g. a mail account's own
+   * avatar, so it looks the same here as elsewhere in the module. Gets the
+   * size and font-size classes for where it shows.
+   */
+  avatar?: (className: string) => ReactNode;
   /** Extra content at the end of the menu row (a badge, a default toggle). */
   trailing?: ReactNode;
 }
@@ -88,13 +94,12 @@ function ScopeAvatar({ option, size }: { option: ScopeOption; size: ScopeAvatarS
   if (option.stack && option.stack.length > 0) {
     return <StackAvatar names={option.stack} size={size} />;
   }
+  const fontSize = size === 'sm' ? 'text-[10px]' : 'text-xs';
+  if (option.avatar) return option.avatar(cn(AVATAR_BOX[size], fontSize));
   return (
     <Avatar className={AVATAR_BOX[size]}>
       <AvatarFallback
-        className={cn(
-          size === 'sm' ? 'text-[10px]' : 'text-xs',
-          'font-semibold text-white',
-        )}
+        className={cn(fontSize, 'font-semibold text-white')}
         style={{ backgroundColor: getAvatarColor(option.name) }}
       >
         {Icon ? (
