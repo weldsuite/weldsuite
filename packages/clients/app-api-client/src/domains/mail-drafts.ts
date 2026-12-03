@@ -13,6 +13,7 @@ import type {
 export interface MailDraftRow {
   id: string;
   accountId: string;
+  fromAddress: string | null;
   subject: string | null;
   to: string[] | null;
   cc: string[] | null;

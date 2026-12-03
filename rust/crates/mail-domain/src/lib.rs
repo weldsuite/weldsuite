@@ -34,6 +34,7 @@ pub mod domains;
 pub mod drafts;
 pub mod folders;
 pub mod forward;
+pub mod groups;
 pub mod html;
 pub mod labels;
 pub mod messages;

@@ -24,7 +24,7 @@ use weldsuite_catalogs::permission_keys::{
     MESSAGES_CREATE, MESSAGES_DELETE, MESSAGES_READ, MESSAGES_UPDATE,
 };
 use weldsuite_db::{orm, utc_now};
-use weldsuite_kit::validation::{Issues, Number, Presence, Text};
+use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_mail_domain::access::{accessible_account_ids, check_account_access};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -276,6 +276,26 @@ fn read_draft(issues: &mut Issues, body: &Map<String, Value>, out: &mut Map<Stri
             out.insert(key.into(), Value::Bool(v));
         }
     }
+    // The send-as address the draft remembers; null (or blank) clears it.
+    match issues.text_with(
+        body,
+        "fromAddress",
+        Presence::Nullish,
+        Text {
+            trim: true,
+            lowercase: true,
+            max: Some(255),
+            ..Text::default()
+        },
+    ) {
+        Field::Set(address) if !address.is_empty() => {
+            out.insert("fromAddress".into(), Value::String(address));
+        }
+        Field::Set(_) | Field::Null => {
+            out.insert("fromAddress".into(), Value::Null);
+        }
+        Field::Absent => {}
+    }
 }
 
 fn text<'a>(data: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
@@ -353,6 +373,7 @@ async fn create(
             original_message_id: Set(owned(&data, "originalMessageId")),
             is_reply: Set(Some(flag(&data, "isReply").unwrap_or(false))),
             is_forward: Set(Some(flag(&data, "isForward").unwrap_or(false))),
+            from_address: Set(owned(&data, "fromAddress")),
             has_attachments: Set(Some(count > 0)),
             attachment_count: Set(Some(count)),
             last_auto_saved_at: Set(Some(at)),
@@ -462,6 +483,12 @@ async fn write_update(caller: &Caller, id: &str, data: &Map<String, Value>) -> R
         if let Some(value) = flag(data, key) {
             update = update.col_expr(column, Expr::value(value));
         }
+    }
+    if let Some(from) = data.get("fromAddress") {
+        update = update.col_expr(
+            mail_drafts::Column::FromAddress,
+            Expr::value(from.as_str().map(str::to_owned)),
+        );
     }
     if let Some(count) = attachment_count(data) {
         update = update

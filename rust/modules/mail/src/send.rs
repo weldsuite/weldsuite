@@ -221,6 +221,9 @@ pub(crate) fn send_error_response(
                 ApiError::not_found(resource, id).into_response()
             }
             "FORBIDDEN" => ApiError::forbidden().with_message(message).into_response(),
+            "SEND_AS_NOT_ALLOWED" => {
+                body_response(StatusCode::FORBIDDEN, &code, &message, details.as_ref())
+            }
             "INVALID_RECIPIENTS"
             | "ATTACHMENT_NOT_IN_WORKSPACE"
             | "ATTACHMENT_NOT_IN_STORAGE"

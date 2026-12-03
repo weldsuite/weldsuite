@@ -65,6 +65,9 @@ pub struct Model {
     pub is_reply: Option<bool>,
     #[serde(rename = "isForward")]
     pub is_forward: Option<bool>,
+    #[sea_orm(column_type = "String(StringLen::N(255))")]
+    #[serde(rename = "fromAddress")]
+    pub from_address: Option<String>,
     #[serde(rename = "lastAutoSavedAt", with = "crate::js::timestamp::option")]
     pub last_auto_saved_at: Option<TimeDateTime>,
     #[serde(rename = "createdAt", with = "crate::js::timestamp")]

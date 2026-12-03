@@ -261,7 +261,7 @@ fn read_address(issues: &mut Issues, body: &serde_json::Map<String, Value>) -> S
         .to_lowercase()
 }
 
-fn is_reserved(address: &str) -> bool {
+pub(crate) fn is_reserved(address: &str) -> bool {
     RESERVED_ADDRESSES.contains(&address)
 }
 
@@ -537,6 +537,7 @@ async fn release(
             .filter(registry::Column::Email.eq(&email))
             .exec(&orm(&master_db(&state, &caller)?))
             .await?;
+        super::mail_groups::forget_member(&state, &caller, &id).await?;
         bump_mailbox_directory(&caller, &state).await;
         Ok(Data(json!({ "deleted": true, "id": id, "email": email })).into_response())
     }

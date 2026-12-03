@@ -116,6 +116,7 @@ describe('describeSendError', () => {
   it('maps a suspension and a foreign sender address', () => {
     expect(describe_('SENDING_SUSPENDED').title).toBe(labels.suspended);
     expect(describe_('SENDER_NOT_OWNED').title).toBe(labels.senderNotOwned);
+    expect(describe_('SEND_AS_NOT_ALLOWED').title).toBe(labels.sendAsNotAllowed);
   });
 
   it('reports the platform budget with its reset time', () => {

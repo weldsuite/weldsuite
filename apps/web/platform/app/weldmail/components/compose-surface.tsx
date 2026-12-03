@@ -35,7 +35,6 @@ import {
 } from 'lucide-react';
 import { format, addDays, startOfDay } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
-import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import {
   Select,
   SelectContent,
@@ -70,7 +69,8 @@ import { MAIL_EDITOR_PARAGRAPH_CLASSES } from '../lib/editor-styles';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
-import { useImproveEmailText, useMailAccounts } from '@/hooks/queries/use-mail-queries';
+import { useImproveEmailText } from '@/hooks/queries/use-mail-queries';
+import { ComposeFromRow } from './compose-from-row';
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { replaceBodyKeepingSignature, userWrittenText } from '@/app/weldmail/lib/signature';
@@ -144,89 +144,6 @@ const RECIPIENTS_LABEL_SLOT = 'flex-shrink-0 -ml-2.5 pr-1';
 function fieldLayout(showFromRow: boolean, showSubjectRow: boolean): { fieldLabel: string; suggestionsMenu: string } {
   if (showFromRow || showSubjectRow) return { fieldLabel: FIELD_LABEL, suggestionsMenu: SUGGESTIONS_MENU };
   return { fieldLabel: FIELD_LABEL_INLINE, suggestionsMenu: SUGGESTIONS_MENU_INLINE };
-}
-
-type MailAccountOption = NonNullable<ReturnType<typeof useMailAccounts>['data']>['data'][number];
-
-function accountDisplayName(account: MailAccountOption): string {
-  return account.displayName || account.name || account.email;
-}
-
-/** An account's avatar and name, as the From row shows it. */
-function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
-  const name = accountDisplayName(account);
-  return (
-    <span className="flex items-center gap-1.5 min-w-0">
-      <Avatar className="h-4 w-4 flex-shrink-0">
-        <AvatarFallback className="text-[9px] font-medium bg-gray-200 dark:bg-accent text-gray-600 dark:text-muted-foreground">
-          {name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <span className="text-sm font-medium text-foreground truncate">{name}</span>
-    </span>
-  );
-}
-
-/**
- * "From" row: the sending account's avatar and name. With `onAccountChange` and
- * more than one account it is a picker of the account to send from.
- */
-function ComposeFromRow({
-  accountId,
-  label,
-  onAccountChange,
-  testId,
-}: Readonly<{ accountId?: string; label: string; onAccountChange?: (accountId: string) => void; testId: string }>) {
-  const { t } = useI18n();
-  const { data: accountsData } = useMailAccounts();
-  const accounts = accountsData?.data ?? [];
-  const account = accounts.find((a) => a.id === accountId);
-
-  if (onAccountChange && accounts.length > 1) {
-    return (
-      <div className="flex items-center min-h-9">
-        <span className={FIELD_LABEL}>{label}</span>
-        <Select value={account?.id ?? ''} onValueChange={onAccountChange}>
-          <SelectTrigger
-            size="sm"
-            aria-label={label}
-            title={account?.email}
-            className="data-[size=sm]:h-7 w-auto max-w-full min-w-0 gap-1.5 border-0 bg-transparent px-1.5 -ml-1.5 shadow-none hover:bg-muted focus-visible:ring-0 dark:bg-transparent dark:hover:bg-muted"
-            data-testid={testId}
-          >
-            {account ? (
-              <FromAccountLabel account={account} />
-            ) : (
-              <SelectValue placeholder={t.mail.floatingCompose.selectFromAccount} />
-            )}
-          </SelectTrigger>
-          <SelectContent align="start">
-            {accounts.map((option) => (
-              <SelectItem key={option.id} value={option.id}>
-                <span className="flex flex-col min-w-0">
-                  <span className="text-sm truncate">{accountDisplayName(option)}</span>
-                  {accountDisplayName(option) !== option.email && (
-                    <span className="text-xs text-muted-foreground truncate">{option.email}</span>
-                  )}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center min-h-9">
-      <span className={FIELD_LABEL}>{label}</span>
-      {account && (
-        <div className="flex items-center min-w-0" title={account.email}>
-          <FromAccountLabel account={account} />
-        </div>
-      )}
-    </div>
-  );
 }
 
 // How far ahead a send can be scheduled. Keep in step with MAX_SCHEDULE_DAYS in
@@ -321,6 +238,10 @@ export interface ComposeSurfaceProps {
   accountId?: string;
   /** Makes From a picker of the account to send from. */
   onAccountChange?: (accountId: string) => void;
+  /** The group address the mail is sent as; empty = the account itself. */
+  fromAddress?: string | null;
+  /** Picks a group address to send as (null = the account itself). Adds the account groups to the From picker. */
+  onFromAddressChange?: (fromAddress: string | null) => void;
 
   // Header actions. A button is left out when its handler is.
   onMinimize?: () => void;
@@ -408,6 +329,8 @@ export function ComposeSurface({
   testIdPrefix = 'compose',
   accountId,
   onAccountChange,
+  fromAddress,
+  onFromAddressChange,
   onMinimize,
   onPopOut,
   hideMinimizeOnMobile = false,
@@ -731,7 +654,10 @@ export function ComposeSurface({
               <ComposeFromRow
                 accountId={accountId}
                 label={t.mail.floatingCompose.from}
+                labelClassName={fieldLabel}
                 onAccountChange={onAccountChange}
+                fromAddress={fromAddress}
+                onFromAddressChange={onFromAddressChange}
                 testId={`${testIdPrefix}-from-account`}
               />
             )}

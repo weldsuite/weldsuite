@@ -93,7 +93,7 @@ const NOT_A_MEMBER: Record<string, string> = {
   'app/weldmerge/settings/accounts-section.tsx': 'connected Git accounts',
 
   // Not a person
-  'app/weldmail/components/compose-surface.tsx': 'mail account label',
+  'app/weldmail/components/compose-from-row.tsx': 'mail account or group sender label',
   'app/weldmail/scheduled/scheduled-client.tsx': 'scheduled-send icon',
   'components/home/app-cards.tsx': 'demo content',
 };

@@ -24,6 +24,7 @@ use weldsuite_schema::tenant::{mail_accounts, mail_attachments, mail_messages};
 
 use crate::access::{MailPrincipal, principal_has_access, principal_is_admin};
 use crate::contacts::{ContactAddress, upsert_mail_contacts};
+use crate::groups::{live_group_by_email, may_send_as, requested_from};
 use crate::html::sanitize_email_html;
 use crate::outbound::clock::{iso, now_ms, timestamp};
 use crate::outbound::content_screen::ScreenAttachment;
@@ -98,6 +99,10 @@ pub struct SendInput {
     pub references: Option<Vec<String>>,
     pub attachments: Vec<SendAttachmentInput>,
     pub idempotency_key: Option<String>,
+    /// Send as this address instead of the mailbox's own: an email group the
+    /// mailbox belongs to (see [`crate::groups`]). Absent, or the mailbox's own
+    /// address, sends as the mailbox.
+    pub from_address: Option<String>,
 }
 
 /// `SendResult`.
@@ -289,6 +294,70 @@ async fn load_sendable_account(
         display_name,
         daily_send_limit: limit.map(i64::from),
     })
+}
+
+/// The sender a send goes out as when it is an email group, not the mailbox.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SendAs {
+    pub email: String,
+    pub name: String,
+}
+
+/// `from_address` when it names an email group the mailbox `account_id` (whose
+/// own address is `mailbox_email`) may send as: the group's address and name.
+/// `None` when the send is the mailbox's own.
+///
+/// # Errors
+///
+/// [`SendError::Mail`] `SEND_AS_NOT_ALLOWED` when the address is no group, or
+/// one this mailbox may not send as.
+pub async fn resolve_send_as(
+    db: &PgPool,
+    account_id: &str,
+    mailbox_email: &str,
+    from_address: Option<&str>,
+) -> Result<Option<SendAs>, SendError> {
+    let Some(wanted) = requested_from(mailbox_email, from_address) else {
+        return Ok(None);
+    };
+    let refused = || {
+        SendError::mail(
+            "SEND_AS_NOT_ALLOWED",
+            format!("This mailbox can't send as {wanted}."),
+        )
+    };
+    let Some(group) = live_group_by_email(db, &wanted).await? else {
+        return Err(refused());
+    };
+    if !may_send_as(&group, account_id) {
+        return Err(refused());
+    }
+    Ok(Some(SendAs {
+        email: group.email,
+        name: group.name,
+    }))
+}
+
+/// The account a send goes out as: the mailbox, or when `from_address` names
+/// an email group it may send as, the account carrying the group's address
+/// and name, which the sender-domain check, the outbound guard, the `From`
+/// header and the SENT copy all read. The SENT copy stays in the sending
+/// mailbox (`account.id` is unchanged).
+async fn apply_send_as(
+    db: &PgPool,
+    account: Account,
+    from_address: Option<&str>,
+) -> Result<Account, SendError> {
+    Ok(
+        match resolve_send_as(db, &account.id, &account.email, from_address).await? {
+            Some(group) => Account {
+                email: group.email,
+                display_name: Some(group.name),
+                ..account
+            },
+            None => account,
+        },
+    )
 }
 
 /// `utcDayStart()`: the start of the current UTC day, the window the daily
@@ -860,6 +929,7 @@ pub async fn send_and_persist(
         ));
     };
     let account = load_sendable_account(deps.db, user_id, account_id, opts.as_workspace).await?;
+    let account = apply_send_as(deps.db, account, data.from_address.as_deref()).await?;
     if let Some(key) = data.idempotency_key.as_deref()
         && let Some(existing) = find_existing_sent(deps.db, account_id, key).await?
     {
@@ -1187,6 +1257,8 @@ pub struct ReplyInput {
     pub reply_all: bool,
     pub attachments: Vec<SendAttachmentInput>,
     pub idempotency_key: Option<String>,
+    /// Reply as an email group the mailbox belongs to; see [`SendInput::from_address`].
+    pub from_address: Option<String>,
 }
 
 /// `replyAndPersist(...)`: the reply's result and the message it answers.
@@ -1249,11 +1321,13 @@ pub async fn reply_and_persist(
         ));
     };
 
+    let as_group = requested_from(&mailbox, data.from_address.as_deref());
     let (to_list, cc_list) = reply_recipients(
         Some(&from),
         Some(&to),
         cc.as_ref(),
         &mailbox,
+        as_group.as_deref(),
         data.reply_all,
     );
     let mut refs: Vec<String> = references
@@ -1279,6 +1353,7 @@ pub async fn reply_and_persist(
         references: Some(refs),
         attachments: data.attachments.clone(),
         idempotency_key: data.idempotency_key.clone(),
+        from_address: data.from_address.clone(),
     };
     let kind = if source.as_deref() == Some("sent") {
         OutboundKind::NewThread
@@ -1337,6 +1412,7 @@ pub async fn send_draft_and_persist(
             .map(|id| vec![id]),
         attachments,
         idempotency_key,
+        from_address: draft.from_address.clone(),
     };
     let result = send_and_persist(deps, org, user_id, &draft.account_id, &input, opts).await?;
     crate::drafts::soft_delete_draft(deps.db, draft_id).await?;
@@ -1348,12 +1424,15 @@ pub async fn send_draft_and_persist(
 /// reply-all the original To and Cc lines (Cc stays Cc). Following up on mail
 /// this mailbox sent itself: the people it went to (To, plus Cc with
 /// reply-all). The mailbox is never a recipient, except for a note it sent
-/// only to itself. Addresses compare case-insensitively.
+/// only to itself. Addresses compare case-insensitively. Replying as an email
+/// group (`as_group`), the group's address is left out like the mailbox's, and
+/// mail the group address sent counts as mail this mailbox sent.
 fn reply_recipients(
     from: Option<&Value>,
     to: Option<&Value>,
     cc: Option<&Value>,
     mailbox: &str,
+    as_group: Option<&str>,
     reply_all: bool,
 ) -> (Vec<String>, Vec<String>) {
     let email_of = |v: &Value| {
@@ -1371,11 +1450,13 @@ fn reply_recipients(
             .collect()
     };
     let me = mailbox.trim().to_lowercase();
+    let group = as_group.map(|g| g.trim().to_lowercase());
+    let is_own = |email: &str| email == me || group.as_deref() == Some(email);
     let from_email = from.and_then(email_of);
     let mut seen: Vec<String> = Vec::new();
     let mut add = |list: &mut Vec<String>, email: String| {
         let key = email.to_lowercase();
-        if key != me && !seen.contains(&key) {
+        if !is_own(&key) && !seen.contains(&key) {
             seen.push(key);
             list.push(email);
         }
@@ -1383,7 +1464,7 @@ fn reply_recipients(
     let mut to_list: Vec<String> = Vec::new();
     let mut cc_list: Vec<String> = Vec::new();
 
-    if let Some(own) = from_email.as_ref().filter(|f| f.to_lowercase() == me) {
+    if let Some(own) = from_email.as_ref().filter(|f| is_own(&f.to_lowercase())) {
         for email in line(to) {
             add(&mut to_list, email);
         }
@@ -1564,8 +1645,59 @@ mod tests {
             Some(&addrs(to)),
             Some(&addrs(cc)),
             "Me@Test.dev",
+            None,
             reply_all,
         )
+    }
+
+    fn recipients_as_group(
+        from: &str,
+        to: &[&str],
+        cc: &[&str],
+        reply_all: bool,
+    ) -> (Vec<String>, Vec<String>) {
+        reply_recipients(
+            Some(&json!({ "email": from })),
+            Some(&addrs(to)),
+            Some(&addrs(cc)),
+            "Me@Test.dev",
+            Some("Info@Test.dev"),
+            reply_all,
+        )
+    }
+
+    #[test]
+    fn a_reply_as_a_group_leaves_the_group_address_out() {
+        let to = ["info@test.dev", "teammate@example.com"];
+        let cc = ["watcher@example.com"];
+        assert_eq!(
+            recipients_as_group("sender@example.com", &to, &cc, true),
+            (
+                vec![
+                    "sender@example.com".to_owned(),
+                    "teammate@example.com".to_owned()
+                ],
+                vec!["watcher@example.com".to_owned()]
+            )
+        );
+        // As the mailbox itself, the group stays on the reply.
+        assert_eq!(
+            recipients("sender@example.com", &to, &cc, true).0,
+            vec![
+                "sender@example.com".to_owned(),
+                "info@test.dev".to_owned(),
+                "teammate@example.com".to_owned()
+            ]
+        );
+    }
+
+    #[test]
+    fn following_up_on_mail_the_group_address_sent_goes_to_its_recipients() {
+        let to = ["client@example.com"];
+        assert_eq!(
+            recipients_as_group("info@test.dev", &to, &[], false),
+            (vec!["client@example.com".to_owned()], vec![])
+        );
     }
 
     #[test]

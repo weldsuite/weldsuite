@@ -26,7 +26,9 @@ use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::mail_messages;
 
 use crate::routes::mail_accounts::email_event_data;
-use crate::send::{RequestDoh, SendContext, attachments, optional_text, send_error_response};
+use crate::send::{
+    EMAIL, RequestDoh, SendContext, attachments, optional_text, send_error_response,
+};
 use crate::{Caller, MailState};
 
 #[path = "mail_messages_reads.rs"]
@@ -108,6 +110,7 @@ fn read_reply_body(headers: &HeaderMap, body: &Bytes) -> Result<ReplyInput, Resp
     let html = issues.text(object, "htmlBody", Presence::Optional, None, None);
     let reply_all = issues.boolean(object, "replyAll", Presence::Optional);
     let files = attachments(&mut issues, object);
+    let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
     issues.finish().map_err(IntoResponse::into_response)?;
     Ok(ReplyInput {
         body: optional_text(text),
@@ -115,6 +118,7 @@ fn read_reply_body(headers: &HeaderMap, body: &Bytes) -> Result<ReplyInput, Resp
         reply_all: reply_all.into_option().unwrap_or(false),
         attachments: files,
         idempotency_key: None,
+        from_address: optional_text(from_address),
     })
 }
 

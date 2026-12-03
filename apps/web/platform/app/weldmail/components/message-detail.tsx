@@ -61,6 +61,8 @@ import { formatLocalized } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
 import { useUser } from '@/lib/auth';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
+import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
+import { fromAddressFor, groupToPreselect, sendAsGroupsFor } from '@/app/weldmail/lib/send-as';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
 import { toast } from 'sonner';
@@ -1417,6 +1419,20 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     resolveReplyTarget(allThreadMessages, picked.id, newestMessage);
   const canReplyAll = hasExtraReplyAllRecipients(replyTargetFor(newestMessage), accountEmail);
 
+  // Sending as a group: a reply to (or forward of) mail that came in through a group
+  // address the mailbox may send as goes out as that group, until the sender picks
+  // otherwise (`null` = the mailbox itself).
+  const { data: groupsData } = useMailGroups();
+  const sendAsGroups = sendAsGroupsFor(groupsData?.data, accountId);
+  const [fromChoice, setFromChoice] = useState<string | null | undefined>(undefined);
+  const answeredMessage = isForwarding
+    ? message
+    : resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+  const composeFromAddress =
+    fromChoice === undefined ? (groupToPreselect(groupsData?.data, accountId, [answeredMessage])?.email ?? null) : fromChoice;
+  // Only a group this mailbox may really send as goes on the request.
+  const sendAsAddress = fromAddressFor(groupsData?.data, accountId, accountEmail, composeFromAddress);
+
   // Fetch attachments for the newest message
   const { data: attachmentsData } = useMailAttachments(
     newestMessage?.id || '',
@@ -1559,6 +1575,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setExcludedForwardAttachmentIds([]);
     setReplyToMessageId(null);
     setComposeData({ to: '', subject: '', body: '' });
+    setFromChoice(undefined);
     setAttachedFiles([]);
     setComposeRound((round) => round + 1);
     if (editorRef.current) editorRef.current.innerHTML = '';
@@ -1611,6 +1628,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         body: textContent,
         htmlBody: htmlContent,
         replyAll: isReplyingAll,
+        fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
       });
       if (result.success) {
@@ -1644,6 +1662,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         to: toAddresses,
         body: textContent || undefined,
         htmlBody: htmlContent || undefined,
+        fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
         excludeAttachmentIds:
           excludedForwardAttachmentIds.length > 0 ? excludedForwardAttachmentIds : undefined,
@@ -2002,6 +2021,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setIsForwarding(false);
     setReplyToMessageId(null);
     setComposeData({ to: '', subject: '', body: '' });
+    setFromChoice(undefined);
     setAttachedFiles([]);
     setIsAutoDraft(false);
     setInlineAiPrompt('');
@@ -2066,6 +2086,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       body: htmlContent || textContent,
       inReplyTo: isReplying ? getReplyToRfcMessageId() : undefined,
       accountId,
+      fromAddress: sendAsAddress ?? null,
       attachedFiles,
     }, currentMailHref());
     cancelCompose();
@@ -2082,6 +2103,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         subject: composeData.subject || message.subject,
         body: htmlContent || textContent,
         inReplyTo: rfcMessageId,
+        fromAddress: sendAsAddress ?? null,
         attachedFiles,
       });
     }
@@ -2151,6 +2173,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           className="min-w-0 flex-1 overflow-hidden rounded-lg border border-border shadow-sm"
           testIdPrefix="reply"
           accountId={accountId}
+          fromAddress={composeFromAddress}
+          onFromAddressChange={setFromChoice}
           recipientsLabel={
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -2176,7 +2200,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           onExpand={expandComposeToFullScreen}
           onClose={cancelCompose}
           closeTitle={t.mail.compose.discard}
-          showFromRow={false}
+          // A reply has no From row, unless this mailbox may answer as a group.
+          showFromRow={sendAsGroups.length > 0}
           showSubjectRow={false}
           allowCcBcc={false}
           allowSchedule={false}

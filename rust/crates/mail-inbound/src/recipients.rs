@@ -6,8 +6,9 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::Value;
 use weldsuite_db::{PgPool, orm};
+use weldsuite_mail_domain::groups::is_group_account_id;
 use weldsuite_schema::master::{mail_account_registry as registry, workspaces};
-use weldsuite_schema::tenant::{mail_accounts, workspace_members};
+use weldsuite_schema::tenant::{mail_accounts, mail_groups, workspace_members};
 
 use crate::catch_all::{expand_catch_all_candidates, is_catch_all_registry_email};
 use crate::context::InboundContext;
@@ -187,11 +188,21 @@ pub fn select_notify_members<'a>(
         .collect()
 }
 
-/// `resolveWorkspaceRecipient(env, masterDb, reg)`.
-async fn resolve_workspace(
+/// A workspace as a delivery sees it: its realtime org, its tenant database
+/// and the members who may be notified.
+struct WorkspaceScope {
+    workspace_id: String,
+    clerk_org_id: String,
+    db: sea_orm::DatabaseConnection,
+    members: Vec<(String, Option<String>, Option<String>)>,
+}
+
+/// The workspace a registry row belongs to, or `None` (logged) when it can't
+/// receive: no workspace id, no such workspace, no realtime org, no members.
+async fn workspace_scope(
     ctx: &InboundContext,
     reg: &RegistryRow,
-) -> Result<Option<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
+) -> Result<Option<WorkspaceScope>, Box<dyn std::error::Error + Send + Sync>> {
     let Some(workspace_id) = &reg.workspace_id else {
         tracing::warn!(email = %reg.email, "[Recipients] Workspace registry row missing workspaceId");
         return Ok(None);
@@ -220,6 +231,39 @@ async fn resolve_workspace(
         .into_tuple()
         .all(&db)
         .await?;
+    let Some(clerk_org_id) = clerk_org_id else {
+        tracing::warn!(
+            workspace_id,
+            "[Recipients] Workspace has no clerkOrgId — realtime events will be skipped"
+        );
+        return Ok(None);
+    };
+    if members.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(WorkspaceScope {
+        workspace_id: workspace_id.clone(),
+        clerk_org_id,
+        db,
+        members,
+    }))
+}
+
+/// How a mailbox came to be addressed.
+enum Addressed<'a> {
+    /// A registry row for the mailbox: the address it was reached at.
+    Direct(&'a RegistryRow),
+    /// A group it belongs to: delivered at its own address.
+    ByGroup,
+}
+
+/// The mailbox `account_id` of the workspace as a recipient, or `None`
+/// (logged) when it is gone.
+async fn resolve_mailbox(
+    scope: &WorkspaceScope,
+    account_id: &str,
+    addressed: Addressed<'_>,
+) -> Result<Option<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
     let access: Option<(String, Option<bool>, Option<Value>)> = mail_accounts::Entity::find()
         .select_only()
         .columns([
@@ -227,13 +271,13 @@ async fn resolve_workspace(
             mail_accounts::Column::IsShared,
             mail_accounts::Column::AssignedUserIds,
         ])
-        .filter(mail_accounts::Column::Id.eq(&reg.account_id))
+        .filter(mail_accounts::Column::Id.eq(account_id))
         .filter(mail_accounts::Column::DeletedAt.is_null())
         .into_tuple()
-        .one(&db)
+        .one(&scope.db)
         .await?;
     let Some((account_email, is_shared, assigned)) = access else {
-        tracing::warn!(account = %reg.account_id, "[Recipients] Mail account not found or deleted");
+        tracing::warn!(account = %account_id, "[Recipients] Mail account not found or deleted");
         return Ok(None);
     };
     let assigned: Vec<String> = assigned
@@ -246,7 +290,7 @@ async fn resolve_workspace(
                 .collect()
         })
         .unwrap_or_default();
-    let eligible = select_notify_members(is_shared == Some(true), &assigned, &members);
+    let eligible = select_notify_members(is_shared == Some(true), &assigned, &scope.members);
     // `new Map(eligible.map(m => [m.userId, …]))`: first position, last value.
     let mut unique: Vec<Member> = Vec::new();
     for (user_id, email, _) in eligible {
@@ -259,33 +303,89 @@ async fn resolve_workspace(
             });
         }
     }
-    let account_email = if is_catch_all_registry_email(&reg.email) {
-        account_email
-    } else {
-        reg.email.clone()
+    let account_email = match addressed {
+        Addressed::Direct(reg) if !is_catch_all_registry_email(&reg.email) => reg.email.clone(),
+        Addressed::Direct(_) | Addressed::ByGroup => account_email,
     };
-    let Some(clerk_org_id) = clerk_org_id else {
-        tracing::warn!(
-            workspace_id,
-            "[Recipients] Workspace has no clerkOrgId — realtime events will be skipped"
-        );
-        return Ok(None);
-    };
-    if members.is_empty() {
-        return Ok(None);
-    }
     Ok(Some(RecipientAccount {
-        account_id: reg.account_id.clone(),
+        account_id: account_id.to_owned(),
         account_email,
         is_shared: is_shared == Some(true),
-        workspace_id: workspace_id.clone(),
-        clerk_org_id,
+        workspace_id: scope.workspace_id.clone(),
+        clerk_org_id: scope.clerk_org_id.clone(),
         members: unique,
     }))
 }
 
+/// `resolveWorkspaceRecipient(env, masterDb, reg)`.
+async fn resolve_workspace(
+    ctx: &InboundContext,
+    reg: &RegistryRow,
+) -> Result<Option<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
+    let Some(scope) = workspace_scope(ctx, reg).await? else {
+        return Ok(None);
+    };
+    resolve_mailbox(&scope, &reg.account_id, Addressed::Direct(reg)).await
+}
+
+/// A group's registry row, expanded: the live, active group's member
+/// mailboxes, each as the mailbox's own recipient (its own address, its own
+/// members to notify). A group that is gone or switched off, has no members,
+/// or lists a mailbox that is deleted delivers nothing for that part, logged
+/// and never an error: a retry of the delivery would not change it.
+async fn resolve_group(
+    ctx: &InboundContext,
+    reg: &RegistryRow,
+) -> Result<Vec<RecipientAccount>, Box<dyn std::error::Error + Send + Sync>> {
+    let Some(scope) = workspace_scope(ctx, reg).await? else {
+        return Ok(Vec::new());
+    };
+    let group: Option<(Value, bool)> = mail_groups::Entity::find_by_id(reg.account_id.clone())
+        .select_only()
+        .columns([
+            mail_groups::Column::MemberAccountIds,
+            mail_groups::Column::IsActive,
+        ])
+        .filter(mail_groups::Column::DeletedAt.is_null())
+        .into_tuple()
+        .one(&scope.db)
+        .await?;
+    let Some((members, true)) = group else {
+        tracing::warn!(group = %reg.account_id, "[Recipients] Mail group not found, deleted or inactive");
+        return Ok(Vec::new());
+    };
+    let members = weldsuite_mail_domain::groups::member_ids(&members);
+    if members.is_empty() {
+        tracing::warn!(group = %reg.account_id, "[Recipients] Mail group has no members");
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    for member in members {
+        if let Some(account) = resolve_mailbox(&scope, &member, Addressed::ByGroup).await? {
+            out.push(account);
+        }
+    }
+    Ok(out)
+}
+
+/// `account` into `results` unless that mailbox is in already, however it
+/// was addressed (directly, through a catch-all, or through a group).
+fn add_once(
+    results: &mut Vec<RecipientAccount>,
+    seen: &mut Vec<String>,
+    account: RecipientAccount,
+) {
+    if seen.contains(&account.account_id) {
+        return;
+    }
+    seen.push(account.account_id.clone());
+    results.push(account);
+}
+
 /// `findRecipientAccounts(env, recipientEmails)`: exact registry matches
-/// first, then catch-all sentinels; one account once.
+/// first, then catch-all sentinels; one account once. A group's address
+/// stands for its member mailboxes, so a mailbox addressed directly and
+/// through a group (or through two groups) is still one account.
 pub async fn find_recipient_accounts(
     ctx: &InboundContext,
     recipient_emails: &[String],
@@ -311,6 +411,19 @@ pub async fn find_recipient_accounts(
     let mut results: Vec<RecipientAccount> = Vec::new();
     let mut seen: Vec<String> = Vec::new();
     for reg in exact.iter().chain(catch_all.iter()) {
+        if is_group_account_id(&reg.account_id) {
+            match resolve_group(ctx, reg).await {
+                Ok(accounts) => {
+                    for account in accounts {
+                        add_once(&mut results, &mut seen, account);
+                    }
+                }
+                Err(error) => {
+                    tracing::error!(group = %reg.account_id, %error, "[Recipients] Error resolving group");
+                }
+            }
+            continue;
+        }
         if seen.contains(&reg.account_id) {
             continue;
         }
@@ -361,6 +474,46 @@ mod tests {
             .map(|m| m.0.as_str())
             .collect();
         assert_eq!(assigned, ["u1"]);
+    }
+
+    fn recipient(account_id: &str, address: &str) -> RecipientAccount {
+        RecipientAccount {
+            account_id: account_id.to_owned(),
+            account_email: address.to_owned(),
+            is_shared: true,
+            workspace_id: "ws_1".to_owned(),
+            clerk_org_id: "org_1".to_owned(),
+            members: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_mailbox_addressed_directly_and_through_groups_is_one_recipient() {
+        let mut results = Vec::new();
+        let mut seen = Vec::new();
+        // Directly, then through two groups that both list it.
+        add_once(
+            &mut results,
+            &mut seen,
+            recipient("mail_a", "anna@acme.test"),
+        );
+        add_once(
+            &mut results,
+            &mut seen,
+            recipient("mail_a", "anna@acme.test"),
+        );
+        add_once(
+            &mut results,
+            &mut seen,
+            recipient("mail_b", "bob@acme.test"),
+        );
+        add_once(
+            &mut results,
+            &mut seen,
+            recipient("mail_a", "anna@acme.test"),
+        );
+        let ids: Vec<&str> = results.iter().map(|r| r.account_id.as_str()).collect();
+        assert_eq!(ids, ["mail_a", "mail_b"]);
     }
 
     fn email(envelope_to: &[&str]) -> ParsedEmail {

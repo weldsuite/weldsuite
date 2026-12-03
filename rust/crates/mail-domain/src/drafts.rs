@@ -187,6 +187,7 @@ pub async fn create_draft(
         original_message_id: set(data.original_message_id.clone()),
         is_reply: set(data.is_reply),
         is_forward: set(data.is_forward),
+        from_address: NotSet,
         last_auto_saved_at: Set(Some(now)),
         created_at: Set(now),
         updated_at: Set(now),

@@ -13,6 +13,8 @@ interface ComposeData {
   scheduledTime?: Date | null;
   inReplyTo?: string;
   accountId?: string;
+  /** A group address the mail is sent as (the account must be a member); empty = the account itself. */
+  fromAddress?: string | null;
 }
 
 /** A mail put aside as a small button; several can wait next to each other. */

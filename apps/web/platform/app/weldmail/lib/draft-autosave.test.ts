@@ -177,6 +177,21 @@ describe('DraftAutosaver', () => {
     expect(persistence.create).not.toHaveBeenCalled();
   });
 
+  it('saves a change of the group the draft is sent as, and clearing it', async () => {
+    const { saver, persistence } = setup({ draftId: 'draft_open' });
+    saver.schedule(typed('text'));
+    saver.schedule({ ...typed('text'), fromAddress: 'info@weldsuite.eu' });
+    await vi.advanceTimersByTimeAsync(DEBOUNCE);
+    expect(persistence.update).toHaveBeenLastCalledWith(
+      'draft_open',
+      expect.objectContaining({ fromAddress: 'info@weldsuite.eu' }),
+    );
+    saver.schedule({ ...typed('text'), fromAddress: null });
+    await vi.advanceTimersByTimeAsync(DEBOUNCE);
+    expect(persistence.update).toHaveBeenCalledTimes(2);
+    expect(persistence.update).toHaveBeenLastCalledWith('draft_open', expect.objectContaining({ fromAddress: null }));
+  });
+
   it('saves clearing a field (empty values are sent, not dropped)', async () => {
     const { saver, persistence } = setup({ draftId: 'draft_open' });
     saver.schedule(typed('text'));
