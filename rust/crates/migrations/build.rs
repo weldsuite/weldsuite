@@ -2,13 +2,10 @@
 //! the order of its `meta/_journal.json`, each entry's SQL pulled in with
 //! `include_str!`. The master and tenant migrations live in `rust/migrations`,
 //! generated from the entities in `weldsuite-schema` (`pnpm db:generate`, ADR
-//! DATA-019); the personal database's are still Drizzle's
-//! (`packages/core/db/drizzle/personal-migrations`) until personal-api goes.
+//! DATA-019).
 //!
 //! The image builds from the repository root and copies `rust/` to its
-//! working directory, so `rust/migrations` sits next to the crates there too;
-//! the Dockerfile copies the personal migrations' SQL and journal and points
-//! `WELDSUITE_PERSONAL_MIGRATIONS_DIR` at them.
+//! working directory, so `rust/migrations` sits next to the crates there too.
 
 use std::env;
 use std::fmt::Write as _;
@@ -16,17 +13,11 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=WELDSUITE_PERSONAL_MIGRATIONS_DIR");
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let migrations = manifest.join("../../migrations");
-    let personal = env::var_os("WELDSUITE_PERSONAL_MIGRATIONS_DIR").map_or_else(
-        || manifest.join("../../../packages/core/db/drizzle/personal-migrations"),
-        PathBuf::from,
-    );
     let folders = [
         ("MASTER", migrations.join("master")),
         ("TENANT", migrations.join("tenant")),
-        ("PERSONAL", personal),
     ];
 
     let mut out = String::new();

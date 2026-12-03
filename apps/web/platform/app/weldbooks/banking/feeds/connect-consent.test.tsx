@@ -11,7 +11,7 @@ describe('ConnectConsent', () => {
       screen.getByText(/By continuing, you agree that WeldSuite and Plaid access your bank account and transaction data/),
     ).toBeInTheDocument();
     const weldsuite = screen.getByRole('link', { name: 'WeldSuite Privacy Policy' });
-    expect(weldsuite).toHaveAttribute('href', 'https://www.weldsuite.org/privacy');
+    expect(weldsuite).toHaveAttribute('href', 'https://www.weldsuite.eu/privacy');
     expect(weldsuite).toHaveAttribute('target', '_blank');
     expect(weldsuite).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByRole('link', { name: 'Plaid End User Privacy Policy' })).toHaveAttribute(

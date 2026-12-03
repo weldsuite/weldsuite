@@ -50,5 +50,5 @@ eas submit --profile production --platform android
 - [ ] Caller cancels while ringing → callee notification dismissed
 - [ ] Missed / declined call → missed-call notification opens the DM
 - [ ] Deep link `weldchat://` resolves
-- [ ] Privacy policy URL `https://weldsuite.org/privacy`
+- [ ] Privacy policy URL `https://www.weldsuite.eu/privacy`
 - [ ] Store screenshots generated (`node store/screenshots/capture.mjs`)

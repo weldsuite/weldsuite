@@ -413,33 +413,15 @@ ingress host, at the server), with conformance suites named `integrations: …`:
 
 
 personal-api (consumer WeldMail and WeldCalendar on a person's own account,
-outside any workspace: ADR MAIL-008, DATA-011) has no module id either:
-`modules/personal` serves it at `/personal-api` on this host, the worker's
-own paths below it (`/personal-api/api/me`, …), because they collide with
-app-api's and calendar-api's (`/api/me`, `/api/calendars`) on the one host
-(OPS-013). A consumer app's personal-api base URL is `https://<host>/personal-api`
-there (`VITE_PERSONAL_API_URL`, `EXPO_PUBLIC_PERSONAL_API_URL`), as it is
-`https://personal-api.weldsuite.org` on Global. It is served when
-`DATABASE_URL_PERSONAL` names the shared personal database (a database of its
-own, `packages/core/db/drizzle/personal-migrations`, migrated by `weldsuite
-migrate`); without it `/personal-api` is the server's 404. Everything is
-ported: the session (the deployment's verifier; the Clerk Billing plan
-claims are read for the entitlements, and an OIDC token has none, so the
-free plan), the personal
-account lookup, onboarding, the profile, push tokens, calendars, events,
-booking pages and their slots, bookings, the mailboxes, labels, drafts,
-messages with the "email read" Expo push, compose, reply and forward through
-WeldMail's transport and outbound ledgers (`MAIL_SMTP_URL`, ledger key
-`personal:<accountId>`, the plan's daily limit), and subscriptions (the scan
-reads the stored raw headers, one-click, the unsubscribe mail, the link).
-Not served: the free `@weldmail.com` addresses (`/api/mail/weldmail`,
-`mail-free-addresses` below), whose domain belongs to Global (MAIL-010), so
-on Kubernetes no personal mailbox gets created and the inbound path
-(`crates/mail-inbound`) still skips personal addresses. Suites
-`personal: account`, `personal: calendar`, `personal: booking` and
-`personal: mail`.
+outside any workspace: ADR MAIL-008, DATA-011) is not served: it went with
+the consumer product (ADR OPS-025), first the worker and then its Rust port
+(`modules/personal`), with the shared personal database's migrations and
+`weldsuite migrate --personal`, which is still accepted and does nothing.
+The master tables that name a personal account (the outbound ledgers, the
+mail account registry) stay, and the inbound path (`crates/mail-inbound`)
+still skips personal addresses.
 
-The public API (external-api, `api.weldsuite.org` on Global) is served at
+The public API (external-api, `api.weldsuite.eu` on the hosted install) is served at
 `/v1` on the same host as `/api` (`modules/external-api`, in progress): its own
 authentication instead of the session pipeline (`wsk_` keys through the master
 `api_key_registry` and the live key row, `wsat_` app tokens, both cached on
@@ -546,8 +528,8 @@ WeldPanel has no store (`S3_BUCKET_PANEL`, the chart's `config.panel.bucket`).
 Routes left out on purpose are in their suite's `excludedRoutes`, with the
 reason. Not ported yet (P8):
 agent, and the rest of the edge workers (the rest of `external-api` and
-of `mcp-server`'s tools, above; personal-api and the integration workers
-are ported). WeldAgent stays
+of `mcp-server`'s tools, above; the integration workers are ported).
+WeldAgent stays
 off on Kubernetes while there is no AI provider: an agent that cannot chat
 or run does nothing for a user, so its data routes are not ported either
 and wait for an EU AI provider. Its event subscriber (`weldagent`) and the
@@ -579,7 +561,7 @@ rust/
   crates/db/            master DB, workspace → tenant pool, database_url sealing and opening, Postgres errors,
                         atomically, Drizzle-shaped rows, permission lookups, SeaORM on the pools (orm.rs:
                         `orm(&pool)`, and `OrmConn` for ORM statements inside `atomically_with`)
-  crates/migrations/    the journaled migrations (../migrations, and personal-api's Drizzle ones), embedded
+  crates/migrations/    the journaled migrations (../migrations), embedded
                         at build time, and the runner behind `weldsuite migrate` (see "Migrations" below)
   crates/schema/        the schema: the master and tenant tables as SeaORM entities, each serializing to
                         the row Drizzle returned, with what the entity can't say (defaults, indexes,
@@ -675,8 +657,6 @@ rust/
                         modules/hr (WeldHR and payroll, with crates/payroll-domain: the
                         Dutch and US engines, SEPA, NACHA, the loonaangifte, US forms, PDFs),
                         modules/call (WeldCall: Telnyx, the webhook),
-                        modules/personal (personal-api at /personal-api: consumer WeldMail
-                        and WeldCalendar on the shared personal database),
                         modules/integrations (the integration workers: the bank feed and
                         GitHub App and CRM receivers, the GitHub and CRM sync jobs, the bank
                         feed and CRM due sweeps;
@@ -915,16 +895,11 @@ or view that disappears while another appears (it never guesses a rename),
 and what the schema doesn't use (schemas, sequences, row-level security,
 identity columns, changing a generated column): write those as `--custom`.
 `tests/snapshot.rs` fails while the entities and the newest snapshot
-disagree, or a `.sql` file isn't journaled. The personal database's schema
-and migrations are still Drizzle's (`pnpm --filter @weldsuite/db
-db:generate:personal`).
+disagree, or a `.sql` file isn't journaled.
 
-`weldsuite migrate` applies the journaled SQL (`migrations/{master,tenant}`
-and `packages/core/db/drizzle/personal-migrations`) to the master database,
-to every active workspace's tenant database, and to personal-api's shared
-personal database when `DATABASE_URL_PERSONAL` is set (`--personal`;
-`pnpm db:migrate:personal`'s twin, `drizzle.__drizzle_migrations`; skipped
-without the URL). `crates/migrations/build.rs`
+`weldsuite migrate` applies the journaled SQL (`migrations/{master,tenant}`)
+to the master database and to every active workspace's tenant database.
+`crates/migrations/build.rs`
 embeds the SQL in the binary, so an image carries exactly the migrations its
 code was built for and needs no Node (the image build copies their SQL and
 journals from the repo root, its context; `rust/Dockerfile.dockerignore`
@@ -946,7 +921,6 @@ that way.
 ```bash
 DATABASE_URL_MASTER=postgres://… DATABASE_ENCRYPTION_KEY_V2=… weldsuite migrate --dry-run
 weldsuite migrate --master --tenants --concurrency 4
-DATABASE_URL_PERSONAL=postgres://… weldsuite migrate --personal
 weldsuite migrate --tenants --only ws_123 --check-journal
 ```
 
@@ -1121,14 +1095,13 @@ environment variables only (`bins/weldsuite/src/config.rs`).
 At start it logs a "Global default" warning for every setting still on a value
 that assumes the Global edition (`global_defaults` in `config.rs`: no
 public URL, public objects on Global's bucket host, mail from
-`mail.weldsuite.org`, no video service); an EU or self-hosted install should
+`mail.weldsuite.eu` without `SYSTEM_EMAIL_FROM`, no video service); an EU or self-hosted install should
 log none.
 
 | Variable | |
 |---|---|
 | `DATABASE_URL_MASTER` | master database (required) |
-| `PUBLIC_URL` | the install's public origin (`https://weldsuite.example.com`). The chart's `config.publicUrl` sets it and fills each URL setting that names this host and isn't in `extraEnv`: `PUBLIC_APP_URL`, `APP_URL`, `PLATFORM_URL`, `APP_API_PUBLIC_URL`, `PUBLIC_API_URL`, `CONNECT_API_URL`, `CONNECTOR_WEBHOOK_BASE_URL`, `WEBHOOK_BASE_URL`, `PANEL_COLLECTOR_URL` (`PUBLIC_URL_SETTINGS` in `config.rs`). Unset, links in mail, OAuth redirects and webhook registrations name Global's hosts. `PUBLIC_APP_URL` is also the platform WeldSign's mail links to. Every push names the install in its data's `server`: `PLATFORM_URL`, else `PUBLIC_URL`, else `PUBLIC_APP_URL` (the mobile apps ignore a tap on another server's notification; unset: no `server`, as on Global) |
-| `DATABASE_URL_PERSONAL`, `PERSONAL_DB_MAX_CONNECTIONS` | personal-api's shared personal database (optional; set, `/personal-api` is served) and its pool size (default 5) |
+| `PUBLIC_URL` | the install's public origin (`https://weldsuite.example.com`). The chart's `config.publicUrl` sets it and fills each URL setting that names this host and isn't in `extraEnv`: `PUBLIC_APP_URL`, `APP_URL`, `PLATFORM_URL`, `APP_API_PUBLIC_URL`, `PUBLIC_API_URL`, `CONNECT_API_URL`, `CONNECTOR_WEBHOOK_BASE_URL`, `WEBHOOK_BASE_URL`, `PANEL_COLLECTOR_URL` (`PUBLIC_URL_SETTINGS` in `config.rs`). Unset, links in mail name the hosted EU install's `*.weldsuite.eu` hosts, and OAuth redirects and webhook registrations Global's `*.weldsuite.org` aliases, where providers have them registered. `PUBLIC_APP_URL` is also the platform WeldSign's mail links to. Every push names the install in its data's `server`: `PLATFORM_URL`, else `PUBLIC_URL`, else `PUBLIC_APP_URL` (the mobile apps ignore a tap on another server's notification; unset: no `server`, as on Global) |
 | `AUTH_PROVIDER` | optional, `oidc` only (ADR SEC-012): sign-in is OIDC only since Clerk sign-in was removed with the Global edition (ADR OPS-025). `clerk` is refused at start |
 | `OIDC_ISSUER`, `OIDC_AUDIENCE` | both required (the server does not start without them): the issuer (`iss`, and where discovery reads `/.well-known/openid-configuration`) and the accepted audiences, comma separated (Zitadel: the project id) |
 | `OIDC_ORG_CLAIM` | the claim naming the session's organization (default `urn:zitadel:iam:org:id`; Zitadel's project-roles claim works too). Its value is matched against `workspaces.clerk_org_id`, which holds the provider's organization id on Kubernetes, or `workspaces.id` |
@@ -1179,8 +1152,8 @@ log none.
 | `PANEL_COLLECTOR_URL`, `PANEL_SDK_FILE`, `PANEL_RECORDER_FILE`, `PANEL_VITALS_FILE` | WeldPanel: the collector origin the install snippets and the server SDK point at (default: the request's own origin, which serves the collector too, `/v1/track` and `/v1/import` included), and the bundles served as `/s.js`, `/rec.js` and `/v.js` (default `/srv/panel/panel.global.js`, `panel-recorder.global.js` and `panel-vitals.global.js`, which the image carries; a missing one answers 404). The day's salt, the daily event and recording counts and the per-IP rate limits need `VALKEY_URL` across pods. Recording chunks and heatmap snapshots go to the panel bucket (`S3_BUCKET_PANEL`; unset: `POST /r` and `/snap` answer 204 and store nothing), their index rows to `PANEL_STATE` (`panel.replays.v1.<workspace>`) |
 | `PANEL_CUSTOM_DOMAINS`, `PANEL_COLLECTOR_HOST`, `PANEL_DOMAINS_NAMESPACE`, `PANEL_DOMAINS_SERVICE`, `PANEL_DOMAINS_SERVICE_PORT`, `PANEL_DOMAINS_INGRESS_CLASS`, `PANEL_DOMAINS_ISSUER`, `PANEL_DOMAINS_ISSUER_KIND`, `PANEL_DNS_RESOLVER` | WeldPanel: collection on a customer's own host name (ADR PANEL-014, `modules/panel/src/monitor/cert_manager.rs`; chart `config.panel.customDomains`). With `PANEL_CUSTOM_DOMAINS=cert-manager` and the CNAME target `PANEL_COLLECTOR_HOST`, a host name whose CNAME chain reaches the target (looked up over DNS-over-HTTPS at `PANEL_DNS_RESOLVER`, default Cloudflare's) gets a cert-manager `Certificate` from the issuer (default the `letsencrypt` `ClusterIssuer`) and an `Ingress` (that class) sending the collector's paths to the Service, in the namespace, through the Kubernetes API with the pod's service-account token; both carry WeldPanel's labels and go with the domain. Host names under the target's parent domain are refused. Unset: the domain routes answer 503 `FEATURE_UNAVAILABLE` |
 | `SMTP_URL` | system mail: `smtp://user:password@relay:587?tls=required`, `smtps://…:465` or `smtp://mailpit:1025` (optional; unset skips mail, as the workers without `SEND_EMAIL`) |
-| `SYSTEM_EMAIL_FROM` | send from this address instead of `notifications@mail.weldsuite.org` (optional) |
-| `SIGN_SESSION_SECRET`, `SIGN_PORTAL_URL` | WeldSign: the key of signer sessions and access-code hashes (the workers' value), and the signer portal's origin for signing links (default `https://sign.weldsuite.org`) |
+| `SYSTEM_EMAIL_FROM` | send from this address instead of `notifications@mail.weldsuite.eu` (optional) |
+| `SIGN_SESSION_SECRET`, `SIGN_PORTAL_URL` | WeldSign: the key of signer sessions and access-code hashes (the workers' value), and the signer portal's origin for signing links (default `https://sign.weldsuite.eu`) |
 | `PROJECT_PORTAL_URL` | WeldFlow: the client portal's origin (`https://projects.weldsuite.org`), for the links in the portal invitation and in status reports emailed to client contacts. Unset: those emails are not sent. `weldsuite cron flow-status-reports` (daily) drafts the status reports whose cadence has come due, over the `status_report_due` due index |
 | `WELDPASS_ROOT_KEY`, `WELDPASS_ROOT_KEY_V2` | WeldPass: the root key that wraps every vault's key (64 hex characters, the workers' value, so either backend opens the other's vaults), and the new one while a rotation is in flight (`weldsuite admin weldpass rewrap` moves every vault key to it; `status` shows what is left). Unset: the vault routes answer 500 `CRYPTO_ERROR` and `weldsuite doctor` fails. Losing it makes every stored secret unrecoverable |
 | `COLLAB_ROOMS_URLS`, `COLLAB_ROOMS_SECRET` | WeldDocs', WeldSheets' and WeldBoard's live editing (`docs/collab-rooms.md`): every collab-rooms pod's URL, comma separated (the chart lists them), and the `x-internal-secret` both ways. A room's calls and its socket go to the pod that wins rendezvous hashing on the room id. Unset: every route that needs a room or an engine (create, import, convert, session, live snapshot, export, versions, connected tables' refreshes) answers 503, and `/config.json` lists `collab-rooms` as unavailable, so the platform hides WeldDocs, WeldSheets and WeldBoard |
@@ -1190,7 +1163,7 @@ log none.
 | `SIGN_SEAL_CREDENTIAL_ID`, `SIGN_SEAL_PIN`, `SIGN_SEAL_CERT`, `SIGN_SEAL_KEY`, `SIGN_SEAL_NAME` | The seal on every completed request: a credential at the QTSP (`csc`), or a PEM certificate chain with its unencrypted PKCS #8 key (P-256 or RSA, `key`; never qualified). Without one nothing is sealed |
 | `SIGN_TSA_URL`, `SIGN_TSA_USERNAME`, `SIGN_TSA_PASSWORD` | An RFC 3161 timestamp authority (`csc`, `key`): signature timestamps (B-T) and the document timestamp (B-LTA) |
 | `SIGN_AES_CREDITS`, `SIGN_QES_CREDITS` | Credits an advanced or qualified signer costs when staff set no price list (master `system_settings` `weldsign.signature_pricing`); 0, the default, is free |
-| `FORMS_PORTAL_SECRET`, `FORMS_PORTAL_URL`, `FORMS_SESSION_SECRET` | WeldForms: the key the forms portal sends with every call to `/public/forms` (`X-Forms-Portal-Key`, ADR FORMS-002; unset refuses them, 503), the portal's origin for public links (`<url>/f/<publicId>`, default `https://forms.weldsuite.org`; the chart's `config.forms.portalUrl`), and the key of respondent sessions, verification tokens and the keyed hashes of IPs, browser keys and codes (the workers' value, so a session either backend issued opens on the other; unset: the session routes answer 503) |
+| `FORMS_PORTAL_SECRET`, `FORMS_PORTAL_URL`, `FORMS_SESSION_SECRET` | WeldForms: the key the forms portal sends with every call to `/public/forms` (`X-Forms-Portal-Key`, ADR FORMS-002; unset refuses them, 503), the portal's origin for public links (`<url>/f/<publicId>`, default `https://forms.weldsuite.eu`; the chart's `config.forms.portalUrl`), and the key of respondent sessions, verification tokens and the keyed hashes of IPs, browser keys and codes (the workers' value, so a session either backend issued opens on the other; unset: the session routes answer 503) |
 | `BOT_CHECK_PROVIDER`, `ALTCHA_HMAC_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY` | WeldForms' bot check (ADR FORMS-005): `altcha` (the chart's default: self-hosted proof of work, its challenges signed with `ALTCHA_HMAC_KEY`, `GET /public/forms/altcha/challenge`), `turnstile` (Cloudflare's siteverify over HTTP) or `none` (the default without the chart, local development). The cache (Valkey) holds the public cache, seeds, codes and the forms' counters; without it this process does (one replica) |
 | `FORMS_MIN_FILL_MS` | WeldForms: the minimum time between a session's start and its submit (default 1500), lowered by the worker's tests |
 | `MAIL_INBOUND_SECRET` | WeldMail: the key Haraka sends (`Authorization: Bearer`) with the `RCPT TO` check, `POST /internal/mail-inbound/recipients` (MAIL-010); unset refuses it (503, Haraka answers 451) |
@@ -1209,7 +1182,7 @@ log none.
 | `HELPDESK_WIDGET_HOSTS` | host names, comma-separated (`widget.<domain>`), served the widget's build in place of the SPA; empty (the default) serves it nowhere. Needs `HELPDESK_WIDGET_DIR` |
 | `EDITION`, `PUBLIC_ENV` | edition flags in `/config.json` (`bins/weldsuite/src/edition.rs`): `self-hosted` (default) or `eu`, and a JSON object of public platform settings by their `VITE_*` name (only the names in `PUBLIC_ENV_KEYS`; any other stops the start). The modules offered (`RUST_PORTED_MODULES`) and the features this backend lacks (`UNAVAILABLE_FEATURES`) follow the code |
 | `MOBILE_MIN_VERSIONS` | the native apps' forced-update gate: a JSON object from app code to the oldest app version that still works with this server (`{"weldpass":"2.0.0"}`), served as `/config.json`'s `mobile.minVersions` (the chart sets it from `config.mobile.minVersions`). An app code outside the permission catalog or a version that isn't `MAJOR.MINOR.PATCH` stops the start; unset or `{}`: no `mobile` key, no gate |
-| `PUBLIC_API_URL` | the public API's origin (this host, e.g. `https://app.example.eu`) that the `weld` CLI is told after its device login; unset names Global's `api(-test).weldsuite.org`, as app-api does. The frontends get it from `PUBLIC_ENV`'s `VITE_EXTERNAL_API_URL` |
+| `PUBLIC_API_URL` | the public API's origin (this host, e.g. `https://app.example.eu`) that the `weld` CLI is told after its device login; unset names the hosted install's `api(.test).weldsuite.eu`. The frontends get it from `PUBLIC_ENV`'s `VITE_EXTERNAL_API_URL` |
 | `EXTERNAL_API_URL`, `USER_APP_BUNDLE_SIGNING_KEY` (else `INTERNAL_API_SECRET`), `USER_APP_BUNDLE_ORIGIN`, `USER_APP_FRAME_ANCESTORS`, `WELDSUITE_APP_PUBLISHER_WORKSPACE_IDS` | WeldApps: where the app gateway forwards to (the public API at `/v1`; the chart points it at the release's own Service, `config.publicApi.gatewayUrl` overrides), the bundle-link signing secret (the same value as app-api's, so links open on either backend), the dedicated bundle origin, extra `frame-ancestors`, and the workspaces whose apps are first-party (all optional; without a signing secret, private bundles fail closed) |
 | `MCP_SERVER_URL`, `OIDC_ISSUER` | The MCP server (`/mcp`): the public origin AI clients reach it on, which its OAuth discovery documents name (the chart sets it from `config.mcp.serverUrl`, else the first ingress host), and the authorization server they point at (unset `MCP_SERVER_URL`: `/mcp` answers 503 and no discovery is served) |
 | `OPENAI_APPS_CHALLENGE` | OpenAI's domain verification token for the ChatGPT plugin directory, served as plain text at `/.well-known/openai-apps-challenge` on the MCP host (the chart sets it from `config.mcp.openaiAppsChallenge`; unset: that path is a 404) |

@@ -225,7 +225,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldcalendar`,
   readySelector: 'text=Team standup',
   intro: { eyebrow: 'WeldCalendar', title: 'How to create an event', subtitle: 'Schedule a meeting and invite guests' },
-  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -6,7 +6,7 @@
  * Configured by env vars (set in `.env.test`):
  *   TEST_API_URL          — base URL of the running app-api (e.g.
  *                            http://localhost:8789 locally, or the test
- *                            env URL https://app-api-test.weldsuite.org).
+ *                            env URL https://app.test.weldsuite.eu).
  *   TEST_FIXTURES_TOKEN   — must match the worker secret.
  *   TEST_WORKSPACE_ID     — org id of the dedicated test workspace.
  *

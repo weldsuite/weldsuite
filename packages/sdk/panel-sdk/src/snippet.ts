@@ -1,7 +1,7 @@
 /**
  * Starting the SDK from its script tag:
  *
- *   <script async src="https://pnl.weldsuite.org/s.js" data-project="wpk_…"></script>
+ *   <script async src="https://app.weldsuite.eu/s.js" data-project="wpk_…"></script>
  *
  * The token comes from `data-project`, the collector is where the script came
  * from (`https://example.com/wp` for `https://example.com/wp/s.js`, a reverse

@@ -17,7 +17,7 @@ import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { meterPercent, meterTone, type MeterTone } from './usage-meter';
 
-const HELP_URL = 'https://help.weldsuite.org/weldmail/sending-limits';
+const HELP_URL = 'https://help.weldsuite.eu/weldmail/sending-limits';
 
 const STATE_BADGE: Record<OutboundState, 'success' | 'warning' | 'destructive'> = {
   active: 'success',

@@ -753,7 +753,11 @@ async fn ingest_helpdesk(
 
 /// The address every WeldSuite system email comes from (`SYSTEM_FROM_ADDRESS`
 /// in `@weldsuite/emails`).
-pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
+pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.eu";
+
+/// The same sender on Global's host, which stays recognised while mail sent
+/// before the move is still arriving.
+const LEGACY_SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
 
 /// `isAutomatedDeskEmail(email)`: mail no person wrote, which must not open
 /// or reopen a conversation. Anything marked `Auto-Submitted` (RFC 3834:
@@ -761,7 +765,8 @@ pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
 /// (calendar invites, notifications). WeldMail still stores it; only the
 /// helpdesk skips it.
 pub fn is_automated_desk_email(email: &ParsedEmail) -> bool {
-    if weldsuite_kit::validation::js_trim(&email.from.email).to_lowercase() == SYSTEM_FROM_ADDRESS {
+    let from = weldsuite_kit::validation::js_trim(&email.from.email).to_lowercase();
+    if from == SYSTEM_FROM_ADDRESS || from == LEGACY_SYSTEM_FROM_ADDRESS {
         return true;
     }
     email

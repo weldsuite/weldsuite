@@ -217,7 +217,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/welddesk/inbox`,
   readySelector: 'text=Damaged mug #4821',
   intro: { eyebrow: 'WeldDesk', title: 'How to handle a support conversation', subtitle: 'Pick it up, reply to the customer and close it' },
-  outro: { eyebrow: 'WeldDesk', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldDesk', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

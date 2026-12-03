@@ -57,8 +57,8 @@ describe('install', () => {
 
   it('has a recipe for each proxy that forwards the path, the visitor address and no cookies', () => {
     expect(Object.keys(PROXY_RECIPES).sort()).toEqual(['cloudflare-worker', 'nextjs', 'nginx', 'vercel']);
-    expect(PROXY_RECIPES.nextjs).toContain(`source: '${DEFAULT_PROXY_PATH}/:path*', destination: 'https://pnl.weldsuite.org/:path*'`);
-    expect(JSON.parse(PROXY_RECIPES.vercel)).toEqual({ rewrites: [{ source: '/wp/:path*', destination: 'https://pnl.weldsuite.org/:path*' }] });
+    expect(PROXY_RECIPES.nextjs).toContain(`source: '${DEFAULT_PROXY_PATH}/:path*', destination: 'https://app.weldsuite.eu/:path*'`);
+    expect(JSON.parse(PROXY_RECIPES.vercel)).toEqual({ rewrites: [{ source: '/wp/:path*', destination: 'https://app.weldsuite.eu/:path*' }] });
     expect(PROXY_RECIPES['cloudflare-worker']).toContain("headers.set('X-Forwarded-For', request.headers.get('CF-Connecting-IP') || '')");
     expect(PROXY_RECIPES['cloudflare-worker']).toContain('X-WeldPanel-Country');
     expect(PROXY_RECIPES['cloudflare-worker']).toContain("headers.delete('Cookie')");
@@ -79,7 +79,7 @@ describe('install', () => {
     await worker.fetch(request);
     vi.unstubAllGlobals();
 
-    expect(seen[0]!.url).toBe('https://pnl.weldsuite.org/e?x=1');
+    expect(seen[0]!.url).toBe('https://app.weldsuite.eu/e?x=1');
     expect(seen[0]!.headers.get('X-Forwarded-For')).toBe('198.51.100.9');
     expect(seen[0]!.headers.get('X-WeldPanel-City')).toBe('Berlin%20Mitte');
     expect(seen[0]!.headers.get('Cookie')).toBeNull();

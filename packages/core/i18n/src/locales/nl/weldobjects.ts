@@ -100,7 +100,7 @@ export const weldobjects = {
     integrationAgentHelp:
       'Laat WeldAgent en MCP-clients records lezen en aanmaken. Vereist de publieke API, waar de tools doorheen gaan.',
     integrationApi: 'Publieke API',
-    integrationApiHelp: 'Stel records beschikbaar via de externe API op api.weldsuite.org.',
+    integrationApiHelp: 'Stel records beschikbaar via de externe API op api.weldsuite.eu.',
     dangerZone: 'Gevarenzone',
     dangerHelp: 'Een object verwijderen wist elk record dat het bevat.',
     deleteObject: '{object} verwijderen',

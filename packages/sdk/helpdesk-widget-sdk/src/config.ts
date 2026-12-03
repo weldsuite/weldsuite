@@ -19,7 +19,7 @@ export const DEFAULT_CONFIG = {
    * Production widget URL
    * Change this to your production helpdesk widget domain
    */
-  baseUrl: 'https://widget.weldsuite.org',
+  baseUrl: 'https://widget.weldsuite.eu',
 } as const;
 
 /**

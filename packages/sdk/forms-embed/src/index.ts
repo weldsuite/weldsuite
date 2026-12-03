@@ -10,7 +10,7 @@
  * ```
  *
  * Or without JavaScript: `<div data-wf="frm_abc" data-wf-mode="inline"></div>`
- * plus `<script src="https://forms.weldsuite.org/embed.js" async></script>`
+ * plus `<script src="https://forms.weldsuite.eu/embed.js" async></script>`
  * (see ./auto.ts for the attributes).
  *
  * Everything is drawn with inline styles set from script (no <style> tag), so
@@ -35,7 +35,7 @@ export interface SubmitEvent {
 export interface BaseOptions {
   /** The form's public id (the part after `/f/` in its link). */
   publicId: string;
-  /** Where the form is served; default `https://forms.weldsuite.org`. */
+  /** Where the form is served; default `https://forms.weldsuite.eu`. */
   baseUrl?: string;
   /** Values for the form's hidden fields, or answers that prefill questions by their reference; other names are ignored. */
   hidden?: Record<string, string>;

@@ -1148,7 +1148,7 @@ labels:
 With `<domain>` the EU domain, `bounces.<domain>` the bounce domain
 (`mta.bounceDomain`) and the **system domain** the domain of the platform's
 sender (`config.mail.from`; the chart's default is
-`notifications@mail.weldsuite.org`, set it to an address at the EU domain to
+`notifications@mail.weldsuite.eu`, set it to an address at the install's domain to
 send from there):
 
 | Name | Type | Value |
@@ -1790,8 +1790,7 @@ Be clear about this before anyone signs a contract:
   Social, Data, HR, Call (on Telnyx), Host, Meet, Reach, Books,
   Docs, Panel, Sheets and Connect. Also external-api's `/v1` (not yet its
   mail, custom-object and WeldReach groups), the MCP server at
-  `https://mcp.<domain>/mcp`,
-  personal-api at `/personal-api` (with `DATABASE_URL_PERSONAL`) and the
+  `https://mcp.<domain>/mcp`, and the
   integration workers' webhooks and jobs. Not WeldAgent: there is no AI on
   this edition until there is an EU AI provider (ADR AI-011), and the other
   modules' AI features are listed unavailable. Docs and Sheets need the

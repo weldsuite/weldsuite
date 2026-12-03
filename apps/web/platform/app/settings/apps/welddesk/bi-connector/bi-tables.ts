@@ -23,7 +23,7 @@ export type BiTable = (typeof BI_TABLES)[number];
 /** The path of the feed on the public API. */
 export const ODATA_FEED_PATH = '/v1/odata';
 
-const DEFAULT_API_URL = 'https://api.weldsuite.org';
+const DEFAULT_API_URL = 'https://api.weldsuite.eu';
 
 /** The address without the slashes it ends on. */
 function withoutTrailingSlashes(address: string): string {

@@ -215,7 +215,7 @@ pub(crate) struct RequestNotice {
     pub(crate) message: Option<String>,
     /// `PARTNER_PORTAL_URL`, default `https://partner.weldsuite.org`.
     pub(crate) portal_url: String,
-    /// `SYSTEM_EMAIL_FROM`, default `notifications@mail.weldsuite.org`.
+    /// `SYSTEM_EMAIL_FROM`, default `notifications@mail.weldsuite.eu`.
     pub(crate) from: String,
 }
 

@@ -53,4 +53,4 @@ https://weldsuite.com/weldagent
 https://weldsuite.com/support
 
 ## Privacy Policy URL
-https://weldsuite.org/privacy
+https://www.weldsuite.eu/privacy

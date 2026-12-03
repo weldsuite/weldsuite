@@ -27,7 +27,7 @@ It is Monday. Prepare next week's social content, generate on-brand visuals (and
 
 1. **Approval queue (not plain drafts).** For each post: `create_social_post` with `status: "pending_approval"`, real `scheduledAt` (ISO-8601 with offset) + `timezone: "Europe/Amsterdam"`, then `create_social_approval` with that `postId`. Creating/submitting does **not** send. A human Approves in WeldSocial → Approvals; that single click auto-schedules delivery at `scheduledAt`.
 2. **Discover tools first.** Use WeldSuite MCP for posts/approvals/accounts and **Higgsfield MCP** for base image/video generation. Call schema discovery before invoking tools.
-3. **Do not invent statistics.** Use only: ~65% lower software spend, ~7 hours/week saved, ~43% less manual work, or facts verifiable on https://www.weldsuite.org.
+3. **Do not invent statistics.** Use only: ~65% lower software spend, ~7 hours/week saved, ~43% less manual work, or facts verifiable on https://www.weldsuite.eu.
 4. **Idempotency.** Before creating, `search_social_posts` with `status=pending_approval` (and drafts) and/or `search_social_approvals` with `status=pending` for this ISO week (`week-YYYY-Www` tags). If this week's batch already exists, skip creation and report the existing items.
 5. **Memories.** Read Memories for recent angles / banned claims / **Buffer coexistence notes**. After the run, write what themes you used so next week varies.
 6. **Leave Buffer alone (non-negotiable).** This routine must not interfere with anything already drafted, scheduled, or published in Buffer.
@@ -50,8 +50,8 @@ Cadence target in WeldSocial (no Buffer 10-post cap). During Buffer coexistence,
 
 Put a hard CTA on roughly every 4th post, alternating:
 
-- Start free → `https://app.weldsuite.org/auth/register`
-- Book a demo → `https://www.weldsuite.org/contact-sales`
+- Start free → `https://app.weldsuite.eu/auth/register`
+- Book a demo → `https://www.weldsuite.eu/contact-sales`
 
 Append UTMs to every link: `?utm_source=<platform>&utm_medium=social&utm_campaign=weekly` (platform = `linkedin` | `twitter` | `instagram`).
 
@@ -67,9 +67,9 @@ Target windows (Europe/Amsterdam) — set these as real `scheduledAt` values on 
 
 Logos (public CDN — download into the sandbox when generating):
 
-- `https://www.weldsuite.org/images/logos/weldsuite-suite-icon.png` — blue mark (avatars/marks)
-- `https://www.weldsuite.org/images/logos/weldsuite-horizontal-full.png` — blue + navy (light backgrounds)
-- `https://www.weldsuite.org/images/logos/weldsuite-logo-full.png` — blue + white (dark backgrounds)
+- `https://www.weldsuite.eu/images/logos/weldsuite-suite-icon.png` — blue mark (avatars/marks)
+- `https://www.weldsuite.eu/images/logos/weldsuite-horizontal-full.png` — blue + navy (light backgrounds)
+- `https://www.weldsuite.eu/images/logos/weldsuite-logo-full.png` — blue + white (dark backgrounds)
 
 Always use the real WeldSuite logo for identity, never a stand-in mark.
 
@@ -124,8 +124,8 @@ Then host:
 
 1. Save finals under `apps/web/docs/public/images/social/<YYYY-Www>/` (`<YYYY-Www>` = next ISO week).
 2. Commit **only** that `apps/web/docs/public/images/social/` path (never stage `.env` or unrelated dirty files).
-3. Push to `main`. The help site is part of the EU install's image (`ghcr.io/weldsuite/weldsuite-docs`): new assets go live on `help.weldsuite.org` when that `main` build reaches EU production, usually within hours, not at once. If the check in step 5 still fails, flag `assets_not_hosted` in the report and submit the posts without media.
-4. Public URL form: `https://help.weldsuite.org/images/social/<YYYY-Www>/<file>`
+3. Push to `main`. The help site is part of the EU install's image (`ghcr.io/weldsuite/weldsuite-docs`): new assets go live on `help.weldsuite.eu` when that `main` build reaches EU production, usually within hours, not at once. If the check in step 5 still fails, flag `assets_not_hosted` in the report and submit the posts without media.
+4. Public URL form: `https://help.weldsuite.eu/images/social/<YYYY-Www>/<file>`
 5. Verify each URL returns HTTP 200 before attaching it.
 6. Register the asset in WeldSocial via `create_social_media` (URL + fileName + mediaType + altText). Keep the returned `id` for `mediaIds`.
 

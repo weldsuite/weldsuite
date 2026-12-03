@@ -26,7 +26,7 @@ Vite URL in a bare tab — the scaffold enables SDK ${cyan('localDev')}
 
 HTTPS mixed content: the hosted platform cannot iframe http://localhost.
 Use ${cyan('--tunnel')} (Cloudflare quick tunnel) when developing against
-app-test.weldsuite.org / app.weldsuite.org. Skip the tunnel when the
+app.test.weldsuite.eu / app.weldsuite.eu. Skip the tunnel when the
 platform itself is on localhost:3000.
 
 Options:

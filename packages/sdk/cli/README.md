@@ -1,6 +1,6 @@
 # @weldsuite/cli
 
-`weld`, the CLI for building, deploying, and publishing **WeldSuite apps**: separate Vite frontends that run inside the WeldSuite platform in a sandboxed iframe, with per-app storage and scoped access to the WeldSuite App API (`https://api.weldsuite.org/v1`).
+`weld`, the CLI for building, deploying, and publishing **WeldSuite apps**: separate Vite frontends that run inside the WeldSuite platform in a sandboxed iframe, with per-app storage and scoped access to the WeldSuite App API (`https://api.weldsuite.eu/v1`).
 
 **CLI-first.** You can create, preview, ship, and manage apps without opening the developer portal. The portal at `developer.weldsuite.org` is optional for the same manage flows.
 
@@ -53,7 +53,7 @@ export WELD_API_KEY=wsk_...   # always wins over the login session
 | Variable | Required | Description |
 | --- | --- | --- |
 | `WELD_API_KEY` | for CI | Workspace or personal API key (`wsk_…`) with `user-apps:manage`. Overrides `weld login`. |
-| `WELD_API_URL` | no | External API base. Default: `https://api.weldsuite.org` (test: `https://api-test.weldsuite.org`). |
+| `WELD_API_URL` | no | External API base. Default: `https://api.weldsuite.eu` (test: `https://api.test.weldsuite.eu`). |
 | `WELD_APP_API_URL` | no | app-api host used by `weld login`. Derived from `WELD_API_URL` when unset. |
 | `WELD_LOGIN_URL` | no | Developer portal origin for the browser step. |
 | `WELD_DEV_USER_ID` | with workspace keys | Clerk user id that should see `weld app dev` previews. Personal keys infer this. |
@@ -68,7 +68,7 @@ export WELD_API_KEY=wsk_...   # always wins over the login session
 | Name | Where | Notes |
 | --- | --- | --- |
 | `WELD_API_KEY` | Actions secret | `wsk_…` with `user-apps:manage`. Create under WeldSuite **Settings → API keys**. Do not reuse an interactive `weld login` session key. |
-| `WELD_API_URL` | Actions **variable** (optional) | Leave unset for production (`https://api.weldsuite.org`). Set `https://api-test.weldsuite.org` for the test stack. |
+| `WELD_API_URL` | Actions **variable** (optional) | Leave unset for production (`https://api.weldsuite.eu`). Set `https://api.test.weldsuite.eu` for the test stack. |
 
 **Version bump:** edit `version` in `weldapp.json` (strict semver `x.y.z`) in the same commit you want deployed. The API rejects re-uploading an existing version.
 
@@ -164,7 +164,7 @@ file. Hidden files are not uploaded (but `.well-known/`).
 ```bash
 weld login
 # or for CI: export WELD_API_KEY=wsk_...
-# optional for test: export WELD_API_URL=https://api-test.weldsuite.org
+# optional for test: export WELD_API_URL=https://api.test.weldsuite.eu
 
 weld app create expense-notes --name "Expense Notes" --code expense-notes
 cd expense-notes && npm install

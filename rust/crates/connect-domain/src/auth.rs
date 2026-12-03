@@ -127,7 +127,12 @@ pub fn is_allowed_return_url(url: &str, public_app_url: Option<&str>) -> bool {
     let host = parsed.host_str().unwrap_or_default();
     let allowed = matches!(
         host,
-        "localhost" | "127.0.0.1" | "app.weldsuite.org" | "app-test.weldsuite.org"
+        "localhost"
+            | "127.0.0.1"
+            | "app.weldsuite.org"
+            | "app-test.weldsuite.org"
+            | "app.weldsuite.eu"
+            | "app.test.weldsuite.eu"
     ) || host.ends_with(".weldsuite.pages.dev")
         || configured_origin(public_app_url).is_some_and(|own| own == parsed.origin());
     if !allowed {
@@ -1110,24 +1115,24 @@ mod tests {
 
     #[test]
     fn own_platform_origin_is_a_return_url() {
-        let own = Some("https://app.test.weldsuite.eu");
-        let page = "https://app.test.weldsuite.eu/settings/integrations/moneybird";
+        let own = Some("https://weldsuite.example.eu");
+        let page = "https://weldsuite.example.eu/settings/integrations/moneybird";
         assert!(!is_allowed_return_url(page, None));
         assert!(is_allowed_return_url(page, own));
         assert!(is_allowed_return_url(
-            "https://app.test.weldsuite.eu/w/acme/weldconnect/connectors",
-            Some("https://app.test.weldsuite.eu/")
+            "https://weldsuite.example.eu/w/acme/weldconnect/connectors",
+            Some("https://weldsuite.example.eu/")
         ));
         assert!(!is_allowed_return_url(
-            "https://app.test.weldsuite.eu/settings/billing",
+            "https://weldsuite.example.eu/settings/billing",
             own
         ));
         assert!(!is_allowed_return_url(
-            "http://app.test.weldsuite.eu/settings/integrations/moneybird",
+            "http://weldsuite.example.eu/settings/integrations/moneybird",
             own
         ));
         assert!(!is_allowed_return_url(
-            "https://evil.weldsuite.eu/settings/integrations/moneybird",
+            "https://evil.example.eu/settings/integrations/moneybird",
             own
         ));
         assert!(!is_allowed_return_url(
@@ -1141,6 +1146,10 @@ mod tests {
     fn return_urls_and_states() {
         assert!(is_allowed_return_url(
             "https://app.weldsuite.org/weldconnect/connectors",
+            None
+        ));
+        assert!(is_allowed_return_url(
+            "https://app.weldsuite.eu/weldconnect/connectors",
             None
         ));
         assert!(is_allowed_return_url(

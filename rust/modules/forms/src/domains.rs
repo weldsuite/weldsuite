@@ -53,7 +53,7 @@ const CACHE_TTL: Duration = Duration::from_secs(300);
 pub(crate) fn portal_url(env: &Env) -> String {
     let base = env
         .non_empty("FORMS_PORTAL_URL")
-        .unwrap_or_else(|| "https://forms.weldsuite.org".to_owned());
+        .unwrap_or_else(|| "https://forms.weldsuite.eu".to_owned());
     base.trim_end_matches('/').to_owned()
 }
 

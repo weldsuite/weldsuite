@@ -4,7 +4,7 @@ Show a WeldForms form on any website. MIT licensed.
 
 ```html
 <div data-wf="<publicId>" data-wf-mode="inline" data-wf-hidden="source=pricing"></div>
-<script async src="https://forms.weldsuite.org/embed.js"></script>
+<script async src="https://forms.weldsuite.eu/embed.js"></script>
 ```
 
 Attributes: see `src/auto.ts` (`data-wf-mode` inline|popup|slider|popover|fullpage,

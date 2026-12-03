@@ -111,7 +111,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/settings/team`,
   readySelector: 'text=Priya Shah',
   intro: { eyebrow: 'Settings', title: 'How to invite a teammate', subtitle: 'Add people to your workspace and choose their role' },
-  outro: { eyebrow: 'Settings', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'Settings', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

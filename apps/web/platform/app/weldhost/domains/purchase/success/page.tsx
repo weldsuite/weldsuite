@@ -68,7 +68,7 @@ function getHeaderSubtitle(
         ? tse.domainsReadyPlural.replace('{count}', String(totalDomains))
         : tse.domainReadySingular;
     case 'failed':
-      return <>{tse.contactSupportPrefix}<a href="https://www.weldsuite.org/support" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">{ts.contactSupport}</a></>;
+      return <>{tse.contactSupportPrefix}<a href="https://www.weldsuite.eu/support" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">{ts.contactSupport}</a></>;
     case 'timedOut':
       return ts.pollingTimedOut;
     default:

@@ -37,7 +37,7 @@ use super::schedules::ScheduleRow;
 use crate::dispatch::Outbound;
 
 /// WeldSuite's own sending address for system mail (`SYSTEM_FROM_ADDRESS`).
-const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.org";
+const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 
 const MAX_ERROR_LENGTH: usize = 500;
 const TOP_AGENTS: usize = 5;
@@ -90,9 +90,9 @@ fn app_base_url(public_app_url: Option<&str>, environment: Option<&str>) -> Stri
         return configured.to_owned();
     }
     match environment {
-        Some("test") => "https://app-test.weldsuite.org",
+        Some("test") => "https://app.test.weldsuite.eu",
         Some("development") => "http://localhost:3000",
-        _ => "https://app.weldsuite.org",
+        _ => "https://app.weldsuite.eu",
     }
     .to_owned()
 }
@@ -485,11 +485,11 @@ mod tests {
         );
         assert_eq!(
             app_base_url(None, Some("production")),
-            "https://app.weldsuite.org"
+            "https://app.weldsuite.eu"
         );
         assert_eq!(
             app_base_url(Some("  "), Some("test")),
-            "https://app-test.weldsuite.org"
+            "https://app.test.weldsuite.eu"
         );
         assert_eq!(
             app_base_url(None, Some("development")),
@@ -497,24 +497,24 @@ mod tests {
         );
         assert_eq!(
             app_base_url(None, Some("weird")),
-            "https://app.weldsuite.org"
+            "https://app.weldsuite.eu"
         );
-        assert_eq!(app_base_url(None, None), "https://app.weldsuite.org");
+        assert_eq!(app_base_url(None, None), "https://app.weldsuite.eu");
     }
 
     #[test]
     fn links_open_in_the_workspace() {
         assert_eq!(
             workspace_app_url(
-                "https://app-test.weldsuite.org/",
+                "https://app.test.weldsuite.eu/",
                 "org_desk_reports",
                 "/welddesk/reports"
             ),
-            "https://app-test.weldsuite.org/w/org_desk_reports/welddesk/reports"
+            "https://app.test.weldsuite.eu/w/org_desk_reports/welddesk/reports"
         );
         assert_eq!(
-            workspace_app_url("https://app.weldsuite.org", "", "/welddesk/reports"),
-            "https://app.weldsuite.org/welddesk/reports"
+            workspace_app_url("https://app.weldsuite.eu", "", "/welddesk/reports"),
+            "https://app.weldsuite.eu/welddesk/reports"
         );
     }
 

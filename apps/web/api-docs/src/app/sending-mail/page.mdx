@@ -112,7 +112,7 @@ Cold outreach and bulk campaigns do not belong in WeldMail. Use WeldReach, which
 Send an `Idempotency-Key` header (up to 64 characters) to make a send safe to retry. A repeat with the same key on the same account does not send again: it returns the first result with `replayed: true`. A replay never fails on the daily limit. A key longer than 64 characters returns `400`.
 
 ```bash {{ title: 'Retry-safe send' }}
-curl https://api.weldsuite.org/v1/mail-accounts/mail_abc123/send \
+curl https://api.weldsuite.eu/v1/mail-accounts/mail_abc123/send \
   -H "Authorization: Bearer wsk_your_api_key" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: order-1042-confirmation" \

@@ -62,7 +62,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="GET" label="/v1/files">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/files \
+    curl -G https://api.weldsuite.eu/v1/files \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d type=image \
       -d sortOrder=desc
@@ -131,7 +131,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="POST" label="/v1/files">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/files \
+    curl https://api.weldsuite.eu/v1/files \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -180,7 +180,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="GET" label="/v1/files/file_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/files/file_abc123 \
+    curl https://api.weldsuite.eu/v1/files/file_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -225,7 +225,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="GET" label="/v1/files/file_abc123/content">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/files/file_abc123/content \
+    curl https://api.weldsuite.eu/v1/files/file_abc123/content \
       -H "Authorization: Bearer wsk_your_api_key" \
       -o company-logo.png
     ```
@@ -267,7 +267,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="PATCH" label="/v1/files/file_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/files/file_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/files/file_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "fileName": "company-logo-v2.png", "isStarred": true }'
@@ -304,7 +304,7 @@ Files represent file records in WeldDrive. The API manages the records and downl
     <CodeGroup title="Request" tag="DELETE" label="/v1/files/file_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/files/file_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/files/file_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

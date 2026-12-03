@@ -47,7 +47,7 @@ The suppression list holds the addresses and domains WeldReach never emails. Uns
     <CodeGroup title="Request" tag="GET" label="/v1/reach/suppressions">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/reach/suppressions \
+    curl -G https://api.weldsuite.eu/v1/reach/suppressions \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d search=contoso
     ```
@@ -111,7 +111,7 @@ The suppression list holds the addresses and domains WeldReach never emails. Uns
     <CodeGroup title="Request" tag="POST" label="/v1/reach/suppressions">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/reach/suppressions \
+    curl https://api.weldsuite.eu/v1/reach/suppressions \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "values": ["contoso-freight.nl", "jan@fabrikam.nl", "not an address"] }'
@@ -143,7 +143,7 @@ The suppression list holds the addresses and domains WeldReach never emails. Uns
     <CodeGroup title="Request" tag="DELETE" label="/v1/reach/suppressions/rsup_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/reach/suppressions/rsup_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/reach/suppressions/rsup_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

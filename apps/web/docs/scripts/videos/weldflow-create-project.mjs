@@ -103,7 +103,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldflow`,
   readySelector: 'text=Website Relaunch',
   intro: { eyebrow: 'WeldFlow', title: 'How to create a project', subtitle: 'Set up a shared space for tasks, files and your team' },
-  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

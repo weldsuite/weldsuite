@@ -189,11 +189,11 @@ describe("quick workspace setup", () => {
     render(<OnboardingSetup {...props} />);
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
       "href",
-      "https://www.weldsuite.org/privacy",
+      "https://www.weldsuite.eu/privacy",
     );
     expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
       "href",
-      "https://www.weldsuite.org/terms",
+      "https://www.weldsuite.eu/terms",
     );
   });
 });

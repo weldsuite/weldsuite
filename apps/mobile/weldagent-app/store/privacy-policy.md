@@ -1,8 +1,8 @@
 # Privacy Policy
 
-The live privacy policy is published at **https://weldsuite.org/privacy** and covers all WeldSuite products, including WeldAgent.
+The live privacy policy is published at **https://www.weldsuite.eu/privacy** and covers all WeldSuite products, including WeldAgent.
 
-Both the iOS App Store and Google Play require a URL to a hosted privacy policy. Use `https://weldsuite.org/privacy` in both consoles.
+Both the iOS App Store and Google Play require a URL to a hosted privacy policy. Use `https://www.weldsuite.eu/privacy` in both consoles.
 
 ## Data disclosure summary (used to fill store forms)
 

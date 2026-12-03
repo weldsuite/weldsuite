@@ -130,7 +130,7 @@ export const runtimeConfigSchema = z.object({
   realtimeUrl: z.string().url().optional(),
   /**
    * The origin WeldDesk's helpdesk widget is served from when it isn't
-   * the SDK's default (`https://widget.weldsuite.org`): the widget's
+   * the SDK's default (`https://widget.weldsuite.eu`): the widget's
    * install code passes it as the SDK's `api.baseUrl`. A bad value reads as
    * absent rather than rejecting the document.
    */

@@ -376,7 +376,9 @@ pub(crate) fn is_dedicated_bundle_origin<'a>(
 
 // ── response headers ─────────────────────────────────────────────────────────
 
-const FRAME_ANCESTOR_ORIGINS: [&str; 6] = [
+const FRAME_ANCESTOR_ORIGINS: [&str; 8] = [
+    "https://app.weldsuite.eu",
+    "https://app.test.weldsuite.eu",
     "https://app.weldsuite.org",
     "https://app-test.weldsuite.org",
     "https://app-preview.weldsuite.org",
@@ -518,7 +520,7 @@ mod tests {
         ));
         assert!(!is_dedicated_bundle_origin(
             set("https://weldappcontent.net"),
-            "https://app-api.weldsuite.org"
+            "https://app.weldsuite.eu"
         ));
     }
 
@@ -563,7 +565,7 @@ mod tests {
         };
         assert_eq!(
             bundle_frame_ancestors(extra),
-            "frame-ancestors https://app.weldsuite.org https://app-test.weldsuite.org https://app-preview.weldsuite.org http://localhost:3000 http://localhost:3001 http://localhost:5173 https://embed.example.com"
+            "frame-ancestors https://app.weldsuite.eu https://app.test.weldsuite.eu https://app.weldsuite.org https://app-test.weldsuite.org https://app-preview.weldsuite.org http://localhost:3000 http://localhost:3001 http://localhost:5173 https://embed.example.com"
         );
     }
 }

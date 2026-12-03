@@ -80,7 +80,7 @@ export function hasSize(mode: EmbedMode): boolean {
   return mode === 'popup' || mode === 'slider';
 }
 
-/** `https://forms.weldsuite.org/f/abc` gives `https://forms.weldsuite.org`; null for anything that is not a URL. */
+/** `https://forms.weldsuite.eu/f/abc` gives `https://forms.weldsuite.eu`; null for anything that is not a URL. */
 export function portalOrigin(publicUrl: string | null | undefined): string | null {
   if (!publicUrl) return null;
   try {

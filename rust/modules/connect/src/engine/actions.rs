@@ -1052,7 +1052,7 @@ fn is_blocked(hostname: &str) -> bool {
     if host == "metadata" || host == "instance-data" {
         return true;
     }
-    if ["weldsuite.org", "workers.dev"]
+    if ["weldsuite.org", "weldsuite.eu", "workers.dev"]
         .iter()
         .any(|suffix| host == *suffix || host.ends_with(&format!(".{suffix}")))
     {
@@ -1474,6 +1474,7 @@ mod tests {
             "10.1.2.3",
             "172.20.0.1",
             "app.weldsuite.org",
+            "app.weldsuite.eu",
             "[::1]",
             "metadata",
             "100.64.0.1",

@@ -115,7 +115,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldhost/domains`,
   readySelector: 'text=example.com',
   intro: { eyebrow: 'WeldHost', title: 'How to connect an external domain', subtitle: 'Manage a domain registered elsewhere in WeldHost' },
-  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

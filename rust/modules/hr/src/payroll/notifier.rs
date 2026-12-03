@@ -23,8 +23,8 @@ use crate::{Caller, HrState};
 fn platform_url(environment: Option<&str>) -> &'static str {
     match environment.unwrap_or_default() {
         "development" => "http://localhost:3000",
-        "test" => "https://app-test.weldsuite.org",
-        _ => "https://app.weldsuite.org",
+        "test" => "https://app.test.weldsuite.eu",
+        _ => "https://app.weldsuite.eu",
     }
 }
 

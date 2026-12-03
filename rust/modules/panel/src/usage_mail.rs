@@ -23,7 +23,7 @@ use crate::public_share::WorkspaceTenants;
 use crate::usage_settlement::{UsageNotice, next_month_start};
 
 /// The platform's origin without `PLATFORM_URL`.
-const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.org";
+const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.eu";
 
 /// Someone a notice goes to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -192,16 +192,16 @@ mod tests {
     #[test]
     fn links_go_into_the_workspace_or_to_the_platform() {
         assert_eq!(
-            usage_url(Some("https://app-test.weldsuite.org"), Some("org_alpha")),
-            "https://app-test.weldsuite.org/w/org_alpha/settings/apps/weldpanel?tab=usage"
+            usage_url(Some("https://app.test.weldsuite.eu"), Some("org_alpha")),
+            "https://app.test.weldsuite.eu/w/org_alpha/settings/apps/weldpanel?tab=usage"
         );
         assert_eq!(
             usage_url(None, None),
-            "https://app.weldsuite.org/settings/apps/weldpanel?tab=usage"
+            "https://app.weldsuite.eu/settings/apps/weldpanel?tab=usage"
         );
         assert_eq!(
             usage_url(Some(""), None),
-            "https://app.weldsuite.org/settings/apps/weldpanel?tab=usage"
+            "https://app.weldsuite.eu/settings/apps/weldpanel?tab=usage"
         );
     }
 }

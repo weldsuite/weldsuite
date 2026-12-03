@@ -58,7 +58,7 @@ Credentials (OAuth tokens, passwords, provider API keys) are never returned.
     <CodeGroup title="Request" tag="GET" label="/v1/mail-accounts">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/mail-accounts \
+    curl -G https://api.weldsuite.eu/v1/mail-accounts \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d status=active
     ```
@@ -108,7 +108,7 @@ Credentials (OAuth tokens, passwords, provider API keys) are never returned.
     <CodeGroup title="Request" tag="GET" label="/v1/mail-accounts/mail_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-accounts/mail_abc123 \
+    curl https://api.weldsuite.eu/v1/mail-accounts/mail_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -181,7 +181,7 @@ Credentials (OAuth tokens, passwords, provider API keys) are never returned.
     <CodeGroup title="Request" tag="POST" label="/v1/mail-accounts/mail_abc123/send">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-accounts/mail_abc123/send \
+    curl https://api.weldsuite.eu/v1/mail-accounts/mail_abc123/send \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -H "Idempotency-Key: order-1042-confirmation" \

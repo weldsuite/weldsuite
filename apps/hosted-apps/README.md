@@ -5,7 +5,7 @@ New WeldSuite-owned apps live here as **separate Vite frontends**. They are not 
 Each app is a normal WeldApp:
 
 - Same scaffold as `weld app init` (`weldapp.json`, `@weldsuite/app-sdk`)
-- Same scoped App API (`https://api.weldsuite.org/v1`, `wsat_` tokens — no Clerk in the iframe)
+- Same scoped App API (`https://api.weldsuite.eu/v1`, `wsat_` tokens — no Clerk in the iframe)
 - Same install path (`workspace_installed_apps` with `appType: 'user'`)
 
 ## Layout
@@ -36,7 +36,7 @@ Apps created from a workspace listed in `WELDSUITE_APP_PUBLISHER_WORKSPACE_IDS` 
 cd apps/hosted-apps/<code>
 pnpm install
 export WELD_API_KEY=wsk_...          # publisher workspace key
-export WELD_API_URL=https://api-test.weldsuite.org   # or production
+export WELD_API_URL=https://api.test.weldsuite.eu    # or production
 export WELD_DEV_USER_ID=user_...     # required with a workspace key
 pnpm exec weld app create            # once
 pnpm exec weld app dev               # platform on localhost:3000

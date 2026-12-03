@@ -65,7 +65,7 @@ A thread is a conversation: the messages of one mailbox that share a thread id, 
     <CodeGroup title="Request" tag="GET" label="/v1/mail-threads">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/mail-threads \
+    curl -G https://api.weldsuite.eu/v1/mail-threads \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d accountId=mail_abc123 \
       -d label=inbox \
@@ -125,7 +125,7 @@ A thread is a conversation: the messages of one mailbox that share a thread id, 
     <CodeGroup title="Request" tag="GET" label="/v1/mail-threads/:threadId">
 
     ```bash {{ title: 'cURL' }}
-    curl -G "https://api.weldsuite.org/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E" \
+    curl -G "https://api.weldsuite.eu/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E" \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d accountId=mail_abc123
     ```
@@ -189,7 +189,7 @@ A thread is a conversation: the messages of one mailbox that share a thread id, 
     <CodeGroup title="Request" tag="POST" label="/v1/mail-threads/:threadId/read">
 
     ```bash {{ title: 'cURL' }}
-    curl "https://api.weldsuite.org/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E/read" \
+    curl "https://api.weldsuite.eu/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E/read" \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "accountId": "mail_abc123", "isRead": true }'
@@ -241,7 +241,7 @@ A thread is a conversation: the messages of one mailbox that share a thread id, 
     <CodeGroup title="Request" tag="POST" label="/v1/mail-threads/:threadId/labels">
 
     ```bash {{ title: 'cURL' }}
-    curl "https://api.weldsuite.org/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E/labels" \
+    curl "https://api.weldsuite.eu/v1/mail-threads/%3CCAF7x9q%40mail.example.com%3E/labels" \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "accountId": "mail_abc123", "add": ["archive", "Billing"] }'

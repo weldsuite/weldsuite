@@ -42,7 +42,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     <CodeGroup title="Request" tag="GET" label="/v1/channel-members">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/channel-members \
+    curl -G https://api.weldsuite.eu/v1/channel-members \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d channelId=channel_abc123
     ```
@@ -94,7 +94,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     <CodeGroup title="Request" tag="POST" label="/v1/channel-members">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/channel-members \
+    curl https://api.weldsuite.eu/v1/channel-members \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -137,7 +137,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     <CodeGroup title="Request" tag="GET" label="/v1/channel-members/cmember_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/channel-members/cmember_abc123 \
+    curl https://api.weldsuite.eu/v1/channel-members/cmember_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -172,7 +172,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     <CodeGroup title="Request" tag="PATCH" label="/v1/channel-members/cmember_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/channel-members/cmember_abc123 \
+    curl -X PATCH https://api.weldsuite.eu/v1/channel-members/cmember_abc123 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "role": "admin" }'
@@ -208,7 +208,7 @@ Channel members represent workspace users who are participants in a WeldChat cha
     <CodeGroup title="Request" tag="DELETE" label="/v1/channel-members/cmember_abc123">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/channel-members/cmember_abc123 \
+    curl -X DELETE https://api.weldsuite.eu/v1/channel-members/cmember_abc123 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

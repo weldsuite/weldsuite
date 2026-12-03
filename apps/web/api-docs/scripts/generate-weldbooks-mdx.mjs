@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const appDir = path.resolve(__dirname, '../src/app')
 
-const API = 'https://api.weldsuite.org/v1'
+const API = 'https://api.weldsuite.eu/v1'
 
 const configs = [
   {
@@ -935,7 +935,7 @@ Typical integration flow:
 Example — list bills for one entity:
 
 \`\`\`bash {{ title: 'Filter bills by entity' }}
-curl -G https://api.weldsuite.org/v1/bills \\
+curl -G https://api.weldsuite.eu/v1/bills \\
   -H "Authorization: Bearer wsk_your_api_key" \\
   -d entityId=ent_abc123 \\
   -d limit=25
@@ -999,7 +999,7 @@ ${entityScopedRows}
 
 ## What you can change through the API
 
-These docs cover the **external API** (\`api.weldsuite.org/v1\`). Reading is available for every WeldBooks resource. [Accounting contacts](/accounting-contacts) are the only resource you can create, update or delete, and only their name and role. Everything that changes the books happens in WeldBooks: creating and posting invoices, bills, payments and journal entries, approvals, bank import and reconciliation, VAT returns, and document OCR.
+These docs cover the **external API** (\`api.weldsuite.eu/v1\`). Reading is available for every WeldBooks resource. [Accounting contacts](/accounting-contacts) are the only resource you can create, update or delete, and only their name and role. Everything that changes the books happens in WeldBooks: creating and posting invoices, bills, payments and journal entries, approvals, bank import and reconciliation, VAT returns, and document OCR.
 `
 }
 

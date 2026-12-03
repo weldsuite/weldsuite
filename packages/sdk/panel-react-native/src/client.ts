@@ -44,7 +44,7 @@ import {
 } from './storage';
 import { MAX_PROPERTIES, MAX_STRING, MAX_TITLE, type Properties, type WireGroupOp, type WirePeopleOp } from './wire';
 
-export const DEFAULT_API_HOST = 'https://pnl.weldsuite.org';
+export const DEFAULT_API_HOST = 'https://app.weldsuite.eu';
 /** Send as soon as this many events wait… */
 export const FLUSH_AT = 20;
 /** …or at the latest this long after the first one was queued. */
@@ -80,7 +80,7 @@ export type FetchLike = (
 export interface WeldPanelOptions {
   /** The project token, `wpk_…` (WeldPanel → Settings → Install). */
   token: string;
-  /** The collector. Defaults to `https://pnl.weldsuite.org`. */
+  /** The collector. Defaults to `https://app.weldsuite.eu`. */
   apiHost?: string;
   /**
    * Where ids, super properties and unsent events are kept between launches
@@ -183,7 +183,7 @@ function count(value: number | undefined, fallback: number, max = Number.MAX_SAF
   return typeof value === 'number' && isFinite(value) && value >= 1 ? Math.min(Math.floor(value), max) : fallback;
 }
 
-/** `https://pnl.weldsuite.org///` → `https://pnl.weldsuite.org`, without a backtracking regex. */
+/** `https://app.weldsuite.eu///` → `https://app.weldsuite.eu`, without a backtracking regex. */
 function trimTrailingSlashes(url: string): string {
   let end = url.length;
   while (end > 0 && url[end - 1] === '/') end--;

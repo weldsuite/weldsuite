@@ -105,7 +105,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldhost/domains`,
   readySelector: `text=${MAIN.fullDomain}`,
   intro: { eyebrow: 'WeldHost', title: 'How to add a DNS record', subtitle: 'Point a name at a server, alias or service' },
-  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldHost', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -1062,11 +1062,11 @@ pub fn sha256_hex(value: &str) -> String {
 }
 
 /// `w9Url(env, token)`: the platform page the vendor opens (`PLATFORM_URL`,
-/// default `https://app.weldsuite.org`).
+/// default `https://app.weldsuite.eu`).
 pub fn w9_url(platform_url: Option<&str>, token: &str) -> String {
     let base = platform_url
         .filter(|u| !u.is_empty())
-        .unwrap_or("https://app.weldsuite.org")
+        .unwrap_or("https://app.weldsuite.eu")
         .trim_end_matches('/');
     format!("{base}/w9/{token}")
 }
@@ -1221,8 +1221,8 @@ mod tests {
         assert_eq!(token.len(), 43);
         assert_eq!(sha256_hex("abc").len(), 64);
         assert_eq!(
-            w9_url(Some("https://app-test.weldsuite.org/"), "t"),
-            "https://app-test.weldsuite.org/w9/t"
+            w9_url(Some("https://app.test.weldsuite.eu/"), "t"),
+            "https://app.test.weldsuite.eu/w9/t"
         );
         let row = json!({ "id": "w9r_1", "status": "pending", "expiresAt": "2026-01-01T00:00:00.000Z", "tokenHash": "h" });
         let view = to_w9_request_view(&row, iso_millis("2026-02-01T00:00:00.000Z").expect("ms"));

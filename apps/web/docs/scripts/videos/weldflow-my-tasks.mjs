@@ -154,7 +154,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldflow`,
   readySelector: 'text=Review homepage copy',
   intro: { eyebrow: 'WeldFlow', title: 'How to manage your tasks', subtitle: 'Add a task in My Tasks and mark work as done' },
-  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldFlow', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

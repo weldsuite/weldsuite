@@ -23,7 +23,7 @@ use weldsuite_mail_domain::outbound::{
 };
 
 /// WeldSuite's own address, which the guard counts against the workspace.
-const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.org";
+const SYSTEM_SENDER: &str = "notifications@mail.weldsuite.eu";
 
 use crate::common::{FormsResult, Svc, forms_error, forms_error_with};
 use crate::counters::{CodeCheck, Counters};

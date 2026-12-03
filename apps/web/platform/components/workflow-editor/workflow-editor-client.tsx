@@ -2663,7 +2663,7 @@ function OverviewPanel({
         <p className="text-xs text-muted-foreground mb-3">{tec.overviewPanel.helpfulResources}</p>
         <div className="grid grid-cols-1 gap-2">
           <a
-            href="https://help.weldsuite.org/weldconnect"
+            href="https://help.weldsuite.eu/weldconnect"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 rounded-lg border border-border hover:border-gray-300 dark:hover:border-border hover:bg-muted/50 transition-colors"

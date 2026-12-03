@@ -97,11 +97,21 @@ describe('loadConfig precedence', () => {
 });
 
 describe('env helpers', () => {
+  it('defaults to the EU production hosts', () => {
+    assert.equal(resolveAppApiUrl(), 'https://app.weldsuite.eu');
+    assert.equal(resolvePlatformUrl(), 'https://app.weldsuite.eu');
+  });
+
   it('derives test hosts from WELD_API_URL', () => {
-    process.env.WELD_API_URL = 'https://api-test.weldsuite.org';
-    assert.equal(resolveAppApiUrl(), 'https://app-api-test.weldsuite.org');
+    process.env.WELD_API_URL = 'https://api.test.weldsuite.eu';
+    assert.equal(resolveAppApiUrl(), 'https://app.test.weldsuite.eu');
     assert.equal(resolveLoginUrl(), 'https://developer-test.weldsuite.org');
-    assert.equal(resolvePlatformUrl(), 'https://app-test.weldsuite.org');
+    assert.equal(resolvePlatformUrl(), 'https://app.test.weldsuite.eu');
+  });
+
+  it("still treats Global's old test host as the test stack", () => {
+    process.env.WELD_API_URL = 'https://api-test.weldsuite.org';
+    assert.equal(resolvePlatformUrl(), 'https://app.test.weldsuite.eu');
   });
 
   it('honours WELD_PLATFORM_URL override', () => {

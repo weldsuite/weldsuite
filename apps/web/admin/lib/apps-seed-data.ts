@@ -40,7 +40,7 @@ export interface SeedAppEntry {
   requiresApproval?: boolean;
 }
 
-const HELP_BASE = 'https://help.weldsuite.org';
+const HELP_BASE = 'https://help.weldsuite.eu';
 const SUPPORT_EMAIL = 'mailto:support@weldsuite.com';
 
 export const APP_CATALOG_SEED: SeedAppEntry[] = [

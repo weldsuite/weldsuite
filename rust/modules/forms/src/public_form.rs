@@ -197,7 +197,7 @@ pub(crate) fn to_public_form(
     let members_url = (settings.respondent_mode == "members" && !in_platform).then(|| {
         workspace_app_url(
             &env.non_empty("PLATFORM_URL")
-                .unwrap_or_else(|| "https://app.weldsuite.org".to_owned()),
+                .unwrap_or_else(|| "https://app.weldsuite.eu".to_owned()),
             &link.clerk_org_id,
             &format!("/weldforms/fill/{}", link.public_id),
         )

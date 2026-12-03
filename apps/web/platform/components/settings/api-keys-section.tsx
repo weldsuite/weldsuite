@@ -928,7 +928,7 @@ export function ApiKeysSection() {
             <div>
               <strong>{t('sweep.settings.apiKeys.docs.baseUrlLabel')}</strong>{" "}
               <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-                {publicEnv('VITE_EXTERNAL_API_URL') ?? "https://api.weldsuite.org"}
+                {publicEnv('VITE_EXTERNAL_API_URL') ?? "https://api.weldsuite.eu"}
               </code>
             </div>
             <div>

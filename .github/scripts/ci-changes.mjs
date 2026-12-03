@@ -120,15 +120,14 @@ const CONTRACT_DIR = 'apps/mobile-shared/openapi/';
 const LIBRARY_PACKAGES = ['packages/core/*', 'packages/domains/*'];
 
 /**
- * What the Rust jobs read besides rust/: the personal migrations, the
- * realtime parity test, and the collab-rooms image. That image bundles the
- * docs, sheets and board rooms from their domain packages, which the package
- * graph finds through collab-rooms' dependencies.
+ * What the Rust jobs read besides rust/: the realtime parity test and the
+ * collab-rooms image. That image bundles the docs, sheets and board rooms
+ * from their domain packages, which the package graph finds through
+ * collab-rooms' dependencies.
  */
 const RUST_PATHS = [
   'rust/',
   'scripts/rust-',
-  'packages/core/db/drizzle/',
   // The WeldForms engine's fixtures are also run by rust/modules/forms (ADR FORMS-003).
   'packages/core/forms-engine/',
 ];

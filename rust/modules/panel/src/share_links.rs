@@ -48,7 +48,7 @@ const PREFIX_LENGTH: usize = 9;
 const MAX_ACTIVE_LINKS_PER_TARGET: u64 = 20;
 /// Links listed per target, newest first.
 const MAX_LISTED: u64 = 100;
-const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.org";
+const DEFAULT_PLATFORM_URL: &str = "https://app.weldsuite.eu";
 
 /// `PANEL_SHAREABLE_KINDS`: aggregates only.
 const SHAREABLE_KINDS: &[&str] = &[

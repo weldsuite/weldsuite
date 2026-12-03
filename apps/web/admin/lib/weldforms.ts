@@ -26,7 +26,7 @@ export const REPORT_REASON_LABELS: Record<string, string> = {
 export const MIN_REASON_LENGTH = 3;
 
 /** Where the respondent portal lives when `FORMS_PORTAL_URL` is not set. */
-export const DEFAULT_PORTAL_URL = 'https://forms.weldsuite.org';
+export const DEFAULT_PORTAL_URL = 'https://forms.weldsuite.eu';
 
 export function isReportStatus(value: unknown): value is ReportStatus {
   return typeof value === 'string' && (REPORT_STATUSES as readonly string[]).includes(value);

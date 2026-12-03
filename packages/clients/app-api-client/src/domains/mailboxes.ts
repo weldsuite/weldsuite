@@ -3,7 +3,7 @@
  *
  * Lists every workspace mailbox the authenticated user can see, so WeldMail
  * can render a multi-workspace sidebar without flipping the active Clerk org
- * first. Personal inboxes are not included (those live on personal-api).
+ * first. Personal inboxes are not included (they were personal-api's, retired).
  */
 
 import type { ClientApi, DataResponse } from '../types';

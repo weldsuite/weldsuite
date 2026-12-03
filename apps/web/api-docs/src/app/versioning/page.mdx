@@ -6,7 +6,7 @@ export const sections = [
 
 # Versioning
 
-The WeldSuite API uses **path-based versioning**. The version is the first segment of every request path, currently `v1`, so the base URL for all endpoints is `https://api.weldsuite.org/v1`. {{ className: 'lead' }}
+The WeldSuite API uses **path-based versioning**. The version is the first segment of every request path, currently `v1`, so the base URL for all endpoints is `https://api.weldsuite.eu/v1`. {{ className: 'lead' }}
 
 ---
 
@@ -15,7 +15,7 @@ The WeldSuite API uses **path-based versioning**. The version is the first segme
 The version lives in the URL. You opt into a version simply by calling its path; there is no version header to set and no per-key version pinning.
 
 ```bash {{ title: 'All requests are under /v1' }}
-curl https://api.weldsuite.org/v1/people \
+curl https://api.weldsuite.eu/v1/people \
   -H "Authorization: Bearer wsk_your_api_key"
 ```
 

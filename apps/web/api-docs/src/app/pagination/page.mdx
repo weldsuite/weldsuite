@@ -24,7 +24,7 @@ Results are ordered newest-first (by creation time, then id), so the ordering is
   <Col>
 
     ```bash {{ title: 'Paginated request using cURL' }}
-    curl -G https://api.weldsuite.org/v1/people \
+    curl -G https://api.weldsuite.eu/v1/people \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d limit=2
     ```
@@ -70,7 +70,7 @@ async function fetchAllPeople(apiKey) {
   let cursor = null
 
   do {
-    const url = new URL('https://api.weldsuite.org/v1/people')
+    const url = new URL('https://api.weldsuite.eu/v1/people')
     url.searchParams.set('limit', '100')
     if (cursor) url.searchParams.set('cursor', cursor)
 

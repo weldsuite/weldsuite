@@ -57,7 +57,7 @@ Folder records also carry provider sync fields (`uidValidity`, `uidNext`, `speci
     <CodeGroup title="Request" tag="GET" label="/v1/mail-folders">
 
     ```bash {{ title: 'cURL' }}
-    curl -G https://api.weldsuite.org/v1/mail-folders \
+    curl -G https://api.weldsuite.eu/v1/mail-folders \
       -H "Authorization: Bearer wsk_your_api_key" \
       -d accountId=mail_abc123
     ```
@@ -126,7 +126,7 @@ Folder records also carry provider sync fields (`uidValidity`, `uidNext`, `speci
     <CodeGroup title="Request" tag="POST" label="/v1/mail-folders">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-folders \
+    curl https://api.weldsuite.eu/v1/mail-folders \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{
@@ -174,7 +174,7 @@ Folder records also carry provider sync fields (`uidValidity`, `uidNext`, `speci
     <CodeGroup title="Request" tag="GET" label="/v1/mail-folders/mfld_k8j7h6g5">
 
     ```bash {{ title: 'cURL' }}
-    curl https://api.weldsuite.org/v1/mail-folders/mfld_k8j7h6g5 \
+    curl https://api.weldsuite.eu/v1/mail-folders/mfld_k8j7h6g5 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
@@ -222,7 +222,7 @@ Folder records also carry provider sync fields (`uidValidity`, `uidNext`, `speci
     <CodeGroup title="Request" tag="PATCH" label="/v1/mail-folders/mfld_k8j7h6g5">
 
     ```bash {{ title: 'cURL' }}
-    curl -X PATCH https://api.weldsuite.org/v1/mail-folders/mfld_k8j7h6g5 \
+    curl -X PATCH https://api.weldsuite.eu/v1/mail-folders/mfld_k8j7h6g5 \
       -H "Authorization: Bearer wsk_your_api_key" \
       -H "Content-Type: application/json" \
       -d '{ "name": "Vendors", "position": 3 }'
@@ -259,7 +259,7 @@ Folder records also carry provider sync fields (`uidValidity`, `uidNext`, `speci
     <CodeGroup title="Request" tag="DELETE" label="/v1/mail-folders/mfld_k8j7h6g5">
 
     ```bash {{ title: 'cURL' }}
-    curl -X DELETE https://api.weldsuite.org/v1/mail-folders/mfld_k8j7h6g5 \
+    curl -X DELETE https://api.weldsuite.eu/v1/mail-folders/mfld_k8j7h6g5 \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 

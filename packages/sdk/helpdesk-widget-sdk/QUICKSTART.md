@@ -77,7 +77,7 @@ Open your website and you should see the widget. The appearance and behavior are
 
 Don't edit the code! Just:
 
-1. Log into your backoffice at `https://backoffice.weldsuite.org`
+1. Log into WeldSuite at `https://app.weldsuite.eu`
 2. Navigate to Widget Settings
 3. Update colors, position, pages, etc.
 4. Save changes

@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description    = s.summary
   s.license        = 'AGPL-3.0-only'
   s.author         = 'WeldSuite'
-  s.homepage       = 'https://weldsuite.org'
+  s.homepage       = 'https://www.weldsuite.eu'
   s.platforms      = {
     :ios => '17.0'
   }

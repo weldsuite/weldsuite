@@ -175,7 +175,7 @@ export default {
   // Captions at the top so they never hide the message box.
   captionPosition: 'top',
   intro: { eyebrow: 'WeldChat', title: 'How to send a message in a channel', subtitle: 'Open a channel and post to your team' },
-  outro: { eyebrow: 'WeldChat', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldChat', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

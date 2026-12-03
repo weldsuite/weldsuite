@@ -1,8 +1,8 @@
 # Privacy Policy
 
-The live privacy policy is published at **https://weldsuite.org/privacy** and covers all WeldSuite products, including WeldFlow.
+The live privacy policy is published at **https://www.weldsuite.eu/privacy** and covers all WeldSuite products, including WeldFlow.
 
-Both the iOS App Store and Google Play require a URL to a hosted privacy policy. Use `https://weldsuite.org/privacy` in both consoles, do not paste the text directly into the store forms; link the URL.
+Both the iOS App Store and Google Play require a URL to a hosted privacy policy. Use `https://www.weldsuite.eu/privacy` in both consoles, do not paste the text directly into the store forms; link the URL.
 
 ## Data disclosure summary (used to fill store forms)
 

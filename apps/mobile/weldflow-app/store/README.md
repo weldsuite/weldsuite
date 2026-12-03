@@ -87,7 +87,7 @@ eas submit --profile production --platform android
 - [ ] Screenshots generated (`node store/screenshots/capture.mjs`) and reviewed
 - [ ] Privacy manifest `ios/PrivacyInfo.xcprivacy` is present and reviewed
 - [ ] Data Safety form completed in Play Console (see `data-safety.md`)
-- [ ] Privacy policy URL live at https://weldsuite.org/privacy and filled in both consoles
+- [ ] Privacy policy URL live at https://www.weldsuite.eu/privacy and filled in both consoles
 - [ ] Terms of Service URL filled in both consoles
 - [ ] Support URL (`https://weldsuite.com/support`) filled in both consoles
 - [ ] App name, subtitle, description, keywords copied from `store-listing-en.md`

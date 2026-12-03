@@ -29,7 +29,7 @@ FEATURES
 - Enterprise workspace support, switch between workspaces from Settings
 
 REQUIREMENTS
-- An active WeldSuite workspace (sign up at weldsuite.org)
+- An active WeldSuite workspace (sign up at weldsuite.eu)
 - Projects and tasks you're a member of
 
 WeldFlow is the mobile-first extension of the WeldSuite platform. All changes you make in the app sync instantly with the web version at app.weldsuite.eu.
@@ -50,7 +50,7 @@ Business
 https://weldsuite.org/weldflow
 
 ## Support URL
-https://weldsuite.org/support
+https://www.weldsuite.eu/support
 
 ## Privacy Policy URL
-https://weldsuite.org/privacy
+https://www.weldsuite.eu/privacy

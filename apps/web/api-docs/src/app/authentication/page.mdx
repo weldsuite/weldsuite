@@ -2,7 +2,7 @@
 
 The WeldSuite External API uses API key authentication with fine-grained permission scopes. Each API key belongs to one workspace and carries a set of scopes (`resource:action`) that control exactly which endpoints it can call. {{ className: 'lead' }}
 
-All requests go to the base URL `https://api.weldsuite.org/v1`.
+All requests go to the base URL `https://api.weldsuite.eu/v1`.
 
 ---
 
@@ -31,12 +31,12 @@ Send the key in the `Authorization` header as a Bearer token (recommended), or i
   <Col sticky>
 
     ```bash {{ title: 'Authorization: Bearer (recommended)' }}
-    curl https://api.weldsuite.org/v1/people \
+    curl https://api.weldsuite.eu/v1/people \
       -H "Authorization: Bearer wsk_your_api_key"
     ```
 
     ```bash {{ title: 'X-Api-Key header' }}
-    curl https://api.weldsuite.org/v1/people \
+    curl https://api.weldsuite.eu/v1/people \
       -H "X-Api-Key: wsk_your_api_key"
     ```
 

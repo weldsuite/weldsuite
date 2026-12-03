@@ -23,11 +23,11 @@
 //! `route` is the route's template (axum's `MatchedPath`, e.g.
 //! `/api/crm/contacts/{id}`), never the path a client sent: `static` for the
 //! SPA's files and pages, `unmatched` for a request no route took. `pool` is
-//! `master`, `tenant` (every workspace's pool summed), `personal` or `mta`.
+//! `master`, `tenant` (every workspace's pool summed) or `mta`.
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use axum::Router;
@@ -37,7 +37,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use metrics_exporter_prometheus::{Matcher, PrometheusBuilder, PrometheusHandle};
-use weldsuite_db::{PgPool, PoolUsage, Workspaces};
+use weldsuite_db::{PoolUsage, Workspaces};
 
 /// The setting naming the listener.
 pub(crate) const METRICS_ADDR: &str = "METRICS_ADDR";
@@ -248,21 +248,9 @@ impl Drop for InFlight {
     }
 }
 
-/// Pools beside the workspaces' that this process holds, by their `pool`
-/// label ([`watch_pool`]).
-static WATCHED: Mutex<Vec<(&'static str, PgPool)>> = Mutex::new(Vec::new());
-
-/// Sample `pool` with the others, as `pool="<name>"`; a second pool under
-/// the same name replaces the first.
-pub(crate) fn watch_pool(name: &'static str, pool: &PgPool) {
-    let mut watched = WATCHED.lock().unwrap_or_else(PoisonError::into_inner);
-    watched.retain(|(known, _)| *known != name);
-    watched.push((name, pool.clone()));
-}
-
 /// With metrics on ([`start`]): record the pools now and every 15 s after,
-/// in a task, while the process runs: `master`, `tenant` (every open tenant
-/// pool summed) and the watched ones.
+/// in a task, while the process runs: `master` and `tenant` (every open
+/// tenant pool summed).
 pub(crate) fn sample_pools(workspaces: &Arc<Workspaces>) {
     if !RECORDING.load(Ordering::Relaxed) {
         return;
@@ -281,13 +269,6 @@ fn record_pools(workspaces: &Workspaces) {
     let usage = workspaces.pool_usage();
     record_pool("master", usage.master);
     record_pool("tenant", usage.tenants);
-    let watched = WATCHED
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone();
-    for (name, pool) in watched {
-        record_pool(name, PoolUsage::of(&pool));
-    }
 }
 
 fn record_pool(name: &'static str, usage: PoolUsage) {
@@ -476,9 +457,6 @@ pub(crate) mod tests {
         let _guard = local.guard();
         let master = weldsuite_db::master_pool("postgres://weldsuite:x@127.0.0.1:1/master", 10)
             .expect("lazy pool");
-        let personal = weldsuite_db::master_pool("postgres://weldsuite:x@127.0.0.1:1/personal", 5)
-            .expect("lazy pool");
-        watch_pool("personal", &personal);
         record_pools(&Workspaces::new(
             master,
             Keyring::default(),
@@ -490,7 +468,6 @@ pub(crate) mod tests {
             r#"weldsuite_db_pool_connections{pool="master",state="in_use"} 0"#,
             r#"weldsuite_db_pool_max_connections{pool="master"} 10"#,
             r#"weldsuite_db_pool_max_connections{pool="tenant"} 0"#,
-            r#"weldsuite_db_pool_max_connections{pool="personal"} 5"#,
         ] {
             assert!(text.contains(line), "{line}\n{text}");
         }

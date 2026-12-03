@@ -147,8 +147,8 @@ export interface WeldConfig {
   testMode?: boolean;
   /**
    * Where the widget is served from, when it isn't WeldSuite's own
-   * (`https://widget.weldsuite.org`): a deployment such as WeldSuite EU names
-   * its widget host here. Shorthand for `api.baseUrl`, which wins when both
+   * (`https://widget.weldsuite.eu`): a self-hosted install names its widget
+   * host here. Shorthand for `api.baseUrl`, which wins when both
    * are set.
    */
   baseUrl?: string;
@@ -221,7 +221,7 @@ export interface DeviceInfo {
  */
 export const DEFAULT_CONFIG: Omit<ResolvedConfig, 'widgetId'> = {
   api: {
-    baseUrl: 'https://widget.weldsuite.org',
+    baseUrl: 'https://widget.weldsuite.eu',
     widgetId: '',
     timeout: 30000,
     retries: 3,

@@ -95,9 +95,9 @@ fn is_test_environment(environment: Option<&str>) -> bool {
 /// The external-api host the minted key talks to.
 fn default_external_api_url(environment: Option<&str>) -> &'static str {
     if is_test_environment(environment) {
-        "https://api-test.weldsuite.org"
+        "https://api.test.weldsuite.eu"
     } else {
-        "https://api.weldsuite.org"
+        "https://api.weldsuite.eu"
     }
 }
 
@@ -458,7 +458,7 @@ async fn approve_with(
         "userId": caller.user_id,
         "email": email,
         // On Kubernetes the public API is on the edition's own host
-        // (`PUBLIC_API_URL`); Global's workers name api(-test).weldsuite.org.
+        // (`PUBLIC_API_URL`); unset, the defaults name api(.test).weldsuite.eu.
         "apiUrl": caller
             .overrides
             .env(state, "PUBLIC_API_URL")

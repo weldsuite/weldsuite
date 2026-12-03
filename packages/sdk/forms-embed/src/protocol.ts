@@ -81,7 +81,7 @@ export function postToHost<T extends PortalMessageType>(
   target?.postMessage(portalMessage(type, publicId, payload), '*');
 }
 
-export const DEFAULT_BASE_URL = 'https://forms.weldsuite.org';
+export const DEFAULT_BASE_URL = 'https://forms.weldsuite.eu';
 
 /** Drops every trailing slash with a single scan (a `/\/+$/` regex backtracks quadratically on long runs). */
 function stripTrailingSlashes(value: string): string {

@@ -79,7 +79,7 @@ Global options:
 
 Environment:
   WELD_API_KEY          Optional override — workspace/personal API key (wsk_…) for CI
-  WELD_API_URL          External API base URL (default: https://api.weldsuite.org)
+  WELD_API_URL          External API base URL (default: https://api.weldsuite.eu)
   WELD_APP_API_URL      app-api base for weld login (default: derived from WELD_API_URL)
   WELD_LOGIN_URL        Developer portal origin for weld login
   WELD_DEV_USER_ID      Clerk user id for weld app dev (required with workspace keys)

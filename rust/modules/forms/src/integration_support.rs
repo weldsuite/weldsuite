@@ -75,7 +75,7 @@ pub(crate) fn response_url(
 ) -> String {
     let base = env
         .non_empty("PLATFORM_URL")
-        .unwrap_or_else(|| "https://app.weldsuite.org".to_owned());
+        .unwrap_or_else(|| "https://app.weldsuite.eu".to_owned());
     workspace_app_url(
         &base,
         clerk_org_id,
@@ -399,7 +399,7 @@ mod tests {
         );
         assert_eq!(
             render_template("{{response:url}}", &ctx),
-            "https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses&response=frs_1"
+            "https://app.weldsuite.eu/w/org_1/weldforms/frm_1/results?tab=responses&response=frs_1"
         );
         assert_eq!(answer_lines(&definition, &response["answers"]), "Name: Ada");
     }

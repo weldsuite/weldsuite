@@ -19,9 +19,9 @@ MUTED = (115, 115, 115, 255)
 BLUE = (54, 115, 237, 255)
 BLUE_LIGHT = (84, 146, 255, 255)
 
-LOGO_ICON = "https://www.weldsuite.org/images/logos/weldsuite-suite-icon.png"
-LOGO_HORIZONTAL = "https://www.weldsuite.org/images/logos/weldsuite-horizontal-full.png"
-LOGO_ON_DARK = "https://www.weldsuite.org/images/logos/weldsuite-logo-full.png"
+LOGO_ICON = "https://www.weldsuite.eu/images/logos/weldsuite-suite-icon.png"
+LOGO_HORIZONTAL = "https://www.weldsuite.eu/images/logos/weldsuite-horizontal-full.png"
+LOGO_ON_DARK = "https://www.weldsuite.eu/images/logos/weldsuite-logo-full.png"
 
 SIZES = {
     "instagram_feed": (1080, 1350),
@@ -61,7 +61,7 @@ def fetch_logo(url: str) -> Image.Image:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "WeldSuiteSocialBot/1.0 (+https://www.weldsuite.org)",
+            "User-Agent": "WeldSuiteSocialBot/1.0 (+https://www.weldsuite.eu)",
             "Accept": "image/png,image/*;q=0.8,*/*;q=0.5",
         },
     )

@@ -182,7 +182,7 @@ export default {
   url: (env) => `${env.platformBase}/preview/weldcalendar`,
   readySelector: 'text=Add booking page',
   intro: { eyebrow: 'WeldCalendar', title: 'How to create a booking page', subtitle: 'Let people book time with you from a public link' },
-  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.org' },
+  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -417,9 +417,9 @@ impl Urls {
             return without_one_slash(url);
         }
         match self.environment.as_deref() {
-            Some("test") => "https://app-test.weldsuite.org",
+            Some("test") => "https://app.test.weldsuite.eu",
             Some("preview") => "https://app-preview.weldsuite.org",
-            Some("production") => "https://app.weldsuite.org",
+            Some("production") => "https://app.weldsuite.eu",
             _ => "http://localhost:3000",
         }
         .to_owned()

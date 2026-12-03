@@ -55,7 +55,7 @@ const RETRY_DELAY_MS = 1000;
 export interface PanelServerOptions {
   /** A secret key, `wps_…` (WeldPanel → project settings → Secret keys). Keep it on the server. */
   secretKey: string;
-  /** The collector. Defaults to `https://pnl.weldsuite.org`. */
+  /** The collector. Defaults to `https://app.weldsuite.eu`. */
   collectorUrl?: string;
   /** The `fetch` to use. Defaults to the global one. */
   fetch?: typeof fetch;

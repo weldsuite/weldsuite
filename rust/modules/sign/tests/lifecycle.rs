@@ -337,7 +337,7 @@ async fn the_sweep_expires_reminds_and_stores_the_next_due_time() {
     assert!(
         to_sender
             .text
-            .contains("https://app-test.weldsuite.org/w/org_lc_sweep/weldsign/sgn_lcsb")
+            .contains("https://app.test.weldsuite.eu/w/org_lc_sweep/weldsign/sgn_lcsb")
     );
     let reminder = mail
         .iter()
