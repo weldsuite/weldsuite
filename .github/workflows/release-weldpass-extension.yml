@@ -33,7 +33,9 @@ concurrency:
 jobs:
   zip:
     name: Build the store zip
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, where Playwright 1.57
+    # can't install Chromium. Move on with the repo's Playwright upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       version: ${{ steps.version.outputs.version }}
