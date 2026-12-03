@@ -2,9 +2,11 @@
  * Create and edit a password-manager item. Saving always sends the whole
  * item, its custom fields included.
  *
- * A new item can start from a template (ADR PASS-012): picking one sets the
- * type and adds the template's fields, empty. The item keeps its own copy, so
- * the template can change later without touching it.
+ * A new item can start from a template (ADR PASS-012): under the type choice,
+ * each type offers its own templates, and picking one adds the template's
+ * fields, empty. Each type remembers the template picked under it, so
+ * switching type and back brings it back. The item keeps its own copy of the
+ * fields, so the template can change later without touching it.
  */
 
 import { useId, useMemo, useState } from 'react';
@@ -96,6 +98,10 @@ export function ItemFormDialog({
   const [failure, setFailure] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [generating, setGenerating] = useState(false);
+  /** The template picked under each type, so switching type and back keeps it. */
+  const [templateByType, setTemplateByType] = useState<
+    Partial<Record<WeldPassItemType, string | null>>
+  >({});
 
   const schema = useMemo(
     () =>
@@ -125,6 +131,7 @@ export function ItemFormDialog({
   const currentVault = vaults.find((vault) => vault.id === form.watch('vaultId'));
   // Only a new item picks a template; an edit keeps the one it was made from.
   const { choices } = useTemplateChoices(!editing);
+  const typeChoices = choices.filter((choice) => choice.type === type);
   const customFieldsHeadingId = useId();
 
   function setCustomFields(next: CustomFieldFormValue[]) {
@@ -134,17 +141,28 @@ export function ItemFormDialog({
     });
   }
 
-  function chooseTemplate(choice: TemplateChoice | null) {
+  /** Swaps the item's template, keeping the fields that were filled in. */
+  function applyTemplate(choice: TemplateChoice | null) {
     form.setValue('templateId', choice?.id ?? null, { shouldDirty: true });
-    if (choice) form.setValue('type', choice.type);
     setCustomFields(switchTemplateFields(form.getValues('customFields'), choice));
   }
 
-  /** A type the chosen template isn't for drops the template, keeping filled-in fields. */
+  function chooseTemplate(choice: TemplateChoice | null) {
+    const current = form.getValues('type');
+    setTemplateByType((byType) => ({ ...byType, [current]: choice?.id ?? null }));
+    applyTemplate(choice);
+  }
+
+  /** The new type brings back the template last picked under it, or none. */
   function chooseType(option: WeldPassItemType) {
+    if (option === form.getValues('type')) return;
     form.setValue('type', option);
-    const template = choices.find((choice) => choice.id === form.getValues('templateId'));
-    if (template && template.type !== option) chooseTemplate(null);
+    const remembered =
+      choices.find((choice) => choice.type === option && choice.id === templateByType[option]) ??
+      null;
+    if ((form.getValues('templateId') ?? null) !== (remembered?.id ?? null)) {
+      applyTemplate(remembered);
+    }
   }
 
   async function onSubmit(values: ItemFormValues) {
@@ -178,15 +196,6 @@ export function ItemFormDialog({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <ErrorBanner error={failure} onDismiss={() => setFailure(null)} />
 
-            {!editing && (
-              <TemplatePicker
-                value={templateId}
-                choices={choices}
-                onChange={chooseTemplate}
-                hint={templateId ? tp('templates.switchHint') : undefined}
-              />
-            )}
-
             {editing ? (
               <div className="flex items-center gap-2 text-sm">
                 <Badge variant="secondary" className="gap-1">
@@ -219,6 +228,15 @@ export function ItemFormDialog({
                   ))}
                 </div>
               </div>
+            )}
+
+            {!editing && typeChoices.length > 0 && (
+              <TemplatePicker
+                value={templateId}
+                choices={typeChoices}
+                onChange={chooseTemplate}
+                hint={templateId ? tp('templates.switchHint') : undefined}
+              />
             )}
 
             {!editing && (
