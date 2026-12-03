@@ -11,6 +11,8 @@ import { z } from 'zod';
 import { mailSendAttachmentSchema } from './mail-accounts';
 
 export const scheduleMailSchema = z.object({
+  /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
+  fromAddress: z.string().email().nullish(),
   accountId: z.string().min(1),
   to: z.array(z.string().email()).min(1),
   cc: z.array(z.string().email()).optional(),

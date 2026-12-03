@@ -24,6 +24,8 @@ export interface DraftFields {
   /** Markup part. */
   htmlBody: string;
   inReplyTo?: string;
+  /** The group address the mail is sent as; empty = the mailbox itself. */
+  fromAddress?: string | null;
   /**
    * The text the user wrote, without the signature compose put in. Only decides
    * blankness: a form that holds nothing but a signature makes no draft. Not saved.
@@ -70,7 +72,7 @@ export function isDraftBlank(fields: DraftFields): boolean {
 // What counts as a change. `inReplyTo` is left out on purpose: compose fills it
 // in after mounting for a reply, and that alone must not create a draft.
 const fieldsKey = (fields: DraftFields): string =>
-  JSON.stringify([fields.subject, fields.to, fields.cc, fields.bcc, fields.body, fields.htmlBody]);
+  JSON.stringify([fields.subject, fields.to, fields.cc, fields.bcc, fields.body, fields.htmlBody, fields.fromAddress ?? null]);
 
 export class DraftAutosaver {
   private readonly persistence: DraftPersistence;

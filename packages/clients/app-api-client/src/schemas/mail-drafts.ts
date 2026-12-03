@@ -5,6 +5,8 @@
 import { z } from 'zod';
 
 const draftBaseFields = {
+  /** The group address this draft is sent as. */
+  fromAddress: z.string().email().nullish(),
   subject: z.string().max(998).optional(),
   to: z.array(z.string()).optional(),
   cc: z.array(z.string()).optional(),

@@ -1,8 +1,9 @@
-import { Users, Globe, Signature, Gauge, Tags } from 'lucide-react';
+import { Users, UsersRound, Globe, Signature, Gauge, Tags } from 'lucide-react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import EmailAccountsSettingsPage from './accounts/page';
 import MailDomainsSettingsPage from './domains/page';
 import MailSignaturesSettingsPage from './signatures/page';
+import MailGroupsSettingsPage from './groups/page';
 import MailSendingLimitsSettingsPage from './limits/page';
 import MailLabelsSettingsPage from './labels/page';
 import { useMailSendingUsage } from '@/hooks/queries/use-mail-sending-queries';
@@ -10,7 +11,7 @@ import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 
-const TAB_VALUES = ['accounts', 'signatures', 'labels', 'domains', 'limits'] as const;
+const TAB_VALUES = ['accounts', 'groups', 'signatures', 'labels', 'domains', 'limits'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 export default function WeldMailSettingsPage() {
@@ -25,6 +26,7 @@ export default function WeldMailSettingsPage() {
 
   const tabs: PageTab[] = [
     { id: 'accounts', label: ts.weldmail.tabs.accounts, icon: Users },
+    { id: 'groups', label: ts.weldmail.tabs.groups, icon: UsersRound },
     { id: 'signatures', label: ts.weldmail.tabs.signatures, icon: Signature },
     { id: 'labels', label: ts.weldmail.tabs.labels, icon: Tags },
     ...(showDomains ? [{ id: 'domains', label: ts.weldmail.tabs.domains, icon: Globe }] : []),
@@ -58,6 +60,7 @@ export default function WeldMailSettingsPage() {
       <PageTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
       <div className="mt-6">
         {activeTab === 'accounts' && <EmailAccountsSettingsPage />}
+        {activeTab === 'groups' && <MailGroupsSettingsPage />}
         {activeTab === 'signatures' && <MailSignaturesSettingsPage />}
         {activeTab === 'labels' && <MailLabelsSettingsPage />}
         {activeTab === 'domains' && <MailDomainsSettingsPage />}

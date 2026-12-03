@@ -513,6 +513,7 @@ pub(super) async fn reply(
                 .unwrap_or(false),
             attachments,
             idempotency_key: key.clone(),
+            from_address: None,
         };
         reply_and_persist(
             &sender.deps(&mail),
@@ -561,6 +562,7 @@ pub(super) async fn forward(
                 .unwrap_or(false),
             time_zone: None,
             idempotency_key: key.clone(),
+            from_address: None,
         };
         forward_and_persist(
             &sender.deps(&mail),

@@ -35,6 +35,8 @@ pub struct ForwardInput {
     /// The sender's zone, for the quoted date (UTC when unknown).
     pub time_zone: Option<String>,
     pub idempotency_key: Option<String>,
+    /// Forward as an email group the mailbox belongs to; see [`SendInput::from_address`].
+    pub from_address: Option<String>,
 }
 
 /// `forwardSubject(original)`: `Fwd: ` once.
@@ -348,6 +350,7 @@ pub async fn forward_and_persist(
         html_body: html,
         attachments: data.attachments.clone(),
         idempotency_key: data.idempotency_key.clone(),
+        from_address: data.from_address.clone(),
         ..SendInput::default()
     };
     let options = opts.derived("forward", Some(OutboundKind::Forward), extras);

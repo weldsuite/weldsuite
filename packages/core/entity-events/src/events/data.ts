@@ -241,6 +241,14 @@ export interface MailSignatureEventData {
   isDefault?: boolean | null;
 }
 
+export interface MailGroupEventData {
+  id: string;
+  name: string;
+  email: string;
+  memberCount?: number;
+  isActive?: boolean;
+}
+
 export interface MailAttachmentEventData {
   id: string;
   messageId: string;
@@ -906,6 +914,7 @@ export interface EntityEventData {
   mail_folder: MailFolderEventData;
   mail_label: MailLabelEventData;
   mail_signature: MailSignatureEventData;
+  mail_group: MailGroupEventData;
   email_rule: MailRuleEventData;
   email_template: MailTemplateEventData;
 

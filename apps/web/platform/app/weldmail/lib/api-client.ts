@@ -192,6 +192,8 @@ export interface SyncResult {
 export interface Draft {
   id: string;
   accountId: string;
+  /** The group address the draft is sent as, if any. */
+  fromAddress?: string | null;
   subject?: string | null;
   to: string[];
   cc: string[];
@@ -209,6 +211,8 @@ export interface Draft {
 }
 
 export interface CreateDraftData {
+  /** A group address the mailbox may send as; absent = the mailbox itself. */
+  fromAddress?: string | null;
   subject?: string;
   to?: string[];
   cc?: string[];
@@ -222,6 +226,8 @@ export interface CreateDraftData {
 }
 
 export interface UpdateDraftData {
+  /** A group address the mailbox may send as; absent = the mailbox itself. */
+  fromAddress?: string | null;
   subject?: string;
   to?: string[];
   cc?: string[];
@@ -390,6 +396,8 @@ export const mailApi = {
         body: string;
         htmlBody?: string;
         replyAll?: boolean;
+        /** A group address the mailbox may send as. */
+        fromAddress?: string | null;
         attachments?: Array<{
           filename: string;
           contentType?: string;
@@ -412,6 +420,8 @@ export const mailApi = {
         to: string[];
         body?: string;
         htmlBody?: string;
+        /** A group address the mailbox may send as. */
+        fromAddress?: string | null;
         attachments?: Array<{
           filename: string;
           contentType?: string;
@@ -442,6 +452,8 @@ export const mailApi = {
         subject?: string;
         body?: string;
         htmlBody?: string;
+        /** A group address the mailbox may send as. */
+        fromAddress?: string | null;
         replyTo?: string;
         inReplyTo?: string;
         references?: string[];
@@ -603,6 +615,7 @@ export const mailApi = {
             subject: draft.data.subject ?? undefined,
             body: draft.data.body ?? undefined,
             htmlBody: draft.data.htmlBody ?? undefined,
+            fromAddress: draft.data.fromAddress ?? undefined,
           }),
         },
       );
@@ -626,6 +639,8 @@ export const mailApi = {
   scheduled: {
     schedule: (data: {
       accountId: string;
+      /** A group address the mailbox may send as. */
+      fromAddress?: string | null;
       to: string[];
       cc?: string[];
       bcc?: string[];

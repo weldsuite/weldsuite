@@ -842,6 +842,11 @@
     "updated",
     "deleted"
   ],
+  "mail_group": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "mail_label": [
     "created",
     "updated",

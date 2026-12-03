@@ -34,6 +34,8 @@ function toPayload(fields: DraftFields) {
     body: fields.body,
     htmlBody: fields.htmlBody,
     ...(fields.inReplyTo ? { inReplyTo: fields.inReplyTo } : {}),
+    // Null clears a group the draft was sent as before.
+    fromAddress: fields.fromAddress ?? null,
   };
 }
 

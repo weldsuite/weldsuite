@@ -10,6 +10,7 @@ pub(crate) mod mail_dmarc;
 pub(crate) mod mail_domains;
 pub(crate) mod mail_drafts;
 pub(crate) mod mail_folders;
+pub(crate) mod mail_groups;
 pub(crate) mod mail_labels;
 pub(crate) mod mail_link_check;
 pub(crate) mod mail_messages;

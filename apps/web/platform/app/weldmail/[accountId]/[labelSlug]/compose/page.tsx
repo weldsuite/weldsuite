@@ -12,6 +12,9 @@ import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from
 import type { DraftFields } from '@/app/weldmail/lib/draft-autosave';
 import { useDraftAutosave } from '@/app/weldmail/lib/use-draft-autosave';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
+import { useMailAccounts } from '@/hooks/queries/use-mail-queries';
+import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
+import { fromAddressFor } from '@/app/weldmail/lib/send-as';
 import { useComposeSafe } from '@/contexts/compose-context';
 import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -45,6 +48,8 @@ interface ComposeFormSnapshot {
   bccRecipients: string;
   attachedFiles: File[];
   scheduledTime: Date | null;
+  /** The group address chosen in From; empty = the mailbox itself. */
+  fromAddress: string | null;
 }
 
 const parseRecipients = (str: string): string[] =>
@@ -82,6 +87,7 @@ interface LoadedDraftFields {
   bcc?: string;
   body?: string;
   inReplyTo?: string;
+  fromAddress?: string;
 }
 
 function extractDraftFields(draft: MailDraftRow): LoadedDraftFields {
@@ -94,6 +100,7 @@ function extractDraftFields(draft: MailDraftRow): LoadedDraftFields {
   const draftBody = draft.htmlBody || (draft.body ? plainTextToHtml(draft.body) : '');
   if (draftBody) fields.body = draftBody;
   if (draft.inReplyTo) fields.inReplyTo = draft.inReplyTo;
+  if (draft.fromAddress) fields.fromAddress = draft.fromAddress;
   return fields;
 }
 
@@ -106,6 +113,7 @@ interface DraftFieldSetters {
   setShowBcc: (show: boolean) => void;
   setEditorContent: (html: string) => void;
   setInReplyTo: (id: string) => void;
+  setFromAddress: (fromAddress: string | null) => void;
 }
 
 function applyDraftFields(fields: LoadedDraftFields, setters: DraftFieldSetters) {
@@ -121,6 +129,7 @@ function applyDraftFields(fields: LoadedDraftFields, setters: DraftFieldSetters)
   }
   if (fields.body) setters.setEditorContent(fields.body);
   if (fields.inReplyTo) setters.setInReplyTo(fields.inReplyTo);
+  setters.setFromAddress(fields.fromAddress ?? null);
 }
 
 // An opened draft keeps the signature it was saved with (or none).
@@ -131,7 +140,7 @@ function composeSignatureMode(draftId: string | null, inReplyTo: string | undefi
 
 type DraftFormSnapshot = Pick<
   ComposeFormSnapshot,
-  'toRecipients' | 'toInput' | 'subject' | 'body' | 'ccRecipients' | 'bccRecipients'
+  'toRecipients' | 'toInput' | 'subject' | 'body' | 'ccRecipients' | 'bccRecipients' | 'fromAddress'
 >;
 
 // `editorHtml` is the live editor content. The form's `body` only follows it on
@@ -151,6 +160,7 @@ function buildDraftFields(
     body,
     htmlBody,
     inReplyTo,
+    fromAddress: form.fromAddress,
     contentText: userWrittenText(html),
   };
 }
@@ -318,6 +328,15 @@ function useComposeSend({
   const router = useRouter();
   const { getClient } = useAppApiClient();
   const [isSending, setIsSending] = useState(false);
+  const { data: groupsData } = useMailGroups();
+  const { data: accountsData } = useMailAccounts();
+  // Only a group this mailbox may really send as goes on the request; a stale choice sends as the mailbox.
+  const fromAddress = fromAddressFor(
+    groupsData?.data,
+    accountId,
+    accountsData?.data.find((a) => a.id === accountId)?.email,
+    form.fromAddress,
+  );
 
   const finishSend = async (fallbackUrl: string) => {
     // The message is out, so the draft it was written in must leave Drafts.
@@ -358,6 +377,7 @@ function useComposeSend({
 
       const result = await mailApi.scheduled.schedule({
         accountId,
+        fromAddress,
         to: toAddresses,
         cc: parseOptionalRecipients(form.ccRecipients),
         bcc: parseOptionalRecipients(form.bccRecipients),
@@ -393,6 +413,7 @@ function useComposeSend({
       if (!uploadedAttachments) return;
 
       const result = await mailApi.messages.send(accountId, {
+        fromAddress,
         to: toAddresses,
         cc: parseOptionalRecipients(form.ccRecipients),
         bcc: parseOptionalRecipients(form.bccRecipients),
@@ -488,6 +509,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
   const [showBcc, setShowBcc] = useState(Boolean(initial.bcc));
   const [ccRecipients, setCcRecipients] = useState(initial.cc);
   const [bccRecipients, setBccRecipients] = useState(initial.bcc);
+  // Handed over from the floating panel, or restored from the opened draft.
+  const [fromAddress, setFromAddress] = useState<string | null>(composeContext?.composeData.fromAddress ?? null);
   const [scheduledTime, setScheduledTime] = useState<Date | null>(
     () => composeContext?.composeData.scheduledTime ?? null,
   );
@@ -536,6 +559,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
       setShowBcc,
       setEditorContent,
       setInReplyTo,
+      setFromAddress,
     });
     setDraftLoaded(true);
   };
@@ -572,6 +596,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
       attachedFiles,
       scheduledTime,
       accountId,
+      fromAddress,
     };
     if (minimized) {
       // The minimized mail keeps the draft this page already made.
@@ -595,6 +620,7 @@ export default function ComposePage(props: ComposePageProps = {}) {
     bccRecipients,
     attachedFiles,
     scheduledTime,
+    fromAddress,
   };
   const { isSending, handleSend } = useComposeSend({
     accountId,
@@ -619,12 +645,12 @@ export default function ComposePage(props: ComposePageProps = {}) {
   useEffect(() => {
     scheduleDraftSave(
       buildDraftFields(
-        { toRecipients, toInput, subject, body, ccRecipients, bccRecipients },
+        { toRecipients, toInput, subject, body, ccRecipients, bccRecipients, fromAddress },
         textareaRef.current?.innerHTML,
         inReplyTo,
       ),
     );
-  }, [scheduleDraftSave, draftLoaded, toRecipients, toInput, subject, body, ccRecipients, bccRecipients, inReplyTo]);
+  }, [scheduleDraftSave, draftLoaded, toRecipients, toInput, subject, body, ccRecipients, bccRecipients, inReplyTo, fromAddress]);
 
   // A body holding only the signature compose put in is not content.
   const hasContent = Boolean(toRecipients.length > 0 || toInput || subject || userWrittenText(body) || bodyHasText);
@@ -650,6 +676,8 @@ export default function ComposePage(props: ComposePageProps = {}) {
       headerClassName="h-[53px]"
       toolbarClassName="h-[53px]"
       accountId={accountId}
+      fromAddress={fromAddress}
+      onFromAddressChange={setFromAddress}
       onMinimize={() => handleMinimize(true)}
       onPopOut={() => handleMinimize(false)}
       hideMinimizeOnMobile

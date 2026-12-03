@@ -137,6 +137,7 @@ where
         .merge(routes::mail_accounts::routes(state.clone(), gate))
         .merge(routes::mail_folders::routes(state.clone(), gate))
         .merge(routes::mail_labels::routes(state.clone(), gate))
+        .merge(routes::mail_groups::routes(state.clone(), gate))
         .merge(routes::mail_signatures::routes(state.clone(), gate))
         .merge(routes::mail_attachments::routes(state.clone(), gate))
         .merge(routes::mail_drafts::routes(state.clone(), gate))

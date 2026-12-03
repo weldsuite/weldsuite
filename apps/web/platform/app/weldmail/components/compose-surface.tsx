@@ -39,7 +39,10 @@ import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@weldsuite/ui/components/select';
@@ -71,6 +74,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import { isFeatureAvailable } from '@/lib/edition';
 import { toast } from 'sonner';
 import { useImproveEmailText, useMailAccounts } from '@/hooks/queries/use-mail-queries';
+import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
+import { resolveSendAsGroup, sendAsGroupsFor } from '@/app/weldmail/lib/send-as';
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { replaceBodyKeepingSignature, userWrittenText } from '@/app/weldmail/lib/signature';
@@ -152,9 +157,8 @@ function accountDisplayName(account: MailAccountOption): string {
   return account.displayName || account.name || account.email;
 }
 
-/** An account's avatar and name, as the From row shows it. */
-function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
-  const name = accountDisplayName(account);
+/** A sender's avatar and name, as the From row shows it (a mailbox, or a group it sends as). */
+function FromNameLabel({ name }: Readonly<{ name: string }>) {
   return (
     <span className="flex items-center gap-1.5 min-w-0">
       <Avatar className="h-4 w-4 flex-shrink-0">
@@ -167,42 +171,82 @@ function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>)
   );
 }
 
+/** An account's avatar and name, as the From row shows it. */
+function FromAccountLabel({ account }: Readonly<{ account: MailAccountOption }>) {
+  return <FromNameLabel name={accountDisplayName(account)} />;
+}
+
+// The From picker's option values: a mailbox or a group it may send as.
+const FROM_ACCOUNT = 'acc:';
+const FROM_GROUP = 'grp:';
+
 /**
  * "From" row: the sending account's avatar and name. With `onAccountChange` and
- * more than one account it is a picker of the account to send from.
+ * more than one account it is a picker of the account to send from. With
+ * `onFromAddressChange` the picker also lists the groups the account may send as
+ * (active, send-as on, the account a member), and choosing one sets `fromAddress`.
  */
 function ComposeFromRow({
   accountId,
   label,
   onAccountChange,
+  fromAddress,
+  onFromAddressChange,
   testId,
-}: Readonly<{ accountId?: string; label: string; onAccountChange?: (accountId: string) => void; testId: string }>) {
+}: Readonly<{
+  accountId?: string;
+  label: string;
+  onAccountChange?: (accountId: string) => void;
+  fromAddress?: string | null;
+  onFromAddressChange?: (fromAddress: string | null) => void;
+  testId: string;
+}>) {
   const { t } = useI18n();
   const { data: accountsData } = useMailAccounts();
+  const { data: groupsData } = useMailGroups(Boolean(onFromAddressChange));
   const accounts = accountsData?.data ?? [];
   const account = accounts.find((a) => a.id === accountId);
+  const groups = onFromAddressChange ? sendAsGroupsFor(groupsData?.data, accountId) : [];
+  const sendingAs = resolveSendAsGroup(groupsData?.data, accountId, fromAddress);
 
-  if (onAccountChange && accounts.length > 1) {
+  const canPickAccount = Boolean(onAccountChange) && accounts.length > 1;
+  if (canPickAccount || groups.length > 0) {
+    const options = canPickAccount ? accounts : account ? [account] : [];
+    const handleChange = (value: string) => {
+      if (value.startsWith(FROM_GROUP)) {
+        const group = groups.find((g) => g.id === value.slice(FROM_GROUP.length));
+        if (group) onFromAddressChange?.(group.email);
+        return;
+      }
+      const nextAccountId = value.slice(FROM_ACCOUNT.length);
+      if (nextAccountId === accountId) onFromAddressChange?.(null);
+      else onAccountChange?.(nextAccountId);
+    };
     return (
       <div className="flex items-center min-h-9">
         <span className={FIELD_LABEL}>{label}</span>
-        <Select value={account?.id ?? ''} onValueChange={onAccountChange}>
+        <Select
+          value={sendingAs ? `${FROM_GROUP}${sendingAs.id}` : account ? `${FROM_ACCOUNT}${account.id}` : ''}
+          onValueChange={handleChange}
+        >
           <SelectTrigger
             size="sm"
             aria-label={label}
-            title={account?.email}
+            title={sendingAs?.email ?? account?.email}
             className="data-[size=sm]:h-7 w-auto max-w-full min-w-0 gap-1.5 border-0 bg-transparent px-1.5 -ml-1.5 shadow-none hover:bg-muted focus-visible:ring-0 dark:bg-transparent dark:hover:bg-muted"
             data-testid={testId}
           >
-            {account ? (
+            {sendingAs ? (
+              <FromNameLabel name={sendingAs.name || sendingAs.email} />
+            ) : account ? (
               <FromAccountLabel account={account} />
             ) : (
               <SelectValue placeholder={t.mail.floatingCompose.selectFromAccount} />
             )}
           </SelectTrigger>
           <SelectContent align="start">
-            {accounts.map((option) => (
-              <SelectItem key={option.id} value={option.id}>
+            {options.map((option) => (
+              <SelectItem key={option.id} value={`${FROM_ACCOUNT}${option.id}`}>
                 <span className="flex flex-col min-w-0">
                   <span className="text-sm truncate">{accountDisplayName(option)}</span>
                   {accountDisplayName(option) !== option.email && (
@@ -211,6 +255,22 @@ function ComposeFromRow({
                 </span>
               </SelectItem>
             ))}
+            {groups.length > 0 && (
+              <>
+                <SelectSeparator />
+                <SelectGroup>
+                  <SelectLabel>{t.mail.floatingCompose.sendAsGroupHeading}</SelectLabel>
+                  {groups.map((group) => (
+                    <SelectItem key={group.id} value={`${FROM_GROUP}${group.id}`} data-testid={`${testId}-group-${group.id}`}>
+                      <span className="flex flex-col min-w-0">
+                        <span className="text-sm truncate">{group.name}</span>
+                        <span className="text-xs text-muted-foreground truncate">{group.email}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </>
+            )}
           </SelectContent>
         </Select>
       </div>
@@ -321,6 +381,10 @@ export interface ComposeSurfaceProps {
   accountId?: string;
   /** Makes From a picker of the account to send from. */
   onAccountChange?: (accountId: string) => void;
+  /** The group address the mail is sent as; empty = the account itself. */
+  fromAddress?: string | null;
+  /** Picks a group address to send as (null = the account itself). Adds the account groups to the From picker. */
+  onFromAddressChange?: (fromAddress: string | null) => void;
 
   // Header actions. A button is left out when its handler is.
   onMinimize?: () => void;
@@ -408,6 +472,8 @@ export function ComposeSurface({
   testIdPrefix = 'compose',
   accountId,
   onAccountChange,
+  fromAddress,
+  onFromAddressChange,
   onMinimize,
   onPopOut,
   hideMinimizeOnMobile = false,
@@ -732,6 +798,8 @@ export function ComposeSurface({
                 accountId={accountId}
                 label={t.mail.floatingCompose.from}
                 onAccountChange={onAccountChange}
+                fromAddress={fromAddress}
+                onFromAddressChange={onFromAddressChange}
                 testId={`${testIdPrefix}-from-account`}
               />
             )}

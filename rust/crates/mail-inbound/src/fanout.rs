@@ -16,6 +16,7 @@ use weldsuite_desk_domain::notify::{
 };
 use weldsuite_desk_domain::realtime::{conversation_publish, now_ms};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
+use weldsuite_mail_domain::groups::is_group_account_id;
 use weldsuite_notifications::{NewNotification, Notifier, create_and_deliver};
 use weldsuite_ports::{PutOptions, RealtimeMessage};
 use weldsuite_schema::master::{mail_account_registry as registry, workspaces};
@@ -830,8 +831,12 @@ pub async fn process_helpdesk_inbox(
         .filter(|i| i.account_id.starts_with("helpdesk_"))
         .cloned()
         .collect();
+    // A mailbox flagged for the helpdesk. Neither a helpdesk or accounting
+    // inbox nor an email group's address is one.
     for reg in inboxes.iter().filter(|i| {
-        !i.account_id.starts_with("helpdesk_") && !i.account_id.starts_with("acct_inbox_")
+        !i.account_id.starts_with("helpdesk_")
+            && !i.account_id.starts_with("acct_inbox_")
+            && !is_group_account_id(&i.account_id)
     }) {
         if helpdesk.iter().any(|h| h.email == reg.email) {
             continue;

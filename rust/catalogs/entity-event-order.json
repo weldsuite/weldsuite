@@ -102,6 +102,7 @@
   "mail_dmarc_source",
   "mail_draft",
   "mail_folder",
+  "mail_group",
   "mail_label",
   "mail_signature",
   "mail_subscription",

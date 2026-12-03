@@ -279,6 +279,9 @@ pub(crate) async fn deliver(
         references,
         attachments,
         idempotency_key: None,
+        // The stored sender: an email group when it was scheduled as one (the
+        // send checks the group rules again), else the mailbox itself.
+        from_address: row["from"]["email"].as_str().map(str::to_owned),
     };
     let options = SendOptions {
         source: Some("scheduled".to_owned()),
