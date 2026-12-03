@@ -12,6 +12,8 @@ export const MAIL_ENTITY_EVENTS = {
   mail_dmarc_source: ['updated'],
   mail_draft: ['created', 'updated', 'deleted'],
   mail_folder: ['created', 'updated', 'deleted'],
+  // An address that delivers into several mailboxes of the workspace.
+  mail_group: ['created', 'updated', 'deleted'],
   mail_label: ['created', 'updated', 'deleted'],
   mail_signature: ['created', 'updated', 'deleted'],
   mail_subscription: ['unsubscribed'],

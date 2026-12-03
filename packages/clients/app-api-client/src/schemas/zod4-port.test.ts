@@ -43,6 +43,7 @@ import * as m_mail_accounts from './mail-accounts';
 import * as m_mail_campaigns from './mail-campaigns';
 import * as m_mail_domains from './mail-domains';
 import * as m_mail_drafts from './mail-drafts';
+import * as m_mail_groups from './mail-groups';
 import * as m_mail_labels from './mail-labels';
 import * as m_mail_messages from './mail-messages';
 import * as m_mail_responses from './mail-responses';
@@ -142,6 +143,7 @@ const modules: Record<string, Record<string, unknown>> = {
   'mail-campaigns': m_mail_campaigns,
   'mail-domains': m_mail_domains,
   'mail-drafts': m_mail_drafts,
+  'mail-groups': m_mail_groups,
   'mail-labels': m_mail_labels,
   'mail-messages': m_mail_messages,
   'mail-responses': m_mail_responses,

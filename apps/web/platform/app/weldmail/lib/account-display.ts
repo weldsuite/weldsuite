@@ -31,6 +31,23 @@ export function mailAccountFrom(account: MailAccountIdentity): string | { name: 
   return name ? { name, email: account.email } : account.email;
 }
 
+/**
+ * An email group a mailbox sends as, as a sender: the server sends with the
+ * group's name and address (`apply_send_as` in the mail domain's `send.rs`),
+ * so it gets a name and avatar the same way an account does.
+ */
+export function sendAsIdentity(group: Readonly<{ email: string; name: string }>): MailAccountIdentity {
+  return { email: group.email, displayName: group.name };
+}
+
+/** Who a reply or forward goes out as: the group being sent as, else the mailbox. */
+export function replySender(
+  account: MailAccountIdentity | undefined,
+  sendingAs: Readonly<{ email: string; name: string }> | undefined,
+): MailAccountIdentity | undefined {
+  return sendingAs ? sendAsIdentity(sendingAs) : account;
+}
+
 /** The account with `id` among the workspace's mail accounts, if it is there (or they have loaded). */
 export function findMailAccount<T extends { id: string }>(
   accounts: readonly T[] | undefined,

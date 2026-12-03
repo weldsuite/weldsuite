@@ -671,7 +671,7 @@ fn bad_request(message: &str) -> MailError {
 
 /// `assertWeldmailDomainAllowed`: no account straight on a WeldMail apex,
 /// and a WeldMail subdomain only the workspace's own.
-async fn assert_weldmail_domain_allowed(
+pub(crate) async fn assert_weldmail_domain_allowed(
     state: &MailState,
     caller: &Caller,
     org: &str,
@@ -735,7 +735,7 @@ async fn workspace_of(
 /// verified mail domain or an active WeldHost domain, which is registered
 /// with the adapter (`mail_domains::ensure_provisioned`); without one, as in
 /// the conformance builds, the worker's checks apply as they are.
-async fn ensure_managed_domain(
+pub(crate) async fn ensure_managed_domain(
     state: &MailState,
     caller: &Caller,
     domain: &str,
@@ -876,6 +876,12 @@ async fn create(
         if let Some(existing) = existing {
             return Err(MailError::conflict(format!(
                 "An account for {email} already exists ({existing}). Delete it first or edit the existing account."
+            )));
+        }
+
+        if super::mail_groups::group_holds(&caller, &email).await? {
+            return Err(MailError::conflict(format!(
+                "The address {email} belongs to an email group. Delete or change the group first."
             )));
         }
 
@@ -1090,6 +1096,13 @@ async fn update_account(
     let result = async {
         if live_account_id(&caller, &id).await?.is_none() {
             return Err(MailError::not_found("Mail account", Some(&id)));
+        }
+        if let Some(email) = data.text("email")
+            && super::mail_groups::group_holds(&caller, email).await?
+        {
+            return Err(MailError::conflict(format!(
+                "The address {email} belongs to an email group. Delete or change the group first."
+            )));
         }
         if data.flag("isDefault") == Some(true) {
             clear_default(&caller).await?;
@@ -1313,6 +1326,7 @@ async fn remove(
             .exec(&orm(&caller.db))
             .await?;
         clear_catch_all_for_account(&state, &caller, &id).await?;
+        super::mail_groups::forget_member(&state, &caller, &id).await?;
         bump_mailbox_directory(&caller, &state).await;
         caller.publish(
             &state,
@@ -1422,6 +1436,7 @@ fn read_send_body(headers: &HeaderMap, body: &Bytes) -> Result<SendInput, Respon
         Some(1),
         Some(64),
     );
+    let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
     issues.finish().map_err(IntoResponse::into_response)?;
     Ok(SendInput {
         to: to.unwrap_or_default(),
@@ -1436,6 +1451,7 @@ fn read_send_body(headers: &HeaderMap, body: &Bytes) -> Result<SendInput, Respon
         references,
         attachments: files,
         idempotency_key: optional_text(key),
+        from_address: optional_text(from_address),
     })
 }
 

@@ -49,6 +49,7 @@ import { createMailAttachmentsApi } from '@weldsuite/app-api-client/domains/mail
 import { createMailFoldersApi } from '@weldsuite/app-api-client/domains/mail-folders';
 import { createMailTemplatesApi } from '@weldsuite/app-api-client/domains/mail-templates';
 import { createMailSignaturesApi } from '@weldsuite/app-api-client/domains/mail-signatures';
+import { createMailGroupsApi } from '@weldsuite/app-api-client/domains/mail-groups';
 import { createMailRulesApi } from '@weldsuite/app-api-client/domains/mail-rules';
 import { createMailCampaignsApi } from '@weldsuite/app-api-client/domains/mail-campaigns';
 import { createMailDomainsApi } from '@weldsuite/app-api-client/domains/mail-domains';
@@ -228,6 +229,7 @@ export function useAppApi() {
       mailFolders: createMailFoldersApi(lazyClient),
       mailTemplates: createMailTemplatesApi(lazyClient),
       mailSignatures: createMailSignaturesApi(lazyClient),
+      mailGroups: createMailGroupsApi(lazyClient),
       mailRules: createMailRulesApi(lazyClient),
       mailCampaigns: createMailCampaignsApi(lazyClient),
       mailDomains: createMailDomainsApi(lazyClient),

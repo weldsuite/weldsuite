@@ -21,7 +21,7 @@ use weldsuite_mail_domain::send::SendOptions;
 use super::locate as locate_for_send;
 use crate::routes::mail_accounts::email_event_data;
 use crate::send::{
-    RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
+    EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
 };
 use crate::util::validate;
 use crate::{Caller, MailState};
@@ -52,6 +52,7 @@ pub(super) async fn forward(
         let time_zone = issues.text(object, "timeZone", Presence::Optional, None, Some(64));
         // `locale`: checked, but the quoted date is written for en-US.
         issues.text(object, "locale", Presence::Optional, None, Some(35));
+        let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
         ForwardInput {
             to: to.unwrap_or_default(),
             body: optional_text(text),
@@ -61,6 +62,7 @@ pub(super) async fn forward(
             as_attachment: as_attachment.into_option().unwrap_or(false),
             time_zone: optional_text(time_zone),
             idempotency_key: None,
+            from_address: optional_text(from_address),
         }
     });
     let data = match input {

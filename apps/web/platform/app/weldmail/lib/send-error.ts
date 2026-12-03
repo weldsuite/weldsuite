@@ -38,6 +38,7 @@ export interface SendErrorLabels {
   onHold: string;
   suspended: string;
   senderNotOwned: string;
+  sendAsNotAllowed: string;
   tooManyRecipients: string;
   recipientSuppressed: string;
   recipientSuppressedNamed: string;
@@ -299,6 +300,8 @@ export function describeSendError(
       return partiallySent(failure, p, labels, ctx);
     case 'DAILY_LIMIT_REACHED':
       return plain(labels.dailyLimitReached, retryLine(p.retryAfter, labels, ctx));
+    case 'SEND_AS_NOT_ALLOWED':
+      return plain(labels.sendAsNotAllowed);
     case 'SENDER_DOMAIN_NOT_VERIFIED':
       return plain(labels.senderDomainNotVerified);
     case 'INVALID_RECIPIENTS':

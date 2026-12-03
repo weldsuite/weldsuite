@@ -31,6 +31,8 @@ export const mailMessageLabelsSchema = z.object({
 });
 
 export const replyMailMessageSchema = z.object({
+  /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
+  fromAddress: z.string().email().nullish(),
   body: z.string().optional(),
   htmlBody: z.string().optional(),
   replyAll: z.boolean().default(false),
@@ -47,6 +49,8 @@ export const replyMailMessageSchema = z.object({
 });
 
 export const forwardMailMessageSchema = z.object({
+  /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
+  fromAddress: z.string().email().nullish(),
   to: z.array(z.string().email()).min(1),
   body: z.string().optional(),
   htmlBody: z.string().optional(),

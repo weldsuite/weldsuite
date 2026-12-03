@@ -61,6 +61,8 @@ import { cn } from '@/lib/utils';
 import { formatLocalized } from '@/lib/i18n/date-locale';
 import { format, isThisYear, isToday } from 'date-fns';
 import { ComposeSurface } from '@/app/weldmail/components/compose-surface';
+import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
+import { fromAddressFor, groupToPreselect, resolveSendAsGroup, sendAsGroupsFor } from '@/app/weldmail/lib/send-as';
 import type { ComposeAiOptions } from '@/app/weldmail/components/compose-ai-island';
 import { withPendingInput } from '@/app/weldmail/components/compose-recipients';
 import { toast } from 'sonner';
@@ -112,7 +114,7 @@ import {
   recipientsForReplyTo,
   resolveReplyTarget,
 } from '../lib/reply-recipients';
-import { findMailAccount, optimisticReplyFrom, senderColorKey } from '../lib/account-display';
+import { findMailAccount, optimisticReplyFrom, replySender, senderColorKey } from '../lib/account-display';
 import { ReplyAccountAvatar } from './mail-account-avatar';
 import { useNotifySendError } from '../lib/use-notify-send-error';
 import { replaceBodyKeepingSignature, userWrittenText, type SignatureMode } from '../lib/signature';
@@ -1403,6 +1405,23 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     resolveReplyTarget(allThreadMessages, picked.id, newestMessage);
   const canReplyAll = hasExtraReplyAllRecipients(replyTargetFor(newestMessage), accountEmail);
 
+  // Sending as a group: a reply to (or forward of) mail that came in through a group
+  // address the mailbox may send as goes out as that group, until the sender picks
+  // otherwise (`null` = the mailbox itself).
+  const { data: groupsData } = useMailGroups();
+  const sendAsGroups = sendAsGroupsFor(groupsData?.data, accountId);
+  const [fromChoice, setFromChoice] = useState<string | null | undefined>(undefined);
+  const answeredMessage = isForwarding
+    ? message
+    : resolveReplyTarget(allThreadMessages, replyToMessageId, newestMessage);
+  const composeFromAddress =
+    fromChoice === undefined ? (groupToPreselect(groupsData?.data, accountId, [answeredMessage])?.email ?? null) : fromChoice;
+  // Only a group this mailbox may really send as goes on the request.
+  const sendAsAddress = fromAddressFor(groupsData?.data, accountId, accountEmail, composeFromAddress);
+  // Who the reply goes out as, for its avatar and the reply shown before the
+  // server's copy arrives: the group, else the mailbox.
+  const replyFrom = replySender(sendingAccount, resolveSendAsGroup(groupsData?.data, accountId, sendAsAddress));
+
   // Fetch attachments for the newest message
   const { data: attachmentsData } = useMailAttachments(
     newestMessage?.id || '',
@@ -1495,10 +1514,11 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
       messageId: '',
       subject: message.subject,
-      // We sent it, so it is from this mailbox (not whoever the last mail went
-      // to), named as the server's copy will be: the same name and avatar.
-      from: optimisticReplyFrom(sendingAccount, newestMessage.to?.[0]),
-      fromEmail: accountEmail || addressToEmail(newestMessage.to?.[0]),
+      // We sent it, so it is from this mailbox or the group it went out as (not
+      // whoever the last mail went to), named as the server's copy will be: the
+      // same name and avatar.
+      from: optimisticReplyFrom(replyFrom, newestMessage.to?.[0]),
+      fromEmail: replyFrom?.email || addressToEmail(newestMessage.to?.[0]),
       to: [to],
       cc: [],
       bcc: [],
@@ -1546,6 +1566,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setExcludedForwardAttachmentIds([]);
     setReplyToMessageId(null);
     setComposeData({ to: '', subject: '', body: '' });
+    setFromChoice(undefined);
     setAttachedFiles([]);
     setComposeRound((round) => round + 1);
     if (editorRef.current) editorRef.current.innerHTML = '';
@@ -1598,6 +1619,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         body: textContent,
         htmlBody: htmlContent,
         replyAll: isReplyingAll,
+        fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
       });
       if (result.success) {
@@ -1631,6 +1653,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         to: toAddresses,
         body: textContent || undefined,
         htmlBody: htmlContent || undefined,
+        fromAddress: sendAsAddress,
         attachments: attachments.length > 0 ? attachments : undefined,
         excludeAttachmentIds:
           excludedForwardAttachmentIds.length > 0 ? excludedForwardAttachmentIds : undefined,
@@ -1989,6 +2012,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setIsForwarding(false);
     setReplyToMessageId(null);
     setComposeData({ to: '', subject: '', body: '' });
+    setFromChoice(undefined);
     setAttachedFiles([]);
     setIsAutoDraft(false);
     setInlineAiPrompt('');
@@ -2053,6 +2077,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       body: htmlContent || textContent,
       inReplyTo: isReplying ? getReplyToRfcMessageId() : undefined,
       accountId,
+      fromAddress: sendAsAddress ?? null,
       attachedFiles,
     }, currentMailHref());
     cancelCompose();
@@ -2069,6 +2094,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         subject: composeData.subject || message.subject,
         body: htmlContent || textContent,
         inReplyTo: rfcMessageId,
+        fromAddress: sendAsAddress ?? null,
         attachedFiles,
       });
     }
@@ -2123,19 +2149,21 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     }
 
     // Gmail's reply: the sender's avatar beside the reply box. The sender is
-    // the mailbox the reply goes out from, so this is its avatar as the account
-    // switcher and the thread show it (a shared mailbox is not the person
-    // typing). The box is the compose window itself (To row, AI island,
-    // toolbar), without From, Subject, Cc/Bcc and scheduling, which a reply
-    // does not use.
+    // the mailbox the reply goes out from, or the group it goes out as, so this
+    // is its avatar as the account switcher, the From row and the thread show
+    // it (a shared mailbox is not the person typing). The box is the compose
+    // window itself (To row, AI island, toolbar), without Subject, Cc/Bcc and
+    // scheduling, which a reply does not use.
     return (
       <div className="flex items-start gap-3 px-3 md:px-4 pt-2 pb-4">
-        <ReplyAccountAvatar account={sendingAccount} />
+        <ReplyAccountAvatar account={replyFrom} />
         <ComposeSurface
           key={composeRound}
           className="min-w-0 flex-1 overflow-hidden rounded-lg border border-border shadow-sm"
           testIdPrefix="reply"
           accountId={accountId}
+          fromAddress={composeFromAddress}
+          onFromAddressChange={setFromChoice}
           recipientsLabel={
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -2161,7 +2189,8 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           onExpand={expandComposeToFullScreen}
           onClose={cancelCompose}
           closeTitle={t.mail.compose.discard}
-          showFromRow={false}
+          // A reply has no From row, unless this mailbox may answer as a group.
+          showFromRow={sendAsGroups.length > 0}
           showSubjectRow={false}
           allowCcBcc={false}
           allowSchedule={false}

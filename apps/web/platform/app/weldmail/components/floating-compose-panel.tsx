@@ -33,6 +33,8 @@ import { buildComposeBodies, type ComposeBodies } from '@/app/weldmail/lib/compo
 import { replaceBodyKeepingSignature, userWrittenText } from '@/app/weldmail/lib/signature';
 import type { DraftFields } from '@/app/weldmail/lib/draft-autosave';
 import { useDraftAutosave } from '@/app/weldmail/lib/use-draft-autosave';
+import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
+import { fromAddressFor } from '@/app/weldmail/lib/send-as';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
 
 const getAgentRight = minimizedDockRight;
@@ -61,6 +63,7 @@ interface PanelDraftForm {
   inReplyTo?: string;
   cc: string;
   bcc: string;
+  fromAddress?: string | null;
 }
 
 // `editorHtml` is the live editor content; `form.body` only follows it on blur.
@@ -75,6 +78,7 @@ function buildPanelDraftFields(form: PanelDraftForm, editorHtml: string | undefi
     body,
     htmlBody,
     inReplyTo: form.inReplyTo || undefined,
+    fromAddress: form.fromAddress ?? null,
     contentText: userWrittenText(html),
   };
 }
@@ -184,6 +188,8 @@ function FloatingComposeOpen({
   const [openedTo] = useState(() => composeContext?.composeData?.to ?? '');
   const { data: accountsData } = useMailAccounts();
   const mailAccounts = accountsData?.data ?? [];
+  // The groups the mail may go out as; only the open panel needs them.
+  const { data: groupsData } = useMailGroups(Boolean(composeContext?.isComposeOpen));
   const defaultAccountId = (mailAccounts.find((a) => a.isDefault) ?? mailAccounts[0])?.id;
   // The account the mail goes out from: the one picked in From (or handed over
   // with the mail), else the mail account being browsed, else the default one,
@@ -291,15 +297,16 @@ function FloatingComposeOpen({
   const draftSubject = composeContext?.composeData.subject ?? '';
   const draftBody = composeContext?.composeData.body ?? '';
   const draftInReplyTo = composeContext?.composeData.inReplyTo;
+  const draftFromAddress = composeContext?.composeData.fromAddress;
   useEffect(() => {
     if (!isComposeOpen || !ccHydrated) return;
     scheduleDraftSave(
       buildPanelDraftFields(
-        { to: draftTo, subject: draftSubject, body: draftBody, inReplyTo: draftInReplyTo, cc: ccRecipients, bcc: bccRecipients },
+        { to: draftTo, subject: draftSubject, body: draftBody, inReplyTo: draftInReplyTo, fromAddress: draftFromAddress, cc: ccRecipients, bcc: bccRecipients },
         textareaRef.current?.innerHTML,
       ),
     );
-  }, [isComposeOpen, ccHydrated, scheduleDraftSave, draftTo, draftSubject, draftBody, draftInReplyTo, ccRecipients, bccRecipients]);
+  }, [isComposeOpen, ccHydrated, scheduleDraftSave, draftTo, draftSubject, draftBody, draftInReplyTo, draftFromAddress, ccRecipients, bccRecipients]);
 
   const applyGeneratedBody = (body: string) => {
     if (!textareaRef.current) return;
@@ -389,15 +396,21 @@ function FloatingComposeOpen({
 
   const handleAccountChange = (nextAccountId: string) => {
     if (nextAccountId === accountId) return;
-    updateComposeData({ accountId: nextAccountId });
+    // A group address belongs to the mailboxes that are its members: start from the mailbox.
+    updateComposeData({ accountId: nextAccountId, fromAddress: null });
     autosave.switchAccount(nextAccountId);
     const editorHtml = textareaRef.current?.innerHTML;
     // What is written so far is saved again, now under the new account.
     if (hasComposeContent({ ...composeData, to: toWithPending }, editorHtml, openedTo)) {
       void autosave.saveNow(
-        buildPanelDraftFields({ ...composeData, to: toWithPending, cc: ccRecipients, bcc: bccRecipients }, editorHtml),
+        buildPanelDraftFields({ ...composeData, fromAddress: null, to: toWithPending, cc: ccRecipients, bcc: bccRecipients }, editorHtml),
       );
     }
+  };
+
+  // The draft follows through the autosave effect, which watches `fromAddress`.
+  const handleFromAddressChange = (nextFromAddress: string | null) => {
+    updateComposeData({ fromAddress: nextFromAddress });
   };
 
   const handleExpand = () => {
@@ -449,6 +462,15 @@ function FloatingComposeOpen({
     closeCompose();
   };
 
+  // The group address to send as: only one this mailbox may really use, else the mailbox itself.
+  const sendAsAddress = (targetAccountId: string): string | undefined =>
+    fromAddressFor(
+      groupsData?.data,
+      targetAccountId,
+      mailAccounts.find((a) => a.id === targetAccountId)?.email,
+      composeData.fromAddress,
+    );
+
   const sendScheduledEmail = async (
     targetAccountId: string,
     bodies: ComposeBodies,
@@ -472,6 +494,7 @@ function FloatingComposeOpen({
 
       const result = await mailApi.scheduled.schedule({
         accountId: targetAccountId,
+        fromAddress: sendAsAddress(targetAccountId),
         to: toAddresses,
         cc: ccAddresses,
         bcc: bccAddresses,
@@ -512,6 +535,7 @@ function FloatingComposeOpen({
       }
 
       const result = await mailApi.messages.send(targetAccountId, {
+        fromAddress: sendAsAddress(targetAccountId),
         to: toAddresses,
         cc: ccRecipients ? parseRecipients(ccRecipients) : undefined,
         bcc: bccRecipients ? parseRecipients(bccRecipients) : undefined,
@@ -607,6 +631,8 @@ function FloatingComposeOpen({
         testIdPrefix="floating-compose"
         accountId={accountId}
         onAccountChange={handleAccountChange}
+        fromAddress={composeData.fromAddress}
+        onFromAddressChange={handleFromAddressChange}
         onMinimize={minimizeSelf}
         onExpand={handleExpand}
         // Closing keeps what was written as a draft.

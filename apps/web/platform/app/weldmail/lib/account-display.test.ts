@@ -5,6 +5,8 @@ import {
   mailAccountFrom,
   mailAccountName,
   optimisticReplyFrom,
+  replySender,
+  sendAsIdentity,
   senderColorKey,
 } from './account-display';
 
@@ -29,6 +31,21 @@ describe('mailAccountFrom', () => {
 
   it('is the bare address without a display name', () => {
     expect(mailAccountFrom(nameless)).toBe('weldhost@example.com');
+  });
+});
+
+describe('sendAsIdentity and replySender', () => {
+  const info = { email: 'info@example.com', name: 'Info' };
+
+  it('names a group as the server sends its mail: its name and address', () => {
+    expect(sendAsIdentity(info)).toEqual({ email: 'info@example.com', displayName: 'Info' });
+    expect(mailAccountName(sendAsIdentity({ email: 'info@example.com', name: '' }))).toBe('info@example.com');
+  });
+
+  it('is the group a reply goes out as, else the mailbox', () => {
+    expect(replySender(named, info)).toEqual({ email: 'info@example.com', displayName: 'Info' });
+    expect(replySender(named, undefined)).toBe(named);
+    expect(replySender(undefined, undefined)).toBeUndefined();
   });
 });
 

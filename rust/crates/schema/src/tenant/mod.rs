@@ -254,6 +254,7 @@ pub mod mail_dmarc_sources;
 pub mod mail_domains;
 pub mod mail_drafts;
 pub mod mail_folders;
+pub mod mail_groups;
 pub mod mail_labels;
 pub mod mail_messages;
 pub mod mail_rules;
@@ -824,6 +825,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<mail_domains::Entity>(&mail_domains::DDL),
         crate::snapshot::table::<mail_drafts::Entity>(&mail_drafts::DDL),
         crate::snapshot::table::<mail_folders::Entity>(&mail_folders::DDL),
+        crate::snapshot::table::<mail_groups::Entity>(&mail_groups::DDL),
         crate::snapshot::table::<mail_labels::Entity>(&mail_labels::DDL),
         crate::snapshot::table::<mail_messages::Entity>(&mail_messages::DDL),
         crate::snapshot::table::<mail_rules::Entity>(&mail_rules::DDL),
@@ -1537,6 +1539,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "mail_domains" => json(Box::pin(mail_domains::Entity::find().all(db)).await?),
         "mail_drafts" => json(Box::pin(mail_drafts::Entity::find().all(db)).await?),
         "mail_folders" => json(Box::pin(mail_folders::Entity::find().all(db)).await?),
+        "mail_groups" => json(Box::pin(mail_groups::Entity::find().all(db)).await?),
         "mail_labels" => json(Box::pin(mail_labels::Entity::find().all(db)).await?),
         "mail_messages" => json(Box::pin(mail_messages::Entity::find().all(db)).await?),
         "mail_rules" => json(Box::pin(mail_rules::Entity::find().all(db)).await?),

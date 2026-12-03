@@ -32,6 +32,7 @@ use weldsuite_mail_domain::messages::{message_account_id, message_record};
 use weldsuite_mail_domain::outbound::clock::{iso as iso_ms, parse_iso};
 use weldsuite_mail_domain::send::{
     SendError, SendInput, collapse_whitespace, ensure_sender_domain_verified, prepare_body,
+    resolve_send_as,
 };
 use weldsuite_mail_domain::text::{js_trim, utf16_prefix};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
@@ -42,8 +43,8 @@ use crate::routes::mail_attachments::refresh_count;
 use crate::routes::mail_labels::NO_ACCESS;
 use crate::routes::mail_messages::message_json;
 use crate::scheduled::{
-    ScheduledPatch, ScheduledRuns, apply_scheduled_patch, deliver, load_scheduled, now_millis,
-    run_params,
+    SEND_AS_GROUP, ScheduledPatch, ScheduledRuns, apply_scheduled_patch, deliver, load_scheduled,
+    now_millis, run_params,
 };
 use crate::send::{
     EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
@@ -90,6 +91,13 @@ fn scheduled_error(code: &str, message: &str) -> MailError {
     match code {
         "ACCOUNT_NOT_FOUND" | "MESSAGE_NOT_FOUND" => MailError::not_found(message, None),
         "NOT_SCHEDULED" => MailError::conflict(message),
+        "SEND_AS_NOT_ALLOWED" => MailError::Response(Box::new(
+            (
+                StatusCode::FORBIDDEN,
+                Json(json!({ "error": { "code": code, "message": message } })),
+            )
+                .into_response(),
+        )),
         "SENDER_DOMAIN_NOT_VERIFIED" => MailError::Response(Box::new(
             (
                 StatusCode::UNPROCESSABLE_ENTITY,
@@ -347,6 +355,7 @@ async fn schedule(
             },
         );
         let in_reply_to = issues.text(object, "inReplyTo", Presence::Optional, None, None);
+        let from_address = issues.text_with(object, "fromAddress", Presence::Nullish, EMAIL);
         let references = issues.list(
             object,
             "references",
@@ -369,6 +378,7 @@ async fn schedule(
                 references: references.into_option(),
                 attachments: files,
                 idempotency_key: None,
+                from_address: optional_text(from_address),
             },
             attachment_ids: ids.into_option().unwrap_or_default(),
             scheduled_for: scheduled_for.into_option().unwrap_or_default(),
@@ -410,6 +420,29 @@ async fn schedule(
                 "Mail account not found",
             ));
         };
+        // Sending as an email group: the same rules as a send, checked now
+        // and again at the send time. The message is then the group's.
+        let send_as = match resolve_send_as(
+            &caller.db,
+            &data.account_id,
+            &email,
+            data.send.from_address.as_deref(),
+        )
+        .await
+        {
+            Ok(send_as) => send_as,
+            Err(SendError::Mail { code, message, .. }) => {
+                return Err(scheduled_error(&code, &message));
+            }
+            Err(SendError::Internal(message)) => {
+                return Err(MailError::from(sea_orm::DbErr::Custom(message)));
+            }
+        };
+        let as_group = send_as.is_some();
+        let (email, display_name) = match send_as {
+            Some(group) => (group.email, Some(group.name)),
+            None => (email, display_name),
+        };
         // Refuse now what the delivery would refuse later: the sender's
         // domain must be verified (the user fixes it before the send time).
         match ensure_sender_domain_verified(&caller.db, &email).await {
@@ -436,6 +469,11 @@ async fn schedule(
         let mut from = json!({ "email": email });
         if let Some(name) = display_name {
             from["name"] = Value::String(name);
+        }
+        // Only a group send keeps its address for the send time; the mailbox
+        // goes out from whatever its address is by then.
+        if as_group {
+            from[SEND_AS_GROUP] = Value::Bool(true);
         }
         let list = |items: &Option<Vec<String>>| {
             items

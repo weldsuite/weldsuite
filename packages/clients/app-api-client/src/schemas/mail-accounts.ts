@@ -72,6 +72,8 @@ export const mailSendAttachmentSchema = z.object({
 });
 
 export const sendMailMessageSchema = z.object({
+  /** Send as a group address the mailbox is a member of; absent or the mailbox own address = send as the mailbox. */
+  fromAddress: z.string().email().nullish(),
   to: z.array(z.string().email()).min(1),
   cc: z.array(z.string().email()).optional(),
   bcc: z.array(z.string().email()).optional(),
