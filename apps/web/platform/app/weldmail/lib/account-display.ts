@@ -42,14 +42,16 @@ export function findMailAccount<T extends { id: string }>(
 /**
  * The sender of a reply shown before the server's copy arrives: the sending
  * account, named as that copy will be. Before the accounts load, `fallback`
- * (the address the answered mail went to), else "Me".
+ * (the address the answered mail went to), else "Me": an empty address too,
+ * which would show a sender without a name.
  */
 export function optimisticReplyFrom<T>(
   account: MailAccountIdentity | undefined,
   fallback: T | undefined,
 ): string | { name: string; email: string } | T {
   if (account) return mailAccountFrom(account);
-  return fallback || 'Me';
+  if (fallback) return fallback;
+  return 'Me';
 }
 
 /**

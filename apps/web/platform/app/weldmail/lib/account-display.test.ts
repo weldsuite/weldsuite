@@ -61,6 +61,7 @@ describe('optimisticReplyFrom', () => {
     const recipient = { name: 'WeldHost', email: 'weldhost@example.com' };
     expect(optimisticReplyFrom(undefined, recipient)).toBe(recipient);
     expect(optimisticReplyFrom(undefined, undefined)).toBe('Me');
+    expect(optimisticReplyFrom(undefined, '')).toBe('Me');
   });
 });
 
