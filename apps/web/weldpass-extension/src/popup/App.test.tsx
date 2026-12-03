@@ -814,6 +814,41 @@ describe('Login details', () => {
     expect(document.querySelector('[role="status"]')?.className).toContain('text-destructive');
   });
 
+  it("shows the login's custom fields with its password, a hidden one masked until shown", async () => {
+    replies['items:list'] = () => ok([login({ templateId: 'server' })]);
+    replies['item:reveal'] = () =>
+      ok({
+        ...revealed('s3cret'),
+        customFields: [
+          { id: 'hostname', label: 'Hostname', kind: 'text', value: 'db.acme.test' },
+          { id: 'root', label: 'Root password', kind: 'hidden', value: 'r00t-pass' },
+          { id: 'spare', label: 'Spare', kind: 'text', value: '' },
+        ],
+      });
+    await mount();
+    await click(button('Open GitHub'));
+    expect(text()).toContain("Show the password to see this login's custom fields.");
+    expect(text()).not.toContain('db.acme.test');
+
+    await click(button('Show password'));
+    expect(text()).toContain('db.acme.test');
+    expect(text()).not.toContain('r00t-pass');
+    expect(text()).not.toContain("this login's custom fields");
+    // An empty field has nothing to copy.
+    expect(document.querySelector('button[aria-label="Copy Spare"]')).toBeNull();
+
+    await click(button('Copy Root password'));
+    expect(writeText).toHaveBeenLastCalledWith('r00t-pass');
+    expect(text()).not.toContain('r00t-pass');
+    await click(button('Show Root password'));
+    expect(text()).toContain('r00t-pass');
+    expect(sent('item:reveal')).toHaveLength(1);
+
+    await click(button('Hide password'));
+    expect(text()).not.toContain('db.acme.test');
+    expect(text()).not.toContain('r00t-pass');
+  });
+
   it('hides a 2FA code once it has run out', async () => {
     replies['items:list'] = () => ok([login({ hasTotp: true })]);
     replies['item:totp'] = () => ok(totpCode(0));

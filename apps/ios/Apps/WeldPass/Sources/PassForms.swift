@@ -20,6 +20,11 @@ struct ItemFormValues: Equatable {
     /// A login's Android apps. Carried through an edit: saving sends the
     /// whole item, so a field the form left out would be wiped.
     var apps: [String] = []
+    /// The template the item starts from: a built-in template's id or a
+    /// workspace template's. Only a new item sends it.
+    var templateId: String?
+    /// The item's own fields, in order: every type can have them.
+    var customFields: [PassCustomField] = []
 
     init(kind: PassItem.Kind, vaultID: String) {
         self.kind = kind
@@ -41,42 +46,71 @@ struct ItemFormValues: Equatable {
         expiry = fields.expiry ?? ""
         cvc = fields.cvc ?? ""
         apps = fields.apps
+        templateId = item.templateId
+        customFields = fields.customFields
     }
 }
 
 /// An item as the API takes it, before it's mapped to the generated type.
-/// Only the fields of the item's type are set.
+/// Only the fields of the item's type are set; `fields.customFields` always
+/// goes, the whole list.
 struct PassItemInput: Equatable {
     var kind: PassItem.Kind
     var title: String
     var url: String?
     var fields: PassFields
+    /// Left out when nil: "none" on a create, "keep" on an edit.
+    var templateId: String? = nil
 }
 
 enum Strength {
     case weak, fair, strong
 }
 
+/// What's wrong with a custom field, before saving.
+enum CustomFieldProblem: Equatable {
+    case labelRequired
+    case labelTooLong
+    case valueTooLong
+    /// A `date` that isn't YYYY-MM-DD.
+    case dateInvalid
+}
+
 enum PassForms {
     static let maxLoginApps = 20
+    /// The server's limits (`itemInputSchema`), counted as the platform counts them: in UTF-16 units.
+    static let maxCustomFields = 50
+    static let maxCustomFieldLabel = 100
+    static let maxCustomFieldValue = 10_000
 
     /// The whole item the API takes. Only the fields of the chosen type are
     /// sent, so a login never carries a stale card number; a login's apps are
     /// left out when there are none, so the sealed text stays as it was.
-    static func input(from values: ItemFormValues) -> PassItemInput {
+    /// The custom fields always go (labels trimmed); the template only on a
+    /// new item, since an edit that leaves it out keeps the item's.
+    static func input(from values: ItemFormValues, editing: Bool = false) -> PassItemInput {
         let title = values.title.trimmingCharacters(in: .whitespacesAndNewlines)
         var fields = PassFields(apps: [])
+        fields.customFields = values.customFields.map { field in
+            PassCustomField(
+                id: field.id,
+                label: field.label.trimmingCharacters(in: .whitespacesAndNewlines),
+                kind: field.kind,
+                value: field.value
+            )
+        }
+        var input: PassItemInput
         switch values.kind {
         case .note:
             fields.content = values.content
-            return PassItemInput(kind: .note, title: title, url: nil, fields: fields)
+            input = PassItemInput(kind: .note, title: title, url: nil, fields: fields)
         case .card:
             fields.cardholder = values.cardholder.trimmingCharacters(in: .whitespaces)
             fields.number = values.number.trimmingCharacters(in: .whitespaces)
             fields.expiry = values.expiry.trimmingCharacters(in: .whitespaces)
             fields.cvc = values.cvc.trimmingCharacters(in: .whitespaces)
             fields.notes = values.notes
-            return PassItemInput(kind: .card, title: title, url: nil, fields: fields)
+            input = PassItemInput(kind: .card, title: title, url: nil, fields: fields)
         case .login:
             fields.username = values.username
             fields.password = values.password
@@ -84,8 +118,127 @@ enum PassForms {
             fields.notes = values.notes
             fields.apps = values.apps
             let url = values.url.trimmingCharacters(in: .whitespaces)
-            return PassItemInput(kind: .login, title: title, url: url.isEmpty ? nil : url, fields: fields)
+            input = PassItemInput(kind: .login, title: title, url: url.isEmpty ? nil : url, fields: fields)
         }
+        input.templateId = editing ? nil : values.templateId
+        return input
+    }
+
+    // MARK: - Templates
+
+    /// "login", "note" or "card", as the API and the template catalog write a type.
+    static func kind(_ type: String) -> PassItem.Kind? {
+        switch type {
+        case "login": return .login
+        case "note": return .note
+        case "card": return .card
+        default: return nil
+        }
+    }
+
+    /// The built-in templates, in the catalog's order and the app's language.
+    static func builtInTemplates() -> [PassTemplate] {
+        PassTemplates.all.compactMap { template in
+            guard let kind = kind(template.type) else { return nil }
+            return PassTemplate(
+                id: template.id,
+                name: template.name,
+                kind: kind,
+                fields: template.fields.map { PassTemplate.Field(id: $0.id, label: $0.label, kind: $0.kind) },
+                builtIn: true
+            )
+        }
+    }
+
+    /// The custom fields after switching a new item to `template` (nil: no
+    /// template). Fields with a value stay, empty ones go; then the
+    /// template's fields are added, empty, except one whose id is already
+    /// there; at most 50. The platform's `switchTemplateFields`.
+    static func switchTemplate(_ current: [PassCustomField], to template: PassTemplate?) -> [PassCustomField] {
+        let kept = current.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard let template else { return kept }
+        let ids = Set(kept.map(\.id))
+        let added = template.fields
+            .filter { !ids.contains($0.id) }
+            .map { PassCustomField(id: $0.id, label: $0.label, kind: $0.kind, value: "") }
+        return Array((kept + added).prefix(maxCustomFields))
+    }
+
+    /// The form after picking `template` in a new item's "Template" picker:
+    /// its type, its id and its fields. "No template" keeps the type.
+    static func applyTemplate(_ template: PassTemplate?, to values: ItemFormValues) -> ItemFormValues {
+        var next = values
+        next.customFields = switchTemplate(values.customFields, to: template)
+        next.templateId = template?.id
+        if let template { next.kind = template.kind }
+        return next
+    }
+
+    // MARK: - Custom fields
+
+    private static let fieldIDAlphabet = Array("abcdefghijklmnopqrstuvwxyz0123456789")
+
+    /// A new field's id: eight random characters from a–z and 0–9 that no
+    /// field of the item has. The platform's `newCustomFieldId`.
+    static func newCustomFieldID<G: RandomNumberGenerator>(taken: [PassCustomField], using random: inout G) -> String {
+        let used = Set(taken.map(\.id))
+        while true {
+            let id = String((0..<8).map { _ in fieldIDAlphabet.randomElement(using: &random)! })
+            if !used.contains(id) { return id }
+        }
+    }
+
+    static func newCustomFieldID(taken: [PassCustomField]) -> String {
+        var random = SystemRandomNumberGenerator()
+        return newCustomFieldID(taken: taken, using: &random)
+    }
+
+    /// The fields with an empty text field added at the end; unchanged at the limit.
+    static func addCustomField(to fields: [PassCustomField]) -> [PassCustomField] {
+        guard fields.count < maxCustomFields else { return fields }
+        return fields + [PassCustomField(id: newCustomFieldID(taken: fields), label: "", kind: CustomFieldKind.text.rawValue, value: "")]
+    }
+
+    /// The field `id` moved one place up (`offset` -1) or down (+1); unchanged at either end.
+    static func moveCustomField(_ fields: [PassCustomField], id: String, by offset: Int) -> [PassCustomField] {
+        guard let index = fields.firstIndex(where: { $0.id == id }), fields.indices.contains(index + offset) else { return fields }
+        var moved = fields
+        moved.swapAt(index, index + offset)
+        return moved
+    }
+
+    /// What's wrong with a field, if anything: a label (trimmed) is required
+    /// and at most 100 long, a value at most 10 000, and a date is empty or YYYY-MM-DD.
+    static func problem(_ field: PassCustomField) -> CustomFieldProblem? {
+        let label = field.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        if label.isEmpty { return .labelRequired }
+        if label.utf16.count > maxCustomFieldLabel { return .labelTooLong }
+        if field.value.utf16.count > maxCustomFieldValue { return .valueTooLong }
+        if field.knownKind == .date, !field.value.isEmpty, !isCustomDate(field.value) { return .dateInvalid }
+        return nil
+    }
+
+    /// Whether the fields can be saved: each one has no problem, and there are at most 50.
+    static func customFieldsValid(_ fields: [PassCustomField]) -> Bool {
+        fields.count <= maxCustomFields && fields.allSatisfy { problem($0) == nil }
+    }
+
+    /// `^\d{4}-\d{2}-\d{2}$`, ASCII digits only, as the server checks a date field.
+    static func isCustomDate(_ value: String) -> Bool {
+        value.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil
+    }
+
+    /// `text` cut to at most `limit` UTF-16 units, without splitting a character.
+    static func clamp(_ text: String, to limit: Int) -> String {
+        guard text.utf16.count > limit else { return text }
+        var kept = ""
+        var size = 0
+        for character in text {
+            size += character.utf16.count
+            if size > limit { break }
+            kept.append(character)
+        }
+        return kept
     }
 
     /// Package names typed into a box, one per line (commas and spaces work

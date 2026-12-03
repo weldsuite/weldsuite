@@ -14,8 +14,9 @@ final class OfflineCopyTests: XCTestCase {
         #"{"id":"\#(id)","kind":"shared","ownerId":null,"name":"\#(id)","description":null,"createdBy":null,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","role":"editor"}"#
     }
 
-    private func itemJSON(_ id: String, _ vaultID: String, password: String = "pw") -> String {
-        #"{"id":"\#(id)","vaultId":"\#(vaultID)","type":"login","title":"\#(id)","subtitle":"me","url":null,"host":null,"hasTotp":false,"passwordChangedAt":null,"version":1,"createdBy":null,"updatedBy":null,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","fields":{"username":"me","password":"\#(password)","totp":"","notes":""}}"#
+    /// `extra`: more properties, each starting with a comma.
+    private func itemJSON(_ id: String, _ vaultID: String, password: String = "pw", extra: String = "") -> String {
+        #"{"id":"\#(id)","vaultId":"\#(vaultID)","type":"login","title":"\#(id)","subtitle":"me","url":null,"host":null,"hasTotp":false,"passwordChangedAt":null,"version":1,"createdBy":null,"updatedBy":null,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","fields":{"username":"me","password":"\#(password)","totp":"","notes":""}\#(extra)}"#
     }
 
     private func result(_ vaults: [(id: String, full: Bool, items: [String], deleted: [String])], removed: [String] = []) throws -> Components.Schemas.SyncResult {
@@ -108,6 +109,39 @@ final class OfflineCopyTests: XCTestCase {
         let copy = updated(CopyRules.apply(try result([("v1", true, [itemJSON("a", "v1")], [])]), to: CopyRules.empty(owner)))
         let decoded = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(copy))
         XCTAssertEqual(decoded, copy)
+    }
+
+    func testCopyKeepsCustomFieldsAndTheTemplate() throws {
+        let extra = #","templateId":"server","customFields":[{"id":"port","label":"Port","kind":"text","value":"22"},{"id":"b1","label":"Badge","kind":"barcode","value":"1"}]"#
+        let synced = updated(CopyRules.apply(
+            try result([("v1", true, [itemJSON("a", "v1", extra: extra), itemJSON("b", "v1")], [])]),
+            to: CopyRules.empty(owner)
+        ))
+        let copy = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(synced))
+        XCTAssertEqual(copy, synced)
+        let fields = CopyRules.fields(copy, vaultID: "v1", itemID: "a")
+        XCTAssertEqual(fields?.customFields.map(\.id), ["port", "b1"])
+        XCTAssertEqual(fields?.customFields.first?.value, "22")
+        // A kind this build doesn't know stays as it came.
+        XCTAssertEqual(fields?.customFields.last?.kind, "barcode")
+        XCTAssertEqual(CopyRules.items(copy).first { $0.id == "a" }?.templateId, "server")
+        // An item without them has none.
+        XCTAssertEqual(CopyRules.fields(copy, vaultID: "v1", itemID: "b")?.customFields, [])
+        XCTAssertNil(CopyRules.items(copy).first { $0.id == "b" }?.templateId)
+    }
+
+    func testACopyFromBeforeCustomFieldsIsSyncedAgainInFull() throws {
+        var old = updated(CopyRules.apply(try result([("v1", true, [itemJSON("a", "v1")], [])]), to: CopyRules.empty(owner)))
+        old.version = 1
+        let stored = try JSONDecoder().decode(OfflineCopy.self, from: JSONEncoder().encode(old))
+        // Not read: `OfflineStore.load` deletes it and starts from an empty
+        // copy, whose sync sends no cursors, so every vault comes in full.
+        XCTAssertFalse(CopyRules.belongs(stored, to: owner))
+        XCTAssertEqual(CopyRules.cursors(stored), ["v1": "c-v1-1"])
+        let fresh = CopyRules.empty(owner)
+        XCTAssertEqual(fresh.version, 2)
+        XCTAssertTrue(CopyRules.belongs(fresh, to: owner))
+        XCTAssertEqual(CopyRules.cursors(fresh), [:])
     }
 
     func testEventsUploadInBatchesAndKeepWhatFailed() async throws {

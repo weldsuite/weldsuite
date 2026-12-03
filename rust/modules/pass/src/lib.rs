@@ -43,6 +43,7 @@ pub mod rotation;
 mod routes_devices;
 mod routes_passwords;
 mod routes_projects;
+mod routes_templates;
 mod schemas;
 mod secrets;
 mod sync;
@@ -149,6 +150,7 @@ where
     use routes_devices as rd;
     use routes_passwords as pw;
     use routes_projects as rp;
+    use routes_templates as rt;
 
     const SECRETS: &str = "/projects/{projectId}/environments/{environmentId}/secrets";
     const VAULT: &str = "/vaults/{vaultId}";
@@ -365,6 +367,21 @@ where
             const_format(ITEM, "/move"),
             post(pw::move_item).route_layer(need(&[PASSWORDS_USE])),
         )
+        // Password manager: a workspace's item templates (ADR PASS-012)
+        .route(
+            "/templates",
+            get(rt::list_templates).route_layer(need(&[PASSWORDS_USE])),
+        )
+        .route(
+            "/templates",
+            post(rt::create_template).route_layer(need(&[PASSWORDS_MANAGE])),
+        )
+        .route(
+            "/templates/{templateId}",
+            patch(rt::update_template)
+                .delete(rt::delete_template)
+                .route_layer(need(&[PASSWORDS_MANAGE])),
+        )
         // Password manager: devices and their offline copy (ADR PASS-010)
         .route(
             "/devices",
@@ -407,6 +424,8 @@ fn const_format(prefix: &str, tail: &str) -> &'static str {
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
     pub(crate) user_id: String,
+    /// `workspaces.id` (`ws_…`), for tables added since (ADR SEC-011).
+    pub(crate) workspace_id: String,
     /// `c.get('clerkOrgId')`: `weldpass_*.workspace_id` holds the Clerk org id.
     pub(crate) clerk_org_id: Option<String>,
     pub(crate) permissions: Option<Permissions>,
@@ -466,6 +485,7 @@ impl FromRequestParts<PassState> for Caller {
             Ok(Self {
                 db: tenant.db.clone(),
                 user_id: auth.user_id.clone(),
+                workspace_id: tenant.workspace_id.clone(),
                 clerk_org_id: tenant.clerk_org_id.clone(),
                 permissions: parts.extensions.get::<Permissions>().cloned(),
                 audit: audit::AuditContext::from_headers(&parts.headers, state.trusted_proxies),

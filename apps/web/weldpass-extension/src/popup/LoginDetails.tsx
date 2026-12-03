@@ -6,7 +6,8 @@
  * `PropertyRowLayout` rows on the details tab.
  *
  * - Details: username, password (revealed only when asked, as with Copy),
- *   2FA code, website, vault, when it changed.
+ *   2FA code, the login's custom fields (ADR PASS-012: sealed with the
+ *   password, so they come with its reveal), website, vault, when it changed.
  * - History: the login's versions: who changed it when, never a password.
  */
 
@@ -21,10 +22,16 @@ import {
   History,
   KeyRound,
   ShieldCheck,
+  Tag,
   User,
   Vault as VaultIcon,
 } from 'lucide-react';
-import type { WeldPassItem, WeldPassItemVersion } from '@weldsuite/app-api-client/domains/weldpass-passwords';
+import type {
+  WeldPassCustomField,
+  WeldPassItem,
+  WeldPassItemVersion,
+} from '@weldsuite/app-api-client/domains/weldpass-passwords';
+import { formatCustomFieldDate } from '@weldsuite/app-api-client/schemas/weldpass-items';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { EntityDetailView } from '@weldsuite/ui/components/entity-detail-view';
@@ -57,6 +64,14 @@ function formatDate(iso: string | null | undefined): string | null {
   return new Intl.DateTimeFormat(textLanguage(), { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
+const MASK = '••••••••••••';
+
+/** What one reveal gave: the password and the custom fields. */
+interface Revealed {
+  password: string | null;
+  customFields: WeldPassCustomField[];
+}
+
 /** "123 456": easier to read and type. */
 function formatCode(code: string): string {
   return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code;
@@ -80,7 +95,10 @@ export function LoginDetails({
   notify: Notify;
 }>) {
   const [tab, setTab] = useState<Tab>('details');
-  const [password, setPassword] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<Revealed | null>(null);
+  // Hidden custom fields shown one by one, by id.
+  const [shownFields, setShownFields] = useState<ReadonlySet<string>>(() => new Set());
+  const password = revealed?.password ?? null;
   const [totp, setTotp] = useState<{ code: string; expiresAt: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const siteUrl = safeExternalUrl(item.url);
@@ -108,13 +126,22 @@ export function LoginDetails({
 
   const togglePassword = () =>
     attempt(async () => {
-      if (password !== null) {
-        setPassword(null);
+      if (revealed !== null) {
+        setRevealed(null);
+        setShownFields(new Set());
         return;
       }
-      const revealed = await revealPassword(api, item);
-      if (revealed === null) notify('error', t('noPassword'));
-      else setPassword(revealed);
+      const { fields, customFields = [] } = (await api.revealItem(item.vaultId, item.id)).data;
+      const value = 'password' in fields && fields.password ? fields.password : null;
+      if (value === null) notify('error', t('noPassword'));
+      if (value !== null || customFields.length > 0) setRevealed({ password: value, customFields });
+    });
+
+  const toggleField = (fieldId: string) =>
+    setShownFields((current) => {
+      const next = new Set(current);
+      if (!next.delete(fieldId)) next.add(fieldId);
+      return next;
     });
 
   const copyPassword = () =>
@@ -190,8 +217,8 @@ export function LoginDetails({
             label={t('fieldPassword')}
             accessory={
               <div className="flex items-center">
-                <IconAction label={t(password === null ? 'showPassword' : 'hidePassword')} onClick={() => void togglePassword()}>
-                  {password === null ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+                <IconAction label={t(revealed === null ? 'showPassword' : 'hidePassword')} onClick={() => void togglePassword()}>
+                  {revealed === null ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
                 </IconAction>
                 <IconAction label={t('copyPassword')} onClick={() => void copyPassword()}>
                   <Copy className="size-3.5" />
@@ -199,7 +226,7 @@ export function LoginDetails({
               </div>
             }
           >
-            <PropertyValue className="font-mono">{password ?? '••••••••••••'}</PropertyValue>
+            <PropertyValue className="font-mono">{password ?? MASK}</PropertyValue>
           </PropertyRowLayout>
 
           {item.hasTotp && (
@@ -210,6 +237,19 @@ export function LoginDetails({
               onCopy={(code) => void copy(code, t('totpCopied', totpSeconds))}
             />
           )}
+
+          {revealed === null && item.templateId && (
+            <p className="px-1 py-1.5 text-xs text-muted-foreground">{t('customFieldsHint')}</p>
+          )}
+          {revealed?.customFields.map((field) => (
+            <CustomFieldRow
+              key={field.id}
+              field={field}
+              shown={shownFields.has(field.id)}
+              onToggle={() => toggleField(field.id)}
+              onCopy={() => void copy(field.value, t('fieldCopied', field.label))}
+            />
+          ))}
 
           <PropertyRowLayout icon={Globe} label={t('fieldUrl')}>
             <PropertyValue>
@@ -244,6 +284,44 @@ export function LoginDetails({
         <ItemHistory api={api} item={item} />
       )}
     </EntityDetailView>
+  );
+}
+
+/** A revealed custom field: its value (a hidden one masked until shown) and Copy. */
+function CustomFieldRow({
+  field,
+  shown,
+  onToggle,
+  onCopy,
+}: Readonly<{ field: WeldPassCustomField; shown: boolean; onToggle: () => void; onCopy: () => void }>) {
+  const hidden = field.kind === 'hidden';
+  const empty = field.value === '';
+  let value = field.value;
+  if (empty) value = '—';
+  else if (hidden && !shown) value = MASK;
+  else if (field.kind === 'date') value = formatCustomFieldDate(field.value, textLanguage());
+
+  return (
+    <PropertyRowLayout
+      icon={Tag}
+      label={field.label}
+      accessory={
+        empty ? null : (
+          <div className="flex items-center">
+            {hidden && (
+              <IconAction label={t(shown ? 'hideField' : 'showField', field.label)} onClick={onToggle}>
+                {shown ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              </IconAction>
+            )}
+            <IconAction label={t('copyField', field.label)} onClick={onCopy}>
+              <Copy className="size-3.5" />
+            </IconAction>
+          </div>
+        )
+      }
+    >
+      <PropertyValue className={hidden ? 'font-mono' : 'whitespace-pre-wrap break-words'}>{value}</PropertyValue>
+    </PropertyRowLayout>
   );
 }
 

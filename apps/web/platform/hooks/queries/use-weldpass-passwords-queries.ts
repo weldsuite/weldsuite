@@ -13,6 +13,8 @@ import type {
   WeldPassImportFormat,
   WeldPassItemInput,
   WeldPassRevealedItem,
+  WeldPassTemplateInput,
+  WeldPassTemplateUpdate,
   WeldPassTotpCode,
   WeldPassVaultRole,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
@@ -26,6 +28,7 @@ export const weldpassPasswordKeys = {
   activity: (vaultId: string) => [...weldpassPasswordKeys.all, 'activity', vaultId] as const,
   versions: (itemId: string) => [...weldpassPasswordKeys.all, 'versions', itemId] as const,
   health: () => [...weldpassPasswordKeys.all, 'health'] as const,
+  templates: () => [...weldpassPasswordKeys.all, 'templates'] as const,
 };
 
 type QueryClient = ReturnType<typeof useQueryClient>;
@@ -331,5 +334,56 @@ export function useWeldPassHealth() {
     queryKey: weldpassPasswordKeys.health(),
     queryFn: () => weldpassPasswords.passwordHealth(),
     select: (res) => res.data,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Templates
+// ---------------------------------------------------------------------------
+
+/**
+ * The workspace's own item templates (the built-in ones ship with the
+ * client). Nothing in them is secret, so they cache like any list.
+ */
+export function useWeldPassTemplates(enabled = true) {
+  const { weldpassPasswords } = useAppApi();
+
+  return useQuery({
+    queryKey: weldpassPasswordKeys.templates(),
+    queryFn: () => weldpassPasswords.listTemplates(),
+    select: (res) => res.data,
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateWeldPassTemplate() {
+  const { weldpassPasswords } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: WeldPassTemplateInput) => weldpassPasswords.createTemplate(input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
+  });
+}
+
+export function useUpdateWeldPassTemplate() {
+  const { weldpassPasswords } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { templateId: string; template: WeldPassTemplateUpdate }) =>
+      weldpassPasswords.updateTemplate(input.templateId, input.template),
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
+  });
+}
+
+export function useDeleteWeldPassTemplate() {
+  const { weldpassPasswords } = useAppApi();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: (templateId: string) => weldpassPasswords.deleteTemplate(templateId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: weldpassPasswordKeys.templates() }),
   });
 }

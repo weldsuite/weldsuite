@@ -259,6 +259,8 @@ struct ReadOnlyField<Actions: View>: View {
     let value: String
     var monospaced = false
     var multiline = false
+    /// What VoiceOver reads instead of the value ("Hidden" for a masked one).
+    var spokenValue: String? = nil
     @ViewBuilder var actions: () -> Actions
 
     var body: some View {
@@ -271,6 +273,7 @@ struct ReadOnlyField<Actions: View>: View {
                     .textSelection(.disabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 10)
+                    .accessibilityLabel(spokenValue ?? (value.isEmpty ? PassStrings.commonDash : value))
                 actions()
             }
             .modifier(InputBox(trailingInset: Actions.self == EmptyView.self ? Tokens.Spacing.m : 2))

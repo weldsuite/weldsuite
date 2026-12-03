@@ -658,7 +658,10 @@ pub(crate) async fn reveal_item(
             .await?;
             Ok(ok(merge(
                 item.json,
-                json!({ "fields": document.fields_json() }),
+                json!({
+                    "fields": document.fields_json(),
+                    "customFields": document.custom_fields_json(),
+                }),
             )))
         }
         .await,
@@ -718,6 +721,7 @@ pub(crate) async fn update_item(
                 &access.vault.id,
                 param(&params, "itemId"),
                 &document,
+                items::Replace::KeepExtras,
                 &caller.user_id,
                 "updated",
             )

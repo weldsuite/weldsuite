@@ -9,7 +9,9 @@ import {
   canEditVault,
   buildVaultGroups,
   createItemFormSchema,
+  customFieldHref,
   defaultCreateVaultId,
+  formatCustomFieldDate,
   emptyItemForm,
   invalidApps,
   filterItems,
@@ -102,6 +104,22 @@ describe('filterItems', () => {
   it('filters by type', () => {
     expect(ids(filterItems(items, { pills: [pill('type', 'is', 'note')] }))).toEqual(['c']);
     expect(ids(filterItems(items, { pills: [pill('type', 'is not', 'login')] }))).toEqual(['b', 'c']);
+  });
+
+  it('filters by the template an item was made from', () => {
+    const made = [
+      ...items,
+      item({ id: 'e', title: 'Router', type: 'note', templateId: 'wifi' }),
+      item({ id: 'f', title: 'Office', type: 'note', templateId: 'wpl_1' }),
+    ];
+    expect(ids(filterItems(made, { pills: [pill('template', 'is', 'wifi')] }))).toEqual(['e']);
+    expect(ids(filterItems(made, { pills: [pill('template', 'is not', 'wifi')] }))).toEqual([
+      'd',
+      'b',
+      'a',
+      'f',
+      'c',
+    ]);
   });
 
   it('ignores a pill whose operator or value is not chosen yet', () => {
@@ -355,6 +373,8 @@ describe('item form', () => {
       title: 'Acme',
       url: null,
       fields: { username: 'me', password: 'secret', totp: '', notes: '' },
+      templateId: null,
+      customFields: [],
     });
   });
 
@@ -363,6 +383,8 @@ describe('item form', () => {
       type: 'note',
       title: 'N',
       fields: { content: 'hello' },
+      templateId: null,
+      customFields: [],
     });
     expect(
       toItemInput({ ...emptyItemForm('card', 'v1'), title: 'C', number: '4242', expiry: '08/29' }),
@@ -370,6 +392,8 @@ describe('item form', () => {
       type: 'card',
       title: 'C',
       fields: { cardholder: '', number: '4242', expiry: '08/29', cvc: '', notes: '' },
+      templateId: null,
+      customFields: [],
     });
   });
 
@@ -385,7 +409,96 @@ describe('item form', () => {
       title: 'Acme',
       url: 'https://acme.test',
       fields,
+      templateId: null,
+      customFields: [],
     });
+  });
+
+  it('round-trips custom fields and the template', () => {
+    const values = itemToFormValues(
+      {
+        type: 'login',
+        vaultId: 'v1',
+        title: 'db-1',
+        url: null,
+        templateId: 'server',
+        customFields: [
+          { id: 'hostname', label: 'Hostname', kind: 'text', value: '10.0.0.1' },
+          { id: 'k1', label: 'Root', kind: 'hidden', value: 's3cret' },
+        ],
+      },
+      { username: 'admin', password: 'pw', totp: '', notes: '' },
+    );
+    expect(values.templateId).toBe('server');
+    expect(toItemInput({ ...values, customFields: [...values.customFields] })).toMatchObject({
+      templateId: 'server',
+      customFields: [
+        { id: 'hostname', label: 'Hostname', kind: 'text', value: '10.0.0.1' },
+        { id: 'k1', label: 'Root', kind: 'hidden', value: 's3cret' },
+      ],
+    });
+  });
+
+  it('reads a field kind it does not know as text', () => {
+    const values = itemToFormValues(
+      {
+        type: 'note',
+        vaultId: 'v1',
+        title: 'N',
+        url: null,
+        customFields: [{ id: 'a', label: 'Later kind', kind: 'barcode', value: 'x' }],
+      },
+      { content: '' },
+    );
+    expect(values.customFields[0]?.kind).toBe('text');
+  });
+
+  it('requires a label and a YYYY-MM-DD date in custom fields', () => {
+    const custom = createItemFormSchema({
+      titleRequired: 't',
+      fieldLabelRequired: 'Label please',
+      dateInvalid: 'Date please',
+    });
+    const base = { ...emptyItemForm('note', 'v1'), title: 'N' };
+    const noLabel = custom.safeParse({
+      ...base,
+      customFields: [{ id: 'a', label: ' ', kind: 'text', value: '' }],
+    });
+    expect(noLabel.success).toBe(false);
+    if (!noLabel.success) expect(noLabel.error.issues[0]?.message).toBe('Label please');
+
+    const badDate = custom.safeParse({
+      ...base,
+      customFields: [{ id: 'a', label: 'Expires', kind: 'date', value: '12/2028' }],
+    });
+    expect(badDate.success).toBe(false);
+    if (!badDate.success) expect(badDate.error.issues[0]?.message).toBe('Date please');
+
+    expect(
+      custom.safeParse({
+        ...base,
+        customFields: [{ id: 'a', label: 'Expires', kind: 'date', value: '2028-12-01' }],
+      }).success,
+    ).toBe(true);
+  });
+
+  it('trims custom field labels and refuses two fields with one id', () => {
+    const base = { ...emptyItemForm('note', 'v1'), title: 'N' };
+    expect(
+      toItemInput({
+        ...base,
+        customFields: [{ id: 'a', label: '  Port ', kind: 'text', value: ' 22 ' }],
+      }).customFields,
+    ).toEqual([{ id: 'a', label: 'Port', kind: 'text', value: ' 22 ' }]);
+    expect(() =>
+      toItemInput({
+        ...base,
+        customFields: [
+          { id: 'a', label: 'One', kind: 'text', value: '' },
+          { id: 'a', label: 'Two', kind: 'text', value: '' },
+        ],
+      }),
+    ).toThrow();
   });
 
   it('prefills a note and a card', () => {
@@ -401,6 +514,18 @@ describe('item form', () => {
     );
     expect(card.cardholder).toBe('A B');
     expect(card.cvc).toBe('123');
+  });
+});
+
+describe('customFieldHref', () => {
+  it('links URLs, email addresses and phone numbers only', () => {
+    expect(customFieldHref('url', 'example.com')).toBe('https://example.com/');
+    expect(customFieldHref('url', 'javascript:alert(1)')).toBeNull();
+    expect(customFieldHref('email', 'a@b.test')).toBe('mailto:a@b.test');
+    expect(customFieldHref('email', 'not an address')).toBeNull();
+    expect(customFieldHref('phone', '+31 (0)20 123 4567')).toBe('tel:+310201234567');
+    expect(customFieldHref('text', 'https://example.com')).toBeNull();
+    expect(customFieldHref('url', '  ')).toBeNull();
   });
 });
 
@@ -470,5 +595,18 @@ describe("a login's Android apps", () => {
       'org.e.f',
     ]);
     expect(parseAppList('   ')).toEqual([]);
+  });
+});
+
+describe('formatCustomFieldDate', () => {
+  it('formats the calendar day without moving it across time zones', () => {
+    expect(formatCustomFieldDate('2026-01-01', 'en-GB')).toBe('1 Jan 2026');
+    expect(formatCustomFieldDate('2026-12-31', 'en-US')).toBe('Dec 31, 2026');
+  });
+
+  it('shows anything that is not a real YYYY-MM-DD date as typed', () => {
+    expect(formatCustomFieldDate('2026-02-30', 'en-GB')).toBe('2026-02-30');
+    expect(formatCustomFieldDate('next week', 'en-GB')).toBe('next week');
+    expect(formatCustomFieldDate('', 'en-GB')).toBe('');
   });
 });

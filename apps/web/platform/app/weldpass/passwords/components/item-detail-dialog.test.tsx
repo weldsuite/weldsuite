@@ -35,6 +35,8 @@ vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   }),
 }));
 
+vi.mock('@/lib/i18n/date-locale', () => ({ useDateLocale: () => ({ intlLocale: 'en-GB' }) }));
+
 import { ItemDetailDialog } from './item-detail-dialog';
 
 const item: WeldPassItem = {
@@ -194,5 +196,70 @@ describe('ItemDetailDialog', () => {
 
     expect(await screen.findByText('This needs the viewer role on the vault.')).toBeInTheDocument();
     expect(screen.queryByDisplayValue('hunter2-hunter2')).not.toBeInTheDocument();
+  });
+
+  describe('custom fields', () => {
+    const wifi: WeldPassItem = { ...item, type: 'note', title: 'Office wifi', templateId: 'wifi' };
+    const wifiRevealed: WeldPassRevealedItem = {
+      ...wifi,
+      fields: { content: '' },
+      customFields: [
+        { id: 'network_name', label: 'Network name', kind: 'text', value: 'Acme-5G' },
+        { id: 'password', label: 'Password', kind: 'hidden', value: 'correct horse' },
+        { id: 'renewed', label: 'Renewed', kind: 'date', value: '2026-03-01' },
+        { id: 'portal', label: 'Portal', kind: 'url', value: 'portal.acme.test' },
+        { id: 'notes', label: 'Spare', kind: 'text', value: '' },
+      ],
+    };
+
+    beforeEach(() => {
+      revealItem.mockResolvedValue(wifiRevealed);
+    });
+
+    it('says an item from a template has more after a reveal, and reveals nothing on open', () => {
+      renderDialog({ item: wifi });
+      expect(screen.getByText('weldpass.passwords.customFields.revealHint')).toBeInTheDocument();
+      expect(screen.queryByDisplayValue('Acme-5G')).not.toBeInTheDocument();
+      expect(revealItem).not.toHaveBeenCalled();
+    });
+
+    it('shows them after a reveal, a hidden one masked until it is shown', async () => {
+      const user = userEvent.setup();
+      renderDialog({ item: wifi });
+
+      await user.click(screen.getAllByRole('button', { name: 'weldpass.passwords.detail.reveal' })[0]);
+      expect(await screen.findByDisplayValue('Acme-5G')).toBeInTheDocument();
+      expect(screen.queryByDisplayValue('correct horse')).not.toBeInTheDocument();
+      expect(screen.getByDisplayValue('1 Mar 2026')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'weldpass.passwords.customFields.openLink' })).toHaveAttribute(
+        'href',
+        'https://portal.acme.test/',
+      );
+
+      const show = screen.getByRole('button', { name: 'weldpass.passwords.customFields.show' });
+      expect(show).toHaveAttribute('aria-pressed', 'false');
+      await user.click(show);
+      expect(screen.getByDisplayValue('correct horse')).toBeInTheDocument();
+      expect(revealItem).toHaveBeenCalledTimes(1);
+
+      // Hiding the item drops them, and showing the hidden one starts over.
+      await user.click(screen.getByRole('button', { name: 'weldpass.passwords.detail.hide' }));
+      expect(screen.queryByDisplayValue('Acme-5G')).not.toBeInTheDocument();
+    });
+
+    it('copies a hidden field without showing it, and offers no copy for an empty one', async () => {
+      const { user, writeText } = setupUser();
+      renderDialog({ item: wifi });
+
+      await user.click(screen.getAllByRole('button', { name: 'weldpass.passwords.detail.reveal' })[0]);
+      await screen.findByDisplayValue('Acme-5G');
+      const copies = screen.getAllByRole('button', { name: 'weldpass.passwords.customFields.copy' });
+      // Network name, Password, Renewed, Portal: the empty Spare has none.
+      expect(copies).toHaveLength(4);
+      await user.click(copies[1]);
+
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith('correct horse'));
+      expect(screen.queryByDisplayValue('correct horse')).not.toBeInTheDocument();
+    });
   });
 });

@@ -13,17 +13,22 @@ import type {
   WeldPassItemFields,
   WeldPassItemInput,
   WeldPassItemType,
+  WeldPassTemplateInput,
+  WeldPassTemplateUpdate,
   WeldPassVaultRole,
 } from '../schemas/weldpass-passwords';
 
 export type {
   WeldPassCardFields,
+  WeldPassCustomFieldKind,
   WeldPassImportFormat,
   WeldPassItemFields,
   WeldPassItemInput,
   WeldPassItemType,
   WeldPassLoginFields,
   WeldPassNoteFields,
+  WeldPassTemplateInput,
+  WeldPassTemplateUpdate,
   WeldPassVaultRole,
 } from '../schemas/weldpass-passwords';
 
@@ -80,10 +85,50 @@ export interface WeldPassItem {
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;
+  /**
+   * The template the item was made from: a built-in slug (`server`) or a
+   * workspace template's id. Null when none; left out by an older server.
+   */
+  templateId?: string | null;
+}
+
+/**
+ * One of an item's own extra fields. `kind` is a string, not the closed
+ * union: a newer server may send a kind this build doesn't know, which is
+ * shown as text (`customFieldKindOf`).
+ */
+export interface WeldPassCustomField {
+  id: string;
+  label: string;
+  kind: string;
+  value: string;
 }
 
 export interface WeldPassRevealedItem extends WeldPassItem {
   fields: WeldPassItemFields;
+  /** In order. Left out by a server older than custom fields. */
+  customFields?: WeldPassCustomField[];
+}
+
+/** A field a template adds: no value. */
+export interface WeldPassTemplateField {
+  id: string;
+  label: string;
+  kind: string;
+}
+
+/** A workspace's own template (`GET /templates`). Built-in ones ship with the clients. */
+export interface WeldPassTemplate {
+  id: string;
+  name: string;
+  /** A lucide icon name, or null for the base type's icon. */
+  icon: string | null;
+  type: WeldPassItemType;
+  fields: WeldPassTemplateField[];
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface WeldPassItemVersion {
@@ -290,6 +335,30 @@ export function createWeldPassPasswordsApi(api: ClientApi) {
     // Health ---------------------------------------------------------------
     passwordHealth(): Promise<DataResponse<WeldPassHealthReport>> {
       return api.get(`${base}/password-health`);
+    },
+
+    // Templates ------------------------------------------------------------
+    /** The workspace's own templates, by name. Built-in ones are not listed. */
+    listTemplates(): Promise<DataResponse<WeldPassTemplate[]>> {
+      return api.get(`${base}/templates`);
+    },
+
+    /** Needs `passwords:manage`. */
+    createTemplate(body: WeldPassTemplateInput): Promise<DataResponse<WeldPassTemplate>> {
+      return api.post(`${base}/templates`, body);
+    },
+
+    /** Needs `passwords:manage`. Items made from the template don't change. */
+    updateTemplate(
+      templateId: string,
+      body: WeldPassTemplateUpdate,
+    ): Promise<DataResponse<WeldPassTemplate>> {
+      return api.patch(`${base}/templates/${templateId}`, body);
+    },
+
+    /** Needs `passwords:manage`. Items made from the template keep their fields. */
+    deleteTemplate(templateId: string): Promise<void> {
+      return api.delete(`${base}/templates/${templateId}`);
     },
   };
 }

@@ -5,10 +5,14 @@
  * the dialog only shows what the list already carried (title, username, site).
  * Reveal, copying a secret and Edit each make one audited reveal request.
  * Revealed values live in this component's state and go away when it unmounts.
+ *
+ * Custom fields (ADR PASS-012) are sealed with the rest, labels included, so
+ * they only show after a reveal. A hidden one stays masked until it is shown
+ * on its own.
  */
 
 import { useId, useState } from 'react';
-import { ExternalLink, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff, Loader2, Mail, Phone } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -27,10 +31,12 @@ import {
 import { Label } from '@weldsuite/ui/components/label';
 import { PageTabs, type PageTab } from '@weldsuite/ui/components/page-tabs';
 import type {
+  WeldPassCustomField,
   WeldPassItem,
   WeldPassItemFields,
   WeldPassRevealedItem,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
+import { customFieldKindOf } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import {
   useDeleteWeldPassItem,
@@ -38,7 +44,12 @@ import {
 } from '@/hooks/queries/use-weldpass-passwords-queries';
 import { TimeAgo, errorMessage } from '../../components/shared';
 import { cn } from '@/lib/utils';
-import { safeHref } from '@weldsuite/app-api-client/schemas/weldpass-items';
+import {
+  customFieldHref,
+  formatCustomFieldDate,
+  safeHref,
+} from '@weldsuite/app-api-client/schemas/weldpass-items';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { usePasswordsT } from '../lib/use-passwords-t';
 import { CopyButton } from './copy-button';
 import { ItemHistoryPanel } from './item-history-panel';
@@ -101,6 +112,83 @@ function ReadOnlyField({
   );
 }
 
+/** The button a field with a link gets, by kind: open, mail or call. */
+const LINK_ACTIONS = {
+  url: { icon: ExternalLink, label: 'customFields.openLink' },
+  email: { icon: Mail, label: 'customFields.sendEmail' },
+  phone: { icon: Phone, label: 'customFields.call' },
+} as const;
+
+/** One revealed custom field, shown the way its kind wants it. */
+function CustomFieldRow({
+  field,
+  shown,
+  onToggle,
+}: Readonly<{ field: WeldPassCustomField; shown: boolean; onToggle: () => void }>) {
+  const tp = usePasswordsT();
+  const { intlLocale } = useDateLocale();
+  const label = field.label.trim() || tp('customFields.unnamed');
+  const kind = customFieldKindOf(field.kind);
+  const empty = field.value === '';
+  const hidden = kind === 'hidden';
+
+  let value = field.value;
+  if (hidden && !shown && !empty) value = MASK;
+  else if (kind === 'date') value = formatCustomFieldDate(field.value, intlLocale);
+
+  const href = customFieldHref(kind, field.value);
+  const link = kind === 'email' || kind === 'phone' ? LINK_ACTIONS[kind] : LINK_ACTIONS.url;
+  const linkLabel = tp(link.label);
+  const LinkIcon = link.icon;
+  const toggleLabel = tp(shown ? 'customFields.hide' : 'customFields.show', { label });
+
+  return (
+    <ReadOnlyField
+      label={label}
+      value={value}
+      mono={hidden}
+      multiline={kind === 'multiline' && !empty}
+      actions={
+        empty ? undefined : (
+          <>
+            {hidden && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={onToggle}
+                aria-pressed={shown}
+                aria-label={toggleLabel}
+                title={toggleLabel}
+              >
+                {shown ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              </Button>
+            )}
+            {href && (
+              <Button asChild variant="ghost" size="icon-xs">
+                <a
+                  href={href}
+                  target={kind === 'url' ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  aria-label={linkLabel}
+                  title={linkLabel}
+                >
+                  <LinkIcon className="size-3.5" />
+                </a>
+              </Button>
+            )}
+            <CopyButton
+              compact
+              resolve={() => field.value}
+              label={tp('customFields.copy', { label })}
+            />
+          </>
+        )
+      }
+    />
+  );
+}
+
 export function ItemDetailDialog({
   item,
   vaultName,
@@ -128,6 +216,9 @@ export function ItemDetailDialog({
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [tab, setTab] = useState<DetailTab>('details');
+  // Hidden custom fields the person chose to show, by id.
+  const [shownFields, setShownFields] = useState<ReadonlySet<string>>(() => new Set());
+  const customFieldsHeadingId = useId();
 
   // History lists what was saved and can roll it back, so it follows the
   // write actions: editors and up.
@@ -137,7 +228,21 @@ export function ItemDetailDialog({
   ];
 
   const fields = revealed?.fields ?? null;
+  const customFields = revealed?.customFields ?? [];
   const href = safeHref(item.url);
+
+  function hide() {
+    setRevealed(null);
+    setShownFields(new Set());
+  }
+
+  function toggleShown(fieldId: string) {
+    setShownFields((current) => {
+      const next = new Set(current);
+      if (!next.delete(fieldId)) next.add(fieldId);
+      return next;
+    });
+  }
 
   function fetchRevealed() {
     return reveal.mutateAsync({ vaultId: item.vaultId, itemId: item.id });
@@ -145,7 +250,7 @@ export function ItemDetailDialog({
 
   async function toggleReveal() {
     if (revealed) {
-      setRevealed(null);
+      hide();
       return;
     }
     setFailure(null);
@@ -236,7 +341,7 @@ export function ItemDetailDialog({
                 item={item}
                 onRestored={() => {
                   // The revealed copy is the old version now.
-                  setRevealed(null);
+                  hide();
                   setTab('details');
                   onRestored();
                 }}
@@ -376,6 +481,37 @@ export function ItemDetailDialog({
                       />
                     )}
                   </>
+                )}
+
+                {!revealed && item.templateId && (
+                  <div className="flex items-center justify-between gap-3 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                    <span>{tp('customFields.revealHint')}</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void toggleReveal()}
+                      disabled={reveal.isPending}
+                    >
+                      {tp('detail.reveal')}
+                    </Button>
+                  </div>
+                )}
+
+                {customFields.length > 0 && (
+                  <section aria-labelledby={customFieldsHeadingId} className="space-y-4">
+                    <h3 id={customFieldsHeadingId} className="text-sm font-medium">
+                      {tp('customFields.title')}
+                    </h3>
+                    {customFields.map((field) => (
+                      <CustomFieldRow
+                        key={field.id}
+                        field={field}
+                        shown={shownFields.has(field.id)}
+                        onToggle={() => toggleShown(field.id)}
+                      />
+                    ))}
+                  </section>
                 )}
 
                 <div className="space-y-1 text-xs text-muted-foreground">
