@@ -10,6 +10,7 @@ import { sheetLocale } from '../editor/number-formats';
 import { useLocalSheetStore, useSheetMutations } from '../store/use-sheet-store';
 import { MissingSheet, SheetHeader, type SheetStatus } from './sheet-chrome';
 import { DownloadMenu } from './download-menu';
+import { ImportButton } from './import-file';
 
 const SAVE_DELAY_MS = 800;
 
@@ -123,6 +124,8 @@ export function LocalSheet({ sheetId }: { sheetId: string }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <SheetHeader name={name} canRename={canUpdate} onRename={onRename} status={status}>
+        {/* The preview has no WeldDrive: files come from the computer. */}
+        <ImportButton controller={loaded} drive={false} />
         <DownloadMenu controller={loaded} name={name || tw.home.untitled} />
       </SheetHeader>
       <div className="min-h-0 flex-1">

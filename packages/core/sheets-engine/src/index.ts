@@ -89,6 +89,8 @@ export type { WriteXlsxOptions } from './files/xlsx/write';
 export { detectDelimiter, parseCsv, readCsv, writeCsv } from './files/csv';
 export type { ReadCsvOptions, WriteCsvOptions } from './files/csv';
 export { ImportError } from './files/types';
+export { PlaceError, cleanSheetName, placeImport } from './files/place';
+export type { ImportPlacement, PlacedImport } from './files/place';
 export type { ImportErrorCode, ImportResult, ImportWarning, ReadOptions, ReadXlsxOptions } from './files/types';
 export { ZipError, openZip, writeZip } from '@weldsuite/zip-xml';
 export type { ZipErrorCode, ZipFile, ZipLimits, ZipReader } from '@weldsuite/zip-xml';

@@ -23,6 +23,7 @@ import { SheetConnection } from '../collab/sheet-connection';
 import { sheetsQueryKey, useSheetMutations } from '../store/use-sheet-store';
 import { MissingSheet, PanelToggle, SheetHeader, type SheetStatus } from './sheet-chrome';
 import { DownloadMenu } from './download-menu';
+import { ImportButton } from './import-file';
 import { CollabPresence } from '@/components/collab-peer-avatar';
 import { DataPanel, useDataSources } from './data-panel';
 import { VersionsPanel, versionsQueryKey } from './versions-panel';
@@ -72,6 +73,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
   const sheetsApi = useRef(appApi.sheets);
   sheetsApi.current = appApi.sheets;
   const canUpdate = useCan('sheets:update');
+  const canReadDrive = useCan('files:read');
   const { t, language, format } = useI18n();
   const tw = t.weldsheets;
   const queryClient = useQueryClient();
@@ -250,6 +252,7 @@ export function LiveSheet({ sheetId, embedded = false, onBack }: { sheetId: stri
         <PanelToggle controller={controller} panel="data" label={tw.dataSources.title}>
           <Database className="size-4" />
         </PanelToggle>
+        <ImportButton controller={controller} drive={canReadDrive} />
         <DownloadMenu controller={controller} name={name || tw.home.untitled} />
         {record.data && (
           <Button

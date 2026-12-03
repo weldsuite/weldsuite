@@ -23,7 +23,8 @@ export function spreadsheetFormat(fileName: string, bytes: Uint8Array): Spreadsh
   return null;
 }
 
-export type ReadSpreadsheetOptions = ReadXlsxOptions & Pick<ReadCsvOptions, 'sheetName'>;
+/** `delimiter` and `convert` apply to .csv and .tsv files only; a .tsv is split on tabs unless `delimiter` says otherwise. */
+export type ReadSpreadsheetOptions = ReadXlsxOptions & Pick<ReadCsvOptions, 'sheetName' | 'delimiter' | 'convert'>;
 
 /** Reads an .xlsx, .csv or .tsv file. Throws `ImportError` for anything else, or a file it cannot read. */
 export async function readSpreadsheet(fileName: string, bytes: Uint8Array, options: ReadSpreadsheetOptions = {}): Promise<ImportResult> {
@@ -31,5 +32,6 @@ export async function readSpreadsheet(fileName: string, bytes: Uint8Array, optio
   if (format === 'xlsx') return readXlsx(bytes, options);
   if (format === null) throw new ImportError('WeldSheets opens .xlsx, .csv and .tsv files', 'unsupported');
   const sheetName = options.sheetName ?? fileName.replace(/\.[^.]+$/, '');
-  return readCsv(decodeText(bytes), { ...options, sheetName, ...(format === 'tsv' ? { delimiter: '\t' } : {}) });
+  const delimiter = options.delimiter ?? (format === 'tsv' ? '\t' : undefined);
+  return readCsv(decodeText(bytes), { ...options, sheetName, delimiter });
 }

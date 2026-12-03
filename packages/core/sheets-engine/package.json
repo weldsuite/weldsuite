@@ -19,6 +19,7 @@
     "@weldsuite/zip-xml": "workspace:*"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.12",
     "@weldsuite/typescript-config": "workspace:*",
     "tsx": "^4.19.2",
     "typescript": "^5.9.2",
