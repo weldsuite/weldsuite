@@ -201,6 +201,22 @@ fn internal(error: DbErr) -> SendError {
     SendError::Internal(error.to_string())
 }
 
+/// The key on a scheduled message's `from` that says it was scheduled to go
+/// out as an email group (ADR MAIL-017). A message scheduled as the mailbox
+/// itself has no such key, and goes out from the mailbox's address at the send
+/// time, even when that address changed in between.
+pub(crate) const SEND_AS_GROUP: &str = "sendAsGroup";
+
+/// The address to send a scheduled message as: the stored group address when
+/// it was scheduled as a group (the send checks the group's rules again), else
+/// none, for the mailbox itself.
+fn scheduled_from_address(from: &Value) -> Option<String> {
+    if from[SEND_AS_GROUP].as_bool() != Some(true) {
+        return None;
+    }
+    from["email"].as_str().map(str::to_owned)
+}
+
 /// The addresses of a recipient column.
 fn addresses(value: &Value) -> Vec<String> {
     value
@@ -279,9 +295,7 @@ pub(crate) async fn deliver(
         references,
         attachments,
         idempotency_key: None,
-        // The stored sender: an email group when it was scheduled as one (the
-        // send checks the group rules again), else the mailbox itself.
-        from_address: row["from"]["email"].as_str().map(str::to_owned),
+        from_address: scheduled_from_address(&row["from"]),
     };
     let options = SendOptions {
         source: Some("scheduled".to_owned()),
@@ -467,4 +481,33 @@ pub(crate) fn run_params(
 /// `Date.now()`.
 pub(crate) fn now_millis() -> i64 {
     now_ms()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SEND_AS_GROUP, scheduled_from_address};
+    use serde_json::json;
+
+    #[test]
+    fn a_message_scheduled_as_a_group_goes_out_as_that_group() {
+        let from = json!({ "email": "info@acme.nl", "name": "Info", SEND_AS_GROUP: true });
+        assert_eq!(
+            scheduled_from_address(&from).as_deref(),
+            Some("info@acme.nl")
+        );
+    }
+
+    #[test]
+    fn a_message_scheduled_as_the_mailbox_goes_out_from_its_current_address() {
+        // The stored address may be the mailbox's old one: it is not asked for.
+        assert_eq!(
+            scheduled_from_address(&json!({ "email": "old@acme.nl", "name": "Sales" })),
+            None
+        );
+        assert_eq!(
+            scheduled_from_address(&json!({ "email": "old@acme.nl", SEND_AS_GROUP: false })),
+            None
+        );
+        assert_eq!(scheduled_from_address(&json!(null)), None);
+    }
 }

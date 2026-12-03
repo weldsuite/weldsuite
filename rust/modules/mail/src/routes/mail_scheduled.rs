@@ -43,8 +43,8 @@ use crate::routes::mail_attachments::refresh_count;
 use crate::routes::mail_labels::NO_ACCESS;
 use crate::routes::mail_messages::message_json;
 use crate::scheduled::{
-    ScheduledPatch, ScheduledRuns, apply_scheduled_patch, deliver, load_scheduled, now_millis,
-    run_params,
+    SEND_AS_GROUP, ScheduledPatch, ScheduledRuns, apply_scheduled_patch, deliver, load_scheduled,
+    now_millis, run_params,
 };
 use crate::send::{
     EMAIL, RequestDoh, SendContext, attachments, emails, optional_text, send_error_response,
@@ -438,6 +438,7 @@ async fn schedule(
                 return Err(MailError::from(sea_orm::DbErr::Custom(message)));
             }
         };
+        let as_group = send_as.is_some();
         let (email, display_name) = match send_as {
             Some(group) => (group.email, Some(group.name)),
             None => (email, display_name),
@@ -468,6 +469,11 @@ async fn schedule(
         let mut from = json!({ "email": email });
         if let Some(name) = display_name {
             from["name"] = Value::String(name);
+        }
+        // Only a group send keeps its address for the send time; the mailbox
+        // goes out from whatever its address is by then.
+        if as_group {
+            from[SEND_AS_GROUP] = Value::Bool(true);
         }
         let list = |items: &Option<Vec<String>>| {
             items
