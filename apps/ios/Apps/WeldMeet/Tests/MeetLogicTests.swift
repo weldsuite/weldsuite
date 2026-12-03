@@ -163,6 +163,14 @@ final class MeetLogicTests: XCTestCase {
         XCTAssertTrue(meeting("a", status: .live).canJoin)
         XCTAssertFalse(meeting("b", status: .completed).canJoin)
     }
+
+    func testWaitingForTheHostRidesOutALostNetworkAndServerErrorsOnly() {
+        XCTAssertTrue(MeetLogic.isPassing(status: nil))
+        XCTAssertTrue(MeetLogic.isPassing(status: 502))
+        XCTAssertFalse(MeetLogic.isPassing(status: 400))
+        XCTAssertFalse(MeetLogic.isPassing(status: 403))
+        XCTAssertFalse(MeetLogic.isPassing(status: 404))
+    }
 }
 
 /// An instant written as ISO 8601 (`2026-12-03T10:10:00Z`); the epoch for a typo, which fails the test that uses it.

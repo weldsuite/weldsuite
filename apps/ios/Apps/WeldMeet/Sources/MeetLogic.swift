@@ -18,6 +18,12 @@ enum MeetLogic {
     /// How often a person waiting for the host asks again.
     static let waitingPoll: Duration = .seconds(5)
 
+    /// A failed call the waiting room rides out (no network, a server error) rather than ending the wait over.
+    static func isPassing(status: Int?) -> Bool {
+        guard let status else { return true }
+        return status >= 500
+    }
+
     /// How long a search waits for the typing to stop.
     static let searchDebounce: Duration = .milliseconds(300)
 

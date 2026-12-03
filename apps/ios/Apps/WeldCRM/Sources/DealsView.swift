@@ -215,7 +215,11 @@ struct DealsView: View {
                 }
                 nav.notify(CRMStrings.dealsMovedToast(stage: stageName))
             } catch {
-                loader.set(before)
+                // Only this deal goes back: other moves and reloads since stay.
+                if var current = loader.data {
+                    current.deals = current.deals.map { $0.id == deal.id ? deal : $0 }
+                    loader.set(current)
+                }
                 nav.notify(failureText(error, fallback: CRMStrings.dealsMoveFailed))
             }
         }

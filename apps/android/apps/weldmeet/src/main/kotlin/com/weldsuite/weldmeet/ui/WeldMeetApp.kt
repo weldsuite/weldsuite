@@ -189,20 +189,27 @@ private fun MeetNavigation(
             }
             composable(MEETING_ROUTE) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
-                MeetingScreen(
-                    env = env,
-                    repository = repository,
-                    id = id,
-                    userId = userId,
-                    workspaceId = workspaceId,
-                    onBack = { nav.popBackStack() },
-                    onJoin = { meetingId -> open(MeetRoute.Room(meetingId)) },
-                    notify = notify,
-                )
+                // launchSingleTop reuses the back-stack entry when this screen opens
+                // for another record (a link or push over it); keyed by id, its
+                // remembered state starts over instead of keeping the last record's.
+                key(id) {
+                    MeetingScreen(
+                        env = env,
+                        repository = repository,
+                        id = id,
+                        userId = userId,
+                        workspaceId = workspaceId,
+                        onBack = { nav.popBackStack() },
+                        onJoin = { meetingId -> open(MeetRoute.Room(meetingId)) },
+                        notify = notify,
+                    )
+                }
             }
             composable(ROOM_ROUTE) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
-                RoomScreen(room, id, userId, onClose = { nav.popBackStack() }, notify = notify)
+                key(id) {
+                    RoomScreen(room, id, userId, onClose = { nav.popBackStack() }, notify = notify)
+                }
             }
             composable(NEW_ROUTE) {
                 NewMeetingScreen(

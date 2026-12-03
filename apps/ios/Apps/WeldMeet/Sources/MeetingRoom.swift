@@ -101,7 +101,7 @@ final class MeetingRoom {
             case let .joined(sessionID, token):
                 try await connect(url: url, sessionID: sessionID, token: token, generation: generation)
             case let .waitingForHost(sessionID):
-                try await waitForHost(url: url, sessionID: sessionID, generation: generation)
+                try await waitForHost(url: url, meetingID: meetingID, sessionID: sessionID, generation: generation)
             }
         }
     }
@@ -137,16 +137,42 @@ final class MeetingRoom {
         waitingRoom = meeting.waitingRoom
     }
 
-    private func waitForHost(url: String, sessionID: String, generation: Int) async throws {
+    /// Asks again every few seconds until the host is in. When the session
+    /// waited on is gone (400 "Session has ended", 404), it joins the
+    /// meeting's current session instead; a refusal (403 locked) ends the
+    /// wait through `run`. A network failure or a server error (5xx) only
+    /// skips a round.
+    private func waitForHost(url: String, meetingID: String, sessionID: String, generation: Int) async throws {
         phase = .waitingForHost
         self.sessionID = sessionID
+        var waitingOn = sessionID
         while !Task.isCancelled, live(generation), phase == .waitingForHost {
             try? await Task.sleep(for: MeetLogic.waitingPoll)
             guard live(generation), phase == .waitingForHost else { return }
-            if case let .joined(session, token)? = try? await store.joinSession(sessionID) {
-                guard live(generation), phase == .waitingForHost else { return }
+            let joined: JoinResult?
+            do {
+                joined = try await store.joinSession(waitingOn)
+            } catch let error as APIError where MeetLogic.isPassing(status: error.status) {
+                joined = nil
+            } catch let error as APIError where error.status == 400 || error.status == 404 {
+                do {
+                    joined = try await store.join(meetingID)
+                } catch let again as APIError where MeetLogic.isPassing(status: again.status) {
+                    joined = nil
+                }
+            }
+            guard live(generation), phase == .waitingForHost else { return }
+            switch joined {
+            case let .joined(session, token)?:
                 try await connect(url: url, sessionID: session, token: token, generation: generation)
                 return
+            case let .waitingForHost(session)?:
+                if session != waitingOn {
+                    waitingOn = session
+                    self.sessionID = session
+                }
+            case nil:
+                break
             }
         }
     }

@@ -99,6 +99,13 @@ final class Loader<Value> {
             state.error = FlowFailure.from(error).api
         }
     }
+
+    /// Back to loading with nothing shown, for when what is fetched changed
+    /// (another week): the old value isn't kept under the new title.
+    func reset() {
+        generation += 1
+        state = LoadState(loading: true)
+    }
 }
 
 /// A paged list's rows inside a `List`: the rows (asking for the next page

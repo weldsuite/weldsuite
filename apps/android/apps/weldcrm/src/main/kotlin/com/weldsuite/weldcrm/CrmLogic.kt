@@ -504,6 +504,17 @@ object CrmLogic {
         return JsonPrimitive(trimmed)
     }
 
+    /**
+     * An edited value as it is stored: a currency field kept as
+     * `{"amount", "currency"}` keeps its currency and gets the new amount.
+     */
+    fun customEditedValue(def: CustomFieldDefinition, stored: JsonElement?, edited: JsonElement): JsonElement =
+        if (def.fieldType == "currency" && stored is JsonObject && "amount" in stored && edited is JsonPrimitive && !edited.isString) {
+            JsonObject(stored + ("amount" to edited))
+        } else {
+            edited
+        }
+
     /** A whole number as an integer, else a decimal. */
     fun jsonNumber(value: Double): JsonPrimitive =
         if (value == Math.floor(value) && kotlin.math.abs(value) < 1e15) JsonPrimitive(value.toLong()) else JsonPrimitive(value)

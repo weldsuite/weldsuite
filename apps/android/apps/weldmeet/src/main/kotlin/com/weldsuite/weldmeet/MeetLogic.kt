@@ -22,6 +22,9 @@ object MeetLogic {
     /** How often a person waiting for the host asks again. */
     const val WAITING_POLL_MILLIS = 5_000L
 
+    /** A failed call the waiting room rides out (no network, a server error) rather than ending the wait over. */
+    fun isPassing(status: Int?): Boolean = status == null || status >= 500
+
     private val SCHEME = Regex("^[a-z][a-z\\d+.-]*://", RegexOption.IGNORE_CASE)
     private val CODE = Regex("^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$")
     private val EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")

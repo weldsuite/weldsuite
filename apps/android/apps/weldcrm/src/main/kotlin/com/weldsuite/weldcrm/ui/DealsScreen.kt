@@ -145,7 +145,8 @@ fun DealsScreen(repository: CrmRepository, create: Boolean, nav: CrmNav) {
                     nav.notify(resources.getString(R.string.weldcrm_deals_moved_toast, stageName))
                 }
                 .onFailure {
-                    loader.set(before)
+                    // Only this deal goes back: other moves and reloads since stay.
+                    loader.state.data?.let { current -> loader.set(current.copy(deals = current.deals.map { d -> if (d.id == deal.id) deal else d })) }
                     nav.notify(failureText(it, resources.getString(R.string.weldcrm_deals_move_failed)))
                 }
         }

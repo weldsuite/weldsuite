@@ -145,9 +145,14 @@ private fun AgentNavigation(
             composable(Tab.More.route.orEmpty()) { MoreScreen(session, open) }
             composable(AGENT_ROUTE) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
-                AgentDetailScreen(env, repository, id, onBack = back, onOpenChat = { chatId ->
-                    nav.navigate("chat/$chatId") { launchSingleTop = true }
-                }, notify = notify)
+                // launchSingleTop reuses the back-stack entry when this screen opens
+                // for another record (a link or push over it); keyed by id, its
+                // remembered state starts over instead of keeping the last record's.
+                key(id) {
+                    AgentDetailScreen(env, repository, id, onBack = back, onOpenChat = { chatId ->
+                        nav.navigate("chat/$chatId") { launchSingleTop = true }
+                    }, notify = notify)
+                }
             }
             composable(NEW_AGENT_ROUTE) {
                 AgentNewScreen(repository, onBack = back, onCreated = { id ->
@@ -161,7 +166,9 @@ private fun AgentNavigation(
             }
             composable(CHAT_ROUTE) { backStack ->
                 val id = backStack.arguments?.getString("id").orEmpty()
-                ChatScreen(env, repository, id, onBack = back, onCredits = { open(AgentRoute.Credits) }, notify = notify)
+                key(id) {
+                    ChatScreen(env, repository, id, onBack = back, onCredits = { open(AgentRoute.Credits) }, notify = notify)
+                }
             }
             composable(CREDITS_ROUTE) { CreditsScreen(env, repository, onBack = back) }
             composable(SETTINGS_ROUTE) { SettingsScreen(env, session, appearance, onBack = back, onSwitchWorkspace = onSwitchWorkspace) }

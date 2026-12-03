@@ -61,21 +61,27 @@ fun CustomFieldsView(defs: List<CustomFieldDefinition>, values: CustomFieldValue
  * fields, so half-typed input survives.
  */
 class CustomFieldEdits(defs: List<CustomFieldDefinition>, stored: CustomFieldValues) {
+    /** The text each text-like field started with, to tell an edit from an untouched field. */
+    private val initialDrafts = defs.filter { it.fieldType in CrmLogic.TEXT_FIELD_TYPES }.associate { it.slug to CrmLogic.customValueToInput(it, stored[it.slug]) }
     var values by mutableStateOf<Map<String, JsonElement>>(emptyMap())
-    var drafts by mutableStateOf(defs.filter { it.fieldType in CrmLogic.TEXT_FIELD_TYPES }.associate { it.slug to CrmLogic.customValueToInput(it, stored[it.slug]) })
+    var drafts by mutableStateOf(initialDrafts)
     var errors by mutableStateOf<Set<String>>(emptySet())
 
     /**
      * The whole map to send (stored values with the edits on top, empty ones
      * dropped), or null when a text field doesn't parse; [errors] then names it.
+     * Only text fields whose text changed are parsed, so an untouched field
+     * keeps its stored value as it is.
      */
     fun result(defs: List<CustomFieldDefinition>, stored: CustomFieldValues): CustomFieldValues? {
         val parsed = mutableMapOf<String, JsonElement>()
         val invalid = mutableSetOf<String>()
         for (def in defs) {
             if (def.fieldType !in CrmLogic.TEXT_FIELD_TYPES) continue
-            val value = CrmLogic.customInputToValue(def, drafts[def.slug].orEmpty())
-            if (value == null) invalid += def.slug else parsed[def.slug] = value
+            val draft = drafts[def.slug].orEmpty()
+            if (draft == initialDrafts[def.slug].orEmpty()) continue
+            val value = CrmLogic.customInputToValue(def, draft)
+            if (value == null) invalid += def.slug else parsed[def.slug] = CrmLogic.customEditedValue(def, stored[def.slug], value)
         }
         errors = invalid
         if (invalid.isNotEmpty()) return null

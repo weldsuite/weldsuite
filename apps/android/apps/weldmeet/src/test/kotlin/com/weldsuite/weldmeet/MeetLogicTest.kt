@@ -170,4 +170,13 @@ class MeetLogicTest {
         assertTrue(meeting("a", MeetingStatus.LIVE).canJoin)
         assertFalse(meeting("b", MeetingStatus.COMPLETED).canJoin)
     }
+
+    @Test
+    fun `waiting for the host rides out a lost network and server errors only`() {
+        assertTrue(MeetLogic.isPassing(null))
+        assertTrue(MeetLogic.isPassing(502))
+        assertFalse(MeetLogic.isPassing(400))
+        assertFalse(MeetLogic.isPassing(403))
+        assertFalse(MeetLogic.isPassing(404))
+    }
 }

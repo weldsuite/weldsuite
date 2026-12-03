@@ -303,6 +303,32 @@ final class CRMLogicTests: XCTestCase {
         )
         XCTAssertEqual(merged, ["b": .number(1), "c": .string("new")])
     }
+
+    @MainActor
+    func testSavingKeepsAnUntouchedCurrencyFieldAndAnEditedOnesCurrency() {
+        let currency = CustomFieldDefinition(id: "cf_c", slug: "budget", name: "Budget", fieldType: "currency", options: [], required: false)
+        let phone = CustomFieldDefinition(id: "cf_p", slug: "phone", name: "Phone", fieldType: "phone", options: [], required: false)
+        let stored: CustomFieldValues = [
+            "budget": .object(["amount": .number(100), "currency": .string("USD")]),
+            "phone": .string("0612345678"),
+        ]
+        let defs = [currency, phone]
+
+        // Editing only the phone sends the currency field as it was stored.
+        let untouched = CustomFieldEdits(defs: defs, stored: stored)
+        untouched.drafts["phone"] = "0687654321"
+        var expected = stored
+        expected["phone"] = .string("0687654321")
+        XCTAssertEqual(untouched.result(defs: defs, stored: stored), expected)
+
+        // A new amount keeps the stored currency.
+        let edited = CustomFieldEdits(defs: defs, stored: stored)
+        edited.drafts["budget"] = "250"
+        XCTAssertEqual(edited.result(defs: defs, stored: stored)?["budget"], .object(["amount": .number(250), "currency": .string("USD")]))
+
+        // A currency field stored as a bare number stays a number.
+        XCTAssertEqual(CRMLogic.customEditedValue(currency, stored: .number(3), edited: .number(5)), .number(5))
+    }
 }
 
 /// How routes open: `navigate` in the Android app's `WeldCRMApp.kt`.

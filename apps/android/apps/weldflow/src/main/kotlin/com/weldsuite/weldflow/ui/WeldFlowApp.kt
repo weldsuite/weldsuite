@@ -202,11 +202,18 @@ private fun FlowNavigation(
             }
             composable(PROJECT_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
-                ProjectScreen(env, viewModel { ProjectViewModel(repository, projectId) }, projectId, back, open)
+                // launchSingleTop reuses the back-stack entry (and its view
+                // models) when this screen opens for another record; keyed by
+                // id, the screen and its view model start over.
+                key(projectId) {
+                    ProjectScreen(env, viewModel(key = "project-$projectId") { ProjectViewModel(repository, projectId) }, projectId, back, open)
+                }
             }
             composable(BOARDS_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
-                BoardsScreen(env, viewModel { BoardsViewModel(repository, projectId) }, back, open)
+                key(projectId) {
+                    BoardsScreen(env, viewModel(key = "boards-$projectId") { BoardsViewModel(repository, projectId) }, back, open)
+                }
             }
             composable(
                 BOARD_ROUTE,
@@ -224,7 +231,9 @@ private fun FlowNavigation(
             ) { backStack ->
                 val boardId = backStack.arguments?.getString("boardId").orEmpty()
                 val legacy = backStack.arguments?.getBoolean("legacy") ?: false
-                BoardScreen(viewModel { BoardViewModel(repository, boardId, legacy) }, backStack.arguments?.getString("name"), back)
+                key(boardId) {
+                    BoardScreen(viewModel(key = "board-$boardId") { BoardViewModel(repository, boardId, legacy) }, backStack.arguments?.getString("name"), back)
+                }
             }
             composable(TASK_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
@@ -233,16 +242,22 @@ private fun FlowNavigation(
                     OpenTask.id = taskId
                     onDispose { if (OpenTask.id == taskId) OpenTask.id = null }
                 }
-                TaskScreen(env, viewModel { TaskViewModel(repository, projectId, taskId) }, projectId, notify, back, open)
+                key(taskId) {
+                    TaskScreen(env, viewModel(key = "task-$taskId") { TaskViewModel(repository, projectId, taskId) }, projectId, notify, back, open)
+                }
             }
             composable(NEW_TASK_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
-                TaskFormScreen(viewModel { TaskFormViewModel(repository, projectId, null) }, back)
+                key(projectId) {
+                    TaskFormScreen(viewModel(key = "new-task-$projectId") { TaskFormViewModel(repository, projectId, null) }, back)
+                }
             }
             composable(EDIT_TASK_ROUTE) { backStack ->
                 val projectId = backStack.arguments?.getString("projectId").orEmpty()
                 val taskId = backStack.arguments?.getString("taskId").orEmpty()
-                TaskFormScreen(viewModel { TaskFormViewModel(repository, projectId, taskId) }, back)
+                key(taskId) {
+                    TaskFormScreen(viewModel(key = "edit-task-$taskId") { TaskFormViewModel(repository, projectId, taskId) }, back)
+                }
             }
             composable(TIME_ROUTE) {
                 TimeScreen(env, viewModel { TimeViewModel(repository) }, back, open)

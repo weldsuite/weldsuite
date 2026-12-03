@@ -29,6 +29,8 @@ final class TimeModel {
         let next = week.adding(days: 7 * weeks)
         guard next <= currentWeek else { return }
         week = next
+        // The old week's entries go, as on Android (TimeScreen.kt).
+        entries.reset()
         Task { await entries.load() }
     }
 }

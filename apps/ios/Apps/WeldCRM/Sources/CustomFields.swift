@@ -44,22 +44,29 @@ final class CustomFieldEdits {
     var values: CustomFieldValues = [:]
     var drafts: [String: String]
     var errors: Set<String> = []
+    /// The text each text-like field started with, to tell an edit from an untouched field.
+    private let initialDrafts: [String: String]
 
     init(defs: [CustomFieldDefinition], stored: CustomFieldValues) {
-        drafts = Dictionary(
+        initialDrafts = Dictionary(
             defs.filter { CRMLogic.textFieldTypes.contains($0.fieldType) }.map { ($0.slug, CRMLogic.customValueToInput($0, stored[$0.slug])) },
             uniquingKeysWith: { first, _ in first }
         )
+        drafts = initialDrafts
     }
 
     /// The whole map to send (stored values with the edits on top, empty ones
     /// dropped), or nil when a text field doesn't parse; `errors` then names it.
+    /// Only text fields whose text changed are parsed, so an untouched field
+    /// keeps its stored value as it is.
     func result(defs: [CustomFieldDefinition], stored: CustomFieldValues) -> CustomFieldValues? {
         var parsed: CustomFieldValues = [:]
         var invalid: Set<String> = []
         for def in defs where CRMLogic.textFieldTypes.contains(def.fieldType) {
-            if let value = CRMLogic.customInputToValue(def, drafts[def.slug] ?? "") {
-                parsed[def.slug] = value
+            let draft = drafts[def.slug] ?? ""
+            if draft == (initialDrafts[def.slug] ?? "") { continue }
+            if let value = CRMLogic.customInputToValue(def, draft) {
+                parsed[def.slug] = CRMLogic.customEditedValue(def, stored: stored[def.slug], edited: value)
             } else {
                 invalid.insert(def.slug)
             }

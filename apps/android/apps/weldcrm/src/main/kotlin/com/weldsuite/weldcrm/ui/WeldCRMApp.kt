@@ -222,7 +222,13 @@ private fun NavGraphBuilder.screen(path: String, vararg query: String, content: 
             defaultValue = null
         }
     }
-    composable(pattern, arguments = arguments) { entry -> content(RouteArgs(entry)) }
+    composable(pattern, arguments = arguments) { entry ->
+        // launchSingleTop reuses the back-stack entry when a screen opens for
+        // another record (a link or push over it); keyed by the arguments,
+        // its remembered state starts over instead of keeping the last record's.
+        val values = (listOf("id") + query).map { entry.arguments?.getString(it) }
+        key(values) { content(RouteArgs(entry)) }
+    }
 }
 
 private fun query(vararg pairs: Pair<String, String?>): String {

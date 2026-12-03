@@ -1,5 +1,6 @@
 package com.weldsuite.weldcrm
 
+import com.weldsuite.weldcrm.ui.CustomFieldEdits
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -279,6 +280,30 @@ class CrmLogicTest {
             mapOf("b" to JsonNull, "c" to JsonPrimitive(""), "d" to JsonArray(emptyList()), "e" to JsonPrimitive(1)),
         )
         assertEquals(mapOf("a" to JsonPrimitive("keep"), "e" to JsonPrimitive(1)), merged)
+    }
+
+    @Test
+    fun `saving keeps an untouched currency field and an edited one's currency`() {
+        val currency = CustomFieldDefinition("cf_c", "budget", "Budget", "currency", emptyList(), required = false)
+        val phone = CustomFieldDefinition("cf_p", "phone", "Phone", "phone", emptyList(), required = false)
+        val stored = mapOf(
+            "budget" to buildJsonObject { put("amount", 100); put("currency", "USD") },
+            "phone" to JsonPrimitive("0612345678"),
+        )
+        val defs = listOf(currency, phone)
+
+        // Editing only the phone sends the currency field as it was stored.
+        val untouched = CustomFieldEdits(defs, stored)
+        untouched.drafts = untouched.drafts + ("phone" to "0687654321")
+        assertEquals(stored + ("phone" to JsonPrimitive("0687654321")), untouched.result(defs, stored))
+
+        // A new amount keeps the stored currency.
+        val edited = CustomFieldEdits(defs, stored)
+        edited.drafts = edited.drafts + ("budget" to "250")
+        assertEquals(buildJsonObject { put("amount", 250L); put("currency", "USD") }, edited.result(defs, stored)?.get("budget"))
+
+        // A currency field stored as a bare number stays a number.
+        assertEquals(JsonPrimitive(5L), CrmLogic.customEditedValue(currency, JsonPrimitive(3), JsonPrimitive(5L)))
     }
 
     // --- Records ---------------------------------------------------------

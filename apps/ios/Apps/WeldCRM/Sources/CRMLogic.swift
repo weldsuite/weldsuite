@@ -673,6 +673,16 @@ enum CRMLogic {
         return .string(trimmed)
     }
 
+    /// An edited value as it is stored: a currency field kept as
+    /// `{"amount", "currency"}` keeps its currency and gets the new amount.
+    static func customEditedValue(_ def: CustomFieldDefinition, stored: JSONValue?, edited: JSONValue) -> JSONValue {
+        if def.fieldType == "currency", case var .object(fields)? = stored, fields["amount"] != nil, case .number = edited {
+            fields["amount"] = edited
+            return .object(fields)
+        }
+        return edited
+    }
+
     /// A number to store; a whole one goes out as an integer (`JSONValue.foundationValue`).
     static func jsonNumber(_ value: Double) -> JSONValue {
         .number(value)

@@ -105,7 +105,7 @@ class MeetingRoom(
             val url = liveKit.url() ?: return@launch fail(RoomProblem.UNJOINABLE)
             when (val joined = repository.join(meetingId)) {
                 is JoinResult.Joined -> connect(url, joined.sessionId, joined.token)
-                is JoinResult.WaitingForHost -> waitForHost(url, joined.sessionId)
+                is JoinResult.WaitingForHost -> waitForHost(url, meetingId, joined.sessionId)
             }
         }
     }
@@ -141,14 +141,42 @@ class MeetingRoom(
         }
     }
 
-    private suspend fun waitForHost(url: String, sessionId: String) {
-        stateFlow.update { it.copy(phase = RoomPhase.WAITING_FOR_HOST, sessionId = sessionId) }
+    /**
+     * Asks again every few seconds until the host is in. When the session
+     * waited on is gone (400 "Session has ended", 404), it joins the
+     * meeting's current session instead; a refusal (403 locked) ends the
+     * wait through [launch]. A network failure or a server error (5xx) only
+     * skips a round.
+     */
+    private suspend fun waitForHost(url: String, meetingId: String, sessionId: String) {
+        var waitingOn = sessionId
+        stateFlow.update { it.copy(phase = RoomPhase.WAITING_FOR_HOST, sessionId = waitingOn) }
         while (scope.isActive && stateFlow.value.phase == RoomPhase.WAITING_FOR_HOST) {
             delay(MeetLogic.WAITING_POLL_MILLIS)
-            val joined = runCatching { repository.joinSession(sessionId) }.getOrNull()
-            if (joined is JoinResult.Joined && stateFlow.value.phase == RoomPhase.WAITING_FOR_HOST) {
-                connect(url, joined.sessionId, joined.token)
-                return
+            val joined = try {
+                repository.joinSession(waitingOn)
+            } catch (error: ApiException) {
+                when {
+                    MeetLogic.isPassing(error.status) -> null
+                    error.status == 400 || error.status == 404 -> try {
+                        repository.join(meetingId)
+                    } catch (again: ApiException) {
+                        if (MeetLogic.isPassing(again.status)) null else throw again
+                    }
+                    else -> throw error
+                }
+            }
+            if (stateFlow.value.phase != RoomPhase.WAITING_FOR_HOST) return
+            when (joined) {
+                is JoinResult.Joined -> {
+                    connect(url, joined.sessionId, joined.token)
+                    return
+                }
+                is JoinResult.WaitingForHost -> if (joined.sessionId != waitingOn) {
+                    waitingOn = joined.sessionId
+                    stateFlow.update { it.copy(sessionId = waitingOn) }
+                }
+                null -> Unit
             }
         }
     }
@@ -163,8 +191,10 @@ class MeetingRoom(
         current.connect(url, token)
         val mic = granted(Manifest.permission.RECORD_AUDIO)
         val camera = !stateFlow.value.audioOnly && granted(Manifest.permission.CAMERA)
-        val micOn = mic && current.setMicrophone(true)
-        val cameraOn = camera && current.setCamera(true)
+        // A track that won't start (the camera taken by another app, no
+        // usable camera) stays off; the person stays in the room.
+        val micOn = mic && quietly { current.setMicrophone(true) }
+        val cameraOn = camera && quietly { current.setCamera(true) }
         stateFlow.update {
             it.copy(
                 phase = RoomPhase.IN_ROOM,
@@ -246,8 +276,7 @@ class MeetingRoom(
         }
         val next = !stateFlow.value.micOn
         stateFlow.update { it.copy(micOn = next, micDenied = false) }
-        scope.launch {
-            val on = current.setMicrophone(next)
+        changeTrack(current, { current.setMicrophone(next) }) { on ->
             stateFlow.update { it.copy(micOn = on && next) }
         }
     }
@@ -260,8 +289,7 @@ class MeetingRoom(
         }
         val next = !stateFlow.value.cameraOn
         stateFlow.update { it.copy(cameraOn = next, cameraDenied = false) }
-        scope.launch {
-            val on = current.setCamera(next)
+        changeTrack(current, { current.setCamera(next) }) { on ->
             stateFlow.update { it.copy(cameraOn = on && next) }
             MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = on && next)
             refresh()
@@ -288,8 +316,7 @@ class MeetingRoom(
         val current = room ?: return
         if (before.phase != RoomPhase.IN_ROOM || !mic || !before.micDenied || before.micOn) return
         stateFlow.update { it.copy(micOn = true) }
-        scope.launch {
-            val on = current.setMicrophone(true)
+        changeTrack(current, { current.setMicrophone(true) }) { on ->
             stateFlow.update { it.copy(micOn = on) }
             MeetingService.start(context, stateFlow.value.meetingId.orEmpty(), stateFlow.value.title, video = stateFlow.value.cameraOn)
         }
@@ -366,6 +393,30 @@ class MeetingRoom(
         chatOpen = false
         MeetingService.stop(context)
     }
+
+    /**
+     * Turns a track of [current] on or off, then hands [done] whether it is
+     * on. The job is one of [jobs], so leaving cancels it, and [done] is
+     * skipped when the room changed meanwhile: a late answer can't bring
+     * back the call notification of a meeting already left.
+     */
+    private fun changeTrack(current: CallRoom, change: suspend () -> Boolean, done: (Boolean) -> Unit) {
+        jobs.removeAll { it.isCompleted }
+        jobs += scope.launch {
+            val on = quietly(change)
+            if (room === current) done(on)
+        }
+    }
+
+    /** A LiveKit track change; false when it threw (camera busy, room released). */
+    private suspend fun quietly(change: suspend () -> Boolean): Boolean =
+        try {
+            change()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
 
     /** Runs a step of joining; a failure ends it with the reason. */
     private fun launch(block: suspend () -> Unit) {
