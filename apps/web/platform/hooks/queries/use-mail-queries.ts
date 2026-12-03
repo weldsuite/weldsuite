@@ -110,7 +110,7 @@ export function useDeleteMailAccount() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: mailKeys.accounts() });
       // A deleted mailbox leaves every group it was a member of.
-      qc.invalidateQueries({ queryKey: mailKeys.groupsAll() });
+      void qc.invalidateQueries({ queryKey: mailKeys.groupsAll() });
       qc.invalidateQueries({ queryKey: appSettingsKeys.mail() });
     },
   });
