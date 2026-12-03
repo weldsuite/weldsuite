@@ -85,7 +85,7 @@
     "tailwind-merge": "^3.3.1",
     "tw-animate-css": "^1.3.6",
     "uqr": "0.1.2",
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yjs": "^13.6.30",
     "zod": "^4.6.7",
