@@ -1,0 +1,20 @@
+appId: ${APP_ID || "com.weldsuite.weldpass.dev"}
+name: Sign in and the tabs load
+tags: [smoke]
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-vaults
+- assertVisible: "Personal"
+- tapOn:
+    id: tab-generator
+- assertVisible:
+    id: generated-password
+- tapOn:
+    id: tab-settings
+- assertVisible:
+    id: sign-out
+- tapOn:
+    id: tab-items
+- assertVisible:
+    id: add-item

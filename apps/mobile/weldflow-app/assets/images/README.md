@@ -1,6 +1,6 @@
 # WeldFlow App Assets
 
-These are **placeholder images copied from welddesk-app** so the app builds.
+These are **placeholder images copied from WeldDesk's Expo app** so the app builds.
 Before submitting to stores, replace with WeldFlow-branded versions:
 
 | File | Spec | Purpose |

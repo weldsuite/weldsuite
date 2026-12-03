@@ -81,7 +81,7 @@ overrides:
   "postcss-selector-parser@<7.1.6": ^7.1.7 # tailwindcss 3, @tailwindcss/typography
   "@tootallnate/once@<2.0.1": ^2.0.1 # http-proxy-agent 4 (node-gyp 8 via sqlite3)
   "decode-uri-component@<0.5.1": ^0.5.1 # query-string 7 (expo-router 57)
-  "@xmldom/xmldom@<0.8.15": ^0.8.15 # @expo/plist 0.0.18 (@bacons/apple-targets 5 via @bacons/xcode, weldpass-app)
+  "@xmldom/xmldom@<0.8.15": ^0.8.15 # a floor for @expo/plist, mammoth and plist (@expo/plist 0.0.18, which needed it, left with WeldPass's Expo app)
   "faye-websocket>websocket-driver": ^0.8.3 # @firebase/database 1.1 pins faye-websocket 0.11.4
 
   # Exactly one prosemirror-model for every editor (BlockNote, tiptap).

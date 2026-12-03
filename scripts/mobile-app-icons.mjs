@@ -4,7 +4,7 @@
  * (apps/web/platform/public/assets/images/<module>/icon.svg), so the phone
  * apps carry the same marks as the app rail and the App Store.
  *
- *   pnpm mobile:icons weldpass-app weldcrm-app
+ *   pnpm mobile:icons weldcrm-app weldflow-app
  *
  * Writes into apps/mobile/<app>/assets/images:
  *
@@ -30,7 +30,7 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Apps whose module folder in the platform isn't the app name minus `-app`. */
-const MODULE_FOLDER = { 'weldsocial-app': 'social' };
+const MODULE_FOLDER = {};
 
 const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
@@ -106,7 +106,7 @@ async function build(app) {
 
 const apps = process.argv.slice(2);
 if (apps.length === 0) {
-  console.error('usage: pnpm mobile:icons <app> [<app> ...]   e.g. weldpass-app');
+  console.error('usage: pnpm mobile:icons <app> [<app> ...]   e.g. weldcrm-app');
   process.exit(1);
 }
 await Promise.all(apps.map(build));

@@ -58,7 +58,7 @@ This file is the central attribution point, module-level NOTICE files (e.g.
 - Project: https://www.cloudflare.com/ (RealtimeKit, formerly Dyte)
 - License: Proprietary / commercial (closed-source SDK, distributed via npm)
 - Used in: WeldMeet real-time audio/video, `apps/web/platform`,
-  `packages/design/weldmeet-ui`, `apps/mobile/weldchat-app`.
+  `packages/design/weldmeet-ui`.
 - Note: this is a proprietary SDK. WeldMeet requires your own Cloudflare
   RealtimeKit account and credentials to function; the SDK is not covered by
   WeldSuite's AGPL license.

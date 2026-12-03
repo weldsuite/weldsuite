@@ -1,0 +1,27 @@
+# Answers the system's lock prompt (on launch, before a reveal or a copy).
+# The Android emulator has a PIN and no enrolled fingerprint, so Android shows
+# its PIN screen; MAESTRO_DEVICE_PIN is that PIN. If the prompt was dismissed,
+# the lock screen's Unlock button asks again. Nothing happens if no prompt
+# shows (a confirmation from the last 10 seconds still counts).
+appId: ${APP_ID || "com.weldsuite.weldpass.dev"}
+---
+- runFlow:
+    when:
+      visible:
+        id: unlock
+    commands:
+      - tapOn:
+          id: unlock
+- runFlow:
+    when:
+      visible: "Enter your PIN"
+    commands:
+      - inputText: ${MAESTRO_DEVICE_PIN}
+      - pressKey: Enter
+- runFlow:
+    when:
+      visible: "Use PIN"
+    commands:
+      - tapOn: "Use PIN"
+      - inputText: ${MAESTRO_DEVICE_PIN}
+      - pressKey: Enter

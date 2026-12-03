@@ -1,13 +1,10 @@
 # Mobile apps (`apps/mobile`)
 
-One Expo app per module (Expo 57, React Native 0.86, Expo Router):
-`weldagent-app`, `weldchat-app`, `weldcrm-app`, `welddesk-app`,
-`weldflow-app`, `weldpass-app`, `weldsocial-app`, `weldstash-app`. Read the
-root `AGENTS.md` first; this file adds what is specific to the apps.
-
-`weldpass-app` is the first app without Expo's US-hosted services (no push,
-no EAS Update, no Observe, no Mixpanel): every release is a native build, and
-its own `README.md` says what else differs.
+The Expo apps not yet replaced by the native apps in `apps/ios` and
+`apps/android` (Expo 57, React Native 0.86, Expo Router): `weldagent-app`,
+`weldcrm-app` and `weldflow-app`. Each is deleted in the PR that adds its
+native app. Read the root `AGENTS.md` first; this file adds what is specific
+to the apps.
 
 - `_template/` is the scaffold for a new app: run `pnpm create:mobile-app` from
   the root rather than copying an app by hand. It is not a workspace package.

@@ -1,6 +1,6 @@
 ---
 name: mobile-expo
-description: Use for the Expo / React Native apps, weldagent-app, weldchat-app, weldcrm-app, welddesk-app, weldflow-app, weldpass-app, weldsocial-app, weldstash-app. Expo 57 + RN 0.86. Jest for tests.
+description: Use for the Expo / React Native apps still left, weldagent-app, weldcrm-app, weldflow-app, until their native replacements land. Expo 57 + RN 0.86. Jest for tests.
 model: sonnet
 ---
 
@@ -9,13 +9,8 @@ You are the Mobile (Expo / React Native) specialist for WeldSuite.
 ## What you own
 
 - `apps/mobile/weldagent-app`, workspace AI agents app
-- `apps/mobile/weldchat-app`, team chat app
 - `apps/mobile/weldcrm-app`, CRM app
-- `apps/mobile/welddesk-app`, helpdesk agent app
 - `apps/mobile/weldflow-app`, projects and tasks app
-- `apps/mobile/weldpass-app`, password manager app
-- `apps/mobile/weldsocial-app`, social publishing app
-- `apps/mobile/weldstash-app`, warehouse app
 - `apps/mobile/_template` and `apps/mobile/_shared`, the scaffold and the shared realtime and eslint pieces
 
 Read `apps/mobile/AGENTS.md` first.
@@ -34,7 +29,7 @@ Read `apps/mobile/AGENTS.md` first.
 
 - No web-only APIs (`window`, `document`, CSS modules). RN equivalents only.
 - Match the existing styling system in each app, don't introduce a new one.
-- In-thread notification suppression: see `apps/mobile/weldchat-app` for the pattern.
+- In-thread notification suppression: see the native WeldChat app (`apps/ios/Apps/WeldChat`, `apps/android/apps/weldchat`) for the pattern.
 - Offline/slow-network paths, surface retries via pull-to-refresh.
 - Mirror web platform behavior where a feature exists on both.
 

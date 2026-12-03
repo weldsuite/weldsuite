@@ -88,7 +88,7 @@ export async function getDeviceId(): Promise<string> {
  * `X-Weld-Workspace` header on WeldID), so the org is carried by
  * `accessToken`. Prefer the typed
  * `@weldsuite/app-api-client` `pushTokens` domain client where available
- * (e.g. weldchat-app); this raw helper exists for apps that only have an access
+ * (each app's `services/app-api.ts`); this raw helper exists for apps that only have an access
  * token + base URL (the scaffold template).
  *
  * @param token - Push token (Expo or native FCM/APNs)
