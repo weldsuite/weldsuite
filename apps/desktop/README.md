@@ -161,8 +161,17 @@ To release: bump `version` in `package.json`, merge, then run the
 the manifests, then the `download/` aliases, and checks the public feed serves
 the new version. Unchecked, it's a dry run whose files are attached to the run.
 
-Builds before 0.3.0 opened Global and read `https://downloads.weldsuite.org`
-(Cloudflare R2), which stays at 0.1.0.
+An installed app looks for an update when it starts and every four hours
+while it runs, also soon after the computer wakes up
+(`src/main/update-checks.ts`). It downloads an update in the background, shows
+a notification, and installs it when the app quits ("Quit" in the tray: closing
+the window only hides it). It stops looking for the rest of the run once an
+update is downloaded, or once it refused one whose signature doesn't match
+`publisherName`. "Check for updates" in the tray (and the macOS app menu) looks
+right away.
+
+Builds before 0.3.0 opened Global and read `https://downloads.weldsuite.org`,
+which now serves the same bucket, so they get the same releases.
 
 ## Microsoft Store
 

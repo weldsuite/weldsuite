@@ -23,6 +23,7 @@ import {
   type ServerChoice,
 } from './server';
 import { shellText, type ShellString } from './strings';
+import { scheduleUpdateChecks } from './update-checks';
 
 process.on('uncaughtException', (err) => {
   console.error('[weldsuite-desktop] uncaughtException:', err);
@@ -1000,9 +1001,24 @@ function resetSourcePicker() {
   for (const resolve of pending) resolve(null);
 }
 
-// Fire-and-forget: a failed update check must never block or crash startup.
-function checkForUpdatesInBackground(): void {
-  autoUpdater.checkForUpdatesAndNotify().catch(() => undefined);
+/**
+ * Look for an update at launch and every few hours after (update-checks.ts).
+ * A failed look never blocks or crashes the app. The looks stop for this run
+ * once there's nothing more to gain from them:
+ * - an update has been downloaded: it installs when the app quits, and looking
+ *   again would only repeat the "ready to install" notification;
+ * - this install refused an update's signature (ERR_UPDATER_INVALID_SIGNATURE:
+ *   the Windows installer on the feed is unsigned, and installs check it
+ *   against `publisherName`): every look would download the installer again
+ *   only to throw it away.
+ */
+function startUpdateChecks(): void {
+  const checks = scheduleUpdateChecks(() => autoUpdater.checkForUpdatesAndNotify());
+  autoUpdater.on('update-downloaded', () => checks.stop());
+  autoUpdater.on('error', (err: Error & { code?: unknown }) => {
+    console.error('[weldsuite-desktop] update failed:', err.message);
+    if (err.code === 'ERR_UPDATER_INVALID_SIGNATURE') checks.stop();
+  });
 }
 
 void app.whenReady().then(async () => {
@@ -1024,7 +1040,7 @@ void app.whenReady().then(async () => {
   createTray();
 
   if (process.env.NODE_ENV !== 'development' && !STORE_BUILD) {
-    checkForUpdatesInBackground();
+    startUpdateChecks();
   }
 
   app.on('activate', () => {
