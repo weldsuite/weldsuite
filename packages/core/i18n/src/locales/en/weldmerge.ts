@@ -100,6 +100,12 @@ export const weldmerge = {
     openIssue: 'Open issue',
     usernameTitle: 'Set your GitHub username',
     usernameDescription: 'Review requests are matched to you by your GitHub username.',
+    connectGithubTitle: 'Connect your GitHub account',
+    connectGithubDescription:
+      'Review requests and your pull requests are matched to your GitHub account. Sign in with GitHub so WeldMerge knows the account is yours and nobody else can claim it.',
+    verifyGithubTitle: 'Confirm your GitHub account',
+    verifyGithubDescription:
+      '{login} was typed in, not confirmed by GitHub. Sign in with GitHub to confirm it is yours. If someone else signs in as {login}, it moves to them.',
   },
 
   pullRequests: {

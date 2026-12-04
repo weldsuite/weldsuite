@@ -100,6 +100,12 @@ export const weldmerge = {
     openIssue: 'Issue openen',
     usernameTitle: 'Stel je GitHub-gebruikersnaam in',
     usernameDescription: 'Reviewverzoeken worden aan jou gekoppeld via je GitHub-gebruikersnaam.',
+    connectGithubTitle: 'Koppel je GitHub-account',
+    connectGithubDescription:
+      'Reviewverzoeken en je eigen pull requests worden aan je GitHub-account gekoppeld. Log in met GitHub, zodat WeldMerge weet dat het account van jou is en niemand anders het kan claimen.',
+    verifyGithubTitle: 'Bevestig je GitHub-account',
+    verifyGithubDescription:
+      '{login} is ingetypt, niet bevestigd door GitHub. Log in met GitHub om te bevestigen dat het van jou is. Logt iemand anders in als {login}, dan gaat het naar die persoon.',
   },
 
   pullRequests: {

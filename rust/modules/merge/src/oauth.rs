@@ -30,6 +30,7 @@ use sea_orm::ActiveValue::{Set, Unchanged};
 use sea_orm::sea_query::Expr;
 use sea_orm::{ActiveModelTrait, ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
 use weldsuite_catalogs::permission_keys::MERGE_CONNECTIONS_MANAGE;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::id::ALPHANUMERIC;
@@ -37,7 +38,7 @@ use weldsuite_kit::validation::{Format, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id, random_string};
 use weldsuite_schema::tenant::{merge_connections, merge_provider_accounts, merge_pull_requests};
 
-use crate::accounts::list_accounts;
+use crate::accounts::{github_sign_in, list_accounts};
 use crate::connections::{connection_row, find_connection, repository_count};
 use crate::credentials::{StoredCredentials, connection_token, seal_credentials};
 use crate::db::{Row, instant_opt, is_unique_violation, json_row, now_at, same_or_null, text};
@@ -443,8 +444,69 @@ pub(crate) async fn claim_authored_pull_requests(
     Ok(())
 }
 
+/// Whether a member signing in as a provider login may link it, given who
+/// holds it now.
+#[derive(Debug, PartialEq, Eq)]
+enum Claim {
+    /// Nobody else holds it.
+    Free,
+    /// Another member only typed it: the provider vouched for the caller, so
+    /// it moves to them.
+    TakeOver,
+    /// Another member linked it through the provider: it stays theirs.
+    Refused,
+}
+
+/// `holder`: the member holding the login and whether their link is verified.
+fn claim_of(holder: Option<(&str, bool)>, caller: &str) -> Claim {
+    match holder {
+        None => Claim::Free,
+        Some((user, _)) if user == caller => Claim::Free,
+        Some((_, false)) => Claim::TakeOver,
+        Some((_, true)) => Claim::Refused,
+    }
+}
+
+/// Drops another member's typed (unverified) claim on a login and releases
+/// the pull requests it matched to them, so the member the provider vouched
+/// for can link it. A claim that got verified meanwhile is left alone (the
+/// link then fails on the unique login).
+async fn release_typed_login(
+    db: &PgPool,
+    account_id: &str,
+    holder: &str,
+    provider: &str,
+    login: &str,
+) -> Result<(), DbErr> {
+    let orm_db = orm(db);
+    let removed = merge_provider_accounts::Entity::delete_many()
+        .filter(merge_provider_accounts::Column::Id.eq(account_id))
+        .filter(merge_provider_accounts::Column::VerifiedAt.is_null())
+        .exec(&orm_db)
+        .await?;
+    if removed.rows_affected == 0 {
+        return Ok(());
+    }
+    tracing::info!(
+        provider,
+        "merge: a verified account link took a login over from a typed claim"
+    );
+    merge_pull_requests::Entity::update_many()
+        .col_expr(
+            merge_pull_requests::Column::AuthorUserId,
+            Expr::value(Option::<String>::None),
+        )
+        .filter(merge_pull_requests::Column::AuthorUserId.eq(holder))
+        .filter(merge_pull_requests::Column::Provider.eq(provider))
+        .filter(merge_pull_requests::Column::AuthorLogin.eq(login))
+        .exec(&orm_db)
+        .await?;
+    Ok(())
+}
+
 /// `linkProviderAccount(db, env, input)`: links (or re-links) the member's
-/// account; `None` when another member holds that login on the provider.
+/// account; `None` when another member linked that login on the provider.
+/// A login another member only typed moves to this member ([`Claim`]).
 async fn link_account(
     caller: &Caller,
     state: &MergeState,
@@ -458,15 +520,27 @@ async fn link_account(
     let login = user.login.to_lowercase();
     let holder = merge_provider_accounts::Entity::find()
         .select_only()
+        .column(merge_provider_accounts::Column::Id)
         .column(merge_provider_accounts::Column::UserId)
+        .column(merge_provider_accounts::Column::VerifiedAt)
         .filter(merge_provider_accounts::Column::Provider.eq(provider))
         .filter(same_or_null(merge_provider_accounts::Column::Host, host))
         .filter(merge_provider_accounts::Column::Login.eq(&login))
-        .into_tuple::<String>()
+        .into_tuple::<(String, String, Option<OffsetDateTime>)>()
         .one(&orm_db)
         .await?;
-    if holder.is_some_and(|holder| holder != caller.user_id) {
-        return Ok(None);
+    let claim = claim_of(
+        holder
+            .as_ref()
+            .map(|(_, user_id, verified)| (user_id.as_str(), verified.is_some())),
+        &caller.user_id,
+    );
+    match (claim, holder) {
+        (Claim::Refused, _) => return Ok(None),
+        (Claim::TakeOver, Some((account_id, holder, _))) => {
+            release_typed_login(db, &account_id, &holder, provider, &login).await?;
+        }
+        _ => {}
     }
     let sealed = seal_credentials(&caller.overrides.keyring(state), credentials)?;
     let (_, at) = now_at();
@@ -720,7 +794,8 @@ pub(crate) async fn link_gitlab_token(
             "This GitLab account is already linked to another member",
         ));
     }
-    Ok(Created(list_accounts(&caller.db, &caller.user_id).await?).into_response())
+    let sign_in = github_sign_in(&caller, &state);
+    Ok(Created(list_accounts(&caller.db, &caller.user_id, sign_in).await?).into_response())
 }
 
 // ── Azure DevOps organisation ──────────────────────────────────────────────
@@ -1020,6 +1095,24 @@ mod tests {
         assert_eq!(
             token_account_id(Some("https://git.example.com:8443/gl"), &user),
             "git.example.com:8443/gl:7"
+        );
+    }
+
+    #[test]
+    fn a_verified_link_wins_over_a_typed_claim_only() {
+        // Nobody holds it, or the caller does: link it.
+        assert_eq!(claim_of(None, "usr_me"), Claim::Free);
+        assert_eq!(claim_of(Some(("usr_me", false)), "usr_me"), Claim::Free);
+        assert_eq!(claim_of(Some(("usr_me", true)), "usr_me"), Claim::Free);
+        // Someone typed the caller's login: GitHub vouched for the caller.
+        assert_eq!(
+            claim_of(Some(("usr_other", false)), "usr_me"),
+            Claim::TakeOver
+        );
+        // Someone signed in as it: it stays theirs.
+        assert_eq!(
+            claim_of(Some(("usr_other", true)), "usr_me"),
+            Claim::Refused
         );
     }
 

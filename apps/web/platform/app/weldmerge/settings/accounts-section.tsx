@@ -65,8 +65,8 @@ function AccountRow({
 /**
  * The member's own accounts on the four providers. Linking through OAuth (or a
  * token for a self-managed GitLab) verifies the login and lets reviews and
- * merges be made as the member; a typed GitHub login still matches review
- * requests.
+ * merges be made as the member. A GitHub username is typed only on an install
+ * without GitHub sign-in; with it, an older typed one is verified by signing in.
  */
 export function AccountsSection() {
   const { t } = useI18n();
@@ -86,6 +86,8 @@ export function AccountsSection() {
   }
 
   const linked = accounts.data?.accounts ?? [];
+  // With GitHub sign-in nobody types a GitHub username: GitHub says whose account it is.
+  const githubSignIn = accounts.data?.githubSignIn !== false;
 
   const startLink = async (provider: MergeProvider) => {
     setStarting(provider);
@@ -96,6 +98,12 @@ export function AccountsSection() {
       toast.error(fill(ts.linkFailed, { provider: tm.provider[provider] }));
       setStarting(null);
     }
+  };
+
+  // Nothing linked: link it. Only typed: verify it. Linked: link again.
+  const linkLabel = (hasRows: boolean, hasVerified: boolean, providerName: string) => {
+    if (!hasRows) return fill(ts.link, { provider: providerName });
+    return hasVerified ? ts.relink : fill(ts.verify, { provider: providerName });
   };
 
   const confirmUnlink = async () => {
@@ -140,22 +148,25 @@ export function AccountsSection() {
                 </ul>
               )}
 
-              {provider === 'github' && !hasVerified && (
+              {provider === 'github' && !hasVerified && !githubSignIn && (
                 <div className="space-y-2">
                   <GithubUsernameForm current={accounts.data?.github ?? null} />
                   <p className="text-xs text-muted-foreground">{ts.typedHint}</p>
                 </div>
               )}
+              {provider === 'github' && rows.length > 0 && !hasVerified && githubSignIn && (
+                <p className="text-xs text-muted-foreground">{ts.verifyHint}</p>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
-                  variant={rows.length > 0 ? 'outline' : 'default'}
+                  variant={rows.length > 0 && hasVerified ? 'outline' : 'default'}
                   disabled={busy}
                   onClick={() => void startLink(provider)}
                 >
                   {busy && <Loader2 className="animate-spin" />}
-                  {rows.length > 0 ? ts.relink : fill(ts.link, { provider: tm.provider[provider] })}
+                  {linkLabel(rows.length > 0, hasVerified, tm.provider[provider])}
                 </Button>
                 {provider === 'gitlab' && (
                   <Button size="sm" variant="outline" onClick={() => setGitlabDialog(true)}>

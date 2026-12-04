@@ -21,6 +21,7 @@ import {
 } from '@/hooks/queries/use-weldmerge-sync-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { Link } from '@/lib/router';
+import { ConnectGithubButton } from './components/connect-github-button';
 import { GithubUsernameForm } from './components/github-username-form';
 import { InboxItemMenu } from './components/inbox-item-menu';
 import {
@@ -36,6 +37,9 @@ import {
 } from './components/primitives';
 import { fill, relativeTime } from './lib/format';
 import { WELDMERGE_SETTINGS_PATH } from './lib/settings-path';
+
+/** Where GitHub sign-in started from the inbox comes back to. */
+const WELDMERGE_INBOX_PATH = '/weldmerge';
 
 /** What an inbox row shows as its title and where it points. */
 function itemTitle(item: MergeInboxItem): string {
@@ -95,7 +99,11 @@ export default function WeldMergeInboxPage() {
   }
 
   const noConnection = canReadConnections && connections.isSuccess && connections.data.length === 0;
+  // With GitHub sign-in a login is only one GitHub vouched for; typing is the fallback without it.
+  const githubSignIn = accounts.data?.githubSignIn !== false;
+  const githubAccount = accounts.data?.accounts?.find((account) => account.provider === 'github' && !account.host);
   const needsUsername = accounts.isSuccess && !accounts.data.github && !noConnection;
+  const typedGithub = githubSignIn && !needsUsername && !noConnection && githubAccount && !githubAccount.verified ? githubAccount : null;
 
   const header = (
     <div className="space-y-3 border-b px-4 py-3">
@@ -125,10 +133,22 @@ export default function WeldMergeInboxPage() {
           )}
         </div>
       </div>
-      {needsUsername && (
+      {needsUsername && githubSignIn && (
+        <InfoBanner variant="tip" title={tm.inbox.connectGithubTitle}>
+          <p className="mb-2">{tm.inbox.connectGithubDescription}</p>
+          <ConnectGithubButton returnTo={WELDMERGE_INBOX_PATH} />
+        </InfoBanner>
+      )}
+      {needsUsername && !githubSignIn && (
         <InfoBanner variant="tip" title={tm.inbox.usernameTitle}>
           <p className="mb-2">{tm.inbox.usernameDescription}</p>
           <GithubUsernameForm current={accounts.data?.github ?? null} />
+        </InfoBanner>
+      )}
+      {typedGithub && (
+        <InfoBanner variant="tip" title={tm.inbox.verifyGithubTitle}>
+          <p className="mb-2">{fill(tm.inbox.verifyGithubDescription, { login: typedGithub.login })}</p>
+          <ConnectGithubButton returnTo={WELDMERGE_INBOX_PATH} />
         </InfoBanner>
       )}
     </div>

@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import { nl } from '@weldsuite/i18n/locales/nl';
+import type { MergeProviderAccountsDto } from '@weldsuite/app-api-client/schemas/weldmerge';
 import WeldMergeInboxPage from './page';
 import { makeAssignedIssue, makeReviewRequest } from './test-fixtures';
 
@@ -12,9 +13,23 @@ const state = vi.hoisted(() => ({
   view: 'active',
   updateItem: vi.fn(),
   readAll: vi.fn(),
+  authorize: vi.fn(),
   connections: { isSuccess: true, data: [{ id: 'mcn_1' }] as unknown[] },
-  accounts: { isSuccess: true, data: { github: 'octocat' as string | null } },
+  accounts: { isSuccess: true, data: {} as MergeProviderAccountsDto },
 }));
+
+/** The member's GitHub account: verified (signed in with GitHub) or only typed. */
+function githubAccount(verified: boolean, githubSignIn = true): MergeProviderAccountsDto {
+  return {
+    github: 'octocat',
+    githubSignIn,
+    accounts: [
+      { id: 'mpa_1', provider: 'github', host: null, login: 'octocat', verified, avatarUrl: null, displayName: null },
+    ],
+  };
+}
+
+const originalLocation = window.location;
 
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
@@ -29,6 +44,7 @@ vi.mock('@/hooks/queries/use-weldmerge-sync-queries', () => ({
   },
   useUpdateMergeInboxItem: () => ({ mutate: state.updateItem, isPending: false }),
   useMarkAllMergeInboxRead: () => ({ mutateAsync: state.readAll, isPending: false }),
+  useMergeAccountAuthorizeUrl: () => ({ mutateAsync: state.authorize, isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-weldmerge-queries', () => ({
   useMergeConnections: () => state.connections,
@@ -55,7 +71,13 @@ describe('WeldMerge inbox', () => {
     state.updateItem = vi.fn();
     state.readAll = vi.fn().mockResolvedValue({ updated: 2 });
     state.connections = { isSuccess: true, data: [{ id: 'mcn_1' }] };
-    state.accounts = { isSuccess: true, data: { github: 'octocat' } };
+    state.accounts = { isSuccess: true, data: githubAccount(true) };
+    state.authorize = vi.fn().mockResolvedValue({ url: 'https://github.com/login/oauth/authorize?state=s1' });
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, assign: vi.fn() } });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
   });
 
   it('lists what needs the member and previews the selected item', () => {
@@ -92,16 +114,46 @@ describe('WeldMerge inbox', () => {
     expect(screen.getByText(en.weldmerge.inbox.emptyTitle)).toBeTruthy();
   });
 
-  it('asks for a GitHub username when the member has none', () => {
-    state.accounts = { isSuccess: true, data: { github: null } };
+  it('asks the member to sign in with GitHub, not to type a username, when they have none', async () => {
+    state.accounts = { isSuccess: true, data: { github: null, githubSignIn: true, accounts: [] } };
+    render(<WeldMergeInboxPage />);
+    expect(screen.getByText(en.weldmerge.inbox.connectGithubTitle)).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: en.weldmerge.sync.accounts.signInWithGithub }));
+    await waitFor(() =>
+      expect(window.location.assign).toHaveBeenCalledWith('https://github.com/login/oauth/authorize?state=s1'),
+    );
+    expect(state.authorize).toHaveBeenCalledWith({ provider: 'github', returnTo: '/weldmerge' });
+  });
+
+  it('asks a member whose username was only typed to confirm it with GitHub', () => {
+    state.accounts = { isSuccess: true, data: githubAccount(false) };
+    render(<WeldMergeInboxPage />);
+    expect(screen.getByText(en.weldmerge.inbox.verifyGithubTitle)).toBeTruthy();
+    expect(screen.getByText(/octocat was typed in/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: en.weldmerge.sync.accounts.signInWithGithub })).toBeTruthy();
+  });
+
+  it('falls back to typing a username on an install without GitHub sign-in', () => {
+    state.accounts = { isSuccess: true, data: { github: null, githubSignIn: false, accounts: [] } };
     render(<WeldMergeInboxPage />);
     expect(screen.getByText(en.weldmerge.inbox.usernameTitle)).toBeTruthy();
     expect(screen.getByRole('textbox')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: en.weldmerge.sync.accounts.signInWithGithub })).toBeNull();
   });
 
-  it('does not ask for a username when it is set', () => {
+  it('does not ask a typed username to be confirmed on an install without GitHub sign-in', () => {
+    state.accounts = { isSuccess: true, data: githubAccount(false, false) };
+    render(<WeldMergeInboxPage />);
+    expect(screen.queryByText(en.weldmerge.inbox.verifyGithubTitle)).toBeNull();
+  });
+
+  it('asks nothing once GitHub confirmed the account', () => {
     render(<WeldMergeInboxPage />);
     expect(screen.queryByText(en.weldmerge.inbox.usernameTitle)).toBeNull();
+    expect(screen.queryByText(en.weldmerge.inbox.connectGithubTitle)).toBeNull();
+    expect(screen.queryByText(en.weldmerge.inbox.verifyGithubTitle)).toBeNull();
   });
 
   it('shows an error with a retry when the inbox fails to load', () => {

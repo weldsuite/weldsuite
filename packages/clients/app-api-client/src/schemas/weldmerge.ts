@@ -559,8 +559,15 @@ export const mergeProviderAccountDtoSchema = z.object({
 export type MergeProviderAccountDto = z.infer<typeof mergeProviderAccountDtoSchema>;
 
 export const mergeProviderAccountsDtoSchema = z.object({
-  /** The typed GitHub login (phase 1), kept for "needs your review". */
+  /** The member's GitHub login (typed or linked), which "needs your review" matches on. */
   github: z.string().nullable(),
+  /**
+   * Whether the install links GitHub accounts through GitHub sign-in. Then a
+   * typed login is refused (409 `verification_required`) and members sign in
+   * with GitHub instead; without it, typing is the only way. Absent from older
+   * servers: treat that as true.
+   */
+  githubSignIn: z.boolean().optional(),
   accounts: z.array(mergeProviderAccountDtoSchema),
 });
 export type MergeProviderAccountsDto = z.infer<typeof mergeProviderAccountsDtoSchema>;
