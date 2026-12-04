@@ -91,6 +91,7 @@ describe("AI catalog", () => {
       "desk-translate",
       "forms",
       "board",
+      "slides",
       "connect",
       "books-ocr",
       "files",

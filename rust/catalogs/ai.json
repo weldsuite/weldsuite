@@ -66,6 +66,18 @@
       ]
     },
     {
+      "id": "slides",
+      "needs": [
+        "json_schema"
+      ],
+      "overridable": true,
+      "tasks": [
+        "draft",
+        "summarize",
+        "classify"
+      ]
+    },
+    {
       "id": "connect",
       "needs": [
         "json_schema"

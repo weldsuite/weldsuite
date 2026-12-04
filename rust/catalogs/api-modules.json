@@ -742,5 +742,20 @@
     "rust": true,
     "rustOnly": false,
     "worker": "forms-api"
+  },
+  {
+    "apps": [
+      "weldslides"
+    ],
+    "binding": "SLIDES_API",
+    "devPort": 8829,
+    "id": "slides",
+    "prefixes": [
+      "/api/presentations",
+      "/public/present"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "slides-api"
   }
 ]

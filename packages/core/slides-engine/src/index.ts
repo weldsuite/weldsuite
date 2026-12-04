@@ -136,3 +136,8 @@ export type { SvgOptions } from './display/svg';
 export { ANIMATIONS, TRANSITIONS, animationPreset, presetPath, transitionPreset } from './motion/catalog';
 export type { AnimationPreset, TransitionPreset } from './motion/catalog';
 export * from './files/pptx';
+
+export { SPEC_LAYOUTS, SPEC_LIMITS, applySpec, bulletContent, parseDeckSpec, presentationFromSpec } from './spec/spec';
+export type { DeckSpec, SlideSpec, SpecBullet, SpecLayout } from './spec/spec';
+export { audienceSnapshot, deckText, mediaRefs, outline, pollManifest, renderSlideSvg } from './server/audience';
+export type { OutlineSlide, PollManifestEntry } from './server/audience';

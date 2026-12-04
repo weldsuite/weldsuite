@@ -4244,6 +4244,9 @@
     "workflow_webhook.deleted",
     "workspace_settings.updated",
     "workspace_settings.deleted",
+    "brand_kit.created",
+    "brand_kit.updated",
+    "brand_kit.deleted",
     "legal_entity.created",
     "legal_entity.updated",
     "legal_entity.archived",
@@ -4637,6 +4640,16 @@
     "form_domain.updated",
     "form_domain.deleted",
     "form_domain.verified",
-    "form_domain.failed"
+    "form_domain.failed",
+    "presentation.created",
+    "presentation.updated",
+    "presentation.deleted",
+    "presentation_version.created",
+    "presentation_version.updated",
+    "presentation_show.created",
+    "presentation_show.updated",
+    "presentation_show.ended",
+    "presentation_poll_response.created",
+    "presentation_poll_response.updated"
   ]
 }

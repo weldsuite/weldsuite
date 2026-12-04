@@ -15,6 +15,8 @@ export const WORKSPACE_ENTITY_EVENTS = {
   workflow_variable: ['created', 'updated', 'deleted'],
   workflow_webhook: ['created', 'updated', 'deleted'],
   workspace_settings: ['updated', 'deleted'],
+  /** The workspace brand kit (logos, colours, fonts) decks and documents use as a theme. */
+  brand_kit: ['created', 'updated', 'deleted'],
   /**
    * Core legal entities (weldsuite-documentation/plans/legal-entities.md). Registrations count
    * as an `updated` of the entity; so does switching per-entity access on

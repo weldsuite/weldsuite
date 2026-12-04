@@ -20,12 +20,14 @@ use crate::{BoxFuture, PortError};
 pub const DOC_ROOM: &str = "DOC_ROOM";
 pub const SHEET_ROOM: &str = "SHEET_ROOM";
 pub const BOARD_ROOM: &str = "BOARD_ROOM";
+pub const SLIDE_ROOM: &str = "SLIDE_ROOM";
 /// A WeldKnow page's Yjs room (`KnowRoom`, ADR KNOW-005). It has no engine.
 pub const KNOW_ROOM: &str = "KNOW_ROOM";
 /// The engines' functions.
 pub const DOC_ENGINE: &str = "DOC_ENGINE";
 pub const SHEET_ENGINE: &str = "SHEET_ENGINE";
 pub const BOARD_ENGINE: &str = "BOARD_ENGINE";
+pub const SLIDE_ENGINE: &str = "SLIDE_ENGINE";
 
 /// What a room or engine call can come back with.
 #[derive(Debug)]
