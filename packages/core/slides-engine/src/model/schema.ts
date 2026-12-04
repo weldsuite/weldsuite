@@ -439,6 +439,7 @@ const SCHEMAS: Record<NodeKind, KindSchema> = {
       columns: int(1, 16),
       columnGap: num(0, 1000),
       direction: oneOf(['horz', 'vert', 'vert270']),
+      levels: (v) => Array.isArray(v) && v.length <= LIMITS.levels && v.every(isLevelStyle),
       src: isSrc,
       crop: isCrop,
       mask: isBool,

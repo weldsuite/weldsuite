@@ -6,7 +6,7 @@
  */
 
 import type { DocModel } from '../model/document';
-import { resolveText } from '../model/resolve';
+import { resolveText, type StyleSource } from '../model/resolve';
 import type { ParaProps, TextStyle } from '../model/styles';
 import type { RunStyle } from './types';
 
@@ -15,7 +15,15 @@ export const SCRIPT_SCALE = 0.65;
 export class RunStyles {
   private readonly cache = new Map<string, RunStyle>();
 
-  constructor(private readonly doc: DocModel) {}
+  /**
+   * `source`: where named styles come from (the document by default).
+   * `finish`: a last change to every resolved style (WeldSlides resolves theme fonts there).
+   */
+  constructor(
+    private readonly doc: DocModel,
+    private readonly source: StyleSource = doc,
+    private readonly finish: (style: RunStyle) => RunStyle = (style) => style,
+  ) {}
 
   clear(): void {
     this.cache.clear();
@@ -26,7 +34,7 @@ export class RunStyles {
     const key = `${para.style ?? ''}\u0000${styleId}`;
     let style = this.cache.get(key);
     if (!style) {
-      style = toRunStyle(this.doc, para, this.doc.textStyles.get(styleId));
+      style = this.finish(toRunStyle(this.source, para, this.doc.textStyles.get(styleId)));
       this.cache.set(key, style);
     }
     return style;
@@ -34,12 +42,12 @@ export class RunStyles {
 
   /** For a text style that is not in the document's table (list markers). */
   fromStyle(para: ParaProps, text: TextStyle): RunStyle {
-    return toRunStyle(this.doc, para, text);
+    return this.finish(toRunStyle(this.source, para, text));
   }
 }
 
-function toRunStyle(doc: DocModel, para: ParaProps, direct: TextStyle): RunStyle {
-  const t = resolveText(doc, para, direct);
+function toRunStyle(source: StyleSource, para: ParaProps, direct: TextStyle): RunStyle {
+  const t = resolveText(source, para, direct);
   let size = t.size;
   let baselineShift: number | undefined;
   if (t.script === 'super') {

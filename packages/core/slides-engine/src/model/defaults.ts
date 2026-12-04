@@ -66,7 +66,14 @@ export const DEFAULT_TEXT_STYLES: TextStyles = {
 };
 
 type Box = [x: number, y: number, w: number, h: number];
-type PlaceholderSpec = [type: PlaceholderType, box: Box, idx?: number];
+type PlaceholderSpec = [type: PlaceholderType, box: Box, idx?: number, levels?: LevelStyle[]];
+
+/** A first level without a bullet, aligned and sized. */
+function plain(size: number, align?: 'center' | 'right', extra: LevelStyle = {}): LevelStyle[] {
+  return [{ ...extra, para: { indentLeft: 0, indentFirst: 0, ...(align ? { align } : {}), ...extra.para }, text: { size, ...extra.text }, bullet: { type: 'none' } }];
+}
+
+const FOOTER_TEXT: LevelStyle = { color: { scheme: 'tx1', tint: 0.75 } };
 
 const TITLE: Box = [66, 28.75, 828, 104.4];
 const BODY: Box = [66, 143.75, 828, 342.6];
@@ -74,47 +81,44 @@ const DATE: Box = [66, 500.5, 216, 28.75];
 const FOOTER: Box = [318, 500.5, 324, 28.75];
 const NUMBER: Box = [678, 500.5, 216, 28.75];
 
-const MASTER_PLACEHOLDERS: PlaceholderSpec[] = [
-  ['title', TITLE],
-  ['body', BODY, 1],
-  ['dt', DATE, 10],
-  ['ftr', FOOTER, 11],
-  ['sldNum', NUMBER, 12],
+const FOOTERS: PlaceholderSpec[] = [
+  ['dt', DATE, 10, plain(12, undefined, FOOTER_TEXT)],
+  ['ftr', FOOTER, 11, plain(12, 'center', FOOTER_TEXT)],
+  ['sldNum', NUMBER, 12, plain(12, 'right', FOOTER_TEXT)],
 ];
 
-const FOOTERS: PlaceholderSpec[] = [
-  ['dt', DATE, 10],
-  ['ftr', FOOTER, 11],
-  ['sldNum', NUMBER, 12],
-];
+const MASTER_PLACEHOLDERS: PlaceholderSpec[] = [['title', TITLE], ['body', BODY, 1], ...FOOTERS];
+
+const CAPTION_TITLE: PlaceholderSpec = ['title', [66.1, 36, 309.6, 126], undefined, [{ text: { size: 32 } }]];
+const CAPTION_TEXT: PlaceholderSpec = ['body', [66.1, 162, 309.6, 300.1], 2, plain(16)];
 
 /** PowerPoint's standard layouts, in its order. */
 export const STANDARD_LAYOUTS: [LayoutType, PlaceholderSpec[]][] = [
-  ['title', [['ctrTitle', [120, 88.4, 720, 188]], ['subTitle', [120, 283.6, 720, 130.4], 1], ...FOOTERS]],
+  ['title', [['ctrTitle', [120, 88.4, 720, 188], undefined, [{ para: { align: 'center' }, text: { size: 60 } }]], ['subTitle', [120, 283.6, 720, 130.4], 1, plain(24, 'center')], ...FOOTERS]],
   ['obj', [['title', TITLE], ['obj', BODY, 1], ...FOOTERS]],
-  ['secHead', [['title', [65.5, 134.6, 828, 224.6]], ['body', [65.5, 361.4, 828, 118.1], 1], ...FOOTERS]],
+  ['secHead', [['title', [65.5, 134.6, 828, 224.6], undefined, [{ text: { size: 60 } }]], ['body', [65.5, 361.4, 828, 118.1], 1, plain(24, undefined, FOOTER_TEXT)], ...FOOTERS]],
   ['twoObj', [['title', TITLE], ['obj', [66, 143.75, 408, 342.6], 1], ['obj', [486, 143.75, 408, 342.6], 2], ...FOOTERS]],
   [
     'twoTxTwoObj',
     [
       ['title', [66.1, 28.75, 828, 104.4]],
-      ['body', [66.1, 132.4, 406.1, 64.9], 1],
+      ['body', [66.1, 132.4, 406.1, 64.9], 1, plain(24, undefined, { text: { bold: true } })],
       ['obj', [66.1, 197.25, 406.1, 290.1], 2],
-      ['body', [486, 132.4, 408.1, 64.9], 3],
+      ['body', [486, 132.4, 408.1, 64.9], 3, plain(24, undefined, { text: { bold: true } })],
       ['obj', [486, 197.25, 408.1, 290.1], 4],
       ...FOOTERS,
     ],
   ],
   ['titleOnly', [['title', TITLE], ...FOOTERS]],
   ['blank', [...FOOTERS]],
-  ['objTx', [['title', [66.1, 36, 309.6, 126]], ['obj', [408.1, 77.75, 486, 383.75], 1], ['body', [66.1, 162, 309.6, 300.1], 2], ...FOOTERS]],
-  ['picTx', [['title', [66.1, 36, 309.6, 126]], ['pic', [408.1, 77.75, 486, 383.75], 1], ['body', [66.1, 162, 309.6, 300.1], 2], ...FOOTERS]],
+  ['objTx', [CAPTION_TITLE, ['obj', [408.1, 77.75, 486, 383.75], 1], CAPTION_TEXT, ...FOOTERS]],
+  ['picTx', [CAPTION_TITLE, ['pic', [408.1, 77.75, 486, 383.75], 1], CAPTION_TEXT, ...FOOTERS]],
 ];
 
 /** Footer placeholders: on layouts, but not put on new slides. */
 export const FOOTER_PLACEHOLDERS: readonly PlaceholderType[] = ['dt', 'ftr', 'sldNum'];
 
-function placeholder(id: string, owner: string, order: string, [type, [x, y, w, h], idx]: PlaceholderSpec, sx: number, sy: number): ElementNode {
+function placeholder(id: string, owner: string, order: string, [type, [x, y, w, h], idx, levels]: PlaceholderSpec, sx: number, sy: number): ElementNode {
   const el: ElementNode = {
     id,
     kind: 'element',
@@ -131,6 +135,7 @@ function placeholder(id: string, owner: string, order: string, [type, [x, y, w, 
   if (type === 'title' || type === 'ctrTitle') el.anchor = type === 'title' ? 'middle' : 'bottom';
   if (type === 'subTitle') el.anchor = 'top';
   if (type === 'ctrTitle' || type === 'subTitle') el.autofit = 'shrink';
+  if (levels) el.levels = structuredClone(levels);
   return el;
 }
 

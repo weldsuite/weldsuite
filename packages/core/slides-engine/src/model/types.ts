@@ -413,6 +413,12 @@ export interface ElementNode {
   columns?: number;
   columnGap?: number;
   direction?: TextDirection;
+  /**
+   * Per-level text style overrides (PowerPoint's list style): on a
+   * placeholder of a layout or master they apply to every slide placeholder
+   * that inherits from it.
+   */
+  levels?: LevelStyle[];
 
   // Picture
   src?: string;

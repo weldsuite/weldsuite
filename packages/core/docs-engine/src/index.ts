@@ -63,11 +63,14 @@ export type { FontMetrics, FontSpec, TextMeasurer } from './layout/measure';
 export { caretRect, hitTest, lineBounds, selectionRects, tableColumnEdges, xOfOffset } from './layout/geometry';
 export type { Affinity, CaretRect, ColumnEdge, HitResult, SelectionRect } from './layout/geometry';
 export { FLOAT_GAP, isFloating } from './layout/floats';
-export { cellContentOffset, cellHeight } from './layout/table';
+export { DEFAULT_CELL_PADDING, cellContentOffset, cellHeight, layoutTable } from './layout/table';
+export type { CellLayouter, StoryBlockLayout } from './layout/table';
+export { layoutParagraph } from './layout/paragraph';
+export type { Marker, ParagraphContext } from './layout/paragraph';
 export { pageDisplay } from './layout/display';
 export type { DisplayItem, DisplayOptions } from './layout/display';
 export { canBreakBefore } from './layout/breaks';
-export { displayText } from './layout/run-style';
+export { RunStyles, SCRIPT_SCALE, displayText } from './layout/run-style';
 export type {
   BlockLayout,
   CellLayout,

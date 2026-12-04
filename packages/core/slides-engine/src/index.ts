@@ -90,3 +90,45 @@ export {
   ungroup,
 } from './editing/commands';
 export type { MakeId, NewElement, StackMove } from './editing/commands';
+
+export { DEFAULT_COLOR_CONTEXT, DEFAULT_COLOR_MAP, contrastRatio, cssColor, luminance, resolveColor, rgba } from './resolve/color';
+export type { ColorContext, ColorMap, ResolvedColor } from './resolve/color';
+export {
+  DEFAULT_INSETS,
+  LEVELS,
+  colorContext,
+  effectiveLook,
+  levelNamedStyles,
+  levelOfStyle,
+  levelStyleId,
+  levelStyles,
+  ownerChain,
+  placeholderChain,
+  textFamily,
+  themeFont,
+} from './resolve/inherit';
+export type { EffectiveLook, OwnerChain, TextFamily } from './resolve/inherit';
+
+export { PathBuilder, builtinGuides, customOutline, evalGuides, svgPathData, translatePath } from './geometry/path-builder';
+export type { CustomGeometry, CustomPath, CustomPathCmd, OutlinePart } from './geometry/path-builder';
+export { connectionSites, hasOutline, presetOutline, textRect } from './geometry/presets';
+
+export { layoutStoryParagraphs, layoutTextBox, positionAt, textArea, textStyleKit } from './layout/text';
+export type { PlacedParagraph, TextBoxLayout, TextEnv, TextStyleKit } from './layout/text';
+
+export {
+  TEXT_PLACEHOLDERS,
+  applyMatrix,
+  buildDesignDisplay,
+  buildSlideDisplay,
+  multiply,
+  paintOf,
+  paragraphTextItems,
+  pollDisplayItems,
+  rotateAbout,
+  slideBackground,
+  strokeOf,
+} from './display/display';
+export type { DisplayEnv, DisplayItem, Matrix, Paint, PaintStop, ShadowSpec, SlideDisplay, StrokeSpec } from './display/display';
+export { displayToSvg, escapeXml, pathData } from './display/svg';
+export type { SvgOptions } from './display/svg';
