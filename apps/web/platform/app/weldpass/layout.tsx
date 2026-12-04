@@ -28,7 +28,8 @@ export default function WeldPassLayout({ children }: Readonly<{ children: React.
     <BreadcrumbProvider defaultBreadcrumbs={[{ label: t('weldpass.title'), href: '/weldpass' }]}>
       <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
         <AppHeader />
-        <ModuleContent>{children}</ModuleContent>
+        {/* The content scrolls (as WeldHR's): a list page (Passwords, a vault, Vaults) has no scroll area of its own. */}
+        <ModuleContent className="overflow-y-auto">{children}</ModuleContent>
       </div>
     </BreadcrumbProvider>
   );
