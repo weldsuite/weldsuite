@@ -81,6 +81,11 @@ describe('xml', () => {
     ]);
   });
 
+  it('keeps a prefixed attribute under its full name when its local name is taken', () => {
+    expect(parseXml('<p:sldId id="256" r:id="rId2"/>').attrs).toEqual({ id: '256', 'r:id': 'rId2' });
+    expect(parseXml('<p:sldId r:id="rId2" id="256"/>').attrs).toEqual({ id: '256', 'r:id': 'rId2' });
+  });
+
   it('finds the end of a tag past a ">" inside quotes', () => {
     const seen: string[] = [];
     scanXml('<f a="x>y"/><g>t</g>', { open: (name, a) => seen.push(`${name}:${a.a ?? ''}`), text: (t) => seen.push(t) });

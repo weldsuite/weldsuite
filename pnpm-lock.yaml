@@ -2308,6 +2308,9 @@ importers:
       '@weldsuite/docs-engine':
         specifier: workspace:*
         version: link:../docs-engine
+      '@weldsuite/zip-xml':
+        specifier: workspace:*
+        version: link:../zip-xml
     devDependencies:
       '@weldsuite/typescript-config':
         specifier: workspace:*

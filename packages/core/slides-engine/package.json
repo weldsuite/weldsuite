@@ -16,7 +16,8 @@
   "dependencies": {
     "@weldsuite/board-engine": "workspace:*",
     "@weldsuite/collab": "workspace:*",
-    "@weldsuite/docs-engine": "workspace:*"
+    "@weldsuite/docs-engine": "workspace:*",
+    "@weldsuite/zip-xml": "workspace:*"
   },
   "devDependencies": {
     "@weldsuite/typescript-config": "workspace:*",

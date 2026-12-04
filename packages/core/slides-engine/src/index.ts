@@ -132,3 +132,7 @@ export {
 export type { DisplayEnv, DisplayItem, Matrix, Paint, PaintStop, ShadowSpec, SlideDisplay, StrokeSpec } from './display/display';
 export { displayToSvg, escapeXml, pathData } from './display/svg';
 export type { SvgOptions } from './display/svg';
+
+export { ANIMATIONS, TRANSITIONS, animationPreset, presetPath, transitionPreset } from './motion/catalog';
+export type { AnimationPreset, TransitionPreset } from './motion/catalog';
+export * from './files/pptx';

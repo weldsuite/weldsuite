@@ -110,9 +110,15 @@ function tagEnd(xml: string, lt: number): number {
   throw new XmlError(`Unclosed tag at ${lt}`);
 }
 
-/** `name="value"` pairs (either quote), in the text after a tag's name. */
+/**
+ * `name="value"` pairs (either quote), in the text after a tag's name, by
+ * local name. When a prefixed attribute shares its local name with another
+ * (PresentationML's `id` and `r:id` on one element), the unprefixed one keeps
+ * the local name and the prefixed one is kept under its full name.
+ */
 function parseAttrs(text: string): XmlAttrs {
   const attrs: XmlAttrs = {};
+  const prefixed: [string, string][] = [];
   let i = 0;
   while (i < text.length) {
     const eq = text.indexOf('=', i);
@@ -123,18 +129,20 @@ function parseAttrs(text: string): XmlAttrs {
     if (quote !== '"' && quote !== "'") break;
     const end = text.indexOf(quote, q + 1);
     if (end < 0) break;
-    setAttr(attrs, text.slice(i, eq).trim(), text.slice(q + 1, end));
+    const full = text.slice(i, eq).trim();
+    const raw = text.slice(q + 1, end);
     i = end + 1;
+    if (full === 'xmlns' || full.startsWith('xmlns:')) continue;
+    const value = raw.includes('&') ? decodeEntities(raw) : raw;
+    if (full.includes(':')) prefixed.push([full, value]);
+    else attrs[full] = value;
+  }
+  for (const [full, value] of prefixed) {
+    const local = localName(full);
+    if (local in attrs) attrs[full] = value;
+    else attrs[local] = value;
   }
   return attrs;
-}
-
-function setAttr(attrs: XmlAttrs, full: string, raw: string): void {
-  if (full === 'xmlns' || full.startsWith('xmlns:')) return;
-  const value = raw.includes('&') ? decodeEntities(raw) : raw;
-  const local = localName(full);
-  // An unprefixed attribute wins over a prefixed one with the same local name.
-  if (local === full || !(local in attrs)) attrs[local] = value;
 }
 
 export function localName(name: string): string {
