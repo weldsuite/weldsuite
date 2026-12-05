@@ -38,6 +38,7 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::plan_catalogue;
 use weldsuite_db::{OrmConn, orm};
 use weldsuite_kit::validation::Presence;
 use weldsuite_kit::{ApiError, Data};
@@ -367,6 +368,15 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             };
             let features = plan.as_ref().map_or_else(|| json!({}), Plan::features);
             let members = workspace::active_members(&master, &workspace.id).await?;
+            // The plan catalogue (ADR BILL-017). Usage per meter fills
+            // `meters` once the meter engine counts it.
+            let (catalogue_plan, allowances) =
+                plan_catalogue::load_plan_allowances(&master, &workspace.id).await?;
+            let seats = plan_catalogue::pooled_seats(
+                catalogue_plan.paid,
+                i64::from(workspace.purchased_seats),
+                members,
+            );
             let db = orm(&master);
             let usage: Option<(i32, i32)> = workspace_usage::Entity::find()
                 .select_only()
@@ -407,6 +417,7 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
                     "creditsBalance": credits.map_or(0, |c| c.0),
                     "creditsMonthlyAllocation": credits.map_or(0, |c| c.1),
                 },
+                "allowances": allowances.json(seats),
                 "meters": [],
             })))
         }
