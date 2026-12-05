@@ -419,8 +419,10 @@ function readEffect(cTn: XmlElement, trigger: EffectTrigger, triggerSpid?: strin
   else if (repeat) out.repeat = Math.min(100, Math.max(1, Number(repeat) / 1000));
   if (cls === 'path') {
     const motion = find(cTn, 'animMotion');
-    const path = attr(motion, 'path')?.replace(/\s*E\s*$/i, '').trim();
-    if (path && /^[MLCZmlcz0-9.,\s+\-eE]+$/.test(path) && path.length <= 4000) out.path = path;
+    let path = attr(motion, 'path')?.trim();
+    // PowerPoint ends a motion path with `E`.
+    if (path && /e$/i.test(path)) path = path.slice(0, -1).trimEnd();
+    if (path && path.length <= 4000 && /^[MLCZmlcz0-9.,\s+\-eE]+$/.test(path)) out.path = path;
     out.preset = 'custom';
   }
   return out;

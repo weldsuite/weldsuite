@@ -523,7 +523,7 @@ function borderStroke(line: BorderLine): StrokeSpec {
 
 /** One side of a table cell. */
 function cellBorder(line: BorderLine, x1: number, y1: number, x2: number, y2: number, out: DisplayItem[]): void {
-  if (!(line.width > 0)) return;
+  if (!Number.isFinite(line.width) || line.width <= 0) return;
   const half = line.width / 2;
   out.push({
     kind: 'path',

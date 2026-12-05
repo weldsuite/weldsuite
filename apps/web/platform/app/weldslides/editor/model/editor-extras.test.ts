@@ -222,7 +222,7 @@ describe('slide master', () => {
     expect(ctl.readOnly).toBe(true);
     const before = ctl.topLevel().length;
     ctl.insert([newShape('rect', { x: 10, y: 10, w: 50, h: 50 })]);
-    expect(ctl.topLevel().length).toBe(before);
+    expect(ctl.topLevel()).toHaveLength(before);
     ctl.setCompact(false);
     expect(ctl.readOnly).toBe(false);
   });

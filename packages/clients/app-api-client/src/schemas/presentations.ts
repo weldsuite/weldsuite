@@ -330,7 +330,7 @@ export type ShowEvent =
 // ---------------------------------------------------------------- public (present portal)
 
 /** Eight digits: guessing a live show stays impractical with per-address rate limits. */
-export const JOIN_CODE_PATTERN = /^[0-9]{8}$/;
+export const JOIN_CODE_PATTERN = /^\d{8}$/;
 
 export const joinShowSchema = z.object({
   code: z.string().regex(JOIN_CODE_PATTERN),

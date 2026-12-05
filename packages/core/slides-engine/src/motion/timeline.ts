@@ -305,9 +305,30 @@ function emphasisFrames(effect: EffectNode, g: Geo, color: string | undefined): 
 
 type Pt = [number, number];
 
+/** The commands and numbers of an SVG path, in order; anything else is skipped. */
+function pathTokens(d: string): string[] {
+  const out: string[] = [];
+  const number = /-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/iy;
+  for (let at = 0; at < d.length; ) {
+    const ch = d[at]!;
+    if ('MLHVCQZ'.includes(ch.toUpperCase())) {
+      out.push(ch);
+      at++;
+      continue;
+    }
+    number.lastIndex = at;
+    const m = number.exec(d);
+    if (m) {
+      out.push(m[0]);
+      at = number.lastIndex;
+    } else at++;
+  }
+  return out;
+}
+
 /** An SVG path (M L H V C Q Z, absolute or relative) as a dense polyline. */
 export function flattenPath(d: string): Pt[] {
-  const tokens = d.match(/[MmLlHhVvCcQqZz]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? [];
+  const tokens = pathTokens(d);
   const out: Pt[] = [];
   let i = 0;
   let cmd = '';
@@ -316,7 +337,7 @@ export function flattenPath(d: string): Pt[] {
   let sx = 0;
   let sy = 0;
   const num = (): number => Number(tokens[i++]);
-    const push = (x: number, y: number): void => {
+  const push = (x: number, y: number): void => {
     out.push([x, y]);
     cx = x;
     cy = y;

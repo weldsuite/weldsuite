@@ -91,7 +91,14 @@ export interface OutlineSlide {
 function storyText(p: Presentation, sid: string): string {
   const story = p.text.stories.get(sid);
   if (!story) return '';
-  return story.text().split(OBJECT).join('').split(LINE_BREAK).join('\n').replace(/\n+$/, '');
+  return trimTrailingNewlines(story.text().split(OBJECT).join('').split(LINE_BREAK).join('\n'));
+}
+
+/** `s` without the line breaks at its end (a loop: `/\n+$/` backtracks on long runs of them). */
+function trimTrailingNewlines(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 10) end--;
+  return s.slice(0, end);
 }
 
 function elementText(p: Presentation, el: ElementNode): string {

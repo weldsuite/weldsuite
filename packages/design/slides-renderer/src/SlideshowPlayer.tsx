@@ -370,7 +370,7 @@ export function SlideshowPlayer({
         jump.current = v;
         cb.current.onJumpBuffer?.(v);
       };
-      if (/^[0-9]$/.test(e.key)) {
+      if (/^\d$/.test(e.key)) {
         setJump((jump.current + e.key).slice(0, 4));
         e.preventDefault();
         return;

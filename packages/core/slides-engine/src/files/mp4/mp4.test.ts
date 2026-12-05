@@ -177,6 +177,6 @@ describe('mp4', () => {
     const muxer = new Mp4Muxer({ width: 2, height: 2 });
     muxer.addSample({ data: new Uint8Array([1]), timestamp: 0, key: true });
     expect(() => muxer.finish()).toThrow();
-    expect(muxMp4Parts({ width: 2, height: 2, description: AVCC }, []).length).toBe(3);
+    expect(muxMp4Parts({ width: 2, height: 2, description: AVCC }, [])).toHaveLength(3);
   });
 });

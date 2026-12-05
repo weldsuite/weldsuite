@@ -208,7 +208,7 @@ describe('pdf', () => {
     expect(pdf.text).toContain('/Group << /S /Transparency >>');
     expect(pdf.streams.some((s) => / gs \/Fm\d+ Do/.test(s))).toBe(true);
     // Pictures (both) and the ellipse clip of the second.
-    expect((pdf.text.match(/\/Subtype \/Image/g) ?? []).length).toBe(2);
+    expect(pdf.text.match(/\/Subtype \/Image/g) ?? []).toHaveLength(2);
     expect(pdf.streams.some((s) => s.includes('W n'))).toBe(true);
     // The rotated shape sits under a rotation matrix.
     expect(pdf.streams.some((s) => /0\.9397 -0\.342 0\.342 0\.9397 [\d.-]+ [\d.-]+ cm/.test(s))).toBe(true);

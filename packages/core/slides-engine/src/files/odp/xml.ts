@@ -86,19 +86,35 @@ export function textOf(el: ONode | undefined, depth = 0): string {
 
 const UNIT: Record<string, number> = { cm: 72 / 2.54, mm: 72 / 25.4, in: 72, inch: 72, pt: 1, pc: 12, px: 0.75 };
 
+/**
+ * A number and the unit written after it (`2.5cm`, `-90deg`, `1e-3`, `50%`),
+ * the unit lower-cased and empty when there is none; null for anything else.
+ * The input is trimmed first and the pattern has no overlapping quantifiers,
+ * so a long run of digits or spaces costs linear time.
+ */
+export function numberWithUnit(v: string | undefined): { n: number; unit: string } | null {
+  const t = v?.trim() ?? '';
+  let cut = t.length;
+  while (cut > 0 && /[a-z%]/i.test(t[cut - 1]!)) cut--;
+  const number = t.slice(0, cut).trimEnd();
+  if (!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(number)) return null;
+  const n = Number(number);
+  return Number.isFinite(n) ? { n, unit: t.slice(cut).toLowerCase() } : null;
+}
+
 /** A length (`2.5cm`, `12pt`, `0.3in`) in points; undefined for anything else (percentages too). */
 export function len(v: string | undefined): number | undefined {
-  if (!v) return undefined;
-  const m = /^\s*(-?\d*\.?\d+(?:e[-+]?\d+)?)\s*(cm|mm|inch|in|pt|pc|px)?\s*$/i.exec(v);
-  if (!m) return undefined;
-  const n = Number(m[1]) * UNIT[(m[2] ?? 'pt').toLowerCase()]!;
+  const parsed = numberWithUnit(v);
+  const unit = parsed?.unit || 'pt';
+  if (!parsed || !Object.hasOwn(UNIT, unit)) return undefined;
+  const n = parsed.n * UNIT[unit]!;
   return Number.isFinite(n) ? n : undefined;
 }
 
 /** `50%` as 0.5. */
 export function pct(v: string | undefined): number | undefined {
-  const m = /^\s*(-?\d*\.?\d+)\s*%\s*$/.exec(v ?? '');
-  return m ? Number(m[1]) / 100 : undefined;
+  const parsed = numberWithUnit(v);
+  return parsed?.unit === '%' ? parsed.n / 100 : undefined;
 }
 
 /** `#rrggbb` as `RRGGBB`. */
@@ -111,16 +127,43 @@ export function hex(v: string | undefined): string | undefined {
 
 /** An ISO 8601 duration (`PT00H00M05S`, `PT1.5S`) or a SMIL clock value (`1.5s`, `500ms`) in milliseconds. */
 export function duration(v: string | undefined): number | undefined {
-  if (!v) return undefined;
-  const iso = /^\s*-?P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?\s*$/i.exec(v);
-  if (iso && (iso[1] || iso[2] || iso[3] || iso[4])) {
-    const [d, h, m, s] = [iso[1], iso[2], iso[3], iso[4]].map((x) => Number(x ?? 0)) as [number, number, number, number];
-    return Math.round((((d * 24 + h) * 60 + m) * 60 + s) * 1000);
-  }
-  const clock = /^\s*(\d+(?:\.\d+)?)\s*(ms|s|min|h)?\s*$/i.exec(v);
+  const t = v?.trim();
+  if (!t) return undefined;
+  const iso = isoDuration(t);
+  if (iso !== undefined) return iso;
+  const clock = /^(\d+(?:\.\d+)?)\s*(ms|s|min|h)?$/i.exec(t);
   if (!clock) return undefined;
   const k = { ms: 1, s: 1000, min: 60_000, h: 3_600_000 }[(clock[2] ?? 's').toLowerCase() as 'ms'] ?? 1000;
   return Math.round(Number(clock[1]) * k);
+}
+
+/**
+ * `P1D`, `PT1H30M`, `PT00H00M05S`, `PT1.5S` in milliseconds: days, then after
+ * `T` hours, minutes and seconds, each at most once and in that order.
+ * Undefined when it is not one, or names no field.
+ */
+function isoDuration(t: string): number | undefined {
+  const m = /^-?P(.*)$/i.exec(t);
+  if (!m) return undefined;
+  const [datePart = '', timePart = '', extra] = m[1]!.toUpperCase().split('T');
+  if (extra !== undefined) return undefined;
+  const fields = new Map<string, number>();
+  const read = (part: string, units: string): boolean => {
+    let rest = part;
+    let last = -1;
+    while (rest) {
+      const f = /^(\d+(?:\.\d+)?)([A-Z])/.exec(rest);
+      const at = f ? units.indexOf(f[2]!) : -1;
+      if (!f || at <= last) return false;
+      last = at;
+      fields.set(f[2]!, Number(f[1]));
+      rest = rest.slice(f[0].length);
+    }
+    return true;
+  };
+  if (!read(datePart, 'D') || !read(timePart, 'HMS') || fields.size === 0) return undefined;
+  const at = (unit: string) => fields.get(unit) ?? 0;
+  return Math.round((((at('D') * 24 + at('H')) * 60 + at('M')) * 60 + at('S')) * 1000);
 }
 
 // ---------------------------------------------------------------- styles

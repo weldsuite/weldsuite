@@ -141,7 +141,14 @@ function languageLine(language: string | undefined, fallback: string): string {
 function storyText(p: Presentation, storyId: string): string {
   const story = p.text.stories.get(storyId);
   if (!story) return '';
-  return story.text().split(OBJECT).join('').split(LINE_BREAK).join('\n').replace(/\n+$/, '');
+  return trimTrailingNewlines(story.text().split(OBJECT).join('').split(LINE_BREAK).join('\n'));
+}
+
+/** `s` without the line breaks at its end (a loop: `/\n+$/` backtracks on long runs of them). */
+function trimTrailingNewlines(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 10) end--;
+  return s.slice(0, end);
 }
 
 const isFooter = (e: ElementNode) => !!e.placeholder && FOOTER_PLACEHOLDERS.includes(e.placeholder.type);
@@ -297,8 +304,8 @@ export function extractJson(answer: string): unknown {
   };
   const whole = attempt(text);
   if (whole !== undefined && typeof whole === 'object' && whole !== null) return whole;
-  for (const match of text.matchAll(/```[a-zA-Z]*\s*([\s\S]*?)```/g)) {
-    const fenced = attempt((match[1] ?? '').trim());
+  for (const block of fencedBlocks(text)) {
+    const fenced = attempt(block);
     if (fenced !== undefined && typeof fenced === 'object' && fenced !== null) return fenced;
   }
   let tries = 0;
@@ -309,6 +316,23 @@ export function extractJson(answer: string): unknown {
     if (found !== undefined && typeof found === 'object' && found !== null) return found;
   }
   return null;
+}
+
+/**
+ * The contents of the ``` fenced blocks in `text`, without the language word,
+ * trimmed. Found with indexOf: a lazy regex over the whole answer backtracks
+ * when a fence is left open.
+ */
+function fencedBlocks(text: string): string[] {
+  const out: string[] = [];
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf('```', at);
+    const close = open === -1 ? -1 : text.indexOf('```', open + 3);
+    if (close === -1) return out;
+    out.push(text.slice(open + 3, close).replace(/^[a-zA-Z]*/, '').trim());
+    at = close + 3;
+  }
 }
 
 /** Index of the brace closing the one at `start` (strings and escapes respected), or -1. */
@@ -344,7 +368,8 @@ export function specFromAnswer(answer: string): DeckSpec | null {
 
 function withoutImage(s: SlideSpec): SlideSpec | null {
   if (!s.image) return s;
-  const { image: _image, ...rest } = s;
+  const rest: SlideSpec = { ...s };
+  delete rest.image;
   return Object.keys(rest).length ? rest : null;
 }
 
@@ -389,7 +414,7 @@ function matchEntries(raw: unknown[], targets: string[]): [string, SlideSpec][] 
 }
 
 function plainContent(text: string): Content {
-  return { text: `${text.replace(/\r\n?/g, '\n').replace(/\n+$/, '')}${PARA}` };
+  return { text: `${trimTrailingNewlines(text.replace(/\r\n?/g, '\n'))}${PARA}` };
 }
 
 /** The ops that replace a story's whole content with `content` (which ends with a paragraph mark). */

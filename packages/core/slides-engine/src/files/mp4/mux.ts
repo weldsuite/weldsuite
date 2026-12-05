@@ -338,7 +338,7 @@ function moov(track: Required<Mp4VideoTrack>, samples: readonly Mp4Sample[], t: 
 /** The file as parts in order (for a Blob, without copying the samples into one buffer). */
 export function muxMp4Parts(track: Mp4VideoTrack, samples: readonly Mp4Sample[]): Uint8Array[] {
   const full: Required<Mp4VideoTrack> = { timescale: 90_000, ...track };
-  if (!(full.timescale > 0)) full.timescale = 90_000;
+  if (!Number.isFinite(full.timescale) || full.timescale <= 0) full.timescale = 90_000;
   const t = timing(samples, full.timescale);
   const dataSize = samples.reduce((n, s) => n + s.data.length, 0);
   const head = ftyp();

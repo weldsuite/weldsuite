@@ -366,9 +366,9 @@ class PptxReader {
     if (bg) master.background = bg;
     const tx = kid(root, 'txStyles');
     const textStyles: TextStyles = {};
-    const title = readLevels(kid(tx, 'titleStyle'), scope.colors);
-    const body = readLevels(kid(tx, 'bodyStyle'), scope.colors);
-    const other = readLevels(kid(tx, 'otherStyle'), scope.colors);
+    const title = readLevels(kid(tx, 'titleStyle'));
+    const body = readLevels(kid(tx, 'bodyStyle'));
+    const other = readLevels(kid(tx, 'otherStyle'));
     if (title.length) textStyles.title = title;
     if (body.length) textStyles.body = body;
     if (other.length) textStyles.other = other;
@@ -449,10 +449,9 @@ class PptxReader {
     const fxKeys = keysBetween(null, null, Math.max(1, effects.length));
     let n = 0;
     for (const e of effects) {
-      const target = scope.shapeIds.get(e.spid);
+      const { spid, triggerSpid, ...rest } = e;
+      const target = scope.shapeIds.get(spid);
       if (!target) continue;
-      const { spid: _spid, triggerSpid, ...rest } = e;
-      void _spid;
       const node: EffectNode = { ...rest, id: this.makeId(), kind: 'effect', slide: slide.id, order: fxKeys[n++]!, target };
       if (rest.trigger === 'shape') {
         const shape = triggerSpid ? scope.shapeIds.get(triggerSpid) : undefined;
@@ -809,7 +808,7 @@ class PptxReader {
       } else if (kid(body, 'spAutoFit')) el.autofit = 'resize';
       else if (kid(body, 'noAutofit')) el.autofit = 'none';
     }
-    const levels = readLevels(kid(tx, 'lstStyle'), scope.colors);
+    const levels = readLevels(kid(tx, 'lstStyle'));
     const fontColor = style ? readColor(kid(style, 'fontRef')) : undefined;
     if (fontColor && !levels[0]?.color) {
       levels[0] = { ...(levels[0] ?? {}), color: fontColor };
@@ -1352,7 +1351,7 @@ function readBullet(pPr: XmlElement | undefined): Bullet | undefined {
 }
 
 /** `<a:lvl1pPr>`…`<a:lvl9pPr>` of a list style or text style. */
-export function readLevels(container: XmlElement | undefined, colors: ColorContext): LevelStyle[] {
+export function readLevels(container: XmlElement | undefined): LevelStyle[] {
   const out: LevelStyle[] = [];
   if (!container) return out;
   for (let i = 0; i < 9; i++) {
@@ -1388,7 +1387,6 @@ export function readLevels(container: XmlElement | undefined, colors: ColorConte
       const color = readColor(kid(def, 'solidFill'));
       if (color) level.color = color;
     }
-    void colors;
     while (out.length < i) out.push({});
     out[i] = level;
   }

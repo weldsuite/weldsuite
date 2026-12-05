@@ -554,7 +554,7 @@ export function niceScale(values: readonly number[], count: number, zero: boolea
 }
 
 function niceStep(raw: number): number {
-  if (!(raw > 0) || !Number.isFinite(raw)) return 1;
+  if (!Number.isFinite(raw) || raw <= 0) return 1;
   const power = 10 ** Math.floor(Math.log10(raw));
   const f = raw / power;
   const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;

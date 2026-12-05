@@ -520,7 +520,7 @@ function CanvasSlide({ controller: ctl, slideId, scale, keyHooks, onFiles, menuA
       ref={frame}
       onContextMenu={onContextMenu}
       className="relative shrink-0 select-none bg-white shadow-[0_1px_3px_rgba(60,64,67,0.3),0_4px_8px_3px_rgba(60,64,67,0.15)]"
-      style={{ width: W * scale, height: H * scale, touchAction: 'none', cursor: ctl.readOnly ? 'default' : 'default' }}
+      style={{ width: W * scale, height: H * scale, touchAction: 'none', cursor: 'default' }}
       data-slot="slide-frame"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

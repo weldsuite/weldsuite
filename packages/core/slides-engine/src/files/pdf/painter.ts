@@ -336,7 +336,7 @@ export class SlidePainter {
   text(c: ContentStream, item: Extract<DisplayItem, { kind: 'text' }>): void {
     const font = item.font;
     const size = font.size;
-    if (!item.text || !(size > 0)) return;
+    if (!item.text || !Number.isFinite(size) || size <= 0) return;
     const alpha = item.alpha ?? 1;
     if (alpha <= 0) return;
     const color = parseColor(item.color) ?? BLACK;

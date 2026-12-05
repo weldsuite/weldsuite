@@ -140,7 +140,7 @@ describe('pptx', () => {
 
     expect(q.props.width).toBe(p.props.width);
     expect(q.masters()).toHaveLength(1);
-    expect(q.allLayouts().length).toBe(p.allLayouts().length);
+    expect(q.allLayouts()).toHaveLength(p.allLayouts().length);
     const slides = q.slides();
     expect(slides).toHaveLength(3);
     expect(slides[2]!.hidden).toBe(true);

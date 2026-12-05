@@ -43,7 +43,7 @@ import {
 import { levelStyleId } from '../../resolve/inherit';
 import { PPTX_MEDIA_PREFIX, PptxImportError, type PptxImport, type PptxImportWarning, type PptxMedia, type ReadPptxOptions } from '../pptx/read';
 import { EXT_MIME, LAYOUT_NAMES } from '../pptx/xml';
-import { StyleStore, at, atAll, deep, duration, firstFamily, hex, kid, kidsOf, len, merged, mergeText, parseTree, pct, textOf, type ONode, type OStyle, type Rec, type StyleScope } from './xml';
+import { StyleStore, at, atAll, deep, duration, firstFamily, hex, kid, kidsOf, len, merged, mergeText, numberWithUnit, parseTree, pct, textOf, type ONode, type OStyle, type Rec, type StyleScope } from './xml';
 
 export const ODP_MIME = 'application/vnd.oasis.opendocument.presentation';
 
@@ -1535,28 +1535,35 @@ function mergeRuns(runs: [number, TextStyle][]): [number, TextStyle][] {
 
 /** An ODF angle in degrees: unitless gradient and hatch angles are tenths of a degree. */
 function angleTenths(v: string | undefined): number {
-  const m = /^\s*(-?\d*\.?\d+)\s*(deg|rad|grad)?\s*$/i.exec(v ?? '');
-  if (!m) return 0;
-  const n = Number(m[1]);
-  switch (m[2]?.toLowerCase()) {
+  const parsed = numberWithUnit(v);
+  switch (parsed?.unit) {
     case 'deg':
-      return n;
+      return parsed.n;
     case 'rad':
-      return (n * 180) / Math.PI;
+      return (parsed.n * 180) / Math.PI;
     case 'grad':
-      return n * 0.9;
+      return parsed.n * 0.9;
+    case '':
+      return parsed.n / 10;
     default:
-      return n / 10;
+      return 0;
   }
 }
 
 /** A transform angle in radians: LibreOffice writes radians without a unit. */
 function radians(v: string | undefined): number {
-  const m = /^\s*(-?\d*\.?\d+(?:e[-+]?\d+)?)\s*(deg|rad|grad)?\s*$/i.exec(v ?? '');
-  if (!m) return 0;
-  const n = Number(m[1]);
-  const unit = m[2]?.toLowerCase();
-  return unit === 'deg' ? (n * Math.PI) / 180 : unit === 'grad' ? (n * Math.PI) / 200 : n;
+  const parsed = numberWithUnit(v);
+  switch (parsed?.unit) {
+    case 'deg':
+      return (parsed.n * Math.PI) / 180;
+    case 'grad':
+      return (parsed.n * Math.PI) / 200;
+    case 'rad':
+    case '':
+      return parsed.n;
+    default:
+      return 0;
+  }
 }
 
 /**

@@ -1284,8 +1284,7 @@ export class SlidesController {
 
   private showMatch(m: FindMatch): void {
     this.goToSlide(m.slide);
-    if (m.story.startsWith('n:')) this.editing = { owner: m.owner, story: m.story, anchor: m.from, head: m.to };
-    else this.editing = { owner: m.owner, story: m.story, anchor: m.from, head: m.to };
+    this.editing = { owner: m.owner, story: m.story, anchor: m.from, head: m.to };
     this.selected = m.story.startsWith('n:') ? [] : [m.owner];
     this.changed();
   }

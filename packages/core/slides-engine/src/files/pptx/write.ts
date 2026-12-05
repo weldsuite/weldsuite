@@ -96,7 +96,7 @@ function cellBordersXml(borders: CellProps['borders']): string {
   let out = '';
   for (const [tag, line] of [['lnL', borders.left], ['lnR', borders.right], ['lnT', borders.top], ['lnB', borders.bottom]] as const) {
     if (!line) continue;
-    if (!(line.width > 0)) {
+    if (!Number.isFinite(line.width) || line.width <= 0) {
       out += `<a:${tag} w="0"><a:noFill/></a:${tag}>`;
       continue;
     }

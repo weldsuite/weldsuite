@@ -52,8 +52,15 @@ export function copySelection(ctl: SlidesController): { json: string; text: stri
   const elements: NewElement[] = [];
   const texts: string[] = [];
   for (const el of els) {
-    const { id: _id, kind: _kind, owner: _owner, order: _order, parent: _parent, start: _start, end: _end, ...rest } = structuredClone(el);
-    const next: NewElement = { ...rest };
+    // A paste places the copy afresh: no id, place in the tree, group or connector ends.
+    const next: NewElement & Partial<Pick<ElementNode, 'id' | 'kind' | 'owner' | 'order'>> = structuredClone(el);
+    delete next.id;
+    delete next.kind;
+    delete next.owner;
+    delete next.order;
+    delete next.parent;
+    delete next.start;
+    delete next.end;
     const story = ctl.p.text.stories.get(textStoryId(el.id));
     if (story && el.type === 'shape') {
       next.text = ctl.p.text.extract(textStoryId(el.id), 0, story.length);

@@ -35,6 +35,19 @@ describe('extractJson', () => {
     expect(extractJson('42')).toBeNull();
     expect(extractJson('{"unterminated": ')).toBeNull();
   });
+
+  it('reads the first fenced block that holds an object and skips an unclosed fence', () => {
+    expect(extractJson('```text\nnot json\n```\nthen\n```json\n{"b":2}\n```')).toEqual({ b: 2 });
+    expect(extractJson('```json\n{"c":3}\n```\n```')).toEqual({ c: 3 });
+    expect(extractJson('```json\n{"d":4}')).toEqual({ d: 4 });
+  });
+
+  it('stays fast on an answer full of fences', () => {
+    const started = performance.now();
+    expect(extractJson('```'.repeat(20_000))).toBeNull();
+    expect(extractJson(`\`\`\`json\n${'x'.repeat(100_000)}`)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe('specFromAnswer', () => {
