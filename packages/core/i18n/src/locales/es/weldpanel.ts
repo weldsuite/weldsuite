@@ -2873,7 +2873,7 @@ export const weldpanel = {
         loadFailed: 'No se pudieron cargar las reglas.',
         rule: 'Regla {n}',
         pattern: 'Patrón',
-        patternPlaceholder: '^/users/\\d+',
+        patternPlaceholder: String.raw`^/users/\d+`,
         replacement: 'Reemplazar por',
         replacementPlaceholder: '/users/:id',
         note: 'Nota',

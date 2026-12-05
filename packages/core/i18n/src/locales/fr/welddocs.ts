@@ -142,7 +142,7 @@ export const welddocs = {
     numbered: 'Liste numérotée (Ctrl+Maj+7)',
     decreaseIndent: 'Diminuer le retrait (Ctrl+[)',
     increaseIndent: 'Augmenter le retrait (Ctrl+])',
-    clearFormatting: 'Effacer la mise en forme (Ctrl+\\)',
+    clearFormatting: String.raw`Effacer la mise en forme (Ctrl+\)`,
     editing: 'Édition',
     viewing: 'Lecture',
     mode: 'Mode',

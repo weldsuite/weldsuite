@@ -142,7 +142,7 @@ export const welddocs = {
     numbered: 'Lista numerada (Ctrl+Shift+7)',
     decreaseIndent: 'Reducir sangría (Ctrl+[)',
     increaseIndent: 'Aumentar sangría (Ctrl+])',
-    clearFormatting: 'Borrar formato (Ctrl+\\)',
+    clearFormatting: String.raw`Borrar formato (Ctrl+\)`,
     editing: 'Edición',
     viewing: 'Visualización',
     mode: 'Modo',

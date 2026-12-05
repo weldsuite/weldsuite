@@ -220,7 +220,7 @@ export const weldsheets = {
     moveLeft: 'Mover a la izquierda',
     moveRight: 'Mover a la derecha',
     color: 'Cambiar color',
-    invalidName: 'Los nombres de hoja deben ser únicos y no pueden contener \\ / ? * [ ] :',
+    invalidName: String.raw`Los nombres de hoja deben ser únicos y no pueden contener \ / ? * [ ] :`,
   },
   data: {
     createFilter: 'Crear un filtro',

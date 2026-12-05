@@ -47,7 +47,7 @@ const outDir = path.join(repo, 'rust', 'catalogs', 'i18n');
 const rustDir = path.join(repo, 'rust');
 
 /** The languages whose translations must be complete (the rest may fall back to English). */
-const COMPLETE = ['nl', 'es', 'fr'];
+const COMPLETE = new Set(['nl', 'es', 'fr']);
 const DEFAULT = 'en';
 
 type Tree = { [key: string]: string | Tree };
@@ -160,7 +160,7 @@ function checkErrors(locale: string, msgids: string[], map: Strings): string[] {
   const problems: string[] = [];
   const known = new Set(msgids);
   const missing = msgids.filter((id) => !(id in map));
-  if (COMPLETE.includes(locale)) {
+  if (COMPLETE.has(locale)) {
     for (const id of missing) problems.push(`errors.${locale}: not translated: ${JSON.stringify(id)}`);
   } else if (missing.length > 0) {
     console.warn(`errors.${locale}: ${missing.length} of ${msgids.length} messages are not translated yet (English is used)`);
