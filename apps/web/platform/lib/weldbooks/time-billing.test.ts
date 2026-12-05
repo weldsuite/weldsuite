@@ -104,6 +104,8 @@ describe('date ranges', () => {
     expect(dateRange('2026-11-24', '2026-11-26', 'en')).toBe('24–26 Nov');
     expect(dateRange('2026-11-28', '2026-12-02', 'nl')).toBe('28 nov – 2 dec');
     expect(dateRange('2025-12-28', '2026-01-02', 'en')).toBe('28 Dec 2025 – 2 Jan 2026');
+    expect(dateRange('2026-01-28', '2026-02-02', 'es')).toBe('28 ene – 2 feb');
+    expect(dateRange('2026-07-28', '2026-08-02', 'fr')).toBe('28 juil. – 2 août');
   });
 });
 
@@ -112,6 +114,8 @@ describe('small helpers', () => {
     expect(hoursText(12.5, 'en')).toBe('12.5');
     expect(hoursText(1, 'en')).toBe('1');
     expect(hoursText(0.1167, 'nl')).toBe('0,12');
+    expect(hoursText(12.5, 'es')).toBe('12,5');
+    expect(hoursText(12.5, 'fr')).toBe('12,5');
   });
 
   it('flattens a customer row into entries that know their project', () => {
@@ -136,8 +140,10 @@ describe('small helpers', () => {
     expect(hasUnratedEntries([...sample(), entry('n', 'x', 'ann', '2026-11-27', '1', '0.00', { rateSource: 'none' })])).toBe(true);
   });
 
-  it('writes the lines in Dutch for a Dutch interface and in English otherwise', () => {
+  it('writes the lines in the interface language when the server writes it, and in English otherwise', () => {
     expect(lineLocale('nl')).toBe('nl');
+    expect(lineLocale('es')).toBe('es');
+    expect(lineLocale('fr')).toBe('fr');
     expect(lineLocale('en')).toBe('en');
     expect(lineLocale('de')).toBe('en');
     expect(lineLocale(undefined)).toBe('en');

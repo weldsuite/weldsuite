@@ -244,7 +244,7 @@ function SuggestedRecipients({ envelope }: Readonly<{ envelope: SignEnvelopeDeta
               title={[format(ts.add, { name: person.name }), person.title].filter(Boolean).join(' · ')}
               onClick={() =>
                 add.mutate(
-                  { name: person.name, email: person.email, role: 'signer', locale: language === 'nl' ? 'nl' : 'en', personId: person.personId },
+                  { name: person.name, email: person.email, role: 'signer', locale: SIGN_LOCALES.find((l) => l === language) ?? 'en', personId: person.personId },
                   { onError: (err) => toast.error(apiErrorMessage(err)) },
                 )
               }
@@ -598,7 +598,7 @@ function AddRecipient({ envelope, capabilities }: Readonly<{ envelope: SignEnvel
   const search = query.trim();
   const people = usePersonSearch(search, open && canReadPeople);
   const members = useWorkspaceMembers(1, 100, open);
-  const locale: SignLocale = language === 'nl' ? 'nl' : 'en';
+  const locale: SignLocale = SIGN_LOCALES.find((l) => l === language) ?? 'en';
 
   const taken = new Set(envelope.recipientList.map((recipient) => recipient.email?.toLowerCase()));
   const offer = (list: Candidate[]) =>

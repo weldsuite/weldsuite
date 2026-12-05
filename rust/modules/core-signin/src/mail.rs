@@ -194,7 +194,8 @@ mod tests {
             EmailLocale::from_tag("nl")
         );
         assert_eq!(locale(&with_language("en-GB,nl;q=0.5")), EmailLocale::EN);
-        assert_eq!(locale(&with_language("fr-FR")), EmailLocale::EN);
+        assert_eq!(locale(&with_language("fr-FR")), EmailLocale::from_tag("fr"));
+        assert_eq!(locale(&with_language("it-IT")), EmailLocale::EN);
         assert_eq!(locale(&HeaderMap::new()), EmailLocale::EN);
     }
 }

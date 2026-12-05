@@ -20,6 +20,32 @@
         }
       }
     },
+    "es": {
+      "": {
+        "footer": "Si no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Tu código de acceso</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">Iniciar sesión en WeldSuite</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Introduce este código para terminar de iniciar sesión:</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">El código caduca en {{ minutes }} minutos.</p>",
+        "preview": "Tu código de acceso es {{ code }}.",
+        "subject": "Tu código de acceso a WeldSuite: {{ code }}",
+        "text": {
+          "weldsuite": "Tu código de acceso\n\nIniciar sesión en WeldSuite\n\nIntroduce este código para terminar de iniciar sesión:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nTu código de acceso\n\nIniciar sesión en WeldSuite\n\nIntroduce este código para terminar de iniciar sesión:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Tu código de acceso\n\nIniciar sesión en WeldSuite\n\nIntroduce este código para terminar de iniciar sesión:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
+    "fr": {
+      "": {
+        "footer": "Si vous n'avez pas essayé de vous connecter, quelqu'un connaît peut-être votre mot de passe. Changez-le dès que possible.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Votre code de connexion</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">Se connecter à WeldSuite</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Saisissez ce code pour terminer la connexion :</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Le code expire dans {{ minutes }} minutes.</p>",
+        "preview": "Votre code de connexion est {{ code }}.",
+        "subject": "Votre code de connexion WeldSuite : {{ code }}",
+        "text": {
+          "weldsuite": "Votre code de connexion\n\nSe connecter à WeldSuite\n\nSaisissez ce code pour terminer la connexion :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas essayé de vous connecter, quelqu'un connaît peut-être votre mot de passe. Changez-le dès que possible.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nVotre code de connexion\n\nSe connecter à WeldSuite\n\nSaisissez ce code pour terminer la connexion :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas essayé de vous connecter, quelqu'un connaît peut-être votre mot de passe. Changez-le dès que possible.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Votre code de connexion\n\nSe connecter à WeldSuite\n\nSaisissez ce code pour terminer la connexion :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas essayé de vous connecter, quelqu'un connaît peut-être votre mot de passe. Changez-le dès que possible.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
     "nl": {
       "": {
         "footer": "Probeerde jij niet in te loggen? Dan kent iemand misschien je wachtwoord. Wijzig het zo snel mogelijk.",

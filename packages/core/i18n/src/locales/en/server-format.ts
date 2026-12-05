@@ -12,10 +12,20 @@ export const serverStrings = {
   number: {
     group: ',',
     decimal: '.',
+    /**
+     * How many digits the first group needs before a number is grouped at all
+     * (CLDR's minimumGroupingDigits): `1` writes `1,000`, `2` writes `1000` and
+     * `10,000`.
+     */
+    minGroup: '1',
+    /** A percentage, `{n}` the number: `12.5%`. */
+    percent: '{n}%',
   },
   currency: {
     /** Between the symbol and the amount: `€1,234.50`. */
     space: '',
+    /** Where the symbol goes, `before` or `after` the amount: `€1,234.50`, `1234,50 €`. */
+    position: 'before',
   },
   date: {
     short: '{d} {mon} {y}',

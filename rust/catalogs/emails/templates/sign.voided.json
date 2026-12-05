@@ -23,6 +23,32 @@
         }
       }
     },
+    "es": {
+      "": {
+        "footer": null,
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">{{ sender_name }} ha cancelado esta solicitud de firma</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px\"><tbody><tr><td><p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Su motivo</p><p style=\"font-size:15px;line-height:1.6;margin:0;padding:2px 0 2px 16px;border-left:2px solid #e4e4e7;color:#3f3f46;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0\">{{ reason|multiline }}</p></td></tr></tbody></table><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Ya no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.</p>",
+        "preview": "{{ sender_name }} ha cancelado esta solicitud de firma.",
+        "subject": "\"{{ title }}\" se ha cancelado",
+        "text": {
+          "weldsuite": "{{ sender_name|collapse }} ha cancelado esta solicitud de firma\n\n{{ title|collapse }}\n\nSu motivo\n\n{{ reason|text_lines }}\n\nYa no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} ha cancelado esta solicitud de firma\n\n{{ title|collapse }}\n\nSu motivo\n\n{{ reason|text_lines }}\n\nYa no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} ha cancelado esta solicitud de firma\n\n{{ title|collapse }}\n\nSu motivo\n\n{{ reason|text_lines }}\n\nYa no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
+    "fr": {
+      "": {
+        "footer": null,
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">{{ sender_name }} a annulé cette demande de signature</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px\"><tbody><tr><td><p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Son motif</p><p style=\"font-size:15px;line-height:1.6;margin:0;padding:2px 0 2px 16px;border-left:2px solid #e4e4e7;color:#3f3f46;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0\">{{ reason|multiline }}</p></td></tr></tbody></table><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Vous n&#x27;avez plus besoin de le signer, et le lien de signature ne fonctionne plus.</p>",
+        "preview": "{{ sender_name }} a annulé cette demande de signature.",
+        "subject": "\"{{ title }}\" a été annulé",
+        "text": {
+          "weldsuite": "{{ sender_name|collapse }} a annulé cette demande de signature\n\n{{ title|collapse }}\n\nSon motif\n\n{{ reason|text_lines }}\n\nVous n'avez plus besoin de le signer, et le lien de signature ne fonctionne plus.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\n{{ sender_name|collapse }} a annulé cette demande de signature\n\n{{ title|collapse }}\n\nSon motif\n\n{{ reason|text_lines }}\n\nVous n'avez plus besoin de le signer, et le lien de signature ne fonctionne plus.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "{{ sender_name|collapse }} a annulé cette demande de signature\n\n{{ title|collapse }}\n\nSon motif\n\n{{ reason|text_lines }}\n\nVous n'avez plus besoin de le signer, et le lien de signature ne fonctionne plus.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
     "nl": {
       "": {
         "footer": null,

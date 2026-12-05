@@ -106,7 +106,7 @@ Definition of Done (run before opening PR):
 - [ ] Tenant scoping on every touched query
 - [ ] Permission gate on new/changed routes
 - [ ] Request bodies validated on the server; Zod in the client
-- [ ] i18n entries in **both** `en` and `nl` for any new user-visible string
+- [ ] i18n entries in `en`, `nl`, `es` and `fr` for any new user-visible string
 - [ ] `pnpm lint` passes in changed workspace; `pnpm rust:lint` and `cargo test -p <crate>` for touched Rust crates
 - [ ] `pnpm build` of touched app passes
 - [ ] No stray `console.log`, `any`, `@ts-ignore`

@@ -21,6 +21,32 @@
         }
       }
     },
+    "es": {
+      "": {
+        "footer": "Si no has solicitado este código, puedes ignorar este correo.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Tu código para abrir el formulario</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Introduce este código en el formulario:</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">El código caduca en {{ minutes }} minutos.</p>",
+        "preview": "Tu código es {{ code }}.",
+        "subject": "Tu código para abrir \"{{ title }}\": {{ code }}",
+        "text": {
+          "weldsuite": "Tu código para abrir el formulario\n\n{{ title|collapse }}\n\nIntroduce este código en el formulario:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has solicitado este código, puedes ignorar este correo.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nTu código para abrir el formulario\n\n{{ title|collapse }}\n\nIntroduce este código en el formulario:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has solicitado este código, puedes ignorar este correo.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Tu código para abrir el formulario\n\n{{ title|collapse }}\n\nIntroduce este código en el formulario:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no has solicitado este código, puedes ignorar este correo.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
+    "fr": {
+      "": {
+        "footer": "Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Votre code pour ouvrir le formulaire</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Saisissez ce code sur le formulaire :</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Le code expire dans {{ minutes }} minutes.</p>",
+        "preview": "Votre code est {{ code }}.",
+        "subject": "Votre code pour ouvrir \"{{ title }}\" : {{ code }}",
+        "text": {
+          "weldsuite": "Votre code pour ouvrir le formulaire\n\n{{ title|collapse }}\n\nSaisissez ce code sur le formulaire :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nVotre code pour ouvrir le formulaire\n\n{{ title|collapse }}\n\nSaisissez ce code sur le formulaire :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Votre code pour ouvrir le formulaire\n\n{{ title|collapse }}\n\nSaisissez ce code sur le formulaire :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
     "nl": {
       "": {
         "footer": "Heb je deze code niet aangevraagd, dan kun je deze e-mail negeren.",

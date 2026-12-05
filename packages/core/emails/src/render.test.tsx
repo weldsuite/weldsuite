@@ -96,7 +96,9 @@ describe('accentOf', () => {
 describe('resolveEmailLocale', () => {
   it('takes the first supported language', () => {
     expect(resolveEmailLocale('nl-NL', 'en')).toBe('nl');
-    expect(resolveEmailLocale('fr', 'nl')).toBe('nl');
+    expect(resolveEmailLocale('it', 'nl')).toBe('nl');
+    expect(resolveEmailLocale('fr-BE', 'nl')).toBe('fr');
+    expect(resolveEmailLocale('es-MX')).toBe('es');
     expect(resolveEmailLocale(null, undefined)).toBe('en');
     expect(resolveEmailLocale('de')).toBe('en');
   });

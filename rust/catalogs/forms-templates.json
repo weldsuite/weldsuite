@@ -81,11 +81,15 @@
     },
     "description": {
       "en": "Let visitors send you a message with their contact details.",
+      "es": "Permite que los visitantes te envíen un mensaje con sus datos de contacto.",
+      "fr": "Permettez aux visiteurs de vous envoyer un message avec leurs coordonnées.",
       "nl": "Laat bezoekers een bericht sturen met hun contactgegevens."
     },
     "id": "contact-form",
     "name": {
       "en": "Contact form",
+      "es": "Formulario de contacto",
+      "fr": "Formulaire de contact",
       "nl": "Contactformulier"
     }
   },
@@ -238,11 +242,15 @@
     },
     "description": {
       "en": "Measure your Net Promoter Score and ask unhappy customers what went wrong.",
+      "es": "Mide tu Net Promoter Score y pregunta a los clientes insatisfechos qué salió mal.",
+      "fr": "Mesurez votre Net Promoter Score et demandez aux clients mécontents ce qui n’a pas fonctionné.",
       "nl": "Meet je Net Promoter Score en vraag ontevreden klanten wat er misging."
     },
     "id": "customer-feedback",
     "name": {
       "en": "Customer feedback (NPS)",
+      "es": "Opinión de clientes (NPS)",
+      "fr": "Avis clients (NPS)",
       "nl": "Klanttevredenheid (NPS)"
     }
   },
@@ -358,11 +366,15 @@
     },
     "description": {
       "en": "Collect sign-ups with contact details, dietary needs and consent.",
+      "es": "Recoge inscripciones con datos de contacto, necesidades alimentarias y consentimiento.",
+      "fr": "Recueillez des inscriptions avec les coordonnées, les régimes alimentaires et le consentement.",
       "nl": "Verzamel inschrijvingen met contactgegevens, dieetwensen en toestemming."
     },
     "id": "event-registration",
     "name": {
       "en": "Event registration",
+      "es": "Inscripción a un evento",
+      "fr": "Inscription à un événement",
       "nl": "Inschrijving evenement"
     }
   },
@@ -487,11 +499,15 @@
     },
     "description": {
       "en": "Receive applications with a CV, a portfolio link and a motivation.",
+      "es": "Recibe candidaturas con CV, enlace al portafolio y carta de motivación.",
+      "fr": "Recevez des candidatures avec CV, lien vers le portfolio et lettre de motivation.",
       "nl": "Ontvang sollicitaties met cv, portfoliolink en motivatie."
     },
     "id": "job-application",
     "name": {
       "en": "Job application",
+      "es": "Solicitud de empleo",
+      "fr": "Candidature",
       "nl": "Sollicitatie"
     }
   },
@@ -696,11 +712,15 @@
     },
     "description": {
       "en": "A scored quiz that shows the score and the right answers at the end.",
+      "es": "Un cuestionario con puntos que muestra al final la puntuación y las respuestas correctas.",
+      "fr": "Un quiz noté qui affiche à la fin le score et les bonnes réponses.",
       "nl": "Een quiz met punten die aan het eind de score en de juiste antwoorden toont."
     },
     "id": "knowledge-quiz",
     "name": {
       "en": "Knowledge quiz",
+      "es": "Cuestionario de conocimientos",
+      "fr": "Quiz de connaissances",
       "nl": "Kennisquiz"
     }
   },
@@ -953,11 +973,15 @@
     },
     "description": {
       "en": "Score leads on company size, budget and timing, and route them to the right ending.",
+      "es": "Puntúa a los clientes potenciales por tamaño de empresa, presupuesto y plazo, y llévalos a la pantalla final adecuada.",
+      "fr": "Notez les prospects selon la taille de l’entreprise, le budget et le calendrier, et dirigez-les vers la bonne fin.",
       "nl": "Scoor leads op bedrijfsgrootte, budget en timing en stuur ze naar het juiste eindscherm."
     },
     "id": "lead-qualification",
     "name": {
       "en": "Lead qualification",
+      "es": "Calificación de clientes potenciales",
+      "fr": "Qualification des prospects",
       "nl": "Leadkwalificatie"
     }
   },
@@ -1092,11 +1116,15 @@
     },
     "description": {
       "en": "Let colleagues report IT problems with a category, urgency and screenshots.",
+      "es": "Permite que tus compañeros informen de problemas de TI con categoría, urgencia y capturas de pantalla.",
+      "fr": "Permettez à vos collègues de signaler des problèmes informatiques avec une catégorie, une urgence et des captures d’écran.",
       "nl": "Laat collega's IT-problemen melden met categorie, urgentie en schermafbeeldingen."
     },
     "id": "it-request",
     "name": {
       "en": "IT request",
+      "es": "Solicitud de TI",
+      "fr": "Demande informatique",
       "nl": "IT-verzoek"
     }
   },
@@ -1232,11 +1260,15 @@
     },
     "description": {
       "en": "A short recurring survey on workload, recognition, growth and teamwork.",
+      "es": "Una breve encuesta periódica sobre carga de trabajo, reconocimiento, desarrollo y trabajo en equipo.",
+      "fr": "Une courte enquête récurrente sur la charge de travail, la reconnaissance, l’évolution et le travail d’équipe.",
       "nl": "Een korte terugkerende peiling over werkdruk, waardering, groei en samenwerking."
     },
     "id": "employee-pulse",
     "name": {
       "en": "Employee pulse survey",
+      "es": "Encuesta de clima laboral",
+      "fr": "Baromètre collaborateurs",
       "nl": "Medewerkerspeiling"
     }
   }

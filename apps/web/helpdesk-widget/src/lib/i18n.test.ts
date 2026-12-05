@@ -38,7 +38,9 @@ describe('detectLocale', () => {
 
   it('takes the first of the visitor languages it has a dictionary for, English when none', () => {
     expect(detectLocale(['de-DE', 'nl'])).toBe('nl');
-    expect(detectLocale(['fr-FR', 'de'])).toBe('en');
+    expect(detectLocale(['fr-CA', 'de'])).toBe('fr');
+    expect(detectLocale(['es-MX'])).toBe('es');
+    expect(detectLocale(['de-DE', 'it'])).toBe('en');
   });
 });
 

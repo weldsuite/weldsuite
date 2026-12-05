@@ -209,7 +209,7 @@ export const weldformsResults = {
       message: 'Message',
       messagePlaceholder: 'A few words above the button, optional',
       language: 'Language of the email',
-      languages: { en: 'English', nl: 'Dutch' },
+      languages: { en: 'English', nl: 'Dutch', es: 'Spanish', fr: 'French' },
       remindersTitle: 'Reminders',
       remindersMode: {
         default: 'Use the workspace defaults',

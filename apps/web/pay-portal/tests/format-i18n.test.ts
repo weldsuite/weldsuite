@@ -37,7 +37,9 @@ describe('format', () => {
 
 describe('locale', () => {
   it('reads Accept-Language', () => {
-    expect(localeFromAcceptLanguage('fr-FR, nl-NL;q=0.8, en;q=0.5')).toBe('nl')
+    expect(localeFromAcceptLanguage('it-IT, nl-NL;q=0.8, en;q=0.5')).toBe('nl')
+    expect(localeFromAcceptLanguage('fr-FR, nl-NL;q=0.8')).toBe('fr')
+    expect(localeFromAcceptLanguage('es-419')).toBe('es')
     expect(localeFromAcceptLanguage('de')).toBeNull()
     expect(localeFromAcceptLanguage(null)).toBeNull()
   })
@@ -48,7 +50,8 @@ describe('locale', () => {
   })
   it('a document language without a dictionary falls back to the browser, then English', () => {
     expect(chooseLocale('de', 'nl-NL')).toBe('nl')
-    expect(chooseLocale('fr', null)).toBe('en')
+    expect(chooseLocale('it', null)).toBe('en')
+    expect(chooseLocale('fr-CA', 'nl')).toBe('fr')
     expect(chooseLocale('nl-BE', 'en')).toBe('nl')
     expect(LOCALES).toEqual(Object.keys(dictionaries))
   })
@@ -57,9 +60,9 @@ describe('locale', () => {
     expect(localeOfLoaderData({ locale: 'en' })).toBe('en')
     expect(localeOfLoaderData({})).toBeNull()
   })
-  it('en and nl have the same keys', () => {
+  it('every language has the keys en has', () => {
     const keys = (value: unknown, prefix = ''): string[] =>
       value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => keys(v, `${prefix}${k}.`)) : [prefix]
-    expect(keys(dictionaries.nl).sort()).toEqual(keys(dictionaries.en).sort())
+    for (const dictionary of Object.values(dictionaries)) expect(keys(dictionary).sort()).toEqual(keys(dictionaries.en).sort())
   })
 })

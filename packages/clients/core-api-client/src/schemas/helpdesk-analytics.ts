@@ -95,7 +95,7 @@ export const helpdeskReportRangeSchema = z.enum(HELPDESK_REPORT_RANGES);
 export const HELPDESK_REPORT_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
 export const helpdeskReportFrequencySchema = z.enum(HELPDESK_REPORT_FREQUENCIES);
 
-export const HELPDESK_REPORT_LOCALES = ['en', 'nl'] as const;
+export const HELPDESK_REPORT_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
 export const helpdeskReportLocaleSchema = z.enum(HELPDESK_REPORT_LOCALES);
 
 export const HELPDESK_REPORT_MAX_RECIPIENTS = 20;

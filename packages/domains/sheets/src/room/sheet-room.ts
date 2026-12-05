@@ -26,8 +26,8 @@
 import { CollabRoom, type AdmittedPeer, type AutoVersion, type CheckpointRecord, type RestoreOutcome, type VersionRestore } from '@weldsuite/collab/durable-room';
 import type * as collab from '@weldsuite/collab';
 import {
-  EN_LOCALE,
-  NL_LOCALE,
+  FORMAT_LOCALES,
+  type FormatLanguage,
   RoomCore,
   Sheet,
   Workbook,
@@ -94,7 +94,7 @@ export interface ExportRequest {
   format: 'xlsx' | 'csv';
   /** The tab a CSV holds; default the first visible one. */
   tab?: string;
-  locale?: 'en' | 'nl';
+  locale?: FormatLanguage;
 }
 
 export interface ExportedFile {
@@ -357,7 +357,7 @@ export abstract class SheetRoom<E extends SheetRoomEnv = SheetRoomEnv> extends C
 
 /** The workbook as an .xlsx, or one tab as a CSV (null when that tab does not exist). */
 export async function exportEngine(engine: Engine, request: ExportRequest): Promise<ExportedFile | null> {
-  const locale = request.locale === 'nl' ? NL_LOCALE : EN_LOCALE;
+  const locale = FORMAT_LOCALES[request.locale ?? 'en'];
   if (request.format === 'xlsx') return { bytes: await writeXlsx(engine, { locale }), tabName: null };
   const sheets = engine.workbook.sheets;
   const tab = request.tab ? engine.workbook.getSheet(request.tab) : (sheets.find((s) => !s.props.hidden) ?? sheets[0]);

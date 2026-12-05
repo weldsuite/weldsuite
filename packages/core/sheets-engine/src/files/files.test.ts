@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseXml } from '@weldsuite/zip-xml';
 import { Engine } from '../calc/engine';
-import { NL_LOCALE } from '../format/number-format';
+import { FR_LOCALE, NL_LOCALE } from '../format/number-format';
 import { styleKey } from '../model/styles';
 import { detectDelimiter, parseCsv, readCsv, writeCsv } from './csv';
 import { readSpreadsheet, spreadsheetFormat } from './index';
@@ -65,6 +65,13 @@ describe('csv', () => {
     expect(cells.get('1:2')).toEqual({ v: 0.12, s: styleKey({ numFmt: '0%' }) });
     expect(cells.get('2:0')).toEqual({ v: null, f: '1+2' });
     expect(cells.has('2:2')).toBe(false);
+  });
+
+  it('reads French numbers grouped with an ordinary or a no-break space', () => {
+    const { workbook } = readCsv('Prix;Total\n1 234,50;1\u00a0234 567\n', { locale: FR_LOCALE });
+    const cells = new Map(workbook.sheets[0]!.cells.map(([r, c, cell]) => [`${r}:${c}`, cell]));
+    expect(cells.get('1:0')!.v).toBe(1234.5);
+    expect(cells.get('1:1')!.v).toBe(1234567);
   });
 
   it('writes what cells show, quoting where needed, with ";" for a decimal comma', () => {
