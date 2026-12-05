@@ -34,7 +34,6 @@ import {
 } from "lucide-react";
 import { useCreateKnowledgeFolder, useCreateArticle, useHelpdeskFolders, useDeleteArticle, useDeleteFolder, useUpdateFolder } from "@/hooks/queries/use-helpdesk-queries";
 import type { KnowledgeArticle as Article } from "@/hooks/queries/use-helpdesk-queries";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import {
   Select,
@@ -48,20 +47,24 @@ import { RowOverlayButton } from "@/components/shared/row-overlay-button";
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type GroupConfig, type ActiveFilter } from "@/components/entity-list";
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 interface KnowledgeClientProps {
   items: Article[];
   isLoading?: boolean;
 }
 
-// Status: label fallback and the standard soft badge tone.
-const statusConfig: Record<string, { label: string; tone: SoftTone }> = {
-  published: { label: 'Published', tone: 'success' },
-  draft: { label: 'Draft', tone: 'neutral' },
-  archived: { label: 'Archived', tone: 'neutral' },
-  review: { label: 'Review', tone: 'warning' },
-  outdated: { label: 'Outdated', tone: 'warning' },
-};
+// Status: the standard soft badge tone (the label is `helpdesk.knowledge.statusLabels`).
+const statusTones = {
+  published: 'success',
+  draft: 'neutral',
+  archived: 'neutral',
+  review: 'warning',
+  outdated: 'warning',
+} as const satisfies Record<string, SoftTone>;
+type ArticleStatusKey = keyof typeof statusTones;
 
 // ── Tree node types ─────────────────────────────────────────────────────────
 
@@ -488,7 +491,7 @@ export function KnowledgeClient({
     const childCount = getFolderChildCount(folder.id);
     const FolderIcon = isExpanded ? FolderOpen : Folder;
     const ChevronIcon = isExpanded ? ChevronDown : ChevronRight;
-    const countLabel = `${childCount} ${childCount === 1 ? kn.itemSingular : kn.itemPlural}`;
+    const countLabel = plural(childCount, kn.itemCountForms, getLocale());
 
     return (
       <div key={folder.id} className={ROW_CLASS} style={indent(node.depth)}>
@@ -541,7 +544,7 @@ export function KnowledgeClient({
 
   const renderArticleRow = (node: FlatNode) => {
     const article = node.article!;
-    const status = statusConfig[article.status] || statusConfig.draft;
+    const statusKey: ArticleStatusKey = article.status in statusTones ? (article.status as ArticleStatusKey) : 'draft';
 
     return (
       <div key={article.id} className={ROW_CLASS} style={indent(node.depth)}>
@@ -564,17 +567,17 @@ export function KnowledgeClient({
           )}
         </div>
         <div className="w-[80px]">
-          <span className="text-sm tabular-nums text-gray-600 dark:text-muted-foreground">{article.views.toLocaleString()}</span>
+          <span className="text-sm tabular-nums text-gray-600 dark:text-muted-foreground">{article.views.toLocaleString(getIntlLocale(getLocale()))}</span>
         </div>
         <div className="w-[80px]">
           <span className="text-sm tabular-nums text-gray-600 dark:text-muted-foreground">{article.helpful}</span>
         </div>
         <div className="w-[120px]">
-          <span className="text-sm tabular-nums">{format(article.lastUpdated, 'MMM d, yyyy')}</span>
+          <span className="text-sm tabular-nums">{formatLocalized(article.lastUpdated, 'MMM d, yyyy')}</span>
         </div>
         <div className="w-[100px]">
-          <SoftBadge tone={status.tone}>
-            {(t.helpdesk.knowledge as Record<string, string>)[article.status] ?? status.label}
+          <SoftBadge tone={statusTones[statusKey]}>
+            {t.helpdesk.knowledge.statusLabels[statusKey]}
           </SoftBadge>
         </div>
 

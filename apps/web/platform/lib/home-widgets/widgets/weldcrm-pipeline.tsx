@@ -66,8 +66,6 @@ function Render() {
 export const weldcrmPipelineWidget: HomeWidgetDefinition<WeldcrmPipelineSettings> = {
   id: 'weldcrm-pipeline',
   module: 'weldcrm',
-  title: 'Pipeline',
-  description: 'Active deals by stage',
   icon: Briefcase,
   schema: weldcrmPipelineSchema,
   defaultSettings: {},

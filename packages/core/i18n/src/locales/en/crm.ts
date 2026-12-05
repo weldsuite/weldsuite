@@ -2007,6 +2007,51 @@ export const crm = {
       searchPeople: 'Search people...',
     },
 
+    connectionStrength: {
+      very_strong: 'Very strong',
+      strong: 'Strong',
+      good: 'Good',
+      weak: 'Weak',
+      very_weak: 'Very weak',
+      none: 'No communication',
+    },
+
+    interactionTypes: {
+      call: 'Call',
+      email: 'Email',
+      meeting: 'Meeting',
+      sms: 'SMS',
+      linkedin: 'LinkedIn',
+      demo: 'Demo',
+      presentation: 'Presentation',
+    },
+
+    sharedLabels: {
+      summaryTab: 'Summary',
+      taskCopyTitle: '{title} (copy)',
+      removeFromListFailed: 'Failed to remove from list',
+    },
+
+    activityTimeline: {
+      today: 'Today',
+      yesterday: 'Yesterday',
+      justNow: 'just now',
+      minutesAgo: '{count} min ago',
+      hoursAgo: { one: '{count} hour ago', other: '{count} hours ago' },
+      yesterdayAt: 'Yesterday at {time}',
+      at: '{day} at {time}',
+      fields: {
+        email: 'Email', firstName: 'First name', lastName: 'Last name', fullName: 'Full name',
+        companyName: 'Company name', tradingName: 'Trading name', phone: 'Phone', mobile: 'Mobile',
+        website: 'Website', segment: 'Segment', status: 'Status', source: 'Source',
+        industry: 'Industry', vatNumber: 'VAT number', registrationNumber: 'Registration number',
+        paymentTerms: 'Payment terms', currency: 'Currency', notes: 'Notes',
+        employeeCount: 'Employee count', funding: 'Funding', stage: 'Stage',
+        amount: 'Amount', probability: 'Probability', closeDate: 'Close date',
+        pipeline: 'Pipeline', type: 'Type', priority: 'Priority',
+      },
+    },
+
     companyColumns: {
       name: 'Company',
       email: 'Email',

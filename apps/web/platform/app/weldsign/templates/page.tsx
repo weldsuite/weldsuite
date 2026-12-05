@@ -21,7 +21,7 @@ import { RoleChips } from './role-chips';
 import { UseTemplateDialog } from './use-template-dialog';
 
 export default function WeldSignTemplates() {
-  const { t, format, language } = useI18n();
+  const { t, format, language, plural } = useI18n();
   const tt = t.weldsign.templates;
   const router = useRouter();
   const [search, setSearch] = useState('');
@@ -85,7 +85,7 @@ export default function WeldSignTemplates() {
       width: 'hidden lg:block lg:w-[90px]',
       render: (template) => (
         <span className="text-sm tabular-nums text-muted-foreground">
-          {format(template.documentCount === 1 ? t.weldsign.home.documentCount : t.weldsign.home.documentCountPlural, { count: template.documentCount })}
+          {plural(template.documentCount, t.weldsign.home.documentCount)}
         </span>
       ),
     },

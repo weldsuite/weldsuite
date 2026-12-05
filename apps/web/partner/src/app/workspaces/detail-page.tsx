@@ -320,7 +320,7 @@ function GrantCreditsDialog({ workspaceId, onClose }: Readonly<{ workspaceId: st
         body: { credits: amount, ...(note.trim() ? { note: note.trim() } : {}) },
         idempotencyKey: keyRef.current,
       });
-      toast.success(format(tw.granted, { count: f.number(res.data.amount) }));
+      toast.success(f.count(res.data.amount, tw.granted));
       onClose();
     } catch (err) {
       setFailure(errorText(err, tw.grantFailed));
@@ -405,8 +405,8 @@ function HistoryCard({ history }: Readonly<{ history: LicenceChangeView[] }>) {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {format(tw.historySummary, {
-                      apps: entry.snapshot.allowedApps.length,
-                      credits: f.number(entry.snapshot.monthlyCredits),
+                      apps: f.count(entry.snapshot.allowedApps.length, t.partner.common.appCount),
+                      credits: f.count(entry.snapshot.monthlyCredits, t.partner.common.credits),
                       price: perSeat
                         ? `${f.money(pricing.amount, currency)} ${t.partner.licence.pricingPerSeat.toLowerCase()}`
                         : f.money(pricing.amount, currency),

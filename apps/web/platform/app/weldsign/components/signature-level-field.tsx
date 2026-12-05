@@ -19,7 +19,7 @@ interface SignatureLevelFieldProps {
 }
 
 export function SignatureLevelField({ value, capabilities, disabled = false, onChange }: Readonly<SignatureLevelFieldProps>) {
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const te = t.weldsign.eidas;
   const hintId = useId();
   if (!offersTrustLevels(capabilities)) return null;
@@ -27,7 +27,7 @@ export function SignatureLevelField({ value, capabilities, disabled = false, onC
   const priceText = (level: SignSignatureLevel) => {
     const price = levelPrice(capabilities, level);
     if (price === null) return null;
-    return format(price === 1 ? te.creditOne : te.creditMany, { count: price });
+    return plural(price, te.credit);
   };
   const options = pickableLevels(capabilities, value).map((level) => {
     const price = priceText(level);

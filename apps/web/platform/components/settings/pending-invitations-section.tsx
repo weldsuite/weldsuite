@@ -22,6 +22,8 @@ import {
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface PendingInvitationsSectionProps {
   members: Member[];
@@ -47,7 +49,7 @@ function getRoleBadgeClass(roleKey: string): string {
 
 function formatDate(dateStr: string | null | undefined): string {
   if (!dateStr) return '—';
-  return new Date(dateStr).toLocaleDateString(undefined, {
+  return new Date(dateStr).toLocaleDateString(getIntlLocale(getLocale()), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

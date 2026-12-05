@@ -27,12 +27,14 @@ import {
 } from '@/hooks/queries/use-desk-reports-queries';
 import { ScheduleDialog } from './schedule-dialog';
 import { recipientsLabel, scheduleSubject, scheduleWhen } from './schedule-labels';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type Editing = { schedule: HelpdeskReportScheduleDto | null } | null;
 
 function formatDateTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(getIntlLocale(getLocale()), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export default function DeskReportSchedulesPage() {

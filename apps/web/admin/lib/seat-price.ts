@@ -7,6 +7,7 @@
 
 import type { MollieBillingAccount, PlanOption, WorkspaceBilling } from './billing-types';
 import { parseMajorUnitsToCents } from './billing-format';
+import { adminIntlLocale } from './i18n';
 
 /** The most staff may set a seat to, per billing cycle: €10,000. */
 export const MAX_SEAT_PRICE_CENTS = 1_000_000;
@@ -114,5 +115,5 @@ export function offList(unit: number | null, list: number | null): number | null
 
 /** 0.2 → "20%", -0.125 → "12.5%": the size of {@link offList}, without its sign. */
 export function formatOffList(fraction: number): string {
-  return new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(fraction));
+  return new Intl.NumberFormat(adminIntlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(fraction));
 }

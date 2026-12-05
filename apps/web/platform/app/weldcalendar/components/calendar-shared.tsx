@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import type { TimeRange } from '@/hooks/queries/use-calendar-queries';
 import { formatClockCompact } from '../lib/calendar-format';
 import type { TimeFormat } from '../lib/calendar-format';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 /**
  * Shared visual primitives for the calendar week / day / 4-day grids.
@@ -68,7 +69,7 @@ export function WeekDayHeader({ days }: Readonly<{ days: Date[] }>) {
               )}
               style={today ? { color: TODAY_BLUE } : undefined}
             >
-              {format(day, 'EEE')}
+              {formatLocalized(day, 'EEE')}
             </div>
             <div
               className={cn(

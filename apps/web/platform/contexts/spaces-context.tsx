@@ -1,5 +1,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { getTranslations } from '@/lib/i18n';
 
 export type ModuleType =
   | 'tasks'
@@ -77,16 +78,21 @@ interface SpacesContextType {
 const PipelinesContext = createContext<PipelinesContextType | undefined>(undefined);
 const SpacesContext = createContext<SpacesContextType | undefined>(undefined);
 
-const moduleTemplates: Record<ModuleType, { name: string; icon: string }> = {
-  tasks: { name: 'Tasks', icon: 'ClipboardList' },
-  notes: { name: 'Notes', icon: 'StickyNote' },
-  pipeline: { name: 'Pipeline', icon: 'TrendingUp' },
-  analytics: { name: 'Analytics', icon: 'BarChart3' },
-  documents: { name: 'Documents', icon: 'FileText' },
-  chat: { name: 'Chat', icon: 'MessageSquare' },
-  whiteboard: { name: 'Whiteboard', icon: 'PenTool' },
-  calendar: { name: 'Calendar', icon: 'Calendar' },
+const moduleIcons: Record<ModuleType, string> = {
+  tasks: 'ClipboardList',
+  notes: 'StickyNote',
+  pipeline: 'TrendingUp',
+  analytics: 'BarChart3',
+  documents: 'FileText',
+  chat: 'MessageSquare',
+  whiteboard: 'PenTool',
+  calendar: 'Calendar',
 };
+
+/** A new module's default name (in the UI language when it is added) and icon. */
+function moduleTemplate(moduleType: ModuleType): { name: string; icon: string } {
+  return { name: getTranslations('platformShell').spaceModules[moduleType], icon: moduleIcons[moduleType] };
+}
 
 function PipelinesProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
@@ -150,7 +156,7 @@ function PipelinesProvider({ children }: Readonly<{ children: React.ReactNode }>
   }, []);
 
   const addModuleToPipeline = useCallback((pipelineId: string, moduleType: ModuleType) => {
-    const template = moduleTemplates[moduleType];
+    const template = moduleTemplate(moduleType);
     const timestamp = typeof window !== 'undefined' ? Date.now() : 0;
     const newModule: Module = {
       id: `module-${timestamp}-${moduleType}`,
@@ -265,7 +271,7 @@ export function SpacesProvider({ children }: Readonly<{ children: React.ReactNod
   }, []);
 
   const addModuleToSpace = useCallback((spaceId: string, moduleType: ModuleType) => {
-    const template = moduleTemplates[moduleType];
+    const template = moduleTemplate(moduleType);
     const timestamp = typeof window !== 'undefined' ? Date.now() : 0;
     const newModule: Module = {
       id: `module-${timestamp}-${moduleType}`,

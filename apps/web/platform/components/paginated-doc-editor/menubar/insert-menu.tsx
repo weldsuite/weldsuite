@@ -22,9 +22,11 @@ import {
 import type { MenuProps } from './menu-kit';
 import { useStub, useMenuAlign } from './menu-kit';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const formatToday = () =>
-  new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  new Date().toLocaleDateString(getIntlLocale(getLocale()), { year: 'numeric', month: 'long', day: 'numeric' });
 
 export function InsertMenu({ cmd, menuValue }: Readonly<MenuProps>) {
   const t = useTranslations();

@@ -114,4 +114,19 @@ describe('seriesIndex', () => {
     expect(seriesIndex('e')).toBe(4);
     expect(seriesIndex('F')).toBe(-1);
   });
+
+  it('gives every problem a stable code and the values a translation needs', () => {
+    const problem = (text: string, identifiers: 'series' | 'properties' = 'series') => {
+      const parsed = parseExpression(text, { identifiers, seriesCount: 2 });
+      return parsed.ok ? null : parsed.error;
+    };
+    expect(problem('')).toMatchObject({ code: 'empty' });
+    expect(problem('A' + '+A'.repeat(300))).toMatchObject({ code: 'tooLong', params: { max: 500 } });
+    expect(problem('C')).toMatchObject({ code: 'noSuchSeries', params: { letter: 'C' } });
+    expect(problem('A; B')).toMatchObject({ code: 'unexpectedCharacter', params: { char: ';' } });
+    expect(problem('$$x', 'properties')).toMatchObject({ code: 'notPropertyName', params: { name: '$$x' } });
+    expect(problem('A )')).toMatchObject({ code: 'unmatchedClosingParenthesis' });
+    expect(problem('A B')).toMatchObject({ code: 'expectedOperator' });
+    expect(problem('(A')).toMatchObject({ code: 'missingClosingParenthesis' });
+  });
 });

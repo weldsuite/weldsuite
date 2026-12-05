@@ -1379,7 +1379,7 @@ async fn decide_as_staff(
         mail: &state.mail,
         workspace_id: &caller.workspace_id,
         user_id: &caller.user_id,
-        locale: weldsuite_emails::EmailLocale::En,
+        locale: weldsuite_emails::EmailLocale::EN,
     };
     crate::decide::after_decision(
         &follow,

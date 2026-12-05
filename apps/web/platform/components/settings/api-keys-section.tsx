@@ -935,10 +935,12 @@ export function ApiKeysSection() {
               <strong>{t('sweep.settings.apiKeys.docs.authLabel')}</strong> {t('sweep.settings.apiKeys.docs.authInstruction')}
               <br />
               <code className="text-xs bg-muted px-1.5 py-0.5 rounded mt-1 inline-block">
+                {/* i18n-ignore: HTTP header sample */}
                 Authorization: Bearer wsk_your_api_key
               </code>
               <span className="text-xs text-muted-foreground ml-2">{t('sweep.settings.apiKeys.docs.or')}</span>
               <code className="text-xs bg-muted px-1.5 py-0.5 rounded ml-2">
+                {/* i18n-ignore: HTTP header sample */}
                 X-Api-Key: wsk_your_api_key
               </code>
             </div>

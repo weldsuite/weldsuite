@@ -1,6 +1,7 @@
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
-import { STATUS_LABELS, type AppAccessStatus } from '@/lib/app-access';
+import { statusLabels, type AppAccessStatus } from '@/lib/app-access';
+import { adminCopy } from '@/lib/i18n';
 
 const TONE: Record<AppAccessStatus, { variant: 'success' | 'warning' | 'secondary' | 'destructive'; dot: string }> = {
   requested: { variant: 'warning', dot: 'bg-amber-500' },
@@ -16,7 +17,7 @@ export function AccessStatusBadge({ status }: Readonly<{ status: AppAccessStatus
     return (
       <Badge variant="outline" className="gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-        No request
+        {adminCopy().appAccess.noRequest}
       </Badge>
     );
   }
@@ -24,7 +25,7 @@ export function AccessStatusBadge({ status }: Readonly<{ status: AppAccessStatus
   return (
     <Badge variant={tone.variant} className="gap-1.5">
       <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} />
-      {STATUS_LABELS[status]}
+      {statusLabels()[status]}
     </Badge>
   );
 }

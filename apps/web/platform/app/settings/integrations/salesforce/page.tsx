@@ -18,6 +18,7 @@ export default function SalesforceSettingsPage() {
   const salesforceIcon = (
     <img
       src="https://api.iconify.design/logos:salesforce.svg"
+      // i18n-ignore: brand name
       alt="Salesforce"
       className="h-8 w-8"
     />

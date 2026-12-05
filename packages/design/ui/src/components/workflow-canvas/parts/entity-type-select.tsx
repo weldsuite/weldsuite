@@ -19,6 +19,8 @@ import {
   GitBranch,
   Globe,
 } from 'lucide-react';
+import { useUiLabels, type UiLabels } from '../../../providers/ui-labels-provider';
+import { WORKFLOW_CANVAS_LABELS } from '../../../providers/ui-labels-defaults';
 
 export interface EntityTypeOption {
   value: string;
@@ -33,82 +35,61 @@ export interface EntityTypeGroup {
   entities: EntityTypeOption[];
 }
 
-export const ENTITY_TYPE_GROUPS: EntityTypeGroup[] = [
+type EntityTypeText = UiLabels['workflowCanvas']['entityTypeSelect'];
+type EntityGroupId = keyof EntityTypeText['groups'];
+type EntityValue = keyof EntityTypeText['entities'];
+
+/** Which record types each group lists; the text is in `EntityTypeText`. */
+const ENTITY_GROUP_DEFS: Array<{ id: EntityGroupId; icon: React.ReactNode; entities: EntityValue[] }> = [
   {
     id: 'crm',
-    label: 'CRM',
     icon: <Users className="h-4 w-4" />,
-    entities: [
-      { value: 'lead', label: 'Lead', description: 'Sales leads' },
-      { value: 'customer', label: 'Customer', description: 'Customer accounts' },
-      { value: 'contact', label: 'Contact', description: 'Contact persons' },
-      { value: 'opportunity', label: 'Opportunity', description: 'Sales opportunities' },
-      { value: 'activity', label: 'Activity', description: 'CRM activities' },
-      { value: 'pipeline_stage', label: 'Pipeline Stage', description: 'Sales pipeline stages' },
-    ],
+    entities: ['lead', 'customer', 'contact', 'opportunity', 'activity', 'pipeline_stage'],
   },
   {
     id: 'helpdesk',
-    label: 'Helpdesk',
     icon: <HelpCircle className="h-4 w-4" />,
-    entities: [
-      { value: 'ticket', label: 'Ticket', description: 'Support tickets' },
-      { value: 'ticket_message', label: 'Ticket Message', description: 'Ticket replies' },
-      { value: 'department', label: 'Department', description: 'Support departments' },
-      { value: 'canned_response', label: 'Canned Response', description: 'Response templates' },
-    ],
+    entities: ['ticket', 'ticket_message', 'department', 'canned_response'],
   },
   {
     id: 'inventory',
-    label: 'Inventory',
     icon: <Package className="h-4 w-4" />,
-    entities: [
-      { value: 'product', label: 'Product', description: 'Product catalog' },
-    ],
+    entities: ['product'],
   },
   {
     id: 'projects',
-    label: 'Projects',
     icon: <FolderKanban className="h-4 w-4" />,
-    entities: [
-      { value: 'project', label: 'Project', description: 'Projects' },
-      { value: 'task', label: 'Task', description: 'Project tasks' },
-      { value: 'milestone', label: 'Milestone', description: 'Project milestones' },
-      { value: 'time_entry', label: 'Time Entry', description: 'Time tracking entries' },
-      { value: 'project_file', label: 'Project File', description: 'Project files' },
-      { value: 'project_member', label: 'Project Member', description: 'Project team members' },
-    ],
+    entities: ['project', 'task', 'milestone', 'time_entry', 'project_file', 'project_member'],
   },
   {
     id: 'mail',
-    label: 'Mail',
     icon: <Mail className="h-4 w-4" />,
-    entities: [
-      { value: 'mail_account', label: 'Mail Account', description: 'Email accounts' },
-      { value: 'mail_message', label: 'Mail Message', description: 'Email messages' },
-      { value: 'mail_folder', label: 'Mail Folder', description: 'Email folders' },
-      { value: 'mail_template', label: 'Mail Template', description: 'Email templates' },
-    ],
+    entities: ['mail_account', 'mail_message', 'mail_folder', 'mail_template'],
   },
   {
     id: 'workflow',
-    label: 'Workflow',
     icon: <GitBranch className="h-4 w-4" />,
-    entities: [
-      { value: 'workflow', label: 'Workflow', description: 'Automation workflows' },
-      { value: 'workflow_execution', label: 'Workflow Execution', description: 'Workflow runs' },
-      { value: 'workflow_variable', label: 'Workflow Variable', description: 'Workflow variables' },
-    ],
+    entities: ['workflow', 'workflow_execution', 'workflow_variable'],
   },
   {
     id: 'host',
-    label: 'Hosting',
     icon: <Globe className="h-4 w-4" />,
-    entities: [
-      { value: 'host_domain', label: 'Domain', description: 'Registered domains' },
-    ],
+    entities: ['host_domain'],
   },
 ];
+
+/** The record-type groups with their text from `text` (`UiLabels.workflowCanvas.entityTypeSelect`). */
+export function getEntityTypeGroups(text: EntityTypeText = WORKFLOW_CANVAS_LABELS.entityTypeSelect): EntityTypeGroup[] {
+  return ENTITY_GROUP_DEFS.map((group) => ({
+    id: group.id,
+    label: text.groups[group.id],
+    icon: group.icon,
+    entities: group.entities.map((value) => ({ value, ...text.entities[value] })),
+  }));
+}
+
+/** The groups in English; `getEntityTypeGroups` takes the app's text. */
+export const ENTITY_TYPE_GROUPS: EntityTypeGroup[] = getEntityTypeGroups();
 
 export const ALL_ENTITY_TYPES = ENTITY_TYPE_GROUPS.flatMap((g) => g.entities);
 
@@ -143,7 +124,10 @@ export function EntityTypeSelect({
   allowedGroups,
   labels = {},
 }: Readonly<EntityTypeSelectProps>) {
-  const translatedGroups = ENTITY_TYPE_GROUPS.map((g) => {
+  const baseText = useUiLabels().workflowCanvas.entityTypeSelect;
+  const baseGroups = getEntityTypeGroups(baseText);
+  const basePlaceholder = baseText.placeholder;
+  const translatedGroups = baseGroups.map((g) => {
     const groupLabels = labels.groups || {};
     const entityLabels = labels.entities || {};
     return {
@@ -161,7 +145,7 @@ export function EntityTypeSelect({
     ? translatedGroups.filter((g) => allowedGroups.includes(g.id))
     : translatedGroups;
 
-  const resolvedPlaceholder = placeholder ?? labels.placeholder ?? 'Select entity type...';
+  const resolvedPlaceholder = placeholder ?? labels.placeholder ?? basePlaceholder;
   const selectedEntity = translatedGroups.flatMap((g) => g.entities).find((e) => e.value === value);
 
   return (

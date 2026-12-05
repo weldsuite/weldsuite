@@ -101,7 +101,7 @@ export default function LabelLayout({
         (d) =>
           ({
             threadId: d.id,
-            subject: d.subject ?? '(No subject)',
+            subject: d.subject ?? t.mail.sweep.noSubject,
             participants: d.to ?? [],
             latestMessageId: d.id,
             latestSender: 'Me',
@@ -122,7 +122,7 @@ export default function LabelLayout({
 
     const apiThreads = threadsQuery.data?.pages.flatMap((page) => page.data?.threads ?? []) ?? [];
     return mapApiThreads(apiThreads);
-  }, [isDraftsView, draftsQuery.data, threadsQuery.data]);
+  }, [isDraftsView, draftsQuery.data, threadsQuery.data, t.mail.sweep.noSubject]);
 
   const serverTotalCount = isDraftsView
     ? 0

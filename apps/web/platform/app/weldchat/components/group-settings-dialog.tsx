@@ -996,7 +996,7 @@ export function GroupSettingsDialog({ open, onOpenChange, target }: Readonly<Gro
                     <ToggleMultiSelect
                       id="group-settings-move-to-top"
                       placeholder={t.weldchat.groupSettings.display.noneChosen}
-                      options={BOOST_OPTIONS.map((o) => ({ ...o, label: { boostActiveCall: t.weldchat.groupSettings.display.boostOptions.activeCalls, boostPinned: t.weldchat.groupSettings.display.boostOptions.pinned, boostFavorite: t.weldchat.groupSettings.display.boostOptions.favorited, boostMentions: t.weldchat.groupSettings.display.boostOptions.mentions, boostUnread: t.weldchat.groupSettings.display.boostOptions.unread }[o.key] ?? o.label }))}
+                      options={BOOST_OPTIONS.map((o) => ({ ...o, label: { boostActiveCall: t.weldchat.groupSettings.display.boostOptions.activeCalls, boostPinned: t.weldchat.groupSettings.display.boostOptions.pinned, boostFavorite: t.weldchat.groupSettings.display.boostOptions.favorited, boostMentions: t.weldchat.groupSettings.display.boostOptions.mentions, boostUnread: t.weldchat.groupSettings.display.boostOptions.unread }[o.key] }))}
                       isOn={(key) => !!draft[key]}
                       onChange={(key, on) => update(key, on)}
                     />
@@ -1016,7 +1016,7 @@ export function GroupSettingsDialog({ open, onOpenChange, target }: Readonly<Gro
                     <ToggleMultiSelect
                       id="group-settings-move-to-bottom"
                       placeholder={t.weldchat.groupSettings.display.noneChosen}
-                      options={SINK_OPTIONS.map((o) => ({ ...o, label: { sinkRead: t.weldchat.groupSettings.display.sinkOptions.alreadyRead, sinkInactive: t.weldchat.groupSettings.display.sinkOptions.inactive, sinkEmpty: t.weldchat.groupSettings.display.sinkOptions.noMessages, sinkMuted: t.weldchat.groupSettings.display.sinkOptions.muted, sinkArchived: t.weldchat.groupSettings.display.sinkOptions.archived }[o.key] ?? o.label }))}
+                      options={SINK_OPTIONS.map((o) => ({ ...o, label: { sinkRead: t.weldchat.groupSettings.display.sinkOptions.alreadyRead, sinkInactive: t.weldchat.groupSettings.display.sinkOptions.inactive, sinkEmpty: t.weldchat.groupSettings.display.sinkOptions.noMessages, sinkMuted: t.weldchat.groupSettings.display.sinkOptions.muted, sinkArchived: t.weldchat.groupSettings.display.sinkOptions.archived }[o.key] }))}
                       isOn={(key) => !!draft[key]}
                       onChange={(key, on) => update(key, on)}
                     />
@@ -1362,26 +1362,18 @@ type CollapseMode = 'expanded' | 'collapsed' | 'peek';
 
 const COLLAPSE_MODES: {
   value: CollapseMode;
-  label: string;
-  description: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
     value: 'expanded',
-    label: 'Always expanded',
-    description: 'Every channel is visible.',
     icon: ChevronsUpDown,
   },
   {
     value: 'collapsed',
-    label: 'Always collapsed',
-    description: 'All channels hidden until you click the group.',
     icon: ChevronsDownUp,
   },
   {
     value: 'peek',
-    label: 'Smart collapse',
-    description: 'Hidden, but channels with activity peek through.',
     icon: Zap,
   },
 ];
@@ -1526,7 +1518,7 @@ function QuietHoursSection({
                   <Switch
                     checked={cfg.enabled}
                     onCheckedChange={(v) => setDay(day.key, { enabled: v })}
-                    aria-label={`${day.long} quiet hours enabled`}
+                    aria-label={t.weldchat.groupSettings.notifications.quietHoursEnabledFor.replace('{day}', day.long)}
                   />
                 </div>
               );
@@ -1615,7 +1607,7 @@ function CollapseBehaviorSection({
           </div>
 
           <ChipToggleGroup
-            options={PEEK_OPTIONS.map((o) => ({ ...o, label: { peekMentions: t.weldchat.groupSettings.display.peekOptions.mentions, peekUnread: t.weldchat.groupSettings.display.peekOptions.unreadMessages, peekActiveCalls: t.weldchat.groupSettings.display.peekOptions.activeCalls, peekPinned: t.weldchat.groupSettings.display.peekOptions.pinned, peekFavorited: t.weldchat.groupSettings.display.peekOptions.favorited, peekRecentlyActive: t.weldchat.groupSettings.display.peekOptions.recentlyActive }[o.key] ?? o.label }))}
+            options={PEEK_OPTIONS.map((o) => ({ ...o, label: { peekMentions: t.weldchat.groupSettings.display.peekOptions.mentions, peekUnread: t.weldchat.groupSettings.display.peekOptions.unreadMessages, peekActiveCalls: t.weldchat.groupSettings.display.peekOptions.activeCalls, peekPinned: t.weldchat.groupSettings.display.peekOptions.pinned, peekFavorited: t.weldchat.groupSettings.display.peekOptions.favorited, peekRecentlyActive: t.weldchat.groupSettings.display.peekOptions.recentlyActive }[o.key] }))}
             isOn={(key) => !!draft[key]}
             onToggle={(key) => update(key, !draft[key])}
           />
@@ -1666,17 +1658,17 @@ function CollapseBehaviorSection({
   );
 }
 
-const SORT_OPTIONS: { value: SortBy; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { value: 'name-asc', label: 'A → Z', icon: ArrowDownAZ },
-  { value: 'name-desc', label: 'Z → A', icon: ArrowDownZA },
-  { value: 'recent', label: 'Recent activity', icon: Clock },
-  { value: 'oldest', label: 'Oldest activity', icon: History },
-  { value: 'newest-channel', label: 'Newest channel', icon: CalendarPlus },
-  { value: 'oldest-channel', label: 'Oldest channel', icon: CalendarClock },
-  { value: 'last-opened', label: 'Last opened', icon: EyeIcon },
-  { value: 'least-opened', label: 'Least opened', icon: EyeOff },
-  { value: 'unread-count', label: 'Most unread', icon: Inbox },
-  { value: 'mentions-count', label: 'Most mentions', icon: AtSign },
+const SORT_OPTIONS: { value: SortBy; icon: React.ComponentType<{ className?: string }> }[] = [
+  { value: 'name-asc', icon: ArrowDownAZ },
+  { value: 'name-desc', icon: ArrowDownZA },
+  { value: 'recent', icon: Clock },
+  { value: 'oldest', icon: History },
+  { value: 'newest-channel', icon: CalendarPlus },
+  { value: 'oldest-channel', icon: CalendarClock },
+  { value: 'last-opened', icon: EyeIcon },
+  { value: 'least-opened', icon: EyeOff },
+  { value: 'unread-count', icon: Inbox },
+  { value: 'mentions-count', icon: AtSign },
 ];
 
 type BoostKey =
@@ -1701,29 +1693,29 @@ type PeekKey =
   | 'peekFavorited'
   | 'peekRecentlyActive';
 
-const BOOST_OPTIONS: { key: BoostKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'boostActiveCall', label: 'Active calls', icon: Phone },
-  { key: 'boostPinned', label: 'Pinned', icon: Pin },
-  { key: 'boostFavorite', label: 'Favorited', icon: Star },
-  { key: 'boostMentions', label: 'Mentions', icon: AtSign },
-  { key: 'boostUnread', label: 'Unread', icon: AlertCircle },
+const BOOST_OPTIONS: { key: BoostKey; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'boostActiveCall', icon: Phone },
+  { key: 'boostPinned', icon: Pin },
+  { key: 'boostFavorite', icon: Star },
+  { key: 'boostMentions', icon: AtSign },
+  { key: 'boostUnread', icon: AlertCircle },
 ];
 
-const SINK_OPTIONS: { key: SinkKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'sinkRead', label: 'Already read', icon: CheckCheck },
-  { key: 'sinkInactive', label: 'Inactive 30+ days', icon: Moon },
-  { key: 'sinkEmpty', label: 'No messages yet', icon: FileX },
-  { key: 'sinkMuted', label: 'Muted', icon: VolumeX },
-  { key: 'sinkArchived', label: 'Archived', icon: ArchiveIcon },
+const SINK_OPTIONS: { key: SinkKey; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'sinkRead', icon: CheckCheck },
+  { key: 'sinkInactive', icon: Moon },
+  { key: 'sinkEmpty', icon: FileX },
+  { key: 'sinkMuted', icon: VolumeX },
+  { key: 'sinkArchived', icon: ArchiveIcon },
 ];
 
-const PEEK_OPTIONS: { key: PeekKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'peekMentions', label: 'Mentions', icon: AtSign },
-  { key: 'peekUnread', label: 'Unread messages', icon: AlertCircle },
-  { key: 'peekActiveCalls', label: 'Active calls', icon: Phone },
-  { key: 'peekPinned', label: 'Pinned', icon: Pin },
-  { key: 'peekFavorited', label: 'Favorited', icon: Star },
-  { key: 'peekRecentlyActive', label: 'Recently active', icon: Clock },
+const PEEK_OPTIONS: { key: PeekKey; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'peekMentions', icon: AtSign },
+  { key: 'peekUnread', icon: AlertCircle },
+  { key: 'peekActiveCalls', icon: Phone },
+  { key: 'peekPinned', icon: Pin },
+  { key: 'peekFavorited', icon: Star },
+  { key: 'peekRecentlyActive', icon: Clock },
 ];
 
 /** The primary sort, as one select: the current order with its icon, every order in the list. */
@@ -1754,7 +1746,7 @@ function SortSelect({
         {SORT_OPTIONS.map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
             <opt.icon />
-            {sortLabels[opt.value] ?? opt.label}
+            {sortLabels[opt.value]}
           </SelectItem>
         ))}
       </SelectContent>

@@ -9,7 +9,6 @@ const TicketPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'ticket',
-  label: 'Ticket',
   component: TicketPanel,
 });
 

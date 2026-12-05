@@ -251,7 +251,7 @@ export function ImportDialog({
               rows={12}
               value={content}
               onChange={(event) => setContent(event.target.value)}
-              placeholder={'DATABASE_URL=postgres://…\nAPI_KEY="sk_live_…"'}
+              placeholder={/* i18n-ignore: format sample */ 'DATABASE_URL=postgres://…\nAPI_KEY="sk_live_…"'}
               className="font-mono text-xs"
             />
             <p className="text-xs text-muted-foreground">

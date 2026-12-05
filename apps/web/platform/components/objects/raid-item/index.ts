@@ -9,6 +9,5 @@ const RaidItemPanel = lazy(() =>
 
 registerObjectPanel({
   type: RAID_ITEM_PANEL_TYPE,
-  label: 'RAID item',
   component: RaidItemPanel,
 });

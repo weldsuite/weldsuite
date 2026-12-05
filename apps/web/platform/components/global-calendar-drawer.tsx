@@ -13,6 +13,8 @@ import { useRouter } from '@/lib/router';
 import { format, isToday, isTomorrow, startOfDay, endOfDay, setHours, addDays } from 'date-fns';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 type DrawerView = 'list' | 'day';
@@ -43,12 +45,17 @@ function formatEventTime(event: CalendarEvent, timeFormat: TimeFormat, allDayLab
   return formatClockRange(start, end, timeFormat);
 }
 
+/** "Friday, Oct 9" in the UI language, with the day and month in that language's order. */
+function formatDayHeading(date: Date): string {
+  return new Intl.DateTimeFormat(getIntlLocale(getLocale()), { weekday: 'long', month: 'short', day: 'numeric' }).format(date);
+}
+
 function getDayLabel(
   date: Date,
   tc: { todayLabel: string; tomorrowLabel: string },
   interpolate: (template: string, values: Record<string, unknown>) => string,
 ): string {
-  const formatted = format(date, 'EEEE, MMM d');
+  const formatted = formatDayHeading(date);
   if (isToday(date)) return interpolate(tc.todayLabel, { date: formatted });
   if (isTomorrow(date)) return interpolate(tc.tomorrowLabel, { date: formatted });
   return formatted;
@@ -460,7 +467,7 @@ function PanelDayView({ events, timeFormat, onEventClick }: Readonly<PanelDayVie
           <ChevronLeft className="h-3.5 w-3.5" />
         </Button>
         <span className="relative text-xs font-medium text-muted-foreground flex-1 text-center">
-          {format(currentDate, 'EEEE, MMM d')}
+          {formatDayHeading(currentDate)}
         </span>
         <Button
           type="button"

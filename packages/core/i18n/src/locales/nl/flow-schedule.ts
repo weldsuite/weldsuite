@@ -184,12 +184,11 @@ export const flowSchedule = {
       requestFailed: 'De goedkeuring kon niet worden aangevraagd',
       waitingForApproval: 'Wacht op de goedkeurders hieronder.',
       /** `blocked.criteria_open` voor één open criterium. */
-      criteriaOpenOne: '{count} criterium staat nog open. U kunt goedkeuring aanvragen zodra het gehaald is, of zodra de sponsor het kwijtscheldt.',
+      criteriaOpen: { one: '{count} criterium staat nog open. U kunt goedkeuring aanvragen zodra het gehaald is, of zodra de sponsor het kwijtscheldt.', other: '{count} criteria staan nog open. U kunt goedkeuring aanvragen zodra ze gehaald zijn, of zodra de sponsor ze kwijtscheldt.' },
       blocked: {
         phase_passed: 'Deze gate is al gepasseerd.',
         phase_not_active: 'Alleen de actieve fase kan haar gate aanvragen.',
         already_requested: 'De goedkeuring van deze gate is al aangevraagd.',
-        criteria_open: '{count} criteria staan nog open. U kunt goedkeuring aanvragen zodra ze gehaald zijn, of zodra de sponsor ze kwijtscheldt.',
         no_approver: 'Het project heeft geen sponsor of projectmanager om de gate goed te keuren.',
       },
       readOnly: 'Alleen projectmanagers kunnen een gate aanvragen.',

@@ -7,7 +7,15 @@ import { Textarea } from '../../textarea';
 import { Button } from '../../button';
 import { Variable } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { VariablePicker, buildAllVariables, type VariableGroup, type VariableItem, type VariablePickerProps } from './variable-picker';
+import { useUiLabels } from '../../../providers/ui-labels-provider';
+import {
+  VariablePicker,
+  buildAllVariables,
+  resolveVariablePickerLabels,
+  type VariableGroup,
+  type VariableItem,
+  type VariablePickerProps,
+} from './variable-picker';
 
 interface VariableInputProps {
   value: string;
@@ -80,9 +88,14 @@ export function VariableInput({
     if (input) caretRef.current = { start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 };
   }, [inputRef]);
 
+  const basePickerLabels = useUiLabels().workflowCanvas.variablePicker;
+  const resolvedPickerLabels = useMemo(
+    () => resolveVariablePickerLabels(basePickerLabels, pickerLabels),
+    [basePickerLabels, pickerLabels],
+  );
   const allVariables = useMemo(
-    () => buildAllVariables({ triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups, triggerRecordFields, labels: pickerLabels }),
-    [triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups, triggerRecordFields, pickerLabels],
+    () => buildAllVariables({ triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups, triggerRecordFields, labels: resolvedPickerLabels }),
+    [triggerType, steps, workflowVariables, extraVariableGroups, excludeGroups, triggerRecordFields, resolvedPickerLabels],
   );
 
   const filteredVariables = useMemo(() => {
@@ -213,7 +226,7 @@ export function VariableInput({
   );
 
   const hasVariables = value.includes('{{') && value.includes('}}');
-  const resolvedInsertLabel = insertButtonLabel ?? pickerLabels?.insertButton ?? 'Insert';
+  const resolvedInsertLabel = insertButtonLabel ?? resolvedPickerLabels.insertButton;
 
   const InputComponent = multiline ? Textarea : Input;
 

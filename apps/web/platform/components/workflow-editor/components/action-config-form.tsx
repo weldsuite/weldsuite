@@ -237,7 +237,9 @@ function SetAttributeForm({
           <SelectValue placeholder={acf.selectValue} />
         </SelectTrigger>
         <SelectContent>
+          {/* i18n-ignore: literal value, not copy */}
           <SelectItem value="true">true</SelectItem>
+          {/* i18n-ignore: literal value, not copy */}
           <SelectItem value="false">false</SelectItem>
         </SelectContent>
       </Select>
@@ -631,6 +633,7 @@ function HttpRequestForm({
             <SelectItem value="POST">POST</SelectItem>
             <SelectItem value="PUT">PUT</SelectItem>
             <SelectItem value="PATCH">PATCH</SelectItem>
+            {/* i18n-ignore: literal value, not copy */}
             <SelectItem value="DELETE">DELETE</SelectItem>
           </SelectContent>
         </Select>
@@ -693,6 +696,7 @@ function HttpRequestForm({
                 onChange({ ...config, body: v });
               }
             }}
+            // i18n-ignore: format sample
             placeholder='{"key": "value"}'
             multiline
             rows={6}
@@ -1982,6 +1986,7 @@ function GoogleSheetsLocationFields({
           <Input
             value={sheetName}
             onChange={(e) => onChange({ ...config, sheetName: e.target.value })}
+            // i18n-ignore: format sample
             placeholder="Sheet1"
           />
         )}
@@ -2895,6 +2900,7 @@ function TransformDataForm({
         <Textarea
           value={(config.transformation as string | undefined) || ''}
           onChange={(e) => onChange({ ...config, transformation: e.target.value })}
+          // i18n-ignore: format sample
           placeholder="input.items.map(i => ({ id: i.id, total: i.price * i.quantity }))"
           rows={6}
           className="font-mono text-sm"
@@ -2903,6 +2909,7 @@ function TransformDataForm({
 
       <div className="bg-muted/50 rounded-lg p-3">
         <p className="text-xs text-muted-foreground">
+          {/* i18n-ignore: literal value, not copy */}
           <strong>{t.helpdesk.workflowEditor.tipLabel}</strong> {acf.transformTip} <code className="bg-background px-1 rounded">input</code> {t.helpdesk.workflowEditor.variableSuffix}
         </p>
       </div>
@@ -3301,7 +3308,7 @@ function SendNotificationForm({
               <div className="space-y-2">
                 {assignSteps.length === 1 ? (
                   <p className="text-xs text-muted-foreground">
-                    {acf.notifiesAgentIn} <span className="font-medium text-foreground">{assignSteps[0].name || 'Assign Conversation'}</span>
+                    {acf.notifiesAgentIn} <span className="font-medium text-foreground">{assignSteps[0].name || t.helpdesk.workflowEditor.helpdeskActions.assign_conversation.name}</span>
                   </p>
                 ) : (
                   <Select
@@ -3555,6 +3562,7 @@ function AssignConversationForm({ config, onChange, workspaceMembers = [] }: Rea
           <Input
             value={(config.departmentId as string | undefined) || ''}
             onChange={(e) => onChange({ ...config, departmentId: e.target.value })}
+            // i18n-ignore: format sample
             placeholder="dept_..."
           />
         </FormField>
@@ -3808,6 +3816,7 @@ function ApplySlaForm({ config, onChange }: Readonly<{
         <Input
           value={(config.slaId as string | undefined) || ''}
           onChange={(e) => onChange({ ...config, slaId: e.target.value })}
+          // i18n-ignore: format sample
           placeholder="sla_..."
         />
       </FormField>

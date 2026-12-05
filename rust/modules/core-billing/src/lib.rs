@@ -81,26 +81,26 @@ pub use top_up::{QuotedTopUp, TopUpRequest, quote_top_up};
 pub use vat::{Treatment, VatDecision};
 
 /// The language a customer's invoices and emails are in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Language {
-    En,
-    Nl,
-}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Language(weldsuite_i18n::Locale);
 
 impl Language {
-    /// From `workspace_settings.language`: Dutch for `nl…`, else English.
+    /// English.
+    pub const EN: Self = Self(weldsuite_i18n::Locale::EN);
+
+    /// From `workspace_settings.language`: the language of the tag when
+    /// `rust/catalogs/i18n` has it (`nl-NL` is Dutch), else English.
     pub fn parse(text: Option<&str>) -> Self {
-        match text {
-            Some(text) if text.trim().to_ascii_lowercase().starts_with("nl") => Self::Nl,
-            _ => Self::En,
-        }
+        Self(weldsuite_i18n::Locale::resolve([text]))
     }
 
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::En => "en",
-            Self::Nl => "nl",
-        }
+        self.0.as_str()
+    }
+
+    /// The catalog language the lines and emails are written in.
+    pub fn locale(self) -> weldsuite_i18n::Locale {
+        self.0
     }
 }
 

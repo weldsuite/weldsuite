@@ -193,6 +193,7 @@ export function BrEntityCards({
           <BrField id={id('municipalityName')} label={tb.municipalityName}>
             <Input
               id={id('municipalityName')}
+              // i18n-ignore: format sample
               placeholder="São Paulo"
               value={value.municipalityName}
               disabled={disabled}

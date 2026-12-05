@@ -591,7 +591,7 @@ function SelectionMenuItems({ c, actions }: { c: BoardController; actions: Conte
       {/* No icon, like the items above it: red and set apart is enough. */}
       <DropdownMenuItem variant="destructive" onSelect={() => c.deleteSelection()}>
         {ta.delete}
-        <DropdownMenuShortcut>{isMacPlatform() ? '⌫' : 'Del'}</DropdownMenuShortcut>
+        <DropdownMenuShortcut>{/* i18n-ignore: key name on a keyboard */ isMacPlatform() ? '⌫' : 'Del'}</DropdownMenuShortcut>
       </DropdownMenuItem>
     </>
   );
@@ -789,8 +789,8 @@ function StrokeControls({ c, els }: { c: BoardController; els: BoardElement[] })
             <button
               key={w}
               type="button"
-              aria-label={`${w} px`}
-              title={`${ts.strokeWidth}: ${w} px`}
+              aria-label={/* i18n-ignore: px unit */ `${w} px`}
+              title={/* i18n-ignore: px unit */ `${ts.strokeWidth}: ${w} px`}
               aria-pressed={width.value === w}
               className={cn('flex size-8 items-center justify-center rounded-md hover:bg-accent', width.value === w && 'bg-accent')}
               onClick={() => setAll(c, els, { strokeWidth: w })}

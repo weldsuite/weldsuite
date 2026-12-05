@@ -93,6 +93,34 @@ describe('createClientApi with onStepUp', () => {
   });
 });
 
+describe('Accept-Language', () => {
+  const sentHeaders = () => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => json({ data: {} }));
+    vi.stubGlobal('fetch', fetch);
+    return () => new Headers(fetch.mock.calls[0]?.[1].headers);
+  };
+  const make = (extra: Partial<Parameters<typeof createClientApi>[0]> = {}) =>
+    createClientApi({ getToken: () => Promise.resolve('at'), baseUrl: 'https://api.example.test', ...extra });
+
+  it('sends the UI language, so the API answers its errors in it', async () => {
+    const headers = sentHeaders();
+    await make({ getLanguage: () => 'nl' }).get('/x');
+    expect(headers().get('Accept-Language')).toBe('nl');
+  });
+
+  it('drops a value that is not a language tag', async () => {
+    const headers = sentHeaders();
+    await make({ getLanguage: () => 'nl; x=1' }).get('/x');
+    expect(headers().get('Accept-Language')).toBeNull();
+  });
+
+  it('lets an explicit header win', async () => {
+    const headers = sentHeaders();
+    await make({ getLanguage: () => 'nl', getExtraHeaders: () => ({ 'Accept-Language': 'fr' }) }).get('/x');
+    expect(headers().get('Accept-Language')).toBe('fr');
+  });
+});
+
 describe('ApiError.code', () => {
   it('is the API error code, or null when the body has none', () => {
     expect(new ApiError('x', 404, { error: { code: 'NOT_FOUND', message: 'Gone' } }).code).toBe('NOT_FOUND');

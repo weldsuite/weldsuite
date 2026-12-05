@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 export interface InfoPopoverProps {
   /**
@@ -55,13 +56,14 @@ export function InfoPopover({
   align = 'center',
   contentClassName,
 }: Readonly<InfoPopoverProps>) {
+  const labels = useUiLabels().infoTooltip;
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
           className="inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="More information"
+          aria-label={labels.moreInformation}
         >
           <Info className={cn('h-4 w-4', iconClassName)} />
         </button>

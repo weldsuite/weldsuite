@@ -7,6 +7,26 @@
  * Mounted as `weldpanel.explore` in `weldpanel.ts`.
  */
 export const weldpanelExplore = {
+  /** Why a formula does not parse (`ExpressionError.code` of `@weldsuite/panel-domain/expression`). */
+  expressionErrors: {
+    empty: 'Enter a formula',
+    tooLong: 'Use at most {max} characters',
+    numberNeedsDigits: 'A number needs digits after the point',
+    numberTooLarge: 'That number is too large',
+    operatorBetweenNumberAndName: 'Put an operator between a number and a name',
+    unexpectedCharacter: 'Unexpected character "{char}"',
+    unmatchedClosingParenthesis: 'Unmatched closing parenthesis',
+    expectedOperator: 'Expected an operator',
+    formulaTooLong: 'The formula is too long',
+    nestsTooDeeply: 'The formula nests too deeply',
+    missingClosingParenthesis: 'Missing closing parenthesis',
+    endsTooEarly: 'The formula ends too early',
+    unexpectedClosingParenthesis: 'Unexpected closing parenthesis',
+    expectedOperand: 'Expected a number, a name or "("',
+    seriesLetter: 'Use the letters A to E for the series',
+    noSuchSeries: 'There is no series {letter}',
+    notPropertyName: '"{name}" is not a property name',
+  },
   pickers: {
     groupCustomEvents: 'Custom events',
     groupComputed: 'Computed properties',

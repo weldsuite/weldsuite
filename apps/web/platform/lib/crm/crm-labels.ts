@@ -5,7 +5,7 @@
  * at render time, by column id / status slug.
  */
 
-import type { GridColumnDef } from '@/components/entity-grid';
+import type { GridColumnDef, StatusStyle } from '@/components/entity-grid';
 
 type Translate = (path: string, params?: Record<string, unknown>) => string;
 
@@ -17,13 +17,38 @@ export function columnLabelKey(group: ColumnLabelGroup, columnId: string): strin
   return `crm.${group}.${columnId.replace(/\./g, '_')}`;
 }
 
+/** The locale group holding the option labels of a column's built-in `selectConfig`, if it has one. */
+function selectLabelsKey(columnId: string): string | null {
+  if (columnId === 'status') return 'crm.customerStatus';
+  if (columnId === 'connectionStrength') return 'crm.connectionStrength';
+  if (columnId === 'lifecycleStage') return 'crm.customers.customerSections.lifecycleStages';
+  if (columnId.endsWith('.type')) return 'crm.interactionTypes';
+  return null;
+}
+
+/** `config` with each option's label read from `<keyPrefix>.<option value>`; an option without a label keeps its own. */
+function translateSelectConfig(config: Record<string, StatusStyle>, keyPrefix: string, t: Translate): Record<string, StatusStyle> {
+  return Object.fromEntries(
+    Object.entries(config).map(([value, style]) => {
+      const label = t(`${keyPrefix}.${value}`);
+      return [value, label && label !== `${keyPrefix}.${value}` ? { ...style, label } : style];
+    }),
+  );
+}
+
 /** `columns` with their names translated. Custom attributes keep the name the user gave them. */
 export function translateColumnNames<TEntity>(
   columns: readonly GridColumnDef<TEntity>[],
   group: ColumnLabelGroup,
   t: Translate,
 ): GridColumnDef<TEntity>[] {
-  return columns.map((column) => (column.isCustom ? column : { ...column, name: t(columnLabelKey(group, column.id)) }));
+  return columns.map((column) => {
+    if (column.isCustom) return column;
+    const localized = { ...column, name: t(columnLabelKey(group, column.id)) };
+    const optionsKey = selectLabelsKey(column.id);
+    if (optionsKey && column.selectConfig) localized.selectConfig = translateSelectConfig(column.selectConfig, optionsKey, t);
+    return localized;
+  });
 }
 
 /** Slugs of the statuses every workspace has: their names are translated, a custom status keeps its own. */

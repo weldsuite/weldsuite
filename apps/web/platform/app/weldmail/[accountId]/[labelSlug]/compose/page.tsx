@@ -3,7 +3,6 @@ import { useState, useRef, useEffect } from 'react';
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
 import { mailApi } from '../../../lib/api-client';
 import { useAppApi, useAppApiClient } from '@/lib/api/use-app-api';
 import type { MailDraftRow } from '@weldsuite/app-api-client/domains/mail-drafts';
@@ -29,6 +28,7 @@ import {
   type MailAttachmentRef,
   type MailUploadClient,
 } from '@/app/weldmail/lib/upload-attachments';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface ComposePageProps {
   accountId?: string;
@@ -388,7 +388,7 @@ function useComposeSend({
         attachments: attachmentsOrUndefined(uploadedAttachments),
       });
       if (result.success) {
-        toast.success(cp.emailScheduledFor.replace('{date}', format(scheduledFor, 'PPp')));
+        toast.success(cp.emailScheduledFor.replace('{date}', formatLocalized(scheduledFor, 'PPp')));
         await finishSend(`/weldmail/${accountId}/sent`);
       } else {
         notifySendError(result, cp.failedToScheduleEmail);

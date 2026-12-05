@@ -25,6 +25,8 @@ import {
   type GroupConfig,
   type HeaderColumn,
 } from '@/components/entity-list';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type ActivityFilter = NonNullable<ListActivityQuery['filter']>;
 
@@ -65,7 +67,7 @@ function formatRelative(
   if (hours < 24) return st('sweep.weldchat.relativeTime.hoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return st('sweep.weldchat.relativeTime.daysAgo', { count: days });
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
 /**
@@ -101,7 +103,7 @@ export default function ActivityPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    { label: t.activity ?? 'Activity' },
+    { label: t.activity },
   ]);
 
   const serverFilter: ActivityFilter = useMemo(() => {
@@ -164,11 +166,11 @@ export default function ActivityPage() {
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'type',
-      label: t.activityPage?.typeLabel ?? 'Type',
+      label: t.activityPage?.typeLabel,
       options: [
-        { value: 'all', label: t.activityFilters?.all ?? 'All' },
-        { value: 'mentions', label: t.activityFilters?.mentions ?? 'Mentions' },
-        { value: 'replies', label: t.activityFilters?.replies ?? 'Replies' },
+        { value: 'all', label: t.activityFilters?.all },
+        { value: 'mentions', label: t.activityFilters?.mentions },
+        { value: 'replies', label: t.activityFilters?.replies },
       ],
     },
   ], [t]);
@@ -178,13 +180,13 @@ export default function ActivityPage() {
     return [
       {
         id: 'mentions',
-        label: t.activityFilters?.mentions ?? 'Mentions',
+        label: t.activityFilters?.mentions,
         filter: (item) => activityCategory(item.type) === 'mentions',
         sortOrder: 0,
       },
       {
         id: 'replies',
-        label: t.activityFilters?.replies ?? 'Replies',
+        label: t.activityFilters?.replies,
         filter: (item) => activityCategory(item.type) === 'replies',
         sortOrder: 1,
       },
@@ -196,7 +198,7 @@ export default function ActivityPage() {
       },
       {
         id: 'other',
-        label: t.activityPage?.otherGroup ?? 'Other',
+        label: t.activityPage?.otherGroup,
         filter: (item) => activityCategory(item.type) === 'other',
         sortOrder: 3,
       },
@@ -204,8 +206,8 @@ export default function ActivityPage() {
   }, [groupBy, t]);
 
   const groupByOptions = [
-    { value: 'type' as const, label: t.activityPage?.groupByType ?? 'Type' },
-    { value: 'none' as const, label: t.activityPage?.groupByNone ?? 'None' },
+    { value: 'type' as const, label: t.activityPage?.groupByType },
+    { value: 'none' as const, label: t.activityPage?.groupByNone },
   ];
   const groupByLabel = groupByOptions.find(o => o.value === groupBy)?.label ?? (t.activityPage?.groupByType ?? 'Type');
 
@@ -241,9 +243,9 @@ export default function ActivityPage() {
   );
 
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: t.activityPage?.activityHeader ?? 'Activity', width: 'flex-1 min-w-0' },
-    { id: 'channel', header: t.activityPage?.channelHeader ?? 'Channel', width: 'w-[160px] flex-shrink-0' },
-    { id: 'last', header: t.activityPage?.whenHeader ?? 'When', width: 'w-[120px] flex-shrink-0' },
+    { id: 'name', header: t.activityPage?.activityHeader, width: 'flex-1 min-w-0' },
+    { id: 'channel', header: t.activityPage?.channelHeader, width: 'w-[160px] flex-shrink-0' },
+    { id: 'last', header: t.activityPage?.whenHeader, width: 'w-[120px] flex-shrink-0' },
   ], [t]);
 
   const handleItemClick = useCallback((item: ActivityItem) => {
@@ -344,7 +346,7 @@ export default function ActivityPage() {
       className="h-8 text-sm px-3 shadow-none text-muted-foreground"
       onClick={() => markRead(undefined)}
     >
-      <span className="hidden md:inline">{t.markAllRead ?? 'Mark all read'}</span>
+      <span className="hidden md:inline">{t.markAllRead}</span>
     </Button>
   );
 
@@ -361,7 +363,7 @@ export default function ActivityPage() {
         renderRow={renderRow}
         leftActionButtons={groupByMenu}
         actionButtons={actionButtons}
-        searchPlaceholder={t.activityPage?.searchPlaceholder ?? 'Search activity...'}
+        searchPlaceholder={t.activityPage?.searchPlaceholder}
         searchFields={['title', 'body', 'actorName', 'channelName'] as (keyof ActivityItem)[]}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -379,12 +381,12 @@ export default function ActivityPage() {
               </svg>
             </EmptyStateIllustration>
           ),
-          title: t.activityEmpty ?? 'No activity yet',
+          title: t.activityEmpty,
           description: t.activityEmptyHint,
         }}
         noResultsState={{
-          title: t.activityPage?.noActivityFound ?? 'No activity found',
-          description: t.activityPage?.noActivityFoundHint ?? "We couldn't find any activity matching your filter.",
+          title: t.activityPage?.noActivityFound,
+          description: t.activityPage?.noActivityFoundHint,
         }}
       />
     </div>

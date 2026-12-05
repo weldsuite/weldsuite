@@ -7,27 +7,9 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ActionDialog } from '@/components/billing/action-dialog';
 import { revealOutboundSnippet, reviewOutboundCase } from '@/actions/outbound-mail';
 import { reviewOptions, type OutboundCaseStatus } from '@/lib/outbound-mail';
+import { adminCopy, fill } from '@/lib/i18n';
 
 type Review = 'confirmed' | 'dismissed';
-
-const REVIEW_COPY: Record<Review, { button: string; title: string; description: string; submit: string; success: string }> = {
-  confirmed: {
-    button: 'Confirm',
-    title: 'Confirm this case',
-    description:
-      "It was abuse. The case is closed as confirmed; change the workspace's state or limits on its page if that has not happened yet. The notes are kept with the case and in the activity log.",
-    submit: 'Confirm case',
-    success: 'Case confirmed',
-  },
-  dismissed: {
-    button: 'Dismiss',
-    title: 'Dismiss this case',
-    description:
-      "It was a false positive. The notes are kept with the case and help tune the checks. Lift any automatic restriction on the workspace's page.",
-    submit: 'Dismiss case',
-    success: 'Case dismissed',
-  },
-};
 
 /**
  * The snippet behind an audited reveal, and the confirm / dismiss review.
@@ -44,6 +26,11 @@ export function CaseActions({
   const [shown, setShown] = useState(false);
   const [dialog, setDialog] = useState<Review | null>(null);
   const [isPending, startTransition] = useTransition();
+  const t = adminCopy().outboundMail.caseCard;
+  const reviewCopy: Record<Review, { button: string; title: string; description: string; submit: string; success: string }> = {
+    confirmed: t.confirmed,
+    dismissed: t.dismissed,
+  };
 
   const reveal = () => {
     if (snippet !== null) {
@@ -71,12 +58,12 @@ export function CaseActions({
           (shown ? (
             <Button size="sm" variant="ghost" className="h-7 px-2.5 text-xs" onClick={() => setShown(false)}>
               <EyeOff className="h-3.5 w-3.5" />
-              Hide snippet
+              {t.hideSnippet}
             </Button>
           ) : (
             <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" disabled={isPending} onClick={reveal}>
               <Eye className="h-3.5 w-3.5" />
-              {isPending ? 'Recording…' : 'Show snippet'}
+              {isPending ? t.recording : t.showSnippet}
             </Button>
           ))}
         {canWrite &&
@@ -92,19 +79,17 @@ export function CaseActions({
               }
               onClick={() => setDialog(review)}
             >
-              {status === 'open' ? REVIEW_COPY[review].button : `${REVIEW_COPY[review].button} instead`}
+              {status === 'open' ? reviewCopy[review].button : fill(t.instead, { action: reviewCopy[review].button })}
             </Button>
           ))}
         {hasSnippet && !canWrite && (
-          <span className="text-xs text-muted-foreground">The snippet is customer mail; read-only accounts cannot open it.</span>
+          <span className="text-xs text-muted-foreground">{t.snippetReadOnly}</span>
         )}
       </div>
 
       {shown && snippet !== null && (
         <div className="space-y-1">
-          <p className="text-xs text-muted-foreground">
-            Normalised template text (addresses, links and names replaced). Your view is in the activity log.
-          </p>
+          <p className="text-xs text-muted-foreground">{t.snippetNote}</p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/40 p-3 text-xs">
             {snippet}
           </pre>
@@ -113,13 +98,13 @@ export function CaseActions({
 
       {dialog && (
         <ActionDialog
-          title={REVIEW_COPY[dialog].title}
-          description={REVIEW_COPY[dialog].description}
-          submitLabel={REVIEW_COPY[dialog].submit}
+          title={reviewCopy[dialog].title}
+          description={reviewCopy[dialog].description}
+          submitLabel={reviewCopy[dialog].submit}
           destructive={dialog === 'confirmed'}
           onClose={() => setDialog(null)}
           onSubmit={(notes) => reviewOutboundCase(caseId, { status: dialog, notes })}
-          successMessage={REVIEW_COPY[dialog].success}
+          successMessage={reviewCopy[dialog].success}
         />
       )}
     </div>

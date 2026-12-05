@@ -5,6 +5,7 @@ import { Switch } from '@weldsuite/ui/components/switch';
 import { cn } from '@weldsuite/ui/lib/utils';
 import type { MeetingToolsLabels } from '../../tools/labels';
 import type { TranscriptLine } from '../../tools/use-meeting-tools';
+import { useMeetLocale } from '../../providers/meet-labels-provider';
 
 export interface TranscriptToolProps {
   lines: TranscriptLine[];
@@ -18,14 +19,14 @@ export interface TranscriptToolProps {
   liveCaptions?: boolean;
 }
 
-function formatTime(at: number): string {
-  return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+function formatTime(at: number, locale: string): string {
+  return new Date(at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
-function toPlainText(lines: TranscriptLine[], translate: (text: string) => string): string {
+function toPlainText(lines: TranscriptLine[], translate: (text: string) => string, locale: string): string {
   return lines
     .filter((line) => !line.isPartial)
-    .map((line) => `[${formatTime(line.at)}] ${line.speakerName}: ${translate(line.text)}`)
+    .map((line) => `[${formatTime(line.at, locale)}] ${line.speakerName}: ${translate(line.text)}`)
     .join('\n');
 }
 
@@ -39,6 +40,7 @@ export function TranscriptTool({
   liveCaptions = true,
 }: TranscriptToolProps) {
   const t = labels.transcript;
+  const locale = useMeetLocale();
   const [copied, setCopied] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Follow the conversation unless the reader scrolled up to look at something.
@@ -53,7 +55,7 @@ export function TranscriptTool({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(toPlainText(lines, translate));
+      await navigator.clipboard.writeText(toPlainText(lines, translate, locale));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -63,7 +65,7 @@ export function TranscriptTool({
 
   const handleDownload = () => {
     const title = meetingTitle?.trim() || t.fileTitle;
-    const blob = new Blob([`${title}\n\n${toPlainText(lines, translate)}\n`], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([`${title}\n\n${toPlainText(lines, translate, locale)}\n`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -110,7 +112,7 @@ export function TranscriptTool({
               <li key={line.id} className="text-sm leading-snug">
                 <div className="flex items-baseline gap-2">
                   <span className="font-medium">{line.speakerName}</span>
-                  <span className="text-[11px] tabular-nums text-muted-foreground">{formatTime(line.at)}</span>
+                  <span className="text-[11px] tabular-nums text-muted-foreground">{formatTime(line.at, locale)}</span>
                 </div>
                 <p className={cn(line.isPartial && 'text-muted-foreground')}>{translate(line.text)}</p>
               </li>

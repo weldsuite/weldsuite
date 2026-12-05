@@ -15,33 +15,17 @@
 //! top rows loops inside it (`row.headline`, `row.rows`).
 
 use std::collections::BTreeMap;
-use std::sync::LazyLock;
 
 use minijinja::Value as Jinja;
 use serde::Deserialize;
-use serde_json::Value;
 
 use crate::{EmailBrand, EmailError, EmailLocale, RenderedEmail, render};
 
 // ── strings ─────────────────────────────────────────────────────────────────
 
-static STRINGS: LazyLock<(Value, Value)> = LazyLock::new(|| {
-    let read = |json: &str| -> Value {
-        let all: Value = serde_json::from_str(json).expect("the email strings parse");
-        all["panel"].clone()
-    };
-    (
-        read(include_str!("../../../catalogs/emails/strings.en.json")),
-        read(include_str!("../../../catalogs/emails/strings.nl.json")),
-    )
-});
-
 /// `emailStrings(locale).panel.<path>` (dot separated).
 fn t(locale: EmailLocale, path: &str) -> &'static str {
-    let root = match locale {
-        EmailLocale::En => &STRINGS.0,
-        EmailLocale::Nl => &STRINGS.1,
-    };
+    let root = &crate::data::strings(locale)["panel"];
     path.split('.')
         .fold(root, |value, key| &value[key])
         .as_str()
@@ -199,10 +183,7 @@ fn intl_number(value: f64, shift: i32, max_fraction: i32, locale: EmailLocale) -
     let fraction = fraction.trim_end_matches('0');
     let integer = integer.trim_start_matches('0');
     let integer = if integer.is_empty() { "0" } else { integer };
-    let (group, decimal) = match locale {
-        EmailLocale::En => (',', '.'),
-        EmailLocale::Nl => ('.', ','),
-    };
+    let (group, decimal) = crate::data::separators(locale);
     let mut out = String::new();
     if negative {
         out.push('-');
@@ -210,12 +191,12 @@ fn intl_number(value: f64, shift: i32, max_fraction: i32, locale: EmailLocale) -
     let len = integer.len();
     for (i, c) in integer.chars().enumerate() {
         if i > 0 && (len - i) % 3 == 0 {
-            out.push(group);
+            out.push_str(group);
         }
         out.push(c);
     }
     if !fraction.is_empty() {
-        out.push(decimal);
+        out.push_str(decimal);
         out.push_str(fraction);
     }
     out
@@ -309,40 +290,14 @@ pub struct MessageText {
 
 /// `November 16, 2026` / `16 november 2026` of `YYYY-MM-DD`.
 fn long_day(day: &str, locale: EmailLocale) -> Option<String> {
-    const EN: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
-    const NL: [&str; 12] = [
-        "januari",
-        "februari",
-        "maart",
-        "april",
-        "mei",
-        "juni",
-        "juli",
-        "augustus",
-        "september",
-        "oktober",
-        "november",
-        "december",
-    ];
     let date: jiff::civil::Date = day.parse().ok()?;
-    let month = usize::try_from(date.month() - 1).ok()?;
-    Some(match locale {
-        EmailLocale::En => format!("{} {}, {}", EN[month], date.day(), date.year()),
-        EmailLocale::Nl => format!("{} {} {}", date.day(), NL[month], date.year()),
-    })
+    Some(crate::data::date_style(
+        locale,
+        "long",
+        i32::from(date.year()),
+        u8::try_from(date.month()).ok()?,
+        u8::try_from(date.day()).ok()?,
+    ))
 }
 
 fn is_day(text: &str) -> bool {
@@ -786,8 +741,8 @@ mod tests {
 
     #[test]
     fn numbers_read_like_intl() {
-        let en = |v: f64| format_value(Some(v), NumberFormat::Number, EmailLocale::En);
-        let nl = |v: f64| format_value(Some(v), NumberFormat::Number, EmailLocale::Nl);
+        let en = |v: f64| format_value(Some(v), NumberFormat::Number, EmailLocale::EN);
+        let nl = |v: f64| format_value(Some(v), NumberFormat::Number, EmailLocale::from_tag("nl"));
         let pct = |v: f64, l| format_value(Some(v), NumberFormat::Percent, l);
         assert_eq!(en(1234.5), "1,234.5");
         assert_eq!(nl(1234.5), "1.234,5");
@@ -801,18 +756,18 @@ mod tests {
         assert_eq!(en(1e21), "1,000,000,000,000,000,000,000");
         assert_eq!(en(123_456_789_012.0), "123,456,789,012");
         assert_eq!(en(42.0), "42");
-        assert_eq!(pct(0.1234, EmailLocale::En), "12.3%");
-        assert_eq!(pct(0.1234, EmailLocale::Nl), "12,3%");
-        assert_eq!(pct(1234.5, EmailLocale::En), "123,450%");
-        assert_eq!(pct(0.0005, EmailLocale::Nl), "0,1%");
-        assert_eq!(pct(99.995, EmailLocale::Nl), "9.999,5%");
-        assert_eq!(pct(0.07, EmailLocale::En), "7%");
+        assert_eq!(pct(0.1234, EmailLocale::EN), "12.3%");
+        assert_eq!(pct(0.1234, EmailLocale::from_tag("nl")), "12,3%");
+        assert_eq!(pct(1234.5, EmailLocale::EN), "123,450%");
+        assert_eq!(pct(0.0005, EmailLocale::from_tag("nl")), "0,1%");
+        assert_eq!(pct(99.995, EmailLocale::from_tag("nl")), "9.999,5%");
+        assert_eq!(pct(0.07, EmailLocale::EN), "7%");
         assert_eq!(
-            format_value(None, NumberFormat::Number, EmailLocale::En),
+            format_value(None, NumberFormat::Number, EmailLocale::EN),
             "–"
         );
         assert_eq!(
-            format_value(Some(f64::NAN), NumberFormat::Number, EmailLocale::En),
+            format_value(Some(f64::NAN), NumberFormat::Number, EmailLocale::EN),
             "–"
         );
     }
@@ -820,19 +775,23 @@ mod tests {
     #[test]
     fn periods_and_changes_read_like_the_copy() {
         assert_eq!(
-            format_alert_period(Some("2026-11-16"), AlertInterval::Weekly, EmailLocale::Nl),
+            format_alert_period(
+                Some("2026-11-16"),
+                AlertInterval::Weekly,
+                EmailLocale::from_tag("nl")
+            ),
             "week van 16 november 2026"
         );
         assert_eq!(
             format_alert_period(
                 Some("2026-11-16T10:00"),
                 AlertInterval::Hourly,
-                EmailLocale::En
+                EmailLocale::EN
             ),
             "November 16, 2026 10:00"
         );
         assert_eq!(
-            format_alert_period(Some("soon"), AlertInterval::Daily, EmailLocale::En),
+            format_alert_period(Some("soon"), AlertInterval::Daily, EmailLocale::EN),
             "soon"
         );
         let figure = |value, previous, format| DigestFigure {
@@ -844,7 +803,7 @@ mod tests {
         assert_eq!(
             format_change(
                 &figure(42.0, Some(21.0), NumberFormat::Number),
-                EmailLocale::En
+                EmailLocale::EN
             )
             .as_deref(),
             Some("+100%")
@@ -852,7 +811,7 @@ mod tests {
         assert_eq!(
             format_change(
                 &figure(0.412, Some(0.455), NumberFormat::Percent),
-                EmailLocale::En
+                EmailLocale::EN
             )
             .as_deref(),
             Some("-4.3%")
@@ -860,7 +819,7 @@ mod tests {
         assert_eq!(
             format_change(
                 &figure(5.0, Some(0.0), NumberFormat::Number),
-                EmailLocale::En
+                EmailLocale::EN
             )
             .as_deref(),
             Some("new")
@@ -868,7 +827,7 @@ mod tests {
         assert_eq!(
             digest_figure_text(
                 &figure(120.0, Some(100.0), NumberFormat::Number),
-                EmailLocale::En
+                EmailLocale::EN
             ),
             "Visitors: 120 (+20%)"
         );

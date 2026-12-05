@@ -134,77 +134,33 @@ pub(crate) async fn recipients(
     Ok(out)
 }
 
-/// `€ 1.234,56` (Dutch) or `€1,234.56` (English).
+/// `€ 1.234,56` (Dutch) or `€1,234.56` (English): the language's spacing and
+/// separators (`rust/catalogs/i18n`, `format`).
 pub(crate) fn money_text(cents: i64, currency: &str, language: Language) -> String {
     let symbol = if currency.eq_ignore_ascii_case("EUR") {
         "€"
     } else {
         currency
     };
-    let whole = (cents / 100).to_string();
-    let mut grouped = String::new();
-    let (group, decimal) = match language {
-        Language::Nl => ('.', ','),
-        Language::En => (',', '.'),
-    };
-    for (index, digit) in whole.chars().enumerate() {
-        if index > 0 && (whole.len() - index).is_multiple_of(3) {
-            grouped.push(group);
-        }
-        grouped.push(digit);
-    }
-    let fraction = cents.rem_euclid(100);
-    match language {
-        Language::Nl => format!("{symbol} {grouped}{decimal}{fraction:02}"),
-        Language::En => format!("{symbol}{grouped}{decimal}{fraction:02}"),
-    }
+    weldsuite_i18n::format::money(language.locale(), symbol, cents)
 }
 
 /// A VAT rate without the sign: `21`, `25,5` (Dutch) or `25.5` (English).
 pub(crate) fn rate_text(rate_bps: u32, language: Language) -> String {
     let text = crate::vat::rate_text(rate_bps);
-    match language {
-        Language::Nl => text.replace('.', ","),
-        Language::En => text,
-    }
+    let (_, decimal) = weldsuite_i18n::format::separators(language.locale());
+    text.replace('.', decimal)
 }
 
 /// `14 november 2026` / `14 November 2026`.
 pub(crate) fn date_text(at: time::OffsetDateTime, language: Language) -> String {
-    const EN: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
-    const NL: [&str; 12] = [
-        "januari",
-        "februari",
-        "maart",
-        "april",
-        "mei",
-        "juni",
-        "juli",
-        "augustus",
-        "september",
-        "oktober",
-        "november",
-        "december",
-    ];
-    let month = usize::from(u8::from(at.month())) - 1;
-    let name = match language {
-        Language::Nl => NL[month],
-        Language::En => EN[month],
-    };
-    format!("{} {name} {}", at.day(), at.year())
+    weldsuite_i18n::format::date_by(
+        language.locale(),
+        weldsuite_i18n::t(language.locale(), "billing.date"),
+        at.year(),
+        u8::from(at.month()),
+        at.day(),
+    )
 }
 
 /// Sends `mail` when a mailer is configured; a failure is logged.
@@ -230,14 +186,20 @@ mod tests {
 
     #[test]
     fn amounts_and_dates_read_per_language() {
-        assert_eq!(money_text(123_456, "EUR", Language::Nl), "€ 1.234,56");
-        assert_eq!(money_text(123_456, "EUR", Language::En), "€1,234.56");
-        assert_eq!(money_text(5, "EUR", Language::En), "€0.05");
-        assert_eq!(rate_text(2100, Language::Nl), "21");
-        assert_eq!(rate_text(2550, Language::Nl), "25,5");
-        assert_eq!(rate_text(2550, Language::En), "25.5");
+        assert_eq!(
+            money_text(123_456, "EUR", Language::parse(Some("nl"))),
+            "€ 1.234,56"
+        );
+        assert_eq!(money_text(123_456, "EUR", Language::EN), "€1,234.56");
+        assert_eq!(money_text(5, "EUR", Language::EN), "€0.05");
+        assert_eq!(rate_text(2100, Language::parse(Some("nl"))), "21");
+        assert_eq!(rate_text(2550, Language::parse(Some("nl"))), "25,5");
+        assert_eq!(rate_text(2550, Language::EN), "25.5");
         let at = datetime!(2026-11-28 10:00:00 UTC);
-        assert_eq!(date_text(at, Language::Nl), "28 november 2026");
-        assert_eq!(date_text(at, Language::En), "28 November 2026");
+        assert_eq!(
+            date_text(at, Language::parse(Some("nl"))),
+            "28 november 2026"
+        );
+        assert_eq!(date_text(at, Language::EN), "28 November 2026");
     }
 }

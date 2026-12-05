@@ -5,7 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatBytes(bytes?: number | null): string {
+/** A size in B, KB, MB or GB, its number written the way `locale` writes numbers. */
+export function formatBytes(bytes: number | null | undefined, locale: string): string {
   if (!bytes) return '—';
   const units = ['B', 'KB', 'MB', 'GB'];
   let value = bytes;
@@ -14,12 +15,15 @@ export function formatBytes(bytes?: number | null): string {
     value /= 1024;
     unitIndex += 1;
   }
-  return `${value.toFixed(value < 10 && unitIndex > 0 ? 1 : 0)} ${units[unitIndex]}`;
+  const digits = value < 10 && unitIndex > 0 ? 1 : 0;
+  const number = new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${number.format(value)} ${units[unitIndex]}`;
 }
 
-export function formatDate(iso: string): string {
+/** A date in the portal's language, not the browser's. */
+export function formatDate(iso: string, locale: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString(locale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

@@ -208,6 +208,7 @@ export default function AddEntityPage() {
           <Input
             value={registrationNumber}
             onChange={(e) => setRegistrationNumber(e.target.value)}
+            // i18n-ignore: format sample
             placeholder={isIndia ? 'AAAAA9999A' : '12345678'}
           />
         </div>
@@ -229,6 +230,7 @@ export default function AddEntityPage() {
             value={iban}
             onChange={(e) => setIban(e.target.value)}
             aria-invalid={ibanInvalid}
+            // i18n-ignore: format sample
             placeholder={isIndia ? te.accountNumberIfscPlaceholder : 'NL91 ABNA 0417 1643 00'}
           />
           {ibanInvalid && <p className="mt-1 text-sm text-destructive">{t.accounting.contacts.ibanInvalid}</p>}

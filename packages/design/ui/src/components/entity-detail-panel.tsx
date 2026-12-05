@@ -23,7 +23,9 @@ import {
   Star,
 } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { CommentInput } from '@weldsuite/ui/components/comment-input';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 export interface Comment {
   id: string;
@@ -80,13 +82,15 @@ export interface EntityDetailPanelProps {
   onArchive?: () => void;
   onDelete?: () => void;
 
-  // Content
+  // Content (the text props default to the `entityDetailPanel` labels of `UiLabelsProvider`)
   visibilityText?: string;
   fields?: EntityField[];
   descriptionValue?: string;
   onDescriptionChange?: (value: string) => void;
   descriptionPlaceholder?: string;
   descriptionLabel?: string;
+  /** Placeholder of the editable title. */
+  titlePlaceholder?: string;
 
   // Sub-items (e.g., subtasks, sub-goals)
   subItems?: SubItem[];
@@ -130,14 +134,15 @@ export function EntityDetailPanel({
   onAddToFavorites,
   onArchive,
   onDelete,
-  visibilityText = 'This item is visible to everyone.',
+  visibilityText: visibilityTextProp,
   fields = [],
   descriptionValue,
   onDescriptionChange,
-  descriptionPlaceholder = 'Add a description...',
-  descriptionLabel = 'Description',
+  descriptionPlaceholder: descriptionPlaceholderProp,
+  descriptionLabel: descriptionLabelProp,
+  titlePlaceholder: titlePlaceholderProp,
   subItems = [],
-  subItemsLabel = 'Subtasks',
+  subItemsLabel: subItemsLabelProp,
   onAddSubItem,
   onToggleSubItem,
   onRemoveSubItem,
@@ -146,7 +151,7 @@ export function EntityDetailPanel({
   commentInput = '',
   onCommentInputChange,
   onSendComment,
-  commentPlaceholder = 'Add a comment...',
+  commentPlaceholder: commentPlaceholderProp,
   activities = [],
   width = '620px',
   topOffset = '205px',
@@ -154,6 +159,14 @@ export function EntityDetailPanel({
   children,
   customFooter,
 }: Readonly<EntityDetailPanelProps>) {
+  const uiLabels = useUiLabels();
+  const labels = uiLabels.entityDetailPanel;
+  const visibilityText = visibilityTextProp ?? labels.visibility;
+  const descriptionPlaceholder = descriptionPlaceholderProp ?? labels.descriptionPlaceholder;
+  const descriptionLabel = descriptionLabelProp ?? labels.description;
+  const titlePlaceholder = titlePlaceholderProp ?? labels.titlePlaceholder;
+  const subItemsLabel = subItemsLabelProp ?? labels.subItems;
+  const commentPlaceholder = commentPlaceholderProp ?? labels.commentPlaceholder;
   const [activeTab, setActiveTab] = useState<'comments' | 'activity'>('comments');
   const [commentsHeight, setCommentsHeight] = useState(250);
   const [showCommentInput, setShowCommentInput] = useState(true);
@@ -316,7 +329,7 @@ export function EntityDetailPanel({
                   value={title}
                   onChange={(e) => onTitleChange(e.target.value)}
                   className="text-xl font-semibold text-gray-900 dark:text-foreground w-full bg-transparent border-0 outline-none focus:ring-0 p-0 flex-1"
-                  placeholder="Task name"
+                  placeholder={titlePlaceholder}
                 />
               ) : (
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-foreground flex-1">{title}</h2>
@@ -325,7 +338,7 @@ export function EntityDetailPanel({
                 {showHeaderActions && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={labels.moreActions} title={labels.moreActions}>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -333,25 +346,25 @@ export function EntityDetailPanel({
                       {onShare && (
                         <DropdownMenuItem onClick={onShare}>
                           <Share2 className="h-4 w-4 mr-2" />
-                          Share
+                          {labels.share}
                         </DropdownMenuItem>
                       )}
                       {onCopyLink && (
                         <DropdownMenuItem onClick={onCopyLink}>
                           <Link2 className="h-4 w-4 mr-2" />
-                          Copy link
+                          {labels.copyLink}
                         </DropdownMenuItem>
                       )}
                       {onDuplicate && (
                         <DropdownMenuItem onClick={onDuplicate}>
                           <Copy className="h-4 w-4 mr-2" />
-                          Duplicate
+                          {labels.duplicate}
                         </DropdownMenuItem>
                       )}
                       {onAddToFavorites && (
                         <DropdownMenuItem onClick={onAddToFavorites}>
                           <Star className="h-4 w-4 mr-2" />
-                          Add to favorites
+                          {labels.addToFavorites}
                         </DropdownMenuItem>
                       )}
                       {onArchive && (
@@ -359,20 +372,20 @@ export function EntityDetailPanel({
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={onArchive}>
                             <Archive className="h-4 w-4 mr-2" />
-                            Archive
+                            {labels.archive}
                           </DropdownMenuItem>
                         </>
                       )}
                       {onDelete && (
                         <DropdownMenuItem onClick={onDelete} className="text-red-600 focus:text-red-600">
                           <Trash2 className="h-4 w-4 mr-2 text-red-600" />
-                          Delete
+                          {labels.delete}
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} aria-label={uiLabels.close} title={uiLabels.close}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -422,7 +435,7 @@ export function EntityDetailPanel({
                     onClick={onAddSubItem}
                   >
                     <Plus className="h-3 w-3 mr-1" />
-                    Add
+                    {labels.add}
                   </Button>
                 )}
               </div>
@@ -487,7 +500,7 @@ export function EntityDetailPanel({
                 </div>
               ) : (
                 <div className="text-sm text-gray-400 text-center py-4 border border-dashed border-gray-200 dark:border-border rounded-md">
-                  No {subItemsLabel.toLowerCase()} yet
+                  {fillTemplate(labels.noSubItems, { items: subItemsLabel.toLocaleLowerCase(uiLabels.locale) })}
                 </div>
               )}
             </div>
@@ -520,7 +533,7 @@ export function EntityDetailPanel({
                   setActiveTab('comments');
                 }}
               >
-                Comments
+                {labels.comments}
               </Button>
               <Button
                 variant={activeTab === 'activity' ? 'default' : 'outline'}
@@ -530,7 +543,7 @@ export function EntityDetailPanel({
                   setActiveTab('activity');
                 }}
               >
-                All activity
+                {labels.allActivity}
               </Button>
             </div>
             <Button
@@ -572,7 +585,7 @@ export function EntityDetailPanel({
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold">{comment.author.name}</span>
                           <span className="text-xs text-gray-500">
-                            {comment.createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {comment.createdAt.toLocaleTimeString(uiLabels.locale, { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
                         <p className="text-sm text-gray-700 dark:text-muted-foreground mt-1">

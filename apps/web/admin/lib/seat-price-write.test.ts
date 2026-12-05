@@ -42,7 +42,10 @@ vi.mock('@/lib/db', async () => {
 });
 
 import { SEAT_PRICE_AUDIT_ACTION, setSeatPrice } from '@/actions/seat-price.server';
-import { mollieBillingCopyByLocale } from './mollie-billing-copy';
+import { en as enLocale } from '@weldsuite/i18n/locales/en';
+import { nl as nlLocale } from '@weldsuite/i18n/locales/nl';
+
+const mollieBillingCopyByLocale = { en: enLocale.admin.mollieBilling, nl: nlLocale.admin.mollieBilling };
 
 const errors = mollieBillingCopyByLocale.en.seatPriceDialog.errors;
 const staff = { userId: 'usr_staff', email: 'staff@example.test', name: null, role: 'admin', isSuperAdmin: false };

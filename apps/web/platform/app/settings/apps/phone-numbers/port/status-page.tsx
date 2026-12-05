@@ -13,6 +13,8 @@ import {
   type PortingOrderStatus,
 } from '@/hooks/use-porting';
 import { getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const STATUS_VARIANTS: Record<PortingOrderStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; }> = {
   draft: { variant: 'secondary' },
@@ -31,6 +33,7 @@ const RESUMABLE: Set<PortingOrderStatus> = new Set(['draft', 'awaiting_documents
 export default function PortStatusPage() {
   const { id } = useParams({ from: '/settings/apps/phone-numbers/port/$id/' });
   const t = getTranslations('porting');
+  const ts = getTranslations('settings');
   const { data: order, isLoading } = usePortingOrder(id);
   const refresh = useRefreshPortingOrder(id);
   const cancel = useCancelPortingOrder();
@@ -52,7 +55,7 @@ export default function PortStatusPage() {
       await refresh.mutateAsync();
       toast.success(t.refreshed);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Refresh failed');
+      toast.error(err instanceof Error ? err.message : ts.portStatus.refreshFailed);
     }
   };
 
@@ -62,7 +65,7 @@ export default function PortStatusPage() {
       await cancel.mutateAsync(order.id);
       toast.success(t.cancelled);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Cancel failed');
+      toast.error(err instanceof Error ? err.message : ts.portStatus.cancelFailed);
     }
   };
 
@@ -151,7 +154,7 @@ function Detail({ label, value }: Readonly<{ label: string; value: string | null
 function formatDate(iso?: string | null) {
   if (!iso) return null;
   try {
-    return new Date(iso).toLocaleString();
+    return new Date(iso).toLocaleString(getIntlLocale(getLocale()));
   } catch {
     return iso;
   }

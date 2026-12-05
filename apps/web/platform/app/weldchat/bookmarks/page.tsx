@@ -35,6 +35,8 @@ import {
   type GroupConfig,
   type HeaderColumn,
 } from '@/components/entity-list';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 function formatRelative(
   dateStr: string | null | undefined,
@@ -51,7 +53,7 @@ function formatRelative(
   if (hours < 24) return st('sweep.weldchat.relativeTime.hoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return st('sweep.weldchat.relativeTime.daysAgo', { count: days });
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
 const isDirectMessage = (bk: ChatBookmark) => bk.channelType === 'dm' || bk.channelType === 'group';

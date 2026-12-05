@@ -53,7 +53,7 @@ const RESOLUTION_VARIANT = {
 
 /** What changed in the filed period after filing, and the choice: carry the rows forward or amend the return. */
 export function ExceptionsCard({ ret, canCarryForward, canAmend }: Readonly<ExceptionsCardProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const te = t.weldbooksUs.salesTax.center.returnPage.exceptions;
   const { formatMoney, formatDate, formatDateTime } = useWeldbooksFormat();
   const navigate = useNavigate();
@@ -127,10 +127,7 @@ export function ExceptionsCard({ ret, canCarryForward, canAmend }: Readonly<Exce
               {(['open', 'carried_forward', 'amended'] as const).map((key) => (
                 <Badge key={key} variant={RESOLUTION_VARIANT[key]} data-testid={`exceptions-total-${key}`}>
                   {(te.totals as Record<string, string>)[key]}:{' '}
-                  {fill(data.totals[key].documents === 1 ? te.documentsAndTaxOne : te.documentsAndTaxMany, {
-                    documents: data.totals[key].documents,
-                    tax: formatMoney(data.totals[key].taxAmount),
-                  })}
+                  {plural(data.totals[key].documents, te.documentsAndTax).replace('{tax}', formatMoney(data.totals[key].taxAmount))}
                 </Badge>
               ))}
             </div>

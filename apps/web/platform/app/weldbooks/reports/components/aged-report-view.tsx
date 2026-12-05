@@ -17,7 +17,7 @@ interface AgedReportViewProps {
  * the buckets per customer or vendor, and the documents behind them.
  */
 export function AgedReportView({ report, kind }: Readonly<AgedReportViewProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tb = t.accounting.reports;
   const tr = t.weldbooksUs.reports;
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -60,7 +60,7 @@ export function AgedReportView({ report, kind }: Readonly<AgedReportViewProps>) 
               <CardContent>
                 <p className="text-lg font-semibold tabular-nums">{formatMoney(bucketTotal(report.buckets[bucket]))}</p>
                 {count !== null ? (
-                  <p className="text-xs text-muted-foreground">{count === 1 ? tr.documentsCountOne : tr.documentsCount.replace('{count}', String(count))}</p>
+                  <p className="text-xs text-muted-foreground">{plural(count, tr.documentsCount)}</p>
                 ) : null}
               </CardContent>
             </Card>

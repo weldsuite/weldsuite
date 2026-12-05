@@ -1,7 +1,6 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import { useAutosizeTextarea } from '@/hooks/use-autosize-textarea';
-import { format } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -39,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { sanitizeArticleHtml } from '@/lib/sanitize-article-html';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface Command {
   id: string;
@@ -166,7 +166,7 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
   const coverImageInputRef = useRef<HTMLInputElement>(null);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState<Date | undefined>(publishDate);
-  const [dateInputValue, setDateInputValue] = useState(format(publishDate, 'MMMM d, yyyy'));
+  const [dateInputValue, setDateInputValue] = useState(formatLocalized(publishDate, 'MMMM d, yyyy'));
 
   // Focus title on mount
   useEffect(() => {
@@ -316,13 +316,13 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
     if (file) {
       // Check if file is an image
       if (!file.type.startsWith('image/')) {
-        alert('Please select an image file');
+        alert(t.helpdesk.sweep.imageFileRequired);
         return;
       }
 
       // Check file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert('Image size should be less than 5MB');
+        alert(t.helpdesk.sweep.imageTooLarge);
         return;
       }
 
@@ -761,7 +761,7 @@ export function NewsEditorClient({ newsId }: Readonly<NewsEditorClientProps>) {
                       onSelect={(date) => {
                         if (date) {
                           setPublishDate(date);
-                          setDateInputValue(format(date, 'MMMM d, yyyy'));
+                          setDateInputValue(formatLocalized(date, 'MMMM d, yyyy'));
                           setIsCalendarOpen(false);
                         }
                       }}

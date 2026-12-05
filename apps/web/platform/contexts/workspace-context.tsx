@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useAuth, useOrganizationList } from '@/lib/auth';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { workspacePath } from '@/lib/workspace-url';
+import { getTranslations } from '@/lib/i18n';
 
 interface Workspace {
   id: string;
@@ -90,7 +91,7 @@ export function WorkspaceProvider({ children }: Readonly<{ children: React.React
         setCurrentWorkspace(currentWs);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load workspaces');
+      setError(err instanceof Error ? err.message : getTranslations('platformShell').workspace.loadFailed);
     } finally {
       setLoading(false);
     }
@@ -104,7 +105,7 @@ export function WorkspaceProvider({ children }: Readonly<{ children: React.React
       const targetOrgId = workspace?.clerkOrgId ?? workspaceId;
 
       if (!orgList?.setActive) {
-        setError('Workspace not found');
+        setError(getTranslations('platformShell').workspace.notFound);
         return;
       }
 
@@ -120,14 +121,14 @@ export function WorkspaceProvider({ children }: Readonly<{ children: React.React
       // so even a session that comes back with the old org lands in this one.
       window.location.href = workspacePath(workspace?.slug || targetOrgId, '/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to switch workspace');
+      setError(err instanceof Error ? err.message : getTranslations('platformShell').workspace.switchFailed);
     }
   }, [workspaces, orgList]);
 
   // Create workspace
   const createWorkspace = useCallback(async (data: Partial<Workspace>) => {
     if (!data.name) {
-      setError('Workspace name is required');
+      setError(getTranslations('platformShell').workspace.nameRequired);
       throw new Error('Workspace name is required');
     }
 

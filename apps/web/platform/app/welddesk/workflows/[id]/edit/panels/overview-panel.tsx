@@ -30,7 +30,7 @@ export function OverviewPanel({
   onSelectStep,
   onCloseMobile,
 }: Readonly<OverviewPanelProps>) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const op = t.helpdesk.overviewPanel;
 
   return (
@@ -164,7 +164,7 @@ export function OverviewPanel({
                 ))}
                 {(savedAgents || []).length > 4 && (
                   <p className="text-xs text-muted-foreground text-center pt-1">
-                    +{(savedAgents || []).length - 4} more
+                    {format(t.helpdesk.canvasNodes.moreCount, { count: (savedAgents || []).length - 4 })}
                   </p>
                 )}
               </div>

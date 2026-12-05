@@ -54,6 +54,7 @@ import { TicketWeldMergeSection, useWeldMergeTicketAccess } from './ticket-weldm
 import { useDrawerFieldVisibility } from '@/hooks/use-drawer-field-visibility';
 import { DrawerFieldSettings } from '@weldsuite/ui/components/drawer-field-settings';
 import { asText } from '@weldsuite/text';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 // ============================================================================
 // Types
@@ -389,7 +390,7 @@ function groupNotesByMonth(notes: InternalNote[]) {
   for (const note of notes) {
     const d = new Date(note.timestamp);
     const year = d.getFullYear();
-    const monthLabel = format(d, 'MMMM');
+    const monthLabel = formatLocalized(d, 'MMMM');
     const key = `${year}-${monthLabel}`;
     const last = groups.at(-1);
     if (last && `${last.year}-${last.label}` === key) {

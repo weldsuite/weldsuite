@@ -11,6 +11,7 @@ import {
   type ProjectStatus,
   type ProjectPriority,
 } from '@/components/home/app-cards';
+import { uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const statusValues = ['all', 'on-track', 'at-risk', 'off-track', 'on-hold', 'completed'] as const;
@@ -60,7 +61,7 @@ function formatDue(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapProject(api: ApiProject): ProjectRow {
@@ -128,8 +129,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowProjectsSet
 export const weldflowProjectsWidget: HomeWidgetDefinition<WeldflowProjectsSettings> = {
   id: 'weldflow-projects',
   module: 'weldflow',
-  title: 'Projects',
-  description: 'WeldFlow projects',
   icon: FolderKanban,
   schema: weldflowProjectsSchema,
   defaultSettings: weldflowProjectsSchema.parse({}),

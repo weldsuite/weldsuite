@@ -309,7 +309,7 @@ export function BreadcrumbHeader({
                   height={32}
                   className="h-4 w-4"
                 />
-                <span className="hidden md:inline">Agent</span>
+                <span className="hidden md:inline">{t.platformShell.agentButton}</span>
               </Button>
             )}
             {actions}

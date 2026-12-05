@@ -77,6 +77,8 @@ import { reportDimensionOf, reportLabel } from '../../lib/report-labels';
 import type { TranslationsType } from '@/lib/i18n/types';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { ReportShareActions } from '../../schedules/report-share-actions';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** One point of a chart, as `/helpdesk-analytics/charts/batch-data` returns it. */
 export interface ChartDataPoint {
@@ -360,7 +362,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
       const client = await getClient();
       const result = await client.post<{ data: { id: string } }>('/helpdesk-analytics/charts', {
         reportId: source.reportId,
-        title: `${source.title} (copy)`,
+        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
         ...(source.description ? { description: source.description } : {}),
         chartType: source.chartType,
         entity: source.entity,
@@ -385,7 +387,7 @@ export function ReportViewClient({ report, initialCharts, allReports }: Readonly
       const duplicated: AnalyticsChart = {
         ...source,
         id: newId,
-        title: `${source.title} (copy)`,
+        title: t.helpdesk.sweep.copyTitle.replace('{title}', source.title),
       };
       setCharts((prev) => [...prev, duplicated]);
       setLayouts((prev) => [
@@ -1110,13 +1112,13 @@ function formatTick(value: unknown): string {
 function dateLabel(label: string): string {
   const utc = { timeZone: 'UTC' } as const;
   if (/^\d{4}-\d{2}-\d{2}$/.test(label)) {
-    return new Date(`${label}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...utc });
+    return new Date(`${label}T00:00:00Z`).toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', ...utc });
   }
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(label)) {
-    return new Date(`${label}:00Z`).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...utc });
+    return new Date(`${label}:00Z`).toLocaleString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', ...utc });
   }
   if (/^\d{4}-\d{2}$/.test(label)) {
-    return new Date(`${label}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', year: '2-digit', ...utc });
+    return new Date(`${label}-01T00:00:00Z`).toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', year: '2-digit', ...utc });
   }
   return label;
 }
@@ -1143,7 +1145,7 @@ function renderCenterLabel(viewBox: LabelViewBox, value: number, valueClassName:
 
   return (
     <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-      <tspan x={viewBox.cx} y={viewBox.cy} className={valueClassName}>{value.toLocaleString()}</tspan>
+      <tspan x={viewBox.cx} y={viewBox.cy} className={valueClassName}>{value.toLocaleString(getIntlLocale(getLocale()))}</tspan>
       <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 24} className="fill-muted-foreground">{totalLabel}</tspan>
     </text>
   );

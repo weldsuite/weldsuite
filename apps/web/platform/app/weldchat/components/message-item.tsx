@@ -40,6 +40,9 @@ import { getRecordChatTypeInfo } from '../lib/record-chat-types';
 import { MessageQuestionBar } from '@/components/accounting/questions/question-status';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatAttachment, ChatClipAttachment } from '@weldsuite/db/schema';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 type MessageFile = ChatAttachment | ChatClipAttachment;
 /** The attachment shape `FilePreview` reads (real rows always carry the full upload shape). */
@@ -134,7 +137,7 @@ function ForwardedMessage({
     channelId,
     parentMessageId,
   );
-  const sourceTime = new Date(forwardedFrom.createdAt).toLocaleString();
+  const sourceTime = new Date(forwardedFrom.createdAt).toLocaleString(getIntlLocale(getLocale()));
 
   return (
     <div className="mt-1.5 border-l-2 border-muted-foreground/25 pl-2.5 py-0.5">
@@ -231,8 +234,8 @@ function lastReplyLabel(iso: string | null | undefined): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : date.toLocaleDateString([], { day: 'numeric', month: 'short' });
+    ? date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' })
+    : date.toLocaleDateString(getIntlLocale(getLocale()), { day: 'numeric', month: 'short' });
 }
 
 /**
@@ -379,19 +382,19 @@ function commentPlace(message: MessageItemMessage, record: CommentRecord | undef
 function shortTime(iso?: string): string {
   if (!iso) return '';
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
 }
 
 function formatFullTime(iso?: string): string {
   if (!iso) return '';
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(getIntlLocale(getLocale()));
 }
 
 /** Derives the icon of a non-call system message from its text. */
 function systemIcon(lowerText: string): LucideIcon | null {
   if (lowerText.includes('pinned')) return Pin;
-  if (lowerText.includes('video call')) return Video;
+  if (lowerText.includes('video call')) return Video; // i18n-ignore: matches stored system-message text
   if (lowerText.includes('call')) return Phone;
   return null;
 }
@@ -700,7 +703,7 @@ function MessageAvatar({
     return (
       <div className="w-7 flex-shrink-0 flex items-center justify-center">
         <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100">
-          {new Date(message.createdAt ?? '').toLocaleTimeString([], {
+          {new Date(message.createdAt ?? '').toLocaleTimeString(getIntlLocale(getLocale()), {
             hour: '2-digit',
             minute: '2-digit',
           })}
@@ -828,8 +831,8 @@ export function MessageItem({
     return <SystemMessage message={message} systemMatch={systemMatch} />;
   }
 
-  const timeStr = new Date(message.createdAt ?? '').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const fullTime = new Date(message.createdAt ?? '').toLocaleString();
+  const timeStr = new Date(message.createdAt ?? '').toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
+  const fullTime = new Date(message.createdAt ?? '').toLocaleString(getIntlLocale(getLocale()));
 
   return (
     <MessageContextMenu message={message} channelId={resolvedChannelId} readBy={readBy}>
@@ -999,8 +1002,7 @@ export function MessageItem({
             onOpen={showChannel ? undefined : () => openThread(message.id)}
             lastReplyAt={message.threadLastReplyAt ?? message.lastReplyAt}
           >
-            {message.threadReplyCount}{' '}
-            {message.threadReplyCount === 1 ? t.weldchat.messageItem.reply : t.weldchat.messageItem.replies}
+            {plural(message.threadReplyCount ?? 0, t.weldchat.messageItem.replyCountForms, getLocale())}
           </ThreadIndicator>
         )}
 

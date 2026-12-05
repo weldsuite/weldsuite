@@ -11,7 +11,8 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
-  return { useI18n: () => ({ t: en, language: 'en' }) };
+  const { plural } = await import('@weldsuite/i18n/plural');
+  return { useI18n: () => ({ t: en, language: 'en', plural: (count: number, forms: Parameters<typeof plural>[1]) => plural(count, forms, 'en') }) };
 });
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
   useJurisdictionLabels: () => ({ labels: { supplier: 'Vendor' } }),

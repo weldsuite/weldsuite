@@ -10,6 +10,22 @@ type AvailabilitySource = Pick<
   'availability' | 'dateOverrides' | 'minNotice' | 'maxAdvance' | 'duration'
 >;
 
+/** `WeeklyAvailability`'s keys by `Date.getDay()`. They are data, so never in the UI language. */
+const WEEKDAY_KEYS: ReadonlyArray<keyof WeeklyAvailability> = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+/** The `WeeklyAvailability` key of `day`'s weekday. */
+export function weekdayKey(day: Date): keyof WeeklyAvailability {
+  return WEEKDAY_KEYS[day.getDay()] ?? 'sunday';
+}
+
 const toMinutes = (clock: string): number => {
   const [h = 0, m = 0] = clock.split(':').map(Number);
   return h * 60 + m;
@@ -26,8 +42,7 @@ const toClock = (minutes: number): string =>
 export function offeredRangesForDay(page: AvailabilitySource, day: Date): TimeRange[] {
   const override = page.dateOverrides?.find((o) => o.date === format(day, 'yyyy-MM-dd'));
   if (override) return override.slots;
-  const dayName = format(day, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
-  return page.availability?.[dayName] ?? [];
+  return page.availability?.[weekdayKey(day)] ?? [];
 }
 
 /**

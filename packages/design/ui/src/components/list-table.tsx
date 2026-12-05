@@ -2,6 +2,7 @@ import * as React from 'react';
 import { EllipsisVertical, XCircle } from 'lucide-react';
 
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { Button } from '@weldsuite/ui/components/button';
 import {
   DropdownMenu,
@@ -235,6 +236,7 @@ function ListTableEmptyBlock({
 }
 
 function ListTableNoResultsBlock({ state }: Readonly<{ state: ListTableNoResultsState }>) {
+  const labels = useUiLabels().listTable;
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <XCircle className="h-8 w-8 text-muted-foreground mb-3" />
@@ -244,7 +246,7 @@ function ListTableNoResultsBlock({ state }: Readonly<{ state: ListTableNoResults
       ) : null}
       {state.onClear ? (
         <Button variant="outline" size="sm" onClick={state.onClear}>
-          {state.clearLabel ?? 'Clear filters'}
+          {state.clearLabel ?? labels.clearFilters}
         </Button>
       ) : null}
     </div>
@@ -262,6 +264,7 @@ function ListTableGroupedRows<T>({
   stickyOffset: number;
   renderRow: (row: T, idx: number) => React.ReactNode;
 }>) {
+  const labels = useUiLabels().listTable;
   return (
     <>
       {buckets.ordered.map(({ group, rows }) => {
@@ -282,7 +285,7 @@ function ListTableGroupedRows<T>({
       {buckets.leftover.length > 0 ? (
         <React.Fragment key="__ungrouped">
           <GroupHeaderRow
-            label={ungroupedLabel ?? 'Other'}
+            label={ungroupedLabel ?? labels.other}
             count={buckets.leftover.length}
             stickyOffset={stickyOffset + 35}
           />
@@ -313,7 +316,7 @@ export function ListTable<T>({
   actions,
   actionsRenderer,
   emptyState,
-  emptyMessage = 'No results',
+  emptyMessage,
   noResultsState,
   className,
   columnGap = 'gap-4',
@@ -322,6 +325,7 @@ export function ListTable<T>({
   groups,
   ungroupedLabel,
 }: Readonly<ListTableProps<T>>) {
+  const labels = useUiLabels().listTable;
   const tableId = React.useId();
   const visibleColumns = columns.filter((c) => !c.hidden);
   const showActions = !!actionsRenderer || (actions && actions.length > 0);
@@ -436,7 +440,7 @@ export function ListTable<T>({
 
   let body: React.ReactNode;
   if (isEmpty) {
-    body = <ListTableEmptyBlock emptyState={emptyState} emptyMessage={emptyMessage} />;
+    body = <ListTableEmptyBlock emptyState={emptyState} emptyMessage={emptyMessage ?? labels.noResults} />;
   } else if (showNoResultsBanner) {
     body = <ListTableNoResultsBlock state={noResultsState!} />;
   } else if (buckets) {
@@ -507,6 +511,7 @@ function ListTableRowActions<T>({
   actions: ListTableAction<T>[];
 }>) {
   const visible = actions.filter((a) => !a.hidden?.(row));
+  const labels = useUiLabels().listTable;
   if (visible.length === 0) return null;
 
   return (
@@ -516,7 +521,7 @@ function ListTableRowActions<T>({
           variant="ghost"
           size="sm"
           className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100 data-[state=open]:bg-accent"
-          aria-label="Open row actions"
+          aria-label={labels.openRowActions}
         >
           <EllipsisVertical className="h-4 w-4" />
         </Button>

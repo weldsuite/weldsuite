@@ -200,6 +200,12 @@ pub(crate) fn router(state: AppState) -> Router {
         ))
         .layer(axum::middleware::from_fn(bundle_host_guard))
         .layer(axum::middleware::from_fn(app_context))
+        // `error.message` in the language `Accept-Language` asks for, on
+        // `/api` and `/public` (FE-024). The routers merged after this
+        // (widget, storefront, public API, collector, MCP) keep English.
+        .layer(axum::middleware::from_fn(
+            weldsuite_i18n::errors::localize_errors,
+        ))
         .layer(api_cors())
         .merge(widget)
         .merge(storefront)

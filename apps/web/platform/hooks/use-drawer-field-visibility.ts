@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useI18n } from '@/lib/i18n/provider';
 import { drawerFieldRegistry, type DrawerFieldDefinition } from '@/lib/drawer-field-registry';
 import { useGridViewSettings, useUpdateGridView } from './queries/use-settings-queries';
 
@@ -6,13 +7,20 @@ export function useDrawerFieldVisibility(
   registryKey: string,
   extraFields: DrawerFieldDefinition[] = [],
 ) {
+  const { t } = useI18n();
   const config = drawerFieldRegistry[registryKey];
   const panelName = config?.panelName ?? `panel:${registryKey}`;
-  const baseFields = config?.fields ?? [];
+  const labels = (
+    t.platformShell.drawerFields as Record<string, { fields: Record<string, string> } | undefined>
+  )[registryKey]?.fields;
+  const baseFields = useMemo<DrawerFieldDefinition[]>(
+    () => (config?.fields ?? []).map((f) => ({ ...f, label: labels?.[f.id] ?? f.id })),
+    [config, labels],
+  );
   const fields = useMemo(
     () => [...baseFields, ...extraFields],
-    // baseFields is stable (registry constant); diff extras by id+label
-    // to avoid retriggering when the array reference changes but content is the same.
+    // diff extras by id+label to avoid retriggering when the array reference
+    // changes but the content is the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [baseFields, JSON.stringify(extraFields.map((f) => [f.id, f.label, f.defaultVisible, f.required]))],
   );

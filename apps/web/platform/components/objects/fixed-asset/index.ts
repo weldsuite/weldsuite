@@ -9,7 +9,6 @@ const FixedAssetPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'fixed_asset',
-  label: 'Fixed asset',
   component: FixedAssetPanel,
 });
 

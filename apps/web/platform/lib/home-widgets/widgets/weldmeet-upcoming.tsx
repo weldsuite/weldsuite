@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMeetings } from '@/hooks/queries/use-weldmeet-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { MeetCard, type MeetingRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldmeetUpcomingSchema = z.object({
@@ -28,10 +28,10 @@ function formatTime(iso: string | undefined, tm: HomeTime): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86_400_000);
-  if (diffDays === -1) return tm.tomorrowAt(d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
-  return d.toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  if (diffDays === -1) return tm.tomorrowAt(d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }));
+  return d.toLocaleString(uiLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 function formatDuration(min: number | undefined, start: string | undefined, end: string | undefined): string {
@@ -81,8 +81,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldmeetUpcomingSet
 export const weldmeetUpcomingWidget: HomeWidgetDefinition<WeldmeetUpcomingSettings> = {
   id: 'weldmeet-upcoming',
   module: 'weldmeet',
-  title: 'Upcoming meetings',
-  description: 'Scheduled meetings',
   icon: Video,
   schema: weldmeetUpcomingSchema,
   defaultSettings: weldmeetUpcomingSchema.parse({}),

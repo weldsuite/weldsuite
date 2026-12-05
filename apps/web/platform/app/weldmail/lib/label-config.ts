@@ -6,6 +6,8 @@
  * route structure: /mail/[accountId]/[labelSlug]
  */
 
+import { getTranslations } from '@weldsuite/i18n';
+
 export type SystemLabelSlug =
   | 'inbox'
   | 'promotions'
@@ -26,7 +28,8 @@ export interface SystemLabelConfig {
   slug: SystemLabelSlug;
   /** The UPPERCASE label stored in the JSONB labels array */
   systemLabel: string;
-  displayName: string;
+  /** Translated at read time, so it follows the UI language. */
+  readonly displayName: string;
   icon: string;
   filterType: FilterType;
   /** Whether this label appears in the main mailbox list */
@@ -39,7 +42,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   inbox: {
     slug: 'inbox',
     systemLabel: 'INBOX',
-    displayName: 'Inbox',
+    get displayName() {
+      return getTranslations('mail').sidebar.inbox;
+    },
     icon: 'Inbox',
     filterType: 'label',
     isMainMailbox: true,
@@ -48,7 +53,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   promotions: {
     slug: 'promotions',
     systemLabel: 'PROMOTIONS',
-    displayName: 'Promotions',
+    get displayName() {
+      return getTranslations('mail').sidebar.promotions;
+    },
     icon: 'Tag',
     filterType: 'label',
     isMainMailbox: true,
@@ -57,7 +64,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   starred: {
     slug: 'starred',
     systemLabel: 'STARRED',
-    displayName: 'Starred',
+    get displayName() {
+      return getTranslations('mail').sidebar.starred;
+    },
     icon: 'Star',
     filterType: 'label',
     isMainMailbox: true,
@@ -66,7 +75,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   sent: {
     slug: 'sent',
     systemLabel: 'SENT',
-    displayName: 'Sent',
+    get displayName() {
+      return getTranslations('mail').sidebar.sent;
+    },
     icon: 'Send',
     filterType: 'label',
     isMainMailbox: true,
@@ -75,7 +86,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   drafts: {
     slug: 'drafts',
     systemLabel: 'DRAFTS',
-    displayName: 'Drafts',
+    get displayName() {
+      return getTranslations('mail').sidebar.drafts;
+    },
     icon: 'FileText',
     filterType: 'label',
     isMainMailbox: true,
@@ -84,7 +97,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   scheduled: {
     slug: 'scheduled',
     systemLabel: 'SCHEDULED',
-    displayName: 'Scheduled',
+    get displayName() {
+      return getTranslations('mail').sidebar.scheduled;
+    },
     icon: 'Clock',
     filterType: 'label',
     isMainMailbox: false,
@@ -93,7 +108,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   snoozed: {
     slug: 'snoozed',
     systemLabel: 'SNOOZED',
-    displayName: 'Snoozed',
+    get displayName() {
+      return getTranslations('mail').sidebar.snoozed;
+    },
     icon: 'Clock',
     filterType: 'label',
     isMainMailbox: false,
@@ -102,7 +119,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   important: {
     slug: 'important',
     systemLabel: 'IMPORTANT',
-    displayName: 'Important',
+    get displayName() {
+      return getTranslations('mail').sidebar.important;
+    },
     icon: 'AlertCircle',
     filterType: 'label',
     isMainMailbox: false,
@@ -111,7 +130,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   all: {
     slug: 'all',
     systemLabel: 'ALL',
-    displayName: 'All Mail',
+    get displayName() {
+      return getTranslations('mail').sidebar.allMail;
+    },
     icon: 'Mail',
     filterType: 'virtual',
     isMainMailbox: false,
@@ -120,7 +141,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   archive: {
     slug: 'archive',
     systemLabel: 'ARCHIVE',
-    displayName: 'Archive',
+    get displayName() {
+      return getTranslations('mail').sidebar.archive;
+    },
     icon: 'Archive',
     filterType: 'label',
     isMainMailbox: false,
@@ -129,7 +152,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   spam: {
     slug: 'spam',
     systemLabel: 'SPAM',
-    displayName: 'Spam',
+    get displayName() {
+      return getTranslations('mail').sidebar.spam;
+    },
     icon: 'AlertCircle',
     filterType: 'label',
     isMainMailbox: false,
@@ -138,7 +163,9 @@ export const SYSTEM_LABELS: Record<SystemLabelSlug, SystemLabelConfig> = {
   trash: {
     slug: 'trash',
     systemLabel: 'TRASH',
-    displayName: 'Trash',
+    get displayName() {
+      return getTranslations('mail').sidebar.trash;
+    },
     icon: 'Trash2',
     filterType: 'label',
     isMainMailbox: false,

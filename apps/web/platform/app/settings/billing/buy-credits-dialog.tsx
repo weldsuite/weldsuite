@@ -2,6 +2,8 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatBillingAmount } from './billing-details';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** A package of `GET /credits/packages`. */
 export interface CreditPackageOption {
@@ -45,7 +47,7 @@ export function BuyCreditsDialog({ open, onOpenChange, balance, packages, pendin
           <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-3 mb-4">
             <span className="text-sm text-muted-foreground">{ts.currentBalance}</span>
             <span className="text-sm font-semibold">
-              {balance.toLocaleString()} {ts.creditsUnit}
+              {balance.toLocaleString(getIntlLocale(getLocale()))} {ts.creditsUnit}
             </span>
           </div>
 
@@ -65,7 +67,7 @@ export function BuyCreditsDialog({ open, onOpenChange, balance, packages, pendin
                     <Badge className="absolute top-3 right-3 rounded-sm text-[10px]">{ts.popular}</Badge>
                   )}
                   <span className="text-lg font-semibold">
-                    {pkg.credits.toLocaleString()}
+                    {pkg.credits.toLocaleString(getIntlLocale(getLocale()))}
                     <span className="text-xs font-normal text-muted-foreground ml-1">{ts.creditsUnit}</span>
                   </span>
                   <span className="text-sm text-muted-foreground mt-1">

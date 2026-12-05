@@ -1,4 +1,6 @@
 
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useState, useEffect } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
@@ -75,6 +77,7 @@ const PROGRESS_STATUS_CLASS: Record<CreditsInfo['status'], string> = {
 
 export function UsageDashboard({ workspaceId, userId }: Readonly<UsageDashboardProps>) {
   const t = useTranslations();
+  const intlLocale = getIntlLocale(getLocale());
   const { getClient } = useAppApiClient();
   const [isLoading, setIsLoading] = useState(true);
   const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
@@ -162,7 +165,7 @@ export function UsageDashboard({ workspaceId, userId }: Readonly<UsageDashboardP
   }, [period, workspaceId, userId]);
 
   const formatCost = (cents: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(intlLocale, {
       style: 'currency',
       currency: 'USD',
     }).format(cents / 100);
@@ -230,14 +233,14 @@ export function UsageDashboard({ workspaceId, userId }: Readonly<UsageDashboardP
               </Badge>
             </div>
             <CardDescription>
-              {t('sweep.shared.resetsOnDate', { date: new Date(creditsInfo.resetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) })}
+              {t('sweep.shared.resetsOnDate', { date: new Date(creditsInfo.resetDate).toLocaleDateString(intlLocale, { month: 'long', day: 'numeric', year: 'numeric' }) })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
-                  {t('sweep.shared.creditsUsedOfQuota', { used: creditsInfo.used.toLocaleString(), quota: creditsInfo.quota.toLocaleString() })}
+                  {t('sweep.shared.creditsUsedOfQuota', { used: creditsInfo.used.toLocaleString(intlLocale), quota: creditsInfo.quota.toLocaleString(intlLocale) })}
                 </span>
                 <span className="font-medium">{creditsInfo.usagePercentage}%</span>
               </div>
@@ -422,7 +425,7 @@ export function UsageDashboard({ workspaceId, userId }: Readonly<UsageDashboardP
             {stats.recentUsage.map((day) => (
               <div key={day.date} className="flex items-center justify-between py-2 border-b last:border-0">
                 <div className="text-sm font-medium">
-                  {new Date(day.date).toLocaleDateString('en-US', {
+                  {new Date(day.date).toLocaleDateString(intlLocale, {
                     weekday: 'short',
                     month: 'short',
                     day: 'numeric',

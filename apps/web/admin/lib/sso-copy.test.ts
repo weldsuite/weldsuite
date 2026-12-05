@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ssoCopyByLocale } from './sso-copy';
+import { en as enLocale } from '@weldsuite/i18n/locales/en';
+import { nl as nlLocale } from '@weldsuite/i18n/locales/nl';
+
+const ssoCopyByLocale = { en: { activity: enLocale.admin.ssoActivity }, nl: { activity: nlLocale.admin.ssoActivity } };
 
 function flatten(value: unknown, prefix = ''): Array<[string, string]> {
   if (typeof value === 'string') return [[prefix, value]];

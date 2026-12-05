@@ -85,9 +85,14 @@ export function billableRecordingSeconds(input: {
   return cap && cap > 0 ? Math.min(total, cap) : total;
 }
 
-/** "1,234" style number for credit amounts (credits can be fractional rates; amounts are whole). */
-export function formatCredits(value: number): string {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+/** "1,234" style number for credit amounts in `locale` (credits can be fractional rates; amounts are whole). */
+export function formatCredits(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+}
+
+/** `one` when `count` takes the singular in `locale` (CLDR rules via `Intl.PluralRules`), else `other`. */
+export function pickPluralTemplate(count: number, locale: string, forms: { one: string; other: string }): string {
+  return new Intl.PluralRules(locale).select(count) === 'one' ? forms.one : forms.other;
 }
 
 /** Fill `{name}` placeholders in a translated string. */

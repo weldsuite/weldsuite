@@ -8,7 +8,6 @@ import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { MemberAvatar } from '@/components/member-avatar';
-import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Link } from '@/lib/router';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -19,6 +18,7 @@ import {
   normalizeSearchQuery,
   toMailSearchResult,
 } from './mail-search-utils';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 export function SearchClient() {
   const { t, plural } = useI18n();
@@ -134,7 +134,7 @@ export function SearchClient() {
                         </div>
                         {email.date && (
                           <span className="text-xs text-muted-foreground shrink-0">
-                            {format(email.date, 'MMM d, yyyy')}
+                            {formatLocalized(email.date, 'MMM d, yyyy')}
                           </span>
                         )}
                       </div>

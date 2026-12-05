@@ -519,10 +519,7 @@ impl SystemMailer {
 }
 
 fn email_locale(language: Language) -> EmailLocale {
-    match language {
-        Language::Nl => EmailLocale::Nl,
-        Language::En => EmailLocale::En,
-    }
+    EmailLocale::from_tag(language.as_str())
 }
 
 // ── the WeldBooks issuer ────────────────────────────────────────────────────
@@ -831,16 +828,14 @@ impl WeldBooksIssuer {
                     })
                 })
                 .collect();
-            let notes = match request.language {
-                Language::Nl => format!(
-                    "Betaald via Mollie ({}). Werkruimte: {}.",
-                    request.payment_id, request.workspace_id
-                ),
-                Language::En => format!(
-                    "Paid through Mollie ({}). Workspace: {}.",
-                    request.payment_id, request.workspace_id
-                ),
-            };
+            let notes = weldsuite_i18n::tf(
+                request.language.locale(),
+                "billing.invoiceNote",
+                &[
+                    ("payment", &request.payment_id),
+                    ("workspace", &request.workspace_id),
+                ],
+            );
             let template = json!({
                 "currency": request.charge.currency,
                 "items": items,

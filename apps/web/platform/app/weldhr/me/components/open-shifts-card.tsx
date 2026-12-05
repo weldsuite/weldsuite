@@ -22,6 +22,7 @@ import { DropdownMenuItem } from '@weldsuite/ui/components/dropdown-menu';
 import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import type { HrSelfOpenShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { formatClockRange, useTimeFormat } from '@/app/weldcalendar/lib/calendar-format';
 import { useObjectPanel } from '@/components/object-panel';
@@ -53,9 +54,10 @@ export function activeRequest(shift: HrSelfOpenShift) {
 /** "2 spots left", "1 spot left" or "Full". */
 export function useSpotsLabel() {
   const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   return (spotsLeft: number) => {
     if (spotsLeft === 0) return t('weldhr.me.openShifts.full');
-    return t(spotsLeft === 1 ? 'weldhr.me.openShifts.spotsLeft' : 'weldhr.me.openShifts.spotsLeftPlural', { count: spotsLeft });
+    return plural(spotsLeft, tt.weldhr.me.openShifts.spotsLeft);
   };
 }
 

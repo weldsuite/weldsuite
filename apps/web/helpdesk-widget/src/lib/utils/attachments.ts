@@ -1,3 +1,5 @@
+import { fill, t } from '../i18n';
+
 /** File types the widget API accepts for chat attachments (mirrors helpdesk-widget-api routes/attachments.ts). */
 export const ALLOWED_ATTACHMENT_TYPES = [
   'image/jpeg',
@@ -18,10 +20,10 @@ export const ATTACHMENT_ACCEPT = ALLOWED_ATTACHMENT_TYPES.join(',');
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_MESSAGE_ATTACHMENTS = 10;
 
-/** Why a file can't be attached, or null when it can. Worded for the visitor. */
+/** Why a file can't be attached, or null when it can. Worded for the visitor, in their language. */
 export function attachmentProblem(file: File): string | null {
-  if (!(ALLOWED_ATTACHMENT_TYPES as readonly string[]).includes(file.type)) return 'This file type is not supported';
-  if (file.size > MAX_ATTACHMENT_BYTES) return 'File is too large (max 10 MB)';
+  if (!(ALLOWED_ATTACHMENT_TYPES as readonly string[]).includes(file.type)) return t.attachments.unsupportedType;
+  if (file.size > MAX_ATTACHMENT_BYTES) return fill(t.attachments.tooLarge, { size: MAX_ATTACHMENT_BYTES / (1024 * 1024) });
   return null;
 }
 

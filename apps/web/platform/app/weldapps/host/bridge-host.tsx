@@ -338,6 +338,7 @@ export function useBridgeHost(options: BridgeHostOptions): ReactNode {
         respond(id, { ok: true, payload: result.payload, transfer: result.transfer });
         result.afterRespond?.();
       } catch (error) {
+        // i18n-ignore: protocol error text for the app
         respond(id, { ok: false, message: error instanceof Error ? error.message : 'Request failed' });
       }
     };

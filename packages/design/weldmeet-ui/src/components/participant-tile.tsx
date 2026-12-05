@@ -7,6 +7,8 @@ import { ParticipantContextMenu, type ParticipantMenuAnchor } from './participan
 import { getInitials, getPersonTheme } from '../lib/person-theme';
 import { useSpeakerOutput } from '../hooks/use-speaker-output';
 import type { MeetingClient, MeetingPeer } from '../types';
+import { formatLabel } from '../tools/labels';
+import { formatMeetNumber, useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
 // ─── Audio-level speaking detection ──────────────────────────────────────────
 
@@ -120,9 +122,10 @@ interface TileNameTagProps {
 }
 
 function TileNameTag({ participant, name, isSelf, ringing, localMuted, onClickDetails, connectionWarning }: Readonly<TileNameTagProps>) {
+  const you = useMeetLabels().common.you;
   return (
     <ParticipantNameTag
-      name={isSelf ? 'You' : name}
+      name={isSelf ? you : name}
       audioEnabled={ringing ? undefined : participant.audioEnabled}
       localMuted={localMuted}
       onClick={!ringing && onClickDetails ? () => onClickDetails(participant) : undefined}
@@ -139,7 +142,9 @@ export function ParticipantTile({ participant, isSelf, isHandRaised, meeting, pi
   const [localMuted, setLocalMuted] = useState(false);
   const [showControls, setShowControls] = useState(false);
   const [contextPos, setContextPos] = useState<ParticipantMenuAnchor>({ x: 0, y: 0 });
-  const name = participant.name || 'Participant';
+  const meetLabels = useMeetLabels();
+  const tileLabels = meetLabels.tile;
+  const name = participant.name || meetLabels.common.participant;
   // Synthetic "ringing" placeholder for a callee who hasn't joined yet (Discord-
   // style outgoing call). The host app injects a pseudo-participant carrying
   // `ringing: true` (+ an optional localized `ringingLabel`). It renders as a
@@ -248,7 +253,8 @@ export function ParticipantTile({ participant, isSelf, isHandRaised, meeting, pi
           <button
             onClick={(e) => { e.stopPropagation(); onTogglePin?.(participant.id); participant.unpin?.().catch(() => {}); }}
             className="bg-primary hover:bg-primary/80 text-primary-foreground rounded-lg p-1.5 shadow-md transition-colors cursor-pointer"
-            title="Unpin"
+            title={tileLabels.unpin}
+            aria-label={tileLabels.unpin}
           >
             <Pin className="h-3.5 w-3.5" fill="currentColor" />
           </button>
@@ -263,7 +269,8 @@ export function ParticipantTile({ participant, isSelf, isHandRaised, meeting, pi
               setShowControls(true);
             }}
             className="bg-black/60 hover:bg-black/80 text-white rounded-[7.5px] p-1.5 transition-colors cursor-pointer"
-            title="More options"
+            title={tileLabels.moreOptions}
+            aria-label={tileLabels.moreOptions}
           >
             <EllipsisVertical className="h-3.5 w-3.5" />
           </button>
@@ -370,7 +377,11 @@ export function ScreenShareTile({ participant, isSelf, onClick, focused }: Reado
   const shareAudioRef = useRef<HTMLAudioElement>(null);
   useSpeakerOutput(shareAudioRef);
   const containerRef = useRef<HTMLDivElement>(null);
-  const name = participant?.name || 'Participant';
+  const meetLabels = useMeetLabels();
+  const tileLabels = meetLabels.tile;
+  const locale = useMeetLocale();
+  const name = participant?.name || meetLabels.common.participant;
+  const screenLabel = isSelf ? tileLabels.youArePresenting : formatLabel(tileLabels.screenOf, { name });
 
   // ─── Screen-share VIDEO track → <video> ─────────────────────────────────────
   useEffect(() => {
@@ -505,7 +516,7 @@ export function ScreenShareTile({ participant, isSelf, onClick, focused }: Reado
         <button
           type="button"
           data-screen-surface=""
-          aria-label={isSelf ? 'You are presenting' : `${name}'s screen`}
+          aria-label={screenLabel}
           aria-pressed={!!focused}
           onClick={handleClick}
           className="absolute inset-0 z-[1] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
@@ -534,11 +545,12 @@ export function ScreenShareTile({ participant, isSelf, onClick, focused }: Reado
         <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
           <span className="flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white">
             <ZoomIn className="h-3.5 w-3.5" />
-            {Math.round(view.scale * 100)}%
+            {formatMeetNumber(locale, view.scale, { style: 'percent', maximumFractionDigits: 0 })}
           </span>
           <button
             onClick={resetZoom}
-            title="Reset zoom"
+            title={tileLabels.resetZoom}
+            aria-label={tileLabels.resetZoom}
             className="flex items-center justify-center rounded-md bg-black/60 hover:bg-black/80 p-1.5 text-white transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -550,21 +562,21 @@ export function ScreenShareTile({ participant, isSelf, onClick, focused }: Reado
       {isSelf && shareAudioTrack && (
         <button
           onClick={toggleShareAudio}
-          title={audioMuted ? 'Unmute shared audio' : 'Mute shared audio'}
+          title={audioMuted ? tileLabels.unmuteSharedAudio : tileLabels.muteSharedAudio}
           className={cn(
             'absolute top-2 right-2 z-10 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium text-white transition-colors',
             audioMuted ? 'bg-red-500/80 hover:bg-red-500' : 'bg-black/60 hover:bg-black/80',
           )}
         >
           {audioMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-          {audioMuted ? 'Audio muted' : 'Audio on'}
+          {audioMuted ? tileLabels.audioMuted : tileLabels.audioOn}
         </button>
       )}
 
       {/* Label — same pill design/sizing as the participant name tags, with a
           leading screen icon. */}
       <ParticipantNameTag
-        name={isSelf ? 'You are presenting' : `${name}'s screen`}
+        name={screenLabel}
         icon={<Monitor className="h-3.5 w-3.5 flex-shrink-0" />}
       />
     </div>

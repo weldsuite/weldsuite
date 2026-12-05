@@ -480,6 +480,7 @@ export function CommandPalette() {
             {copy.select}
           </span>
           <span className="flex items-center gap-1">
+            {/* i18n-ignore: key cap label */}
             <Kbd>esc</Kbd>
             {copy.close}
           </span>

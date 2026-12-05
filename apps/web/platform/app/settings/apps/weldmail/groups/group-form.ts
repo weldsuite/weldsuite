@@ -5,6 +5,8 @@
  */
 
 import { z } from 'zod';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import type { CreateMailGroupInput } from '@weldsuite/app-api-client';
 import type { MailGroupRow } from '@weldsuite/app-api-client/domains/mail-groups';
 
@@ -129,5 +131,5 @@ export function describeGroupError(err: unknown, labels: GroupErrorLabels): stri
 
 /** "{count} members", with the singular for one. */
 export function memberCountLabel(count: number, labels: { membersCount: string; membersCountOne: string }): string {
-  return count === 1 ? labels.membersCountOne : labels.membersCount.replace('{count}', String(count));
+  return plural(count, { one: labels.membersCountOne, other: labels.membersCount }, getLocale());
 }

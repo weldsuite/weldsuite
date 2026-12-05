@@ -53,26 +53,27 @@ export interface NavArea {
 /** The areas, groups and items of the console. */
 export function getNavAreas(): NavArea[] {
   const billing = getTranslations('admin').nav;
+  const t = getTranslations('admin').shell;
   return [
   {
     key: 'overview',
-    name: 'Overview',
+    name: t.overview,
     icon: LayoutDashboard,
     href: '/',
     groups: [
       {
-        group: 'Console',
-        items: [{ title: 'Overview', href: '/', icon: LayoutDashboard }],
+        group: t.consoleGroup,
+        items: [{ title: t.overview, href: '/', icon: LayoutDashboard }],
       },
       {
-        group: 'Jump to',
+        group: t.jumpToGroup,
         items: [
-          { title: 'App Catalog', href: '/apps', icon: Package },
-          { title: 'Access requests', href: '/access-requests', icon: ShieldCheck },
-          { title: 'Warmup network', href: '/warmup', icon: Flame },
-          { title: 'Outbound mail', href: '/outbound-mail', icon: MailWarning },
+          { title: t.appCatalog, href: '/apps', icon: Package },
+          { title: t.accessRequests, href: '/access-requests', icon: ShieldCheck },
+          { title: t.warmupNetwork, href: '/warmup', icon: Flame },
+          { title: t.outboundMail, href: '/outbound-mail', icon: MailWarning },
           { title: 'WeldForms', href: '/weldforms', icon: FileText },
-          { title: 'Workspaces', href: '/workspaces', icon: Building2 },
+          { title: t.workspaces, href: '/workspaces', icon: Building2 },
           { title: billing.plans, href: '/plans', icon: CreditCard },
           { title: billing.activity, href: '/activity', icon: History },
           { title: billing.staff, href: '/staff', icon: UserCog },
@@ -83,52 +84,52 @@ export function getNavAreas(): NavArea[] {
   },
   {
     key: 'apps',
-    name: 'App Catalog',
+    name: t.appCatalog,
     icon: Package,
     href: '/apps',
     groups: [
       {
-        group: 'Catalog',
+        group: t.catalogGroup,
         items: [
-          { title: 'All Apps', href: '/apps', icon: ListTree },
-          { title: 'New App', href: '/apps/new', icon: PackagePlus },
+          { title: t.allApps, href: '/apps', icon: ListTree },
+          { title: t.newApp, href: '/apps/new', icon: PackagePlus },
         ],
       },
     ],
   },
   {
     key: 'access-requests',
-    name: 'Access requests',
+    name: t.accessRequests,
     icon: ShieldCheck,
     href: '/access-requests',
     groups: [
       {
-        group: 'Review',
-        items: [{ title: 'Access requests', href: '/access-requests', icon: ShieldCheck }],
+        group: t.reviewGroup,
+        items: [{ title: t.accessRequests, href: '/access-requests', icon: ShieldCheck }],
       },
     ],
   },
   {
     key: 'warmup',
-    name: 'Warmup network',
+    name: t.warmupNetwork,
     icon: Flame,
     href: '/warmup',
     groups: [
       {
         group: 'WeldReach',
-        items: [{ title: 'Warmup network', href: '/warmup', icon: Flame }],
+        items: [{ title: t.warmupNetwork, href: '/warmup', icon: Flame }],
       },
     ],
   },
   {
     key: 'outbound-mail',
-    name: 'Outbound mail',
+    name: t.outboundMail,
     icon: MailWarning,
     href: '/outbound-mail',
     groups: [
       {
         group: 'WeldMail',
-        items: [{ title: 'Outbound mail', href: '/outbound-mail', icon: MailWarning }],
+        items: [{ title: t.outboundMail, href: '/outbound-mail', icon: MailWarning }],
       },
     ],
   },
@@ -139,20 +140,20 @@ export function getNavAreas(): NavArea[] {
     href: '/weldforms',
     groups: [
       {
-        group: 'Moderation',
+        group: t.moderationGroup,
         items: [{ title: 'WeldForms', href: '/weldforms', icon: FileText }],
       },
     ],
   },
   {
     key: 'workspaces',
-    name: 'Workspaces',
+    name: t.workspaces,
     icon: Building2,
     href: '/workspaces',
     groups: [
       {
-        group: 'Tenants',
-        items: [{ title: 'All Workspaces', href: '/workspaces', icon: Users }],
+        group: t.tenantsGroup,
+        items: [{ title: t.allWorkspaces, href: '/workspaces', icon: Users }],
       },
     ],
   },

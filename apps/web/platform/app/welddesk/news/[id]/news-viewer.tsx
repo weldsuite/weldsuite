@@ -24,13 +24,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
 import type { NewsArticle } from '@/hooks/queries/use-helpdesk-queries';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { INLINE_CODE_CLASSES, renderInlineMarkdown } from '@/app/welddesk/lib/inline-markdown';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface NewsViewerProps {
   article: NewsArticle;
@@ -226,7 +227,7 @@ export function NewsViewer({ article }: Readonly<NewsViewerProps>) {
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Eye className="h-4 w-4" />
-              <span>{article.views.toLocaleString()} {tn.views.toLowerCase()}</span>
+              <span>{article.views.toLocaleString(getIntlLocale(getLocale()))} {tn.views.toLowerCase()}</span>
             </div>
             <Button
               size="sm"
@@ -281,7 +282,7 @@ export function NewsViewer({ article }: Readonly<NewsViewerProps>) {
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5" />
-                <span>{t.helpdesk.articleMeta.updated.replace('{date}', format(article.publishDate, 'MMMM d, yyyy'))}</span>
+                <span>{t.helpdesk.articleMeta.updated.replace('{date}', formatLocalized(article.publishDate, 'MMMM d, yyyy'))}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Tag className="h-3.5 w-3.5" />

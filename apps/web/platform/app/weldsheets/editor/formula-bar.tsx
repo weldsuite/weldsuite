@@ -105,6 +105,7 @@ export function FormulaBar({ controller, inputRef }: Props) {
     <div className="relative flex min-h-8 shrink-0 border-b text-sm">
       <NameBox controller={controller} label={t.weldsheets.editor.nameBox} />
       <div className="flex w-9 shrink-0 justify-center border-r font-serif italic text-muted-foreground" aria-hidden>
+        {/* i18n-ignore: function symbol */}
         <span className="flex h-8 items-center">fx</span>
       </div>
       <textarea

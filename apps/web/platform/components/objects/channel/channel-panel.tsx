@@ -24,6 +24,7 @@ import {
   type ReplyTo,
   type EditingMessage,
 } from '@/app/weldchat/components/chat-context';
+import { useTranslations } from '@weldsuite/i18n/client';
 import { CHANNEL_TABS, type ChannelTab } from './channel-tabs';
 import { ChannelPeopleTab } from './channel-people-tab';
 import { ChannelThreadsTab } from './channel-threads-tab';
@@ -58,18 +59,19 @@ function ChannelPanelTabsBar({
   attachmentsCount: number;
   bookmarksCount: number;
 }>) {
+  const st = useTranslations();
   const configEntries = useMemo(
     () =>
       CHANNEL_TABS.map((t) => ({
         id: t.id,
-        label: t.label,
+        label: st(`platformShell.objectTabs.${t.id}`),
         required: t.required,
         defaultVisible:
           mode === 'panel'
             ? (t.defaultVisibleInPanel ?? false)
             : (t.defaultVisibleInFullscreen ?? false),
       })),
-    [mode],
+    [mode, st],
   );
 
   const { isVisible } = useObjectPanelTabConfig({
@@ -93,11 +95,11 @@ function ChannelPanelTabsBar({
     };
     return CHANNEL_TABS.filter((t) => isVisible(t.id)).map((t) => ({
       id: t.id,
-      label: t.label,
+      label: st(`platformShell.objectTabs.${t.id}`),
       icon: t.icon,
       count: counts[t.id] || undefined,
     }));
-  }, [isVisible, memberCount, threadsCount, attachmentsCount, bookmarksCount]);
+  }, [isVisible, memberCount, threadsCount, attachmentsCount, bookmarksCount, st]);
 
   return (
     <ObjectPanelTabs

@@ -102,7 +102,7 @@ export function MembersClient({
   initialAvailableUsers,
   isAdmin,
 }: Readonly<MembersClientProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   useBreadcrumbs([
     { label: t.projects.members.projects, href: '/weldflow' },
     { label: t.projects.members.title },
@@ -160,7 +160,7 @@ export function MembersClient({
       const succeeded = results.filter((r) => r.success).length;
       const failed = results.length - succeeded;
       if (succeeded > 0) {
-        toast.success(succeeded === 1 ? t.projects.members.memberAdded : t.projects.members.membersAdded.replace('{n}', String(succeeded)));
+        toast.success(plural(succeeded, t.projects.members.membersAdded));
       }
       if (failed > 0) {
         const firstError = results.find((r) => !r.success)?.error;

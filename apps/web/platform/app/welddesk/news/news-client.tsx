@@ -14,6 +14,8 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { EllipsisVertical, Eye, Edit, Trash2, Copy, Star } from 'lucide-react';
 import type { NewsArticle } from '@/hooks/queries/use-helpdesk-queries';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 function formatDate(date: Date | string | undefined, formatStr: string, fallback: string = '-'): string {
   if (!date) return fallback;
   const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -129,7 +131,7 @@ export function NewsClient({
       sortable: true,
       width: '100px',
       render: (item) => (
-        <span className="text-sm font-medium">{item.views.toLocaleString()}</span>
+        <span className="text-sm font-medium">{item.views.toLocaleString(getIntlLocale(getLocale()))}</span>
       ),
     },
     {

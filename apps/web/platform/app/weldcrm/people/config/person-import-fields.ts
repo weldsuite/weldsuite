@@ -84,7 +84,7 @@ export const PERSON_IMPORT_TEMPLATE_EXAMPLE: Record<string, string> = {
   lastName: 'Doe',
   email: 'jane@acme.example',
   mobilePhone: '+31 6 1234 5678',
-  title: 'VP of Engineering',
+  title: 'VP of Engineering', // i18n-ignore: sample value
   status: 'active',
   tags: 'champion',
   interests: 'cloud,ai',

@@ -14,6 +14,8 @@ import {
   type WorkflowErrorStatus,
 } from '@/hooks/queries/use-workflow-error-queries';
 import { errorLogPageCount } from './analytics-utils';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const PAGE_SIZE = 20;
 
@@ -110,7 +112,7 @@ export function ErrorLog() {
                   </div>
                   <p className="text-sm text-red-700 dark:text-red-300 break-words">{item.errorMessage}</p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(item.occurredAt).toLocaleString()}
+                    {new Date(item.occurredAt).toLocaleString(getIntlLocale(getLocale()))}
                     {item.stepName || item.stepType ? ` · ${el.step.replace('{step}', item.stepName ?? item.stepType ?? '')}` : ''}
                   </p>
                 </div>

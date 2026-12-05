@@ -222,7 +222,7 @@ export function CreateEntityDialog({ open, onOpenChange, firstEntity }: Readonly
               id="entity-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={jurisdictionCode === 'IN' ? 'WeldCorp Pvt Ltd' : 'WeldCorp BV'}
+              placeholder={jurisdictionCode === 'IN' ? 'WeldCorp Pvt Ltd' : 'WeldCorp BV'} // i18n-ignore: example company names
               autoFocus
             />
           </div>

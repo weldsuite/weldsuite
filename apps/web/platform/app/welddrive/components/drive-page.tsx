@@ -69,6 +69,8 @@ import type { UnifiedFile, DriveFolder } from '@/lib/api/domains/welddrive';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type ActiveFilter, type SortState } from '@/components/entity-list';
 import { FilterPills } from '@/components/entity-list';
 import { createDocument } from '@/lib/documents/api';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 type ViewMode = 'grid' | 'list';
 
@@ -88,9 +90,9 @@ export interface DrivePageProps {
 /** Width the file Details panel takes on the right (FileDetailPanel's default). */
 const DETAIL_PANEL_WIDTH = 500;
 
-/** "1 file" / "3 files": picks the singular or plural template and fills in {count}. */
+/** "1 file" / "3 files": picks the plural form for the UI language and fills in {count}. */
 function countLabel(count: number, one: string, other: string): string {
-  return (count === 1 ? one : other).replace('{count}', String(count));
+  return plural(count, { one, other }, getLocale());
 }
 
 // Wrapper to give folders+files a unified shape for EntityList

@@ -8,9 +8,12 @@ export interface ChannelTab extends ObjectPanelTabDescriptor {
   required?: boolean;
 }
 
-export const CHANNEL_TABS: ChannelTab[] = [
-  { id: 'people', label: 'People', icon: Users, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'threads', label: 'Threads', icon: MessagesSquare, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'attachments', label: 'Attachments', icon: Paperclip, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+/** A tab without its label: the label is the UI language's, see `t.platformShell.objectTabs`. */
+export type ChannelTabSpec = Omit<ChannelTab, 'label'>;
+
+export const CHANNEL_TABS: ChannelTabSpec[] = [
+  { id: 'people', icon: Users, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'threads', icon: MessagesSquare, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'attachments', icon: Paperclip, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'bookmarks', icon: Bookmark, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
 ];

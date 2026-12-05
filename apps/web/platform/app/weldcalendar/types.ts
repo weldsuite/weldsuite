@@ -1,3 +1,6 @@
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+
 export type {
   CalendarEvent,
   BookingPage,
@@ -19,16 +22,27 @@ export const DEFAULT_AVAILABILITY: import('@/hooks/queries/use-calendar-queries'
 };
 
 export const DURATION_OPTIONS = [
-  { label: '15 minutes', value: 15 },
-  { label: '30 minutes', value: 30 },
-  { label: '45 minutes', value: 45 },
-  { label: '1 hour', value: 60 },
-  { label: '1.5 hours', value: 90 },
-  { label: '2 hours', value: 120 },
+  { value: 15 },
+  { value: 30 },
+  { value: 45 },
+  { value: 60 },
+  { value: 90 },
+  { value: 120 },
 ] as const;
 
+/** "15 minutes", "1.5 hours", ... in the UI language ("15 min" with `short`). */
+export function formatDurationMinutes(minutes: number, unitDisplay: 'long' | 'short' = 'long'): string {
+  const useHours = minutes >= 60 && minutes % 30 === 0;
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
+    style: 'unit',
+    unit: useHours ? 'hour' : 'minute',
+    unitDisplay,
+  }).format(useHours ? minutes / 60 : minutes);
+}
+
+/** `labelKey` indexes `weldcalendar.bookingPreview`; WeldMeet is a product name. */
 export const LOCATION_TYPE_OPTIONS = [
-  { label: 'In Person', value: 'in-person' },
-  { label: 'Phone Call', value: 'phone' },
-  { label: 'WeldMeet', value: 'video' },
+  { labelKey: 'inPerson', value: 'in-person' },
+  { labelKey: 'phoneCall', value: 'phone' },
+  { labelKey: 'weldmeet', value: 'video' },
 ] as const;

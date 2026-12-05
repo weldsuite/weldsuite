@@ -8,6 +8,8 @@
 // rule is repeated here: change them together
 // (weldsuite-documentation/plans/weldreach-warmup.md).
 
+import { adminCopy, adminIntlLocale } from './i18n';
+
 /** Days of warmup sending before a mailbox may join campaigns. */
 export const WARMUP_MIN_DAYS = 14;
 
@@ -29,14 +31,10 @@ export const PARTICIPATING_STATUSES = ['waiting', 'warming', 'maintaining'] as c
 /** Statuses of mailboxes that are in the pool but not taking part. */
 export const STALLED_STATUSES = ['paused', 'error'] as const satisfies readonly PoolStatus[];
 
-export const POOL_STATUS_LABELS: Record<PoolStatus, string> = {
-  waiting: 'Waiting',
-  warming: 'Warming',
-  maintaining: 'Maintaining',
-  paused: 'Paused',
-  error: 'Error',
-  removed: 'Removed',
-};
+/** Each pool status in words, in the console's language (read when shown, never at module load). */
+export function poolStatusLabels(): Record<PoolStatus, string> {
+  return adminCopy().warmup.poolStatuses;
+}
 
 export function isPoolStatus(value: unknown): value is PoolStatus {
   return typeof value === 'string' && (POOL_STATUSES as readonly string[]).includes(value);
@@ -58,10 +56,10 @@ export function canResume(status: PoolStatus): boolean {
   return status === 'paused';
 }
 
-/** "92%", or a dash when there is no rate (too few judged emails). */
+/** "92%" (up to one decimal, in the console's language), or a dash when there is no rate (too few judged emails). */
 export function formatRate(rate: number | null | undefined): string {
   if (rate === null || rate === undefined || Number.isNaN(rate)) return '—';
-  return `${Math.round(rate * 1000) / 10}%`;
+  return new Intl.NumberFormat(adminIntlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(rate);
 }
 
 /** A rate is `low` below the health gate, `none` when there is no rate yet. */
@@ -158,8 +156,9 @@ export function stalledReason(row: {
   pausedReason: string | null;
   lastLoginError: string | null;
 }): string {
-  if (row.pausedReason === STAFF_PAUSE_REASON) return 'Paused by staff';
-  if (row.status === 'error') return row.lastLoginError ? 'Login error' : 'Error';
+  const reasons = adminCopy().warmup.stalledReasons;
+  if (row.pausedReason === STAFF_PAUSE_REASON) return reasons.staff;
+  if (row.status === 'error') return row.lastLoginError ? reasons.loginError : reasons.error;
   if (row.pausedReason) return row.pausedReason.replaceAll('_', ' ');
-  return row.lastLoginError ? 'Login error' : '—';
+  return row.lastLoginError ? reasons.loginError : '—';
 }

@@ -16,6 +16,7 @@ import {
 } from "react-day-picker"
 
 import { cn } from "../lib/utils"
+import { useUiLabels } from "../providers/ui-labels-provider"
 import { Button, buttonVariants } from "./button"
 
 function CalendarRoot({ className, rootRef, ...props }: RootProps) {
@@ -68,11 +69,14 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  locale,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
+  // Month and weekday names follow the app's language unless a locale is passed.
+  const uiLabels = useUiLabels()
 
   return (
     <DayPicker
@@ -84,9 +88,10 @@ function Calendar({
         className
       )}
       captionLayout={captionLayout}
+      locale={locale ?? uiLabels.dateFnsLocale}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          date.toLocaleString(uiLabels.locale, { month: "short" }),
         ...formatters,
       }}
       classNames={{

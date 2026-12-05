@@ -15,6 +15,7 @@ weldsuite-catalogs = { workspace = true }
 weldsuite-digipoort = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
+weldsuite-i18n = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-chat-domain = { workspace = true }
 weldsuite-legal-entities = { workspace = true }

@@ -428,66 +428,66 @@ type ColorLabelKey = keyof BlockEditorStrings['toolbar']['colors'];
 type TextAlignment = 'left' | 'center' | 'right' | 'justify';
 
 const FONT_FAMILIES: { value: string; label: string }[] = [
-  { value: '', label: 'Default' },
+  { value: '', label: 'Default' }, // i18n-ignore: font name
 
   // Sans-serif
-  { value: 'Inter, ui-sans-serif, system-ui, sans-serif', label: 'Inter' },
-  { value: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', label: 'System UI' },
-  { value: 'Arial, sans-serif', label: 'Arial' },
-  { value: '"Arial Black", sans-serif', label: 'Arial Black' },
-  { value: '"Arial Narrow", Arial, sans-serif', label: 'Arial Narrow' },
-  { value: 'Helvetica, Arial, sans-serif', label: 'Helvetica' },
-  { value: '"Helvetica Neue", Helvetica, sans-serif', label: 'Helvetica Neue' },
-  { value: '"Segoe UI", Tahoma, sans-serif', label: 'Segoe UI' },
-  { value: 'Roboto, sans-serif', label: 'Roboto' },
-  { value: '"Roboto Condensed", sans-serif', label: 'Roboto Condensed' },
-  { value: 'Tahoma, sans-serif', label: 'Tahoma' },
-  { value: 'Verdana, Geneva, sans-serif', label: 'Verdana' },
-  { value: '"Trebuchet MS", sans-serif', label: 'Trebuchet MS' },
-  { value: 'Calibri, sans-serif', label: 'Calibri' },
-  { value: '"Lucida Sans Unicode", "Lucida Grande", sans-serif', label: 'Lucida Sans' },
-  { value: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif', label: 'Franklin Gothic' },
-  { value: '"Century Gothic", sans-serif', label: 'Century Gothic' },
-  { value: 'Optima, sans-serif', label: 'Optima' },
-  { value: 'Futura, sans-serif', label: 'Futura' },
-  { value: '"Gill Sans", sans-serif', label: 'Gill Sans' },
-  { value: '"Avenir Next", Avenir, sans-serif', label: 'Avenir' },
+  { value: 'Inter, ui-sans-serif, system-ui, sans-serif', label: 'Inter' }, // i18n-ignore: font name
+  { value: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', label: 'System UI' }, // i18n-ignore: font name
+  { value: 'Arial, sans-serif', label: 'Arial' }, // i18n-ignore: font name
+  { value: '"Arial Black", sans-serif', label: 'Arial Black' }, // i18n-ignore: font name
+  { value: '"Arial Narrow", Arial, sans-serif', label: 'Arial Narrow' }, // i18n-ignore: font name
+  { value: 'Helvetica, Arial, sans-serif', label: 'Helvetica' }, // i18n-ignore: font name
+  { value: '"Helvetica Neue", Helvetica, sans-serif', label: 'Helvetica Neue' }, // i18n-ignore: font name
+  { value: '"Segoe UI", Tahoma, sans-serif', label: 'Segoe UI' }, // i18n-ignore: font name
+  { value: 'Roboto, sans-serif', label: 'Roboto' }, // i18n-ignore: font name
+  { value: '"Roboto Condensed", sans-serif', label: 'Roboto Condensed' }, // i18n-ignore: font name
+  { value: 'Tahoma, sans-serif', label: 'Tahoma' }, // i18n-ignore: font name
+  { value: 'Verdana, Geneva, sans-serif', label: 'Verdana' }, // i18n-ignore: font name
+  { value: '"Trebuchet MS", sans-serif', label: 'Trebuchet MS' }, // i18n-ignore: font name
+  { value: 'Calibri, sans-serif', label: 'Calibri' }, // i18n-ignore: font name
+  { value: '"Lucida Sans Unicode", "Lucida Grande", sans-serif', label: 'Lucida Sans' }, // i18n-ignore: font name
+  { value: '"Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif', label: 'Franklin Gothic' }, // i18n-ignore: font name
+  { value: '"Century Gothic", sans-serif', label: 'Century Gothic' }, // i18n-ignore: font name
+  { value: 'Optima, sans-serif', label: 'Optima' }, // i18n-ignore: font name
+  { value: 'Futura, sans-serif', label: 'Futura' }, // i18n-ignore: font name
+  { value: '"Gill Sans", sans-serif', label: 'Gill Sans' }, // i18n-ignore: font name
+  { value: '"Avenir Next", Avenir, sans-serif', label: 'Avenir' }, // i18n-ignore: font name
 
   // Serif
-  { value: 'Georgia, "Times New Roman", serif', label: 'Georgia' },
-  { value: '"Times New Roman", Times, serif', label: 'Times New Roman' },
-  { value: 'Times, "Times New Roman", serif', label: 'Times' },
-  { value: 'Cambria, Georgia, serif', label: 'Cambria' },
-  { value: 'Garamond, serif', label: 'Garamond' },
-  { value: '"Book Antiqua", "Palatino Linotype", Palatino, serif', label: 'Book Antiqua' },
-  { value: '"Palatino Linotype", Palatino, serif', label: 'Palatino' },
-  { value: 'Baskerville, "Baskerville Old Face", serif', label: 'Baskerville' },
-  { value: 'Didot, serif', label: 'Didot' },
-  { value: '"Playfair Display", serif', label: 'Playfair Display' },
-  { value: 'Merriweather, serif', label: 'Merriweather' },
-  { value: 'Lora, serif', label: 'Lora' },
+  { value: 'Georgia, "Times New Roman", serif', label: 'Georgia' }, // i18n-ignore: font name
+  { value: '"Times New Roman", Times, serif', label: 'Times New Roman' }, // i18n-ignore: font name
+  { value: 'Times, "Times New Roman", serif', label: 'Times' }, // i18n-ignore: font name
+  { value: 'Cambria, Georgia, serif', label: 'Cambria' }, // i18n-ignore: font name
+  { value: 'Garamond, serif', label: 'Garamond' }, // i18n-ignore: font name
+  { value: '"Book Antiqua", "Palatino Linotype", Palatino, serif', label: 'Book Antiqua' }, // i18n-ignore: font name
+  { value: '"Palatino Linotype", Palatino, serif', label: 'Palatino' }, // i18n-ignore: font name
+  { value: 'Baskerville, "Baskerville Old Face", serif', label: 'Baskerville' }, // i18n-ignore: font name
+  { value: 'Didot, serif', label: 'Didot' }, // i18n-ignore: font name
+  { value: '"Playfair Display", serif', label: 'Playfair Display' }, // i18n-ignore: font name
+  { value: 'Merriweather, serif', label: 'Merriweather' }, // i18n-ignore: font name
+  { value: 'Lora, serif', label: 'Lora' }, // i18n-ignore: font name
 
   // Monospace
-  { value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', label: 'System Mono' },
-  { value: '"Courier New", Courier, monospace', label: 'Courier New' },
-  { value: '"Lucida Console", Monaco, monospace', label: 'Lucida Console' },
-  { value: 'Consolas, "Courier New", monospace', label: 'Consolas' },
-  { value: 'Menlo, Monaco, "Courier New", monospace', label: 'Menlo' },
-  { value: '"JetBrains Mono", monospace', label: 'JetBrains Mono' },
-  { value: '"Fira Code", monospace', label: 'Fira Code' },
-  { value: '"Source Code Pro", monospace', label: 'Source Code Pro' },
+  { value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', label: 'System Mono' }, // i18n-ignore: font name
+  { value: '"Courier New", Courier, monospace', label: 'Courier New' }, // i18n-ignore: font name
+  { value: '"Lucida Console", Monaco, monospace', label: 'Lucida Console' }, // i18n-ignore: font name
+  { value: 'Consolas, "Courier New", monospace', label: 'Consolas' }, // i18n-ignore: font name
+  { value: 'Menlo, Monaco, "Courier New", monospace', label: 'Menlo' }, // i18n-ignore: font name
+  { value: '"JetBrains Mono", monospace', label: 'JetBrains Mono' }, // i18n-ignore: font name
+  { value: '"Fira Code", monospace', label: 'Fira Code' }, // i18n-ignore: font name
+  { value: '"Source Code Pro", monospace', label: 'Source Code Pro' }, // i18n-ignore: font name
 
   // Display / handwriting / novelty
-  { value: 'Impact, Haettenschweiler, sans-serif', label: 'Impact' },
-  { value: '"Comic Sans MS", cursive, sans-serif', label: 'Comic Sans' },
-  { value: '"Brush Script MT", cursive', label: 'Brush Script' },
-  { value: '"Copperplate Gothic Light", Copperplate, sans-serif', label: 'Copperplate' },
-  { value: '"Lucida Handwriting", cursive', label: 'Lucida Handwriting' },
-  { value: '"Papyrus", fantasy', label: 'Papyrus' },
-  { value: '"Chalkduster", fantasy', label: 'Chalkduster' },
-  { value: '"Marker Felt", cursive', label: 'Marker Felt' },
-  { value: '"Dancing Script", cursive', label: 'Dancing Script' },
-  { value: '"Pacifico", cursive', label: 'Pacifico' },
+  { value: 'Impact, Haettenschweiler, sans-serif', label: 'Impact' }, // i18n-ignore: font name
+  { value: '"Comic Sans MS", cursive, sans-serif', label: 'Comic Sans' }, // i18n-ignore: font name
+  { value: '"Brush Script MT", cursive', label: 'Brush Script' }, // i18n-ignore: font name
+  { value: '"Copperplate Gothic Light", Copperplate, sans-serif', label: 'Copperplate' }, // i18n-ignore: font name
+  { value: '"Lucida Handwriting", cursive', label: 'Lucida Handwriting' }, // i18n-ignore: font name
+  { value: '"Papyrus", fantasy', label: 'Papyrus' }, // i18n-ignore: font name
+  { value: '"Chalkduster", fantasy', label: 'Chalkduster' }, // i18n-ignore: font name
+  { value: '"Marker Felt", cursive', label: 'Marker Felt' }, // i18n-ignore: font name
+  { value: '"Dancing Script", cursive', label: 'Dancing Script' }, // i18n-ignore: font name
+  { value: '"Pacifico", cursive', label: 'Pacifico' }, // i18n-ignore: font name
 ];
 
 const FONT_SIZES: string[] = [

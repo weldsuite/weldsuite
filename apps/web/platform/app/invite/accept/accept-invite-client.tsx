@@ -8,7 +8,8 @@ import { useInvitationDetails, useAcceptInvitation } from '@/hooks/queries/use-s
 import type { InvitationDetails } from '@/lib/api/legacy-types';
 import type { AcceptedInvitation as AcceptInvitationResult } from '@weldsuite/app-api-client/schemas/invitations';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { workspacePath } from '@/lib/workspace-url';
 
 interface AcceptInviteClientProps {
@@ -153,7 +154,7 @@ export function AcceptInviteClient({ token, initialInvitation, initialError }: R
               </h1>
               <p className="text-gray-600">
                 {invitation?.expiresAt
-                  ? t.invite.invitationExpiredWithDate.replace('{date}', new Date(invitation.expiresAt).toLocaleDateString())
+                  ? t.invite.invitationExpiredWithDate.replace('{date}', new Date(invitation.expiresAt).toLocaleDateString(getIntlLocale(getLocale())))
                   : t.invite.invitationExpiredDescription}
               </p>
             </div>
@@ -283,7 +284,7 @@ export function AcceptInviteClient({ token, initialInvitation, initialError }: R
                 {invitation.expiresAt && (
                   <div className="flex justify-between items-center px-4 py-3">
                     <span className="text-[14px] text-gray-500">{t.invite.invitationExpiresLabel}</span>
-                    <span className="text-[14px] text-gray-900 tabular-nums">{new Date(invitation.expiresAt).toLocaleDateString()}</span>
+                    <span className="text-[14px] text-gray-900 tabular-nums">{new Date(invitation.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}</span>
                   </div>
                 )}
               </div>

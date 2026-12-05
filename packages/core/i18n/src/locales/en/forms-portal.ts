@@ -195,6 +195,7 @@ export const formsPortal = {
     noAnswer: 'No answer',
     redirecting: 'Taking you on...',
     previewRedirect: 'Respondents are sent to {url}',
+    video: 'Video',
     errors: {
       required: 'This question needs an answer',
       invalid: 'That answer is not valid',

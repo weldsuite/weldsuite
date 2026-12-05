@@ -7,6 +7,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import { EllipsisVertical } from "lucide-react"
+import { getLocale } from "@weldsuite/i18n"
+import { plural } from "@weldsuite/i18n/plural"
+import { getIntlLocale } from "@/lib/i18n/date-locale"
 
 import { Button } from "@weldsuite/ui/components/button"
 import {
@@ -61,21 +64,24 @@ function formatRelativeTime(
 
   if (diffMinutes < 1) return justNowLabel
   if (diffMinutes < 60) {
-    return diffMinutes === 1
-      ? translate('sweep.weldconnect.recentActivityTable.minuteAgo', { count: diffMinutes })
-      : translate('sweep.weldconnect.recentActivityTable.minutesAgo', { count: diffMinutes })
+    return plural(diffMinutes, {
+      one: translate('sweep.weldconnect.recentActivityTable.minuteAgo', { count: diffMinutes }),
+      other: translate('sweep.weldconnect.recentActivityTable.minutesAgo', { count: diffMinutes }),
+    }, getLocale())
   }
   if (diffHours < 24) {
-    return diffHours === 1
-      ? translate('sweep.weldconnect.recentActivityTable.hourAgo', { count: diffHours })
-      : translate('sweep.weldconnect.recentActivityTable.hoursAgo', { count: diffHours })
+    return plural(diffHours, {
+      one: translate('sweep.weldconnect.recentActivityTable.hourAgo', { count: diffHours }),
+      other: translate('sweep.weldconnect.recentActivityTable.hoursAgo', { count: diffHours }),
+    }, getLocale())
   }
   if (diffDays < 7) {
-    return diffDays === 1
-      ? translate('sweep.weldconnect.recentActivityTable.dayAgo', { count: diffDays })
-      : translate('sweep.weldconnect.recentActivityTable.daysAgo', { count: diffDays })
+    return plural(diffDays, {
+      one: translate('sweep.weldconnect.recentActivityTable.dayAgo', { count: diffDays }),
+      other: translate('sweep.weldconnect.recentActivityTable.daysAgo', { count: diffDays }),
+    }, getLocale())
   }
-  return then.toLocaleDateString()
+  return then.toLocaleDateString(getIntlLocale(getLocale()))
 }
 
 type ActivityRow = {

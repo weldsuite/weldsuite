@@ -776,7 +776,7 @@ export function settingsCommands(
   if (opts?.includeDesktop) {
     links.push({
       id: 'settings-desktop',
-      title: 'Desktop app',
+      title: menu.desktopApp,
       subtitle: settingsTitle,
       keywords: 'desktop electron app',
       href: '/settings/desktop',

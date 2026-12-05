@@ -97,7 +97,7 @@ fn format_forward_date(millis: i64, time_zone: Option<&str>) -> String {
     };
     let month = MONTHS[usize::try_from(date.month() - 1).unwrap_or(0)];
     let time =
-        weldsuite_emails::format_time(millis, weldsuite_emails::EmailLocale::En, zone_name, true)
+        weldsuite_emails::format_time(millis, weldsuite_emails::EmailLocale::EN, zone_name, true)
             .unwrap_or_default();
     format!("{weekday}, {month} {}, {}, {time}", date.day(), date.year())
 }

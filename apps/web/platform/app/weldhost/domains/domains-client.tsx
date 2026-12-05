@@ -29,6 +29,8 @@ import {
 } from '@/components/object-panel';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useToggleAutoRenew } from '@/hooks/queries/use-host-queries';
 import { isExternalDomainRegistrar, publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
@@ -226,7 +228,7 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
         <div className={wideOnly('w-[140px]')}>
           {domain.expiresAt ? (
             <span className="text-sm tabular-nums">
-              {new Date(domain.expiresAt).toLocaleDateString()}
+              {new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale()))}
             </span>
           ) : (
             <span className="text-sm text-gray-400">—</span>
@@ -342,6 +344,7 @@ export function DomainsClient({ domains }: Readonly<DomainsClientProps>) {
               {/* The front tag: an example domain (the same in every language) */}
               <rect x="66.5" y="72.5" width="107" height="32" rx="8" className="fill-white stroke-gray-300 dark:fill-card dark:stroke-white/30" />
               <text x="120" y="93" textAnchor="middle" className="text-[13px] font-medium">
+                {/* i18n-ignore: example domain */}
                 <tspan className="fill-gray-500 dark:fill-white/70">website</tspan>
                 <tspan className="fill-gray-400 dark:fill-white/40">.com</tspan>
               </text>

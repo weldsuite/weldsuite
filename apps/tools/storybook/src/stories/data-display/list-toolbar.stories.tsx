@@ -11,6 +11,7 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { ListTable, type ListTableColumn } from '@weldsuite/ui/components/list-table';
 import { Badge } from '@weldsuite/ui/components/badge';
+import { DEFAULT_UI_LABELS, UiLabelsProvider } from '@weldsuite/ui/providers/ui-labels-provider';
 
 const meta: Meta<typeof ListToolbar> = {
   title: 'Data Display/List Toolbar',
@@ -332,6 +333,74 @@ export const DetailPageToolbar: Story = {
           }
         />
       </div>
+    );
+  },
+};
+
+/**
+ * The filter pills' own text (Filter, the conditions, Yes/No, Apply) and the
+ * search placeholder come from `UiLabelsProvider` (`filterPills`,
+ * `listToolbar`); the filters' labels come from the host (here Dutch).
+ */
+export const TranslatedFilters: Story = {
+  render: () => {
+    const [filters, setFilters] = useState<ActiveFilter[]>([
+      { id: 'f1', field: 'recording', operator: 'is', value: 'true' },
+    ]);
+    const [search, setSearch] = useState('');
+    const dutchConfigs: FilterConfig[] = [
+      { field: 'direction', label: 'Richting', options: [
+        { value: 'inbound', label: 'Inkomend' },
+        { value: 'outbound', label: 'Uitgaand' },
+      ] },
+      { field: 'recording', label: 'Opname', filterType: 'boolean', options: [] },
+    ];
+    return (
+      <UiLabelsProvider
+        labels={{
+          ...DEFAULT_UI_LABELS,
+          locale: 'nl-NL',
+          search: 'Zoeken',
+          listToolbar: { searchPlaceholder: 'Zoeken...' },
+          filterPills: {
+            filter: 'Filter',
+            addFilter: 'Filter toevoegen',
+            removeFilter: 'Filter verwijderen',
+            selectCondition: 'Kies een voorwaarde',
+            operators: {
+              contains: 'bevat',
+              notContains: 'bevat niet',
+              is: 'is',
+              isNot: 'is niet',
+              equals: 'is gelijk aan',
+              greaterThan: 'groter dan',
+              lessThan: 'kleiner dan',
+              before: 'voor',
+              after: 'na',
+            },
+            typeValue: 'Typ {field}',
+            selectValue: 'Kies {field}',
+            value: 'waarde',
+            enterValue: 'Voer een waarde in',
+            apply: 'Toepassen',
+            yes: 'Ja',
+            no: 'Nee',
+            noOptions: 'Geen opties beschikbaar',
+            search: 'Zoeken...',
+            noResults: 'Geen resultaten',
+          },
+        }}
+      >
+        <div className="border rounded-md">
+          <ListToolbar
+            filterConfigs={dutchConfigs}
+            filters={filters}
+            onFiltersChange={setFilters}
+            search={search}
+            onSearchChange={setSearch}
+          />
+        </div>
+      </UiLabelsProvider>
     );
   },
 };

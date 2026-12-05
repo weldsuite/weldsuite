@@ -47,6 +47,8 @@ import { CannedResponsePicker } from '@/components/welddesk/canned-response-pick
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { buildSavedReplyVariables } from '@/app/welddesk/lib/saved-reply-variables';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** Flat (non-`{ data }`-wrapped) response from `/storage/generate-upload-url`. */
 interface GenerateUploadUrlResponse {
@@ -472,7 +474,7 @@ function InteractiveMessageFrame({
         </div>
         {children}
         <div className="text-[10px] text-muted-foreground mt-1 text-right">
-          {message.authorName || ti.botFallback} &middot; {new Date(message.createdAt || 0).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          {message.authorName || ti.botFallback} &middot; {new Date(message.createdAt || 0).toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>
     </div>

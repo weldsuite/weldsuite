@@ -6,6 +6,7 @@ import { Separator } from '@weldsuite/ui/components/separator';
 import { getInitials } from '../lib/person-theme';
 import { PersonAvatar } from './person-avatar';
 import type { MeetingClient, WaitlistedPeer } from '../types';
+import { pluralLabel, useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
 export interface AdmitGuestsPillProps {
   meeting: MeetingClient | null;
@@ -80,12 +81,15 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
     }
   }, [meeting, waitlisted]);
 
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.admitGuests;
+  const locale = useMeetLocale();
   const visible = waitlisted.filter((p) => !dismissedIds.has(p.id));
   const primary = visible[0];
   if (!primary) return null;
 
   const extraCount = visible.length - 1;
-  const primaryName = primary.name ?? 'Guest';
+  const primaryName = primary.name ?? meetLabels.common.guest;
   const initials = getInitials(primaryName);
   const colorSeed = String(
     primary.customParticipantId ?? primary.userId ?? primary.id ?? primaryName,
@@ -94,13 +98,13 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
   return (
     <Card
       role="dialog"
-      aria-label="Lobby notification"
+      aria-label={l.title}
       className="absolute top-4 right-4 z-30 w-[340px] max-md:top-2 max-md:right-2 max-md:w-auto max-md:left-2 gap-0 py-0 shadow-lg animate-in fade-in slide-in-from-top-2 duration-200"
     >
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Dismiss"
+        aria-label={l.dismiss}
         onClick={() => setDismissedIds((prev) => new Set(prev).add(primary.id))}
         className="absolute top-1.5 right-1.5 size-7 text-muted-foreground"
       >
@@ -120,7 +124,7 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
             {primaryName}
           </p>
           <p className="text-xs text-muted-foreground mt-1.5">
-            is waiting in the lobby
+            {l.isWaiting}
           </p>
         </div>
       </CardContent>
@@ -132,14 +136,14 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
           className="flex-1"
           onClick={() => handleReject(primary.id)}
         >
-          Deny entry
+          {l.denyEntry}
         </Button>
         <Button
           size="sm"
           className="flex-1"
           onClick={() => handleAdmit(primary.id)}
         >
-          Admit
+          {meetLabels.common.admit}
         </Button>
       </CardFooter>
 
@@ -148,7 +152,7 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
           <Separator />
           <CardFooter className="justify-between gap-2 px-4 py-2.5 bg-muted/40 rounded-b-lg">
             <p className="text-xs text-muted-foreground">
-              +{extraCount} {extraCount === 1 ? 'other person' : 'others'} waiting
+              {pluralLabel(locale, extraCount, l.othersWaiting)}
             </p>
             <Button
               variant="ghost"
@@ -156,7 +160,7 @@ export function AdmitGuestsPill({ meeting }: Readonly<AdmitGuestsPillProps>) {
               className="h-7 px-2"
               onClick={handleAdmitAll}
             >
-              Admit all
+              {meetLabels.common.admitAll}
             </Button>
           </CardFooter>
         </>

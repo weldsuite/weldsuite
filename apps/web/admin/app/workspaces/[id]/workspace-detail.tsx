@@ -24,12 +24,12 @@ import type {
   PlanOption,
   WorkspaceBilling,
 } from '@/lib/billing-types';
-import { adminCopy } from '@/lib/i18n';
+import { adminCopy, fill, pluralText } from '@/lib/i18n';
 import { ActivityTable } from '@/components/billing/activity-table';
 import { AppAccessCard } from '@/components/app-access/app-access-card';
 import type { ReachUsage } from '@/lib/app-access';
 import type { WorkspaceAppAccessEntry } from '@/lib/app-access-data';
-import { STATE_LABELS, type OutboundState } from '@/lib/outbound-mail';
+import { stateLabels, type OutboundState } from '@/lib/outbound-mail';
 import { cn } from '@/lib/utils';
 import { StatusBadge, formatDate } from '../workspace-presentation';
 import { SubscriptionCard } from './billing/subscription-card';
@@ -37,11 +37,11 @@ import { CreditsCard } from './billing/credits-card';
 import { HistoryCard } from './billing/history-card';
 import { MollieBillingCard } from './billing/mollie-billing-card';
 
-/** `org:admin` → `Admin`. Unknown Clerk roles fall through unchanged. */
+/** `org:admin` → `Admin`. Unknown Clerk roles are capitalised; an empty one falls through unchanged. */
 function roleLabel(role: string): string {
   const bare = role.replace(/^org:/, '');
   if (!bare) return role;
-  return bare[0]!.toUpperCase() + bare.slice(1);
+  return adminCopy().workspaces.memberRoles[bare] ?? bare[0]!.toUpperCase() + bare.slice(1);
 }
 
 function displayName(member: WorkspaceMemberRow): string {
@@ -91,6 +91,7 @@ export function WorkspaceDetail({
   canWrite: boolean;
 }>) {
   const t = adminCopy();
+  const w = t.workspaces;
   const active = members.filter((m) => m.status === 'ACTIVE');
   const pending = members.filter((m) => m.status === 'PENDING');
   const admins = active.filter((m) => m.role === 'org:admin');
@@ -103,7 +104,7 @@ export function WorkspaceDetail({
           <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2 text-muted-foreground">
             <Link href="/workspaces">
               <ArrowLeft className="h-4 w-4" />
-              All workspaces
+              {w.allWorkspaces}
             </Link>
           </Button>
 
@@ -113,9 +114,9 @@ export function WorkspaceDetail({
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-mono text-xs">{workspace.slug}</span>
                 <span aria-hidden>·</span>
-                <span className="text-xs">{workspace.planName ?? 'no plan'}</span>
+                <span className="text-xs">{workspace.planName ?? w.noPlan}</span>
                 <span aria-hidden>·</span>
-                <span className="text-xs">created {formatDate(workspace.createdAt, false)}</span>
+                <span className="text-xs">{fill(w.created, { date: formatDate(workspace.createdAt, false) })}</span>
                 <span aria-hidden>·</span>
                 <OutboundLink workspaceId={workspace.id} outbound={outbound} />
               </span>
@@ -138,7 +139,7 @@ export function WorkspaceDetail({
             <TabsTrigger value="activity">{t.tabs.activity}</TabsTrigger>
             {appAccess.length > 0 && (
               <TabsTrigger value="app-access">
-                App access
+                {w.appAccessTab}
                 {awaitingReview > 0 && (
                   <span className="ml-1 rounded-full bg-amber-500/15 px-1.5 text-[11px] tabular-nums text-amber-600 dark:text-amber-400">
                     {awaitingReview}
@@ -165,9 +166,7 @@ export function WorkspaceDetail({
 
           {appAccess.length > 0 && (
             <TabsContent value="app-access" className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Apps that are on request only. A workspace needs approval here before it can install them.
-              </p>
+              <p className="text-sm text-muted-foreground">{w.appAccessNote}</p>
               {appAccess.map((entry) => (
                 <AppAccessCard
                   key={entry.appCode}
@@ -189,16 +188,16 @@ export function WorkspaceDetail({
 
           <TabsContent value="members" className="space-y-6">
             <div className="grid grid-cols-3 gap-3">
-              <StatCard label="Active members" value={active.length} />
-              <StatCard label="Admins" value={admins.length} />
-              <StatCard label="Pending invites" value={pending.length} />
+              <StatCard label={w.memberStats.active} value={active.length} />
+              <StatCard label={w.memberStats.admins} value={admins.length} />
+              <StatCard label={w.memberStats.pending} value={pending.length} />
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
                 <h2 className="text-sm font-medium">
-                  {'Members'}
+                  {w.members}
                   <span className="ml-1.5 text-muted-foreground tabular-nums">({members.length})</span>
                 </h2>
               </div>
@@ -207,11 +206,11 @@ export function WorkspaceDetail({
                 <Table>
                   <TableHeader className="[&_tr]:border-border/70">
                     <TableRow>
-                      <TableHead className="text-[13.5px]">Member</TableHead>
-                      <TableHead className="w-40 text-[13.5px]">Role</TableHead>
-                      <TableHead className="w-32 text-[13.5px]">Status</TableHead>
-                      <TableHead className="w-36 text-[13.5px]">Joined</TableHead>
-                      <TableHead className="w-36 text-[13.5px]">Invited</TableHead>
+                      <TableHead className="text-[13.5px]">{w.memberColumns.member}</TableHead>
+                      <TableHead className="w-40 text-[13.5px]">{w.memberColumns.role}</TableHead>
+                      <TableHead className="w-32 text-[13.5px]">{w.memberColumns.status}</TableHead>
+                      <TableHead className="w-36 text-[13.5px]">{w.memberColumns.joined}</TableHead>
+                      <TableHead className="w-36 text-[13.5px]">{w.memberColumns.invited}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="[&_tr]:border-border/70">
@@ -222,7 +221,7 @@ export function WorkspaceDetail({
                           className="py-16 text-center text-sm text-muted-foreground"
                         >
                           <Search className="mx-auto mb-2 h-5 w-5 opacity-50" />
-                          This workspace has no members yet.
+                          {w.noMembers}
                         </TableCell>
                       </TableRow>
                     )}
@@ -243,7 +242,7 @@ export function WorkspaceDetail({
                                 </span>
                                 {!member.userIsActive && (
                                   <Badge variant="outline" className="text-[10px]">
-                                    deactivated
+                                    {w.deactivated}
                                   </Badge>
                                 )}
                               </div>
@@ -264,7 +263,7 @@ export function WorkspaceDetail({
                         </TableCell>
                         <TableCell className="py-2">
                           <Badge variant={member.status === 'ACTIVE' ? 'success' : 'warning'}>
-                            {member.status === 'ACTIVE' ? 'Active' : 'Pending'}
+                            {member.status === 'ACTIVE' ? w.memberStatuses.active : w.memberStatuses.pending}
                           </Badge>
                         </TableCell>
                         <TableCell className="py-2 text-xs tabular-nums text-muted-foreground">
@@ -279,10 +278,7 @@ export function WorkspaceDetail({
                 </Table>
               </div>
 
-              <p className="text-xs text-muted-foreground">
-                Memberships are owned by Clerk and mirrored into the master database — this screen is
-                read-only. Change roles or remove members from the Clerk dashboard.
-              </p>
+              <p className="text-xs text-muted-foreground">{w.clerkNote}</p>
             </div>
           </TabsContent>
         </Tabs>
@@ -299,9 +295,11 @@ function OutboundLink({
   workspaceId: string;
   outbound: { state: OutboundState; riskScore: number; openCases: number };
 }>) {
+  const copy = adminCopy();
+  const t = copy.workspaces;
   const notes: string[] = [];
-  if (outbound.state !== 'active') notes.push(STATE_LABELS[outbound.state].toLowerCase());
-  if (outbound.openCases > 0) notes.push(outbound.openCases === 1 ? '1 open case' : `${outbound.openCases} open cases`);
+  if (outbound.state !== 'active') notes.push(stateLabels()[outbound.state].toLowerCase());
+  if (outbound.openCases > 0) notes.push(pluralText(outbound.openCases, t.openCases));
   return (
     <Link
       href={`/outbound-mail/${workspaceId}`}
@@ -311,7 +309,7 @@ function OutboundLink({
       )}
     >
       <MailWarning className="h-3.5 w-3.5" />
-      Outbound mail{notes.length > 0 ? `: ${notes.join(', ')}` : ''}
+      {notes.length > 0 ? fill(t.outboundWithNotes, { notes: notes.join(copy.shared.listSeparator) }) : t.outbound}
     </Link>
   );
 }

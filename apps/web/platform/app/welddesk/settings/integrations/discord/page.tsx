@@ -224,7 +224,7 @@ export default function DiscordSettingsPage() {
         title={st('sweep.welddesk.discordIntegration.disconnectTitle')}
         description={
           selectedServer
-            ? `Disconnect ${selectedServer.guildName || selectedServer.name || 'this Discord server'} from WeldDesk? Other connected servers stay linked.`
+            ? t.helpdesk.sweep.disconnectServer.replace('{name}', selectedServer.guildName || selectedServer.name || t.helpdesk.sweep.thisDiscordServer)
             : st('sweep.welddesk.discordIntegration.disconnectDescription')
         }
         confirmLabel={st('sweep.welddesk.discordIntegration.disconnectConfirmLabel')}

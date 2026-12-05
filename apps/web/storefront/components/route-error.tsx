@@ -1,5 +1,5 @@
-import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
-import { useOptionalShop, useShop } from '@weldsuite/storefront-theme'
+import { useRouter, useRouterState, type ErrorComponentProps } from '@tanstack/react-router'
+import { t, useOptionalShop, useShop } from '@weldsuite/storefront-theme'
 
 /** A page that failed to load: say so in the shop's language, and offer to try again. */
 export function RouteError({ reset }: Readonly<ErrorComponentProps>) {
@@ -20,11 +20,17 @@ function ShopError({ onRetry }: Readonly<{ onRetry: () => void }>) {
   )
 }
 
+/**
+ * Outside the shop's layout (the shop itself did not load): in the shop's
+ * language when the root loader still told us which one, English otherwise.
+ */
 function PlainError() {
+  const locale = useRouterState({
+    select: (state) => (state.matches[0]?.loaderData as { locale?: string } | undefined)?.locale,
+  })
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-semibold">The shop is not available right now</h1>
-      <p>Try again in a moment.</p>
+      <h1 className="text-2xl font-semibold">{t(locale).errors.local.SHOP_UNAVAILABLE}</h1>
     </main>
   )
 }

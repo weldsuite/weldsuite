@@ -1024,7 +1024,7 @@ export default function CrmTasksClient() {
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => {
                 createTaskMutation.mutate({
-                  title: `${task.title} (copy)`,
+                  title: t('crm.sharedLabels.taskCopyTitle', { title: task.title }),
                   description: task.description,
                   status: task.status,
                   priority: task.priority,

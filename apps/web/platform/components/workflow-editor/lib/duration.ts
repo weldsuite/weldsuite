@@ -5,6 +5,8 @@
  * People tab of a CRM sequence both use it, and the latter should not pull the
  * canvas bundle in for a few lines of arithmetic.
  */
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 
 /** A unit's name, with `{count}`, in the singular and the plural. */
 export interface DurationUnitLabel {
@@ -59,7 +61,7 @@ export function formatDuration(totalSeconds: number, labels: DurationLabels): st
     if (count === 0) continue;
     remaining -= count * size;
     const forms = labels[unit];
-    parts.push((count === 1 ? forms.one : forms.other).replace('{count}', String(count)));
+    parts.push(plural(count, forms, getLocale()));
     if (parts.length === 2) break;
   }
   return parts.join(' ');

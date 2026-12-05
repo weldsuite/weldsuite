@@ -1,5 +1,6 @@
 
 import { useCallback } from 'react';
+import { getTranslations } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTopic } from '@weldsuite/realtime/react';
 import { useAppApiClient } from '@/lib/api/use-app-api';
@@ -182,7 +183,7 @@ export function useCreateTask() {
       } catch (err) {
         return {
           success: false as const,
-          error: err instanceof Error ? err.message : 'Failed to create task',
+          error: err instanceof Error ? err.message : getTranslations('platformShell').taskToasts.createFailed,
         };
       }
     },
@@ -193,13 +194,13 @@ export function useCreateTask() {
         // Every created task gets a calendar block: refresh the calendar now
         // instead of on the next reload.
         queryClient.invalidateQueries({ queryKey: calendarKeys.all });
-        toast.success('Task created');
+        toast.success(getTranslations('platformShell').taskToasts.created);
       } else {
-        toast.error(result.error || 'Failed to create task');
+        toast.error(result.error || getTranslations('platformShell').taskToasts.createFailed);
       }
     },
     onError: () => {
-      toast.error('Failed to create task');
+      toast.error(getTranslations('platformShell').taskToasts.createFailed);
     },
   });
 }
@@ -231,7 +232,7 @@ export function useToggleTask() {
       if (context?.previousTasks) {
         queryClient.setQueryData(crmTasksKeys.list(), context.previousTasks);
       }
-      toast.error('Failed to update task');
+      toast.error(getTranslations('platformShell').taskToasts.updateFailed);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: crmTasksKeys.all });
@@ -305,7 +306,7 @@ export function useUpdateTask() {
       if (context?.previousTasks) {
         queryClient.setQueryData(crmTasksKeys.list(), context.previousTasks);
       }
-      toast.error('Failed to update task');
+      toast.error(getTranslations('platformShell').taskToasts.updateFailed);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: crmTasksKeys.all });
@@ -332,13 +333,13 @@ export function useDeleteTask() {
       return { previousTasks };
     },
     onSuccess: () => {
-      toast.success('Task deleted');
+      toast.success(getTranslations('platformShell').taskToasts.deleted);
     },
     onError: (_err, _taskId, context) => {
       if (context?.previousTasks) {
         queryClient.setQueryData(crmTasksKeys.list(), context.previousTasks);
       }
-      toast.error('Failed to delete task');
+      toast.error(getTranslations('platformShell').taskToasts.deleteFailed);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: crmTasksKeys.all });

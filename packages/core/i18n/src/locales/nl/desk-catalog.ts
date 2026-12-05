@@ -47,6 +47,7 @@ export const deskCatalog = {
       orderFailed: 'De volgorde wijzigen is mislukt. Probeer het opnieuw.',
       inUseOne: 'Voor dit item wacht 1 aanvraag op goedkeuring. Beslis eerst over die aanvraag, of zet het item uit.',
       inUseOther: 'Voor dit item wachten {count} aanvragen op goedkeuring. Beslis eerst over die aanvragen, of zet het item uit.',
+      inUseForms: { one: 'Voor dit item wacht {count} aanvraag op goedkeuring. Beslis eerst over die aanvraag, of zet het item uit.', other: 'Voor dit item wachten {count} aanvragen op goedkeuring. Beslis eerst over die aanvragen, of zet het item uit.' },
     },
     delete: {
       title: 'Dit item verwijderen?',
@@ -181,6 +182,7 @@ export const deskCatalog = {
       failed: 'Er ging iets mis. Probeer het opnieuw.',
       tasksCreatedOne: '1 taak aangemaakt',
       tasksCreatedOther: '{count} taken aangemaakt',
+      tasksCreatedForms: { one: '{count} taak aangemaakt', other: '{count} taken aangemaakt' },
       tasksNone: 'Er ontbrak geen enkele taak',
     },
     refusals: {
@@ -224,5 +226,6 @@ export const deskCatalog = {
     withComment: '{sentence}: "{comment}"',
     fulfilmentStartedOne: 'Uitvoering gestart: 1 taak aangemaakt',
     fulfilmentStartedOther: 'Uitvoering gestart: {count} taken aangemaakt',
+    fulfilmentStartedForms: { one: 'Uitvoering gestart: {count} taak aangemaakt', other: 'Uitvoering gestart: {count} taken aangemaakt' },
   },
 };

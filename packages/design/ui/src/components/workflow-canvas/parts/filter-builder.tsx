@@ -13,6 +13,7 @@ import {
 } from '../../select';
 import { Plus, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { useUiLabels, type UiLabels } from '../../../providers/ui-labels-provider';
 import { VariableInput } from './variable-input';
 import { getEntityFields } from './field-builder';
 
@@ -36,14 +37,11 @@ interface FilterBuilderProps {
   steps?: Array<{ id: string; name: string; type: string }>;
   workflowVariables?: Array<{ name: string; type?: string }>;
   className?: string;
-  labels?: {
-    addFilter?: string;
-    noFilters?: string;
-    fieldPlaceholder?: string;
-    valuePlaceholder?: string;
-    operators?: Record<string, string>;
-  };
+  /** Over `UiLabels.workflowCanvas.filterBuilder`. */
+  labels?: Partial<Omit<FilterBuilderText, 'operators'>> & { operators?: Record<string, string> };
 }
+
+type FilterBuilderText = UiLabels['workflowCanvas']['filterBuilder'];
 
 export function FilterBuilder({
   filters,
@@ -53,18 +51,22 @@ export function FilterBuilder({
   steps = [],
   workflowVariables = [],
   className,
-  labels = {},
+  labels: labelsProp,
 }: Readonly<FilterBuilderProps>) {
+  const uiLabels = useUiLabels().workflowCanvas;
+  const labels = { ...uiLabels.filterBuilder, ...labelsProp };
+  const baseOperators: Record<string, string> = uiLabels.filterBuilder.operators;
+  const propOperators = labelsProp?.operators;
   const OPERATORS = useMemo(() => {
-    const opLabels = labels.operators || {};
+    const opLabels = { ...baseOperators, ...propOperators };
     return Object.keys(OPERATOR_SYMBOLS).map((value) => ({
       value,
       label: opLabels[value] ?? value,
       symbol: OPERATOR_SYMBOLS[value],
     }));
-  }, [labels.operators]);
+  }, [baseOperators, propOperators]);
 
-  const suggestedFields = entityType ? getEntityFields(entityType) : [];
+  const suggestedFields = entityType ? getEntityFields(entityType, uiLabels.fieldBuilder.fields) : [];
 
   const addFilter = () => {
     const newFilter: FilterCondition = {
@@ -95,7 +97,7 @@ export function FilterBuilder({
           return (
             <div key={filter.id} className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg">
               {index > 0 && (
-                <span className="text-xs text-muted-foreground font-medium w-8">AND</span>
+                <span className="text-xs text-muted-foreground font-medium w-8">{labels.and}</span>
               )}
               {index === 0 && <span className="w-8" />}
 
@@ -103,8 +105,8 @@ export function FilterBuilder({
                 {suggestedFields.length > 0 ? (
                   <Select value={filter.field} onValueChange={(v) => updateFilter(filter.id, { field: v })}>
                     <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder={labels.fieldPlaceholder || 'Field'}>
-                        {fieldDef ? fieldDef.label : filter.field || (labels.fieldPlaceholder || 'Field')}
+                      <SelectValue placeholder={labels.fieldPlaceholder}>
+                        {fieldDef ? fieldDef.label : filter.field || labels.fieldPlaceholder}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -117,7 +119,7 @@ export function FilterBuilder({
                   <Input
                     value={filter.field}
                     onChange={(e) => updateFilter(filter.id, { field: e.target.value })}
-                    placeholder={labels.fieldPlaceholder || 'Field'}
+                    placeholder={labels.fieldPlaceholder}
                     className="h-8 text-xs"
                   />
                 )}
@@ -146,7 +148,7 @@ export function FilterBuilder({
                   <VariableInput
                     value={filter.value}
                     onChange={(v) => updateFilter(filter.id, { value: v })}
-                    placeholder={labels.valuePlaceholder || 'Value...'}
+                    placeholder={labels.valuePlaceholder}
                     triggerType={triggerType}
                     steps={steps}
                     workflowVariables={workflowVariables}
@@ -160,6 +162,8 @@ export function FilterBuilder({
                 variant="ghost"
                 size="sm"
                 onClick={() => removeFilter(filter.id)}
+                aria-label={labels.removeFilter}
+                title={labels.removeFilter}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
               >
                 <X className="h-3.5 w-3.5" />
@@ -171,12 +175,12 @@ export function FilterBuilder({
 
       <Button type="button" variant="outline" size="sm" onClick={addFilter} className="gap-1">
         <Plus className="h-3.5 w-3.5" />
-        {labels.addFilter || 'Add Filter'}
+        {labels.addFilter}
       </Button>
 
       {filters.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-2">
-          {labels.noFilters || 'No filters yet'}
+          {labels.noFilters}
         </p>
       )}
     </div>

@@ -18,7 +18,8 @@ const state = vi.hoisted(() => ({
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
   const { interpolate } = await import('@weldsuite/i18n/provider');
-  return { useI18n: () => ({ t: english, language: 'en', format: interpolate }) };
+  const { plural } = await import('@weldsuite/i18n/plural');
+  return { useI18n: () => ({ t: english, language: 'en', format: interpolate, plural: (count: number, forms: Parameters<typeof plural>[1]) => plural(count, forms, 'en') }) };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: (permission: string) => state.permissions.has(permission) }));
 vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: state.push }) }));

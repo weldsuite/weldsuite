@@ -146,6 +146,7 @@ export function SlackSettingsClient({
     if (filteredAvailableChannels.length === 0) {
       return (
         <div className="text-center py-8 text-muted-foreground">
+          {/* i18n-ignore: closing quote mark */}
           <p className="text-sm">{di.discordNoChannelsMatch} &ldquo;{channelSearchQuery}&rdquo;.</p>
         </div>
       );

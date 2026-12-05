@@ -4,6 +4,7 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { guardWrite } from '@/lib/auth';
 import { recordConsoleAudit } from '@/lib/audit';
 import { getMasterDb, masterSchema } from '@/lib/db';
+import { adminCopy } from '@/lib/i18n';
 import { cleanReason, type ReportStatus } from '@/lib/weldforms';
 import type { ActionResult } from './workspaces';
 
@@ -21,9 +22,8 @@ const reports = masterSchema.formAbuseReports;
  * rows are never touched.
  */
 
-const NOT_FOUND = 'This form has no public link.';
-const REPORT_NOT_FOUND = 'This report does not exist.';
-const CONFLICT = 'Someone else just changed this. Reload the page and try again.';
+/** The screen's messages, read per call in the console's language. */
+const errors = () => adminCopy().weldforms.errors;
 
 function isId(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= max;
@@ -69,18 +69,18 @@ export async function suspendForm(
   if (!guard.ok) return { ok: false, error: guard.error };
   const clean = cleanReason(reason);
   if (!isId(publicId, 20) || !clean || (reportId !== undefined && !isId(reportId, 30))) {
-    return { ok: false, error: 'Invalid request. Give a reason of at least 3 characters.' };
+    return { ok: false, error: errors().invalid };
   }
 
   const link = await loadLink(publicId);
-  if (!link) return { ok: false, error: NOT_FOUND };
+  if (!link) return { ok: false, error: errors().notFound };
 
   const updated = await getMasterDb()
     .update(links)
     .set({ suspendedAt: new Date(), suspendedReason: clean })
     .where(and(eq(links.id, link.id), isNull(links.suspendedAt)))
     .returning({ id: links.id });
-  if (updated.length === 0) return { ok: false, error: 'This form is already suspended.' };
+  if (updated.length === 0) return { ok: false, error: errors().alreadySuspended };
 
   if (reportId) await resolveReport(reportId, 'actioned', guard.identity);
 
@@ -100,17 +100,17 @@ export async function unsuspendForm(publicId: string, reason: string): Promise<A
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   const clean = cleanReason(reason);
-  if (!isId(publicId, 20) || !clean) return { ok: false, error: 'Invalid request. Give a reason of at least 3 characters.' };
+  if (!isId(publicId, 20) || !clean) return { ok: false, error: errors().invalid };
 
   const link = await loadLink(publicId);
-  if (!link) return { ok: false, error: NOT_FOUND };
+  if (!link) return { ok: false, error: errors().notFound };
 
   const updated = await getMasterDb()
     .update(links)
     .set({ suspendedAt: null, suspendedReason: null })
     .where(and(eq(links.id, link.id), isNotNull(links.suspendedAt)))
     .returning({ id: links.id });
-  if (updated.length === 0) return { ok: false, error: 'This form is not suspended.' };
+  if (updated.length === 0) return { ok: false, error: errors().notSuspended };
 
   await recordConsoleAudit({
     identity: guard.identity,
@@ -128,17 +128,17 @@ export async function releaseHeldForm(publicId: string, reason: string): Promise
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   const clean = cleanReason(reason);
-  if (!isId(publicId, 20) || !clean) return { ok: false, error: 'Invalid request. Give a reason of at least 3 characters.' };
+  if (!isId(publicId, 20) || !clean) return { ok: false, error: errors().invalid };
 
   const link = await loadLink(publicId);
-  if (!link) return { ok: false, error: NOT_FOUND };
+  if (!link) return { ok: false, error: errors().notFound };
 
   const updated = await getMasterDb()
     .update(links)
     .set({ heldAt: null, heldReason: null })
     .where(and(eq(links.id, link.id), isNotNull(links.heldAt)))
     .returning({ id: links.id });
-  if (updated.length === 0) return { ok: false, error: 'This form is not held.' };
+  if (updated.length === 0) return { ok: false, error: errors().notHeld };
 
   await recordConsoleAudit({
     identity: guard.identity,
@@ -159,12 +159,12 @@ async function closeReport(
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   const clean = cleanReason(reason);
-  if (!isId(reportId, 30) || !clean) return { ok: false, error: 'Invalid request. Give a reason of at least 3 characters.' };
+  if (!isId(reportId, 30) || !clean) return { ok: false, error: errors().invalid };
 
   const report = await loadReport(reportId);
-  if (!report) return { ok: false, error: REPORT_NOT_FOUND };
-  if (report.status !== 'open') return { ok: false, error: CONFLICT };
-  if (!(await resolveReport(reportId, status, guard.identity))) return { ok: false, error: CONFLICT };
+  if (!report) return { ok: false, error: errors().reportNotFound };
+  if (report.status !== 'open') return { ok: false, error: errors().conflict };
+  if (!(await resolveReport(reportId, status, guard.identity))) return { ok: false, error: errors().conflict };
 
   await recordConsoleAudit({
     identity: guard.identity,
@@ -198,14 +198,14 @@ export async function suspendWorkspaceForms(
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   const clean = cleanReason(reason);
-  if (!isId(workspaceId, 255) || !clean) return { ok: false, error: 'Invalid request. Give a reason of at least 3 characters.' };
+  if (!isId(workspaceId, 255) || !clean) return { ok: false, error: errors().invalid };
 
   const updated = await getMasterDb()
     .update(links)
     .set({ suspendedAt: new Date(), suspendedReason: clean })
     .where(and(eq(links.workspaceId, workspaceId), isNull(links.suspendedAt)))
     .returning({ publicId: links.publicId });
-  if (updated.length === 0) return { ok: false, error: 'This workspace has no public forms that are not suspended.' };
+  if (updated.length === 0) return { ok: false, error: errors().noForms };
 
   await recordConsoleAudit({
     identity: guard.identity,

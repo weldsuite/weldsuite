@@ -125,8 +125,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldflowMyTasksSett
 export const weldflowMyTasksWidget: HomeWidgetDefinition<WeldflowMyTasksSettings> = {
   id: 'weldflow-my-tasks',
   module: 'weldflow',
-  title: 'My tasks',
-  description: 'WeldFlow tasks',
   icon: ListChecks,
   schema: weldflowMyTasksSchema,
   defaultSettings: weldflowMyTasksSchema.parse({}),

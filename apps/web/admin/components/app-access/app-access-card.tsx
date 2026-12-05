@@ -36,6 +36,7 @@ import {
 } from '@/lib/app-access';
 import type { AppAccessDetail } from '@/lib/app-access-data';
 import { formatDateTime } from '@/lib/billing-format';
+import { adminCopy, fill } from '@/lib/i18n';
 import { RequestAnswers } from './request-answers';
 import { AccessStatusBadge } from './status-badge';
 
@@ -57,6 +58,7 @@ export function AppAccessCard({
   usage?: ReachUsage;
   canWrite: boolean;
 }>) {
+  const t = adminCopy().appAccess;
   const status = access?.status ?? 'none';
   const actions = availableActions(status);
   const [dialog, setDialog] = useState<AccessAction | null>(null);
@@ -67,7 +69,7 @@ export function AppAccessCard({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-medium">{appName} access</h2>
+            <h2 className="text-sm font-medium">{fill(t.title, { app: appName })}</h2>
             <AccessStatusBadge status={status} />
           </div>
           {canWrite && actions.length > 0 && (
@@ -84,7 +86,7 @@ export function AppAccessCard({
                   }
                   onClick={() => setDialog(action)}
                 >
-                  {ACTION_LABEL[action]}
+                  {t.actions[action]}
                 </Button>
               ))}
             </div>
@@ -94,19 +96,17 @@ export function AppAccessCard({
         {access ? (
           <StatusLines access={access} />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            This workspace has not asked for access to {appName}. You can still grant it.
-          </p>
+          <p className="text-sm text-muted-foreground">{fill(t.notRequested, { app: appName })}</p>
         )}
 
         {access?.request && (
-          <Section title="Request">
+          <Section title={t.sections.request}>
             <RequestAnswers request={access.request} requestedByEmail={access.requestedByEmail} />
           </Section>
         )}
 
         {access && appCode === WELDREACH_APP_CODE && (
-          <Section title="Limits and usage">
+          <Section title={t.sections.limitsAndUsage}>
             <UsageGrid access={access} usage={usage} />
             <LimitsForm workspaceId={workspaceId} appCode={appCode} access={access} canWrite={canWrite} />
           </Section>
@@ -117,10 +117,7 @@ export function AppAccessCard({
         {access && <NotesForm workspaceId={workspaceId} appCode={appCode} access={access} canWrite={canWrite} />}
 
         {access && (
-          <p className="text-xs text-muted-foreground">
-            The module caches a workspace&apos;s access for up to a minute, so a change can take that long to reach
-            requests already in flight. Sending itself checks again on every batch.
-          </p>
+          <p className="text-xs text-muted-foreground">{t.cacheNote}</p>
         )}
       </CardContent>
 
@@ -137,67 +134,19 @@ export function AppAccessCard({
   );
 }
 
-const ACTION_LABEL: Record<AccessAction, string> = {
-  approve: 'Approve',
-  reject: 'Reject',
-  suspend: 'Suspend',
-  unsuspend: 'Unsuspend',
-  revoke: 'Revoke',
-};
-
-const ACTION_COPY: Record<
+/** What each decision runs, and whether its button is destructive. The text comes from `appAccess.dialogs`. */
+const ACTION_RUN: Record<
   AccessAction,
   {
-    title: (app: string) => string;
-    description: string;
-    submit: string;
-    success: string;
     destructive?: boolean;
     run: (workspaceId: string, appCode: string, reason: string) => Promise<ActionResult<AppAccessActionData>>;
   }
 > = {
-  approve: {
-    title: (app) => `Approve ${app}`,
-    description:
-      'The workspace can then use the app: it is installed for them, they get an email, and the limits below apply. The note is kept in the activity log.',
-    submit: 'Approve',
-    success: 'Access approved',
-    run: approveAppAccess,
-  },
-  reject: {
-    title: (app) => `Reject ${app}`,
-    description:
-      'The reason is shown to the workspace and emailed to the requester. They can file a new request afterwards.',
-    submit: 'Reject',
-    success: 'Request rejected',
-    destructive: true,
-    run: rejectAppAccess,
-  },
-  suspend: {
-    title: (app) => `Suspend ${app}`,
-    description:
-      'Sending stops within a minute and the workspace sees the reason. Campaigns and mailboxes stay as they are, and you can unsuspend at any time.',
-    submit: 'Suspend',
-    success: 'Access suspended',
-    destructive: true,
-    run: suspendAppAccess,
-  },
-  unsuspend: {
-    title: (app) => `Unsuspend ${app}`,
-    description: 'Access goes back to approved and sending can resume. The note is kept in the activity log.',
-    submit: 'Unsuspend',
-    success: 'Access restored',
-    run: unsuspendAppAccess,
-  },
-  revoke: {
-    title: (app) => `Revoke ${app}`,
-    description:
-      'Takes the workspace back to having no access. It can file a new request, or you can approve it again. The reason is kept in the activity log only.',
-    submit: 'Revoke',
-    success: 'Access revoked',
-    destructive: true,
-    run: revokeAppAccess,
-  },
+  approve: { run: approveAppAccess },
+  reject: { destructive: true, run: rejectAppAccess },
+  suspend: { destructive: true, run: suspendAppAccess },
+  unsuspend: { run: unsuspendAppAccess },
+  revoke: { destructive: true, run: revokeAppAccess },
 };
 
 function StatusDialog({
@@ -213,15 +162,17 @@ function StatusDialog({
   appName: string;
   onClose: () => void;
 }>) {
-  const copy = ACTION_COPY[action];
+  const t = adminCopy().appAccess;
+  const copy = t.dialogs[action];
+  const behaviour = ACTION_RUN[action];
   return (
     <ActionDialog
-      title={copy.title(appName)}
+      title={fill(copy.title, { app: appName })}
       description={copy.description}
-      submitLabel={copy.submit}
-      destructive={copy.destructive}
+      submitLabel={t.actions[action]}
+      destructive={behaviour.destructive}
       onClose={onClose}
-      onSubmit={(reason) => copy.run(workspaceId, appCode, reason)}
+      onSubmit={(reason) => behaviour.run(workspaceId, appCode, reason)}
       successMessage={copy.success}
     />
   );
@@ -237,14 +188,21 @@ function Section({ title, children }: Readonly<{ title: string; children: React.
 }
 
 function StatusLines({ access }: Readonly<{ access: AppAccessDetail }>) {
+  const t = adminCopy().appAccess;
   const lines: string[] = [];
   if (access.requestedAt) {
-    const by = access.requestedByEmail ? ` by ${access.requestedByEmail}` : '';
-    lines.push(`Requested ${formatDateTime(access.requestedAt)}${by}`);
+    const date = formatDateTime(access.requestedAt);
+    lines.push(
+      access.requestedByEmail
+        ? fill(t.requestedBy, { date, email: access.requestedByEmail })
+        : fill(t.requested, { date }),
+    );
   }
   if (access.reviewedAt) {
-    const by = access.reviewedBy ? ` by ${access.reviewedBy}` : '';
-    lines.push(`Last decision ${formatDateTime(access.reviewedAt)}${by}`);
+    const date = formatDateTime(access.reviewedAt);
+    lines.push(
+      access.reviewedBy ? fill(t.lastDecisionBy, { date, email: access.reviewedBy }) : fill(t.lastDecision, { date }),
+    );
   }
   return (
     <div className="space-y-1 text-sm text-muted-foreground">
@@ -253,12 +211,12 @@ function StatusLines({ access }: Readonly<{ access: AppAccessDetail }>) {
       ))}
       {access.status === 'rejected' && access.rejectionReason && (
         <p className="text-foreground">
-          Reason shown to the workspace: <span className="italic">“{access.rejectionReason}”</span>
+          {t.reasonShown} <span className="italic">“{access.rejectionReason}”</span>
         </p>
       )}
       {access.status === 'suspended' && access.suspendedReason && (
         <p className="text-foreground">
-          Reason shown to the workspace: <span className="italic">“{access.suspendedReason}”</span>
+          {t.reasonShown} <span className="italic">“{access.suspendedReason}”</span>
         </p>
       )}
     </div>
@@ -275,22 +233,23 @@ function UsageGrid({ access, usage }: Readonly<{ access: AppAccessDetail; usage?
   const bounceRate = rate(u?.bounced7d ?? null, u?.sent7d ?? null);
   const replyRate = rate(u?.replies7d ?? null, u?.sent7d ?? null);
   const over = (used: number | null | undefined, limit: number) => used !== null && used !== undefined && used > limit;
+  const t = adminCopy().appAccess.usage;
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-      <Stat label="Domains" value={formatAgainstLimit(u?.domains ?? null, limits.maxDomains)} warn={over(u?.domains, limits.maxDomains)} />
+      <Stat label={t.domains} value={formatAgainstLimit(u?.domains ?? null, limits.maxDomains)} warn={over(u?.domains, limits.maxDomains)} />
       <Stat
-        label="Mailboxes"
+        label={t.mailboxes}
         value={formatAgainstLimit(u?.mailboxes ?? null, limits.maxMailboxes)}
         warn={over(u?.mailboxes, limits.maxMailboxes)}
       />
       <Stat
-        label="Sent, last 24 h"
+        label={t.sent24h}
         value={formatAgainstLimit(u?.sent24h ?? null, limits.maxDailySends)}
         warn={over(u?.sent24h, limits.maxDailySends)}
       />
-      <Stat label="Sent, last 7 days" value={formatCount(u?.sent7d ?? null)} />
-      <Stat label="Bounce rate, 7 days" value={formatRate(bounceRate)} warn={bounceRate !== null && bounceRate > 0.05} />
-      <Stat label="Reply rate, 7 days" value={formatRate(replyRate)} />
+      <Stat label={t.sent7d} value={formatCount(u?.sent7d ?? null)} />
+      <Stat label={t.bounceRate} value={formatRate(bounceRate)} warn={bounceRate !== null && bounceRate > 0.05} />
+      <Stat label={t.replyRate} value={formatRate(replyRate)} />
     </div>
   );
 }
@@ -315,6 +274,8 @@ function LimitsForm({
   canWrite,
 }: Readonly<{ workspaceId: string; appCode: string; access: AppAccessDetail; canWrite: boolean }>) {
   const router = useRouter();
+  const copy = adminCopy();
+  const t = copy.appAccess.limits;
   const saved = limitsToFormValues(access.limits);
   const [values, setValues] = useState<LimitsFormValues>(saved);
   const [isPending, startTransition] = useTransition();
@@ -330,7 +291,7 @@ function LimitsForm({
         toast.error(result.error);
         return;
       }
-      toast.success('Limits saved');
+      toast.success(t.saved);
       // Show what was stored (domains are lowercased and de-duplicated on save).
       setValues(limitsToFormValues(result.data.access.limits));
       router.refresh();
@@ -339,10 +300,10 @@ function LimitsForm({
   return (
     <div className="space-y-3">
       {access.limitsUnset && (
-        <p className="text-xs text-muted-foreground">No limits are stored yet; the defaults are shown and apply.</p>
+        <p className="text-xs text-muted-foreground">{t.unset}</p>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Max domains" htmlFor={`${idBase}-domains`}>
+        <Field label={t.maxDomains} htmlFor={`${idBase}-domains`}>
           <Input
             id={`${idBase}-domains`}
             inputMode="numeric"
@@ -351,7 +312,7 @@ function LimitsForm({
             onChange={(e) => set('maxDomains', e.target.value)}
           />
         </Field>
-        <Field label="Max mailboxes" htmlFor={`${idBase}-mailboxes`}>
+        <Field label={t.maxMailboxes} htmlFor={`${idBase}-mailboxes`}>
           <Input
             id={`${idBase}-mailboxes`}
             inputMode="numeric"
@@ -360,7 +321,7 @@ function LimitsForm({
             onChange={(e) => set('maxMailboxes', e.target.value)}
           />
         </Field>
-        <Field label="Max sends per day" htmlFor={`${idBase}-sends`}>
+        <Field label={t.maxDailySends} htmlFor={`${idBase}-sends`}>
           <Input
             id={`${idBase}-sends`}
             inputMode="numeric"
@@ -379,18 +340,12 @@ function LimitsForm({
           className="mt-0.5"
         />
         <div>
-          <div className="text-sm font-medium">Allow free-mail recipients</div>
-          <div className="text-xs text-muted-foreground">
-            gmail.com, outlook.com and the like. Off keeps the workspace to business addresses.
-          </div>
+          <div className="text-sm font-medium">{t.allowConsumer}</div>
+          <div className="text-xs text-muted-foreground">{t.allowConsumerHint}</div>
         </div>
       </Label>
 
-      <Field
-        label="Domains allowed despite existing mail or a website"
-        htmlFor={`${idBase}-force`}
-        hint="One per line. These can be connected even though they have MX records or a website; Mailpool then replaces their mail records."
-      >
+      <Field label={t.forceAllow} htmlFor={`${idBase}-force`} hint={t.forceAllowHint}>
         <Textarea
           id={`${idBase}-force`}
           value={values.forceAllowDomains}
@@ -405,11 +360,11 @@ function LimitsForm({
       {canWrite && (
         <div className="flex items-center gap-2">
           <Button size="sm" disabled={isPending || (!dirty && !access.limitsUnset)} onClick={save}>
-            {isPending ? 'Saving…' : 'Save limits'}
+            {isPending ? copy.shared.saving : t.save}
           </Button>
           {dirty && (
             <Button size="sm" variant="ghost" disabled={isPending} onClick={() => setValues(saved)}>
-              Reset
+              {t.reset}
             </Button>
           )}
         </div>
@@ -422,28 +377,22 @@ function LimitsForm({
 // Billing and notes
 // ---------------------------------------------------------------------------
 
-const BILLING_LABEL: Record<AppAccessDetail['billingStatus'], string> = {
-  none: 'No subscription',
-  active: 'Active',
-  past_due: 'Past due',
-  canceled: 'Canceled',
-};
-
 function BillingLine({ access }: Readonly<{ access: AppAccessDetail }>) {
+  const t = adminCopy().appAccess;
   return (
-    <Section title="Billing">
+    <Section title={t.sections.billing}>
       <p className="text-sm">
         <span className={access.billingStatus === 'past_due' ? 'text-destructive' : undefined}>
-          {BILLING_LABEL[access.billingStatus]}
+          {t.billing[access.billingStatus]}
         </span>
         {access.billingStatusAt && (
-          <span className="text-muted-foreground"> since {formatDateTime(access.billingStatusAt)}</span>
+          <span className="text-muted-foreground">
+            {fill(t.billing.since, { date: formatDateTime(access.billingStatusAt) })}
+          </span>
         )}
-        {access.hasSubscription && <span className="text-muted-foreground"> · Stripe subscription linked</span>}
+        {access.hasSubscription && <span className="text-muted-foreground">{t.billing.stripeLinked}</span>}
       </p>
-      <p className="text-xs text-muted-foreground">
-        Written by the billing worker from the inbox subscription; read-only here.
-      </p>
+      <p className="text-xs text-muted-foreground">{t.billing.note}</p>
     </Section>
   );
 }
@@ -455,6 +404,8 @@ function NotesForm({
   canWrite,
 }: Readonly<{ workspaceId: string; appCode: string; access: AppAccessDetail; canWrite: boolean }>) {
   const router = useRouter();
+  const copy = adminCopy();
+  const t = copy.appAccess;
   const [notes, setNotes] = useState(access.reviewNotes ?? '');
   const [isPending, startTransition] = useTransition();
   const dirty = notes.trim() !== (access.reviewNotes ?? '').trim();
@@ -466,24 +417,24 @@ function NotesForm({
         toast.error(result.error);
         return;
       }
-      toast.success('Notes saved');
+      toast.success(t.notes.saved);
       router.refresh();
     });
 
   return (
-    <Section title="Internal notes">
+    <Section title={t.sections.notes}>
       <Textarea
         value={notes}
         disabled={!canWrite}
         onChange={(e) => setNotes(e.target.value)}
         rows={3}
         maxLength={4000}
-        placeholder="Only staff see these."
-        aria-label="Internal notes"
+        placeholder={t.notes.placeholder}
+        aria-label={t.sections.notes}
       />
       {canWrite && (
         <Button size="sm" variant="outline" disabled={isPending || !dirty} onClick={save}>
-          {isPending ? 'Saving…' : 'Save notes'}
+          {isPending ? copy.shared.saving : t.notes.save}
         </Button>
       )}
     </Section>

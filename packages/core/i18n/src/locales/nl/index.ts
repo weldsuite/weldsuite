@@ -97,6 +97,11 @@ import { weldslidesFiles } from './weldslides-files';
 import { presentPortal } from './present-portal';
 import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
+import { uiLibrary } from './ui-library';
+import { platformShell } from './platform-shell';
+import { weldcall } from './weldcall';
+import { weldagent } from './weldagent';
+import { onboarding } from './onboarding';
 
 export const nl = {
   common,
@@ -196,4 +201,9 @@ export const nl = {
   presentPortal,
   weldstashPurchasing,
   weldstashReplenishment,
+  uiLibrary,
+  platformShell,
+  weldcall,
+  weldagent,
+  onboarding,
 };

@@ -9,7 +9,6 @@ const DepositPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'deposit',
-  label: 'Deposit',
   component: DepositPanel,
 });
 

@@ -266,11 +266,12 @@ function MetadataSection({ app, setMessage, setError }: Readonly<MetadataSection
 }
 
 function ListingLinks({ app }: Readonly<{ app: UserApp }>) {
+  const { t, format } = useDeveloperI18n();
   return (
     <ul className="space-y-1 text-sm text-muted-foreground">
       {app.websiteUrl ? (
         <li>
-          Website:{' '}
+          {t.detail.listingWebsite}{' '}
           <a className="text-primary hover:underline" href={app.websiteUrl} target="_blank" rel="noreferrer">
             {app.websiteUrl}
           </a>
@@ -278,14 +279,14 @@ function ListingLinks({ app }: Readonly<{ app: UserApp }>) {
       ) : null}
       {app.privacyUrl ? (
         <li>
-          Privacy:{' '}
+          {t.detail.listingPrivacy}{' '}
           <a className="text-primary hover:underline" href={app.privacyUrl} target="_blank" rel="noreferrer">
             {app.privacyUrl}
           </a>
         </li>
       ) : null}
       {app.screenshots?.length ? (
-        <li>Screenshots: {app.screenshots.length}</li>
+        <li>{format(t.detail.listingScreenshots, { count: app.screenshots.length })}</li>
       ) : null}
     </ul>
   );
@@ -306,8 +307,24 @@ function ListingSection({ app }: Readonly<{ app: UserApp }>) {
   );
 }
 
+/** A version's status as the backend stores it, in words; an unknown one as it is. */
+function versionStatusLabel(status: string, detail: DeveloperT['detail']): string {
+  switch (status) {
+    case 'draft':
+      return detail.versionDraft;
+    case 'submitted':
+      return detail.versionSubmitted;
+    case 'published':
+      return detail.versionPublished;
+    case 'superseded':
+      return detail.versionSuperseded;
+    default:
+      return status;
+  }
+}
+
 function VersionsTable({ versions }: Readonly<{ versions: UserAppVersion[] }>) {
-  const { t } = useDeveloperI18n();
+  const { t, language } = useDeveloperI18n();
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       <table className="w-full text-left text-sm">
@@ -323,9 +340,9 @@ function VersionsTable({ versions }: Readonly<{ versions: UserAppVersion[] }>) {
           {versions.map((v) => (
             <tr key={`${v.version}-${v.createdAt}`} className="border-t border-border">
               <td className="px-4 py-2 font-mono text-xs">{v.version}</td>
-              <td className="px-4 py-2">{v.status}</td>
-              <td className="px-4 py-2 text-muted-foreground">{formatDate(v.createdAt)}</td>
-              <td className="px-4 py-2 text-muted-foreground">{formatBytes(v.bundleSize)}</td>
+              <td className="px-4 py-2">{versionStatusLabel(v.status, t.detail)}</td>
+              <td className="px-4 py-2 text-muted-foreground">{formatDate(v.createdAt, language)}</td>
+              <td className="px-4 py-2 text-muted-foreground">{formatBytes(v.bundleSize, language)}</td>
             </tr>
           ))}
         </tbody>

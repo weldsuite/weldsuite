@@ -27,6 +27,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { copyText } from '@/lib/clipboard';
 import { MailAiBadge } from '@/components/ai/mail-ai-badge';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface Email {
   id: string;
@@ -243,7 +245,7 @@ export function SmartReplyClient({ emails, suggestedReplies: initialReplies, sta
                         <span className="flex items-center justify-between">
                           <span className="text-sm font-medium">{email.from}</span>
                           <span className="text-xs text-muted-foreground">
-                            {new Date(email.date).toLocaleDateString()}
+                            {new Date(email.date).toLocaleDateString(getIntlLocale(getLocale()))}
                           </span>
                         </span>
                         <span className="block text-sm font-medium mt-1">{email.subject}</span>

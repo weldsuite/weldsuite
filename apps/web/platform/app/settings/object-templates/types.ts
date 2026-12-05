@@ -74,10 +74,7 @@ export interface TemplateFieldSpec {
 export interface TemplateEntityRegistration {
   /** Stable identifier — stored verbatim in `object_templates.entity_type`. */
   value: string;
-  /** Plural label shown in the settings entity picker, e.g. "Companies". */
-  label: string;
-  /** Singular noun used in copy, e.g. "company". */
-  singular: string;
+  // The picker's plural label is `settings.objectTemplates.entityTypes[value]`.
   icon: LucideIcon;
   /** Built-in fields available to templates for this object. */
   fields: TemplateFieldSpec[];

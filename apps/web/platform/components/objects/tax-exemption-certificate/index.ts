@@ -9,7 +9,6 @@ const TaxExemptionCertificatePanel = lazy(() =>
 
 registerObjectPanel({
   type: 'tax_exemption_certificate',
-  label: 'Exemption certificate',
   component: TaxExemptionCertificatePanel,
 });
 

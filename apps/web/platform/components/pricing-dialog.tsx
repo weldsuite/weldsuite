@@ -40,6 +40,8 @@ import { EnterpriseContactForm } from '@/components/billing/enterprise-contact-f
 import { ManagedPricingDialog } from '@/components/partner/managed-pricing-dialog';
 import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 // Monthly email options (values in emails)
 const EMAIL_CREDIT_OPTIONS = [
@@ -99,7 +101,7 @@ interface PricingDialogProps {
 // Format a price in cents in the plan currency (the caller's country currency
 // when the plan is priced per country, see plans-page in app-api).
 const formatCurrency = (cents: number, currency: string) => {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
     style: 'currency',
     currency,
   }).format(cents / 100);
@@ -362,7 +364,7 @@ function CheckoutEmails({
   emailCredits,
   onEmailCreditsChange,
 }: Readonly<Pick<CheckoutViewProps, 'plan' | 'prices' | 'emailCredits' | 'onEmailCreditsChange'>>) {
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
   const tp = t.common.pricingDialog;
   return (
     <div className="space-y-2">
@@ -376,7 +378,7 @@ function CheckoutEmails({
             </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            {format(tp.includedOnPlan, { count: plan.emailsPerMonth?.toLocaleString() || '1000', plan: plan.name })}
+            {format(tp.includedOnPlan, { count: plan.emailsPerMonth?.toLocaleString(language) || '1000', plan: plan.name })}
             {emailCredits > 0 && <span className="text-blue-600"> {format(tp.extraEmailsPerMonth, { count: (emailCredits / 1000).toFixed(0) })}</span>}
           </p>
         </div>

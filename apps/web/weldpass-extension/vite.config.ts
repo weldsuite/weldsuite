@@ -1,14 +1,20 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { build, defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defaultServerFrom } from './src/lib/build-config';
 import { buildManifest, ICON_SIZES } from './src/manifest/manifest';
-import en from './src/locales/en.json';
-import nl from './src/locales/nl.json';
 
 const root = __dirname;
+const localesDir = path.join(root, 'src', 'locales');
+
+/** Every language the extension ships: one `src/locales/<lang>.json` each. */
+function localeFiles(): Array<[locale: string, messages: unknown]> {
+  return readdirSync(localesDir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => [name.slice(0, -'.json'.length), JSON.parse(readFileSync(path.join(localesDir, name), 'utf8'))]);
+}
 /** The Playwright run builds into its own folder, so it never clobbers `dist/`. */
 const outDir = process.env.WELDPASS_OUT_DIR || 'dist';
 const alias = { '@': path.resolve(root, './src') };
@@ -40,7 +46,7 @@ function extensionFiles(mode: string, env: Record<string, string>): Plugin {
         fileName: 'manifest.json',
         source: `${JSON.stringify(manifest, null, 2)}\n`,
       });
-      for (const [locale, messages] of Object.entries({ en, nl })) {
+      for (const [locale, messages] of localeFiles()) {
         this.emitFile({
           type: 'asset',
           fileName: `_locales/${locale}/messages.json`,

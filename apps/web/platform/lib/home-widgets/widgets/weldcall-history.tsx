@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useVoipCalls } from '@/hooks/queries/use-voip-calls-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { CallCard, type CallRow, type CallStatus } from '@/components/home/app-cards';
+import { uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcallHistorySchema = z.object({
@@ -55,7 +56,7 @@ function formatDate(iso: string | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(uiLocale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function mapCall(api: ApiCall): CallRow {
@@ -94,8 +95,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldcallHistorySett
 export const weldcallHistoryWidget: HomeWidgetDefinition<WeldcallHistorySettings> = {
   id: 'weldcall-history',
   module: 'weldcall',
-  title: 'Call history',
-  description: 'Recent inbound + outbound calls',
   icon: Phone,
   schema: weldcallHistorySchema,
   defaultSettings: weldcallHistorySchema.parse({}),

@@ -3,6 +3,7 @@ import { A4, LETTER, isCollapsed } from '@weldsuite/docs-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { ImageDialog } from './image-dialog';
 import type { DocController } from './model/doc-controller';
 import { FIND_SHORTCUT, MOD_LABEL, shortcutLabel } from './model/keyboard';
@@ -195,11 +196,11 @@ function fromCm(cm: number): number {
 }
 
 function WordCountDialog({ controller, onClose }: { controller: DocController; onClose: () => void }) {
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
   const tw = t.welddocs.wordCount;
   const selection = !isCollapsed(controller.selection);
   const stats = controller.stats(selection);
-  const n = (v: number) => format('{v}', { v: v.toLocaleString() });
+  const n = (v: number) => format('{v}', { v: v.toLocaleString(getIntlLocale(language)) });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="outline-none sm:max-w-sm" onOpenAutoFocus={focusDialogItself}>

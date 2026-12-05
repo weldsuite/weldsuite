@@ -3,7 +3,6 @@ import { useRouter, Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { format } from 'date-fns';
 import {
   Mail,
   Calendar,
@@ -45,6 +44,7 @@ import {
   PersonDetailLayout,
 } from '@/components/person-detail';
 import { copyText } from '@/lib/clipboard';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface TicketData {
   id: string;
@@ -149,7 +149,7 @@ function TicketsTable({ tickets }: Readonly<{ tickets: TicketData[] }>) {
                     {ticket.status.replace('-', ' ')}
                   </Badge>
                 </TableCell>
-                <TableCell className="tabular-nums">{format(ticket.createdAt, 'MMM d, yyyy')}</TableCell>
+                <TableCell className="tabular-nums">{formatLocalized(ticket.createdAt, 'MMM d, yyyy')}</TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
@@ -296,7 +296,7 @@ function TicketsTable({ tickets }: Readonly<{ tickets: TicketData[] }>) {
                 { icon: <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: md.emailLabel, value: memberData.email },
                 { icon: <Hash className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: md.idLabel, value: memberData.id.slice(0, 12) },
                 { icon: <Globe className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: md.timezoneLabel, value: 'UTC+1' },
-                { icon: <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: md.joinedLabel, value: format(memberData.joinedDate, 'MMM d, yyyy') },
+                { icon: <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: md.joinedLabel, value: formatLocalized(memberData.joinedDate, 'MMM d, yyyy') },
               ],
             },
             {

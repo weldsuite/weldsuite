@@ -11,6 +11,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ListDetailLayout } from '@weldsuite/ui/components/list-detail-layout';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@weldsuite/ui/components/tooltip';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useRouter, useSearchParams } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ function threadHref(threadKey: string): string {
 /** What the reading pane shows while no conversation is open: WeldMail's "Select a message". */
 function NoConversationSelected({ unreadCount }: Readonly<{ unreadCount: number }>) {
   const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   const format = useReachFormat();
 
   return (
@@ -48,9 +50,7 @@ function NoConversationSelected({ unreadCount }: Readonly<{ unreadCount: number 
       </p>
       {unreadCount > 0 && (
         <p className="mt-4 text-sm font-medium text-foreground">
-          {t(unreadCount === 1 ? 'reachEngage.inbox.newReply' : 'reachEngage.inbox.newReplies', {
-            count: format.number(unreadCount),
-          })}
+          {plural(unreadCount, { one: tt.reachEngage.inbox.newReply.one.replace('{count}', format.number(unreadCount)), other: tt.reachEngage.inbox.newReply.other.replace('{count}', format.number(unreadCount)) })}
         </p>
       )}
     </div>

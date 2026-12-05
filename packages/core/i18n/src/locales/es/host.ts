@@ -269,7 +269,7 @@ export const host = {
       renewsAt: 'Se renueva a US$ {price}',
       priceUnavailable: 'Precio no disponible',
       selectAtLeastOne: 'Por favor, selecciona al menos un dominio',
-      redirectingToCheckout: 'Redirigiendo al pago para {count} dominio{plural}',
+      redirectingToCheckout: { one: 'Redirigiendo al pago para {count} dominio', other: 'Redirigiendo al pago para {count} dominios' },
       mixedCurrencyCart: 'Todos los dominios del carrito deben usar la misma moneda',
       cartLimit: 'Puedes registrar hasta {max} dominios a la vez',
     },
@@ -355,7 +355,7 @@ export const host = {
       processingDomains: 'Procesando tus dominios',
       domainReady: 'Ya puedes usar {count} dominio{plural}',
       contactSupport: 'contactar con soporte',
-      processingCount: 'Procesando {count} dominio{plural}...',
+      processingCount: { one: 'Procesando {count} dominio...', other: 'Procesando {count} dominios...' },
       completed: 'Completado',
       processing: 'Procesando',
       timedOut: 'Tiempo agotado',
@@ -645,7 +645,8 @@ export const host = {
       domainsReadyPlural: 'Tus {count} dominios están listos para usar',
       domainReadySingular: 'Tu dominio está listo para usar',
       pricePerYear: '{price}/año',
-      contactSupportPrefix: 'Por favor, ',
+      failedContactSupport: 'Por favor, {link}',
+      failedContactSupportLink: 'contacta con soporte',
     },
 
     // Domain registration hero rotating phrases

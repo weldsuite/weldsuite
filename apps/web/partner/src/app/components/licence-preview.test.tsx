@@ -145,10 +145,13 @@ describe('LicencePreview', () => {
     render(<Harness />);
     expect(figure('preview-resale')).toBe('$25.00');
 
-    const input = screen.getByLabelText(/billable seats/i);
+    // The label follows the count: one seat, then eight.
+    expect(screen.getByText('Based on 1 billable seat')).toBeInTheDocument();
+    const input = screen.getByLabelText(/billable seat/i);
     await userEvent.clear(input);
     await userEvent.type(input, '8');
 
+    expect(screen.getByText('Based on 8 billable seats')).toBeInTheDocument();
     expect(figure('preview-resale')).toBe('$200.00');
     expect(figure('preview-share')).toBe('$150.00');
     expect(within(screen.getByRole('region', { name: /monthly estimate/i })).getByTestId('preview-margin').textContent).toBe(

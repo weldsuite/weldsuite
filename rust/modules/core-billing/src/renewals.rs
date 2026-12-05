@@ -350,7 +350,7 @@ async fn warn_without_payment_method(
         let details = details_for(state, &workspace).await?;
         let language = details
             .as_ref()
-            .map_or(Language::En, BillingDetails::language);
+            .map_or(Language::EN, BillingDetails::language);
         let recipients = notify::recipients(
             master,
             &workspace.id,

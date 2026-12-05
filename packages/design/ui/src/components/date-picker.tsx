@@ -5,6 +5,7 @@ import { format, type Locale } from "date-fns"
 import type { Matcher } from "react-day-picker"
 import { Calendar as CalendarIcon } from "lucide-react"
 import { cn } from "../lib/utils"
+import { useUiLabels } from "../providers/ui-labels-provider"
 import { Button } from "./button"
 import { Calendar } from "./calendar"
 import {
@@ -18,7 +19,7 @@ interface DatePickerProps
   date?: Date
   onDateChange?: (date: Date | undefined) => void
   placeholder?: string
-  /** date-fns locale for the trigger label and the calendar; US English when left out. */
+  /** date-fns locale for the trigger label and the calendar; the app's (`UiLabels.dateFnsLocale`) when left out. */
   locale?: Locale
   /** Days that can't be picked, e.g. `{ before: tomorrow }` for a date in the future. */
   disabledDays?: Matcher | Matcher[]
@@ -41,8 +42,8 @@ interface DatePickerProps
 export function DatePicker({
   date,
   onDateChange,
-  placeholder = "Pick a date",
-  locale,
+  placeholder,
+  locale: localeProp,
   disabledDays,
   formatDate,
   captionLayout,
@@ -51,8 +52,10 @@ export function DatePicker({
   className,
   ...props
 }: Readonly<DatePickerProps>) {
+  const uiLabels = useUiLabels()
+  const locale = localeProp ?? uiLabels.dateFnsLocale
   const [open, setOpen] = React.useState(false)
-  let label: React.ReactNode = <span>{placeholder}</span>
+  let label: React.ReactNode = <span>{placeholder ?? uiLabels.datePicker.placeholder}</span>
   if (date) label = formatDate ? formatDate(date) : format(date, "PPP", { locale })
   return (
     <Popover open={open} onOpenChange={setOpen}>

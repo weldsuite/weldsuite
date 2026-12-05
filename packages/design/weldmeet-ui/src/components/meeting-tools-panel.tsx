@@ -15,12 +15,9 @@ import {
 } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import type { RecordingLabels, RecordingState } from '../types';
-import {
-  DEFAULT_MEETING_TOOLS_LABELS,
-  formatCountdown,
-  formatLabel,
-  type MeetingToolsLabels,
-} from '../tools/labels';
+import { formatCountdown, formatLabel, type MeetingToolsLabels } from '../tools/labels';
+import type { MeetRecordingLabels } from '../labels/meet-labels';
+import { formatMeetNumber, useMeetLabels, useMeetLocale, withLabelOverrides } from '../providers/meet-labels-provider';
 import { sortedQuestions, timerRemainingMs } from '../tools/tools-store';
 import { languageName } from '../tools/translation';
 import { useNow } from '../tools/use-meeting-tools';
@@ -39,7 +36,7 @@ export interface MeetingToolsPanelProps {
   recordingState?: RecordingState;
   /** Whole seconds since the recorder was asked to start (shown while STARTING). */
   recordingStartElapsedSeconds?: number;
-  /** Copy for the recording-start feedback. English when omitted. */
+  /** Copy for the recording-start feedback. The provider's `recording` copy when omitted. */
   recordingLabels?: RecordingLabels;
   startRecording?: () => void;
   stopRecording?: () => void;
@@ -51,7 +48,7 @@ export interface MeetingToolsPanelProps {
    * meeting client yet) those rows are listed but cannot be opened.
    */
   tools?: MeetingToolsController | null;
-  /** Copy for the tools. Defaults to the controller's labels, then English. */
+  /** Copy for the tools. Defaults to the controller's labels, then the provider's `tools` copy. */
   labels?: MeetingToolsLabels;
   /**
    * The "back + tool name" row above an open tool. Turn it off when the
@@ -83,26 +80,28 @@ interface ToolItem {
 
 function recordToolLabel(
   isRecording: boolean,
-  recordingState?: RecordingState,
-  labels?: RecordingLabels,
+  recordingState: RecordingState | undefined,
+  labels: MeetRecordingLabels,
 ): string {
-  if (recordingState === 'STARTING') return labels?.startingTool ?? 'Starting recording…';
-  if (recordingState === 'STOPPING') return 'Stopping recording…';
-  return isRecording ? 'Stop recording' : 'Record';
+  if (recordingState === 'STARTING') return labels.startingTool;
+  if (recordingState === 'STOPPING') return labels.stoppingTool;
+  return isRecording ? labels.stop : labels.recordTool;
 }
 
 function recordToolDescription(
   isRecording: boolean,
   recordingBusy: boolean,
-  startElapsedSeconds?: number,
-  labels?: RecordingLabels,
+  startElapsedSeconds: number | undefined,
+  labels: MeetRecordingLabels,
+  locale: string,
 ): string {
   if (recordingBusy) {
-    const wait = labels?.pleaseWait ?? 'Please wait…';
     // The elapsed counter only applies to the start; stopping has no timer.
-    return typeof startElapsedSeconds === 'number' ? `${wait} ${startElapsedSeconds}s` : wait;
+    if (typeof startElapsedSeconds !== 'number') return labels.pleaseWait;
+    const elapsed = formatMeetNumber(locale, startElapsedSeconds, { style: 'unit', unit: 'second', unitDisplay: 'narrow' });
+    return formatLabel(labels.pleaseWaitElapsed, { elapsed });
   }
-  return isRecording ? 'Recording in progress' : 'Capture the meeting';
+  return isRecording ? labels.inProgress : labels.recordDescription;
 }
 
 function recordToolTrailing(isRecording: boolean, recordingBusy: boolean): React.ReactNode {
@@ -127,6 +126,7 @@ function buildRecordTool({
   stopRecording,
   recordingStartElapsedSeconds,
   recordingLabels,
+  locale,
 }: Pick<
   MeetingToolsPanelProps,
   | 'isRecording'
@@ -134,8 +134,7 @@ function buildRecordTool({
   | 'startRecording'
   | 'stopRecording'
   | 'recordingStartElapsedSeconds'
-  | 'recordingLabels'
->): ToolItem {
+> & { recordingLabels: MeetRecordingLabels; locale: string }): ToolItem {
   const recordingBusy = recordingState === 'STARTING' || recordingState === 'STOPPING';
   const startElapsed = recordingState === 'STARTING' ? recordingStartElapsedSeconds : undefined;
 
@@ -148,7 +147,7 @@ function buildRecordTool({
   return {
     key: 'record',
     label: recordToolLabel(isRecording, recordingState, recordingLabels),
-    description: recordToolDescription(isRecording, recordingBusy, startElapsed, recordingLabels),
+    description: recordToolDescription(isRecording, recordingBusy, startElapsed, recordingLabels, locale),
     icon: isRecording ? Square : Circle,
     onClick: handleRecord,
     busy: recordingBusy,
@@ -176,12 +175,13 @@ function toolStatus(
   tools: MeetingToolsController | null | undefined,
   labels: MeetingToolsLabels,
   now: number,
+  locale: string,
 ): { description: string; live: boolean } {
   // Both read the live transcription, which only runs with live captions on.
   if (tools && !tools.liveCaptions && (key === 'translation' || key === 'transcribe')) {
     return { description: labels.rows.liveCaptionsOff, live: false };
   }
-  return runningToolStatus(key, tools, labels, now);
+  return runningToolStatus(key, tools, labels, now, locale);
 }
 
 type ToolStatus = { description: string; live: boolean };
@@ -213,6 +213,7 @@ function runningToolStatus(
   tools: MeetingToolsController | null | undefined,
   labels: MeetingToolsLabels,
   now: number,
+  locale: string,
 ): { description: string; live: boolean } {
   const rows = labels.rows;
   const idle = { description: rows[`${key}Description` as const], live: false };
@@ -222,7 +223,7 @@ function runningToolStatus(
     case 'translation':
       return state.prefs.translationEnabled
         ? {
-            description: formatLabel(rows.translationActive, { language: languageName(state.prefs.translateTo) }),
+            description: formatLabel(rows.translationActive, { language: languageName(state.prefs.translateTo, locale) }),
             live: true,
           }
         : idle;
@@ -271,7 +272,10 @@ export function MeetingToolsPanel({
   onlyTools,
   showRecord = true,
 }: Readonly<MeetingToolsPanelProps>) {
-  const labels = labelsProp ?? tools?.labels ?? DEFAULT_MEETING_TOOLS_LABELS;
+  const meetLabels = useMeetLabels();
+  const locale = useMeetLocale();
+  const labels = labelsProp ?? tools?.labels ?? meetLabels.tools;
+  const recLabels = withLabelOverrides(meetLabels.recording, recordingLabels);
   // Standalone (no controller) the panel keeps track of the open tool itself.
   const [localTool, setLocalTool] = useState<MeetingToolKey | null>(null);
   const activeTool = tools ? tools.activeTool : localTool;
@@ -311,12 +315,13 @@ export function MeetingToolsPanel({
         startRecording,
         stopRecording,
         recordingStartElapsedSeconds,
-        recordingLabels,
+        recordingLabels: recLabels,
+        locale,
       })
     : null;
 
   const toToolItem = (key: MeetingToolKey): ToolItem => {
-    const status = toolStatus(key, tools, labels, now);
+    const status = toolStatus(key, tools, labels, now, locale);
     return {
       key,
       label: toolTitle(key, labels),

@@ -38,6 +38,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import type { HrLeaveBalance, HrSelfOverview, HrSelfProfile } from '@weldsuite/app-api-client/domains/weldhr';
 import type { HrGeoPointInput } from '@weldsuite/app-api-client/schemas/weldhr';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -176,17 +177,16 @@ function MyDetailsTab({
   canClockIn,
 }: Readonly<{ employee: HrSelfProfile; overview: HrSelfOverview; canClockIn: boolean }>) {
   const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   const timeFormat = useTimeFormat();
   const toAcknowledge = overview.toAcknowledge.coaching + overview.toAcknowledge.evaluations;
   const latest = overview.latestEvaluation;
   const latestScore = latest?.overallScore;
   const totalMilestones = overview.milestones.achieved + overview.milestones.open;
   const { coaching, evaluations } = overview.toAcknowledge;
-  const evaluationsKey =
-    evaluations === 1 ? 'weldhr.me.overview.record.toAcknowledgeEvaluation' : 'weldhr.me.overview.record.toAcknowledgeEvaluations';
   const toAcknowledgeParts = [
     coaching > 0 ? t('weldhr.me.overview.record.toAcknowledgeCoaching', { count: coaching }) : null,
-    evaluations > 0 ? t(evaluationsKey, { count: evaluations }) : null,
+    evaluations > 0 ? plural(evaluations, tt.weldhr.me.overview.record.toAcknowledgeEvaluation) : null,
   ].filter((part): part is string => part !== null);
 
   let clockValue = t('weldhr.me.overview.record.notClockedIn');

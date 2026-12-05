@@ -9,7 +9,6 @@ const TeamMemberPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'team-member',
-  label: 'TeamMember',
   component: TeamMemberPanel,
 });
 

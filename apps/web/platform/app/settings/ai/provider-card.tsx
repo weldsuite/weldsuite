@@ -17,6 +17,8 @@ import { errorMessage } from '@/app/agents/components/chat/labels';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { OutsideEuConfirm } from './outside-eu-confirm';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** The key source a freshly enabled provider starts with: WeldSuite's account when the install has one. */
 export function defaultKeySource(provider: AiProviderState): AiKeySource {
@@ -114,7 +116,7 @@ export function ProviderCard({ provider, canManage }: Readonly<{ provider: AiPro
             <p className="text-xs text-muted-foreground">
               {ta.providers.enabledBy
                 .replace('{user}', provider.enabledBy)
-                .replace('{date}', new Date(provider.enabledAt).toLocaleDateString())}
+                .replace('{date}', new Date(provider.enabledAt).toLocaleDateString(getIntlLocale(getLocale())))}
             </p>
           )}
         </div>

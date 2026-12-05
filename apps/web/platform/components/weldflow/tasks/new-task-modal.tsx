@@ -163,12 +163,14 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
                 <SelectItem value="1">
                   <div className="flex items-center gap-2">
                     <MemberAvatar name="John Doe" className="h-4 w-4" fallbackClassName="text-[7px]" />
+                    {/* i18n-ignore: mock data */}
                     <span className="text-xs">John Doe</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="2">
                   <div className="flex items-center gap-2">
                     <MemberAvatar name="Sarah Chen" className="h-4 w-4" fallbackClassName="text-[7px]" />
+                    {/* i18n-ignore: mock data */}
                     <span className="text-xs">Sarah Chen</span>
                   </div>
                 </SelectItem>
@@ -223,18 +225,21 @@ export function NewTaskModal({ isOpen, onClose, onSave }: Readonly<NewTaskModalP
                 <SelectItem value="1">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#FF5A5F' }} />
+                    {/* i18n-ignore: mock data */}
                     <span className="text-xs">TechCorp</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="2">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#00D084' }} />
+                    {/* i18n-ignore: mock data */}
                     <span className="text-xs">GlobalTech</span>
                   </div>
                 </SelectItem>
                 <SelectItem value="3">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: '#0063E0' }} />
+                    {/* i18n-ignore: mock data */}
                     <span className="text-xs">StartupX</span>
                   </div>
                 </SelectItem>

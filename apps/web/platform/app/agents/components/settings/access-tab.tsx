@@ -5,6 +5,8 @@ import { ChevronRight, Globe, Search, SquareTerminal, type LucideIcon } from 'lu
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { cn } from '@/lib/utils';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { getTranslations } from '@/lib/i18n';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useAgentTools, useGrantablePermissions, type AgentWithRuns } from '@/hooks/queries/use-agent-queries';
@@ -239,7 +241,7 @@ function unlockedLine(
 ): string | null {
   if (toolCount !== null) {
     if (toolCount === 0) return t.toolsUnlockedNone;
-    return (toolCount === 1 ? t.toolsUnlockedOne : t.toolsUnlocked).replace('{count}', String(toolCount));
+    return plural(toolCount, getTranslations('weldagent').toolsUnlocked, getLocale());
   }
   if (usedGrants !== null) return t.grantsUsed.replace('{count}', String(usedGrants));
   return null;

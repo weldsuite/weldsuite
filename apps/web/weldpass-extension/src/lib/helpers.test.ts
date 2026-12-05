@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WeldPassItem } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { createPasswordsApi } from './api';
 import { errorMessageKey } from './errors';
-import { t } from './i18n';
+import { t, textLanguage, tPlural } from './i18n';
 import { RemoteError } from './messaging';
 import { blockedMessageKey, fillMessageKey } from './messages';
 import { filterItems } from './search';
@@ -87,7 +87,28 @@ describe('messages', () => {
   it('falls back to the English messages outside an extension', () => {
     expect(t('fill')).toBe('Fill');
     expect(t('forHost', 'example.com')).toBe('For example.com');
-    expect(t('totpCopied', 12)).toBe('2FA code copied. Valid for 12 more seconds.');
+    expect(tPlural('totpCopied', 12)).toBe('2FA code copied. Valid for 12 more seconds.');
+    expect(tPlural('totpCopied', 1)).toBe('2FA code copied. Valid for 1 more second.');
+    expect(tPlural('genFilled', 2)).toBe('Filled 2 password fields.');
+    expect(textLanguage()).toBe('en');
+  });
+
+  it("takes the plural form of the text's language from Chrome, falling back to the other form", () => {
+    const messages: Record<string, string> = {
+      language: 'nl',
+      genFilled_one: '$1 wachtwoordveld ingevuld.',
+      genFilled_other: '$1 wachtwoordvelden ingevuld.',
+    };
+    vi.stubGlobal('chrome', {
+      i18n: {
+        getMessage: (key: string, values: string[] = []) =>
+          (messages[key] ?? '').replace(/\$(\d)/g, (_match, index: string) => values[Number(index) - 1] ?? ''),
+      },
+    });
+    expect(textLanguage()).toBe('nl');
+    expect(tPlural('genFilled', 1)).toBe('1 wachtwoordveld ingevuld.');
+    expect(tPlural('genFilled', 3)).toBe('3 wachtwoordvelden ingevuld.');
+    vi.unstubAllGlobals();
   });
 });
 

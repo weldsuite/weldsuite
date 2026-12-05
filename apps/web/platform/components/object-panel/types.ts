@@ -48,8 +48,6 @@ export interface ObjectPanelNavigation {
 
 export interface ObjectPanelDefinition {
   type: ObjectType;
-  /** Display label used by the host / devtools / future breadcrumbs. */
-  label: string;
   /** The actual panel component. */
   component: ComponentType<ObjectPanelComponentProps>;
 }

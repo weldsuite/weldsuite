@@ -89,7 +89,7 @@ export function BranchEditPanel({
                 <div className="w-6 h-6 rounded-md bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
                   <GitBranch className="w-3.5 h-3.5 text-amber-600" />
                 </div>
-                <span className="text-sm font-medium">{parentStep?.name || 'Condition'}</span>
+                <span className="text-sm font-medium">{parentStep?.name || t.helpdesk.workflowConstants.actionCondition}</span>
               </div>
               {conditionExpression && (
                 <p className="text-xs text-muted-foreground mt-2 truncate">{conditionExpression}</p>

@@ -41,7 +41,7 @@ describe('weldbooksUs.salesTax.center locale', () => {
       'levels.county',
       'levels.district',
       'overview.estimatedBreakdown',
-      'returnPage.worksheet.documentsCountOne',
+      'returnPage.worksheet.documentsCount.one',
       'returnPage.documents.useTax',
       'reports.providerReconciliation.engines.avalara',
       'certificates.expiring.forms.sst_f0003',

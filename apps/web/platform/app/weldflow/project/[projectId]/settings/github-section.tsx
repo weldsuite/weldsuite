@@ -503,8 +503,10 @@ function ProjectLinkRow({
   onSync: () => void;
   onUnlink: () => void;
 }>) {
-  const t = useI18n().t.settings;
-  const relativeTime = useI18n().t.common.agents.relativeTime;
+  const { t: root, format } = useI18n();
+  const t = root.settings;
+  const tpl = root.projects.pageLabels;
+  const relativeTime = root.common.agents.relativeTime;
   const gp = t.integrations.github.projects;
   const updateMutation = useUpdateProjectLink(link.id);
 
@@ -520,7 +522,7 @@ function ProjectLinkRow({
           rel="noopener noreferrer"
           className="text-sm font-medium text-foreground hover:text-primary flex items-center gap-1 group"
         >
-          {link.projectTitle || `Project #${link.projectV2Number}`}
+          {link.projectTitle || format(tpl.githubProjectNumber, { number: link.projectV2Number })}
           <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
         </a>
         <div className="flex items-center gap-2 mt-0.5">

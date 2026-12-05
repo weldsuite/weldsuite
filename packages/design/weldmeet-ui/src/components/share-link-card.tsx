@@ -8,6 +8,7 @@ import {
   DialogTrigger,
 } from '@weldsuite/ui/components/dialog';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 export interface ShareLinkCardProps {
   shareUrl: string;
@@ -22,6 +23,8 @@ export interface ShareLinkCardProps {
 export function ShareLinkCard({ shareUrl, addPeopleDialogContent }: Readonly<ShareLinkCardProps>) {
   const [copied, setCopied] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.shareLink;
 
   if (dismissed || !shareUrl) return null;
 
@@ -47,16 +50,16 @@ export function ShareLinkCard({ shareUrl, addPeopleDialogContent }: Readonly<Sha
       <div className="flex items-start gap-2 mb-0.5">
         <div className="flex-1 min-w-0 space-y-1 pt-px">
           <p className="text-[15px] font-semibold leading-tight">
-            Your meeting&apos;s ready
+            {l.title}
           </p>
           <p className="text-[13px] text-muted-foreground leading-snug max-md:hidden">
-            Share this link to invite others.
+            {l.description}
           </p>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Dismiss"
+          aria-label={l.dismiss}
           onClick={() => setDismissed(true)}
           className="size-[25px] -mr-1.5 -mt-1.5 shrink-0 text-muted-foreground"
         >
@@ -73,7 +76,7 @@ export function ShareLinkCard({ shareUrl, addPeopleDialogContent }: Readonly<Sha
           <Button
             variant="ghost"
             size="icon"
-            aria-label={copied ? 'Copied' : 'Copy link'}
+            aria-label={copied ? meetLabels.common.copied : l.copyLink}
             onClick={handleCopy}
             className="size-7 shrink-0 text-muted-foreground"
           >
@@ -86,7 +89,7 @@ export function ShareLinkCard({ shareUrl, addPeopleDialogContent }: Readonly<Sha
             <DialogTrigger asChild>
               <Button variant="outline" className="w-full max-md:w-auto max-md:shrink-0">
                 <Plus className="size-3.5" />
-                Add people
+                {l.addPeople}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[480px] p-4">

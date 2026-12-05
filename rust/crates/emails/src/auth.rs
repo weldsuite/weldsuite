@@ -65,19 +65,19 @@ mod tests {
     #[test]
     fn the_verification_email_carries_the_link_and_the_code() {
         let url = "https://app.weldsuite.eu/auth/login?verifyUser=1&verifyCode=K7Q2XR";
-        let email = verify_email(EmailLocale::En, "K7Q2XR", url, 60).expect("renders");
+        let email = verify_email(EmailLocale::EN, "K7Q2XR", url, 60).expect("renders");
         assert_eq!(email.subject, "Confirm your email address for WeldSuite");
         assert!(email.html.contains("K7Q2XR"));
         assert!(email.html.contains("verifyUser=1&amp;verifyCode=K7Q2XR"));
         assert!(email.text.contains(url));
         assert!(email.text.contains("60 minutes"));
-        let dutch = verify_email(EmailLocale::Nl, "K7Q2XR", url, 60).expect("renders");
+        let dutch = verify_email(EmailLocale::from_tag("nl"), "K7Q2XR", url, 60).expect("renders");
         assert_eq!(dutch.subject, "Bevestig je e-mailadres voor WeldSuite");
     }
 
     #[test]
     fn the_sign_in_code_is_in_the_subject() {
-        let email = sign_in_code(EmailLocale::En, "48291374", 5).expect("renders");
+        let email = sign_in_code(EmailLocale::EN, "48291374", 5).expect("renders");
         assert_eq!(email.subject, "Your WeldSuite sign-in code: 48291374");
         assert!(email.text.contains("5 minutes"));
     }
@@ -86,7 +86,7 @@ mod tests {
     fn the_reset_email_names_the_account() {
         let url = "https://app.weldsuite.eu/auth/reset-password?userId=1&code=K7Q2XR";
         let email =
-            password_reset(EmailLocale::En, "tom@example.com", "K7Q2XR", url, 60).expect("renders");
+            password_reset(EmailLocale::EN, "tom@example.com", "K7Q2XR", url, 60).expect("renders");
         assert_eq!(email.subject, "Reset your WeldSuite password");
         assert!(email.html.contains("tom@example.com"));
         assert!(email.text.contains(url));

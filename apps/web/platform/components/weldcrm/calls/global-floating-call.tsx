@@ -4,7 +4,7 @@ import { useFloatingCall } from '@/contexts/floating-call-context';
 import { useMobileNavOptional } from '@/contexts/mobile-nav-context';
 import { useRouter, usePathname } from '@/lib/router';
 import { Play, Pause, Maximize, X, Video, User } from 'lucide-react';
-import { format } from 'date-fns';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -78,13 +78,13 @@ export function GlobalFloatingCall() {
         <div className="h-7 w-7 rounded-md bg-gray-100 dark:bg-secondary border border-gray-200 dark:border-border flex items-center justify-center flex-shrink-0">
           {(() => {
             if (platform.includes('google') || meetingUrl.includes('meet.google')) {
-              return <img src="/logos/google-meet.png" alt="Google Meet" className="h-4 w-4" />;
+              return <img src="/logos/google-meet.png" alt="Google Meet" className="h-4 w-4" />; // i18n-ignore: brand name
             }
             if (platform.includes('teams') || platform.includes('microsoft') || meetingUrl.includes('teams.microsoft')) {
-              return <img src="/logos/teams.svg" alt="Microsoft Teams" className="h-4 w-4" />;
+              return <img src="/logos/teams.svg" alt="Microsoft Teams" className="h-4 w-4" />; // i18n-ignore: brand name
             }
             if (platform.includes('zoom') || meetingUrl.includes('zoom.us')) {
-              return <img src="/logos/zoom.svg" alt="Zoom" className="h-4 w-4" />;
+              return <img src="/logos/zoom.svg" alt="Zoom" className="h-4 w-4" />; // i18n-ignore: brand name
             }
             return <Video className="h-3.5 w-3.5 text-gray-500 dark:text-muted-foreground" />;
           })()}

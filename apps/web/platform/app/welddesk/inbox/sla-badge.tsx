@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
 import { Clock } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { DeskConversation, DeskSlaStatus } from '@/hooks/queries/use-desk-queries';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 /**
  * The SLA chip for an inbox conversation, from the summary desk-api keeps on
@@ -61,7 +61,7 @@ export function deskSlaDisplay(
   if (slaDueAt && slaMetric && conversation.state === 'open') {
     const due = new Date(slaDueAt).getTime();
     const metric = t.metrics[slaMetric];
-    const title = t.dueAtTitle.replace('{metric}', metric).replace('{date}', format(due, 'PPp'));
+    const title = t.dueAtTitle.replace('{metric}', metric).replace('{date}', formatLocalized(due, 'PPp'));
     const remaining = due - now;
     if (remaining <= 0) {
       return { label: t.overdue.replace('{metric}', metric).replace('{time}', formatSlaDuration(remaining)), title, tone: 'breached' };

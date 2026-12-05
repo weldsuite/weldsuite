@@ -1,3 +1,4 @@
+// i18n-ignore-file: sample data for the help-docs screenshot scenes, not product UI
 /**
  * An in-browser stand-in for forms-api, for the `/preview/weldforms` scenes.
  *

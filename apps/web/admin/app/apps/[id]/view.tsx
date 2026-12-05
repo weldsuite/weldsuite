@@ -4,6 +4,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { PageBody, PageContent } from '@/components/shell/admin-shell';
 import type { EditAppPageData } from './data';
 import { EditAppPanel } from './edit-app-panel';
+import { adminCopy } from '@/lib/i18n';
 
 export function EditAppPage({ app }: Readonly<EditAppPageData>) {
   return (
@@ -12,7 +13,7 @@ export function EditAppPage({ app }: Readonly<EditAppPageData>) {
         <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
           <Link href="/apps">
             <ArrowLeft className="h-4 w-4" />
-            Back to App Catalog
+            {adminCopy().appCatalog.backToCatalog}
           </Link>
         </Button>
 

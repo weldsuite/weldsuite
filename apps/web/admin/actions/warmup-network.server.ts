@@ -4,11 +4,13 @@ import { and, eq } from 'drizzle-orm';
 import { guardWrite } from '@/lib/auth';
 import { recordConsoleAudit } from '@/lib/audit';
 import { getMasterDb, masterSchema } from '@/lib/db';
+import { adminCopy, fill } from '@/lib/i18n';
 import {
   STAFF_PAUSE_REASON,
   canPause,
   canResume,
   isPoolStatus,
+  poolStatusLabels,
   unpausedStatus,
   type PoolStatus,
 } from '@/lib/warmup-network';
@@ -32,8 +34,8 @@ export interface WarmupMailboxActionData {
   status: PoolStatus;
 }
 
-const NOT_FOUND = 'This mailbox is not in the warmup network.';
-const CONFLICT = 'Someone else just changed this mailbox. Reload the page and try again.';
+/** The screen's messages, read per call in the console's language. */
+const errors = () => adminCopy().warmup.errors;
 
 function isText(value: unknown): value is string {
   return typeof value === 'string';
@@ -61,16 +63,17 @@ async function changeWarmup({ action, mailboxId, reason }: Change): Promise<Acti
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   if (!isText(mailboxId) || !isText(reason) || mailboxId.length === 0 || mailboxId.length > 30) {
-    return { ok: false, error: 'Invalid request.' };
+    return { ok: false, error: adminCopy().shared.invalidRequest };
   }
-  if (reason.trim().length < 3) return { ok: false, error: 'Give a reason of at least 3 characters.' };
+  if (reason.trim().length < 3) return { ok: false, error: adminCopy().common.reasonTooShort };
 
   const row = await loadMailbox(mailboxId);
-  if (!row || !isPoolStatus(row.status) || row.status === 'removed') return { ok: false, error: NOT_FOUND };
+  if (!row || !isPoolStatus(row.status) || row.status === 'removed') return { ok: false, error: errors().notFound };
 
   const from = row.status;
-  if (action === 'pause' && !canPause(from)) return { ok: false, error: `A mailbox that is ${from} cannot be paused.` };
-  if (action === 'resume' && !canResume(from)) return { ok: false, error: `Only a paused mailbox can be resumed (this one is ${from}).` };
+  const fromLabel = poolStatusLabels()[from].toLowerCase();
+  if (action === 'pause' && !canPause(from)) return { ok: false, error: fill(errors().cannotPause, { status: fromLabel }) };
+  if (action === 'resume' && !canResume(from)) return { ok: false, error: fill(errors().cannotResume, { status: fromLabel }) };
 
   const to: PoolStatus = action === 'pause' ? 'paused' : unpausedStatus(row);
   const set =
@@ -84,7 +87,7 @@ async function changeWarmup({ action, mailboxId, reason }: Change): Promise<Acti
     .set(set)
     .where(and(eq(pool.id, row.id), eq(pool.status, from)))
     .returning({ id: pool.id });
-  if (updated.length === 0) return { ok: false, error: CONFLICT };
+  if (updated.length === 0) return { ok: false, error: errors().conflict };
 
   await recordConsoleAudit({
     identity: guard.identity,

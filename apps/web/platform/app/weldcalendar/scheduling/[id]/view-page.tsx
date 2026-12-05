@@ -44,6 +44,7 @@ import { isEditableTarget, isEscapeHandledElsewhere } from '@/app/weldcalendar/l
 import { useObjectPanel, useObjectPanelNavigationSource } from '@/components/object-panel';
 import { buildBookingPageUrl } from '@/lib/weldcalendar/booking-portal-url';
 import { isModuleOffered } from '@/lib/edition';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 export default function BookingPageViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -224,12 +225,12 @@ export default function BookingPageViewPage() {
     const ws = currentWeekStart;
     const we = addDays(ws, 6);
     if (ws.getMonth() === we.getMonth() && ws.getFullYear() === we.getFullYear()) {
-      return format(ws, 'MMMM yyyy');
+      return formatLocalized(ws, 'MMMM yyyy');
     }
     const yearLabel = ws.getFullYear() === we.getFullYear()
       ? format(we, 'yyyy')
       : `${format(ws, 'yyyy')} – ${format(we, 'yyyy')}`;
-    return `${format(ws, 'MMM')} – ${format(we, 'MMM')} ${yearLabel}`;
+    return `${formatLocalized(ws, 'MMM')} – ${formatLocalized(we, 'MMM')} ${yearLabel}`;
   })();
 
   const isTodayInWeek = (() => {

@@ -39,15 +39,15 @@ const MyCoachingPanel = lazy(() => reviewPanels().then((m) => ({ default: m.MyCo
 const MyKpiPanel = lazy(() => reviewPanels().then((m) => ({ default: m.MyKpiPanel })));
 const MyMilestonePanel = lazy(() => reviewPanels().then((m) => ({ default: m.MyMilestonePanel })));
 
-registerObjectPanel({ type: MY_LEAVE_REQUEST_PANEL_TYPE, label: 'Leave request', component: MyLeaveRequestPanel });
-registerObjectPanel({ type: MY_LEAVE_BALANCE_PANEL_TYPE, label: 'Leave balance', component: MyLeaveBalancePanel });
-registerObjectPanel({ type: MY_SICK_REPORT_PANEL_TYPE, label: 'Sick report', component: MySickReportPanel });
-registerObjectPanel({ type: MY_DECLARATION_PANEL_TYPE, label: 'Declaration', component: MyDeclarationPanel });
-registerObjectPanel({ type: MY_ANNOUNCEMENT_PANEL_TYPE, label: 'Announcement', component: MyAnnouncementPanel });
-registerObjectPanel({ type: MY_SHIFT_PANEL_TYPE, label: 'Shift', component: MyShiftPanel });
-registerObjectPanel({ type: MY_OPEN_SHIFT_PANEL_TYPE, label: 'Open shift', component: MyOpenShiftPanel });
-registerObjectPanel({ type: MY_ATTENDANCE_PANEL_TYPE, label: 'Clock record', component: MyAttendancePanel });
-registerObjectPanel({ type: MY_EVALUATION_PANEL_TYPE, label: 'Evaluation', component: MyEvaluationPanel });
-registerObjectPanel({ type: MY_COACHING_PANEL_TYPE, label: 'Coaching session', component: MyCoachingPanel });
-registerObjectPanel({ type: MY_KPI_PANEL_TYPE, label: 'KPI', component: MyKpiPanel });
-registerObjectPanel({ type: MY_MILESTONE_PANEL_TYPE, label: 'Milestone', component: MyMilestonePanel });
+registerObjectPanel({ type: MY_LEAVE_REQUEST_PANEL_TYPE, component: MyLeaveRequestPanel });
+registerObjectPanel({ type: MY_LEAVE_BALANCE_PANEL_TYPE, component: MyLeaveBalancePanel });
+registerObjectPanel({ type: MY_SICK_REPORT_PANEL_TYPE, component: MySickReportPanel });
+registerObjectPanel({ type: MY_DECLARATION_PANEL_TYPE, component: MyDeclarationPanel });
+registerObjectPanel({ type: MY_ANNOUNCEMENT_PANEL_TYPE, component: MyAnnouncementPanel });
+registerObjectPanel({ type: MY_SHIFT_PANEL_TYPE, component: MyShiftPanel });
+registerObjectPanel({ type: MY_OPEN_SHIFT_PANEL_TYPE, component: MyOpenShiftPanel });
+registerObjectPanel({ type: MY_ATTENDANCE_PANEL_TYPE, component: MyAttendancePanel });
+registerObjectPanel({ type: MY_EVALUATION_PANEL_TYPE, component: MyEvaluationPanel });
+registerObjectPanel({ type: MY_COACHING_PANEL_TYPE, component: MyCoachingPanel });
+registerObjectPanel({ type: MY_KPI_PANEL_TYPE, component: MyKpiPanel });
+registerObjectPanel({ type: MY_MILESTONE_PANEL_TYPE, component: MyMilestonePanel });

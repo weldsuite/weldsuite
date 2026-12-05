@@ -1,3 +1,5 @@
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
@@ -94,7 +96,7 @@ export function ChartBarInteractive({ data }: Readonly<ChartBarInteractiveProps>
                   {chartConfig[key].label}
                 </span>
                 <span className="text-base leading-none font-bold sm:text-3xl">
-                  {total[key].toLocaleString('en-US')}
+                  {total[key].toLocaleString(getIntlLocale(getLocale()))}
                 </span>
               </Button>
             )
@@ -128,7 +130,7 @@ export function ChartBarInteractive({ data }: Readonly<ChartBarInteractiveProps>
                 minTickGap={32}
                 tickFormatter={(value) => {
                   const date = new Date(value)
-                  return date.toLocaleDateString("en-US", {
+                  return date.toLocaleDateString(getIntlLocale(getLocale()), {
                     month: "short",
                     day: "numeric",
                   })
@@ -140,7 +142,7 @@ export function ChartBarInteractive({ data }: Readonly<ChartBarInteractiveProps>
                     className="w-[150px]"
                     nameKey="views"
                     labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
+                      return new Date(value).toLocaleDateString(getIntlLocale(getLocale()), {
                         month: "short",
                         day: "numeric",
                         year: "numeric",

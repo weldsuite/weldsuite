@@ -25,6 +25,8 @@ import {
   type DeskTeam,
 } from '@/hooks/queries/use-desk-routing-queries';
 import { TeamEditor } from './team-editor';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 export function TeamsSettings() {
   const t = getTranslations('helpdesk').teamsSettings;
@@ -78,11 +80,11 @@ export function TeamsSettings() {
     const parts: string[] = [];
     const count = team.agentIds.length;
     if (count === 0) parts.push(t.list.noMembers);
-    else parts.push(count === 1 ? t.list.oneMember : t.list.members.replace('{count}', String(count)));
+    else parts.push(plural(count, t.list.memberCountForms, getLocale()));
     const manager = managerName(team);
     if (manager) parts.push(t.list.manager.replace('{name}', manager));
     const rules = team.escalationRules.length;
-    if (rules > 0) parts.push(rules === 1 ? t.list.oneEscalation : t.list.escalations.replace('{count}', String(rules)));
+    if (rules > 0) parts.push(plural(rules, t.list.escalationCountForms, getLocale()));
     return parts;
   };
 

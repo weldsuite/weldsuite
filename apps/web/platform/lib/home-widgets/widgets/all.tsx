@@ -52,7 +52,7 @@ function wrap(
   Render: () => ReactElement,
 ): HomeWidgetDefinition<Empty> {
   return {
-    id, module, title: id, description: '', icon,
+    id, module, icon,
     schema: emptySchema, defaultSettings: {},
     HomeRender: Render, SettingsForm: NoSettingsForm,
   };

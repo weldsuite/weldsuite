@@ -30,6 +30,8 @@ import { flashMessageWhenMounted } from '../lib/jump-to-message';
 import { firstUnreadMessageId, type UnreadMarker } from '../lib/unread-divider';
 import type { ChatMessage } from '@/hooks/queries/use-weldchat-queries';
 import type { ChatCall } from '@weldsuite/db/schema/chat-calls';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** A message row as this list's cache-merge + filter pipeline builds it. */
 interface ListMessage extends ChatMessage {
@@ -541,7 +543,7 @@ export function MessageList({
                 <div data-chat-divider="date" className="flex items-center gap-4 my-4 px-2 md:px-4">
                   <div className="flex-1 border-t" />
                   <span className="text-xs text-muted-foreground font-medium">
-                    {new Date(message.createdAt ?? '').toLocaleDateString(undefined, {
+                    {new Date(message.createdAt ?? '').toLocaleDateString(getIntlLocale(getLocale()), {
                       weekday: 'long',
                       month: 'long',
                       day: 'numeric',

@@ -1,0 +1,46 @@
+/**
+ * WeldPanel text the server writes: dashboard templates and comment notifications.
+ * Exported by `pnpm rust:i18n`.
+ */
+export const serverStrings = {
+  comment: {
+    dashboard: '{author} commented on the dashboard "{name}"',
+    report: '{author} commented on the report "{name}"',
+    someone: 'Someone',
+  },
+  templates: {
+    websiteOverview: 'Website overview',
+    visitorsPageviewsTopPagesSources: 'Visitors, pageviews, top pages, sources and the paths people take through the site.',
+    websiteOverviewTheLast30: '## Website overview\nThe last 30 days compared with the 30 before. Change the period with the dashboard filters.',
+    webAnalytics: 'Web analytics',
+    visitorsAndPageviews: 'Visitors and pageviews',
+    visits: 'Visits',
+    pathsFromTheFirstPage: 'Paths from the first page',
+    acquisition: 'Acquisition',
+    whereVisitorsComeFromReferrers: 'Where visitors come from: referrers, campaigns and countries.',
+    acquisitionUniqueVisitorsPerSource: '## Acquisition\nUnique visitors per source over the last 30 days. Tag links with `utm_source`, `utm_medium` and `utm_campaign` to see campaigns here.',
+    visitorsByReferrer: 'Visitors by referrer',
+    visitorsByUtmSource: 'Visitors by UTM source',
+    visitorsByCampaign: 'Visitors by campaign',
+    visitorsByCountry: 'Visitors by country',
+    productHealth: 'Product health',
+    dailyAndWeeklyActiveUsers: 'Daily and weekly active users, retention, errors and frustration.',
+    dailyActiveUsers: 'Daily active users',
+    weeklyActiveUsers: 'Weekly active users',
+    weeklyRetention: 'Weekly retention',
+    errors: 'Errors',
+    rageAndDeadClicks: 'Rage and dead clicks',
+    performance: 'Performance',
+    coreWebVitalsFromReal: 'Core Web Vitals from real visits: loading (LCP), responsiveness (INP) and visual stability (CLS).',
+    performanceGoodIsLcpUnder: '## Performance\nGood is LCP under 2.5 s, INP under 200 ms and CLS under 0.1. Measured on real visits by the WeldPanel script.',
+    largestContentfulPaint: 'Largest Contentful Paint',
+    interactionToNextPaint: 'Interaction to Next Paint',
+    cumulativeLayoutShift: 'Cumulative Layout Shift',
+    timeToFirstByte: 'Time to First Byte',
+    engagement: 'Engagement',
+    howOftenPeopleComeBack: 'How often people come back: stickiness, the lifecycle of users and retention.',
+    stickiness: 'Stickiness',
+    userLifecycle: 'User lifecycle',
+    retention: 'Retention',
+  },
+};

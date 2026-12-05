@@ -48,6 +48,8 @@ import {
   type UserApp,
 } from '@/hooks/queries/use-user-apps-queries';
 import { UploadVersionDialog } from './upload-version-dialog';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 function formatBytes(bytes?: number | null): string {
   if (!bytes) return '—';
@@ -193,7 +195,7 @@ function AppVersionsSection({
               <TableCell className="font-medium">{v.version}</TableCell>
               <TableCell>{versionStatusLabel(v.status, wa)}</TableCell>
               <TableCell>{formatBytes(v.bundleSize)}</TableCell>
-              <TableCell className="tabular-nums">{new Date(v.createdAt).toLocaleDateString()}</TableCell>
+              <TableCell className="tabular-nums">{new Date(v.createdAt).toLocaleDateString(getIntlLocale(getLocale()))}</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -1,3 +1,4 @@
+// i18n-ignore-file: static fallback labels; translateColumnNames shows the translated ones
 /**
  * Grid column config for the People page.
  *

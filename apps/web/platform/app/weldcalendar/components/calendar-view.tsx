@@ -148,6 +148,9 @@ import {
   MOBILE_MONTHS_FORWARD,
   type CalendarView as View,
 } from '../lib/date-range';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -360,19 +363,19 @@ function getNextFullHour(): Date {
 /** "Apr – May 2026" style label; just "May 2026" when start and end share a month. */
 function formatSpanLabel(start: Date, end: Date): string {
   if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return format(start, 'MMMM yyyy');
+    return formatLocalized(start, 'MMMM yyyy');
   }
   const yearLabel = start.getFullYear() === end.getFullYear()
     ? format(end, 'yyyy')
     : `${format(start, 'yyyy')} – ${format(end, 'yyyy')}`;
-  return `${format(start, 'MMM')} – ${format(end, 'MMM')} ${yearLabel}`;
+  return `${formatLocalized(start, 'MMM')} – ${formatLocalized(end, 'MMM')} ${yearLabel}`;
 }
 
 function getHeaderLabel(currentDate: Date, currentView: View): string {
   switch (currentView) {
     case 'month':
     case 'day':
-      return format(currentDate, 'MMMM yyyy');
+      return formatLocalized(currentDate, 'MMMM yyyy');
     case 'week': {
       // When the visible week spans two months, show the boundary.
       const ws = startOfWeek(currentDate, { weekStartsOn: WEEK_STARTS_ON });
@@ -921,7 +924,7 @@ export function CalendarView() {
       },
       {
         onSuccess: () => {
-          const timeLabel = newStart.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const timeLabel = newStart.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
           toast.success(t.toast.pinnedTo.replace('{time}', timeLabel), {
             action: {
               label: t.toast.undo,
@@ -2878,7 +2881,7 @@ function MonthView({
                   )}
                 >
                   <StretchedButton
-                    label={format(day, 'EEEE, MMM d')}
+                    label={formatLocalized(day, 'EEEE, MMM d')}
                     onClick={(e) => {
                       if (dragEvent) return;
                       const slot = defaultRangeForDay(day);
@@ -2983,7 +2986,7 @@ function MobileWeekDayStrip({
               )}
               style={today ? { color: TODAY_BLUE } : undefined}
             >
-              {format(day, 'EEEEE')}
+              {formatLocalized(day, 'EEEEE')}
             </span>
             <span
               className={cn(
@@ -3216,7 +3219,7 @@ function MobileMonthBlock({
   return (
     <div data-month-key={monthKey} className="pb-2">
       <div className="px-4 pt-5 pb-2 text-[17px] font-semibold">
-        {format(month, 'MMMM')}
+        {formatLocalized(month, 'MMMM')}
         {month.getMonth() === 0 || isSameMonth(month, new Date()) ? (
           <span className="text-muted-foreground font-normal"> {format(month, 'yyyy')}</span>
         ) : null}
@@ -3241,7 +3244,7 @@ function MobileMonthBlock({
                   type="button"
                   onClick={() => onSelectDay(day)}
                   aria-label={count > 0
-                    ? `${format(day, 'EEEE, MMMM d')}, ${count === 1 ? t.viewExtras.oneEvent : t.viewExtras.manyEvents.replace('{count}', String(count))}`
+                    ? `${formatLocalized(day, 'EEEE, MMMM d')}, ${plural(count, t.viewExtras.eventCountForms, getLocale())}`
                     : undefined}
                   className="relative h-12 flex items-start justify-center pt-1.5 focus:outline-none"
                 >
@@ -5244,7 +5247,7 @@ function EventAttendeesField({
 
 function formatDateDisplay(date: Date | undefined) {
   if (!date) return '';
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getIntlLocale(getLocale()), {
     weekday: 'short',
     day: 'numeric',
     month: 'long',
@@ -5462,7 +5465,7 @@ function InlineDateTimeRow({
       >
         {icon}
         <span className="text-sm text-foreground h-7 flex items-center">
-          {date ? format(date, 'EEEE, MMM d') : placeholder}
+          {date ? formatLocalized(date, 'EEEE, MMM d') : placeholder}
           {time && <span className="text-muted-foreground ml-1">· {formatDueTime(time, timeFormat)}</span>}
         </span>
       </button>
@@ -5779,7 +5782,7 @@ function YearMonth({
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-2 pl-2.5">{format(month, 'MMMM')}</h3>
+      <h3 className="text-sm font-semibold mb-2 pl-2.5">{formatLocalized(month, 'MMMM')}</h3>
       <div className="grid grid-cols-7 gap-0">
         {weekdayLabels.map(({ day, initial }) => (
           <div key={day} className="text-[10px] text-muted-foreground text-center py-0.5">{initial}</div>
@@ -5795,7 +5798,7 @@ function YearMonth({
                 key={d.toISOString()}
                 onClick={() => onDateClick(d)}
                 aria-label={count > 0
-                  ? `${format(d, 'EEEE, MMMM d')}, ${count === 1 ? t.viewExtras.oneEvent : t.viewExtras.manyEvents.replace('{count}', String(count))}`
+                  ? `${formatLocalized(d, 'EEEE, MMMM d')}, ${plural(count, t.viewExtras.eventCountForms, getLocale())}`
                   : undefined}
                 className={cn(
                   'relative text-[12px] font-medium h-8 w-full flex items-center justify-center transition-colors',
@@ -5935,12 +5938,12 @@ function ScheduleView({
     const tomorrow = addDays(today, 1);
     return [
       { id: 'earlier', label: t.scheduleView.groupEarlier, sortOrder: 0, filter: (i: ScheduleItem) => i.dateGroup === 'earlier' },
-      { id: 'yesterday', label: `${t.scheduleView.groupYesterday} · ${format(yesterday, 'EEEE, MMMM d')}`, sortOrder: 1, filter: (i: ScheduleItem) => i.dateGroup === 'yesterday' },
-      { id: 'today', label: `${t.scheduleView.groupToday} · ${format(today, 'EEEE, MMMM d')}`, sortOrder: 2, filter: (i: ScheduleItem) => i.dateGroup === 'today' },
-      { id: 'tomorrow', label: `${t.scheduleView.groupTomorrow} · ${format(tomorrow, 'EEEE, MMMM d')}`, sortOrder: 3, filter: (i: ScheduleItem) => i.dateGroup === 'tomorrow' },
+      { id: 'yesterday', label: `${t.scheduleView.groupYesterday} · ${formatLocalized(yesterday, 'EEEE, MMMM d')}`, sortOrder: 1, filter: (i: ScheduleItem) => i.dateGroup === 'yesterday' },
+      { id: 'today', label: `${t.scheduleView.groupToday} · ${formatLocalized(today, 'EEEE, MMMM d')}`, sortOrder: 2, filter: (i: ScheduleItem) => i.dateGroup === 'today' },
+      { id: 'tomorrow', label: `${t.scheduleView.groupTomorrow} · ${formatLocalized(tomorrow, 'EEEE, MMMM d')}`, sortOrder: 3, filter: (i: ScheduleItem) => i.dateGroup === 'tomorrow' },
       { id: 'this_week', label: t.scheduleView.groupThisWeek, sortOrder: 4, filter: (i: ScheduleItem) => i.dateGroup === 'this_week' },
       { id: 'next_week', label: t.scheduleView.groupNextWeek, sortOrder: 5, filter: (i: ScheduleItem) => i.dateGroup === 'next_week' },
-      { id: 'this_month', label: format(today, 'MMMM'), sortOrder: 6, filter: (i: ScheduleItem) => i.dateGroup === 'this_month' },
+      { id: 'this_month', label: formatLocalized(today, 'MMMM'), sortOrder: 6, filter: (i: ScheduleItem) => i.dateGroup === 'this_month' },
       { id: 'later', label: t.scheduleView.groupLater, sortOrder: 7, filter: (i: ScheduleItem) => i.dateGroup === 'later' },
     ];
   }, [t.scheduleView.groupEarlier, t.scheduleView.groupYesterday, t.scheduleView.groupToday, t.scheduleView.groupTomorrow, t.scheduleView.groupThisWeek, t.scheduleView.groupNextWeek, t.scheduleView.groupLater]);

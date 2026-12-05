@@ -14,6 +14,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
+import { getLocale } from '@weldsuite/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 // One shared empty array: `x || []` built a new array on every render, which
@@ -25,7 +26,7 @@ type ShellRenderProps = Parameters<WorkflowEditorShellProps['nav']>[0];
 function getEnrolledLabel(enrolledCount: number): string {
   const t = getTranslations('crm');
   const template =
-    enrolledCount === 1 ? t.sequenceEditorPage.personEnrolled : t.sequenceEditorPage.peopleEnrolled;
+    new Intl.PluralRules(getLocale()).select(enrolledCount) === 'one' ? t.sequenceEditorPage.personEnrolled : t.sequenceEditorPage.peopleEnrolled;
   return template.replace('{count}', String(enrolledCount));
 }
 

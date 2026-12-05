@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
 import { MessageScreen } from '@/components/message-screen'
-import { dictionaries, localeOfLoaderData, type Locale } from '@/lib/i18n'
+import { DEFAULT_LOCALE, dictionaries, localeOfLoaderData, type Locale } from '@/lib/i18n'
 import { getBrowserLocale } from '@/lib/server-fns'
 import appCss from '@/styles.css?url'
 
@@ -10,7 +10,7 @@ export const Route = createRootRoute({
   loader: () => getBrowserLocale(),
   staleTime: Infinity,
   head: ({ loaderData }) => {
-    const t = dictionaries[localeOfLoaderData(loaderData) ?? 'en']
+    const t = dictionaries[localeOfLoaderData(loaderData) ?? DEFAULT_LOCALE]
     return {
       meta: [
         { charSet: 'utf-8' },
@@ -32,7 +32,7 @@ export const Route = createRootRoute({
 /** The page's language: the deepest route's (a document's own), else the browser's. */
 function usePageLocale(): Locale {
   return useRouterState({
-    select: (state) => state.matches.reduce<Locale | null>((found, match) => localeOfLoaderData(match.loaderData) ?? found, null) ?? 'en',
+    select: (state) => state.matches.reduce<Locale | null>((found, match) => localeOfLoaderData(match.loaderData) ?? found, null) ?? DEFAULT_LOCALE,
   })
 }
 

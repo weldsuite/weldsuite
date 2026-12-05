@@ -253,7 +253,9 @@ mod tests {
         }
     }
 
-    const LOCALES: [EmailLocale; 2] = [EmailLocale::En, EmailLocale::Nl];
+    fn locales() -> [EmailLocale; 2] {
+        [EmailLocale::EN, EmailLocale::from_tag("nl")]
+    }
 
     fn invitation() -> BuyerInvitation {
         BuyerInvitation {
@@ -267,8 +269,9 @@ mod tests {
 
     #[test]
     fn an_invitation_names_the_company_the_role_and_links_to_the_shop() {
-        let en = buyer_invitation(EmailLocale::En, &brand(), &invitation()).expect("renders");
-        let nl = buyer_invitation(EmailLocale::Nl, &brand(), &invitation()).expect("renders");
+        let en = buyer_invitation(EmailLocale::EN, &brand(), &invitation()).expect("renders");
+        let nl = buyer_invitation(EmailLocale::from_tag("nl"), &brand(), &invitation())
+            .expect("renders");
         assert_ne!(en.subject, nl.subject);
         assert!(en.subject.contains("Jansen Bouw BV"));
         assert!(en.text.contains("as an approver"));
@@ -282,7 +285,7 @@ mod tests {
             role: "admin".into(),
             ..invitation()
         };
-        let text = buyer_invitation(EmailLocale::En, &brand(), &admin)
+        let text = buyer_invitation(EmailLocale::EN, &brand(), &admin)
             .expect("renders")
             .text;
         assert!(text.contains("as an admin"));
@@ -296,12 +299,12 @@ mod tests {
             role: "buyer".into(),
             ..invitation()
         };
-        for locale in LOCALES {
+        for locale in locales() {
             let email = buyer_invitation(locale, &brand(), &props).expect("renders");
             assert!(!email.html.contains("shop.acme.example"), "{}", email.html);
             assert!(!email.text.contains("Sanne Jansen"));
         }
-        let en = buyer_invitation(EmailLocale::En, &brand(), &props).expect("renders");
+        let en = buyer_invitation(EmailLocale::EN, &brand(), &props).expect("renders");
         assert!(en.text.contains("as a buyer"));
         assert!(en.text.contains("You were given access"));
         assert!(!en.text.contains("Open the shop"));
@@ -313,7 +316,7 @@ mod tests {
             company_name: "A <b>&</b> Co".into(),
             ..invitation()
         };
-        let email = buyer_invitation(EmailLocale::En, &brand(), &props).expect("renders");
+        let email = buyer_invitation(EmailLocale::EN, &brand(), &props).expect("renders");
         assert!(email.html.contains("A &lt;b&gt;&amp;&lt;/b&gt; Co"));
         assert!(!email.html.contains("A <b>"));
     }
@@ -347,8 +350,9 @@ mod tests {
 
     #[test]
     fn an_order_lists_its_lines_and_totals_and_links_to_the_order() {
-        let en = order_confirmation(EmailLocale::En, &brand(), &order()).expect("renders");
-        let nl = order_confirmation(EmailLocale::Nl, &brand(), &order()).expect("renders");
+        let en = order_confirmation(EmailLocale::EN, &brand(), &order()).expect("renders");
+        let nl =
+            order_confirmation(EmailLocale::from_tag("nl"), &brand(), &order()).expect("renders");
         assert_ne!(en.subject, nl.subject);
         assert_eq!(en.subject, "Your order ORD-10042 at Acme Wholesale");
         assert!(en.text.contains("Order ORD-10042"));
@@ -378,12 +382,13 @@ mod tests {
             order_url: None,
             ..order()
         };
-        let en = order_confirmation(EmailLocale::En, &brand(), &props).expect("renders");
+        let en = order_confirmation(EmailLocale::EN, &brand(), &props).expect("renders");
         assert!(en.text.contains("waits for approval from a colleague"));
         assert!(en.text.contains("You will receive an invoice"));
         assert!(!en.text.contains("View your order"));
         assert!(!en.html.contains("shop.acme.example"));
-        let nl = order_confirmation(EmailLocale::Nl, &brand(), &props).expect("renders");
+        let nl =
+            order_confirmation(EmailLocale::from_tag("nl"), &brand(), &props).expect("renders");
         assert!(nl.text.contains("wacht op goedkeuring"));
         assert!(nl.text.contains("Je ontvangt een factuur"));
     }
@@ -403,8 +408,9 @@ mod tests {
 
     #[test]
     fn an_approval_request_says_why_and_links_to_the_order() {
-        let en = approval_requested(EmailLocale::En, &brand(), &approval()).expect("renders");
-        let nl = approval_requested(EmailLocale::Nl, &brand(), &approval()).expect("renders");
+        let en = approval_requested(EmailLocale::EN, &brand(), &approval()).expect("renders");
+        let nl = approval_requested(EmailLocale::from_tag("nl"), &brand(), &approval())
+            .expect("renders");
         assert_ne!(en.subject, nl.subject);
         assert!(en.subject.contains("ORD-10043"));
         assert!(en.text.contains("Femke de Vries from Jansen Bouw BV"));
@@ -424,12 +430,12 @@ mod tests {
             shop_url: None,
             ..approval()
         };
-        for locale in LOCALES {
+        for locale in locales() {
             let email = approval_requested(locale, &brand(), &threshold).expect("renders");
             assert!(!email.html.contains("shop.acme.example"));
             assert!(!email.text.contains("Jansen Bouw BV"));
         }
-        let en = approval_requested(EmailLocale::En, &brand(), &threshold).expect("renders");
+        let en = approval_requested(EmailLocale::EN, &brand(), &threshold).expect("renders");
         assert!(en.text.contains("above your company's approval threshold"));
         assert!(!en.text.contains("Review the order"));
     }
@@ -449,8 +455,9 @@ mod tests {
 
     #[test]
     fn an_approved_order_quotes_the_comment_and_offers_payment() {
-        let en = approval_decided(EmailLocale::En, &brand(), &decided()).expect("renders");
-        let nl = approval_decided(EmailLocale::Nl, &brand(), &decided()).expect("renders");
+        let en = approval_decided(EmailLocale::EN, &brand(), &decided()).expect("renders");
+        let nl =
+            approval_decided(EmailLocale::from_tag("nl"), &brand(), &decided()).expect("renders");
         assert_ne!(en.subject, nl.subject);
         assert_eq!(en.subject, "Order ORD-10043 was approved");
         assert_eq!(nl.subject, "Bestelling ORD-10043 is goedgekeurd");
@@ -477,7 +484,7 @@ mod tests {
             payment_url: None,
             ..decided()
         };
-        for locale in LOCALES {
+        for locale in locales() {
             let email = approval_decided(locale, &brand(), &rejected).expect("renders");
             assert!(!email.html.contains("shop.acme.example"));
             assert!(email.text.contains("Fine for this project."));
@@ -486,11 +493,12 @@ mod tests {
             assert!(!email.text.contains("Sanne Jansen"));
             assert!(!email.text.contains("Fine for this project."));
         }
-        let en = approval_decided(EmailLocale::En, &brand(), &rejected).expect("renders");
+        let en = approval_decided(EmailLocale::EN, &brand(), &rejected).expect("renders");
         assert_eq!(en.subject, "Order ORD-10043 was rejected");
         assert!(en.text.contains("It will not be processed."));
         assert!(!en.text.contains("Pay now"));
-        let nl = approval_decided(EmailLocale::Nl, &brand(), &rejected).expect("renders");
+        let nl =
+            approval_decided(EmailLocale::from_tag("nl"), &brand(), &rejected).expect("renders");
         assert_eq!(nl.subject, "Bestelling ORD-10043 is afgewezen");
     }
 }

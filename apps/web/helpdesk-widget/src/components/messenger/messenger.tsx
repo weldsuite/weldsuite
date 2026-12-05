@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Home, MessageCircle } from 'lucide-react';
 import type { WidgetConfigResponse } from '@/lib/api/types';
 import { DRAFT_ID, useMessenger } from '@/hooks/use-messenger';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import { HomeView } from './home-view';
 import { MessagesView } from './messages-view';
@@ -114,8 +115,8 @@ export function Messenger({
       {showNav && (
         <nav className="grid grid-cols-2 border-t border-gray-100 flex-shrink-0">
           {([
-            { name: 'home' as const, label: 'Home', Icon: Home },
-            { name: 'messages' as const, label: 'Messages', Icon: MessageCircle },
+            { name: 'home' as const, label: t.nav.home, Icon: Home },
+            { name: 'messages' as const, label: t.nav.messages, Icon: MessageCircle },
           ]).map(({ name, label, Icon }) => {
             const active = view.name === name;
             return (

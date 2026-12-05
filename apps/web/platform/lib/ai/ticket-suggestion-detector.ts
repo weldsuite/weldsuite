@@ -11,8 +11,8 @@ export interface TicketSuggestion {
  *
  * AI has been removed platform-wide, so no assistant messages are generated
  * anymore — this always returns "no suggestion" now. Kept (rather than
- * deleted) because `components/welddesk/chat-widget/exact-intercom-widget.tsx`
- * still imports it for its canned local preview flow.
+ * deleted) because a deleted widget
+ * once imported it for its canned local preview flow.
  */
 export function detectTicketSuggestion(
    

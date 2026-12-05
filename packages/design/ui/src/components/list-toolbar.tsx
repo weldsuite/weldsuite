@@ -71,7 +71,7 @@ export function ListToolbar({
   filterSlot,
   search,
   onSearchChange,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder,
   leading,
   leftActionButtons,
   actionButtons,
@@ -79,6 +79,7 @@ export function ListToolbar({
   className,
 }: Readonly<ListToolbarProps>) {
   const labels = useUiLabels();
+  const searchPlaceholderText = searchPlaceholder ?? labels.listToolbar.searchPlaceholder;
   const [searchOpen, setSearchOpen] = React.useState(false);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -128,7 +129,7 @@ export function ListToolbar({
             <input
               type="text"
               aria-label={labels.search}
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholderText}
               value={search}
               onChange={(e) => onSearchChange!(e.target.value)}
               className="h-8 w-full pl-8 pr-3 text-sm border border-border rounded-md bg-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -171,7 +172,7 @@ export function ListToolbar({
                   ref={searchInputRef}
                   type="text"
                   aria-label={labels.search}
-                  placeholder={searchPlaceholder}
+                  placeholder={searchPlaceholderText}
                   value={search}
                   onChange={(e) => onSearchChange!(e.target.value)}
                   onBlur={() => !search && setSearchOpen(false)}

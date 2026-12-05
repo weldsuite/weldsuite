@@ -7,7 +7,6 @@ const DiscountPanel = lazy(() => import('./discount-panel').then((m) => ({ defau
 
 registerObjectPanel({
   type: 'discount',
-  label: 'Discount',
   component: DiscountPanel,
 });
 

@@ -372,7 +372,10 @@ pub(crate) async fn build_payslip_view(
         },
         "payTo": pay_to,
         "correction": correction,
-        "watermark": if row["status"] == "final" { Value::Null } else { json!(if lang == "nl" { "CONCEPT" } else { "DRAFT" }) },
+        "watermark": if row["status"] == "final" { Value::Null } else { json!(weldsuite_i18n::t(
+            weldsuite_i18n::Locale::parse(lang).unwrap_or_default(),
+            "hr.payslipWatermark"
+        )) },
     });
     let mut view: PayslipView = serde_json::from_value(view)
         .map_err(|e| HrError::internal(format!("payslip view: {e}")))?;

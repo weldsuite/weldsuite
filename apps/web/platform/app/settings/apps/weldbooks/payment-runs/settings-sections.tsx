@@ -354,6 +354,7 @@ export function AchSection({ form, settings, accounts, canEdit }: Readonly<AchSe
             <Input id="ach-odfi" inputMode="numeric" disabled={!canEdit} {...register('odfiRoutingNumber')} />
           </Field>
           <Field id="ach-entry-description" label={ta.entryDescription} hint={ta.entryDescriptionHint} error={errors.entryDescription?.message}>
+            {/* i18n-ignore: format sample */}
             <Input id="ach-entry-description" maxLength={10} placeholder="VENDOR PAY" disabled={!canEdit} {...register('entryDescription')} />
           </Field>
           <Field id="ach-sec" label={ta.defaultSecCode} hint={ta.defaultSecCodeHint}>

@@ -82,8 +82,10 @@ export const weldbooksUsReports = {
   comparisonPeriod: 'Comparison period {period}',
 
   // Aging
-  documentsCount: '{count} documents',
-  documentsCountOne: '1 document',
+  documentsCount: {
+    one: '{count} document',
+    other: '{count} documents',
+  },
   byContact: 'By {contact}',
   openDocuments: 'Open documents',
 

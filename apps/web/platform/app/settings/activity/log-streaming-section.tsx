@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import { toast } from 'sonner';
 import { EllipsisVertical, Pencil, Pause, Play, Plus, Radio, Send, Trash2 } from 'lucide-react';
 import { useCan } from '@weldsuite/permissions/react';
@@ -50,7 +50,7 @@ function formatTime(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return format(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
 }
 
 /**

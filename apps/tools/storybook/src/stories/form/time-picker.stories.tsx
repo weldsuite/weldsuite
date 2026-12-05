@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 
 import { TimePicker } from '@weldsuite/ui/components/time-picker';
+import { DEFAULT_UI_LABELS, UiLabelsProvider } from '@weldsuite/ui/providers/ui-labels-provider';
 
 const meta = {
   title: 'Form/TimePicker',
@@ -53,6 +54,30 @@ export const TwentyFourHour: Story = {
       <div className="w-48">
         <TimePicker value={value} onChange={setValue} hourCycle={24} hourLabel="Uur" minuteLabel="Min" placeholder="Kies een tijd" />
       </div>
+    );
+  },
+};
+
+/**
+ * Without `hourLabel`, `minuteLabel`, `placeholder` or `clearLabel` the text
+ * comes from `UiLabelsProvider` (`timePicker`), and the 12-hour clock names
+ * the half of the day in its `locale` (here Dutch: "2:30 p.m.").
+ */
+export const Translated: Story = {
+  render: () => {
+    const [value, setValue] = useState<string>('14:30');
+    return (
+      <UiLabelsProvider
+        labels={{
+          ...DEFAULT_UI_LABELS,
+          locale: 'nl-NL',
+          timePicker: { placeholder: 'Kies een tijd', hour: 'Uur', minute: 'Min', clear: 'Wissen' },
+        }}
+      >
+        <div className="w-48">
+          <TimePicker value={value} onChange={setValue} clearable />
+        </div>
+      </UiLabelsProvider>
     );
   },
 };

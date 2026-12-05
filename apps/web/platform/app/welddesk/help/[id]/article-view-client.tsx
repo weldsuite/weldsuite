@@ -31,6 +31,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface Article {
   id: string;
@@ -234,7 +236,7 @@ export function ArticleViewClient({ article }: Readonly<ArticleViewClientProps>)
                 <div className="flex items-center gap-3 text-sm">
                   <Eye className="h-4 w-4 text-muted-foreground" />
                   <span className="text-muted-foreground">{th.views}:</span>
-                  <span className="text-foreground">{article.views.toLocaleString()}</span>
+                  <span className="text-foreground">{article.views.toLocaleString(getIntlLocale(getLocale()))}</span>
                 </div>
 
                 {/* Created */}

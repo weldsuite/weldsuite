@@ -226,17 +226,11 @@ function validateLocale(
       return;
     }
 
-    if (typeof srcValue === 'string' && srcValue.trim() === '') {
-      issues.push({
-        type: 'warning',
-        category: 'empty_value',
-        path: `${sourceLocale}.${p}`,
-        message: `Empty ${sourceLocale} translation`,
-        suggestion: 'Add proper translation text',
-      });
-    }
+    // An empty source string is deliberate (no placeholder, no unit suffix): the
+    // translation may be empty too. A translation that drops source text is not.
+    const sourceIsEmpty = typeof srcValue === 'string' && srcValue.trim() === '';
 
-    if (typeof tgtValue === 'string' && tgtValue.trim() === '') {
+    if (!sourceIsEmpty && typeof tgtValue === 'string' && tgtValue.trim() === '') {
       issues.push({
         type: 'warning',
         category: 'empty_value',

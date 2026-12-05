@@ -112,7 +112,7 @@ interface PreFileCheckResultProps {
 
 /** What the pre-file check found: OK to file or the findings with their documents, and the checks that did not run. */
 export function PreFileCheckResult({ check, filed }: Readonly<PreFileCheckResultProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tp = t.weldbooksUs.salesTax.center.returnPage.preFile;
   const { formatMoney } = useWeldbooksFormat();
 
@@ -125,7 +125,7 @@ export function PreFileCheckResult({ check, filed }: Readonly<PreFileCheckResult
       ) : (
         <InfoBanner variant="warning" data-testid="pre-file-issues">
           <p className="font-medium">
-            {check.findings.length === 1 ? tp.issuesOne : fill(tp.issuesMany, { count: check.findings.length })}
+            {plural(check.findings.length, tp.issues)}
           </p>
         </InfoBanner>
       )}

@@ -87,7 +87,7 @@ impl InvitationMailer for SystemInvitationMailer {
                 accept_url: email.accept_url.clone(),
                 recipient_email: email.to.clone(),
             };
-            let rendered = invitation(EmailLocale::En, &brand, &props)
+            let rendered = invitation(EmailLocale::EN, &brand, &props)
                 .map_err(|error| PortError::backend(format!("invitation email: {error}")))?;
             let message = SystemEmail::to(rendered, brand, &email.to)
                 .reply_to(email.inviter_email.as_deref());
@@ -105,7 +105,7 @@ mod tests {
     #[test]
     fn renders_the_invitation() {
         let email = invitation(
-            EmailLocale::En,
+            EmailLocale::EN,
             &EmailBrand::WeldSuite { module: None },
             &WorkspaceInvitation {
                 inviter_name: "Sanne de Vries".into(),

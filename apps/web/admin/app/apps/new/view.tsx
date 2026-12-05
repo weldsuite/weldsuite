@@ -4,22 +4,21 @@ import { Button } from '@weldsuite/ui/components/button';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
 import type { NewAppPageData } from './data';
 import { NewAppForm } from './new-app-form';
+import { adminCopy } from '@/lib/i18n';
 
 export function NewAppPage(_props: Readonly<NewAppPageData>) {
+  const t = adminCopy().appCatalog;
   return (
     <PageContent>
       <PageBody width="narrow" className="space-y-4">
         <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
           <Link href="/apps">
             <ArrowLeft className="h-4 w-4" />
-            Back to App Catalog
+            {t.backToCatalog}
           </Link>
         </Button>
 
-        <PageHeading
-          title="New app"
-          description="Add a new entry to the App Catalog. It will not be visible in the App Store until you publish it."
-        />
+        <PageHeading title={t.create.title} description={t.create.description} />
 
         <NewAppForm />
       </PageBody>

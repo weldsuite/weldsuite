@@ -94,9 +94,9 @@ fn answers(value: &Value) -> Vec<forms::QuestionAnswer> {
 )]
 fn render(case: &Case) -> RenderedEmail {
     let locale = if case.locale == "nl" {
-        EmailLocale::Nl
+        EmailLocale::from_tag("nl")
     } else {
-        EmailLocale::En
+        EmailLocale::EN
     };
     let brand = brand(&case.brand);
     let p = &case.props;

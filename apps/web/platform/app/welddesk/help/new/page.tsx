@@ -73,14 +73,14 @@ interface CommandItem {
 }
 
 const fontFamilies = [
-  { value: 'Arial', label: 'Arial' },
-  { value: 'Times New Roman', label: 'Times New Roman' },
-  { value: 'Courier New', label: 'Courier New' },
-  { value: 'Georgia', label: 'Georgia' },
-  { value: 'Verdana', label: 'Verdana' },
-  { value: 'Comic Sans MS', label: 'Comic Sans MS' },
-  { value: 'Impact', label: 'Impact' },
-  { value: 'Trebuchet MS', label: 'Trebuchet MS' },
+  { value: 'Arial', label: 'Arial' }, // i18n-ignore: font name
+  { value: 'Times New Roman', label: 'Times New Roman' }, // i18n-ignore: font name
+  { value: 'Courier New', label: 'Courier New' }, // i18n-ignore: font name
+  { value: 'Georgia', label: 'Georgia' }, // i18n-ignore: font name
+  { value: 'Verdana', label: 'Verdana' }, // i18n-ignore: font name
+  { value: 'Comic Sans MS', label: 'Comic Sans MS' }, // i18n-ignore: font name
+  { value: 'Impact', label: 'Impact' }, // i18n-ignore: font name
+  { value: 'Trebuchet MS', label: 'Trebuchet MS' }, // i18n-ignore: font name
 ];
 
 const fontSizes = [

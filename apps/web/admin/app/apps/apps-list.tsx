@@ -38,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
 import type { AppCatalogEntry, AppCatalogStats } from '@/lib/apps-data';
 import { updateApp, deleteApp, seedApps } from '@/actions/apps';
+import { adminCopy, fill } from '@/lib/i18n';
 
 /** Sentinel for "no category filter" — Radix Select can't take an empty value. */
 const ALL_CATEGORIES = '__all__';
@@ -54,6 +55,8 @@ export function AppsList({
   initialCategory: string;
 }>) {
   const router = useRouter();
+  const copy = adminCopy();
+  const t = copy.appCatalog;
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
   const [confirmDelete, setConfirmDelete] = useState<AppCatalogEntry | null>(null);
@@ -72,7 +75,7 @@ export function AppsList({
     startMutation(async () => {
       const result = await updateApp(app.id, { isPublished: !app.isPublished });
       if (result.ok) {
-        toast.success(app.isPublished ? 'Unpublished' : 'Published');
+        toast.success(app.isPublished ? t.toasts.unpublished : t.toasts.published);
         router.refresh();
       } else {
         toast.error(result.error);
@@ -84,7 +87,7 @@ export function AppsList({
     startMutation(async () => {
       const result = await updateApp(app.id, { isBeta: !app.isBeta });
       if (result.ok) {
-        toast.success(app.isBeta ? 'Beta label removed' : 'Beta label added');
+        toast.success(app.isBeta ? t.toasts.betaRemoved : t.toasts.betaAdded);
         router.refresh();
       } else {
         toast.error(result.error);
@@ -96,7 +99,7 @@ export function AppsList({
     startMutation(async () => {
       const result = await updateApp(app.id, { isActive: !app.isActive });
       if (result.ok) {
-        toast.success(app.isActive ? 'Deactivated' : 'Activated');
+        toast.success(app.isActive ? t.toasts.deactivated : t.toasts.activated);
         router.refresh();
       } else {
         toast.error(result.error);
@@ -110,7 +113,7 @@ export function AppsList({
     startMutation(async () => {
       const result = await deleteApp(target.id);
       if (result.ok) {
-        toast.success(`Deleted "${target.name}"`);
+        toast.success(fill(t.toasts.deleted, { name: target.name }));
         setConfirmDelete(null);
         router.refresh();
       } else {
@@ -124,10 +127,10 @@ export function AppsList({
       const result = await seedApps(mode);
       if (result.ok) {
         const parts: string[] = [];
-        if (result.data.inserted) parts.push(`${result.data.inserted} created`);
-        if (result.data.updated) parts.push(`${result.data.updated} updated`);
-        if (result.data.skipped) parts.push(`${result.data.skipped} skipped`);
-        toast.success(`Catalog seeded: ${parts.join(', ') || 'no changes'}`);
+        if (result.data.inserted) parts.push(fill(t.seed.created, { count: result.data.inserted }));
+        if (result.data.updated) parts.push(fill(t.seed.updated, { count: result.data.updated }));
+        if (result.data.skipped) parts.push(fill(t.seed.skipped, { count: result.data.skipped }));
+        toast.success(fill(t.seed.done, { changes: parts.join(copy.shared.listSeparator) || t.seed.noChanges }));
         setConfirmSeed(null);
         router.refresh();
       } else {
@@ -143,10 +146,10 @@ export function AppsList({
           title={
             <span className="flex items-center gap-2">
               <Package className="h-6 w-6 text-primary" />
-              App Catalog
+              {t.title}
             </span>
           }
-          description="Manage the apps shown in the App Store and onboarding."
+          description={t.description}
           actions={
             <>
               <Button
@@ -154,19 +157,19 @@ export function AppsList({
                 size="sm"
                 onClick={() => setConfirmSeed('upsert')}
                 disabled={isMutating}
-                title="Refresh all catalog entries with curated copy"
+                title={t.seedCatalogHint}
               >
                 {isMutating ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Sparkles className="h-4 w-4" />
                 )}
-                Seed catalog
+                {t.seedCatalog}
               </Button>
               <Button size="sm" asChild>
                 <Link href="/apps/new">
                   <Plus className="h-4 w-4" />
-                  New app
+                  {t.newApp}
                 </Link>
               </Button>
             </>
@@ -174,10 +177,10 @@ export function AppsList({
         />
 
         <div className="grid grid-cols-4 gap-3">
-          <StatCard label="Total" value={stats.total} />
-          <StatCard label="Active" value={stats.active} />
-          <StatCard label="Published" value={stats.published} />
-          <StatCard label="Inactive" value={stats.inactive} />
+          <StatCard label={t.stats.total} value={stats.total} />
+          <StatCard label={t.stats.active} value={stats.active} />
+          <StatCard label={t.stats.published} value={stats.published} />
+          <StatCard label={t.stats.inactive} value={stats.inactive} />
         </div>
 
         <div className="space-y-3">
@@ -191,10 +194,10 @@ export function AppsList({
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                aria-label="Search apps"
+                aria-label={t.searchLabel}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, code or description…"
+                placeholder={t.searchPlaceholder}
                 className="h-8 pl-9"
               />
             </div>
@@ -206,11 +209,11 @@ export function AppsList({
                 applyFilters(search, next);
               }}
             >
-              <SelectTrigger size="sm" aria-label="Filter by category" className="w-48">
-                <SelectValue placeholder="All categories" />
+              <SelectTrigger size="sm" aria-label={t.categoryFilter} className="w-48">
+                <SelectValue placeholder={t.allCategories} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL_CATEGORIES}>All categories</SelectItem>
+                <SelectItem value={ALL_CATEGORIES}>{t.allCategories}</SelectItem>
                 {APP_CATEGORIES.map((c) => (
                   <SelectItem key={c} value={c}>
                     {c}
@@ -219,7 +222,7 @@ export function AppsList({
               </SelectContent>
             </Select>
             <Button type="submit" variant="outline" size="sm" className="h-8">
-              Apply
+              {copy.shared.apply}
             </Button>
           </form>
 
@@ -227,15 +230,15 @@ export function AppsList({
             <Table>
               <TableHeader className="[&_tr]:border-border/70">
                 <TableRow>
-                  <TableHead className="w-14 text-[13.5px]">Icon</TableHead>
-                  <TableHead className="text-[13.5px]">Name</TableHead>
-                  <TableHead className="w-28 text-[13.5px]">Code</TableHead>
-                  <TableHead className="w-36 text-[13.5px]">Category</TableHead>
-                  <TableHead className="w-16 text-right text-[13.5px]">Order</TableHead>
-                  <TableHead className="w-24 text-[13.5px]">Active</TableHead>
-                  <TableHead className="w-28 text-[13.5px]">Published</TableHead>
-                  <TableHead className="w-24 text-[13.5px]">Beta</TableHead>
-                  <TableHead className="w-20 text-right text-[13.5px]">Actions</TableHead>
+                  <TableHead className="w-14 text-[13.5px]">{t.columns.icon}</TableHead>
+                  <TableHead className="text-[13.5px]">{t.columns.name}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{t.columns.code}</TableHead>
+                  <TableHead className="w-36 text-[13.5px]">{t.columns.category}</TableHead>
+                  <TableHead className="w-16 text-right text-[13.5px]">{t.columns.order}</TableHead>
+                  <TableHead className="w-24 text-[13.5px]">{t.columns.active}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{t.columns.published}</TableHead>
+                  <TableHead className="w-24 text-[13.5px]">{t.columns.beta}</TableHead>
+                  <TableHead className="w-20 text-right text-[13.5px]">{t.columns.actions}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="[&_tr]:border-border/70">
@@ -245,7 +248,7 @@ export function AppsList({
                       colSpan={9}
                       className="py-16 text-center text-sm text-muted-foreground"
                     >
-                      No apps found. Create one to get started.
+                      {t.empty}
                     </TableCell>
                   </TableRow>
                 )}
@@ -261,7 +264,7 @@ export function AppsList({
                         <span className="truncate text-sm font-medium">{app.name}</span>
                         {app.requiresApproval && (
                           <Badge variant="outline" className="shrink-0 text-[10px]">
-                            On request
+                            {t.onRequest}
                           </Badge>
                         )}
                       </div>
@@ -277,30 +280,30 @@ export function AppsList({
                     <TableCell className="py-2">
                       <ToggleBadge
                         on={app.isActive}
-                        onLabel="Active"
-                        offLabel="Inactive"
+                        onLabel={t.badges.active}
+                        offLabel={t.badges.inactive}
                         onClick={() => toggleActive(app)}
                       />
                     </TableCell>
                     <TableCell className="py-2">
                       <ToggleBadge
                         on={app.isPublished}
-                        onLabel="Published"
-                        offLabel="Draft"
+                        onLabel={t.badges.published}
+                        offLabel={t.badges.draft}
                         onClick={() => togglePublished(app)}
                       />
                     </TableCell>
                     <TableCell className="py-2">
                       <ToggleBadge
                         on={app.isBeta}
-                        onLabel="Beta"
-                        offLabel="Stable"
+                        onLabel={t.badges.beta}
+                        offLabel={t.badges.stable}
                         onClick={() => toggleBeta(app)}
                       />
                     </TableCell>
                     <TableCell className="py-2">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon-sm" asChild title="Edit">
+                        <Button variant="ghost" size="icon-sm" asChild title={copy.shared.edit}>
                           <Link href={`/apps/${app.id}`}>
                             <Pencil className="h-4 w-4" />
                           </Link>
@@ -308,7 +311,7 @@ export function AppsList({
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          title="Delete"
+                          title={copy.shared.delete}
                           onClick={() => setConfirmDelete(app)}
                           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         >
@@ -329,39 +332,33 @@ export function AppsList({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
-              Seed catalog with curated copy
+              {t.seed.title}
             </DialogTitle>
-            <DialogDescription>
-              The seed dataset includes 12 first-party WeldSuite apps with human-written
-              descriptions, overviews, features, how-it-works steps, release dates, and resource
-              links.
-            </DialogDescription>
+            <DialogDescription>{t.seed.description}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-2 rounded-md border bg-muted/30 p-3 text-xs">
             <div>
-              <strong>Overwrite existing:</strong> replaces the content of every catalog entry with
-              the curated copy. Active/published flags are preserved.
+              <strong>{t.seed.overwriteLabel}</strong> {t.seed.overwriteText}
             </div>
             <div>
-              <strong>Insert missing only:</strong> only creates entries that don&apos;t exist yet.
-              Existing entries are left untouched.
+              <strong>{t.seed.insertLabel}</strong> {t.seed.insertText}
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="ghost" disabled={isMutating} onClick={() => setConfirmSeed(null)}>
-              Cancel
+              {copy.shared.cancel}
             </Button>
             <Button
               variant="outline"
               disabled={isMutating}
               onClick={() => performSeed('insertMissing')}
             >
-              Insert missing only
+              {t.seed.insertMissing}
             </Button>
             <Button disabled={isMutating} onClick={() => performSeed('upsert')}>
-              {isMutating ? 'Seeding…' : 'Overwrite existing'}
+              {isMutating ? t.seed.seeding : t.seed.overwrite}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -373,19 +370,15 @@ export function AppsList({
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete &quot;{confirmDelete?.name}&quot;?</DialogTitle>
-            <DialogDescription>
-              This permanently deletes the catalog entry and any attached screenshots. Workspaces
-              that installed this app will keep their data, but the entry will disappear from the
-              App Store.
-            </DialogDescription>
+            <DialogTitle>{fill(t.deleteDialog.title, { name: confirmDelete?.name ?? '' })}</DialogTitle>
+            <DialogDescription>{t.deleteDialog.description}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmDelete(null)}>
-              Cancel
+              {copy.shared.cancel}
             </Button>
             <Button variant="destructive" disabled={isMutating} onClick={performDelete}>
-              {isMutating ? 'Deleting…' : 'Delete'}
+              {isMutating ? copy.shared.deleting : copy.shared.delete}
             </Button>
           </DialogFooter>
         </DialogContent>

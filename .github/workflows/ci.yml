@@ -101,6 +101,11 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
       - name: Check for mojibake
         run: pnpm check:mojibake
+      # User-visible text in the web frontends goes through @weldsuite/i18n.
+      # Names and format samples: an `i18n-ignore` comment, or
+      # `pnpm check:i18n-strings --update` to allowlist them.
+      - name: No hard-coded user-visible strings
+        run: pnpm check:i18n-strings
       - name: Lint
         run: pnpm lint
       # Part of rust/catalogs is generated from the TypeScript catalogs the
@@ -112,6 +117,12 @@ jobs:
       # (@weldsuite/emails) and the email strings. Rerun `pnpm rust:emails`.
       - name: Rust email templates are current
         run: pnpm rust:emails --check
+      # rust/catalogs/i18n: the server's strings and API error translations,
+      # from packages/core/i18n/src/locales/<locale>/server-*.ts and
+      # api-errors*.ts, and the error messages extracted from the Rust sources.
+      # Rerun `pnpm rust:i18n`.
+      - name: Rust translations are current
+        run: pnpm rust:i18n --check
       # rust/crates/payroll-domain: the rule tables (data/) and the vectors
       # (tests/fixtures/) the TypeScript payroll engines produce. Rerun
       # `pnpm rust:payroll-fixtures`.

@@ -18,7 +18,7 @@ export function SummaryCard({
   formId,
   responseCount,
 }: Readonly<{ model: SummaryCardModel; formId: string; responseCount: number }>) {
-  const { t, format, language } = useI18n();
+  const { t, format, language, plural } = useI18n();
   const ts = t.weldformsResults.results.summary;
   const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
 
@@ -28,14 +28,14 @@ export function SummaryCard({
         <CardHeader className="space-y-1 pb-3">
           <CardTitle className="text-base font-semibold">{model.title}</CardTitle>
           <p className="text-xs text-muted-foreground">
-            {model.answered === 1 ? ts.answeredOne : format(ts.answered, { count: model.answered })}
+            {plural(model.answered, ts.answered)}
           </p>
         </CardHeader>
         <CardContent>
           {model.answered === 0 && model.kind !== 'files' ? (
             <p className="text-sm text-muted-foreground">{ts.noAnswers}</p>
           ) : (
-            <CardBody model={model} ts={ts} dateFormat={dateTime} format={format} />
+            <CardBody model={model} ts={ts} dateFormat={dateTime} format={format} plural={plural} />
           )}
         </CardContent>
       </Card>
@@ -57,11 +57,13 @@ function CardBody({
   ts,
   dateFormat,
   format,
+  plural,
 }: Readonly<{
   model: SummaryCardModel;
   ts: Strings;
   dateFormat: Intl.DateTimeFormat;
   format: (text: string, values: Record<string, string | number>) => string;
+  plural: (count: number, forms: { one?: string; other: string }) => string;
 }>) {
   switch (model.kind) {
     case 'choice':
@@ -233,7 +235,7 @@ function CardBody({
     case 'files':
       return (
         <p className="text-2xl font-bold tabular-nums">
-          {model.files === 1 ? ts.filesOne : format(ts.files, { count: model.files })}
+          {plural(model.files, ts.files)}
         </p>
       );
   }

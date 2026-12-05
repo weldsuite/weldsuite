@@ -8,7 +8,7 @@ import { chromePage, openTab, type ActiveTab } from '../lib/chrome-page';
 import { errorMessageKey } from '../lib/errors';
 import { evaluateFill, pageContext, type PageContext } from '../lib/fill-policy';
 import { SquareArrowUpRightExit } from '../lib/icons';
-import { t, type MessageKey } from '../lib/i18n';
+import { t, tPlural, type MessageKey } from '../lib/i18n';
 import { VAULT_FILTER, applyListView, isFiltered, type LoginSort } from '../lib/list-view';
 import { blockedMessageKey, fillMessageKey } from '../lib/messages';
 import { filterItems } from '../lib/search';
@@ -195,7 +195,7 @@ async function copyPassword(api: PopupApi, item: WeldPassItem, notify: Notify) {
 async function copyTotp(api: PopupApi, item: WeldPassItem, notify: Notify) {
   const { code, expiresAt } = (await api.generateTotp(item.vaultId, item.id)).data;
   const seconds = Math.max(0, Math.round((Date.parse(expiresAt) - Date.now()) / 1000));
-  await copyText(code, t('totpCopied', seconds), notify);
+  await copyText(code, tPlural('totpCopied', seconds), notify);
 }
 
 /** Why a list shows nothing: the filters hide its logins, or there are none. `null` while it shows some. */

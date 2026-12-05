@@ -30,6 +30,8 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useChatContext, type FilterType } from './chat-context';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /**
  * Filter button + popover for chat surfaces. Reads / writes the shared
@@ -285,7 +287,7 @@ export function ChatFiltersButton() {
                       !filters.date && 'text-muted-foreground',
                     )}
                   >
-                    {filters.date ? filters.date.toLocaleDateString() : t.weldchat.chatFilters.selectDate}
+                    {filters.date ? filters.date.toLocaleDateString(getIntlLocale(getLocale())) : t.weldchat.chatFilters.selectDate}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto overflow-hidden p-0" align="start">

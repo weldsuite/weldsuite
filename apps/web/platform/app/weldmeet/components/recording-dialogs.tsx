@@ -19,13 +19,15 @@ import {
   useSummarizeRecording,
   useTranscribeRecording,
 } from '@/hooks/queries/use-weldmeet-recording-queries';
-import { getTranslations } from '@/lib/i18n';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   billedMinutes,
   estimateCredits,
   fillTemplate,
   formatCredits,
   hasApiStatus,
+  pickPluralTemplate,
 } from '@/lib/weldmeet/recording';
 import { RecordingActionError } from './recording-ai-options';
 
@@ -60,6 +62,7 @@ export function RecordingAiEstimateDialog({
   onStarted,
 }: Readonly<RecordingAiEstimateDialogProps>) {
   const t = getTranslations('weldmeet');
+  const locale = getIntlLocale(getLocale());
   const pricing = useMeetingAiPricing(open);
   const transcribe = useTranscribeRecording();
   const summarize = useSummarizeRecording();
@@ -121,22 +124,26 @@ export function RecordingAiEstimateDialog({
           {estimate !== null && rate !== undefined && (
             <p className="font-medium">
               {fillTemplate(t.recording.estimate.cost, {
-                credits: formatCredits(estimate),
-                minutes,
-                rate: formatCredits(rate),
+                credits: formatCredits(estimate, locale),
+                minutes: formatCredits(minutes, locale),
+                rate: formatCredits(rate, locale),
               })}
             </p>
           )}
           {estimate === null && rate !== undefined && (
             <p className="font-medium">
-              {fillTemplate(rate === 1 ? t.recording.estimate.costUnknownOne : t.recording.estimate.costUnknown, {
-                rate: formatCredits(rate),
-              })}
+              {fillTemplate(
+                pickPluralTemplate(rate, locale, {
+                  one: t.recording.estimate.costUnknownOne,
+                  other: t.recording.estimate.costUnknown,
+                }),
+                { rate: formatCredits(rate, locale) },
+              )}
             </p>
           )}
           {pricing.data && (
             <p className="text-[13px] text-muted-foreground">
-              {fillTemplate(t.recording.estimate.balance, { credits: formatCredits(pricing.data.balance) })}
+              {fillTemplate(t.recording.estimate.balance, { credits: formatCredits(pricing.data.balance, locale) })}
             </p>
           )}
           {pricing.isError && <p className="text-[13px] text-muted-foreground">{t.recording.ai.pricingUnavailable}</p>}

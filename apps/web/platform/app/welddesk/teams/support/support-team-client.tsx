@@ -3,7 +3,6 @@ import { Link, useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { format } from 'date-fns';
 import { Card, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -19,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface TeamMember {
   id: string;
@@ -273,7 +273,7 @@ export function SupportTeamClient({ teamData }: Readonly<SupportTeamClientProps>
       sortable: true,
       render: (feedback) => (
         <span className="text-sm tabular-nums">
-          {format(feedback.createdAt, 'MMM d, yyyy')}
+          {formatLocalized(feedback.createdAt, 'MMM d, yyyy')}
         </span>
       ),
     },

@@ -23,6 +23,7 @@ use weldsuite_catalogs::entity_events::{
     EventName, PANEL_COMMENT_CREATED, PANEL_COMMENT_DELETED, PANEL_COMMENT_UPDATED,
 };
 use weldsuite_db::orm;
+use weldsuite_i18n::Locale;
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination};
 use weldsuite_notifications::{
     NewNotification, Notifier, create_and_deliver, notification_preview,
@@ -313,30 +314,25 @@ fn comment_title(
     author: Option<&str>,
     target_name: &str,
 ) -> String {
-    let (template, someone) = match (locale, target_type) {
-        ("nl", "dashboard") => ("{author} reageerde op het dashboard \"{name}\"", "Iemand"),
-        ("nl", _) => ("{author} reageerde op het rapport \"{name}\"", "Iemand"),
-        (_, "dashboard") => ("{author} commented on the dashboard \"{name}\"", "Someone"),
-        _ => ("{author} commented on the report \"{name}\"", "Someone"),
-    };
+    let locale = Locale::parse(locale).unwrap_or_default();
+    let template = weldsuite_i18n::t(
+        locale,
+        if target_type == "dashboard" {
+            "panel.comment.dashboard"
+        } else {
+            "panel.comment.report"
+        },
+    );
+    let someone = weldsuite_i18n::t(locale, "panel.comment.someone");
     let author = author.filter(|name| !name.is_empty()).unwrap_or(someone);
     template
         .replacen("{author}", author, 1)
         .replacen("{name}", target_name, 1)
 }
 
-/// `resolveEmailLocale(user's, workspace's)`, as `en` or `nl`.
+/// `resolveEmailLocale(user's, workspace's)`: the first supported language.
 fn email_locale(candidates: &[Option<String>]) -> &'static str {
-    for candidate in candidates.iter().flatten() {
-        let lower = candidate.trim().to_lowercase();
-        let base = lower.split(['-', '_']).next().unwrap_or_default();
-        match base {
-            "nl" => return "nl",
-            "en" => return "en",
-            _ => {}
-        }
-    }
-    "en"
+    Locale::resolve(candidates.iter().map(Option::as_deref)).as_str()
 }
 
 /// The first `max` UTF-16 units of `text`.

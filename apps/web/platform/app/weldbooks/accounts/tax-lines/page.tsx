@@ -67,7 +67,7 @@ function MappingAccountRow({ account, catalog, disabled, onChange }: Readonly<Ac
  * Reassign an account in place.
  */
 function TaxLineMappingPageContent() {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tm = t.weldbooksUs.setup.mapping;
   const { code: jurisdictionCode, entity } = useCurrentJurisdiction();
   const isUs = jurisdictionCode === 'US';
@@ -215,9 +215,7 @@ function TaxLineMappingPageContent() {
                       <div className="flex items-baseline justify-between gap-3">
                         <h3 className="text-sm font-medium">{taxLineName(line)}</h3>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {members.length === 1
-                            ? tm.accountsCountOne
-                            : tm.accountsCount.replace('{count}', String(members.length))}
+                          {plural(members.length, tm.accountsCount)}
                         </span>
                       </div>
                       {members.length === 0 ? (

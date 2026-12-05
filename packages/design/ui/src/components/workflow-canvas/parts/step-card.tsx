@@ -18,6 +18,7 @@
 import * as React from 'react';
 import { AlertCircle, Plus } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { useUiLabels } from '../../../providers/ui-labels-provider';
 import { NODE_HEIGHT, NODE_WIDTH } from '../flow-utils';
 
 /** `attention`: the step still needs configuration. */
@@ -137,11 +138,12 @@ export function StepCardPlaceholder() {
 
 /** Sits on the top edge of a card that still needs configuration. */
 export function SetupRequiredBadge({ label }: Readonly<{ label?: string }>) {
+  const fallback = useUiLabels().workflowCanvas.canvas.setupRequired;
   return (
     <div className="absolute -top-2.5 left-3 z-20 flex h-5 items-center gap-1 rounded border border-amber-300 bg-amber-50 px-1.5 dark:border-amber-500/40 dark:bg-amber-950">
       <AlertCircle className="size-3 text-amber-600 dark:text-amber-400" />
       <span className="whitespace-nowrap text-[11px] font-medium leading-none text-amber-700 dark:text-amber-300">
-        {label || 'Setup required'}
+        {label || fallback}
       </span>
     </div>
   );

@@ -9,7 +9,6 @@ const SalesTaxAgencyPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'sales_tax_agency',
-  label: 'Sales tax agency',
   component: SalesTaxAgencyPanel,
 });
 

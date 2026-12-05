@@ -9,18 +9,17 @@ import { useIsMobile } from '../hooks/use-is-mobile';
 import { formatDuration } from '../lib/format-duration';
 import type { RecordingLabels, RecordingState, MeetingClient, MeetingPeer } from '../types';
 import type { MeetingToolsController } from '../tools/use-meeting-tools-controller';
+import { formatLabel } from '../tools/labels';
+import { pluralLabel, useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
-function formatMeetingDate(iso: string): string {
+/** The scheduled start in the viewer's locale, laid out by `template` (`{weekday}`, `{date}`, `{time}`). */
+function formatMeetingDate(iso: string, locale: string, template: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const weekday = date.toLocaleDateString(undefined, { weekday: 'long' });
-  const monthDay = date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-  const time = date.toLocaleTimeString(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
-  return `${weekday}, ${monthDay} @ ${time}`;
+  const weekday = date.toLocaleDateString(locale, { weekday: 'long' });
+  const monthDay = date.toLocaleDateString(locale, { month: 'long', day: 'numeric' });
+  const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  return formatLabel(template, { weekday, date: monthDay, time });
 }
 
 function formatMeetingId(code: string): string {
@@ -34,13 +33,6 @@ function formatMeetingId(code: string): string {
 
 export type RightPanelKind = 'info' | 'people' | 'settings' | 'tools' | null;
 
-const RIGHT_PANEL_TITLES: Record<NonNullable<RightPanelKind>, string> = {
-  info: 'Meeting details',
-  people: 'People',
-  settings: 'Host controls',
-  tools: 'Meeting tools',
-};
-
 export interface MeetingRightPanelProps {
   panel: RightPanelKind;
   onClose: () => void;
@@ -51,7 +43,7 @@ export interface MeetingRightPanelProps {
   scheduledStart?: string | null;
   /** Whole seconds the call has been running. Shown in Meeting details. Omit to hide. */
   duration?: number;
-  /** Heading of the call timer. Default "Duration". */
+  /** Heading of the call timer. The provider's `header.duration` when omitted. */
   durationLabel?: string;
   participants: MeetingPeer[];
   meeting: MeetingClient | null;
@@ -102,11 +94,12 @@ export function MeetingRightPanel({
   recordingLabels,
   tools,
 }: Readonly<MeetingRightPanelProps>) {
+  const l = useMeetLabels().rightPanel;
   const isOpen = panel !== null;
 
   if (!isOpen) return null;
 
-  const title = RIGHT_PANEL_TITLES[panel];
+  const title = l.titles[panel];
   // An open tool takes over the header: its name, and a way back to the list.
   const openTool = panel === 'tools' && tools ? tools.activeTool : null;
 
@@ -152,7 +145,7 @@ export function MeetingRightPanel({
       {panel === 'settings' && (
         hostControlsSlot ?? (
           <div className="p-5 text-sm text-muted-foreground">
-            Host controls are not available in this view.
+            {l.hostControlsUnavailable}
           </div>
         )
       )}
@@ -185,6 +178,7 @@ export function MeetingSidePanel({
   onClose,
   children,
 }: Readonly<{ header: ReactNode; onClose: () => void; children: ReactNode }>) {
+  const closeLabel = useMeetLabels().rightPanel.close;
   const isMobile = useIsMobile();
 
   return (
@@ -207,7 +201,11 @@ export function MeetingSidePanel({
       >
         <div className="px-4 border-b flex-shrink-0 h-[53px] flex items-center justify-between">
           {header}
-          <button onClick={onClose} className="p-1 max-md:p-2.5 max-md:-mr-1.5 rounded-md hover:bg-muted transition-colors">
+          <button
+            onClick={onClose}
+            aria-label={closeLabel}
+            className="p-1 max-md:p-2.5 max-md:-mr-1.5 rounded-md hover:bg-muted transition-colors"
+          >
             <X className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
@@ -240,15 +238,18 @@ function MeetingInfoPanel({
   participantsCount,
 }: Readonly<MeetingInfoPanelProps>) {
   const [copied, setCopied] = useState(false);
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.rightPanel;
+  const locale = useMeetLocale();
 
-  const formattedDate = scheduledStart ? formatMeetingDate(scheduledStart) : null;
+  const formattedDate = scheduledStart ? formatMeetingDate(scheduledStart, locale, l.scheduledAt) : null;
   const formattedId = joinCode ? formatMeetingId(joinCode) : null;
   const hasDuration = typeof duration === 'number';
 
   const joinInfoText = [
-    'WeldMeet meeting',
-    shareUrl ? `Join: ${shareUrl}` : null,
-    formattedId ? `Meeting ID: ${formattedId}` : null,
+    l.joinInfoTitle,
+    shareUrl ? `${l.join} ${shareUrl}` : null,
+    formattedId ? `${l.meetingId} ${formattedId}` : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -283,12 +284,12 @@ function MeetingInfoPanel({
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              Copied
+              {meetLabels.common.copied}
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" />
-              Copy join info
+              {l.copyJoinInfo}
             </>
           )}
         </Button>
@@ -298,10 +299,10 @@ function MeetingInfoPanel({
 
       {joinInfoText && (
         <div className="space-y-2 text-sm leading-relaxed">
-          <p className="font-semibold">WeldMeet meeting</p>
+          <p className="font-semibold">{l.joinInfoTitle}</p>
           {shareUrl && (
             <p className="break-all">
-              <span className="text-muted-foreground">Join: </span>
+              <span className="text-muted-foreground">{l.join} </span>
               <a
                 href={shareUrl}
                 target="_blank"
@@ -314,7 +315,7 @@ function MeetingInfoPanel({
           )}
           {formattedId && (
             <p>
-              <span className="text-muted-foreground">Meeting ID: </span>
+              <span className="text-muted-foreground">{l.meetingId} </span>
               <span className="font-mono">{formattedId}</span>
             </p>
           )}
@@ -326,7 +327,7 @@ function MeetingInfoPanel({
       {description && (
         <div className="space-y-1">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Description
+            {l.description}
           </span>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
@@ -335,7 +336,7 @@ function MeetingInfoPanel({
       {hasDuration && (
         <div className="space-y-1">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            {durationLabel ?? 'Duration'}
+            {durationLabel ?? meetLabels.header.duration}
           </span>
           <p className="text-sm font-mono tabular-nums">{formatDuration(duration)}</p>
         </div>
@@ -344,9 +345,9 @@ function MeetingInfoPanel({
       {participantsCount > 0 && (
         <div className="space-y-1">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Participants
+            {l.participants}
           </span>
-          <p className="text-sm">{participantsCount} in this call</p>
+          <p className="text-sm">{pluralLabel(locale, participantsCount, l.inThisCall)}</p>
         </div>
       )}
     </div>

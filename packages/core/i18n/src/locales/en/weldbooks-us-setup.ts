@@ -199,8 +199,10 @@ export const weldbooksUsSetup = {
     unmappedTitle: 'Accounts without a tax line',
     unmappedEmpty: 'Every income and expense account has a tax line.',
     lineEmpty: 'No accounts on this line',
-    accountsCount: '{count} accounts',
-    accountsCountOne: '1 account',
+    accountsCount: {
+      one: '{count} account',
+      other: '{count} accounts',
+    },
     reassign: 'Change tax line',
     saved: 'Tax line updated',
     saveFailed: 'Could not update the tax line',

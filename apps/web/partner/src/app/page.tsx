@@ -87,14 +87,14 @@ export default function PartnerOverviewPage() {
                 </li>
                 {Number(contract.seatFloorPrice) > 0 && (
                   <>
-                    <li>{format(to.includedSeats, { count: f.number(contract.includedSeats) })}</li>
+                    <li>{f.count(contract.includedSeats, to.includedSeats)}</li>
                     <li>{format(to.seatFloor, { price: f.money(contract.seatFloorPrice, contract.currency) })}</li>
                   </>
                 )}
-                <li>{format(to.includedCredits, { count: f.number(contract.includedCredits) })}</li>
+                <li>{f.count(contract.includedCredits, to.includedCredits)}</li>
                 <li>{format(to.creditFloor, { price: f.unitPrice(contract.creditFloorPrice, contract.currency) })}</li>
                 <li>{format(to.extraCreditPrice, { price: f.unitPrice(contract.extraCreditPrice, contract.currency) })}</li>
-                <li>{format(to.paymentTerms, { days: contract.paymentTermsDays })}</li>
+                <li>{f.count(contract.paymentTermsDays, to.paymentTerms)}</li>
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">{to.noContract}</p>

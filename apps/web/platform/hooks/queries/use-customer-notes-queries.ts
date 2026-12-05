@@ -152,7 +152,7 @@ export function useCreateCustomerComment() {
       const client = await getClient();
       const activityData: Record<string, unknown> = {
         type: 'comment',
-        subject: 'Comment',
+        subject: 'Comment', // i18n-ignore: stored activity subject, not rendered
         description: content,
         status: 'completed',
       };

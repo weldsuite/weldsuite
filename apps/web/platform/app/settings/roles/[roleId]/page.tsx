@@ -46,6 +46,8 @@ import {
   roleNameProblemKey,
   type RoleNameProblem,
 } from '@/components/settings/role-name';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 
 /** A reserved name typed into the editor; the role's own saved name is never a problem. */
 function editedNameProblem(role: RoleDetail | null, name: string, roleId: string): RoleNameProblem | null {
@@ -61,7 +63,7 @@ function roleSummary(
   appCount: number,
 ): string {
   const counted = (count: number, oneKey: string, otherKey: string) =>
-    count === 1 ? t(oneKey) : t(otherKey, { count });
+    plural(count, { one: t(oneKey), other: t(otherKey, { count }) }, getLocale());
   return [
     counted(memberCount, 'sweep.settings.roleDetail.membersOne', 'sweep.settings.roleDetail.membersOther'),
     counted(permissionCount, 'sweep.settings.roleDetail.permissionsOne', 'sweep.settings.roleDetail.permissionsOther'),

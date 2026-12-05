@@ -738,7 +738,7 @@ export default function BookingPageDetailPage() {
                 <SelectContent>
                   <SelectItem value="none">{tc.bookingDetail.locationNoLocation}</SelectItem>
                   {LOCATION_TYPE_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                    <SelectItem key={opt.value} value={opt.value}>{opt.labelKey === 'weldmeet' ? 'WeldMeet' : tc.bookingPreview[opt.labelKey]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

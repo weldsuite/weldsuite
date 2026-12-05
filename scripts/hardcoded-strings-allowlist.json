@@ -1,0 +1,22 @@
+[
+  {
+    "file": "apps/web/sign-portal/lib/server/portal-client.ts",
+    "text": "Signing is unavailable. Try again in a moment."
+  },
+  {
+    "file": "apps/web/sign-portal/src/routes/api/portal/$.ts",
+    "text": "Not found"
+  },
+  {
+    "file": "packages/design/storefront-theme/src/defaults.ts",
+    "text": "Get in touch"
+  },
+  {
+    "file": "packages/design/storefront-theme/src/defaults.ts",
+    "text": "Our story"
+  },
+  {
+    "file": "packages/design/storefront-theme/src/defaults.ts",
+    "text": "What we stand for"
+  }
+]

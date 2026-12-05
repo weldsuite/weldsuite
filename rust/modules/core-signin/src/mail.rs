@@ -187,11 +187,14 @@ mod tests {
     fn the_browser_language_picks_the_email_language() {
         assert_eq!(
             locale(&with_language("nl-NL,nl;q=0.9,en;q=0.8")),
-            EmailLocale::Nl
+            EmailLocale::from_tag("nl")
         );
-        assert_eq!(locale(&with_language("de-DE,nl;q=0.8")), EmailLocale::Nl);
-        assert_eq!(locale(&with_language("en-GB,nl;q=0.5")), EmailLocale::En);
-        assert_eq!(locale(&with_language("fr-FR")), EmailLocale::En);
-        assert_eq!(locale(&HeaderMap::new()), EmailLocale::En);
+        assert_eq!(
+            locale(&with_language("de-DE,nl;q=0.8")),
+            EmailLocale::from_tag("nl")
+        );
+        assert_eq!(locale(&with_language("en-GB,nl;q=0.5")), EmailLocale::EN);
+        assert_eq!(locale(&with_language("fr-FR")), EmailLocale::EN);
+        assert_eq!(locale(&HeaderMap::new()), EmailLocale::EN);
     }
 }

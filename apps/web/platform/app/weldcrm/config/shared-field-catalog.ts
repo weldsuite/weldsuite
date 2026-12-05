@@ -1,3 +1,4 @@
+// i18n-ignore-file: label is the required fallback next to labelKey, which is what is shown
 import type { TemplateFieldOption, TemplateFieldSpec } from '@/app/settings/object-templates/types';
 import { useCustomerStatusOptions } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import { useLanguageOptions, useLifecycleStageOptions } from '@/components/objects/_shared/crm-field-options';

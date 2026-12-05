@@ -451,70 +451,73 @@ interface SidebarActionType {
   category: 'communication' | 'data' | 'logic' | 'integration' | 'ai' | 'helpdesk';
 }
 
-const TASK_ACTION_TYPES: SidebarActionType[] = [
-  { id: 'send_email', name: 'Send Email', description: 'Send an email message', icon: Mail, category: 'communication' },
-  { id: 'send_notification', name: 'Send Notification', description: 'Send an in-app notification', icon: Bell, category: 'communication' },
-  { id: 'post_chat_message', name: 'Post Chat Message', description: 'Post a message to a WeldChat channel', icon: MessageCircle, category: 'communication' },
-  { id: 'create_customer', name: 'Create Company', description: 'Add a company to WeldCRM', icon: Building2, category: 'data' },
-  { id: 'create_contact', name: 'Create Contact', description: 'Add a person to WeldCRM', icon: UserPlus, category: 'data' },
-  { id: 'update_contact', name: 'Update Contact', description: 'Change a person in WeldCRM', icon: UserCheck, category: 'data' },
-  { id: 'create_lead', name: 'Create Lead', description: 'Add a lead to WeldCRM', icon: UserPlus, category: 'data' },
-  { id: 'create_deal', name: 'Create Deal', description: 'Add an opportunity to WeldCRM', icon: Briefcase, category: 'data' },
-  { id: 'move_deal_stage', name: 'Move Deal Stage', description: 'Move a deal to a different pipeline stage', icon: Move, category: 'data' },
-  { id: 'log_activity', name: 'Log Activity', description: 'Log a call, email, meeting, task or note', icon: Activity, category: 'data' },
-  { id: 'create_task', name: 'Create Task', description: 'Create a project task in WeldFlow', icon: ClipboardList, category: 'data' },
-  { id: 'merge.create_issue', name: 'WeldMerge: Create Issue', description: 'Create an issue in a WeldMerge team', icon: GitPullRequest, category: 'data' },
-  { id: 'merge.update_issue', name: 'WeldMerge: Update Issue', description: 'Change the status, priority, assignee or text of an issue', icon: GitPullRequest, category: 'data' },
-  { id: 'merge.comment_on_issue', name: 'WeldMerge: Comment on Issue', description: 'Add a comment to a WeldMerge issue', icon: MessageCircle, category: 'data' },
-  { id: 'create_conversation', name: 'Open Inbox Conversation', description: 'Open a WeldDesk inbox conversation, or add to the one with the same external id', icon: Inbox, category: 'data' },
-  { id: 'parse_alert', name: 'Read Alert', description: 'Turn a Splunk, Datadog or Grafana alert into ticket fields: priority, state and an external id', icon: Siren, category: 'data' },
-  { id: 'create_record', name: 'Create Record', description: 'Create a new database record', icon: Plus, category: 'data' },
-  { id: 'update_record', name: 'Update Record', description: 'Update an existing record', icon: Pencil, category: 'data' },
-  { id: 'delete_record', name: 'Delete Record', description: 'Delete a record', icon: Trash2, category: 'data' },
-  { id: 'query_data', name: 'Query Data', description: 'Search and filter records', icon: Search, category: 'data' },
-  { id: 'set_variable', name: 'Set Variable', description: 'Store a value for later use', icon: Variable, category: 'data' },
-  { id: 'transform_data', name: 'Transform Data', description: 'Transform and map data', icon: Wand2, category: 'data' },
-  { id: 'condition', name: 'Condition', description: 'Branch based on a condition', icon: GitBranch, category: 'logic' },
-  { id: 'loop', name: 'Loop', description: 'Repeat actions for each item', icon: Repeat, category: 'logic' },
-  { id: 'delay', name: 'Delay', description: 'Wait for a specified time', icon: Clock, category: 'logic' },
-  { id: 'manual_step', name: 'Manual Step', description: 'Wait for human approval or input', icon: UserCheck, category: 'logic' },
-  { id: 'http_request', name: 'HTTP Request', description: 'Make an API request', icon: Globe, category: 'integration' },
-  { id: 'slack.post_message', name: 'Slack: Post Message', description: 'Post a message to a Slack channel', icon: Slack, category: 'integration' },
-  { id: 'github.create_issue', name: 'GitHub: Create Issue', description: 'Open a new issue in a repository', icon: Github, category: 'integration' },
-  { id: 'github.create_comment', name: 'GitHub: Create Comment', description: 'Comment on an issue or pull request', icon: Github, category: 'integration' },
-  { id: 'google_sheets.append_row', name: 'Google Sheets: Append Row', description: 'Append a row to a spreadsheet', icon: FileSpreadsheet, category: 'integration' },
-  { id: 'google_sheets.update_row', name: 'Google Sheets: Update Row', description: 'Update a row in a spreadsheet', icon: FileSpreadsheet, category: 'integration' },
-  { id: 'gmail.send_email', name: 'Gmail: Send Email', description: 'Send an email from the connected Gmail account', icon: Mail, category: 'integration' },
-  { id: 'google_calendar.create_event', name: 'Google Calendar: Create Event', description: 'Create an event on a Google calendar', icon: Calendar, category: 'integration' },
-  { id: 'run_script', name: 'Run Script', description: 'Execute custom JavaScript', icon: Code, category: 'integration' },
+/** A catalog entry: its name and description come from the locale files (`weldconnect.addNodePanel.actions`). */
+type ActionCatalogEntry = Omit<SidebarActionType, 'name' | 'description'>;
+
+const TASK_ACTION_TYPES: ActionCatalogEntry[] = [
+  { id: 'send_email', icon: Mail, category: 'communication' },
+  { id: 'send_notification', icon: Bell, category: 'communication' },
+  { id: 'post_chat_message', icon: MessageCircle, category: 'communication' },
+  { id: 'create_customer', icon: Building2, category: 'data' },
+  { id: 'create_contact', icon: UserPlus, category: 'data' },
+  { id: 'update_contact', icon: UserCheck, category: 'data' },
+  { id: 'create_lead', icon: UserPlus, category: 'data' },
+  { id: 'create_deal', icon: Briefcase, category: 'data' },
+  { id: 'move_deal_stage', icon: Move, category: 'data' },
+  { id: 'log_activity', icon: Activity, category: 'data' },
+  { id: 'create_task', icon: ClipboardList, category: 'data' },
+  { id: 'merge.create_issue', icon: GitPullRequest, category: 'data' },
+  { id: 'merge.update_issue', icon: GitPullRequest, category: 'data' },
+  { id: 'merge.comment_on_issue', icon: MessageCircle, category: 'data' },
+  { id: 'create_conversation', icon: Inbox, category: 'data' },
+  { id: 'parse_alert', icon: Siren, category: 'data' },
+  { id: 'create_record', icon: Plus, category: 'data' },
+  { id: 'update_record', icon: Pencil, category: 'data' },
+  { id: 'delete_record', icon: Trash2, category: 'data' },
+  { id: 'query_data', icon: Search, category: 'data' },
+  { id: 'set_variable', icon: Variable, category: 'data' },
+  { id: 'transform_data', icon: Wand2, category: 'data' },
+  { id: 'condition', icon: GitBranch, category: 'logic' },
+  { id: 'loop', icon: Repeat, category: 'logic' },
+  { id: 'delay', icon: Clock, category: 'logic' },
+  { id: 'manual_step', icon: UserCheck, category: 'logic' },
+  { id: 'http_request', icon: Globe, category: 'integration' },
+  { id: 'slack.post_message', icon: Slack, category: 'integration' },
+  { id: 'github.create_issue', icon: Github, category: 'integration' },
+  { id: 'github.create_comment', icon: Github, category: 'integration' },
+  { id: 'google_sheets.append_row', icon: FileSpreadsheet, category: 'integration' },
+  { id: 'google_sheets.update_row', icon: FileSpreadsheet, category: 'integration' },
+  { id: 'gmail.send_email', icon: Mail, category: 'integration' },
+  { id: 'google_calendar.create_event', icon: Calendar, category: 'integration' },
+  { id: 'run_script', icon: Code, category: 'integration' },
   // ai_generate + ai_classify are the only AI action types re-enabled after
   // the platform-wide AI teardown (apps/workers/workflow-worker/src/engine/actions/ai.ts).
   // ai_extract, ai_summarize, and ai_agent remain removed — no longer offered
   // in the action picker. Steps already configured with one of those types
   // still render (via ACTION_META / action-config-form.tsx), but show the
   // shared "AI unavailable" state instead of a working config form.
-  { id: 'ai_generate', name: 'AI Generate', description: 'Generate content with AI', icon: Sparkles, category: 'ai' },
-  { id: 'ai_classify', name: 'AI Classify', description: 'Classify text into categories with AI', icon: Tags, category: 'ai' },
+  { id: 'ai_generate', icon: Sparkles, category: 'ai' },
+  { id: 'ai_classify', icon: Tags, category: 'ai' },
 ];
 
-const HELPDESK_ACTION_TYPES: SidebarActionType[] = [
-  { id: 'assign_conversation', name: 'Assign Conversation', description: 'Route to agent or team', icon: UserPlus, category: 'helpdesk' },
-  { id: 'tag_conversation', name: 'Tag Conversation', description: 'Add or remove tags', icon: Tag, category: 'helpdesk' },
-  { id: 'change_conversation_status', name: 'Change Status', description: 'Close, snooze, reopen, or resolve', icon: CircleDot, category: 'helpdesk' },
-  { id: 'change_priority', name: 'Change Priority', description: 'Update priority level', icon: ArrowUpCircle, category: 'helpdesk' },
-  { id: 'send_reply', name: 'Send Reply', description: 'Send message in conversation', icon: Reply, category: 'helpdesk' },
-  { id: 'add_internal_note', name: 'Add Internal Note', description: 'Add internal-only note', icon: StickyNote, category: 'helpdesk' },
-  { id: 'create_ticket_from_conversation', name: 'Create Ticket', description: 'Convert conversation to ticket', icon: Ticket, category: 'helpdesk' },
-  { id: 'apply_sla', name: 'Apply SLA', description: 'Attach SLA policy', icon: Shield, category: 'helpdesk' },
-  { id: 'trigger_csat', name: 'Trigger CSAT', description: 'Send satisfaction survey', icon: Star, category: 'helpdesk' },
+const HELPDESK_ACTION_TYPES: ActionCatalogEntry[] = [
+  { id: 'assign_conversation', icon: UserPlus, category: 'helpdesk' },
+  { id: 'tag_conversation', icon: Tag, category: 'helpdesk' },
+  { id: 'change_conversation_status', icon: CircleDot, category: 'helpdesk' },
+  { id: 'change_priority', icon: ArrowUpCircle, category: 'helpdesk' },
+  { id: 'send_reply', icon: Reply, category: 'helpdesk' },
+  { id: 'add_internal_note', icon: StickyNote, category: 'helpdesk' },
+  { id: 'create_ticket_from_conversation', icon: Ticket, category: 'helpdesk' },
+  { id: 'apply_sla', icon: Shield, category: 'helpdesk' },
+  { id: 'trigger_csat', icon: Star, category: 'helpdesk' },
   // 'ai_auto_reply' and 'ai_agent' removed platform-wide — see note above.
-  { id: 'send_message', name: 'Send Bot Message', description: 'Send a message to the customer in chat', icon: MessageSquareText, category: 'helpdesk' },
-  { id: 'send_choices', name: 'Send Choices', description: 'Send multiple choice options to the customer', icon: ListChecks, category: 'helpdesk' },
-  { id: 'collect_input', name: 'Collect Input', description: 'Ask the customer for information', icon: ClipboardList, category: 'helpdesk' },
-  { id: 'condition', name: 'Condition', description: 'Branch based on a condition', icon: GitBranch, category: 'logic' },
-  { id: 'delay', name: 'Delay', description: 'Wait for a specified time', icon: Clock, category: 'logic' },
-  { id: 'manual_step', name: 'Manual Step', description: 'Wait for human approval or input', icon: UserCheck, category: 'logic' },
-  { id: 'send_notification', name: 'Send Notification', description: 'Send an in-app notification', icon: Bell, category: 'communication' },
+  { id: 'send_message', icon: MessageSquareText, category: 'helpdesk' },
+  { id: 'send_choices', icon: ListChecks, category: 'helpdesk' },
+  { id: 'collect_input', icon: ClipboardList, category: 'helpdesk' },
+  { id: 'condition', icon: GitBranch, category: 'logic' },
+  { id: 'delay', icon: Clock, category: 'logic' },
+  { id: 'manual_step', icon: UserCheck, category: 'logic' },
+  { id: 'send_notification', icon: Bell, category: 'communication' },
 ];
 
 
@@ -597,14 +600,14 @@ const CRON_PRESET_IDS = ['every_5_min', 'every_hour', 'every_day_9am', 'every_we
 
 // Timezone options for schedule trigger
 const TIMEZONE_OPTIONS = [
-  { value: 'Europe/Amsterdam', label: 'Europe/Amsterdam' },
-  { value: 'Europe/London', label: 'Europe/London' },
-  { value: 'Europe/Paris', label: 'Europe/Paris' },
-  { value: 'Europe/Berlin', label: 'Europe/Berlin' },
-  { value: 'America/New_York', label: 'America/New York' },
-  { value: 'America/Chicago', label: 'America/Chicago' },
-  { value: 'America/Los_Angeles', label: 'America/Los Angeles' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo' },
+  { value: 'Europe/Amsterdam', label: 'Europe/Amsterdam' }, // i18n-ignore: IANA timezone name
+  { value: 'Europe/London', label: 'Europe/London' }, // i18n-ignore: IANA timezone name
+  { value: 'Europe/Paris', label: 'Europe/Paris' }, // i18n-ignore: IANA timezone name
+  { value: 'Europe/Berlin', label: 'Europe/Berlin' }, // i18n-ignore: IANA timezone name
+  { value: 'America/New_York', label: 'America/New York' }, // i18n-ignore: IANA timezone name
+  { value: 'America/Chicago', label: 'America/Chicago' }, // i18n-ignore: IANA timezone name
+  { value: 'America/Los_Angeles', label: 'America/Los Angeles' }, // i18n-ignore: IANA timezone name
+  { value: 'Asia/Tokyo', label: 'Asia/Tokyo' }, // i18n-ignore: IANA timezone name
   { value: 'UTC', label: 'UTC' },
 ];
 
@@ -2026,9 +2029,7 @@ interface EditingBranch {
 }
 
 interface BranchStyle {
-  label: string;
   borderColor: string;
-  description: string;
 }
 
 /**
@@ -2037,22 +2038,18 @@ interface BranchStyle {
  */
 const ADD_STEP_AFTER_SUFFIX = '::after';
 
-// Branch display styling
+// Branch display styling; the label and description are in the locale files.
 const BRANCH_STYLE_MAP: Record<string, BranchStyle> = {
-  each: { label: 'For each item', borderColor: 'border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900', description: 'Runs once for every item in the list' },
-  if: { label: 'If True', borderColor: 'border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900', description: 'Executes when the condition is true' },
-  if_not: { label: 'If False', borderColor: 'border-gray-200 bg-gray-50 dark:bg-background/20 dark:border-border', description: 'Executes when the condition is false' },
-  escalated: { label: 'Escalated', borderColor: 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900', description: 'Executes when the agent escalates to a human' },
-  completed: { label: 'Completed', borderColor: 'border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900', description: 'Executes when the agent resolves the issue' },
-  failed: { label: 'Failed', borderColor: 'border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900', description: 'Executes when the agent encounters an error' },
+  each: { borderColor: 'border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900' },
+  if: { borderColor: 'border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900' },
+  if_not: { borderColor: 'border-gray-200 bg-gray-50 dark:bg-background/20 dark:border-border' },
+  escalated: { borderColor: 'border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900' },
+  completed: { borderColor: 'border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900' },
+  failed: { borderColor: 'border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900' },
 };
 
 function getBranchStyle(branchType: string): BranchStyle {
-  return BRANCH_STYLE_MAP[branchType] || {
-    label: branchType,
-    borderColor: 'border-gray-200 bg-gray-50 dark:bg-background/20 dark:border-border',
-    description: `Executes for "${branchType}" outcome`,
-  };
+  return BRANCH_STYLE_MAP[branchType] || { borderColor: 'border-gray-200 bg-gray-50 dark:bg-background/20 dark:border-border' };
 }
 
 function BranchAddStepButton({ className, onClick }: Readonly<{ className?: string; onClick: () => void }>) {
@@ -2174,7 +2171,8 @@ function BranchEditPanel({ branch, steps, onSelectStep, onAddStep, onClose }: Re
   } else {
     conditionExpression = (parentStep?.config?.expression as string | undefined) || '';
   }
-  const translatedBranch: Record<string, { label: string; description: string }> = {
+  // Branch types without their own text (custom outcomes) fall back to the type name.
+  const translatedBranch: Partial<Record<string, { label: string; description: string }>> = {
     if: tbp.ifTrue,
     if_not: tbp.ifFalse,
     each: tbp.forEachItem,
@@ -2185,9 +2183,8 @@ function BranchEditPanel({ branch, steps, onSelectStep, onAddStep, onClose }: Re
   const baseStyle = getBranchStyle(branch.branchType);
   const branchStyle = {
     ...baseStyle,
-    ...(branch.branchType in BRANCH_STYLE_MAP
-      ? {}
-      : { description: twe.branchOutcomeDescription.replace('{type}', branch.branchType) }),
+    label: branch.branchType,
+    description: twe.branchOutcomeDescription.replace('{type}', branch.branchType),
     ...translatedBranch[branch.branchType],
   };
   const ParentIcon = isLoop ? Repeat : GitBranch;
@@ -2912,10 +2909,15 @@ function SubAgentLeftColumn({ form, setForm }: Readonly<{ form: SubAgentForm; se
             <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="inherit">{tec.subAgentDialog.inheritFromParent}</SelectItem>
+              {/* i18n-ignore: AI model name */}
               <SelectItem value="openai/gpt-4o">GPT-4o</SelectItem>
+              {/* i18n-ignore: AI model name */}
               <SelectItem value="openai/gpt-4o-mini">GPT-4o Mini</SelectItem>
+              {/* i18n-ignore: AI model name */}
               <SelectItem value="anthropic/claude-sonnet-4-20250514">Claude Sonnet 4</SelectItem>
+              {/* i18n-ignore: AI model name */}
               <SelectItem value="anthropic/claude-3-5-haiku-latest">Claude Haiku</SelectItem>
+              {/* i18n-ignore: AI model name */}
               <SelectItem value="google/gemini-2.0-flash">Gemini 2.0 Flash</SelectItem>
             </SelectContent>
           </Select>
@@ -3246,8 +3248,8 @@ export function WorkflowEditorClient({
     const aiSteps = isFeatureAvailable('weldconnect-ai');
     return TASK_ACTION_TYPES.filter((a) => aiSteps || a.category !== 'ai').map((a) => ({
       ...a,
-      name: actions[a.id]?.name ?? a.name,
-      description: actions[a.id]?.description ?? a.description,
+      name: actions[a.id].name,
+      description: actions[a.id].description,
     }));
   }, [t]);
 
@@ -3257,8 +3259,8 @@ export function WorkflowEditorClient({
     const helpdeskActions: Record<string, { name: string; description: string }> = t.helpdesk.workflowEditor.helpdeskActions;
     return HELPDESK_ACTION_TYPES.map((a) => ({
       ...a,
-      name: actions[a.id]?.name ?? helpdeskActions[a.id]?.name ?? a.name,
-      description: actions[a.id]?.description ?? helpdeskActions[a.id]?.description ?? a.description,
+      name: (actions[a.id] ?? helpdeskActions[a.id]).name,
+      description: (actions[a.id] ?? helpdeskActions[a.id]).description,
     }));
   }, [t]);
 
@@ -3448,16 +3450,17 @@ export function WorkflowEditorClient({
   const chainSettings = firstTrigger?.type === 'workflow_complete' ? readWorkflowCompleteSettings(firstTrigger) : null;
   const chainSourceId = chainSettings?.passOutput ? chainSettings.sourceWorkflowId : '';
   const chainSource = useWorkflowDetail(chainSourceId, { enabled: !!chainSourceId });
+  const stepOutputLabels = t.uiLibrary.workflowCanvas.variablePicker.stepOutputs;
   const chainOutputFields = useMemo(() => {
     if (!chainSourceId) return undefined;
     return (chainSource.data?.steps ?? []).flatMap((sourceStep) =>
-      getStepOutputVariables(sourceStep.type || '').map((field) => ({
+      getStepOutputVariables(sourceStep.type || '', stepOutputLabels).map((field) => ({
         ...field,
         path: `output.${sourceStep.id}.${field.path}`,
         label: `${sourceStep.name || sourceStep.id}: ${field.label}`,
       })),
     );
-  }, [chainSourceId, chainSource.data?.steps]);
+  }, [chainSourceId, chainSource.data?.steps, stepOutputLabels]);
 
   const triggerRecordFields = useMemo(() => {
     if (chainSettings) return chainOutputFields;

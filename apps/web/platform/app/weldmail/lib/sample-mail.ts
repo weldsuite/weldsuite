@@ -1,3 +1,4 @@
+// i18n-ignore-file: dev-only sample data (development builds, ?sampleMail=1); never shown in production
 /**
  * Sample mail for designing WeldMail without a filled mailbox (development
  * builds only). Turn it on with `?sampleMail=1` on any WeldMail URL; the choice

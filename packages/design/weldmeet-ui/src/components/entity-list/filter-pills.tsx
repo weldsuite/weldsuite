@@ -20,6 +20,11 @@ import {
   FilterPillRemove,
 } from '@weldsuite/ui/components/filter-button';
 import type { ActiveFilter, FilterConfig } from './types';
+import type { MeetLabels } from '../../labels/meet-labels';
+import { formatLabel } from '../../tools/labels';
+import { useMeetLabels, useMeetLocale, withLabelOverrides } from '../../providers/meet-labels-provider';
+
+type OperatorNames = MeetLabels['filterPills']['operators'];
 
 interface FilterPillsProps {
   filters: ActiveFilter[];
@@ -28,11 +33,11 @@ interface FilterPillsProps {
   onFiltersChange: (filters: ActiveFilter[]) => void;
   /**
    * Translated operator labels keyed by operator value ('is', 'is not',
-   * 'contains', ...). Operators without an entry keep their English label, so
-   * existing consumers need not pass anything.
+   * 'contains', ...). Operators without an entry keep the `MeetLabelsProvider`'s
+   * name (`filterPills.operators`), so existing consumers need not pass anything.
    */
   operatorLabels?: Partial<Record<string, string>>;
-  /** Translated UI strings; each falls back to its English default. */
+  /** Overrides of the `MeetLabelsProvider`'s `filterPills` strings. */
   labels?: {
     /** The button that starts a new filter. */
     filter?: string;
@@ -41,52 +46,59 @@ interface FilterPillsProps {
   };
 }
 
+/** The operators a field offers: its type's, narrowed to `config.operators` when set. */
+function allowedOperators(config: FilterConfig | undefined) {
+  const allowed = config?.operators;
+  return getBaseOperatorsForType(config?.filterType).filter((op) => !allowed || allowed.includes(op.value));
+}
+
 function getOperatorsForType(
   config: FilterConfig | undefined,
+  operatorNames: OperatorNames,
   operatorLabels?: FilterPillsProps['operatorLabels'],
 ) {
-  const allowed = config?.operators;
-  return getBaseOperatorsForType(config?.filterType)
-    .filter((op) => !allowed || allowed.includes(op.value))
-    .map((op) => ({
-      value: op.value,
-      label: operatorLabels?.[op.value] ?? op.label,
-    }));
+  return allowedOperators(config).map((op) => ({
+    value: op.value,
+    label: operatorLabels?.[op.value] ?? operatorNames[op.name],
+  }));
 }
 
 /** The one operator a field allows, when it allows only one (booleans, or `operators` of length 1). */
 function soleOperator(config: FilterConfig | undefined): string | null {
-  const operators = getOperatorsForType(config);
+  const operators = allowedOperators(config);
   return operators.length === 1 ? operators[0]!.value : null;
 }
 
-function getBaseOperatorsForType(filterType?: FilterConfig['filterType']) {
+/** A filter type's operators: the stored value and its name in `filterPills.operators`. */
+function getBaseOperatorsForType(
+  filterType?: FilterConfig['filterType'],
+): { value: string; name: keyof OperatorNames }[] {
   switch (filterType) {
     case 'text':
       return [
-        { value: 'contains', label: 'contains' },
-        { value: 'not contains', label: 'not contains' },
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
+        { value: 'contains', name: 'contains' },
+        { value: 'not contains', name: 'notContains' },
+        { value: 'is', name: 'is' },
+        { value: 'is not', name: 'isNot' },
       ];
     case 'number':
       return [
-        { value: 'equals', label: 'equals' },
-        { value: 'gt', label: 'greater than' },
-        { value: 'lt', label: 'less than' },
+        { value: 'equals', name: 'equals' },
+        { value: 'gt', name: 'greaterThan' },
+        { value: 'lt', name: 'lessThan' },
       ];
     case 'date':
       return [
-        { value: 'is', label: 'is' },
-        { value: 'before', label: 'before' },
-        { value: 'after', label: 'after' },
+        { value: 'is', name: 'is' },
+        { value: 'before', name: 'before' },
+        { value: 'after', name: 'after' },
       ];
     case 'boolean':
-      return [{ value: 'is', label: 'is' }];
+      return [{ value: 'is', name: 'is' }];
     default:
       return [
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
+        { value: 'is', name: 'is' },
+        { value: 'is not', name: 'isNot' },
       ];
   }
 }
@@ -134,8 +146,10 @@ export function FilterPills({
   maxFilters = 5,
   onFiltersChange,
   operatorLabels,
-  labels,
+  labels: labelsProp,
 }: Readonly<FilterPillsProps>) {
+  const l = withLabelOverrides(useMeetLabels().filterPills, labelsProp);
+  const locale = useMeetLocale();
   const filterIdCounterRef = useRef(0);
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [editingFilterIndex, setEditingFilterIndex] = useState<number | null>(null);
@@ -156,10 +170,10 @@ export function FilterPills({
   const getFilterDisplayValue = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
-    if (config?.filterType === 'boolean') return filter.value === 'true' ? 'Yes' : 'No';
+    if (config?.filterType === 'boolean') return filter.value === 'true' ? l.yes : l.no;
     if (config?.filterType === 'date') {
       try {
-        return new Date(filter.value).toLocaleDateString();
+        return new Date(filter.value).toLocaleDateString(locale);
       } catch {
         return filter.value;
       }
@@ -170,7 +184,7 @@ export function FilterPills({
 
   const getOperatorLabel = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
-    const operators = getOperatorsForType(config, operatorLabels);
+    const operators = getOperatorsForType(config, l.operators, operatorLabels);
     return (
       operators.find((o) => o.value === filter.operator)?.label || filter.operator
     );
@@ -178,9 +192,9 @@ export function FilterPills({
 
   const getPlaceholder = (field: string) => {
     const config = getFilterConfig(field);
-    if (config?.filterType === 'text') return `Type ${config.label.toLowerCase()}`;
-    if (config?.filterType === 'number') return 'Enter value';
-    return `Select ${config?.label.toLowerCase() || 'value'}`;
+    if (config?.filterType === 'text') return formatLabel(l.typeField, { field: config.label.toLocaleLowerCase(locale) });
+    if (config?.filterType === 'number') return l.enterValue;
+    return config?.label ? formatLabel(l.selectField, { field: config.label.toLocaleLowerCase(locale) }) : l.selectValue;
   };
 
   // Step 1 → Step 2: user picked a field in the wizard popover.
@@ -272,7 +286,7 @@ export function FilterPills({
                 className="h-8 text-sm shadow-none focus-visible:ring-0"
               />
               <Button type="submit" size="sm" className="w-full mt-2 h-8 text-sm">
-                Apply
+                {l.apply}
               </Button>
             </form>
           </div>
@@ -292,11 +306,11 @@ export function FilterPills({
                 type="number"
                 value={textInputValue}
                 onChange={(e) => setTextInputValue(e.target.value)}
-                placeholder="Enter value"
+                placeholder={l.enterValue}
                 className="h-8 text-sm shadow-none focus-visible:ring-0"
               />
               <Button type="submit" size="sm" className="w-full mt-2 h-8 text-sm">
-                Apply
+                {l.apply}
               </Button>
             </form>
           </div>
@@ -321,11 +335,11 @@ export function FilterPills({
         return (
           <>
             <FilterMenuItem onClick={() => onSelect('true')}>
-              <span>Yes</span>
+              <span>{l.yes}</span>
               {currentValue === 'true' && <Check className="h-3.5 w-3.5 text-primary" />}
             </FilterMenuItem>
             <FilterMenuItem onClick={() => onSelect('false')}>
-              <span>No</span>
+              <span>{l.no}</span>
               {currentValue === 'false' && <Check className="h-3.5 w-3.5 text-primary" />}
             </FilterMenuItem>
           </>
@@ -335,13 +349,13 @@ export function FilterPills({
         if (!config?.options || config.options.length === 0) {
           return (
             <div className="px-2 py-3 text-sm text-muted-foreground text-center">
-              No options available
+              {l.noOptions}
             </div>
           );
         }
         const filtered = config.searchable
           ? config.options.filter((o) =>
-              o.label.toLowerCase().includes(valueSearchQuery.toLowerCase()),
+              o.label.toLocaleLowerCase(locale).includes(valueSearchQuery.toLocaleLowerCase(locale)),
             )
           : config.options;
 
@@ -354,7 +368,7 @@ export function FilterPills({
                   autoFocus
                   value={valueSearchQuery}
                   onChange={(e) => setValueSearchQuery(e.target.value)}
-                  placeholder="Search..."
+                  placeholder={l.search}
                   className="flex-1 text-[13px] bg-transparent outline-none placeholder:text-muted-foreground"
                 />
               </div>
@@ -362,7 +376,7 @@ export function FilterPills({
             <div className={config.searchable ? 'max-h-[200px] overflow-y-auto p-1' : ''}>
               {filtered.length === 0 ? (
                 <div className="px-2 py-3 text-xs text-muted-foreground text-center">
-                  No results
+                  {l.noResults}
                 </div>
               ) : (
                 filtered.map((option) => (
@@ -391,9 +405,9 @@ export function FilterPills({
   const canAddFilter = filterConfigs.length > 0;
   let filterTrigger: ReactNode = null;
   if (canAddFilter && filters.length > 0 && filters.length < maxFilters) {
-    filterTrigger = <FilterAddButton aria-label={labels?.filter ?? 'Filter'} />;
+    filterTrigger = <FilterAddButton aria-label={l.filter} />;
   } else if (canAddFilter && filters.length === 0) {
-    filterTrigger = <FilterButton>{labels?.filter ?? 'Filter'}</FilterButton>;
+    filterTrigger = <FilterButton>{l.filter}</FilterButton>;
   }
 
   return (
@@ -401,7 +415,7 @@ export function FilterPills({
       {/* Active filter pills */}
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
-        const operators = getOperatorsForType(config, operatorLabels);
+        const operators = getOperatorsForType(config, l.operators, operatorLabels);
 
         return (
           <FilterPill key={filter.id}>
@@ -420,7 +434,7 @@ export function FilterPills({
                 <FilterPillButton empty={!filter.operator}>
                   {filter.operator
                     ? getOperatorLabel(filter)
-                    : (labels?.selectCondition ?? 'Select condition')}
+                    : l.selectCondition}
                 </FilterPillButton>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-auto min-w-28 p-1">

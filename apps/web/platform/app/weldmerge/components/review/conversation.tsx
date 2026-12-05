@@ -1,3 +1,5 @@
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ExternalLink, MessageSquareText, Reply } from 'lucide-react';
 import { toast } from 'sonner';
@@ -87,7 +89,7 @@ function CommentRow({
   const [hovered, setHovered] = useState(false);
   const name = comment.author?.login ?? tr.unknownAuthor;
   const time = new Date(comment.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const fullTime = new Date(comment.createdAt).toLocaleString();
+  const fullTime = new Date(comment.createdAt).toLocaleString(getIntlLocale(getLocale()));
   const body = useMemo(() => renderMessageBlocks(providerChatMarkdown(comment.body)), [comment.body]);
 
   return (

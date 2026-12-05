@@ -16,27 +16,27 @@ import { useI18n } from '@/lib/i18n/provider';
 // ── Component ──
 
 export default function HelpdeskDashboard() {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const [period, setPeriod] = useState('weekly');
 
   const actionItems = [
     {
-      title: '0 open conversations',
+      title: format(t.helpdesk.sweep.dashboardOpenConversations, { count: 0 }),
       icon: MessageSquare,
       href: '/welddesk/conversations',
     },
     {
-      title: '0 open tickets',
+      title: format(t.helpdesk.sweep.dashboardOpenTickets, { count: 0 }),
       icon: Ticket,
       href: '/welddesk/tickets?status=open',
     },
     {
-      title: '0 new contacts this week',
+      title: format(t.helpdesk.sweep.dashboardNewContacts, { count: 0 }),
       icon: UserPlus,
       href: '/welddesk/contacts',
     },
     {
-      title: '0 average review rating',
+      title: format(t.helpdesk.sweep.dashboardAverageRating, { count: 0 }),
       icon: Star,
       href: '/welddesk/reviews',
     },

@@ -14,9 +14,13 @@ export function usePersonTabList(): PersonTab[] {
   const locale = getLocale();
   return useMemo(
     () =>
-      personTabs(showFinance).map((tab) =>
-        tab.id === 'finance' ? { ...tab, label: getTranslations('weldbooksContactPage').finance.tab } : tab,
-      ),
+      personTabs(showFinance).map((tab) => ({
+        ...tab,
+        label:
+          tab.id === 'finance'
+            ? getTranslations('weldbooksContactPage').finance.tab
+            : getTranslations('platformShell').objectTabs[tab.id],
+      })),
     // The locale is read inside getTranslations: a change of language must rebuild the labels.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [showFinance, locale],

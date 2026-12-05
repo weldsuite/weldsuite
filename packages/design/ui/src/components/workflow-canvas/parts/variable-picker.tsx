@@ -25,6 +25,9 @@ import {
   Globe,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { fillTemplate } from '../../../lib/ui-text';
+import { useUiLabels, type UiLabels } from '../../../providers/ui-labels-provider';
+import { WORKFLOW_CANVAS_LABELS } from '../../../providers/ui-labels-defaults';
 
 // Types for variable structure
 export interface VariableGroup {
@@ -39,6 +42,29 @@ export interface VariableItem {
   label: string;
   type?: 'string' | 'number' | 'boolean' | 'object' | 'array';
   description?: string;
+}
+
+/** The picker's text in full (`UiLabels.workflowCanvas.variablePicker`). */
+export type VariablePickerText = UiLabels['workflowCanvas']['variablePicker'];
+type StepOutputKey = keyof VariablePickerText['stepOutputs'];
+type TriggerFieldKey = keyof VariablePickerText['triggerFields'];
+
+/** Text a host passes for one picker; whatever it leaves out comes from `UiLabelsProvider`. */
+export interface VariablePickerLabels {
+  searchPlaceholder?: string;
+  clickToInsertHint?: string;
+  noVariablesFound?: string;
+  insertButton?: string;
+  variablesButton?: string;
+  /** Group of one step's outputs. `{index}` counts from 1, `{name}` is the step's name. */
+  stepGroup?: string;
+  groups?: {
+    workflowVariables?: string;
+    environment?: string;
+    triggerData?: string;
+  };
+  triggerFields?: Partial<Record<TriggerFieldKey, string>>;
+  stepOutputs?: Partial<Record<StepOutputKey, string>>;
 }
 
 export interface VariablePickerProps {
@@ -67,250 +93,277 @@ export interface VariablePickerProps {
    */
   triggerRecordFields?: VariableItem[];
   className?: string;
-  labels?: {
-    searchPlaceholder?: string;
-    clickToInsertHint?: string;
-    noVariablesFound?: string;
-    insertButton?: string;
-    variablesButton?: string;
-    groups?: {
-      workflowVariables?: string;
-      environment?: string;
-      triggerData?: string;
-    };
-    triggerFields?: Record<string, string>;
+  labels?: VariablePickerLabels;
+}
+
+/** `labels` over `base`, key by key (the nested groups too). */
+export function resolveVariablePickerLabels(
+  base: VariablePickerText,
+  labels: VariablePickerLabels = {},
+): VariablePickerText {
+  return {
+    ...base,
+    ...labels,
+    groups: { ...base.groups, ...labels.groups },
+    triggerFields: { ...base.triggerFields, ...labels.triggerFields },
+    stepOutputs: { ...base.stepOutputs, ...labels.stepOutputs },
   };
 }
 
-/** What a step of this type outputs, as paths under `steps.<id>.`. */
-export function getStepOutputVariables(stepType: string): VariableItem[] {
-  const commonOutputs: Record<string, VariableItem[]> = {
-    send_email: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'messageId', label: 'Message ID', type: 'string' },
-      { path: 'from', label: 'Sender Email', type: 'string' },
-    ],
-    http_request: [
-      { path: 'status', label: 'Status Code', type: 'number' },
-      { path: 'body', label: 'Response Body', type: 'object' },
-      { path: 'headers', label: 'Response Headers', type: 'object' },
-      { path: 'ok', label: 'Success', type: 'boolean' },
-    ],
-    create_record: [
-      { path: 'created', label: 'Created', type: 'boolean' },
-      { path: 'record', label: 'Created Record', type: 'object' },
-      { path: 'record.id', label: 'Record ID', type: 'string' },
-    ],
-    create_contact: [
-      { path: 'contactId', label: 'Contact ID', type: 'string' },
-      { path: 'name', label: 'Contact Name', type: 'string' },
-      { path: 'email', label: 'Contact Email', type: 'string' },
-      { path: 'created', label: 'Created', type: 'boolean' },
-    ],
-    update_contact: [
-      { path: 'contactId', label: 'Contact ID', type: 'string' },
-      { path: 'name', label: 'Contact Name', type: 'string' },
-      { path: 'email', label: 'Contact Email', type: 'string' },
-    ],
-    create_lead: [
-      { path: 'leadId', label: 'Lead ID', type: 'string' },
-      { path: 'name', label: 'Lead Name', type: 'string' },
-      { path: 'email', label: 'Lead Email', type: 'string' },
-    ],
-    create_deal: [
-      { path: 'dealId', label: 'Deal ID', type: 'string' },
-      { path: 'name', label: 'Deal Name', type: 'string' },
-      { path: 'stage', label: 'Stage', type: 'string' },
-      { path: 'status', label: 'Status', type: 'string' },
-    ],
-    move_deal_stage: [
-      { path: 'dealId', label: 'Deal ID', type: 'string' },
-      { path: 'stageId', label: 'Stage ID', type: 'string' },
-      { path: 'status', label: 'Status', type: 'string' },
-    ],
-    log_activity: [
-      { path: 'activityId', label: 'Activity ID', type: 'string' },
-      { path: 'type', label: 'Activity Type', type: 'string' },
-      { path: 'subject', label: 'Subject', type: 'string' },
-    ],
-    post_chat_message: [
-      { path: 'messageId', label: 'Message ID', type: 'string' },
-      { path: 'channelId', label: 'Channel ID', type: 'string' },
-    ],
-    create_task: [
-      { path: 'taskId', label: 'Task ID', type: 'string' },
-      { path: 'number', label: 'Task Number', type: 'number' },
-      { path: 'key', label: 'Task Key', type: 'string' },
-      { path: 'projectId', label: 'Project ID', type: 'string' },
-      { path: 'title', label: 'Task Title', type: 'string' },
-      { path: 'url', label: 'Task URL', type: 'string' },
-    ],
-    // WeldMerge: the issue the step created, changed or commented on.
-    'merge.create_issue': [
-      { path: 'issueId', label: 'Issue ID', type: 'string' },
-      { path: 'issueKey', label: 'Issue Key', type: 'string' },
-    ],
-    'merge.update_issue': [
-      { path: 'issueId', label: 'Issue ID', type: 'string' },
-      { path: 'issueKey', label: 'Issue Key', type: 'string' },
-    ],
-    'merge.comment_on_issue': [
-      { path: 'issueId', label: 'Issue ID', type: 'string' },
-      { path: 'issueKey', label: 'Issue Key', type: 'string' },
-      { path: 'commentId', label: 'Comment ID', type: 'string' },
-    ],
-    // `created` is false when the step added to the conversation with the same external id.
-    create_conversation: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'created', label: 'Created', type: 'boolean' },
-      { path: 'conversationId', label: 'Conversation ID', type: 'string' },
-      { path: 'conversationNumber', label: 'Conversation Number', type: 'number' },
-      { path: 'state', label: 'State', type: 'string' },
-      { path: 'priority', label: 'Priority', type: 'string' },
-      { path: 'assigneeId', label: 'Assignee ID', type: 'string' },
-    ],
-    // The alert as ticket fields; `success` is false when the payload has neither an id nor a title.
-    parse_alert: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'source', label: 'Source', type: 'string' },
-      { path: 'externalId', label: 'External ID', type: 'string' },
-      { path: 'title', label: 'Title', type: 'string' },
-      { path: 'message', label: 'Message', type: 'string' },
-      { path: 'severity', label: 'Severity', type: 'string' },
-      { path: 'priority', label: 'Priority', type: 'string' },
-      { path: 'state', label: 'State', type: 'string' },
-      { path: 'resolved', label: 'Resolved', type: 'boolean' },
-      { path: 'url', label: 'Link', type: 'string' },
-      { path: 'tags', label: 'Tags', type: 'string' },
-    ],
-    create_customer: [
-      { path: 'created', label: 'Created', type: 'boolean' },
-      { path: 'customerId', label: 'Customer ID', type: 'string' },
-      { path: 'name', label: 'Customer Name', type: 'string' },
-      { path: 'email', label: 'Customer Email', type: 'string' },
-    ],
-    update_record: [
-      { path: 'updated', label: 'Updated', type: 'boolean' },
-      { path: 'record', label: 'Updated Record', type: 'object' },
-      { path: 'record.id', label: 'Record ID', type: 'string' },
-    ],
-    delete_record: [{ path: 'deleted', label: 'Deleted', type: 'boolean' }],
-    query_data: [
-      { path: 'records', label: 'Records', type: 'array' },
-      { path: 'count', label: 'Count', type: 'number' },
-    ],
-    condition: [
-      { path: 'passed', label: 'Passed', type: 'boolean' },
-      { path: 'value', label: 'Checked Value', type: 'string' },
-    ],
-    transform: [{ path: 'result', label: 'Transformed Data', type: 'object' }],
-    set_variable: [
-      { path: 'name', label: 'Variable Name', type: 'string' },
-      { path: 'value', label: 'Variable Value', type: 'string' },
-    ],
-    loop: [{ path: 'count', label: 'Item Count', type: 'number' }],
-    delay: [
-      { path: 'delayed', label: 'Delayed', type: 'boolean' },
-      { path: 'duration', label: 'Duration', type: 'string' },
-    ],
-    // An approval: the decision a following condition branches on.
-    manual_step: [
-      { path: 'approved', label: 'Approved', type: 'boolean' },
-      { path: 'decision', label: 'Decision', type: 'string' },
-      { path: 'comment', label: 'Comment', type: 'string' },
-      { path: 'decidedBy', label: 'Decided By (user ID)', type: 'string' },
-      { path: 'decidedByName', label: 'Decided By', type: 'string' },
-      { path: 'decidedAt', label: 'Decided At', type: 'string' },
-    ],
-    send_notification: [
-      { path: 'sent', label: 'Sent', type: 'boolean' },
-      { path: 'notificationIds', label: 'Notification IDs', type: 'array' },
-      { path: 'count', label: 'Notification Count', type: 'number' },
-      { path: 'skipped', label: 'Skipped Recipients', type: 'number' },
-    ],
-    assign_conversation: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'conversationId', label: 'Conversation ID', type: 'string' },
-      { path: 'strategy', label: 'Strategy', type: 'string' },
-    ],
-    tag_conversation: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'tags', label: 'Updated Tags', type: 'array' },
-    ],
-    change_conversation_status: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'status', label: 'New Status', type: 'string' },
-    ],
-    send_reply: [
-      { path: 'success', label: 'Success', type: 'boolean' },
-      { path: 'messageId', label: 'Message ID', type: 'string' },
-    ],
-  };
+const DEFAULT_TEXT: VariablePickerText = WORKFLOW_CANVAS_LABELS.variablePicker;
 
-  return commonOutputs[stepType] || [{ path: 'result', label: 'Result', type: 'object' }];
+type OutputDef = { path: string; key: StepOutputKey; type: NonNullable<VariableItem['type']> };
+
+const STEP_OUTPUTS: Record<string, OutputDef[]> = {
+  send_email: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'messageId', key: 'messageId', type: 'string' },
+    { path: 'from', key: 'senderEmail', type: 'string' },
+  ],
+  http_request: [
+    { path: 'status', key: 'statusCode', type: 'number' },
+    { path: 'body', key: 'responseBody', type: 'object' },
+    { path: 'headers', key: 'responseHeaders', type: 'object' },
+    { path: 'ok', key: 'success', type: 'boolean' },
+  ],
+  create_record: [
+    { path: 'created', key: 'created', type: 'boolean' },
+    { path: 'record', key: 'createdRecord', type: 'object' },
+    { path: 'record.id', key: 'recordId', type: 'string' },
+  ],
+  create_contact: [
+    { path: 'contactId', key: 'contactId', type: 'string' },
+    { path: 'name', key: 'contactName', type: 'string' },
+    { path: 'email', key: 'contactEmail', type: 'string' },
+    { path: 'created', key: 'created', type: 'boolean' },
+  ],
+  update_contact: [
+    { path: 'contactId', key: 'contactId', type: 'string' },
+    { path: 'name', key: 'contactName', type: 'string' },
+    { path: 'email', key: 'contactEmail', type: 'string' },
+  ],
+  create_lead: [
+    { path: 'leadId', key: 'leadId', type: 'string' },
+    { path: 'name', key: 'leadName', type: 'string' },
+    { path: 'email', key: 'leadEmail', type: 'string' },
+  ],
+  create_deal: [
+    { path: 'dealId', key: 'dealId', type: 'string' },
+    { path: 'name', key: 'dealName', type: 'string' },
+    { path: 'stage', key: 'stage', type: 'string' },
+    { path: 'status', key: 'status', type: 'string' },
+  ],
+  move_deal_stage: [
+    { path: 'dealId', key: 'dealId', type: 'string' },
+    { path: 'stageId', key: 'stageId', type: 'string' },
+    { path: 'status', key: 'status', type: 'string' },
+  ],
+  log_activity: [
+    { path: 'activityId', key: 'activityId', type: 'string' },
+    { path: 'type', key: 'activityType', type: 'string' },
+    { path: 'subject', key: 'subject', type: 'string' },
+  ],
+  post_chat_message: [
+    { path: 'messageId', key: 'messageId', type: 'string' },
+    { path: 'channelId', key: 'channelId', type: 'string' },
+  ],
+  create_task: [
+    { path: 'taskId', key: 'taskId', type: 'string' },
+    { path: 'number', key: 'taskNumber', type: 'number' },
+    { path: 'key', key: 'taskKey', type: 'string' },
+    { path: 'projectId', key: 'projectId', type: 'string' },
+    { path: 'title', key: 'taskTitle', type: 'string' },
+    { path: 'url', key: 'taskUrl', type: 'string' },
+  ],
+  // WeldMerge: the issue the step created, changed or commented on.
+  'merge.create_issue': [
+    { path: 'issueId', key: 'issueId', type: 'string' },
+    { path: 'issueKey', key: 'issueKey', type: 'string' },
+  ],
+  'merge.update_issue': [
+    { path: 'issueId', key: 'issueId', type: 'string' },
+    { path: 'issueKey', key: 'issueKey', type: 'string' },
+  ],
+  'merge.comment_on_issue': [
+    { path: 'issueId', key: 'issueId', type: 'string' },
+    { path: 'issueKey', key: 'issueKey', type: 'string' },
+    { path: 'commentId', key: 'commentId', type: 'string' },
+  ],
+  // `created` is false when the step added to the conversation with the same external id.
+  create_conversation: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'created', key: 'created', type: 'boolean' },
+    { path: 'conversationId', key: 'conversationId', type: 'string' },
+    { path: 'conversationNumber', key: 'conversationNumber', type: 'number' },
+    { path: 'state', key: 'state', type: 'string' },
+    { path: 'priority', key: 'priority', type: 'string' },
+    { path: 'assigneeId', key: 'assigneeId', type: 'string' },
+  ],
+  // The alert as ticket fields; `success` is false when the payload has neither an id nor a title.
+  parse_alert: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'source', key: 'source', type: 'string' },
+    { path: 'externalId', key: 'externalId', type: 'string' },
+    { path: 'title', key: 'title', type: 'string' },
+    { path: 'message', key: 'message', type: 'string' },
+    { path: 'severity', key: 'severity', type: 'string' },
+    { path: 'priority', key: 'priority', type: 'string' },
+    { path: 'state', key: 'state', type: 'string' },
+    { path: 'resolved', key: 'resolved', type: 'boolean' },
+    { path: 'url', key: 'link', type: 'string' },
+    { path: 'tags', key: 'tags', type: 'string' },
+  ],
+  create_customer: [
+    { path: 'created', key: 'created', type: 'boolean' },
+    { path: 'customerId', key: 'customerId', type: 'string' },
+    { path: 'name', key: 'customerName', type: 'string' },
+    { path: 'email', key: 'customerEmail', type: 'string' },
+  ],
+  update_record: [
+    { path: 'updated', key: 'updated', type: 'boolean' },
+    { path: 'record', key: 'updatedRecord', type: 'object' },
+    { path: 'record.id', key: 'recordId', type: 'string' },
+  ],
+  delete_record: [{ path: 'deleted', key: 'deleted', type: 'boolean' }],
+  query_data: [
+    { path: 'records', key: 'records', type: 'array' },
+    { path: 'count', key: 'count', type: 'number' },
+  ],
+  condition: [
+    { path: 'passed', key: 'passed', type: 'boolean' },
+    { path: 'value', key: 'checkedValue', type: 'string' },
+  ],
+  transform: [{ path: 'result', key: 'transformedData', type: 'object' }],
+  set_variable: [
+    { path: 'name', key: 'variableName', type: 'string' },
+    { path: 'value', key: 'variableValue', type: 'string' },
+  ],
+  loop: [{ path: 'count', key: 'itemCount', type: 'number' }],
+  delay: [
+    { path: 'delayed', key: 'delayed', type: 'boolean' },
+    { path: 'duration', key: 'duration', type: 'string' },
+  ],
+  // An approval: the decision a following condition branches on.
+  manual_step: [
+    { path: 'approved', key: 'approved', type: 'boolean' },
+    { path: 'decision', key: 'decision', type: 'string' },
+    { path: 'comment', key: 'comment', type: 'string' },
+    { path: 'decidedBy', key: 'decidedById', type: 'string' },
+    { path: 'decidedByName', key: 'decidedBy', type: 'string' },
+    { path: 'decidedAt', key: 'decidedAt', type: 'string' },
+  ],
+  send_notification: [
+    { path: 'sent', key: 'sent', type: 'boolean' },
+    { path: 'notificationIds', key: 'notificationIds', type: 'array' },
+    { path: 'count', key: 'notificationCount', type: 'number' },
+    { path: 'skipped', key: 'skippedRecipients', type: 'number' },
+  ],
+  assign_conversation: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'conversationId', key: 'conversationId', type: 'string' },
+    { path: 'strategy', key: 'strategy', type: 'string' },
+  ],
+  tag_conversation: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'tags', key: 'updatedTags', type: 'array' },
+  ],
+  change_conversation_status: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'status', key: 'newStatus', type: 'string' },
+  ],
+  send_reply: [
+    { path: 'success', key: 'success', type: 'boolean' },
+    { path: 'messageId', key: 'messageId', type: 'string' },
+  ],
+};
+
+const DEFAULT_STEP_OUTPUT: OutputDef[] = [{ path: 'result', key: 'result', type: 'object' }];
+
+/**
+ * What a step of this type outputs, as paths under `steps.<id>.`. The labels
+ * come from `outputLabels` (`UiLabels.workflowCanvas.variablePicker.stepOutputs`),
+ * English when left out.
+ */
+export function getStepOutputVariables(
+  stepType: string,
+  outputLabels?: Partial<Record<StepOutputKey, string>>,
+): VariableItem[] {
+  const defs = Object.hasOwn(STEP_OUTPUTS, stepType) ? (STEP_OUTPUTS[stepType] ?? DEFAULT_STEP_OUTPUT) : DEFAULT_STEP_OUTPUT;
+  return defs.map(({ path, key, type }) => ({
+    path,
+    label: outputLabels?.[key] ?? DEFAULT_TEXT.stepOutputs[key],
+    type,
+  }));
 }
+
+type TriggerDef = { path: string; key: TriggerFieldKey; type: NonNullable<VariableItem['type']> };
+
+const TRIGGER_OUTPUTS: Record<string, TriggerDef[]> = {
+  manual: [
+    { path: 'userId', key: 'userId', type: 'string' },
+    { path: 'timestamp', key: 'timestamp', type: 'string' },
+  ],
+  schedule: [
+    { path: 'scheduledTime', key: 'scheduledTime', type: 'string' },
+    { path: 'scheduledTimeLocal', key: 'scheduledTimeLocal', type: 'string' },
+    { path: 'runId', key: 'runId', type: 'string' },
+  ],
+  webhook: [
+    { path: 'body', key: 'requestBody', type: 'object' },
+    { path: 'headers', key: 'requestHeaders', type: 'object' },
+    { path: 'query', key: 'queryParameters', type: 'object' },
+    { path: 'method', key: 'httpMethod', type: 'string' },
+  ],
+  entity_event: [
+    { path: 'entity', key: 'entityType', type: 'string' },
+    { path: 'event', key: 'eventType', type: 'string' },
+    { path: 'recordId', key: 'recordId', type: 'string' },
+    { path: 'record', key: 'recordData', type: 'object' },
+    { path: 'record.email', key: 'recordEmail', type: 'string' },
+    { path: 'previousRecord', key: 'previousData', type: 'object' },
+    { path: 'changes', key: 'changedFields', type: 'object' },
+  ],
+  integration_event: [
+    { path: 'provider', key: 'provider', type: 'string' },
+    { path: 'event', key: 'event', type: 'string' },
+    { path: 'payload', key: 'eventPayload', type: 'object' },
+  ],
+  workflow_complete: [
+    { path: 'sourceWorkflowName', key: 'sourceWorkflowName', type: 'string' },
+    { path: 'sourceWorkflowId', key: 'sourceWorkflowId', type: 'string' },
+    { path: 'sourceExecutionId', key: 'sourceExecutionId', type: 'string' },
+    { path: 'status', key: 'completionStatus', type: 'string' },
+  ],
+  api: [
+    { path: 'data', key: 'apiRequestData', type: 'object' },
+    { path: 'triggeredBy', key: 'api', type: 'string' },
+  ],
+};
+
+const DEFAULT_TRIGGER_OUTPUT: TriggerDef[] = [{ path: 'data', key: 'triggerData', type: 'object' }];
 
 function getTriggerVariables(
-  triggerType?: string,
-  fieldLabels?: Record<string, string>,
+  triggerType: string | undefined,
+  fieldLabels: VariablePickerText['triggerFields'],
   recordFields?: VariableItem[],
 ): VariableItem[] {
-  const label = (key: string, fallback: string) => fieldLabels?.[key] ?? fallback;
+  const toItem = ({ path, key, type }: TriggerDef): VariableItem => ({ path, label: fieldLabels[key], type });
 
   if (triggerType === 'entity_event' && recordFields) {
+    // The record's own fields replace the whole-record objects.
     return [
-      { path: 'entity', label: label('entityType', 'Entity Type'), type: 'string' },
-      { path: 'event', label: label('eventType', 'Event Type'), type: 'string' },
-      { path: 'recordId', label: label('recordId', 'Record ID'), type: 'string' },
+      ...(TRIGGER_OUTPUTS.entity_event ?? []).slice(0, 3).map(toItem),
       ...recordFields.map((field) => ({ ...field, path: `record.${field.path}` })),
     ];
   }
 
-  const triggerOutputs: Record<string, VariableItem[]> = {
-    manual: [
-      { path: 'userId', label: 'User ID', type: 'string' },
-      { path: 'timestamp', label: 'Timestamp', type: 'string' },
-    ],
-    schedule: [
-      { path: 'scheduledTime', label: label('scheduledTime', 'Scheduled Time'), type: 'string' },
-      { path: 'scheduledTimeLocal', label: label('scheduledTimeLocal', 'Scheduled Time (schedule timezone)'), type: 'string' },
-      { path: 'runId', label: label('runId', 'Run ID'), type: 'string' },
-    ],
-    webhook: [
-      { path: 'body', label: 'Request Body', type: 'object' },
-      { path: 'headers', label: 'Request Headers', type: 'object' },
-      { path: 'query', label: 'Query Parameters', type: 'object' },
-      { path: 'method', label: 'HTTP Method', type: 'string' },
-    ],
-    entity_event: [
-      { path: 'entity', label: label('entityType', 'Entity Type'), type: 'string' },
-      { path: 'event', label: label('eventType', 'Event Type'), type: 'string' },
-      { path: 'recordId', label: label('recordId', 'Record ID'), type: 'string' },
-      { path: 'record', label: 'Record Data', type: 'object' },
-      { path: 'record.email', label: 'Record Email', type: 'string' },
-      { path: 'previousRecord', label: 'Previous Data', type: 'object' },
-      { path: 'changes', label: 'Changed Fields', type: 'object' },
-    ],
-    integration_event: [
-      { path: 'provider', label: label('provider', 'Provider'), type: 'string' },
-      { path: 'event', label: label('event', 'Event'), type: 'string' },
-      { path: 'payload', label: label('eventPayload', 'Event Payload'), type: 'object' },
-    ],
-    workflow_complete: [
-      { path: 'sourceWorkflowName', label: label('sourceWorkflowName', 'Previous workflow'), type: 'string' },
-      { path: 'sourceWorkflowId', label: label('sourceWorkflowId', 'Previous workflow ID'), type: 'string' },
-      { path: 'sourceExecutionId', label: label('sourceExecutionId', 'Previous run ID'), type: 'string' },
-      { path: 'status', label: label('completionStatus', 'Completion Status'), type: 'string' },
-      // Its step outputs: listed per step when the host passes them (see `triggerRecordFields`).
-      ...(recordFields ?? []),
-    ],
-    api: [
-      { path: 'data', label: label('apiRequestData', 'Request Data'), type: 'object' },
-      { path: 'triggeredBy', label: label('api', 'Triggered By'), type: 'string' },
-    ],
-  };
-
-  return triggerOutputs[triggerType || ''] || [{ path: 'data', label: label('api', 'Trigger Data'), type: 'object' }];
+  const defs = triggerType && Object.hasOwn(TRIGGER_OUTPUTS, triggerType)
+    ? (TRIGGER_OUTPUTS[triggerType] ?? DEFAULT_TRIGGER_OUTPUT)
+    : DEFAULT_TRIGGER_OUTPUT;
+  const items = defs.map(toItem);
+  // A workflow_complete trigger's step outputs: listed per step when the host passes them (see `triggerRecordFields`).
+  if (triggerType === 'workflow_complete') items.push(...(recordFields ?? []));
+  return items;
 }
 
 export function buildAllVariables({
@@ -328,13 +381,15 @@ export function buildAllVariables({
   extraVariableGroups?: VariableGroup[];
   excludeGroups?: string[];
   triggerRecordFields?: VariableItem[];
-  labels?: VariablePickerProps['labels'];
+  /** Over the English defaults; pass `UiLabels.workflowCanvas.variablePicker` (or the host's) for another language. */
+  labels?: VariablePickerLabels;
 }): Array<VariableItem & { group: string }> {
+  const text = resolveVariablePickerLabels(DEFAULT_TEXT, labels);
   const items: Array<VariableItem & { group: string }> = [];
-  const triggerGroupLabel = labels.groups?.triggerData || 'Trigger Data';
+  const triggerGroupLabel = text.groups.triggerData;
 
   if (!excludeGroups.includes('trigger')) {
-    const triggerVars = getTriggerVariables(triggerType, labels.triggerFields, triggerRecordFields);
+    const triggerVars = getTriggerVariables(triggerType, text.triggerFields, triggerRecordFields);
     for (const v of triggerVars) {
       items.push({ ...v, path: `trigger.${v.path}`, group: triggerGroupLabel });
     }
@@ -347,9 +402,10 @@ export function buildAllVariables({
   }
 
   steps.forEach((step, index) => {
-    const stepVars = getStepOutputVariables(step.type);
+    const stepVars = getStepOutputVariables(step.type, text.stepOutputs);
+    const group = fillTemplate(text.stepGroup, { index: index + 1, name: step.name });
     for (const v of stepVars) {
-      items.push({ ...v, path: `steps.${step.id}.${v.path}`, group: `Step ${index + 1}: ${step.name}` });
+      items.push({ ...v, path: `steps.${step.id}.${v.path}`, group });
     }
   });
 
@@ -359,13 +415,13 @@ export function buildAllVariables({
         path: `variables.${v.name}`,
         label: v.name,
         type: (v.type as VariableItem['type']) || 'string',
-        group: 'Workflow Variables',
+        group: text.groups.workflowVariables,
       });
     }
   }
 
   if (!excludeGroups.includes('env')) {
-    items.push({ path: 'env.NODE_ENV', label: 'Environment', type: 'string', group: 'Environment' });
+    items.push({ path: 'env.NODE_ENV', label: text.groups.environment, type: 'string', group: text.groups.environment });
   }
 
   return items;
@@ -381,8 +437,10 @@ export function VariablePicker({
   excludeGroups = [],
   triggerRecordFields,
   className,
-  labels = {},
+  labels: labelsProp,
 }: Readonly<VariablePickerProps>) {
+  const base = useUiLabels().workflowCanvas.variablePicker;
+  const labels = useMemo(() => resolveVariablePickerLabels(base, labelsProp), [base, labelsProp]);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<string[]>(['trigger']);
@@ -394,7 +452,7 @@ export function VariablePicker({
       const triggerVars = getTriggerVariables(triggerType, labels.triggerFields, triggerRecordFields);
       groups.push({
         id: 'trigger',
-        label: labels.groups?.triggerData || 'Trigger Data',
+        label: labels.groups.triggerData,
         icon: <Zap className="h-4 w-4 text-yellow-500" />,
         variables: triggerVars.map((v) => ({ ...v, path: `trigger.${v.path}` })),
       });
@@ -403,10 +461,10 @@ export function VariablePicker({
     groups.push(...extraVariableGroups);
 
     steps.forEach((step, index) => {
-      const stepVars = getStepOutputVariables(step.type);
+      const stepVars = getStepOutputVariables(step.type, labels.stepOutputs);
       groups.push({
         id: `step_${step.id}`,
-        label: `Step ${index + 1}: ${step.name}`,
+        label: fillTemplate(labels.stepGroup, { index: index + 1, name: step.name }),
         icon: <GitBranch className="h-4 w-4 text-blue-500" />,
         variables: stepVars.map((v) => ({ ...v, path: `steps.${step.id}.${v.path}` })),
       });
@@ -415,7 +473,7 @@ export function VariablePicker({
     if (!excludeGroups.includes('variables') && workflowVariables.length > 0) {
       groups.push({
         id: 'variables',
-        label: labels.groups?.workflowVariables || 'Workflow Variables',
+        label: labels.groups.workflowVariables,
         icon: <Settings className="h-4 w-4 text-purple-500" />,
         variables: workflowVariables.map((v) => ({
           path: `variables.${v.name}`,
@@ -428,9 +486,9 @@ export function VariablePicker({
     if (!excludeGroups.includes('env')) {
       groups.push({
         id: 'env',
-        label: labels.groups?.environment || 'Environment',
+        label: labels.groups.environment,
         icon: <Globe className="h-4 w-4 text-green-500" />,
-        variables: [{ path: 'env.NODE_ENV', label: 'Environment', type: 'string' as const }],
+        variables: [{ path: 'env.NODE_ENV', label: labels.groups.environment, type: 'string' as const }],
       });
     }
 
@@ -439,14 +497,14 @@ export function VariablePicker({
 
   const filteredGroups = useMemo(() => {
     if (!search) return variableGroups;
-    const searchLower = search.toLowerCase();
+    const searchLower = search.toLocaleLowerCase();
     return variableGroups
       .map((group) => ({
         ...group,
         variables: group.variables.filter(
           (v) =>
-            v.path.toLowerCase().includes(searchLower) ||
-            v.label.toLowerCase().includes(searchLower)
+            v.path.toLocaleLowerCase().includes(searchLower) ||
+            v.label.toLocaleLowerCase().includes(searchLower)
         ),
       }))
       .filter((group) => group.variables.length > 0);
@@ -474,7 +532,7 @@ export function VariablePicker({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={labels.searchPlaceholder || 'Search variables...'}
+              placeholder={labels.searchPlaceholder}
               className="pl-8 h-8"
             />
           </div>
@@ -514,6 +572,7 @@ export function VariablePicker({
                           <span className="truncate">{variable.label}</span>
                         </div>
                         <code className="text-xs text-muted-foreground bg-muted px-1 rounded shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {/* i18n-ignore: a type name, shown as code */}
                           {variable.type || 'any'}
                         </code>
                       </button>
@@ -525,7 +584,7 @@ export function VariablePicker({
 
             {filteredGroups.length === 0 && (
               <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                {labels.noVariablesFound || 'No variables found'}
+                {labels.noVariablesFound}
               </div>
             )}
           </div>
@@ -533,7 +592,7 @@ export function VariablePicker({
 
         <div className="p-2 border-t bg-muted/30">
           <p className="text-xs text-muted-foreground text-center">
-            {labels.clickToInsertHint || 'Click to insert as'}{' '}
+            {labels.clickToInsertHint}{' '}
             <code className="bg-muted px-1 rounded">{'{{path}}'}</code>
           </p>
         </div>
@@ -547,6 +606,8 @@ export function VariablePickerButton({
   labels = {},
   ...props
 }: Readonly<Omit<VariablePickerProps, 'trigger'>>) {
+  const defaultButton = useUiLabels().workflowCanvas.variablePicker.variablesButton;
+  const variablesButton = labels.variablesButton ?? defaultButton;
   return (
     <VariablePicker
       {...props}
@@ -555,7 +616,7 @@ export function VariablePickerButton({
       trigger={
         <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1">
           <Variable className="h-3 w-3" />
-          {labels.variablesButton || 'Variables'}
+          {variablesButton}
         </Button>
       }
     />

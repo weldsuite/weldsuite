@@ -413,7 +413,7 @@ export const host = {
       renewsAt: 'Verlengd voor {price}',
       priceUnavailable: 'Prijs niet beschikbaar',
       selectAtLeastOne: 'Selecteer minimaal één domein',
-      redirectingToCheckout: 'Doorsturen naar afrekenen voor {count} domein{plural}',
+      redirectingToCheckout: { one: 'Doorsturen naar afrekenen voor {count} domein', other: 'Doorsturen naar afrekenen voor {count} domeinen' },
       mixedCurrencyCart: 'Alle domeinen in het winkelmandje moeten dezelfde valuta gebruiken',
       cartLimit: 'U kunt maximaal {max} domeinen tegelijk registreren',
     },
@@ -499,7 +499,7 @@ export const host = {
       processingDomains: 'Uw domeinen worden verwerkt',
       domainReady: 'Uw {count} domein{plural} {verb} nu klaar voor gebruik',
       contactSupport: 'neem contact op met ondersteuning',
-      processingCount: '{count} domein{plural} worden verwerkt...',
+      processingCount: { one: '{count} domein wordt verwerkt...', other: '{count} domeinen worden verwerkt...' },
       completed: 'Voltooid',
       processing: 'Verwerken',
       timedOut: 'Time-out',
@@ -852,7 +852,8 @@ export const host = {
       domainsReadyPlural: 'Uw {count} domeinen zijn nu klaar voor gebruik',
       domainReadySingular: 'Uw domein is nu klaar voor gebruik',
       pricePerYear: '{price}/jaar',
-      contactSupportPrefix: '',
+      failedContactSupport: '{link}.',
+      failedContactSupportLink: 'Neem contact op met onze ondersteuning',
     },
 
     // Domain registration hero rotating phrases

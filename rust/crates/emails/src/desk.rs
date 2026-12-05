@@ -167,8 +167,7 @@ struct Strings {
     day: String,
 }
 
-fn read_strings(json: &str) -> Strings {
-    let all: serde_json::Value = serde_json::from_str(json).unwrap_or_default();
+fn read_strings(all: &serde_json::Value) -> Strings {
     let t = &all["deskReport"];
     let text = |value: &serde_json::Value| value.as_str().unwrap_or_default().to_owned();
     Strings {
@@ -193,18 +192,20 @@ fn read_strings(json: &str) -> Strings {
     }
 }
 
-static STRINGS: LazyLock<(Strings, Strings)> = LazyLock::new(|| {
-    (
-        read_strings(include_str!("../../../catalogs/emails/strings.en.json")),
-        read_strings(include_str!("../../../catalogs/emails/strings.nl.json")),
-    )
+static STRINGS: LazyLock<std::collections::HashMap<&'static str, Strings>> = LazyLock::new(|| {
+    crate::data::locales()
+        .map(|locale| {
+            let all = crate::data::strings(EmailLocale::from_tag(locale));
+            (locale, read_strings(all))
+        })
+        .collect()
 });
 
 fn strings(locale: EmailLocale) -> &'static Strings {
-    match locale {
-        EmailLocale::En => &STRINGS.0,
-        EmailLocale::Nl => &STRINGS.1,
-    }
+    STRINGS
+        .get(locale.as_str())
+        .or_else(|| STRINGS.get(weldsuite_i18n::DEFAULT))
+        .expect("the English email strings exist")
 }
 
 // ── numbers ─────────────────────────────────────────────────────────────────
@@ -240,10 +241,8 @@ fn js_number(value: f64) -> String {
 /// comma. One decimal at most.
 pub fn format_number(value: f64, locale: EmailLocale) -> String {
     let text = js_number(js_round(value * 10.0) / 10.0);
-    match locale {
-        EmailLocale::En => text,
-        EmailLocale::Nl => text.replacen('.', ",", 1),
-    }
+    let (_, decimal) = crate::data::separators(locale);
+    text.replacen('.', decimal, 1)
 }
 
 /// `formatReportDuration(seconds, locale)`: seconds as `45s`, `12m`,
@@ -347,13 +346,6 @@ fn change_of(kpi: &DeskReportKpi, locale: EmailLocale) -> Option<(String, Option
 
 // ── the period ──────────────────────────────────────────────────────────────
 
-const MONTHS_EN: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-const MONTHS_NL: [&str; 12] = [
-    "jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec",
-];
-
 /// `YYYY-MM-DD` as a date.
 fn civil(date_key: &str) -> Result<jiff::civil::Date, EmailError> {
     date_key
@@ -362,11 +354,13 @@ fn civil(date_key: &str) -> Result<jiff::civil::Date, EmailError> {
 }
 
 fn short(date: jiff::civil::Date, locale: EmailLocale) -> String {
-    let month = usize::try_from(date.month() - 1).unwrap_or(0);
-    match locale {
-        EmailLocale::En => format!("{} {}, {}", MONTHS_EN[month], date.day(), date.year()),
-        EmailLocale::Nl => format!("{} {} {}", date.day(), MONTHS_NL[month], date.year()),
-    }
+    crate::data::date_style(
+        locale,
+        "medium",
+        i32::from(date.year()),
+        u8::try_from(date.month()).unwrap_or(1),
+        u8::try_from(date.day()).unwrap_or(1),
+    )
 }
 
 /// `shortDate(dateKey, locale)`: "Mar 15, 2026" / "15 mrt 2026", of a UTC
@@ -563,17 +557,17 @@ mod tests {
 
     #[test]
     fn numbers_like_the_template() {
-        assert_eq!(format_number(12.0, EmailLocale::En), "12");
-        assert_eq!(format_number(12.45, EmailLocale::En), "12.5");
-        assert_eq!(format_number(93.5, EmailLocale::Nl), "93,5");
-        assert_eq!(format_number(-0.04, EmailLocale::En), "0");
+        assert_eq!(format_number(12.0, EmailLocale::EN), "12");
+        assert_eq!(format_number(12.45, EmailLocale::EN), "12.5");
+        assert_eq!(format_number(93.5, EmailLocale::from_tag("nl")), "93,5");
+        assert_eq!(format_number(-0.04, EmailLocale::EN), "0");
         assert_eq!(js_number(128.0), "128");
         assert_eq!(js_number(21.5), "21.5");
     }
 
     #[test]
     fn durations_like_the_template() {
-        let en = |seconds| format_duration(seconds, EmailLocale::En);
+        let en = |seconds| format_duration(seconds, EmailLocale::EN);
         assert_eq!(en(45.0), "45s");
         assert_eq!(en(-3.0), "0s");
         assert_eq!(en(1260.0), "21m");
@@ -581,13 +575,16 @@ mod tests {
         assert_eq!(en(15300.0), "4h 15m");
         assert_eq!(en(86_400.0), "1d");
         assert_eq!(en(183_600.0), "2d 3h");
-        assert_eq!(format_duration(15300.0, EmailLocale::Nl), "4u 15m");
+        assert_eq!(
+            format_duration(15300.0, EmailLocale::from_tag("nl")),
+            "4u 15m"
+        );
     }
 
     /// The same cases as `packages/core/emails/src/templates/desk/report.test.ts`.
     #[test]
     fn a_duration_never_shows_a_full_unit() {
-        let en = |seconds| format_duration(seconds, EmailLocale::En);
+        let en = |seconds| format_duration(seconds, EmailLocale::EN);
         // Seconds to minutes.
         assert_eq!(en(59.0), "59s");
         assert_eq!(en(59.4), "59s");
@@ -613,13 +610,13 @@ mod tests {
         // Days keep whole hours only.
         assert_eq!(en(172_799.0), "2d");
         assert_eq!(en(169_200.0), "1d 23h");
-        assert_eq!(format_duration(3599.0, EmailLocale::Nl), "1u");
-        assert_eq!(format_duration(86_399.0, EmailLocale::Nl), "1d");
+        assert_eq!(format_duration(3599.0, EmailLocale::from_tag("nl")), "1u");
+        assert_eq!(format_duration(86_399.0, EmailLocale::from_tag("nl")), "1d");
     }
 
     #[test]
     fn changes_like_the_template() {
-        let change = |kpi: DeskReportKpi| change_of(&kpi, EmailLocale::En);
+        let change = |kpi: DeskReportKpi| change_of(&kpi, EmailLocale::EN);
         // A count with no good direction is never coloured.
         assert_eq!(
             change(kpi(KpiKey::Created, Some(128.0), Some(110.0))),
@@ -643,7 +640,10 @@ mod tests {
             Some(("+2.3 pts".to_owned(), Some(Tone::Green)))
         );
         assert_eq!(
-            change_of(&kpi(KpiKey::Csat, Some(88.4), Some(90.0)), EmailLocale::Nl),
+            change_of(
+                &kpi(KpiKey::Csat, Some(88.4), Some(90.0)),
+                EmailLocale::from_tag("nl")
+            ),
             Some(("-1,6 pnt".to_owned(), Some(Tone::Red)))
         );
         assert_eq!(
@@ -665,22 +665,22 @@ mod tests {
     fn periods_like_the_worker() {
         let label = |start, end, locale| overview_period_label(start, end, locale).expect("label");
         assert_eq!(
-            label("2026-03-15", "2026-03-16", EmailLocale::En),
+            label("2026-03-15", "2026-03-16", EmailLocale::EN),
             "Mar 15, 2026"
         );
         assert_eq!(
-            label("2026-03-09", "2026-03-16", EmailLocale::En),
+            label("2026-03-09", "2026-03-16", EmailLocale::EN),
             "Mar 9, 2026 to Mar 15, 2026"
         );
         assert_eq!(
-            label("2026-03-09", "2026-03-16", EmailLocale::Nl),
+            label("2026-03-09", "2026-03-16", EmailLocale::from_tag("nl")),
             "9 mrt 2026 t/m 15 mrt 2026"
         );
         assert_eq!(
-            short_date("2026-12-01", EmailLocale::Nl).expect("date"),
+            short_date("2026-12-01", EmailLocale::from_tag("nl")).expect("date"),
             "1 dec 2026"
         );
-        assert!(short_date("soon", EmailLocale::En).is_err());
+        assert!(short_date("soon", EmailLocale::EN).is_err());
     }
 
     #[test]
@@ -708,7 +708,7 @@ mod tests {
             csv_attached: true,
             ..DeskReport::default()
         };
-        let en = report(EmailLocale::En, &brand, &overview).expect("renders");
+        let en = report(EmailLocale::EN, &brand, &overview).expect("renders");
         assert_eq!(
             en.subject,
             "WeldDesk report: Overview (Mar 9, 2026 to Mar 15, 2026)"
@@ -745,7 +745,7 @@ mod tests {
             url: "https://app.weldsuite.org/welddesk/reports/custom/rpt_1".to_owned(),
             ..DeskReport::default()
         };
-        let nl = report(EmailLocale::Nl, &brand, &saved).expect("renders");
+        let nl = report(EmailLocale::from_tag("nl"), &brand, &saved).expect("renders");
         assert_eq!(nl.subject, "WeldDesk-rapport: Volume (Mar 15, 2026)");
         assert!(
             nl.text

@@ -91,7 +91,7 @@ function applyPeriodFilters(items: PeriodListRow[], activeFilters: ActiveFilter[
 }
 
 function ReturnsContent() {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.salesTax.center;
   const tp = tc.periodsPage;
   const { can } = usePermissions();
@@ -185,7 +185,7 @@ function ReturnsContent() {
             <RowDate>{formatDate(period.dueDate)}</RowDate>
             {done ? null : (
               <span className={cn('truncate text-xs', DUE_TONE_CLASS[tone])}>
-                {dueCountdown(tc.due, period.daysUntilDue)}
+                {dueCountdown(tc.due, period.daysUntilDue, plural)}
               </span>
             )}
           </>

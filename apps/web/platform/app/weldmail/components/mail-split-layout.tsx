@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useI18n } from '@/lib/i18n/provider';
 import { useMailMessageStats } from '@/hooks/queries/use-mail-queries';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 interface MailSplitLayoutProps {
   list: React.ReactNode;
@@ -81,10 +83,7 @@ export function EmptyDetailState() {
       <p className="text-sm text-muted-foreground max-w-[320px] leading-relaxed">{t.mail.emptyState.selectMessageDescription}</p>
       {newCount > 0 && (
         <p className="mt-4 text-sm font-medium text-foreground">
-          {(newCount === 1 ? t.mail.emptyState.newEmails : t.mail.emptyState.newEmailsPlural).replace(
-            '{count}',
-            newCount.toLocaleString(),
-          )}
+          {plural(newCount, t.mail.emptyState.newEmailsForms, getLocale())}
         </p>
       )}
     </div>

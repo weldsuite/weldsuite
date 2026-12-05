@@ -44,6 +44,7 @@ import {
   type SortState,
 } from '@/components/entity-list';
 import { getTranslations } from '@/lib/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useWorkspaceId } from '@/contexts/workspace-context';
 import { buildMeetingShareUrl } from '@/lib/weldmeet/share-link';
@@ -119,6 +120,7 @@ function getScheduledDate(m: Meeting): Date | null {
 
 export default function UpcomingMeetingsPage() {
   const t = getTranslations('weldmeet');
+  const { intlLocale } = useDateLocale();
   const navLabels = getTranslations('navigation').moduleSidebar.weldmeet;
   useBreadcrumbs([{ label: navLabels.upcoming }]);
   const navigate = useNavigate();
@@ -316,12 +318,13 @@ export default function UpcomingMeetingsPage() {
 
     let dateLabel = '—';
     if (scheduled) {
+      const time = scheduled.toLocaleTimeString(intlLocale, { hour: 'numeric', minute: '2-digit' });
       if (isToday(scheduled)) {
-        dateLabel = t.upcomingPage.dateToday.replace('{time}', format(scheduled, 'h:mm a'));
+        dateLabel = t.upcomingPage.dateToday.replace('{time}', time);
       } else if (isTomorrow(scheduled)) {
-        dateLabel = t.upcomingPage.dateTomorrow.replace('{time}', format(scheduled, 'h:mm a'));
+        dateLabel = t.upcomingPage.dateTomorrow.replace('{time}', time);
       } else {
-        dateLabel = format(scheduled, 'MMM d, h:mm a');
+        dateLabel = scheduled.toLocaleString(intlLocale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       }
     }
 
@@ -421,7 +424,7 @@ export default function UpcomingMeetingsPage() {
         />
       </div>
     );
-  }, [navigate, t, meetingTypeConfig, workspaceId]);
+  }, [navigate, t, intlLocale, meetingTypeConfig, workspaceId]);
 
   return (
     <div className="flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden">

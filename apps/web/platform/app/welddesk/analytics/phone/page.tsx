@@ -45,6 +45,8 @@ import {
 } from '@/hooks/queries/use-desk-reports-queries';
 import { formatDuration } from '../lib/report-labels';
 import { bucketDateLabel, ReportDelta, ReportHint } from '../lib/report-delta';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
 type PhoneT = ReturnType<typeof useI18n>['t']['helpdesk']['phoneReport'];
@@ -57,7 +59,7 @@ type TeamRow = DeskPhoneReport['teams'][number];
 function AgentsTable({ rows, t, tr }: Readonly<{ rows: AgentRow[]; t: PhoneT; tr: ReportsT }>) {
   const columns: ListTableColumn<AgentRow>[] = [
     { id: 'name', header: t.table.name, cell: (row) => row.name },
-    { id: 'answered', header: t.table.answered, width: 'w-[100px]', align: 'right', cell: (row) => row.answered.toLocaleString() },
+    { id: 'answered', header: t.table.answered, width: 'w-[100px]', align: 'right', cell: (row) => row.answered.toLocaleString(getIntlLocale(getLocale())) },
     { id: 'handleAvg', header: t.table.handleAvg, width: 'w-[160px]', align: 'right', cell: (row) => formatDuration(row.handleAvg, tr) },
     { id: 'handleTotal', header: t.table.handleTotal, width: 'w-[160px]', align: 'right', cell: (row) => formatDuration(row.handleTotal, tr) },
   ];
@@ -68,10 +70,10 @@ function TeamsTable({ rows, t, tr }: Readonly<{ rows: TeamRow[]; t: PhoneT; tr: 
   const columns: ListTableColumn<TeamRow>[] = [
     // A team with no id is the general queue.
     { id: 'name', header: t.table.name, cell: (row) => (row.id === null ? t.table.generalQueue : (row.name ?? '')) },
-    { id: 'offered', header: t.table.offered, width: 'w-[100px]', align: 'right', cell: (row) => row.offered.toLocaleString() },
-    { id: 'answered', header: t.table.answered, width: 'w-[100px]', align: 'right', cell: (row) => row.answered.toLocaleString() },
-    { id: 'missed', header: t.table.missed, width: 'w-[90px]', align: 'right', cell: (row) => row.missed.toLocaleString() },
-    { id: 'abandoned', header: t.table.abandoned, width: 'w-[110px]', align: 'right', cell: (row) => row.abandoned.toLocaleString() },
+    { id: 'offered', header: t.table.offered, width: 'w-[100px]', align: 'right', cell: (row) => row.offered.toLocaleString(getIntlLocale(getLocale())) },
+    { id: 'answered', header: t.table.answered, width: 'w-[100px]', align: 'right', cell: (row) => row.answered.toLocaleString(getIntlLocale(getLocale())) },
+    { id: 'missed', header: t.table.missed, width: 'w-[90px]', align: 'right', cell: (row) => row.missed.toLocaleString(getIntlLocale(getLocale())) },
+    { id: 'abandoned', header: t.table.abandoned, width: 'w-[110px]', align: 'right', cell: (row) => row.abandoned.toLocaleString(getIntlLocale(getLocale())) },
     { id: 'waitAvg', header: t.table.waitAvg, width: 'w-[120px]', align: 'right', cell: (row) => formatDuration(row.waitAvg, tr) },
   ];
   return (
@@ -110,20 +112,20 @@ function PhoneBody({ data, t, tr }: Readonly<{ data: DeskPhoneReport; t: PhoneT;
         <KpiCard
           label={t.kpis.offered}
           icon={PhoneCall}
-          value={kpis.offered.value.toLocaleString()}
+          value={kpis.offered.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<ReportHint delta={<ReportDelta {...kpis.offered} t={tr} />} />}
         />
         <KpiCard
           label={t.kpis.answered}
           icon={PhoneIncoming}
-          value={kpis.answered.value.toLocaleString()}
+          value={kpis.answered.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={
             <ReportHint delta={<ReportDelta {...kpis.answered} t={tr} />}>
               {kpis.answerRate.value == null
                 ? null
                 : t.hints.answerRate.replace(
                     '{rate}',
-                    `${kpis.answerRate.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`,
+                    `${kpis.answerRate.value.toLocaleString(getIntlLocale(getLocale()), { maximumFractionDigits: 1 })}%`,
                   )}
             </ReportHint>
           }
@@ -131,19 +133,19 @@ function PhoneBody({ data, t, tr }: Readonly<{ data: DeskPhoneReport; t: PhoneT;
         <KpiCard
           label={t.kpis.missed}
           icon={PhoneMissed}
-          value={kpis.missed.value.toLocaleString()}
+          value={kpis.missed.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<ReportHint delta={<ReportDelta {...kpis.missed} lowerIsBetter t={tr} />} />}
         />
         <KpiCard
           label={t.kpis.abandoned}
           icon={PhoneOff}
-          value={kpis.abandoned.value.toLocaleString()}
+          value={kpis.abandoned.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<ReportHint delta={<ReportDelta {...kpis.abandoned} lowerIsBetter t={tr} />} />}
         />
         <KpiCard
           label={t.kpis.voicemail}
           icon={Voicemail}
-          value={kpis.voicemail.value.toLocaleString()}
+          value={kpis.voicemail.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<ReportHint delta={<ReportDelta {...kpis.voicemail} lowerIsBetter t={tr} />} />}
         />
         <KpiCard

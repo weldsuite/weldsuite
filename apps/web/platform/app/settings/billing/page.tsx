@@ -59,6 +59,8 @@ import { ManageSeatsAction } from '@/components/billing/manage-seats';
 import { hasRunningPlan } from '@/components/settings/plan-pricing';
 import { useInvoiceLinkClick } from '@/hooks/use-invoice-document';
 import { CreditsWalletSettings } from './credits-wallet-settings';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type BillingStrings = ReturnType<typeof useI18n>['t']['settings']['billing'];
 type Translate = ReturnType<typeof useTranslations>;
@@ -106,6 +108,7 @@ function buildPhoneColumns(ts: BillingStrings, st: Translate): ColumnDef<VoipPho
       header: ts.type,
       cell: ({ row }) => (
         <Badge variant="secondary" className="font-mono text-xs rounded-md border border-border capitalize">
+          {/* i18n-ignore: data value fallback */}
           {row.original.numberType || 'local'}
         </Badge>
       ),
@@ -630,7 +633,7 @@ function DirectBillingSettings() {
               )}
             </div>
             <p className="text-lg font-semibold">
-              {(creditsWallet?.currentBalance ?? creditsBalance).toLocaleString()}
+              {(creditsWallet?.currentBalance ?? creditsBalance).toLocaleString(getIntlLocale(getLocale()))}
               <span className="text-sm font-normal text-muted-foreground ml-1">{ts.creditsWallet.creditsUnit}</span>
             </p>
             {creditsWallet?.currentBalance === 0 ? (

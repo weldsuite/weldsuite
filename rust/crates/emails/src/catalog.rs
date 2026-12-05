@@ -273,6 +273,10 @@ struct Catalog {
     flags: BTreeMap<String, Vec<String>>,
     /// Which variants have a footer.
     footers: BTreeMap<String, bool>,
+    /// The `(template, locale)` pairs that were exported.
+    translated: std::collections::BTreeSet<(String, String)>,
+    /// The locales that have layouts.
+    layout_locales: std::collections::BTreeSet<String>,
 }
 
 fn template_name(id: &str, locale: &str, key: &str, part: &str) -> String {
@@ -308,7 +312,9 @@ fn build() -> Catalog {
     });
 
     let layouts: LayoutFile = serde_json::from_str(LAYOUTS).expect("layouts.json parses");
+    let mut layout_locales = std::collections::BTreeSet::new();
     for (locale, brands) in layouts.layouts {
+        layout_locales.insert(locale.clone());
         for (brand, layout) in brands {
             env.add_template_owned(format!("layout/{locale}/{brand}/plain"), layout.plain)
                 .expect("a layout compiles");
@@ -319,10 +325,12 @@ fn build() -> Catalog {
 
     let mut flags = BTreeMap::new();
     let mut footers = BTreeMap::new();
+    let mut translated = std::collections::BTreeSet::new();
     for (file, json) in TEMPLATE_FILES {
         let template: TemplateFile = serde_json::from_str(json)
             .unwrap_or_else(|error| panic!("{file}.json parses: {error}"));
         for (locale, variants) in template.variants {
+            translated.insert((template.id.clone(), locale.clone()));
             for (key, variant) in variants {
                 let name = |part: &str| template_name(&template.id, &locale, &key, part);
                 let mut parts = vec![
@@ -350,6 +358,8 @@ fn build() -> Catalog {
         accent: layouts.theme.accent,
         flags,
         footers,
+        translated,
+        layout_locales,
     }
 }
 
@@ -388,7 +398,22 @@ pub fn render(
         .cloned()
         .collect::<Vec<_>>()
         .join("+");
-    let locale = locale.as_str();
+    // A template (or layout) a language has no translation of is sent in
+    // English.
+    let template_locale = if catalog
+        .translated
+        .contains(&(id.to_owned(), locale.as_str().to_owned()))
+    {
+        locale.as_str()
+    } else {
+        weldsuite_i18n::DEFAULT
+    };
+    let layout_locale = if catalog.layout_locales.contains(locale.as_str()) {
+        locale.as_str()
+    } else {
+        weldsuite_i18n::DEFAULT
+    };
+    let locale = template_locale;
     let name = |part: &str| template_name(id, locale, &key, part);
 
     let mut vars = vars;
@@ -431,7 +456,7 @@ pub fn render(
     }
     let shape = if has_footer { "footer" } else { "plain" };
     let html = render_part(
-        &format!("layout/{locale}/{}/{shape}", brand.key()),
+        &format!("layout/{layout_locale}/{}/{shape}", brand.key()),
         &Value::from(layout),
     )?;
     let text = render_part(&name(&format!("text/{}", brand.key())), &ctx)?;
@@ -495,13 +520,13 @@ mod tests {
     fn unknown_templates_and_flags_are_refused() {
         let brand = EmailBrand::weldsuite("WeldSign");
         assert!(matches!(
-            render("nope", EmailLocale::En, &brand, &[], BTreeMap::new()),
+            render("nope", EmailLocale::EN, &brand, &[], BTreeMap::new()),
             Err(EmailError::Unknown(_))
         ));
         assert!(matches!(
             render(
                 "sign.code",
-                EmailLocale::En,
+                EmailLocale::EN,
                 &brand,
                 &["bogus"],
                 BTreeMap::new()
@@ -510,7 +535,7 @@ mod tests {
         ));
         // A missing placeholder is an error, not an empty string.
         assert!(matches!(
-            render("sign.code", EmailLocale::En, &brand, &[], BTreeMap::new()),
+            render("sign.code", EmailLocale::EN, &brand, &[], BTreeMap::new()),
             Err(EmailError::Template(_))
         ));
     }

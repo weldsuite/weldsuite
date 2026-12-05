@@ -281,8 +281,9 @@ function withShortcut(label: string, shortcut: string | undefined): string {
 }
 
 function NavigationControls({ navigation }: Readonly<{ navigation: EntityDetailNavigation }>) {
-  const previousLabel = navigation.previousLabel ?? "Previous";
-  const nextLabel = navigation.nextLabel ?? "Next";
+  const labels = useUiLabels().entityDetailView;
+  const previousLabel = navigation.previousLabel ?? labels.previous;
+  const nextLabel = navigation.nextLabel ?? labels.next;
   return (
     <>
       <Button
@@ -324,6 +325,8 @@ function HeaderControls({
   HeaderRenderProps,
   "onClose" | "isExpanded" | "onToggleExpand" | "showExpandButton" | "showCloseButton" | "navigation"
 >>) {
+  const uiLabels = useUiLabels();
+  const labels = uiLabels.entityDetailView;
   return (
     <div className="flex items-center gap-1.5">
       {navigation && <NavigationControls navigation={navigation} />}
@@ -333,8 +336,8 @@ function HeaderControls({
           size="icon-sm"
           className="size-7"
           onClick={onToggleExpand}
-          aria-label={isExpanded ? "Minimize" : "Expand"}
-          title={isExpanded ? "Minimize" : "Expand"}
+          aria-label={isExpanded ? labels.minimize : labels.expand}
+          title={isExpanded ? labels.minimize : labels.expand}
         >
           {isExpanded ? (
             <Minimize className="size-4 text-muted-foreground" />
@@ -349,8 +352,8 @@ function HeaderControls({
           size="icon-sm"
           className="size-7"
           onClick={onClose}
-          aria-label="Close"
-          title="Close"
+          aria-label={uiLabels.close}
+          title={uiLabels.close}
         >
           {/* Lucide's X only fills half its box, so at size-4 it reads smaller
               than Maximize next to it. Drawn larger, with the stroke scaled
@@ -705,6 +708,7 @@ function PanelBody({
   loading,
   contentClassName,
 }: Readonly<PanelBodyProps>) {
+  const labels = useUiLabels().entityDetailView;
   const [sidebarHeight, setSidebarHeight] = React.useState<number>(() =>
     readNumberFromStorage(sidebarPersistKey, sidebarDefaultSize, sidebarMinSize),
   );
@@ -889,7 +893,7 @@ function PanelBody({
             onPointerUp={handlePointerUp}
             onDoubleClick={toggleCollapsed}
             className="absolute inset-x-0 top-0 h-2 -translate-y-1/2 cursor-row-resize flex items-center justify-center group z-10"
-            title="Drag to resize, double-click to collapse"
+            title={labels.resizeOrCollapse}
           >
             {/* Full-width divider line (callers can switch it off, see
                 `sidebarDivider`). */}
@@ -939,6 +943,7 @@ function FullscreenBody({
   loading,
   contentClassName,
 }: Readonly<FullscreenBodyProps>) {
+  const labels = useUiLabels().entityDetailView;
   const [sidebarWidth, setSidebarWidth] = React.useState<number>(() =>
     readNumberFromStorage(sidebarPersistKey, sidebarDefaultSize, sidebarMinSize),
   );
@@ -1055,8 +1060,8 @@ function FullscreenBody({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => setSidebarOpen((v) => !v)}
-                aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-                title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+                aria-label={sidebarOpen ? labels.hideSidebar : labels.showSidebar}
+                title={sidebarOpen ? labels.hideSidebar : labels.showSidebar}
               >
                 {sidebarOpen ? (
                   <PanelLeftOpen className="h-4 w-4 text-muted-foreground" />
@@ -1100,7 +1105,7 @@ function FullscreenBody({
               aria-valuenow={effectiveSidebarWidth}
               aria-valuemin={sidebarMinSize}
               aria-valuemax={sidebarMaxSize}
-              title="Drag to resize"
+              title={labels.resize}
             >
               {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
               <div className="absolute inset-y-0 -left-1 -right-1 flex items-center justify-center">

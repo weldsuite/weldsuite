@@ -196,6 +196,7 @@ export const formsPortal: typeof en = {
     noAnswer: 'Geen antwoord',
     redirecting: 'Je wordt doorgestuurd...',
     previewRedirect: 'Respondenten worden doorgestuurd naar {url}',
+    video: 'Video',
     errors: {
       required: 'Deze vraag heeft een antwoord nodig',
       invalid: 'Dat antwoord is niet geldig',

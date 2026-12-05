@@ -1,31 +1,11 @@
 import { Loader2, Signal, SignalHigh, SignalLow, SignalMedium, WifiOff } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import type { ConnectionLevel, ConnectionQuality } from '../hooks/use-connection-quality';
+import type { ConnectionIndicatorLabels } from '../labels/meet-labels';
+import { formatMeetNumber, useMeetLabels, useMeetLocale, withLabelOverrides } from '../providers/meet-labels-provider';
 
-export interface ConnectionIndicatorLabels {
-  /** Tooltip heading, e.g. "Connection". */
-  connection: string;
-  good: string;
-  fair: string;
-  poor: string;
-  reconnecting: string;
-  offline: string;
-  /** Before the first score arrives, e.g. "Checking connection…". */
-  unknown: string;
-  /** Packet-loss line in the tooltip; `{value}` is replaced by the percentage. */
-  packetLoss: string;
-}
-
-export const DEFAULT_CONNECTION_INDICATOR_LABELS: ConnectionIndicatorLabels = {
-  connection: 'Connection',
-  good: 'Good',
-  fair: 'Unstable',
-  poor: 'Poor',
-  reconnecting: 'Reconnecting…',
-  offline: 'Offline',
-  unknown: 'Checking connection…',
-  packetLoss: 'Packet loss {value}%',
-};
+// The copy lives with the other meeting labels (`MeetLabels.connection`).
+export { DEFAULT_CONNECTION_INDICATOR_LABELS, type ConnectionIndicatorLabels } from '../labels/meet-labels';
 
 const ICON: Record<ConnectionLevel, typeof Signal> = {
   good: SignalHigh,
@@ -57,13 +37,14 @@ export interface ConnectionIndicatorProps {
  * reason. Hover for the score's detail.
  */
 export function ConnectionIndicator({ quality, labels, className }: Readonly<ConnectionIndicatorProps>) {
-  const l = { ...DEFAULT_CONNECTION_INDICATOR_LABELS, ...labels };
+  const l = withLabelOverrides(useMeetLabels().connection, labels);
+  const locale = useMeetLocale();
   const { level, packetLossPercent } = quality;
   const Icon = ICON[level];
   const state = l[level];
   const details = [`${l.connection}: ${state}`];
   if (packetLossPercent !== null && packetLossPercent > 0) {
-    details.push(l.packetLoss.replace('{value}', String(packetLossPercent)));
+    details.push(l.packetLoss.replace('{value}', formatMeetNumber(locale, packetLossPercent)));
   }
   const showLabel = level === 'fair' || level === 'poor' || level === 'reconnecting' || level === 'offline';
 

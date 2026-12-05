@@ -39,6 +39,8 @@ import {
   Tags,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { fillTemplate, pluralText } from '../../lib/ui-text';
+import { useUiLabels, type UiLabels } from '../../providers/ui-labels-provider';
 import type { ActionNodeData } from './flow-utils';
 import { SetupRequiredBadge, StepCard, StepCardPlaceholder, STEP_HANDLE_CLASS, type StepCardState } from './parts/step-card';
 import { EmailStepCard } from './parts/email-step-card';
@@ -46,42 +48,6 @@ import { EmailStepCard } from './parts/email-step-card';
 // Imported by the condition node from here.
 export { SetupRequiredBadge };
 import { asText } from '@weldsuite/text';
-
-// Static fallback category labels (EN)
-const ACTION_CATEGORY_LABELS_DEFAULT: Record<string, string> = {
-  send_email: 'Email',
-  http_request: 'Integrations',
-  delay: 'Flow control',
-  condition: 'Conditions',
-  loop: 'Flow control',
-  set_variable: 'Variables',
-  transform_data: 'Data',
-  create_record: 'Records',
-  create_customer: 'CRM',
-  update_record: 'Records',
-  delete_record: 'Records',
-  query_data: 'Records',
-  send_notification: 'Notifications',
-  run_script: 'Scripts',
-  ai_generate: 'AI',
-  ai_classify: 'AI',
-  ai_extract: 'AI',
-  ai_summarize: 'AI',
-  assign_conversation: 'Conversations',
-  tag_conversation: 'Conversations',
-  change_conversation_status: 'Conversations',
-  change_priority: 'Conversations',
-  send_reply: 'Conversations',
-  add_internal_note: 'Conversations',
-  create_ticket_from_conversation: 'Tickets',
-  apply_sla: 'SLA',
-  trigger_csat: 'Satisfaction',
-  send_message: 'Messages',
-  send_choices: 'Messages',
-  collect_input: 'Messages',
-  ai_agent: 'Agents',
-  manual_step: 'Approvals',
-};
 
 const actionIcons: Record<string, React.ElementType> = {
   send_email: Mail,
@@ -118,15 +84,16 @@ const actionIcons: Record<string, React.ElementType> = {
   manual_step: UserCheck,
 };
 
-// Extended node data including i18n labels injected via workflowToFlow
+// Node data with optional per-node text; `UiLabels.workflowCanvas.actionNode` fills the rest.
 interface ActionNodeDataExtended extends ActionNodeData {
   labels?: {
     categoryLabels?: Record<string, string>;
     noDescription?: string;
     defaultCategory?: string;
     subAgent?: string;
+    /** `{to}`: the recipient. */
     descTo?: string;
-    descDelay?: string;
+    /** `{entityType}`: the entity's name. */
     descEntity?: string;
   };
 }
@@ -134,26 +101,40 @@ interface ActionNodeDataExtended extends ActionNodeData {
 type ActionNodeLabels = NonNullable<ActionNodeDataExtended['labels']>;
 type ActionConfig = Record<string, unknown>;
 
-const DELAY_UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
-
-function describeDelay(config: ActionConfig, labels: ActionNodeLabels): string | null {
-  const unit = DELAY_UNITS.find((u) => config[u]);
-  if (!unit) return null;
-  return (labels.descDelay || 'Wait {duration} {unit}')
-    .replace('{duration}', asText(config[unit]))
-    .replace('{unit}', unit);
+/** What the describers read: the node's own labels over the app's. */
+interface DescribeContext {
+  labels: ActionNodeLabels;
+  text: UiLabels['workflowCanvas']['actionNode'];
+  entities: Record<string, { label: string } | undefined>;
+  locale: string;
 }
 
-function describeEntityAction(config: ActionConfig, labels: ActionNodeLabels): string | null {
+const DELAY_UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
+
+function describeDelay(config: ActionConfig, { text, locale }: DescribeContext): string | null {
+  const unit = DELAY_UNITS.find((u) => config[u]);
+  if (!unit) return null;
+  const raw = asText(config[unit]);
+  const count = Number(raw);
+  // A variable (`{{trigger.days}}`) has no count to pick a plural form for.
+  const duration = raw.trim() !== '' && Number.isFinite(count)
+    ? pluralText(locale, count, text.delayUnits[unit])
+    : fillTemplate(text.delayUnits[unit].other, { count: raw });
+  return fillTemplate(text.wait, { duration });
+}
+
+function describeEntityAction(config: ActionConfig, { labels, entities }: DescribeContext): string | null {
   const entity = config.entityType || config.entity;
   if (!entity) return null;
-  return (labels.descEntity || '{entityType}').replace('{entityType}', asText(entity));
+  const raw = asText(entity);
+  const name = Object.hasOwn(entities, raw) ? (entities[raw]?.label ?? raw) : raw;
+  return fillTemplate(labels.descEntity || '{entityType}', { entityType: name });
 }
 
 // Type-specific one-line summaries; each returns null when its config lacks the needed field.
-const ACTION_DESCRIBERS: Record<string, (config: ActionConfig, labels: ActionNodeLabels) => string | null> = {
-  send_email: (config, labels) =>
-    config.to ? (labels.descTo || 'To: {to}').replace('{to}', asText(config.to)) : null,
+const ACTION_DESCRIBERS: Record<string, (config: ActionConfig, context: DescribeContext) => string | null> = {
+  send_email: (config, { labels, text }) =>
+    config.to ? fillTemplate(labels.descTo || text.to, { to: asText(config.to) }) : null,
   http_request: (config) =>
     config.url ? `${asText(config.method ?? 'GET')} ${asText(config.url)}` : null,
   delay: describeDelay,
@@ -165,8 +146,8 @@ const ACTION_DESCRIBERS: Record<string, (config: ActionConfig, labels: ActionNod
   query_data: describeEntityAction,
 };
 
-function getActionDescription(nodeData: ActionNodeDataExtended, labels: ActionNodeLabels): string {
-  const fallback = labels.noDescription || 'Not configured';
+function getActionDescription(nodeData: ActionNodeDataExtended, context: DescribeContext): string {
+  const fallback = context.labels.noDescription || context.text.notConfigured;
   if (nodeData.step?.description) return nodeData.step.description;
   if (nodeData.step?.summary) return nodeData.step.summary;
   const config = nodeData.step?.config as ActionConfig | undefined;
@@ -175,20 +156,27 @@ function getActionDescription(nodeData: ActionNodeDataExtended, labels: ActionNo
   const describe = Object.hasOwn(ACTION_DESCRIBERS, nodeData.actionType)
     ? ACTION_DESCRIBERS[nodeData.actionType]
     : undefined;
-  return describe?.(config, labels) ?? fallback;
+  return describe?.(config, context) ?? fallback;
 }
 
 function ActionNodeComponent({ data, selected }: NodeProps) {
   const nodeData = data as ActionNodeDataExtended;
   const labels = nodeData.labels || {};
-  const actionCategoryLabels = labels.categoryLabels || ACTION_CATEGORY_LABELS_DEFAULT;
+  const uiLabels = useUiLabels();
+  const text = uiLabels.workflowCanvas.actionNode;
+  const actionCategoryLabels: Record<string, string> = labels.categoryLabels || text.categories;
 
   const Icon = actionIcons[nodeData.actionType] || Box;
   const needsConfig = !nodeData.isConfigured;
-  const addStepLabel = nodeData.addStepLabel ?? 'Add step';
+  const addStepLabel = nodeData.addStepLabel ?? uiLabels.workflowCanvas.canvas.addStep;
 
-  const categoryLabel = actionCategoryLabels[nodeData.actionType] || labels.defaultCategory || 'Action';
-  const description = getActionDescription(nodeData, labels);
+  const categoryLabel = actionCategoryLabels[nodeData.actionType] || labels.defaultCategory || text.defaultCategory;
+  const description = getActionDescription(nodeData, {
+    labels,
+    text,
+    entities: uiLabels.workflowCanvas.entityTypeSelect.entities,
+    locale: uiLabels.locale,
+  });
 
   let cardState: StepCardState = 'default';
   if (selected) cardState = 'selected';
@@ -231,7 +219,7 @@ function ActionNodeComponent({ data, selected }: NodeProps) {
               className="h-7 px-2.5 rounded-lg border border-dashed border-border bg-white dark:bg-background hover:border-foreground/30 hover:bg-accent flex items-center gap-1.5 transition-colors"
             >
               <Plus className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">{labels.subAgent || 'Sub-Agent'}</span>
+              <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">{labels.subAgent || text.subAgent}</span>
             </button>
           </div>
         )}

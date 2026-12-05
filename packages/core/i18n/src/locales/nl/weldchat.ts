@@ -1,4 +1,8 @@
 export const weldchat = {
+    sweep: {
+      micCameraDenied: 'Toegang geweigerd. Geef toegang tot je microfoon/camera.',
+      mediaDeviceFailed: 'Geen toegang tot het media-apparaat',
+    },
     guest: {
       badge: 'Gast',
       tooltip: 'Externe gast — ziet alleen kanalen waarvoor ze zijn uitgenodigd',
@@ -255,6 +259,7 @@ export const weldchat = {
       noMatchingMessagesHint: 'Probeer je filters aan te passen',
       noPeopleFound: 'Geen personen gevonden.',
       result: 'resultaat',
+      resultCountForms: { one: '{count} resultaat', other: '{count} resultaten' },
       results: 'resultaten',
       reset: 'Wissen',
       loadMore: 'Meer berichten laden',
@@ -532,6 +537,7 @@ export const weldchat = {
         muteThisConversationHint: 'Je krijgt er geen meldingen van zolang het gedempt is.',
         quietHours: 'Stille uren',
         quietHoursHint: 'Meldingen onderdrukken tijdens geplande periodes. Stel elke dag afzonderlijk in.',
+        quietHoursEnabledFor: 'Stille uren ingeschakeld voor {day}',
         enableQuietHours: 'Stille uren inschakelen',
         enableAllDays: 'Alle dagen inschakelen',
         disableAllDays: 'Alle dagen uitschakelen',
@@ -621,6 +627,7 @@ export const weldchat = {
       commentOn: 'Opmerking bij {place}',
       aDirectMessage: 'een direct bericht',
       reply: 'antwoord',
+      replyCountForms: { one: '{count} antwoord', other: '{count} antwoorden' },
       replies: 'antwoorden',
       edited: '(bewerkt)',
       inChannel: 'in #{name}',
@@ -703,6 +710,7 @@ export const weldchat = {
       voiceCall: 'Audio',
       call: 'gesprek',
       person: 'persoon',
+      participantCountForms: { one: '{count} persoon', other: '{count} personen' },
       people: 'personen',
       join: 'Deelnemen',
     },
@@ -927,6 +935,7 @@ export const weldchat = {
     },
     chatFiltersPanel: {
       attachment: 'bijlage',
+      attachmentCountForms: { one: '{count} bijlage', other: '{count} bijlagen' },
       attachments: 'bijlagen',
     },
     draftsPage2: {

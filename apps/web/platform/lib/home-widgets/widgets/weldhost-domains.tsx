@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDomains } from '@/hooks/queries/use-host-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { HostCard, type DomainRow } from '@/components/home/app-cards';
+import { uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 import { publicDomainRegistrar } from '@weldsuite/core-api-client/schemas/domains';
 
@@ -39,7 +40,7 @@ function formatExpiry(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapDomain(api: ApiDomain): DomainRow {
@@ -75,8 +76,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldhostDomainsSett
 export const weldhostDomainsWidget: HomeWidgetDefinition<WeldhostDomainsSettings> = {
   id: 'weldhost-domains',
   module: 'weldhost',
-  title: 'Domains',
-  description: 'Domain status + expiry',
   icon: Globe,
   schema: weldhostDomainsSchema,
   defaultSettings: weldhostDomainsSchema.parse({}),

@@ -12,7 +12,6 @@ import { MinimizedDockGroup, useMinimizedDockAllowed, useMinimizedDockOccupied }
 import { formatAiBody } from '@/app/weldmail/lib/format-ai-body';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
 import { useComposeSafe, type MinimizedCompose } from '@/contexts/compose-context';
 import { useCallSafe } from '@/contexts/call-context';
 import { useMobileNavOptional } from '@/contexts/mobile-nav-context';
@@ -36,6 +35,7 @@ import { useDraftAutosave } from '@/app/weldmail/lib/use-draft-autosave';
 import { useMailGroups } from '@/hooks/queries/use-mail-group-queries';
 import { fromAddressFor } from '@/app/weldmail/lib/send-as';
 import { useNotifySendError } from '@/app/weldmail/lib/use-notify-send-error';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 const getAgentRight = minimizedDockRight;
 
@@ -506,7 +506,7 @@ function FloatingComposeOpen({
         attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
       });
       if (result.success) {
-        toast.success(t.mail.floatingCompose.emailScheduledFor.replace('{date}', format(sendAt, 'PPp')));
+        toast.success(t.mail.floatingCompose.emailScheduledFor.replace('{date}', formatLocalized(sendAt, 'PPp')));
         await finishSent();
       } else {
         notifySendError(result, t.mail.floatingCompose.failedToScheduleEmail);

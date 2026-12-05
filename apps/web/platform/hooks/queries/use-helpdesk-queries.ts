@@ -1,6 +1,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@/lib/auth';
+import { getTranslations } from '@/lib/i18n';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { Helpdesk } from '@/lib/api/types/apps/helpdesk.types';
 import type { AuditLogEntry } from '@weldsuite/ui/components/audit-timeline';
@@ -2111,7 +2112,7 @@ export function useCreateHelpArticle() {
         });
         return { success: true, article: res.data };
       } catch (err) {
-        return { success: false, error: err instanceof Error ? err.message : 'Failed to save article' };
+        return { success: false, error: err instanceof Error ? err.message : getTranslations('platformShell').mutationErrors.articleSave };
       }
     },
     onSuccess: () => {

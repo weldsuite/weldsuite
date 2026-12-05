@@ -2,7 +2,7 @@ import { Suspense, type ComponentType } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-const registered = vi.hoisted(() => [] as Array<{ type: string; label: string; component: ComponentType<Record<string, unknown>> }>);
+const registered = vi.hoisted(() => [] as Array<{ type: string; component: ComponentType<Record<string, unknown>> }>);
 
 vi.mock('@/components/object-panel', () => ({
   registerObjectPanel: (entry: (typeof registered)[number]) => registered.push(entry),
@@ -16,7 +16,7 @@ describe('hr-announcement panel registration', () => {
   it('registers the announcement panel, loaded only when it is opened', async () => {
     expect(registered).toHaveLength(1);
     const [entry] = registered;
-    expect(entry).toMatchObject({ type: HR_ANNOUNCEMENT_PANEL_TYPE, label: 'Announcement' });
+    expect(entry).toMatchObject({ type: HR_ANNOUNCEMENT_PANEL_TYPE });
     expect(HR_ANNOUNCEMENT_PANEL_TYPE).toBe('hr_announcement');
 
     const Panel = entry.component;

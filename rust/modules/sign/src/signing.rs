@@ -17,6 +17,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use weldsuite_db::{PgPool, orm};
+use weldsuite_i18n::Locale;
 use weldsuite_kit::generate_id;
 use weldsuite_ports::{DynFileStore, PutOptions};
 use weldsuite_schema::tenant::{
@@ -260,7 +261,7 @@ pub(crate) async fn portal_view(
             "email": recipient["email"],
             "role": recipient["role"],
             "status": recipient["status"],
-            "locale": if recipient["locale"] == "nl" { "nl" } else { "en" },
+            "locale": Locale::resolve([recipient["locale"].as_str()]).as_str(),
             "consented": consented,
         },
         "mode": portal_mode(envelope, recipient, now),
@@ -334,13 +335,6 @@ pub(crate) fn png_bytes(signature: &Signature) -> SignResult<Vec<u8>> {
     Ok(bytes)
 }
 
-const MONTHS_EN: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec",
-];
-const MONTHS_NL: [&str; 12] = [
-    "jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec",
-];
-
 /// The time zone `Intl.DateTimeFormat` accepts as `timeZone`: an IANA name
 /// (any case) or an offset (`+01:00`); `None` for anything else.
 fn time_zone(name: &str) -> Option<TimeZone> {
@@ -380,9 +374,17 @@ pub(crate) fn signed_date(locale: &str, zone: Option<&str>, now: OffsetDateTime)
     )
     .unwrap_or(Timestamp::UNIX_EPOCH)
     .to_zoned(zone);
-    let months = if locale == "nl" { MONTHS_NL } else { MONTHS_EN };
-    let month = months[usize::try_from(at.month() - 1).unwrap_or(0)];
-    format!("{} {month} {}", at.day(), at.year())
+    let locale = Locale::parse(locale).unwrap_or_default();
+    let month = weldsuite_i18n::t(locale, &format!("sign.month.{}", at.month())).to_owned();
+    weldsuite_i18n::tf(
+        locale,
+        "sign.signedDate",
+        &[
+            ("d", &at.day().to_string()),
+            ("mon", &month),
+            ("y", &at.year().to_string()),
+        ],
+    )
 }
 
 /// `signatureKey`.

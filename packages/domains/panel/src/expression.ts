@@ -35,8 +35,35 @@ export interface ParseExpressionOptions {
   seriesCount?: number;
 }
 
+/**
+ * Stable id of a parse problem, so a UI can show the message in its own
+ * language (`params` fills the placeholders). `message` stays English.
+ */
+export type ExpressionErrorCode =
+  | 'empty'
+  | 'tooLong'
+  | 'numberNeedsDigits'
+  | 'numberTooLarge'
+  | 'operatorBetweenNumberAndName'
+  | 'unexpectedCharacter'
+  | 'unmatchedClosingParenthesis'
+  | 'expectedOperator'
+  | 'formulaTooLong'
+  | 'nestsTooDeeply'
+  | 'missingClosingParenthesis'
+  | 'endsTooEarly'
+  | 'unexpectedClosingParenthesis'
+  | 'expectedOperand'
+  | 'seriesLetter'
+  | 'noSuchSeries'
+  | 'notPropertyName';
+
 export interface ExpressionError {
   message: string;
+  /** Machine-readable id of the problem (see {@link ExpressionErrorCode}). */
+  code: ExpressionErrorCode;
+  /** Values for the placeholders of a translated message: `max`, `char`, `letter`, `name`. */
+  params?: Record<string, string | number>;
   /** 0-based offset in the text where the problem is. */
   position: number;
 }
@@ -65,6 +92,8 @@ class ParseFailure extends Error {
   constructor(
     message: string,
     readonly position: number,
+    readonly code: ExpressionErrorCode,
+    readonly params?: Record<string, string | number>,
   ) {
     super(message);
   }
@@ -99,12 +128,12 @@ function readNumber(text: string, start: number): { token: Token; next: number }
     i += 1;
     const fractionStart = i;
     while (i < text.length && isDigit(text[i] as string)) i += 1;
-    if (i === fractionStart) throw new ParseFailure('A number needs digits after the point', i);
+    if (i === fractionStart) throw new ParseFailure('A number needs digits after the point', i, 'numberNeedsDigits');
   }
   const raw = text.slice(start, i);
   const value = Number(raw);
-  if (!Number.isFinite(value) || value > MAX_EXPRESSION_NUMBER) throw new ParseFailure('That number is too large', start);
-  if (i < text.length && isIdentStart(text[i] as string)) throw new ParseFailure('Put an operator between a number and a name', i);
+  if (!Number.isFinite(value) || value > MAX_EXPRESSION_NUMBER) throw new ParseFailure('That number is too large', start, 'numberTooLarge');
+  if (i < text.length && isIdentStart(text[i] as string)) throw new ParseFailure('Put an operator between a number and a name', i, 'operatorBetweenNumberAndName');
   return { token: { kind: 'number', value, pos: start }, next: i };
 }
 
@@ -126,7 +155,7 @@ function readToken(text: string, i: number): { token: Token | null; next: number
   if (op) return { token: { kind: 'op', op, pos: i }, next: i + 1 };
   if (ch === '(') return { token: { kind: 'lparen', pos: i }, next: i + 1 };
   if (ch === ')') return { token: { kind: 'rparen', pos: i }, next: i + 1 };
-  throw new ParseFailure(`Unexpected character "${ch}"`, i);
+  throw new ParseFailure(`Unexpected character "${ch}"`, i, 'unexpectedCharacter', { char: ch });
 }
 
 function tokenize(text: string): Token[] {
@@ -155,7 +184,9 @@ class Parser {
     const node = this.expression(0);
     const next = this.peek();
     if (next.kind !== 'end') {
-      throw new ParseFailure(next.kind === 'rparen' ? 'Unmatched closing parenthesis' : 'Expected an operator', next.pos);
+      throw next.kind === 'rparen'
+        ? new ParseFailure('Unmatched closing parenthesis', next.pos, 'unmatchedClosingParenthesis')
+        : new ParseFailure('Expected an operator', next.pos, 'expectedOperator');
     }
     return node;
   }
@@ -172,11 +203,11 @@ class Parser {
 
   private count(pos: number): void {
     this.nodes += 1;
-    if (this.nodes > MAX_EXPRESSION_NODES) throw new ParseFailure('The formula is too long', pos);
+    if (this.nodes > MAX_EXPRESSION_NODES) throw new ParseFailure('The formula is too long', pos, 'formulaTooLong');
   }
 
   private guardDepth(depth: number, pos: number): void {
-    if (depth > MAX_EXPRESSION_DEPTH) throw new ParseFailure('The formula nests too deeply', pos);
+    if (depth > MAX_EXPRESSION_DEPTH) throw new ParseFailure('The formula nests too deeply', pos, 'nestsTooDeeply');
   }
 
   private expression(depth: number): ExpressionNode {
@@ -225,15 +256,15 @@ class Parser {
         this.guardDepth(depth + 1, token.pos);
         const inner = this.expression(depth + 1);
         const close = this.take();
-        if (close.kind !== 'rparen') throw new ParseFailure('Missing closing parenthesis', close.pos);
+        if (close.kind !== 'rparen') throw new ParseFailure('Missing closing parenthesis', close.pos, 'missingClosingParenthesis');
         return inner;
       }
       case 'end':
-        throw new ParseFailure('The formula ends too early', token.pos);
+        throw new ParseFailure('The formula ends too early', token.pos, 'endsTooEarly');
       case 'rparen':
-        throw new ParseFailure('Unexpected closing parenthesis', token.pos);
+        throw new ParseFailure('Unexpected closing parenthesis', token.pos, 'unexpectedClosingParenthesis');
       default:
-        throw new ParseFailure('Expected a number, a name or "("', token.pos);
+        throw new ParseFailure('Expected a number, a name or "("', token.pos, 'expectedOperand');
     }
   }
 
@@ -243,11 +274,11 @@ class Parser {
       const letter = raw.toUpperCase();
       const index = SERIES_LETTERS.indexOf(letter as (typeof SERIES_LETTERS)[number]);
       const count = Math.min(Math.max(this.options.seriesCount ?? SERIES_LETTERS.length, 0), SERIES_LETTERS.length);
-      if (raw.length !== 1 || index === -1) throw new ParseFailure('Use the letters A to E for the series', pos);
-      if (index >= count) throw new ParseFailure(`There is no series ${letter}`, pos);
+      if (raw.length !== 1 || index === -1) throw new ParseFailure('Use the letters A to E for the series', pos, 'seriesLetter');
+      if (index >= count) throw new ParseFailure(`There is no series ${letter}`, pos, 'noSuchSeries', { letter });
       name = letter;
     } else {
-      if (!PROPERTY_IDENTIFIER.test(raw)) throw new ParseFailure(`"${raw.slice(0, 70)}" is not a property name`, pos);
+      if (!PROPERTY_IDENTIFIER.test(raw)) throw new ParseFailure(`"${raw.slice(0, 70)}" is not a property name`, pos, 'notPropertyName', { name: raw.slice(0, 70) });
       name = raw;
     }
     if (!this.identifiers.includes(name)) this.identifiers.push(name);
@@ -260,16 +291,24 @@ class Parser {
  * with a message and the offset of the problem.
  */
 export function parseExpression(text: string, options: ParseExpressionOptions): ParsedExpression {
-  if (typeof text !== 'string' || text.trim() === '') return { ok: false, error: { message: 'Enter a formula', position: 0 } };
+  if (typeof text !== 'string' || text.trim() === '') return { ok: false, error: { message: 'Enter a formula', position: 0, code: 'empty' } };
   if (text.length > MAX_EXPRESSION_LENGTH) {
-    return { ok: false, error: { message: `Use at most ${MAX_EXPRESSION_LENGTH} characters`, position: MAX_EXPRESSION_LENGTH } };
+    return {
+      ok: false,
+      error: {
+        message: `Use at most ${MAX_EXPRESSION_LENGTH} characters`,
+        position: MAX_EXPRESSION_LENGTH,
+        code: 'tooLong',
+        params: { max: MAX_EXPRESSION_LENGTH },
+      },
+    };
   }
   try {
     const parser = new Parser(tokenize(text), options);
     const ast = parser.parse();
     return { ok: true, ast, identifiers: parser.identifiers };
   } catch (err) {
-    if (err instanceof ParseFailure) return { ok: false, error: { message: err.message, position: err.position } };
+    if (err instanceof ParseFailure) return { ok: false, error: { message: err.message, position: err.position, code: err.code, ...(err.params ? { params: err.params } : {}) } };
     throw err;
   }
 }

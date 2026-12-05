@@ -63,12 +63,12 @@ describe('QuickAddPersonForm', () => {
       <QuickAddPersonForm initialName="jane.doe@acme.com" onCreated={onCreated} onCancel={vi.fn()} />,
     );
 
-    expect(screen.getByLabelText('First Name')).toHaveValue('Jane');
-    expect(screen.getByLabelText('Last Name')).toHaveValue('Doe');
-    expect(screen.getByLabelText('Email')).toHaveValue('jane.doe@acme.com');
+    expect(screen.getByLabelText('people.fieldCatalog.firstName')).toHaveValue('Jane');
+    expect(screen.getByLabelText('people.fieldCatalog.lastName')).toHaveValue('Doe');
+    expect(screen.getByLabelText('sweep.entities.fieldEmail')).toHaveValue('jane.doe@acme.com');
 
-    fireEvent.change(screen.getByLabelText('Direct Phone'), { target: { value: '+31 6 12345678' } });
-    fireEvent.change(screen.getByLabelText('Job Title'), { target: { value: 'Founder' } });
+    fireEvent.change(screen.getByLabelText('people.fieldCatalog.directPhone'), { target: { value: '+31 6 12345678' } });
+    fireEvent.change(screen.getByLabelText('people.fieldCatalog.jobTitle'), { target: { value: 'Founder' } });
     fireEvent.click(screen.getByRole('button', { name: 'crm.quickAddPerson.saveButton' }));
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
@@ -87,11 +87,11 @@ describe('QuickAddPersonForm', () => {
   it('prefills a typed name and leaves email empty', () => {
     render(<QuickAddPersonForm initialName="Ada Lovelace" onCreated={vi.fn()} onCancel={vi.fn()} />);
 
-    expect(screen.getByLabelText('First Name')).toHaveValue('Ada');
-    expect(screen.getByLabelText('Last Name')).toHaveValue('Lovelace');
-    expect(screen.getByLabelText('Email')).toHaveValue('');
-    expect(screen.getByLabelText('Mobile Phone')).toBeInTheDocument();
-    expect(screen.getByLabelText('Department')).toBeInTheDocument();
+    expect(screen.getByLabelText('people.fieldCatalog.firstName')).toHaveValue('Ada');
+    expect(screen.getByLabelText('people.fieldCatalog.lastName')).toHaveValue('Lovelace');
+    expect(screen.getByLabelText('sweep.entities.fieldEmail')).toHaveValue('');
+    expect(screen.getByLabelText('people.fieldCatalog.mobilePhone')).toBeInTheDocument();
+    expect(screen.getByLabelText('people.fieldCatalog.department')).toBeInTheDocument();
   });
 
   it('offers "Open existing person" when the email already belongs to a CRM person (409)', async () => {

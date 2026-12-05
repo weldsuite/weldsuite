@@ -12,34 +12,12 @@ import {
   CommandList,
 } from '@weldsuite/ui/components/command';
 import { useI18n } from '@/lib/i18n/provider';
-import { COUNTRIES } from '@/lib/constants/countries';
+import { localizedCountries } from '@/lib/constants/countries';
 import { cn } from '@/lib/utils';
 
 export interface CountryOption {
   code: string;
   name: string;
-}
-
-/**
- * Every country in `COUNTRIES`, named in the UI language (Intl.DisplayNames,
- * falling back to the English name) and sorted by that name.
- */
-export function localizedCountries(language: string): CountryOption[] {
-  let displayNames: Intl.DisplayNames | null = null;
-  try {
-    displayNames = new Intl.DisplayNames([language], { type: 'region' });
-  } catch {
-    displayNames = null;
-  }
-  return COUNTRIES.map((country) => {
-    let name = country.name;
-    try {
-      name = displayNames?.of(country.code) || country.name;
-    } catch {
-      // An unknown region code keeps its English name.
-    }
-    return { code: country.code, name };
-  }).sort((a, b) => a.name.localeCompare(b.name, language));
 }
 
 type TriggerProps = Omit<ComponentPropsWithoutRef<typeof Button>, 'value' | 'onChange' | 'children'>;

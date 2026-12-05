@@ -3,7 +3,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useAuditLogs, type AuditLogFilters } from '@/hooks/queries/use-audit-log-queries';
 import { useTeamMembers } from '@/hooks/queries/use-team-queries';
 import { useCan } from '@weldsuite/permissions/react';
-import { formatDistanceToNow, format } from 'date-fns';
+import { formatDistanceToNowLocalized, formatLocalized } from '@/lib/i18n/date-locale';
 import {
   Table,
   TableBody,
@@ -297,8 +297,8 @@ export default function ActivitySettingsPage() {
                           ? 'h:mm a, MMM d'
                           : 'h:mm a, MMM d, yyyy';
                         return (
-                          <span title={formatDistanceToNow(d, { addSuffix: true })}>
-                            {format(d, fmt)}
+                          <span title={formatDistanceToNowLocalized(d, { addSuffix: true })}>
+                            {formatLocalized(d, fmt)}
                           </span>
                         );
                       })()}

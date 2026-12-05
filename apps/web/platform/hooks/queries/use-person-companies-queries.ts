@@ -8,6 +8,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { getTranslations } from '@/lib/i18n';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { companyKeys } from '@/hooks/queries/use-companies-queries';
 import { personKeys } from '@/hooks/queries/use-people-queries';
@@ -35,7 +36,7 @@ export function useLinkPersonToCompany() {
     onSuccess: (_, vars) => invalidateBothSides(qc, vars.personId, vars.companyId),
     onError: (err) => {
       console.error('[person-companies] link failed:', err);
-      toast.error('Failed to link person');
+      toast.error(getTranslations('platformShell').mutationErrors.personLink);
     },
   });
 }
@@ -56,7 +57,7 @@ export function useUnlinkPersonFromCompany() {
     onSuccess: (_, vars) => invalidateBothSides(qc, vars.personId, vars.companyId),
     onError: (err) => {
       console.error('[person-companies] unlink failed:', err);
-      toast.error('Failed to unlink person');
+      toast.error(getTranslations('platformShell').mutationErrors.personUnlink);
     },
   });
 }

@@ -27,6 +27,7 @@ import {
   differenceInHours,
   format,
 } from 'date-fns';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { useMemberActivity } from '@/hooks/queries/use-team-queries';
@@ -147,7 +148,7 @@ function formatValue(value: unknown): string {
   // ISO timestamps (due dates and the like) read as a date, not as raw machine text.
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
     const date = new Date(value);
-    if (!Number.isNaN(date.getTime())) return format(date, 'MMM d, yyyy');
+    if (!Number.isNaN(date.getTime())) return formatMediumDateNow(date);
   }
   return asText(value);
 }
@@ -190,7 +191,7 @@ interface TimelineEvent {
 function bucketLabel(date: Date, t: Translator): string {
   if (isToday(date)) return t('sweep.shared.today');
   if (isYesterday(date)) return t('sweep.shared.yesterday');
-  return format(date, 'EEEE, MMMM d');
+  return formatLocalized(date, 'EEEE, MMMM d');
 }
 
 function smartTime(date: Date, t: Translator, now: Date = new Date()): string {
@@ -202,9 +203,9 @@ function smartTime(date: Date, t: Translator, now: Date = new Date()): string {
     return t('sweep.shared.hoursAgoShort', { count: hrs });
   }
   if (isYesterday(date)) return t('sweep.shared.yesterdayAtTime', { time: format(date, 'HH:mm') });
-  if (isThisWeek(date, { weekStartsOn: 1 })) return t('sweep.shared.weekdayAtTime', { weekday: format(date, 'EEEE'), time: format(date, 'HH:mm') });
-  if (isThisYear(date)) return t('sweep.shared.dateAtTime', { date: format(date, 'MMM d'), time: format(date, 'HH:mm') });
-  return t('sweep.shared.fullDateAtTime', { date: format(date, 'MMM d, yyyy'), time: format(date, 'HH:mm') });
+  if (isThisWeek(date, { weekStartsOn: 1 })) return t('sweep.shared.weekdayAtTime', { weekday: formatLocalized(date, 'EEEE'), time: format(date, 'HH:mm') });
+  if (isThisYear(date)) return t('sweep.shared.dateAtTime', { date: formatShortDateNow(date), time: format(date, 'HH:mm') });
+  return t('sweep.shared.fullDateAtTime', { date: formatMediumDateNow(date), time: format(date, 'HH:mm') });
 }
 
 /** Edits with field details all read as "updated", whatever their raw action. */
@@ -394,7 +395,7 @@ function TimelineRow({
         </p>
         <time
           dateTime={event.latest.createdAt}
-          title={format(latest, 'PPpp')}
+          title={formatLocalized(latest, 'PPpp')}
           className="shrink-0 text-xs leading-6 tabular-nums text-muted-foreground"
         >
           {/* The day heading already says which day; older days just show the clock time. */}

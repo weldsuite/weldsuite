@@ -5,6 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ActionDialog } from '@/components/billing/action-dialog';
 import { pauseWarmupMailbox, resumeWarmupMailbox } from '@/actions/warmup-network';
 import { STAFF_PAUSE_REASON, canPause, canResume, type PoolStatus } from '@/lib/warmup-network';
+import { adminCopy, fill } from '@/lib/i18n';
 
 type Action = 'pause' | 'resume';
 
@@ -26,6 +27,9 @@ export function MailboxWarmupActions({
 
   const action = actionFor(mailbox.status);
   if (!canWrite || !action) return null;
+  const t = adminCopy().warmup.actions;
+  const pauseLabel = fill(t.pauseLabel, { email: mailbox.email });
+  const resumeLabel = fill(t.resumeLabel, { email: mailbox.email });
 
   return (
     <>
@@ -34,35 +38,31 @@ export function MailboxWarmupActions({
         variant="outline"
         className="h-7 px-2.5 text-xs"
         onClick={() => setDialog(action)}
-        aria-label={`${action === 'pause' ? 'Pause' : 'Resume'} warmup for ${mailbox.email}`}
+        aria-label={action === 'pause' ? pauseLabel : resumeLabel}
       >
-        {action === 'pause' ? 'Pause' : 'Resume'}
+        {action === 'pause' ? t.pause : t.resume}
       </Button>
 
       {dialog === 'pause' && (
         <ActionDialog
-          title={`Pause warmup for ${mailbox.email}`}
-          description="The mailbox stops sending and receiving warmup mail until you resume it. Its campaigns are not affected. The reason is kept in the activity log."
-          submitLabel="Pause warmup"
+          title={pauseLabel}
+          description={t.pauseDescription}
+          submitLabel={t.pauseSubmit}
           destructive
           onClose={() => setDialog(null)}
           onSubmit={(reason) => pauseWarmupMailbox(mailbox.id, reason)}
-          successMessage="Warmup paused"
+          successMessage={t.paused}
         />
       )}
 
       {dialog === 'resume' && (
         <ActionDialog
-          title={`Resume warmup for ${mailbox.email}`}
-          description={
-            mailbox.pausedReason === STAFF_PAUSE_REASON
-              ? 'Warmup carries on where it had got to (warming up, or maintaining once past its ramp). The reason is kept in the activity log.'
-              : 'This mailbox was not paused by staff, so check why it stopped first. Warmup carries on where it had got to. The reason is kept in the activity log.'
-          }
-          submitLabel="Resume warmup"
+          title={resumeLabel}
+          description={mailbox.pausedReason === STAFF_PAUSE_REASON ? t.resumeStaffPaused : t.resumeOtherPaused}
+          submitLabel={t.resumeSubmit}
           onClose={() => setDialog(null)}
           onSubmit={(reason) => resumeWarmupMailbox(mailbox.id, reason)}
-          successMessage="Warmup resumed"
+          successMessage={t.resumed}
         />
       )}
     </>

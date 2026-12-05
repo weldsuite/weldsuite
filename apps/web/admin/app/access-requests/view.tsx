@@ -14,11 +14,12 @@ import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-she
 import { AccessStatusBadge } from '@/components/app-access/status-badge';
 import {
   ACCESS_STATUSES,
-  STATUS_LABELS,
+  statusLabels,
   isConsentCountry,
   listSourceLabel,
 } from '@/lib/app-access';
 import { formatDateTime } from '@/lib/billing-format';
+import { adminCopy, formatNumber } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { AccessRequestsPageData } from './data';
 
@@ -31,11 +32,13 @@ function href(status: string, q: string): string {
 }
 
 export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<AccessRequestsPageData>) {
+  const t = adminCopy().accessRequests;
+  const labels = statusLabels();
   const total = ACCESS_STATUSES.reduce((sum, status) => sum + counts[status], 0);
 
   const tabs = [
-    ...ACCESS_STATUSES.map((status) => ({ key: status as string, label: STATUS_LABELS[status], count: counts[status] })),
-    { key: 'all', label: 'All', count: total },
+    ...ACCESS_STATUSES.map((status) => ({ key: status as string, label: labels[status], count: counts[status] })),
+    { key: 'all', label: t.all, count: total },
   ];
 
   return (
@@ -45,15 +48,15 @@ export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<Acces
           title={
             <span className="flex items-center gap-2">
               <ShieldCheck className="h-6 w-6 text-primary" />
-              Access requests
+              {t.title}
             </span>
           }
-          description="Workspaces that asked for an app that is on request only. Open one to read the answers, then approve, reject or set limits."
+          description={t.description}
         />
 
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Filter by status" className="flex flex-wrap items-center gap-1">
+            <nav aria-label={t.filterByStatus} className="flex flex-wrap items-center gap-1">
               {tabs.map((tab) => (
                 <Link
                   key={tab.key}
@@ -65,7 +68,7 @@ export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<Acces
                   )}
                 >
                   {tab.label}
-                  <span className="ml-1.5 tabular-nums">{tab.count}</span>
+                  <span className="ml-1.5 tabular-nums">{formatNumber(tab.count)}</span>
                 </Link>
               ))}
             </nav>
@@ -76,14 +79,14 @@ export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<Acces
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   name="q"
-                  aria-label="Search access requests"
+                  aria-label={t.searchLabel}
                   defaultValue={q}
-                  placeholder="Workspace, company or email…"
+                  placeholder={t.searchPlaceholder}
                   className="h-8 w-64 pl-9"
                 />
               </div>
               <Button type="submit" variant="outline" size="sm" className="h-8">
-                Search
+                {t.search}
               </Button>
             </form>
           </div>
@@ -92,22 +95,20 @@ export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<Acces
             <Table>
               <TableHeader className="[&_tr]:border-border/70">
                 <TableRow>
-                  <TableHead className="text-[13.5px]">Workspace</TableHead>
-                  <TableHead className="w-28 text-[13.5px]">App</TableHead>
-                  <TableHead className="w-28 text-[13.5px]">Status</TableHead>
-                  <TableHead className="w-44 text-[13.5px]">Requested</TableHead>
-                  <TableHead className="w-44 text-[13.5px]">Countries</TableHead>
-                  <TableHead className="w-36 text-[13.5px]">List source</TableHead>
-                  <TableHead className="w-24 text-right text-[13.5px]">Per day</TableHead>
+                  <TableHead className="text-[13.5px]">{t.columns.workspace}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{t.columns.app}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{t.columns.status}</TableHead>
+                  <TableHead className="w-44 text-[13.5px]">{t.columns.requested}</TableHead>
+                  <TableHead className="w-44 text-[13.5px]">{t.columns.countries}</TableHead>
+                  <TableHead className="w-36 text-[13.5px]">{t.columns.listSource}</TableHead>
+                  <TableHead className="w-24 text-right text-[13.5px]">{t.columns.perDay}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="[&_tr]:border-border/70">
                 {rows.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={7} className="py-16 text-center text-sm text-muted-foreground">
-                      {selected === 'requested' && !q
-                        ? 'No requests waiting for review.'
-                        : 'No access requests match.'}
+                      {selected === 'requested' && !q ? t.noneWaiting : t.noMatch}
                     </TableCell>
                   </TableRow>
                 )}
@@ -155,7 +156,7 @@ export function AccessRequestsPage({ rows, counts, q, selected }: Readonly<Acces
                       </span>
                     </TableCell>
                     <TableCell className="py-2 text-right text-xs tabular-nums">
-                      {row.expectedDailySends === null ? '—' : row.expectedDailySends.toLocaleString('en-GB')}
+                      {row.expectedDailySends === null ? '—' : formatNumber(row.expectedDailySends)}
                     </TableCell>
                   </TableRow>
                 ))}

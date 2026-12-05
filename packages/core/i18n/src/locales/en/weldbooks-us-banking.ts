@@ -83,8 +83,10 @@ export const weldbooksUsBanking = {
   },
 
   undepositedCallout: {
-    messageOne: '{count} payment ({total}) is waiting in Undeposited Funds.',
-    messageMany: '{count} payments ({total}) are waiting in Undeposited Funds.',
+    message: {
+      one: '{count} payment ({total}) is waiting in Undeposited Funds.',
+      other: '{count} payments ({total}) are waiting in Undeposited Funds.',
+    },
     viewDeposits: 'View deposits',
     makeDeposit: 'Make a deposit',
   },
@@ -137,10 +139,14 @@ export const weldbooksUsBanking = {
     undoImportDescription: 'Removes the transactions this import added and takes them off the balance. Transactions you already reconciled stay.',
     undoImportDone: '{removed}.',
     undoImportKept: '{removed}, {kept}.',
-    undoImportRemovedOne: '1 transaction removed',
-    undoImportRemovedMany: '{count} transactions removed',
-    undoImportKeptOne: '1 reconciled one kept',
-    undoImportKeptMany: '{count} reconciled ones kept',
+    undoImportRemovedCount: {
+      one: '{count} transaction removed',
+      other: '{count} transactions removed',
+    },
+    undoImportKeptCount: {
+      one: '{count} reconciled one kept',
+      other: '{count} reconciled ones kept',
+    },
     undoImportFailed: 'The import could not be undone.',
   },
 

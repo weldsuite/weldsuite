@@ -4,7 +4,8 @@ import type { Dashboard } from '@/lib/api/domains/weldbooks';
 
 vi.mock('@/lib/i18n/provider', async () => {
   const { en: english } = await import('@weldsuite/i18n/locales/en');
-  return { useI18n: () => ({ t: english, language: 'en' }) };
+  const { plural } = await import('@weldsuite/i18n/plural');
+  return { useI18n: () => ({ t: english, language: 'en', plural: (count: number, forms: Parameters<typeof plural>[1]) => plural(count, forms, 'en') }) };
 });
 vi.mock('@tanstack/react-router', async () => {
   const { RouteLink } = await import('@/app/weldbooks/invoices/components/test-utils');

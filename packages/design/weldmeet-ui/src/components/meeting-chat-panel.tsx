@@ -55,6 +55,8 @@ import { useIsMobile } from '../hooks/use-is-mobile';
 import { sanitizeRichText, hasRichFormatting } from '../lib/sanitize-rich-text';
 import { randomIdSuffix } from '../lib/random-id';
 import { runEditorCommand, isEditorCommandActive } from '@weldsuite/ui/lib/editor-commands';
+import { formatLabel } from '../tools/labels';
+import { useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
 // ============================================================================
 // Shared types
@@ -184,6 +186,7 @@ export interface SharedMeetingChatPanelProps {
 
 export function SharedMeetingChatPanel(props: Readonly<SharedMeetingChatPanelProps>) {
   const { isOpen, onClose, width = 400 } = props;
+  const l = useMeetLabels().chat;
   const isMobile = useIsMobile();
   // True once the panel has been closed while mounted, so the composer takes
   // focus when the panel is *opened* (the Chat button), not when a host
@@ -207,6 +210,7 @@ export function SharedMeetingChatPanel(props: Readonly<SharedMeetingChatPanelPro
       )}
       style={isMobile ? undefined : { width }}
     >
+      {/* i18n-ignore: CSS, not text */}
       <style>{`
         .wm-rich { white-space: pre-wrap; }
         .wm-rich ul, .wm-rich ol { padding-left: 1.5em; margin: 2px 0; white-space: normal; }
@@ -220,11 +224,11 @@ export function SharedMeetingChatPanel(props: Readonly<SharedMeetingChatPanelPro
       >
         {/* Header */}
         <div className="px-4 border-b flex-shrink-0 h-[53px] flex items-center justify-between">
-          <span className="text-sm font-semibold">Chat</span>
+          <span className="text-sm font-semibold">{l.title}</span>
           <button
             onClick={onClose}
             className="p-1 max-md:p-2.5 max-md:-mr-1.5 rounded-md hover:bg-muted transition-colors"
-            aria-label="Close chat"
+            aria-label={l.close}
           >
             <X className="h-4 w-4 text-muted-foreground" />
           </button>
@@ -257,6 +261,7 @@ function PinnedBar({
   onUnpin?: (id: string) => void;
 }>) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const l = useMeetLabels().chat;
 
   if (pinnedMessages.length === 0) return null;
 
@@ -339,7 +344,8 @@ function PinnedBar({
             size="icon"
             className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
             onClick={handleUnpin}
-            title="Unpin"
+            title={l.unpin}
+            aria-label={l.unpin}
           >
             <X className="h-3.5 w-3.5" />
           </Button>
@@ -371,6 +377,7 @@ function MessageList(props: Readonly<SharedMeetingChatPanelProps>) {
     onClickAuthor,
   } = props;
 
+  const l = useMeetLabels().chat;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const userScrolledUpRef = useRef(false);
 
@@ -403,7 +410,7 @@ function MessageList(props: Readonly<SharedMeetingChatPanelProps>) {
     return (
       <div className="flex-1 flex items-center justify-center gap-2 p-4">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">Loading...</span>
+        <span className="text-sm text-muted-foreground">{l.loading}</span>
       </div>
     );
   }
@@ -435,9 +442,9 @@ function MessageList(props: Readonly<SharedMeetingChatPanelProps>) {
             <rect x="34" y="56" width="24" height="3" rx="1.5" className="fill-gray-100 dark:fill-white/15" />
           </svg>
         </EmptyStateIllustration>
-        <h3 className="text-[15px] font-semibold text-foreground mb-1.5">No messages yet</h3>
+        <h3 className="text-[15px] font-semibold text-foreground mb-1.5">{l.emptyTitle}</h3>
         <p className="text-sm text-muted-foreground max-w-[320px] leading-relaxed">
-          Send a message to start chatting
+          {l.emptyDescription}
         </p>
       </div>
     );
@@ -464,7 +471,7 @@ function MessageList(props: Readonly<SharedMeetingChatPanelProps>) {
               disabled={isFetchingNextPage}
             >
               {isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              Load older messages
+              {l.loadOlder}
             </Button>
           </div>
         )}
@@ -547,16 +554,19 @@ function MessageActionBar({
   onCopyText,
   onDelete,
 }: Readonly<MessageActionBarProps>) {
+  const l = useMeetLabels().chat;
+  const pinLabel = isPinned ? l.unpinMessage : l.pinMessage;
   return (
     <div className="absolute -top-3 right-4 flex items-center gap-0.5 bg-background border rounded-[12px] shadow-sm p-1 z-10">
-      <Button variant="ghost" size="icon" className="h-7 w-7" title="Reply" onClick={() => {}}>
+      <Button variant="ghost" size="icon" className="h-7 w-7" title={l.reply} aria-label={l.reply} onClick={() => {}}>
         <Reply className="h-3.5 w-3.5" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
         className="h-7 w-7"
-        title="Add reaction"
+        title={l.addReaction}
+        aria-label={l.addReaction}
         onClick={() => {}}
       >
         <Smile className="h-3.5 w-3.5" />
@@ -566,7 +576,8 @@ function MessageActionBar({
           variant="ghost"
           size="icon"
           className={cn('h-7 w-7', isPinned && 'text-primary')}
-          title={isPinned ? 'Unpin message' : 'Pin message'}
+          title={pinLabel}
+          aria-label={pinLabel}
           onClick={onPinToggle}
         >
           {isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
@@ -578,7 +589,8 @@ function MessageActionBar({
             variant="ghost"
             size="icon"
             className={cn('h-7 w-7', menuOpen && 'bg-accent')}
-            title="More actions"
+            title={l.moreActions}
+            aria-label={l.moreActions}
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
@@ -591,12 +603,12 @@ function MessageActionBar({
               ) : (
                 <Pin className="h-4 w-4 mr-0.5" />
               )}
-              {isPinned ? 'Unpin message' : 'Pin message'}
+              {pinLabel}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={onCopyText}>
             <Copy className="h-4 w-4 mr-0.5" />
-            Copy text
+            {l.copyText}
           </DropdownMenuItem>
           {canDelete && onDelete && (
             <>
@@ -606,7 +618,7 @@ function MessageActionBar({
                 className="text-red-500 focus:text-red-500"
               >
                 <Trash2 className="h-4 w-4 mr-0.5" />
-                Delete message
+                {l.deleteMessage}
               </DropdownMenuItem>
             </>
           )}
@@ -634,12 +646,15 @@ function MessageItem({
   // Shared hover state for the author affordance so hovering EITHER the avatar
   // or the name underlines the name (signals the whole author area is clickable).
   const [authorHovered, setAuthorHovered] = useState(false);
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.chat;
+  const locale = useMeetLocale();
 
-  const timeStr = new Date(message.createdAt).toLocaleTimeString([], {
+  const timeStr = new Date(message.createdAt).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const fullTime = new Date(message.createdAt).toLocaleString();
+  const fullTime = new Date(message.createdAt).toLocaleString(locale);
 
   // Author detail panel — only for other people (not self) and only when the
   // host app wires the callback (platform). Portal omits it for guests.
@@ -651,7 +666,7 @@ function MessageItem({
         onClick: handleAuthorClick,
         onMouseEnter: () => setAuthorHovered(true),
         onMouseLeave: () => setAuthorHovered(false),
-        title: `View ${message.authorName}`,
+        title: formatLabel(meetLabels.common.viewPerson, { name: message.authorName }),
       }
     : {};
 
@@ -668,7 +683,7 @@ function MessageItem({
   const handleCopyText = () => {
     navigator.clipboard
       .writeText(message.content)
-      .then(() => onCopyToast?.('Message copied'))
+      .then(() => onCopyToast?.(l.messageCopied))
       // Clipboard blocked: nothing to confirm, the message stays selectable.
       .catch(() => {});
   };
@@ -676,10 +691,10 @@ function MessageItem({
   const handlePin = () => {
     if (isPinned) {
       onUnpin?.(message.id);
-      onCopyToast?.('Message unpinned');
+      onCopyToast?.(l.messageUnpinned);
     } else {
       onPin?.(message.id);
-      onCopyToast?.('Message pinned');
+      onCopyToast?.(l.messagePinned);
     }
   };
 
@@ -750,7 +765,7 @@ function MessageItem({
               >
                 {message.authorName}
                 {isSelf && (
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">(you)</span>
+                  <span className="ml-1 text-xs font-normal text-muted-foreground">{l.youSuffix}</span>
                 )}
               </span>
               <span className="text-xs text-muted-foreground" title={fullTime}>
@@ -804,6 +819,7 @@ function MessageInput({
   participants,
   autoFocus = false,
 }: Readonly<SharedMeetingChatPanelProps & { autoFocus?: boolean }>) {
+  const l = useMeetLabels().chat;
   const [content, setContent] = useState('');
   const [showToolbar, setShowToolbar] = useState(false);
   const [activeFormats, setActiveFormats] = useState<Set<string>>(new Set());
@@ -996,6 +1012,7 @@ function MessageInput({
 
   return (
     <div className="p-4 flex-shrink-0">
+      {/* i18n-ignore: CSS, not text */}
       <style>{`
         [contenteditable]:empty:before {
           content: attr(data-placeholder);
@@ -1042,6 +1059,8 @@ function MessageInput({
                 <button
                   onClick={() => setAttachments((prev) => prev.filter((_, idx) => idx !== i))}
                   className="p-0.5 hover:bg-gray-200 dark:hover:bg-accent rounded"
+                  aria-label={l.removeAttachment}
+                  title={l.removeAttachment}
                 >
                   <X className="h-3.5 w-3.5 text-gray-400" />
                 </button>
@@ -1055,10 +1074,10 @@ function MessageInput({
           <div className="flex items-center gap-0.5 px-[10px] -mt-[2px] pt-[2px] pb-2 mb-2 border-b border-gray-100 dark:border-border/50">
             {(
               [
-                { icon: Bold, command: 'bold', title: 'Bold' },
-                { icon: Italic, command: 'italic', title: 'Italic' },
-                { icon: Underline, command: 'underline', title: 'Underline' },
-                { icon: Strikethrough, command: 'strikeThrough', title: 'Strikethrough' },
+                { icon: Bold, command: 'bold', title: l.bold },
+                { icon: Italic, command: 'italic', title: l.italic },
+                { icon: Underline, command: 'underline', title: l.underline },
+                { icon: Strikethrough, command: 'strikeThrough', title: l.strikethrough },
               ] as const
             ).map(({ icon: Icon, command, title }) => (
               <button
@@ -1076,8 +1095,8 @@ function MessageInput({
             <div className="w-px h-4 bg-gray-200 dark:bg-border mx-1" />
             {(
               [
-                { icon: List, command: 'insertUnorderedList', title: 'Bullet list' },
-                { icon: ListOrdered, command: 'insertOrderedList', title: 'Numbered list' },
+                { icon: List, command: 'insertUnorderedList', title: l.bulletList },
+                { icon: ListOrdered, command: 'insertOrderedList', title: l.numberedList },
               ] as const
             ).map(({ icon: Icon, command, title }) => (
               <button
@@ -1101,12 +1120,12 @@ function MessageInput({
           contentEditable
           onInput={handleInput}
           onKeyDown={handleKeyDown}
-          data-placeholder="Type a message..."
+          data-placeholder={l.placeholder}
           className="w-full bg-transparent text-[15px] text-gray-900 dark:text-foreground outline-none resize-none min-h-[40px] flex-1 pl-[10px] pt-[7px] pb-3 max-h-[200px] overflow-y-auto whitespace-pre-wrap break-words"
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(200,200,200,0.3) transparent' }}
           role="textbox"
           tabIndex={0}
-          aria-label={`Message as ${currentUserName}`}
+          aria-label={formatLabel(l.messageAs, { name: currentUserName })}
           aria-multiline="true"
         />
 
@@ -1128,7 +1147,7 @@ function MessageInput({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isPending || isUploading}
                 className={btnClass}
-                title="Add attachment"
+                title={l.addAttachment}
               >
                 <Plus className="h-[18px] w-[18px]" />
               </button>
@@ -1139,7 +1158,7 @@ function MessageInput({
                   type="button"
                   disabled={isPending}
                   className={btnClass}
-                  title="Emoji"
+                  title={l.emoji}
                 >
                   <Smile className="h-[18px] w-[18px]" />
                 </button>
@@ -1160,7 +1179,7 @@ function MessageInput({
                     type="button"
                     disabled={isPending}
                     className={btnClass}
-                    title="Mention someone"
+                    title={l.mention}
                   >
                     <AtSign className="h-[18px] w-[18px]" />
                   </button>
@@ -1178,7 +1197,7 @@ function MessageInput({
                 onClick={triggerMention}
                 disabled={isPending}
                 className={btnClass}
-                title="Mention someone"
+                title={l.mention}
               >
                 <AtSign className="h-[18px] w-[18px]" />
               </button>
@@ -1187,7 +1206,7 @@ function MessageInput({
               onClick={() => setShowToolbar((prev) => !prev)}
               disabled={isPending}
               className={showToolbar ? btnActiveClass : btnClass}
-              title="Formatting"
+              title={l.formatting}
             >
               <Baseline className="h-[18px] w-[18px]" />
             </button>
@@ -1202,7 +1221,7 @@ function MessageInput({
                 ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                 : 'bg-gray-300 dark:bg-muted text-gray-500 dark:text-muted-foreground cursor-not-allowed',
             )}
-            title="Send message"
+            title={l.send}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -1243,6 +1262,8 @@ function MentionPicker({
   currentUserId?: string;
   onSelect: (p: ChatParticipant) => void;
 }>) {
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.chat;
   const [search, setSearch] = useState('');
   const list = participants.filter(
     (p) =>
@@ -1256,14 +1277,14 @@ function MentionPicker({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Mention someone..."
+          placeholder={l.mentionSearch}
           autoFocus
           className="w-full h-[34px] px-2.5 text-sm rounded-md border border-input bg-background outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
       <div className="overflow-y-auto p-1">
         {list.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">No one to mention</p>
+          <p className="text-sm text-muted-foreground text-center py-6">{l.noMentions}</p>
         ) : (
           list.map((p) => (
             <button
@@ -1281,7 +1302,7 @@ function MentionPicker({
               />
               <span className="truncate flex-1">{p.name}</span>
               {p.isGuest && (
-                <span className="ml-1 text-[10px] text-muted-foreground flex-shrink-0">Guest</span>
+                <span className="ml-1 text-[10px] text-muted-foreground flex-shrink-0">{meetLabels.common.guest}</span>
               )}
             </button>
           ))

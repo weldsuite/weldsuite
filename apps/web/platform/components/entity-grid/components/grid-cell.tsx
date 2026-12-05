@@ -4,6 +4,8 @@ import { Star } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
 import { Button } from '@weldsuite/ui/components/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@weldsuite/ui/components/avatar';
@@ -416,7 +418,7 @@ interface NumberCellSpec {
 function currencySymbol(currencyCode: string | null | undefined): string | undefined {
   if (!currencyCode) return undefined;
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode })
+    return new Intl.NumberFormat(getIntlLocale(getLocale()), { style: 'currency', currency: currencyCode })
       .formatToParts(0)
       .find((part) => part.type === 'currency')?.value;
   } catch {
@@ -427,7 +429,7 @@ function currencySymbol(currencyCode: string | null | undefined): string | undef
 /** A money amount in its own currency, compact (€12.5K). */
 function formatMoneyCompact(value: number, currencyCode: string): string {
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode, notation: 'compact' }).format(value);
+    return new Intl.NumberFormat(getIntlLocale(getLocale()), { style: 'currency', currency: currencyCode, notation: 'compact' }).format(value);
   } catch {
     return formatCurrency(value, { compact: true });
   }
@@ -437,7 +439,7 @@ const NUMBER_CELLS: Record<NumberCellType, NumberCellSpec> = {
   number: {
     Editor: NumberEditor,
     className: 'text-[14px] text-foreground/80',
-    display: (v) => (typeof v === 'number' ? v.toLocaleString() : null),
+    display: (v) => (typeof v === 'number' ? v.toLocaleString(getIntlLocale(getLocale())) : null),
   },
   currency: {
     Editor: CurrencyEditor,
@@ -631,7 +633,7 @@ function renderCheckboxCell(ctx: CellRenderCtx) {
 function renderDateCell(ctx: CellRenderCtx) {
   if (!ctx.canEdit) {
     const date = ctx.value ? new Date(ctx.value as string) : null;
-    const text = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : null;
+    const text = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(getIntlLocale(getLocale())) : null;
     return (
       <CellWrapper isFirstColumn={ctx.isFirstColumn} compact={ctx.compact}>
         {text ? <span className="text-[14px] text-foreground tabular-nums truncate">{text}</span> : null}

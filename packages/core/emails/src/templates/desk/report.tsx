@@ -10,7 +10,7 @@
 import { Actions, Button, Details, EmailLayout, Heading, Kicker, List, Paragraph, Status } from '../../components';
 import { accentOf } from '../../brand';
 import { defineTemplate } from '../../define';
-import { emailStrings, fill, type EmailLocale, type EmailStrings } from '../../i18n';
+import { decimalSeparator, emailStrings, fill, type EmailLocale, type EmailStrings } from '../../i18n';
 
 export type DeskReportKpiKey = 'created' | 'resolved' | 'firstResponseMedian' | 'resolutionMedian' | 'slaCompliance' | 'csat';
 
@@ -73,7 +73,7 @@ const KPI_FORMAT: Record<DeskReportKpiKey, { kind: KpiKind; good: 'up' | 'down' 
 /** `12`, `12.5`; Dutch with a decimal comma. One decimal at most. */
 export function formatReportNumber(value: number, locale: EmailLocale): string {
   const text = String(Math.round(value * 10) / 10);
-  return locale === 'nl' ? text.replace('.', ',') : text;
+  return text.replace('.', decimalSeparator(locale));
 }
 
 /**

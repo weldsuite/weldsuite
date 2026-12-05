@@ -42,6 +42,11 @@ import type { ActivitySectionProps, Activity as ActivityType } from '../types';
 import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@weldsuite/i18n';
+import { interpolate } from '@weldsuite/i18n/provider';
+import { plural as pluralize } from '@weldsuite/i18n/plural';
+import { getTranslations } from '@/lib/i18n';
+import { getDateFnsLocale } from '@/lib/i18n/date-locale';
 import { asText } from '@weldsuite/text';
 
 function stripHtml(html: string): string {
@@ -124,16 +129,10 @@ function getMeta(type: string): ActivityMeta & { tones: (typeof TONE_CSS)[Tone] 
 // ────────────────────────────────────────────────────────────────────
 // Change extraction
 
-const FIELD_LABELS: Record<string, string> = {
-  email: 'Email', firstName: 'First name', lastName: 'Last name', fullName: 'Full name',
-  companyName: 'Company name', tradingName: 'Trading name', phone: 'Phone', mobile: 'Mobile',
-  website: 'Website', segment: 'Segment', status: 'Status', source: 'Source',
-  industry: 'Industry', vatNumber: 'VAT number', registrationNumber: 'Registration number',
-  paymentTerms: 'Payment terms', currency: 'Currency', notes: 'Notes',
-  employeeCount: 'Employee count', funding: 'Funding', stage: 'Stage',
-  amount: 'Amount', probability: 'Probability', closeDate: 'Close date',
-  pipeline: 'Pipeline', type: 'Type', priority: 'Priority',
-};
+/** Names of the changed fields, in the active language (`crm.activityTimeline.fields`). Runs at render. */
+function fieldLabels(): Record<string, string> {
+  return getTranslations('crm').activityTimeline.fields;
+}
 
 interface ChangeEntry { field: string; from?: string; to?: string; }
 
@@ -149,7 +148,7 @@ function extractChanges(activity: ActivityItem): ChangeEntry[] {
   const changeLog = (cf.changes || cf.__changeLog || cf.changedFields) as Record<string, { from?: string; to?: string }> | undefined;
   if (changeLog && typeof changeLog === 'object') {
     return Object.entries(changeLog).map(([field, val]) => ({
-      field: FIELD_LABELS[field] || field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+      field: fieldLabels()[field] || field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
       from: val?.from != null ? String(val.from) : undefined,
       to: val?.to != null ? String(val.to) : undefined,
     }));
@@ -158,7 +157,7 @@ function extractChanges(activity: ActivityItem): ChangeEntry[] {
   const next = cf.newValues as Record<string, unknown> | undefined;
   if (prev && next) {
     return Object.keys(next).map(field => ({
-      field: FIELD_LABELS[field] || field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+      field: fieldLabels()[field] || field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
       from: prev[field] != null ? asText(prev[field]) : undefined,
       to: next[field] != null ? asText(next[field]) : undefined,
     }));
@@ -170,23 +169,28 @@ function extractChanges(activity: ActivityItem): ChangeEntry[] {
 // Time helpers
 
 function smartTime(date: Date, now: Date = new Date()): string {
+  const tl = getTranslations('crm').activityTimeline;
+  const locale = getLocale();
+  const time = format(date, 'HH:mm');
+  const at = (day: string) => interpolate(tl.at, { day, time });
   if (isToday(date)) {
     const mins = differenceInMinutes(now, date);
-    if (mins < 1) return 'just now';
-    if (mins < 60) return `${mins} min ago`;
-    const hrs = differenceInHours(now, date);
-    return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+    if (mins < 1) return tl.justNow;
+    if (mins < 60) return interpolate(tl.minutesAgo, { count: mins });
+    return pluralize(differenceInHours(now, date), tl.hoursAgo, locale);
   }
-  if (isYesterday(date)) return `Yesterday at ${format(date, 'HH:mm')}`;
-  if (isThisWeek(date, { weekStartsOn: 1 })) return `${format(date, 'EEEE')} at ${format(date, 'HH:mm')}`;
-  if (isThisYear(date)) return `${format(date, 'MMM d')} at ${format(date, 'HH:mm')}`;
-  return `${format(date, 'MMM d, yyyy')} at ${format(date, 'HH:mm')}`;
+  if (isYesterday(date)) return interpolate(tl.yesterdayAt, { time });
+  const dateFns = { locale: getDateFnsLocale(locale) };
+  if (isThisWeek(date, { weekStartsOn: 1 })) return at(format(date, 'EEEE', dateFns));
+  if (isThisYear(date)) return at(format(date, 'MMM d', dateFns));
+  return at(format(date, 'MMM d, yyyy', dateFns));
 }
 
 function bucketLabel(date: Date): string {
-  if (isToday(date)) return 'Today';
-  if (isYesterday(date)) return 'Yesterday';
-  return format(date, 'EEEE, MMMM d');
+  const tl = getTranslations('crm').activityTimeline;
+  if (isToday(date)) return tl.today;
+  if (isYesterday(date)) return tl.yesterday;
+  return format(date, 'EEEE, MMMM d', { locale: getDateFnsLocale(getLocale()) });
 }
 
 function formatValue(value: unknown): string {
@@ -353,7 +357,7 @@ function ActivityRow({ activity, userMap, isFirst }: Readonly<{ activity: Activi
           </p>
 
           <div className="mt-0.5 flex items-center gap-2 text-[12px] font-mono text-muted-foreground">
-            <time dateTime={activity.createdAt} title={format(createdAt, 'PPpp')}>
+            <time dateTime={activity.createdAt} title={format(createdAt, 'PPpp', { locale: getDateFnsLocale(getLocale()) })}>
               {smartTime(createdAt)}
             </time>
             {hasChanges && (

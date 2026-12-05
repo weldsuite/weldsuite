@@ -17,6 +17,8 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { EntityList, EmptyStateIllustration, type HeaderColumn } from '@/components/entity-list';
 import { useI18n } from '@/lib/i18n/provider';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface Widget {
   id: string;
@@ -102,7 +104,7 @@ export default function ChatWidgetPage() {
         {/* Created */}
         <div className="w-[100px]">
           <span className={`text-sm tabular-nums${widget.createdAt ? '' : ' text-muted-foreground'}`}>
-            {widget.createdAt ? new Date(widget.createdAt).toLocaleDateString() : '—'}
+            {widget.createdAt ? new Date(widget.createdAt).toLocaleDateString(getIntlLocale(getLocale())) : '—'}
           </span>
         </div>
 

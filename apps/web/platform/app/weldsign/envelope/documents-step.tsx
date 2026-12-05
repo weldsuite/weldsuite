@@ -315,7 +315,7 @@ function documentColumns(td: ReturnType<typeof useI18n>['t']['weldsign']['editor
 
 /** A standard list row for a document; `onOpen` makes the whole row clickable. */
 function DocumentRow({ docs, doc, onOpen, className }: Readonly<{ docs: DocumentsState; doc: SignDocumentDto; onOpen?: () => void; className?: string }>) {
-  const { t, format } = useI18n();
+  const { t, plural } = useI18n();
   const td = t.weldsign.editor.documents;
   const i = docs.documents.indexOf(doc);
   return (
@@ -332,7 +332,7 @@ function DocumentRow({ docs, doc, onOpen, className }: Readonly<{ docs: Document
         <span className="truncate text-sm font-medium text-foreground">{doc.name}</span>
       </div>
       <div className={cn(COLUMN.pages, 'min-w-0 truncate text-sm tabular-nums text-muted-foreground')}>
-        {format(doc.pageCount === 1 ? td.pages : td.pagesPlural, { count: doc.pageCount })}
+        {plural(doc.pageCount, td.pages)}
       </div>
       <div className={cn(COLUMN.size, 'min-w-0 truncate text-sm tabular-nums text-muted-foreground')}>{sizeOf(doc)}</div>
     </TabListRow>

@@ -43,10 +43,7 @@ pub struct AccessRejected {
 /// `n.toLocaleString(intlLocale(locale))` for a whole number: digits grouped
 /// by three, with `,` in en-US and `.` in nl-NL.
 pub fn format_count(n: i64, locale: EmailLocale) -> String {
-    let separator = match locale {
-        EmailLocale::En => ',',
-        EmailLocale::Nl => '.',
-    };
+    let (separator, _) = crate::data::separators(locale);
     let digits = n.unsigned_abs().to_string();
     let mut grouped = String::with_capacity(digits.len() + digits.len() / 3 + 1);
     if n < 0 {
@@ -54,7 +51,7 @@ pub fn format_count(n: i64, locale: EmailLocale) -> String {
     }
     for (index, digit) in digits.chars().enumerate() {
         if index > 0 && (digits.len() - index).is_multiple_of(3) {
-            grouped.push(separator);
+            grouped.push_str(separator);
         }
         grouped.push(digit);
     }
@@ -126,10 +123,10 @@ mod tests {
 
     #[test]
     fn counts_are_grouped_per_locale() {
-        assert_eq!(format_count(300, EmailLocale::En), "300");
-        assert_eq!(format_count(1000, EmailLocale::En), "1,000");
-        assert_eq!(format_count(1_000_000, EmailLocale::En), "1,000,000");
-        assert_eq!(format_count(12_345, EmailLocale::Nl), "12.345");
-        assert_eq!(format_count(0, EmailLocale::Nl), "0");
+        assert_eq!(format_count(300, EmailLocale::EN), "300");
+        assert_eq!(format_count(1000, EmailLocale::EN), "1,000");
+        assert_eq!(format_count(1_000_000, EmailLocale::EN), "1,000,000");
+        assert_eq!(format_count(12_345, EmailLocale::from_tag("nl")), "12.345");
+        assert_eq!(format_count(0, EmailLocale::from_tag("nl")), "0");
     }
 }

@@ -38,16 +38,18 @@ import {
 } from '@/hooks/queries/use-desk-reports-queries';
 import { formatDuration, formatPercent, reportLabel } from '../lib/report-labels';
 import { ReportShareActions } from '../schedules/report-share-actions';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
 
 /** "Mar 9" for a day or week bucket, "Mar 26" for a month. */
 function bucketLabel(label: string, bucket: DeskReportsOverview['range']['bucket']): string {
   if (bucket === 'month' && /^\d{4}-\d{2}$/.test(label)) {
-    return new Date(`${label}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    return new Date(`${label}-01T00:00:00Z`).toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', year: '2-digit', timeZone: 'UTC' });
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(label)) {
-    return new Date(`${label}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    return new Date(`${label}T00:00:00Z`).toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', timeZone: 'UTC' });
   }
   return label;
 }
@@ -101,7 +103,7 @@ function BreakdownList({
         <li key={row.key} className="space-y-1">
           <div className="flex items-center justify-between text-sm">
             <span>{label(row.key)}</span>
-            <span className="tabular-nums text-muted-foreground">{row.count.toLocaleString()}</span>
+            <span className="tabular-nums text-muted-foreground">{row.count.toLocaleString(getIntlLocale(getLocale()))}</span>
           </div>
           <div className="h-1.5 rounded-full bg-muted">
             <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(row.count / max) * 100}%` }} />
@@ -119,8 +121,8 @@ function PeopleTable({
 }: Readonly<{ rows: DeskReportPerson[]; fallbackName: string; t: ReportsT }>) {
   const columns: ListTableColumn<DeskReportPerson>[] = [
     { id: 'name', header: t.table.name, cell: (row) => row.name || fallbackName },
-    { id: 'created', header: t.table.created, width: 'w-[90px]', align: 'right', cell: (row) => row.created.toLocaleString() },
-    { id: 'resolved', header: t.table.resolved, width: 'w-[90px]', align: 'right', cell: (row) => row.resolved.toLocaleString() },
+    { id: 'created', header: t.table.created, width: 'w-[90px]', align: 'right', cell: (row) => row.created.toLocaleString(getIntlLocale(getLocale())) },
+    { id: 'resolved', header: t.table.resolved, width: 'w-[90px]', align: 'right', cell: (row) => row.resolved.toLocaleString(getIntlLocale(getLocale())) },
     {
       id: 'firstResponse',
       header: t.table.firstResponse,
@@ -175,13 +177,13 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
         <KpiCard
           label={t.kpis.created}
           icon={Inbox}
-          value={kpis.created.value.toLocaleString()}
+          value={kpis.created.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<Hint delta={<Delta pair={kpis.created} t={t} />} />}
         />
         <KpiCard
           label={t.kpis.resolved}
           icon={CheckCircle2}
-          value={kpis.resolved.value.toLocaleString()}
+          value={kpis.resolved.value.toLocaleString(getIntlLocale(getLocale()))}
           hint={<Hint delta={<Delta pair={kpis.resolved} t={t} />} />}
         />
         <KpiCard
@@ -192,7 +194,7 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
             <Hint delta={<Delta pair={kpis.firstResponseMedian} lowerIsBetter t={t} />}>
               {counts.firstResponses > 0
                 ? t.hints.firstResponse
-                    .replace('{count}', counts.firstResponses.toLocaleString())
+                    .replace('{count}', counts.firstResponses.toLocaleString(getIntlLocale(getLocale())))
                     .replace('{average}', formatDuration(kpis.firstResponseAvg.value, t))
                 : t.hints.none}
             </Hint>
@@ -206,7 +208,7 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
             <Hint delta={<Delta pair={kpis.resolutionMedian} lowerIsBetter t={t} />}>
               {counts.resolutions > 0
                 ? t.hints.resolution
-                    .replace('{count}', counts.resolutions.toLocaleString())
+                    .replace('{count}', counts.resolutions.toLocaleString(getIntlLocale(getLocale())))
                     .replace('{average}', formatDuration(kpis.resolutionAvg.value, t))
                 : t.hints.none}
             </Hint>
@@ -233,8 +235,8 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
             <Hint delta={<Delta pair={kpis.csat} t={t} />}>
               {counts.ratings > 0
                 ? t.hints.csat
-                    .replace('{count}', counts.ratings.toLocaleString())
-                    .replace('{average}', (counts.ratingAverage ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 }))
+                    .replace('{count}', counts.ratings.toLocaleString(getIntlLocale(getLocale())))
+                    .replace('{average}', (counts.ratingAverage ?? 0).toLocaleString(getIntlLocale(getLocale()), { maximumFractionDigits: 2 }))
                 : t.hints.none}
             </Hint>
           }
@@ -250,7 +252,7 @@ function OverviewBody({ data, t }: Readonly<{ data: DeskReportsOverview; t: Repo
           ].map((item) => (
             <div key={item.label} className="space-y-1">
               <dt className="text-sm text-muted-foreground">{item.label}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{item.value.toLocaleString()}</dd>
+              <dd className="text-2xl font-semibold tabular-nums">{item.value.toLocaleString(getIntlLocale(getLocale()))}</dd>
             </div>
           ))}
         </dl>

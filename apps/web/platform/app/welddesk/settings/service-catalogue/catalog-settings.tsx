@@ -33,6 +33,8 @@ import {
 } from '@/hooks/queries/use-desk-catalog-queries';
 import { CatalogItemEditor, type CatalogEditorOptions } from './catalog-item-editor';
 import { approverSummary, categoriesOf, reorderPatches, valuesToInput, type CatalogFormValues } from './catalog-form';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 export function CatalogSettings() {
   const t = getTranslations('deskCatalog').settings;
@@ -121,7 +123,7 @@ export function CatalogSettings() {
       if (deskCatalogRefusal(err) === 'has_pending_requests') {
         // Requests of this item wait for a decision: the item stays, the dialog closes.
         const count = deskCatalogRefusalCount(err) ?? 0;
-        toast.error(count === 1 ? t.toast.inUseOne : t.toast.inUseOther.replace('{count}', String(count)));
+        toast.error(plural(count, t.toast.inUseForms, getLocale()));
         setDeleting(null);
         return;
       }

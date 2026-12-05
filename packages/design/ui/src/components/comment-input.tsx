@@ -1,5 +1,6 @@
 import { Button } from '@weldsuite/ui/components/button';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import { AtSign, Image, Paperclip, Settings, ArrowUp } from 'lucide-react';
 
 export interface CommentInputProps {
@@ -21,7 +22,7 @@ export function CommentInput({
   value,
   onChange,
   onSend,
-  placeholder = 'Add a comment...',
+  placeholder,
   showAtMention = true,
   showImage = true,
   showPaperclip = true,
@@ -31,6 +32,7 @@ export function CommentInput({
   onPaperclipClick,
   onSettingsClick,
 }: Readonly<CommentInputProps>) {
+  const labels = useUiLabels().commentInput;
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -50,7 +52,7 @@ export function CommentInput({
     <div className="p-4 bg-white dark:bg-background">
       <div className="relative">
         <Textarea
-          placeholder={placeholder}
+          placeholder={placeholder ?? labels.placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}

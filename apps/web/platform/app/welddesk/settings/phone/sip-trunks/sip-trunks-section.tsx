@@ -17,6 +17,8 @@ import { getTranslations } from '@/lib/i18n';
 import { useDeskSipTrunks } from '@/hooks/queries/use-desk-sip-trunk-queries';
 import { ConnectSipTrunkDialog } from './connect-sip-trunk-dialog';
 import { ManageSipTrunkDialog } from './manage-sip-trunk-dialog';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 export function SipTrunksSection() {
   const t = getTranslations('deskSipTrunks');
@@ -63,7 +65,7 @@ export function SipTrunksSection() {
                 {t.list.numbersCount.replace('{count}', String(trunk.numbers.length))}
                 {' · '}
                 {trunk.lastInboundAt
-                  ? t.list.lastCall.replace('{when}', new Date(trunk.lastInboundAt).toLocaleString())
+                  ? t.list.lastCall.replace('{when}', new Date(trunk.lastInboundAt).toLocaleString(getIntlLocale(getLocale())))
                   : t.list.noCalls}
               </p>
             </div>

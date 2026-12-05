@@ -1,6 +1,8 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter, useSearchParams, Link } from '@/lib/router';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 import { useAppApiClient } from "@/lib/api/use-app-api";
 import {
   useHelpFolders,
@@ -86,7 +88,6 @@ import {
 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@weldsuite/ui/components/badge";
-import { format } from "date-fns";
 import {
   TreeExpander,
   TreeIcon,
@@ -260,7 +261,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
       // Add articles that belong to this folder (matching by folderId or category path)
       const folderArticles = articles.filter(article => {
         // Skip placeholder articles
-        if (article.title.startsWith('[Folder Placeholder]')) return false;
+        if (article.title.startsWith('[Folder Placeholder]')) return false; // i18n-ignore: title marker of a folder placeholder
         // Match by category path (for backwards compatibility with old articles)
         return article.category === folder.path || article.category === folder.name;
       });
@@ -285,7 +286,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
 
     // Add uncategorized articles directly to root
     const uncategorizedArticles = articles.filter(article => {
-      if (article.title.startsWith('[Folder Placeholder]')) return false;
+      if (article.title.startsWith('[Folder Placeholder]')) return false; // i18n-ignore: title marker of a folder placeholder
       if (!article.category) return true;
       // Check if article's category doesn't match any folder
       const matchesFolder = (folders: HelpFolder[]): boolean => {
@@ -379,7 +380,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
 
   // Filter out placeholder articles for display in table columns
   const visibleArticles = useMemo(() => {
-    return articles.filter((article) => !article.title.startsWith("[Folder Placeholder]"));
+    return articles.filter((article) => !article.title.startsWith("[Folder Placeholder]")); // i18n-ignore: title marker of a folder placeholder
   }, [articles]);
 
   // Get visible articles for current folder view
@@ -561,7 +562,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
             if (key === "tags") value = article.tags?.join("; ") || "";
             else if (key === "lastUpdated")
               value = article.lastUpdated
-                ? new Date(article.lastUpdated).toLocaleDateString()
+                ? new Date(article.lastUpdated).toLocaleDateString(getIntlLocale(getLocale()))
                 : "";
             else value = article[key as keyof Article]?.toString() || "";
             return `"${value}"`;
@@ -970,7 +971,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
                 <div key={article.id} className="flex items-center justify-end gap-1.5 py-1">
                   <Eye className="h-3.5 w-3.5 text-muted-foreground" />
                   <span className="font-medium text-sm">
-                    {article.views?.toLocaleString() || 0}
+                    {article.views?.toLocaleString(getIntlLocale(getLocale())) || 0}
                   </span>
                 </div>
               ))}
@@ -1003,7 +1004,7 @@ export function ServerHelpArticlesDataTable({ initialStatus = "all" }: Readonly<
                   <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>
                     {article.lastUpdated
-                      ? format(new Date(article.lastUpdated), "MMM d, yyyy")
+                      ? formatLocalized(new Date(article.lastUpdated), "MMM d, yyyy")
                       : "-"}
                   </span>
                 </div>

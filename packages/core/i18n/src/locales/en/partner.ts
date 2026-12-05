@@ -46,7 +46,14 @@ export const partner = {
     saved: 'Changes saved.',
     saveFailed: 'Could not save your changes.',
     noPermission: 'Your role does not allow this action.',
-    credits: '{count} credits',
+    credits: {
+      one: '{count} credit',
+      other: '{count} credits',
+    },
+    appCount: {
+      one: '{count} app',
+      other: '{count} apps',
+    },
     perMonth: '/ month',
     seats: 'seats',
     updated: 'Updated',
@@ -124,12 +131,21 @@ export const partner = {
     contractTitle: 'Your contract',
     revenueShare: 'WeldSuite share: {percent}%',
     baseMinimum: 'Minimum price per workspace: {amount} / month',
-    includedSeats: '{count} seats included in the minimum',
+    includedSeats: {
+      one: '{count} seat included in the minimum',
+      other: '{count} seats included in the minimum',
+    },
     seatFloor: 'Each extra seat: at least {price} / month',
-    includedCredits: '{count} credits included in the minimum',
+    includedCredits: {
+      one: '{count} credit included in the minimum',
+      other: '{count} credits included in the minimum',
+    },
     creditFloor: 'Above that, at least {price} per credit',
     extraCreditPrice: 'Extra credit grants: {price} per credit',
-    paymentTerms: 'Payment terms: {days} days',
+    paymentTerms: {
+      one: 'Payment terms: {count} day',
+      other: 'Payment terms: {count} days',
+    },
     nearLimitTitle: 'Workspaces running low on credits',
     nearLimitEmpty: 'No workspace is close to its credit limit.',
     nearLimitRow: '{balance} of {allowance} credits left',
@@ -235,7 +251,10 @@ export const partner = {
 
   preview: {
     title: 'Monthly estimate',
-    seatsAssumed: 'Based on {count} billable seats',
+    seatsAssumed: {
+      one: 'Based on {count} billable seat',
+      other: 'Based on {count} billable seats',
+    },
     customerPays: 'Customer pays you',
     weldsuiteShare: 'WeldSuite share ({percent}%)',
     minimum: 'Minimum price for this licence',
@@ -292,7 +311,10 @@ export const partner = {
     grantNote: 'Note (optional)',
     grantCost: 'Added to your statement: {amount}',
     grantSubmit: 'Grant credits',
-    granted: '{count} credits added.',
+    granted: {
+      one: '{count} credit added.',
+      other: '{count} credits added.',
+    },
     grantFailed: 'Could not grant the credits.',
     history: 'Licence history',
     historyEmpty: 'No changes recorded yet.',
@@ -302,7 +324,7 @@ export const partner = {
       admin: 'WeldSuite',
       system: 'the system',
     },
-    historySummary: '{apps} apps, {credits} credits, {price}',
+    historySummary: '{apps}, {credits}, {price}',
     changedFrom: 'Status: {status}',
   },
 
@@ -347,7 +369,7 @@ export const partner = {
     saved: 'Package saved.',
     saveFailed: 'Could not save the package.',
     archiveFailed: 'Could not archive the package.',
-    summary: '{apps} apps · {credits} credits',
+    summary: '{apps} · {credits}',
     submitCreate: 'Create package',
     defaultPrice: 'Default price',
     pricePerMonth: '{amount} / month',

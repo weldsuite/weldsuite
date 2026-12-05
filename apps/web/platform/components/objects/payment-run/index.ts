@@ -9,7 +9,6 @@ const PaymentRunPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'payment_run',
-  label: 'Payment run',
   component: PaymentRunPanel,
 });
 

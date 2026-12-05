@@ -56,7 +56,7 @@ const schema = z
   })
   .passthrough()
   .refine((v) => !!(v.firstName || v.lastName || v.email), {
-    message: 'Provide at least a first name, last name, or email',
+    message: 'Provide at least a first name, last name, or email', // i18n-ignore: swapped for crm.quickAddPerson.validationAtLeastOne when shown
     path: ['firstName'],
   });
 

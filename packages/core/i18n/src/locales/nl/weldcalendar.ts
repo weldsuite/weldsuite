@@ -362,6 +362,7 @@ export const weldcalendar = {
       teamMembersGroup: 'Teamleden',
       peopleGroup: 'Personen',
       personGroup: 'Persoon',
+      personGroupForms: { one: 'Persoon', other: 'Personen' },
       fieldStatus: 'Status',
       moreActions: 'Meer acties',
       removeAttendee: '{name} verwijderen',
@@ -638,6 +639,7 @@ export const weldcalendar = {
       autoScheduled: 'Automatisch gepland',
       oneEvent: '1 evenement',
       manyEvents: '{count} evenementen',
+      eventCountForms: { one: '{count} evenement', other: '{count} evenementen' },
     },
 
     // Booking Editor day abbreviations

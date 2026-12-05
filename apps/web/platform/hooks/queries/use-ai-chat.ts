@@ -122,6 +122,7 @@ export function useWeldAgentChat({
         });
 
         if (!res.ok || !res.body) {
+          // i18n-ignore: error code, not text
           setError(res.status === 402 ? 'credits' : 'generic');
           // Drop the empty assistant bubble on a failed open.
           setMessages((prev) => prev.filter((m) => m.id !== assistantId));
@@ -144,7 +145,7 @@ export function useWeldAgentChat({
 
         // Empty completion with no error → surface it rather than a blank bubble.
         if (!acc.trim()) {
-          setError('generic');
+          setError('generic'); // i18n-ignore: error code
           setMessages((prev) => prev.filter((m) => m.id !== assistantId));
         } else {
           // Persist the completed assistant turn (fire-and-forget).
@@ -152,7 +153,7 @@ export function useWeldAgentChat({
         }
       } catch (err) {
         if ((err as { name?: string })?.name === 'AbortError') return;
-        setError('generic');
+        setError('generic'); // i18n-ignore: error code
         setMessages((prev) => prev.filter((m) => m.id !== assistantId || m.content.length > 0));
       } finally {
         setIsSending(false);

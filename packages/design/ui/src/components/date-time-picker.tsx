@@ -1,6 +1,7 @@
 import * as React from "react"
 import { format, type Locale } from "date-fns"
 import { cn } from "../lib/utils"
+import { useUiLabels } from "../providers/ui-labels-provider"
 import { DatePicker } from "./date-picker"
 import {
   Select,
@@ -38,7 +39,7 @@ interface DateTimePickerProps {
   defaultTime?: string
   /** Minutes between the times in the menu. */
   stepMinutes?: number
-  /** date-fns locale for the date, the calendar and the times; US English when left out. */
+  /** date-fns locale for the date, the calendar and the times; the app's (`UiLabels.dateFnsLocale`) when left out. */
   locale?: Locale
   disabled?: boolean
   className?: string
@@ -57,10 +58,12 @@ export function DateTimePicker({
   timeLabel,
   defaultTime = "00:00",
   stepMinutes = 15,
-  locale,
+  locale: localeProp,
   disabled,
   className,
 }: Readonly<DateTimePickerProps>) {
+  const appLocale = useUiLabels().dateFnsLocale
+  const locale = localeProp ?? appLocale
   const current = value && !Number.isNaN(value.getTime()) ? value : undefined
   const selectedMinutes = current ? minutesOfDay(current) : null
 

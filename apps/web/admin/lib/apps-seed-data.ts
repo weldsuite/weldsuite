@@ -1,3 +1,4 @@
+// i18n-ignore-file: App Store catalog content the admin Seed button writes into master.app_catalog, not console copy
 /**
  * Curated catalog content for the WeldSuite App Store.
  *

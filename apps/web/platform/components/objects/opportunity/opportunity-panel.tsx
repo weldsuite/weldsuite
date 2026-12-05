@@ -195,14 +195,14 @@ function OpportunityPanelTabsBar({
     () =>
       OPPORTUNITY_TABS.map((t) => ({
         id: t.id,
-        label: t.label,
+        label: st(`platformShell.objectTabs.${t.id}`),
         required: t.required,
         defaultVisible:
           mode === 'panel'
             ? (t.defaultVisibleInPanel ?? false)
             : (t.defaultVisibleInFullscreen ?? false),
       })),
-    [mode],
+    [mode, st],
   );
 
   const { visibility, isVisible, toggle, resetToDefaults } = useObjectPanelTabConfig({
@@ -221,11 +221,11 @@ function OpportunityPanelTabsBar({
     () =>
       OPPORTUNITY_TABS.filter((t) => isVisible(t.id)).map((t) => ({
         id: t.id,
-        label: t.label,
+        label: st(`platformShell.objectTabs.${t.id}`),
         icon: t.icon,
         count: t.id === 'activity' ? activityCount : undefined,
       })),
-    [isVisible, activityCount],
+    [isVisible, activityCount, st],
   );
 
   return (
@@ -893,7 +893,11 @@ export function OpportunityPanel(props: Readonly<ObjectPanelComponentProps>) {
         activeTab !== 'contacts' && (
           <ComingSoonTab
             icon={OPPORTUNITY_TABS.find((tab) => tab.id === activeTab)?.icon ?? Building}
-            label={OPPORTUNITY_TABS.find((tab) => tab.id === activeTab)?.label ?? t('sweep.entities.comingSoon')}
+            label={
+              OPPORTUNITY_TABS.some((tab) => tab.id === activeTab)
+                ? t(`platformShell.objectTabs.${activeTab}`)
+                : t('sweep.entities.comingSoon')
+            }
           />
         )}
       <ConfirmDialog

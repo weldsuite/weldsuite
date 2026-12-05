@@ -9,7 +9,6 @@ const OpportunityPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'opportunity',
-  label: 'Opportunity',
   component: OpportunityPanel,
 });
 

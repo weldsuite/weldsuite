@@ -332,7 +332,7 @@ function ScheduledBanner({ messageId, scheduledFor, accountId, folder }: Readonl
 
       const result = await mailApi.scheduled.reschedule(messageId, scheduled);
       if (result.success) {
-        toast.success(t.mail.messageDetail.rescheduled.replace('{date}', format(scheduled, 'PPp')));
+        toast.success(t.mail.messageDetail.rescheduled.replace('{date}', formatLocalized(scheduled, 'PPp')));
         window.dispatchEvent(new Event('mail:refresh'));
         setShowReschedule(false);
       } else {
@@ -354,7 +354,7 @@ function ScheduledBanner({ messageId, scheduledFor, accountId, folder }: Readonl
       <div className="flex items-center gap-2 text-sm text-blue-700">
         <Clock className="h-4 w-4" />
         <span className="font-medium">
-          {t.mail.messageDetail.scheduledFor.replace('{date}', format(scheduledDate, 'PPp'))}
+          {t.mail.messageDetail.scheduledFor.replace('{date}', formatLocalized(scheduledDate, 'PPp'))}
         </span>
       </div>
       <div className="flex items-center gap-2">
@@ -1477,7 +1477,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
           all: allRecipients,
           selfEmail: accountEmail,
         }).join(', ');
-        setComposeData({ to, subject: `Re: ${message.subject}`, body: '' });
+        setComposeData({ to, subject: `Re: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
       } else if (action === 'forward' || action === 'forwardAttachment') {
         setIsForwarding(true);
         setForwardAsAttachment(action === 'forwardAttachment');
@@ -1485,7 +1485,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
         setIsReplying(false);
         setIsReplyingAll(false);
         setReplyToMessageId(newestMessage.id);
-        setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' });
+        setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
       }
     };
     window.addEventListener('mail:action', handleMailAction);
@@ -2295,7 +2295,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
       // A plain reply's recipients, as the send derives them (not just the
       // sender, which on our own mail is ourselves).
       to: replyRecipientsFor(newestMessage, false).join(', '),
-      subject: draft.subject || `Re: ${message.subject}`,
+      subject: draft.subject || `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
       body: draft.body || '',
     });
     setIsAutoDraft(true);
@@ -2345,7 +2345,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     if (!wasReplying) {
       setComposeData({
         to: replyRecipientsFor(newestMessage, false).join(', '),
-        subject: `Re: ${message.subject}`,
+        subject: `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
         body: '',
       });
     }
@@ -2360,7 +2360,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     if (!wasReplyingAll) {
       setComposeData({
         to: replyRecipientsFor(newestMessage, true).join(', '),
-        subject: `Re: ${message.subject}`,
+        subject: `Re: ${message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
         body: '',
       });
     }
@@ -2375,7 +2375,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setIsReplyingAll(false);
     setReplyToMessageId(!wasForwarding ? newestMessage.id : null);
     if (!wasForwarding) {
-      setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' });
+      setComposeData({ to: '', subject: `Fwd: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
     }
   };
 
@@ -2392,7 +2392,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setIsReplying(false);
     setIsReplyingAll(false);
     setReplyToMessageId(target.id);
-    setComposeData({ to: '', subject: `Fwd: ${target.subject || message.subject}`, body: '' });
+    setComposeData({ to: '', subject: `Fwd: ${target.subject || message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
   };
 
   const startThreadReply = (threadMsg: EmailMessage, replyAll: boolean) => {
@@ -2402,7 +2402,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
     setReplyToMessageId(threadMsg.id);
     setComposeData({
       to: replyRecipientsFor(threadMsg, replyAll).join(', '),
-      subject: `Re: ${threadMsg.subject || message.subject}`,
+      subject: `Re: ${threadMsg.subject || message.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
       body: '',
     });
   };
@@ -2816,7 +2816,7 @@ export function MessageDetail({ message, thread = [], accountId, folder, availab
             customerPanel.closePanel();
             setIsReplying(true);
             setIsReplyingAll(false);
-            setComposeData({ to: email, subject: `Re: ${message.subject}`, body: '' });
+            setComposeData({ to: email, subject: `Re: ${message.subject}`, body: '' }); // i18n-ignore: reply and forward prefixes are mail convention
           }}
           topOffset="117px"
         />

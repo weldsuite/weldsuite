@@ -1,3 +1,4 @@
+// i18n-ignore-file: label is the required fallback next to labelKey, which is what is shown
 import type { TemplateFieldSpec } from '@/app/settings/object-templates/types';
 import { CRM_SHARED_FIELDS } from '@/app/weldcrm/config/shared-field-catalog';
 
@@ -9,18 +10,18 @@ import { CRM_SHARED_FIELDS } from '@/app/weldcrm/config/shared-field-catalog';
  * at runtime by the template renderer with a `cf:` prefix.
  */
 export const COMPANY_FIELDS: TemplateFieldSpec[] = [
-  { slug: 'name', label: 'Name', group: 'identity', inputType: 'text', required: true, maxLength: 255, wide: true },
-  { slug: 'tradingName', label: 'Trading Name', group: 'identity', inputType: 'text', maxLength: 255 },
-  { slug: 'registrationNumber', label: 'Registration Number', group: 'identity', inputType: 'text', maxLength: 100 },
-  { slug: 'vatNumber', label: 'VAT Number', group: 'identity', inputType: 'text', maxLength: 50 },
+  { slug: 'name', label: 'Name', labelKey: 'sweep.entities.fieldName', group: 'identity', inputType: 'text', required: true, maxLength: 255, wide: true },
+  { slug: 'tradingName', label: 'Trading Name', labelKey: 'companies.fieldCatalog.tradingName', group: 'identity', inputType: 'text', maxLength: 255 },
+  { slug: 'registrationNumber', label: 'Registration Number', labelKey: 'companies.fieldCatalog.registrationNumber', group: 'identity', inputType: 'text', maxLength: 100 },
+  { slug: 'vatNumber', label: 'VAT Number', labelKey: 'companies.fieldCatalog.vatNumber', group: 'identity', inputType: 'text', maxLength: 50 },
 
-  { slug: 'email', label: 'Email', group: 'contact', inputType: 'email', maxLength: 255 },
-  { slug: 'phone', label: 'Phone', group: 'contact', inputType: 'phone', maxLength: 50 },
-  { slug: 'mobile', label: 'Mobile', group: 'contact', inputType: 'phone', maxLength: 50 },
-  { slug: 'website', label: 'Website', group: 'contact', inputType: 'url', maxLength: 500 },
+  { slug: 'email', label: 'Email', labelKey: 'sweep.entities.fieldEmail', group: 'contact', inputType: 'email', maxLength: 255 },
+  { slug: 'phone', label: 'Phone', labelKey: 'sweep.entities.fieldPhone', group: 'contact', inputType: 'phone', maxLength: 50 },
+  { slug: 'mobile', label: 'Mobile', labelKey: 'sweep.entities.fieldMobile', group: 'contact', inputType: 'phone', maxLength: 50 },
+  { slug: 'website', label: 'Website', labelKey: 'sweep.entities.fieldWebsite', group: 'contact', inputType: 'url', maxLength: 500 },
 
-  { slug: 'industry', label: 'Industry', group: 'profile', inputType: 'text', maxLength: 100 },
-  { slug: 'employeeCount', label: 'Employees', group: 'profile', inputType: 'text', maxLength: 50 },
+  { slug: 'industry', label: 'Industry', labelKey: 'sweep.entities.fieldIndustry', group: 'profile', inputType: 'text', maxLength: 100 },
+  { slug: 'employeeCount', label: 'Employees', labelKey: 'sweep.entities.fieldEmployees', group: 'profile', inputType: 'text', maxLength: 50 },
 
   ...CRM_SHARED_FIELDS,
 ];

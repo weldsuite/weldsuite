@@ -12,31 +12,32 @@ import { EmptyRow, Section, Stat, TableFrame, Th } from '@/components/warmup/par
 import { formatDate } from '@/app/workspaces/workspace-presentation';
 import { formatDateTime } from '@/lib/billing-format';
 import type { OutboundInspect } from '@/lib/outbound-api';
+import { adminCopy, fill, formatNumber } from '@/lib/i18n';
 import {
   DEFAULT_POLICY,
   actorLabel,
-  LIMIT_FIELDS,
   LIMIT_KEYS,
-  STATE_LABELS,
-  TRUST_LABELS,
   denialLabel,
   describeRiskReason,
   eventKindLabel,
   eventValueLabel,
   guardModeLabel,
+  limitFields,
   pickPolicySnapshot,
   riskTone,
+  stateLabels,
   trustDisplay,
+  trustLabels,
   type OutboundTrustLevel,
 } from '@/lib/outbound-mail';
 import type { OutboundPolicyDetail } from '@/lib/outbound-mail-data';
 import { cn } from '@/lib/utils';
 import type { OutboundWorkspacePageData } from './data';
 
-const number = (n: number) => n.toLocaleString('en-GB');
+const number = (n: number) => formatNumber(n);
 
 function againstLimit(used: number, limit: number | null): string {
-  return limit === null ? number(used) : `${number(used)} / ${number(limit)}`;
+  return limit === null ? number(used) : fill(adminCopy().shared.againstLimit, { used: number(used), limit: number(limit) });
 }
 
 function over(used: number, limit: number | null): boolean {
@@ -45,6 +46,9 @@ function over(used: number, limit: number | null): boolean {
 
 /** Usage, risk and shadow-mode denials as the ledger has them right now. */
 function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
+  const copy = adminCopy().outboundMail;
+  const t = copy.workspace;
+  const limitCopy = limitFields();
   const { usage } = live;
   const denials = Object.entries(live.shadowDenials7d)
     .filter(([, count]) => count > 0)
@@ -54,33 +58,33 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Guard mode" value={guardModeLabel(usage.mode)} />
+        <Stat label={t.guardMode} value={guardModeLabel(usage.mode)} />
         <Stat
-          label="Recipients, 24 h"
+          label={t.recipients24h}
           value={againstLimit(usage.workspace.day.used, usage.workspace.day.limit)}
           tone={over(usage.workspace.day.used, usage.workspace.day.limit) ? 'warning' : 'default'}
-          hint={`${number(usage.workspace.hour)} this hour`}
+          hint={fill(t.thisHour, { count: number(usage.workspace.hour) })}
         />
         <Stat
-          label="First contact, 24 h"
+          label={t.firstContact24h}
           value={againstLimit(usage.workspace.firstContactDay.used, usage.workspace.firstContactDay.limit)}
           tone={over(usage.workspace.firstContactDay.used, usage.workspace.firstContactDay.limit) ? 'warning' : 'default'}
-          hint={usage.coldOutreachCapped ? 'A template is capped as cold outreach today' : 'No template capped today'}
+          hint={usage.coldOutreachCapped ? t.templateCapped : t.noTemplateCapped}
         />
         <Stat
-          label="This month"
+          label={t.thisMonth}
           value={againstLimit(usage.workspace.month.used, usage.workspace.month.limit)}
-          hint={usage.workspace.month.limit === null ? 'No monthly cap' : undefined}
+          hint={usage.workspace.month.limit === null ? t.noMonthlyCap : undefined}
         />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-2">
           <h3 className="text-sm font-medium">
-            Risk score <RiskScore score={live.riskScore} className="ml-1" />
+            {t.riskScore} <RiskScore score={live.riskScore} className="ml-1" />
           </h3>
           {live.riskReasons.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing adds to the score right now.</p>
+            <p className="text-sm text-muted-foreground">{t.nothingAdds}</p>
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm">
               {live.riskReasons.map((reason) => (
@@ -91,21 +95,21 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Delivery, last 7 days</h3>
+          <h3 className="text-sm font-medium">{t.delivery7d}</h3>
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Delivered</dt>
+            <dt className="text-muted-foreground">{t.delivered}</dt>
             <dd className="tabular-nums">{number(deliveries.delivered)}</dd>
-            <dt className="text-muted-foreground">Hard bounces</dt>
+            <dt className="text-muted-foreground">{t.hardBounces}</dt>
             <dd className={cn('tabular-nums', deliveries.hardBounces > 0 && 'text-amber-600 dark:text-amber-400')}>
               {number(deliveries.hardBounces)}
             </dd>
-            <dt className="text-muted-foreground">Soft bounces</dt>
+            <dt className="text-muted-foreground">{t.softBounces}</dt>
             <dd className="tabular-nums">{number(deliveries.softBounces)}</dd>
-            <dt className="text-muted-foreground">Complaints</dt>
+            <dt className="text-muted-foreground">{t.complaints}</dt>
             <dd className={cn('tabular-nums', deliveries.complaints > 0 && 'font-medium text-destructive')}>
               {number(deliveries.complaints)}
             </dd>
-            <dt className="text-muted-foreground">Rejected</dt>
+            <dt className="text-muted-foreground">{t.rejected}</dt>
             <dd className="tabular-nums">{number(deliveries.rejected)}</dd>
           </dl>
         </div>
@@ -113,12 +117,12 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Limits in force</h3>
+          <h3 className="text-sm font-medium">{t.limitsInForce}</h3>
           <TableFrame
             head={
               <>
-                <Th>Limit</Th>
-                <Th right>Recipients</Th>
+                <Th>{t.limit}</Th>
+                <Th right>{t.recipients}</Th>
               </>
             }
           >
@@ -126,8 +130,8 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
               const value = usage.limits[key];
               return (
                 <TableRow key={key} className="h-9">
-                  <TableCell className="py-1.5 text-sm">{LIMIT_FIELDS[key].label}</TableCell>
-                  <TableCell className="py-1.5 text-right text-sm tabular-nums">{value === null ? 'No cap' : number(value)}</TableCell>
+                  <TableCell className="py-1.5 text-sm">{limitCopy[key].label}</TableCell>
+                  <TableCell className="py-1.5 text-right text-sm tabular-nums">{value === null ? copy.noCap : number(value)}</TableCell>
                 </TableRow>
               );
             })}
@@ -135,21 +139,17 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Would have been refused, last 7 days</h3>
-          <p className="text-xs text-muted-foreground">
-            {usage.mode === 'shadow'
-              ? 'The guard is in shadow mode: these sends went out, but enforcing would have refused them.'
-              : 'Counted while the guard ran in shadow mode.'}
-          </p>
+          <h3 className="text-sm font-medium">{t.refused7d}</h3>
+          <p className="text-xs text-muted-foreground">{usage.mode === 'shadow' ? t.shadowNote : t.shadowCounted}</p>
           <TableFrame
             head={
               <>
-                <Th>Reason</Th>
-                <Th right>Sends</Th>
+                <Th>{t.reason}</Th>
+                <Th right>{t.sends}</Th>
               </>
             }
           >
-            {denials.length === 0 && <EmptyRow colSpan={2}>None.</EmptyRow>}
+            {denials.length === 0 && <EmptyRow colSpan={2}>{t.none}</EmptyRow>}
             {denials.map(([code, count]) => (
               <TableRow key={code} className="h-9">
                 <TableCell className="py-1.5 text-sm" title={code}>
@@ -163,17 +163,17 @@ function LiveView({ live }: Readonly<{ live: OutboundInspect }>) {
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-medium">Senders, last 24 hours</h3>
+        <h3 className="text-sm font-medium">{t.senders24h}</h3>
         <TableFrame
           head={
             <>
-              <Th>Address</Th>
-              <Th right>This hour</Th>
-              <Th right>24 hours</Th>
+              <Th>{t.address}</Th>
+              <Th right>{t.thisHourColumn}</Th>
+              <Th right>{t.hours24}</Th>
             </>
           }
         >
-          {usage.senders.length === 0 && <EmptyRow colSpan={3}>No mail sent in the last 24 hours.</EmptyRow>}
+          {usage.senders.length === 0 && <EmptyRow colSpan={3}>{t.noMail24h}</EmptyRow>}
           {usage.senders.map((sender) => (
             <TableRow key={sender.email} className="h-9">
               <TableCell className="py-1.5 text-sm">{sender.email}</TableCell>
@@ -208,43 +208,47 @@ function Summary({
   computedTrust: OutboundTrustLevel;
   openCases: number;
 }>) {
+  const t = adminCopy().outboundMail.workspace;
   const snapshot = policy ?? DEFAULT_POLICY;
-  const trustSource = snapshot.trustOverride ? 'set by staff' : 'computed';
+  const trustSource = snapshot.trustOverride ? t.setByStaff : t.computedSource;
   const trustLabel = trustLevel
-    ? `${TRUST_LABELS[trustLevel]} (${trustSource})`
+    ? fill(t.trustWithSource, { level: trustLabels()[trustLevel], source: trustSource })
     : trustDisplay(snapshot.trustOverride, computedTrust).label;
   const storedRisk = policy?.riskScore ?? 0;
   const setBy = actorLabel(policy?.stateSetBy);
-  const byText = setBy ? ` by ${setBy}` : '';
-  const stateSetLine = policy?.stateSetAt ? `Set ${formatDateTime(policy.stateSetAt)}${byText}` : 'Never changed';
+  let stateSetLine = t.neverChanged;
+  if (policy?.stateSetAt) {
+    const date = formatDateTime(policy.stateSetAt);
+    stateSetLine = setBy ? fill(t.stateSetBy, { date, actor: setBy }) : fill(t.stateSet, { date });
+  }
   const tone = riskTone(storedRisk);
 
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          label="State"
-          value={STATE_LABELS[snapshot.state]}
+          label={t.state}
+          value={stateLabels()[snapshot.state]}
           tone={snapshot.state === 'active' ? 'default' : 'warning'}
           hint={stateSetLine}
         />
-        <Stat label="Trust level" value={trustLabel} />
+        <Stat label={t.trustLevel} value={trustLabel} />
         <Stat
-          label="Risk score (stored)"
+          label={t.storedRisk}
           value={String(storedRisk)}
           tone={tone === 'high' || tone === 'critical' ? 'warning' : 'default'}
-          hint={policy?.riskUpdatedAt ? `Saved ${formatDateTime(policy.riskUpdatedAt)}` : 'Not scored yet'}
+          hint={policy?.riskUpdatedAt ? fill(t.savedAt, { date: formatDateTime(policy.riskUpdatedAt) }) : t.notScored}
         />
-        <Stat label="Open cases" value={number(openCases)} tone={openCases > 0 ? 'warning' : 'default'} />
+        <Stat label={t.openCases} value={number(openCases)} tone={openCases > 0 ? 'warning' : 'default'} />
       </div>
 
       {snapshot.state !== 'active' && (
         <p className="text-sm">
-          <span className="text-muted-foreground">Reason shown to the customer: </span>
+          <span className="text-muted-foreground">{t.reasonShown}</span>
           {snapshot.stateReason ? (
             <span className="italic">“{snapshot.stateReason}”</span>
           ) : (
-            <span className="text-muted-foreground">none</span>
+            <span className="text-muted-foreground">{t.noReason}</span>
           )}
         </p>
       )}
@@ -262,6 +266,8 @@ export function OutboundWorkspacePage({
   canWrite,
   mailApiConfigured,
 }: Readonly<OutboundWorkspacePageData>) {
+  const copy = adminCopy().outboundMail;
+  const t = copy.workspace;
   const snapshot = pickPolicySnapshot(policy ?? DEFAULT_POLICY);
   // Without an override the live level is the computed one, with the ledger's bounce and complaint record.
   const computedTrust = !snapshot.trustOverride && live.kind === 'ok' ? live.data.usage.trustLevel : workspace.computedTrust;
@@ -273,7 +279,7 @@ export function OutboundWorkspacePage({
           <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2 text-muted-foreground">
             <Link href="/outbound-mail">
               <ArrowLeft className="h-4 w-4" />
-              Outbound mail
+              {t.back}
             </Link>
           </Button>
 
@@ -283,18 +289,18 @@ export function OutboundWorkspacePage({
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-mono text-xs">{workspace.slug}</span>
                 <span aria-hidden>·</span>
-                <span className="text-xs">{workspace.planName ?? 'no plan'}</span>
+                <span className="text-xs">{workspace.planName ?? t.noPlan}</span>
                 <span aria-hidden>·</span>
-                <span className="text-xs">created {formatDate(workspace.createdAt, false)}</span>
+                <span className="text-xs">{fill(t.created, { date: formatDate(workspace.createdAt, false) })}</span>
                 <span aria-hidden>·</span>
                 <Link
                   href={`/workspaces/${workspace.id}`}
                   className="inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
                 >
                   <Building2 className="h-3.5 w-3.5" />
-                  Workspace page
+                  {t.workspacePage}
                 </Link>
-                {workspace.deleted && <span className="text-xs text-destructive">deleted</span>}
+                {workspace.deleted && <span className="text-xs text-destructive">{t.deleted}</span>}
               </span>
             }
             actions={
@@ -313,13 +319,13 @@ export function OutboundWorkspacePage({
           openCases={cases.filter((row) => row.status === 'open').length}
         />
 
-        <Section title="Live" note="From the workspace's ledger on the server">
+        <Section title={t.live} note={t.liveNote}>
           {live.kind === 'ok' ? <LiveView live={live.data} /> : <LiveUnavailable state={live} />}
         </Section>
 
         <Section
-          title="Policy"
-          note={policy ? 'Blank limit fields use the defaults of the trust level' : 'No policy row yet: the defaults apply'}
+          title={t.policy}
+          note={policy ? t.policyNote : t.noPolicyNote}
         >
           <PolicyForm
             // Remount when the stored policy changes (a save), not when the guard only refreshes the risk score.
@@ -331,9 +337,9 @@ export function OutboundWorkspacePage({
           />
         </Section>
 
-        <Section title="Cases" note={cases.length > 0 ? 'Newest first' : undefined}>
+        <Section title={t.cases} note={cases.length > 0 ? t.newestFirst : undefined}>
           {cases.length === 0 ? (
-            <p className="rounded-lg border py-8 text-center text-sm text-muted-foreground">No cases for this workspace.</p>
+            <p className="rounded-lg border py-8 text-center text-sm text-muted-foreground">{t.noCases}</p>
           ) : (
             <div className="space-y-3">
               {cases.map((row) => (
@@ -343,20 +349,20 @@ export function OutboundWorkspacePage({
           )}
         </Section>
 
-        <Section title="Trail" note="State, trust, limit and case changes, automatic and by staff. Kept for a year.">
+        <Section title={t.trail} note={t.trailNote}>
           <TableFrame
             head={
               <>
-                <Th>When</Th>
-                <Th>Change</Th>
-                <Th>From</Th>
-                <Th>To</Th>
-                <Th>Reason</Th>
-                <Th>By</Th>
+                <Th>{t.columns.when}</Th>
+                <Th>{t.columns.change}</Th>
+                <Th>{t.columns.from}</Th>
+                <Th>{t.columns.to}</Th>
+                <Th>{t.columns.reason}</Th>
+                <Th>{t.columns.by}</Th>
               </>
             }
           >
-            {events.length === 0 && <EmptyRow colSpan={6}>Nothing recorded yet.</EmptyRow>}
+            {events.length === 0 && <EmptyRow colSpan={6}>{t.nothingRecorded}</EmptyRow>}
             {events.map((event) => (
               <TableRow key={event.id} className="h-10 hover:bg-muted/50">
                 <TableCell className="py-2 text-xs tabular-nums text-muted-foreground">{formatDateTime(event.createdAt)}</TableCell>
@@ -364,7 +370,7 @@ export function OutboundWorkspacePage({
                 <TableCell className="py-2 text-xs">{eventValueLabel(event.kind, event.fromValue)}</TableCell>
                 <TableCell className="py-2 text-xs">{eventValueLabel(event.kind, event.toValue)}</TableCell>
                 <TableCell className="max-w-sm py-2 text-xs">{event.reason ?? '—'}</TableCell>
-                <TableCell className="py-2 text-xs">{event.actor === 'system' ? 'Guard' : event.actor}</TableCell>
+                <TableCell className="py-2 text-xs">{event.actor === 'system' ? copy.guard : event.actor}</TableCell>
               </TableRow>
             ))}
           </TableFrame>

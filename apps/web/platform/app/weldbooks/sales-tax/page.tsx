@@ -10,12 +10,11 @@ import { AgencyOverviewCard } from './overview/agency-overview-card';
 import { CardsSkeleton, EmptyState, ErrorState } from './shared/query-states';
 import { AgenciesLink } from './shared/setup-links';
 import { SalesTaxFrame } from './shared/sales-tax-frame';
-import { fill } from './shared/text';
 import { useOpenReturn } from './shared/use-open-return';
 import { KpiCard } from '@weldsuite/ui/components/kpi-card';
 
 function OverviewContent() {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const to = t.weldbooksUs.salesTax.center.overview;
   const { can } = usePermissions();
   const { formatMoney } = useWeldbooksFormat();
@@ -61,9 +60,7 @@ function OverviewContent() {
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
-            {totals.overduePeriods === 1
-              ? to.overdueBannerOne
-              : fill(to.overdueBannerMany, { count: totals.overduePeriods })}
+            {plural(totals.overduePeriods, to.overdueBanner)}
           </p>
         </div>
       ) : null}

@@ -9,26 +9,31 @@
 
 use serde_json::{Map, Value, json};
 
+use weldsuite_i18n::Locale;
+
 use crate::saved::report_spec;
 
-/// `PANEL_TEMPLATE_LOCALES`.
+/// `PANEL_TEMPLATE_LOCALES`: the languages a template may be asked for in
+/// (the request's `locale` is validated against them). A language with no
+/// text for a template reads it in English (`rust/catalogs/i18n`).
 pub(crate) const LOCALES: &[&str] = &["en", "nl"];
 
-/// A text in English and Dutch.
+/// A text by its key in the `panel.templates` strings, read in the
+/// language asked for.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Localized {
-    en: &'static str,
-    nl: &'static str,
+    key: &'static str,
 }
 
 impl Localized {
     pub(crate) fn get(&self, locale: &str) -> &'static str {
-        if locale == "nl" { self.nl } else { self.en }
+        let locale = Locale::parse(locale).unwrap_or_default();
+        weldsuite_i18n::t(locale, self.key)
     }
 }
 
-const fn texts(en: &'static str, nl: &'static str) -> Localized {
-    Localized { en, nl }
+const fn texts(key: &'static str) -> Localized {
+    Localized { key }
 }
 
 /// A tile's place on the grid.
@@ -134,28 +139,22 @@ fn text_tile(text: Localized, at: Layout) -> TemplateTile {
 fn website_overview() -> Template {
     Template {
         id: "website-overview",
-        name: texts("Website overview", "Website-overzicht"),
-        description: texts(
-            "Visitors, pageviews, top pages, sources and the paths people take through the site.",
-            "Bezoekers, paginaweergaven, toppagina\u{2019}s, bronnen en de routes die mensen over de site nemen.",
-        ),
+        name: texts("panel.templates.websiteOverview"),
+        description: texts("panel.templates.visitorsPageviewsTopPagesSources"),
         tiles: vec![
             text_tile(
-                texts(
-                    "## Website overview\nThe last 30 days compared with the 30 before. Change the period with the dashboard filters.",
-                    "## Website-overzicht\nDe afgelopen 30 dagen vergeleken met de 30 daarvoor. Kies een andere periode met de dashboardfilters.",
-                ),
+                texts("panel.templates.websiteOverviewTheLast30"),
                 layout(0, 0, 24, 2),
             ),
             report(
-                texts("Web analytics", "Webanalyse"),
+                texts("panel.templates.webAnalytics"),
                 vec![
                     json!({ "kind": "web", "dateRange": range30(), "compare": true, "limit": 10 }),
                 ],
                 layout(0, 2, 24, 10),
             ),
             report(
-                texts("Visitors and pageviews", "Bezoekers en paginaweergaven"),
+                texts("panel.templates.visitorsAndPageviews"),
                 vec![trends(
                     json!([
                         { "event": PAGEVIEW, "math": "unique_users", "label": "Visitors" },
@@ -166,7 +165,7 @@ fn website_overview() -> Template {
                 layout(0, 12, 12, 6),
             ),
             report(
-                texts("Visits", "Bezoeken"),
+                texts("panel.templates.visits"),
                 vec![trends(
                     json!([{ "event": PAGEVIEW, "math": "sessions", "label": "Visits" }]),
                     json!({ "display": "line", "compare": true }),
@@ -174,7 +173,7 @@ fn website_overview() -> Template {
                 layout(12, 12, 12, 6),
             ),
             report(
-                texts("Paths from the first page", "Routes vanaf de eerste pagina"),
+                texts("panel.templates.pathsFromTheFirstPage"),
                 vec![json!({
                     "kind": "flows", "dateRange": range30(), "anchor": { "event": PAGEVIEW },
                     "direction": "after", "depth": 3, "scope": "pageviews", "limit": 20
@@ -188,36 +187,30 @@ fn website_overview() -> Template {
 fn acquisition() -> Template {
     Template {
         id: "acquisition",
-        name: texts("Acquisition", "Acquisitie"),
-        description: texts(
-            "Where visitors come from: referrers, campaigns and countries.",
-            "Waar bezoekers vandaan komen: verwijzers, campagnes en landen.",
-        ),
+        name: texts("panel.templates.acquisition"),
+        description: texts("panel.templates.whereVisitorsComeFromReferrers"),
         tiles: vec![
             text_tile(
-                texts(
-                    "## Acquisition\nUnique visitors per source over the last 30 days. Tag links with `utm_source`, `utm_medium` and `utm_campaign` to see campaigns here.",
-                    "## Acquisitie\nUnieke bezoekers per bron over de afgelopen 30 dagen. Voorzie links van `utm_source`, `utm_medium` en `utm_campaign` om campagnes hier te zien.",
-                ),
+                texts("panel.templates.acquisitionUniqueVisitorsPerSource"),
                 layout(0, 0, 24, 2),
             ),
             report(
-                texts("Visitors by referrer", "Bezoekers per verwijzer"),
+                texts("panel.templates.visitorsByReferrer"),
                 vec![by_column("referrer_host", "bar")],
                 layout(0, 2, 12, 7),
             ),
             report(
-                texts("Visitors by UTM source", "Bezoekers per UTM-bron"),
+                texts("panel.templates.visitorsByUtmSource"),
                 vec![by_column("utm_source", "bar")],
                 layout(12, 2, 12, 7),
             ),
             report(
-                texts("Visitors by campaign", "Bezoekers per campagne"),
+                texts("panel.templates.visitorsByCampaign"),
                 vec![by_column("utm_campaign", "table")],
                 layout(0, 9, 12, 7),
             ),
             report(
-                texts("Visitors by country", "Bezoekers per land"),
+                texts("panel.templates.visitorsByCountry"),
                 vec![by_column("country", "table")],
                 layout(12, 9, 12, 7),
             ),
@@ -228,14 +221,11 @@ fn acquisition() -> Template {
 fn product_health() -> Template {
     Template {
         id: "product-health",
-        name: texts("Product health", "Productgezondheid"),
-        description: texts(
-            "Daily and weekly active users, retention, errors and frustration.",
-            "Dagelijks en wekelijks actieve gebruikers, retentie, fouten en frustratie.",
-        ),
+        name: texts("panel.templates.productHealth"),
+        description: texts("panel.templates.dailyAndWeeklyActiveUsers"),
         tiles: vec![
             report(
-                texts("Daily active users", "Dagelijks actieve gebruikers"),
+                texts("panel.templates.dailyActiveUsers"),
                 vec![trends(
                     json!([{ "event": PAGEVIEW, "math": "unique_users", "label": "DAU" }]),
                     json!({ "display": "line" }),
@@ -243,7 +233,7 @@ fn product_health() -> Template {
                 layout(0, 0, 12, 6),
             ),
             report(
-                texts("Weekly active users", "Wekelijks actieve gebruikers"),
+                texts("panel.templates.weeklyActiveUsers"),
                 vec![json!({
                     "kind": "trends", "dateRange": range90(), "interval": "week",
                     "series": [{ "event": PAGEVIEW, "math": "unique_users", "label": "WAU" }],
@@ -252,7 +242,7 @@ fn product_health() -> Template {
                 layout(12, 0, 12, 6),
             ),
             report(
-                texts("Weekly retention", "Wekelijkse retentie"),
+                texts("panel.templates.weeklyRetention"),
                 vec![json!({
                     "kind": "retention", "dateRange": range90(), "firstEvent": PAGEVIEW,
                     "interval": "week", "periods": 8
@@ -260,7 +250,7 @@ fn product_health() -> Template {
                 layout(0, 6, 24, 8),
             ),
             report(
-                texts("Errors", "Fouten"),
+                texts("panel.templates.errors"),
                 vec![trends(
                     json!([{ "event": "$exception", "math": "total", "label": "Errors" }]),
                     json!({ "display": "bar" }),
@@ -268,7 +258,7 @@ fn product_health() -> Template {
                 layout(0, 14, 12, 6),
             ),
             report(
-                texts("Rage and dead clicks", "Woedende en dode klikken"),
+                texts("panel.templates.rageAndDeadClicks"),
                 vec![trends(
                     json!([
                         { "event": "$rageclick", "math": "total", "label": "Rage clicks" },
@@ -285,36 +275,30 @@ fn product_health() -> Template {
 fn performance() -> Template {
     Template {
         id: "performance",
-        name: texts("Performance", "Prestaties"),
-        description: texts(
-            "Core Web Vitals from real visits: loading (LCP), responsiveness (INP) and visual stability (CLS).",
-            "Core Web Vitals van echte bezoeken: laden (LCP), reactiesnelheid (INP) en visuele stabiliteit (CLS).",
-        ),
+        name: texts("panel.templates.performance"),
+        description: texts("panel.templates.coreWebVitalsFromReal"),
         tiles: vec![
             text_tile(
-                texts(
-                    "## Performance\nGood is LCP under 2.5 s, INP under 200 ms and CLS under 0.1. Measured on real visits by the WeldPanel script.",
-                    "## Prestaties\nGoed is een LCP onder 2,5 s, een INP onder 200 ms en een CLS onder 0,1. Gemeten bij echte bezoeken door het WeldPanel-script.",
-                ),
+                texts("panel.templates.performanceGoodIsLcpUnder"),
                 layout(0, 0, 24, 2),
             ),
             report(
-                texts("Largest Contentful Paint", "Largest Contentful Paint"),
+                texts("panel.templates.largestContentfulPaint"),
                 vital("lcp", "LCP (ms)"),
                 layout(0, 2, 12, 6),
             ),
             report(
-                texts("Interaction to Next Paint", "Interaction to Next Paint"),
+                texts("panel.templates.interactionToNextPaint"),
                 vital("inp", "INP (ms)"),
                 layout(12, 2, 12, 6),
             ),
             report(
-                texts("Cumulative Layout Shift", "Cumulative Layout Shift"),
+                texts("panel.templates.cumulativeLayoutShift"),
                 vital("cls", "CLS"),
                 layout(0, 8, 12, 6),
             ),
             report(
-                texts("Time to First Byte", "Time to First Byte"),
+                texts("panel.templates.timeToFirstByte"),
                 vital("ttfb", "TTFB (ms)"),
                 layout(12, 8, 12, 6),
             ),
@@ -325,14 +309,11 @@ fn performance() -> Template {
 fn engagement() -> Template {
     Template {
         id: "engagement",
-        name: texts("Engagement", "Betrokkenheid"),
-        description: texts(
-            "How often people come back: stickiness, the lifecycle of users and retention.",
-            "Hoe vaak mensen terugkomen: terugkeerfrequentie, de levenscyclus van gebruikers en retentie.",
-        ),
+        name: texts("panel.templates.engagement"),
+        description: texts("panel.templates.howOftenPeopleComeBack"),
         tiles: vec![
             report(
-                texts("Stickiness", "Terugkeerfrequentie"),
+                texts("panel.templates.stickiness"),
                 vec![
                     json!({
                         "kind": "stickiness", "dateRange": range30(), "event": PAGEVIEW,
@@ -346,7 +327,7 @@ fn engagement() -> Template {
                 layout(0, 0, 12, 7),
             ),
             report(
-                texts("User lifecycle", "Levenscyclus van gebruikers"),
+                texts("panel.templates.userLifecycle"),
                 vec![
                     json!({ "kind": "lifecycle", "dateRange": range90(), "event": PAGEVIEW, "interval": "week" }),
                     json!({
@@ -358,7 +339,7 @@ fn engagement() -> Template {
                 layout(12, 0, 12, 7),
             ),
             report(
-                texts("Retention", "Retentie"),
+                texts("panel.templates.retention"),
                 vec![json!({
                     "kind": "retention", "dateRange": range90(), "firstEvent": PAGEVIEW,
                     "interval": "week", "periods": 8
@@ -392,9 +373,9 @@ pub(crate) fn template_locale(
     accept_language: Option<&str>,
 ) -> &'static str {
     if let Some(explicit) = explicit
-        && let Some(locale) = LOCALES.iter().find(|locale| **locale == explicit)
+        && let Some(locale) = Locale::parse(explicit).filter(|l| LOCALES.contains(&l.as_str()))
     {
-        return locale;
+        return locale.as_str();
     }
     for part in accept_language.unwrap_or_default().split(',') {
         let base = part
@@ -404,8 +385,8 @@ pub(crate) fn template_locale(
             .unwrap_or_default()
             .to_lowercase();
         let base = base.split('-').next().unwrap_or_default();
-        if let Some(locale) = LOCALES.iter().find(|locale| **locale == base) {
-            return locale;
+        if let Some(locale) = Locale::parse(base).filter(|l| LOCALES.contains(&l.as_str())) {
+            return locale.as_str();
         }
     }
     "en"
@@ -485,7 +466,7 @@ mod tests {
                         template_report_spec(report, "pnp_a").is_some(),
                         "{}: {}",
                         template.id,
-                        report.name.en
+                        report.name.get("en")
                     );
                 }
             }

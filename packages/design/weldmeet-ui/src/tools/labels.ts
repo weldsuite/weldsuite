@@ -1,3 +1,4 @@
+// i18n-ignore-file: the English defaults the tools fall back to; the platform's are in `weldmeet.ts` (`inCall.tools`).
 /**
  * Copy for the Meeting tools panel and the tools' in-call surfaces. The
  * package has no i18n of its own: host apps pass a translated object with the

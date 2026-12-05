@@ -12,6 +12,7 @@ import { sendWithStepUp } from '@weldsuite/api-client/step-up';
 import { apiUrl } from '@/lib/api/public-env';
 import { confirmStepUp } from '@/lib/api/step-up';
 import { getAuthToken } from '@/lib/auth';
+import { getTranslations } from '@/lib/i18n';
 
 const API_PREFIX = '/api';
 
@@ -105,7 +106,7 @@ async function request<T>(method: string, path: string, data?: unknown): Promise
   );
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({ error: 'Request failed' }));
+    const body = await response.json().catch(() => ({ error: getTranslations('common').toast.requestFailed }));
     throw new WeldbooksApiError(formatErrorMessage(body, response.status), response.status, body);
   }
 
@@ -136,7 +137,7 @@ async function requestBlob(path: string, init: { method?: 'GET' | 'POST'; data?:
     body: init.data !== undefined ? JSON.stringify(init.data) : undefined,
   });
   if (!response.ok) {
-    const body = await response.json().catch(() => ({ error: 'Request failed' }));
+    const body = await response.json().catch(() => ({ error: getTranslations('common').toast.requestFailed }));
     throw new WeldbooksApiError(formatErrorMessage(body, response.status), response.status, body);
   }
   const disposition = response.headers.get('content-disposition');

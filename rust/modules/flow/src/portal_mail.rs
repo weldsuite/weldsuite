@@ -28,10 +28,11 @@ pub(crate) enum PortalMail {
 /// `portalDisplayName(workspaceName, locale)`: the name of the portal as the
 /// recipient knows it.
 pub(crate) fn portal_display_name(workspace_name: &str, locale: EmailLocale) -> String {
-    match locale {
-        EmailLocale::Nl => format!("Projectportaal van {workspace_name}"),
-        EmailLocale::En => format!("{workspace_name} project portal"),
-    }
+    weldsuite_i18n::tf(
+        weldsuite_i18n::Locale::parse(locale.as_str()).unwrap_or_default(),
+        "flow.portalName",
+        &[("workspace", workspace_name)],
+    )
 }
 
 /// `sendPortalCodeEmail(env, { to, code, workspaceName, locale })`: false when

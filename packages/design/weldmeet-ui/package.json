@@ -17,6 +17,7 @@
     "./components/*": "./src/components/*.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./providers/video-provider": "./src/providers/video-provider.ts",
+    "./providers/meet-labels": "./src/providers/meet-labels-provider.tsx",
     "./providers/livekit": "./src/providers/livekit/index.ts"
   },
   "dependencies": {

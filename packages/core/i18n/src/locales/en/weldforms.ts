@@ -137,8 +137,7 @@ export const weldforms = {
     description: 'Every time you publish, the form gets a new version. People finish on the version they started.',
     none: 'No versions yet.',
     version: 'Version {number}',
-    responseOne: '{count} response',
-    responseMany: '{count} responses',
+    response: { one: '{count} response', other: '{count} responses' },
   },
 
   outline: {
@@ -826,6 +825,7 @@ export const weldforms = {
     noAnswer: 'No answer',
     redirecting: 'Redirecting…',
     previewRedirect: 'In a live form the respondent would now go to {url}',
+    video: 'Video',
     errors: {
       required: 'This question is required.',
       invalid: 'This answer is not valid.',

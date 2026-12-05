@@ -111,7 +111,9 @@ export const defaultTheme: ThemeSettings = {
   },
   typography: {
     fontFamily: {
+      // i18n-ignore: CSS font stack
       heading: 'system-ui, -apple-system, sans-serif',
+      // i18n-ignore: CSS font stack
       body: 'system-ui, -apple-system, sans-serif',
     },
     fontScale: {
