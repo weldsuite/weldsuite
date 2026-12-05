@@ -395,6 +395,36 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
     ],
   },
 
+  // ── Presentations (WeldSlides) ────────────────────────────────────────
+  // These open the app. Who may edit a given deck is its WeldDrive file's
+  // sharing (owner, editor, viewer); `presentations:share` also covers
+  // publishing a deck and presenting it to an audience without accounts.
+  {
+    key: 'presentations',
+    label: 'Presentations (WeldSlides)',
+    permissions: [
+      { key: 'presentations:read', label: 'Open presentations', description: 'Presentations this person owns or that are shared with them.' },
+      { key: 'presentations:create', label: 'Create presentations' },
+      { key: 'presentations:update', label: 'Edit presentations' },
+      {
+        key: 'presentations:comment',
+        label: 'Comment on presentations',
+        description: 'Comment on presentations shared with them to view, without editing them.',
+      },
+      { key: 'presentations:delete', label: 'Delete presentations' },
+      {
+        key: 'presentations:share',
+        label: 'Share, publish and present presentations',
+        description: 'Share decks, publish them with a link and present them to an audience that joins with a code.',
+      },
+      {
+        key: 'presentations:manage',
+        label: 'Administer presentations',
+        description: 'See every presentation in the workspace, change who it is shared with and manage its publications.',
+      },
+    ],
+  },
+
   // ── E-signatures (WeldSign) ───────────────────────────────────────────
   // Without `sign_envelopes:manage` a person sees the envelopes they sent and
   // the ones they are a recipient of; with it, every envelope in the
@@ -981,6 +1011,9 @@ const LEGACY_ADMIN_PERMISSIONS: string[] = [
   'docs:read', 'docs:create', 'docs:update', 'docs:comment', 'docs:delete', 'docs:share', 'docs:manage',
   // WeldBoard — admins also administer every board's sharing (boards:manage)
   'boards:read', 'boards:create', 'boards:update', 'boards:comment', 'boards:delete', 'boards:share', 'boards:manage',
+  // WeldSlides — admins also administer every deck's sharing and publications (presentations:manage)
+  'presentations:read', 'presentations:create', 'presentations:update', 'presentations:comment',
+  'presentations:delete', 'presentations:share', 'presentations:manage',
   // WeldSign — admins also see every envelope and edit the settings (sign_envelopes:manage)
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void', 'sign_envelopes:manage',
@@ -1135,6 +1168,9 @@ const LEGACY_MEMBER_PERMISSIONS: string[] = [
   'docs:read', 'docs:create', 'docs:update', 'docs:comment', 'docs:delete', 'docs:share',
   // WeldBoard — a board's own sharing (or its project) decides who edits it; these open the app.
   'boards:read', 'boards:create', 'boards:update', 'boards:comment', 'boards:delete', 'boards:share',
+  // WeldSlides — a deck's WeldDrive sharing decides who edits it; these open the app.
+  'presentations:read', 'presentations:create', 'presentations:update', 'presentations:comment',
+  'presentations:delete', 'presentations:share',
   // WeldSign — send and track their own signature requests; shared templates are read-only
   'sign_envelopes:read', 'sign_envelopes:create', 'sign_envelopes:update', 'sign_envelopes:delete',
   'sign_envelopes:send', 'sign_envelopes:void',
@@ -1192,6 +1228,8 @@ const LEGACY_VIEWER_PERMISSIONS: string[] = [
   'docs:read',
   // WeldBoard — read-only
   'boards:read',
+  // WeldSlides — read-only
+  'presentations:read',
   // WeldSign — read-only: only requests they are a recipient of, and templates
   'sign_envelopes:read', 'sign_templates:read',
   // WeldForms — read-only, results included

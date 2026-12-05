@@ -540,6 +540,55 @@ export interface SheetVersionEventData {
   createdById: string | null;
 }
 
+/** A WeldSlides deck (the `presentations` table); its name lives on the drive file. */
+export interface PresentationEventData {
+  id: string;
+  /** The drive file (files.id) this deck is backed by. */
+  fileId: string;
+  name?: string;
+  /** Latest committed revision (content updates). */
+  revision?: number;
+  /** Publication changes: `workspace`, `public`, or null when unpublished. */
+  publication?: 'workspace' | 'public' | null;
+  updatedById?: string | null;
+}
+
+export interface PresentationVersionEventData {
+  id: string;
+  /** The deck (presentations.id) this is a version of. */
+  presentationId: string;
+  /** Null for an automatic version (saved before a restore). */
+  name: string | null;
+  revision: number;
+  createdById: string | null;
+}
+
+export interface PresentationShowEventData {
+  id: string;
+  presentationId: string;
+  kind: 'audience' | 'meeting';
+  status: 'live' | 'ended';
+  /** The slide the show is on. */
+  slideId?: string | null;
+  /** The poll open right now, if any. */
+  openPollId?: string | null;
+  startedById: string | null;
+}
+
+/** An audience vote. Never carries who the respondent is beyond the name they typed. */
+export interface PresentationPollResponseEventData {
+  id: string;
+  showId: string;
+  pollId: string;
+  slideId: string;
+}
+
+export interface BrandKitEventData {
+  id: string;
+  name: string;
+  isDefault: boolean;
+}
+
 export interface BoardEventData {
   id: string;
   /** The drive file (files.id) this board is backed by. */
@@ -961,6 +1010,13 @@ export interface EntityEventData {
   sheet: SheetEventData;
   sheet_version: SheetVersionEventData;
   sheet_data_source: SheetDataSourceEventData;
+
+  // WeldSlides
+  presentation: PresentationEventData;
+  presentation_version: PresentationVersionEventData;
+  presentation_show: PresentationShowEventData;
+  presentation_poll_response: PresentationPollResponseEventData;
+  brand_kit: BrandKitEventData;
 
   // WeldBoard
   board: BoardEventData;

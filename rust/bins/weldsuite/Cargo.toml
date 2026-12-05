@@ -62,6 +62,7 @@ weldsuite-know = { workspace = true }
 weldsuite-docs = { workspace = true }
 weldsuite-sheets = { workspace = true }
 weldsuite-board = { workspace = true }
+weldsuite-slides = { workspace = true }
 weldsuite-pass = { workspace = true }
 weldsuite-mail = { workspace = true }
 weldsuite-mail-dmarc = { workspace = true }

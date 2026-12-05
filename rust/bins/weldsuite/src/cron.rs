@@ -247,6 +247,7 @@ const JOBS: &[&str] = &[
     "forms-digest",
     "weldagent-routines",
     "sandbox-cleanup",
+    "present-links",
     "billing-renewals",
     "panel-usage",
     "panel-maintenance",
@@ -320,6 +321,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "forms-reminders" | "forms-digest" => Box::pin(forms_sweep(config, job)).await,
             "weldagent-routines" => Box::pin(weldagent_routines(config)).await,
             "sandbox-cleanup" => sandbox_cleanup(config).await,
+            "present-links" => present_links(config).await,
             "billing-renewals" => Box::pin(billing_renewals(config)).await,
             "panel-usage" => Box::pin(panel_usage(config)).await,
             "panel-maintenance" => Box::pin(panel_maintenance(config)).await,
@@ -804,6 +806,19 @@ async fn weldagent_routines(config: Config) -> Result<(), Box<dyn std::error::Er
             "job": "weldagent-routines",
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed },
         })
+    );
+    Ok(())
+}
+
+/// WeldSlides: deletes the expired and revoked join codes and publication links
+/// of the master registry. Master only, so no tenant database is opened.
+async fn present_links(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let deleted = weldsuite_slides::cleanup_links(&master).await?;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "present-links", "result": { "deleted": deleted } })
     );
     Ok(())
 }

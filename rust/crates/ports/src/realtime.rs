@@ -35,6 +35,8 @@ pub enum Room {
     Conversation,
     /// `ChatRoom`, keyed by chat channel.
     Chat,
+    /// A WeldSlides show, keyed by show id.
+    Show,
 }
 
 impl Room {
@@ -43,6 +45,7 @@ impl Room {
             Self::Support => "support",
             Self::Conversation => "conversation",
             Self::Chat => "chat",
+            Self::Show => "show",
         }
     }
 }

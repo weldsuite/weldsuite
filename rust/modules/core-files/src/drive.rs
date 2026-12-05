@@ -85,8 +85,8 @@ fn build_navigate_url(row: &Value) -> Option<String> {
     }
 }
 
-/// A `WeldSheets` spreadsheet, `WeldDocs` document or `WeldBoard` board
-/// opens in its editor.
+/// A `WeldSheets` spreadsheet, `WeldDocs` document, `WeldBoard` board or
+/// WeldSlides presentation opens in its editor.
 fn weld_module_url(metadata: &Value) -> Option<String> {
     if let Some(sheet) = metadata["weldsheetId"].as_str() {
         return Some(format!("/weldsheets/{sheet}"));
@@ -94,9 +94,12 @@ fn weld_module_url(metadata: &Value) -> Option<String> {
     if let Some(doc) = metadata["weldDocId"].as_str() {
         return Some(format!("/welddocs/{doc}"));
     }
-    metadata["weldBoardId"]
+    if let Some(board) = metadata["weldBoardId"].as_str() {
+        return Some(format!("/weldboard/{board}"));
+    }
+    metadata["weldPresentationId"]
         .as_str()
-        .map(|board| format!("/weldboard/{board}"))
+        .map(|deck| format!("/weldslides/{deck}"))
 }
 
 /// Extensions `guessFileType` reads as code.
@@ -1115,6 +1118,22 @@ async fn delete_stored_objects(caller: &Caller, state: &CoreFilesState, keys: Ve
     }
 }
 
+/// Revokes the public links and join codes of purged presentations (their
+/// shows and poll responses went with the rows); a failure is logged: the
+/// links resolve to deleted snapshots and the cleanup sweep removes them.
+async fn revoke_presentation_links(
+    caller: &Caller,
+    state: &CoreFilesState,
+    presentation_ids: &[String],
+) {
+    let Some(master) = caller.master(state) else {
+        return;
+    };
+    if let Err(error) = files_db::revoke_presentation_links(&master, presentation_ids).await {
+        tracing::warn!(%error, "drive: revoking the links of purged presentations failed");
+    }
+}
+
 pub(crate) async fn purge_file(
     State(state): State<CoreFilesState>,
     caller: Caller,
@@ -1134,9 +1153,12 @@ pub(crate) async fn purge_file(
             let snapshot_keys =
                 files_db::list_document_snapshot_keys(&caller.db, std::slice::from_ref(&id))
                     .await?;
+            let presentations =
+                files_db::presentation_ids(&caller.db, std::slice::from_ref(&id)).await?;
             let Some(row) = files_db::purge_file(&caller.db, &id).await? else {
                 return Err(not_found("File", &id));
             };
+            revoke_presentation_links(&caller, &state, &presentations).await;
             let mut keys: Vec<String> = files_db::storage_key(&row)
                 .map(str::to_owned)
                 .into_iter()
@@ -1207,7 +1229,13 @@ pub(crate) async fn purge_folder(
                 keys.extend(files_db::list_document_snapshot_keys(&caller.db, &ids).await?);
                 delete_stored_objects(&caller, &state, keys).await;
             }
+            let ids: Vec<String> = folder_files
+                .iter()
+                .filter_map(|f| text(f, "id").map(str::to_owned))
+                .collect();
+            let presentations = files_db::presentation_ids(&caller.db, &ids).await?;
             folders_db::purge_folder(&caller.db, &tree_ids).await?;
+            revoke_presentation_links(&caller, &state, &presentations).await;
             caller.publish(
                 &state,
                 FOLDER_PURGED,
@@ -1263,7 +1291,10 @@ pub(crate) async fn empty_trash(State(state): State<CoreFilesState>, caller: Cal
                 let keys = folders_db::list_purged_file_keys(db, &file_ids, &folder_ids).await?;
                 delete_stored_objects(&caller, &state, keys).await;
             }
+            let presentations =
+                folders_db::list_purged_presentation_ids(db, &file_ids, &folder_ids).await?;
             folders_db::purge_trashed(db, &file_ids, &folder_ids).await?;
+            revoke_presentation_links(&caller, &state, &presentations).await;
             ok(json!({ "emptied": true }))
         }
         .await,

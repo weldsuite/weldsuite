@@ -23,6 +23,7 @@ const BREADCRUMB_LABEL_OVERRIDES: Record<string, string> = {
   weldsheets: 'WeldSheets',
   welddocs: 'WeldDocs',
   weldboard: 'WeldBoard',
+  weldslides: 'WeldSlides',
   weldsign: 'WeldSign',
   weldpanel: 'WeldPanel',
   weldmerge: 'WeldMerge',
@@ -52,6 +53,7 @@ export interface BreadcrumbMenuLabels {
   plans: string;
   billing: string;
   businessSettings: string;
+  brandKit: string;
   apiKeys: string;
   webhooks: string;
   sso: string;
@@ -88,6 +90,7 @@ function getSegmentLabels(menu: BreadcrumbMenuLabels): Record<string, string> {
     billing: menu.billing,
     business: menu.businessSettings,
     general: menu.businessSettings,
+    'brand-kit': menu.brandKit,
     'api-keys': menu.apiKeys,
     webhooks: menu.webhooks,
     sso: menu.sso,

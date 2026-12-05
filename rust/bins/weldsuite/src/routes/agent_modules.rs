@@ -28,6 +28,7 @@ use super::{AppState, file_stores, merge_state};
 pub(super) struct AppModules {
     sheets: weldsuite_sheets::SheetsState,
     board: weldsuite_board::BoardState,
+    slides: weldsuite_slides::SlidesState,
     merge: weldsuite_merge::MergeState,
     workspaces: Arc<Workspaces>,
 }
@@ -49,6 +50,7 @@ impl AppModules {
                 ai: None,
                 master: Some(state.workspaces.master().clone()),
             },
+            slides: super::slides_state(state),
             merge: merge_state(state),
             workspaces: Arc::clone(&state.workspaces),
         }
@@ -132,6 +134,22 @@ impl ModuleTools for AppModules {
                     };
                     weldsuite_board::agent_call(&self.board, &scope, call.op, call.id, &call.input)
                         .await
+                }
+                "presentations" => {
+                    let scope = weldsuite_slides::AgentScope {
+                        db: call.db,
+                        user_id: call.user_id,
+                        workspace_id: &workspace_id,
+                        read_only,
+                    };
+                    weldsuite_slides::agent_call(
+                        &self.slides,
+                        &scope,
+                        call.op,
+                        call.id,
+                        &call.input,
+                    )
+                    .await
                 }
                 "merge" => {
                     weldsuite_merge::agent_tool(

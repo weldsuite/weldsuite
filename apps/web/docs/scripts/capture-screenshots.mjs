@@ -60,11 +60,13 @@ export async function captureScreenshots() {
 
   for (const shot of shots) {
     const url = shot.url(env)
-    await page.goto(url, { waitUntil: 'networkidle' })
+    await page.goto(url, { waitUntil: shot.waitUntil ?? 'networkidle' })
     await page.waitForSelector(shot.readySelector ?? shot.selector, {
       timeout: 60_000,
       state: 'visible',
     })
+    // Scenes that need clicks first (open a dialog, start a deck) bring themselves there.
+    if (shot.steps) await shot.steps(page)
     await page.waitForTimeout(800)
     const target = page.locator(shot.selector).first()
     await target.screenshot({

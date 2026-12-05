@@ -7606,6 +7606,7 @@ dependencies = [
  "weldsuite-schema",
  "weldsuite-sheets",
  "weldsuite-sign",
+ "weldsuite-slides",
  "weldsuite-social",
  "weldsuite-staff-domain",
  "weldsuite-stash",
@@ -9841,6 +9842,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-slides-domain",
 ]
 
 [[package]]
@@ -9969,6 +9971,48 @@ dependencies = [
  "weldsuite-record-access",
  "weldsuite-schema",
  "weldsuite-trust-services",
+]
+
+[[package]]
+name = "weldsuite-slides"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "flate2",
+ "http",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-ai",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-core-domain",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-ports",
+ "weldsuite-schema",
+ "weldsuite-slides-domain",
+]
+
+[[package]]
+name = "weldsuite-slides-domain"
+version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "weldsuite-db",
+ "weldsuite-schema",
 ]
 
 [[package]]

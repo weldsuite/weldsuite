@@ -61,6 +61,7 @@ pub mod personal_accounts;
 pub mod phone_number_registry;
 pub mod plans;
 pub mod postpeer_post_index;
+pub mod presentation_links;
 pub mod reach_routes;
 pub mod reach_warmup_mailboxes;
 pub mod reach_warmup_messages;
@@ -167,6 +168,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<phone_number_registry::Entity>(&phone_number_registry::DDL),
         crate::snapshot::table::<plans::Entity>(&plans::DDL),
         crate::snapshot::table::<postpeer_post_index::Entity>(&postpeer_post_index::DDL),
+        crate::snapshot::table::<presentation_links::Entity>(&presentation_links::DDL),
         crate::snapshot::table::<reach_routes::Entity>(&reach_routes::DDL),
         crate::snapshot::table::<reach_warmup_mailboxes::Entity>(&reach_warmup_mailboxes::DDL),
         crate::snapshot::table::<reach_warmup_messages::Entity>(&reach_warmup_messages::DDL),
@@ -352,6 +354,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         }
         "plans" => json(Box::pin(plans::Entity::find().all(db)).await?),
         "postpeer_post_index" => json(Box::pin(postpeer_post_index::Entity::find().all(db)).await?),
+        "presentation_links" => json(Box::pin(presentation_links::Entity::find().all(db)).await?),
         "reach_routes" => json(Box::pin(reach_routes::Entity::find().all(db)).await?),
         "reach_warmup_mailboxes" => {
             json(Box::pin(reach_warmup_mailboxes::Entity::find().all(db)).await?)

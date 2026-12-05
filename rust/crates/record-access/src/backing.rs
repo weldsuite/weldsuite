@@ -11,7 +11,7 @@ use weldsuite_core_domain::drive_access::{
     DriveFileRef, DriveGeneralAccess, file_role, load_drive_access_for_user,
 };
 use weldsuite_db::{PgPool, orm};
-use weldsuite_schema::tenant::{docs, files, sheets, whiteboards};
+use weldsuite_schema::tenant::{docs, files, presentations, sheets, whiteboards};
 
 use crate::{Can, RecordType, flow, in_ids, unique_ids};
 
@@ -124,6 +124,17 @@ pub async fn backing_files(
                 .into_tuple()
                 .all(&db)
                 .await?
+        }
+        RecordType::Presentation => {
+            with_live_file::<presentations::Entity>(
+                presentations::Column::Id,
+                presentations::Column::FileId,
+            )
+            .filter(in_ids(presentations::Column::Id, ids))
+            .filter(presentations::Column::SnapshotKey.is_not_null())
+            .into_tuple()
+            .all(&db)
+            .await?
         }
         _ => Vec::new(),
     };

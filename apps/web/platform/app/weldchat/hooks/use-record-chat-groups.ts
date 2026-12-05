@@ -48,6 +48,7 @@ export function useRecordChatGroups(
     sheet: useFollowedRecordChats('sheet', summaryOf('sheet'), enabled),
     doc: useFollowedRecordChats('doc', summaryOf('doc'), enabled),
     board: useFollowedRecordChats('board', summaryOf('board'), enabled),
+    presentation: useFollowedRecordChats('presentation', summaryOf('presentation'), enabled),
     // WeldBooks' records (edition feature `books-questions`): the summary lists them only for callers who may read them.
     invoice: useFollowedRecordChats('invoice', summaryOf('invoice'), enabled),
     bill: useFollowedRecordChats('bill', summaryOf('bill'), enabled),

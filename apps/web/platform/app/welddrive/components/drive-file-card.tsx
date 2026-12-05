@@ -41,6 +41,7 @@ import { isImportable } from '@/app/weldsheets/files';
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
 import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
+import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
 import { SendFileForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { apiUrl } from '@/lib/api/public-env';
 import { isPrivateStorageUrl } from '@/lib/storage/private-url';
@@ -284,6 +285,7 @@ export function DriveFileCard({ file, isSelected, onClick, onDoubleClick, onTogg
   const openInSheets = useOpenInWeldSheets();
   const openInDocs = useOpenInWeldDocs();
   const openInBoard = useOpenInWeldBoard();
+  const openInSlides = useOpenInWeldSlides();
 
   return (
     // A div acting as a button, not a <button>: the ⋮ menu inside it is a button of its own.
@@ -355,6 +357,12 @@ export function DriveFileCard({ file, isSelected, onClick, onDoubleClick, onTogg
                 <DropdownMenuItem onClick={() => void openInBoard(file)}>
                   <PenTool className="h-4 w-4 mr-0.5" />
                   {t.welddrive.page.actions.openInWeldBoard}
+                </DropdownMenuItem>
+              )}
+              {openInSlides && canOpenInWeldSlides(file) && (
+                <DropdownMenuItem onClick={() => void openInSlides(file)}>
+                  <Presentation className="h-4 w-4 mr-0.5" />
+                  {t.welddrive.page.actions.openInWeldSlides}
                 </DropdownMenuItem>
               )}
               {(file.source === 'drive' || file.url) && (

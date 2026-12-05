@@ -115,6 +115,14 @@ const RECORD_CHAT_TYPE_INFO: Record<RecordChatType, RecordChatTypeInfo> = {
     icon: appLogoIcon('weldboard'),
     href: (id) => `/weldboard/${encodeURIComponent(id)}`,
   },
+  presentation: {
+    type: 'presentation',
+    groupLabelKey: `${K}.groups.presentation`,
+    labelKey: `${K}.types.presentation`,
+    openLabelKey: `${K}.open.presentation`,
+    icon: appLogoIcon('weldslides'),
+    href: (id) => `/weldslides/${encodeURIComponent(id)}`,
+  },
   // WeldBooks' records (edition feature `books-questions`, ADR BOOKS-015). Their chats hold the
   // questions to the accountant; the panel types are the ones the WeldBooks lists stack.
   invoice: {

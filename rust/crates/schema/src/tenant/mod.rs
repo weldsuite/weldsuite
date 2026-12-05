@@ -35,6 +35,7 @@ pub mod bill_items;
 pub mod bills;
 pub mod board_versions;
 pub mod boxes;
+pub mod brand_kits;
 pub mod calendar_booking_pages;
 pub mod calendar_bookings;
 pub mod calendar_events;
@@ -334,6 +335,11 @@ pub mod person_companies;
 pub mod pick_list_items;
 pub mod pick_lists;
 pub mod pickups;
+pub mod presentation_poll_responses;
+pub mod presentation_publications;
+pub mod presentation_shows;
+pub mod presentation_versions;
+pub mod presentations;
 pub mod product_connections;
 pub mod product_prices;
 pub mod product_sales_channels;
@@ -573,6 +579,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<bills::Entity>(&bills::DDL),
         crate::snapshot::table::<board_versions::Entity>(&board_versions::DDL),
         crate::snapshot::table::<boxes::Entity>(&boxes::DDL),
+        crate::snapshot::table::<brand_kits::Entity>(&brand_kits::DDL),
         crate::snapshot::table::<calendar_booking_pages::Entity>(&calendar_booking_pages::DDL),
         crate::snapshot::table::<calendar_bookings::Entity>(&calendar_bookings::DDL),
         crate::snapshot::table::<calendar_events::Entity>(&calendar_events::DDL),
@@ -911,6 +918,15 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<pick_list_items::Entity>(&pick_list_items::DDL),
         crate::snapshot::table::<pick_lists::Entity>(&pick_lists::DDL),
         crate::snapshot::table::<pickups::Entity>(&pickups::DDL),
+        crate::snapshot::table::<presentation_poll_responses::Entity>(
+            &presentation_poll_responses::DDL,
+        ),
+        crate::snapshot::table::<presentation_publications::Entity>(
+            &presentation_publications::DDL,
+        ),
+        crate::snapshot::table::<presentation_shows::Entity>(&presentation_shows::DDL),
+        crate::snapshot::table::<presentation_versions::Entity>(&presentation_versions::DDL),
+        crate::snapshot::table::<presentations::Entity>(&presentations::DDL),
         crate::snapshot::table::<product_connections::Entity>(&product_connections::DDL),
         crate::snapshot::table::<product_prices::Entity>(&product_prices::DDL),
         crate::snapshot::table::<product_sales_channels::Entity>(&product_sales_channels::DDL),
@@ -1198,6 +1214,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "calendar_booking_pages" => {
             json(Box::pin(calendar_booking_pages::Entity::find().all(db)).await?)
         }
+        "brand_kits" => json(Box::pin(brand_kits::Entity::find().all(db)).await?),
         "calendar_bookings" => json(Box::pin(calendar_bookings::Entity::find().all(db)).await?),
         "calendar_events" => json(Box::pin(calendar_events::Entity::find().all(db)).await?),
         "calendar_shares" => json(Box::pin(calendar_shares::Entity::find().all(db)).await?),
@@ -1649,6 +1666,17 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "pick_list_items" => json(Box::pin(pick_list_items::Entity::find().all(db)).await?),
         "pick_lists" => json(Box::pin(pick_lists::Entity::find().all(db)).await?),
         "pickups" => json(Box::pin(pickups::Entity::find().all(db)).await?),
+        "presentation_poll_responses" => {
+            json(Box::pin(presentation_poll_responses::Entity::find().all(db)).await?)
+        }
+        "presentation_publications" => {
+            json(Box::pin(presentation_publications::Entity::find().all(db)).await?)
+        }
+        "presentation_shows" => json(Box::pin(presentation_shows::Entity::find().all(db)).await?),
+        "presentation_versions" => {
+            json(Box::pin(presentation_versions::Entity::find().all(db)).await?)
+        }
+        "presentations" => json(Box::pin(presentations::Entity::find().all(db)).await?),
         "product_connections" => json(Box::pin(product_connections::Entity::find().all(db)).await?),
         "product_prices" => json(Box::pin(product_prices::Entity::find().all(db)).await?),
         "product_sales_channels" => {

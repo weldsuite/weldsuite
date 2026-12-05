@@ -39,6 +39,7 @@ pub fn router(gateway: Arc<Gateway>) -> Router {
             "/ws/conversation/{conversation_id}",
             get(conversation_socket),
         )
+        .route("/ws/show/{show_id}", get(show_socket))
         .route("/publish/workspace", post(publish_workspace))
         .route("/publish/{room}/{id}", post(publish_room))
         .route("/internal/presence", get(internal_presence))
@@ -489,6 +490,88 @@ async fn conversation(
         .on_upgrade(move |socket| serve_room(gateway, socket, session, admission)))
 }
 
+/// `/ws/show/:showId`: a WeldSlides show. A member of the workspace of the
+/// show with their session, or an audience member or meeting participant with
+/// the token the slides module minted (`PRESENT_TOKEN_SECRET`).
+async fn show_socket(
+    State(gateway): State<Arc<Gateway>>,
+    Path(show_id): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+    upgrade: Upgrade,
+) -> Response {
+    answer(
+        "/ws/show",
+        show(gateway, show_id, &uri, &headers, upgrade).await,
+    )
+}
+
+async fn show(
+    gateway: Arc<Gateway>,
+    show_id: String,
+    uri: &Uri,
+    headers: &HeaderMap,
+    upgrade: Upgrade,
+) -> Answer {
+    let upgrade = upgraded(upgrade)?;
+    let Some(gate) = gateway.show.get() else {
+        return Err(text(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Shows are not configured",
+        ));
+    };
+    let Some(live) = crate::show::live(gate, &show_id).await else {
+        return Err(forbidden("show not found"));
+    };
+    let (user_id, user_name, role) = if let Ok(auth) = gateway.session(uri, headers).await {
+        let auth = gateway.with_workspace(uri, auth, None).await?;
+        let org = auth
+            .org_id
+            .as_deref()
+            .ok_or_else(|| unauthorized("No organization in token"))?;
+        let member = gateway.workspace_member(org, &auth.user_id).await?;
+        if member.workspace_id != live.workspace_id {
+            return Err(forbidden("show not found"));
+        }
+        (auth.user_id, display_name(&member), "member")
+    } else {
+        let Some(token) = token(uri, headers) else {
+            return Err(unauthorized("Missing show token"));
+        };
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| {
+                i64::try_from(since.as_secs()).unwrap_or(i64::MAX)
+            });
+        let claims = weldsuite_slides_domain::verify(&gate.secret, &token, now)
+            .filter(|claims| {
+                matches!(claims.kind.as_str(), "show" | "member") && claims.id == show_id
+            })
+            .ok_or_else(|| unauthorized("The show token is not valid"))?;
+        if claims.kind == "member" {
+            (claims.sub, "Participant".to_owned(), "member")
+        } else {
+            (
+                format!("audience:{}", claims.sub),
+                "Audience".to_owned(),
+                "audience",
+            )
+        }
+    };
+    let admission = gateway.admitted(&user_id)?;
+    let session = RoomSession {
+        kind: RoomKind::Show,
+        room: show_id,
+        user_id,
+        user_name,
+        role: role.to_owned(),
+        can_publish: false,
+    };
+    Ok(gateway
+        .upgrade(upgrade)
+        .on_upgrade(move |socket| serve_room(gateway, socket, session, admission)))
+}
+
 /// A widget visitor on `/ws/conversation/:conversationId`, with the token
 /// the widget API minted (`verifyWidgetToken`), as role `customer`.
 fn visitor(
@@ -639,6 +722,7 @@ async fn publish_to_room(
         "chat" => Room::Chat,
         "support" => Room::Support,
         "conversation" => Room::Conversation,
+        "show" => Room::Show,
         _ => return Err(text(StatusCode::NOT_FOUND, "Not found")),
     };
     let body = json_body(body)?;

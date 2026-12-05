@@ -128,6 +128,8 @@ pub struct Gateway {
     pub(crate) publisher: ValkeyRealtime,
     pub(crate) registry: Arc<Registry>,
     next_local: AtomicU64,
+    /// Show rooms need the cache and the token secret, set after start.
+    pub(crate) show: std::sync::OnceLock<crate::show::ShowGate>,
 }
 
 impl std::fmt::Debug for Gateway {
@@ -182,6 +184,7 @@ impl Gateway {
             publisher,
             registry,
             next_local: AtomicU64::new(1),
+            show: std::sync::OnceLock::new(),
         });
         tokio::spawn(sweep(Arc::downgrade(&gateway)));
         tracing::info!(pod = gateway.backplane.pod(), "realtime: gateway started");

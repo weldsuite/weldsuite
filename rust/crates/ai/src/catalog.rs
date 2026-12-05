@@ -250,6 +250,7 @@ pub enum Feature {
     DeskTranslate,
     Forms,
     Board,
+    Slides,
     Connect,
     BooksOcr,
     Files,
@@ -271,11 +272,12 @@ pub enum Feature {
 }
 
 impl Feature {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Mail,
         Self::DeskTranslate,
         Self::Forms,
         Self::Board,
+        Self::Slides,
         Self::Connect,
         Self::BooksOcr,
         Self::Files,
@@ -297,6 +299,7 @@ impl Feature {
             Self::DeskTranslate => "desk-translate",
             Self::Forms => "forms",
             Self::Board => "board",
+            Self::Slides => "slides",
             Self::Connect => "connect",
             Self::BooksOcr => "books-ocr",
             Self::Files => "files",

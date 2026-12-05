@@ -225,6 +225,10 @@ pub const TABLES: &[Table] = &[
         "this install's own plans; each workspace's plan is mapped to one of them",
     ),
     moves("postpeer_post_index", ORG),
+    stays(
+        "presentation_links",
+        "WeldSlides came after Global: it has no published decks",
+    ),
     moves("reach_routes", WORKSPACE_OR_ORG),
     moves("reach_warmup_mailboxes", WORKSPACE_OR_ORG),
     stays(

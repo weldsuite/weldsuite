@@ -396,6 +396,34 @@ payPortal:
         hosts:
           - pay.${DOMAIN}
 
+# WeldSlides' audience page at present.${DOMAIN}: join a live show by code,
+# answer polls, open published and embedded decks. Its image is the
+# `present-portal` target of rust/Dockerfile, released with the server's. It
+# calls the server's /public/present/* and tunnels /ws/show/* (the join code
+# and the link's token are the only credentials: no secret). Off until the
+# server has those routes and present.${DOMAIN} resolves (PRESENT_PORTAL_ENABLED,
+# cluster settings).
+presentPortal:
+  enabled: ${PRESENT_PORTAL_ENABLED:=false}
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-present-portal
+    tag: ${WELDSUITE_IMAGE_TAG}
+  publicUrl: https://present.${DOMAIN}
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    hosts:
+      - host: present.${DOMAIN}
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: weldsuite-present-tls
+        hosts:
+          - present.${DOMAIN}
+
 # The help site at help.${DOMAIN} (apps/web/docs): the guides, their
 # screenshots and videos. Its image is the `docs` target of rust/Dockerfile,
 # released with the server's. It calls nothing and needs no secret. Off until

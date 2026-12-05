@@ -39,9 +39,9 @@ use weldsuite_schema::tenant::{
     crm_opportunities, desk_conversations, docs, documents, domains, files, form_access, forms,
     helpdesk_articles, helpdesk_tickets, invoices, knowledge_pages, knowledge_spaces, meetings,
     merge_issues, merge_pull_requests, merge_repositories, merge_teams, orders, panel_projects,
-    parties, people, products, projects, reach_campaigns, sheets, sign_envelopes, sign_recipients,
-    tasks, warehouses, weldagent_agent_members, weldagent_agents, welddata_lists, whiteboards,
-    workflows, workspace_installed_apps, workspace_members,
+    parties, people, presentations, products, projects, reach_campaigns, sheets, sign_envelopes,
+    sign_recipients, tasks, warehouses, weldagent_agent_members, weldagent_agents, welddata_lists,
+    whiteboards, workflows, workspace_installed_apps, workspace_members,
 };
 use weldsuite_subscribers::search::ai::{WorkspaceEmbeddings, index_model};
 use weldsuite_subscribers::search::backfill::{BackfillCursor, backfill_batch};
@@ -74,6 +74,7 @@ pub(crate) enum SearchType {
     Document,
     Sheet,
     Board,
+    Presentation,
     Form,
     SignEnvelope,
     DriveFile,
@@ -95,7 +96,7 @@ pub(crate) enum SearchType {
 /// (`ENTITY_REGISTRY`), in canonical order (`CANONICAL_ORDER`, which the
 /// registry follows too). Where an object is shared between several apps the
 /// key names the app the module's own routes are checked in.
-const REGISTRY: [(SearchType, &str, &str); 31] = [
+const REGISTRY: [(SearchType, &str, &str); 32] = [
     (SearchType::Contact, "contact", "contacts:read"),
     (SearchType::Customer, "customer", "contacts:read"),
     (SearchType::Lead, "lead", "leads:read"),
@@ -131,6 +132,11 @@ const REGISTRY: [(SearchType, &str, &str); 31] = [
     (SearchType::Document, "document", "docs:read"),
     (SearchType::Sheet, "sheet", "sheets:read"),
     (SearchType::Board, "board", "boards:read"),
+    (
+        SearchType::Presentation,
+        "presentation",
+        "presentations:read",
+    ),
     (SearchType::Form, "form", "forms:read"),
     (
         SearchType::SignEnvelope,
@@ -189,7 +195,7 @@ const OPT_IN: [(SearchType, &str, &str); 3] = [
 /// `SEARCH_ENTITY_TYPES` of the types a default search covers: the names
 /// `types` accepts, in the schema's own order (the enum's message lists them
 /// so), which is not the canonical one.
-pub(crate) const ENTITY_TYPES: [&str; 31] = [
+pub(crate) const ENTITY_TYPES: [&str; 32] = [
     "contact",
     "customer",
     "lead",
@@ -205,6 +211,7 @@ pub(crate) const ENTITY_TYPES: [&str; 31] = [
     "task",
     "sheet",
     "board",
+    "presentation",
     "domain",
     "merge_issue",
     "merge_pull_request",
@@ -225,7 +232,7 @@ pub(crate) const ENTITY_TYPES: [&str; 31] = [
 
 /// The names `types` accepts: [`ENTITY_TYPES`], then the opt-in ones (the
 /// shared schema lists them last).
-const INPUT_TYPES: [&str; 34] = [
+const INPUT_TYPES: [&str; 35] = [
     "contact",
     "customer",
     "lead",
@@ -241,6 +248,7 @@ const INPUT_TYPES: [&str; 34] = [
     "task",
     "sheet",
     "board",
+    "presentation",
     "domain",
     "merge_issue",
     "merge_pull_request",
@@ -327,6 +335,7 @@ pub(crate) fn build_result_url_for(kind: SearchType, id: &str, commerce: bool) -
         SearchType::Task => format!("/weldflow/task/{id}"),
         SearchType::Sheet => format!("/weldsheets/{id}"),
         SearchType::Board => format!("/weldboard/{id}"),
+        SearchType::Presentation => format!("/weldslides/{id}"),
         SearchType::Domain => format!("/weldhost/domains/{id}"),
         SearchType::MergeIssue => format!("/weldmerge/issues/{encoded}"),
         SearchType::MergePullRequest => format!("/weldmerge/pull-requests/{encoded}"),
@@ -1153,6 +1162,10 @@ fn describe(kind: SearchType, row: &Value) -> (String, Option<String>) {
             None,
         ),
         SearchType::Board => (first(&[s("name")]).unwrap_or("Board").to_owned(), None),
+        SearchType::Presentation => (
+            first(&[s("name")]).unwrap_or("Presentation").to_owned(),
+            None,
+        ),
         SearchType::Document => (first(&[s("name")]).unwrap_or("Document").to_owned(), None),
         SearchType::DriveFile => (first(&[s("name")]).unwrap_or("File").to_owned(), None),
         SearchType::Form => (first(&[s("title")]).unwrap_or("Form").to_owned(), None),
@@ -1560,6 +1573,7 @@ async fn search_rows(
         SearchType::MergePullRequest => search_merge_pull_requests(db, q, &term).await,
         SearchType::Sheet => search_files(db, FileKind::Sheet, q, limit, who).await,
         SearchType::Board => search_files(db, FileKind::Board, q, limit, who).await,
+        SearchType::Presentation => search_files(db, FileKind::Presentation, q, limit, who).await,
         SearchType::Document => search_files(db, FileKind::Document, q, limit, who).await,
         SearchType::DriveFile => search_files(db, FileKind::File, q, limit, who).await,
         SearchType::Warehouse => search_warehouses(db, &escaped_term(q, limit)).await,
@@ -1921,6 +1935,7 @@ fn pull_request_number(q: &str) -> Option<i32> {
 enum FileKind {
     Sheet,
     Board,
+    Presentation,
     Document,
     /// The Drive uploads themselves, not the files behind the other three.
     File,
@@ -2010,6 +2025,14 @@ fn no_record() -> Condition {
                     .to_owned(),
             ),
         )
+        .add(
+            files::Column::Id.not_in_subquery(
+                Query::select()
+                    .column(presentations::Column::FileId)
+                    .from(presentations::Entity)
+                    .to_owned(),
+            ),
+        )
 }
 
 /// Spreadsheets, boards, documents or files, by the name of their Drive file,
@@ -2036,6 +2059,13 @@ async fn search_files(
             use whiteboards::Column as C;
             let rows = record_files::<whiteboards::Entity>(C::Id, C::FileId, C::UpdatedAt);
             search_file_rows(db, rows, Condition::all(), &term, who).await
+        }
+        FileKind::Presentation => {
+            use presentations::Column as C;
+            let rows = record_files::<presentations::Entity>(C::Id, C::FileId, C::UpdatedAt);
+            // A deck has a checkpoint from its first save.
+            let only = Condition::all().add(C::SnapshotKey.is_not_null());
+            search_file_rows(db, rows, only, &term, who).await
         }
         FileKind::Document => {
             use docs::Column as C;
@@ -2500,6 +2530,7 @@ mod tests {
                 "document",
                 "sheet",
                 "board",
+                "presentation",
                 "form",
                 "sign_envelope",
                 "drive_file",
@@ -2519,6 +2550,7 @@ mod tests {
     fn other_modules_results() {
         for (kind, id, url) in [
             (SearchType::Document, "doc_1", "/welddocs/doc_1"),
+            (SearchType::Presentation, "pres_1", "/weldslides/pres_1"),
             (SearchType::Form, "frm_1", "/weldforms/frm_1"),
             (SearchType::DriveFile, "fil 1", "/welddrive?file=fil%201"),
             (SearchType::Conversation, "dcv_1", "/welddesk/inbox/dcv_1"),

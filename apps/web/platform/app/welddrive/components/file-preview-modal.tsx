@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Loader2,
   UserPlus,
+  Presentation as PresentationIcon,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -39,6 +40,7 @@ import { canOpenInWeldSheets, fileTypeIcons, sourceBadgeStyles, driveLabelClass,
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
 import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
+import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
 import { SendFileForSignatureItem } from '@/app/weldsign/start/send-for-signature-item';
 import { driveSourceKey, driveSourceLabel, fileKindLabel, isTextPreviewable } from './drive-utils';
 import { cn } from '@/lib/utils';
@@ -183,6 +185,7 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
   const openInSheets = useOpenInWeldSheets();
   const openInDocs = useOpenInWeldDocs();
   const openInBoard = useOpenInWeldBoard();
+  const openInSlides = useOpenInWeldSlides();
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [skipTransition, setSkipTransition] = useState(false);
@@ -278,6 +281,12 @@ export function FilePreviewModal({ file, open, onClose, onNext, onPrevious, onTo
           <Button size="sm" variant="secondary" onClick={() => void openInDocs(file)}>
             <FileText className="h-4 w-4 mr-1.5" />
             {t.welddrive.page.actions.openInWeldDocs}
+          </Button>
+        )}
+        {openInSlides && canOpenInWeldSlides(file) && (
+          <Button size="sm" variant="secondary" onClick={() => void openInSlides(file)}>
+            <PresentationIcon className="h-4 w-4 mr-1.5" />
+            {t.welddrive.page.actions.openInWeldSlides}
           </Button>
         )}
         {openInBoard && canOpenInWeldBoard(file) && (

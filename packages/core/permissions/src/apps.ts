@@ -163,6 +163,11 @@ export const PERMISSION_APPS: readonly PermissionAppDefinition[] = [
     objects: ['boards'],
   },
   {
+    code: 'weldslides',
+    label: 'WeldSlides',
+    objects: ['presentations'],
+  },
+  {
     code: 'weldsign',
     label: 'WeldSign',
     objects: ['sign_envelopes', 'sign_templates'],

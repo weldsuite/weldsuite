@@ -37,6 +37,9 @@ import {
 } from './participant-links';
 import { useResolvePersonByEmail } from './use-resolve-person-by-email';
 import { PeopleEntityListPanel } from './people-entity-panel';
+import { MeetingPresentationStage } from '../presentation/meeting-presentation-stage';
+import { PresentDeckControl } from '../presentation/present-deck-control';
+import { useMeetingPresentation, type CallBus } from '../presentation/use-meeting-presentation';
 import { useObjectPanel } from '@/components/object-panel';
 import {
   MeetingRoomView,
@@ -654,6 +657,8 @@ function MeetingRoomAdapter() {
     );
   }, [activeMeetingId, isOrganizer, updateMeetingPolicy, meeting]);
 
+  const meetingPresentation = useMeetingPresentation(meeting as unknown as CallBus | null);
+
   const hostControlsSlot = activeMeetingId ? (
     <HostControlsPanel
       meeting={meeting}
@@ -806,6 +811,7 @@ function MeetingRoomAdapter() {
       invitePopoverSlot={invitePopoverSlot}
       peoplePanelSlot={peoplePanelSlot}
       hostControlsSlot={hostControlsSlot}
+      headerStatusSlot={<PresentDeckControl presentation={meetingPresentation} sessionId={activeSessionId} />}
       addPeopleDialogContent={shareUrl && activeMeetingId ? <AddPeopleDialogContent meetingId={activeMeetingId} /> : undefined}
       onClickParticipantDetails={handleClickParticipantDetails}
       onRemoveParticipant={handleRemoveParticipant}
@@ -826,6 +832,14 @@ function MeetingRoomAdapter() {
       pinnedId={pinnedId}
       onTogglePin={togglePin}
     />
+    {meetingPresentation.current && meetingPresentation.viewing ? (
+      <MeetingPresentationStage
+        show={meetingPresentation.current}
+        isPresenter={meetingPresentation.isPresenter}
+        onBack={() => meetingPresentation.setViewing(false)}
+        onStop={meetingPresentation.stop}
+      />
+    ) : null}
     <StartRecordingDialog
       open={startDialogOpen}
       onOpenChange={setStartDialogOpen}

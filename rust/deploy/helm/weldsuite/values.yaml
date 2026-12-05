@@ -1036,6 +1036,45 @@ payPortal:
             pathType: Prefix
     tls: []
 
+# WeldSlides' audience page (apps/web/present-portal): a Node container
+# (ghcr.io/weldsuite/weldsuite-present-portal, `--target present-portal` of
+# rust/Dockerfile) where an audience joins a live show by its six-digit code
+# (present.<domain>/<code>, the QR code), answers polls, and opens published and
+# embedded decks (/p/<token>, /embed/<token>). It calls this server's
+# /public/present/* and tunnels the show socket (/ws/show/*). The join code and
+# the link's token are the only credentials: no shared secret, nothing in the
+# Secret.
+presentPortal:
+  enabled: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-present-portal
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  # Where the portal calls the server; defaults to the server's Service.
+  backendUrl: ""
+  # The portal's own origin (https://present.<domain>): the address in the join
+  # links and QR codes the server hands out (the server gets it as
+  # PRESENT_PORTAL_PUBLIC_URL).
+  publicUrl: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: present.example.org
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
 # The help site (apps/web/docs): the Markdoc guides with their screenshots and
 # videos, a Node container (ghcr.io/weldsuite/weldsuite-docs, `--target docs`
 # of rust/Dockerfile) released with the server's image. It calls nothing and
@@ -1671,6 +1710,8 @@ networkPolicy:
   formsPortalFrom: []
   # Who may call the pay portal (the ingress controller); empty allows any peer.
   payPortalFrom: []
+  # Who may call the present portal (the ingress controller); empty allows any peer.
+  presentPortalFrom: []
   # Who may call the help site (the ingress controller); empty allows any peer.
   docsFrom: []
   # Who may call the admin console (the ingress controller); empty allows any
@@ -1813,6 +1854,12 @@ cron:
       enabled: true
       schedule: "0 * * * *"
       activeDeadlineSeconds: 3000
+    # WeldSlides: deletes the expired and revoked join codes and publication
+    # links of the master registry (master database only).
+    present-links:
+      enabled: true
+      schedule: "17 * * * *"
+      activeDeadlineSeconds: 240
     # WeldAgent's sandbox: deletes finished, expired and stuck sandbox pods.
     # Runs whenever sandbox.enabled is on, whatever this says.
     sandbox-cleanup:

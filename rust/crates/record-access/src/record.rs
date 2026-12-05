@@ -27,6 +27,8 @@ pub enum RecordType {
     Sheet,
     Doc,
     Board,
+    /// A WeldSlides presentation (`presentations`).
+    Presentation,
     /// WeldBooks' records (ADR BOOKS-015).
     Invoice,
     Bill,
@@ -61,6 +63,7 @@ impl RecordType {
             Self::Sheet => "sheet",
             Self::Doc => "doc",
             Self::Board => "board",
+            Self::Presentation => "presentation",
             Self::Invoice => "invoice",
             Self::Bill => "bill",
             Self::BankTransaction => "bank_transaction",
@@ -88,6 +91,7 @@ impl RecordType {
             Self::Sheet => "sheets:read",
             Self::Doc => "docs:read",
             Self::Board => "boards:read",
+            Self::Presentation => "presentations:read",
             Self::Invoice | Self::AccountingDocument | Self::Party => "invoices:read",
             Self::Bill => "bills:read",
             Self::BankTransaction => "banking:read",
@@ -217,7 +221,7 @@ impl RecordType {
             }
             Self::Task => flow::visible_tasks(db, user_id, can, &ids).await,
             Self::Project => flow::visible_projects(db, user_id, can, &ids).await,
-            Self::Sheet | Self::Doc | Self::Board => {
+            Self::Sheet | Self::Doc | Self::Board | Self::Presentation => {
                 backing::visible(self, db, user_id, can, &ids).await
             }
             Self::Invoice

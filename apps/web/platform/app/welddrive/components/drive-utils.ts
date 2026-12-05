@@ -31,8 +31,8 @@ export function isDriveUpload(file: Pick<UnifiedFile, 'source' | 'entityType'>):
   return file.source === 'drive' && !file.entityType;
 }
 
-/** Editor routes of the apps that keep their documents in Drive (WeldSheets, WeldDocs, WeldBoard). */
-const APP_DOCUMENT_ROUTES = ['/weldsheets/', '/welddocs/', '/weldboard/'];
+/** Editor routes of the apps that keep their documents in Drive (WeldSheets, WeldDocs, WeldBoard, WeldSlides). */
+const APP_DOCUMENT_ROUTES = ['/weldsheets/', '/welddocs/', '/weldboard/', '/weldslides/'];
 
 /**
  * A file someone uploaded to Drive, for the Uploads view. Documents the apps

@@ -388,6 +388,7 @@ const MODULE_FEATURES: Readonly<Partial<Record<ApiModuleId, EditionFeature>>> = 
   docs: 'collab-rooms',
   sheets: 'collab-rooms',
   board: 'collab-rooms',
+  slides: 'collab-rooms',
   commerce: 'commerce',
 };
 

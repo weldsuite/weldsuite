@@ -12,7 +12,7 @@
 import { LINE_BREAK, OBJECT, PARA, TAB } from '../model/chars';
 import type { DocModel } from '../model/document';
 import type { BreakObject, FieldObject, ImageObject, ObjectData, SectionBreakObject } from '../model/objects';
-import { resolveParagraph } from '../model/resolve';
+import { resolveParagraph, type StyleSource } from '../model/resolve';
 import type { Story } from '../model/story';
 import type { ListLevel, ParaProps, TabStop } from '../model/styles';
 import { canBreakBefore, isSpaceChar } from './breaks';
@@ -23,6 +23,11 @@ import type { BlockLayout, FloatLayout, LineLayout, ParagraphLayout, RunLayout, 
 
 export interface ParagraphContext {
   doc: DocModel;
+  /**
+   * Where named styles come from, when not the document's own: WeldSlides
+   * lays out each text box against its placeholder's level styles.
+   */
+  styleSource?: StyleSource;
   measurer: TextMeasurer;
   styles: RunStyles;
   /** Default distance between tab stops. */
@@ -65,7 +70,7 @@ type LineEnd = 'wrap' | 'last' | 'forced';
 export function layoutParagraph(ctx: ParagraphContext, story: Story, start: number, end: number, width: number, marker: Marker | null): ParagraphLayout {
   const markStyleId = story.styleAt(end);
   const rawProps = (story.attrAt(end) as ParaProps | undefined) ?? {};
-  const props = resolveParagraph(ctx.doc, rawProps);
+  const props = resolveParagraph(ctx.styleSource ?? ctx.doc, rawProps);
   const items = buildItems(ctx, story, start, end, props);
   const floats = placeFloats(floatingImages(items), width);
   const breaker = new LineBreaker(ctx, props, width, marker, markStyleId, floats);

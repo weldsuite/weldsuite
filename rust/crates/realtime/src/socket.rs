@@ -288,6 +288,7 @@ pub(crate) async fn serve_room(
         gateway.config.send_queue,
         gateway.config.write_timeout,
     );
+    let kind = session.kind;
     let conn = Arc::new(RoomConn {
         local: gateway.next_local(),
         id: uuid::Uuid::new_v4().to_string(),
@@ -310,12 +311,21 @@ pub(crate) async fn serve_room(
         }
     }
 
+    if kind == RoomKind::Show {
+        let show_id = room.channel.trim_start_matches("show:").to_owned();
+        crate::show::joined(&gateway, &room, &show_id, &conn).await;
+    }
+
     let ended = read_loop(&gateway, &mut stream, &out, &mut writer, |text| {
         let (gateway, room, conn) = (Arc::clone(&gateway), Arc::clone(&room), Arc::clone(&conn));
         async move { room_message(&gateway, &room, &conn, &text).await }
     })
     .await;
 
+    if kind == RoomKind::Show {
+        let show_id = room.channel.trim_start_matches("show:").to_owned();
+        crate::show::left(&gateway, &room, &show_id, &conn).await;
+    }
     if room.leave(conn.local) {
         gateway.retire_room_later(&room);
     }
@@ -360,7 +370,7 @@ async fn connected_message(
 }
 
 /// Say `json` in the room: to everyone but `from` (`None`: everyone).
-async fn peer(gateway: &Gateway, room: &Room, from: Option<&str>, json: &str) {
+pub(crate) async fn peer(gateway: &Gateway, room: &Room, from: Option<&str>, json: &str) {
     if let Err(error) = gateway.backplane.peer(&room.channel, from, json).await {
         tracing::warn!(%error, room = %room.channel, "realtime: room relay failed");
     }
@@ -386,6 +396,10 @@ async fn room_message(gateway: &Arc<Gateway>, room: &Arc<Room>, conn: &RoomConn,
         return;
     };
     let kind = room.kind;
+    if kind == RoomKind::Show {
+        // Viewers only listen; moves and votes go through the REST routes.
+        return;
+    }
     let me = Some(conn.id.as_str());
     // Chat gates typing and hand raising on `can:publish`.
     let gated = kind == RoomKind::Chat && !conn.can_publish;
@@ -505,6 +519,8 @@ async fn room_chat_message(
             )
             .await;
         }
+        // Show rooms never reach here: viewers only listen.
+        RoomKind::Show => {}
     }
 }
 

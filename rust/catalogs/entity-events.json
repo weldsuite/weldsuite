@@ -135,6 +135,11 @@
     "created",
     "updated"
   ],
+  "brand_kit": [
+    "created",
+    "updated",
+    "deleted"
+  ],
   "calendar": [
     "created",
     "updated",
@@ -1180,6 +1185,27 @@
     "created",
     "updated",
     "deleted"
+  ],
+  "presentation": [
+    "created",
+    "updated",
+    "deleted"
+  ],
+  "presentation_poll_response": [
+    "created",
+    "updated"
+  ],
+  "presentation_settings": [
+    "updated"
+  ],
+  "presentation_show": [
+    "created",
+    "updated",
+    "ended"
+  ],
+  "presentation_version": [
+    "created",
+    "updated"
   ],
   "product": [
     "created",

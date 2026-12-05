@@ -27,6 +27,7 @@ pub mod modules;
 mod sandbox_tools;
 pub mod schema;
 mod sheet_tools;
+mod slides_tools;
 mod ticket_tools;
 mod visual_tools;
 
@@ -81,7 +82,7 @@ pub(crate) fn not_editor() -> Value {
 }
 
 /// Tool ids ported to Rust.
-pub const PORTED: [&str; 40] = [
+pub const PORTED: [&str; 45] = [
     "tickets.list",
     "tickets.create",
     "sheets.create",
@@ -94,6 +95,11 @@ pub const PORTED: [&str; 40] = [
     "boards.find",
     "boards.read",
     "boards.update",
+    "presentations.add",
+    "presentations.create",
+    "presentations.find",
+    "presentations.read",
+    "presentations.update",
     "merge.comment_on_issue",
     "merge.create_issue",
     "merge.get_issue",
@@ -156,6 +162,7 @@ pub fn platform_tools() -> &'static [ToolSpec] {
         tools.extend(records);
         tools.extend(sheet_tools::specs());
         tools.extend(board_tools::specs());
+        tools.extend(slides_tools::specs());
         tools.extend(merge_tools::specs());
         tools.extend(visual_tools::specs());
         tools.extend(chat_tools::specs());
@@ -494,6 +501,7 @@ pub async fn execute_tool(ctx: &ToolContext, name: &str, args: &Value) -> Result
         id if id.starts_with("tickets.") => Box::pin(ticket_tools::execute(ctx, id, &args)).await,
         id if id.starts_with("sheets.") => sheet_tools::execute(ctx, id, &args).await,
         id if id.starts_with("boards.") => board_tools::execute(ctx, id, &args).await,
+        id if id.starts_with("presentations.") => slides_tools::execute(ctx, id, &args).await,
         id if id.starts_with("merge.") => merge_tools::execute(ctx, id, &args).await,
         // Needs the turn's sandbox: `execute_tool_with`.
         id if sandbox_tools::is_sandbox_tool(id) => Err(sandbox_tools::unavailable()),

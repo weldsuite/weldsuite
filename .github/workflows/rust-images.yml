@@ -6,6 +6,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-sign-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-pay-portal:sha-<same>
+#   ghcr.io/weldsuite/weldsuite-present-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-docs:sha-<same>  (the help site, apps/web/docs)
 #   ghcr.io/weldsuite/weldsuite-storefront:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-admin:sha-<same>
@@ -47,6 +48,7 @@ on:
       - 'apps/web/forms-portal/**'
       - 'apps/web/storefront/**'
       - 'apps/web/pay-portal/**'
+      - 'apps/web/present-portal/**'
       - 'apps/web/docs/**'
       - 'apps/web/admin/**'
       - 'apps/web/helpdesk-widget/**'
@@ -163,6 +165,18 @@ jobs:
           tags: ghcr.io/weldsuite/weldsuite-pay-portal:${{ steps.tag.outputs.tag }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=rust-image
+      # WeldSlides' audience page (present.<domain>), which the EU values turn on (presentPortal).
+      - name: Build the present portal's image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: present-portal
+          platforms: linux/amd64
+          load: true
+          tags: ghcr.io/weldsuite/weldsuite-present-portal:${{ steps.tag.outputs.tag }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=rust-image
       # The help site (help.<domain>), which the EU values turn on (docs).
       - name: Build the help site's image
         uses: docker/build-push-action@v6
@@ -236,7 +250,7 @@ jobs:
           MOVE_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
-          images=(ghcr.io/weldsuite/weldsuite ghcr.io/weldsuite/weldsuite-sign-portal ghcr.io/weldsuite/weldsuite-forms-portal ghcr.io/weldsuite/weldsuite-storefront ghcr.io/weldsuite/weldsuite-pay-portal ghcr.io/weldsuite/weldsuite-docs ghcr.io/weldsuite/weldsuite-admin ghcr.io/weldsuite/weldsuite-collab-rooms ghcr.io/weldsuite/weldsuite-haraka ghcr.io/weldsuite/weldsuite-sandbox)
+          images=(ghcr.io/weldsuite/weldsuite ghcr.io/weldsuite/weldsuite-sign-portal ghcr.io/weldsuite/weldsuite-forms-portal ghcr.io/weldsuite/weldsuite-storefront ghcr.io/weldsuite/weldsuite-pay-portal ghcr.io/weldsuite/weldsuite-present-portal ghcr.io/weldsuite/weldsuite-docs ghcr.io/weldsuite/weldsuite-admin ghcr.io/weldsuite/weldsuite-collab-rooms ghcr.io/weldsuite/weldsuite-haraka ghcr.io/weldsuite/weldsuite-sandbox)
           for image in "${images[@]}"; do
             docker push "$image:$TAG"
             if [ "$MOVE_MAIN" = "true" ]; then

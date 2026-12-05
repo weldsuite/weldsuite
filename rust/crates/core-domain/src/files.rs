@@ -18,8 +18,9 @@ use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    board_versions, doc_versions, docs, document_versions, files as files_table, sheet_versions,
-    sheets, whiteboards,
+    board_versions, doc_versions, docs, document_versions, files as files_table,
+    presentation_publications, presentation_shows, presentation_versions, presentations,
+    sheet_versions, sheets, whiteboards,
 };
 
 /// A row as Drizzle returns it: the entity serializes as the TypeScript
@@ -588,6 +589,10 @@ pub async fn list_document_snapshot_keys(
     keys.extend(boards);
     keys.extend(thumbnails);
     keys.extend(board_version_keys(&db, file_ids).await?);
+    keys.extend(presentation_keys(&db, file_ids).await?);
+    keys.extend(presentation_version_keys(&db, file_ids).await?);
+    keys.extend(presentation_publication_keys(&db, file_ids).await?);
+    keys.extend(presentation_show_keys(&db, file_ids).await?);
     let mut seen = std::collections::HashSet::new();
     Ok(keys
         .into_iter()
@@ -723,6 +728,150 @@ async fn board_version_keys(
         .await
 }
 
+/// The ids of the presentations backed by `file_ids` (listed before a purge:
+/// their shows, poll responses and publications go with them by cascade, their
+/// master links need [`revoke_presentation_links`]).
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn presentation_ids(db: &PgPool, file_ids: &[String]) -> Result<Vec<String>, DbErr> {
+    if file_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    presentations::Entity::find()
+        .select_only()
+        .column(presentations::Column::Id)
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(&orm(db))
+        .await
+}
+
+/// Revokes the public links and join codes (`presentation_links`, master) of
+/// purged presentations. Ids are generated and unique across workspaces.
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn revoke_presentation_links(
+    master: &PgPool,
+    presentation_ids: &[String],
+) -> Result<(), DbErr> {
+    use weldsuite_schema::master::presentation_links as links;
+    if presentation_ids.is_empty() {
+        return Ok(());
+    }
+    links::Entity::update_many()
+        .col_expr(links::Column::RevokedAt, Expr::current_timestamp())
+        .filter(links::Column::PresentationId.is_in(presentation_ids))
+        .filter(links::Column::RevokedAt.is_null())
+        .exec(&orm(master))
+        .await?;
+    Ok(())
+}
+
+/// The checkpoint and thumbnail of the presentations backed by `file_ids`.
+async fn presentation_keys(
+    db: &DatabaseConnection,
+    file_ids: &[String],
+) -> Result<Vec<Option<String>>, DbErr> {
+    let rows: Vec<(Option<String>, Option<String>)> = presentations::Entity::find()
+        .select_only()
+        .columns([
+            presentations::Column::SnapshotKey,
+            presentations::Column::ThumbnailKey,
+        ])
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(db)
+        .await?;
+    Ok(rows.into_iter().flat_map(|(a, b)| [a, b]).collect())
+}
+
+/// Every saved version of the presentations.
+async fn presentation_version_keys(
+    db: &DatabaseConnection,
+    file_ids: &[String],
+) -> Result<Vec<Option<String>>, DbErr> {
+    presentation_versions::Entity::find()
+        .select_only()
+        .column(presentation_versions::Column::SnapshotKey)
+        .join(
+            JoinType::InnerJoin,
+            presentation_versions::Entity::belongs_to(presentations::Entity)
+                .from(presentation_versions::Column::PresentationId)
+                .to(presentations::Column::Id)
+                .into(),
+        )
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(db)
+        .await
+}
+
+/// The published audience snapshots of the presentations.
+async fn presentation_publication_keys(
+    db: &DatabaseConnection,
+    file_ids: &[String],
+) -> Result<Vec<Option<String>>, DbErr> {
+    presentation_publications::Entity::find()
+        .select_only()
+        .column(presentation_publications::Column::SnapshotKey)
+        .join(
+            JoinType::InnerJoin,
+            presentation_publications::Entity::belongs_to(presentations::Entity)
+                .from(presentation_publications::Column::PresentationId)
+                .to(presentations::Column::Id)
+                .into(),
+        )
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(db)
+        .await
+}
+
+/// The audience snapshot of every show of the presentations, and the title
+/// next to a publication's snapshot. Both sit in the deck's folder of the
+/// bucket (`<folder>shows/<show id>/audience.json`, `<folder>published/info.json`).
+async fn presentation_show_keys(
+    db: &DatabaseConnection,
+    file_ids: &[String],
+) -> Result<Vec<Option<String>>, DbErr> {
+    let decks: Vec<(String, Option<String>)> = presentations::Entity::find()
+        .select_only()
+        .columns([
+            presentations::Column::Id,
+            presentations::Column::SnapshotKey,
+        ])
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(db)
+        .await?;
+    let ids: Vec<&String> = decks.iter().map(|(id, _)| id).collect();
+    let shows: Vec<(String, String)> = presentation_shows::Entity::find()
+        .select_only()
+        .columns([
+            presentation_shows::Column::PresentationId,
+            presentation_shows::Column::Id,
+        ])
+        .filter(presentation_shows::Column::PresentationId.is_in(ids))
+        .into_tuple()
+        .all(db)
+        .await?;
+    let mut keys = Vec::new();
+    for (id, snapshot_key) in &decks {
+        let Some(key) = snapshot_key else { continue };
+        let head = key.rfind('/').map_or("", |slash| &key[..=slash]);
+        keys.push(Some(format!("{head}published/info.json")));
+        keys.push(Some(format!("{head}published/audience.json")));
+        for (_, show_id) in shows.iter().filter(|(deck, _)| deck == id) {
+            keys.push(Some(format!("{head}shows/{show_id}/audience.json")));
+        }
+    }
+    Ok(keys)
+}
+
 /// Delete a trashed file for good, with the spreadsheet, document or board
 /// rows that reference it; the row as it was (`purgeFile`).
 pub async fn purge_file(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
@@ -736,6 +885,11 @@ pub async fn purge_file(db: &PgPool, id: &str) -> Result<Option<Value>, DbErr> {
         .await?;
     whiteboards::Entity::delete_many()
         .filter(whiteboards::Column::FileId.eq(id))
+        .exec(&db)
+        .await?;
+    // Its versions, publications and shows go with it (cascade).
+    presentations::Entity::delete_many()
+        .filter(presentations::Column::FileId.eq(id))
         .exec(&db)
         .await?;
     document_versions::Entity::delete_many()

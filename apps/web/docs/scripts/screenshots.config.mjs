@@ -69,3 +69,144 @@ screenshotManifest.push(
   weldformsShot('weldforms-results-insights.png', '/frm_preview_feedback/results?tab=insights', 'text=Where people drop off'),
   weldformsShot('weldforms-limits.png', '/settings', 'text=Completed responses'),
 )
+
+/**
+ * WeldSlides guides. The scenes are the real module under /preview/weldslides:
+ * the editor runs without a backend and keeps decks in the browser. Each scene
+ * starts at the home page and clicks its way to the screen, the way a person
+ * would. Live-deck features (presenting, polls, publishing, comments,
+ * versions, settings) need the backend and have no screenshot.
+ * Capture only these with `pnpm --filter docs capture-screenshots weldslides`.
+ */
+const slidesBase = (env) => `${env.platformBase}/preview/weldslides`
+
+/** Starts a deck from a template on the home page and waits for the editor. */
+async function startDeck(page, template) {
+  await page.getByRole('button', { name: new RegExp(template) }).first().click()
+  await page.waitForSelector('[data-slot="slides-menubar"]', { timeout: 60_000 })
+  await page.waitForSelector('[data-slot="filmstrip"] [role="option"]', { timeout: 60_000 })
+  await page.waitForTimeout(1200)
+}
+
+const menu = (page, name) => page.getByRole('button', { name, exact: true }).first()
+async function pickMenu(page, top, item) {
+  await menu(page, top).click()
+  await page.waitForTimeout(400)
+  await page.getByRole('menuitem', { name: item }).first().click({ force: true })
+  await page.waitForTimeout(400)
+}
+/** Clicks the slide's title, so the item is selected. */
+async function selectTitle(page) {
+  const box = await page.locator('[data-slot="slide-frame"]').first().boundingBox()
+  await page.mouse.click(box.x + box.width * 0.22, box.y + box.height * 0.17)
+  await page.waitForTimeout(600)
+}
+const slideThumb = (page, n) => page.locator('[data-slot="filmstrip"] [role="option"]').nth(n - 1)
+
+const weldslidesShot = (file, readySelector, steps) => ({
+  file,
+  url: (env) => slidesBase(env),
+  selector: '[data-screenshot-frame]',
+  readySelector,
+  // The module asks the (absent) backend for workspace data and retries, so the network never goes idle.
+  waitUntil: 'load',
+  steps,
+})
+
+const home = 'text=Start a new presentation'
+
+screenshotManifest.push(
+  weldslidesShot('weldslides-home.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await page.getByRole('link', { name: 'WeldSlides' }).first().click().catch(() => page.goBack())
+    await page.waitForSelector('text=Last updated', { timeout: 30_000 })
+    await page.waitForSelector('text=Pitch deck >> nth=1', { timeout: 30_000 })
+    await page.mouse.move(1300, 1100)
+    await page.waitForTimeout(500)
+  }),
+  weldslidesShot('weldslides-editor.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 2).click()
+    await page.waitForTimeout(800)
+  }),
+  weldslidesShot('weldslides-table.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 5).click()
+    await pickMenu(page, 'Slide', 'New slide')
+    await pickMenu(page, 'Insert', 'Table…')
+    await page.getByRole('dialog').waitFor()
+    await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click()
+    await page.waitForTimeout(1000)
+  }),
+  weldslidesShot('weldslides-chart.png', home, async (page) => {
+    await startDeck(page, 'Quarterly review')
+    await slideThumb(page, 3).click()
+    await pickMenu(page, 'Slide', 'New slide')
+    await pickMenu(page, 'Insert', 'Chart…')
+    await page.getByRole('dialog').waitFor()
+    await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click()
+    await page.waitForTimeout(1200)
+  }),
+  weldslidesShot('weldslides-chart-data.png', home, async (page) => {
+    await startDeck(page, 'Quarterly review')
+    await slideThumb(page, 3).click()
+    await pickMenu(page, 'Slide', 'New slide')
+    await pickMenu(page, 'Insert', 'Chart…')
+    await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click()
+    await page.waitForTimeout(800)
+    await pickMenu(page, 'Format', 'Edit data…')
+    await page.getByRole('dialog').waitFor()
+  }),
+  weldslidesShot('weldslides-master.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await pickMenu(page, 'View', 'Slide master')
+    await page.waitForSelector('text=Master view')
+    await page.waitForTimeout(800)
+  }),
+  weldslidesShot('weldslides-themes.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await page.getByRole('button', { name: 'Themes', exact: true }).click()
+    await page.waitForSelector('text=Workspace brand kit').catch(() => {})
+    await page.waitForTimeout(600)
+  }),
+  weldslidesShot('weldslides-transitions.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 2).click()
+    await page.getByRole('button', { name: 'Transitions', exact: true }).click()
+    await page.waitForTimeout(800)
+  }),
+  weldslidesShot('weldslides-animations.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 2).click()
+    await selectTitle(page)
+    await page.getByRole('button', { name: 'Animations', exact: true }).click()
+    await page.waitForTimeout(800)
+  }),
+  weldslidesShot('weldslides-format.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 2).click()
+    await selectTitle(page)
+    await page.waitForSelector('text=Size and position')
+  }),
+  weldslidesShot('weldslides-notes.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await slideThumb(page, 2).click()
+    await page.locator('[data-slot="notes-pane"] textarea').fill('Open with the customer story. Pause after the second point and ask who has seen this.')
+    await page.waitForTimeout(600)
+  }),
+  weldslidesShot('weldslides-poll-dialog.png', home, async (page) => {
+    await startDeck(page, 'All hands')
+    await pickMenu(page, 'Insert', 'Poll…')
+    await page.getByRole('dialog').waitFor()
+  }),
+  weldslidesShot('weldslides-export.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await pickMenu(page, 'File', 'Export…')
+    await page.getByRole('dialog').waitFor()
+  }),
+  weldslidesShot('weldslides-video-dialog.png', home, async (page) => {
+    await startDeck(page, 'Pitch deck')
+    await pickMenu(page, 'Insert', 'Video…')
+    await page.getByRole('dialog').waitFor()
+  }),
+)

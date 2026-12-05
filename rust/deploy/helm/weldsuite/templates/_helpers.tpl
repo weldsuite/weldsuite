@@ -400,6 +400,11 @@ exists, and needs only the databases.
 - name: PAY_PORTAL_PUBLIC_URL
   value: {{ . | quote }}
 {{- end }}
+{{- /* WeldSlides' join links and QR codes point at the present portal; the server needs its address. */}}
+{{- with .Values.presentPortal.publicUrl }}
+- name: PRESENT_PORTAL_PUBLIC_URL
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}
 
 {{- /*
@@ -906,6 +911,24 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
+{{- define "weldsuite.presentPortal.fullname" -}}
+{{- printf "%s-present-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.presentPortal.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: present-portal
+{{- end }}
+
+{{- define "weldsuite.presentPortal.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.presentPortal.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.presentPortal.image.tag | default .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/part-of: weldsuite
+{{- end }}
+
 {{- define "weldsuite.payPortal.fullname" -}}
 {{- printf "%s-pay-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -1118,7 +1141,7 @@ Called with (list $ "valkey").
 {{- end }}
 
 {{- define "weldsuite.generatedSecretKeys" -}}
-{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" }}
+{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" "PRESENT_TOKEN_SECRET" }}
 {{- /* Only with the renderer: the server tells the platform a renderer exists when it has this key. */}}
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}
@@ -1248,6 +1271,10 @@ app.kubernetes.io/part-of: weldsuite
 {{- /* Where the portal reaches the server: its Service, unless set. */ -}}
 {{- define "weldsuite.signPortal.backendUrl" -}}
 {{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.signPortal.backendUrl }}
+{{- end }}
+
+{{- define "weldsuite.presentPortal.backendUrl" -}}
+{{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.presentPortal.backendUrl }}
 {{- end }}
 
 {{- define "weldsuite.payPortal.backendUrl" -}}

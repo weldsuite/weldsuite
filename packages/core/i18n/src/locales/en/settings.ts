@@ -29,6 +29,7 @@ export const settings = {
       outsideEu: 'Services outside the EU',
       billing: 'Billing',
       businessSettings: 'Business Settings',
+      brandKit: 'Brand kit',
       customFields: 'Custom Fields',
       objectTemplates: 'Object Templates',
       integrations: 'Integrations',

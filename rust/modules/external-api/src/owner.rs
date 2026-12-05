@@ -71,6 +71,7 @@ const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
     ("panel_reports", "panel_reports", Some("weldpanel")),
     ("payments", "invoices", Some("weldbooks")),
     ("people", "people", None),
+    ("presentations", "presentations", Some("weldslides")),
     ("pipeline_stages", "pipelines", None),
     ("pipelines", "pipelines", None),
     ("project_documents", "projects", Some("weldflow")),

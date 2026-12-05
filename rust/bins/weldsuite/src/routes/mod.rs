@@ -13,6 +13,7 @@ mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
+mod slides_v1;
 
 use std::sync::{Arc, OnceLock};
 
@@ -125,6 +126,15 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
         router.nest(
             "/boards",
             weldsuite_board::router(board, &state.permissions),
+        )
+    } else {
+        router
+    };
+    let router = if mounts("slides") {
+        let slides = slides_state(state);
+        router.nest(
+            "/presentations",
+            weldsuite_slides::router(slides, &state.permissions),
         )
     } else {
         router
@@ -1421,6 +1431,40 @@ fn meet(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 /// `/api/webhooks/livekit`) and the tokenized recording stream
 /// (`/public/meeting-recordings`), ahead of the session; served with the meet
 /// module.
+/// WeldSlides' handle on the app. The present portal's address and the token
+/// secret are the Helm chart's `PRESENT_PORTAL_PUBLIC_URL` and
+/// `PRESENT_TOKEN_SECRET`.
+fn slides_state(state: &AppState) -> weldsuite_slides::SlidesState {
+    let env = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+    weldsuite_slides::SlidesState {
+        events: state.infra.events.clone(),
+        files: file_stores(state),
+        collab: crate::collab::rooms(state),
+        master: Some(state.workspaces.master().clone()),
+        present: weldsuite_slides::PresentEnv {
+            cache: state.infra.cache.clone(),
+            realtime: state.infra.realtime.clone(),
+            workspaces: Some(Arc::clone(&state.workspaces)),
+            trusted_proxies: state.trusted_proxies,
+            portal_url: env("PRESENT_PORTAL_PUBLIC_URL"),
+            token_secret: env("PRESENT_TOKEN_SECRET"),
+            ai: state.ai.clone(),
+        },
+    }
+}
+
+/// WeldSlides' audience routes at `/public/present` (SLIDES-004): no session;
+/// a join code or a publication token is the credential.
+fn slides_public(state: &AppState) -> Router<AppState> {
+    if !mounts("slides") {
+        return Router::new();
+    }
+    Router::new().nest(
+        "/public/present",
+        weldsuite_slides::public_router(slides_state(state)),
+    )
+}
+
 fn meet_public(state: &AppState) -> Router<AppState> {
     if !mounts("meet") {
         return Router::new();
@@ -2064,13 +2108,10 @@ fn core_files(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         return router;
     }
     let files = core_files_state(state);
-    state
-        .infra
-        .job_registry
-        .register(weldsuite_core_files::TrashPurgeJob::new(
-            tenant_databases(state),
-            file_stores(state),
-        ));
+    state.infra.job_registry.register(
+        weldsuite_core_files::TrashPurgeJob::new(tenant_databases(state), file_stores(state))
+            .with_master(state.workspaces.master().clone()),
+    );
     let gate = &state.permissions;
     router
         .nest(
@@ -2110,12 +2151,18 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(commerce_public(state))
         .merge(host::public(state))
         .merge(flow_public(state))
+        .merge(slides_public(state))
         .merge(connect_public(state))
         .merge(core_integrations_public(state))
         .merge(merge_public(state))
         // The integration workers' webhook receivers (no module id: always).
         .merge(integrations::public(state));
-    let router = if mounts("docs") || mounts("sheets") || mounts("board") || mounts("know") {
+    let router = if mounts("docs")
+        || mounts("sheets")
+        || mounts("board")
+        || mounts("slides")
+        || mounts("know")
+    {
         router.merge(crate::collab::public(state))
     } else {
         router
@@ -2482,6 +2529,10 @@ fn core_platform(router: Router<AppState>, state: &AppState) -> Router<AppState>
             weldsuite_core_platform::auth_sessions(platform.clone(), gate),
         )
         .nest(
+            "/brand-kit",
+            weldsuite_core_platform::brand_kit(platform.clone(), gate),
+        )
+        .nest(
             "/appstore",
             weldsuite_core_platform::appstore(platform, gate),
         )
@@ -2725,6 +2776,7 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         // As the worker with its BOARD_API binding: ported, and its rooms
         // configured.
         board_offered: mounts("board") && crate::collab::rooms(state).is_some(),
+        slides_offered: mounts("slides") && crate::collab::rooms(state).is_some(),
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
 }
@@ -3055,7 +3107,10 @@ fn chat_tenants(state: &AppState) -> weldsuite_chat::TenantDatabases {
 /// (`weldsuite_external_api::router`).
 pub(crate) fn external_api(state: &AppState) -> Router {
     let external = external_api_state(state);
-    let api = weldsuite_external_api::router::<()>(external.clone(), &mounts);
+    let api = with_slides(
+        weldsuite_external_api::router::<()>(external.clone(), &mounts),
+        state,
+    );
     let api = api
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),
@@ -3083,13 +3138,27 @@ pub(crate) fn external_api(state: &AppState) -> Router {
     )
 }
 
+/// `/v1/presentations` beside the object groups of `weldsuite_external_api`,
+/// where WeldSlides is served: the module cannot be a dependency of the public
+/// API, so the server composes its routes ([`slides_v1`]).
+fn with_slides(api: Router, state: &AppState) -> Router {
+    if mounts("slides") {
+        api.merge(slides_v1::routes(slides_state(state)))
+    } else {
+        api
+    }
+}
+
 /// The MCP server (mcp-server): `/mcp` on this host, its tools calling the
 /// public API's `/v1` routes in process (`weldsuite_mcp`, design in
 /// `rust/docs/mcp-server.md`), and the OAuth discovery documents. The bearer
 /// token is checked by the server's session verifier.
 pub(crate) fn mcp(state: &AppState) -> Router {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    let v1 = weldsuite_external_api::router::<()>(external_api_state(state), &mounts);
+    let v1 = with_slides(
+        weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
+        state,
+    );
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()

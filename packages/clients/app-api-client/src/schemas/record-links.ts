@@ -29,6 +29,8 @@ export function recordPagePath(type: string, id: string): string | null {
       return `/weldsheets/${encoded}`;
     case 'board':
       return `/weldboard/${encoded}`;
+    case 'presentation':
+      return `/weldslides/${encoded}`;
     default:
       return null;
   }

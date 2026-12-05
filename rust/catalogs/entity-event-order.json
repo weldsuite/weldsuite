@@ -225,6 +225,7 @@
   "workflow_variable",
   "workflow_webhook",
   "workspace_settings",
+  "brand_kit",
   "legal_entity",
   "legal_entity_bank_account",
   "legal_entity_member",
@@ -334,5 +335,10 @@
   "form_theme",
   "form_integration",
   "form_invitation",
-  "form_domain"
+  "form_domain",
+  "presentation",
+  "presentation_version",
+  "presentation_show",
+  "presentation_poll_response",
+  "presentation_settings"
 ]

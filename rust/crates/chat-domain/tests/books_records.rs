@@ -251,12 +251,20 @@ async fn the_six_types_are_providers_with_the_permission_of_their_records() {
     // The record chat groups list them after the others, the legacy name left out.
     let listed: Vec<&str> = record_chat_providers().map(Provider::type_name).collect();
     assert_eq!(
-        &listed[..8],
+        &listed[..9],
         [
-            "company", "person", "task", "project", "domain", "sheet", "doc", "board"
+            "company",
+            "person",
+            "task",
+            "project",
+            "domain",
+            "sheet",
+            "doc",
+            "board",
+            "presentation"
         ]
     );
-    assert_eq!(&listed[8..], types);
+    assert_eq!(&listed[9..], types);
 }
 
 #[tokio::test]

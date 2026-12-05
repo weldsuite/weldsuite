@@ -13,7 +13,8 @@ use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm, orm_error};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    docs, document_versions, files as files_table, folders as folders_table, sheets, whiteboards,
+    docs, document_versions, files as files_table, folders as folders_table, presentations, sheets,
+    whiteboards,
 };
 
 use crate::drive_access::{
@@ -612,6 +613,10 @@ async fn delete_documents_of(db: &DatabaseConnection, files: &Condition) -> Resu
         .filter(whiteboards::Column::FileId.in_subquery(file_ids_where(files)))
         .exec(db)
         .await?;
+    presentations::Entity::delete_many()
+        .filter(presentations::Column::FileId.in_subquery(file_ids_where(files)))
+        .exec(db)
+        .await?;
     document_versions::Entity::delete_many()
         .filter(document_versions::Column::FileId.in_subquery(file_ids_where(files)))
         .exec(db)
@@ -669,6 +674,31 @@ pub async fn purge_trashed(
         delete_trashed_folders(&db, folder_ids).await?;
     }
     Ok(())
+}
+
+/// The ids of the presentations [`purge_trashed`] removes.
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn list_purged_presentation_ids(
+    db: &PgPool,
+    file_ids: &[String],
+    folder_ids: &[String],
+) -> Result<Vec<String>, DbErr> {
+    if file_ids.is_empty() && folder_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    presentations::Entity::find()
+        .select_only()
+        .column(presentations::Column::Id)
+        .filter(
+            presentations::Column::FileId
+                .in_subquery(file_ids_where(&purged_files(file_ids, folder_ids))),
+        )
+        .into_tuple()
+        .all(&orm(db))
+        .await
 }
 
 /// The storage keys of what [`purge_trashed`] removes: the files, and the

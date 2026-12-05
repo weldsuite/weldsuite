@@ -22,3 +22,7 @@ export { latin1 } from './bytes';
 export { dataUrlBytes } from './images';
 export { FIRST_CHAR, LAST_CHAR, roundWidth, standardFont, standardWidths, winAnsiCode } from './standard-fonts';
 export type { StandardFontName } from './standard-fonts';
+// Vector graphics and embedded subsets for WeldSlides' deck export.
+export { EmbeddedFont } from './cid-font';
+export { PdfGraphics, clipPath, pathOps } from './graphics';
+export type { PdfBox, PdfGradient, PdfGradientStop, PdfPathCmd } from './graphics';

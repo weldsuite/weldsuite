@@ -60,6 +60,7 @@ export type AiFeature =
   | "desk-translate"
   | "forms"
   | "board"
+  | "slides"
   | "connect"
   | "books-ocr"
   | "files"
@@ -435,6 +436,13 @@ export const AI_FEATURES: readonly AiFeatureEntry[] = [
   {
     id: "board",
     tasks: ["draft", "classify", "summarize"],
+    needs: ["json_schema"],
+    overridable: true,
+  },
+  /** WeldSlides: generate a deck, rewrite text, write speaker notes, pick layouts. */
+  {
+    id: "slides",
+    tasks: ["draft", "summarize", "classify"],
     needs: ["json_schema"],
     overridable: true,
   },

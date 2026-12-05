@@ -52,6 +52,7 @@ pub fn file_record(entity_type: &str) -> Option<FileRecord> {
         "sheet" => R::Sheet,
         "doc" => R::Doc,
         "board" => R::Board,
+        "presentation" => R::Presentation,
         "domain" => R::Domain,
         "ticket" | "helpdesk_ticket" => R::Ticket,
         "helpdesk_conversation" | "desk_conversation" => R::Conversation,
