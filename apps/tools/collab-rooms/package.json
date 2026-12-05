@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@weldsuite/db": "workspace:*",
+    "@weldsuite/slides-domain": "workspace:*",
+    "@weldsuite/slides-engine": "workspace:*",
     "aws4fetch": "^1.0.20",
     "drizzle-orm": "^0.45.2",
     "postgres": "^3.4.7",

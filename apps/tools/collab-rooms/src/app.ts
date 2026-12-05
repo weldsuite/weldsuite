@@ -10,6 +10,9 @@
  *   SHEET_ENGINE  sheetEngineFor(tenantDb) (@weldsuite/sheets-domain/engine-ops)
  *   BOARD_ROOM  BoardRoom (@weldsuite/board-domain/room/board-room)
  *   BOARD_ENGINE  boardEngine (@weldsuite/board-domain/engine-ops)
+ *   SLIDE_ROOM  PresentationRoom (@weldsuite/slides-domain/room/presentation-room):
+ *               a WeldSlides deck's room
+ *   SLIDE_ENGINE  slideEngine (@weldsuite/slides-domain/engine-ops)
  *   KNOW_ROOM   KnowRoom  (@weldsuite/know-domain/room/know-room): a WeldKnow
  *               page's Yjs room (ADR KNOW-005). Written for this service
  *               alone; it never opens the tenant database.
@@ -26,6 +29,8 @@ import { sheetEngineFor } from '@weldsuite/sheets-domain/engine-ops';
 import { BoardRoom, type BoardRoomEnv } from '@weldsuite/board-domain/room/board-room';
 import { boardEngine } from '@weldsuite/board-domain/engine-ops';
 import { KnowRoom } from '@weldsuite/know-domain/room/know-room';
+import { PresentationRoom, type PresentationRoomEnv } from '@weldsuite/slides-domain/room/presentation-room';
+import { slideEngine } from '@weldsuite/slides-domain/engine-ops';
 import { RoomNamespace, type RoomFactory } from './runtime/host';
 import { r2Bucket, type ObjectStore } from './runtime/objects';
 import { getTenantDbForWorkspace, type DbEnv } from './runtime/tenant-db';
@@ -60,6 +65,12 @@ class NodeSheetRoom extends SheetRoom<SheetRoomEnv & DbEnv> {
 }
 
 class NodeBoardRoom extends BoardRoom<BoardRoomEnv & DbEnv> {
+  protected tenantDb(workspaceId: string) {
+    return getTenantDbForWorkspace(this.env, workspaceId);
+  }
+}
+
+class NodePresentationRoom extends PresentationRoom<PresentationRoomEnv & DbEnv> {
   protected tenantDb(workspaceId: string) {
     return getTenantDbForWorkspace(this.env, workspaceId);
   }
@@ -105,15 +116,17 @@ export function createCollabApp(config: CollabConfig): CollabServer {
     DOC_ROOM: namespace('DOC_ROOM', (ctx, roomEnv) => new NodeDocRoom(ctx as DurableObjectState, roomEnv as never)),
     SHEET_ROOM: namespace('SHEET_ROOM', (ctx, roomEnv) => new NodeSheetRoom(ctx as DurableObjectState, roomEnv as never)),
     BOARD_ROOM: namespace('BOARD_ROOM', (ctx, roomEnv) => new NodeBoardRoom(ctx as DurableObjectState, roomEnv as never)),
+    SLIDE_ROOM: namespace('SLIDE_ROOM', (ctx, roomEnv) => new NodePresentationRoom(ctx as DurableObjectState, roomEnv as never)),
     KNOW_ROOM: namespace('KNOW_ROOM', (ctx, roomEnv) => new KnowRoom(ctx as never, roomEnv)),
   };
   return createCollabServer({
     rooms,
-    engines: { DOC_ENGINE: docEngine, SHEET_ENGINE: sheetEngineFor((workspaceId) => getTenantDbForWorkspace(env as DbEnv, workspaceId)), BOARD_ENGINE: boardEngine },
+    engines: { DOC_ENGINE: docEngine, SHEET_ENGINE: sheetEngineFor((workspaceId) => getTenantDbForWorkspace(env as DbEnv, workspaceId)), BOARD_ENGINE: boardEngine, SLIDE_ENGINE: slideEngine },
     connectPaths: {
       '/api/docs/connect': 'DOC_ROOM',
       '/api/sheets/connect': 'SHEET_ROOM',
       '/api/boards/connect': 'BOARD_ROOM',
+      '/api/presentations/connect': 'SLIDE_ROOM',
       '/api/knowledge/connect': 'KNOW_ROOM',
     },
     secret: config.secret,
