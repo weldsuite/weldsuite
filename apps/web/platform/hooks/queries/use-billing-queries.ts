@@ -34,7 +34,6 @@ const creditsKeys = {
   balance: () => [...creditsKeys.all, 'balance'] as const,
   transactions: (filters?: Record<string, unknown>) => [...creditsKeys.all, 'transactions', filters] as const,
   availability: (amount: number) => [...creditsKeys.all, 'availability', amount] as const,
-  packages: () => [...creditsKeys.all, 'packages'] as const,
   rates: () => [...creditsKeys.all, 'rates'] as const,
   usage: () => [...creditsKeys.all, 'usage'] as const,
   subscription: () => [...creditsKeys.all, 'subscription'] as const,
@@ -213,16 +212,9 @@ export function useCreditsBalance() {
       return client.get<{ data: unknown }>('/credits/balance');
     },
   });
-}export function useCreditPackages() {
-  const { getClient } = useAppApiClient();
-  return useQuery({
-    queryKey: creditsKeys.packages(),
-    queryFn: async () => {
-      const client = await getClient();
-      return client.get<{ data: unknown[] }>('/credits/packages');
-    },
-  });
-}// =============================================================================
+}
+
+// =============================================================================
 // Billing Mutations
 // =============================================================================
 
@@ -394,22 +386,21 @@ export function useRemovePaymentMethod() {
 }
 
 /**
- * Start a prepaid credit topup — redirects the browser to the hosted
- * checkout: Stripe Checkout on Global, Mollie on the Kubernetes editions.
- * On success the caller receives `{ url }` and should navigate to it.
+ * Start a prepaid credit top-up of `amount` credits (a cent each before VAT,
+ * ADR BILL-016): the caller receives `{ url }`, Mollie's hosted checkout, and
+ * should navigate to it.
  *
- * Goes through app-api `POST /credits/checkout` (proxied to billing-worker on
- * Global; the Rust backend creates a Mollie payment, and Mollie returns to
- * `successUrl` with `&checkout=<id>`, see `app/settings/billing/credit-checkout-return.ts`).
+ * `POST /credits/checkout` creates the Mollie payment, and Mollie returns to
+ * `successUrl` with `&checkout=<id>` (see `app/settings/billing/credit-checkout-return.ts`).
  */
 export function useBuyCredits() {
   const { getClient } = useAppApiClient();
   const workspaceUrl = useWorkspaceUrl();
   return useMutation({
-    mutationFn: async (packageId: string) => {
+    mutationFn: async (amount: number) => {
       const client = await getClient();
       const res = await client.post<{ data: { url: string } }>('/credits/checkout', {
-        packageId,
+        amount,
         successUrl: workspaceUrl('/settings/billing?credits=success'),
         cancelUrl: workspaceUrl('/settings/billing?credits=cancelled'),
       });

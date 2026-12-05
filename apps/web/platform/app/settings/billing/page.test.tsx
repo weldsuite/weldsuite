@@ -41,7 +41,6 @@ const fixtures = vi.hoisted(() => ({
     ],
   },
   limits: { data: { planName: 'Pro', currentUsage: { memberCount: 2, creditsBalance: 40 }, maxMembers: 5 } },
-  packages: { data: [{ id: 'pkg_small', name: 'Small', credits: 1000, price: 10, currency: 'EUR', isPopular: true }] },
   balance: { data: { currentBalance: 40, isLow: false } },
   settings: {
     data: {
@@ -70,7 +69,6 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCancelSubscription: () => ({ mutateAsync: vi.fn() }),
   useReactivateSubscription: () => ({ mutateAsync: vi.fn() }),
   useCreditsBalance: () => ({ data: fixtures.balance, isLoading: false }),
-  useCreditPackages: () => ({ data: fixtures.packages }),
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   useSeatPrice: () => ({ data: { amount: 1200, currency: 'EUR', interval: 'month' } }),
   useUpdateSeats: () => ({ mutateAsync: mocks.updateSeats, isPending: false }),
@@ -113,10 +111,11 @@ function renderPage() {
 
 async function openBuyDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: ts.creditsWallet.topUp }));
-  expect(await screen.findByText(ts.creditsWallet.choosePackage)).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: ts.creditsWallet.buyCredits })).toBeInTheDocument();
 }
 
-const packageButton = () => screen.getByRole('button', { name: /€10\.00/ });
+/** The dialog's submit button, with its first preset: 1,000 credits for €10.00. */
+const buyButton = () => screen.getByRole('button', { name: /for €10\.00$/ });
 
 describe('BillingSettingsPage (Mollie edition)', () => {
   const location = { href: 'http://localhost/settings/billing', search: '', pathname: '/settings/billing' };
@@ -164,9 +163,9 @@ describe('BillingSettingsPage (Mollie edition)', () => {
     await openBuyDialog(user);
     expect(screen.getByText(ts.mollie.excludingVat)).toBeInTheDocument();
 
-    await user.click(packageButton());
+    await user.click(buyButton());
 
-    expect(mocks.mutateAsync).toHaveBeenCalledWith('pkg_small');
+    expect(mocks.mutateAsync).toHaveBeenCalledWith(1000);
     await waitFor(() => expect(location.href).toBe('https://pay.mollie.test/checkout'));
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
@@ -178,7 +177,7 @@ describe('BillingSettingsPage (Mollie edition)', () => {
 
     await screen.findByText(ts.title);
     await openBuyDialog(user);
-    await user.click(packageButton());
+    await user.click(buyButton());
 
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(ts.creditsWallet.purchaseFailed));
   });
@@ -190,7 +189,7 @@ describe('BillingSettingsPage (Mollie edition)', () => {
 
     await screen.findByText(ts.title);
     await openBuyDialog(user);
-    await user.click(packageButton());
+    await user.click(buyButton());
 
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(ts.creditsWallet.purchaseFailed));
     expect(mocks.toastInfo).not.toHaveBeenCalled();
@@ -209,10 +208,12 @@ describe('BillingSettingsPage (Mollie edition)', () => {
 
     await screen.findByText(ts.title);
     await openBuyDialog(user);
-    await user.click(packageButton());
+    await user.click(buyButton());
 
     await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(ts.mollie.billingDetailsRequired));
-    await waitFor(() => expect(screen.queryByText(ts.creditsWallet.choosePackage)).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: ts.creditsWallet.buyCredits })).not.toBeInTheDocument(),
+    );
     const detailsDialog = await screen.findByRole('dialog', { name: ts.updateBillingDetails });
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(1);
@@ -221,7 +222,7 @@ describe('BillingSettingsPage (Mollie edition)', () => {
 
     await waitFor(() => expect(mocks.updateSettings).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledTimes(2));
-    expect(mocks.mutateAsync).toHaveBeenLastCalledWith('pkg_small');
+    expect(mocks.mutateAsync).toHaveBeenLastCalledWith(1000);
     await waitFor(() => expect(location.href).toBe('https://pay.mollie.test/after-details'));
   });
 });
