@@ -177,11 +177,19 @@ async fn nats(config: &Config) -> Check {
 
 async fn restate(config: &Config, http: &reqwest::Client) -> Check {
     let name = "restate";
-    let Some(admin) = &config.infra.jobs.restate_admin_url else {
+    let jobs = &config.infra.jobs;
+    if jobs.restate_ingress_url.is_none() {
         return Check::new(
             Status::Skip,
             name,
             "durable jobs run in the server process (RESTATE_INGRESS_URL is not set)",
+        );
+    }
+    let Some(admin) = &jobs.restate_admin_url else {
+        return Check::new(
+            Status::Skip,
+            name,
+            "jobs run on Restate, but it can't be checked without RESTATE_ADMIN_URL",
         );
     };
     let url = format!("{}/health", admin.trim_end_matches('/'));

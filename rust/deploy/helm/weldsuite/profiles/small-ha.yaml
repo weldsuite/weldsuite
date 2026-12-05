@@ -35,6 +35,13 @@ consume:
 
 postgres:
   instances: 2
+  # Every commit waits for the standby while it is up, so a failover loses
+  # nothing. While it is away (its node drained or down), the primary goes
+  # on alone rather than stopping writes (preferred, not required).
+  synchronous:
+    method: any
+    number: 1
+    dataDurability: preferred
   parameters:
     max_connections: "400"
     shared_buffers: 2GB

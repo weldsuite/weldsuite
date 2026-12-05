@@ -58,6 +58,10 @@ spec:
   imageName: {{ .Values.postgres.imageName | quote }}
   primaryUpdateStrategy: unsupervised
   postgresql:
+    {{- with .Values.postgres.synchronous }}
+    synchronous:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     parameters:
       {{- range $key, $value := .Values.postgres.parameters }}
       {{ $key }}: {{ $value | toString | quote }}

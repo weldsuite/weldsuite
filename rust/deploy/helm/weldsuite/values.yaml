@@ -686,6 +686,11 @@ bundle:
 postgres:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
+  # With more than one instance: CloudNativePG's synchronous replication
+  # (the Cluster's postgresql.synchronous), e.g. {method: any, number: 1,
+  # dataDurability: preferred}. Empty: the standbys replicate asynchronously,
+  # and a failover can lose the last committed transactions.
+  synchronous: {}
   parameters:
     max_connections: "300"
     shared_buffers: 256MB
