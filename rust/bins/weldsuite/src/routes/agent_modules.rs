@@ -142,8 +142,14 @@ impl ModuleTools for AppModules {
                         workspace_id: &workspace_id,
                         read_only,
                     };
-                    weldsuite_slides::agent_call(&self.slides, &scope, call.op, call.id, &call.input)
-                        .await
+                    weldsuite_slides::agent_call(
+                        &self.slides,
+                        &scope,
+                        call.op,
+                        call.id,
+                        &call.input,
+                    )
+                    .await
                 }
                 "merge" => {
                     weldsuite_merge::agent_tool(

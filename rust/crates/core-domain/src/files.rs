@@ -840,7 +840,10 @@ async fn presentation_show_keys(
 ) -> Result<Vec<Option<String>>, DbErr> {
     let decks: Vec<(String, Option<String>)> = presentations::Entity::find()
         .select_only()
-        .columns([presentations::Column::Id, presentations::Column::SnapshotKey])
+        .columns([
+            presentations::Column::Id,
+            presentations::Column::SnapshotKey,
+        ])
         .filter(presentations::Column::FileId.is_in(file_ids))
         .into_tuple()
         .all(db)
