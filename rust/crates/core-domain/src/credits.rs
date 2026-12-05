@@ -9,17 +9,29 @@
 //! idempotency key, a conditional balance change, then the ledger insert,
 //! compensating the balance when a concurrent call won the key. The same
 //! statements run here.
+//!
+//! The balance holds plan tokens and bought tokens (ADR BILL-018,
+//! [`crate::wallet`]): usage spends plan tokens first, a purchase bought
+//! tokens only. The wallet never goes below zero (BILL-019): usage that
+//! already happened takes what the wallet holds and the rest is written off
+//! ([`charge_up_to`]).
 
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, QueryFilter,
     QuerySelect, RuntimeErr, TryInsertResult,
 };
-use serde_json::Value;
-use time::{Month, OffsetDateTime};
+use serde_json::{Value, json};
+use time::OffsetDateTime;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{credit_transactions, workspace_credits, workspaces};
+
+use crate::wallet::{
+    BalanceChange, Funding, WalletRules, ensure_wallet, grant_unpaid_month, month_due, wallet_rules,
+};
+
+use workspace_credits::Column as W;
 
 /// Why a credits call failed.
 #[derive(Debug)]
@@ -99,62 +111,66 @@ fn now() -> OffsetDateTime {
     now.replace_millisecond(now.millisecond()).unwrap_or(now)
 }
 
-/// The first day of `month` (and the one after) at midnight UTC.
-fn period(now: OffsetDateTime) -> (OffsetDateTime, OffsetDateTime) {
-    let start = time::Date::from_calendar_date(now.year(), now.month(), 1)
-        .unwrap_or(now.date())
-        .midnight()
-        .assume_utc();
-    let (year, month) = if now.month() == Month::December {
-        (now.year() + 1, Month::January)
-    } else {
-        (now.year(), now.month().next())
-    };
-    let end = time::Date::from_calendar_date(year, month, 1)
-        .unwrap_or(now.date())
-        .midnight()
-        .assume_utc();
-    (start, end)
-}
-
-async fn current_balance(
+/// The wallet's `(balance, plan tokens, period end)`.
+async fn wallet_state(
     db: &DatabaseConnection,
     workspace_id: &str,
-) -> Result<Option<i32>, DbErr> {
+) -> Result<Option<(i32, i32, OffsetDateTime)>, DbErr> {
     workspace_credits::Entity::find()
         .select_only()
-        .column(workspace_credits::Column::CurrentBalance)
-        .filter(workspace_credits::Column::WorkspaceId.eq(workspace_id))
+        .columns([W::CurrentBalance, W::PlanTokens, W::PeriodEnd])
+        .filter(W::WorkspaceId.eq(workspace_id))
         .into_tuple()
         .one(db)
         .await
 }
 
-/// `getOrCreateWorkspaceCredits`: the wallet's balance, creating the row
-/// (empty, this month's period) on first use.
-async fn wallet_balance(db: &DatabaseConnection, workspace_id: &str) -> Result<i32, DbErr> {
-    if let Some(balance) = current_balance(db, workspace_id).await? {
-        return Ok(balance);
+/// A wallet's tokens (ADR BILL-018).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Tokens {
+    /// Every token: `current_balance`.
+    pub balance: i64,
+    /// The plan tokens left this period, part of the balance.
+    pub plan_tokens: i64,
+}
+
+impl Tokens {
+    /// The bought tokens: the balance less the plan tokens, what a purchase
+    /// may spend.
+    pub fn bought(self) -> i64 {
+        self.balance - self.plan_tokens
     }
-    let (start, end) = period(OffsetDateTime::now_utc());
-    workspace_credits::Entity::insert(workspace_credits::ActiveModel {
-        id: Set(generate_id("wcr")),
-        workspace_id: Set(workspace_id.to_owned()),
-        current_balance: Set(0),
-        plan_credits: Set(0),
-        subscribed_credits: Set(0),
-        monthly_allocation: Set(0),
-        rolled_over_credits: Set(0),
-        rollover_cap: Set(None),
-        period_start: Set(start),
-        period_end: Set(end),
-        last_reset_at: Set(None),
-        ..Default::default()
-    })
-    .on_conflict(OnConflict::new().do_nothing().to_owned())
-    .exec_without_returning(db)
-    .await?;
-    Ok(current_balance(db, workspace_id).await?.unwrap_or(0))
+}
+
+/// `getOrCreateWorkspaceCredits`: the wallet's tokens, creating the row on
+/// first use. Under live rules an unpaid plan's tokens for the month are
+/// granted first, once its period is over ([`grant_unpaid_month`]).
+pub async fn open_wallet(master: &PgPool, workspace_id: &str) -> Result<Tokens, DbErr> {
+    let db = orm(master);
+    let rules = wallet_rules();
+    let mut state = wallet_state(&db, workspace_id).await?;
+    if state.is_none() {
+        ensure_wallet(&db, workspace_id, rules).await?;
+        state = wallet_state(&db, workspace_id).await?;
+    }
+    let now = OffsetDateTime::now_utc();
+    if rules == WalletRules::Live
+        && let Some((_, _, period_end)) = state
+        && month_due(period_end, now)
+    {
+        // A grant that fails leaves the wallet as it was; the next use tries
+        // again.
+        if let Err(error) = grant_unpaid_month(master, workspace_id, now).await {
+            tracing::warn!(%error, workspace = workspace_id, "[credits] the month's plan tokens weren't granted");
+        }
+        state = wallet_state(&db, workspace_id).await?;
+    }
+    Ok(
+        state.map_or_else(Tokens::default, |(balance, plan_tokens, _)| Tokens {
+            balance: i64::from(balance),
+            plan_tokens: i64::from(plan_tokens),
+        }),
+    )
 }
 
 /// One ledger change.
@@ -209,8 +225,9 @@ impl CreditCheck {
 pub enum GrantKind {
     /// Credits given back for a consumption that didn't happen.
     Refund,
-    /// A correction; the only kind that may be negative (a charge the wallet
-    /// couldn't cover, booked as debt).
+    /// A correction; the only kind that may be negative. A negative one may
+    /// take the balance below zero, so usage never books one: it uses
+    /// [`charge_up_to`] (ADR BILL-019).
     Adjustment,
     /// Credits given for free (onboarding, support).
     Bonus,
@@ -265,44 +282,34 @@ async fn insert_transaction(
     })
 }
 
-/// `current_balance + delta`, stamped now, on the wallet whose balance
-/// passes `guard` (one statement, so a concurrent consumption can't overdraw
-/// between the check and the change): the new balance, or `None` when no
-/// wallet matched.
+/// One guarded statement, stamped now, so a concurrent spend can't
+/// overdraw between the check and the change: the wallet's `(balance, plan
+/// tokens)` after it, or `None` when no wallet matched or the guard refused.
 async fn change_balance(
     db: &DatabaseConnection,
     workspace_id: &str,
-    delta: i32,
-    guard: Option<i32>,
-) -> Result<Option<i32>, DbErr> {
-    use sea_orm::ExprTrait as _;
-
-    let balance = workspace_credits::Column::CurrentBalance;
-    let mut condition =
-        Condition::all().add(workspace_credits::Column::WorkspaceId.eq(workspace_id));
-    if let Some(at_least) = guard {
-        condition = condition.add(balance.gte(at_least));
+    change: BalanceChange,
+) -> Result<Option<(i32, i32)>, DbErr> {
+    let mut condition = Condition::all().add(W::WorkspaceId.eq(workspace_id));
+    if let Some(guard) = change.guard() {
+        condition = condition.add(guard);
     }
     let updated = workspace_credits::Entity::update_many()
-        .col_expr(balance, Expr::col(balance).add(delta))
-        .col_expr(workspace_credits::Column::UpdatedAt, Expr::value(now()))
+        .col_expr(W::CurrentBalance, change.balance_expr())
+        .col_expr(W::PlanTokens, change.plan_tokens_expr())
+        .col_expr(W::UpdatedAt, Expr::value(now()))
         .filter(condition)
         .exec_with_returning(db)
         .await?;
-    Ok(updated.first().map(|wallet| wallet.current_balance))
+    Ok(updated
+        .first()
+        .map(|wallet| (wallet.current_balance, wallet.plan_tokens)))
 }
 
-/// Undo a balance change after losing the idempotency race.
+/// Undo a balance change after losing the idempotency race. Tokens a lost
+/// spend took come back as bought tokens.
 async fn compensate(db: &DatabaseConnection, workspace_id: &str, delta: i64) -> Result<(), DbErr> {
-    use sea_orm::ExprTrait as _;
-
-    let balance = workspace_credits::Column::CurrentBalance;
-    workspace_credits::Entity::update_many()
-        .col_expr(balance, Expr::col(balance).add(int(delta)?))
-        .col_expr(workspace_credits::Column::UpdatedAt, Expr::value(now()))
-        .filter(workspace_credits::Column::WorkspaceId.eq(workspace_id))
-        .exec(db)
-        .await?;
+    change_balance(db, workspace_id, BalanceChange::Adjust(int(delta)?)).await?;
     Ok(())
 }
 
@@ -318,8 +325,8 @@ pub async fn check_credits(
             "[credits] amount must be a positive integer, got {amount}"
         )));
     }
-    let balance = wallet_balance(&orm(master), workspace_id).await?;
-    Ok(CreditCheck::of(i64::from(balance), amount))
+    let tokens = open_wallet(master, workspace_id).await?;
+    Ok(CreditCheck::of(tokens.balance, amount))
 }
 
 /// `consumeCredits`: take `amount` from the wallet unless that would
@@ -332,10 +339,31 @@ pub async fn consume_credits(
 }
 
 /// [`consume_credits`], recording the member who caused it (`userId`).
+/// Usage: plan tokens first, then bought ones.
 pub async fn consume_credits_by(
     master: &PgPool,
     entry: &LedgerEntry<'_>,
     user_id: Option<&str>,
+) -> Result<Consumed, CreditsError> {
+    spend(master, entry, user_id, Funding::PlanFirst).await
+}
+
+/// A purchase (a domain, a phone number, an inbox, any paid extra): take
+/// `amount` from the bought tokens only, never the plan's (ADR BILL-018),
+/// and record it. `Insufficient` reports the bought tokens.
+pub async fn purchase_credits(
+    master: &PgPool,
+    entry: &LedgerEntry<'_>,
+    user_id: Option<&str>,
+) -> Result<Consumed, CreditsError> {
+    spend(master, entry, user_id, Funding::BoughtOnly).await
+}
+
+async fn spend(
+    master: &PgPool,
+    entry: &LedgerEntry<'_>,
+    user_id: Option<&str>,
+    funding: Funding,
 ) -> Result<Consumed, CreditsError> {
     if entry.amount <= 0 {
         return Err(CreditsError::Invalid(format!(
@@ -349,13 +377,22 @@ pub async fn consume_credits_by(
     {
         return Ok(Consumed::Ok { transaction_id: id });
     }
-    let balance = wallet_balance(&db, entry.workspace_id).await?;
-    // `current_balance - amount where current_balance >= amount`.
+    let tokens = open_wallet(master, entry.workspace_id).await?;
+    // `current_balance - amount where current_balance >= amount` (or the
+    // bought tokens, for a purchase).
     let amount = int(entry.amount)?;
-    let updated = change_balance(&db, entry.workspace_id, -amount, Some(amount)).await?;
-    let Some(new_balance) = updated else {
+    let updated = change_balance(
+        &db,
+        entry.workspace_id,
+        BalanceChange::Spend { amount, funding },
+    )
+    .await?;
+    let Some((new_balance, _)) = updated else {
         return Ok(Consumed::Insufficient {
-            current_balance: i64::from(balance),
+            current_balance: match funding {
+                Funding::PlanFirst => tokens.balance,
+                Funding::BoughtOnly => tokens.bought(),
+            },
             required: entry.amount,
         });
     };
@@ -388,9 +425,9 @@ pub async fn consume_credits_by(
     }
 }
 
-/// `grantCredits`: add `amount` to the wallet (or, for an
-/// [`GrantKind::Adjustment`], take it: a negative amount books debt, letting
-/// the balance go below zero) and record it. The transaction id.
+/// `grantCredits`: add `amount` to the wallet as bought tokens (or, for
+/// an [`GrantKind::Adjustment`], take it: bought tokens first, and the
+/// balance may go below zero) and record it. The transaction id.
 pub async fn grant_credits(
     master: &PgPool,
     entry: &LedgerEntry<'_>,
@@ -415,9 +452,14 @@ pub async fn grant_credits(
     {
         return Ok(id);
     }
-    wallet_balance(&db, entry.workspace_id).await?;
-    let updated = change_balance(&db, entry.workspace_id, int(entry.amount)?, None).await?;
-    let Some(new_balance) = updated else {
+    open_wallet(master, entry.workspace_id).await?;
+    let updated = change_balance(
+        &db,
+        entry.workspace_id,
+        BalanceChange::Adjust(int(entry.amount)?),
+    )
+    .await?;
+    let Some((new_balance, _)) = updated else {
         return Err(CreditsError::Invalid(format!(
             "[credits] workspace_credits row missing for workspace {}",
             entry.workspace_id
@@ -448,6 +490,166 @@ pub async fn grant_credits(
     }
 }
 
+/// What [`charge_up_to`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Charged {
+    /// The ledger row (empty when a concurrent call won a key-less race).
+    pub transaction_id: String,
+    /// The tokens taken.
+    pub taken: i64,
+    /// The rest, written off.
+    pub written_off: i64,
+}
+
+/// What a charge of `amount` takes from a wallet holding `balance`: all of
+/// it, or what the wallet holds, never below zero.
+pub fn affordable(amount: i64, balance: i64) -> i64 {
+    amount.min(balance.max(0)).max(0)
+}
+
+/// The ledger row of `key`: `(id, amount, metadata)`.
+async fn find_row(
+    db: &DatabaseConnection,
+    key: &str,
+) -> Result<Option<(String, i32, Option<Value>)>, DbErr> {
+    credit_transactions::Entity::find()
+        .select_only()
+        .columns([
+            credit_transactions::Column::Id,
+            credit_transactions::Column::Amount,
+            credit_transactions::Column::Metadata,
+        ])
+        .filter(credit_transactions::Column::IdempotencyKey.eq(key))
+        .into_tuple()
+        .one(db)
+        .await
+}
+
+fn charged_of((id, amount, metadata): (String, i32, Option<Value>)) -> Charged {
+    Charged {
+        transaction_id: id,
+        taken: -i64::from(amount.min(0)),
+        written_off: metadata
+            .as_ref()
+            .and_then(|meta| meta.get("writtenOff"))
+            .and_then(Value::as_i64)
+            .unwrap_or(0),
+    }
+}
+
+/// Usage that already happened (a finished call, an AI answer, labels
+/// made): take `amount`, plan tokens first, or as much of it as the wallet
+/// holds, and write the rest off (ADR BILL-019: the wallet never goes below
+/// zero and nothing is charged afterwards). One ledger row: a
+/// `consumption` of what was taken, or a `write_off` of 0 when the wallet
+/// was empty; `requested` and `writtenOff` go into its metadata when short.
+pub async fn charge_up_to(
+    master: &PgPool,
+    entry: &LedgerEntry<'_>,
+    user_id: Option<&str>,
+) -> Result<Charged, CreditsError> {
+    if entry.amount <= 0 {
+        return Err(CreditsError::Invalid(format!(
+            "[credits] amount must be a positive integer, got {}",
+            entry.amount
+        )));
+    }
+    let db = orm(master);
+    if let Some(key) = &entry.idempotency_key
+        && let Some(row) = find_row(&db, key).await?
+    {
+        return Ok(charged_of(row));
+    }
+    let mut tokens = open_wallet(master, entry.workspace_id).await?;
+    // A concurrent spend can move the balance between the read and the
+    // guarded change: read again and retry, then write it all off.
+    let mut charge = None;
+    for _ in 0..3 {
+        let take = affordable(entry.amount, tokens.balance);
+        if take == 0 {
+            break;
+        }
+        let spend = BalanceChange::Spend {
+            amount: int(take)?,
+            funding: Funding::PlanFirst,
+        };
+        if let Some((balance, _)) = change_balance(&db, entry.workspace_id, spend).await? {
+            charge = Some((take, balance));
+            break;
+        }
+        tokens = open_wallet(master, entry.workspace_id).await?;
+    }
+    let (taken, balance_after) = charge.unwrap_or((0, int(tokens.balance)?));
+    let written_off = entry.amount - taken;
+    let mut metadata = entry.metadata.clone().unwrap_or_else(|| json!({}));
+    if written_off > 0
+        && let Some(fields) = metadata.as_object_mut()
+    {
+        fields.insert("requested".to_owned(), json!(entry.amount));
+        fields.insert("writtenOff".to_owned(), json!(written_off));
+    }
+    let row = LedgerEntry {
+        metadata: Some(metadata),
+        ..entry.clone()
+    };
+    let description = entry
+        .description
+        .clone()
+        .unwrap_or_else(|| format!("{} consumption", entry.service_type.unwrap_or("undefined")));
+    let description = if written_off > 0 {
+        format!("{description} ({written_off} written off)")
+    } else {
+        description
+    };
+    let kind = if taken > 0 {
+        "consumption"
+    } else {
+        "write_off"
+    };
+    let inserted = insert_transaction(
+        &db,
+        &row,
+        kind,
+        -taken,
+        balance_after,
+        &description,
+        user_id,
+    )
+    .await?;
+    match (inserted, &entry.idempotency_key) {
+        (Some(id), _) => Ok(Charged {
+            transaction_id: id,
+            taken,
+            written_off,
+        }),
+        (None, Some(key)) => {
+            if taken > 0 {
+                compensate(&db, entry.workspace_id, taken).await?;
+            }
+            Ok(find_row(&db, key).await?.map_or_else(
+                || Charged {
+                    transaction_id: String::new(),
+                    taken: 0,
+                    written_off: 0,
+                },
+                charged_of,
+            ))
+        }
+        (None, None) => Ok(Charged {
+            transaction_id: String::new(),
+            taken,
+            written_off,
+        }),
+    }
+}
+
+/// What a ledger key charged, if a row has it: what a refund of that
+/// charge may give back, since [`charge_up_to`] can take less than it was
+/// asked for.
+pub async fn charged_for_key(master: &PgPool, key: &str) -> Result<Option<Charged>, DbErr> {
+    Ok(find_row(&orm(master), key).await?.map(charged_of))
+}
+
 /// `refundCredits` (`grantCredits` of type `refund`): give `amount` back
 /// and record it. The transaction id.
 pub async fn refund_credits(
@@ -459,8 +661,6 @@ pub async fn refund_credits(
 
 #[cfg(test)]
 mod tests {
-    use weldsuite_events::iso_timestamp;
-
     use super::*;
 
     #[test]
@@ -486,14 +686,20 @@ mod tests {
     }
 
     #[test]
-    fn the_period_runs_to_the_first_of_next_month() {
-        let december = time::Date::from_calendar_date(2026, Month::December, 14)
-            .expect("date")
-            .midnight()
-            .assume_utc();
-        let (start, end) = period(december);
-        assert_eq!(iso_timestamp(start), "2026-12-01T00:00:00.000Z");
-        assert_eq!(iso_timestamp(end), "2027-01-01T00:00:00.000Z");
+    fn a_charge_takes_what_the_wallet_holds() {
+        assert_eq!(affordable(30, 100), 30);
+        assert_eq!(affordable(130, 100), 100);
+        assert_eq!(affordable(30, 0), 0);
+        assert_eq!(affordable(30, -20), 0);
+    }
+
+    #[test]
+    fn bought_tokens_are_the_balance_less_the_plan_tokens() {
+        let tokens = Tokens {
+            balance: 150,
+            plan_tokens: 100,
+        };
+        assert_eq!(tokens.bought(), 50);
     }
 
     #[test]

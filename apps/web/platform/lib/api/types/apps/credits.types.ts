@@ -20,6 +20,10 @@ export namespace Credits {
     planCredits: number;        // Base credits included in plan
     subscribedCredits: number;  // Additional credits purchased with subscription
     monthlyAllocation: number;  // Total = planCredits + subscribedCredits
+    /** The plan tokens left this period: spent first, expire at the next grant (ADR BILL-018). */
+    planTokens?: number;
+    /** The bought tokens: never expire, and alone pay for purchases (ADR BILL-018). */
+    boughtTokens?: number;
     rolledOverCredits: number;
     periodStart: string;
     periodEnd: string;

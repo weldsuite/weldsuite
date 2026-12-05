@@ -402,7 +402,8 @@ async fn audio_that_is_not_mp3_fails_the_transcription_and_charges_nothing(dbs: 
 
 async fn a_stored_transcript_is_summarized_and_charged_with_the_run_id(dbs: &Databases) {
     let org = generate_id("org");
-    // An empty wallet: the summary is delivered and booked as debt.
+    // An empty wallet: the summary is delivered and its charge written off
+    // (ADR BILL-019).
     workspace(&dbs.master, &org, 0).await;
     let sid = session(&dbs.tenant, 900).await;
     let tid = generate_id("trans");
@@ -448,10 +449,10 @@ async fn a_stored_transcript_is_summarized_and_charged_with_the_run_id(dbs: &Dat
     assert_eq!(session["summary_text"], json!("## Summary\nShip Friday."));
     assert_eq!(session["summary_source"], json!("workers_ai"));
     assert_eq!(session["summary_format"], json!("markdown"));
-    assert_eq!(session["summary_credits_charged"], json!(15));
+    assert_eq!(session["summary_credits_charged"], json!(0));
     assert_eq!(
-        ledger(&dbs.master, &format!("meet-summary:{sid}:run1:settle")).await,
-        Some(("adjustment".to_owned(), -15))
+        ledger(&dbs.master, &format!("meet-summary:{sid}:run1")).await,
+        Some(("write_off".to_owned(), 0))
     );
 }
 

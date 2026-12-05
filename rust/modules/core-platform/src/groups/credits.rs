@@ -26,17 +26,16 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use http::{HeaderMap, StatusCode};
-use sea_orm::sea_query::{Asterisk, Expr, Func, OnConflict};
+use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType,
-    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::{Map, Value, json};
 use time::{Date, Duration, Month, OffsetDateTime, PrimitiveDateTime, Time};
 use weldsuite_db::{PgPool, orm};
-use weldsuite_events::iso_timestamp;
+use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text};
-use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::{
     credit_packages, credit_transactions, partners, plans, workspace_credits, workspaces,
@@ -154,24 +153,6 @@ fn int(row: &Value, key: &str) -> i64 {
 
 // ── the wallet row ──────────────────────────────────────────────────────────
 
-/// The first instants of this UTC month and the next.
-fn current_period(now: OffsetDateTime) -> (OffsetDateTime, OffsetDateTime) {
-    let year = now.year();
-    let month = now.month();
-    let (next_year, next_month) = if month == Month::December {
-        (year + 1, Month::January)
-    } else {
-        (year, month.next())
-    };
-    let first = |year: i32, month: Month| {
-        Date::from_calendar_date(year, month, 1)
-            .unwrap_or(now.date())
-            .midnight()
-            .assume_utc()
-    };
-    (first(year, month), first(next_year, next_month))
-}
-
 /// The wallet row of `workspace_id`, as `to_jsonb` through `js_row` read it.
 async fn wallet_row(master: &PgPool, workspace_id: &str) -> Result<Option<Value>, DbErr> {
     let row = workspace_credits::Entity::find()
@@ -182,39 +163,17 @@ async fn wallet_row(master: &PgPool, workspace_id: &str) -> Result<Option<Value>
 }
 
 /// `getOrCreateWorkspaceCredits(masterDb, workspaceId)`: the wallet row,
-/// created empty for this month on the first read (a concurrent creator wins
-/// on the unique `workspace_id`; the row is read again after).
+/// created empty on the first read. Under live wallet rules an unpaid plan's
+/// tokens for the month are granted first (ADR BILL-018,
+/// `weldsuite_core_domain::credits::open_wallet`).
 async fn wallet(master: &PgPool, workspace_id: &str) -> Result<Value, DbErr> {
-    if let Some(row) = wallet_row(master, workspace_id).await? {
-        return Ok(row);
-    }
-    let (start, end) = current_period(OffsetDateTime::now_utc());
-    let id = generate_id("wcr");
-    let empty = workspace_credits::ActiveModel {
-        id: Set(id.clone()),
-        workspace_id: Set(workspace_id.to_owned()),
-        current_balance: Set(0),
-        plan_credits: Set(0),
-        subscribed_credits: Set(0),
-        monthly_allocation: Set(0),
-        rolled_over_credits: Set(0),
-        rollover_cap: Set(None),
-        period_start: Set(start),
-        period_end: Set(end),
-        last_reset_at: Set(None),
-        ..Default::default()
-    };
-    workspace_credits::Entity::insert(empty)
-        .on_conflict(OnConflict::new().do_nothing().to_owned())
-        .exec_without_returning(&orm(master))
-        .await?;
-    let row = wallet_row(master, workspace_id).await?;
-    Ok(row.unwrap_or_else(|| {
+    weldsuite_core_domain::credits::open_wallet(master, workspace_id).await?;
+    Ok(wallet_row(master, workspace_id).await?.unwrap_or_else(|| {
         json!({
-            "id": id, "workspaceId": workspace_id, "currentBalance": 0, "planCredits": 0,
+            "workspaceId": workspace_id, "currentBalance": 0, "planCredits": 0,
             "subscribedCredits": 0, "monthlyAllocation": 0, "rolledOverCredits": 0,
-            "rolloverCap": null, "periodStart": iso_timestamp(start),
-            "periodEnd": iso_timestamp(end), "lastResetAt": null,
+            "rolloverCap": null, "periodStart": null, "periodEnd": null,
+            "lastResetAt": null, "planTokens": 0,
         })
     }))
 }
@@ -286,6 +245,10 @@ async fn balance(State(state): State<CorePlatformState>, caller: Caller) -> Resp
     ok(json!({
         "currentBalance": credits["currentBalance"],
         "planCredits": int(&credits, "planCredits"),
+        // ADR BILL-018: the plan tokens left this period (spent first,
+        // expire at the next grant) and the bought tokens (never expire).
+        "planTokens": int(&credits, "planTokens"),
+        "boughtTokens": current - int(&credits, "planTokens"),
         "subscribedCredits": int(&credits, "subscribedCredits"),
         "monthlyAllocation": credits["monthlyAllocation"],
         "rolledOverCredits": credits["rolledOverCredits"],
@@ -1030,28 +993,6 @@ async fn checkout_status(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn periods_are_calendar_months_in_utc() {
-        let at = |text: &str| {
-            let format = time::macros::format_description!("[year]-[month]-[day]T[hour]:[minute]");
-            PrimitiveDateTime::parse(text, format)
-                .expect("a date")
-                .assume_utc()
-        };
-        let (start, end) = current_period(at("2026-10-29T13:00"));
-        assert_eq!(
-            (iso_timestamp(start), iso_timestamp(end)),
-            (
-                "2026-10-01T00:00:00.000Z".to_owned(),
-                "2026-11-01T00:00:00.000Z".to_owned()
-            )
-        );
-        assert_eq!(
-            iso_timestamp(current_period(at("2026-12-31T23:59")).1),
-            "2027-01-01T00:00:00.000Z"
-        );
-    }
 
     #[test]
     fn rounding_and_numbers_read_as_javascript_does() {
