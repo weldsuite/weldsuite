@@ -25,7 +25,7 @@ use serde_json::{Value, json};
 use tower_http::trace::TraceLayer;
 use weldsuite_auth::SessionVerifier;
 use weldsuite_db::{TenantPermissionQueries, Workspaces};
-use weldsuite_kit::{ApiError, api_cors, request_id};
+use weldsuite_kit::{ApiError, api_cors_with, request_id};
 use weldsuite_permissions::{PermissionGate, app_context};
 use weldsuite_pipeline::FlagGate;
 
@@ -61,6 +61,9 @@ pub(crate) struct AppState {
     pub(crate) sign_portal_url: Option<Arc<str>>,
     /// `PUBLIC_APP_URL`, for WeldSign's links back into the platform.
     pub(crate) public_app_url: Option<Arc<str>>,
+    /// The origins `/api` answers CORS for besides the first-party list
+    /// (`Config::cors_extra_origins`).
+    pub(crate) cors_extra_origins: Arc<[String]>,
     /// `PROJECT_PORTAL_URL`, for WeldFlow's portal invitation and report emails.
     pub(crate) project_portal_url: Option<Arc<str>>,
     /// `SIGN_PORTAL_SECRET`, the signer portal's key.
@@ -181,6 +184,8 @@ pub(crate) fn router(state: AppState) -> Router {
         crate::routes::panel_collector(&state).layer(axum::middleware::from_fn(bundle_host_guard));
     // So does the MCP server (`/mcp`, OAuth bearer tokens).
     let mcp = crate::routes::mcp(&state).layer(axum::middleware::from_fn(bundle_host_guard));
+    // The first-party origins and this install's own (`CORS_ALLOWED_ORIGINS`).
+    let cors = api_cors_with(state.cors_extra_origins.to_vec());
     // When this process started, for `/version`: taken as the router is built.
     LazyLock::force(&BUILD);
     root.route("/livez", get(livez))
@@ -206,7 +211,7 @@ pub(crate) fn router(state: AppState) -> Router {
         .layer(axum::middleware::from_fn(
             weldsuite_i18n::errors::localize_errors,
         ))
-        .layer(api_cors())
+        .layer(cors)
         .merge(widget)
         .merge(storefront)
         .merge(public_api)
@@ -586,6 +591,7 @@ mod tests {
             sign_session_secret: None,
             sign_portal_url: None,
             public_app_url: None,
+            cors_extra_origins: Arc::from([]),
             project_portal_url: None,
             sign_portal_secret: None,
             sign_eidas: weldsuite_sign::Eidas::default(),

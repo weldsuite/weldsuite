@@ -10,6 +10,7 @@
 //! One difference from Hono: a preflight answers 200 instead of 204. Browsers
 //! accept both.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use http::{HeaderName, HeaderValue, Method};
@@ -64,11 +65,19 @@ pub fn resolve_cors_origin(origin: Option<&str>) -> Option<&str> {
 
 /// The CORS layer for an API router.
 pub fn api_cors() -> CorsLayer {
+    api_cors_with(Vec::new())
+}
+
+/// [`api_cors`] that also answers `extra`: an install's own exact origins
+/// (its platform and portal hosts, and the operator's `CORS_ALLOWED_ORIGINS`),
+/// which the binary checked are exact origins at start.
+pub fn api_cors_with(extra: Vec<String>) -> CorsLayer {
+    let extra: Arc<[String]> = extra.into();
     CorsLayer::new()
-        .allow_origin(AllowOrigin::predicate(|origin: &HeaderValue, _| {
-            origin
-                .to_str()
-                .is_ok_and(|origin| FIRST_PARTY_ORIGINS.contains(&origin))
+        .allow_origin(AllowOrigin::predicate(move |origin: &HeaderValue, _| {
+            origin.to_str().is_ok_and(|origin| {
+                FIRST_PARTY_ORIGINS.contains(&origin) || extra.iter().any(|own| own == origin)
+            })
         }))
         .allow_methods([
             Method::GET,
@@ -143,6 +152,38 @@ mod tests {
             .expect("ascii");
         assert!(allowed.contains("x-weld-app"), "{allowed}");
         assert!(allowed.contains("x-weldpass-client"), "{allowed}");
+    }
+
+    #[tokio::test]
+    async fn an_installs_own_origins_are_allowed_too() {
+        let app = Router::new()
+            .route("/api/x", get(|| async { "ok" }))
+            .layer(api_cors_with(vec![
+                "https://weldsuite.example.com".to_owned(),
+            ]));
+        for (origin, allowed) in [
+            ("https://weldsuite.example.com", true),
+            ("https://app.weldsuite.eu", true),
+            ("https://evil.example.com", false),
+            ("https://weldsuite.example.com.evil.example", false),
+        ] {
+            let request = http::Request::builder()
+                .method(Method::OPTIONS)
+                .uri("/api/x")
+                .header("Origin", origin)
+                .header("Access-Control-Request-Method", "POST")
+                .body(Body::empty())
+                .expect("request");
+            let response = app.clone().oneshot(request).await.expect("response");
+            assert_eq!(
+                response
+                    .headers()
+                    .get("access-control-allow-origin")
+                    .is_some(),
+                allowed,
+                "{origin}"
+            );
+        }
     }
 
     #[tokio::test]
