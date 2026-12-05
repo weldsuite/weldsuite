@@ -203,3 +203,56 @@ export const creditCheckoutStatusSchema = z.object({
 });
 
 export type CreditCheckoutStatus = z.infer<typeof creditCheckoutStatusSchema>;
+
+// ============================================================================
+// Auto top-up (ADR BILL-018): `GET` and `PUT /api/credits/auto-top-up`
+// ============================================================================
+
+/**
+ * An auto top-up buys credits when the balance drops below this many. Keep in
+ * sync with the auto top-up bounds in
+ * `rust/modules/core-platform/src/groups/credits.rs`.
+ */
+export const AUTO_TOP_UP_THRESHOLD_MIN = 1;
+export const AUTO_TOP_UP_THRESHOLD_MAX = 1_000_000;
+
+/** A whole number of credits an auto top-up can be set to start below. */
+export function isAutoTopUpThreshold(credits: number | undefined): credits is number {
+  return (
+    credits !== undefined &&
+    Number.isInteger(credits) &&
+    credits >= AUTO_TOP_UP_THRESHOLD_MIN &&
+    credits <= AUTO_TOP_UP_THRESHOLD_MAX
+  );
+}
+
+/**
+ * The wallet's auto top-up. It runs on the plan's Mollie payment method, at
+ * most once a day, and a failed charge turns it off.
+ */
+export const autoTopUpSettingsSchema = z.object({
+  /** Plans are billed through Mollie, so auto top-ups can run on this install. */
+  available: z.boolean(),
+  /** A payment method (a Mollie mandate) is on file to charge. */
+  paymentMethod: z.boolean(),
+  enabled: z.boolean(),
+  /** Top up when the balance drops below this many credits. */
+  threshold: z.number(),
+  /** The credits each auto top-up buys, priced like a top-up. */
+  amount: z.number(),
+  /** When the last auto top-up started (ISO). */
+  lastTopUpAt: z.string().nullable(),
+  /** When a failed charge turned it off (ISO); cleared when it is turned on again. */
+  failedAt: z.string().nullable(),
+});
+
+export type AutoTopUpSettings = z.infer<typeof autoTopUpSettingsSchema>;
+
+/** `PUT /api/credits/auto-top-up`. */
+export const autoTopUpUpdateSchema = z.strictObject({
+  enabled: z.boolean(),
+  threshold: z.number().int().min(AUTO_TOP_UP_THRESHOLD_MIN).max(AUTO_TOP_UP_THRESHOLD_MAX),
+  amount: z.number().int().min(TOP_UP_MIN_CREDITS).max(TOP_UP_MAX_CREDITS),
+});
+
+export type AutoTopUpUpdate = z.infer<typeof autoTopUpUpdateSchema>;

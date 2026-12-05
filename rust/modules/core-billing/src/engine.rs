@@ -187,6 +187,22 @@ pub(crate) async fn recurring_payment(
     row: &ChargeRow,
     charge: &Charge,
 ) -> Result<Payment, weldsuite_mollie::MollieError> {
+    let metadata = payment_metadata(row);
+    recurring_payment_with(state, master, http, account, row, charge, metadata).await
+}
+
+/// [`recurring_payment`] with the payment's own `metadata`: an auto top-up
+/// is a `credit_topup` payment, whose credits the top-up grants
+/// (`crate::wallet`).
+pub(crate) async fn recurring_payment_with(
+    state: &BillingState,
+    master: &PgPool,
+    http: &OutboundHttp,
+    account: &Account,
+    row: &ChargeRow,
+    charge: &Charge,
+    metadata: serde_json::Value,
+) -> Result<Payment, weldsuite_mollie::MollieError> {
     let (Some(customer), Some(mandate)) = (account.customer_id.clone(), account.mandate_id.clone())
     else {
         return Err(weldsuite_mollie::MollieError::Refused {
@@ -202,7 +218,7 @@ pub(crate) async fn recurring_payment(
         redirect_url: None,
         cancel_url: None,
         webhook_url: &state.settings.webhook_url,
-        metadata: payment_metadata(row),
+        metadata,
         sequence: Sequence::Recurring {
             customer_id: customer,
             mandate_id: mandate,
@@ -375,6 +391,7 @@ pub async fn checkout(
         charged_back: None,
         credits: None,
         package_id: None,
+        auto_top_up: None,
     };
     let row = ChargeRow::create(
         master,
@@ -518,6 +535,7 @@ pub(crate) async fn change(
         charged_back: None,
         credits: None,
         package_id: None,
+        auto_top_up: None,
     };
     if prorated <= 0 {
         let mut tx = master.begin().await?;
@@ -964,6 +982,7 @@ pub async fn mandate_checkout(
         charged_back: None,
         credits: None,
         package_id: None,
+        auto_top_up: None,
     };
     let row = ChargeRow::create(
         master,

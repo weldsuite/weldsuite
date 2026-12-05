@@ -53,6 +53,7 @@ import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { billingProvider, isFeatureAvailable } from '@/lib/edition';
 import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
 import { BuyCreditsDialog } from './buy-credits-dialog';
+import { AutoTopUpSettings } from './auto-top-up-settings';
 import { useCreditCheckoutReturn, type BillingCheckoutReturnStrings } from './credit-checkout-return';
 import { MollieBillingNotices } from '@/components/billing/mollie-billing-notices';
 import { ManageSeatsAction } from '@/components/billing/manage-seats';
@@ -643,6 +644,12 @@ function DirectBillingSettings() {
 
         </div>
       </div>
+
+      {/* Auto top-up: only where plans are billed through Mollie */}
+      <AutoTopUpSettings
+        canManage={canManageBilling}
+        priceNote={billingProvider() === 'mollie' ? ts.mollie.excludingVat : undefined}
+      />
 
       {/* Phone Numbers */}
       <div>

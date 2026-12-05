@@ -54,6 +54,9 @@ pub enum Settled {
     DuplicateCheckout,
     /// The charge failed; the account is past due on it.
     PastDue,
+    /// An auto top-up failed: auto top-up is off, and the billing owners are
+    /// emailed (ADR BILL-018, `crate::wallet`).
+    AutoTopUpFailed,
     /// Recorded; nothing else follows from it.
     Recorded(&'static str),
     /// Not a billing payment of ours, or it doesn't match its row.
@@ -112,6 +115,10 @@ pub async fn settle_payment(
         }
         Settled::MandateSaved => after_mandate(state, &row.workspace_id, payment, now).await,
         Settled::DuplicateCheckout => refund_duplicate(state, &row.id, payment).await,
+        Settled::AutoTopUpFailed => {
+            let credits = meta.credits.unwrap_or_default();
+            crate::wallet::notify_auto_top_up_failed(state, &row.workspace_id, credits).await;
+        }
         _ => {}
     }
     Ok(settled)
@@ -242,6 +249,11 @@ async fn settle_locked(
             Purpose::Change | Purpose::Addon if applied_on_acceptance => {
                 go_past_due(tx, &row.workspace_id, &row.id, now).await?;
                 Settled::PastDue
+            }
+            // A failed auto top-up turns auto top-up off, once.
+            Purpose::Credits if meta.auto_top_up == Some(true) && row.status == "processing" => {
+                crate::wallet::turn_off(tx, &row.workspace_id, now).await?;
+                Settled::AutoTopUpFailed
             }
             _ => Settled::Recorded("not paid"),
         }

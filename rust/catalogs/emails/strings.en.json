@@ -151,6 +151,36 @@
     "vatReverse": "Reverse charge",
     "workspace": "Workspace"
   },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "We couldn’t charge the automatic top-up of {credits} credits for {workspace} to its payment method, so auto top-up is now off.",
+      "button": "Open billing",
+      "heading": "Auto top-up failed",
+      "note": "Check the payment method on the billing page, then turn auto top-up on again. You get this email because you manage billing for the workspace.",
+      "preview": "Auto top-up is off until you turn it on again.",
+      "subject": "Auto top-up failed for \"{workspace}\""
+    },
+    "credits": "Credits",
+    "empty": {
+      "body": "{workspace} has used all its credits. AI, calls and other usage that costs credits stop until you buy more.",
+      "button": "Buy credits",
+      "heading": "No credits left",
+      "note": "Auto top-up can buy credits for you when the balance runs low. You get this email because you manage billing for the workspace.",
+      "preview": "Usage that costs credits stops until you buy more.",
+      "subject": "\"{workspace}\" has no credits left"
+    },
+    "kicker": "Credits",
+    "planUsed": {
+      "body": "{workspace} has used all the credits its plan includes for this period. Until they renew on {date}, usage comes from the credits you bought.",
+      "button": "View credits",
+      "heading": "Your plan credits are used up",
+      "note": "When the bought credits run out too, usage that costs credits stops. You get this email because you manage billing for the workspace.",
+      "preview": "Usage now comes from bought credits until {date}.",
+      "subject": "The plan credits of \"{workspace}\" are used up"
+    },
+    "renewsOn": "Plan credits renew on",
+    "workspace": "Workspace"
+  },
   "booking": {
     "date": "Date",
     "host": "Host",

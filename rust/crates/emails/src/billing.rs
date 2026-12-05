@@ -1,8 +1,9 @@
 //! The plan billing emails of the EU edition (`packages/core/emails/src/templates/billing/`,
 //! ADR BILL-014): a failed charge, the reminder halfway through the grace
 //! period, the plan ending on Free and the notice before the renewal of a
-//! plan without a payment method ([`dunning`]), and the invoice of a
-//! paid charge ([`invoice`]). Each function takes the template's props, picks
+//! plan without a payment method ([`dunning`]), the invoice of a
+//! paid charge ([`invoice`]), and the credit wallet's alerts and failed
+//! auto top-ups (ADR BILL-018, [`wallet`]). Each function takes the template's props, picks
 //! the variant its React component would render and fills it in.
 
 use std::collections::BTreeMap;
@@ -74,6 +75,54 @@ pub fn dunning(
         values.insert(key.to_owned(), Value::from(value));
     }
     render("billing.dunning", locale, brand, flags, values)
+}
+
+/// `BillingWalletKind`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum WalletKind {
+    /// Usage took the last credit.
+    #[default]
+    Empty,
+    /// Usage took the last of the credits the plan includes this period.
+    PlanUsed,
+    /// An automatic top-up couldn't be charged, so auto top-up is off.
+    AutoTopUpFailed,
+}
+
+/// `BillingWalletEmailProps`. Sent to the workspace's billing owners.
+#[derive(Debug, Clone, Default)]
+pub struct Wallet {
+    pub kind: WalletKind,
+    pub workspace_name: String,
+    /// [`WalletKind::PlanUsed`]: when the plan's credits renew, formatted.
+    pub renews_on: String,
+    /// [`WalletKind::AutoTopUpFailed`]: the credits it tried to buy, formatted.
+    pub credits: String,
+    /// The billing page.
+    pub url: String,
+}
+
+/// `billing.wallet`.
+pub fn wallet(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &Wallet,
+) -> Result<RenderedEmail, EmailError> {
+    let flags: &[&str] = match props.kind {
+        WalletKind::Empty => &[],
+        WalletKind::PlanUsed => &["planused"],
+        WalletKind::AutoTopUpFailed => &["topupfailed"],
+    };
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", props.workspace_name.as_str()),
+        ("renews_on", props.renews_on.as_str()),
+        ("credits", props.credits.as_str()),
+        ("url", props.url.as_str()),
+    ] {
+        values.insert(key.to_owned(), Value::from(value));
+    }
+    render("billing.wallet", locale, brand, flags, values)
 }
 
 /// `BillingInvoiceVat`: how the VAT on the invoice was applied.

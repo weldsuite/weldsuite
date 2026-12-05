@@ -33,6 +33,10 @@
 //! - **Add-ons ride on the plan** ([`addons`]): WeldReach inboxes, €8.00
 //!   each per month, billed on every anchor; one added between anchors is
 //!   charged at once for the rest of the month.
+//! - **The credit wallet** (ADR BILL-018, `wallet`): the renewal job emails
+//!   the billing owners when the plan's credits, or all credits, run out,
+//!   and tops up a wallet with auto top-up on that ran low, on the mandate,
+//!   at most once a day.
 //! - **One webhook** (`/api/webhooks/mollie`, shared with BILL-013's top-up):
 //!   [`settle::settle_payment`] reads the payment back and applies it once.
 
@@ -58,6 +62,7 @@ pub mod settle;
 mod store;
 pub mod top_up;
 pub mod vat;
+mod wallet;
 mod workspace;
 
 use std::sync::Arc;
@@ -74,7 +79,9 @@ pub use addons::{InboxBilling, InboxCharge, charge_inbox_added, inbox_billing, i
 pub use buyer::BillingDetails;
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;
-pub use notify::{BillingMail, BillingMailKind, BillingMailer, InvoiceMail};
+pub use notify::{
+    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, WalletMail, WalletMailKind,
+};
 pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};
 pub use top_up::{QuotedTopUp, TopUpRequest, quote_top_up};

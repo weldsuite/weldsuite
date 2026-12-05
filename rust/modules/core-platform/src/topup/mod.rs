@@ -60,16 +60,10 @@ pub const WEBHOOK_PATH: &str = "/api/webhooks/mollie";
 /// The currency tokens are sold in.
 pub const CURRENCY: &str = "EUR";
 
-/// What a token costs before VAT, in cents: €0.01, the same for everyone and
-/// any amount (ADR BILL-016).
-pub const TOKEN_CENTS: i64 = 1;
-
-/// The fewest tokens a top-up buys: €10 (ADR BILL-016).
-pub const MIN_TOP_UP: i64 = 1_000;
-
-/// The most tokens one top-up buys: €10,000 before VAT. A larger purchase
-/// is several top-ups.
-pub const MAX_TOP_UP: i64 = 1_000_000;
+/// What a token costs before VAT, and the fewest and most tokens a top-up
+/// buys (ADR BILL-016): the wallet's, which plan billing's auto top-up
+/// prices with too.
+pub use weldsuite_core_domain::wallet::{MAX_TOP_UP, MIN_TOP_UP, TOKEN_CENTS};
 
 /// How long the return page can look its checkout up.
 const PENDING_TTL: Duration = Duration::from_hours(7 * 24);
@@ -405,6 +399,12 @@ impl TopUp {
     pub fn with_billing(mut self, billing: Arc<dyn TopUpBilling>) -> Self {
         self.billing = Some(billing);
         self
+    }
+
+    /// Whether plans are billed through Mollie too: what auto top-up
+    /// charges on (the plan's mandate, ADR BILL-018).
+    pub fn billed(&self) -> bool {
+        self.billing.is_some()
     }
 
     /// Hands a payment read back from Mollie to plan billing, after the

@@ -72,6 +72,9 @@ vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   useSeatPrice: () => ({ data: { amount: 1200, currency: 'EUR', interval: 'month' } }),
   useUpdateSeats: () => ({ mutateAsync: mocks.updateSeats, isPending: false }),
+  // Auto top-up has its own tests (auto-top-up-settings.test.tsx); not offered here.
+  useAutoTopUp: () => ({ data: undefined }),
+  useUpdateAutoTopUp: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/hooks/queries/use-settings-queries', () => ({
   useWorkspaceSettings: () => ({ data: fixtures.settings }),

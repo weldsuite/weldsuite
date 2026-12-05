@@ -11,6 +11,7 @@ import type {
   PhoneSubscriptionResponse,
 } from '@/lib/api/domains/billing';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
+import type { AutoTopUpSettings, AutoTopUpUpdate } from '@weldsuite/app-api-client/schemas/credits';
 import { asText } from '@weldsuite/text';
 
 // =============================================================================
@@ -37,6 +38,7 @@ const creditsKeys = {
   rates: () => [...creditsKeys.all, 'rates'] as const,
   usage: () => [...creditsKeys.all, 'usage'] as const,
   subscription: () => [...creditsKeys.all, 'subscription'] as const,
+  autoTopUp: () => [...creditsKeys.all, 'auto-top-up'] as const,
 };
 
 // =============================================================================
@@ -405,6 +407,40 @@ export function useBuyCredits() {
         cancelUrl: workspaceUrl('/settings/billing?credits=cancelled'),
       });
       return res.data;
+    },
+  });
+}
+
+/**
+ * The wallet's auto top-up (ADR BILL-018): buys credits on the plan's Mollie
+ * payment method when the balance drops below a set level, at most once a
+ * day. Needs `billing:manage`.
+ */
+export function useAutoTopUp(enabled = true) {
+  const { getClient } = useAppApiClient();
+  return useQuery({
+    queryKey: creditsKeys.autoTopUp(),
+    queryFn: async () => {
+      const client = await getClient();
+      const res = await client.get<{ data: AutoTopUpSettings }>('/credits/auto-top-up');
+      return res.data;
+    },
+    enabled,
+  });
+}
+
+/** Saves the auto top-up; the answer is the settings as they now stand. */
+export function useUpdateAutoTopUp() {
+  const { getClient } = useAppApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: AutoTopUpUpdate) => {
+      const client = await getClient();
+      const res = await client.put<{ data: AutoTopUpSettings }>('/credits/auto-top-up', body);
+      return res.data;
+    },
+    onSuccess: (settings) => {
+      qc.setQueryData(creditsKeys.autoTopUp(), settings);
     },
   });
 }

@@ -382,6 +382,21 @@ fn render(case: &Case) -> RenderedEmail {
                 no_method: p["noMethod"].as_bool() == Some(true),
             },
         ),
+        "billing.wallet" => billing::wallet(
+            locale,
+            &brand,
+            &billing::Wallet {
+                kind: match p["kind"].as_str() {
+                    Some("planUsed") => billing::WalletKind::PlanUsed,
+                    Some("autoTopUpFailed") => billing::WalletKind::AutoTopUpFailed,
+                    _ => billing::WalletKind::Empty,
+                },
+                workspace_name: s(p, "workspaceName"),
+                renews_on: s(p, "renewsOn"),
+                credits: s(p, "credits"),
+                url: s(p, "url"),
+            },
+        ),
         "billing.invoice" => billing::invoice(
             locale,
             &brand,

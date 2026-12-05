@@ -8,6 +8,7 @@
 import workspaceDeletion from './admin/workspace-deletion';
 import aiProviderEnabled from './ai/provider-enabled';
 import billingDunning from './billing/dunning';
+import billingWallet from './billing/wallet';
 import billingInvoice from './billing/invoice';
 import authPasswordReset from './auth/password-reset';
 import authSignInCode from './auth/sign-in-code';
@@ -100,6 +101,7 @@ export const templates = {
   'sign.expired': signExpired,
   'ai.provider-enabled': aiProviderEnabled,
   'billing.dunning': billingDunning,
+  'billing.wallet': billingWallet,
   'billing.invoice': billingInvoice,
 };
 
@@ -112,6 +114,7 @@ export type TemplateProps<Id extends TemplateId> =
 export type { WorkspaceDeletionEmailProps } from './admin/workspace-deletion';
 export type { AiProviderEnabledEmailProps } from './ai/provider-enabled';
 export type { BillingDunningEmailProps, BillingDunningKind } from './billing/dunning';
+export type { BillingWalletEmailProps, BillingWalletKind } from './billing/wallet';
 export type { BillingInvoiceEmailProps, BillingInvoiceVat } from './billing/invoice';
 export type { BookingEmailKind, BookingEmailProps, BookingLocation } from './booking/booking';
 export type { CalendarEventEmailProps, CalendarEventKind } from './calendar/event';

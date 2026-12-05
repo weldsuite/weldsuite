@@ -568,6 +568,13 @@
       "when": 1796487573804,
       "tag": "0080_wallet_ai_millitokens",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796490155253,
+      "tag": "0081_wallet_auto_top_up",
+      "breakpoints": true
     }
   ]
 }

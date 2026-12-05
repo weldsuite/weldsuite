@@ -30,8 +30,8 @@ use weldsuite_core_billing::renewals::run_renewals;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, charge_inbox_added, inbox_line,
-    quote_top_up, settle_payment,
+    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, WalletMail, WalletMailKind,
+    charge_inbox_added, inbox_line, quote_top_up, settle_payment,
 };
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
@@ -224,6 +224,7 @@ impl InvoiceIssuer for CountingIssuer {
 struct RecordingMailer {
     dunning: Mutex<Vec<BillingMail>>,
     invoices: Mutex<Vec<InvoiceMail>>,
+    wallet: Mutex<Vec<WalletMail>>,
     refuse: AtomicBool,
 }
 
@@ -252,6 +253,11 @@ impl BillingMailer for RecordingMailer {
             Ok(())
         };
         Box::pin(std::future::ready(result))
+    }
+
+    fn send_wallet<'a>(&'a self, mail: &'a WalletMail) -> BoxFuture<'a, Result<(), String>> {
+        self.wallet.lock().expect("lock").push(mail.clone());
+        Box::pin(std::future::ready(Ok(())))
     }
 }
 
@@ -982,6 +988,191 @@ async fn a_workspace_moved_from_global_adds_a_payment_method() {
     let report = run_renewals(&state, datetime!(2027-01-02 12:00:00 UTC)).await;
     assert_eq!(report.method_notices, 0, "{report:?}");
     assert_eq!(mails_for(&mailer, MOVED).len(), 3);
+
+    reset(&master, &tenant).await;
+}
+
+/// The workspace's wallet row, as `to_jsonb` writes it.
+async fn wallet_of(master: &PgPool) -> Value {
+    sqlx::query_scalar("select to_jsonb(w) from workspace_credits w where workspace_id = $1")
+        .bind(WS)
+        .fetch_one(master)
+        .await
+        .expect("wallet")
+}
+
+/// The last wallet email sent.
+fn last_wallet_mail(mailer: &RecordingMailer) -> WalletMail {
+    mailer
+        .wallet
+        .lock()
+        .expect("lock")
+        .last()
+        .cloned()
+        .expect("a wallet email")
+}
+
+/// The Mollie payment of the last auto top-up charge.
+async fn last_auto_payment(master: &PgPool) -> String {
+    sqlx::query_scalar(
+        "select provider_payment_id from billing_payments
+         where workspace_id = $1 and idempotency_key like 'auto_top_up:%'
+         order by created_at desc limit 1",
+    )
+    .bind(WS)
+    .fetch_one(master)
+    .await
+    .expect("an auto top-up")
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // the alerts, then auto top-up from charge to failure
+async fn a_wallet_alerts_its_owners_and_tops_itself_up() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    *mollie.recurring_status.lock().expect("lock") = "pending".to_owned();
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    exec(
+        &master,
+        "insert into workspace_credits (id, workspace_id, current_balance, plan_credits,
+             subscribed_credits, monthly_allocation, rolled_over_credits, period_start, period_end,
+             plan_tokens, empty_alert_due_at)
+         values ('wcr_billingdb1', $1, 0, 0, 0, 0, 0, '2027-03-01T00:00:00Z',
+                 '2027-04-01T00:00:00Z', 0, '2027-03-10T08:00:00Z')",
+        &[WS],
+    )
+    .await;
+    let t1 = datetime!(2027-03-10 09:00:00 UTC);
+
+    // Usage took the last credit: one email, in the billing details' language.
+    let report = run_renewals(&state, t1).await;
+    assert_eq!(report.wallet_alerts, 1, "{report:?}");
+    let mail = last_wallet_mail(&mailer);
+    assert_eq!(mail.kind, WalletMailKind::Empty);
+    assert_eq!(mail.recipients, ["billing@billingdb.test"]);
+    assert_eq!(mail.language, Language::parse(Some("nl")));
+    assert_eq!(run_renewals(&state, t1).await.wallet_alerts, 0, "sent once");
+
+    // The plan's credits are used up, bought ones are left.
+    exec(
+        &master,
+        "update workspace_credits set current_balance = 500, plan_tokens = 0,
+             plan_tokens_alert_due_at = '2027-03-10T08:30:00Z'
+         where workspace_id = $1",
+        &[WS],
+    )
+    .await;
+    assert_eq!(run_renewals(&state, t1).await.wallet_alerts, 1);
+    let mail = last_wallet_mail(&mailer);
+    assert_eq!(mail.kind, WalletMailKind::PlanUsed);
+    assert_eq!(mail.renews_on.as_deref(), Some("1 april 2027"));
+    // Emptied, then topped up before the run: nothing to say.
+    exec(
+        &master,
+        "update workspace_credits set empty_alert_due_at = '2027-03-10T08:45:00Z'
+         where workspace_id = $1",
+        &[WS],
+    )
+    .await;
+    assert_eq!(run_renewals(&state, t1).await.wallet_alerts, 0);
+    assert_eq!(wallet_of(&master).await["empty_alert_due_at"], Value::Null);
+
+    // Auto top-up on, the balance under its threshold, a mandate to charge.
+    exec(
+        &master,
+        "insert into billing_accounts (id, workspace_id, customer_id, mandate_id)
+         values ('bac_billingdbw', $1, 'cst_billingdb1', 'mdt_billingdb1')",
+        &[WS],
+    )
+    .await;
+    exec(
+        &master,
+        "update workspace_credits set auto_top_up_enabled = true, auto_top_up_threshold = 1000,
+             auto_top_up_amount = 5000
+         where workspace_id = $1",
+        &[WS],
+    )
+    .await;
+    let report = run_renewals(&state, t1).await;
+    assert_eq!(
+        (report.auto_top_ups, report.auto_top_ups_failed),
+        (1, 0),
+        "{report:?}"
+    );
+    let created = mollie.last_created();
+    assert_eq!(created["sequenceType"], "recurring");
+    assert_eq!(created["mandateId"], "mdt_billingdb1");
+    assert_eq!(created["amount"]["value"], "60.50", "€50 + 21%");
+    assert_eq!(created["metadata"]["kind"], "credit_topup");
+    assert_eq!(created["metadata"]["credits"], 5000);
+    assert_eq!(created["metadata"]["autoTopUp"], true);
+    let charge_id = created["metadata"]["billingChargeId"]
+        .as_str()
+        .expect("the charge")
+        .to_owned();
+    let (key, status): (String, String) =
+        sqlx::query_as("select idempotency_key, status from billing_payments where id = $1")
+            .bind(&charge_id)
+            .fetch_one(&master)
+            .await
+            .expect("charge");
+    assert_eq!(
+        (key.as_str(), status.as_str()),
+        ("auto_top_up:ws_billingdb1:2027-03-10", "processing")
+    );
+    // At most once a day, and never while one is open (a SEPA debit).
+    let report = run_renewals(&state, t1 + time::Duration::hours(1)).await;
+    assert_eq!(report.auto_top_ups, 0, "{report:?}");
+    let t2 = t1 + time::Duration::hours(25);
+    let report = run_renewals(&state, t2).await;
+    assert_eq!(report.auto_top_ups, 0, "one is open: {report:?}");
+    // Paid: the webhook settles the charge and the invoice is issued (the
+    // credits are the top-up's to grant).
+    let paid = last_auto_payment(&master).await;
+    assert_eq!(
+        pay(&state, &mollie, &paid, t2).await,
+        Settled::CreditsBought
+    );
+    assert_eq!(issuer.issued.lock().expect("lock").len(), 1, "invoiced");
+
+    // The next day's charge fails: auto top-up turns off and says so.
+    *mollie.recurring_status.lock().expect("lock") = "failed".to_owned();
+    let report = run_renewals(&state, t2).await;
+    assert_eq!(
+        (report.auto_top_ups, report.auto_top_ups_failed),
+        (0, 1),
+        "{report:?}"
+    );
+    let wallet = wallet_of(&master).await;
+    assert_eq!(wallet["auto_top_up_enabled"], false);
+    assert!(wallet["auto_top_up_failed_at"].is_string(), "{wallet}");
+    let mail = last_wallet_mail(&mailer);
+    assert_eq!(mail.kind, WalletMailKind::AutoTopUpFailed);
+    assert_eq!(mail.credits.as_deref(), Some("5.000"));
+    // Mollie's webhook for it changes nothing more, and emails nobody again.
+    let failed = last_auto_payment(&master).await;
+    assert_ne!(failed, paid);
+    let http = state.http.clone().expect("http");
+    let payment = state.mollie.payment(&http, &failed).await.expect("payment");
+    let settled = settle_payment(&state, &payment, t2).await.expect("settled");
+    assert!(matches!(settled, Settled::Recorded(_)), "{settled:?}");
+    assert_eq!(mailer.wallet.lock().expect("lock").len(), 3);
+    // Off: nothing more is charged.
+    let report = run_renewals(&state, t2 + time::Duration::days(2)).await;
+    assert_eq!(
+        (report.auto_top_ups, report.auto_top_ups_failed),
+        (0, 0),
+        "{report:?}"
+    );
 
     reset(&master, &tenant).await;
 }

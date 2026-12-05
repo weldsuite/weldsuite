@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AUTO_TOP_UP_THRESHOLD_MAX,
+  AUTO_TOP_UP_THRESHOLD_MIN,
   TOP_UP_MAX_CREDITS,
   TOP_UP_MIN_CREDITS,
   TOP_UP_PRESETS,
+  autoTopUpSettingsSchema,
+  autoTopUpUpdateSchema,
   creditTopupCheckoutSchema,
+  isAutoTopUpThreshold,
   isTopUpAmount,
   topUpPriceCents,
 } from './credits';
@@ -38,5 +43,40 @@ describe('credit top-up checkout', () => {
     const parsed = creditTopupCheckoutSchema.safeParse(body);
     expect(parsed.success).toBe(false);
     expect(parsed.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['cancelUrl']);
+  });
+});
+
+describe('auto top-up', () => {
+  it('starts below a whole number of credits and buys what a top-up can', () => {
+    const body = { enabled: true, threshold: 1_000, amount: 5_000 };
+    expect(autoTopUpUpdateSchema.safeParse(body).success).toBe(true);
+    for (const threshold of [AUTO_TOP_UP_THRESHOLD_MIN, AUTO_TOP_UP_THRESHOLD_MAX]) {
+      expect(autoTopUpUpdateSchema.safeParse({ ...body, threshold }).success, `${threshold}`).toBe(true);
+      expect(isAutoTopUpThreshold(threshold)).toBe(true);
+    }
+    for (const threshold of [0, 1_000_001, 10.5]) {
+      expect(autoTopUpUpdateSchema.safeParse({ ...body, threshold }).success, `${threshold}`).toBe(false);
+      expect(isAutoTopUpThreshold(threshold)).toBe(false);
+    }
+    expect(isAutoTopUpThreshold(undefined)).toBe(false);
+    for (const amount of [999, 1_000_001, 1_500.5]) {
+      expect(autoTopUpUpdateSchema.safeParse({ ...body, amount }).success, `${amount}`).toBe(false);
+    }
+    // The settings it answers are not part of the body.
+    expect(autoTopUpUpdateSchema.safeParse({ ...body, paymentMethod: true }).success).toBe(false);
+  });
+
+  it('reads the settings the server answers', () => {
+    const settings = {
+      available: true,
+      paymentMethod: true,
+      enabled: false,
+      threshold: 1_000,
+      amount: 5_000,
+      lastTopUpAt: null,
+      failedAt: '2026-12-05T10:00:00.000Z',
+    };
+    expect(autoTopUpSettingsSchema.parse(settings)).toEqual(settings);
+    expect(autoTopUpSettingsSchema.safeParse({ ...settings, failedAt: undefined }).success).toBe(false);
   });
 });

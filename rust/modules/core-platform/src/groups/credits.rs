@@ -16,7 +16,9 @@
 //! edition's top-up, `crate::topup`) it pays through Mollie instead, and the
 //! return URLs may also be on the install's own origin (`PUBLIC_APP_URL`).
 //! `GET /checkout/:id` (Rust only) tells the return page how a Mollie
-//! checkout ended.
+//! checkout ended. `GET` and `PUT /auto-top-up` (`billing:manage`, Rust
+//! only) read and set the wallet's auto top-up (ADR BILL-018), which plan
+//! billing's renewal job runs.
 
 use std::sync::Arc;
 
@@ -29,16 +31,19 @@ use http::{HeaderMap, StatusCode};
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
     ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, JoinType, PaginatorTrait,
-    QueryFilter, QueryOrder, QuerySelect,
+    QueryFilter, QueryOrder, QuerySelect, SelectExt,
 };
 use serde_json::{Map, Value, json};
 use time::{Date, Duration, Month, OffsetDateTime, PrimitiveDateTime, Time};
+use weldsuite_catalogs::entity_events::CREDIT_AUTO_TOP_UP_UPDATED;
 use weldsuite_db::{PgPool, orm};
+use weldsuite_events::iso_timestamp;
 use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Format, Issues, Number, Presence, Text};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::master::{
-    credit_packages, credit_transactions, partners, plans, workspace_credits, workspaces,
+    billing_accounts, credit_packages, credit_transactions, partners, plans, workspace_credits,
+    workspaces,
 };
 
 use crate::topup::{Buyer, CheckoutInput, MAX_TOP_UP, MIN_TOP_UP};
@@ -86,6 +91,12 @@ where
         .route(
             "/checkout/{id}",
             get(checkout_status).route_layer(gate.require(["billing:manage"])),
+        )
+        .route(
+            "/auto-top-up",
+            get(auto_top_up)
+                .put(update_auto_top_up)
+                .route_layer(gate.require(["billing:manage"])),
         )
 }
 
@@ -995,9 +1006,249 @@ async fn checkout_status(
     )
 }
 
+// ── auto top-up (ADR BILL-018) ──────────────────────────────────────────────
+
+/// The balance an auto top-up may be set to start under
+/// (`AUTO_TOP_UP_THRESHOLD_MIN` and `_MAX` in
+/// `@weldsuite/app-api-client/schemas/credits`).
+const AUTO_TOP_UP_THRESHOLD_MIN: i64 = 1;
+const AUTO_TOP_UP_THRESHOLD_MAX: i64 = 1_000_000;
+
+/// `PUT /auto-top-up`'s body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct AutoTopUpInput {
+    enabled: bool,
+    /// Top up when the balance drops below this many credits.
+    threshold: i64,
+    /// The credits each auto top-up buys: a top-up's range.
+    amount: i64,
+}
+
+/// `autoTopUpUpdateSchema`: a strict object of `enabled`, `threshold` (a
+/// whole number from 1 to 1,000,000) and `amount` (a top-up's range).
+fn read_auto_top_up(issues: &mut Issues, body: &Map<String, Value>) -> AutoTopUpInput {
+    #[allow(clippy::cast_precision_loss, reason = "every bound is far below 2^53")]
+    let (threshold_range, amount_range) = (
+        Number {
+            min: Some(AUTO_TOP_UP_THRESHOLD_MIN as f64),
+            max: Some(AUTO_TOP_UP_THRESHOLD_MAX as f64),
+            ..Number::default()
+        },
+        Number {
+            min: Some(MIN_TOP_UP as f64),
+            max: Some(MAX_TOP_UP as f64),
+            ..Number::default()
+        },
+    );
+    let enabled = issues.boolean(body, "enabled", Presence::Required);
+    let threshold = issues.whole_number(body, "threshold", Presence::Required, threshold_range);
+    let amount = issues.whole_number(body, "amount", Presence::Required, amount_range);
+    let unknown: Vec<&str> = body
+        .keys()
+        .map(String::as_str)
+        .filter(|key| !matches!(*key, "enabled" | "threshold" | "amount"))
+        .collect();
+    if !unknown.is_empty() {
+        let listed = unknown
+            .iter()
+            .map(|key| format!("'{key}'"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        issues.issue_here(json!({
+            "code": "unrecognized_keys",
+            "keys": unknown,
+            "message": format!("Unrecognized key(s) in object: {listed}"),
+        }));
+    }
+    AutoTopUpInput {
+        enabled: enabled.into_option().unwrap_or_default(),
+        threshold: threshold.into_option().unwrap_or_default(),
+        amount: amount.into_option().unwrap_or_default(),
+    }
+}
+
+/// Whether plans are billed through Mollie on this install: auto top-up
+/// charges the plan's mandate.
+fn auto_top_up_available(state: &CorePlatformState) -> bool {
+    state.top_up.as_ref().is_some_and(|top_up| top_up.billed())
+}
+
+/// A Mollie customer with a mandate: what auto top-up charges.
+async fn has_payment_method(master: &PgPool, workspace_id: &str) -> Result<bool, DbErr> {
+    billing_accounts::Entity::find()
+        .filter(billing_accounts::Column::WorkspaceId.eq(workspace_id))
+        .filter(billing_accounts::Column::CustomerId.is_not_null())
+        .filter(billing_accounts::Column::MandateId.is_not_null())
+        .exists(&orm(master))
+        .await
+}
+
+/// `{ available, paymentMethod, enabled, threshold, amount, lastTopUpAt,
+/// failedAt }`, the wallet opened first as the balance read opens it.
+async fn auto_top_up_view(
+    state: &CorePlatformState,
+    master: &PgPool,
+    workspace_id: &str,
+) -> Result<Value, DbErr> {
+    weldsuite_core_domain::credits::open_wallet(master, workspace_id).await?;
+    let wallet = workspace_credits::Entity::find()
+        .filter(workspace_credits::Column::WorkspaceId.eq(workspace_id))
+        .one(&orm(master))
+        .await?
+        .ok_or_else(|| DbErr::RecordNotFound("workspace_credits".to_owned()))?;
+    Ok(json!({
+        "available": auto_top_up_available(state),
+        "paymentMethod": has_payment_method(master, workspace_id).await?,
+        "enabled": wallet.auto_top_up_enabled,
+        "threshold": wallet.auto_top_up_threshold,
+        "amount": wallet.auto_top_up_amount,
+        "lastTopUpAt": wallet.auto_top_up_at.map(iso_timestamp),
+        "failedAt": wallet.auto_top_up_failed_at.map(iso_timestamp),
+    }))
+}
+
+/// `GET /auto-top-up` (`billing:manage`): the wallet's auto top-up.
+async fn auto_top_up(State(state): State<CorePlatformState>, caller: Caller) -> Response {
+    answer(
+        async {
+            let master = caller.master(&state);
+            let data = auto_top_up_view(&state, &master, &caller.workspace_id).await?;
+            Ok(Json(json!({ "data": data })).into_response())
+        }
+        .await,
+    )
+}
+
+/// `PUT /auto-top-up` (`billing:manage`): auto top-up on or off, its
+/// threshold and its amount. Turning it on needs plan billing through Mollie
+/// and a payment method to charge, and clears the failure that turned it
+/// off. The renewal job does the topping up (`weldsuite-core-billing`).
+async fn update_auto_top_up(
+    State(state): State<CorePlatformState>,
+    caller: Caller,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    answer(
+        async {
+            let input = validate(&headers, &body, read_auto_top_up)?;
+            let master = caller.master(&state);
+            let workspace_id = caller.workspace_id.as_str();
+            if input.enabled {
+                if !auto_top_up_available(&state) {
+                    return Err(ApiError::new(
+                        StatusCode::BAD_REQUEST,
+                        "AUTO_TOP_UP_UNAVAILABLE",
+                        "Auto top-up isn't available on this install.",
+                    )
+                    .into());
+                }
+                if let Some(partner) = managing_partner(&master, workspace_id).await? {
+                    let name = partner["name"].as_str().unwrap_or_default().to_owned();
+                    return Err(ApiError::new(
+                        StatusCode::FORBIDDEN,
+                        "PARTNER_MANAGED",
+                        format!(
+                            "This workspace is billed by {name}. Contact them to change your subscription."
+                        ),
+                    )
+                    .with_details(json!({ "partner": partner }))
+                    .into());
+                }
+                if !has_payment_method(&master, workspace_id).await? {
+                    return Err(ApiError::new(
+                        StatusCode::BAD_REQUEST,
+                        "PAYMENT_METHOD_REQUIRED",
+                        "Add a payment method on the billing page to turn on auto top-up.",
+                    )
+                    .into());
+                }
+            }
+            weldsuite_core_domain::credits::open_wallet(&master, workspace_id).await?;
+            let mut update = workspace_credits::Entity::update_many()
+                .col_expr(
+                    workspace_credits::Column::AutoTopUpEnabled,
+                    Expr::value(input.enabled),
+                )
+                .col_expr(
+                    workspace_credits::Column::AutoTopUpThreshold,
+                    Expr::value(i32::try_from(input.threshold).unwrap_or(i32::MAX)),
+                )
+                .col_expr(
+                    workspace_credits::Column::AutoTopUpAmount,
+                    Expr::value(i32::try_from(input.amount).unwrap_or(i32::MAX)),
+                )
+                .col_expr(
+                    workspace_credits::Column::UpdatedAt,
+                    Expr::current_timestamp(),
+                )
+                .filter(workspace_credits::Column::WorkspaceId.eq(workspace_id));
+            if input.enabled {
+                update = update.col_expr(
+                    workspace_credits::Column::AutoTopUpFailedAt,
+                    Expr::value(Option::<OffsetDateTime>::None),
+                );
+            }
+            update.exec(&orm(&master)).await?;
+            caller.publish(
+                &state,
+                CREDIT_AUTO_TOP_UP_UPDATED,
+                workspace_id,
+                &json!({
+                    "enabled": input.enabled,
+                    "threshold": input.threshold,
+                    "amount": input.amount,
+                }),
+            );
+            let data = auto_top_up_view(&state, &master, workspace_id).await?;
+            Ok(Json(json!({ "data": data })).into_response())
+        }
+        .await,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn auto_top_up_bodies_read_like_zod() {
+        let read = |body: Value| {
+            let mut issues = Issues::default();
+            let input = read_auto_top_up(&mut issues, body.as_object().expect("an object"));
+            (input, issues.issues_since(0).to_vec())
+        };
+        let (input, issues) = read(json!({ "enabled": true, "threshold": 1000, "amount": 5000 }));
+        assert!(issues.is_empty(), "{issues:?}");
+        assert_eq!(
+            input,
+            AutoTopUpInput {
+                enabled: true,
+                threshold: 1000,
+                amount: 5000
+            }
+        );
+        // A threshold from 1 to a million; an amount in a top-up's range.
+        let (_, issues) = read(json!({ "enabled": false, "threshold": 0, "amount": 999 }));
+        let paths: Vec<&Value> = issues.iter().map(|issue| &issue["path"]).collect();
+        assert_eq!(paths, [&json!(["threshold"]), &json!(["amount"])]);
+        let (_, issues) = read(json!({ "enabled": true, "threshold": 1.5, "amount": 1_000_001 }));
+        assert_eq!(issues.len(), 2, "{issues:?}");
+        let (input, issues) = read(json!({ "enabled": true, "threshold": 1, "amount": 1_000_000 }));
+        assert!(issues.is_empty(), "{issues:?}");
+        assert_eq!((input.threshold, input.amount), (1, 1_000_000));
+        // Strict: a wrong type, a key it doesn't know, a key left out.
+        let (_, issues) =
+            read(json!({ "enabled": "yes", "threshold": 10, "amount": 1000, "extra": 1 }));
+        let codes: Vec<&str> = issues
+            .iter()
+            .filter_map(|issue| issue["code"].as_str())
+            .collect();
+        assert_eq!(codes, ["invalid_type", "unrecognized_keys"]);
+        let (_, issues) = read(json!({ "threshold": 10, "amount": 1000 }));
+        assert_eq!(issues.len(), 1, "{issues:?}");
+        assert_eq!(issues[0]["path"], json!(["enabled"]));
+    }
 
     #[test]
     fn rounding_and_numbers_read_as_javascript_does() {

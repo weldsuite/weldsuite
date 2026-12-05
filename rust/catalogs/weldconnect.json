@@ -4266,6 +4266,7 @@
     "ai_settings.updated",
     "ai_provider_key.set",
     "ai_provider_key.removed",
+    "credit_auto_top_up.updated",
     "connector_connection.created",
     "connector_connection.updated",
     "connector_connection.deleted",

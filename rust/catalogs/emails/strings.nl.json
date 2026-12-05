@@ -151,6 +151,36 @@
     "vatReverse": "Verlegd",
     "workspace": "Werkruimte"
   },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "We konden de automatische aankoop van {credits} credits voor {workspace} niet afschrijven van de betaalmethode, dus automatisch aanvullen staat nu uit.",
+      "button": "Naar facturatie",
+      "heading": "Automatisch aanvullen mislukt",
+      "note": "Controleer de betaalmethode op de facturatiepagina en zet automatisch aanvullen daarna weer aan. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Automatisch aanvullen staat uit tot je het weer aanzet.",
+      "subject": "Automatisch aanvullen mislukt voor \"{workspace}\""
+    },
+    "credits": "Credits",
+    "empty": {
+      "body": "{workspace} heeft alle credits gebruikt. AI, gesprekken en ander gebruik dat credits kost stoppen tot je nieuwe credits koopt.",
+      "button": "Credits kopen",
+      "heading": "Geen credits meer",
+      "note": "Automatisch aanvullen koopt credits voor je als het saldo laag wordt. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Gebruik dat credits kost stopt tot je nieuwe koopt.",
+      "subject": "\"{workspace}\" heeft geen credits meer"
+    },
+    "kicker": "Credits",
+    "planUsed": {
+      "body": "{workspace} heeft alle credits gebruikt die het abonnement voor deze periode bevat. Tot ze op {date} vernieuwen, gaat het gebruik van de credits af die je hebt gekocht.",
+      "button": "Credits bekijken",
+      "heading": "Je abonnementscredits zijn op",
+      "note": "Zijn ook de gekochte credits op, dan stopt gebruik dat credits kost. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "preview": "Gebruik gaat nu van gekochte credits af tot {date}.",
+      "subject": "De abonnementscredits van \"{workspace}\" zijn op"
+    },
+    "renewsOn": "Abonnementscredits vernieuwen op",
+    "workspace": "Werkruimte"
+  },
   "booking": {
     "date": "Datum",
     "host": "Organisator",

@@ -35,6 +35,17 @@ use crate::plan_catalogue::{load_plan_allowances, pooled_seats};
 
 use workspace_credits::Column as W;
 
+/// What a bought token costs before VAT, in cents: €0.01, the same for
+/// everyone and any amount (ADR BILL-016).
+pub const TOKEN_CENTS: i64 = 1;
+
+/// The fewest tokens a top-up buys: €10 (ADR BILL-016).
+pub const MIN_TOP_UP: i64 = 1_000;
+
+/// The most tokens one top-up buys: €10,000 before VAT. A larger purchase
+/// is several top-ups.
+pub const MAX_TOP_UP: i64 = 1_000_000;
+
 /// How the wallet rules of ADR BILL-018 run on this install
 /// (`WALLET_RULES`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -185,6 +196,72 @@ impl BalanceChange {
             }
         }
     }
+
+    /// When this change uses the last plan token: a condition over the row
+    /// before it. Only usage spends plan tokens.
+    pub fn uses_last_plan_token(self) -> Option<Expr> {
+        use sea_orm::ExprTrait as _;
+
+        match self {
+            Self::Spend {
+                amount,
+                funding: Funding::PlanFirst,
+            } => Some(
+                Expr::col(W::PlanTokens)
+                    .gt(0)
+                    .and(Expr::col(W::PlanTokens).lte(amount)),
+            ),
+            Self::Spend { .. } | Self::Adjust(_) => None,
+        }
+    }
+
+    /// When this change empties the wallet: a condition over the row before
+    /// it. Only a spend: tokens taken back (a clawback) tell nobody.
+    pub fn empties_wallet(self) -> Option<Expr> {
+        use sea_orm::ExprTrait as _;
+
+        match self {
+            Self::Spend { amount, .. } => Some(
+                Expr::col(W::CurrentBalance)
+                    .gt(0)
+                    .and(Expr::col(W::CurrentBalance).lte(amount)),
+            ),
+            Self::Adjust(_) => None,
+        }
+    }
+}
+
+/// What a spend makes due to tell the billing owners (ADR BILL-018): the
+/// plan's tokens used up for the period, or the wallet empty. The billing
+/// renewals job tells them and clears it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct AlertsDue {
+    pub plan_tokens_used: bool,
+    pub emptied: bool,
+}
+
+impl AlertsDue {
+    /// From the wallet's `(balance, plan tokens)` before and after a spend.
+    pub fn of(before: (i64, i64), after: (i64, i64)) -> Self {
+        Self {
+            plan_tokens_used: before.1 > 0 && after.1 <= 0,
+            emptied: before.0 > 0 && after.0 <= 0,
+        }
+    }
+}
+
+/// An alert column stamped now, unless it is due already: an expression for
+/// an update's `SET`.
+pub fn due_now(column: W) -> Expr {
+    Func::coalesce([Expr::col(column), Expr::current_timestamp()]).into()
+}
+
+/// [`due_now`] when `condition` (over the row before the update) holds;
+/// otherwise the column as it was.
+pub fn due_when(condition: Expr, column: W) -> Expr {
+    Expr::case(condition, due_now(column))
+        .finally(Expr::col(column))
+        .into()
 }
 
 /// The first day of `now`'s month and of the next, at midnight UTC.
@@ -577,6 +654,54 @@ mod tests {
 
     const fn spend(amount: i32, funding: Funding) -> BalanceChange {
         BalanceChange::Spend { amount, funding }
+    }
+
+    #[test]
+    fn a_spend_that_uses_the_last_plan_token_or_empties_the_wallet_tells_the_owners() {
+        // 150 tokens, 100 of them the plan's: 120 of usage uses the last plan token.
+        let before = (150, 100);
+        let after = spend(120, Funding::PlanFirst)
+            .apply(150, 100)
+            .expect("covered");
+        assert_eq!(
+            AlertsDue::of(before, after),
+            AlertsDue {
+                plan_tokens_used: true,
+                emptied: false
+            }
+        );
+        // All of it: both.
+        let after = spend(150, Funding::PlanFirst)
+            .apply(150, 100)
+            .expect("covered");
+        assert_eq!(
+            AlertsDue::of(before, after),
+            AlertsDue {
+                plan_tokens_used: true,
+                emptied: true
+            }
+        );
+        // A purchase leaves the plan tokens, and empties only the bought ones.
+        let after = spend(50, Funding::BoughtOnly)
+            .apply(150, 100)
+            .expect("covered");
+        assert_eq!(AlertsDue::of(before, after), AlertsDue::default());
+        // Nothing left to use up: no alert again.
+        assert_eq!(AlertsDue::of((0, 0), (0, 0)), AlertsDue::default());
+        // Only spends carry the SQL conditions; a clawback tells nobody.
+        assert!(
+            spend(1, Funding::PlanFirst)
+                .uses_last_plan_token()
+                .is_some()
+        );
+        assert!(
+            spend(1, Funding::BoughtOnly)
+                .uses_last_plan_token()
+                .is_none()
+        );
+        assert!(spend(1, Funding::BoughtOnly).empties_wallet().is_some());
+        assert!(BalanceChange::Adjust(-10).empties_wallet().is_none());
+        assert!(BalanceChange::Adjust(-10).uses_last_plan_token().is_none());
     }
 
     #[test]
