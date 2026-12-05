@@ -225,6 +225,14 @@ migrations:
   concurrency: 4
   activeDeadlineSeconds: 1500
 
+# No logical backup before an upgrade: the EU databases are backed up
+# continuously by CloudNativePG (barman to object storage, point-in-time
+# recovery), and a dump of every tenant would not fit the HelmRelease's
+# timeout (ADR DATA-020).
+upgrade:
+  backup:
+    enabled: false
+
 # The identity sync every minute, the
 # scheduled workspace deletions daily, unfinished teardowns hourly.
 cron:

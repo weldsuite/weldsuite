@@ -105,7 +105,12 @@ echo "ok   install: the migration Job applied $master_migrations master migratio
 # pre-upgrade hook Job then migrates that database too (and finds nothing
 # left to do on the master).
 sed '/@@tenant@@/,$d' "$here/seed.sql" | psql -d master >/dev/null
-helm upgrade weldsuite "$chart" --reuse-values --wait --timeout 300s
+helm upgrade weldsuite "$chart" --reuse-values --wait --timeout 300s || {
+  # The pre-upgrade hooks' output: the backup (weight -10), then the migration.
+  kubectl logs job/weldsuite-backup --tail=80 >&2 || true
+  kubectl logs job/weldsuite-migrate --tail=80 >&2 || true
+  exit 1
+}
 tenant_migrations="$(recorded tenant public)"
 echo "ok   upgrade: the migration Job applied $tenant_migrations tenant migrations"
 [ "$tenant_migrations" -gt 0 ] || { echo "FAIL the tenant database was not migrated" >&2; exit 1; }
