@@ -262,7 +262,7 @@ fn the_catalog_is_the_global_one_without_the_in_sandbox_tools() {
     assert!(!ids.contains(&"sandbox.exec"));
     assert!(!ids.contains(&"web.search"));
     let permissions = super::list_tool_permissions();
-    assert_eq!(permissions.len(), 20, "{permissions:?}");
+    assert_eq!(permissions.len(), 23, "{permissions:?}");
     assert!(!permissions.iter().any(|p| p == "computer:use"));
     // The model is still offered the sandbox tools.
     assert!(
