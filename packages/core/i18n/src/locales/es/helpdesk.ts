@@ -2521,7 +2521,7 @@ export const helpdesk = {
       setPriority: 'establecer prioridad en {value}',
       addTags: 'añadir {values}',
       or: ' o ',
-      then: '→',
+      then: '→', // NOSONAR: S7739, a label string; a then that is not a function makes nothing thenable
     },
     editor: {
       createTitle: 'Nueva regla de enrutamiento',

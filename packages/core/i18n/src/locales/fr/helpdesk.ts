@@ -2521,7 +2521,7 @@ export const helpdesk = {
       setPriority: 'définir la priorité sur {value}',
       addTags: 'ajouter {values}',
       or: ' ou ',
-      then: '→',
+      then: '→', // NOSONAR: S7739, a label string; a then that is not a function makes nothing thenable
     },
     editor: {
       createTitle: 'Nouvelle règle de routage',
