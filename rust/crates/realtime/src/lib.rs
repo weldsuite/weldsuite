@@ -54,6 +54,7 @@ mod presence;
 mod protocol;
 mod room;
 mod routes;
+mod show;
 mod socket;
 mod topics;
 mod widget;

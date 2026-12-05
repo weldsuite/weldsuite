@@ -93,6 +93,16 @@ pub(crate) async fn start(
         &config.infra.valkey_realtime_prefix,
     )
     .await?;
+    // WeldSlides show rooms read the live state the slides module keeps in the
+    // cache and verify the tokens it signs with PRESENT_TOKEN_SECRET.
+    if let (Some(cache), Some(secret)) = (
+        state.infra.cache.clone(),
+        std::env::var("PRESENT_TOKEN_SECRET")
+            .ok()
+            .filter(|secret| !secret.is_empty()),
+    ) {
+        gateway.set_show_gate(cache, secret);
+    }
     Ok(Some(gateway))
 }
 

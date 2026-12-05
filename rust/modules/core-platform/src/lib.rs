@@ -24,6 +24,7 @@
 //! | [`sso`] | `/api/sso` | `routes/sso` |
 //! | [`auth_sessions`] | `/api/auth-sessions` | `routes/auth-sessions` |
 //! | [`appstore`] | `/api/appstore` | `routes/appstore` |
+//! | [`brand_kit`] | `/api/brand-kit` | none: Rust only (WeldSlides) |
 //!
 //! Billing (Stripe, through billing-worker) is Global-only: the routes that
 //! forward to it answer as the workers do when billing-worker cannot be
@@ -166,6 +167,11 @@ group_router!(
 group_router!(
     /// `/api/appstore`: the app store's per-workspace and per-user side.
     appstore
+);
+group_router!(
+    /// `/api/brand-kit`: the workspace's brand kit (logos, colours, fonts),
+    /// the theme WeldSlides applies to new decks (Rust only).
+    brand_kit
 );
 
 /// `POST /api/webhooks/mollie`, at its full path and ahead of the session:

@@ -6,6 +6,7 @@ pub(crate) mod appstore;
 pub(crate) mod audit_log_streams;
 pub(crate) mod audit_logs;
 pub(crate) mod auth_sessions;
+pub(crate) mod brand_kit;
 pub(crate) mod credits;
 pub(crate) mod dashboard;
 pub(crate) mod feature_requests;

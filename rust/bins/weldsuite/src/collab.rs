@@ -1,10 +1,11 @@
-//! WeldDocs', WeldSheets', WeldBoard's and WeldKnow's rooms on Kubernetes
-//! (`rust/docs/collab-rooms.md`): the collab-rooms service runs `DocRoom`,
-//! `SheetRoom`, `BoardRoom` and `KnowRoom` in Node; this server reaches them
+//! WeldDocs', WeldSheets', WeldBoard's, WeldSlides' and WeldKnow's rooms on
+//! Kubernetes (`rust/docs/collab-rooms.md`): the collab-rooms service runs
+//! `DocRoom`, `SheetRoom`, `BoardRoom`, `SlideRoom` and `KnowRoom` in Node; this server reaches them
 //! through `COLLAB_ROOMS_URLS`.
 //!
 //! - The room sockets, `/api/docs/connect`, `/api/sheets/connect`,
-//!   `/api/boards/connect` and `/api/knowledge/connect`, are
+//!   `/api/boards/connect`, `/api/presentations/connect` and
+//!   `/api/knowledge/connect`, are
 //!   proxied to the pod that holds the ticket's room. They sit outside the
 //!   session pipeline, as on Global (`room/connect.ts`): the single-use ticket
 //!   is the credential, and the room checks it.
@@ -35,7 +36,7 @@ use weldsuite_ports::CollabRooms;
 
 use crate::server::AppState;
 
-/// The app's rooms, for the docs, sheets and board modules.
+/// The app's rooms, for the docs, sheets, board and slides modules.
 pub(crate) fn rooms(state: &AppState) -> Option<Arc<dyn CollabRooms>> {
     state
         .collab
@@ -49,6 +50,7 @@ pub(crate) fn public(_state: &AppState) -> Router<AppState> {
         .route("/api/docs/connect", any(connect_doc))
         .route("/api/sheets/connect", any(connect_sheet))
         .route("/api/boards/connect", any(connect_board))
+        .route("/api/presentations/connect", any(connect_presentation))
         .route("/api/knowledge/connect", any(connect_knowledge))
         .route("/internal/collab/events", post(events))
 }
@@ -94,6 +96,22 @@ async fn connect_board(
     connect(
         &state,
         "/api/boards/connect",
+        &headers,
+        query.as_deref(),
+        upgrade,
+    )
+    .await
+}
+
+async fn connect_presentation(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+    upgrade: Result<WebSocketUpgrade, WebSocketUpgradeRejection>,
+) -> Response {
+    connect(
+        &state,
+        "/api/presentations/connect",
         &headers,
         query.as_deref(),
         upgrade,

@@ -611,7 +611,7 @@ const fn app(
 }
 
 /// `FALLBACK_CATALOG`, copied from the workers.
-const FALLBACK_CATALOG: [FallbackApp; 12] = [
+const FALLBACK_CATALOG: [FallbackApp; 13] = [
     app(
         "crm",
         "CRM",
@@ -693,6 +693,14 @@ const FALLBACK_CATALOG: [FallbackApp; 12] = [
         "/weldboard",
     ),
     app(
+        "weldslides",
+        "WeldSlides",
+        "Presentations with themes, animations and transitions, presenter view, audience polls and live co-editing",
+        "Presentation",
+        "Productivity",
+        "/weldslides",
+    ),
+    app(
         "weldpass",
         "WeldPass",
         "Team password manager with shared vaults, plus encrypted secret vaults for your apps synced to Cloudflare and Vercel",
@@ -710,11 +718,12 @@ const FALLBACK_CATALOG: [FallbackApp; 12] = [
     ),
 ];
 
-/// `fallbackCatalog(env)`: WeldBoard only where it is offered.
+/// `fallbackCatalog(env)`: WeldBoard and WeldSlides only where they are offered.
 fn fallback_catalog(state: &OnboardingState) -> Vec<&'static FallbackApp> {
     FALLBACK_CATALOG
         .iter()
         .filter(|app| app.code != "weldboard" || state.board_offered)
+        .filter(|app| app.code != "weldslides" || state.slides_offered)
         .collect()
 }
 

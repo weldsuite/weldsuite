@@ -13,7 +13,8 @@ use serde_json::{Value, json};
 use weldsuite_db::{PgPool, orm, orm_error};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::tenant::{
-    docs, document_versions, files as files_table, folders as folders_table, sheets, whiteboards,
+    docs, document_versions, files as files_table, folders as folders_table, presentations, sheets,
+    whiteboards,
 };
 
 use crate::drive_access::{
@@ -610,6 +611,10 @@ async fn delete_documents_of(db: &DatabaseConnection, files: &Condition) -> Resu
         .await?;
     whiteboards::Entity::delete_many()
         .filter(whiteboards::Column::FileId.in_subquery(file_ids_where(files)))
+        .exec(db)
+        .await?;
+    presentations::Entity::delete_many()
+        .filter(presentations::Column::FileId.in_subquery(file_ids_where(files)))
         .exec(db)
         .await?;
     document_versions::Entity::delete_many()

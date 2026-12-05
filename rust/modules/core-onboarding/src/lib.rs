@@ -75,6 +75,8 @@ pub struct OnboardingState {
     /// collab-rooms service) are configured. The workers list it in the
     /// fallback catalog only with their `BOARD_API` binding.
     pub board_offered: bool,
+    /// The same for WeldSlides: `slides` is ported and its rooms are configured.
+    pub slides_offered: bool,
 }
 
 impl std::fmt::Debug for OnboardingState {

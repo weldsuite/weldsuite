@@ -83,6 +83,8 @@ weldsuite-know-domain = { path = "crates/know-domain" }
 weldsuite-docs = { path = "modules/docs" }
 weldsuite-sheets = { path = "modules/sheets" }
 weldsuite-board = { path = "modules/board" }
+weldsuite-slides = { path = "modules/slides" }
+weldsuite-slides-domain = { path = "crates/slides-domain" }
 weldsuite-mail = { path = "modules/mail" }
 weldsuite-mail-dmarc = { path = "crates/mail-dmarc" }
 weldsuite-mail-domain = { path = "crates/mail-domain" }

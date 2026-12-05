@@ -85,8 +85,8 @@ fn build_navigate_url(row: &Value) -> Option<String> {
     }
 }
 
-/// A `WeldSheets` spreadsheet, `WeldDocs` document or `WeldBoard` board
-/// opens in its editor.
+/// A `WeldSheets` spreadsheet, `WeldDocs` document, `WeldBoard` board or
+/// WeldSlides presentation opens in its editor.
 fn weld_module_url(metadata: &Value) -> Option<String> {
     if let Some(sheet) = metadata["weldsheetId"].as_str() {
         return Some(format!("/weldsheets/{sheet}"));
@@ -94,9 +94,12 @@ fn weld_module_url(metadata: &Value) -> Option<String> {
     if let Some(doc) = metadata["weldDocId"].as_str() {
         return Some(format!("/welddocs/{doc}"));
     }
-    metadata["weldBoardId"]
+    if let Some(board) = metadata["weldBoardId"].as_str() {
+        return Some(format!("/weldboard/{board}"));
+    }
+    metadata["weldPresentationId"]
         .as_str()
-        .map(|board| format!("/weldboard/{board}"))
+        .map(|deck| format!("/weldslides/{deck}"))
 }
 
 /// Extensions `guessFileType` reads as code.

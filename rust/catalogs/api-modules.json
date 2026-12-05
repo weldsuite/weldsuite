@@ -16,6 +16,7 @@
       "/api/audit-logs",
       "/api/auth-sessions",
       "/api/billing",
+      "/api/brand-kit",
       "/api/cli-auth",
       "/api/credits",
       "/api/custom-fields",

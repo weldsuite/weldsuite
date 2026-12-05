@@ -25,6 +25,8 @@ pub(crate) enum RoomKind {
     Support,
     /// A helpdesk conversation (`/ws/conversation/:conversationId`).
     Conversation,
+    /// A WeldSlides show (`/ws/show/:showId`): viewers listen, the server publishes.
+    Show,
 }
 
 impl RoomKind {
@@ -33,6 +35,7 @@ impl RoomKind {
             Self::Chat => "chat",
             Self::Support => "support",
             Self::Conversation => "conversation",
+            Self::Show => "show",
         };
         format!("{prefix}:{id}")
     }

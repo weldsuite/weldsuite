@@ -27,14 +27,21 @@ const READ_ONLY_ALLOWED_PREFIXES: [&str; 5] = [
     "/api/push-tokens",
 ];
 
-/// `POST /api/docs/:id/session`, `POST /api/sheets/:id/session` and
+/// `POST /api/docs/:id/session`, `POST /api/sheets/:id/session`,
+/// `POST /api/presentations/:id/session` and
 /// `POST /api/knowledge/pages/:id/session` only mint a ticket for the room
 /// socket; the handler downgrades to view mode itself.
 fn is_session_ticket(path: &str) -> bool {
     let path = path.strip_suffix('/').unwrap_or(path);
     let segments: Vec<&str> = path.split('/').collect();
     match segments.as_slice() {
-        ["", "api", "docs" | "sheets", id, "session"]
+        [
+            "",
+            "api",
+            "docs" | "sheets" | "presentations",
+            id,
+            "session",
+        ]
         | ["", "api", "knowledge", "pages", id, "session"] => !id.is_empty(),
         _ => false,
     }

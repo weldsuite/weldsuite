@@ -129,6 +129,15 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     } else {
         router
     };
+    let router = if mounts("slides") {
+        let slides = slides_state(state);
+        router.nest(
+            "/presentations",
+            weldsuite_slides::router(slides, &state.permissions),
+        )
+    } else {
+        router
+    };
     let router = if mounts("know") {
         let know = weldsuite_know::KnowState {
             events: state.infra.events.clone(),
@@ -1421,6 +1430,40 @@ fn meet(router: Router<AppState>, state: &AppState) -> Router<AppState> {
 /// `/api/webhooks/livekit`) and the tokenized recording stream
 /// (`/public/meeting-recordings`), ahead of the session; served with the meet
 /// module.
+/// WeldSlides' handle on the app. The present portal's address and the token
+/// secret are the Helm chart's `PRESENT_PORTAL_PUBLIC_URL` and
+/// `PRESENT_TOKEN_SECRET`.
+fn slides_state(state: &AppState) -> weldsuite_slides::SlidesState {
+    let env = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+    weldsuite_slides::SlidesState {
+        events: state.infra.events.clone(),
+        files: file_stores(state),
+        collab: crate::collab::rooms(state),
+        master: Some(state.workspaces.master().clone()),
+        present: weldsuite_slides::PresentEnv {
+            cache: state.infra.cache.clone(),
+            realtime: state.infra.realtime.clone(),
+            workspaces: Some(Arc::clone(&state.workspaces)),
+            trusted_proxies: state.trusted_proxies,
+            portal_url: env("PRESENT_PORTAL_PUBLIC_URL"),
+            token_secret: env("PRESENT_TOKEN_SECRET"),
+            ai: state.ai.clone(),
+        },
+    }
+}
+
+/// WeldSlides' audience routes at `/public/present` (SLIDES-004): no session;
+/// a join code or a publication token is the credential.
+fn slides_public(state: &AppState) -> Router<AppState> {
+    if !mounts("slides") {
+        return Router::new();
+    }
+    Router::new().nest(
+        "/public/present",
+        weldsuite_slides::public_router(slides_state(state)),
+    )
+}
+
 fn meet_public(state: &AppState) -> Router<AppState> {
     if !mounts("meet") {
         return Router::new();
@@ -2110,12 +2153,18 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(commerce_public(state))
         .merge(host::public(state))
         .merge(flow_public(state))
+        .merge(slides_public(state))
         .merge(connect_public(state))
         .merge(core_integrations_public(state))
         .merge(merge_public(state))
         // The integration workers' webhook receivers (no module id: always).
         .merge(integrations::public(state));
-    let router = if mounts("docs") || mounts("sheets") || mounts("board") || mounts("know") {
+    let router = if mounts("docs")
+        || mounts("sheets")
+        || mounts("board")
+        || mounts("slides")
+        || mounts("know")
+    {
         router.merge(crate::collab::public(state))
     } else {
         router
@@ -2482,6 +2531,10 @@ fn core_platform(router: Router<AppState>, state: &AppState) -> Router<AppState>
             weldsuite_core_platform::auth_sessions(platform.clone(), gate),
         )
         .nest(
+            "/brand-kit",
+            weldsuite_core_platform::brand_kit(platform.clone(), gate),
+        )
+        .nest(
             "/appstore",
             weldsuite_core_platform::appstore(platform, gate),
         )
@@ -2725,6 +2778,7 @@ fn onboarding(state: &AppState) -> Router<AppState> {
         // As the worker with its BOARD_API binding: ported, and its rooms
         // configured.
         board_offered: mounts("board") && crate::collab::rooms(state).is_some(),
+        slides_offered: mounts("slides") && crate::collab::rooms(state).is_some(),
     };
     Router::new().nest("/onboarding", weldsuite_core_onboarding::router(onboarding))
 }

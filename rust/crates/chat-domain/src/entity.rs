@@ -33,6 +33,7 @@ pub enum Provider {
     Sheet,
     Doc,
     Board,
+    Presentation,
     /// WeldBooks' records (ADR BOOKS-015, edition feature `books-questions`).
     Invoice,
     Bill,
@@ -46,7 +47,7 @@ pub enum Provider {
 }
 
 /// Every provider, in registration order.
-pub const PROVIDERS: [Provider; 15] = [
+pub const PROVIDERS: [Provider; 16] = [
     Provider::Company,
     Provider::Person,
     Provider::Task,
@@ -55,6 +56,7 @@ pub const PROVIDERS: [Provider; 15] = [
     Provider::Sheet,
     Provider::Doc,
     Provider::Board,
+    Provider::Presentation,
     Provider::Invoice,
     Provider::Bill,
     Provider::BankTransaction,
@@ -124,6 +126,7 @@ impl Provider {
             Self::Sheet => RecordType::Sheet,
             Self::Doc => RecordType::Doc,
             Self::Board => RecordType::Board,
+            Self::Presentation => RecordType::Presentation,
             Self::Invoice => RecordType::Invoice,
             Self::Bill => RecordType::Bill,
             Self::BankTransaction => RecordType::BankTransaction,
@@ -145,6 +148,7 @@ impl Provider {
             Self::Sheet => "sheet",
             Self::Doc => "doc",
             Self::Board => "board",
+            Self::Presentation => "presentation",
             Self::Invoice => "invoice",
             Self::Bill => "bill",
             Self::BankTransaction => "bank_transaction",
@@ -166,6 +170,7 @@ impl Provider {
             Self::Sheet => "Sheets",
             Self::Doc => "Documents",
             Self::Board => "Boards",
+            Self::Presentation => "Presentations",
             Self::Invoice => "Invoices",
             Self::Bill => "Bills",
             Self::BankTransaction => "Bank lines",
@@ -187,7 +192,10 @@ impl Provider {
 
     /// Whether the type checks writing apart from reading (`canPost`).
     pub fn has_post_check(self) -> bool {
-        matches!(self, Self::Sheet | Self::Doc | Self::Board)
+        matches!(
+            self,
+            Self::Sheet | Self::Doc | Self::Board | Self::Presentation
+        )
     }
 
     /// `resolve(ctx)`: the new chat's display name and first followers, or
@@ -403,7 +411,7 @@ impl Provider {
                     default_member_ids: ids,
                 }))
             }
-            Self::Sheet | Self::Doc | Self::Board => {
+            Self::Sheet | Self::Doc | Self::Board | Self::Presentation => {
                 let records = backing_files(db, self.record(), &[entity_id.to_owned()]).await?;
                 Ok(records.into_iter().next().map(|record| {
                     let owner = record.file.uploaded_by_id.filter(|o| !o.is_empty());
@@ -442,6 +450,7 @@ impl Provider {
             Self::Sheet => ("sheets:comment", "sheets:update"),
             Self::Doc => ("docs:comment", "docs:update"),
             Self::Board => ("boards:comment", "boards:update"),
+            Self::Presentation => ("presentations:comment", "presentations:update"),
             _ => return Ok(true),
         };
         if can.can(comment).await? {
@@ -526,7 +535,7 @@ impl Provider {
                 picked(row, TASK_DETAIL)
             }
             Self::Project => return project_detail(db, entity_id).await,
-            Self::Sheet | Self::Doc | Self::Board => {
+            Self::Sheet | Self::Doc | Self::Board | Self::Presentation => {
                 let records = backing_files(db, self.record(), &[entity_id.to_owned()]).await?;
                 return Ok(records.into_iter().next().map(|record| {
                     serde_json::json!({

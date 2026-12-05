@@ -16,7 +16,9 @@ use weldsuite_core_domain::files::list_document_snapshot_keys;
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_ports::{BoxFuture, FileStores, Job, JobContext, JobError, StepRetry, step};
-use weldsuite_schema::tenant::{docs, document_versions, files, sheets, whiteboards};
+use weldsuite_schema::tenant::{
+    docs, document_versions, files, presentations, sheets, whiteboards,
+};
 
 /// The job's name in the registry.
 pub const TRASH_PURGE_JOB: &str = "core.trash-cleanup";
@@ -53,6 +55,10 @@ async fn delete_rows(db: &PgPool, file_id: &str) -> Result<(), DbErr> {
         .await?;
     whiteboards::Entity::delete_many()
         .filter(whiteboards::Column::FileId.eq(file_id))
+        .exec(db)
+        .await?;
+    presentations::Entity::delete_many()
+        .filter(presentations::Column::FileId.eq(file_id))
         .exec(db)
         .await?;
     document_versions::Entity::delete_many()
