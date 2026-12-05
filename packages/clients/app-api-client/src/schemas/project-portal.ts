@@ -18,7 +18,7 @@ import { z } from 'zod';
 // ── Vocabulary ──────────────────────────────────────────────────────────────
 
 /** The languages of the sign-in email (the portal's own texts: en and nl). */
-export const PORTAL_LOCALES = ['en', 'nl'] as const;
+export const PORTAL_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
 export type PortalLocale = (typeof PORTAL_LOCALES)[number];
 
 /** Digits in the emailed sign-in code. */

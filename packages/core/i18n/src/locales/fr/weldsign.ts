@@ -153,6 +153,8 @@ export const weldsign = {
       languages: {
         en: 'Anglais',
         nl: 'Néerlandais',
+        es: 'Espagnol',
+        fr: 'Français',
       },
       verification: 'Vérification d’identité',
       authModes: {

@@ -211,6 +211,8 @@ export default function DesignTab() {
             options={[
               { value: 'en', label: 'English' }, // i18n-ignore: language name in its own language
               { value: 'nl', label: 'Nederlands' }, // i18n-ignore: language name in its own language
+              { value: 'es', label: 'Español' }, // i18n-ignore: language name in its own language
+              { value: 'fr', label: 'Français' }, // i18n-ignore: language name in its own language
             ]}
             helpText={td.languageHelp}
             onChange={(language: FormLanguage) => patchPresentation({ language })}

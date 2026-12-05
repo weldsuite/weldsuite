@@ -4729,7 +4729,7 @@ export const helpdesk = {
         removeRecipient: 'Remove {email}',
         attachCsv: 'Attach the data as CSV',
         locale: 'Email language',
-        locales: { en: 'English', nl: 'Nederlands' },
+        locales: { en: 'English', nl: 'Nederlands', es: 'Español', fr: 'Français' },
         enabled: 'Send on schedule',
         save: 'Save',
         saving: 'Saving...',

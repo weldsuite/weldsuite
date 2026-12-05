@@ -26,7 +26,7 @@ use crate::{Caller, SignError, SignResult, SignState, answer, sources, text, val
 /// `SIGN_LIMITS.maxRecipients`.
 pub(crate) const MAX_RECIPIENTS: i64 = 50;
 pub(crate) const ROLES: [&str; 2] = ["signer", "cc"];
-pub(crate) const LOCALES: [&str; 2] = ["en", "nl"];
+pub(crate) const LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
 pub(crate) const AUTH_MODES: [&str; 3] = ["link", "email_code", "access_code"];
 
 pub(crate) const NAME: Text = Text::trimmed(Some(1), Some(255));

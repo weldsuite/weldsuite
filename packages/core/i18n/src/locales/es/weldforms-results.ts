@@ -202,6 +202,8 @@ export const weldformsResults = {
       languages: {
         en: 'Inglés',
         nl: 'Neerlandés',
+        es: 'Español',
+        fr: 'Francés',
       },
       remindersTitle: 'Recordatorios',
       remindersMode: {

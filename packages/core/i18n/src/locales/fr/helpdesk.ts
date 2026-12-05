@@ -4477,6 +4477,8 @@ export const helpdesk = {
       locales: {
         en: 'English',
         nl: 'Nederlands',
+        es: 'Español',
+        fr: 'Français',
       },
       enabled: 'Envoyer selon la planification',
       save: 'Enregistrer',

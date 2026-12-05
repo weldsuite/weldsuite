@@ -9,6 +9,7 @@ import { useForm, type FieldErrors, type Resolver } from 'react-hook-form';
 import { toast } from 'sonner';
 import {
   HELPDESK_REPORT_FREQUENCIES,
+  HELPDESK_REPORT_LOCALES,
   HELPDESK_REPORT_MAX_RECIPIENTS,
   HELPDESK_REPORT_RANGES,
   createHelpdeskReportScheduleSchema,
@@ -73,7 +74,7 @@ export function defaultScheduleValues(language: string, defaults: ScheduleDialog
     timezone: getBrowserTimezone(),
     recipients: [],
     attachCsv: true,
-    locale: language === 'nl' ? 'nl' : 'en',
+    locale: HELPDESK_REPORT_LOCALES.find((l) => l === language) ?? 'en',
     enabled: true,
   };
 }
@@ -388,14 +389,17 @@ export function ScheduleDialog({
               <Label htmlFor="schedule-locale">{td.locale}</Label>
               <Select
                 value={values.locale ?? 'en'}
-                onValueChange={(value) => setValue('locale', value === 'nl' ? 'nl' : 'en')}
+                onValueChange={(value) => setValue('locale', HELPDESK_REPORT_LOCALES.find((l) => l === value) ?? 'en')}
               >
                 <SelectTrigger id="schedule-locale" aria-label={td.locale}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="en">{td.locales.en}</SelectItem>
-                  <SelectItem value="nl">{td.locales.nl}</SelectItem>
+                  {HELPDESK_REPORT_LOCALES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {td.locales[value]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
