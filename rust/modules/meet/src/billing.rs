@@ -343,9 +343,7 @@ pub(crate) async fn charge(
     user_id: &str,
     params: &Charge<'_>,
 ) -> Result<i64, BillingError> {
-    use weldsuite_core_domain::credits::{
-        Consumed, CreditsError, GrantKind, LedgerEntry, consume_credits_by, grant_credits,
-    };
+    use weldsuite_core_domain::credits::{CreditsError, LedgerEntry, charge_up_to};
     let failed = |error: CreditsError| BillingError::Failed(error.to_string());
     #[allow(clippy::cast_possible_truncation)]
     let credits = credits_for_minutes(params.minutes, params.rate_per_minute) as i64;
@@ -378,31 +376,15 @@ pub(crate) async fn charge(
         idempotency_key: Some(key.clone()),
         reference_id: Some(params.session_id),
         reference_type: Some("meeting_session"),
-        description: Some(description.clone()),
-        metadata: Some(meta.clone()),
+        description: Some(description),
+        metadata: Some(meta),
     };
-    match consume_credits_by(master, &entry, Some(user_id))
+    // The work is done: take what the wallet holds and write the rest off
+    // (ADR BILL-019).
+    let charged = charge_up_to(master, &entry, Some(user_id))
         .await
-        .map_err(failed)?
-    {
-        Consumed::Ok { .. } => Ok(credits),
-        Consumed::Insufficient { .. } => {
-            // The work is done and the wallet is short: record the debt.
-            let mut meta = meta;
-            meta["forcedSettlement"] = json!(true);
-            let debt = LedgerEntry {
-                amount: -credits,
-                idempotency_key: Some(format!("{key}:settle")),
-                description: Some(format!("{description}: settled into negative balance")),
-                metadata: Some(meta),
-                ..entry
-            };
-            grant_credits(master, &debt, GrantKind::Adjustment, Some(user_id))
-                .await
-                .map_err(failed)?;
-            Ok(credits)
-        }
-    }
+        .map_err(failed)?;
+    Ok(charged.taken)
 }
 
 #[cfg(test)]

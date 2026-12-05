@@ -44,7 +44,8 @@ const IMPORT_MAX_BYTES: f64 = 25.0 * 1024.0 * 1024.0;
 const MULTIPART_SLACK: f64 = 64.0 * 1024.0;
 pub(crate) const XLSX_TYPE: &str =
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const LOCALES: [&str; 2] = ["en", "nl"];
+/// `sheetFileLocaleSchema`: the languages a file is read and written in.
+pub(crate) const LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
 
 // ── access ──────────────────────────────────────────────────────────────────
 

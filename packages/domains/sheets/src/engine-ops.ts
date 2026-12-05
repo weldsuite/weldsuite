@@ -11,10 +11,9 @@
  */
 
 import {
-  EN_LOCALE,
   Engine,
+  FORMAT_LOCALES,
   ImportError,
-  NL_LOCALE,
   Sheet,
   Workbook,
   readSpreadsheet,
@@ -32,7 +31,6 @@ import type { DataSourceRecord } from './services/data-sources/sources';
 /** As in routes/sheets/index.ts. */
 const MAX_IMPORT_CELLS = 250_000;
 const IMPORT_ZIP_LIMITS = { maxEntrySize: 32 * 1024 * 1024, maxTotalSize: 64 * 1024 * 1024 };
-const LOCALES = { en: EN_LOCALE, nl: NL_LOCALE } as const;
 
 export type Refused = { ok: false; message: string; reason: string };
 
@@ -67,7 +65,7 @@ async function importFile(
 ): Promise<{ ok: true; checkpoint: Uint8Array; warnings: unknown[] } | Refused> {
   try {
     const result = await readSpreadsheet(fileName, bytes, {
-      locale: LOCALES[locale ?? 'en'],
+      locale: FORMAT_LOCALES[locale ?? 'en'],
       maxCells: MAX_IMPORT_CELLS,
       limits: IMPORT_ZIP_LIMITS,
       sheetId: () => newTabId(),

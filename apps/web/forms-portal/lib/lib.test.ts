@@ -143,11 +143,13 @@ describe('localeFromRequest', () => {
     expect(localeFromRequest('locale=nl', 'en', 'en')).toBe('en')
     expect(localeFromRequest('locale=nl', 'en')).toBe('nl')
     expect(localeFromRequest(null, 'nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
-    expect(localeFromRequest(null, 'fr-FR')).toBe('en')
+    expect(localeFromRequest(null, 'fr-FR')).toBe('fr')
+    expect(localeFromRequest(null, 'it-IT')).toBe('en')
   })
 
   it('skips a language without a dictionary and matches a regional tag on its language', () => {
-    expect(localeFromRequest('locale=fr', 'de-DE, nl;q=0.8')).toBe('nl')
+    expect(localeFromRequest('locale=it', 'de-DE, nl;q=0.8')).toBe('nl')
+    expect(localeFromRequest('locale=es', 'nl')).toBe('es')
     expect(localeFromRequest(null, 'en', 'nl-BE')).toBe('nl')
     expect(localeFromRequest('locale=nl', null, 'de')).toBe('nl')
     expect(isLocale('nl')).toBe(true)

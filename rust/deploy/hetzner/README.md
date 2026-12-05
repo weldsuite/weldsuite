@@ -98,13 +98,15 @@ differ.
   pushes: a public copy needs no credentials, a private one a read-only
   credential (a GitHub App, `flux create secret githubapp`, or a deploy key).
 - **A release** to run: `WELDSUITE_VERSION` (step 4), a `weldsuite-vX.Y.Z`
-  release of this repository ("Releases" below). Its images (`weldsuite`, `weldsuite-sign-portal`,
-  `weldsuite-collab-rooms`, `weldsuite-haraka`) and chart are public
-  packages on ghcr.io today, the EU registry later. The first three build
-  from `rust/Dockerfile` at the repo root: `docker build -f rust/Dockerfile .`
-  (the server, with the platform SPA in `/srv/spa`; also the MTA, `weldsuite
-  mta`), `--target sign-portal` and `--target collab-rooms`; Haraka from
-  `rust/deploy/haraka`.
+  release of this repository ("Releases" below). Its eleven images
+  (`weldsuite`, the portals, `weldsuite-admin`, `weldsuite-collab-rooms`,
+  `weldsuite-haraka`, `weldsuite-sandbox`; linux/amd64 and arm64, signed)
+  and chart are public packages on ghcr.io. All but Haraka and the sandbox
+  build from `rust/Dockerfile` at the repo root:
+  `docker build -f rust/Dockerfile .` (the server, with the platform SPA in
+  `/srv/spa`; also the MTA, `weldsuite mta`), `--target sign-portal`,
+  `--target collab-rooms` and so on; Haraka from `rust/deploy/haraka`, the
+  sandbox from `rust/deploy/sandbox`.
 - For mail: a **paid first invoice** on the Hetzner project before the
   outbound port 25 unblock can be requested ("Mail" below).
 
@@ -687,19 +689,42 @@ environment (the image has no shell):
 A cluster runs a release, never a development build. (WeldSuite's own EU
 production is the exception: it follows the main builds its test cluster ran,
 ADR OPS-020.) WeldSuite cuts a release with the "Rust release" workflow (`.github/workflows/rust-release.yml`)
-from a build its own test cluster already ran, promoted unchanged: the four
-images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`, `-sign-portal`,
-`-collab-rooms`, `-haraka`; the same digests as the build), the chart of the
-same commit as `oci://ghcr.io/weldsuite/releases/weldsuite` X.Y.Z (its
-appVersion names those images), and the tag `weldsuite-vX.Y.Z` on that
-commit. A release is never replaced: a fix is the next version.
+from a build its own test cluster already ran, promoted unchanged: the
+eleven images under the version tag (`ghcr.io/weldsuite/weldsuite:X.Y.Z`,
+`-sign-portal`, `-forms-portal`, `-storefront`, `-pay-portal`,
+`-present-portal`, `-docs`, `-admin`, `-collab-rooms`, `-haraka`,
+`-sandbox`; the same digests as the build, linux/amd64 and arm64), the
+chart of the same commit as `oci://ghcr.io/weldsuite/releases/weldsuite`
+X.Y.Z (its appVersion names those images), and the GitHub release
+`weldsuite-vX.Y.Z` on that commit, with notes, the SBOMs and
+`channels.json`. A release is never replaced: a fix is the next version.
+Every image and the chart are signed with cosign by the release workflow;
+check one before you deploy it (`rust/README.md`, "Verifying an image"):
+
+```bash
+cosign verify ghcr.io/weldsuite/weldsuite:X.Y.Z \
+  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Which release to run: the channels at
+`https://github.com/weldsuite/weldsuite/releases/download/weldsuite-channels/channels.json`
+name the `stable` release (chosen each month, fixed for a month) and the
+`lts` one (chosen a year, fixed for twelve months), with the date their
+fixes end.
 
 1. **Take the release's base layers.** Merge the tag `weldsuite-vX.Y.Z` into
    your copy's branch, so the layers and `apps/eu/values/weldsuite.yaml`
    are the ones the release was tested with.
 2. **Deploy it.** Set `WELDSUITE_VERSION: "X.Y.Z"` in your cluster's
    `cluster-settings.yaml` and push. Flux runs the release's migration Job
-   first, then rolls the pods (step 8): `flux get helmreleases -A`.
+   first, then rolls the pods (step 8): `flux get helmreleases -A`. The Job
+   refuses a release more than two minor versions past the one the cluster
+   ran (`weldsuite migrate` exits 3, "Upgrade check: REFUSED", and nothing
+   is migrated): deploy the releases in between, or add `--allow-skip` to
+   `migrations.args` when the release notes say the jump is safe. The
+   cluster's install id and the releases it ran are in the master
+   database's `system_settings` (`install.*`); `weldsuite doctor` shows them.
 3. **Roll back** by putting the previous version back the same way. Its
    migrations stay applied, so the older release runs on the newer schema:
    check that the release's migrations only add before rolling back.

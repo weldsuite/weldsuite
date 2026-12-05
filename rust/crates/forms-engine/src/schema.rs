@@ -889,7 +889,7 @@ const ENDING_RULE: Z = Z::Obj(&[("id", ID), ("when", CONDITION_GROUP), ("endingI
 
 const PRESENTATION: Z = Z::Def(&Z::Obj(&[
     ("layout", Z::Def(&Z::Enum(&["conversational", "classic"]))),
-    ("language", Z::Def(&Z::Enum(&["en", "nl"]))),
+    ("language", Z::Def(&Z::Enum(&["en", "nl", "es", "fr"]))),
     (
         "progressBar",
         Z::Def(&Z::Enum(&["percentage", "proportion", "none"])),

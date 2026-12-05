@@ -68,7 +68,7 @@ const PALETTE = [
 /** Every number format code the menu can write, in either language, by key. */
 function formatKeyOf(numFmt: string | undefined): NumberFormatKey | '' {
   if (!numFmt || numFmt === 'General') return 'automatic';
-  for (const language of ['en', 'nl']) {
+  for (const language of ['en', 'nl', 'es', 'fr']) {
     const formats = numberFormats(language);
     for (const key of Object.keys(formats) as NumberFormatKey[]) if (formats[key].code === numFmt) return key;
   }

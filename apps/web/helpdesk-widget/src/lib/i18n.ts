@@ -5,7 +5,7 @@
  *
  * The widget keeps its own dictionaries rather than @weldsuite/i18n: it is
  * embedded on customers' sites, and the shared bundle would multiply its size.
- * Dutch uses the informal "je".
+ * Dutch uses the informal "je" and Spanish "tú"; French uses "vous".
  */
 
 import type { ExpectedReplyTime } from './api/types';
@@ -257,7 +257,239 @@ const nl: WidgetStrings = {
 };
 
 /** The widget's languages, one dictionary each. English stands in for every other language. */
-const dictionaries = { en, nl } satisfies Record<string, WidgetStrings>;
+const es: WidgetStrings = {
+  rating: {
+    prompt: '¿Qué tal lo hemos hecho?',
+    hint: 'Valora esta conversación',
+    star: '{rating} de 5',
+    labels: ['Muy mal', 'Mal', 'Regular', 'Bien', 'Genial'],
+    commentPlaceholder: 'Cuéntanos más (opcional)',
+    submit: 'Enviar',
+    thanks: '¡Gracias por tus comentarios!',
+    failed: 'No se pudo enviar tu valoración. Inténtalo de nuevo.',
+    rated: 'Has valorado esta conversación con {rating}/5',
+  },
+  away: {
+    title: 'Ahora no estamos disponibles',
+    message: 'Déjanos un mensaje y te responderemos por correo.',
+    backAt: 'Volvemos a las {time}',
+    backOn: 'Volvemos el {day} a las {time}',
+    emailTitle: 'Déjanos tu correo para poder responderte',
+    emailHint: 'Ahora no estamos disponibles, así que responderemos por correo.',
+  },
+  replyTime: {
+    few_minutes: 'Suele responder en unos minutos',
+    hour: 'Suele responder en una hora',
+    few_hours: 'Suele responder en unas horas',
+    day: 'Suele responder en un día',
+  },
+  signIn: {
+    title: 'Inicia sesión para chatear con nosotros',
+    message: 'Inicia sesión en {site} para chatear con nosotros.',
+    messageNoSite: 'Inicia sesión en este sitio web para chatear con nosotros.',
+    hint: 'Cuando hayas iniciado sesión, tus conversaciones aparecerán aquí.',
+  },
+  selfService: {
+    suggestionsTitle: 'Estos artículos pueden ayudarte',
+    openArticle: 'Abrir artículo',
+    showExcerpt: 'Mostrar resumen',
+    hideExcerpt: 'Ocultar resumen',
+    dismiss: 'Descartar',
+  },
+  thread: {
+    you: 'Tú',
+    justNow: 'Ahora mismo',
+  },
+  common: {
+    close: 'Cerrar',
+    back: 'Atrás',
+    support: 'Soporte',
+    conversation: 'Conversación',
+  },
+  launcher: {
+    open: 'Abrir el widget de ayuda',
+    close: 'Cerrar el widget de ayuda',
+    logoAlt: 'Ayuda',
+  },
+  nav: {
+    home: 'Inicio',
+    messages: 'Mensajes',
+  },
+  home: {
+    greeting: '¡Hola, {name}! 👋',
+    greetingNoName: '¡Hola! 👋',
+    recentMessage: 'Mensaje reciente',
+    sendMessage: 'Envíanos un mensaje',
+  },
+  messages: {
+    title: 'Mensajes',
+    empty: 'No hay mensajes',
+    emptyHint: 'Los mensajes del equipo aparecerán aquí',
+    closed: 'Cerrada',
+  },
+  conversation: {
+    notSent: 'No enviado · Toca para reintentar',
+    sending: 'Enviando…',
+    closedEvent: 'Conversación cerrada',
+    reopenedEvent: 'Conversación reabierta',
+    assignedEvent: 'Un compañero se ha unido a la conversación',
+    replySoon: 'El equipo responderá en cuanto pueda',
+    typing: '{name} está escribiendo…',
+    typingLabel: 'Escribiendo',
+    closedNotice: 'Esta conversación se cerró. Envía un mensaje para reabrirla.',
+    askPlaceholder: 'Haz una pregunta…',
+    replyPlaceholder: 'Escribe una respuesta…',
+    messageLabel: 'Mensaje',
+    attach: 'Adjuntar un archivo',
+    send: 'Enviar',
+    removeFile: 'Quitar {name}',
+  },
+  attachments: {
+    tooMany: { one: 'Puedes adjuntar hasta {count} archivo', other: 'Puedes adjuntar hasta {count} archivos' },
+    unsupportedType: 'Este tipo de archivo no es compatible',
+    tooLarge: 'El archivo es demasiado grande (máx. {size} MB)',
+    uploadFailed: 'Error al subir el archivo',
+  },
+  email: {
+    notifiedAt: 'Te avisaremos en {email}',
+    title: 'Recibe avisos por correo',
+    hint: 'Te escribiremos cuando respondamos, por si ya te has ido.',
+    placeholder: 'tu@ejemplo.com',
+    save: 'Guardar',
+    invalid: 'Introduce un correo electrónico válido.',
+  },
+  time: {
+    now: 'ahora',
+    minutes: '{count} min',
+    hours: '{count} h',
+    days: '{count} d',
+  },
+  poweredBy: 'Con tecnología de',
+  errors: {
+    title: 'Algo ha salido mal',
+    body: 'El widget ha encontrado un error.',
+    retry: 'Reintentar',
+    loadFailed: 'No se ha podido cargar el chat. Inténtalo de nuevo más tarde.',
+  },
+};
+
+const fr: WidgetStrings = {
+  rating: {
+    prompt: 'Comment avons-nous fait ?',
+    hint: 'Évaluez cette conversation',
+    star: '{rating} sur 5',
+    labels: ['Très mauvais', 'Mauvais', 'Correct', 'Bien', 'Excellent'],
+    commentPlaceholder: 'Dites-nous en plus (facultatif)',
+    submit: 'Envoyer',
+    thanks: 'Merci pour votre avis !',
+    failed: "Votre évaluation n'a pas pu être envoyée. Veuillez réessayer.",
+    rated: 'Vous avez noté cette conversation {rating}/5',
+  },
+  away: {
+    title: 'Nous sommes absents pour le moment',
+    message: 'Laissez un message et nous vous répondrons par e-mail.',
+    backAt: 'De retour à {time}',
+    backOn: 'De retour {day} à {time}',
+    emailTitle: 'Laissez votre e-mail pour que nous puissions vous répondre',
+    emailHint: 'Nous sommes absents pour le moment, nous répondrons donc par e-mail.',
+  },
+  replyTime: {
+    few_minutes: 'Répond généralement en quelques minutes',
+    hour: "Répond généralement en moins d'une heure",
+    few_hours: 'Répond généralement en quelques heures',
+    day: "Répond généralement en moins d'un jour",
+  },
+  signIn: {
+    title: 'Connectez-vous pour discuter avec nous',
+    message: 'Connectez-vous sur {site} pour discuter avec nous.',
+    messageNoSite: 'Connectez-vous sur ce site pour discuter avec nous.',
+    hint: 'Une fois connecté, vos conversations apparaîtront ici.',
+  },
+  selfService: {
+    suggestionsTitle: 'Ces articles peuvent vous aider',
+    openArticle: "Ouvrir l'article",
+    showExcerpt: 'Afficher le résumé',
+    hideExcerpt: 'Masquer le résumé',
+    dismiss: 'Ignorer',
+  },
+  thread: {
+    you: 'Vous',
+    justNow: "À l'instant",
+  },
+  common: {
+    close: 'Fermer',
+    back: 'Retour',
+    support: 'Assistance',
+    conversation: 'Conversation',
+  },
+  launcher: {
+    open: "Ouvrir le widget d'aide",
+    close: "Fermer le widget d'aide",
+    logoAlt: 'Aide',
+  },
+  nav: {
+    home: 'Accueil',
+    messages: 'Messages',
+  },
+  home: {
+    greeting: 'Bonjour {name} 👋',
+    greetingNoName: 'Bonjour 👋',
+    recentMessage: 'Message récent',
+    sendMessage: 'Envoyez-nous un message',
+  },
+  messages: {
+    title: 'Messages',
+    empty: 'Aucun message',
+    emptyHint: "Les messages de l'équipe apparaîtront ici",
+    closed: 'Fermée',
+  },
+  conversation: {
+    notSent: 'Non envoyé · Touchez pour réessayer',
+    sending: 'Envoi…',
+    closedEvent: 'Conversation fermée',
+    reopenedEvent: 'Conversation rouverte',
+    assignedEvent: "Un membre de l'équipe a rejoint la conversation",
+    replySoon: "L'équipe répondra dès que possible",
+    typing: "{name} est en train d'écrire…",
+    typingLabel: 'Saisie en cours',
+    closedNotice: 'Cette conversation a été fermée. Envoyez un message pour la rouvrir.',
+    askPlaceholder: 'Posez une question…',
+    replyPlaceholder: 'Écrivez une réponse…',
+    messageLabel: 'Message',
+    attach: 'Joindre un fichier',
+    send: 'Envoyer',
+    removeFile: 'Supprimer {name}',
+  },
+  attachments: {
+    tooMany: { one: "Vous pouvez joindre jusqu'à {count} fichier", other: "Vous pouvez joindre jusqu'à {count} fichiers" },
+    unsupportedType: "Ce type de fichier n'est pas pris en charge",
+    tooLarge: 'Le fichier est trop volumineux (max. {size} Mo)',
+    uploadFailed: "Échec de l'envoi",
+  },
+  email: {
+    notifiedAt: 'Une notification sera envoyée à {email}',
+    title: 'Être averti par e-mail',
+    hint: 'Nous vous écrirons dès que nous aurons répondu, au cas où vous auriez quitté la page.',
+    placeholder: 'vous@exemple.fr',
+    save: 'Enregistrer',
+    invalid: 'Veuillez saisir une adresse e-mail valide.',
+  },
+  time: {
+    now: 'maintenant',
+    minutes: '{count} min',
+    hours: '{count} h',
+    days: '{count} j',
+  },
+  poweredBy: 'Propulsé par',
+  errors: {
+    title: 'Une erreur est survenue',
+    body: 'Le widget a rencontré une erreur.',
+    retry: 'Réessayer',
+    loadFailed: "Le chat n'a pas pu être chargé. Réessayez plus tard.",
+  },
+};
+
+const dictionaries = { en, nl, es, fr } satisfies Record<string, WidgetStrings>;
 
 export type WidgetLocale = keyof typeof dictionaries;
 

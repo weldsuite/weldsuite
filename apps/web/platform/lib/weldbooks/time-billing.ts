@@ -30,9 +30,16 @@ export interface PreviewLine {
   entryIds: string[];
 }
 
-const MONTHS: Readonly<Record<'en' | 'nl', readonly string[]>> = {
+/** The languages the server writes line texts in (`rust/catalogs/i18n`). */
+const LINE_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
+export type LineLocale = (typeof LINE_LOCALES)[number];
+
+/** The catalog's short month names (`format.month.short` in `server-format.ts`). */
+const MONTHS: Readonly<Record<LineLocale, readonly string[]>> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   nl: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
 };
 
 interface Ymd {
@@ -47,7 +54,7 @@ function parseDate(value: string): Ymd {
 }
 
 /** `24 Nov`, `24–26 Nov`, `28 Nov – 2 Dec`, `28 Dec 2025 – 2 Jan 2026`. */
-export function dateRange(first: string, last: string, locale: 'en' | 'nl'): string {
+export function dateRange(first: string, last: string, locale: LineLocale): string {
   const a = parseDate(first);
   const b = parseDate(last);
   const names = MONTHS[locale];
@@ -64,10 +71,10 @@ function trimmed(value: number, digits: number): string {
   return String(Math.round(value * factor) / factor);
 }
 
-/** Hours as the description shows them: two decimals at most, a comma in Dutch. */
-export function hoursText(hours: number, locale: 'en' | 'nl'): string {
+/** Hours as the description shows them: two decimals at most, a decimal comma except in English. */
+export function hoursText(hours: number, locale: LineLocale): string {
   const text = trimmed(hours, 2);
-  return locale === 'nl' ? text.replace('.', ',') : text;
+  return locale === 'en' ? text : text.replace('.', ',');
 }
 
 /** The entries of every project of one customer row, with their project. */
@@ -95,7 +102,7 @@ function subKey(entry: TimedEntry, grouping: TimeGrouping): string {
   }
 }
 
-function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, locale: 'en' | 'nl'): string {
+function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, locale: LineLocale): string {
   const first = list[0]!;
   const dates = list.map((entry) => entry.date).sort((a, b) => a.localeCompare(b));
   const parts: string[] = [first.projectName];
@@ -114,7 +121,7 @@ function lineDescription(list: readonly TimedEntry[], grouping: TimeGrouping, lo
 export function groupTimeLines(
   entries: readonly TimedEntry[],
   grouping: TimeGrouping,
-  locale: 'en' | 'nl',
+  locale: LineLocale,
 ): PreviewLine[] {
   const groups = new Map<string, { key: [string, string, string, number]; list: TimedEntry[] }>();
   for (const entry of entries) {
@@ -177,7 +184,7 @@ export function hasUnratedEntries(entries: readonly TimedEntry[]): boolean {
   return entries.some((entry) => entry.rateSource === 'none');
 }
 
-/** The locale the line texts are written in (the server writes the entity's: `nl` or English). */
-export function lineLocale(language: string | undefined): 'en' | 'nl' {
-  return language === 'nl' ? 'nl' : 'en';
+/** The locale the line texts are written in (the server writes the entity's language, or English). */
+export function lineLocale(language: string | undefined): LineLocale {
+  return LINE_LOCALES.find((locale) => locale === language) ?? 'en';
 }

@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { FilePlus2, LayoutTemplate, Loader2, MessageSquare, Rows3, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { STARTER_TEMPLATES, type FormLayout } from '@weldsuite/forms-engine';
+import { FORM_LANGUAGES, STARTER_TEMPLATES, type FormLayout } from '@weldsuite/forms-engine';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
 import { FormField } from '@weldsuite/ui/components/form-field';
@@ -36,7 +36,7 @@ export function NewFormDialog({ open, onOpenChange, folderId }: Readonly<Props>)
   const create = useCreateForm();
   const generate = useGenerateForm();
   const aiAvailable = useAiAvailable();
-  const locale = language === 'nl' ? 'nl' : 'en';
+  const locale = FORM_LANGUAGES.find((l) => l === language) ?? 'en';
 
   const [tab, setTab] = useState<'blank' | 'template' | 'ai'>('blank');
   const [title, setTitle] = useState('');

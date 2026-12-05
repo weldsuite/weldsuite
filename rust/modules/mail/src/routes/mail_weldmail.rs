@@ -371,9 +371,8 @@ async fn reserve(
         if let Some(max) = max
             && existing >= max
         {
-            let plural = if max == 1 { "" } else { "es" };
             return Err(MailError::bad_request(format!(
-                "You have reached your plan limit of {max} WeldMail address{plural}. Upgrade your plan to add more."
+                "You have reached your plan's WeldMail address limit ({max}). Upgrade your plan to add more."
             )));
         }
 
@@ -765,7 +764,7 @@ mod db_tests {
         assert!(
             body["error"]["message"]
                 .as_str()
-                .is_some_and(|m| m.contains("plan limit of 2"))
+                .is_some_and(|m| m.contains("address limit (2)"))
         );
 
         let (_, body) = read(list(State(state.clone()), caller(&tenant)).await).await;

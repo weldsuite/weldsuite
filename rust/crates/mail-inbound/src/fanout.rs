@@ -760,6 +760,27 @@ pub const SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.eu";
 /// before the move is still arriving.
 const LEGACY_SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
 
+/// The address this install sends its system mail from instead
+/// (`SYSTEM_EMAIL_FROM`, which the chart defaults to
+/// `notifications@<its host>`), lowercased: not every module's mail is marked
+/// `Auto-Submitted`.
+static INSTALL_SYSTEM_FROM: std::sync::LazyLock<Option<String>> = std::sync::LazyLock::new(|| {
+    std::env::var("SYSTEM_EMAIL_FROM")
+        .ok()
+        .and_then(|from| bare_address(&from))
+});
+
+/// The address of `Name <address>` or of a bare address, lowercased.
+fn bare_address(from: &str) -> Option<String> {
+    let from = from.trim();
+    let address = match (from.rfind('<'), from.rfind('>')) {
+        (Some(open), Some(close)) if open < close => &from[open + 1..close],
+        _ => from,
+    };
+    let address = address.trim().to_lowercase();
+    address.contains('@').then_some(address)
+}
+
 /// `isAutomatedDeskEmail(email)`: mail no person wrote, which must not open
 /// or reopen a conversation. Anything marked `Auto-Submitted` (RFC 3834:
 /// auto-replies, auto-generated notices) and the platform's own system emails
@@ -767,7 +788,10 @@ const LEGACY_SYSTEM_FROM_ADDRESS: &str = "notifications@mail.weldsuite.org";
 /// helpdesk skips it.
 pub fn is_automated_desk_email(email: &ParsedEmail) -> bool {
     let from = weldsuite_kit::validation::js_trim(&email.from.email).to_lowercase();
-    if from == SYSTEM_FROM_ADDRESS || from == LEGACY_SYSTEM_FROM_ADDRESS {
+    if from == SYSTEM_FROM_ADDRESS
+        || from == LEGACY_SYSTEM_FROM_ADDRESS
+        || INSTALL_SYSTEM_FROM.as_deref() == Some(from.as_str())
+    {
         return true;
     }
     email
@@ -1161,6 +1185,20 @@ pub async fn process_accounting_inbox(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_installs_sender_is_read_with_or_without_a_name() {
+        assert_eq!(
+            bare_address(" WeldSuite <Notifications@WS.example.com> ").as_deref(),
+            Some("notifications@ws.example.com")
+        );
+        assert_eq!(
+            bare_address("notifications@ws.example.com").as_deref(),
+            Some("notifications@ws.example.com")
+        );
+        assert_eq!(bare_address(""), None);
+        assert_eq!(bare_address("WeldSuite"), None);
+    }
 
     fn att(name: &str, cid: Option<&str>, size: usize) -> ParsedAttachment {
         ParsedAttachment {

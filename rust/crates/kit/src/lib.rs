@@ -24,7 +24,7 @@ pub mod request_id;
 pub mod response;
 pub mod validation;
 
-pub use cors::{api_cors, resolve_cors_origin};
+pub use cors::{api_cors, api_cors_with, resolve_cors_origin};
 pub use id::{generate_id, random_string};
 pub use like::escape_like;
 pub use log_safe::log_safe;

@@ -9,6 +9,7 @@ mod admin;
 mod admin_billing;
 mod admin_import_global;
 mod admin_outside_eu;
+mod admin_platform;
 mod admin_weldpass;
 mod ai;
 mod billing;
@@ -22,6 +23,7 @@ mod dump_cli;
 mod edition;
 mod forms_domains;
 mod infra;
+mod install_state;
 mod mail_cli;
 mod migrate;
 mod monitoring;
@@ -37,6 +39,7 @@ mod panel_test_support;
 mod public_auth;
 mod reach;
 mod realtime;
+mod release;
 mod routes;
 mod sandbox;
 mod server;
@@ -80,9 +83,10 @@ commands:
   version   print the version and exit
   help       print this message and exit";
 
-/// `weldsuite 0.0.0`.
+/// `weldsuite 1.2.0 (commit 0123456789ab, build sha-0123456789ab)`, or
+/// `weldsuite 0.0.0` for a build outside the chart (`release::describe`).
 fn version() -> String {
-    format!("weldsuite {}", env!("CARGO_PKG_VERSION"))
+    release::describe()
 }
 
 fn main() -> ExitCode {
@@ -258,6 +262,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         sign_session_secret: config.sign_session_secret.as_deref().map(Arc::from),
         sign_portal_url: config.sign_portal_url.as_deref().map(Arc::from),
         public_app_url: config.public_app_url.as_deref().map(Arc::from),
+        cors_extra_origins: Arc::from(config.cors_extra_origins.clone()),
         project_portal_url: config.project_portal_url.as_deref().map(Arc::from),
         sign_portal_secret: config.sign_portal_secret.as_deref().map(Arc::from),
         sign_eidas: sign_eidas(&config.environment)?,
@@ -495,7 +500,7 @@ mod tests {
     use super::version;
 
     #[test]
-    fn version_names_the_binary_and_crate_version() {
-        assert!(version().starts_with(&format!("weldsuite {}", env!("CARGO_PKG_VERSION"))));
+    fn version_names_the_binary_and_its_version() {
+        assert!(version().starts_with(&format!("weldsuite {}", super::release::version())));
     }
 }

@@ -76,8 +76,8 @@ export { FrameAssembler, MAX_FRAME, decodeClient, decodeServer, encode, refusedB
 export { isWellFormedOp } from './ops/shape';
 export type { ClientMessage, CommittedOp, Peer, Presence, RejectReason, ServerMessage } from './collab/protocol';
 
-export { EN_LOCALE, NL_LOCALE, formatCategory, formatValue, isDateFormat } from './format/number-format';
-export type { FormatCategory, FormatLocale, FormattedValue } from './format/number-format';
+export { EN_LOCALE, ES_LOCALE, FORMAT_LOCALES, FR_LOCALE, NL_LOCALE, formatCategory, formatValue, isDateFormat } from './format/number-format';
+export type { FormatCategory, FormatLanguage, FormatLocale, FormattedValue } from './format/number-format';
 export { parseInput } from './format/input';
 export type { ParseInputOptions, ParsedInput } from './format/input';
 

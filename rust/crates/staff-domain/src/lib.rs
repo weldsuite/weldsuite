@@ -10,6 +10,11 @@
 //! - [`access`]: workspaces' access to apps on request only (WeldReach):
 //!   approve, reject, suspend, unsuspend, revoke, limits
 //!   (`apps/web/admin/actions/app-access.ts`, ADR REACH-003).
+//! - [`flags`]: feature flag overrides (master `feature_flag_overrides`),
+//!   for everyone or one workspace (`apps/web/admin/actions/flags.server.ts`).
+//! - [`apps`]: the apps installed in a workspace, turned on or off.
+//! - [`workspaces`]: the install's workspaces: list, show, suspend,
+//!   unsuspend.
 //! - [`audit`]: every write's row in master `admin_audit_events`, as the
 //!   console writes it.
 //!
@@ -18,8 +23,11 @@
 //! without writing (`dry_run`).
 
 pub mod access;
+pub mod apps;
 pub mod audit;
+pub mod flags;
 pub mod staff;
+pub mod workspaces;
 
 use std::fmt;
 

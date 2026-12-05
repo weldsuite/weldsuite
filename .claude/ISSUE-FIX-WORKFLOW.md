@@ -97,7 +97,7 @@ Locales live in **`packages/core/i18n/src/locales/`**, `en` (source of truth), `
   `--stable-only` skips locales flagged experimental in `localeConfig`; `--strict` fails on any missing/orphan key. Use `--fix` to emit patch files listing gaps.
 - No raw literals in JSX/markup, route copy through `getTranslations(...)` / the i18n helpers.
 
-> AGENTS.md requires `en` and `nl` for every new string. `es`, `fr` and `pt` are partial (`fr` and `pt` are flagged experimental in `localeConfig`).
+> AGENTS.md requires `en`, `nl`, `es` and `fr` for every new string. `pt` is partial (flagged experimental in `localeConfig`).
 
 ### Tests
 

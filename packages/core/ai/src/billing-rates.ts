@@ -159,8 +159,22 @@ export function providerCostUsd(modelId: string, usage: AiUsage): number {
   return cost;
 }
 
-/** Credits for one call: markedUpCostUSD × CREDITS_PER_USD, min 1. */
+/** Thousandths of a token in a token: AI is charged in these (ADR AI-013). */
+export const MILLITOKENS_PER_TOKEN = 1000;
+
+/**
+ * Millitokens for one call: markedUpCostUSD × CREDITS_PER_USD × 1000,
+ * rounded up, with no minimum. A hair comes off before rounding up, so float
+ * error in an exact price doesn't add a millitoken (as `weldsuite-ai` does).
+ */
+export function millitokensForUsage(modelId: string, usage: AiUsage): number {
+  const cost = providerCostUsd(modelId, usage);
+  if (!Number.isFinite(cost) || cost <= 0) return 0;
+  const millitokens = cost * PROVIDER_MARKUP * CREDITS_PER_USD * MILLITOKENS_PER_TOKEN;
+  return Math.max(0, Math.ceil(millitokens - 1e-6));
+}
+
+/** Tokens for one call, to the thousandth: {@link millitokensForUsage} / 1000. */
 export function creditsForUsage(modelId: string, usage: AiUsage): number {
-  const credits = providerCostUsd(modelId, usage) * PROVIDER_MARKUP * CREDITS_PER_USD;
-  return Math.max(1, Math.ceil(credits));
+  return millitokensForUsage(modelId, usage) / MILLITOKENS_PER_TOKEN;
 }

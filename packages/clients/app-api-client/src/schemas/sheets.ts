@@ -147,7 +147,7 @@ export interface SheetRestoreResult {
 export const SHEET_IMPORT_MAX_BYTES = 25 * 1024 * 1024;
 
 /** Language a file's dates and numbers are read in (CSV values, Excel's built-in date format). */
-export const sheetFileLocaleSchema = z.enum(['en', 'nl']);
+export const sheetFileLocaleSchema = z.enum(['en', 'nl', 'es', 'fr']);
 export type SheetFileLocale = z.infer<typeof sheetFileLocaleSchema>;
 
 /**

@@ -98,7 +98,7 @@ import {
   type SampleSession,
 } from '../dataset';
 import { chunkManifest, jsonResponse, replayFor, snapshotEvent, titleOf } from './objects-replay';
-import { defaultSpec, seedCohorts, seedDashboards, seedReports, templateDtos, templateSeed, type TileSeed } from './objects-specs';
+import { defaultSpec, sampleText, seedCohorts, seedDashboards, seedReports, templateDtos, templateSeed, type TileSeed } from './objects-specs';
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -922,11 +922,11 @@ function listTemplates(query: URLSearchParams): unknown {
 function addTemplateTile(dashboard: PanelDashboardDto, tile: TemplateSeed['tiles'][number], index: number, locale: PanelTemplateLocale): void {
   const tileId = `${dashboard.id}_t${index + 1}`;
   if (tile.kind === 'text') {
-    tiles.push({ id: tileId, dashboardId: dashboard.id, kind: 'text', reportId: null, text: tile.text?.[locale] ?? '', layout: tile.layout });
+    tiles.push({ id: tileId, dashboardId: dashboard.id, kind: 'text', reportId: null, text: tile.text ? sampleText(tile.text, locale) : '', layout: tile.layout });
     return;
   }
   const kind = tile.reportKind ?? 'trends';
-  const report: PanelReportDto = { id: sampleId('rep'), projectId: dashboard.projectId, kind, name: tile.name?.[locale] ?? kind, description: null, spec: { ...defaultSpec(kind, dashboard.projectId) }, ownerUserId: ME, visibility: dashboard.visibility, createdAt: nowIso(), updatedAt: nowIso() };
+  const report: PanelReportDto = { id: sampleId('rep'), projectId: dashboard.projectId, kind, name: tile.name ? sampleText(tile.name, locale) : kind, description: null, spec: { ...defaultSpec(kind, dashboard.projectId) }, ownerUserId: ME, visibility: dashboard.visibility, createdAt: nowIso(), updatedAt: nowIso() };
   reports.push(report);
   tiles.push({ id: tileId, dashboardId: dashboard.id, kind: 'report', reportId: report.id, text: null, layout: tile.layout });
 }
@@ -938,8 +938,8 @@ function createFromTemplate(body: unknown): unknown {
   const dashboard: PanelDashboardDto = {
     id: sampleId('dash'),
     projectId: input.projectId,
-    name: input.name ?? template.name[locale],
-    description: template.description[locale],
+    name: input.name ?? sampleText(template.name, locale),
+    description: sampleText(template.description, locale),
     ownerUserId: ME,
     visibility: input.visibility,
     filters: { dateRange: { preset: '30d' }, filters: [] },

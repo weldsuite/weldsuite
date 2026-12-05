@@ -54,5 +54,5 @@ pnpm --filter pay-portal type-check
 pnpm --filter pay-portal lint
 ```
 
-Copy is in `lib/i18n.ts` (`en` and `nl`); the document's own language wins,
+Copy is in `lib/i18n.ts` (`en`, `nl`, `es` and `fr`); the document's own language wins,
 the browser's `Accept-Language` decides otherwise.
