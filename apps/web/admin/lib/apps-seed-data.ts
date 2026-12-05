@@ -691,6 +691,46 @@ export const APP_CATALOG_SEED: SeedAppEntry[] = [
     contactUrl: SUPPORT_EMAIL,
   },
   {
+    code: 'weldslides',
+    name: 'WeldSlides',
+    description: 'Presentations with themes, animations, a presenter view, live audience polls and PowerPoint files.',
+    icon: 'Presentation',
+    category: 'Productivity',
+    path: '/weldslides',
+    overview:
+      'WeldSlides is a presentation app built into WeldSuite, next to WeldDocs and WeldSheets. Build slides from layouts and themes, add text, pictures, shapes, tables, charts and video, and bring them to life with transitions and animations, Morph included. Several people can edit the same deck at once. Present full screen with a presenter view of your notes and the next slide, or present inside a WeldMeet meeting. Publish a deck as a link or embed it, and run live polls that your audience answers with a join code, no account needed. Open PowerPoint and OpenDocument files, and export to PowerPoint, PDF, images or video.',
+    features: [
+      'Layouts, themes, slide masters and your workspace brand kit',
+      'Transitions and animations, including Morph',
+      'Live co-editing with cursors, comments and version history',
+      'Presenter view with your notes and the next slide; present in WeldMeet',
+      'Publish or embed a deck, and run live polls joined by code',
+      'Open .pptx and .odp files; export to .pptx, PDF, PNG, JPEG and MP4',
+    ],
+    howItWorks: [
+      {
+        title: 'Create a presentation',
+        description: 'Start from a theme, open a PowerPoint file, or let AI draft the slides.',
+      },
+      {
+        title: 'Design and animate',
+        description: 'Pick layouts, add your content and set transitions and animations.',
+      },
+      {
+        title: 'Present and share',
+        description: 'Present with the presenter view or in WeldMeet, and publish or embed the deck.',
+      },
+    ],
+    sortOrder: 156,
+    version: '0.1.0',
+    provider: 'WeldSuite',
+    verified: true,
+    releasedAt: '2026-12-05',
+    websiteUrl: 'https://weldsuite.com/weldslides',
+    documentationUrl: `${HELP_BASE}/weldslides`,
+    contactUrl: SUPPORT_EMAIL,
+  },
+  {
     code: 'weldboard',
     name: 'WeldBoard',
     description: 'Online whiteboards with sticky notes, shapes, connectors, templates and live collaboration.',
