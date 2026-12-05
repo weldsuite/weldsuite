@@ -213,8 +213,8 @@ pub(crate) struct RequestNotice {
     pub(crate) requester_name: Option<String>,
     pub(crate) selected_apps: Vec<String>,
     pub(crate) message: Option<String>,
-    /// `PARTNER_PORTAL_URL`, default `https://partner.weldsuite.org`.
-    pub(crate) portal_url: String,
+    /// `PARTNER_PORTAL_URL`; unset, the notice names no portal.
+    pub(crate) portal_url: Option<String>,
     /// `SYSTEM_EMAIL_FROM`, default `notifications@mail.weldsuite.eu`.
     pub(crate) from: String,
 }
@@ -255,10 +255,12 @@ impl RequestNotice {
             lines.push(message.to_owned());
         }
         lines.push(String::new());
-        lines.push(format!(
-            "Review it in the partner portal: {}/requests",
-            self.portal_url.trim_end_matches('/')
-        ));
+        if let Some(portal) = self.portal_url.as_deref() {
+            lines.push(format!(
+                "Review it in the partner portal: {}/requests",
+                portal.trim_end_matches('/')
+            ));
+        }
         lines.join("\n")
     }
 
@@ -333,7 +335,7 @@ mod tests {
             requester_name: Some("Ana".to_owned()),
             selected_apps: vec!["crm".to_owned(), "welddesk".to_owned()],
             message: Some("Call me".to_owned()),
-            portal_url: "https://partner.test/".to_owned(),
+            portal_url: Some("https://partner.test/".to_owned()),
             from: "n@m.test".to_owned(),
         };
         assert_eq!(

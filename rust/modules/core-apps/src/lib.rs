@@ -95,10 +95,11 @@ impl CoreAppsState {
 }
 
 /// The settings [`CoreAppsState::env`] holds.
-pub const ENV_KEYS: [&str; 8] = [
+pub const ENV_KEYS: [&str; 9] = [
     "ENVIRONMENT",
     "EXTERNAL_API_URL",
     "PUBLIC_API_URL",
+    "PUBLIC_APP_URL",
     "INTERNAL_API_SECRET",
     "USER_APP_BUNDLE_SIGNING_KEY",
     "USER_APP_BUNDLE_ORIGIN",
