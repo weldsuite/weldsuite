@@ -1,6 +1,7 @@
 //! The Mollie credit top-up against the real master schema (built from the
 //! journaled migrations by `scripts/rust-test-db.ts`), with Mollie faked at
-//! the HTTP port: a checkout writes nothing to the wallet, a paid payment
+//! the HTTP port: a checkout prices its amount at a cent a credit and writes
+//! nothing to the wallet, a paid payment
 //! grants its credits exactly once however often (or however concurrently)
 //! it is settled, an unpaid one grants nothing, and a full refund takes the
 //! credits back once.
@@ -52,24 +53,15 @@ impl DynOutboundHttp for FakeMollie {
     }
 }
 
-/// A workspace and an active EUR package of its own.
-async fn seed(master: &PgPool) -> (String, String) {
+/// A workspace of its own.
+async fn seed(master: &PgPool) -> String {
     let workspace = generate_id("ws");
     sqlx::query("insert into workspaces (id, name, slug) values ($1, $1, $1)")
         .bind(&workspace)
         .execute(master)
         .await
         .expect("workspace");
-    let package = generate_id("pkg");
-    sqlx::query(
-        "insert into credit_packages (id, name, credits, price, currency, sort_order, is_active)
-         values ($1, 'Small', 1000, '9.99', 'EUR', 99, 1)",
-    )
-    .bind(&package)
-    .execute(master)
-    .await
-    .expect("package");
-    (workspace, package)
+    workspace
 }
 
 async fn balance(master: &PgPool, workspace: &str) -> Option<i32> {
@@ -96,7 +88,6 @@ fn paid(id: &str, workspace: &str, checkout: &str, status: PaymentStatus) -> Pay
         "kind": "credit_topup",
         "checkoutId": checkout,
         "workspaceId": workspace,
-        "packageId": "pkg_x",
         "credits": 1000,
         "userId": "user_1",
     })
@@ -106,7 +97,7 @@ fn paid(id: &str, workspace: &str, checkout: &str, status: PaymentStatus) -> Pay
     Payment {
         id: id.to_owned(),
         status,
-        amount: Money::parse("EUR", "9.99"),
+        amount: Money::parse("EUR", "10.00"),
         amount_refunded: None,
         amount_charged_back: None,
         metadata,
@@ -135,28 +126,27 @@ fn top_up(fake: &Arc<FakeMollie>, cache: Arc<dyn DynCache>) -> TopUp {
 }
 
 #[tokio::test]
-async fn a_checkout_prices_the_package_and_writes_nothing_to_the_wallet() {
+async fn a_checkout_prices_the_amount_and_writes_nothing_to_the_wallet() {
     let Some(master) = master() else { return };
-    let (workspace, package) = seed(&master).await;
+    let workspace = seed(&master).await;
     let fake = Arc::new(FakeMollie::default());
     fake.answers.lock().expect("lock").push(json!({
         "id": "tr_checkout1",
         "status": "open",
-        "amount": { "currency": "EUR", "value": "9.99" },
+        "amount": { "currency": "EUR", "value": "50.00" },
         "_links": { "checkout": { "href": "https://www.mollie.com/checkout/select-method/checkout1" } },
     }));
     let cache: Arc<dyn DynCache> = Arc::new(MemoryCache::new());
     let top_up = top_up(&fake, Arc::clone(&cache));
     let url = top_up
         .start(
-            &master,
             None,
             Buyer {
                 workspace_id: &workspace,
                 user_id: "user_1",
             },
             &CheckoutInput {
-                package_id: package.clone(),
+                amount: 5_000,
                 success_url: Some(
                     "https://app.weldsuite.eu/w/acme/settings/billing?credits=success".to_owned(),
                 ),
@@ -174,17 +164,19 @@ async fn a_checkout_prices_the_package_and_writes_nothing_to_the_wallet() {
 
     let request = fake.requests.lock().expect("lock")[0].clone();
     let body: Value = serde_json::from_slice(&request.body.expect("body")).expect("json");
+    // A credit costs a cent: 5,000 cost €50.00 (no plan billing, no VAT).
     assert_eq!(
         body["amount"],
-        json!({ "currency": "EUR", "value": "9.99" })
+        json!({ "currency": "EUR", "value": "50.00" })
     );
+    assert_eq!(body["description"], "WeldSuite: 5000 credits");
     assert_eq!(
         body["webhookUrl"],
         "https://app.weldsuite.eu/api/webhooks/mollie"
     );
     assert_eq!(body["metadata"]["workspaceId"], json!(workspace));
-    assert_eq!(body["metadata"]["packageId"], json!(package));
-    assert_eq!(body["metadata"]["credits"], 1000);
+    assert_eq!(body["metadata"]["packageId"], Value::Null);
+    assert_eq!(body["metadata"]["credits"], 5000);
     assert_eq!(body["metadata"]["userId"], "user_1");
     let checkout = body["metadata"]["checkoutId"]
         .as_str()
@@ -200,60 +192,9 @@ async fn a_checkout_prices_the_package_and_writes_nothing_to_the_wallet() {
 }
 
 #[tokio::test]
-async fn a_checkout_refuses_a_package_it_cannot_sell() {
-    let Some(master) = master() else { return };
-    let (workspace, package) = seed(&master).await;
-    let fake = Arc::new(FakeMollie::default());
-    let top_up = top_up(&fake, Arc::new(MemoryCache::new()));
-
-    // An inactive or unknown package is a 404, a non-EUR one a 400.
-    sqlx::query("update credit_packages set currency = 'USD' where id = $1")
-        .bind(&package)
-        .execute(&master)
-        .await
-        .expect("usd");
-    let buyer = Buyer {
-        workspace_id: &workspace,
-        user_id: "user_1",
-    };
-    let usd = top_up
-        .start(
-            &master,
-            None,
-            buyer,
-            &CheckoutInput {
-                package_id: package.clone(),
-                ..CheckoutInput::default()
-            },
-        )
-        .await
-        .expect_err("usd")
-        .respond();
-    assert_eq!(usd.status(), http::StatusCode::BAD_REQUEST);
-    let missing = top_up
-        .start(
-            &master,
-            None,
-            buyer,
-            &CheckoutInput {
-                package_id: "pkg_none".to_owned(),
-                ..CheckoutInput::default()
-            },
-        )
-        .await
-        .expect_err("missing")
-        .respond();
-    assert_eq!(missing.status(), http::StatusCode::NOT_FOUND);
-    assert!(
-        fake.requests.lock().expect("lock").is_empty(),
-        "no payment made"
-    );
-}
-
-#[tokio::test]
 async fn a_paid_payment_grants_once() {
     let Some(master) = master() else { return };
-    let (workspace, _) = seed(&master).await;
+    let workspace = seed(&master).await;
     let payment_id = generate_id("tr").replace('_', "_x");
     let payment = paid(&payment_id, &workspace, "ctp_once", PaymentStatus::Paid);
 
@@ -275,7 +216,7 @@ async fn a_paid_payment_grants_once() {
     assert_eq!(balance(&master, &workspace).await, Some(1000));
     assert_eq!(
         ledger(&master, &workspace).await,
-        vec![("purchase".to_owned(), 1000, Some("9.99".to_owned()))]
+        vec![("purchase".to_owned(), 1000, Some("10.00".to_owned()))]
     );
 
     // Two deliveries at once: one grant.
@@ -298,7 +239,7 @@ async fn a_paid_payment_grants_once() {
 #[tokio::test]
 async fn unpaid_payments_grant_nothing() {
     let Some(master) = master() else { return };
-    let (workspace, _) = seed(&master).await;
+    let workspace = seed(&master).await;
     for (n, status) in [
         PaymentStatus::Failed,
         PaymentStatus::Expired,
@@ -321,11 +262,11 @@ async fn unpaid_payments_grant_nothing() {
 #[tokio::test]
 async fn a_full_refund_takes_the_credits_back_once() {
     let Some(master) = master() else { return };
-    let (workspace, _) = seed(&master).await;
+    let workspace = seed(&master).await;
     let payment_id = format!("tr_refund{}", generate_id("").replace('_', ""));
     let mut payment = paid(&payment_id, &workspace, "ctp_refund", PaymentStatus::Paid);
     settle(&master, &payment).await.expect("granted");
-    payment.amount_refunded = Money::parse("EUR", "9.99");
+    payment.amount_refunded = Money::parse("EUR", "10.00");
     let reversed = settle(&master, &payment).await.expect("reversed");
     assert!(
         matches!(
@@ -353,7 +294,7 @@ async fn a_full_refund_takes_the_credits_back_once() {
         "ctp_never",
         PaymentStatus::Paid,
     );
-    never.amount_refunded = Money::parse("EUR", "9.99");
+    never.amount_refunded = Money::parse("EUR", "10.00");
     assert_eq!(
         settle(&master, &never).await.expect("nothing"),
         Settled::Reversed(Reversed::NothingGranted)
@@ -363,14 +304,14 @@ async fn a_full_refund_takes_the_credits_back_once() {
 #[tokio::test]
 async fn the_return_page_reads_how_its_checkout_ended() {
     let Some(master) = master() else { return };
-    let (workspace, package) = seed(&master).await;
+    let workspace = seed(&master).await;
     let fake = Arc::new(FakeMollie::default());
     let cache: Arc<dyn DynCache> = Arc::new(MemoryCache::new());
     let top_up = top_up(&fake, Arc::clone(&cache));
     fake.answers.lock().expect("lock").push(json!({
         "id": "tr_return1",
         "status": "open",
-        "amount": { "currency": "EUR", "value": "9.99" },
+        "amount": { "currency": "EUR", "value": "10.00" },
         "_links": { "checkout": { "href": "https://www.mollie.com/checkout/x" } },
     }));
     let buyer = Buyer {
@@ -379,11 +320,10 @@ async fn the_return_page_reads_how_its_checkout_ended() {
     };
     top_up
         .start(
-            &master,
             None,
             buyer,
             &CheckoutInput {
-                package_id: package,
+                amount: 1_000,
                 ..CheckoutInput::default()
             },
         )

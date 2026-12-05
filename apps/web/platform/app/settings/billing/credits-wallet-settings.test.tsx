@@ -17,9 +17,6 @@ vi.mock('sonner', () => ({
 }));
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCreditsBalance: () => ({ data: { data: { currentBalance: 40, isLow: true } }, isLoading: false }),
-  useCreditPackages: () => ({
-    data: { data: [{ id: 'pkg_small', name: 'Small', credits: 1000, price: 10, currency: 'EUR', isPopular: true }] },
-  }),
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
 }));
 vi.mock('@/lib/api/use-app-api', () => ({
@@ -57,7 +54,7 @@ describe('CreditsWalletSettings', () => {
     window.history.replaceState({}, '', '/settings/billing');
   });
 
-  it('shows the balance and starts a checkout for a package', async () => {
+  it('shows the balance and starts a checkout for an amount', async () => {
     mocks.mutateAsync.mockResolvedValue({ url: '' });
     const user = userEvent.setup();
     renderPage();
@@ -68,11 +65,11 @@ describe('CreditsWalletSettings', () => {
     expect(screen.getByText(ts.paidThroughMollie)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: ts.topUp }));
-    expect(await screen.findByText(ts.choosePackage)).toBeInTheDocument();
-    expect(screen.getByText('€10.00')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /€10\.00/ }));
+    expect(await screen.findByRole('dialog', { name: ts.buyCredits })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /€100\.00/ }));
+    await user.click(screen.getByRole('button', { name: /for €100\.00$/ }));
 
-    expect(mocks.mutateAsync).toHaveBeenCalledWith('pkg_small');
+    expect(mocks.mutateAsync).toHaveBeenCalledWith(10_000);
     // No checkout address came back: nothing to go to.
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(ts.purchaseFailed));
   });
