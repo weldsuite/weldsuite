@@ -43,6 +43,13 @@ config:
   # Global's *.weldsuite.org aliases for OAuth redirects and webhook
   # registrations, and warns about it at start.
   publicUrl: ""
+  # Browser origins besides the install's own (publicUrl and
+  # presentPortal.publicUrl, which /api always allows) that may call /api
+  # with a user's session, e.g. an intranet page that embeds WeldSuite data:
+  # exact origins such as https://intranet.example.com, no paths or
+  # wildcards (CORS_ALLOWED_ORIGINS; the server refuses to start otherwise).
+  cors:
+    extraOrigins: []
   # Public settings the platform would otherwise bake in at build time, by
   # their VITE_* name, served in /config.json's `env`. Anyone can read that
   # document, so the server takes only the names it knows are public
@@ -70,8 +77,8 @@ config:
   # (LIVEKIT_API_KEY, LIVEKIT_API_SECRET), administers rooms over its API, and
   # tells the platform where to connect (/config.json videoProvider and
   # videoUrl). Point LiveKit's webhook at https://<host>/api/webhooks/livekit,
-  # signed with the same key. Empty: the server's default (realtimekit, which
-  # only Global's Cloudflare account can serve).
+  # signed with the same key. Empty: LiveKit when its URL and key pair are
+  # set, otherwise no video (WeldMeet and WeldChat calls are hidden).
   video:
     provider: ""
     livekit:
@@ -318,9 +325,10 @@ config:
       adminUrl: ""     # http://restate:9070
     port: 9080
   # System mail goes through the SMTP relay in the Secret (SMTP_URL), or the
-  # chart's own MTA with mta.enabled. Mail is sent from
-  # notifications@mail.weldsuite.eu unless `from` names another address, for
-  # a relay that only takes its own domain.
+  # chart's own MTA with mta.enabled. Mail is sent from `from`; empty, from
+  # notifications@<publicUrl's host>, whose domain the relay must accept and
+  # SPF and DKIM must cover (without publicUrl either, the server's
+  # notifications@mail.weldsuite.eu, which is WeldSuite's own).
   mail:
     from: ""
     # WeldMail's free addresses, `<name>@<workspace slug>.<this domain>`
@@ -343,7 +351,9 @@ config:
     # whose reports are counted for the operator: weldsuite.eu,weldmail.eu.
     dmarcOperatorDomains: ""
   # WeldSign: the signer portal's origin; signing links are <portalUrl>/r/<token>
-  # (empty: https://sign.weldsuite.eu). SIGN_SESSION_SECRET goes in the Secret.
+  # (empty: the first host of signPortal.ingress when the chart runs the
+  # portal, else https://sign.weldsuite.eu). SIGN_SESSION_SECRET goes in the
+  # Secret.
   sign:
     portalUrl: ""
   # WeldHost: where customer DNS zones live (ADR HOST-008). `hetzner` keeps
@@ -359,7 +369,8 @@ config:
     dnsProvider: ""
     nameservers: []
   # WeldForms: the respondent page's origin; form and invitation links are
-  # <portalUrl>/f/<publicId> (empty: https://forms.weldsuite.eu). The portal and
+  # <portalUrl>/f/<publicId> (empty: the first host of formsPortal.ingress when
+  # the chart runs the portal, else https://forms.weldsuite.eu). The portal and
   # the server share FORMS_PORTAL_SECRET (in the Secret); FORMS_SESSION_SECRET
   # signs respondent sessions. The bot check (ADR FORMS-005) is ALTCHA's
   # self-hosted proof of work on Kubernetes (ALTCHA_HMAC_KEY in the Secret);
@@ -531,17 +542,20 @@ config:
 #   MTA_SPAMHAUS_DQS_KEY         optional (with mta.enabled): a Spamhaus Data Query Service key; it
 #                                turns on Spamhaus and sending-domain blocklist checks (mta.blocklist)
 #   SIGN_SESSION_SECRET         WeldSign: keys signer sessions and access-code hashes (the workers' value)
-#   SIGN_PORTAL_SECRET           shared by the server and the sign portal (required with signPortal.enabled)
-#   FORMS_PORTAL_SECRET          shared by the server and the forms portal (required with formsPortal.enabled)
+#   SIGN_PORTAL_SECRET           shared by the server and the sign portal (required with signPortal.enabled;
+#                                generated with secret.generate)
+#   FORMS_PORTAL_SECRET          shared by the server and the forms portal (required with formsPortal.enabled;
+#                                generated with secret.generate)
 #   STOREFRONT_RENDERER_SECRET   shared by the server and the storefront renderer: the renderer's bearer
 #                                token to /public/storefront, the edge's header to the renderer, and the
 #                                key of previews, visitor passes and the stored shop passwords, which
 #                                stop working when it changes (with storefront.enabled; generated with
 #                                secret.generate)
 #   FORMS_SESSION_SECRET         WeldForms: signs respondent sessions and verification tokens and keys the
-#                                hashes of IPs, browser keys and emailed codes (the workers' value, so a
-#                                session either backend issued opens on the other); unset: 503 on /public/forms
-#   ALTCHA_HMAC_KEY              WeldForms: signs ALTCHA's proof-of-work challenges (config.forms.botCheckProvider: altcha)
+#                                hashes of IPs, browser keys and emailed codes; unset: 503 on /public/forms
+#                                (generated with secret.generate)
+#   ALTCHA_HMAC_KEY              WeldForms: signs ALTCHA's proof-of-work challenges (config.forms.botCheckProvider:
+#                                altcha; generated with secret.generate)
 #   TURNSTILE_SECRET_KEY         WeldForms: Cloudflare Turnstile's secret (config.forms.botCheckProvider: turnstile)
 #   OUTBOUND_ADMIN_SECRET        shared by the server and the admin console: what the console sends
 #                                to /internal/outbound (optional; unset refuses those calls)
@@ -619,6 +633,8 @@ secret:
   # REALTIME_INTERNAL_SECRET, WIDGET_TOKEN_SECRET, COLLAB_ROOMS_SECRET,
   # INTERNAL_API_SECRET, MAIL_INBOUND_SECRET, OUTBOUND_ADMIN_SECRET,
   # SANDBOX_TOKEN_SECRET (WeldAgent's sandbox pods' tokens),
+  # BILLING_PAY_LINK_KEY, PRESENT_TOKEN_SECRET, FORMS_PORTAL_SECRET,
+  # FORMS_SESSION_SECRET, ALTCHA_HMAC_KEY,
   # STOREFRONT_RENDERER_SECRET (only with storefront.enabled, so the server
   # doesn't report a renderer it hasn't got), and the
   # bundled dependencies' credentials (bundle below). Every pod reads it before

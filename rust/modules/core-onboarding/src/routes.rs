@@ -428,9 +428,7 @@ async fn partner_request(
             requester_name,
             selected_apps: input.selected_apps.clone(),
             message: input.message.clone(),
-            portal_url: caller
-                .setting("PARTNER_PORTAL_URL")
-                .unwrap_or_else(|| "https://partner.weldsuite.org".to_owned()),
+            portal_url: caller.setting("PARTNER_PORTAL_URL"),
             from: caller
                 .setting("SYSTEM_EMAIL_FROM")
                 .unwrap_or_else(|| "notifications@mail.weldsuite.eu".to_owned()),

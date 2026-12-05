@@ -1,6 +1,6 @@
 {{- if .Values.formsPortal.enabled }}
-{{- if and (not .Values.secret.existingSecret) (not (hasKey .Values.secret.values "FORMS_PORTAL_SECRET")) }}
-{{- fail "formsPortal.enabled needs FORMS_PORTAL_SECRET in the Secret (secret.values or secret.existingSecret): the portal and the server share it" }}
+{{- if and (not .Values.secret.existingSecret) (not (hasKey .Values.secret.values "FORMS_PORTAL_SECRET")) (not .Values.secret.generate) }}
+{{- fail "formsPortal.enabled needs FORMS_PORTAL_SECRET in the Secret (secret.values or secret.existingSecret, or generated with secret.generate): the portal and the server share it" }}
 {{- end }}
 {{- if and .Values.formsPortal.customDomains.enabled (not .Values.formsPortal.customDomains.cnameTarget) }}
 {{- fail "formsPortal.customDomains.enabled needs formsPortal.customDomains.cnameTarget (e.g. the portal's own forms.<domain>, pointing at the ingress load balancer)" }}
@@ -70,9 +70,7 @@ spec:
               value: {{ .Values.formsPortal.trustedProxies | quote }}
             - name: FORMS_PORTAL_SECRET
               valueFrom:
-                secretKeyRef:
-                  name: {{ include "weldsuite.secretName" . }}
-                  key: FORMS_PORTAL_SECRET
+                {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "FORMS_PORTAL_SECRET") | nindent 16 }}
           startupProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 2

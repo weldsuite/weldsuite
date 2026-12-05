@@ -247,9 +247,13 @@ settings, which weldsuite.env adds.
 - name: COLLAB_ROOMS_URLS
   value: {{ include "weldsuite.collabRooms.urls" . | quote }}
 {{- end }}
-{{- with .Values.config.mail.from }}
+{{- with include "weldsuite.mail.from" . }}
 - name: SYSTEM_EMAIL_FROM
   value: {{ . | quote }}
+{{- end }}
+{{- with (.Values.config.cors).extraOrigins }}
+- name: CORS_ALLOWED_ORIGINS
+  value: {{ join "," . | quote }}
 {{- end }}
 {{- with .Values.config.mail.freeAddressDomain }}
 - name: WELDMAIL_DOMAIN
@@ -307,7 +311,7 @@ settings, which weldsuite.env adds.
 {{- end }}
 {{- end }}
 {{- end }}
-{{- with .Values.config.sign.portalUrl }}
+{{- with include "weldsuite.portalUrl" (dict "url" .Values.config.sign.portalUrl "portal" .Values.signPortal) }}
 - name: SIGN_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
@@ -324,7 +328,7 @@ settings, which weldsuite.env adds.
   value: {{ join "," . | quote }}
 {{- end }}
 {{- end }}
-{{- with .Values.config.forms.portalUrl }}
+{{- with include "weldsuite.portalUrl" (dict "url" .Values.config.forms.portalUrl "portal" .Values.formsPortal) }}
 - name: FORMS_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
@@ -850,6 +854,40 @@ extraEnv wins, without a duplicate entry in the container's env.
 {{- end }}
 {{- end }}
 
+{{- /*
+The address system mail is sent from (SYSTEM_EMAIL_FROM): config.mail.from,
+else notifications@<config.publicUrl's host>, so an install never sends as
+WeldSuite's own mail.weldsuite.eu; empty when neither is set, or when
+config.extraEnv names SYSTEM_EMAIL_FROM itself.
+*/}}
+{{- define "weldsuite.mail.from" -}}
+{{- $named := false }}
+{{- range .Values.config.extraEnv }}
+{{- if eq (toString .name) "SYSTEM_EMAIL_FROM" }}{{ $named = true }}{{ end }}
+{{- end }}
+{{- if .Values.config.mail.from }}
+{{- .Values.config.mail.from }}
+{{- else if and .Values.config.publicUrl (not $named) }}
+{{- printf "notifications@%s" (regexReplaceAll "^https?://([^/:?#]+).*$" .Values.config.publicUrl "${1}") }}
+{{- end }}
+{{- end }}
+
+{{- /*
+A portal's origin for the links the server mails: `url` when set, else the
+first host of the portal's own ingress, over https (TLS may end in front of
+the ingress), when the chart runs the portal; else empty (the server's
+*.weldsuite.eu default, which it warns about at start).
+*/}}
+{{- define "weldsuite.portalUrl" -}}
+{{- if .url }}
+{{- trimSuffix "/" .url }}
+{{- else if and .portal.enabled .portal.ingress.enabled .portal.ingress.hosts }}
+{{- with (first .portal.ingress.hosts).host }}
+{{- printf "https://%s" . }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{- define "weldsuite.cronLabels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 app.kubernetes.io/name: {{ include "weldsuite.name" . }}
@@ -1141,7 +1179,7 @@ Called with (list $ "valkey").
 {{- end }}
 
 {{- define "weldsuite.generatedSecretKeys" -}}
-{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" "PRESENT_TOKEN_SECRET" }}
+{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" "PRESENT_TOKEN_SECRET" "FORMS_PORTAL_SECRET" "FORMS_SESSION_SECRET" "ALTCHA_HMAC_KEY" }}
 {{- /* Only with the renderer: the server tells the platform a renderer exists when it has this key. */}}
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}

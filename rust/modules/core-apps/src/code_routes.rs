@@ -166,6 +166,20 @@ async fn resolve_active_install(
 
 // ── POST /code/:code/session-token ───────────────────────────────────────────
 
+/// The public API's origin as an app's browser reaches it: `EXTERNAL_API_URL`
+/// when it is a public https gateway (the chart otherwise points it at this
+/// release's own Service, which only the gateway forward can reach), else
+/// `PUBLIC_API_URL` (the install's own host, which serves `/v1`), else the
+/// hosted EU install's.
+fn browser_api_base_url<'a>(env: impl Fn(&str) -> Option<&'a str>) -> &'a str {
+    env("EXTERNAL_API_URL")
+        .filter(|url| url.starts_with("https://"))
+        .or_else(|| env("PUBLIC_API_URL"))
+        .map(str::trim)
+        .filter(|url| !url.is_empty())
+        .unwrap_or("https://api.weldsuite.eu")
+}
+
 async fn session_token(
     State(state): State<CoreAppsState>,
     caller: Caller,
@@ -189,11 +203,7 @@ async fn session_token(
             )
             .await
             .or_internal(FAILED)?;
-            let api_base_url = caller
-                .overrides
-                .env(&state, "EXTERNAL_API_URL")
-                .filter(|url| !url.is_empty())
-                .unwrap_or("https://api.weldsuite.eu");
+            let api_base_url = browser_api_base_url(|name| caller.overrides.env(&state, name));
             Ok(Data(json!({
                 "token": minted.token,
                 "expiresAt": minted.expires_at,
@@ -825,6 +835,40 @@ async fn delete_session(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apps_get_an_api_origin_their_browser_reaches() {
+        let env = |external: Option<&'static str>, public: Option<&'static str>| {
+            move |name: &str| match name {
+                "EXTERNAL_API_URL" => external,
+                "PUBLIC_API_URL" => public,
+                _ => None,
+            }
+        };
+        let gateway = Some("https://api.example.com");
+        let service = Some("http://weldsuite:80");
+        let own = Some("https://weldsuite.example.com");
+        assert_eq!(
+            browser_api_base_url(env(gateway, own)),
+            "https://api.example.com"
+        );
+        assert_eq!(
+            browser_api_base_url(env(service, own)),
+            "https://weldsuite.example.com"
+        );
+        assert_eq!(
+            browser_api_base_url(env(None, own)),
+            "https://weldsuite.example.com"
+        );
+        assert_eq!(
+            browser_api_base_url(env(service, None)),
+            "https://api.weldsuite.eu"
+        );
+        assert_eq!(
+            browser_api_base_url(env(None, Some(""))),
+            "https://api.weldsuite.eu"
+        );
+    }
 
     #[test]
     fn gateway_paths_stay_under_v1() {
