@@ -35,6 +35,7 @@
 
 mod access;
 mod groups;
+mod install_seats;
 
 use std::sync::Arc;
 

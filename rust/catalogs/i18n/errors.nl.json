@@ -2081,6 +2081,7 @@
   "This GitHub username is already linked to another member": "Deze GitHub-gebruikersnaam is al gekoppeld aan een ander lid",
   "This GitLab account is already linked to another member": "Dit GitLab-account is al gekoppeld aan een ander lid",
   "This WeldFlow project is already linked to a GitHub Project, or this Project is already linked.": "Dit WeldFlow-project is al gekoppeld aan een GitHub Project, of dit Project is al gekoppeld.",
+  "This WeldSuite install's licence has no seats left ({0} of {1} in use), so the invitation can't be accepted yet. Ask the install's administrator for more seats.": "De licentie van deze WeldSuite-installatie heeft geen plaatsen meer over ({0} van {1} in gebruik), dus de uitnodiging kan nog niet worden geaccepteerd. Vraag de beheerder van de installatie om meer plaatsen.",
   "This WeldSuite install's licence has no seats left ({0} of {1} in use). Ask the install's administrator for more seats.": "De licentie van deze WeldSuite-installatie heeft geen plaatsen meer over ({0} van {1} in gebruik). Vraag de beheerder van de installatie om meer plaatsen.",
   "This account is locked": "Dit account is vergrendeld",
   "This address is already taken": "Dit adres is al vergeven",

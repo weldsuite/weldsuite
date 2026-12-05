@@ -8658,6 +8658,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-legal-entities",
+ "weldsuite-licence",
  "weldsuite-notifications",
  "weldsuite-permissions",
  "weldsuite-ports",

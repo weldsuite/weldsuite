@@ -2,7 +2,7 @@ import '@tanstack/react-start/server-only';
 
 import type { AdminIdentity } from './auth';
 import { isOutboundInspect, isPlatformStatus, type OutboundInspect, type PlatformStatus } from './outbound-mail';
-import { callInternalApi, isInternalApiConfigured, toLiveState, type InternalApiResult, type LiveState } from './internal-api';
+import { callInternalApi, toLiveState, type InternalApiResult, type LiveState } from './internal-api';
 import { adminCopy } from './i18n';
 
 export type { OutboundInspect };
@@ -24,7 +24,7 @@ export type MailApiResult<T> = InternalApiResult<T>;
 
 export type { LiveState };
 
-export const isMailApiConfigured = isInternalApiConfigured;
+export { isInternalApiConfigured as isMailApiConfigured } from './internal-api';
 
 function callMailApi<T>(
   method: 'GET' | 'POST',

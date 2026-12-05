@@ -42,7 +42,7 @@ use weldsuite_schema::master::api_key_registry;
 use weldsuite_schema::tenant::{api_keys, roles, workspace_members as members};
 
 use crate::groups::seats::{self, SeatLimit, align_cap_with_plan, make_room_for_guest};
-use crate::{Caller, CoreTeamState, TeamError, TeamResult, answer};
+use crate::{Caller, CoreTeamState, TeamError, TeamResult, answer, install_seats};
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<CoreTeamState>
 where
@@ -479,44 +479,21 @@ async fn existing_member_conflict(db: &PgPool, email: &str) -> TeamResult<Option
     })
 }
 
-/// The install's seats (ADR OPS-028), above every workspace's own: the
-/// refusal when every seat the install's licence includes is taken and the
-/// invitee holds none yet (someone already active in another workspace of
-/// this install takes no new seat). No licence, or one without a seat cap,
-/// is no limit; a failed lookup never blocks. Nothing turns read-only over
-/// the cap: only new invitations are refused.
+/// The install's seats (ADR OPS-028, `crate::install_seats`): the refusal
+/// when every seat the install's licence includes is taken and the invitee
+/// holds none yet. Accepting checks the cap again.
 async fn check_install_seats(
     state: &CoreTeamState,
     caller: &Caller,
     email: &str,
 ) -> Option<ApiError> {
     let master = caller.master(state);
-    let cap = state
-        .workspaces
-        .install_licence()
-        .current(&master)
-        .await
-        .seats()?;
-    let used = match install_licence::active_member_count(&master).await {
-        Ok(used) => used,
-        Err(error) => {
-            tracing::error!(error = %weldsuite_db::db_error_text(&error), "team members: install seat count failed, continuing");
-            return None;
-        }
-    };
-    if used < u64::from(cap) {
-        return None;
-    }
-    match install_licence::holds_a_seat(&master, email).await {
-        Ok(true) => None,
-        Ok(false) => Some(ApiError::forbidden().with_message(format!(
-            "This WeldSuite install's licence has no seats left ({used} of {cap} in use). Ask the install's administrator for more seats."
-        ))),
-        Err(error) => {
-            tracing::error!(error = %weldsuite_db::db_error_text(&error), "team members: install seat lookup failed, continuing");
-            None
-        }
-    }
+    let full = install_seats::full(state, &master).await?;
+    let holds = install_licence::holds_a_seat(&master, email).await;
+    let install_seats::Full { used, cap } = install_seats::refused(Some(full), holds)?;
+    Some(ApiError::forbidden().with_message(format!(
+        "This WeldSuite install's licence has no seats left ({used} of {cap} in use). Ask the install's administrator for more seats."
+    )))
 }
 
 /// `checkSeatsForInvite`: the refusal when the workspace is full; with room,

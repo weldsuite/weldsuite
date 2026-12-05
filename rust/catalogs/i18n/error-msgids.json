@@ -2183,6 +2183,7 @@
     "The {0} plan has no {1} price for {2} billing.",
     "The {0} plan is available on request. Please contact sales.",
     "The {0} was not filed: {1}",
+    "This WeldSuite install's licence has no seats left ({0} of {1} in use), so the invitation can't be accepted yet. Ask the install's administrator for more seats.",
     "This WeldSuite install's licence has no seats left ({0} of {1} in use). Ask the install's administrator for more seats.",
     "This domain does not have a {0} zone yet.",
     "This domain does not have a {0} zone yet. Complete verification first.",

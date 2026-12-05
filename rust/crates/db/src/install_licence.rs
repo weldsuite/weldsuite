@@ -20,7 +20,8 @@ use std::time::{Duration, Instant};
 
 use sea_orm::sea_query::{Expr, Func, OnConflict};
 use sea_orm::{
-    ColumnTrait, ConnectionTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect, Set,
+    ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, JoinType, QueryFilter,
+    QuerySelect, Set,
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -218,6 +219,28 @@ pub async fn active_member_count(master: &PgPool) -> Result<u64, DbErr> {
 /// membership in a workspace that isn't deleted): inviting them elsewhere
 /// takes no new one.
 pub async fn holds_a_seat(master: &PgPool, email: &str) -> Result<bool, DbErr> {
+    seat_held(
+        master,
+        Condition::all().add(sea_orm::sea_query::ExprTrait::eq(
+            Func::lower(Expr::col((users::Entity, users::Column::Email))),
+            email.trim().to_lowercase(),
+        )),
+    )
+    .await
+}
+
+/// [`holds_a_seat`] by the user's id (`users.id`): accepting an invitation
+/// to another workspace takes them no new seat.
+pub async fn user_holds_a_seat(master: &PgPool, user_id: &str) -> Result<bool, DbErr> {
+    seat_held(
+        master,
+        Condition::all().add(user_workspaces::Column::UserId.eq(user_id)),
+    )
+    .await
+}
+
+/// An active membership matching `who`, in a workspace that isn't deleted.
+async fn seat_held(master: &PgPool, who: Condition) -> Result<bool, DbErr> {
     let found: Option<String> = user_workspaces::Entity::find()
         .select_only()
         .column(user_workspaces::Column::Id)
@@ -237,10 +260,7 @@ pub async fn holds_a_seat(master: &PgPool, email: &str) -> Result<bool, DbErr> {
         )
         .filter(user_workspaces::Column::Status.eq(MembershipStatus::ACTIVE))
         .filter(workspaces::Column::DeletedAt.is_null())
-        .filter(sea_orm::sea_query::ExprTrait::eq(
-            Func::lower(Expr::col((users::Entity, users::Column::Email))),
-            email.trim().to_lowercase(),
-        ))
+        .filter(who)
         .into_tuple()
         .one(&orm(master))
         .await?;
