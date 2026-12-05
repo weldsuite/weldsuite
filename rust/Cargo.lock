@@ -8398,6 +8398,7 @@ dependencies = [
  "url",
  "weldsuite-auth",
  "weldsuite-books-domain",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-i18n",
