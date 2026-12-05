@@ -842,6 +842,7 @@ export const common = {
       openWorkspace: 'Abrir {workspace}',
       unverifiedTitle: 'Confirma primero tu dirección de correo electrónico',
       unverifiedDescription: 'Antes de unirte, confirma en la configuración de tu cuenta que {email} es tu dirección. Después vuelve a esta página.',
+      unverifiedDescriptionOwnProvider: 'El servicio de inicio de sesión de tu organización aún no ha confirmado que {email} es tu dirección. Confírmala allí, o pide a tu administrador que lo haga, y después vuelve a esta página.',
       openAccount: 'Abrir configuración de la cuenta',
       tryAgain: 'Reintentar',
       failed: 'No se pudo completar la unión. Comprueba tu conexión e inténtalo de nuevo.',

@@ -41,7 +41,7 @@ use weldsuite_schema::master::{
     credit_packages, credit_transactions, partners, plans, workspace_credits, workspaces,
 };
 
-use crate::topup::{Buyer, CheckoutInput};
+use crate::topup::{Buyer, CheckoutInput, MAX_TOP_UP, MIN_TOP_UP};
 use crate::{Caller, CorePlatformState, PlatformError, answer, validate, validate_query};
 
 /// `LOW_BALANCE_THRESHOLD` (`@weldsuite/credits`).
@@ -820,14 +820,21 @@ fn origin_of(url: &str) -> Option<String> {
         .map(|url| url.origin().ascii_serialization())
 }
 
-/// `creditTopupCheckoutSchema`: `packageId`, and the two return URLs, each a
-/// URL (`.url()`) on a platform origin (`.refine`, settled after the rest).
+/// `creditTopupCheckoutSchema`: `amount`, the credits to buy (a whole number
+/// from 1,000 to 1,000,000, ADR BILL-016), and the two return URLs, each a URL
+/// (`.url()`) on a platform origin (`.refine`, settled after the rest).
 fn read_checkout(
     issues: &mut Issues,
     body: &Map<String, Value>,
     own_origin: Option<&str>,
 ) -> CheckoutInput {
-    let package_id = issues.text(body, "packageId", Presence::Required, Some(1), None);
+    #[allow(clippy::cast_precision_loss, reason = "both bounds are far below 2^53")]
+    let range = Number {
+        min: Some(MIN_TOP_UP as f64),
+        max: Some(MAX_TOP_UP as f64),
+        ..Number::default()
+    };
+    let amount = issues.whole_number(body, "amount", Presence::Required, range);
     let url = Text {
         format: Some(Format::Url),
         ..Text::default()
@@ -847,7 +854,7 @@ fn read_checkout(
     }
     let [success_url, cancel_url] = urls;
     CheckoutInput {
-        package_id: package_id.into_option().unwrap_or_default(),
+        amount: amount.into_option().unwrap_or_default(),
         success_url,
         cancel_url,
     }
@@ -941,9 +948,7 @@ async fn checkout(
                     workspace_id: &caller.workspace_id,
                     user_id: &caller.user_id,
                 };
-                let url = top_up
-                    .start(&caller.master(&state), caller.outbound(), buyer, &input)
-                    .await?;
+                let url = top_up.start(caller.outbound(), buyer, &input).await?;
                 // `success(c, { url })`, the envelope of `/api/billing/checkout`.
                 return Ok(Json(json!({ "data": { "url": url } })).into_response());
             }
@@ -1069,9 +1074,9 @@ mod tests {
     }
 
     #[test]
-    fn checkout_bodies_read_the_package_and_return_urls() {
+    fn checkout_bodies_read_the_amount_and_return_urls() {
         let body = json!({
-            "packageId": "pkg_small",
+            "amount": 5000,
             "successUrl": "https://app.weldsuite.eu/settings/billing?credits=success",
             "cancelUrl": "https://app.weldsuite.eu/settings/billing?credits=cancelled",
         });
@@ -1082,7 +1087,7 @@ mod tests {
             Some("https://app.weldsuite.eu"),
         );
         assert!(issues.finish().is_ok());
-        assert_eq!(input.package_id, "pkg_small");
+        assert_eq!(input.amount, 5000);
         assert_eq!(
             input.success_url.as_deref(),
             Some("https://app.weldsuite.eu/settings/billing?credits=success")
@@ -1096,7 +1101,7 @@ mod tests {
     #[test]
     fn checkout_bodies_read_like_zod() {
         // Zod 3.25: the refinements' issues come after every field's checks.
-        let body = json!({ "packageId": 5, "successUrl": "nope", "cancelUrl": "nope2" });
+        let body = json!({ "amount": "5000", "successUrl": "nope", "cancelUrl": "nope2" });
         let mut issues = Issues::default();
         read_checkout(&mut issues, body.as_object().expect("an object"), None);
         let Err(invalid) = issues.finish() else {
@@ -1108,8 +1113,45 @@ mod tests {
             json!(["Invalid url", CHECKOUT_URL_MESSAGE])
         );
         assert_eq!(
-            response["fieldErrors"]["packageId"],
-            json!(["Expected string, received number"])
+            response["fieldErrors"]["amount"],
+            json!(["Expected number, received string"])
         );
+    }
+
+    #[test]
+    fn checkout_amounts_are_whole_credits_from_a_thousand_to_a_million() {
+        let read = |amount: Value| {
+            let body = json!({ "amount": amount });
+            let mut issues = Issues::default();
+            let input = read_checkout(&mut issues, body.as_object().expect("an object"), None);
+            issues
+                .finish()
+                .map(|()| input.amount)
+                .map_err(|invalid| invalid.flatten()["fieldErrors"]["amount"].clone())
+        };
+        assert_eq!(read(json!(1000)), Ok(1000));
+        assert_eq!(read(json!(1_000_000)), Ok(1_000_000));
+        assert_eq!(read(json!(12_345)), Ok(12_345));
+        assert_eq!(
+            read(json!(999)),
+            Err(json!(["Number must be greater than or equal to 1000"]))
+        );
+        assert_eq!(
+            read(json!(1_000_001)),
+            Err(json!(["Number must be less than or equal to 1000000"]))
+        );
+        assert_eq!(
+            read(json!(1000.5)),
+            Err(json!(["Expected integer, received float"]))
+        );
+        assert_eq!(
+            read(Value::Null),
+            Err(json!(["Expected number, received null"]))
+        );
+        // A package of the old dialog is no amount.
+        let body = json!({ "packageId": "pkg_small" });
+        let mut issues = Issues::default();
+        read_checkout(&mut issues, body.as_object().expect("an object"), None);
+        assert!(issues.finish().is_err());
     }
 }

@@ -1,0 +1,42 @@
+# Sizing profile: a production cluster of five or more nodes for a thousand
+# active users and up. The server scales on CPU between 3 and 12 pods; the
+# databases and queues are external, replicated services you run (or buy):
+# Postgres, Valkey (standalone or a primary with replicas, not a cluster),
+# NATS with JetStream on three nodes, Restate, and an S3 object store. Their
+# URLs and keys go in your Secret (secret.existingSecret; the self-hosting
+# guide lists them). Pass it before your own values:
+#   helm install weldsuite <chart> -f profiles/large.yaml -f my-values.yaml
+
+replicaCount: 3
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+topologySpread:
+  enabled: true
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 12
+  targetCPUUtilizationPercentage: 70
+
+bundle:
+  postgres: false
+  valkey: false
+  nats: false
+  restate: false
+  objectStorage: false
+
+consume:
+  enabled: true
+  replicaCount: 3
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    memory: 2Gi

@@ -257,6 +257,7 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         sign_session_secret: config.sign_session_secret.as_deref().map(Arc::from),
         sign_portal_url: config.sign_portal_url.as_deref().map(Arc::from),
         public_app_url: config.public_app_url.as_deref().map(Arc::from),
+        cors_extra_origins: Arc::from(config.cors_extra_origins.clone()),
         project_portal_url: config.project_portal_url.as_deref().map(Arc::from),
         sign_portal_secret: config.sign_portal_secret.as_deref().map(Arc::from),
         sign_eidas: sign_eidas(&config.environment)?,
@@ -381,6 +382,7 @@ fn session_verifier(
 ) -> Result<(SessionVerifier, Arc<serde_json::Value>), weldsuite_auth::KeyError> {
     let public = public_auth::oidc_public_auth(&public_auth::OidcClients {
         settings: &auth.settings,
+        scopes: &auth.scopes,
         web_client_id: auth.web_client_id.as_deref(),
         mobile_client_id: auth.mobile_client_id.as_deref(),
         desktop_client_id: auth.desktop_client_id.as_deref(),

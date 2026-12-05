@@ -1,0 +1,62 @@
+# Sizing profile: three nodes (4 vCPU and 16 GB each, or more), everything
+# bundled, two replicas of the server and the consumers spread over the
+# nodes, and Postgres with a synchronous standby on another node, so one
+# node can fail or be drained. For a few hundred active users. Pass it
+# before your own values:
+#   helm install weldsuite <chart> -f profiles/small-ha.yaml -f my-values.yaml
+# Valkey, NATS and Restate stay single-node here: a node holding one of them
+# going down pauses realtime, events or jobs until the pod moves, without
+# losing data on a volume that moves with it. Use external, replicated
+# services (profiles/large.yaml) when that is not good enough.
+
+replicaCount: 2
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+topologySpread:
+  enabled: true
+autoscaling:
+  enabled: false
+
+bundle:
+  postgres: true
+  valkey: true
+  nats: true
+  restate: true
+  objectStorage: true
+
+secret:
+  generate: true
+
+consume:
+  enabled: true
+  replicaCount: 2
+
+postgres:
+  instances: 2
+  # Every commit waits for the standby while it is up, so a failover loses
+  # nothing. While it is away (its node drained or down), the primary goes
+  # on alone rather than stopping writes (preferred, not required).
+  synchronous:
+    method: any
+    number: 1
+    dataDurability: preferred
+  parameters:
+    max_connections: "400"
+    shared_buffers: 2GB
+  storage:
+    size: 100Gi
+  resources:
+    requests:
+      cpu: "1"
+      memory: 4Gi
+    limits:
+      memory: 8Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 1Gi

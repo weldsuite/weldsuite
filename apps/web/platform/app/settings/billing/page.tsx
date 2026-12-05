@@ -25,7 +25,7 @@ import { useAppApiClient } from '@/lib/api/use-app-api';
 import type { BillingSubscriptionResponse, BillingInvoiceResponse, PhoneSubscriptionResponse } from '@/lib/api/domains/billing';
 import type { VoipPhoneNumber } from '@/lib/api/domains/call-intelligence';
 import type { HostDomain } from '@/lib/api/domains/weldhost';
-import { useSubscription, useInvoices, usePlanLimits, usePhoneSubscription, useCancelSubscription, useReactivateSubscription, useCreditsBalance, useCreditPackages, useBuyCredits } from '@/hooks/queries/use-billing-queries';
+import { useSubscription, useInvoices, usePlanLimits, usePhoneSubscription, useCancelSubscription, useReactivateSubscription, useCreditsBalance, useBuyCredits } from '@/hooks/queries/use-billing-queries';
 import { useWorkspaceSettings } from '@/hooks/queries/use-settings-queries';
 import { Billing } from '@/lib/api/types/apps/billing.types';
 import { formatDate } from '@/lib/utils';
@@ -52,7 +52,7 @@ import { ManagedBillingView } from '@/components/partner/managed-billing-view';
 import { useManagedBilling } from '@/hooks/queries/use-partner-queries';
 import { billingProvider, isFeatureAvailable } from '@/lib/edition';
 import { useBillingDetailsGate } from '@/hooks/use-billing-details-gate';
-import { BuyCreditsDialog, type CreditPackageOption } from './buy-credits-dialog';
+import { BuyCreditsDialog } from './buy-credits-dialog';
 import { useCreditCheckoutReturn, type BillingCheckoutReturnStrings } from './credit-checkout-return';
 import { MollieBillingNotices } from '@/components/billing/mollie-billing-notices';
 import { ManageSeatsAction } from '@/components/billing/manage-seats';
@@ -406,14 +406,12 @@ function DirectBillingSettings() {
   const { data: phoneSubData } = usePhoneSubscription();
   const { data: settingsData } = useWorkspaceSettings();
   const { data: creditsBalanceData } = useCreditsBalance();
-  const { data: creditPackagesData } = useCreditPackages();
   const cancelMutation = useCancelSubscription();
   const reactivateMutation = useReactivateSubscription();
   const buyCreditsMutation = useBuyCredits();
   const onInvoiceLinkClick = useInvoiceLinkClick();
 
   const creditsWallet = (creditsBalanceData?.data as { currentBalance?: number; isLow?: boolean } | undefined) ?? null;
-  const creditPackages = (creditPackagesData?.data as CreditPackageOption[] | undefined) ?? [];
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false);
 
   // useSubscription() hands back the subscription itself, not an envelope.
@@ -480,16 +478,16 @@ function DirectBillingSettings() {
   // (400 BILLING_DETAILS_REQUIRED) until the billing details are complete:
   // the dialog opens, and the purchase continues once it saves.
   const detailsGate = useBillingDetailsGate(ts.mollie.billingDetailsRequired);
-  const handleBuyCredits = async (packageId: string) => {
+  const handleBuyCredits = async (amount: number) => {
     try {
-      const { url } = await buyCreditsMutation.mutateAsync(packageId);
+      const { url } = await buyCreditsMutation.mutateAsync(amount);
       if (url) {
         window.location.href = url;
       } else {
         toast.error(ts.creditsWallet.purchaseFailed);
       }
     } catch (err) {
-      if (detailsGate.intercept(err, () => void handleBuyCredits(packageId))) {
+      if (detailsGate.intercept(err, () => void handleBuyCredits(amount))) {
         setBuyCreditsOpen(false);
         return;
       }
@@ -852,9 +850,8 @@ function DirectBillingSettings() {
         open={buyCreditsOpen}
         onOpenChange={setBuyCreditsOpen}
         balance={creditsWallet?.currentBalance ?? 0}
-        packages={creditPackages}
         pending={buyCreditsMutation.isPending}
-        onBuy={(packageId) => void handleBuyCredits(packageId)}
+        onBuy={(amount) => void handleBuyCredits(amount)}
         priceNote={billingProvider() === 'mollie' ? ts.mollie.excludingVat : undefined}
       />
     </div>

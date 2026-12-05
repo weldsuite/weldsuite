@@ -83,7 +83,7 @@ spec:
             # The server's staff APIs (/internal/outbound, /internal/licence; OUTBOUND_ADMIN_SECRET).
             - name: MAIL_API_URL
               value: {{ include "weldsuite.admin.serverUrl" . | quote }}
-            {{- with .Values.config.mail.from }}
+            {{- with include "weldsuite.mail.from" . }}
             - name: SYSTEM_EMAIL_FROM
               value: {{ . | quote }}
             {{- end }}

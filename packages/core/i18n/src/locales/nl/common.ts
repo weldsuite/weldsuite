@@ -810,6 +810,8 @@ export const common = {
         unverifiedTitle: 'Bevestig eerst je e-mailadres',
         unverifiedDescription:
           'Bevestig in je accountinstellingen dat {email} jouw adres is voordat je meedoet. Kom daarna terug naar deze pagina.',
+        unverifiedDescriptionOwnProvider:
+          'De inlogdienst van je organisatie heeft nog niet bevestigd dat {email} jouw adres is. Bevestig het daar, of vraag je beheerder dat te doen, en kom daarna terug naar deze pagina.',
         openAccount: 'Accountinstellingen openen',
         tryAgain: 'Opnieuw proberen',
         failed: 'Lid worden is niet gelukt. Controleer je verbinding en probeer het opnieuw.',

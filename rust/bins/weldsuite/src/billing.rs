@@ -199,9 +199,9 @@ async fn mollie_webhook(State(hook): State<Hook>, body: Bytes) -> Response {
 
 // ── credit top-ups ──────────────────────────────────────────────────────────
 
-/// Plan billing's part in BILL-013's credit top-up: the package's price is
-/// before VAT, so the payment is priced with the VAT on top against a charge,
-/// and a paid top-up is invoiced from that charge.
+/// Plan billing's part in BILL-013's credit top-up: its price (a cent a
+/// credit, BILL-016) is before VAT, so the payment is priced with the VAT on
+/// top against a charge, and a paid top-up is invoiced from that charge.
 pub(crate) fn top_up_billing(billing: BillingState) -> Arc<dyn TopUpBilling> {
     Arc::new(TopUpInvoicing { billing })
 }
@@ -219,8 +219,6 @@ impl TopUpBilling for TopUpInvoicing {
                     checkout_id: request.checkout_id,
                     workspace_id: request.workspace_id,
                     user_id: request.user_id,
-                    package_id: request.package_id,
-                    package_name: request.package_name,
                     credits: request.credits,
                     net: request.net.cents,
                     currency: &request.net.currency,

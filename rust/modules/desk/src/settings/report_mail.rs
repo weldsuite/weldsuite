@@ -318,12 +318,13 @@ async fn transmit(
     let rendered =
         weldsuite_emails::desk::report(locale, &EmailBrand::weldsuite("WeldDesk"), &props)
             .map_err(|error| error.to_string())?;
+    // `SYSTEM_EMAIL_FROM` without the display name it may carry.
     let address = mailer
         .from_override
         .as_deref()
-        .map(str::trim)
+        .map(weldsuite_mail_domain::outbound::bare_address)
         .filter(|address| !address.is_empty())
-        .unwrap_or(SYSTEM_SENDER);
+        .unwrap_or_else(|| SYSTEM_SENDER.to_owned());
     let params = SendEmailParams {
         from: format!("WeldDesk <{address}>"),
         to,

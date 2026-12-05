@@ -191,4 +191,13 @@ export const navigation = [
       { title: 'Delete your account', href: '/settings/delete-account' },
     ],
   },
+  {
+    title: 'Self-hosting',
+    links: [
+      { title: 'Your own identity provider', href: '/self-hosting/own-identity-provider' },
+      { title: 'Keycloak', href: '/self-hosting/keycloak' },
+      { title: 'Microsoft Entra ID', href: '/self-hosting/entra-id' },
+      { title: 'Authentik', href: '/self-hosting/authentik' },
+    ],
+  },
 ]

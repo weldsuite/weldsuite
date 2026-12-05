@@ -146,9 +146,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ . | toString | quote }}
 {{- end }}
 {{- $weldid := eq ($.Values.config.identity.provider | default "") "weldid" }}
+{{- $byo := eq ($.Values.config.identity.provider | default "") "oidc" }}
 {{- with .oidc.signIn }}
 {{- if and (eq . "platform") $weldid }}
 {{- fail "config.auth.oidc.signIn platform is Zitadel's login API; WeldID (config.identity.provider weldid) shows its own sign-in screens" }}
+{{- end }}
+{{- if and (eq . "platform") $byo }}
+{{- fail "config.auth.oidc.signIn platform is Zitadel's login API; a customer's own provider (config.identity.provider oidc) shows its own sign-in screens" }}
 {{- end }}
 {{- if and (eq . "platform") (not $.Values.config.identity.zitadel.apiUrl) }}
 {{- fail "config.auth.oidc.signIn platform needs config.identity.zitadel.apiUrl" }}
@@ -156,7 +160,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: OIDC_SIGN_IN
   value: {{ . | quote }}
 {{- end }}
-{{- $source := .oidc.workspaceSource | default (ternary "header" "" $weldid) }}
+{{- $source := .oidc.workspaceSource | default (ternary "header" "" (or $weldid $byo)) }}
 {{- if $source }}
 {{- if not (has $source (list "claim" "header")) }}
 {{- fail "config.auth.oidc.workspaceSource must be claim or header" }}
@@ -164,8 +168,30 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- if and $weldid (eq $source "claim") }}
 {{- fail "config.identity.provider weldid needs config.auth.oidc.workspaceSource header: WeldID's tokens name no workspace" }}
 {{- end }}
+{{- if and $byo (eq $source "claim") }}
+{{- fail "config.identity.provider oidc needs config.auth.oidc.workspaceSource header: WeldSuite keeps the memberships" }}
+{{- end }}
 - name: OIDC_WORKSPACE_SOURCE
   value: {{ $source | quote }}
+{{- end }}
+{{- with .oidc.scopes }}
+{{- if not (has "openid" .) }}
+{{- fail "config.auth.oidc.scopes must include openid" }}
+{{- end }}
+- name: OIDC_SCOPES
+  value: {{ join " " . | quote }}
+{{- end }}
+{{- with .oidc.audienceScope }}
+- name: OIDC_AUDIENCE_SCOPE
+  value: {{ . | quote }}
+{{- end }}
+{{- with .oidc.organizationScope }}
+- name: OIDC_ORGANIZATION_SCOPE
+  value: {{ . | quote }}
+{{- end }}
+{{- with .oidc.accountUrl }}
+- name: OIDC_ACCOUNT_URL
+  value: {{ . | quote }}
 {{- end }}
 {{- end }}
 - name: DATABASE_MASTER_MAX_CONNECTIONS
@@ -252,9 +278,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: COLLAB_ROOMS_URLS
   value: {{ include "weldsuite.collabRooms.urls" . | quote }}
 {{- end }}
-{{- with .Values.config.mail.from }}
+{{- with include "weldsuite.mail.from" . }}
 - name: SYSTEM_EMAIL_FROM
   value: {{ . | quote }}
+{{- end }}
+{{- with (.Values.config.cors).extraOrigins }}
+- name: CORS_ALLOWED_ORIGINS
+  value: {{ join "," . | quote }}
 {{- end }}
 {{- with .Values.config.mail.freeAddressDomain }}
 - name: WELDMAIL_DOMAIN
@@ -319,7 +349,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ . | quote }}
 {{- end }}
 {{- end }}
-{{- with .Values.config.sign.portalUrl }}
+{{- with include "weldsuite.portalUrl" (dict "url" .Values.config.sign.portalUrl "portal" .Values.signPortal) }}
 - name: SIGN_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
@@ -336,7 +366,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ join "," . | quote }}
 {{- end }}
 {{- end }}
-{{- with .Values.config.forms.portalUrl }}
+{{- with include "weldsuite.portalUrl" (dict "url" .Values.config.forms.portalUrl "portal" .Values.formsPortal) }}
 - name: FORMS_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
@@ -357,6 +387,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ required "config.identity.weldid.adminUrl is required with config.identity.provider weldid" .weldid.adminUrl | quote }}
 - name: WELDID_CLIENT_ID
   value: {{ required "config.identity.weldid.clientId is required with config.identity.provider weldid" .weldid.clientId | toString | quote }}
+{{- else if eq $provider "oidc" }}
+- name: IDENTITY_PROVIDER
+  value: "oidc"
+{{- with .oidc.emailVerifiedClaim }}
+- name: OIDC_EMAIL_VERIFIED_CLAIM
+  value: {{ . | quote }}
+{{- end }}
 {{- else if eq $provider "zitadel" }}
 {{- if not .zitadel.apiUrl }}
 {{- fail "config.identity.provider zitadel needs config.identity.zitadel.apiUrl" }}
@@ -364,11 +401,11 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: IDENTITY_PROVIDER
   value: "zitadel"
 {{- else if $provider }}
-{{- fail "config.identity.provider must be zitadel or weldid" }}
+{{- fail "config.identity.provider must be zitadel, weldid or oidc" }}
 {{- end }}
 {{- end }}
 {{- with .Values.config.identity.zitadel }}
-{{- if and .apiUrl (ne ($.Values.config.identity.provider | default "") "weldid") }}
+{{- if and .apiUrl (not (has ($.Values.config.identity.provider | default "") (list "weldid" "oidc"))) }}
 - name: ZITADEL_API_URL
   value: {{ .apiUrl | quote }}
 - name: ZITADEL_PROJECT_ID
@@ -870,6 +907,40 @@ extraEnv wins, without a duplicate entry in the container's env.
 {{- end }}
 {{- end }}
 
+{{- /*
+The address system mail is sent from (SYSTEM_EMAIL_FROM): config.mail.from,
+else notifications@<config.publicUrl's host>, so an install never sends as
+WeldSuite's own mail.weldsuite.eu; empty when neither is set, or when
+config.extraEnv names SYSTEM_EMAIL_FROM itself.
+*/}}
+{{- define "weldsuite.mail.from" -}}
+{{- $named := false }}
+{{- range .Values.config.extraEnv }}
+{{- if eq (toString .name) "SYSTEM_EMAIL_FROM" }}{{ $named = true }}{{ end }}
+{{- end }}
+{{- if .Values.config.mail.from }}
+{{- .Values.config.mail.from }}
+{{- else if and .Values.config.publicUrl (not $named) }}
+{{- printf "notifications@%s" (regexReplaceAll "^https?://([^/:?#]+).*$" .Values.config.publicUrl "${1}") }}
+{{- end }}
+{{- end }}
+
+{{- /*
+A portal's origin for the links the server mails: `url` when set, else the
+first host of the portal's own ingress, over https (TLS may end in front of
+the ingress), when the chart runs the portal; else empty (the server's
+*.weldsuite.eu default, which it warns about at start).
+*/}}
+{{- define "weldsuite.portalUrl" -}}
+{{- if .url }}
+{{- trimSuffix "/" .url }}
+{{- else if and .portal.enabled .portal.ingress.enabled .portal.ingress.hosts }}
+{{- with (first .portal.ingress.hosts).host }}
+{{- printf "https://%s" . }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{- define "weldsuite.cronLabels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 app.kubernetes.io/name: {{ include "weldsuite.name" . }}
@@ -1161,7 +1232,7 @@ Called with (list $ "valkey").
 {{- end }}
 
 {{- define "weldsuite.generatedSecretKeys" -}}
-{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" "PRESENT_TOKEN_SECRET" }}
+{{- $keys := list "SIGN_SESSION_SECRET" "SIGN_PORTAL_SECRET" "STORAGE_SIGNING_KEY" "REALTIME_INTERNAL_SECRET" "WIDGET_TOKEN_SECRET" "COLLAB_ROOMS_SECRET" "INTERNAL_API_SECRET" "MAIL_INBOUND_SECRET" "OUTBOUND_ADMIN_SECRET" "SANDBOX_TOKEN_SECRET" "BILLING_PAY_LINK_KEY" "PRESENT_TOKEN_SECRET" "FORMS_PORTAL_SECRET" "FORMS_SESSION_SECRET" "ALTCHA_HMAC_KEY" }}
 {{- /* Only with the renderer: the server tells the platform a renderer exists when it has this key. */}}
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}

@@ -10,6 +10,11 @@
 //! - the master database answers;
 //! - the install's id and the release `weldsuite migrate` recorded
 //!   (`crate::install_state`);
+//! - what the install depends on (`services`): the master database's
+//!   migrations, Valkey, NATS and its stream, Restate's admin API, the object
+//!   store (one probe object, written, read and deleted), the OIDC issuer's
+//!   discovery document and keys, the clock against the issuer's, the system
+//!   mail relay, and the install's public URL from inside;
 //! - the install's licence (ADR OPS-028): its state, and whether `serve`
 //!   would refuse the token;
 //! - WeldPass's root keys wrap and open a vault key (`WELDPASS_ROOT_KEY`,
@@ -33,6 +38,8 @@ use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 use crate::config::Config;
 use crate::edition::Edition;
+
+mod services;
 
 const USAGE: &str = "\
 usage: weldsuite doctor [--no-model-calls] [--no-sandbox-probe]
@@ -156,6 +163,7 @@ async fn checks(config: &Config, model_calls: bool, sandbox_probe: bool) -> Vec<
     );
     out.push(master_database(config).await);
     out.push(install(config).await);
+    out.extend(services::checks(config).await);
     out.push(licence_check(config).await);
     out.push(weldpass_check(&weldpass_keys()));
     let http = match weldsuite_adapters_oss::ReqwestOutbound::new(MODEL_TIMEOUT) {
