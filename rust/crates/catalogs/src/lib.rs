@@ -94,6 +94,17 @@ pub mod flags {
         pub default_json: &'static str,
     }
 
+    /// A flag of any type, as [`ALL`] lists them: what `weldsuite admin
+    /// flags` checks a key and a value against.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct Definition {
+        pub key: &'static str,
+        /// `boolean`, `string`, `number` or `json`, as the catalog names it.
+        pub kind: &'static str,
+        /// The default, serialised as JSON.
+        pub default_json: &'static str,
+    }
+
     include!(concat!(env!("OUT_DIR"), "/flags.rs"));
 }
 

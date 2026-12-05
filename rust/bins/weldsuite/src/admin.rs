@@ -90,11 +90,37 @@ without writing.
         after WELDPASS_ROOT_KEY_V2 is set on the server
   weldpass backfill-checksums [<workspace>] --reason <text>
         rewrites the secrets' pre-HMAC checksums as keyed ones
+  flags list [--workspace <workspace>]
+        every feature flag with its default and the values set for
+        everyone and, with --workspace, for that workspace
+  flags set <key> <value> [--workspace <workspace>] --reason <text>
+        sets the value for everyone, or for one workspace; boolean flags
+        take true or false, number flags a number, json flags JSON
+  flags unset <key> [--workspace <workspace>] --reason <text>
+        removes that value, so the wider value or the default applies
+  apps list <workspace>
+        the apps installed in the workspace, on or off
+  apps enable|disable <workspace> --app <code> --reason <text>
+        turns an app on (installing it, as the App Store does) or off
+        (its data and settings kept); apps on request only are approved
+        with access approve
+  workspaces list [--search <text>] [--status active|suspended|scheduled|deleted]
+        [--limit <n>]
+        newest first, at most 100 unless --limit says otherwise
+  workspaces show <workspace>
+        plan, members, billing, where its database lives, deletion
+  workspaces suspend <workspace> --reason <text>
+        locks the workspace: its members are refused, crons and
+        weldsuite migrate pass it by; servers notice within five minutes
+  workspaces unsuspend <workspace> [--cancel-deletion] --reason <text>
+        migrates its database to this release first; a workspace scheduled
+        for deletion needs --cancel-deletion, which cancels the deletion
   import-global check|master|tenants|files|verify [options]
         the move from Global (ADR OPS-025): weldsuite admin import-global
         --help lists the steps and the settings they read
 
-<workspace> is its id, slug or organization id. --app defaults to weldreach.
+<workspace> is its id, slug or organization id. --app defaults to weldreach
+for access.
 
 options:
   --as <email>      who is acting (or WELDSUITE_ACTOR)
@@ -104,7 +130,8 @@ options:
   -h, --help        print this message
 
 environment: DATABASE_URL_MASTER; DATABASE_ENCRYPTION_KEY and
-DATABASE_ENCRYPTION_KEY_V2 to install an approved app in the workspace;
+DATABASE_ENCRYPTION_KEY_V2 to open a workspace's database (to install an
+approved app, for apps, and for workspaces unsuspend);
 WELDPASS_ROOT_KEY and WELDPASS_ROOT_KEY_V2 for weldpass;
 SMTP_URL and SYSTEM_EMAIL_FROM for the requester's email, PLATFORM_URL for
 its links. Without them that step is skipped with a warning.
@@ -148,6 +175,8 @@ enum Command {
     OutsideEu(crate::admin_outside_eu::OutsideEuCommand),
     /// `weldpass …` (`crate::admin_weldpass`).
     Weldpass(crate::admin_weldpass::WeldpassCommand),
+    /// `flags …`, `apps …` and `workspaces …` (`crate::admin_platform`).
+    Platform(crate::admin_platform::PlatformCommand),
 }
 
 /// [`LimitsPatch`] with `PartialEq`, for the parser's tests.
@@ -187,6 +216,7 @@ impl Options {
             Command::Billing(billing) => billing.writes(),
             Command::OutsideEu(outside_eu) => outside_eu.writes(),
             Command::Weldpass(weldpass) => weldpass.writes(),
+            Command::Platform(platform) => platform.writes(),
             command => !matches!(
                 command,
                 Command::AccessList { .. } | Command::AccessShow { .. } | Command::StaffList
@@ -221,6 +251,8 @@ const VALUE_FLAGS: &[&str] = &[
     "--amount",
     "--service",
     "--via",
+    "--workspace",
+    "--limit",
 ];
 
 /// The words after `admin`: positionals and flags (`--flag value` or
@@ -244,6 +276,12 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
             "-h" | "--help" => return Ok(Parsed::Help),
             "--dry-run" => dry_run = true,
             "--json" => json = true,
+            // A switch; kept with the flags, so a command without it refuses it.
+            "--cancel-deletion" if inline.is_none() => {
+                if !flags.iter().any(|(f, _)| f == name) {
+                    flags.push((name.to_owned(), String::new()));
+                }
+            }
             flag if VALUE_FLAGS.contains(&flag) => {
                 let value = match inline {
                     Some(value) => value,
@@ -359,18 +397,40 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 words.get(2).map(String::as_str),
             )?)
         }
+        (Some(area @ ("flags" | "apps" | "workspaces")), action) => {
+            Command::Platform(crate::admin_platform::PlatformCommand::parse(
+                area,
+                action,
+                (
+                    words.get(2).map(String::as_str),
+                    words.get(3).map(String::as_str),
+                ),
+                app_flag.clone(),
+                &mut take,
+            )?)
+        }
         (Some(area @ ("access" | "staff")), None) => return Err(format!("{area} needs an action")),
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
-            return Err("name an area: access, staff, billing, outside-eu or weldpass".to_owned());
+            return Err(
+                "name an area: access, staff, billing, outside-eu, weldpass, flags, apps or                  workspaces"
+                    .to_owned(),
+            );
         }
     };
     // A flag no command above took is one this command doesn't have.
     if let Some((flag, _)) = flags.first() {
         return Err(format!("{flag} doesn't apply here"));
     }
-    if words.len() > 3 {
-        return Err(format!("unexpected argument {}", words[3]));
+    // `flags set <key> <value>` is the one command with two words after
+    // the action; its parser checks them.
+    let most = if matches!(command, Command::Platform(_)) {
+        4
+    } else {
+        3
+    };
+    if words.len() > most {
+        return Err(format!("unexpected argument {}", words[most]));
     }
     Ok(Parsed::Run(Box::new(Options {
         command,
@@ -526,6 +586,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             )
             .await
         }
+        Command::Platform(platform) => {
+            crate::admin_platform::execute(
+                &master,
+                platform,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
+            )
+            .await
+        }
         _ => execute_access(&master, options).await,
     }
 }
@@ -670,14 +741,14 @@ async fn acting_any(master: &PgPool, options: &Options) -> StaffResult<Actor> {
 // Output
 // ---------------------------------------------------------------------------
 
-fn pretty(value: &Value) -> String {
+pub(crate) fn pretty(value: &Value) -> String {
     let mut text = serde_json::to_string_pretty(value).unwrap_or_default();
     text.push('\n');
     text
 }
 
 /// Rows as columns padded to their widest cell.
-fn table(header: &[&str], rows: &[Vec<String>]) -> String {
+pub(crate) fn table(header: &[&str], rows: &[Vec<String>]) -> String {
     let mut widths: Vec<usize> = header.iter().map(|h| h.chars().count()).collect();
     for row in rows {
         for (width, cell) in widths.iter_mut().zip(row) {
@@ -703,7 +774,7 @@ fn table(header: &[&str], rows: &[Vec<String>]) -> String {
     out
 }
 
-fn or_dash(value: Option<&str>) -> String {
+pub(crate) fn or_dash(value: Option<&str>) -> String {
     value.filter(|v| !v.is_empty()).unwrap_or("-").to_owned()
 }
 
@@ -1087,6 +1158,35 @@ mod tests {
         assert_eq!(options.actor.as_deref(), Some("a@weldsuite.org"));
         assert_eq!(options.reason, "fine");
         assert!(options.dry_run && options.writes());
+    }
+
+    #[test]
+    fn flags_set_takes_two_words_and_platform_switches_stay_put() {
+        let options = run_options(
+            "flags set weldreach-sending false --workspace acme --as a@weldsuite.org --reason test",
+        );
+        assert_eq!(
+            options.command,
+            Command::Platform(crate::admin_platform::PlatformCommand::FlagsChange {
+                key: "weldreach-sending".to_owned(),
+                value: Some("false".to_owned()),
+                workspace: Some("acme".to_owned()),
+            })
+        );
+        assert!(options.writes());
+        assert!(parse(&args("flags unset a b --reason test"), None).is_err());
+        assert!(parse(&args("access approve ws_1 extra --reason test"), None).is_err());
+        assert!(parse(&args("staff list --cancel-deletion"), None).is_err());
+        let options = run_options("workspaces unsuspend acme --cancel-deletion --reason paid");
+        assert_eq!(
+            options.command,
+            Command::Platform(crate::admin_platform::PlatformCommand::WorkspacesSuspend {
+                workspace: "acme".to_owned(),
+                suspend: false,
+                cancel_deletion: true,
+            })
+        );
+        assert!(!run_options("workspaces list --status active").writes());
     }
 
     #[test]
