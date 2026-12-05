@@ -338,20 +338,20 @@ mod tests {
             time_zone: None,
             reminder: false,
         };
-        let email = invite(EmailLocale::En, &workspace(), &props).expect("invite");
+        let email = invite(EmailLocale::EN, &workspace(), &props).expect("invite");
         assert_eq!(email.subject, "Two minutes of your time");
         assert!(email.text.contains("Hi Ann,\nthanks!"));
         let reminder = InviteProps {
             reminder: true,
             ..props
         };
-        let email = invite(EmailLocale::En, &workspace(), &reminder).expect("reminder");
+        let email = invite(EmailLocale::EN, &workspace(), &reminder).expect("reminder");
         assert_eq!(email.subject, "Reminder: \"Customer feedback\"");
         let plain = InviteProps {
             subject: Some("   "),
             ..props
         };
-        let email = invite(EmailLocale::Nl, &workspace(), &plain).expect("plain");
+        let email = invite(EmailLocale::from_tag("nl"), &workspace(), &plain).expect("plain");
         assert!(email.text.contains("Open het formulier"));
     }
 
@@ -363,17 +363,17 @@ mod tests {
             qa("Empty", ""),
             qa("Plan", "Pro"),
         ];
-        let email = receipt(EmailLocale::En, &brand, "Survey", Some(4), &answers).expect("receipt");
+        let email = receipt(EmailLocale::EN, &brand, "Survey", Some(4), &answers).expect("receipt");
         assert!(email.text.contains("Your name: Ann <3"));
         assert!(email.text.contains("Plan: Pro"));
         assert!(!email.text.contains("Empty"));
         assert!(email.html.contains("Ann &lt;3"));
         assert!(email.text.contains("Response #4"));
-        let none = receipt(EmailLocale::En, &brand, "Survey", None, &[]).expect("empty");
+        let none = receipt(EmailLocale::EN, &brand, "Survey", None, &[]).expect("empty");
         assert!(!none.text.contains("Response #"));
 
         let email = response(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             "Survey",
             Some(1),
@@ -385,7 +385,7 @@ mod tests {
         assert!(email.text.contains("private fields"));
         assert!(email.text.contains("New response from ann@example.com"));
         let email = response(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             "Survey",
             None,
@@ -414,7 +414,7 @@ mod tests {
         ];
         let brand = EmailBrand::weldsuite("WeldForms");
         let email = digest(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             "Survey",
             "Acme",
@@ -429,7 +429,7 @@ mod tests {
         assert!(email.text.contains("Latest responses · 3"));
         assert!(email.text.contains("And 9 more."));
         let all = digest(
-            EmailLocale::Nl,
+            EmailLocale::from_tag("nl"),
             &brand,
             "Survey",
             "Acme",
@@ -445,7 +445,7 @@ mod tests {
     fn quota_notices_differ_at_the_limit() {
         let brand = EmailBrand::weldsuite("WeldForms");
         let near = quota(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             "Acme Staffing",
             80,
@@ -461,7 +461,7 @@ mod tests {
         );
         assert!(near.text.contains("80 of 100"));
         let full = quota(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             "Acme Staffing",
             100,

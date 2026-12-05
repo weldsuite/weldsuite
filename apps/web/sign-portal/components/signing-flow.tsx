@@ -4,7 +4,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import type { SignPortalClosedReason, SignPortalEnvelope, SignPortalSessionResponse } from '@weldsuite/app-api-client/schemas/weldsign';
 import { readableOn, safeBrandColor } from '@/lib/brand';
 import { readSignatureReturn, type SignatureReturn } from '@/lib/eidas';
-import { dictionaries, type Locale } from '@/lib/i18n';
+import { dictionaries, localeOrDefault, type Locale } from '@/lib/i18n';
 import { PortalApiError, PortalNetworkError, portalJson, setSigningLink } from '@/lib/portal-client';
 import { CodeForm } from './code-form';
 import { PortalProvider } from './portal-context';
@@ -56,7 +56,7 @@ export function SigningFlow({ token, initialLocale, disclosureVersion }: Readonl
   const loadEnvelope = useCallback(async () => {
     try {
       const envelope = await portalJson<SignPortalEnvelope>('/api/portal/envelope');
-      if (!pickedLocale.current) setLocale(envelope.recipient.locale);
+      if (!pickedLocale.current) setLocale(localeOrDefault(envelope.recipient.locale));
       setPhase({ kind: 'envelope', envelope });
     } catch (err) {
       setPhase({ kind: 'error', network: err instanceof PortalNetworkError });

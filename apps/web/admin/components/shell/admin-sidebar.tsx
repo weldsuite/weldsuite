@@ -21,7 +21,8 @@ import {
 import { SidebarUserMenu } from '@weldsuite/ui/components/sidebar-user-menu';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
-import { ROLE_LABELS, type AdminRole } from '@/lib/roles';
+import { roleLabels, type AdminRole } from '@/lib/roles';
+import { adminCopy, fill } from '@/lib/i18n';
 import { getActiveArea, isItemActive } from './nav-config';
 import { useTheme, type Theme } from './theme';
 
@@ -38,14 +39,10 @@ const THEME_ICON: Record<Theme, typeof Sun> = {
   dark: Moon,
   system: Monitor,
 };
-const THEME_LABEL: Record<Theme, string> = {
-  light: 'Light',
-  dark: 'Dark',
-  system: 'System',
-};
-
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const t = adminCopy().shell.theme;
+  const THEME_LABEL: Record<Theme, string> = { light: t.light, dark: t.dark, system: t.system };
   const Icon = THEME_ICON[theme];
   const next = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length]!;
 
@@ -53,7 +50,7 @@ function ThemeToggle() {
     <Button
       variant="ghost"
       onClick={() => setTheme(next)}
-      title={`Theme: ${THEME_LABEL[theme]} — switch to ${THEME_LABEL[next]}`}
+      title={fill(t.switch, { current: THEME_LABEL[theme], next: THEME_LABEL[next] })}
       className="w-full justify-start gap-2 px-2 text-muted-foreground hover:text-foreground"
     >
       <Icon className="h-4 w-4 shrink-0" />
@@ -107,7 +104,7 @@ export function AdminSidebar({ name, email, role, avatar }: Readonly<AdminSideba
             <span className="text-lg font-semibold">{area.name}</span>
           </div>
           <div className="px-2 text-xs text-muted-foreground">
-            WeldSuite Admin · {ROLE_LABELS[role]}
+            {adminCopy().shell.consoleName} · {roleLabels()[role]}
           </div>
         </div>
       </SidebarHeader>

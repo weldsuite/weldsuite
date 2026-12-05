@@ -14,7 +14,7 @@ import { formatDomainPrice } from '../../lib/format-domain-price';
 import { MAX_CHECKOUT_DOMAINS } from '@weldsuite/core-api-client/schemas/domains';
 
 export function DomainRegistrationClient() {
-  const { t, language } = useI18n();
+  const { t, language, plural } = useI18n();
   const tr = t.host.registration;
 
   const rotatingPhrases = [
@@ -113,9 +113,7 @@ export function DomainRegistrationClient() {
       }
 
       toast.success(
-        tr.redirectingToCheckout
-          .replace('{count}', String(selectedDomains.length))
-          .replace('{plural}', selectedDomains.length > 1 ? 's' : '')
+        plural(selectedDomains.length, tr.redirectingToCheckout)
       );
 
       setTimeout(() => {

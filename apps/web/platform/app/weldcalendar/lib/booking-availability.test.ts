@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { bookableRangesForDay } from './booking-availability';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bookableRangesForDay, offeredRangesForDay, weekdayKey } from './booking-availability';
+
+// The UI language, which must not change which weekly hours a date gets.
+const ui = vi.hoisted(() => ({ language: 'en' }));
+vi.mock('@weldsuite/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@weldsuite/i18n')>()),
+  getLocale: () => ui.language,
+}));
 
 const WEEKDAY = [{ start: '09:00', end: '17:00' }];
 const page = {
@@ -64,5 +71,19 @@ describe('bookableRangesForDay', () => {
     expect(bookableRangesForDay(buffered, day(25), at(10, 10))).toEqual([{ start: '10:30', end: '17:00' }]);
     expect(bookableRangesForDay(buffered, day(25), at(10, 20))).toEqual([{ start: '10:30', end: '17:00' }]);
     expect(bookableRangesForDay(buffered, day(25), at(10, 30))).toEqual([{ start: '10:30', end: '17:00' }]);
+  });
+});
+
+describe('weekly hours in another UI language', () => {
+  afterEach(() => {
+    ui.language = 'en';
+  });
+
+  it.each(['nl', 'fr', 'es', 'pt'])('finds the weekly hours of a date in %s', (language) => {
+    ui.language = language;
+    expect(weekdayKey(day(25))).toBe('wednesday');
+    expect(weekdayKey(day(29))).toBe('sunday');
+    expect(offeredRangesForDay(page, day(26))).toEqual(WEEKDAY);
+    expect(bookableRangesForDay(page, day(26), NOW)).toEqual(WEEKDAY);
   });
 });

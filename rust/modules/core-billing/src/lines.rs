@@ -3,6 +3,7 @@
 //! same lines (ADR BILL-014).
 
 use serde::{Deserialize, Serialize};
+use weldsuite_i18n::Locale;
 
 use crate::vat::{VatDecision, vat_of};
 
@@ -94,17 +95,21 @@ impl Charge {
 }
 
 /// `Business, 3 seats, monthly`.
-pub fn plan_description(plan_name: &str, seats: i64, cycle: &str, dutch: bool) -> String {
-    match (dutch, seats == 1, cycle) {
-        (true, true, "yearly") => format!("{plan_name}, 1 gebruiker, jaarlijks"),
-        (true, true, _) => format!("{plan_name}, 1 gebruiker, maandelijks"),
-        (true, false, "yearly") => format!("{plan_name}, {seats} gebruikers, jaarlijks"),
-        (true, false, _) => format!("{plan_name}, {seats} gebruikers, maandelijks"),
-        (false, true, "yearly") => format!("{plan_name}, 1 seat, yearly"),
-        (false, true, _) => format!("{plan_name}, 1 seat, monthly"),
-        (false, false, "yearly") => format!("{plan_name}, {seats} seats, yearly"),
-        (false, false, _) => format!("{plan_name}, {seats} seats, monthly"),
-    }
+pub fn plan_description(plan_name: &str, seats: i64, cycle: &str, locale: Locale) -> String {
+    let seats = weldsuite_i18n::plural(locale, "billing.plan.seats", seats, &[]);
+    let cycle = weldsuite_i18n::t(
+        locale,
+        if cycle == "yearly" {
+            "billing.plan.cycle.yearly"
+        } else {
+            "billing.plan.cycle.monthly"
+        },
+    );
+    weldsuite_i18n::tf(
+        locale,
+        "billing.plan.description",
+        &[("plan", plan_name), ("seats", &seats), ("cycle", cycle)],
+    )
 }
 
 #[cfg(test)]
@@ -156,7 +161,7 @@ mod tests {
         let back: Charge = serde_json::from_value(json).expect("back");
         assert_eq!(back, charge);
         assert_eq!(
-            plan_description("Business", 1, "yearly", true),
+            plan_description("Business", 1, "yearly", Locale::parse("nl").expect("nl")),
             "Business, 1 gebruiker, jaarlijks"
         );
     }

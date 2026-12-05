@@ -8,6 +8,7 @@
 
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { t } from '@/lib/i18n';
 
 // In Vite, assets in public folder are served from root
 const weldDeskLogoSrc = '/welddesk-logo-light.png';
@@ -123,7 +124,7 @@ export function Launcher({
       {/* Logo icon - visible when closed */}
       <img
         src={weldDeskLogoSrc}
-        alt="Help"
+        alt={t.launcher.logoAlt}
         className="absolute inset-0 m-auto object-contain transition-all duration-300 ease-in-out"
         style={{
           width: '27px',
@@ -172,7 +173,7 @@ export function Launcher({
             border: 'none',
             cursor: 'pointer',
           }}
-          aria-label={showCloseIcon ? "Close help widget" : "Open help widget"}
+          aria-label={showCloseIcon ? t.launcher.close : t.launcher.open}
         >
           {iconContent}
           {badge}
@@ -190,7 +191,7 @@ export function Launcher({
         backgroundColor: launcherColor || DEFAULT_LAUNCHER_COLOR,
         borderRadius: '50%',
       }}
-      aria-label={showCloseIcon ? "Close help widget" : "Open help widget"}
+      aria-label={showCloseIcon ? t.launcher.close : t.launcher.open}
     >
       {iconContent}
       {badge}

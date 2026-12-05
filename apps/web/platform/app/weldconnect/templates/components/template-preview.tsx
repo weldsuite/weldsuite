@@ -4,6 +4,7 @@ import '@xyflow/react/dist/style.css';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import {
   TriggerNode,
   ActionNode,
@@ -112,7 +113,23 @@ export function TemplatePreview({
   steps,
 }: Readonly<{ triggers: readonly TemplateTrigger[]; steps: readonly TemplateStep[] }>) {
   const flow = useMemo(() => templateToFlowData(triggers, steps), [triggers, steps]);
-  const { nodes: rawNodes, edges: rawEdges } = useMemo(() => workflowToFlow(flow.trigger, flow.steps), [flow]);
+  const { t } = useI18n();
+  const canvasLabels = t.uiLibrary.workflowCanvas.canvas;
+  const { nodes: rawNodes, edges: rawEdges } = useMemo(
+    () =>
+      workflowToFlow(flow.trigger, flow.steps, undefined, {
+        labels: {
+          selectTrigger: canvasLabels.selectTrigger,
+          triggerLabels: canvasLabels.triggerLabels,
+          actionLabels: canvasLabels.actionLabels,
+          setupRequired: canvasLabels.setupRequired,
+          addStep: canvasLabels.addStep,
+          branchLabels: canvasLabels.branchLabels,
+          lockedTriggerSummary: canvasLabels.lockedTriggerSummary,
+        },
+      }),
+    [flow, canvasLabels],
+  );
 
   const nodes = useMemo(
     () =>

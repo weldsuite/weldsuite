@@ -22,6 +22,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_catalogs::permission_keys::SIGN_TEMPLATES_UPDATE;
 use weldsuite_db::{PgPool, orm};
+use weldsuite_i18n::Locale;
 use weldsuite_kit::validation::{Field, Issues, Presence, Text};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
 use weldsuite_schema::tenant::{sign_documents, sign_envelopes, sign_fields, sign_recipients};
@@ -823,10 +824,11 @@ async fn add_people(
             continue;
         };
         let cc = role["role"] == "cc";
-        let locale = person
-            .locale
-            .clone()
-            .unwrap_or_else(|| if role["locale"] == "nl" { "nl" } else { "en" }.to_owned());
+        let locale = person.locale.clone().unwrap_or_else(|| {
+            Locale::resolve([role["locale"].as_str()])
+                .as_str()
+                .to_owned()
+        });
         let recipient = add_recipient(
             db,
             draft.id,

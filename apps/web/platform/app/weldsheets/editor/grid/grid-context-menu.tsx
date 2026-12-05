@@ -103,6 +103,7 @@ export function GridContextMenu({
           <ContextMenuItem onSelect={() => controller.openPanel('chart')}>{t.weldsheets.charts.edit}</ContextMenuItem>
           <ContextMenuItem onSelect={() => removeChart(controller, controller.chart!.id)}>
             {t.weldsheets.charts.delete}
+            {/* i18n-ignore: key name on a keyboard */}
             <ContextMenuShortcut>Del</ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuContent>
@@ -222,6 +223,7 @@ export function GridContextMenu({
           <ContextMenuSeparator />
           <ContextMenuItem onSelect={() => controller.clearContents()}>
             {tm.clearContents}
+            {/* i18n-ignore: key name on a keyboard */}
             <ContextMenuShortcut>Del</ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuSeparator />

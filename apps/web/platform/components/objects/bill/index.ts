@@ -9,7 +9,6 @@ const BillPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'bill',
-  label: 'Bill',
   component: BillPanel,
 });
 

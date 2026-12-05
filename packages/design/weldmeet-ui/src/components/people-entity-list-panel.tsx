@@ -29,6 +29,8 @@ import {
   type RowHandlers,
 } from './entity-list';
 import type { MeetingClient, MeetingPeer, WaitlistedPeer } from '../types';
+import { formatLabel } from '../tools/labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 interface PersonRow {
   id: string;
@@ -86,10 +88,11 @@ function MediaStateBadge({
  * so a host muting someone made their presence indicator change colour.)
  */
 function PresenceDot() {
+  const inCall = useMeetLabels().common.inCall;
   return (
     <div
       className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-500"
-      title="In call"
+      title={inCall}
     />
   );
 }
@@ -103,6 +106,7 @@ interface PersonListRowProps {
 }
 
 function PersonListRow({ row, onClickPerson, onOpenMenu, onAdmit, onReject }: Readonly<PersonListRowProps>) {
+  const viewPerson = useMeetLabels().common.viewPerson;
   const isWaiting = row.status === 'waiting';
   const clickable = !!onClickPerson && !isWaiting && !row.isSelf;
   // The context menu is enabled for any in-call row (incl. self) on platform.
@@ -144,7 +148,7 @@ function PersonListRow({ row, onClickPerson, onOpenMenu, onAdmit, onReject }: Re
         className={cn(rowClassName, 'w-full text-left cursor-pointer')}
         onClick={() => onClickPerson(row.raw)}
         onContextMenu={handleContextMenu}
-        title={`View ${row.name}`}
+        title={formatLabel(viewPerson, { name: row.name })}
       >
         {content}
       </button>
@@ -169,6 +173,7 @@ function RowTrailing({
   onAdmit: (id: string) => void;
   onReject: (id: string) => void;
 }>) {
+  const common = useMeetLabels().common;
   if (isWaiting) {
     return (
       <div className="flex items-center gap-1.5">
@@ -178,10 +183,10 @@ function RowTrailing({
           className="text-muted-foreground"
           onClick={() => onReject(row.id)}
         >
-          Deny
+          {common.deny}
         </Button>
         <Button size="sm" onClick={() => onAdmit(row.id)}>
-          Admit
+          {common.admit}
         </Button>
       </div>
     );
@@ -216,6 +221,9 @@ export function PeopleEntityListPanel({
   // Right-click context menu (platform only — gated on onClickPerson).
   const [menuRow, setMenuRow] = useState<PersonRow | null>(null);
   const [menuPos, setMenuPos] = useState({ x: 0, y: 0 });
+  const meetLabels = useMeetLabels();
+  const common = meetLabels.common;
+  const l = meetLabels.peopleList;
 
   useEffect(() => {
     if (!meeting?.participants?.waitlisted) return;
@@ -246,10 +254,10 @@ export function PeopleEntityListPanel({
   }, [meeting, waitlisted]);
 
   const items = useMemo<PersonRow[]>(() => {
-    const selfName = selfIsHost ? 'You (Host)' : 'You';
+    const selfName = selfIsHost ? l.youHost : common.you;
     const inCall: PersonRow[] = participants.map((p, i) => {
       const isSelf = i === 0;
-      const baseName = p.name ?? (isSelf ? 'You' : 'Participant');
+      const baseName = p.name ?? (isSelf ? common.you : common.participant);
       return {
         id: p.id ?? `participant-${i}`,
         name: isSelf ? selfName : baseName,
@@ -263,7 +271,7 @@ export function PeopleEntityListPanel({
     });
     const waiting: PersonRow[] = waitlisted.map((p) => ({
       id: p.id,
-      name: p.name ?? 'Guest',
+      name: p.name ?? common.guest,
       picture: p.picture ?? null,
       audioEnabled: false,
       videoEnabled: false,
@@ -272,35 +280,35 @@ export function PeopleEntityListPanel({
       raw: p,
     }));
     return [...inCall, ...waiting];
-  }, [participants, waitlisted, selfIsHost]);
+  }, [participants, waitlisted, selfIsHost, l, common]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'status',
-      label: 'Status',
+      label: l.status,
       options: [
-        { value: 'in-call', label: 'In this call' },
-        { value: 'waiting', label: 'Waiting to join' },
+        { value: 'in-call', label: l.inThisCall },
+        { value: 'waiting', label: l.waitingToJoin },
       ],
-      getDisplayValue: (v) => (v === 'in-call' ? 'In this call' : 'Waiting to join'),
+      getDisplayValue: (v) => (v === 'in-call' ? l.inThisCall : l.waitingToJoin),
     },
     {
       field: 'audio',
-      label: 'Microphone',
+      label: common.microphone,
       options: [
-        { value: 'on', label: 'On' },
-        { value: 'off', label: 'Off' },
+        { value: 'on', label: l.on },
+        { value: 'off', label: l.off },
       ],
     },
     {
       field: 'video',
-      label: 'Camera',
+      label: common.camera,
       options: [
-        { value: 'on', label: 'On' },
-        { value: 'off', label: 'Off' },
+        { value: 'on', label: l.on },
+        { value: 'off', label: l.off },
       ],
     },
-  ], []);
+  ], [l, common]);
 
   const applyFilters = useCallback((rows: PersonRow[], filters: ActiveFilter[]) => {
     let result = rows;
@@ -324,44 +332,44 @@ export function PeopleEntityListPanel({
     if (groupBy === 'none') return [];
     if (groupBy === 'audio') {
       return [
-        { id: 'audio-on', label: 'Microphone on', sortOrder: 1, filter: (r) => r.audioEnabled },
-        { id: 'audio-off', label: 'Microphone off', sortOrder: 2, filter: (r) => !r.audioEnabled },
+        { id: 'audio-on', label: l.microphoneOn, sortOrder: 1, filter: (r) => r.audioEnabled },
+        { id: 'audio-off', label: l.microphoneOff, sortOrder: 2, filter: (r) => !r.audioEnabled },
       ];
     }
     if (groupBy === 'video') {
       return [
-        { id: 'video-on', label: 'Camera on', sortOrder: 1, filter: (r) => r.videoEnabled },
-        { id: 'video-off', label: 'Camera off', sortOrder: 2, filter: (r) => !r.videoEnabled },
+        { id: 'video-on', label: l.cameraOn, sortOrder: 1, filter: (r) => r.videoEnabled },
+        { id: 'video-off', label: l.cameraOff, sortOrder: 2, filter: (r) => !r.videoEnabled },
       ];
     }
     return [
       {
         id: 'in-call',
-        label: 'In this call',
+        label: l.inThisCall,
         sortOrder: 1,
         filter: (r) => r.status === 'in-call',
       },
       {
         id: 'waiting',
-        label: 'Waiting to join',
+        label: l.waitingToJoin,
         sortOrder: 2,
         filter: (r) => r.status === 'waiting',
         rightContent: waitlisted.length > 1 ? (
           <Button size="xs" variant="secondary" onClick={handleAdmitAll}>
-            Admit all ({waitlisted.length})
+            {formatLabel(common.admitAllCount, { count: waitlisted.length })}
           </Button>
         ) : undefined,
       },
     ];
-  }, [groupBy, waitlisted.length, handleAdmitAll]);
+  }, [groupBy, waitlisted.length, handleAdmitAll, l, common]);
 
   const groupByOptions = [
-    { value: 'status' as const, label: 'Status' },
-    { value: 'audio' as const, label: 'Microphone' },
-    { value: 'video' as const, label: 'Camera' },
-    { value: 'none' as const, label: 'None' },
+    { value: 'status' as const, label: l.status },
+    { value: 'audio' as const, label: common.microphone },
+    { value: 'video' as const, label: common.camera },
+    { value: 'none' as const, label: l.none },
   ];
-  const groupByLabel = groupByOptions.find((o) => o.value === groupBy)?.label ?? 'Status';
+  const groupByLabel = groupByOptions.find((o) => o.value === groupBy)?.label ?? l.status;
   const groupByMenu = (
     <Popover>
       <PopoverTrigger asChild>
@@ -369,6 +377,7 @@ export function PeopleEntityListPanel({
           variant="outline"
           size="sm"
           className="h-8 text-sm px-3 shadow-none text-muted-foreground"
+          title={l.groupBy}
         >
           {groupByLabel}
         </Button>
@@ -416,12 +425,12 @@ export function PeopleEntityListPanel({
         filters={filterConfigs}
         groups={groupConfigs}
         applyFilters={applyFilters}
-        searchPlaceholder="Search people..."
+        searchPlaceholder={l.search}
         searchFields={['name']}
         renderRow={renderRow}
         leftActionButtons={groupByMenu}
         createButton={addPeopleDialogContent ? {
-          label: 'Add people',
+          label: l.addPeople,
           onClick: () => setShowAddDialog(true),
         } : undefined}
         emptyState={{
@@ -430,12 +439,12 @@ export function PeopleEntityListPanel({
               <Users className="h-5 w-5 text-muted-foreground" />
             </div>
           ),
-          title: 'No one here yet',
-          description: 'Participants will appear once they join the meeting.',
+          title: l.emptyTitle,
+          description: l.emptyDescription,
         }}
         noResultsState={{
-          title: 'No people found',
-          description: "We couldn't find anyone matching your filter.",
+          title: l.noResultsTitle,
+          description: l.noResultsDescription,
         }}
       />
 

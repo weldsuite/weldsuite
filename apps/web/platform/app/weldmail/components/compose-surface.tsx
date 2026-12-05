@@ -1163,7 +1163,7 @@ export function ComposeSurface({
                 disabled={isSending}
                 size="sm"
                 className="ml-1 !px-3"
-                title="Ctrl+Enter"
+                title="Ctrl+Enter" // i18n-ignore: keyboard shortcut
                 aria-label={scheduleLabel}
               >
                 {isSending && <Loader2 className="h-4 w-4 animate-spin" />}

@@ -69,4 +69,11 @@ export const companies = {
     industryPlaceholder: 'SaaS',
     markAsCustomer: 'Markeren als klant',
   },
+
+  // Labels van de ingebouwde bedrijfsvelden van objectsjablonen
+  fieldCatalog: {
+    tradingName: 'Handelsnaam',
+    registrationNumber: 'Registratienummer',
+    vatNumber: 'Btw-nummer',
+  },
 } as const;

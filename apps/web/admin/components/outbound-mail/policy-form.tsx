@@ -10,20 +10,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { ActionDialog, Field } from '@/components/billing/action-dialog';
 import { updateOutboundPolicy } from '@/actions/outbound-mail';
+import { adminCopy, fill } from '@/lib/i18n';
 import {
-  LIMIT_FIELDS,
   LIMIT_KEYS,
   OUTBOUND_STATES,
   OUTBOUND_TRUST_LEVELS,
-  STATE_HINTS,
-  STATE_LABELS,
-  TRUST_LABELS,
   isOutboundState,
   isTrustLevel,
   limitDefault,
+  limitFields,
   limitOverridesToForm,
   parseLimitOverridesForm,
   planPolicyUpdate,
+  stateHints,
+  stateLabels,
+  trustLabels,
   type LimitKey,
   type LimitOverrideFormValues,
   type OutboundPolicyUpdate,
@@ -55,14 +56,6 @@ function toForm(policy: PolicySnapshot): FormValues {
   };
 }
 
-const FIELD_LABELS: Record<PolicyField, string> = {
-  trustOverride: 'trust level',
-  limits: 'limits',
-  state: 'state',
-  stateReason: 'reason shown to the customer',
-  allowRepliesWhenSuspended: 'replies while suspended',
-  notes: 'staff notes',
-};
 
 /**
  * The staff-editable sending policy of one workspace. Saving asks for a reason
@@ -83,6 +76,12 @@ export function PolicyForm({
   computedTrust: OutboundTrustLevel;
   canWrite: boolean;
 }>) {
+  const copy = adminCopy();
+  const t = copy.outboundMail.policyForm;
+  const fieldLabels: Record<PolicyField, string> = t.fields;
+  const trust = trustLabels();
+  const states = stateLabels();
+  const limitCopy = limitFields();
   const saved = useMemo(() => toForm(policy), [policy]);
   const [values, setValues] = useState<FormValues>(saved);
   const [confirming, setConfirming] = useState(false);
@@ -115,12 +114,12 @@ export function PolicyForm({
       <CardContent className="space-y-5 px-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Trust level"
+            label={t.trustLevel}
             htmlFor="outbound-trust"
             hint={
               values.trust === 'computed'
-                ? `From age, plan and record. Now ${TRUST_LABELS[computedTrust].toLowerCase()}.`
-                : 'Pinned by staff until set back to computed.'
+                ? fill(t.computedHint, { level: trust[computedTrust].toLowerCase() })
+                : t.pinnedHint
             }
           >
             <Select
@@ -132,17 +131,17 @@ export function PolicyForm({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="computed">Computed ({TRUST_LABELS[computedTrust].toLowerCase()})</SelectItem>
+                <SelectItem value="computed">{fill(t.computedOption, { level: trust[computedTrust].toLowerCase() })}</SelectItem>
                 {OUTBOUND_TRUST_LEVELS.map((level) => (
                   <SelectItem key={level} value={level}>
-                    {TRUST_LABELS[level]}
+                    {trust[level]}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
 
-          <Field label="State" htmlFor="outbound-state" hint={STATE_HINTS[values.state]}>
+          <Field label={t.state} htmlFor="outbound-state" hint={stateHints()[values.state]}>
             <Select
               value={values.state}
               disabled={!canWrite}
@@ -156,7 +155,7 @@ export function PolicyForm({
               <SelectContent>
                 {OUTBOUND_STATES.map((state) => (
                   <SelectItem key={state} value={state}>
-                    {STATE_LABELS[state]}
+                    {states[state]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -166,9 +165,9 @@ export function PolicyForm({
 
         {values.state !== 'active' && (
           <Field
-            label="Reason shown to the customer"
+            label={t.reason}
             htmlFor="outbound-state-reason"
-            hint="Shown in WeldMail while the restriction is on. Plain words, no internal detail."
+            hint={t.reasonHint}
           >
             <Textarea
               id="outbound-state-reason"
@@ -177,7 +176,7 @@ export function PolicyForm({
               onChange={(e) => set('stateReason', e.target.value)}
               rows={2}
               maxLength={500}
-              placeholder="We paused new conversations from this workspace while we review its sending. Replies still go out."
+              placeholder={t.reasonPlaceholder}
             />
           </Field>
         )}
@@ -190,24 +189,22 @@ export function PolicyForm({
             className="mt-0.5"
           />
           <div>
-            <div className="text-sm font-medium">Allow replies while suspended</div>
-            <div className="text-xs text-muted-foreground">
-              Replies to people who wrote to the workspace still go out. Only matters while suspended.
-            </div>
+            <div className="text-sm font-medium">{t.allowReplies}</div>
+            <div className="text-xs text-muted-foreground">{t.allowRepliesHint}</div>
           </div>
         </Label>
 
         <section className="space-y-3 border-t pt-4">
           <div className="space-y-1">
-            <h3 className="text-xs uppercase tracking-wide text-muted-foreground">Limit overrides</h3>
+            <h3 className="text-xs uppercase tracking-wide text-muted-foreground">{t.overrides}</h3>
             <p className="text-xs text-muted-foreground">
-              In recipients. Blank uses the default for {TRUST_LABELS[effectiveTrust].toLowerCase()} (shown greyed).
-              {values.state === 'restricted' && ' While restricted, the restricted limits apply and these overrides are ignored.'}
+              {fill(t.overridesNote, { level: trust[effectiveTrust].toLowerCase() })}
+              {values.state === 'restricted' && t.restrictedNote}
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {LIMIT_KEYS.map((key) => (
-              <Field key={key} label={LIMIT_FIELDS[key].label} htmlFor={`outbound-limit-${key}`} hint={LIMIT_FIELDS[key].hint}>
+              <Field key={key} label={limitCopy[key].label} htmlFor={`outbound-limit-${key}`} hint={limitCopy[key].hint}>
                 <Input
                   id={`outbound-limit-${key}`}
                   inputMode="numeric"
@@ -222,7 +219,7 @@ export function PolicyForm({
         </section>
 
         <section className="space-y-2 border-t pt-4">
-          <Field label="Staff notes" htmlFor="outbound-notes" hint="Only staff see these.">
+          <Field label={t.notes} htmlFor="outbound-notes" hint={t.notesHint}>
             <Textarea
               id="outbound-notes"
               value={values.notes}
@@ -239,11 +236,11 @@ export function PolicyForm({
         {canWrite && (
           <div className="flex items-center gap-2">
             <Button size="sm" disabled={!dirty || !!error || changed.length === 0} onClick={() => setConfirming(true)}>
-              Save changes
+              {t.save}
             </Button>
             {dirty && (
               <Button size="sm" variant="ghost" onClick={() => setValues(saved)}>
-                Reset
+                {t.reset}
               </Button>
             )}
           </div>
@@ -252,13 +249,15 @@ export function PolicyForm({
 
       {confirming && update && (
         <ActionDialog
-          title="Save the sending policy"
-          description={`You are changing the ${changed.map((field) => FIELD_LABELS[field]).join(', ')}. Sending picks it up on the next message. The reason goes to the trail and the activity log, not to the customer.`}
-          submitLabel="Save policy"
+          title={t.dialogTitle}
+          description={fill(t.dialogDescription, {
+            fields: changed.map((field) => fieldLabels[field]).join(copy.shared.listSeparator),
+          })}
+          submitLabel={t.submit}
           destructive={values.state === 'suspended' && policy.state !== 'suspended'}
           onClose={() => setConfirming(false)}
           onSubmit={(reason) => updateOutboundPolicy(workspaceId, update, reason)}
-          successMessage="Policy saved"
+          successMessage={t.saved}
         />
       )}
     </Card>

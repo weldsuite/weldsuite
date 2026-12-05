@@ -12,7 +12,6 @@ on:
 jobs:
   parity:
     name: EN/NL parity
-    if: false  # i18n parity check disabled — remove this line to re-enable
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

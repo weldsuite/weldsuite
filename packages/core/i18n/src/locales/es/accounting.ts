@@ -1717,8 +1717,10 @@ export const accounting = {
         lastMatched: 'Última coincidencia',
         status: 'Estado',
       },
-      conditionsSummary: '{count} condición — {mode} debe coincidir',
-      conditionsSummaryPlural: '{count} condiciones — {mode} deben coincidir',
+      conditionsSummary: {
+        one: '{count} condición — {mode} debe coincidir',
+        other: '{count} condiciones — {mode} deben coincidir',
+      },
       ruleStatusActive: 'Activa',
       ruleStatusInactive: 'Inactiva',
       ruleActionEdit: 'Editar',

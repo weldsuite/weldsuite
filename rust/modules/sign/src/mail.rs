@@ -399,7 +399,7 @@ pub(crate) async fn send_expired(ctx: &SendContext, envelope: &Value, unsigned: 
     let brand = EmailBrand::weldsuite("WeldSign");
     let url = envelope_app_url(ctx, text(envelope, "id"));
     let rendered = weldsuite_emails::sign::expired(
-        EmailLocale::En,
+        EmailLocale::EN,
         &brand,
         text(envelope, "title"),
         unsigned,
@@ -462,7 +462,7 @@ pub(crate) async fn send_declined(
     let brand = EmailBrand::weldsuite("WeldSign");
     let url = envelope_app_url(ctx, text(envelope, "id"));
     let rendered = weldsuite_emails::sign::declined(
-        EmailLocale::En,
+        EmailLocale::EN,
         &brand,
         text(envelope, "title"),
         declined_by,

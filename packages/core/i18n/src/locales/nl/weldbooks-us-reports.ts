@@ -82,8 +82,10 @@ export const weldbooksUsReports = {
   comparisonPeriod: 'Vergelijkingsperiode {period}',
 
   // Ouderdomsanalyse
-  documentsCount: '{count} documenten',
-  documentsCountOne: '1 document',
+  documentsCount: {
+    one: '{count} document',
+    other: '{count} documenten',
+  },
   byContact: 'Per {contact}',
   openDocuments: 'Openstaande documenten',
 

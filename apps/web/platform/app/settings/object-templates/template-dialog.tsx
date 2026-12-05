@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getTranslations } from '@/lib/i18n';
+import type { TranslationNamespaces } from '@weldsuite/i18n/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -18,21 +19,26 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { cn } from '@/lib/utils';
 import { useCustomFields } from '@/hooks/queries/use-settings-queries';
-import { getRegistration, TEMPLATE_REGISTRATIONS } from './registry';
+import { getRegistration, getRegistrationLabel, TEMPLATE_REGISTRATIONS } from './registry';
 import { useTemplateFieldLabel } from './use-template-field-label';
 
-const schema = z.object({
-  name: z.string().min(1, 'Name is required').max(150),
-  slug: z
-    .string()
-    .min(1, 'Slug is required')
-    .max(150)
-    .regex(/^[a-z0-9_-]+$/, 'Lowercase letters, digits, dashes or underscores only'),
-  description: z.string().max(500).optional(),
-  fields: z.array(z.string().min(1)).min(1, 'Select at least one field'),
-});
+type ValidationMessages = TranslationNamespaces['settings']['objectTemplates']['dialog']['validation'];
 
-export type TemplateFormValues = z.infer<typeof schema>;
+/** The form's schema, with its messages in the active language. */
+function createSchema(messages: ValidationMessages) {
+  return z.object({
+    name: z.string().min(1, messages.nameRequired).max(150),
+    slug: z
+      .string()
+      .min(1, messages.slugRequired)
+      .max(150)
+      .regex(/^[a-z0-9_-]+$/, messages.slugFormat),
+    description: z.string().max(500).optional(),
+    fields: z.array(z.string().min(1)).min(1, messages.fieldsRequired),
+  });
+}
+
+export type TemplateFormValues = z.infer<ReturnType<typeof createSchema>>;
 
 interface Props {
   open: boolean;
@@ -97,7 +103,7 @@ export function TemplateDialog({
       (customFields ?? []).map((cf) => ({
         slug: `cf:${cf.slug}`,
         label: cf.name,
-        group: cf.group ?? 'Custom',
+        group: cf.group ?? 'custom',
         required: !!cf.required,
       })),
     [customFields],
@@ -108,6 +114,7 @@ export function TemplateDialog({
     [builtinOptions, customOptions],
   );
 
+  const schema = useMemo(() => createSchema(tod.validation), [tod.validation]);
   const form = useForm<TemplateFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -176,7 +183,7 @@ export function TemplateDialog({
       out.set(f.group, list);
     }
     if (customOptions.length) {
-      out.set('Custom', customOptions);
+      out.set('custom', customOptions);
     }
     return Array.from(out.entries());
   }, [builtinOptions, customOptions]);
@@ -235,7 +242,7 @@ export function TemplateDialog({
                       )}
                     >
                       <Icon className="h-4 w-4" />
-                      {reg.label}
+                      {getRegistrationLabel(ts.objectTemplates.entityTypes, reg.value)}
                     </Button>
                   );
                 })}
@@ -285,7 +292,7 @@ export function TemplateDialog({
               {grouped.map(([group, options]) => (
                 <div key={group}>
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1.5">
-                    {group}
+                    {(tod.fieldGroups as Record<string, string>)[group] ?? group}
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
                     {options.map((opt) => {

@@ -1,3 +1,4 @@
+// i18n-ignore-file: sample data for the help-docs screenshot scenes, not product UI
 /**
  * What forms-api works out from the responses, for the preview: the table's
  * columns, the per-field summary and the insights. Plain functions over the

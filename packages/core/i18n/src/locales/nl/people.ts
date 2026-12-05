@@ -76,4 +76,14 @@ export const people = {
     nameRequiredError: 'Voer ten minste een voornaam, achternaam of e-mailadres in',
     markAsCustomer: 'Markeren als klant',
   },
+
+  // Labels van de ingebouwde persoonsvelden van objectsjablonen
+  fieldCatalog: {
+    firstName: 'Voornaam',
+    lastName: 'Achternaam',
+    directPhone: 'Vast telefoonnummer',
+    mobilePhone: 'Mobiel nummer',
+    jobTitle: 'Functie',
+    department: 'Afdeling',
+  },
 } as const;

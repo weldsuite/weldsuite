@@ -16,6 +16,7 @@ import {
 import { getAppAccess, requesterContact, type AppAccessDetail } from '@/lib/app-access-data';
 import { sendAccessApprovedEmail, sendAccessRejectedEmail } from '@/lib/app-access-email';
 import type { ActionResult } from './workspaces';
+import { adminCopy, fill } from '@/lib/i18n';
 
 const { workspaceAppAccess, workspaces, appCatalog } = masterSchema;
 
@@ -38,7 +39,8 @@ export interface AppAccessActionData {
   warnings: string[];
 }
 
-const NOT_FOUND = 'This workspace has not asked for access to that app.';
+/** Read per call, in the console's language. */
+const notFound = () => adminCopy().appAccess.errors.notRequested;
 
 function isText(value: unknown): value is string {
   return typeof value === 'string';
@@ -46,8 +48,9 @@ function isText(value: unknown): value is string {
 
 /** Puts the app in the workspace's own database, as the app-api install endpoint does. */
 async function installInTenant(clerkOrgId: string | null, appCode: string, installedBy: string): Promise<string | null> {
+  const warnings = adminCopy().appAccess.warnings;
   if (!clerkOrgId) {
-    return `Approved, but the workspace has no organization, so ${appCode} was not installed in it.`;
+    return fill(warnings.noOrganization, { app: appCode });
   }
   try {
     const tenantDb = await getTenantDbForWorkspace(clerkOrgId);
@@ -89,8 +92,8 @@ async function installInTenant(clerkOrgId: string | null, appCode: string, insta
     return null;
   } catch (err) {
     console.error(`[admin/app-access] installing ${appCode} in the workspace failed:`, err);
-    const detail = err instanceof Error ? err.message : 'unknown error';
-    return `Approved, but installing ${appCode} in the workspace failed (${detail}). Its admins can install it from the App Store.`;
+    const detail = err instanceof Error ? err.message : warnings.unknownError;
+    return fill(warnings.installFailed, { app: appCode, detail });
   }
 }
 
@@ -111,16 +114,16 @@ async function loadWorkspace(
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId))
     .limit(1);
-  if (!workspace) return { ok: false, error: 'Workspace not found.' };
-  if (workspace.deletedAt) return { ok: false, error: 'This workspace has been deleted.' };
+  if (!workspace) return { ok: false, error: adminCopy().shared.workspaceNotFound };
+  if (workspace.deletedAt) return { ok: false, error: adminCopy().shared.workspaceDeleted };
   return { ok: true, workspace };
 }
 
 /** With no access row yet, only an approval of an app in the catalog can start one. Returns the refusal, if any. */
 async function refuseWithoutRow(db: MasterDb, action: AccessAction, appCode: string): Promise<string | null> {
-  if (action !== 'approve') return NOT_FOUND;
+  if (action !== 'approve') return notFound();
   const [app] = await db.select({ code: appCatalog.code }).from(appCatalog).where(eq(appCatalog.code, appCode)).limit(1);
-  return app ? null : `Unknown app "${appCode}".`;
+  return app ? null : fill(adminCopy().appAccess.errors.unknownApp, { app: appCode });
 }
 
 /** The limits already stored on the row; empty when there is no row or none were stored yet. */
@@ -144,7 +147,7 @@ async function saveAccessUpdate(
       .set({ ...set, updatedAt: now })
       .where(and(eq(workspaceAppAccess.id, current.id), eq(workspaceAppAccess.status, current.status)))
       .returning({ id: workspaceAppAccess.id });
-    return updated.length === 0 ? 'Someone else just changed this request. Reload the page and try again.' : null;
+    return updated.length === 0 ? adminCopy().appAccess.errors.conflict : null;
   }
 
   await db
@@ -180,7 +183,7 @@ async function afterApproval(workspace: DecisionWorkspace, access: AppAccessDeta
       workspaceName: workspace.name,
       limits: access.limits,
     });
-    if (outcome !== 'sent') warnings.push('The requester was not emailed about the approval. Tell them yourself.');
+    if (outcome !== 'sent') warnings.push(adminCopy().appAccess.warnings.approvalNotEmailed);
   }
   return warnings;
 }
@@ -194,7 +197,7 @@ async function afterRejection(workspace: DecisionWorkspace, access: AppAccessDet
     workspaceName: workspace.name,
     reason: reason.trim(),
   });
-  return outcome === 'sent' ? [] : ['The requester was not emailed about the rejection. Tell them yourself.'];
+  return outcome === 'sent' ? [] : [adminCopy().appAccess.warnings.rejectionNotEmailed];
 }
 
 /** What a decision does beyond the row itself: only approve and reject have anything more to do. */
@@ -218,7 +221,9 @@ async function changeStatus(
 ): Promise<ActionResult<AppAccessActionData>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isText(workspaceId) || !isText(appCode) || !isText(reason)) return { ok: false, error: 'Invalid request.' };
+  if (!isText(workspaceId) || !isText(appCode) || !isText(reason)) {
+    return { ok: false, error: adminCopy().shared.invalidRequest };
+  }
 
   const db = getMasterDb();
   const found = await loadWorkspace(db, workspaceId);
@@ -254,7 +259,7 @@ async function changeStatus(
   });
 
   const refreshed = await getAppAccess(workspaceId, appCode);
-  if (!refreshed) return { ok: false, error: NOT_FOUND };
+  if (!refreshed) return { ok: false, error: notFound() };
 
   const warnings = await runDecisionSideEffects(action, found.workspace, refreshed, appCode, reason);
 
@@ -293,15 +298,15 @@ export async function updateAppAccessLimits(
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
   if (!isText(workspaceId) || !isText(appCode) || typeof values !== 'object' || values === null) {
-    return { ok: false, error: 'Invalid request.' };
+    return { ok: false, error: adminCopy().shared.invalidRequest };
   }
-  if (appCode !== WELDREACH_APP_CODE) return { ok: false, error: 'This app has no limits to edit.' };
+  if (appCode !== WELDREACH_APP_CODE) return { ok: false, error: adminCopy().appAccess.errors.noLimits };
 
   const parsed = parseLimitsForm(values);
   if (!parsed.ok) return { ok: false, error: parsed.error };
 
   const current = await getAppAccess(workspaceId, appCode);
-  if (!current) return { ok: false, error: NOT_FOUND };
+  if (!current) return { ok: false, error: notFound() };
 
   const db = getMasterDb();
   await db
@@ -318,7 +323,7 @@ export async function updateAppAccessLimits(
   });
 
   const refreshed = await getAppAccess(workspaceId, appCode);
-  if (!refreshed) return { ok: false, error: NOT_FOUND };
+  if (!refreshed) return { ok: false, error: notFound() };
   return { ok: true, data: { access: refreshed, warnings: [] } };
 }
 
@@ -332,11 +337,15 @@ export async function updateAppAccessNotes(
 ): Promise<ActionResult<AppAccessActionData>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isText(workspaceId) || !isText(appCode) || !isText(notes)) return { ok: false, error: 'Invalid request.' };
-  if (notes.length > MAX_NOTES_LENGTH) return { ok: false, error: `Notes can be at most ${MAX_NOTES_LENGTH} characters.` };
+  if (!isText(workspaceId) || !isText(appCode) || !isText(notes)) {
+    return { ok: false, error: adminCopy().shared.invalidRequest };
+  }
+  if (notes.length > MAX_NOTES_LENGTH) {
+    return { ok: false, error: fill(adminCopy().appAccess.errors.notesTooLong, { max: MAX_NOTES_LENGTH }) };
+  }
 
   const current = await getAppAccess(workspaceId, appCode);
-  if (!current) return { ok: false, error: NOT_FOUND };
+  if (!current) return { ok: false, error: notFound() };
 
   const trimmed = notes.trim();
   const db = getMasterDb();
@@ -354,6 +363,6 @@ export async function updateAppAccessNotes(
   });
 
   const refreshed = await getAppAccess(workspaceId, appCode);
-  if (!refreshed) return { ok: false, error: NOT_FOUND };
+  if (!refreshed) return { ok: false, error: notFound() };
   return { ok: true, data: { access: refreshed, warnings: [] } };
 }

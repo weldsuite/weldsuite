@@ -1,3 +1,4 @@
+// i18n-ignore-file: flag-gated internal design gallery; the sample specs are editable JSON, not product copy
 /**
  * Sample specs for the chat visuals gallery: one per visual type and chart
  * kind, shaped like what the AI sends (`show_*` tool input plus `type`).

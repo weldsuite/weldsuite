@@ -4,6 +4,11 @@
  * Pure: the dialog turns the keys into text and joins the parts.
  */
 
+import { getLocale } from '@weldsuite/i18n';
+
+/** True when the active language uses its singular form for `count` (CLDR `one`). */
+const isOne = (count: number): boolean => new Intl.PluralRules(getLocale()).select(count) === 'one';
+
 export interface EnrollOutcome {
   enrolled: number;
   alreadyEnrolled: number;
@@ -38,12 +43,12 @@ export function getEnrollOutcome(
 export function getEnrollSummaryParts({ enrolled, alreadyEnrolled }: EnrollOutcome): EnrollSummaryPart[] {
   const parts: EnrollSummaryPart[] = [];
   if (enrolled > 0) {
-    parts.push({ key: enrolled === 1 ? 'enrolledSuccess' : 'enrolledSuccessPlural', count: enrolled });
+    parts.push({ key: isOne(enrolled) ? 'enrolledSuccess' : 'enrolledSuccessPlural', count: enrolled });
     if (alreadyEnrolled > 0) {
-      parts.push({ key: alreadyEnrolled === 1 ? 'alsoAlreadyInOne' : 'alsoAlreadyIn', count: alreadyEnrolled });
+      parts.push({ key: isOne(alreadyEnrolled) ? 'alsoAlreadyInOne' : 'alsoAlreadyIn', count: alreadyEnrolled });
     }
   } else if (alreadyEnrolled > 0) {
-    parts.push({ key: alreadyEnrolled === 1 ? 'alreadyEnrolledOne' : 'alreadyEnrolled', count: alreadyEnrolled });
+    parts.push({ key: isOne(alreadyEnrolled) ? 'alreadyEnrolledOne' : 'alreadyEnrolled', count: alreadyEnrolled });
   }
   return parts;
 }

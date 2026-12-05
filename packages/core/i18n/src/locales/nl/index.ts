@@ -93,6 +93,11 @@ import { projectPortal } from './project-portal';
 import { formsPortal } from './forms-portal';
 import { weldstashPurchasing } from './weldstash-purchasing';
 import { weldstashReplenishment } from './weldstash-replenishment';
+import { uiLibrary } from './ui-library';
+import { platformShell } from './platform-shell';
+import { weldcall } from './weldcall';
+import { weldagent } from './weldagent';
+import { onboarding } from './onboarding';
 
 export const nl = {
   common,
@@ -188,4 +193,9 @@ export const nl = {
   formsPortal,
   weldstashPurchasing,
   weldstashReplenishment,
+  uiLibrary,
+  platformShell,
+  weldcall,
+  weldagent,
+  onboarding,
 };

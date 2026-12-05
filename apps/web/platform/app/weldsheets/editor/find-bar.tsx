@@ -20,7 +20,7 @@ const DEFAULT_OPTIONS: FindOptions = { matchCase: false, wholeCell: false, formu
  */
 export function FindBar({ controller }: { controller: SheetController }) {
   useSyncExternalStore(controller.subscribe, controller.getVersion);
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const tf = t.weldsheets.find;
   const [query, setQuery] = useState('');
   const [replacement, setReplacement] = useState('');
@@ -88,7 +88,7 @@ export function FindBar({ controller }: { controller: SheetController }) {
 
   const replaceAll = () => {
     const count = replaceMatches(controller, matches, query, replacement, opts);
-    toast.success(count === 1 ? tf.replacedOne : format(tf.replaced, { count }));
+    toast.success(plural(count, tf.replaced));
   };
 
   // Keys anywhere in the bar, heard on the bar itself so the options menu (portaled out of it) keeps its own Escape.

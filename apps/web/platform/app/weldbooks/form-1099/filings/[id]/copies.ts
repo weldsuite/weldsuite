@@ -5,6 +5,7 @@
 import { form1099Api, type Form1099Copy, type Form1099Filing, type Form1099FilingLine, type Form1099PdfCopy } from '@/lib/api/domains/weldbooks-1099';
 import { downloadBlob } from '@/lib/weldbooks/download';
 import { form1099PdfFilename, renderForm1099Pdf } from '@/lib/weldbooks/form-1099-pdf';
+import { getTranslations } from '@/lib/i18n';
 
 /** Layout requests that run at the same time: enough to be quick, few enough to be polite. */
 const CONCURRENCY = 4;
@@ -40,7 +41,7 @@ export async function collectCopies(
       try {
         results[index] = await fetchCopies(lines[index]!.id, copies);
       } catch (err) {
-        results[index] = { error: err instanceof Error ? err.message : 'Failed' };
+        results[index] = { error: err instanceof Error ? err.message : getTranslations('common').toast.somethingWentWrong };
       }
       done += 1;
       onProgress?.(done, lines.length);

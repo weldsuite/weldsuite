@@ -21,6 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 import {
   Area,
   AreaChart,
@@ -107,7 +109,7 @@ function CenterTotalLabel({ viewBox, total, totalLabel, valueClassName }: Readon
         y={viewBox.cy}
         className={valueClassName}
       >
-        {total.toLocaleString()}
+        {total.toLocaleString(getIntlLocale(getLocale()))}
       </tspan>
       <tspan
         x={viewBox.cx}
@@ -331,19 +333,19 @@ export default function HelpdeskAnalyticsBuilderPage() {
       color: chartColor,
     },
     chrome: {
-      label: "Chrome",
+      label: "Chrome", // i18n-ignore: browser name
       color: "#3b82f6",
     },
     safari: {
-      label: "Safari",
+      label: "Safari", // i18n-ignore: browser name
       color: "#93c5fd",
     },
     firefox: {
-      label: "Firefox",
+      label: "Firefox", // i18n-ignore: browser name
       color: "#60a5fa",
     },
     edge: {
-      label: "Edge",
+      label: "Edge", // i18n-ignore: browser name
       color: "#2563eb",
     },
     other: {

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { TeamMember } from '@/lib/api/types';
+import { fill, locale, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 
 /** Black or white, whichever reads better on the brand color. */
@@ -20,13 +21,13 @@ export function timeAgo(iso: string | null | undefined): string {
   if (!iso) return '';
   const diff = Date.now() - new Date(iso).getTime();
   const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) return 'now';
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1) return t.time.now;
+  if (minutes < 60) return fill(t.time.minutes, { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return fill(t.time.hours, { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d`;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  if (days < 7) return fill(t.time.days, { count: days });
+  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 const AVATAR_COLORS = ['#4F46E5', '#7C3AED', '#DB2777', '#EA580C', '#16A34A', '#0891B2', '#2563EB'];
@@ -117,7 +118,7 @@ export function SendArrowIcon({ className, style }: Readonly<{ className?: strin
 
 export function TypingDots({ className }: Readonly<{ className?: string }>) {
   return (
-    <span className={cn('inline-flex items-center gap-1', className)} aria-label="Typing">
+    <span className={cn('inline-flex items-center gap-1', className)} aria-label={t.conversation.typingLabel}>
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -137,7 +138,7 @@ export function Branding() {
       rel="noopener noreferrer"
       className="group flex items-center justify-center gap-1 py-2 text-[11px] text-gray-400 hover:text-gray-600 transition-colors"
     >
-      Powered by{' '}
+      {t.poweredBy}{' '}
       <img
         src="/welddesk-logo.svg"
         alt="WeldDesk"

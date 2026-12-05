@@ -668,11 +668,7 @@ async fn run_request_code(
         contact_ids: contacts.iter().map(|c| c.id.clone()).collect(),
     };
     let code = store_challenge(&env, email, subject).await?;
-    let locale = if body.locale.as_deref() == Some("nl") {
-        EmailLocale::Nl
-    } else {
-        EmailLocale::En
-    };
+    let locale = EmailLocale::resolve([body.locale.as_deref()]);
     send_portal_code_email(&req.mail, email, &code, &workspace.name, locale).await;
     Ok(NoContent.into_response())
 }

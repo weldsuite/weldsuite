@@ -37,7 +37,8 @@ vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
 }));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
-  return { useI18n: () => ({ t: en, language: 'en' }) };
+  const { plural } = await import('@weldsuite/i18n/plural');
+  return { useI18n: () => ({ t: en, language: 'en', plural: (count: number, forms: Parameters<typeof plural>[1]) => plural(count, forms, 'en') }) };
 });
 vi.mock('@/app/settings/entities/components/remap-tax-lines-dialog', () => ({
   RemapTaxLinesDialog: ({ open, formLabel }: { open: boolean; formLabel?: string | null }) =>

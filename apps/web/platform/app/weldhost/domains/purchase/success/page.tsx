@@ -15,6 +15,8 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { pollMultipleRegistrationStatuses, type DomainPurchaseStatusResponse } from '@/lib/host/domain-purchase-client';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
+import type { PluralForms } from '@weldsuite/i18n/plural';
+import { Trans } from '@weldsuite/i18n/trans';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 type PurchaseTexts = ReturnType<typeof useI18n>['t']['host']['purchaseSuccess'];
@@ -61,20 +63,28 @@ function getHeaderSubtitle(
   totalDomains: number,
   ts: PurchaseTexts,
   tse: PurchaseExtraTexts,
+  plural: (count: number, forms: PluralForms) => string,
 ): React.ReactNode {
   switch (state) {
     case 'completed':
-      return totalDomains > 1
-        ? tse.domainsReadyPlural.replace('{count}', String(totalDomains))
-        : tse.domainReadySingular;
+      return plural(totalDomains, { one: tse.domainReadySingular, other: tse.domainsReadyPlural });
     case 'failed':
-      return <>{tse.contactSupportPrefix}<a href="https://www.weldsuite.eu/support" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">{ts.contactSupport}</a></>;
+      return (
+        <Trans
+          template={tse.failedContactSupport}
+          values={{
+            link: (
+              <a href="https://www.weldsuite.eu/support" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">
+                {tse.failedContactSupportLink}
+              </a>
+            ),
+          }}
+        />
+      );
     case 'timedOut':
       return ts.pollingTimedOut;
     default:
-      return ts.processingCount
-        .replace('{count}', String(totalDomains))
-        .replace('{plural}', totalDomains > 1 ? 's' : '');
+      return plural(totalDomains, ts.processingCount);
   }
 }
 
@@ -134,7 +144,7 @@ export default function DomainPurchaseSuccessPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { domains: domainsApi } = useAppApi();
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const ts = t.host.purchaseSuccess;
   const tse = t.host.purchaseSuccessExtra;
   const st = useTranslations();
@@ -267,7 +277,7 @@ export default function DomainPurchaseSuccessPage() {
               {getHeaderTitle(headerState, ts)}
             </h1>
             <p className="text-muted-foreground mt-1">
-              {getHeaderSubtitle(headerState, totalDomains, ts, tse)}
+              {getHeaderSubtitle(headerState, totalDomains, ts, tse, plural)}
             </p>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { Suspense, type ComponentType } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-const registered = vi.hoisted(() => [] as Array<{ type: string; label: string; component: ComponentType<Record<string, unknown>> }>);
+const registered = vi.hoisted(() => [] as Array<{ type: string; component: ComponentType<Record<string, unknown>> }>);
 
 vi.mock('@/components/object-panel', () => ({
   registerObjectPanel: (entry: (typeof registered)[number]) => registered.push(entry),
@@ -15,9 +15,9 @@ import './index';
 
 describe('hr-shift panel registration', () => {
   it('registers the shift and shift request panels, each loaded only when opened', async () => {
-    expect(registered.map(({ type, label }) => ({ type, label }))).toEqual([
-      { type: HR_SHIFT_PANEL_TYPE, label: 'Shift' },
-      { type: HR_SHIFT_REQUEST_PANEL_TYPE, label: 'Shift request' },
+    expect(registered.map(({ type }) => ({ type }))).toEqual([
+      { type: HR_SHIFT_PANEL_TYPE },
+      { type: HR_SHIFT_REQUEST_PANEL_TYPE },
     ]);
 
     for (const [index, text] of ['Shift panel body', 'Shift request panel body'].entries()) {

@@ -13,9 +13,8 @@ import {
 import { cn } from '@/lib/utils';
 import {
   getActionMeta,
-  HELPDESK_ROUTING_TRIGGERS,
-  WORKFLOW_CHANNELS,
-  WORKFLOW_AUDIENCES,
+  getWorkflowChannels,
+  getWorkflowAudiences,
   getAvailableActions,
   getHelpdeskActionTypes,
   getHelpdeskActionCategories,
@@ -23,7 +22,7 @@ import {
   isTerminalAction,
   type HelpdeskTriggerDef,
 } from '../helpdesk-workflow-constants';
-import type { WorkflowStep, WorkflowTrigger, DerivedPath } from './canvas-utils';
+import type { WorkflowStep, WorkflowTrigger, DerivedPath, BranchLabelKey } from './canvas-utils';
 
 // ============================================================================
 // Helper functions
@@ -33,15 +32,15 @@ const MAX_PILLS = 2;
 
 export function getTriggerLabel(
   trigger: WorkflowTrigger | null,
-  fallbackSelect = 'Select a trigger',
-  fallbackConfigured = 'Configured trigger',
-  triggers: HelpdeskTriggerDef[] = HELPDESK_ROUTING_TRIGGERS,
+  fallbackSelect: string,
+  fallbackConfigured: string | undefined,
+  triggers: HelpdeskTriggerDef[],
 ): string {
   if (!trigger) return fallbackSelect;
   const m = triggers.find(
     (t) => t.entityType === trigger.entityType && t.eventType === trigger.eventType,
   );
-  return m?.label ?? trigger.eventType ?? fallbackConfigured;
+  return m?.label ?? trigger.eventType ?? fallbackConfigured ?? fallbackSelect;
 }
 
 export function getTriggerChannels(trigger: WorkflowTrigger | null): string[] {
@@ -52,13 +51,14 @@ export function getTriggerAudience(trigger: WorkflowTrigger | null): string[] {
   return (trigger?.config?.audience as string[] | undefined) || [];
 }
 
-export function ChannelPills({ channels, allChannelsLabel = 'All channels', channelDefs }: Readonly<{ channels: string[]; allChannelsLabel?: string; channelDefs?: Array<{ value: string; label: string }> }>) {
+export function ChannelPills({ channels, allChannelsLabel, channelDefs }: Readonly<{ channels: string[]; allChannelsLabel?: string; channelDefs?: Array<{ value: string; label: string }> }>) {
+  const { t, format } = useI18n();
   if (channels.length === 0) {
-    return <span className="text-xs text-muted-foreground">{allChannelsLabel}</span>;
+    return <span className="text-xs text-muted-foreground">{allChannelsLabel ?? t.helpdesk.canvasNodes.allChannels}</span>;
   }
   const visible = channels.slice(0, MAX_PILLS);
   const remaining = channels.length - MAX_PILLS;
-  const lookupChannels = channelDefs ?? WORKFLOW_CHANNELS;
+  const lookupChannels = channelDefs ?? getWorkflowChannels(t.helpdesk.workflowConstants);
   return (
     <div className="flex items-center gap-1 flex-wrap">
       {visible.map((ch) => {
@@ -73,20 +73,21 @@ export function ChannelPills({ channels, allChannelsLabel = 'All channels', chan
         );
       })}
       {remaining > 0 && (
-        <span className="text-[11px] text-muted-foreground font-medium">+{remaining} more</span>
+        <span className="text-[11px] text-muted-foreground font-medium">{format(t.helpdesk.canvasNodes.moreCount, { count: remaining })}</span>
       )}
     </div>
   );
 }
 
-export function AudiencePills({ audience, everyoneLabel = 'Everyone', audienceDefs }: Readonly<{ audience: string[]; everyoneLabel?: string; audienceDefs?: Array<{ value: string; label: string }> }>) {
+export function AudiencePills({ audience, everyoneLabel, audienceDefs }: Readonly<{ audience: string[]; everyoneLabel?: string; audienceDefs?: Array<{ value: string; label: string }> }>) {
+  const { t } = useI18n();
   if (audience.length === 0) {
-    return <span className="text-xs text-muted-foreground">{everyoneLabel}</span>;
+    return <span className="text-xs text-muted-foreground">{everyoneLabel ?? t.helpdesk.canvasNodes.everyone}</span>;
   }
-  const lookupAudiences = audienceDefs ?? WORKFLOW_AUDIENCES;
+  const lookupAudiences = audienceDefs ?? getWorkflowAudiences(t.helpdesk.workflowConstants);
   const label = audience
     .map((a) => lookupAudiences.find((au) => au.value === a)?.label || a)
-    .join(' and ');
+    .join(t.helpdesk.canvasNodes.audienceJoiner);
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 dark:bg-blue-900/30 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:text-blue-300">
       {label}
@@ -103,7 +104,21 @@ interface DurationConfig {
   durationUnit?: string;
 }
 
-export function formatDuration(c: DurationConfig | undefined, notSetLabel = 'Not set'): string {
+export function getBranchLabel(
+  path: { sourceLabel: string; sourceLabelKey?: BranchLabelKey; sourceLabelIndex?: number },
+  cn_: { branchEscalated: string; branchResolved: string; branchTrue: string; branchFalse: string; optionN: string },
+): string {
+  switch (path.sourceLabelKey) {
+    case 'escalated': return cn_.branchEscalated;
+    case 'resolved': return cn_.branchResolved;
+    case 'true': return cn_.branchTrue;
+    case 'false': return cn_.branchFalse;
+    case 'option': return cn_.optionN.replace('{n}', String(path.sourceLabelIndex ?? 1));
+    default: return path.sourceLabel;
+  }
+}
+
+export function formatDuration(c: DurationConfig | undefined, notSetLabel: string): string {
   if (!c) return notSetLabel;
   if (c.days) return `${c.days}d`;
   if (c.hours) return `${c.hours}h`;
@@ -113,59 +128,68 @@ export function formatDuration(c: DurationConfig | undefined, notSetLabel = 'Not
   return notSetLabel;
 }
 
-export function previewText(step: WorkflowStep): string {
+export type StepSummaryLabels = Readonly<Record<
+  | 'noMessageSet' | 'chooseOption' | 'provideInfo' | 'articlesHelp' | 'reply' | 'email'
+  | 'handlesAll' | 'aiClassify' | 'aiSummarize' | 'aiTranslate' | 'aiSentiment'
+  | 'notConfigured' | 'removeAssignment' | 'noTags' | 'notSet' | 'close' | 'minutesShort'
+  | 'note' | 'createTicket' | 'applySla' | 'sendSurvey' | 'notification'
+  | 'waitingTeammate' | 'waitingReply',
+  string
+>>;
+
+export function previewText(step: WorkflowStep, s: StepSummaryLabels): string {
   const c = step.config || {};
   switch (step.type) {
-    case 'send_message': return (c.message as string) || 'No message set';
-    case 'send_choices': return (c.prompt as string) || (c.message as string) || 'Choose an option';
+    case 'send_message': return (c.message as string) || s.noMessageSet;
+    case 'send_choices': return (c.prompt as string) || (c.message as string) || s.chooseOption;
     case 'collect_input':
     case 'collect_customer_info':
-      return (c.prompt as string) || (c.message as string) || 'Please provide your information';
-    case 'suggest_articles': return (c.message as string) || 'Here are some articles that might help';
-    case 'send_reply': return (c.message as string) || 'Reply';
-    case 'send_email': return (c.subject as string) || (c.message as string) || 'Email';
-    case 'ai_auto_reply': return 'Handles all messages until escalation';
-    case 'ai_classify': return 'AI classifies the conversation';
-    case 'ai_summarize': return 'AI summarizes the conversation';
-    case 'ai_translate': return 'AI translates the message';
-    case 'ai_sentiment': return 'AI detects sentiment';
+      return (c.prompt as string) || (c.message as string) || s.provideInfo;
+    case 'suggest_articles': return (c.message as string) || s.articlesHelp;
+    case 'send_reply': return (c.message as string) || s.reply;
+    case 'send_email': return (c.subject as string) || (c.message as string) || s.email;
+    case 'ai_auto_reply': return s.handlesAll;
+    case 'ai_classify': return s.aiClassify;
+    case 'ai_summarize': return s.aiSummarize;
+    case 'ai_translate': return s.aiTranslate;
+    case 'ai_sentiment': return s.aiSentiment;
     default: return '';
   }
 }
 
-export function actionSummary(step: WorkflowStep): string {
+export function actionSummary(step: WorkflowStep, s: StepSummaryLabels): string {
   const c = step.config || {};
   switch (step.type) {
-    case 'assign_conversation': return (c.assigneeName as string) || (c.strategy as string) || 'Not configured';
-    case 'unassign_conversation': return 'Remove assignment';
-    case 'tag_conversation': return Array.isArray(c.tags) ? c.tags.join(', ') : 'No tags';
-    case 'change_conversation_status': return (c.status as string) || 'Not set';
-    case 'close_conversation': return 'Close';
-    case 'snooze_conversation': return c.duration ? `${c.duration as string | number} ${(c.durationUnit as string) || 'min'}` : 'Not set';
-    case 'change_priority': return (c.priority as string) || 'Not set';
-    case 'add_internal_note': return (c.content as string)?.slice(0, 40) || 'Note';
-    case 'create_ticket_from_conversation': return 'Create ticket';
-    case 'apply_sla': return (c.slaName as string) || 'Apply SLA';
-    case 'trigger_csat': return 'Send survey';
-    case 'trigger_webhook': return (c.url as string)?.slice(0, 40) || 'Not configured';
-    case 'set_conversation_attribute': return c.attribute ? `${c.attribute as string}` : 'Not set';
-    case 'set_contact_attribute': return c.attribute ? `${c.attribute as string}` : 'Not set';
-    case 'set_variable': return c.name ? `${c.name as string}` : 'Not set';
-    case 'send_notification': return (c.title as string) || 'Notification';
-    case 'send_email': return (c.subject as string) || 'Email';
-    case 'manual_step': return 'Waiting for teammate';
-    case 'wait_for_reply': return 'Waiting for reply';
+    case 'assign_conversation': return (c.assigneeName as string) || (c.strategy as string) || s.notConfigured;
+    case 'unassign_conversation': return s.removeAssignment;
+    case 'tag_conversation': return Array.isArray(c.tags) ? c.tags.join(', ') : s.noTags;
+    case 'change_conversation_status': return (c.status as string) || s.notSet;
+    case 'close_conversation': return s.close;
+    case 'snooze_conversation': return c.duration ? `${c.duration as string | number} ${(c.durationUnit as string) || s.minutesShort}` : s.notSet;
+    case 'change_priority': return (c.priority as string) || s.notSet;
+    case 'add_internal_note': return (c.content as string)?.slice(0, 40) || s.note;
+    case 'create_ticket_from_conversation': return s.createTicket;
+    case 'apply_sla': return (c.slaName as string) || s.applySla;
+    case 'trigger_csat': return s.sendSurvey;
+    case 'trigger_webhook': return (c.url as string)?.slice(0, 40) || s.notConfigured;
+    case 'set_conversation_attribute': return c.attribute ? `${c.attribute as string}` : s.notSet;
+    case 'set_contact_attribute': return c.attribute ? `${c.attribute as string}` : s.notSet;
+    case 'set_variable': return c.name ? `${c.name as string}` : s.notSet;
+    case 'send_notification': return (c.title as string) || s.notification;
+    case 'send_email': return (c.subject as string) || s.email;
+    case 'manual_step': return s.waitingTeammate;
+    case 'wait_for_reply': return s.waitingReply;
     default: return step.name;
   }
 }
 
-function getStepSummary(step: WorkflowStep): string {
+function getStepSummary(step: WorkflowStep, s: StepSummaryLabels): string {
   const messageTypes = new Set([
     'send_message', 'send_reply', 'send_choices', 'collect_input',
     'collect_customer_info', 'suggest_articles', 'ai_auto_reply',
     'send_email', 'ai_classify', 'ai_summarize', 'ai_translate', 'ai_sentiment',
   ]);
-  return messageTypes.has(step.type) ? previewText(step) : actionSummary(step);
+  return messageTypes.has(step.type) ? previewText(step, s) : actionSummary(step, s);
 }
 
 // ============================================================================
@@ -432,7 +456,8 @@ export function StepCard({
 }>) {
   const meta = getActionMeta(step.type);
   const Icon = meta.icon;
-  const summary = getStepSummary(step);
+  const { t } = useI18n();
+  const summary = getStepSummary(step, t.helpdesk.canvasNodes.summary);
 
   return (
     <Button
@@ -488,23 +513,13 @@ function ConnectorDot({ side, connectorId }: Readonly<{ side: 'left' | 'right'; 
 
 export function getTriggerDescription(
   trigger: WorkflowTrigger | null,
-  triggers: HelpdeskTriggerDef[] = HELPDESK_ROUTING_TRIGGERS,
+  triggers: HelpdeskTriggerDef[],
 ): string {
   if (!trigger) return '';
   const m = triggers.find(
     (t) => t.entityType === trigger.entityType && t.eventType === trigger.eventType,
   );
   return m?.description ?? '';
-}
-
-export function getTriggerCategory(trigger: WorkflowTrigger | null, triggerLabel = 'Trigger'): string {
-  if (!trigger) return triggerLabel;
-  const m = HELPDESK_ROUTING_TRIGGERS.find(
-    (t) => t.entityType === trigger.entityType && t.eventType === trigger.eventType,
-  );
-  if (m?.category === 'conversation') return 'Conversation';
-  if (m?.category === 'ticket') return 'Ticket';
-  return triggerLabel;
 }
 
 export function TriggerNode({
@@ -604,7 +619,7 @@ export function PathNode({
   const lastStepType = path.steps.length > 0 ? path.steps.at(-1)!.step.type : undefined;
   const lastStepIsTerminal = lastStepType ? isTerminalAction(lastStepType) : false;
 
-  const pathLabel = path.id === 'root' ? cn_.rootPath : path.sourceLabel;
+  const pathLabel = path.id === 'root' ? cn_.rootPath : getBranchLabel(path, cn_);
 
   return (
     <div

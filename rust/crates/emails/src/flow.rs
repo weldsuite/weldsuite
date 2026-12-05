@@ -133,37 +133,6 @@ fn trimmed(value: Option<&str>) -> Option<&str> {
     value.map(str::trim).filter(|v| !v.is_empty())
 }
 
-/// Month names of [`period_label`]: fixed tables, so the text cannot differ
-/// from TypeScript's (`MONTH_NAMES` in `format.ts`).
-const MONTHS_EN: [&str; 12] = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-];
-const MONTHS_NL: [&str; 12] = [
-    "januari",
-    "februari",
-    "maart",
-    "april",
-    "mei",
-    "juni",
-    "juli",
-    "augustus",
-    "september",
-    "oktober",
-    "november",
-    "december",
-];
-
 /// Two ASCII digits as a number.
 fn two_digits(text: &str) -> Option<u32> {
     let bytes = text.as_bytes();
@@ -193,11 +162,7 @@ pub fn period_label(locale: EmailLocale, period: &str) -> String {
     }
     match two_digits(rest) {
         Some(month @ 1..=12) => {
-            let names = match locale {
-                EmailLocale::En => &MONTHS_EN,
-                EmailLocale::Nl => &MONTHS_NL,
-            };
-            let name = names.get(month as usize - 1).copied().unwrap_or_default();
+            let name = crate::data::month_long(locale, u8::try_from(month).unwrap_or(1));
             format!("{name} {year}")
         }
         _ => period.to_owned(),
@@ -223,7 +188,7 @@ mod tests {
     #[test]
     fn a_status_report_says_the_colour_the_period_and_the_summary() {
         let brand = EmailBrand::weldsuite("WeldFlow");
-        let en = status_report(EmailLocale::En, &brand, &report()).expect("renders");
+        let en = status_report(EmailLocale::EN, &brand, &report()).expect("renders");
         assert_eq!(
             en.subject,
             "Status report: Customer Portal Relaunch, Week 45, 2026 (At risk)"
@@ -243,7 +208,7 @@ mod tests {
             )
         );
 
-        let nl = status_report(EmailLocale::Nl, &brand, &report()).expect("renders");
+        let nl = status_report(EmailLocale::from_tag("nl"), &brand, &report()).expect("renders");
         assert_eq!(
             nl.subject,
             "Statusrapport: Customer Portal Relaunch, Week 45, 2026 (In gevaar)"
@@ -269,11 +234,12 @@ mod tests {
                 published_by: None,
                 ..report()
             };
-            let english = status_report(EmailLocale::En, &brand, &props).expect("renders");
+            let english = status_report(EmailLocale::EN, &brand, &props).expect("renders");
             assert!(english.subject.ends_with(en), "{}", english.subject);
             assert!(english.text.contains("Here is the latest status report."));
             assert!(!english.text.contains("Published by"));
-            let dutch = status_report(EmailLocale::Nl, &brand, &props).expect("renders");
+            let dutch =
+                status_report(EmailLocale::from_tag("nl"), &brand, &props).expect("renders");
             assert!(dutch.subject.ends_with(nl), "{}", dutch.subject);
         }
     }
@@ -285,7 +251,7 @@ mod tests {
             logo_url: None,
             accent_color: Some("#2563eb".into()),
         };
-        let email = status_report(EmailLocale::En, &brand, &report()).expect("renders");
+        let email = status_report(EmailLocale::EN, &brand, &report()).expect("renders");
         assert!(email.html.contains("#2563eb"));
         assert!(email.text.contains("Acme Studio"));
         assert!(email.text.contains("Sent via WeldSuite"));
@@ -305,7 +271,7 @@ mod tests {
             workspace_name: "Acme Studio".into(),
             url: "https://projects.weldsuite.org/ws_acme/projects/proj_1".into(),
         };
-        let en = portal_invitation(EmailLocale::En, &brand, &props).expect("renders");
+        let en = portal_invitation(EmailLocale::EN, &brand, &props).expect("renders");
         assert_eq!(
             en.subject,
             "You have been invited to follow Customer Portal Relaunch"
@@ -321,7 +287,7 @@ mod tests {
                 .contains("https://projects.weldsuite.org/ws_acme/projects/proj_1")
         );
 
-        let nl = portal_invitation(EmailLocale::Nl, &brand, &props).expect("renders");
+        let nl = portal_invitation(EmailLocale::from_tag("nl"), &brand, &props).expect("renders");
         assert_eq!(
             nl.subject,
             "U bent uitgenodigd om Customer Portal Relaunch te volgen"
@@ -337,7 +303,7 @@ mod tests {
             invited_by: Some(" ".into()),
             ..props
         };
-        let plain = portal_invitation(EmailLocale::En, &brand, &anonymous).expect("renders");
+        let plain = portal_invitation(EmailLocale::EN, &brand, &anonymous).expect("renders");
         assert!(
             plain
                 .text
@@ -356,7 +322,7 @@ mod tests {
 
     #[test]
     fn a_week_is_labelled_the_same_in_both_languages() {
-        for locale in [EmailLocale::En, EmailLocale::Nl] {
+        for locale in [EmailLocale::EN, EmailLocale::from_tag("nl")] {
             assert_eq!(period_label(locale, "2026-W45"), "Week 45, 2026");
             assert_eq!(period_label(locale, "2026-W05"), "Week 5, 2026");
             assert_eq!(period_label(locale, "2026-W53"), "Week 53, 2026");
@@ -365,11 +331,20 @@ mod tests {
 
     #[test]
     fn a_month_is_labelled_in_the_language_of_the_reader() {
-        assert_eq!(period_label(EmailLocale::En, "2026-11"), "November 2026");
-        assert_eq!(period_label(EmailLocale::Nl, "2026-11"), "november 2026");
-        assert_eq!(period_label(EmailLocale::En, "2026-01"), "January 2026");
-        assert_eq!(period_label(EmailLocale::Nl, "2026-03"), "maart 2026");
-        assert_eq!(period_label(EmailLocale::Nl, "2026-12"), "december 2026");
+        assert_eq!(period_label(EmailLocale::EN, "2026-11"), "November 2026");
+        assert_eq!(
+            period_label(EmailLocale::from_tag("nl"), "2026-11"),
+            "november 2026"
+        );
+        assert_eq!(period_label(EmailLocale::EN, "2026-01"), "January 2026");
+        assert_eq!(
+            period_label(EmailLocale::from_tag("nl"), "2026-03"),
+            "maart 2026"
+        );
+        assert_eq!(
+            period_label(EmailLocale::from_tag("nl"), "2026-12"),
+            "december 2026"
+        );
     }
 
     #[test]
@@ -390,7 +365,7 @@ mod tests {
             "2026-1",
             "2026-W45-1",
         ] {
-            assert_eq!(period_label(EmailLocale::En, other), other);
+            assert_eq!(period_label(EmailLocale::EN, other), other);
         }
     }
 }

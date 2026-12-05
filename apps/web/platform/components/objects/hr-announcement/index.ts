@@ -6,4 +6,4 @@ import { HR_ANNOUNCEMENT_PANEL_TYPE } from './types';
 // host wraps the renderer in <Suspense>).
 const HrAnnouncementPanel = lazy(() => import('./hr-announcement-panel').then((m) => ({ default: m.HrAnnouncementPanel })));
 
-registerObjectPanel({ type: HR_ANNOUNCEMENT_PANEL_TYPE, label: 'Announcement', component: HrAnnouncementPanel });
+registerObjectPanel({ type: HR_ANNOUNCEMENT_PANEL_TYPE, component: HrAnnouncementPanel });

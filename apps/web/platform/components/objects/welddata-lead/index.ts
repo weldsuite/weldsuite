@@ -9,7 +9,6 @@ const WelddataLeadPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'welddata-lead',
-  label: 'Lead',
   component: WelddataLeadPanel,
 });
 

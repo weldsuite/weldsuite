@@ -5,7 +5,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@weldsuite/ui/components/command';
 import { Popover, PopoverAnchor, PopoverContent } from '@weldsuite/ui/components/popover';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { COUNTRIES } from '@/lib/constants/countries';
+import { localizedCountries } from '@/lib/constants/countries';
 import { useReachFormat } from '@/lib/reach/format';
 import { cn } from '@/lib/utils';
 
@@ -52,18 +52,7 @@ export function CountryMultiSelect({ id, value, onChange, placeholder, invalid }
     [],
   );
 
-  const options = useMemo<CountryOption[]>(() => {
-    let names: Intl.DisplayNames | null = null;
-    try {
-      names = new Intl.DisplayNames([locale], { type: 'region' });
-    } catch {
-      names = null;
-    }
-    return COUNTRIES.map((country) => ({
-      code: country.code,
-      name: names?.of(country.code) ?? country.name,
-    })).sort((a, b) => a.name.localeCompare(b.name, locale));
-  }, [locale]);
+  const options = useMemo<CountryOption[]>(() => localizedCountries(locale), [locale]);
 
   const nameOf = (code: string) => options.find((option) => option.code === code)?.name ?? code;
 

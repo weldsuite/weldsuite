@@ -16,7 +16,8 @@ import {
   CommandItem,
   CommandList,
 } from '@weldsuite/ui/components/command';
-import { COUNTRIES } from '@/lib/constants/countries';
+import { COUNTRIES, localizedCountries } from '@/lib/constants/countries';
+import { useI18n } from '@/lib/i18n/provider';
 
 interface FilterCountrySelectProps {
   id: string;
@@ -40,16 +41,25 @@ export function FilterCountrySelect({
   placeholder,
 }: Readonly<FilterCountrySelectProps>) {
   const t = useTranslations();
+  const { language } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
 
+  // The provider takes English country names: that is the stored value. The list shows the
+  // names in the UI language.
+  const options = useMemo(() => {
+    const english = new Map(COUNTRIES.map((c) => [c.code, c.name]));
+    return localizedCountries(language).map((c) => ({ code: c.code, value: english.get(c.code) ?? c.name, label: c.name }));
+  }, [language]);
+  const labelOf = useMemo(() => new Map(options.map((o) => [o.value, o.label])), [options]);
+
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return COUNTRIES;
-    return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q));
-  }, [query]);
+    if (!q) return options;
+    return options.filter((o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+  }, [query, options]);
 
   const toggle = (name: string) => {
     onChange(value.includes(name) ? value.filter((v) => v !== name) : [...value, name]);
@@ -76,7 +86,7 @@ export function FilterCountrySelect({
           >
             {value.map((name) => (
               <Badge key={name} variant="secondary" className="gap-1 rounded-sm pr-1 font-normal">
-                {name}
+                {labelOf.get(name) ?? name}
                 <Button
                   variant="ghost"
                   type="button"
@@ -148,16 +158,16 @@ export function FilterCountrySelect({
               <CommandEmpty>{t('welddata.filters.noCountries')}</CommandEmpty>
               <CommandGroup className="px-1 py-1">
                 {matches.map((c) => {
-                  const selected = value.includes(c.name);
+                  const selected = value.includes(c.value);
                   return (
                     <CommandItem
                       key={c.code}
-                      value={c.name}
+                      value={c.value}
                       onMouseDown={(e) => e.preventDefault()}
-                      onSelect={() => toggle(c.name)}
+                      onSelect={() => toggle(c.value)}
                       className={cn('cursor-pointer', selected && 'bg-muted')}
                     >
-                      {c.name}
+                      {c.label}
                       <Check className={cn('ml-auto h-4 w-4', selected ? 'opacity-100' : 'opacity-0')} />
                     </CommandItem>
                   );

@@ -11,6 +11,8 @@ import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import { inviteEmailFromQuery, inviteGuestId } from './guest-invite';
 import { QuickAddPersonDialog } from '@/app/weldcrm/people/components/quick-add-person-dialog';
 import { isModuleOffered } from '@/lib/edition';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 /** Minimal shape this field reads off `/team-members` rows (the query itself is untyped). */
 interface WorkspaceMemberLite {
@@ -98,7 +100,7 @@ export function GuestSearchInput({
 
     // Team members first
     for (const m of members) {
-      if (selectedIds.includes(`member-${m.id}`)) continue;
+      if (selectedIds.includes(`member-${m.id}`)) continue; // i18n-ignore: id prefix
       const name = m.name || m.email || '';
       const email = m.email || '';
       if (search && !name.toLowerCase().includes(search) && !email.toLowerCase().includes(search)) continue;
@@ -115,7 +117,7 @@ export function GuestSearchInput({
 
     // Then contacts
     for (const c of membersOnly ? [] : contacts) {
-      if (selectedIds.includes(`contact-${c.id}`)) continue;
+      if (selectedIds.includes(`contact-${c.id}`)) continue; // i18n-ignore: id prefix
       const email = c.email ?? '';
       if (!take(email)) continue;
       const name = c.fullName || `${c.firstName} ${c.lastName}`.trim() || email;
@@ -283,7 +285,7 @@ export function GuestSearchInput({
   const contactCount = results.filter((r) => r.type === 'contact').length;
   const hasContacts = contactCount > 0;
   const hasInvite = results.some((r) => r.type === 'invite');
-  const peopleLabel = contactCount === 1 ? t.eventPreview.personGroup : t.eventPreview.peopleGroup;
+  const peopleLabel = plural(contactCount, t.eventPreview.personGroupForms, getLocale());
 
   let guestSearchPlaceholder = t.eventPreview.searchMembersContacts;
   if (membersOnly) guestSearchPlaceholder = t.eventPreview.searchMembersOnly;

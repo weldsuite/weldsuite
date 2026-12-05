@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import type { Opportunity } from '@/hooks/queries/use-opportunities-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { formatDealDate, parseDealDate } from './edit-deal-date';
 import {
   Dialog,
   DialogContent,
@@ -81,7 +82,7 @@ export function EditDealModal({
   onSubmit,
   onDelete,
 }: Readonly<EditDealModalProps>) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const st = useTranslations();
   const [loading, setLoading] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -113,14 +114,7 @@ export function EditDealModal({
     }
   }, [deal]);
 
-  const formatDate = (date: Date | undefined) => {
-    if (!date) return "";
-    return date.toLocaleDateString("en-US", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const formatDate = (date: Date | undefined) => formatDealDate(date, language);
 
   const isValidDate = (date: Date | undefined) => {
     if (!date) return false;
@@ -265,7 +259,7 @@ export function EditDealModal({
                   placeholder={t.crm.deals.detailsModal.closeDatePlaceholder}
                   className="bg-background pr-10 cursor-pointer"
                   onChange={(e) => {
-                    const date = new Date(e.target.value);
+                    const date = parseDealDate(e.target.value, language);
                     setDateValue(e.target.value);
                     if (isValidDate(date)) {
                       setExpectedCloseDate(date);

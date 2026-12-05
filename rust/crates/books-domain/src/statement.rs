@@ -16,6 +16,7 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySel
 use serde_json::{Value, json};
 use time::{Date, Duration};
 use weldsuite_db::{Keyring, PgPool, orm};
+use weldsuite_i18n::Locale;
 use weldsuite_schema::tenant::{companies, invoices, parties, people};
 
 use crate::accounting_entity::load_invoice_entity;
@@ -64,54 +65,22 @@ fn symbol(currency: &str) -> String {
 
 /// `1234.5` in `locale`: `€ 1.234,50` (nl) or `€1,234.50` (en).
 fn money(cents: i64, currency: &str, locale: &str) -> String {
-    let abs = cents.unsigned_abs();
-    let whole = (abs / 100).to_string();
-    let (thousands, decimal) = if locale == "nl" {
-        ('.', ',')
-    } else {
-        (',', '.')
-    };
-    let mut grouped = String::new();
-    for (i, ch) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i).is_multiple_of(3) {
-            grouped.push(thousands);
-        }
-        grouped.push(ch);
-    }
-    let sign = if cents < 0 { "-" } else { "" };
-    let space = if locale == "nl" && symbol(currency).ends_with('€') {
-        " "
-    } else {
-        ""
-    };
-    format!(
-        "{sign}{}{space}{grouped}{decimal}{:02}",
-        symbol(currency),
-        abs % 100
-    )
+    weldsuite_i18n::format::money(locale_of_code(locale), &symbol(currency), cents)
 }
 
-const MONTHS_EN: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
+fn locale_of_code(locale: &str) -> Locale {
+    Locale::parse(locale).unwrap_or_default()
+}
 
-/// `27-11-2026` (nl) or `27 Nov 2026` (en).
+/// `27-11-2026` (nl) or `27 Nov 2026` (en): the language's short date.
 fn date_text(date: Date, locale: &str) -> String {
-    if locale == "nl" {
-        format!(
-            "{:02}-{:02}-{}",
-            date.day(),
-            u8::from(date.month()),
-            date.year()
-        )
-    } else {
-        format!(
-            "{} {} {}",
-            date.day(),
-            MONTHS_EN[usize::from(u8::from(date.month())) - 1],
-            date.year()
-        )
-    }
+    weldsuite_i18n::format::date(
+        locale_of_code(locale),
+        "short",
+        date.year(),
+        u8::from(date.month()),
+        date.day(),
+    )
 }
 
 /// The contact's preferred language: the person's, else the company's.
@@ -150,42 +119,25 @@ async fn language_of(db: &PgPool, contact_id: &str) -> Result<Option<String>, Db
     Ok(None)
 }
 
-fn labels(locale: &str) -> (&'static str, &'static str, &'static str, StatementLabels) {
-    if locale == "nl" {
-        (
-            "Overzicht openstaande posten",
-            "Factuur",
-            "Creditnota",
-            StatementLabels {
-                document: "Document".into(),
-                date: "Datum".into(),
-                due_date: "Vervaldatum".into(),
-                amount: "Bedrag".into(),
-                balance: "Openstaand".into(),
-                total: "Totaal openstaand".into(),
-                from: "Van".into(),
-                to: "Aan".into(),
-                nothing_open: "Er staat niets open.".into(),
-            },
-        )
-    } else {
-        (
-            "Statement of open items",
-            "Invoice",
-            "Credit note",
-            StatementLabels {
-                document: "Document".into(),
-                date: "Date".into(),
-                due_date: "Due date".into(),
-                amount: "Amount".into(),
-                balance: "Balance".into(),
-                total: "Total due".into(),
-                from: "From".into(),
-                to: "To".into(),
-                nothing_open: "Nothing is open.".into(),
-            },
-        )
-    }
+fn labels(locale: &str) -> (String, String, String, StatementLabels) {
+    let locale = locale_of_code(locale);
+    let word = |key: &str| weldsuite_i18n::t(locale, &format!("books.statement.{key}")).to_owned();
+    (
+        word("title"),
+        word("invoice"),
+        word("creditNote"),
+        StatementLabels {
+            document: word("document"),
+            date: word("date"),
+            due_date: word("dueDate"),
+            amount: word("amount"),
+            balance: word("balance"),
+            total: word("total"),
+            from: word("from"),
+            to: word("to"),
+            nothing_open: word("nothingOpen"),
+        },
+    )
 }
 
 /// The statement of `contact_id` with `entity_id` as of `as_of`; `None` when
@@ -285,7 +237,7 @@ pub async fn build(
         pdf_rows.push(StatementRow {
             document: format!(
                 "{} {number}",
-                if credit { credit_word } else { invoice_word }
+                if credit { &credit_word } else { &invoice_word }
             ),
             date: date_text(issued, locale),
             due: if credit {
@@ -318,11 +270,7 @@ pub async fn build(
     {
         seller_lines.push(format!(
             "{}: {vat}",
-            if locale == "nl" {
-                "BTW-nummer"
-            } else {
-                "VAT number"
-            }
+            weldsuite_i18n::t(locale_of_code(locale), "books.statement.vatNumber")
         ));
     }
     let totals_json: Vec<Value> = totals
@@ -338,7 +286,7 @@ pub async fn build(
         "totals": totals_json,
     });
     let pdf = StatementPdf {
-        title: title.to_owned(),
+        title,
         as_of: date_text(as_of, locale),
         seller: PdfParty {
             name: seller_name,
@@ -368,6 +316,8 @@ mod tests {
     fn money_and_dates_read_in_the_language() {
         assert_eq!(money(123_450, "EUR", "nl"), "€ 1.234,50");
         assert_eq!(money(123_450, "USD", "en"), "$1,234.50");
+        assert_eq!(money(123_450, "USD", "nl"), "$ 1.234,50");
+        assert_eq!(money(123_450, "CHF", "nl"), "CHF 1.234,50");
         assert_eq!(money(-500, "EUR", "en"), "-€5.00");
         assert_eq!(date_text(date!(2026 - 11 - 27), "nl"), "27-11-2026");
         assert_eq!(date_text(date!(2026 - 11 - 7), "en"), "7 Nov 2026");

@@ -13,6 +13,8 @@ import {
 } from '../../select';
 import { Plus, X, GripVertical } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { useUiLabels, type UiLabels } from '../../../providers/ui-labels-provider';
+import { WORKFLOW_CANVAS_LABELS } from '../../../providers/ui-labels-defaults';
 import { VariableInput } from './variable-input';
 import { asText } from '@weldsuite/text';
 
@@ -24,86 +26,102 @@ export interface FieldDefinition {
   description?: string;
 }
 
-const COMMON_ENTITY_FIELDS: Record<string, FieldDefinition[]> = {
+type FieldBuilderText = UiLabels['workflowCanvas']['fieldBuilder'];
+type FieldLabelKey = keyof FieldBuilderText['fields'];
+/** A suggested field, its label by key in `FieldBuilderText.fields`. */
+type FieldSpec = Omit<FieldDefinition, 'label'> & { labelKey: FieldLabelKey };
+
+const COMMON_ENTITY_FIELDS: Record<string, FieldSpec[]> = {
   lead: [
-    { name: 'name', label: 'Name', type: 'string', required: true },
-    { name: 'email', label: 'Email', type: 'string' },
-    { name: 'phone', label: 'Phone', type: 'string' },
-    { name: 'company', label: 'Company', type: 'string' },
-    { name: 'source', label: 'Lead Source', type: 'string' },
-    { name: 'status', label: 'Status', type: 'string' },
-    { name: 'notes', label: 'Notes', type: 'string' },
+    { name: 'name', labelKey: 'name', type: 'string', required: true },
+    { name: 'email', labelKey: 'email', type: 'string' },
+    { name: 'phone', labelKey: 'phone', type: 'string' },
+    { name: 'company', labelKey: 'company', type: 'string' },
+    { name: 'source', labelKey: 'leadSource', type: 'string' },
+    { name: 'status', labelKey: 'status', type: 'string' },
+    { name: 'notes', labelKey: 'notes', type: 'string' },
   ],
   customer: [
-    { name: 'name', label: 'Name', type: 'string', required: true },
-    { name: 'email', label: 'Email', type: 'string' },
-    { name: 'phone', label: 'Phone', type: 'string' },
-    { name: 'company', label: 'Company', type: 'string' },
-    { name: 'address', label: 'Address', type: 'string' },
-    { name: 'city', label: 'City', type: 'string' },
-    { name: 'country', label: 'Country', type: 'string' },
-    { name: 'notes', label: 'Notes', type: 'string' },
+    { name: 'name', labelKey: 'name', type: 'string', required: true },
+    { name: 'email', labelKey: 'email', type: 'string' },
+    { name: 'phone', labelKey: 'phone', type: 'string' },
+    { name: 'company', labelKey: 'company', type: 'string' },
+    { name: 'address', labelKey: 'address', type: 'string' },
+    { name: 'city', labelKey: 'city', type: 'string' },
+    { name: 'country', labelKey: 'country', type: 'string' },
+    { name: 'notes', labelKey: 'notes', type: 'string' },
   ],
   contact: [
-    { name: 'firstName', label: 'First Name', type: 'string', required: true },
-    { name: 'lastName', label: 'Last Name', type: 'string' },
-    { name: 'email', label: 'Email', type: 'string' },
-    { name: 'phone', label: 'Phone', type: 'string' },
-    { name: 'title', label: 'Job Title', type: 'string' },
-    { name: 'department', label: 'Department', type: 'string' },
+    { name: 'firstName', labelKey: 'firstName', type: 'string', required: true },
+    { name: 'lastName', labelKey: 'lastName', type: 'string' },
+    { name: 'email', labelKey: 'email', type: 'string' },
+    { name: 'phone', labelKey: 'phone', type: 'string' },
+    { name: 'title', labelKey: 'jobTitle', type: 'string' },
+    { name: 'department', labelKey: 'department', type: 'string' },
   ],
   opportunity: [
-    { name: 'name', label: 'Name', type: 'string', required: true },
-    { name: 'value', label: 'Value', type: 'number' },
-    { name: 'probability', label: 'Probability (%)', type: 'number' },
-    { name: 'expectedCloseDate', label: 'Expected Close Date', type: 'date' },
-    { name: 'stageId', label: 'Stage', type: 'string' },
-    { name: 'notes', label: 'Notes', type: 'string' },
+    { name: 'name', labelKey: 'name', type: 'string', required: true },
+    { name: 'value', labelKey: 'value', type: 'number' },
+    { name: 'probability', labelKey: 'probability', type: 'number' },
+    { name: 'expectedCloseDate', labelKey: 'expectedCloseDate', type: 'date' },
+    { name: 'stageId', labelKey: 'stage', type: 'string' },
+    { name: 'notes', labelKey: 'notes', type: 'string' },
   ],
   ticket: [
-    { name: 'subject', label: 'Subject', type: 'string', required: true },
-    { name: 'description', label: 'Description', type: 'string' },
-    { name: 'priority', label: 'Priority', type: 'string' },
-    { name: 'status', label: 'Status', type: 'string' },
-    { name: 'departmentId', label: 'Department', type: 'string' },
-    { name: 'assigneeId', label: 'Assignee', type: 'string' },
+    { name: 'subject', labelKey: 'subject', type: 'string', required: true },
+    { name: 'description', labelKey: 'description', type: 'string' },
+    { name: 'priority', labelKey: 'priority', type: 'string' },
+    { name: 'status', labelKey: 'status', type: 'string' },
+    { name: 'departmentId', labelKey: 'department', type: 'string' },
+    { name: 'assigneeId', labelKey: 'assignee', type: 'string' },
   ],
   order: [
-    { name: 'customerId', label: 'Customer', type: 'string', required: true },
-    { name: 'status', label: 'Status', type: 'string' },
-    { name: 'total', label: 'Total', type: 'number' },
-    { name: 'currency', label: 'Currency', type: 'string' },
-    { name: 'notes', label: 'Notes', type: 'string' },
+    { name: 'customerId', labelKey: 'customer', type: 'string', required: true },
+    { name: 'status', labelKey: 'status', type: 'string' },
+    { name: 'total', labelKey: 'total', type: 'number' },
+    { name: 'currency', labelKey: 'currency', type: 'string' },
+    { name: 'notes', labelKey: 'notes', type: 'string' },
   ],
   product: [
-    { name: 'name', label: 'Name', type: 'string', required: true },
-    { name: 'sku', label: 'SKU', type: 'string' },
-    { name: 'price', label: 'Price', type: 'number' },
-    { name: 'description', label: 'Description', type: 'string' },
-    { name: 'stock', label: 'Stock', type: 'number' },
-    { name: 'categoryId', label: 'Category', type: 'string' },
+    { name: 'name', labelKey: 'name', type: 'string', required: true },
+    { name: 'sku', labelKey: 'sku', type: 'string' },
+    { name: 'price', labelKey: 'price', type: 'number' },
+    { name: 'description', labelKey: 'description', type: 'string' },
+    { name: 'stock', labelKey: 'stock', type: 'number' },
+    { name: 'categoryId', labelKey: 'category', type: 'string' },
   ],
   project: [
-    { name: 'name', label: 'Name', type: 'string', required: true },
-    { name: 'description', label: 'Description', type: 'string' },
-    { name: 'status', label: 'Status', type: 'string' },
-    { name: 'startDate', label: 'Start Date', type: 'date' },
-    { name: 'endDate', label: 'End Date', type: 'date' },
-    { name: 'budget', label: 'Budget', type: 'number' },
+    { name: 'name', labelKey: 'name', type: 'string', required: true },
+    { name: 'description', labelKey: 'description', type: 'string' },
+    { name: 'status', labelKey: 'status', type: 'string' },
+    { name: 'startDate', labelKey: 'startDate', type: 'date' },
+    { name: 'endDate', labelKey: 'endDate', type: 'date' },
+    { name: 'budget', labelKey: 'budget', type: 'number' },
   ],
   task: [
-    { name: 'title', label: 'Title', type: 'string', required: true },
-    { name: 'description', label: 'Description', type: 'string' },
-    { name: 'status', label: 'Status', type: 'string' },
-    { name: 'priority', label: 'Priority', type: 'string' },
-    { name: 'dueDate', label: 'Due Date', type: 'date' },
-    { name: 'assigneeId', label: 'Assignee', type: 'string' },
-    { name: 'projectId', label: 'Project', type: 'string' },
+    { name: 'title', labelKey: 'title', type: 'string', required: true },
+    { name: 'description', labelKey: 'description', type: 'string' },
+    { name: 'status', labelKey: 'status', type: 'string' },
+    { name: 'priority', labelKey: 'priority', type: 'string' },
+    { name: 'dueDate', labelKey: 'dueDate', type: 'date' },
+    { name: 'assigneeId', labelKey: 'assignee', type: 'string' },
+    { name: 'projectId', labelKey: 'project', type: 'string' },
   ],
 };
 
-export function getEntityFields(entityType: string): FieldDefinition[] {
-  return COMMON_ENTITY_FIELDS[entityType] || [];
+/**
+ * The fields a record type suggests. Labels from `fieldLabels`
+ * (`UiLabels.workflowCanvas.fieldBuilder.fields`), English when left out.
+ */
+export function getEntityFields(
+  entityType: string,
+  fieldLabels?: Partial<Record<FieldLabelKey, string>>,
+): FieldDefinition[] {
+  const specs = Object.hasOwn(COMMON_ENTITY_FIELDS, entityType) ? (COMMON_ENTITY_FIELDS[entityType] ?? []) : [];
+  return specs.map(({ labelKey, ...field }) => ({
+    ...field,
+    label: fieldLabels?.[labelKey] ?? WORKFLOW_CANVAS_LABELS.fieldBuilder.fields[labelKey],
+  }));
 }
 
 interface FieldEntry {
@@ -120,12 +138,8 @@ interface FieldBuilderProps {
   steps?: Array<{ id: string; name: string; type: string }>;
   workflowVariables?: Array<{ name: string; type?: string }>;
   className?: string;
-  labels?: {
-    addField?: string;
-    fieldPlaceholder?: string;
-    fieldNamePlaceholder?: string;
-    customField?: string;
-  };
+  /** Over `UiLabels.workflowCanvas.fieldBuilder`. */
+  labels?: Partial<Omit<FieldBuilderText, 'fields'>> & { fields?: Partial<FieldBuilderText['fields']> };
 }
 
 export function FieldBuilder({
@@ -136,8 +150,14 @@ export function FieldBuilder({
   steps = [],
   workflowVariables = [],
   className,
-  labels = {},
+  labels: labelsProp,
 }: Readonly<FieldBuilderProps>) {
+  const base = useUiLabels().workflowCanvas.fieldBuilder;
+  const labels: FieldBuilderText = {
+    ...base,
+    ...labelsProp,
+    fields: { ...base.fields, ...labelsProp?.fields },
+  };
   const [entries, setEntries] = useState<FieldEntry[]>(() => {
     return Object.entries(fields).map(([key, value], index) => ({
       id: `field_${index}`,
@@ -146,7 +166,7 @@ export function FieldBuilder({
     }));
   });
 
-  const suggestedFields = entityType ? getEntityFields(entityType) : [];
+  const suggestedFields = entityType ? getEntityFields(entityType, labels.fields) : [];
   const usedKeys = new Set(entries.map((e) => e.key));
   const availableFields = suggestedFields.filter((f) => !usedKeys.has(f.name));
 
@@ -197,8 +217,8 @@ export function FieldBuilder({
                 {suggestedFields.length > 0 ? (
                   <Select value={entry.key} onValueChange={(v) => updateField(entry.id, v, entry.value)}>
                     <SelectTrigger className="h-9">
-                      <SelectValue placeholder={labels.fieldPlaceholder || 'Field'}>
-                        {fieldDef ? fieldDef.label : entry.key || (labels.fieldPlaceholder || 'Field')}
+                      <SelectValue placeholder={labels.fieldPlaceholder}>
+                        {fieldDef ? fieldDef.label : entry.key || labels.fieldPlaceholder}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -216,7 +236,7 @@ export function FieldBuilder({
                         </SelectItem>
                       ))}
                       <SelectItem value="__custom__">
-                        <span className="text-muted-foreground">{labels.customField || 'Custom field'}</span>
+                        <span className="text-muted-foreground">{labels.customField}</span>
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -224,7 +244,7 @@ export function FieldBuilder({
                   <Input
                     value={entry.key}
                     onChange={(e) => updateField(entry.id, e.target.value, entry.value)}
-                    placeholder={labels.fieldNamePlaceholder || 'field_name'}
+                    placeholder={labels.fieldNamePlaceholder}
                     className="h-9"
                   />
                 )}
@@ -234,14 +254,14 @@ export function FieldBuilder({
                 <VariableInput
                   value={entry.value}
                   onChange={(v) => updateField(entry.id, entry.key, v)}
-                  placeholder={fieldDef?.description || 'Value...'}
+                  placeholder={fieldDef?.description || labels.valuePlaceholder}
                   triggerType={triggerType}
                   steps={steps}
                   workflowVariables={workflowVariables}
                 />
               </div>
 
-              <Button type="button" variant="ghost" size="sm" onClick={() => removeField(entry.id)} className="h-9 px-2 text-muted-foreground hover:text-destructive">
+              <Button type="button" variant="ghost" size="sm" onClick={() => removeField(entry.id)} aria-label={labels.removeField} title={labels.removeField} className="h-9 px-2 text-muted-foreground hover:text-destructive">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -252,7 +272,7 @@ export function FieldBuilder({
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => addField()} className="gap-1">
           <Plus className="h-3.5 w-3.5" />
-          {labels.addField || 'Add Field'}
+          {labels.addField}
         </Button>
 
         {availableFields.slice(0, 3).map((field) => (

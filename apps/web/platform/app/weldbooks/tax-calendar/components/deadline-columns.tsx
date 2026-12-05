@@ -38,7 +38,7 @@ export function useDeadlineColumns({
   onMarkDone,
   onReopen,
 }: Readonly<DeadlineColumnsOptions>): ColumnDef<DeadlineListRow>[] {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.assets.taxCalendar;
   const { formatDate, formatDateTime } = useWeldbooksFormat();
 
@@ -87,9 +87,9 @@ export function useDeadlineColumns({
         let when: string;
         if (status === 'done') {
           when = deadline.completedAt ? fill(tc.completedOn, { date: formatDateTime(deadline.completedAt) }) : tc.completed;
-        } else if (days < 0) when = fill(days === -1 ? tc.overdueByOne : tc.overdueBy, { days: -days });
+        } else if (days < 0) when = plural(-days, tc.overdueBy);
         else if (days === 0) when = tc.dueToday;
-        else when = fill(days === 1 ? tc.dueInOne : tc.dueIn, { days });
+        else when = plural(days, tc.dueIn);
         return (
           <>
             <span data-testid="deadline-status" data-status={status} className="inline-flex">

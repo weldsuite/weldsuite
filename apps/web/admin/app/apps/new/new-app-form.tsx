@@ -5,9 +5,11 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { AppForm, emptyAppForm, type AppFormValues } from '@/components/app-form';
 import { createApp } from '@/actions/apps';
+import { adminCopy, fill } from '@/lib/i18n';
 
 export function NewAppForm() {
   const router = useRouter();
+  const t = adminCopy().appCatalog;
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -23,7 +25,7 @@ export function NewAppForm() {
         contactUrl: values.contactUrl.trim() || null,
       });
       if (result.ok) {
-        toast.success(`Created "${result.data.name}"`);
+        toast.success(fill(t.toasts.created, { name: result.data.name }));
         router.push(`/apps/${result.data.id}`);
       } else {
         setError(result.error);
@@ -34,7 +36,7 @@ export function NewAppForm() {
   return (
     <AppForm
       initial={emptyAppForm}
-      submitLabel="Create app"
+      submitLabel={t.create.submit}
       onSubmit={handleSubmit}
       onCancel={() => router.push('/apps')}
       isSubmitting={isPending}

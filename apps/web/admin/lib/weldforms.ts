@@ -5,23 +5,17 @@
  * request, so writing them takes effect at once.
  */
 
+import { adminCopy } from './i18n';
+
 export const REPORT_STATUSES = ['open', 'dismissed', 'actioned'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 export type ReportFilter = ReportStatus | 'all';
 
-export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
-  open: 'Open',
-  dismissed: 'Dismissed',
-  actioned: 'Actioned',
-};
-
-export const REPORT_REASON_LABELS: Record<string, string> = {
-  phishing: 'Phishing',
-  spam: 'Spam',
-  illegal: 'Illegal content',
-  other: 'Other',
-};
+/** Each report status in words, in the console's language (read when shown, never at module load). */
+export function reportStatusLabels(): Record<ReportStatus, string> {
+  return adminCopy().weldforms.reportStatuses;
+}
 
 export const MIN_REASON_LENGTH = 3;
 
@@ -39,7 +33,7 @@ export function readReportFilter(value: unknown): ReportFilter {
 }
 
 export function reasonLabel(reason: string): string {
-  return REPORT_REASON_LABELS[reason] ?? reason;
+  return adminCopy().weldforms.reasons[reason] ?? reason;
 }
 
 /** Drops every trailing slash with a single scan (a `/\/+$/` regex backtracks quadratically on long runs). */

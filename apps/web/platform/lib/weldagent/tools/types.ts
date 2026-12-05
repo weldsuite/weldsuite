@@ -294,21 +294,3 @@ export interface MentionSearchResult extends Mention {
   icon?: string;
 }
 
-/** Configuration for mention entity categories */
-export interface MentionCategory {
-  type: MentionEntityType;
-  label: string;
-  icon: string;
-  pluralLabel: string;
-}
-
-/** Category configuration for mentions */
-export const MENTION_CATEGORIES: MentionCategory[] = [
-  { type: 'product', label: 'Product', pluralLabel: 'Products', icon: 'package' },
-  { type: 'customer', label: 'Customer', pluralLabel: 'Customers', icon: 'users' },
-  { type: 'contact', label: 'Contact', pluralLabel: 'Contacts', icon: 'user' },
-  { type: 'task', label: 'Task', pluralLabel: 'Tasks', icon: 'check-square' },
-  { type: 'project', label: 'Project', pluralLabel: 'Projects', icon: 'folder' },
-  { type: 'ticket', label: 'Ticket', pluralLabel: 'Tickets', icon: 'ticket' },
-  { type: 'member', label: 'Team Member', pluralLabel: 'Team Members', icon: 'user-circle' },
-];

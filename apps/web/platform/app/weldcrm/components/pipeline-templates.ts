@@ -14,7 +14,6 @@ export interface StageTemplate {
 export interface PipelineTemplateConfig {
   id: string;
   name: string;
-  description: string;
   stages: StageTemplate[];
 }
 
@@ -22,7 +21,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'sales-pipeline': {
     id: 'sales-pipeline',
     name: 'Sales Pipeline',
-    description: 'Standard sales process from lead to close',
     stages: [
       { name: 'Lead', color: 'bg-gray-500', probability: 10 },
       { name: 'Qualified', color: 'bg-blue-500', probability: 25 },
@@ -35,7 +33,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'recruiting': {
     id: 'recruiting',
     name: 'Recruiting',
-    description: 'Hiring process from application to offer',
     stages: [
       { name: 'Applied', color: 'bg-gray-500', probability: 10 },
       { name: 'Screening', color: 'bg-blue-500', probability: 25 },
@@ -48,7 +45,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'customer-success': {
     id: 'customer-success',
     name: 'Customer Success',
-    description: 'Customer lifecycle management',
     stages: [
       { name: 'Onboarding', color: 'bg-blue-500', probability: 25 },
       { name: 'Active', color: 'bg-green-500', probability: 75 },
@@ -60,7 +56,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'employee-onboarding': {
     id: 'employee-onboarding',
     name: 'Employee Onboarding',
-    description: 'New hire onboarding process',
     stages: [
       { name: 'Pre-boarding', color: 'bg-gray-500', probability: 20 },
       { name: 'Day 1 Setup', color: 'bg-blue-500', probability: 40 },
@@ -72,7 +67,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'outsourcing': {
     id: 'outsourcing',
     name: 'Outsourcing',
-    description: 'Freelancer and contractor pipeline',
     stages: [
       { name: 'Sourcing', color: 'bg-gray-500', probability: 10 },
       { name: 'Evaluation', color: 'bg-blue-500', probability: 30 },
@@ -85,7 +79,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'press-outreach': {
     id: 'press-outreach',
     name: 'Press Outreach',
-    description: 'Media and PR campaign management',
     stages: [
       { name: 'Research', color: 'bg-gray-500', probability: 10 },
       { name: 'Outreach', color: 'bg-blue-500', probability: 25 },
@@ -98,7 +91,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'content-co-creation': {
     id: 'content-co-creation',
     name: 'Content Co-creation',
-    description: 'Content pipeline for podcasts, interviews, and collaborations',
     stages: [
       { name: 'Ideation', color: 'bg-gray-500', probability: 10 },
       { name: 'Outreach', color: 'bg-blue-500', probability: 25 },
@@ -111,7 +103,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'project-pipeline': {
     id: 'project-pipeline',
     name: 'Project Pipeline',
-    description: 'Project opportunity management',
     stages: [
       { name: 'Discovery', color: 'bg-gray-500', probability: 10 },
       { name: 'Planning', color: 'bg-blue-500', probability: 30 },
@@ -124,7 +115,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'product-launch': {
     id: 'product-launch',
     name: 'Product Launch',
-    description: 'Product launch timeline management',
     stages: [
       { name: 'Concept', color: 'bg-gray-500', probability: 10 },
       { name: 'Development', color: 'bg-blue-500', probability: 30 },
@@ -137,7 +127,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'partnership-pipeline': {
     id: 'partnership-pipeline',
     name: 'Partnership Pipeline',
-    description: 'Strategic partnership management',
     stages: [
       { name: 'Identification', color: 'bg-gray-500', probability: 10 },
       { name: 'Evaluation', color: 'bg-blue-500', probability: 25 },
@@ -150,7 +139,6 @@ export const PIPELINE_TEMPLATES: Record<string, PipelineTemplateConfig> = {
   'blank': {
     id: 'blank',
     name: 'Blank Pipeline',
-    description: 'Start from scratch with basic stages',
     stages: [
       { name: 'Lead', nameKey: 'lead', color: 'bg-gray-500', probability: 10 },
       { name: 'Qualified', nameKey: 'qualified', color: 'bg-blue-500', probability: 25 },

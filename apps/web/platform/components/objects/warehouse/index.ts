@@ -9,7 +9,6 @@ const WarehousePanel = lazy(() =>
 
 registerObjectPanel({
   type: 'warehouse',
-  label: 'Warehouse',
   component: WarehousePanel,
 });
 

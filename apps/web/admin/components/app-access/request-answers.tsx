@@ -1,8 +1,9 @@
 import { Check, TriangleAlert } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { WELDREACH_TERMS } from '@weldsuite/app-api-client/schemas/reach';
-import { TERM_LABELS, countryLabel, isConsentCountry, listSourceLabel } from '@/lib/app-access';
+import { termLabels, countryLabel, isConsentCountry, listSourceLabel } from '@/lib/app-access';
 import { formatDateTime } from '@/lib/billing-format';
+import { adminCopy, fill, formatNumber } from '@/lib/i18n';
 import type { AppAccessDetail } from '@/lib/app-access-data';
 
 /**
@@ -14,6 +15,8 @@ export function RequestAnswers({ request, requestedByEmail }: Readonly<{
   request: NonNullable<AppAccessDetail['request']>;
   requestedByEmail: string | null;
 }>) {
+  const t = adminCopy().appAccess.answers;
+  const terms = termLabels();
   const consentCountries = request.targetCountries.filter(isConsentCountry);
   const accepted = new Set(request.termsAccepted);
   const termKeys = [...WELDREACH_TERMS] as string[];
@@ -23,8 +26,8 @@ export function RequestAnswers({ request, requestedByEmail }: Readonly<{
   return (
     <div className="space-y-4">
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        <Answer label="Company">{request.companyName}</Answer>
-        <Answer label="Website">
+        <Answer label={t.company}>{request.companyName}</Answer>
+        <Answer label={t.website}>
           <a
             href={/^https?:\/\//i.test(request.website) ? request.website : `https://${request.website}`}
             target="_blank"
@@ -34,21 +37,21 @@ export function RequestAnswers({ request, requestedByEmail }: Readonly<{
             {request.website}
           </a>
         </Answer>
-        <Answer label="Contact">
+        <Answer label={t.contact}>
           {request.contactName}
           <span className="block text-xs text-muted-foreground">{request.contactEmail}</span>
         </Answer>
-        <Answer label="Filed by">{requestedByEmail ?? request.termsAcceptedBy}</Answer>
-        <Answer label="Expected sends per day">{request.expectedDailySends.toLocaleString('en-GB')}</Answer>
-        <Answer label="List source">
+        <Answer label={t.filedBy}>{requestedByEmail ?? request.termsAcceptedBy}</Answer>
+        <Answer label={t.expectedSends}>{formatNumber(request.expectedDailySends)}</Answer>
+        <Answer label={t.listSource}>
           {listSourceLabel(request.listSource)}
           {request.listSource === 'bought_list' && (
             <Badge variant="warning" className="ml-2 text-[10px]">
-              check
+              {t.check}
             </Badge>
           )}
         </Answer>
-        <Answer label="Target countries" wide>
+        <Answer label={t.targetCountries} wide>
           <div className="flex flex-wrap gap-1.5">
             {request.targetCountries.map((code) => (
               <Badge key={code} variant={isConsentCountry(code) ? 'warning' : 'outline'} className="font-normal">
@@ -59,24 +62,23 @@ export function RequestAnswers({ request, requestedByEmail }: Readonly<{
           {consentCountries.length > 0 && (
             <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
               <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {consentCountries.join(', ')} need prior consent for business addresses too, unless there is an existing
-              customer relationship.
+              {fill(t.consentWarning, { countries: consentCountries.join(', ') })}
             </p>
           )}
         </Answer>
         {request.listSourceDetails && (
-          <Answer label="List details" wide>
+          <Answer label={t.listDetails} wide>
             <p className="whitespace-pre-wrap">{request.listSourceDetails}</p>
           </Answer>
         )}
-        <Answer label="Use case" wide>
+        <Answer label={t.useCase} wide>
           <p className="whitespace-pre-wrap">{request.useCase}</p>
         </Answer>
       </dl>
 
       <div>
         <h3 className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
-          Terms accepted
+          {t.termsAccepted}
           <span className="ml-2 normal-case tracking-normal">
             {request.termsVersion} · {formatDateTime(request.termsAcceptedAt)}
           </span>
@@ -90,8 +92,8 @@ export function RequestAnswers({ request, requestedByEmail }: Readonly<{
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
               )}
               <span className={accepted.has(key) ? undefined : 'text-destructive'}>
-                {TERM_LABELS[key as keyof typeof TERM_LABELS]}
-                {!accepted.has(key) && ' (not accepted)'}
+                {terms[key as keyof typeof terms]}
+                {!accepted.has(key) && t.notAccepted}
               </span>
             </li>
           ))}

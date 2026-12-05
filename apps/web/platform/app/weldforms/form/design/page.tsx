@@ -209,8 +209,8 @@ export default function DesignTab() {
             value={presentation.language}
             disabled={!canEdit}
             options={[
-              { value: 'en', label: 'English' },
-              { value: 'nl', label: 'Nederlands' },
+              { value: 'en', label: 'English' }, // i18n-ignore: language name in its own language
+              { value: 'nl', label: 'Nederlands' }, // i18n-ignore: language name in its own language
             ]}
             helpText={td.languageHelp}
             onChange={(language: FormLanguage) => patchPresentation({ language })}

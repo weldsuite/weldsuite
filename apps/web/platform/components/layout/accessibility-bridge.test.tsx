@@ -3,6 +3,9 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@weldsuite/ui/components/dialog';
 import { StatusDot } from '@weldsuite/ui/components/status-dot';
+import { Dropzone, DropzoneEmptyState } from '@weldsuite/ui/components/dropzone';
+import { DEFAULT_UI_LABELS, UI_LABEL_GROUPS } from '@weldsuite/ui/providers/ui-labels-provider';
+import { en } from '@weldsuite/i18n/locales/en';
 import { AccessibilityBridge } from './accessibility-bridge';
 
 afterEach(() => {
@@ -42,5 +45,31 @@ describe('AccessibilityBridge', () => {
     expect(screen.getByRole('img', { name: 'Niet storen' })).toBeTruthy();
     // A decorative dot is hidden, so only the one status image is named.
     expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+
+  it('formats library text in the active locale, plurals and lists included', async () => {
+    render(
+      <I18nProvider initialLanguage="nl">
+        <AccessibilityBridge>
+          <Dropzone
+            accept={{ 'image/png': ['.png'], 'image/jpeg': ['.jpg'] }}
+            maxSize={5 * 1024 * 1024}
+            maxFiles={3}
+          >
+            <DropzoneEmptyState />
+          </Dropzone>
+        </AccessibilityBridge>
+      </I18nProvider>,
+    );
+    expect(await screen.findByText('Upload een bestand', undefined, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText('Accepteert image/png en image/jpeg tot 5 MB, max. 3 bestanden')).toBeTruthy();
+  });
+});
+
+describe('uiLibrary locale namespace', () => {
+  // The bridge hands each group over whole, so the English namespace must be
+  // the library's own defaults, key for key.
+  it.each(UI_LABEL_GROUPS)('en uiLibrary.%s matches the library defaults', (group) => {
+    expect(en.uiLibrary[group]).toEqual(DEFAULT_UI_LABELS[group]);
   });
 });

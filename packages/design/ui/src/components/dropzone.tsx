@@ -3,7 +3,9 @@ import { useDropzone, type DropzoneOptions, type DropzoneState } from 'react-dro
 import { UploadIcon } from 'lucide-react';
 
 import { cn } from '@weldsuite/ui/lib/utils';
+import { fillTemplate, formatList, formatNumber, pluralText } from '@weldsuite/ui/lib/ui-text';
 import { Button } from '@weldsuite/ui/components/button';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 interface DropzoneContextValue {
   state: DropzoneState;
@@ -95,20 +97,24 @@ export function Dropzone({
 
 export function DropzoneEmptyState({ className }: Readonly<{ className?: string }>) {
   const { src, accept, maxSize, maxFiles } = useDropzoneContext();
+  const { dropzone: labels, locale } = useUiLabels();
 
   if (src && src.length > 0) return null;
 
-  let caption = '';
-  if (accept) {
-    caption += 'Accepts ';
-    caption += new Intl.ListFormat('en').format(Object.keys(accept));
-  }
-  if (maxSize) {
-    caption += ` up to ${(maxSize / 1024 / 1024).toFixed(0)} MB`;
-  }
-  if (maxFiles && maxFiles > 0) {
-    caption += `, max ${maxFiles} file${maxFiles === 1 ? '' : 's'}`;
-  }
+  // "Accepts .png and .jpg up to 5 MB, max 3 files"
+  const limits = [
+    accept ? fillTemplate(labels.accepts, { types: formatList(locale, Object.keys(accept)) }) : '',
+    maxSize
+      ? fillTemplate(labels.maxSize, {
+          size: formatNumber(locale, maxSize / 1024 / 1024, { maximumFractionDigits: 0 }),
+        })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const caption = [limits, maxFiles && maxFiles > 0 ? pluralText(locale, maxFiles, labels.maxFiles) : '']
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <div className={cn('flex flex-col items-center justify-center gap-2.5 text-center', className)}>
@@ -116,9 +122,9 @@ export function DropzoneEmptyState({ className }: Readonly<{ className?: string 
         <UploadIcon className="size-4" />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">Upload a file</p>
-        <p className="text-muted-foreground text-xs">Drag and drop or click to upload</p>
-        {caption && <p className="text-muted-foreground text-xs">{caption.trim()}</p>}
+        <p className="text-sm font-medium">{labels.uploadFile}</p>
+        <p className="text-muted-foreground text-xs">{labels.dragAndDrop}</p>
+        {caption && <p className="text-muted-foreground text-xs">{caption}</p>}
       </div>
     </div>
   );

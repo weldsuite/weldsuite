@@ -133,7 +133,7 @@ mod tests {
             UsageKind::ReplayBlocked,
             UsageKind::EventsBlocked,
         ] {
-            for locale in [EmailLocale::En, EmailLocale::Nl] {
+            for locale in [EmailLocale::EN, EmailLocale::from_tag("nl")] {
                 let email = usage(locale, &brand, &props(kind)).expect("renders");
                 assert!(
                     email.subject.contains("Acme <Staffing>"),
@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn subjects_and_figures_follow_the_kind_and_the_language() {
         let brand = EmailBrand::weldsuite("WeldPanel");
-        let near = usage(EmailLocale::En, &brand, &props(UsageKind::Near)).expect("near");
+        let near = usage(EmailLocale::EN, &brand, &props(UsageKind::Near)).expect("near");
         assert_eq!(
             near.subject,
             "Acme <Staffing> has used 80% of its WeldPanel allowance"
@@ -157,14 +157,15 @@ mod tests {
         assert!(near.html.contains("41,000 of 50,000"));
         assert!(near.text.contains("Events: 41,000 of 50,000"));
         assert!(near.text.contains("Tuesday, December 1, 2026"));
-        let dropped = usage(EmailLocale::En, &brand, &props(UsageKind::EventsBlocked))
+        let dropped = usage(EmailLocale::EN, &brand, &props(UsageKind::EventsBlocked))
             .expect("events_blocked");
         assert_eq!(
             dropped.subject,
             "WeldPanel is dropping events for Acme <Staffing>"
         );
         assert!(dropped.text.contains("cannot be recovered"));
-        let dutch = usage(EmailLocale::Nl, &brand, &props(UsageKind::Full)).expect("nl");
+        let dutch =
+            usage(EmailLocale::from_tag("nl"), &brand, &props(UsageKind::Full)).expect("nl");
         assert!(dutch.html.contains("41.000"), "{}", dutch.html);
         assert_eq!(
             UsageKind::parse("replay_blocked"),

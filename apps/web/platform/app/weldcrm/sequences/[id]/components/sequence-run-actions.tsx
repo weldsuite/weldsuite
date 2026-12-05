@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@weldsuite/i18n';
 import {
   useLaunchSequence,
   usePauseSequence,
@@ -16,6 +17,7 @@ import { serverMessage } from '../../sequence-errors';
  */
 export function useSequenceRunActions(sequenceId: string) {
   const t = useTranslations();
+  const language = getLocale();
   const launchSequence = useLaunchSequence();
   const pauseSequence = usePauseSequence();
   const resumeSequence = useResumeSequence();
@@ -25,7 +27,7 @@ export function useSequenceRunActions(sequenceId: string) {
     try {
       const result = await launchSequence.mutateAsync(sequenceId);
       const count = result.data?.activated || 0;
-      const key = count === 1 ? 'launchedSuccess' : 'launchedSuccessPlural';
+      const key = new Intl.PluralRules(language).select(count) === 'one' ? 'launchedSuccess' : 'launchedSuccessPlural';
       toast.success(t(`crm.sequenceEditorPage.${key}`, { count }));
       return count;
     } catch (err) {

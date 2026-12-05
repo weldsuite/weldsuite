@@ -7,6 +7,8 @@ import { useI18n } from '@/lib/i18n/provider';
 import type { ChatCall } from '@weldsuite/db/schema/chat-calls';
 import { isFeatureAvailable } from '@/lib/edition';
 import { useAuth } from '@/lib/auth';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 interface ActiveCallBannerProps {
   channelId: string;
@@ -64,7 +66,7 @@ export function ActiveCallBanner({ channelId }: Readonly<ActiveCallBannerProps>)
         <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
       </span>
       <span className="text-sm text-green-700 dark:text-green-400">
-        {isVideo ? t.weldchat.activeCallBanner.videoCall : t.weldchat.activeCallBanner.voiceCall} {t.weldchat.activeCallBanner.call} &middot; {participantCount} {participantCount === 1 ? t.weldchat.activeCallBanner.person : t.weldchat.activeCallBanner.people}
+        {isVideo ? t.weldchat.activeCallBanner.videoCall : t.weldchat.activeCallBanner.voiceCall} {t.weldchat.activeCallBanner.call} &middot; {plural(participantCount, t.weldchat.activeCallBanner.participantCountForms, getLocale())}
       </span>
       <Button
         size="xs"

@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useSequences } from '@/hooks/queries/use-sequences-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { SequencesCard, type SequenceRow, type SequenceStatus } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcrmSequencesSchema = z.object({
@@ -37,8 +37,8 @@ function formatLastRun(iso: string | null | undefined, tm: HomeTime): string {
   if (d.toDateString() === now.toDateString()) return tm.today;
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86_400_000);
   if (diffDays === 1) return tm.yesterday;
-  if (diffDays < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (diffDays < 7) return d.toLocaleDateString(uiLocale(), { weekday: 'short' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapSequence(api: ApiSequence, tm: HomeTime): SequenceRow {
@@ -77,8 +77,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldcrmSequencesSet
 export const weldcrmSequencesWidget: HomeWidgetDefinition<WeldcrmSequencesSettings> = {
   id: 'weldcrm-sequences',
   module: 'weldcrm',
-  title: 'Sequences',
-  description: 'Outbound sequences',
   icon: Workflow,
   schema: weldcrmSequencesSchema,
   defaultSettings: weldcrmSequencesSchema.parse({}),

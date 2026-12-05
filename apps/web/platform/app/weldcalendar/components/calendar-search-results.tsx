@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
 import type { CalendarEvent } from '@/hooks/queries/use-calendar-queries';
@@ -6,6 +5,7 @@ import { EVENT_TYPE_COLORS } from '../lib/event-form-schema';
 import { formatClock, formatClockRange, type TimeFormat } from '../lib/calendar-format';
 import { eventStatusKind, statusDotStyle, statusRowClass, statusTitleClass } from '../lib/event-status';
 import { cn } from '@/lib/utils';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface CalendarSearchResultsProps {
   results: CalendarEvent[];
@@ -27,7 +27,7 @@ function resultColor(event: CalendarEvent, calendarColorMap: Record<string, stri
 /** "Mon, Oct 5, 2026 · 6:00 PM – 7:00 PM" (date only for all-day events). */
 function resultWhen(event: CalendarEvent, timeFormat: TimeFormat, allDayLabel: string): string {
   const start = new Date(event.startTime);
-  const day = format(start, 'EEE, MMM d, yyyy');
+  const day = formatLocalized(start, 'EEE, MMM d, yyyy');
   if (event.allDay) return `${day} · ${allDayLabel}`;
   const end = event.endTime ? new Date(event.endTime) : null;
   if (!end || end.getTime() <= start.getTime()) return `${day} · ${formatClock(start, timeFormat)}`;

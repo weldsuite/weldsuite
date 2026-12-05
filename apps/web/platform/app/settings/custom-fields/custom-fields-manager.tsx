@@ -46,7 +46,7 @@ import {
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { isApiError } from '@weldsuite/api-client';
-import { ENTITY_TYPES, FIELD_TYPES, getFieldTypeLabel } from './entity-types';
+import { ENTITY_TYPES, FIELD_TYPES, getEntityTypeLabel, getFieldTypeLabel } from './entity-types';
 import { FieldDefinitionDialog } from './field-definition-dialog';
 import { ExpandingSearchInput } from '@/components/settings/expanding-search-input';
 import {
@@ -64,6 +64,7 @@ const ALL_ENTITY = 'all';
 
 type Translator = ReturnType<typeof useI18n>['t'];
 type StringTranslator = ReturnType<typeof useTranslations>;
+type CustomFieldStrings = Translator['settings']['customFields'];
 
 function SortableHeader({
   column,
@@ -96,10 +97,10 @@ function NameCell({
   );
 }
 
-function FieldTypeCell({ row }: Readonly<{ row: Row<CustomFieldDefinition> }>) {
+function FieldTypeCell({ row, ts }: Readonly<{ row: Row<CustomFieldDefinition>; ts: CustomFieldStrings }>) {
   return (
     <span className="inline-flex items-center h-[22px] px-2 rounded text-xs leading-none font-normal border border-border bg-background text-foreground">
-      {getFieldTypeLabel(row.getValue('fieldType'))}
+      {getFieldTypeLabel(ts, row.getValue('fieldType'))}
     </span>
   );
 }
@@ -182,10 +183,6 @@ interface ColumnDeps {
 }
 
 /** The object a field belongs to, as the object filter names it. */
-function entityTypeLabel(entityType: string): string {
-  return ENTITY_TYPES.find((et) => et.value === entityType)?.label ?? entityType;
-}
-
 function buildColumns({
   t,
   ts,
@@ -206,7 +203,7 @@ function buildColumns({
       ? [
           {
             id: 'entityType',
-            accessorFn: (field: CustomFieldDefinition) => entityTypeLabel(field.entityType),
+            accessorFn: (field: CustomFieldDefinition) => getEntityTypeLabel(ts, field.entityType),
             header: ({ column }: { column: Column<CustomFieldDefinition, unknown> }) => (
               <SortableHeader column={column} label={ts.object} />
             ),
@@ -221,7 +218,7 @@ function buildColumns({
       header: ({ column }) => <SortableHeader column={column} label={t.common.labels.type} />,
       filterFn: (row, columnId, filterValue) =>
         row.getValue(columnId) === filterValue,
-      cell: ({ row }) => <FieldTypeCell row={row} />,
+      cell: ({ row }) => <FieldTypeCell row={row} ts={ts} />,
     },
     {
       accessorKey: 'slug',
@@ -284,8 +281,8 @@ export function CustomFieldsManager() {
       label: t.common.labels.type,
       filterType: 'select',
       searchable: true,
-      options: FIELD_TYPES.map((ft) => ({ value: ft.value, label: ft.label })),
-      getDisplayValue: (value: string) => getFieldTypeLabel(value),
+      options: FIELD_TYPES.map((ft) => ({ value: ft, label: getFieldTypeLabel(ts, ft) })),
+      getDisplayValue: (value: string) => getFieldTypeLabel(ts, value),
     },
     {
       field: 'required',
@@ -415,6 +412,15 @@ export function CustomFieldsManager() {
   });
 
   const selectedEntityConfig = ENTITY_TYPES.find(et => et.value === selectedEntityType);
+  const selectedEntityLabel = selectedEntityConfig ? getEntityTypeLabel(ts, selectedEntityConfig.value) : null;
+  // Names of the columns in the "Columns" menu, by column id.
+  const columnMenuLabels: Record<string, string> = {
+    name: t.common.labels.name,
+    entityType: ts.object,
+    fieldType: t.common.labels.type,
+    slug: ts.slug,
+    required: ts.required,
+  };
 
   const renderBody = () => {
     if (isLoading) {
@@ -445,7 +451,7 @@ export function CustomFieldsManager() {
 
     const entityLabel = isAll
       ? st('sweep.settings.customFieldsExtra.anyObject')
-      : (selectedEntityConfig?.label.toLowerCase() ?? '');
+      : (selectedEntityLabel?.toLowerCase() ?? '');
     return (
       <TableRow>
         <TableCell colSpan={columns.length} className="h-24 text-center">
@@ -488,7 +494,7 @@ export function CustomFieldsManager() {
                 aria-label={ts.objectFilterLabel}
                 className="h-8 justify-between font-normal min-w-[160px]"
               >
-                {isAll ? ts.allObjects : (ENTITY_TYPES.find((et) => et.value === selectedEntityType)?.label ?? st('sweep.settings.customFieldsExtra.selectEntityType'))}
+                {isAll ? ts.allObjects : (selectedEntityLabel ?? st('sweep.settings.customFieldsExtra.selectEntityType'))}
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </PopoverTrigger>
@@ -521,7 +527,7 @@ export function CustomFieldsManager() {
                       return (
                         <CommandItem
                           key={et.value}
-                          value={et.label}
+                          value={getEntityTypeLabel(ts, et.value)}
                           onSelect={() => {
                             setSelectedEntityType(et.value);
                             setEntityTypeOpen(false);
@@ -530,7 +536,7 @@ export function CustomFieldsManager() {
                         >
                           <span className="flex items-center gap-1.5">
                             <Icon className="h-3.5 w-3.5" />
-                            {et.label}
+                            {getEntityTypeLabel(ts, et.value)}
                           </span>
                           <Check
                             className={cn(
@@ -562,7 +568,7 @@ export function CustomFieldsManager() {
                 .getAllColumns()
                 .filter((column) => column.getCanHide())
                 .map((column) => {
-                  const label = column.id === 'fieldType' ? t.common.labels.type : column.id.charAt(0).toUpperCase() + column.id.slice(1);
+                  const label = columnMenuLabels[column.id] ?? column.id;
                   const checked = column.getIsVisible();
                   return (
                     <DropdownMenuItem
@@ -638,7 +644,7 @@ export function CustomFieldsManager() {
           deletingField
             ? ts.deleteDialog.description
                 .replace('{name}', deletingField.name)
-                .replace('{object}', entityTypeLabel(deletingField.entityType))
+                .replace('{object}', getEntityTypeLabel(ts, deletingField.entityType))
             : ''
         }
         confirmLabel={t.common.actions.delete}

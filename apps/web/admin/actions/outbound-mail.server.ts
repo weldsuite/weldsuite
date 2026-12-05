@@ -11,7 +11,7 @@ import { getMasterDb, masterSchema } from '@/lib/db';
 import { generateId } from '@/lib/id';
 import { queueOutboundReview, refreshOutboundLedger } from '@/lib/outbound-api';
 import {
-  CASE_STATUS_LABELS,
+  caseStatusLabels,
   DEFAULT_POLICY,
   SNIPPET_AUDIT_ACTION,
   cleanLimitOverrides,
@@ -25,6 +25,7 @@ import {
   type PolicySnapshot,
 } from '@/lib/outbound-mail';
 import type { ActionResult } from './workspaces';
+import { adminCopy, fill } from '@/lib/i18n';
 
 const { outboundMailPolicies: policies, outboundMailCases: cases, outboundMailEvents: events, workspaces } = masterSchema;
 
@@ -38,8 +39,8 @@ const { outboundMailPolicies: policies, outboundMailCases: cases, outboundMailEv
  * a policy change also asks it to reload at once (best effort).
  */
 
-const CONFLICT = 'Someone else (or the guard itself) just changed this. Reload the page and try again.';
-const NOT_CONFIGURED = "The server's outbound API is not configured for this console (MAIL_API_URL, OUTBOUND_ADMIN_SECRET).";
+/** The guard screens' messages, read per call in the console's language. */
+const errors = () => adminCopy().outboundMail.errors;
 
 function isId(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= max;
@@ -53,8 +54,8 @@ async function loadLiveWorkspace(workspaceId: string): Promise<LiveWorkspace> {
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId))
     .limit(1);
-  if (!row) return { ok: false, error: 'Workspace not found.' };
-  if (row.deletedAt) return { ok: false, error: 'This workspace has been deleted.' };
+  if (!row) return { ok: false, error: adminCopy().shared.workspaceNotFound };
+  if (row.deletedAt) return { ok: false, error: adminCopy().shared.workspaceDeleted };
   return { ok: true, id: row.id };
 }
 
@@ -168,15 +169,14 @@ async function writeTrail(
     return null;
   } catch (err) {
     console.error('[admin/outbound-mail] writing the trail failed:', err);
-    return 'Saved, but the outbound trail could not be written. The activity log has the change.';
+    return adminCopy().outboundMail.warnings.trailNotWritten;
   }
 }
 
 function reloadWarning(result: { code: string; error: string }): string {
-  if (result.code === 'NOT_CONFIGURED') {
-    return 'Saved. Live refresh is not configured here, so sending picks up the change within a minute.';
-  }
-  return `Saved, but the server did not reload the policy (${result.error}). Sending picks it up within a minute.`;
+  const warnings = adminCopy().outboundMail.warnings;
+  if (result.code === 'NOT_CONFIGURED') return warnings.liveRefreshOff;
+  return fill(warnings.notReloaded, { error: result.error });
 }
 
 /**
@@ -192,11 +192,11 @@ export async function updateOutboundPolicy(
 ): Promise<ActionResult<OutboundPolicyActionData>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isId(workspaceId, 255) || typeof reason !== 'string') return { ok: false, error: 'Invalid request.' };
-  if (reason.trim().length < 3) return { ok: false, error: 'Give a reason of at least 3 characters.' };
+  if (!isId(workspaceId, 255) || typeof reason !== 'string') return { ok: false, error: adminCopy().shared.invalidRequest };
+  if (reason.trim().length < 3) return { ok: false, error: adminCopy().common.reasonTooShort };
 
   const parsed = outboundPolicyUpdateSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: issueMessage(parsed.error.issues[0], 'The policy is not valid.') };
+  if (!parsed.success) return { ok: false, error: issueMessage(parsed.error.issues[0], errors().invalidPolicy) };
 
   const workspace = await loadLiveWorkspace(workspaceId);
   if (!workspace.ok) return workspace;
@@ -205,7 +205,7 @@ export async function updateOutboundPolicy(
   const stored = await loadPolicy(db, workspaceId);
   const plan = planPolicyUpdate(stored.current, parsed.data);
   if (!plan.ok) return { ok: false, error: plan.error };
-  if (plan.changed.length === 0) return { ok: false, error: 'Nothing changed.' };
+  if (plan.changed.length === 0) return { ok: false, error: errors().nothingChanged };
 
   const { identity } = guard;
   const now = new Date();
@@ -214,7 +214,7 @@ export async function updateOutboundPolicy(
     updatedAt: now,
     ...(plan.stateChanged ? { stateSetBy: identity.email, stateSetAt: now } : {}),
   });
-  if (!saved) return { ok: false, error: CONFLICT };
+  if (!saved) return { ok: false, error: errors().conflict };
 
   const warnings: string[] = [];
   const trailWarning = await writeTrail(db, workspaceId, plan.events, reason.trim(), identity.email);
@@ -263,16 +263,18 @@ async function loadCase(caseId: string) {
 export async function reviewOutboundCase(caseId: string, input: unknown): Promise<ActionResult<OutboundCaseActionData>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isId(caseId, 30)) return { ok: false, error: 'Invalid request.' };
+  if (!isId(caseId, 30)) return { ok: false, error: adminCopy().shared.invalidRequest };
 
   const parsed = outboundCaseReviewSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'The review is not valid.' };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? errors().invalidReview };
   const { status, notes } = parsed.data;
 
   const row = await loadCase(caseId);
-  if (!row) return { ok: false, error: 'Case not found.' };
+  if (!row) return { ok: false, error: errors().caseNotFound };
   const from: OutboundCaseStatus = isCaseStatus(row.status) ? row.status : 'open';
-  if (from === status) return { ok: false, error: `This case is already ${CASE_STATUS_LABELS[status].toLowerCase()}.` };
+  if (from === status) {
+    return { ok: false, error: fill(errors().caseAlready, { status: caseStatusLabels()[status].toLowerCase() }) };
+  }
 
   const { identity } = guard;
   const now = new Date();
@@ -282,7 +284,7 @@ export async function reviewOutboundCase(caseId: string, input: unknown): Promis
     .set({ status, reviewedBy: identity.email, reviewedAt: now, reviewNotes: notes || null, updatedAt: now })
     .where(and(eq(cases.id, row.id), eq(cases.status, row.status)))
     .returning({ id: cases.id });
-  if (updated.length === 0) return { ok: false, error: CONFLICT };
+  if (updated.length === 0) return { ok: false, error: errors().conflict };
 
   try {
     await db.insert(events).values({
@@ -319,7 +321,7 @@ export async function reviewOutboundCase(caseId: string, input: unknown): Promis
 export async function revealOutboundSnippet(caseId: string): Promise<ActionResult<{ snippet: string }>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isId(caseId, 30)) return { ok: false, error: 'Invalid request.' };
+  if (!isId(caseId, 30)) return { ok: false, error: adminCopy().shared.invalidRequest };
 
   const [row] = await getMasterDb()
     .select({
@@ -332,8 +334,8 @@ export async function revealOutboundSnippet(caseId: string): Promise<ActionResul
     .from(cases)
     .where(eq(cases.id, caseId))
     .limit(1);
-  if (!row) return { ok: false, error: 'Case not found.' };
-  if (!row.snippet) return { ok: false, error: 'This case has no snippet.' };
+  if (!row) return { ok: false, error: errors().caseNotFound };
+  if (!row.snippet) return { ok: false, error: errors().noSnippet };
 
   const recorded = await recordConsoleAuditOrRefuse({
     identity: guard.identity,
@@ -343,7 +345,7 @@ export async function revealOutboundSnippet(caseId: string): Promise<ActionResul
     details: { caseId: row.id, trigger: row.trigger },
   });
   if (!recorded) {
-    return { ok: false, error: 'The view could not be recorded in the activity log, so the snippet stays hidden. Try again.' };
+    return { ok: false, error: errors().snippetNotRecorded };
   }
 
   return { ok: true, data: { snippet: row.snippet } };
@@ -357,14 +359,14 @@ export async function revealOutboundSnippet(caseId: string): Promise<ActionResul
 export async function requestOutboundReview(workspaceId: string): Promise<ActionResult<{ queued: boolean }>> {
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
-  if (!isId(workspaceId, 255)) return { ok: false, error: 'Invalid request.' };
+  if (!isId(workspaceId, 255)) return { ok: false, error: adminCopy().shared.invalidRequest };
 
   const workspace = await loadLiveWorkspace(workspaceId);
   if (!workspace.ok) return workspace;
 
   const result = await queueOutboundReview(guard.identity, workspaceId);
   if (!result.ok) {
-    if (result.code === 'NOT_CONFIGURED') return { ok: false, error: NOT_CONFIGURED };
+    if (result.code === 'NOT_CONFIGURED') return { ok: false, error: errors().notConfigured };
     await recordConsoleAudit({
       identity: guard.identity,
       workspaceId,

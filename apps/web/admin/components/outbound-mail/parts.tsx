@@ -1,11 +1,12 @@
 import Link from '@/components/link';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
+import { adminCopy } from '@/lib/i18n';
 import {
-  CASE_STATUS_LABELS,
-  SEVERITY_LABELS,
-  STATE_LABELS,
+  caseStatusLabels,
   riskTone,
+  severityLabels,
+  stateLabels,
   type OutboundCaseSeverity,
   type OutboundCaseStatus,
   type OutboundState,
@@ -24,7 +25,7 @@ const STATE_VARIANT: Record<OutboundState, Variant> = {
 
 /** A workspace's sending state as a pill. */
 export function StateBadge({ state }: Readonly<{ state: OutboundState }>) {
-  return <Badge variant={STATE_VARIANT[state]}>{STATE_LABELS[state]}</Badge>;
+  return <Badge variant={STATE_VARIANT[state]}>{stateLabels()[state]}</Badge>;
 }
 
 const SEVERITY_VARIANT: Record<OutboundCaseSeverity, Variant> = {
@@ -34,7 +35,7 @@ const SEVERITY_VARIANT: Record<OutboundCaseSeverity, Variant> = {
 };
 
 export function SeverityBadge({ severity }: Readonly<{ severity: OutboundCaseSeverity }>) {
-  return <Badge variant={SEVERITY_VARIANT[severity]}>{SEVERITY_LABELS[severity]}</Badge>;
+  return <Badge variant={SEVERITY_VARIANT[severity]}>{severityLabels()[severity]}</Badge>;
 }
 
 const CASE_STATUS_VARIANT: Record<OutboundCaseStatus, Variant> = {
@@ -44,7 +45,7 @@ const CASE_STATUS_VARIANT: Record<OutboundCaseStatus, Variant> = {
 };
 
 export function CaseStatusBadge({ status }: Readonly<{ status: OutboundCaseStatus }>) {
-  return <Badge variant={CASE_STATUS_VARIANT[status]}>{CASE_STATUS_LABELS[status]}</Badge>;
+  return <Badge variant={CASE_STATUS_VARIANT[status]}>{caseStatusLabels()[status]}</Badge>;
 }
 
 const RISK_CLASS: Record<RiskTone, string> = {
@@ -54,19 +55,13 @@ const RISK_CLASS: Record<RiskTone, string> = {
   critical: 'font-semibold text-destructive',
 };
 
-const RISK_TITLE: Record<RiskTone, string> = {
-  low: 'Below the review band',
-  review: 'Grey zone: an AI review runs on the top template',
-  high: 'At or above the restrict threshold',
-  critical: 'At or above the hold threshold',
-};
 
 /** A 0–100 risk score, coloured by the bands the guard acts on. */
 export function RiskScore({ score, className }: Readonly<{ score: number | null; className?: string }>) {
   if (score === null) return <span className="text-muted-foreground">—</span>;
   const tone = riskTone(score);
   return (
-    <span className={cn('tabular-nums', RISK_CLASS[tone], className)} title={RISK_TITLE[tone]}>
+    <span className={cn('tabular-nums', RISK_CLASS[tone], className)} title={adminCopy().outboundMail.riskBands[tone]}>
       {score}
     </span>
   );

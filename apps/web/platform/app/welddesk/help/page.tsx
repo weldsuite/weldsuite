@@ -12,6 +12,8 @@ import { ServerHelpArticlesDataTable } from "./server-help-articles-data-table";
 import { useHelpArticleStats } from '@/hooks/queries/use-helpdesk-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useI18n } from '@/lib/i18n/provider';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface HelpArticleStatsData {
   totalArticles: number;
@@ -69,7 +71,7 @@ export default function HelpPage() {
                 <span className="text-muted-foreground">-</span>
                 <span className="flex items-center gap-1">
                   <Eye className="h-4 w-4 text-blue-600" />
-                  <span className="font-medium">{totalViews.toLocaleString()}</span> {th.views}
+                  <span className="font-medium">{totalViews.toLocaleString(getIntlLocale(getLocale()))}</span> {th.views}
                 </span>
               </div>
             </div>

@@ -1,18 +1,19 @@
 /**
- * Customer-facing copy, en + nl, as in sign-portal. The language is the
- * document's `locale` (the sender's choice for this customer) once it is
- * loaded; before that, and for a link that does not work, the browser's
- * Accept-Language decides.
+ * Customer-facing copy, one dictionary per language (en, nl), as in
+ * sign-portal. The language is the document's `locale` (the sender's choice
+ * for this customer) once it is loaded; before that, and for a link that does
+ * not work, the browser's Accept-Language decides. A language without a
+ * dictionary falls back to English.
+ *
+ * Adding a language is adding its dictionary to `dictionaries`: the language
+ * matching and the number and date formats follow from it.
  *
  * Dutch uses the informal "je", as the other portals do.
  */
 
-import type { Locale } from './contract'
-
-export type { Locale }
-export const DEFAULT_LOCALE: Locale = 'en'
-
 const en = {
+  /** BCP 47 locale for amounts and dates in this language. */
+  intlLocale: 'en-GB',
   metaDescription: 'View, download and pay your invoice, or accept your quote.',
   home: {
     title: 'Invoices and quotes',
@@ -124,6 +125,7 @@ const en = {
 export type Dictionary = typeof en
 
 const nl: Dictionary = {
+  intlLocale: 'nl-NL',
   metaDescription: 'Bekijk, download en betaal je factuur, of accepteer je offerte.',
   home: {
     title: 'Facturen en offertes',
@@ -232,18 +234,29 @@ const nl: Dictionary = {
   language: 'Nederlands',
 }
 
-export const dictionaries: Record<Locale, Dictionary> = { en, nl }
+/** Every language the portal speaks, one dictionary each. */
+export const dictionaries = { en, nl } satisfies Record<string, Dictionary>
+
+export type Locale = keyof typeof dictionaries
+export const DEFAULT_LOCALE: Locale = 'en'
+export const LOCALES = Object.keys(dictionaries) as Locale[]
 
 export function isLocale(value: unknown): value is Locale {
-  return value === 'en' || value === 'nl'
+  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
+}
+
+/** The portal language for a language tag (`nl-BE` is `nl`), or null when there is no dictionary for it. */
+export function matchLocale(tag: string | null | undefined): Locale | null {
+  const primary = tag?.trim().toLowerCase().split('-')[0]
+  return isLocale(primary) ? primary : null
 }
 
 /** First supported locale in an `Accept-Language` header, else null. */
 export function localeFromAcceptLanguage(header: string | null | undefined): Locale | null {
   if (!header) return null
   for (const part of header.split(',')) {
-    const lang = part.split(';')[0]?.trim().toLowerCase().split('-')[0]
-    if (lang === 'en' || lang === 'nl') return lang
+    const locale = matchLocale(part.split(';')[0])
+    if (locale) return locale
   }
   return null
 }
@@ -255,8 +268,12 @@ export function localeOfLoaderData(data: unknown): Locale | null {
   return null
 }
 
-/** The document's language wins; the browser's decides when there is no document. */
-export function chooseLocale(documentLocale: Locale | null | undefined, acceptLanguage: string | null | undefined): Locale {
-  if (isLocale(documentLocale)) return documentLocale
-  return localeFromAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE
+/** The document's language wins when there is a dictionary for it; else the browser's, else English. */
+export function chooseLocale(documentLocale: string | null | undefined, acceptLanguage: string | null | undefined): Locale {
+  return matchLocale(documentLocale) ?? localeFromAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE
+}
+
+/** The BCP 47 locale that numbers, amounts and dates are written in for a portal language. */
+export function intlLocale(locale: Locale): string {
+  return dictionaries[locale].intlLocale
 }

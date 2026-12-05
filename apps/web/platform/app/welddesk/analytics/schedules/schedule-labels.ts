@@ -5,6 +5,8 @@
 
 import type { HelpdeskReportScheduleDto } from '@weldsuite/core-api-client/schemas/helpdesk-analytics';
 import type { TranslationsType } from '@/lib/i18n/types';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 export type ReportSchedulesT = TranslationsType['helpdesk']['reportSchedules'];
 
@@ -32,7 +34,7 @@ export function scheduleWhen(schedule: Timing, t: ReportSchedulesT): string {
 }
 
 export function recipientsLabel(count: number, t: ReportSchedulesT): string {
-  return count === 1 ? t.recipientsCountOne : t.recipientsCount.replace('{count}', String(count));
+  return plural(count, t.recipientsCountForms, getLocale());
 }
 
 /** What the schedule sends: the overview and its period, or the saved report's title. */

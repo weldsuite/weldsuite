@@ -12,6 +12,20 @@ export type {
   NoiseCancellationControl,
 } from './types';
 
+// Labels: one provider fills every built-in string, number and plural.
+export {
+  MeetLabelsProvider,
+  useMeetLabels,
+  useMeetLocale,
+  DEFAULT_MEET_LABELS,
+  DEFAULT_MEET_LOCALE,
+  formatMeetNumber,
+  pluralLabel,
+  withLabelOverrides,
+  type MeetLabels,
+  type MeetPluralForms,
+} from './providers/meet-labels-provider';
+
 // Chat
 export {
   SharedMeetingChatPanel,

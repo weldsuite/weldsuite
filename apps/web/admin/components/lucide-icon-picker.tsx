@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
 import { cn } from '@/lib/utils';
+import { adminCopy, fill, formatNumber } from '@/lib/i18n';
 
 const SKIP = new Set([
   'createLucideIcon',
@@ -62,6 +63,8 @@ export function LucideIconPicker({
   value: string;
   onChange: (name: string) => void;
 }>) {
+  const copy = adminCopy();
+  const t = copy.appCatalog.iconPicker;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -84,7 +87,7 @@ export function LucideIconPicker({
               <HelpCircle className="h-4 w-4 text-muted-foreground" />
             )}
           </span>
-          <span className="font-mono text-xs">{value || 'Pick an icon…'}</span>
+          <span className="font-mono text-xs">{value || t.pick}</span>
         </Button>
       </PopoverTrigger>
 
@@ -95,7 +98,7 @@ export function LucideIconPicker({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search icons…"
+            placeholder={t.search}
             className="px-8"
           />
           {query && (
@@ -103,7 +106,7 @@ export function LucideIconPicker({
               type="button"
               onClick={() => setQuery('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="Clear"
+              aria-label={copy.shared.clear}
             >
               <X className="h-4 w-4" />
             </button>
@@ -113,7 +116,7 @@ export function LucideIconPicker({
         <div className="max-h-72 overflow-y-auto">
           {filtered.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted-foreground">
-              No icons match &ldquo;{query}&rdquo;
+              {fill(t.noMatch, { query })}
             </div>
           ) : (
             <div className="grid grid-cols-8 gap-1">
@@ -146,8 +149,8 @@ export function LucideIconPicker({
         <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
           <span>
             {query
-              ? `${filtered.length} matches`
-              : `Showing ${filtered.length} of ${ICON_NAMES.length}`}
+              ? fill(t.matches, { count: formatNumber(filtered.length) })
+              : fill(t.showing, { shown: formatNumber(filtered.length), total: formatNumber(ICON_NAMES.length) })}
           </span>
           <a
             href="https://lucide.dev/icons"
@@ -155,7 +158,7 @@ export function LucideIconPicker({
             rel="noopener noreferrer"
             className="hover:text-foreground"
           >
-            Browse all
+            {t.browseAll}
           </a>
         </div>
       </PopoverContent>

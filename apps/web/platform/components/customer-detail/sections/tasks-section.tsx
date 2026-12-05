@@ -45,6 +45,8 @@ import { useWorkspaceMembers } from '@/hooks/queries/use-settings-queries';
 import type { Member } from '@weldsuite/core-api-client/schemas/members';
 import { membersByName } from './members-by-name';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
+import { formatShortDate } from '@/lib/i18n/date-locale';
 
 function repeatBadgeLabel(repeat: NonNullable<Task['repeat']>): string {
   if (repeat.frequency === 'custom' && repeat.interval && repeat.unit) {
@@ -56,6 +58,7 @@ function repeatBadgeLabel(repeat: NonNullable<Task['repeat']>): string {
 
 export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
   const t = useTranslations();
+  const { language } = useI18n();
   const { mode, isExpanded } = useCustomerDetailContext();
 
   // Status configuration — matches the canonical pill colors used across the
@@ -350,7 +353,7 @@ export function TasksSection({ customer }: Readonly<TasksSectionProps>) {
   }, [tasks, toggleTaskMutation]);
 
   const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return formatShortDate(date, language);
   };
 
   // Row renderer — adapted for narrower panel width (no Company column, tighter widths)

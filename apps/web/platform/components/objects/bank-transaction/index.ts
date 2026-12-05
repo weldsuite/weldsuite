@@ -9,7 +9,6 @@ const BankTransactionPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'bank_transaction',
-  label: 'Bank transaction',
   component: BankTransactionPanel,
 });
 

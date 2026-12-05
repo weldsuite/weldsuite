@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTRIES } from '@/lib/constants/countries';
-import { localizedCountries } from './country-select';
+import { COUNTRIES, localizedCountries } from '@/lib/constants/countries';
+
 
 describe('localizedCountries', () => {
   it('offers the full country list (not a handful)', () => {

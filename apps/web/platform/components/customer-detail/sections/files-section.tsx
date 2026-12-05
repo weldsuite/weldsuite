@@ -25,6 +25,8 @@ import { toast } from 'sonner';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfig, type ActiveFilter } from '@/components/entity-list';
 import type { FilesSectionProps } from '../types';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
+import { formatMediumDate } from '@/lib/i18n/date-locale';
 
 // File item type
 interface FileItem {
@@ -66,15 +68,12 @@ const formatFileSize = (bytes: number): string => {
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
-const formatDate = (date: Date): string => {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-};
-
 // `customer` isn't read here, but the parameter must stay to match the
 // shared `SectionProps` contract every `<XSection customer={...} />` caller uses.
  
 export function FilesSection(_props: Readonly<FilesSectionProps>) {
   const t = useTranslations();
+  const { language } = useI18n();
   const [files, setFiles] = useState<FileItem[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -173,7 +172,7 @@ export function FilesSection(_props: Readonly<FilesSectionProps>) {
 
         {/* Uploaded */}
         <div className="w-[120px] flex-shrink-0">
-          <span className="text-sm tabular-nums">{formatDate(file.date)}</span>
+          <span className="text-sm tabular-nums">{formatMediumDate(file.date, language)}</span>
         </div>
 
         {/* Actions */}
@@ -210,7 +209,7 @@ export function FilesSection(_props: Readonly<FilesSectionProps>) {
         </div>
       </div>
     );
-  }, [handleDeleteFile, t]);
+  }, [handleDeleteFile, t, language]);
 
   return (
     <>

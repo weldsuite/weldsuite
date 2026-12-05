@@ -27,6 +27,8 @@ import {
   type FilterConfig,
   type HeaderColumn,
 } from '@/components/entity-list';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** The Status filter: whether someone has joined the workspace or is still invited. */
 type DirectoryStatus = 'active' | 'invited';
@@ -57,7 +59,7 @@ function formatRelative(
   if (days < 7) return st('sweep.weldchat.relativeTime.daysAgo', { count: days });
   const weeks = Math.floor(days / 7);
   if (weeks < 5) return st('sweep.weldchat.relativeTime.weeksAgo', { count: weeks });
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
 interface DirectoryItem {
@@ -83,7 +85,7 @@ export default function DirectoriesPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    { label: t.directories ?? 'Directories' },
+    { label: t.directories },
   ]);
 
   const { data: membersData, isLoading: membersLoading } = useWorkspaceMembers();
@@ -235,7 +237,7 @@ export default function DirectoriesPage() {
       headerColumns={headerColumns}
       filters={filterConfigs}
       renderRow={renderRow}
-      searchPlaceholder={t.directoriesPage?.searchPlaceholder ?? 'Search directories...'}
+      searchPlaceholder={t.directoriesPage?.searchPlaceholder}
       searchFields={['name', 'email']}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
@@ -268,13 +270,13 @@ export default function DirectoriesPage() {
             </svg>
           </EmptyStateIllustration>
         ),
-        title: t.directoriesPage?.noDirectoryEntries ?? 'No directory entries',
-        description: t.directoriesPage?.noDirectoryEntriesHint ?? 'People in your workspace will appear here.',
+        title: t.directoriesPage?.noDirectoryEntries,
+        description: t.directoriesPage?.noDirectoryEntriesHint,
       }}
       noResultsState={{
         icon: <User className="w-4 h-4 text-gray-400" />,
-        title: t.directoriesPage?.noMatches ?? 'No matches',
-        description: t.directoriesPage?.noMatchesHint ?? "We couldn't find anyone matching your filter.",
+        title: t.directoriesPage?.noMatches,
+        description: t.directoriesPage?.noMatchesHint,
       }}
     />
     </div>

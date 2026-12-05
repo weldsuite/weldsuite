@@ -12,68 +12,16 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { cn } from '@weldsuite/ui/lib/utils';
-import {
-  DEFAULT_PERMISSION_HELP_LABELS,
-  PermissionHelp,
-  type PermissionHelpLabels,
-  type PermissionKind,
-} from './permission-help';
+import { PermissionHelp, type PermissionKind } from './permission-help';
+import { formatLabel } from '../tools/labels';
+import type { PermissionHelpLabels, PreviewViewLabels } from '../labels/meet-labels';
+import { useMeetLabels, withLabelOverrides } from '../providers/meet-labels-provider';
 
 /** Browser permission state of one device kind, as far as the host app knows. */
 export type PreviewPermission = 'granted' | 'denied' | 'prompt' | 'unknown';
 
-/**
- * Copy for the pre-join screen. The package has no i18n of its own, so host apps
- * that translate pass their own strings; the English defaults keep every
- * existing caller unchanged.
- */
-export interface PreviewViewLabels {
-  /** Heading when the meeting has no title. */
-  defaultTitle: string;
-  subtitle: string;
-  cancel: string;
-  join: string;
-  turnOnMicrophone: string;
-  turnOffMicrophone: string;
-  turnOnCamera: string;
-  turnOffCamera: string;
-  /** Header of the microphone device menu. */
-  microphone: string;
-  /** Header of the camera device menu. */
-  camera: string;
-  /** Prefix for a device the browser gives no label for (before permission). */
-  microphoneFallback: string;
-  cameraFallback: string;
-  noMicrophones: string;
-  noCameras: string;
-  permissionRequired: string;
-  /** Empty state: both devices are blocked by the browser. */
-  blockedTitle: string;
-  blockedDescription: string;
-  blockedHint: string;
-}
-
-export const DEFAULT_PREVIEW_VIEW_LABELS: PreviewViewLabels = {
-  defaultTitle: 'Join Meeting',
-  subtitle: 'Check your audio and video before joining',
-  cancel: 'Cancel',
-  join: 'Join Meeting',
-  turnOnMicrophone: 'Turn on microphone',
-  turnOffMicrophone: 'Turn off microphone',
-  turnOnCamera: 'Turn on camera',
-  turnOffCamera: 'Turn off camera',
-  microphone: 'Microphone',
-  camera: 'Camera',
-  microphoneFallback: 'Microphone',
-  cameraFallback: 'Camera',
-  noMicrophones: 'No microphones detected',
-  noCameras: 'No cameras detected',
-  permissionRequired: 'Permission required.',
-  blockedTitle: 'Camera and microphone are blocked',
-  blockedDescription:
-    "You can still join, but others won't see or hear you until you allow access for this site.",
-  blockedHint: 'Use the blocked buttons below to see how to allow access.',
-};
+// The copy lives with the other meeting labels (`MeetLabels.preview`).
+export { DEFAULT_PREVIEW_VIEW_LABELS, type PreviewViewLabels } from '../labels/meet-labels';
 
 export interface PreviewViewProps {
   meetingTitle?: string;
@@ -97,10 +45,10 @@ export interface PreviewViewProps {
   /** Browser permission state; `denied` swaps the toggle for a help popover. */
   audioPermission?: PreviewPermission;
   videoPermission?: PreviewPermission;
-  /** Copy for the blocked-permission help. English when omitted. */
+  /** Copy for the blocked-permission help. The provider's when omitted. */
   permissionHelpLabels?: PermissionHelpLabels;
 
-  /** Copy overrides for this screen. English when omitted. */
+  /** Copy overrides for this screen. The provider's `preview` copy when omitted. */
   labels?: Partial<PreviewViewLabels>;
 }
 
@@ -128,6 +76,8 @@ interface DeviceControlProps {
   fallbackPrefix: string;
   emptyLabel: string;
   permissionRequiredLabel: string;
+  /** A device without a name: `{device}` and the start of its `{id}`. */
+  unnamedDeviceLabel: string;
   inputs?: MediaDeviceInfo[];
   selectedId?: string;
   onToggle: () => void;
@@ -175,6 +125,7 @@ function DeviceMenuBody({
   emptyLabel,
   permissionRequiredLabel,
   permission,
+  unnamedDeviceLabel,
 }: Readonly<Pick<
   DeviceControlProps,
   | 'inputs'
@@ -184,6 +135,7 @@ function DeviceMenuBody({
   | 'emptyLabel'
   | 'permissionRequiredLabel'
   | 'permission'
+  | 'unnamedDeviceLabel'
 >>) {
   if (!inputs || inputs.length === 0) {
     const permissionNeeded = permission === 'prompt' || permission === 'unknown';
@@ -197,7 +149,9 @@ function DeviceMenuBody({
     <DropdownMenuRadioGroup value={selectedId ?? ''} onValueChange={(id) => onChangeDevice?.(id)}>
       {inputs.map((d) => (
         <DropdownMenuRadioItem key={d.deviceId} value={d.deviceId} className="truncate">
-          <span className="truncate">{d.label || `${fallbackPrefix} ${d.deviceId.slice(0, 8)}`}</span>
+          <span className="truncate">
+            {d.label || formatLabel(unnamedDeviceLabel, { device: fallbackPrefix, id: d.deviceId.slice(0, 8) })}
+          </span>
         </DropdownMenuRadioItem>
       ))}
     </DropdownMenuRadioGroup>
@@ -303,11 +257,14 @@ export function PreviewView({
   onChangeVideoInput,
   audioPermission = 'unknown',
   videoPermission = 'unknown',
-  permissionHelpLabels = DEFAULT_PERMISSION_HELP_LABELS,
+  permissionHelpLabels: permissionHelpLabelsProp,
   labels: labelOverrides,
 }: Readonly<PreviewViewProps>) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const labels: PreviewViewLabels = { ...DEFAULT_PREVIEW_VIEW_LABELS, ...labelOverrides };
+  const meetLabels = useMeetLabels();
+  const labels: PreviewViewLabels = withLabelOverrides(meetLabels.preview, labelOverrides);
+  const permissionHelpLabels = permissionHelpLabelsProp ?? meetLabels.permissionHelp;
+  const unnamedDeviceLabel = meetLabels.common.unnamedDevice;
 
   useEffect(() => {
     if (videoRef.current && previewStream) {
@@ -358,6 +315,7 @@ export function PreviewView({
             fallbackPrefix={labels.microphoneFallback}
             emptyLabel={labels.noMicrophones}
             permissionRequiredLabel={labels.permissionRequired}
+            unnamedDeviceLabel={unnamedDeviceLabel}
             inputs={audioInputs}
             selectedId={selectedAudioInputId}
             onToggle={togglePreviewAudio}
@@ -374,6 +332,7 @@ export function PreviewView({
             fallbackPrefix={labels.cameraFallback}
             emptyLabel={labels.noCameras}
             permissionRequiredLabel={labels.permissionRequired}
+            unnamedDeviceLabel={unnamedDeviceLabel}
             inputs={videoInputs}
             selectedId={selectedVideoInputId}
             onToggle={togglePreviewVideo}

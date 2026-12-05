@@ -17,7 +17,7 @@ import { sumUndeposited } from '@/app/weldbooks/deposits/deposit-math';
  * WeldBooks dashboard too.
  */
 export function UndepositedFundsCallout({ className }: Readonly<{ className?: string }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.banking.undepositedCallout;
   const { code } = useCurrentJurisdiction();
   const { can } = usePermissions();
@@ -37,9 +37,7 @@ export function UndepositedFundsCallout({ className }: Readonly<{ className?: st
     >
       <Wallet className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
       <p className="flex-1 min-w-[16rem]">
-        {(data.length === 1 ? tc.messageOne : tc.messageMany)
-          .replace('{count}', String(data.length))
-          .replace('{total}', formatMoney(total))}
+        {plural(data.length, tc.message).replace('{total}', formatMoney(total))}
       </p>
       <div className="flex items-center gap-2">
         <Button asChild variant="outline" size="sm">

@@ -31,6 +31,8 @@ import {
   RowText,
   RowTitle,
 } from '../components/connect-list-row';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /**
  * A webhook as /api/workflow-webhooks returns it. Webhook URLs come from the
@@ -182,10 +184,10 @@ export function WebhooksClient({ webhooks, isLoading = false }: Readonly<Webhook
       <ConnectRowCell width="w-[120px]">
         <span
           title={webhook.lastCalledAt
-            ? wc.lastCalled.replace('{date}', new Date(webhook.lastCalledAt).toLocaleDateString())
+            ? wc.lastCalled.replace('{date}', new Date(webhook.lastCalledAt).toLocaleDateString(getIntlLocale(getLocale())))
             : undefined}
         >
-          <RowDate>{new Date(webhook.createdAt).toLocaleDateString()}</RowDate>
+          <RowDate>{new Date(webhook.createdAt).toLocaleDateString(getIntlLocale(getLocale()))}</RowDate>
         </span>
       </ConnectRowCell>
     </ConnectListRow>

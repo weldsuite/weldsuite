@@ -7,6 +7,7 @@ import { generateId } from '@/lib/id';
 import { parseCatalog, type CatalogInput, type ParsedCatalog } from '@/lib/apps-validation';
 import { APP_CATALOG_SEED } from '@/lib/apps-seed-data';
 import type { AppCatalogEntry } from '@/lib/apps-data';
+import { adminCopy, fill } from '@/lib/i18n';
 
 const { appCatalog } = masterSchema;
 
@@ -33,7 +34,7 @@ export async function createApp(input: CatalogInput): Promise<ActionResult<AppCa
     .select({ id: appCatalog.id })
     .from(appCatalog)
     .where(eq(appCatalog.code, data.code));
-  if (existing) return { ok: false, error: `App with code "${data.code}" already exists` };
+  if (existing) return { ok: false, error: fill(adminCopy().appCatalog.validation.codeExists, { code: data.code }) };
 
   const [created] = await db
     .insert(appCatalog)
@@ -55,14 +56,14 @@ export async function updateApp(
 
   const db = getMasterDb();
   const [current] = await db.select().from(appCatalog).where(eq(appCatalog.id, id));
-  if (!current) return { ok: false, error: 'App catalog entry not found' };
+  if (!current) return { ok: false, error: adminCopy().appCatalog.validation.notFound };
 
   if (data.code && data.code !== current.code) {
     const [dupe] = await db
       .select({ id: appCatalog.id })
       .from(appCatalog)
       .where(and(eq(appCatalog.code, data.code), ne(appCatalog.id, id)));
-    if (dupe) return { ok: false, error: `App with code "${data.code}" already exists` };
+    if (dupe) return { ok: false, error: fill(adminCopy().appCatalog.validation.codeExists, { code: data.code }) };
   }
 
   const [updated] = await db
@@ -82,7 +83,7 @@ export async function deleteApp(id: string): Promise<ActionResult<{ id: string }
     .select({ id: appCatalog.id })
     .from(appCatalog)
     .where(eq(appCatalog.id, id));
-  if (!existing) return { ok: false, error: 'App catalog entry not found' };
+  if (!existing) return { ok: false, error: adminCopy().appCatalog.validation.notFound };
 
   await db.delete(appCatalog).where(eq(appCatalog.id, id));
   return { ok: true, data: { id } };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WELDREACH_DEFAULT_LIMITS, WELDREACH_TERMS } from '@weldsuite/app-api-client/schemas/reach';
 import {
   ACCESS_STATUSES,
-  TERM_LABELS,
+  termLabels,
   availableActions,
   countryLabel,
   formatAgainstLimit,
@@ -244,7 +244,7 @@ describe('parseDomainList', () => {
 
 describe('request answers', () => {
   it('labels every term in the contract', () => {
-    for (const key of WELDREACH_TERMS) expect(TERM_LABELS[key]).toBeTruthy();
+    for (const key of WELDREACH_TERMS) expect(termLabels()[key]).toBeTruthy();
   });
 
   it('flags the countries that need prior consent', () => {

@@ -21,6 +21,7 @@ import { isServiceRequestEvent, serviceRequestEventSentence } from './service-re
 import { isProblemEvent, problemEventSentence } from './problem-timeline';
 import { escalationSentence } from './escalation-label';
 import { isPhoneTimelineMessage, PhoneTimelineRow } from './phone-timeline';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface MessagesTimelineProps {
   conversation: DeskConversation;
@@ -249,14 +250,14 @@ function shortAgo(date: Date, now: number, t: Strings): string {
   if (hours < 24) return t.pane.timeHours.replace('{n}', String(hours));
   const days = Math.floor(hours / 24);
   if (days < 7) return t.pane.timeDays.replace('{n}', String(days));
-  return format(date, 'd MMM');
+  return formatLocalized(date, 'd MMM');
 }
 
 function DaySeparator({ date }: Readonly<{ date: Date }>) {
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="h-px flex-1 bg-border/70" />
-      <span className="text-xs font-medium text-muted-foreground">{format(date, 'PPP')}</span>
+      <span className="text-xs font-medium text-muted-foreground">{formatLocalized(date, 'PPP')}</span>
       <div className="h-px flex-1 bg-border/70" />
     </div>
   );
@@ -416,7 +417,7 @@ export function MessagesTimeline({ conversation, messages, members, typing, onRe
                       {message.pending === 'sending' ? (
                         <span>{t.pane.sending}</span>
                       ) : (
-                        <time dateTime={message.createdAt} title={format(created, 'PPpp')}>
+                        <time dateTime={message.createdAt} title={formatLocalized(created, 'PPpp')}>
                           {shortAgo(created, now, t)}
                         </time>
                       )}

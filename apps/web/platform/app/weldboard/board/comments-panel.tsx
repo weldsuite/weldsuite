@@ -42,7 +42,7 @@ function pinPlace(c: BoardController, pin: BoardElement): string {
 export function CommentsPanel({ controller: c, boardId, people, panels }: { controller: BoardController; boardId: string; people: Person[]; panels: BoardPanels }) {
   useSyncExternalStore(c.subscribe, c.getVersion);
   const state = useSyncExternalStore(panels.subscribe, panels.get);
-  const { t, format } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldboard.editor.comments;
   const [filters, setFilters] = useState<CommentFilters>(DEFAULT_COMMENT_FILTERS);
   const pins = [...c.board.elements.values()].filter((e) => e.type === 'comment').sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
@@ -85,7 +85,7 @@ export function CommentsPanel({ controller: c, boardId, people, panels }: { cont
             <p>{onlyResolvedHidden ? tc.noneOpen : tc.noMatches}</p>
             {onlyResolvedHidden ? (
               <Button size="sm" variant="outline" onClick={() => setFilters((f) => ({ ...f, status: 'all' }))}>
-                {resolvedCount === 1 ? tc.showResolvedOne : format(tc.showResolvedCount, { count: resolvedCount })}
+                {plural(resolvedCount, tc.showResolved)}
               </Button>
             ) : (
               <Button size="sm" variant="outline" onClick={() => setFilters(DEFAULT_COMMENT_FILTERS)}>

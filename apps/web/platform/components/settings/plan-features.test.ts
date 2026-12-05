@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { en } from '@weldsuite/i18n/locales/en';
 import {
-  PLAN_FEATURES,
   annualSavingPercent,
   annualSavingSummary,
   fillTemplate,
@@ -14,12 +14,12 @@ import {
 
 describe('formatPlanFeatures', () => {
   it('keys the feature list by slug', () => {
-    expect(formatPlanFeatures({ slug: 'business', name: 'Business Plan' })).toEqual(PLAN_FEATURES.business);
-    expect(formatPlanFeatures({ slug: 'scale', name: 'Scale (Annual)' })).toEqual(PLAN_FEATURES.scale);
+    expect(formatPlanFeatures({ slug: 'business', name: 'Business Plan' })).toEqual(en.settings.planFeatures.business);
+    expect(formatPlanFeatures({ slug: 'scale', name: 'Scale (Annual)' })).toEqual(en.settings.planFeatures.scale);
   });
 
   it('falls back to the lowercased name when the slug is unknown', () => {
-    expect(formatPlanFeatures({ slug: 'legacy-scale', name: 'Scale' })).toEqual(PLAN_FEATURES.scale);
+    expect(formatPlanFeatures({ slug: 'legacy-scale', name: 'Scale' })).toEqual(en.settings.planFeatures.scale);
   });
 
   it('returns an empty list for an unknown plan', () => {

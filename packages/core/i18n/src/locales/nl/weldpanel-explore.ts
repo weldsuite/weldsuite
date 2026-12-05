@@ -7,6 +7,26 @@
  * Mounted as `weldpanel.explore` in `weldpanel.ts`.
  */
 export const weldpanelExplore = {
+  /** Waarom een formule niet gelezen kan worden (`ExpressionError.code` van `@weldsuite/panel-domain/expression`). */
+  expressionErrors: {
+    empty: 'Voer een formule in',
+    tooLong: 'Gebruik maximaal {max} tekens',
+    numberNeedsDigits: 'Na de komma moeten cijfers staan',
+    numberTooLarge: 'Dat getal is te groot',
+    operatorBetweenNumberAndName: 'Zet een operator tussen een getal en een naam',
+    unexpectedCharacter: 'Onverwacht teken "{char}"',
+    unmatchedClosingParenthesis: 'Haakje sluiten zonder haakje openen',
+    expectedOperator: 'Een operator werd verwacht',
+    formulaTooLong: 'De formule is te lang',
+    nestsTooDeeply: 'De formule is te diep genest',
+    missingClosingParenthesis: 'Haakje sluiten ontbreekt',
+    endsTooEarly: 'De formule eindigt te vroeg',
+    unexpectedClosingParenthesis: 'Onverwacht haakje sluiten',
+    expectedOperand: 'Een getal, een naam of "(" werd verwacht',
+    seriesLetter: 'Gebruik de letters A tot en met E voor de reeksen',
+    noSuchSeries: 'Er is geen reeks {letter}',
+    notPropertyName: '"{name}" is geen eigenschapsnaam',
+  },
   pickers: {
     groupCustomEvents: 'Eigen gebeurtenissen',
     groupComputed: 'Berekende eigenschappen',

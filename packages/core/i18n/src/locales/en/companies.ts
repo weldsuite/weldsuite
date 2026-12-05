@@ -83,4 +83,11 @@ export const companies = {
     industryPlaceholder: 'SaaS',
     markAsCustomer: 'Mark as customer',
   },
+
+  // Labels of the built-in company fields of object templates
+  fieldCatalog: {
+    tradingName: 'Trading Name',
+    registrationNumber: 'Registration Number',
+    vatNumber: 'VAT Number',
+  },
 } as const;

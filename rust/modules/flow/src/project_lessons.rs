@@ -565,7 +565,7 @@ async fn publish_lessons(
     if lessons.is_empty() {
         return Err(Refusal::bad_request(NO_LESSONS));
     }
-    let locale = LessonPageLocale::parse(text(input, "locale")).unwrap_or(LessonPageLocale::En);
+    let locale = LessonPageLocale::parse(text(input, "locale")).unwrap_or(LessonPageLocale::EN);
     let given = input.get("title").and_then(Value::as_str);
     let title = lessons_page_title(project.text("name").unwrap_or_default(), locale, given);
     let blocks = lesson_blocks(&lessons, locale);

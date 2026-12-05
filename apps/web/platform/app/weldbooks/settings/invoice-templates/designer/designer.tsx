@@ -141,6 +141,17 @@ interface InvoiceTemplateDesignerProps {
   entity: AccountingEntity | undefined;
 }
 
+/** The translated text of a template rule the schema reports with a `params.code`; null for any other issue. */
+function templateIssueText(
+  texts: Readonly<Record<'oneLineItemsTable' | 'lineItemsEveryPage' | 'lineItemsHidden' | 'duplicateBlockId', string>>,
+  params: Record<string, unknown> | undefined,
+): string | null {
+  const code = params?.code;
+  if (code === 'oneLineItemsTable' || code === 'lineItemsEveryPage' || code === 'lineItemsHidden') return texts[code];
+  if (code === 'duplicateBlockId') return texts.duplicateBlockId.replace('{id}', String(params?.id ?? ''));
+  return null;
+}
+
 /**
  * The invoice designer: the page on a canvas, and one sidebar on the right with
  * tabs for the inspector, the block palette and the layers. Everything on the
@@ -248,8 +259,9 @@ export function InvoiceTemplateDesigner({ template, entity }: Readonly<InvoiceTe
     const parsed = invoiceTemplateDocumentSchema.safeParse(doc);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
-      const where = issue.path.length > 0 ? `${issue.path.join('.')}: ` : '';
-      toast.error(ti.designer.invalid.replace('{message}', `${where}${issue.message}`));
+      const known = issue.code === 'custom' ? templateIssueText(ti.designer.issues, issue.params) : null;
+      const where = !known && issue.path.length > 0 ? `${issue.path.join('.')}: ` : '';
+      toast.error(ti.designer.invalid.replace('{message}', known ?? `${where}${issue.message}`));
       return;
     }
     const name = meta.name.trim() || savedMeta.name;

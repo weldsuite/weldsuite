@@ -762,7 +762,7 @@ ${transcriptionText}
 
   const tabConfig: Record<string, { icon: RecordingTab['icon']; label: string }> = {
     transcript: { icon: Captions, label: tabLabels?.transcript ?? t('sweep.weldcrm.meetingIntelligence.tabTranscript') },
-    summary: { icon: Sparkles, label: tabLabels?.summary ?? 'Summary' },
+    summary: { icon: Sparkles, label: tabLabels?.summary ?? t('crm.sharedLabels.summaryTab') },
     speakers: { icon: Users, label: tabLabels?.speakers ?? t('sweep.weldcrm.meetingIntelligence.tabSpeakers') },
     meeting: { icon: Video, label: tabLabels?.meeting ?? (isAudio ? t('sweep.weldcrm.meetingIntelligence.tabDetails') : t('sweep.weldcrm.meetingIntelligence.tabMeeting')) },
   };

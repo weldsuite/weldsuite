@@ -29,7 +29,6 @@ const NOT_A_MEMBER: Record<string, string> = {
   'app/weldchat/components/mention-autocomplete.tsx': 'AI agent row in the mention list',
   'app/weldchat/components/message-item.tsx': "an agent's emoji in a quoted reply",
   'app/welddesk/settings/integrations/discord/discord-settings-client.tsx': 'Discord bot picture',
-  'components/welddesk/chat-widget/exact-intercom-widget.tsx': 'WeldAgent bot',
 
   // Workspace, companies, partners and other logos
   'app/invite/invitation-landing.tsx': 'logo of the workspace an invitation is for',

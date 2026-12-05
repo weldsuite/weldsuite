@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
-import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getIntlLocale, formatLocalized } from '@/lib/i18n/date-locale';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useMobileNavOptional } from '@/contexts/mobile-nav-context';
@@ -96,6 +96,7 @@ import {
 import type { Mail as MailTypes } from '@/lib/api/types/apps/mail.types';
 import { copyText } from '@/lib/clipboard';
 import { asText } from '@weldsuite/text';
+import { getLocale } from '@weldsuite/i18n';
 
 type EmailMessage = MailTypes.Email;
 
@@ -224,6 +225,7 @@ function CollapsedListRowHeader({ email, formatEmailDate, hoverTimeoutRefList, h
 
                   {/* Name and domain */}
                   <div className="flex-1">
+                    {/* i18n-ignore: brand name */}
                     <div className="font-semibold text-gray-900 dark:text-foreground text-sm leading-tight">WeldMail Team</div>
                     <div className="text-xs text-gray-500 dark:text-muted-foreground">welcome@weldmail.com</div>
                   </div>
@@ -642,7 +644,7 @@ function EmailToolbar({ completedEmails, getDateLabel, groupedMessages, handleAr
                         setSnoozeCustomDate(date);
                         if (date && selectedEmail) {
                           handleSnooze(selectedEmail.id);
-                          toast.success(t.mail.inboxPage.snoozedUntilDate.replace('{date}', date.toLocaleDateString()));
+                          toast.success(t.mail.inboxPage.snoozedUntilDate.replace('{date}', date.toLocaleDateString(getIntlLocale(getLocale()))));
                         }
                         setSnoozeCalendarOpen(false);
                       }}
@@ -791,6 +793,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
 
                         {/* Name and domain */}
                         <div className="flex-1">
+                          {/* i18n-ignore: brand name */}
                           <div className="font-semibold text-gray-900 dark:text-foreground text-sm leading-tight">WeldMail Team</div>
                           <div className="text-xs text-gray-500 dark:text-muted-foreground">welcome@weldmail.com</div>
                         </div>
@@ -894,7 +897,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
                 </Button>
               )}
               <span className="text-[#007aff] text-sm ml-1">
-                to{' '}
+                {t.mail.sweep.to}{' '}
                 {withOccurrenceKeys<string | MailTypes.EmailAddress>(
                   selectedEmail.to,
                   (recipient) => (typeof recipient === 'string' ? recipient : recipient.email),
@@ -1019,6 +1022,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
 
                       {/* Name and domain */}
                       <div className="flex-1">
+                        {/* i18n-ignore: brand name */}
                         <div className="font-semibold text-gray-900 dark:text-foreground text-sm leading-tight">WeldMail Team</div>
                         <div className="text-xs text-gray-500 dark:text-muted-foreground">welcome@weldmail.com</div>
                       </div>
@@ -1271,7 +1275,7 @@ function EmailCard({ hoverTimeoutRef, hoverTimeoutRefCollapsed, hoveredWeldMailT
           if (!isReplying && selectedEmail) {
             setComposeData({
               to: selectedEmail.fromEmail || fromDisplayString(selectedEmail.from),
-              subject: `Re: ${selectedEmail.subject}`,
+              subject: `Re: ${selectedEmail.subject}`, // i18n-ignore: reply and forward prefixes are mail convention
               body: ''
             });
           }
@@ -1809,6 +1813,7 @@ function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipie
                       <div className="flex items-center gap-2">
                         <Paperclip className="h-3 w-3 text-gray-400 dark:text-muted-foreground" />
                         <span className="text-sm text-gray-700 dark:text-foreground">{file.name}</span>
+                        {/* i18n-ignore: unit */}
                         <span className="text-xs text-gray-500 dark:text-muted-foreground">({(file.size / 1024).toFixed(1)} KB)</span>
                       </div>
                       <Button aria-label={t.mail.a11y.removeAttachment} variant="ghost"
@@ -1852,7 +1857,7 @@ function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipie
             {scheduledTime && (
               <div className="mb-3 inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm">
                 <Clock className="h-4 w-4" />
-                <span>{t.mail.inboxPage.scheduledFor.replace('{date}', format(scheduledTime, 'PPp'))}</span>
+                <span>{t.mail.inboxPage.scheduledFor.replace('{date}', formatLocalized(scheduledTime, 'PPp'))}</span>
                 <Button aria-label={t.mail.a11y.cancelSchedule} variant="ghost"
                   onClick={() => setScheduledTime(null)}
                   className="ml-2 hover:bg-blue-100 dark:hover:bg-accent rounded p-0.5"
@@ -1980,7 +1985,7 @@ function MinimizedCompose({ agentRight, attachedFiles, availableTags, bccRecipie
                     const subject = composeData.subject;
                     setComposeData(prev => ({ 
                       ...prev, 
-                      subject: subject.startsWith('Fwd: ') ? subject : `Fwd: ${subject}` 
+                      subject: subject.startsWith('Fwd: ') ? subject : `Fwd: ${subject}`  // i18n-ignore: reply and forward prefixes are mail convention
                     }));
                     toast.success(t.mail.inboxPage.readyToForward);
                   }}
@@ -2341,7 +2346,7 @@ export function InboxClient({
     } else if (isYesterday(emailDate)) {
       return t.common.time.yesterday;
     } else {
-      return format(emailDate, 'MMM d');
+      return formatLocalized(emailDate, 'MMM d');
     }
   };
 
@@ -2454,7 +2459,7 @@ export function InboxClient({
   const handleSchedule = (date: Date) => {
     setScheduledTime(date);
     setShowSchedulePopup(false);
-    toast.success(t.mail.inboxPage.emailScheduled.replace('{date}', format(date, 'PPp')));
+    toast.success(t.mail.inboxPage.emailScheduled.replace('{date}', formatLocalized(date, 'PPp')));
   };
 
   const handleSendEmail = async () => {
@@ -2485,7 +2490,7 @@ export function InboxClient({
 
     // Handle scheduled emails
     if (scheduledTime) {
-      toast.success(t.mail.inboxPage.emailScheduled.replace('{date}', format(scheduledTime, 'PPp')));
+      toast.success(t.mail.inboxPage.emailScheduled.replace('{date}', formatLocalized(scheduledTime, 'PPp')));
       // TODO: Implement scheduled email functionality
       setIsComposing(false);
       setComposeData({ to: '', subject: '', body: '' });
@@ -2872,6 +2877,7 @@ export function InboxClient({
                                   "text-sm truncate flex-1",
                                   !email.isRead ? "font-semibold text-gray-900 dark:text-foreground" : "font-normal text-gray-500 dark:text-muted-foreground"
                                 )}>
+                                  {/* i18n-ignore: placeholder address */}
                                   {email.fromEmail || `${fromDisplayString(email.from).toLowerCase().replaceAll(/\s+/g, '.')}@gmail.com`}
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
@@ -3024,6 +3030,7 @@ export function InboxClient({
                               <div className="flex items-center gap-2">
                                 <Paperclip className="h-3 w-3 text-gray-400 dark:text-muted-foreground" />
                                 <span className="text-sm text-gray-700 dark:text-foreground">{file.name}</span>
+                                {/* i18n-ignore: unit */}
                                 <span className="text-xs text-gray-500 dark:text-muted-foreground">({(file.size / 1024).toFixed(1)} KB)</span>
                               </div>
                               <Button aria-label={t.mail.a11y.removeAttachment} variant="ghost"
@@ -3067,7 +3074,7 @@ export function InboxClient({
                     {scheduledTime && (
                       <div className="mb-3 inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm">
                         <Clock className="h-4 w-4" />
-                        <span>{t.mail.inboxPage.scheduledFor.replace('{date}', format(scheduledTime, 'PPp'))}</span>
+                        <span>{t.mail.inboxPage.scheduledFor.replace('{date}', formatLocalized(scheduledTime, 'PPp'))}</span>
                         <Button aria-label={t.mail.a11y.cancelSchedule} variant="ghost"
                           onClick={() => setScheduledTime(null)}
                           className="ml-2 hover:bg-blue-100 dark:hover:bg-accent rounded p-0.5"
@@ -3196,7 +3203,7 @@ export function InboxClient({
                             const subject = composeData.subject;
                             setComposeData(prev => ({ 
                               ...prev, 
-                              subject: subject.startsWith('Fwd: ') ? subject : `Fwd: ${subject}` 
+                              subject: subject.startsWith('Fwd: ') ? subject : `Fwd: ${subject}`  // i18n-ignore: reply and forward prefixes are mail convention
                             }));
                             toast.success(t.mail.inboxPage.readyToForward);
                           }}
@@ -3369,7 +3376,7 @@ export function InboxClient({
                       className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors"
                       title={st('sweep.weldmail.compose.insertLink')}
                       onClick={() => {
-                        const url = prompt('Enter link URL:');
+                        const url = prompt(t.mail.sweep.enterLinkUrl);
                         if (url) {
                           toast.success(t.mail.inboxPage.linkInserted);
                         }
@@ -3451,7 +3458,7 @@ export function InboxClient({
                         try {
                           const result = await mailApi.messages.send(activeAccount.id, {
                             to: [selectedEmail?.fromEmail || fromDisplayString(selectedEmail?.from)],
-                            subject: composeData.subject || `Re: ${selectedEmail?.subject || ''}`,
+                            subject: composeData.subject || `Re: ${selectedEmail?.subject || ''}`, // i18n-ignore: reply and forward prefixes are mail convention
                             body: composeData.body.trim(),
                             htmlBody: composeData.body.trim().replaceAll('\n', '<br>'),
                           });
@@ -3584,7 +3591,7 @@ export function InboxClient({
                 className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
               >
                 <Megaphone className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">Campaign</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-foreground">{t.mail.sweep.campaign}</span>
               </Button>
               
               {/* Desk */}
@@ -3899,13 +3906,14 @@ export function InboxClient({
                     placeholder={st('sweep.weldmail.compose.subject')}
                     className="flex-1 text-sm outline-none bg-transparent placeholder-gray-400 dark:placeholder-muted-foreground"
                     value={popupComposeData.subject.replace(/^Re:\s*/i, '')}
-                    onChange={(e) => setPopupComposeData(prev => ({ ...prev, subject: `Re: ${e.target.value}` }))}
+                    onChange={(e) => setPopupComposeData(prev => ({ ...prev, subject: `Re: ${e.target.value}` }))} // i18n-ignore: reply and forward prefixes are mail convention
                   />
                 </div>
               )}
 
               {/* Message Body */}
               <div className="flex-1 pl-4 pr-0 py-3 overflow-hidden">
+                {/* i18n-ignore: CSS */}
                 <style>{`
                   .custom-scrollbar::-webkit-scrollbar {
                     width: 6px;
@@ -3947,7 +3955,7 @@ export function InboxClient({
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-accent rounded transition-colors"
                     title={st('sweep.weldmail.compose.insertLink')}
                     onClick={() => {
-                      const url = prompt('Enter link URL:');
+                      const url = prompt(t.mail.sweep.enterLinkUrl);
                       if (url) {
                         toast.success(t.mail.inboxPage.linkInserted);
                       }
@@ -4011,7 +4019,7 @@ export function InboxClient({
                       const toAddresses = popupComposeData.to.split(/[,;]/).map((e: string) => e.trim()).filter((e: string) => e.length > 0);
                       const result = await mailApi.messages.send(activeAccount.id, {
                         to: toAddresses.length > 0 ? toAddresses : [selectedEmail?.fromEmail || fromDisplayString(selectedEmail?.from)],
-                        subject: popupComposeData.subject || `Re: ${selectedEmail?.subject || ''}`,
+                        subject: popupComposeData.subject || `Re: ${selectedEmail?.subject || ''}`, // i18n-ignore: reply and forward prefixes are mail convention
                         body: popupComposeData.body.trim(),
                         htmlBody: popupComposeData.body.trim().replaceAll('\n', '<br>'),
                       });

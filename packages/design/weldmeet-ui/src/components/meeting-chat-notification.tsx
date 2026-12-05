@@ -20,6 +20,7 @@ import { X } from 'lucide-react';
 import { getInitials } from '../lib/person-theme';
 import { PersonAvatar } from './person-avatar';
 import type { ChatMessage } from './meeting-chat-panel';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 // How long each popup stays before auto-dismissing.
 const AUTO_DISMISS_MS = 6000;
@@ -60,6 +61,7 @@ export function MeetingChatNotification({
   host,
 }: Readonly<MeetingChatNotificationProps>) {
   const [notes, setNotes] = useState<ActiveNote[]>([]);
+  const dismissLabel = useMeetLabels().chatNotification.dismiss;
 
   // Message ids already processed — guards against re-firing on re-render and
   // against the initial history ever producing popups.
@@ -184,7 +186,7 @@ export function MeetingChatNotification({
               dismiss(note.id);
             }}
             className="relative z-[1] flex-shrink-0 rounded-md p-1 text-muted-foreground/60 opacity-0 transition-all hover:bg-muted hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
-            aria-label="Dismiss notification"
+            aria-label={dismissLabel}
           >
             <X className="h-3.5 w-3.5" />
           </button>

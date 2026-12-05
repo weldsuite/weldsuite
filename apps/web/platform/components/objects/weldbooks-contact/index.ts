@@ -9,7 +9,6 @@ const WeldbooksContactPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'weldbooks_contact',
-  label: 'WeldBooks contact',
   component: WeldbooksContactPanel,
 });
 

@@ -2,6 +2,7 @@ import '@tanstack/react-start/server-only';
 
 import type { AdminIdentity } from './auth';
 import { isOutboundInspect, isPlatformStatus, type OutboundInspect, type PlatformStatus } from './outbound-mail';
+import { adminCopy, fill } from './i18n';
 
 export type { OutboundInspect };
 
@@ -50,7 +51,8 @@ async function callMailApi<T>(
   options: { identity: AdminIdentity; body?: unknown },
 ): Promise<MailApiResult<T>> {
   const cfg = config();
-  if (!cfg) return { ok: false, code: 'NOT_CONFIGURED', error: "The server's outbound API is not configured for this console." };
+  const t = adminCopy().outboundMail.errors;
+  if (!cfg) return { ok: false, code: 'NOT_CONFIGURED', error: t.apiNotConfigured };
 
   const headers: Record<string, string> = {
     'x-admin-secret': cfg.secret,
@@ -72,7 +74,7 @@ async function callMailApi<T>(
     return {
       ok: false,
       code: 'UNREACHABLE',
-      error: err instanceof Error ? err.message : 'The server could not be reached.',
+      error: err instanceof Error ? err.message : t.unreachable,
     };
   }
 
@@ -81,13 +83,15 @@ async function callMailApi<T>(
   return {
     ok: false,
     code: payload?.error?.code ?? `HTTP_${res.status}`,
-    error: payload?.error?.message ?? `The server answered ${res.status}.`,
+    error: payload?.error?.message ?? fill(t.answered, { status: res.status }),
   };
 }
 
 function toLive<T>(result: MailApiResult<unknown>, check: (data: unknown) => data is T): LiveState<T> {
   if (result.ok) {
-    return check(result.data) ? { kind: 'ok', data: result.data } : { kind: 'error', message: 'The server sent an answer this console does not understand.' };
+    return check(result.data)
+      ? { kind: 'ok', data: result.data }
+      : { kind: 'error', message: adminCopy().outboundMail.errors.notUnderstood };
   }
   if (result.code === 'NOT_CONFIGURED') return { kind: 'not_configured' };
   return { kind: 'error', message: result.error };

@@ -385,7 +385,7 @@ export function ItemFormDialog({
                           autoComplete="off"
                           spellCheck={false}
                           className="font-mono text-xs"
-                          placeholder="JBSWY3DPEHPK3PXP · otpauth://totp/…"
+                          placeholder={/* i18n-ignore: format sample */ "JBSWY3DPEHPK3PXP · otpauth://totp/…"}
                           {...field}
                         />
                       </FormControl>

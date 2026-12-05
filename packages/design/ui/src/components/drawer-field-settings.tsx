@@ -9,19 +9,28 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
-import type { DrawerFieldDefinition } from '@weldsuite/ui/lib/drawer-field-registry';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
+
+/** A field (or tab) a detail drawer can show or hide. */
+export interface DrawerFieldDefinition {
+  id: string;
+  label: string;
+  defaultVisible: boolean;
+  required?: boolean;
+}
 
 interface DrawerFieldSettingsProps {
   fields: DrawerFieldDefinition[];
   fieldVisibility: Record<string, boolean>;
   onToggle: (fieldId: string) => void;
   onReset: () => void;
+  /** Menu heading. Defaults to the `visibleFields` label of `UiLabelsProvider`. */
   label?: string;
   /** When set, prevents toggling additional fields ON once this many are visible. */
   maxVisible?: number;
   /**
    * Trigger button tooltip/aria title. Defaults to "Configure visible
-   * fields" — callers that use this picker for something other than object
+   * fields" (`UiLabelsProvider`) — callers that use this picker for something other than object
    * fields (e.g. the person panel's tab visibility) should override it so
    * the affordance matches what it actually configures.
    */
@@ -33,10 +42,13 @@ export function DrawerFieldSettings({
   fieldVisibility,
   onToggle,
   onReset,
-  label = 'Visible fields',
+  label,
   maxVisible,
-  title = 'Configure visible fields',
+  title,
 }: Readonly<DrawerFieldSettingsProps>) {
+  const labels = useUiLabels().drawerFieldSettings;
+  const heading = label ?? labels.visibleFields;
+  const triggerTitle = title ?? labels.configureVisibleFields;
   const visibleCount = fields.reduce(
     (n, f) => n + (f.required || fieldVisibility[f.id] ? 1 : 0),
     0,
@@ -47,13 +59,13 @@ export function DrawerFieldSettings({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" title={title} aria-label={title}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" title={triggerTitle} aria-label={triggerTitle}>
           <Settings2 className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
-          {label}
+          {heading}
           {maxVisible !== undefined && (
             <span className="ml-1 tabular-nums">
               ({visibleCount}/{maxVisible})
@@ -84,7 +96,7 @@ export function DrawerFieldSettings({
           }}
         >
           <RotateCcw />
-          Reset to defaults
+          {labels.resetToDefaults}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

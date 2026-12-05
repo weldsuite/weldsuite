@@ -20,6 +20,10 @@ import {
 } from './types';
 import { LucideIcon } from 'lucide-react';
 import { getDefaultWidthForFieldType, getDefaultValueForFieldType } from './utils/calculations';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { plural } from '@/lib/i18n/plural';
+import { interpolate } from '@/lib/i18n/provider';
 import { setEditingCellValue } from './editing-store';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { useQueryClient } from '@tanstack/react-query';
@@ -58,14 +62,15 @@ type CalcValues = {
 };
 
 const isEmptyCheckValue = (v: unknown) => v === false || v === null || v === undefined;
+const uiLocale = () => getIntlLocale(getLocale());
 const percentOf = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 100)}%` : '0%';
 /** A footer figure; money in the rows' currency when they share one, `$` as before otherwise. */
 function formatCalcNumber(v: number, fieldType: FieldType, currencyCode?: string, fractionDigits?: number): string {
-  if (fieldType !== 'currency') return fractionDigits === undefined ? v.toLocaleString() : v.toFixed(fractionDigits);
+  if (fieldType !== 'currency') return fractionDigits === undefined ? v.toLocaleString(uiLocale()) : v.toFixed(fractionDigits);
   if (currencyCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
+      return new Intl.NumberFormat(uiLocale(), {
         style: 'currency',
         currency: currencyCode,
         minimumFractionDigits: fractionDigits,
@@ -75,7 +80,7 @@ function formatCalcNumber(v: number, fieldType: FieldType, currencyCode?: string
       // An unknown code: fall through to the plain figure.
     }
   }
-  return `$${fractionDigits === undefined ? v.toLocaleString() : v.toFixed(fractionDigits)}`;
+  return `$${fractionDigits === undefined ? v.toLocaleString(uiLocale()) : v.toFixed(fractionDigits)}`;
 }
 const numericValues = (values: unknown[]) => values.filter((v) => typeof v === 'number') as number[];
 const parseDateValues = (values: unknown[]) =>
@@ -170,11 +175,11 @@ function calcDate(type: CalculationType, { values }: CalcValues): string | null 
   if (type === 'date_range') {
     if (times.length < 2) return '-';
     const days = Math.round((Math.max(...times) - Math.min(...times)) / (1000 * 60 * 60 * 24));
-    return `${days} day${days !== 1 ? 's' : ''}`;
+    return interpolate(plural(days, getTranslations('platformShell').entityGrid.days, getLocale()), { count: days });
   }
   if (times.length === 0) return '-';
   const pick = type === 'earliest' ? Math.min(...times) : Math.max(...times);
-  return new Date(pick).toLocaleDateString();
+  return new Date(pick).toLocaleDateString(uiLocale());
 }
 
 function computeCalculation(

@@ -1020,7 +1020,7 @@ mod tests {
                 path: "/weldpanel/insights?report=pnr_1".to_owned(),
                 result: Some(result),
             },
-            EmailLocale::En,
+            EmailLocale::EN,
             true,
         );
         assert_eq!(block.title, "Top values");

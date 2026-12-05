@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useChannels } from '@/hooks/queries/use-weldchat-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { ChatChannelsCard, type ChannelRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldchatChannelsSchema = z.object({
@@ -33,8 +33,8 @@ function relativeWhen(iso: string | null | undefined, tm: HomeTime): string {
   if (diffMin < 1440) return tm.hours(Math.floor(diffMin / 60));
   const diffDays = Math.floor(diffMin / 1440);
   if (diffDays === 1) return tm.yesterday;
-  if (diffDays < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (diffDays < 7) return d.toLocaleDateString(uiLocale(), { weekday: 'short' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapChannel(api: ApiChannel, tm: HomeTime): ChannelRow {
@@ -73,8 +73,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldchatChannelsSet
 export const weldchatChannelsWidget: HomeWidgetDefinition<WeldchatChannelsSettings> = {
   id: 'weldchat-channels',
   module: 'weldchat',
-  title: 'Channels',
-  description: 'WeldChat channels',
   icon: Hash,
   schema: weldchatChannelsSchema,
   defaultSettings: weldchatChannelsSchema.parse({}),

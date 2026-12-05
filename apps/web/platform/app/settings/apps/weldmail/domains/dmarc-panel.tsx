@@ -36,6 +36,8 @@ import type {
   MailDomainRow,
 } from '@weldsuite/app-api-client/domains/mail-domains';
 import type { DmarcPeriodDays } from '@weldsuite/app-api-client/schemas/mail-domains';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type DomainLabels = TranslationNamespaces['settings']['weldmail']['domains'];
 type DmarcLabels = DomainLabels['dmarc'];
@@ -102,7 +104,7 @@ function sourceName(source: { kind: DmarcSource['kind']; name: string }, labels:
 
 function formatDateTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(getIntlLocale(getLocale()));
 }
 
 /**
@@ -210,7 +212,7 @@ function DmarcSummaryView({
           <dt className="text-xs text-muted-foreground">{dl.passRate}</dt>
           <dd className="text-2xl font-semibold">{passPercent(totals.passed, totals.messages)}%</dd>
           <dd className="text-xs text-muted-foreground">
-            {fill(dl.messageCount, { count: totals.messages.toLocaleString() })}
+            {fill(dl.messageCount, { count: totals.messages.toLocaleString(getIntlLocale(getLocale())) })}
           </dd>
         </div>
         <div className="rounded-lg border p-3 sm:col-span-2">
@@ -354,7 +356,7 @@ function SourcesTable({
                       </div>
                     )}
                   </TableCell>
-                  <TableCell>{source.messages.toLocaleString()}</TableCell>
+                  <TableCell>{source.messages.toLocaleString(getIntlLocale(getLocale()))}</TableCell>
                   <TableCell>{passPercent(source.passed, source.messages)}%</TableCell>
                   <TableCell>
                     {source.kind === 'weldsuite' ? (
@@ -448,7 +450,7 @@ function FailuresTable({
                     </div>
                   )}
                 </TableCell>
-                <TableCell>{f.messages.toLocaleString()}</TableCell>
+                <TableCell>{f.messages.toLocaleString(getIntlLocale(getLocale()))}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -484,8 +486,8 @@ function ReportersTable({
                   {r.org}
                   <span className="ml-2 font-mono text-xs text-muted-foreground">{r.domain}</span>
                 </TableCell>
-                <TableCell>{r.reports.toLocaleString()}</TableCell>
-                <TableCell>{r.messages.toLocaleString()}</TableCell>
+                <TableCell>{r.reports.toLocaleString(getIntlLocale(getLocale()))}</TableCell>
+                <TableCell>{r.messages.toLocaleString(getIntlLocale(getLocale()))}</TableCell>
               </TableRow>
             ))}
           </TableBody>

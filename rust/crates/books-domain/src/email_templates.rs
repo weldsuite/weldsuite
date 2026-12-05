@@ -15,6 +15,7 @@
 use std::collections::HashMap;
 
 use serde_json::{Map, Value, json};
+use weldsuite_i18n::Locale;
 
 /// The key in `jurisdiction_settings`.
 pub const KEY: &str = "emailTemplates";
@@ -28,8 +29,6 @@ pub const KINDS: [&str; 6] = [
     "reminder3",
     "creditNote",
 ];
-
-pub const LOCALES: [&str; 2] = ["nl", "en"];
 
 pub const PLACEHOLDERS: [&str; 10] = [
     "customerName",
@@ -53,71 +52,30 @@ pub struct Template {
     pub body: String,
 }
 
-/// `nl` for a Dutch locale (`nl`, `nl-NL`, `nl_BE`), else `en`.
+/// The language of a locale tag (`nl`, `nl-NL`, `nl_BE`): its base language
+/// when it has a catalog, else `en`.
 pub fn locale_of(tag: Option<&str>) -> &'static str {
-    match tag {
-        Some(t) if t.trim().to_ascii_lowercase().starts_with("nl") => "nl",
-        _ => "en",
-    }
+    Locale::resolve([tag]).as_str()
+}
+
+/// The languages the settings screen shows a text for: every language with a
+/// catalog (one without its own text shows the English default).
+pub fn locales() -> Vec<&'static str> {
+    Locale::all().into_iter().map(Locale::as_str).collect()
 }
 
 /// The text WeldBooks sends when the entity wrote none.
 pub fn default_template(kind: &str, locale: &str) -> Template {
-    let nl = locale == "nl";
-    let (subject, body) = match (kind, nl) {
-        ("invoice", true) => (
-            "Factuur {number} van {companyName}",
-            "Beste {customerName},\n\nHierbij ontvangt u factuur {number} van {companyName} voor {amount}. Wij vragen u het bedrag voor {dueDate} te betalen.\n\nU kunt de factuur bekijken en betalen via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("invoice", false) => (
-            "Invoice {number} from {companyName}",
-            "Dear {customerName},\n\nPlease find invoice {number} from {companyName} for {amount}. We kindly ask you to pay it before {dueDate}.\n\nYou can view and pay the invoice at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        ("creditNote", true) => (
-            "Creditnota {number} van {companyName}",
-            "Beste {customerName},\n\nHierbij ontvangt u creditnota {number} van {companyName} voor {amount}.\n\nU kunt de creditnota bekijken via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("creditNote", false) => (
-            "Credit note {number} from {companyName}",
-            "Dear {customerName},\n\nPlease find credit note {number} from {companyName} for {amount}.\n\nYou can view it at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        ("quote", true) => (
-            "Offerte {number} van {companyName}",
-            "Beste {customerName},\n\nHierbij ontvangt u offerte {number} van {companyName} voor {amount}. De offerte is geldig tot {dueDate}.\n\nU kunt de offerte bekijken en accepteren via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("quote", false) => (
-            "Quote {number} from {companyName}",
-            "Dear {customerName},\n\nPlease find quote {number} from {companyName} for {amount}. The quote is valid until {dueDate}.\n\nYou can view and accept it at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        ("reminder1", true) => (
-            "Herinnering: factuur {number}",
-            "Beste {customerName},\n\nOnze administratie laat zien dat factuur {number} van {amount} nog niet is betaald. De vervaldatum was {dueDate}. Mogelijk is de betaling over het hoofd gezien.\n\nU kunt de factuur bekijken en betalen via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("reminder1", false) => (
-            "Reminder: invoice {number}",
-            "Dear {customerName},\n\nOur records show that invoice {number} for {amount} has not been paid yet. It was due on {dueDate}. The payment may have been overlooked.\n\nYou can view and pay the invoice at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        ("reminder2", true) => (
-            "Tweede herinnering: factuur {number}",
-            "Beste {customerName},\n\nOndanks onze eerdere herinnering hebben wij factuur {number} van {amount} (vervaldatum {dueDate}) nog niet ontvangen. Wij verzoeken u het bedrag zo spoedig mogelijk te betalen.\n\nU kunt betalen via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("reminder2", false) => (
-            "Second reminder: invoice {number}",
-            "Dear {customerName},\n\nDespite our earlier reminder we have not yet received invoice {number} for {amount} (due {dueDate}). Please pay it as soon as possible.\n\nYou can pay at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        ("reminder3", true) => (
-            "Laatste aanmaning: factuur {number}",
-            "Beste {customerName},\n\nFactuur {number} van {amount} (vervaldatum {dueDate}) is ondanks onze herinneringen nog niet betaald. Dit is onze laatste aanmaning.\n\nWij verzoeken u het bedrag binnen 14 dagen te betalen via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        ("reminder3", false) => (
-            "Final notice: invoice {number}",
-            "Dear {customerName},\n\nInvoice {number} for {amount} (due {dueDate}) is still unpaid despite our reminders. This is our final notice.\n\nPlease pay the amount within 14 days at {link}.\n\nKind regards,\n{companyName}",
-        ),
-        _ => ("", ""),
-    };
+    template_text(&format!("books.email.{kind}"), locale)
+}
+
+fn template_text(key: &str, locale: &str) -> Template {
+    let locale = Locale::parse(locale).unwrap_or_default();
+    let get =
+        |part: &str| weldsuite_i18n::lookup(locale, &format!("{key}.{part}")).unwrap_or_default();
     Template {
-        subject: subject.to_owned(),
-        body: body.to_owned(),
+        subject: get("subject").to_owned(),
+        body: get("body").to_owned(),
     }
 }
 
@@ -147,29 +105,14 @@ pub fn template_for(jurisdiction_settings: Option<&Value>, kind: &str, locale: &
 /// are stated, not yet due), else the claim itself (a business, or a consumer
 /// after the notice term).
 pub fn statutory_template(locale: &str, notice: bool) -> Template {
-    let nl = locale == "nl";
-    let (subject, body) = match (notice, nl) {
-        (true, true) => (
-            "Laatste aanmaning (14-dagenbrief): factuur {number}",
-            "Beste {customerName},\n\nFactuur {number} van {amount} (vervaldatum {dueDate}) is ondanks onze herinneringen nog niet betaald.\n\nWij verzoeken u het openstaande bedrag van {totalClaim} binnen {noticeDays} dagen na ontvangst van deze brief te betalen via {link}. Betaalt u niet op tijd, dan zijn wij gerechtigd buitengerechtelijke incassokosten van {collectionCosts} en wettelijke rente bij u in rekening te brengen.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        (true, false) => (
-            "Final notice (14-day letter): invoice {number}",
-            "Dear {customerName},\n\nInvoice {number} for {amount} (due {dueDate}) is still unpaid despite our reminders.\n\nPlease pay the outstanding {totalClaim} within {noticeDays} days of receiving this letter at {link}. If you do not, we are entitled to charge extrajudicial collection costs of {collectionCosts} and statutory interest.\n\nKind regards,\n{companyName}",
-        ),
-        (false, true) => (
-            "Aanmaning incassokosten: factuur {number}",
-            "Beste {customerName},\n\nFactuur {number} van {amount} (vervaldatum {dueDate}) is nog steeds niet betaald. Wij berekenen daarom buitengerechtelijke incassokosten van {collectionCosts} en wettelijke rente van {interest}.\n\nWij verzoeken u in totaal {totalClaim} per omgaande te betalen via {link}.\n\nMet vriendelijke groet,\n{companyName}",
-        ),
-        (false, false) => (
-            "Demand incl. collection costs: invoice {number}",
-            "Dear {customerName},\n\nInvoice {number} for {amount} (due {dueDate}) is still unpaid. We therefore charge extrajudicial collection costs of {collectionCosts} and statutory interest of {interest}.\n\nPlease pay a total of {totalClaim} immediately at {link}.\n\nKind regards,\n{companyName}",
-        ),
-    };
-    Template {
-        subject: subject.to_owned(),
-        body: body.to_owned(),
-    }
+    template_text(
+        if notice {
+            "books.email.statutoryNotice"
+        } else {
+            "books.email.statutoryClaim"
+        },
+        locale,
+    )
 }
 
 /// The entity's own text for this kind and language, when it wrote one.
@@ -189,16 +132,16 @@ pub fn custom_template(
 pub fn view(jurisdiction_settings: Option<&Value>) -> Value {
     let mut out = Map::new();
     for kind in KINDS {
-        let mut locales = Map::new();
-        for locale in LOCALES {
+        let mut by_locale = Map::new();
+        for locale in locales() {
             let template = template_for(jurisdiction_settings, kind, locale);
             let is_default = template == default_template(kind, locale);
-            locales.insert(
+            by_locale.insert(
                 locale.to_owned(),
                 json!({ "subject": template.subject, "body": template.body, "isDefault": is_default }),
             );
         }
-        out.insert(kind.to_owned(), Value::Object(locales));
+        out.insert(kind.to_owned(), Value::Object(by_locale));
     }
     Value::Object(out)
 }
@@ -223,19 +166,19 @@ pub fn merged(
         Some(Value::Object(map)) => map.clone(),
         _ => Map::new(),
     };
-    for (kind, locales) in patch {
+    for (kind, per_locale) in patch {
         if !KINDS.contains(&kind.as_str()) {
             return Err(format!("Unknown template: {kind}"));
         }
-        let locales = locales
+        let per_locale = per_locale
             .as_object()
             .ok_or_else(|| format!("{kind} must be an object per language"))?;
         let mut current = match stored.get(kind) {
             Some(Value::Object(map)) => map.clone(),
             _ => Map::new(),
         };
-        for (locale, template) in locales {
-            if !LOCALES.contains(&locale.as_str()) {
+        for (locale, template) in per_locale {
+            if !locales().contains(&locale.as_str()) {
                 return Err(format!("Unknown language: {locale}"));
             }
             if template.is_null() {
@@ -335,7 +278,7 @@ mod tests {
     #[test]
     fn every_kind_has_a_default_in_both_languages_that_names_the_number() {
         for kind in KINDS {
-            for locale in LOCALES {
+            for locale in locales() {
                 let t = default_template(kind, locale);
                 assert!(
                     !t.subject.is_empty() && !t.body.is_empty(),

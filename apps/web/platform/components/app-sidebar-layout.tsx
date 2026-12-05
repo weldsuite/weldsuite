@@ -89,8 +89,10 @@ interface ItemAction {
   onClick: () => void;
   /** Renders the item in red (delete-style actions). */
   destructive?: boolean;
-  /** Draws a separator below this item. */
+  /** Draws a separator below this item (the ⋮ menu). */
   separatorAfter?: boolean;
+  /** Draws a separator above this item (the right-click menu), e.g. before Archive. */
+  separatorBefore?: boolean;
 }
 
 export interface MenuItemProps {
@@ -229,54 +231,54 @@ export interface AppLogo {
   iconClassName?: string;
 }
 
-// Available colors for colored-square icons. `label` is a stable identifier (stored with the item);
-// use `coloredSquareColorLabel` to show it to the user.
+// Each `label` below is a stable identifier stored with the item; show it through
+// `coloredSquareColorLabel` / `coloredSquareIconLabel`.
 export const coloredSquareColors = [
-  { value: 'bg-red-500', label: 'Red' },
-  { value: 'bg-pink-500', label: 'Pink' },
-  { value: 'bg-purple-500', label: 'Purple' },
-  { value: 'bg-indigo-500', label: 'Indigo' },
-  { value: 'bg-blue-500', label: 'Blue' },
-  { value: 'bg-cyan-500', label: 'Cyan' },
-  { value: 'bg-teal-500', label: 'Teal' },
-  { value: 'bg-green-500', label: 'Green' },
-  { value: 'bg-yellow-500', label: 'Yellow' },
-  { value: 'bg-orange-500', label: 'Orange' },
-  { value: 'bg-amber-500', label: 'Amber' },
-  { value: 'bg-gray-500', label: 'Gray' },
+  { value: 'bg-red-500', label: 'Red' }, // i18n-ignore: stable stored id
+  { value: 'bg-pink-500', label: 'Pink' }, // i18n-ignore: stable stored id
+  { value: 'bg-purple-500', label: 'Purple' }, // i18n-ignore: stable stored id
+  { value: 'bg-indigo-500', label: 'Indigo' }, // i18n-ignore: stable stored id
+  { value: 'bg-blue-500', label: 'Blue' }, // i18n-ignore: stable stored id
+  { value: 'bg-cyan-500', label: 'Cyan' }, // i18n-ignore: stable stored id
+  { value: 'bg-teal-500', label: 'Teal' }, // i18n-ignore: stable stored id
+  { value: 'bg-green-500', label: 'Green' }, // i18n-ignore: stable stored id
+  { value: 'bg-yellow-500', label: 'Yellow' }, // i18n-ignore: stable stored id
+  { value: 'bg-orange-500', label: 'Orange' }, // i18n-ignore: stable stored id
+  { value: 'bg-amber-500', label: 'Amber' }, // i18n-ignore: stable stored id
+  { value: 'bg-gray-500', label: 'Gray' }, // i18n-ignore: stable stored id
 ];
 
 // Available icons for colored-square items
 export const coloredSquareIcons: { value: LucideIcon; label: string }[] = [
-  { value: Building, label: 'Building' },
-  { value: User, label: 'User' },
-  { value: Users, label: 'Users' },
-  { value: Briefcase, label: 'Briefcase' },
-  { value: Target, label: 'Target' },
-  { value: Layers, label: 'Layers' },
-  { value: Star, label: 'Star' },
-  { value: Heart, label: 'Heart' },
-  { value: Zap, label: 'Zap' },
-  { value: Globe, label: 'Globe' },
-  { value: Mail, label: 'Mail' },
-  { value: Phone, label: 'Phone' },
-  { value: Calendar, label: 'Calendar' },
-  { value: FileText, label: 'File' },
-  { value: FolderOpen, label: 'Folder' },
-  { value: ShoppingBag, label: 'Shopping' },
-  { value: CreditCard, label: 'Card' },
-  { value: Truck, label: 'Truck' },
-  { value: Package, label: 'Package' },
-  { value: Tag, label: 'Tag' },
-  { value: Flag, label: 'Flag' },
-  { value: Settings, label: 'Settings' },
-  { value: Smartphone, label: 'Mobile' },
-  { value: MessageSquare, label: 'Chat' },
-  { value: Calculator, label: 'Calculator' },
-  { value: Lightbulb, label: 'Idea' },
-  { value: Code2, label: 'Code' },
-  { value: Hash, label: 'Hash' },
-  { value: Rocket, label: 'Rocket' },
+  { value: Building, label: 'Building' }, // i18n-ignore: stable stored id
+  { value: User, label: 'User' }, // i18n-ignore: stable stored id
+  { value: Users, label: 'Users' }, // i18n-ignore: stable stored id
+  { value: Briefcase, label: 'Briefcase' }, // i18n-ignore: stable stored id
+  { value: Target, label: 'Target' }, // i18n-ignore: stable stored id
+  { value: Layers, label: 'Layers' }, // i18n-ignore: stable stored id
+  { value: Star, label: 'Star' }, // i18n-ignore: stable stored id
+  { value: Heart, label: 'Heart' }, // i18n-ignore: stable stored id
+  { value: Zap, label: 'Zap' }, // i18n-ignore: stable stored id
+  { value: Globe, label: 'Globe' }, // i18n-ignore: stable stored id
+  { value: Mail, label: 'Mail' }, // i18n-ignore: stable stored id
+  { value: Phone, label: 'Phone' }, // i18n-ignore: stable stored id
+  { value: Calendar, label: 'Calendar' }, // i18n-ignore: stable stored id
+  { value: FileText, label: 'File' }, // i18n-ignore: stable stored id
+  { value: FolderOpen, label: 'Folder' }, // i18n-ignore: stable stored id
+  { value: ShoppingBag, label: 'Shopping' }, // i18n-ignore: stable stored id
+  { value: CreditCard, label: 'Card' }, // i18n-ignore: stable stored id
+  { value: Truck, label: 'Truck' }, // i18n-ignore: stable stored id
+  { value: Package, label: 'Package' }, // i18n-ignore: stable stored id
+  { value: Tag, label: 'Tag' }, // i18n-ignore: stable stored id
+  { value: Flag, label: 'Flag' }, // i18n-ignore: stable stored id
+  { value: Settings, label: 'Settings' }, // i18n-ignore: stable stored id
+  { value: Smartphone, label: 'Mobile' }, // i18n-ignore: stable stored id
+  { value: MessageSquare, label: 'Chat' }, // i18n-ignore: stable stored id
+  { value: Calculator, label: 'Calculator' }, // i18n-ignore: stable stored id
+  { value: Lightbulb, label: 'Idea' }, // i18n-ignore: stable stored id
+  { value: Code2, label: 'Code' }, // i18n-ignore: stable stored id
+  { value: Hash, label: 'Hash' }, // i18n-ignore: stable stored id
+  { value: Rocket, label: 'Rocket' }, // i18n-ignore: stable stored id
 ];
 
 type ColoredSquareLabels = TranslationsType['common']['coloredSquare'];
@@ -390,7 +392,7 @@ function ActionDropdownContent({ actions }: Readonly<{ actions: ItemAction[] }>)
     <DropdownMenuContent align="end" onCloseAutoFocus={onCloseAutoFocus}>
       {actions.map((action, idx) => {
         const ActionIcon = action.icon;
-        const isDelete = action.destructive ?? action.label.toLowerCase() === 'delete';
+        const isDelete = action.destructive === true;
         return (
           <React.Fragment key={action.label}>
             <DropdownMenuItem
@@ -400,7 +402,7 @@ function ActionDropdownContent({ actions }: Readonly<{ actions: ItemAction[] }>)
               {ActionIcon && <ActionIcon className={cn("mr-0.5 h-4 w-4", isDelete && "text-red-600")} />}
               {action.label}
             </DropdownMenuItem>
-            {idx < actions.length - 1 && (action.separatorAfter ?? action.label === 'Rename') && (
+            {idx < actions.length - 1 && action.separatorAfter && (
               <DropdownMenuSeparator />
             )}
           </React.Fragment>
@@ -1103,9 +1105,8 @@ function ActionsContextContent({ actions }: Readonly<{ actions: ItemAction[] }>)
     <ContextMenuContent>
       {actions.map((action, idx) => {
         const ActionIcon = action.icon;
-        const isDelete = action.label.toLowerCase() === 'delete';
-        const isArchive = action.label.toLowerCase() === 'archive';
-        const needsSeparator = (isDelete || isArchive) && idx > 0;
+        const isDelete = action.destructive === true;
+        const needsSeparator = (isDelete || action.separatorBefore === true) && idx > 0;
         return (
           <React.Fragment key={action.label}>
             {needsSeparator && <ContextMenuSeparator />}
@@ -1249,6 +1250,7 @@ interface SidebarMenuGroupProps {
 }
 
 function SidebarMenuGroup({ group, pathname, allMenuItems }: Readonly<SidebarMenuGroupProps>) {
+  const { t, format } = useI18n();
   return (
     // The same panel tone as the sidebar's inner surface, so the pinned group shows no band of its own.
     <SidebarGroup className={group.sticky ? 'sticky top-0 z-10 bg-[var(--shell-panel)]' : undefined}>
@@ -1276,7 +1278,7 @@ function SidebarMenuGroup({ group, pathname, allMenuItems }: Readonly<SidebarMen
                   className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs text-muted-foreground hover:text-foreground border border-dashed border-gray-300 dark:border-border hover:border-gray-400 dark:hover:border-gray-500 rounded-md transition-colors h-auto"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>{group.addLabel ?? `Add ${group.group?.toLowerCase().replace(/s$/, '')}`}</span>
+                  <span>{group.addLabel ?? format(t.common.sidebarItemMenu.addToGroup, { group: group.group?.toLowerCase().replace(/s$/, '') ?? '' })}</span>
                 </Button>
               </SidebarMenuItem>
             )}

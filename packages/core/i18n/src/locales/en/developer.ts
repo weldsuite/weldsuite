@@ -109,6 +109,13 @@ export const developer = {
     reviewNotes: 'Review notes',
     listingTitle: 'Store listing',
     listingEmpty: 'Website, privacy, and screenshot URLs come from weldapp.json on deploy.',
+    listingWebsite: 'Website:',
+    listingPrivacy: 'Privacy:',
+    listingScreenshots: 'Screenshots: {count}',
+    versionDraft: 'Draft',
+    versionSubmitted: 'In review',
+    versionPublished: 'Published',
+    versionSuperseded: 'Superseded',
   },
   gettingStarted: {
     title: 'Getting started',

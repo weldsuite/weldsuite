@@ -221,8 +221,7 @@ export const weldsheets = {
     allSheets: 'Search all sheets',
     replace: 'Replace',
     replaceAll: 'Replace all',
-    replaced: '{count} cells replaced',
-    replacedOne: '1 cell replaced',
+    replaced: { one: '{count} cell replaced', other: '{count} cells replaced' },
     close: 'Close',
   },
 

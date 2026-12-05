@@ -6,7 +6,7 @@
  */
 
 import { Plus, X } from 'lucide-react';
-import { parseExpression } from '@weldsuite/panel-domain/expression';
+import { parseExpression, type ExpressionErrorCode } from '@weldsuite/panel-domain/expression';
 import type { PanelTrendFormula } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
@@ -34,10 +34,12 @@ function formulaKey(formula: PanelTrendFormula): number {
 }
 
 /** Why a formula does not parse for `seriesCount` series, as `{ message, position }` (1-based), or null. */
-export function formulaProblem(expression: string, seriesCount: number): { message: string; position: number } | null {
+export function formulaProblem(expression: string, seriesCount: number): { message: string; code: ExpressionErrorCode; params?: Record<string, string | number>; position: number } | null {
   if (expression.trim() === '') return null;
   const parsed = parseExpression(expression, { identifiers: 'series', seriesCount });
-  return parsed.ok ? null : { message: parsed.error.message, position: parsed.error.position + 1 };
+  return parsed.ok
+    ? null
+    : { message: parsed.error.message, code: parsed.error.code, params: parsed.error.params, position: parsed.error.position + 1 };
 }
 
 /** The formulas a query can run: non-empty and parsing; null when one of them does not. */
@@ -60,6 +62,7 @@ interface FormulasEditorProps {
 export function FormulasEditor({ formulas, onChange, formulaOnly, onFormulaOnlyChange, seriesCount, stacked = false }: Readonly<FormulasEditorProps>) {
   const { t, format } = useI18n();
   const tx = t.weldpanel.explore.insights.formulas;
+  const expressionErrors: Record<string, string> = t.weldpanel.explore.expressionErrors;
   const update = (index: number, patch: Partial<PanelTrendFormula>) =>
     onChange(
       formulas.map((f, i) => {
@@ -98,7 +101,10 @@ export function FormulasEditor({ formulas, onChange, formulaOnly, onFormulaOnlyC
               />
               {problem && (
                 <p id={errorId} className="text-xs text-destructive">
-                  {format(tx.invalid, { position: problem.position, message: problem.message })}
+                  {format(tx.invalid, {
+                    position: problem.position,
+                    message: format(expressionErrors[problem.code] ?? problem.message, problem.params ?? {}),
+                  })}
                 </p>
               )}
             </div>

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { MeetingClient, MeetingPeer } from '../types';
-import { DEFAULT_MEETING_TOOLS_LABELS, formatCountdown, formatLabel, type MeetingToolsLabels } from './labels';
+import { formatCountdown, formatLabel, type MeetingToolsLabels } from './labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 import type { MeetingToolsEvent, MeetingToolsState, MeetingToolsStore } from './tools-store';
 import { useCaptionTranslation, type CaptionTranslation } from './translation';
 import {
@@ -123,7 +124,8 @@ function playTimerEndSound(): void {
  */
 export function useMeetingToolsController(options: ControllerOptions): MeetingToolsController | null {
   const { meeting, participants, isOrganizer, meetingTitle, panelOpen, onOpenPanel } = options;
-  const labels = options.labels ?? DEFAULT_MEETING_TOOLS_LABELS;
+  const contextLabels = useMeetLabels().tools;
+  const labels = options.labels ?? contextLabels;
   const store = useMeetingToolsStore(meeting, options.local);
   const state = useMeetingToolsState(store);
   const [activeTool, setActiveTool] = useState<MeetingToolKey | null>(null);

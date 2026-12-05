@@ -9,7 +9,6 @@ const InvoicePanel = lazy(() =>
 
 registerObjectPanel({
   type: 'invoice',
-  label: 'Invoice',
   component: InvoicePanel,
 });
 

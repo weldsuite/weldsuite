@@ -10,6 +10,7 @@ import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
+import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import {
@@ -27,6 +28,7 @@ import {
   FILED_RETURN_STATUSES,
   isSalesTaxRequestError,
   salesTaxCenterApi,
+  type TaxReturnDetail,
 } from '@/lib/api/domains/weldbooks-sales-tax-center';
 import { ReturnStatusBadge } from '../../shared/badges';
 import { EmptyState, ErrorState } from '../../shared/query-states';
@@ -42,9 +44,19 @@ import { PreFileCheckCard } from '../components/pre-file-check-card';
 import { AmendmentsCard, FilingCard, NotesCard } from '../components/return-info-cards';
 import { ReturnStepper } from '../components/return-stepper';
 import { WorksheetCard } from '../components/worksheet-card';
-import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 
 type ReturnTab = 'worksheet' | 'documents' | 'checks' | 'exceptions';
+
+/** The next step of the return, when this person may take it. */
+type PrimaryAction = 'calculate' | 'review' | 'file' | 'pay';
+
+function primaryAction(status: string, canUpdate: boolean, canFile: boolean): PrimaryAction | null {
+  if (status === 'open') return canUpdate ? 'calculate' : null;
+  if (status === 'calculated') return canUpdate ? 'review' : null;
+  if (status === 'reviewed') return canFile ? 'file' : null;
+  if (status === 'filed') return canFile ? 'pay' : null;
+  return null;
+}
 
 function ReturnSkeleton() {
   const { t } = useI18n();
@@ -57,13 +69,265 @@ function ReturnSkeleton() {
   );
 }
 
+/** The return did not load: it does not exist, or the request failed and can be tried again. */
+function ReturnLoadFailed({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {
+  const { t } = useI18n();
+  const tr = t.weldbooksUs.salesTax.center.returnPage;
+  const notFound = isSalesTaxRequestError(error) && error.status === 404;
+  if (!notFound) return <ErrorState error={error} onRetry={onRetry} />;
+  return (
+    <EmptyState
+      icon={FileX}
+      title={tr.notFoundTitle}
+      description={tr.notFoundDescription}
+      action={
+        <Button asChild variant="outline">
+          <Link to="/weldbooks/sales-tax/returns">{tr.back}</Link>
+        </Button>
+      }
+    />
+  );
+}
+
+/** The due date after the period, coloured and counted down while the return is not filed. */
+function ReturnDueDate({ dueDate, filed }: Readonly<{ dueDate: string; filed: boolean }>) {
+  const { t, plural } = useI18n();
+  const tc = t.weldbooksUs.salesTax.center;
+  const { formatDate } = useWeldbooksFormat();
+  const tone = filed ? 'later' : dueTone(daysUntil(dueDate));
+  return (
+    <>
+      {' · '}
+      <span
+        className={cn(
+          tone === 'overdue' && 'font-medium text-destructive',
+          tone === 'soon' && 'text-amber-600 dark:text-amber-400',
+        )}
+      >
+        {fill(tc.returnPage.due, { date: formatDate(dueDate) })}
+        {filed ? '' : ` (${dueCountdown(tc.due, daysUntil(dueDate), plural)})`}
+      </span>
+    </>
+  );
+}
+
+/** The return's title and badges, and its period, due date, basis and registration number. */
+function ReturnHeading({ ret, status, filed }: Readonly<{ ret: TaxReturnDetail; status: string; filed: boolean }>) {
+  const { t } = useI18n();
+  const tc = t.weldbooksUs.salesTax.center;
+  const tr = tc.returnPage;
+  const { formatDate } = useWeldbooksFormat();
+  const bases = tc.bases as Record<string, string>;
+
+  return (
+    <div className="min-w-0 space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-2xl font-semibold">{fill(tr.title, { agency: ret.agency.name })}</h1>
+        <ReturnStatusBadge status={status} />
+        {ret.amendsReturnId ? (
+          <Link to="/weldbooks/sales-tax/returns/$id" params={{ id: ret.amendsReturnId }}>
+            <Badge variant="outline" className="hover:bg-accent">
+              {tr.amendedReturn}
+            </Badge>
+          </Link>
+        ) : null}
+        {ret.overdue ? <Badge variant="destructive">{tr.overdue}</Badge> : null}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {fill(tr.periodRange, { start: formatDate(ret.periodStart), end: formatDate(ret.periodEnd) })}
+        {ret.dueDate ? <ReturnDueDate dueDate={ret.dueDate} filed={filed} /> : null}
+        {' · '}
+        {fill(tc.basisLabel, { basis: bases[ret.reportingBasis] ?? ret.reportingBasis })}
+        {ret.agency.registrationNumber ? ` · ${fill(tr.registration, { number: ret.agency.registrationNumber })}` : ''}
+      </p>
+    </div>
+  );
+}
+
+interface PrimaryActionButtonProps {
+  action: PrimaryAction | null;
+  busy: boolean;
+  calculating: boolean;
+  reviewing: boolean;
+  onCalculate: () => void;
+  onReview: () => void;
+  onFile: () => void;
+  onPay: () => void;
+}
+
+/** The button for the return's next step. */
+function PrimaryActionButton({
+  action,
+  busy,
+  calculating,
+  reviewing,
+  onCalculate,
+  onReview,
+  onFile,
+  onPay,
+}: Readonly<PrimaryActionButtonProps>) {
+  const { t } = useI18n();
+  const ta = t.weldbooksUs.salesTax.center.returnPage.actions;
+  const spinner = <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />;
+
+  switch (action) {
+    case 'calculate':
+      return (
+        <Button size="sm" onClick={onCalculate} disabled={busy}>
+          {calculating ? spinner : null}
+          {ta.calculate}
+        </Button>
+      );
+    case 'review':
+      return (
+        <Button size="sm" onClick={onReview} disabled={busy}>
+          {reviewing ? spinner : null}
+          {ta.markReviewed}
+        </Button>
+      );
+    case 'file':
+      return (
+        <Button size="sm" onClick={onFile}>
+          {ta.fileReturn}
+        </Button>
+      );
+    case 'pay':
+      return (
+        <Button size="sm" onClick={onPay}>
+          {ta.recordPayment}
+        </Button>
+      );
+    default:
+      return null;
+  }
+}
+
+interface ReturnToolbarProps extends Omit<PrimaryActionButtonProps, 'action' | 'busy'> {
+  ret: TaxReturnDetail;
+  status: string;
+  editable: boolean;
+  canUpdate: boolean;
+  canFile: boolean;
+  canDelete: boolean;
+  exporting: boolean;
+  onExport: () => void;
+  onDelete: () => void;
+}
+
+/** The agency's portal, the CSV export, delete, recalculate and the button for the next step. */
+function ReturnToolbar({
+  ret,
+  status,
+  editable,
+  canUpdate,
+  canFile,
+  canDelete,
+  exporting,
+  onExport,
+  onDelete,
+  ...actionProps
+}: Readonly<ReturnToolbarProps>) {
+  const { t } = useI18n();
+  const ta = t.weldbooksUs.salesTax.center.returnPage.actions;
+  const busy = actionProps.calculating || actionProps.reviewing;
+  const canRecalculate = (status === 'calculated' || status === 'reviewed') && canUpdate;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {ret.agency.portalUrl ? (
+        <Button asChild variant="ghost" size="sm">
+          <a href={ret.agency.portalUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="mr-1 h-4 w-4" aria-hidden="true" />
+            {ta.openPortal}
+          </a>
+        </Button>
+      ) : null}
+      <Button variant="outline" size="sm" onClick={onExport} disabled={exporting}>
+        {exporting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="mr-1 h-4 w-4" aria-hidden="true" />}
+        {exporting ? ta.exporting : ta.exportCsv}
+      </Button>
+      {editable && canDelete ? (
+        <Button variant="outline" size="sm" onClick={onDelete}>
+          <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" />
+          {ta.deleteReturn}
+        </Button>
+      ) : null}
+      {canRecalculate ? (
+        <Button variant="outline" size="sm" onClick={actionProps.onCalculate} disabled={busy}>
+          {actionProps.calculating ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {ta.recalculate}
+        </Button>
+      ) : null}
+      <PrimaryActionButton action={primaryAction(status, canUpdate, canFile)} busy={busy} {...actionProps} />
+    </div>
+  );
+}
+
+/** Warns about documents that changed after filing, with a way to the exceptions. */
+function ExceptionsBanner({ count, onReview }: Readonly<{ count: number; onReview: () => void }>) {
+  const { t, plural } = useI18n();
+  const tr = t.weldbooksUs.salesTax.center.returnPage;
+  if (count <= 0) return null;
+  return (
+    <InfoBanner variant="warning"
+      data-testid="exceptions-banner"
+      action={
+        <Button variant="outline" size="sm" onClick={onReview}>
+          {tr.exceptions.review}
+        </Button>
+      }
+    >
+      <p>{plural(count, tr.exceptions.banner)}</p>
+    </InfoBanner>
+  );
+}
+
+interface ReturnWorksheetProps {
+  ret: TaxReturnDetail;
+  /** May change the adjustments. */
+  canEdit: boolean;
+  /** May calculate a return that was not calculated yet. */
+  canCalculate: boolean;
+  busy: boolean;
+  calculating: boolean;
+  onCalculate: () => void;
+}
+
+/** The worksheet and adjustments once the return is calculated; until then, a way to calculate it. */
+function ReturnWorksheet({ ret, canEdit, canCalculate, busy, calculating, onCalculate }: Readonly<ReturnWorksheetProps>) {
+  const { t } = useI18n();
+  const tr = t.weldbooksUs.salesTax.center.returnPage;
+
+  if (ret.summary !== null) {
+    return (
+      <>
+        <WorksheetCard ret={ret} />
+        <AdjustmentsCard ret={ret} canEdit={canEdit} />
+      </>
+    );
+  }
+  return (
+    <EmptyState
+      title={tr.notCalculated.title}
+      description={tr.notCalculated.description}
+      action={
+        canCalculate ? (
+          <Button onClick={onCalculate} disabled={busy}>
+            {calculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+            {tr.actions.calculate}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
+
 function ReturnContent({ id }: Readonly<{ id: string }>) {
   const { t } = useI18n();
   const tc = t.weldbooksUs.salesTax.center;
   const tr = tc.returnPage;
   const { can } = usePermissions();
   const navigate = useNavigate();
-  const { formatDate } = useWeldbooksFormat();
 
   const returnQuery = useTaxReturn(id);
   const ret = returnQuery.data;
@@ -137,40 +401,11 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
 
   if (returnQuery.isLoading) return <ReturnSkeleton />;
   if (returnQuery.isError || !ret) {
-    const notFound = isSalesTaxRequestError(returnQuery.error) && returnQuery.error.status === 404;
-    return notFound ? (
-      <EmptyState
-        icon={FileX}
-        title={tr.notFoundTitle}
-        description={tr.notFoundDescription}
-        action={
-          <Button asChild variant="outline">
-            <Link to="/weldbooks/sales-tax/returns">{tr.back}</Link>
-          </Button>
-        }
-      />
-    ) : (
-      <ErrorState error={returnQuery.error} onRetry={() => void returnQuery.refetch()} />
-    );
+    return <ReturnLoadFailed error={returnQuery.error} onRetry={() => void returnQuery.refetch()} />;
   }
 
-  const bases = tc.bases as Record<string, string>;
-  const calculated = ret.summary !== null;
-  const openExceptions = exceptions.data?.totals.open.documents ?? 0;
-  const unfiledTone = ret.dueDate && !filed ? dueTone(daysUntil(ret.dueDate)) : 'later';
-  const preFileOk = preFile.data?.ok === true;
   const busy = calculate.isPending || review.isPending;
-
-  const primary =
-    status === 'open' && canUpdate
-      ? 'calculate'
-      : status === 'calculated' && canUpdate
-        ? 'review'
-        : status === 'reviewed' && canFile
-          ? 'file'
-          : status === 'filed' && canFile
-            ? 'pay'
-            : null;
+  const onCalculate = () => void calculateReturn();
 
   return (
     <div className="space-y-4">
@@ -185,109 +420,33 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{fill(tr.title, { agency: ret.agency.name })}</h1>
-            <ReturnStatusBadge status={status} />
-            {ret.amendsReturnId ? (
-              <Link to="/weldbooks/sales-tax/returns/$id" params={{ id: ret.amendsReturnId }}>
-                <Badge variant="outline" className="hover:bg-accent">
-                  {tr.amendedReturn}
-                </Badge>
-              </Link>
-            ) : null}
-            {ret.overdue ? <Badge variant="destructive">{tr.overdue}</Badge> : null}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {fill(tr.periodRange, { start: formatDate(ret.periodStart), end: formatDate(ret.periodEnd) })}
-            {ret.dueDate ? (
-              <>
-                {' · '}
-                <span
-                  className={cn(
-                    !filed && unfiledTone === 'overdue' && 'font-medium text-destructive',
-                    !filed && unfiledTone === 'soon' && 'text-amber-600 dark:text-amber-400',
-                  )}
-                >
-                  {fill(tr.due, { date: formatDate(ret.dueDate) })}
-                  {filed ? '' : ` (${dueCountdown(tc.due, daysUntil(ret.dueDate))})`}
-                </span>
-              </>
-            ) : null}
-            {' · '}
-            {fill(tc.basisLabel, { basis: bases[ret.reportingBasis] ?? ret.reportingBasis })}
-            {ret.agency.registrationNumber ? ` · ${fill(tr.registration, { number: ret.agency.registrationNumber })}` : ''}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {ret.agency.portalUrl ? (
-            <Button asChild variant="ghost" size="sm">
-              <a href={ret.agency.portalUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-1 h-4 w-4" aria-hidden="true" />
-                {tr.actions.openPortal}
-              </a>
-            </Button>
-          ) : null}
-          <Button variant="outline" size="sm" onClick={() => void exportCsv()} disabled={exporting}>
-            {exporting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="mr-1 h-4 w-4" aria-hidden="true" />}
-            {exporting ? tr.actions.exporting : tr.actions.exportCsv}
-          </Button>
-          {editable && canDelete ? (
-            <Button variant="outline" size="sm" onClick={() => setDeleteOpen(true)}>
-              <Trash2 className="mr-1 h-4 w-4" aria-hidden="true" />
-              {tr.actions.deleteReturn}
-            </Button>
-          ) : null}
-          {(status === 'calculated' || status === 'reviewed') && canUpdate ? (
-            <Button variant="outline" size="sm" onClick={() => void calculateReturn()} disabled={busy}>
-              {calculate.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              {tr.actions.recalculate}
-            </Button>
-          ) : null}
-          {primary === 'calculate' ? (
-            <Button size="sm" onClick={() => void calculateReturn()} disabled={busy}>
-              {calculate.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              {tr.actions.calculate}
-            </Button>
-          ) : null}
-          {primary === 'review' ? (
-            <Button size="sm" onClick={() => void reviewReturn()} disabled={busy}>
-              {review.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              {tr.actions.markReviewed}
-            </Button>
-          ) : null}
-          {primary === 'file' ? (
-            <Button size="sm" onClick={() => setFileOpen(true)}>
-              {tr.actions.fileReturn}
-            </Button>
-          ) : null}
-          {primary === 'pay' ? (
-            <Button size="sm" onClick={() => setPayOpen(true)}>
-              {tr.actions.recordPayment}
-            </Button>
-          ) : null}
-        </div>
+        <ReturnHeading ret={ret} status={status} filed={filed} />
+        <ReturnToolbar
+          ret={ret}
+          status={status}
+          editable={editable}
+          canUpdate={canUpdate}
+          canFile={canFile}
+          canDelete={canDelete}
+          exporting={exporting}
+          calculating={calculate.isPending}
+          reviewing={review.isPending}
+          onExport={() => void exportCsv()}
+          onDelete={() => setDeleteOpen(true)}
+          onCalculate={onCalculate}
+          onReview={() => void reviewReturn()}
+          onFile={() => setFileOpen(true)}
+          onPay={() => setPayOpen(true)}
+        />
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <ReturnStepper status={status} preFileOk={preFileOk} />
+          <ReturnStepper status={status} preFileOk={preFile.data?.ok === true} />
         </CardContent>
       </Card>
 
-      {openExceptions > 0 ? (
-        <InfoBanner variant="warning"
-          data-testid="exceptions-banner"
-          action={
-            <Button variant="outline" size="sm" onClick={() => setTab('exceptions')}>
-              {tr.exceptions.review}
-            </Button>
-          }
-        >
-          <p>{openExceptions === 1 ? tr.exceptions.bannerOne : fill(tr.exceptions.bannerMany, { count: openExceptions })}</p>
-        </InfoBanner>
-      ) : null}
+      <ExceptionsBanner count={exceptions.data?.totals.open.documents ?? 0} onReview={() => setTab('exceptions')} />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as ReturnTab)}>
         <TabsList className="h-auto flex-wrap justify-start">
@@ -299,25 +458,14 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
 
         <TabsContent value="worksheet" className="space-y-4">
           {filed ? <FilingCard ret={ret} /> : null}
-          {calculated ? (
-            <>
-              <WorksheetCard ret={ret} />
-              <AdjustmentsCard ret={ret} canEdit={editable && canUpdate} />
-            </>
-          ) : (
-            <EmptyState
-              title={tr.notCalculated.title}
-              description={tr.notCalculated.description}
-              action={
-                canUpdate ? (
-                  <Button onClick={() => void calculateReturn()} disabled={busy}>
-                    {calculate.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-                    {tr.actions.calculate}
-                  </Button>
-                ) : undefined
-              }
-            />
-          )}
+          <ReturnWorksheet
+            ret={ret}
+            canEdit={editable && canUpdate}
+            canCalculate={canUpdate}
+            busy={busy}
+            calculating={calculate.isPending}
+            onCalculate={onCalculate}
+          />
           <AmendmentsCard ret={ret} />
           <NotesCard ret={ret} canEdit={canUpdate} />
         </TabsContent>

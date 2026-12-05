@@ -216,7 +216,7 @@ export function reasonKeys(reasons: readonly string[]): ReasonKey[] {
     else if (reason === 'inside the payment window') key = 'window';
     else if (reason === 'counterparty IBAN matches the supplier') key = 'iban';
     else if (reason === 'document number in the description') key = 'number';
-    else if (reason.endsWith(' the supplier')) key = 'name';
+    else if (reason.endsWith(' the supplier')) key = 'name'; // i18n-ignore: matches the server's English reason text
     if (key && !keys.includes(key)) keys.push(key);
   }
   return keys;

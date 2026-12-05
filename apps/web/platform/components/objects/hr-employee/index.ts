@@ -10,6 +10,5 @@ const HrEmployeePanel = lazy(() =>
 
 registerObjectPanel({
   type: HR_EMPLOYEE_PANEL_TYPE,
-  label: 'Employee',
   component: HrEmployeePanel,
 });

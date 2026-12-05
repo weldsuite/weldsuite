@@ -1,16 +1,20 @@
 /**
- * Signer-facing copy, en + nl. The language is the recipient's locale (set by
- * the sender) once the envelope is loaded; before that the browser's
- * Accept-Language decides. The signer can switch at any time.
+ * Signer-facing copy, one dictionary per language (en, nl). The language is
+ * the recipient's locale (set by the sender) once the envelope is loaded;
+ * before that the browser's Accept-Language decides. The signer can switch at
+ * any time. A language without a dictionary falls back to English.
+ *
+ * Adding a language is adding its dictionary to `dictionaries`: the language
+ * switch, the language matching and the date format follow from it.
  *
  * Dutch uses the informal "je".
  */
 
-export type Locale = 'en' | 'nl';
-export const DEFAULT_LOCALE: Locale = 'en';
-export const LOCALES: readonly Locale[] = ['en', 'nl'];
-
 const en = {
+  /** The language's own name, in the language switch. */
+  languageName: 'English',
+  /** BCP 47 locale for dates in this language. */
+  intlLocale: 'en-GB',
   metaTitle: 'Sign a document',
   metaDescription: 'Review and sign the document that was sent to you.',
   home: {
@@ -205,6 +209,8 @@ const en = {
 export type Dictionary = typeof en;
 
 const nl: Dictionary = {
+  languageName: 'Nederlands',
+  intlLocale: 'nl-NL',
   metaTitle: 'Document ondertekenen',
   metaDescription: 'Bekijk en onderteken het document dat naar je is gestuurd.',
   home: {
@@ -394,18 +400,34 @@ const nl: Dictionary = {
   },
 };
 
-export const dictionaries: Record<Locale, Dictionary> = { en, nl };
+/** Every language the portal speaks, one dictionary each, in the order of the language switch. */
+export const dictionaries = { en, nl } satisfies Record<string, Dictionary>;
+
+export type Locale = keyof typeof dictionaries;
+export const DEFAULT_LOCALE: Locale = 'en';
+export const LOCALES = Object.keys(dictionaries) as Locale[];
 
 export function isLocale(value: unknown): value is Locale {
-  return value === 'en' || value === 'nl';
+  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
+}
+
+/** The portal language for a language tag (`nl-BE` is `nl`), or null when there is no dictionary for it. */
+export function matchLocale(tag: string | null | undefined): Locale | null {
+  const primary = tag?.trim().toLowerCase().split('-')[0];
+  return isLocale(primary) ? primary : null;
+}
+
+/** The recipient's language when the portal has it, else English. */
+export function localeOrDefault(tag: string | null | undefined): Locale {
+  return matchLocale(tag) ?? DEFAULT_LOCALE;
 }
 
 /** First supported locale in an `Accept-Language` header, else the default. */
 export function localeFromAcceptLanguage(header: string | null | undefined): Locale {
   if (!header) return DEFAULT_LOCALE;
   for (const part of header.split(',')) {
-    const lang = part.split(';')[0]?.trim().toLowerCase().split('-')[0];
-    if (lang === 'en' || lang === 'nl') return lang;
+    const locale = matchLocale(part.split(';')[0]);
+    if (locale) return locale;
   }
   return DEFAULT_LOCALE;
 }

@@ -705,10 +705,12 @@ export function ImportEntitiesDialog({
                 <DropdownMenuContent align="end" className="w-[--radix-dropdown-menu-trigger-width]">
                   <DropdownMenuItem onClick={() => handleDownloadTemplate('xlsx')}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
+                    {/* i18n-ignore: file format name */}
                     Excel (.xlsx)
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => handleDownloadTemplate('csv')}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
+                    {/* i18n-ignore: file format name */}
                     CSV (.csv)
                   </DropdownMenuItem>
                 </DropdownMenuContent>

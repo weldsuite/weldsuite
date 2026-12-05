@@ -109,6 +109,13 @@ export const developer = {
     reviewNotes: 'Beoordelingsopmerkingen',
     listingTitle: 'Storevermelding',
     listingEmpty: 'Website-, privacy- en screenshot-URL’s komen uit weldapp.json bij deploy.',
+    listingWebsite: 'Website:',
+    listingPrivacy: 'Privacy:',
+    listingScreenshots: 'Screenshots: {count}',
+    versionDraft: 'Concept',
+    versionSubmitted: 'In beoordeling',
+    versionPublished: 'Gepubliceerd',
+    versionSuperseded: 'Vervangen',
   },
   gettingStarted: {
     title: 'Aan de slag',

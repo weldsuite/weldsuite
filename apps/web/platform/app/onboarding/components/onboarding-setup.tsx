@@ -14,7 +14,9 @@ import {
   isHiddenFromOnboarding,
   resolveAppCode,
 } from "@/lib/apps/app-registry";
-import { COUNTRIES, NEON_REGIONS, getDefaultRegionForCountry } from "../types";
+import { getLocale } from "@weldsuite/i18n";
+import { COUNTRIES, localizedCountries } from "@/lib/constants/countries";
+import { NEON_REGIONS, getDefaultRegionForCountry } from "../types";
 
 const workspaceSetupSchema = z.object({
   organizationName: z.string().trim().min(1).max(255),
@@ -103,6 +105,8 @@ export function OnboardingSetup({
 }: Readonly<OnboardingSetupProps>) {
   const t = getTranslations("common");
   const copy = t.onboarding.quickStart;
+  const regionNames = (getTranslations("onboarding")?.regions ?? {}) as Record<string, string>;
+  const countries = localizedCountries(getLocale());
   const [organizationName, setOrganizationName] = useState(
     initialOrgInfo?.name || "",
   );
@@ -129,8 +133,8 @@ export function OnboardingSetup({
   const selectedApps = appSelection ?? pickDefaultApps(visibleApps);
   const selectedRegion = NEON_REGIONS.find((item) => item.id === region);
   const locationSummary = regionsOffered
-    ? selectedRegion?.label
-    : COUNTRIES.find((item) => item.code === country)?.name;
+    ? selectedRegion && regionNames[selectedRegion.id]
+    : countries.find((item) => item.code === country)?.name;
   const emptyAppsHint = visibleApps.length === 0 ? copy.appsLater : copy.appsRequired;
   const selectedAppsTemplate =
     selectedApps.length === 1
@@ -246,7 +250,7 @@ export function OnboardingSetup({
                           );
                       }}
                     >
-                      {COUNTRIES.map((item) => (
+                      {countries.map((item) => (
                         <option key={item.code} value={item.code}>
                           {item.name}
                         </option>
@@ -269,7 +273,7 @@ export function OnboardingSetup({
                       >
                         {NEON_REGIONS.map((item) => (
                           <option key={item.id} value={item.id}>
-                            {item.label}
+                            {regionNames[item.id]}
                           </option>
                         ))}
                       </select>

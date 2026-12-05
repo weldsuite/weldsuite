@@ -3,6 +3,8 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useGridContext } from '../context';
 
 interface GridPaginationProps {
@@ -29,7 +31,7 @@ export function GridPagination({ onPageChange }: Readonly<GridPaginationProps>) 
           <>
             {t('sweep.entities.showingLabel')} <span className="font-medium">{startItem}</span> {t('sweep.entities.toLabel')}{' '}
             <span className="font-medium">{endItem}</span> {t('sweep.entities.ofLabel')}{' '}
-            <span className="font-medium">{actualTotal.toLocaleString()}</span> {t('sweep.entities.resultsLabel')}
+            <span className="font-medium">{actualTotal.toLocaleString(getIntlLocale(getLocale()))}</span> {t('sweep.entities.resultsLabel')}
           </>
         ) : (
           t('sweep.entities.noResults')

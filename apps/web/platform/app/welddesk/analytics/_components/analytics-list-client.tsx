@@ -25,6 +25,9 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { toast } from 'sonner';
 import { useCreateAnalyticsReport, useDeleteAnalyticsReport, useDuplicateAnalyticsReport, type AnalyticsReport } from '@/hooks/queries/use-helpdesk-queries';
 import { EntityList, EmptyStateIllustration, type HeaderColumn, type RowHandlers } from '@/components/entity-list';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 interface AnalyticsListClientProps {
   initialReports: AnalyticsReport[];
@@ -123,7 +126,7 @@ export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListCl
   };
 
   const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString(getIntlLocale(getLocale()), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -157,7 +160,7 @@ export function AnalyticsListClient({ initialReports }: Readonly<AnalyticsListCl
         {/* Charts */}
         <div className="w-[120px]">
           <span className="text-sm text-muted-foreground">
-            {report.chartCount} {report.chartCount === 1 ? t.helpdesk.analyticsReports.chart : t.helpdesk.analyticsReports.charts}
+            {plural(report.chartCount, t.helpdesk.analyticsReports.chartCountForms, getLocale())}
           </span>
         </div>
 

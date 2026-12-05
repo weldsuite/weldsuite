@@ -16,6 +16,7 @@ import { PreferencesSync } from '@/components/preferences-sync';
 import { LanguageFormatSync, WorkspaceFormatSync } from '@/lib/weldbooks/use-sync-workspace-format';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { AccessibilityBridge } from '@/components/layout/accessibility-bridge';
+import { WeldmeetLabelsBridge } from '@/components/layout/weldmeet-labels-bridge';
 import { PrivateFilesAccess } from '@/components/private-files-access';
 import { Toaster } from '@weldsuite/ui/components/sonner';
 import { useCallback } from 'react';
@@ -107,42 +108,44 @@ function RootComponent() {
           <I18nProvider>
             <PreferencesSync />
             <AccessibilityBridge>
-              <SettingsProvider>
-                {/* Realtime must wrap the notification providers: the bell's
-                    live `notification.<userId>` subscription (useTopic) reads
-                    the workspace client from this context and silently gets
-                    null when mounted above it. */}
-                <RealtimeProviderWrapper>
-                  <UnifiedNotificationProvider>
-                    <WorkspaceProvider>
-                      <PlatformPermissionProvider>
-                        <PresenceProvider>
-                          <TeamMemberPanelProvider>
-                            {/* Live entity sync: useRealtimeSync only.
-                                PlatformEventsProvider / useRealtimeQuerySync
-                                / dataEvents.initializeRealtimeBridge were
-                                stubs — removed in Phase 9. */}
-                            <RealtimeSyncBridge />
-                            {/* The money and date locale every module's plain formatters read. */}
-                            <WorkspaceFormatBridge />
-                            <PrivateFilesAccess />
-                            {/* Must stay mounted for the whole session: the
-                                shell denies screen-share requests whenever no
-                                picker is registered. */}
-                            <DesktopSourcePicker />
-                            <AppShellClient>
-                              <Outlet />
-                            </AppShellClient>
-                            <Toaster />
-                            {/* "Confirm it's you" before sensitive actions. */}
-                            <StepUpDialogHost />
-                          </TeamMemberPanelProvider>
-                        </PresenceProvider>
-                      </PlatformPermissionProvider>
-                    </WorkspaceProvider>
-                  </UnifiedNotificationProvider>
-                </RealtimeProviderWrapper>
-              </SettingsProvider>
+              <WeldmeetLabelsBridge>
+                <SettingsProvider>
+                  {/* Realtime must wrap the notification providers: the bell's
+                      live `notification.<userId>` subscription (useTopic) reads
+                      the workspace client from this context and silently gets
+                      null when mounted above it. */}
+                  <RealtimeProviderWrapper>
+                    <UnifiedNotificationProvider>
+                      <WorkspaceProvider>
+                        <PlatformPermissionProvider>
+                          <PresenceProvider>
+                            <TeamMemberPanelProvider>
+                              {/* Live entity sync: useRealtimeSync only.
+                                  PlatformEventsProvider / useRealtimeQuerySync
+                                  / dataEvents.initializeRealtimeBridge were
+                                  stubs — removed in Phase 9. */}
+                              <RealtimeSyncBridge />
+                              {/* The money and date locale every module's plain formatters read. */}
+                              <WorkspaceFormatBridge />
+                              <PrivateFilesAccess />
+                              {/* Must stay mounted for the whole session: the
+                                  shell denies screen-share requests whenever no
+                                  picker is registered. */}
+                              <DesktopSourcePicker />
+                              <AppShellClient>
+                                <Outlet />
+                              </AppShellClient>
+                              <Toaster />
+                              {/* "Confirm it's you" before sensitive actions. */}
+                              <StepUpDialogHost />
+                            </TeamMemberPanelProvider>
+                          </PresenceProvider>
+                        </PlatformPermissionProvider>
+                      </WorkspaceProvider>
+                    </UnifiedNotificationProvider>
+                  </RealtimeProviderWrapper>
+                </SettingsProvider>
+              </WeldmeetLabelsBridge>
             </AccessibilityBridge>
           </I18nProvider>
         </ThemeProvider>

@@ -219,8 +219,7 @@ export const weldsheets = {
     allSheets: 'In alle bladen zoeken',
     replace: 'Vervangen',
     replaceAll: 'Alles vervangen',
-    replaced: '{count} cellen vervangen',
-    replacedOne: '1 cel vervangen',
+    replaced: { one: '{count} cel vervangen', other: '{count} cellen vervangen' },
     close: 'Sluiten',
   },
 

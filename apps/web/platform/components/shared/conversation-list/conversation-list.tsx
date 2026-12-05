@@ -6,7 +6,7 @@ import { Search, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
 import type { ConversationListProps } from './types';
-import { groupByDate } from './utils';
+import { groupByDate, todayDateLabel } from './utils';
 import { ConversationListItem } from './conversation-list-item';
 
 export function ConversationList({
@@ -95,7 +95,7 @@ export function ConversationList({
       <div>
         {Object.entries(grouped).map(([dateLabel, group]) => (
           <div key={dateLabel}>
-            {dateLabel !== 'Today' && (
+            {dateLabel !== todayDateLabel() && (
               <div className="relative -mt-px flex items-center gap-2 px-3 md:px-4 h-8 bg-background border-t border-b border-border/70">
                 <div className="absolute inset-0 bg-muted/50 pointer-events-none" />
                 <span className="relative text-xs font-medium text-muted-foreground">{dateLabel}</span>

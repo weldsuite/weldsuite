@@ -9,6 +9,8 @@ import { useSwitchOutsideEuService } from '@/hooks/queries/use-outside-eu-querie
 import { useI18n } from '@/lib/i18n/provider';
 import { countryName, fill, serviceData, labelOfUse, switchedOnText } from './outside-eu-view';
 import { OutsideEuServiceConfirm } from './service-confirm';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /**
  * One service outside the EU: its "Leaves the EU" label, who runs it and
@@ -39,7 +41,7 @@ export function OutsideEuServiceCard({
         throw err;
       });
 
-  const switched = switchedOnText(to, service, (iso) => new Date(iso).toLocaleDateString());
+  const switched = switchedOnText(to, service, (iso) => new Date(iso).toLocaleDateString(getIntlLocale(getLocale())));
 
   return (
     <div className="rounded-xl border p-4" data-testid={`outside-eu-${service.id}`}>

@@ -8,6 +8,7 @@ import {
   prepareTranslation,
   type TranslationStatus,
 } from '../../tools/translation';
+import { useMeetLocale } from '../../providers/meet-labels-provider';
 
 export interface TranslationToolProps {
   prefs: ToolsPrefs;
@@ -19,7 +20,12 @@ export interface TranslationToolProps {
 const SELECT_CLASS =
   'h-9 w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30 dark:border-input';
 
-function statusText(status: TranslationStatus, target: string, labels: MeetingToolsLabels): string | null {
+function statusText(
+  status: TranslationStatus,
+  target: string,
+  labels: MeetingToolsLabels,
+  locale: string,
+): string | null {
   const t = labels.translation;
   switch (status.phase) {
     case 'preparing':
@@ -27,7 +33,7 @@ function statusText(status: TranslationStatus, target: string, labels: MeetingTo
     case 'downloading':
       return formatLabel(t.downloading, { percent: status.percent });
     case 'ready':
-      return formatLabel(t.ready, { language: languageName(target) });
+      return formatLabel(t.ready, { language: languageName(target, locale) });
     case 'pair-unavailable':
       return t.pairUnavailable;
     case 'failed':
@@ -39,8 +45,9 @@ function statusText(status: TranslationStatus, target: string, labels: MeetingTo
 
 export function TranslationTool({ prefs, onPrefsChange, status, labels }: TranslationToolProps) {
   const t = labels.translation;
+  const locale = useMeetLocale();
   const supported = isTranslationSupported();
-  const message = statusText(status, prefs.translateTo, labels);
+  const message = statusText(status, prefs.translateTo, labels, locale);
 
   // The first use of a language pair downloads a language pack, which the
   // browser only allows right after a click: start the load from the handler
@@ -82,7 +89,7 @@ export function TranslationTool({ prefs, onPrefsChange, status, labels }: Transl
               >
                 {TRANSLATION_LANGUAGES.map((code) => (
                   <option key={code} value={code}>
-                    {languageName(code)}
+                    {languageName(code, locale)}
                   </option>
                 ))}
               </select>
@@ -99,7 +106,7 @@ export function TranslationTool({ prefs, onPrefsChange, status, labels }: Transl
               >
                 {TRANSLATION_LANGUAGES.map((code) => (
                   <option key={code} value={code}>
-                    {languageName(code)}
+                    {languageName(code, locale)}
                   </option>
                 ))}
               </select>

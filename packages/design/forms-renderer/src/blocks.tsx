@@ -24,6 +24,7 @@ export interface BlockContext {
 }
 
 export function MediaView({ media, className }: { media: FormMedia; className?: string }) {
+  const { labels } = useFieldEnv();
   if (media.kind === 'image') {
     return <img className={classNames('wf-media', className)} src={media.url} alt={media.alt ?? ''} />;
   }
@@ -31,7 +32,7 @@ export function MediaView({ media, className }: { media: FormMedia; className?: 
   if (embed) {
     return (
       <div className={classNames('wf-media wf-media-video', className)}>
-        <iframe src={embed} title={media.alt ?? 'Video'} allow="fullscreen; picture-in-picture" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+        <iframe src={embed} title={media.alt ?? labels.video} allow="fullscreen; picture-in-picture" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
       </div>
     );
   }

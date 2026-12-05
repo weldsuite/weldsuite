@@ -5,7 +5,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { VoteButton } from './vote-button';
 import type { FeatureRequest, FeatureType, FeatureStatus } from '@/lib/db/schema/feature-requests';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNowLocalized } from '@/lib/i18n/date-locale';
 
 type FeatureRequestWithVote = FeatureRequest & { hasVoted: boolean };
 
@@ -56,7 +56,7 @@ export function FeatureRequestCard({ request, onVoteUpdate }: Readonly<FeatureRe
   };
 
   const timeAgo = request.createdAt
-    ? formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })
+    ? formatDistanceToNowLocalized(new Date(request.createdAt), { addSuffix: true })
     : '';
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldError, type UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2 } from 'lucide-react';
@@ -24,6 +24,149 @@ import { isRecalculateConflict } from '../return-model';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+interface FileResultViewProps {
+  result: FileReturnResult;
+  onOpenChange: (open: boolean) => void;
+  onRecordPayment: () => void;
+}
+
+/** What the server said about the filing, and the way on to the payment. */
+function FileResultView({ result, onOpenChange, onRecordPayment }: Readonly<FileResultViewProps>) {
+  const { t } = useI18n();
+  const tf = t.weldbooksUs.salesTax.center.returnPage.fileDialog;
+  const warningTitles = tf.warningTitles as Record<string, string>;
+  const warningDescriptions = tf.warningDescriptions as Record<string, string>;
+
+  return (
+    <div className="space-y-3" data-testid="file-result">
+      {result.warnings.length === 0 ? (
+        <InfoBanner variant="success">
+          <p>{tf.noWarnings}</p>
+        </InfoBanner>
+      ) : (
+        result.warnings.map((warning) => (
+          <InfoBanner key={warning.code} variant="warning" title={warningTitles[warning.code] ?? warning.code}>
+            <p>{warningDescriptions[warning.code] ?? warning.message}</p>
+          </InfoBanner>
+        ))
+      )}
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          {tf.later}
+        </Button>
+        <Button
+          type="button"
+          onClick={() => {
+            onOpenChange(false);
+            onRecordPayment();
+          }}
+        >
+          {tf.recordPayment}
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
+interface FileNoticesProps {
+  recalcNeeded: boolean;
+  recalculating: boolean;
+  onRecalculate: () => void;
+  findingsCount: number;
+}
+
+/** Above the fields: the ledger moved since the calculation, and what the pre-file check found. */
+function FileNotices({ recalcNeeded, recalculating, onRecalculate, findingsCount }: Readonly<FileNoticesProps>) {
+  const { t, plural } = useI18n();
+  const tf = t.weldbooksUs.salesTax.center.returnPage.fileDialog;
+
+  return (
+    <>
+      {recalcNeeded ? (
+        <InfoBanner variant="danger"
+          title={tf.recalcTitle}
+          data-testid="recalculate-notice"
+          action={
+            <Button type="button" size="sm" onClick={onRecalculate} disabled={recalculating}>
+              {recalculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+              {tf.recalcAction}
+            </Button>
+          }
+        >
+          <p>{tf.recalcDescription}</p>
+        </InfoBanner>
+      ) : null}
+      {findingsCount > 0 ? (
+        <InfoBanner variant="warning">
+          <p>{plural(findingsCount, tf.findingsNote)}</p>
+        </InfoBanner>
+      ) : null}
+    </>
+  );
+}
+
+interface FieldProps<Name extends string> {
+  registration: UseFormRegisterReturn<Name>;
+  error: FieldError | undefined;
+}
+
+/** The agency's confirmation number, with its error or a hint. */
+function ConfirmationField({ registration, error }: Readonly<FieldProps<'confirmationNumber'>>) {
+  const { t } = useI18n();
+  const tf = t.weldbooksUs.salesTax.center.returnPage.fileDialog;
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="file-confirmation">{tf.confirmation}</Label>
+      <Input
+        id="file-confirmation"
+        autoComplete="off"
+        maxLength={255}
+        aria-invalid={Boolean(error)}
+        {...registration}
+      />
+      {error ? (
+        <p className="text-sm text-destructive">{error.message}</p>
+      ) : (
+        <p className="text-xs text-muted-foreground">{tf.confirmationHint}</p>
+      )}
+    </div>
+  );
+}
+
+/** The day the return was filed with the agency. */
+function FiledDateField({ registration, error }: Readonly<FieldProps<'filedAt'>>) {
+  const { t } = useI18n();
+  const tf = t.weldbooksUs.salesTax.center.returnPage.fileDialog;
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="file-date">{tf.filedDate}</Label>
+      <Input id="file-date" type="date" aria-invalid={Boolean(error)} {...registration} />
+      {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
+    </div>
+  );
+}
+
+/** Cancel, and the submit button while the filing is sent. */
+function FileFormFooter({ pending, onCancel }: Readonly<{ pending: boolean; onCancel: () => void }>) {
+  const { t } = useI18n();
+  const tc = t.weldbooksUs.salesTax.center;
+  const tf = tc.returnPage.fileDialog;
+
+  return (
+    <DialogFooter>
+      <Button type="button" variant="outline" onClick={onCancel}>
+        {tc.common.cancel}
+      </Button>
+      <Button type="submit" disabled={pending}>
+        {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {pending ? tf.submitting : tf.submit}
+      </Button>
+    </DialogFooter>
+  );
+}
 
 interface FileReturnDialogProps {
   ret: TaxReturnDetail;
@@ -93,8 +236,7 @@ export function FileReturnDialog({
 
   const filedAt = watch('filedAt');
   const late = Boolean(ret.dueDate && DAY.test(filedAt) && filedAt > ret.dueDate);
-  const warningTitles = tf.warningTitles as Record<string, string>;
-  const warningDescriptions = tf.warningDescriptions as Record<string, string>;
+  const resultSummary = result?.warnings.length === 0 ? tf.noWarnings : tf.warningsTitle;
 
   const onSubmit = async (values: Values) => {
     setRecalcNeeded(false);
@@ -123,82 +265,22 @@ export function FileReturnDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{result ? tf.filedTitle : tf.title}</DialogTitle>
-          <DialogDescription>
-            {result ? (result.warnings.length === 0 ? tf.noWarnings : tf.warningsTitle) : fill(tf.description, { agency: ret.agency.name })}
-          </DialogDescription>
+          <DialogDescription>{result ? resultSummary : fill(tf.description, { agency: ret.agency.name })}</DialogDescription>
         </DialogHeader>
 
         {result ? (
-          <div className="space-y-3" data-testid="file-result">
-            {result.warnings.length === 0 ? (
-              <InfoBanner variant="success">
-                <p>{tf.noWarnings}</p>
-              </InfoBanner>
-            ) : (
-              result.warnings.map((warning) => (
-                <InfoBanner key={warning.code} variant="warning" title={warningTitles[warning.code] ?? warning.code}>
-                  <p>{warningDescriptions[warning.code] ?? warning.message}</p>
-                </InfoBanner>
-              ))
-            )}
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {tf.later}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  onOpenChange(false);
-                  onRecordPayment();
-                }}
-              >
-                {tf.recordPayment}
-              </Button>
-            </DialogFooter>
-          </div>
+          <FileResultView result={result} onOpenChange={onOpenChange} onRecordPayment={onRecordPayment} />
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            {recalcNeeded ? (
-              <InfoBanner variant="danger"
-                title={tf.recalcTitle}
-                data-testid="recalculate-notice"
-                action={
-                  <Button type="button" size="sm" onClick={() => void recalculate()} disabled={recalculating}>
-                    {recalculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-                    {tf.recalcAction}
-                  </Button>
-                }
-              >
-                <p>{tf.recalcDescription}</p>
-              </InfoBanner>
-            ) : null}
-            {findingsCount > 0 ? (
-              <InfoBanner variant="warning">
-                <p>{findingsCount === 1 ? tf.findingsNoteOne : fill(tf.findingsNoteMany, { count: findingsCount })}</p>
-              </InfoBanner>
-            ) : null}
+            <FileNotices
+              recalcNeeded={recalcNeeded}
+              recalculating={recalculating}
+              onRecalculate={() => void recalculate()}
+              findingsCount={findingsCount}
+            />
 
-            <div className="space-y-2">
-              <Label htmlFor="file-confirmation">{tf.confirmation}</Label>
-              <Input
-                id="file-confirmation"
-                autoComplete="off"
-                maxLength={255}
-                aria-invalid={Boolean(errors.confirmationNumber)}
-                {...register('confirmationNumber')}
-              />
-              {errors.confirmationNumber ? (
-                <p className="text-sm text-destructive">{errors.confirmationNumber.message}</p>
-              ) : (
-                <p className="text-xs text-muted-foreground">{tf.confirmationHint}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="file-date">{tf.filedDate}</Label>
-              <Input id="file-date" type="date" aria-invalid={Boolean(errors.filedAt)} {...register('filedAt')} />
-              {errors.filedAt ? <p className="text-sm text-destructive">{errors.filedAt.message}</p> : null}
-            </div>
+            <ConfirmationField registration={register('confirmationNumber')} error={errors.confirmationNumber} />
+            <FiledDateField registration={register('filedAt')} error={errors.filedAt} />
 
             {late && ret.dueDate ? (
               <InfoBanner variant="warning" data-testid="late-notice">
@@ -206,15 +288,7 @@ export function FileReturnDialog({
               </InfoBanner>
             ) : null}
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t.weldbooksUs.salesTax.center.common.cancel}
-              </Button>
-              <Button type="submit" disabled={fileReturn.isPending}>
-                {fileReturn.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-                {fileReturn.isPending ? tf.submitting : tf.submit}
-              </Button>
-            </DialogFooter>
+            <FileFormFooter pending={fileReturn.isPending} onCancel={() => onOpenChange(false)} />
           </form>
         )}
       </DialogContent>

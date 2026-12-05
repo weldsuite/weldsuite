@@ -53,6 +53,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://icons.duckduckgo.com/ip3/attio.com.ico"
+        // i18n-ignore: brand name
         alt="Attio"
         className="h-6 w-6 rounded-[4px]"
         loading="lazy"
@@ -65,6 +66,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     name: 'Salesforce',
     descriptionKey: 'salesforce',
     category: 'CRM',
+    // i18n-ignore: brand name
     icon: <BrandLogo slug="salesforce" alt="Salesforce" />,
     configurable: true,
   },
@@ -76,6 +78,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/hubspot-icon.svg"
+        // i18n-ignore: brand name
         alt="HubSpot"
         className="h-[22px] w-[22px]"
         loading="lazy"
@@ -91,6 +94,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://www.svgrepo.com/show/349338/discord.svg"
+        // i18n-ignore: brand name
         alt="Discord"
         className="h-[26px] w-[26px]"
         loading="lazy"
@@ -123,6 +127,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Model_Context_Protocol_logo.svg"
+        // i18n-ignore: brand name
         alt="MCP Servers"
         className="h-[21px] w-[21px]"
         loading="lazy"
@@ -136,6 +141,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     name: 'Google Calendar',
     descriptionKey: 'googleCalendar',
     category: 'Calendar',
+    // i18n-ignore: brand name
     icon: <BrandLogo slug="google-calendar" alt="Google Calendar" className="h-5 w-5" />,
     configurable: true,
     href: '/settings/integrations/google-calendar',
@@ -182,6 +188,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://icons.duckduckgo.com/ip3/moneybird.com.ico"
+        // i18n-ignore: brand name
         alt="Moneybird"
         className="h-6 w-6 rounded-[4px]"
         loading="lazy"
@@ -198,6 +205,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     icon: (
       <img
         src="https://icons.duckduckgo.com/ip3/picqer.com.ico"
+        // i18n-ignore: brand name
         alt="Picqer"
         className="h-6 w-6 rounded-[4px]"
         loading="lazy"

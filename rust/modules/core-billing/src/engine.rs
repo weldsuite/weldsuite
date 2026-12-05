@@ -227,7 +227,7 @@ pub(crate) fn plan_line(
 ) -> Line {
     Line {
         kind: LineKind::Plan,
-        description: plan_description(&plan.name, seats, cycle.as_str(), language == Language::Nl),
+        description: plan_description(&plan.name, seats, cycle.as_str(), language.locale()),
         quantity: seats,
         unit_amount: unit,
         amount: unit * seats,
@@ -538,27 +538,21 @@ pub(crate) async fn change(
 
     let vat = buyer::vat_for(Some(http), &state.settings.seller_country, details).await;
     let description = if same_plan {
-        match language {
-            Language::Nl => format!(
-                "{}: van {current_seats} naar {seats} gebruikers, rest van de periode",
-                plan.name
-            ),
-            Language::En => format!(
-                "{}: {current_seats} to {seats} seats, rest of the period",
-                plan.name
-            ),
-        }
+        weldsuite_i18n::tf(
+            language.locale(),
+            "billing.proration.seatChange",
+            &[
+                ("plan", &plan.name),
+                ("from", &current_seats.to_string()),
+                ("to", &seats.to_string()),
+            ],
+        )
     } else {
-        match language {
-            Language::Nl => format!(
-                "Overstap naar {} ({seats} gebruikers), rest van de periode",
-                plan.name
-            ),
-            Language::En => format!(
-                "Upgrade to {} ({seats} seats), rest of the period",
-                plan.name
-            ),
-        }
+        weldsuite_i18n::tf(
+            language.locale(),
+            "billing.proration.upgrade",
+            &[("plan", &plan.name), ("seats", &seats.to_string())],
+        )
     };
     let line = Line {
         kind: LineKind::Proration,
@@ -905,7 +899,7 @@ pub async fn mandate_checkout(
     let (_, customer) = ensure_customer(state, master, &http, &workspace, details.as_ref()).await?;
     let language = details
         .as_ref()
-        .map_or(Language::En, BillingDetails::language);
+        .map_or(Language::EN, BillingDetails::language);
     let charge = empty_charge(details.as_ref().map_or("", |d| d.country.as_str()));
     let meta = ChargeMeta {
         purpose: Purpose::Mandate,

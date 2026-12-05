@@ -11,9 +11,9 @@ import {
 import { Button } from '@weldsuite/ui/components/button';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import { useI18n } from '@/lib/i18n/provider';
 import { INLINE_CODE_CLASSES, renderInlineMarkdown } from '@/app/welddesk/lib/inline-markdown';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface Article {
   id: string;
@@ -268,7 +268,7 @@ export function ArticleViewer({ article }: Readonly<ArticleViewerProps>) {
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5" />
-                <span>{t.helpdesk.articleMeta.updated.replace('{date}', format(article.lastUpdated, 'MMMM d, yyyy'))}</span>
+                <span>{t.helpdesk.articleMeta.updated.replace('{date}', formatLocalized(article.lastUpdated, 'MMMM d, yyyy'))}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Tag className="h-3.5 w-3.5" />

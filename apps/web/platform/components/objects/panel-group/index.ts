@@ -7,6 +7,5 @@ const PanelGroupPanel = lazy(() => import('./panel-group-panel').then((m) => ({ 
 
 registerObjectPanel({
   type: PANEL_GROUP_TYPE,
-  label: 'Group',
   component: PanelGroupPanel,
 });

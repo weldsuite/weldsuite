@@ -40,7 +40,7 @@ export function DayScheduleRow({
             onChange={(e) => onOpenTimeChange(e.target.value)}
             className="w-[130px] shadow-none"
           />
-          <span className="text-sm text-muted-foreground">to</span>
+          <span className="text-sm text-muted-foreground">{t.helpdesk.sweep.timeTo}</span>
           <Input
             type="time"
             value={closeTime}

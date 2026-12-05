@@ -19,7 +19,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@/lib/utils';
 import { EnterpriseContactForm } from '@/components/billing/enterprise-contact-form';
 import { Billing } from '@/lib/api/types/apps/billing.types';
-import { format } from 'date-fns';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
 import { toast } from 'sonner';
 import {
   usePlanLimits,
@@ -57,6 +57,7 @@ import {
   billingDetailsFromSettings,
   type WorkspaceBillingSettings,
 } from '@/app/settings/billing/billing-details';
+import { getLocale } from '@weldsuite/i18n';
 
 type InvoiceInfo = BillingInvoiceResponse;
 
@@ -610,7 +611,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {t('sweep.settings.billing.checkout.emailsIncludedOnPlan', { count: selectedPlan.emailsPerMonth?.toLocaleString() || '1,000', name: selectedPlan.name })}
+                      {t('sweep.settings.billing.checkout.emailsIncludedOnPlan', { count: selectedPlan.emailsPerMonth?.toLocaleString(getIntlLocale(getLocale())) || '1,000', name: selectedPlan.name })}
                       {emailCredits > 0 && <span className="text-blue-600 dark:text-blue-400"> + {(emailCredits / 1000).toFixed(0)}k/{t('sweep.settings.billing.month')}</span>}
                     </p>
                   </div>
@@ -735,7 +736,7 @@ const CheckoutDialog = memo(function CheckoutDialog({
 type PlanLimitsInfo = Billing.PlanLimits | null;
 
 const formatCurrency = (cents: number) => {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
     style: 'currency',
     currency: 'USD'
   }).format(cents / 100);
@@ -746,7 +747,7 @@ const formatDate = (date: Date | string | null | undefined) => {
   // the epoch ("Jan 01, 1970") rather than signalling a missing value.
   if (!date) return '—';
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-  return format(dateObj, 'MMM dd, yyyy');
+  return formatLocalized(dateObj, 'MMM dd, yyyy');
 };
 
 const isContactPlan = (plan: Billing.BillingPlan) =>
@@ -1775,7 +1776,7 @@ function InvoiceHistorySection({ invoices }: Readonly<{ invoices: InvoiceInfo[] 
                   </span>
                 )}
               </div>
-              <div className="tabular-nums">{invoice.periodStart ? format(new Date(invoice.periodStart), 'do MMM yyyy') : '—'}</div>
+              <div className="tabular-nums">{invoice.periodStart ? formatLocalized(new Date(invoice.periodStart), 'do MMM yyyy') : '—'}</div>
               <div>
                 <InvoiceStatusBadge status={invoice.status} />
               </div>
@@ -2143,7 +2144,7 @@ export function BillingSettingsSection() {
     // Mollie: a change that waits for the period end has not happened yet.
     toast.success(
       result.scheduled && result.effectiveAt
-        ? fillText(i18n.settings.billing.mollie.planScheduled, { date: format(new Date(result.effectiveAt), 'do MMM yyyy') })
+        ? fillText(i18n.settings.billing.mollie.planScheduled, { date: formatLocalized(new Date(result.effectiveAt), 'do MMM yyyy') })
         : t('sweep.settings.billing.toasts.planChanged', { name: plan.name }),
     );
     await loadData();
@@ -2187,7 +2188,7 @@ export function BillingSettingsSection() {
       } else if (result.success && result.effectiveAt) {
         // Mollie: a decrease waits for the period end, so do not claim it changed now
         toast.success(
-          fillText(i18n.settings.billing.mollie.seatsScheduled, { date: format(new Date(result.effectiveAt), 'do MMM yyyy') }),
+          fillText(i18n.settings.billing.mollie.seatsScheduled, { date: formatLocalized(new Date(result.effectiveAt), 'do MMM yyyy') }),
         );
         setManageSeatsOpen(false);
         await loadData();

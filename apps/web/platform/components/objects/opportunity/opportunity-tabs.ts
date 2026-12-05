@@ -37,16 +37,19 @@ export interface OpportunityTab extends ObjectPanelTabDescriptor {
   required?: boolean;
 }
 
-export const OPPORTUNITY_TABS: OpportunityTab[] = [
-  { id: 'overview', label: 'Details', icon: LayoutGrid, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'activity', label: 'Activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'company', label: 'Company', icon: Building, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'contacts', label: 'Contacts', icon: Users, defaultVisibleInFullscreen: true },
-  { id: 'emails', label: 'Emails', icon: Mail, defaultVisibleInFullscreen: true },
-  { id: 'calls', label: 'Calls', icon: Phone, defaultVisibleInFullscreen: true },
-  { id: 'notes', label: 'Notes', icon: StickyNote, defaultVisibleInFullscreen: true },
-  { id: 'meetings', label: 'Meetings', icon: Video, defaultVisibleInFullscreen: true },
-  { id: 'tasks', label: 'Tasks', icon: SquareCheck, defaultVisibleInFullscreen: true },
-  { id: 'files', label: 'Files', icon: Folder, defaultVisibleInFullscreen: true },
-  { id: 'audit', label: 'Audit Log', icon: History, defaultVisibleInFullscreen: true },
+/** A tab without its label: the label is the UI language's, see `t.platformShell.objectTabs`. */
+export type OpportunityTabSpec = Omit<OpportunityTab, 'label'>;
+
+export const OPPORTUNITY_TABS: OpportunityTabSpec[] = [
+  { id: 'overview', icon: LayoutGrid, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'company', icon: Building, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'contacts', icon: Users, defaultVisibleInFullscreen: true },
+  { id: 'emails', icon: Mail, defaultVisibleInFullscreen: true },
+  { id: 'calls', icon: Phone, defaultVisibleInFullscreen: true },
+  { id: 'notes', icon: StickyNote, defaultVisibleInFullscreen: true },
+  { id: 'meetings', icon: Video, defaultVisibleInFullscreen: true },
+  { id: 'tasks', icon: SquareCheck, defaultVisibleInFullscreen: true },
+  { id: 'files', icon: Folder, defaultVisibleInFullscreen: true },
+  { id: 'audit', icon: History, defaultVisibleInFullscreen: true },
 ];

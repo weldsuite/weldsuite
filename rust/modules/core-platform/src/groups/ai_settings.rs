@@ -594,7 +594,7 @@ async fn notify_owners(
                 own_key: *source == KeySource::Own,
                 settings_url: settings_url.clone(),
             };
-            let result = match provider_enabled(EmailLocale::En, &brand, &props) {
+            let result = match provider_enabled(EmailLocale::EN, &brand, &props) {
                 Ok(rendered) => {
                     send_system_email(transport, SystemEmail::to(rendered, brand.clone(), email))
                         .await

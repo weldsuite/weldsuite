@@ -109,7 +109,7 @@ export default function ScopePage() {
                 <div className="mt-0.5 text-lg font-semibold">{format(copy.baseline.versionLine, { version: current.version, date: formatters.date(current.createdAt) })}</div>
                 <div className="mt-0.5 text-xs text-foreground/70">
                   {format(copy.baseline.summaryShort, { count: current.snapshot?.deliverables?.length ?? 0 })}
-                  {current.snapshot?.goLive ? ` · go-live ${formatters.shortDate(current.snapshot.goLive)}` : ''}
+                  {current.snapshot?.goLive ? ` · ${format(t.projects.pageLabels.goLive, { date: formatters.shortDate(current.snapshot.goLive) })}` : ''}
                 </div>
               </div>
               <ol aria-label={copy.baseline.history} className="mt-3.5 flex flex-col gap-2.5 text-[13px]">

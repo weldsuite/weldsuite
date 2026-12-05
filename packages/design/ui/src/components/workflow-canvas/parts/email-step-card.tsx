@@ -21,6 +21,7 @@
 import * as React from 'react';
 import { asText, stripTags } from '@weldsuite/text';
 import { cn } from '../../../lib/utils';
+import { useUiLabels, type UiLabels } from '../../../providers/ui-labels-provider';
 import { SEND_EMAIL_BODY_LINES, SEND_EMAIL_NODE_HEIGHT, SEND_EMAIL_NODE_WIDTH } from '../flow-utils';
 import type { EmailStepPreview } from '../types';
 import { StepCard, type StepCardState } from './step-card';
@@ -54,13 +55,16 @@ export function emailBodyToText(body: string, isHtml = true): string {
   return lines.join('\n').trim();
 }
 
-/** What the card shows when the host handed over no preview: the raw config, in English. */
-function previewFromConfig(config: Record<string, unknown> | undefined): EmailStepPreview {
+/** What the card shows when the host handed over no preview: the raw config. */
+function previewFromConfig(
+  config: Record<string, unknown> | undefined,
+  labels: UiLabels['workflowCanvas']['emailStepCard'],
+): EmailStepPreview {
   const field = (key: string) => (config?.[key] ? asText(config[key]) : '');
   return {
     rows: [
-      { label: 'To', value: field('to') },
-      { label: 'Subject', value: field('subject') },
+      { label: labels.to, value: field('to') },
+      { label: labels.subject, value: field('subject') },
     ],
     body: emailBodyToText(field('body'), config?.isHtml !== false),
   };
@@ -84,7 +88,8 @@ export function EmailStepCard({
   state?: StepCardState;
   onClick?: () => void;
 }>) {
-  const { rows, body, bodyPlaceholder } = preview ?? previewFromConfig(config);
+  const labels = useUiLabels().workflowCanvas.emailStepCard;
+  const { rows, body, bodyPlaceholder } = preview ?? previewFromConfig(config, labels);
 
   return (
     <StepCard

@@ -43,10 +43,13 @@ export const TRANSLATION_LANGUAGES = [
   'cs', 'ro', 'hu', 'el', 'tr', 'uk', 'ru', 'ar', 'hi', 'id', 'ja', 'ko', 'zh',
 ] as const;
 
-/** The language's name in the viewer's own language, e.g. `nl` → "Dutch". */
-export function languageName(code: string): string {
+/**
+ * The language's name in the viewer's own language, e.g. `nl` → "Dutch". `locale` is the
+ * viewer's (the labels provider's); the browser's when omitted.
+ */
+export function languageName(code: string, locale?: string): string {
   try {
-    const name = new Intl.DisplayNames(undefined, { type: 'language' }).of(code);
+    const name = new Intl.DisplayNames(locale, { type: 'language' }).of(code);
     if (name) return name.charAt(0).toUpperCase() + name.slice(1);
   } catch {
     /* fall through to the code */

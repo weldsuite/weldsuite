@@ -197,7 +197,7 @@ mod tests {
             time_zone: Some("Europe/Amsterdam".to_owned()),
             reminder: false,
         };
-        let email = request(EmailLocale::En, &workspace(), &props).expect("rendered");
+        let email = request(EmailLocale::EN, &workspace(), &props).expect("rendered");
         assert_eq!(
             email.subject,
             "Gert <van> den Berg sent you \"Service agreement 2027\" to sign"
@@ -227,7 +227,7 @@ mod tests {
             reminder: true,
             ..props
         };
-        let email = request(EmailLocale::Nl, &workspace(), &plain).expect("rendered");
+        let email = request(EmailLocale::from_tag("nl"), &workspace(), &plain).expect("rendered");
         assert!(!email.html.contains("Hi Ann"));
         assert_eq!(
             email.subject,
@@ -238,7 +238,7 @@ mod tests {
     #[test]
     fn every_sign_template_renders() {
         let brand = EmailBrand::weldsuite("WeldSign");
-        for locale in [EmailLocale::En, EmailLocale::Nl] {
+        for locale in [EmailLocale::EN, EmailLocale::from_tag("nl")] {
             code(locale, &workspace(), "NDA", "123456", None).expect("code");
             let done = SignCompleted {
                 title: "NDA".to_owned(),

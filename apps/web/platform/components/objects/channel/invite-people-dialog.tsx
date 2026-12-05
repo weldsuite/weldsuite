@@ -294,7 +294,7 @@ interface InviteResponse {
 function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: () => void }>) {
   const { t } = useI18n();
   const st = useTranslations();
-  const ts = t.weldchat?.inviteExternal;
+  const ts = t.weldchat.inviteExternal;
   const { getClient } = useAppApiClient();
   const { mutateAsync: addMembers } = useAddChannelMembers();
   const qc = useQueryClient();
@@ -327,14 +327,14 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
         toast.success(st('sweep.weldchat.inviteExternal.addedToChannel', { name: name.trim() }));
       } else {
         toast.success(
-          ts?.pending ?? "Invitation sent. They'll join the channel automatically once they accept.",
+          ts.pending,
         );
       }
       setEmail('');
       setName('');
       onDone();
     } catch (err) {
-      const msg = extractErrorMessage(err) || ts?.genericError || 'Failed to send invitation';
+      const msg = extractErrorMessage(err) || ts.genericError;
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -344,28 +344,28 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        {ts?.description ?? "Add a client, freelancer, vendor, or partner to this channel. Guests only see the channels you invite them to and don't use a paid seat."}
+        {ts.description}
       </p>
       <div className="space-y-2">
-        <Label htmlFor="invite-people-name">{ts?.nameLabel ?? 'Name'}</Label>
+        <Label htmlFor="invite-people-name">{ts.nameLabel}</Label>
         <Input
           id="invite-people-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={ts?.namePlaceholder ?? 'Jane Doe'}
+          placeholder={ts.namePlaceholder}
           autoFocus
           required
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="invite-people-email">{ts?.emailLabel ?? 'Email'}</Label>
+        <Label htmlFor="invite-people-email">{ts.emailLabel}</Label>
         <Input
           id="invite-people-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onBlur={() => setEmailTouched(true)}
-          placeholder={ts?.emailPlaceholder ?? 'jane@example.com'}
+          placeholder={ts.emailPlaceholder}
           aria-invalid={showEmailError ? true : undefined}
           aria-describedby={showEmailError ? 'invite-people-email-error' : undefined}
           required
@@ -379,10 +379,10 @@ function GuestTab({ channelId, onDone }: Readonly<{ channelId: string; onDone: (
       {error && <p className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone} disabled={submitting}>
-          {ts?.cancel ?? 'Cancel'}
+          {ts.cancel}
         </Button>
         <Button type="submit" disabled={submitting || !emailValid || !name.trim()}>
-          {submitting ? (ts?.submitting ?? 'Sending…') : (ts?.submit ?? 'Send invitation')}
+          {submitting ? ts.submitting : ts.submit}
         </Button>
       </DialogFooter>
     </form>

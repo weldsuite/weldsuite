@@ -8,6 +8,10 @@
   "actionTitle": {
     "message": "WeldPass"
   },
+  "language": {
+    "message": "en",
+    "description": "This file's language as a BCP 47 tag, used for dates and plurals. Set it to the file's own language code; do not translate."
+  },
   "loading": {
     "message": "Loading…"
   },
@@ -88,7 +92,11 @@
   "passwordCopied": {
     "message": "Password copied."
   },
-  "totpCopied": {
+  "totpCopied_one": {
+    "message": "2FA code copied. Valid for $1 more second.",
+    "description": "$1 is a number of seconds (one)."
+  },
+  "totpCopied_other": {
     "message": "2FA code copied. Valid for $1 more seconds.",
     "description": "$1 is a number of seconds."
   },
@@ -191,8 +199,12 @@
   "genFill": {
     "message": "Fill into page"
   },
-  "genFilled": {
-    "message": "Filled $1 password field(s).",
+  "genFilled_one": {
+    "message": "Filled $1 password field.",
+    "description": "$1 is a number of fields (one)."
+  },
+  "genFilled_other": {
+    "message": "Filled $1 password fields.",
     "description": "$1 is a number of fields."
   },
   "genNoFields": {
@@ -227,6 +239,13 @@
   },
   "close": {
     "message": "Close"
+  },
+  "moreTabs": {
+    "message": "More tabs"
+  },
+  "moreTabsCount": {
+    "message": "+{count} more",
+    "description": "The overflow menu of the tabs. Keep {count} as it is: it is filled in by the page, not by the browser."
   },
   "errorServer": {
     "message": "WeldPass can't reach its background service. Close this and try again."
@@ -450,6 +469,53 @@
   "filterRemove": {
     "message": "Remove filter"
   },
+  "filterContains": {
+    "message": "contains"
+  },
+  "filterNotContains": {
+    "message": "not contains"
+  },
+  "filterEquals": {
+    "message": "equals"
+  },
+  "filterGreaterThan": {
+    "message": "greater than"
+  },
+  "filterLessThan": {
+    "message": "less than"
+  },
+  "filterBefore": {
+    "message": "before"
+  },
+  "filterAfter": {
+    "message": "after"
+  },
+  "filterTypeField": {
+    "message": "Type {field}",
+    "description": "Placeholder of a text filter. Keep {field} as it is: the page fills in the field name in lower case."
+  },
+  "filterSelectField": {
+    "message": "Select {field}",
+    "description": "Placeholder of a value picker. Keep {field} as it is: the page fills in the field name in lower case."
+  },
+  "filterSelectValue": {
+    "message": "Select value"
+  },
+  "filterEnterValue": {
+    "message": "Enter value"
+  },
+  "filterApply": {
+    "message": "Apply"
+  },
+  "filterNoOptions": {
+    "message": "No options available"
+  },
+  "filterSearch": {
+    "message": "Search..."
+  },
+  "filterNoResults": {
+    "message": "No results"
+  },
   "toolsTitle": {
     "message": "Tools"
   },
@@ -492,8 +558,13 @@
   "healthOld": {
     "message": "Old"
   },
-  "healthReusedOn": {
-    "message": "Reused on $1 logins"
+  "healthReusedOn_one": {
+    "message": "Reused on $1 login",
+    "description": "$1 is a number of logins (one)."
+  },
+  "healthReusedOn_other": {
+    "message": "Reused on $1 logins",
+    "description": "$1 is a number of logins."
   },
   "healthAttention": {
     "message": "Needs attention"

@@ -125,7 +125,7 @@ function ApiKeyForm({ onCancel, onConnected }: Readonly<{ onCancel: () => void; 
             spellCheck={false}
             enterKeyHint="done"
             required
-            placeholder="live_..."
+            placeholder="live_..." // i18n-ignore: API key format sample
             value={apiKey}
             onChange={(event) => {
               setApiKey(event.target.value);

@@ -547,7 +547,7 @@ async fn a_subscription_from_checkout_to_free() {
         let mail = &sent[0];
         assert_eq!(mail.number, "WS-0001");
         assert_eq!(mail.recipients, vec!["billing@billingdb.test".to_owned()]);
-        assert_eq!(mail.language, Language::Nl);
+        assert_eq!(mail.language, Language::parse(Some("nl")));
         assert_eq!(mail.workspace_name, "Billing DB");
         assert_eq!(mail.amount, "€ 90,75");
         assert_eq!(mail.treatment, Treatment::Domestic);
@@ -894,7 +894,7 @@ async fn a_workspace_moved_from_global_adds_a_payment_method() {
     assert_eq!(notice.kind, BillingMailKind::PaymentMethodNeeded);
     assert_eq!(notice.ends_on.as_deref(), Some("14 december 2026"));
     assert_eq!(notice.plan_name, "Business");
-    assert_eq!(notice.language, Language::Nl);
+    assert_eq!(notice.language, Language::parse(Some("nl")));
     assert_eq!(notice.recipients, vec!["billing@billingdb.test".to_owned()]);
     assert!(notice.no_method);
     assert_eq!(notice.pay_url, None, "nothing to pay yet");

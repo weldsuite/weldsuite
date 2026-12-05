@@ -93,7 +93,7 @@ interface PickerListProps {
 }
 
 function PickerList({ templates, isLoading, failed, hasMore, loadingMore, onLoadMore, onPick }: Readonly<PickerListProps>) {
-  const { t, format } = useI18n();
+  const { t, plural } = useI18n();
   const tp = t.weldsign.templates.picker;
 
   if (isLoading) {
@@ -122,7 +122,7 @@ function PickerList({ templates, isLoading, failed, hasMore, loadingMore, onLoad
               <span className="font-medium">{template.title}</span>
               <RoleChips roles={template.roles} />
               <span className="text-xs text-muted-foreground">
-                {format(template.documentCount === 1 ? t.weldsign.home.documentCount : t.weldsign.home.documentCountPlural, { count: template.documentCount })}
+                {plural(template.documentCount, t.weldsign.home.documentCount)}
               </span>
             </button>
           </li>

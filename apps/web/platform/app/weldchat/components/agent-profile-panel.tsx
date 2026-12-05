@@ -8,6 +8,8 @@ import type { AgentRun } from '@/hooks/queries/use-agent-queries';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { runSummaryText } from '../lib/run-summary';
 
 export interface AgentProfilePanelProps {
@@ -25,18 +27,18 @@ const AGENT_SETTING_FLAGS: ReadonlySet<string> = new Set(['agent.auto_review', '
 const PANEL_WIDTH = '480px';
 const PANEL_WIDTH_NUM = 480;
 
-const STATUS_COLORS: Record<string, { dot: string; text: string; label: string }> = {
-  active: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400', label: 'Active' },
-  paused: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-400', label: 'Paused' },
-  draft: { dot: 'bg-muted-foreground', text: 'text-muted-foreground', label: 'Draft' },
+const STATUS_COLORS: Record<string, { dot: string; text: string }> = {
+  active: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
+  paused: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-400' },
+  draft: { dot: 'bg-muted-foreground', text: 'text-muted-foreground' },
 };
 
-const RUN_STATUS_ICON: Record<string, { icon: typeof CheckCircle2; className: string; label: string }> = {
-  completed: { icon: CheckCircle2, className: 'text-emerald-600 dark:text-emerald-400', label: 'Completed' },
-  failed: { icon: XCircle, className: 'text-red-600 dark:text-red-400', label: 'Failed' },
-  running: { icon: Loader2, className: 'text-blue-600 dark:text-blue-400 animate-spin', label: 'Running' },
-  cancelled: { icon: XCircle, className: 'text-gray-500', label: 'Cancelled' },
-  budget_deferred: { icon: Timer, className: 'text-amber-600 dark:text-amber-400', label: 'Deferred' },
+const RUN_STATUS_ICON: Record<string, { icon: typeof CheckCircle2; className: string }> = {
+  completed: { icon: CheckCircle2, className: 'text-emerald-600 dark:text-emerald-400' },
+  failed: { icon: XCircle, className: 'text-red-600 dark:text-red-400' },
+  running: { icon: Loader2, className: 'text-blue-600 dark:text-blue-400 animate-spin' },
+  cancelled: { icon: XCircle, className: 'text-gray-500' },
+  budget_deferred: { icon: Timer, className: 'text-amber-600 dark:text-amber-400' },
 };
 
 function formatDuration(ms: number | null | undefined): string {
@@ -51,14 +53,15 @@ function formatDuration(ms: number | null | undefined): string {
 function formatRelative(dateStr: string | null | undefined): string {
   if (!dateStr) return '';
   const diff = Date.now() - new Date(dateStr).getTime();
+  const rtf = new Intl.RelativeTimeFormat(getIntlLocale(getLocale()), { numeric: 'always', style: 'short' });
   const s = Math.round(diff / 1000);
-  if (s < 60) return `${s}s ago`;
+  if (s < 60) return rtf.format(-s, 'second');
   const m = Math.round(s / 60);
-  if (m < 60) return `${m}m ago`;
+  if (m < 60) return rtf.format(-m, 'minute');
   const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
+  if (h < 24) return rtf.format(-h, 'hour');
   const d = Math.round(h / 24);
-  return `${d}d ago`;
+  return rtf.format(-d, 'day');
 }
 
 export function AgentProfilePanel({ agentId, isOpen, onClose, skipAnimation }: Readonly<AgentProfilePanelProps>) {
@@ -107,9 +110,8 @@ export function AgentProfilePanel({ agentId, isOpen, onClose, skipAnimation }: R
     STATUS_COLORS[agent?.status ?? ''] ?? {
       dot: 'bg-muted-foreground',
       text: 'text-muted-foreground',
-      label: agent?.status || st('sweep.weldchat.agentProfilePanel.statusUnknown'),
     };
-  const statusLabel = statusLabels[agent?.status ?? ''] ?? statusConfig.label;
+  const statusLabel = statusLabels[agent?.status ?? ''] ?? (agent?.status || st('sweep.weldchat.agentProfilePanel.statusUnknown'));
 
   // `enabledTools` also carries settings flags, which are not tools.
   const enabledTools = (agent?.enabledTools ?? []).filter((tool: string) => !AGENT_SETTING_FLAGS.has(tool));
@@ -191,7 +193,7 @@ export function AgentProfilePanel({ agentId, isOpen, onClose, skipAnimation }: R
                 {recentRuns.slice(0, 8).map((run: AgentRun) => {
                   const cfg = RUN_STATUS_ICON[run.status] ?? RUN_STATUS_ICON.failed;
                   const Icon = cfg.icon;
-                  const runLabel = runStatusLabels[run.status] ?? cfg.label;
+                  const runLabel = runStatusLabels[run.status] ?? run.status;
                   // Summaries are markdown: show them as plain text, one line, clipped to the panel.
                   const runText = runSummaryText(run.result?.summary) || run.triggerType || runLabel;
                   return (

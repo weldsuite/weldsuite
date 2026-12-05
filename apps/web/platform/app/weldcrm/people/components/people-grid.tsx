@@ -236,7 +236,7 @@ export function PeopleGrid({
         } catch (err) {
           return {
             success: false,
-            error: err instanceof Error ? err.message : (listContext.removeFailedMessage ?? 'Failed to remove from list'),
+            error: err instanceof Error ? err.message : (listContext.removeFailedMessage ?? t('crm.sharedLabels.removeFromListFailed')),
           };
         }
       }

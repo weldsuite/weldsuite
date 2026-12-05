@@ -41,7 +41,7 @@ function ColorField({ label, value, onChange, disabled }: Readonly<{ label: stri
           onBlur={() => setText(null)}
           disabled={disabled}
           maxLength={7}
-          aria-label={`${label} (hex)`}
+          aria-label={/* i18n-ignore: format name */ `${label} (hex)`}
           className="font-mono text-xs"
         />
       </div>

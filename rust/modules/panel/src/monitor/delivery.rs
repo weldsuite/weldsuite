@@ -254,20 +254,7 @@ pub(crate) fn message_text(ctx: &Delivery, message: &Message, locale: EmailLocal
 }
 
 pub(crate) fn email_strings(locale: EmailLocale) -> Value {
-    static STRINGS: std::sync::LazyLock<(Value, Value)> = std::sync::LazyLock::new(|| {
-        let read = |json: &str| -> Value {
-            let all: Value = serde_json::from_str(json).unwrap_or(Value::Null);
-            all["panel"].clone()
-        };
-        (
-            read(include_str!("../../../../catalogs/emails/strings.en.json")),
-            read(include_str!("../../../../catalogs/emails/strings.nl.json")),
-        )
-    });
-    match locale {
-        EmailLocale::En => STRINGS.0.clone(),
-        EmailLocale::Nl => STRINGS.1.clone(),
-    }
+    weldsuite_emails::strings(locale)["panel"].clone()
 }
 
 /// `openLabel(message, locale)`.
@@ -1024,7 +1011,7 @@ mod tests {
     #[tokio::test]
     async fn slack_block_kit_with_escaped_text_and_a_link() {
         let ctx = context();
-        let payload = slack_payload(&ctx, &alert_message(), EmailLocale::En);
+        let payload = slack_payload(&ctx, &alert_message(), EmailLocale::EN);
         assert_eq!(payload["text"], json!("Signups <@everyone> is firing"));
         let section = payload["blocks"]
             .as_array()
@@ -1044,7 +1031,7 @@ mod tests {
     #[tokio::test]
     async fn weldchat_markdown_with_the_link_mentions_neutralised() {
         let ctx = context();
-        let content = weldchat_content(&ctx, &alert_message(), EmailLocale::Nl);
+        let content = weldchat_content(&ctx, &alert_message(), EmailLocale::from_tag("nl"));
         assert!(content.contains("**Signups <\u{200B}@everyone> gaat af**"));
         assert!(content.contains(
             "[Open melding](https://app.weldsuite.eu/w/org_a/weldpanel/alerts?alert=pnal_1)"
@@ -1063,7 +1050,7 @@ mod tests {
                 target_type: "dashboard".to_owned(),
                 target_name: "Growth".to_owned(),
                 blocks: vec![weldsuite_emails::panel_monitor::DigestBlock {
-                    title: if locale == EmailLocale::Nl {
+                    title: if locale.as_str() == "nl" {
                         "Bezoekers"
                     } else {
                         "Visitors"
@@ -1082,9 +1069,9 @@ mod tests {
                 url: String::new(),
             }),
         };
-        let payload = slack_payload(&ctx, &digest, EmailLocale::En).to_string();
+        let payload = slack_payload(&ctx, &digest, EmailLocale::EN).to_string();
         assert!(payload.contains("Weekly: Growth"));
         assert!(payload.contains("Visitors: 120 (+20%)"));
-        assert!(weldchat_content(&ctx, &digest, EmailLocale::Nl).contains("Bezoekers"));
+        assert!(weldchat_content(&ctx, &digest, EmailLocale::from_tag("nl")).contains("Bezoekers"));
     }
 }

@@ -4,6 +4,8 @@ import * as React from "react"
 import { Check, ChevronsUpDown, X, Loader2 } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { fillTemplate, formatNumber } from "../lib/ui-text"
+import { useUiLabels } from "../providers/ui-labels-provider"
 import { Button } from "./button"
 import {
   Command,
@@ -68,9 +70,9 @@ export function Autocomplete({
   options = [],
   value,
   onValueChange,
-  placeholder = "Select an option...",
-  searchPlaceholder = "Search...",
-  emptyText = "No results found.",
+  placeholder: placeholderProp,
+  searchPlaceholder: searchPlaceholderProp,
+  emptyText: emptyTextProp,
   className,
   disabled = false,
   clearable = true,
@@ -81,14 +83,21 @@ export function Autocomplete({
   debounceMs = 300,
   minSearchLength = 2,
   selectedOption: selectedOptionProp,
-  searchingText = "Searching...",
-  loadingText = "Loading...",
+  searchingText: searchingTextProp,
+  loadingText: loadingTextProp,
   id,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: Readonly<AutocompleteProps>) {
+  const uiLabels = useUiLabels()
+  const labels = uiLabels.autocomplete
+  const placeholder = placeholderProp ?? labels.placeholder
+  const searchPlaceholder = searchPlaceholderProp ?? labels.searchPlaceholder
+  const emptyText = emptyTextProp ?? labels.noResults
+  const searchingText = searchingTextProp ?? labels.searching
+  const loadingText = loadingTextProp ?? uiLabels.loading
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
   const [fetchedOptions, setFetchedOptions] = React.useState<AutocompleteOption[]>([])
@@ -221,7 +230,7 @@ export function Autocomplete({
       return searchingText
     }
     if (onSearch && search.length > 0 && search.length < minSearchLength) {
-      return `Type at least ${minSearchLength} characters to search`
+      return fillTemplate(labels.typeAtLeast, { count: formatNumber(uiLabels.locale, minSearchLength) })
     }
     return emptyText
   }

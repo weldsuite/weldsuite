@@ -34,6 +34,8 @@ import {
   type IntegrationConnection,
 } from '@/hooks/queries/use-integration-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type GoogleCalendarConnection = IntegrationConnection & {
   eventsSynced?: number;
@@ -44,7 +46,7 @@ function formatDate(dateStr: string | null, neverLabel: string): string {
   if (!dateStr) return neverLabel;
   const d = new Date(dateStr);
   const isCurrentYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(getIntlLocale(getLocale()), {
     ...(isCurrentYear ? {} : { year: 'numeric' }),
     month: '2-digit',
     day: '2-digit',
@@ -57,7 +59,7 @@ function formatDate(dateStr: string | null, neverLabel: string): string {
 function formatDateExact(dateStr: string | null): string {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(getIntlLocale(getLocale()), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -92,6 +94,7 @@ const googleCalendarIcon = (
   <img
     src="https://api.iconify.design/logos:google-calendar.svg"
     className="h-6 w-6"
+    // i18n-ignore: brand name
     alt="Google Calendar"
   />
 );

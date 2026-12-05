@@ -404,7 +404,7 @@ export function DiscordSettingsClient({
                 id="bot-display-name"
                 value={botDisplayName}
                 onChange={(e) => setBotDisplayName(e.target.value)}
-                placeholder={integration.name || 'Bot name'}
+                placeholder={integration.name || t.helpdesk.sweep.botNamePlaceholder}
                 maxLength={80}
                 className="mt-1.5 shadow-none"
               />
@@ -662,6 +662,7 @@ export function DiscordSettingsClient({
             )}
             {availableChannels.length > 0 && filteredAvailableChannels.length === 0 && (
               <div className="text-center py-8 text-muted-foreground">
+                {/* i18n-ignore: closing quote mark */}
                 <p className="text-sm">{di.discordNoChannelsMatch} &ldquo;{channelSearchQuery}&rdquo;.</p>
               </div>
             )}

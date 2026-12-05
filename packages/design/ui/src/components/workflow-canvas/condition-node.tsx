@@ -5,6 +5,7 @@ import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { GitBranch, CheckCircle2, X, Plus, ArrowUpRight, XCircle, Repeat } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useUiLabels } from '../../providers/ui-labels-provider';
 import { SetupRequiredBadge, StepCard, STEP_HANDLE_CLASS, type StepCardState } from './parts/step-card';
 import type { ConditionNodeData, ConditionBranchNodeData, ConditionStepConfig } from './flow-utils';
 import { asText } from '@weldsuite/text';
@@ -45,6 +46,7 @@ function getConditionSummary(config: ConditionStepConfig, operatorLabels: Record
 function ConditionNodeComponent({ data, selected }: NodeProps) {
   const nodeData = data as unknown as ConditionNodeData & { labels?: ConditionNodeLabels };
   const labels = nodeData.labels || {};
+  const text = useUiLabels().workflowCanvas.conditionNode;
   const operatorLabels = (labels.operators || {}) as Record<string, string>;
 
   const config = (nodeData.step?.config || {}) as ConditionStepConfig;
@@ -52,7 +54,7 @@ function ConditionNodeComponent({ data, selected }: NodeProps) {
   const NodeIcon = isLoop ? Repeat : GitBranch;
   const hasMultiBranch = config.branches && Array.isArray(config.branches);
   const summary = getConditionSummary(config, operatorLabels);
-  const conditionLabel = labels.label || (isLoop ? 'Loop' : 'Condition');
+  const conditionLabel = labels.label || (isLoop ? text.loop : text.condition);
   const needsConfig = !nodeData.isConfigured;
 
   // Display-only summary text — editing happens in the side panel. An actual
@@ -62,17 +64,17 @@ function ConditionNodeComponent({ data, selected }: NodeProps) {
   const loopItems = (nodeData.step?.config as { items?: unknown } | undefined)?.items;
   if (isLoop) {
     isExpression = typeof loopItems === 'string' && !!loopItems;
-    bodyText = typeof loopItems === 'string' && loopItems ? loopItems : (labels.clickToConfigure || 'Click to configure');
+    bodyText = typeof loopItems === 'string' && loopItems ? loopItems : (labels.clickToConfigure || text.clickToConfigure);
   } else if (hasMultiBranch) {
     isExpression = !!config.field;
     bodyText = config.field
       ? config.field.replace(/\{\{steps\.[^.]+\./, '{{agent.').replace(/\}\}$/, '}}')
-      : (labels.checkAgentStatus || 'Check agent status');
+      : (labels.checkAgentStatus || text.checkAgentStatus);
   } else if (summary) {
     isExpression = true;
     bodyText = summary;
   } else {
-    bodyText = labels.clickToConfigure || 'Click to configure';
+    bodyText = labels.clickToConfigure || text.clickToConfigure;
   }
 
   let cardState: StepCardState = 'default';
@@ -126,7 +128,8 @@ const BRANCH_ICONS: Record<string, typeof CheckCircle2> = {
 function ConditionBranchNodeComponent({ data, selected }: NodeProps) {
   const nodeData = data as ConditionBranchNodeData & { branchLabels?: Record<string, string> };
   const branchLabels = nodeData.branchLabels || {};
-  const addStepLabel = nodeData.addStepLabel ?? 'Add step';
+  const defaultAddStep = useUiLabels().workflowCanvas.canvas.addStep;
+  const addStepLabel = nodeData.addStepLabel ?? defaultAddStep;
   const [isHovered, setIsHovered] = useState(false);
   const BranchIcon = BRANCH_ICONS[nodeData.branchType] || GitBranch;
   const floatingLabel = branchLabels[nodeData.branchType] || nodeData.label;

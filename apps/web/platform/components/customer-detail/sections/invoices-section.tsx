@@ -10,6 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { InvoicesSectionProps, CustomerInvoice } from '../types';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useDateLocale, formatMediumDate } from '@/lib/i18n/date-locale';
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: string }> = {
   draft: { icon: FileText, color: 'text-gray-600', bg: 'bg-gray-100' },
@@ -21,25 +22,18 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
   cancelled: { icon: XCircle, color: 'text-gray-600', bg: 'bg-gray-100' },
 };
 
-function formatCurrency(amount: string | number, currency = 'USD'): string {
+function formatCurrency(amount: string | number, locale: string, currency = 'USD'): string {
   const num = typeof amount === 'string' ? Number.parseFloat(amount) : amount;
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 2,
   }).format(num);
 }
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
 export function InvoicesSection({ invoices, totalCount }: Readonly<InvoicesSectionProps>) {
   const t = useTranslations();
+  const { intlLocale } = useDateLocale();
   // Calculate totals
   const totalValue = invoices.reduce((sum, inv) => sum + Number.parseFloat(inv.amount || '0'), 0);
   const paidInvoices = invoices.filter(inv => inv.status === 'paid');
@@ -77,19 +71,19 @@ export function InvoicesSection({ invoices, totalCount }: Readonly<InvoicesSecti
             <div className="bg-background border border-border rounded-lg p-4">
               <p className="text-sm text-muted-foreground mb-1">{t('sweep.weldcrm.invoicesSection.totalInvoiced')}</p>
               <p className="text-xl font-semibold text-foreground">
-                {formatCurrency(totalValue)}
+                {formatCurrency(totalValue, intlLocale)}
               </p>
             </div>
             <div className="bg-background border border-border rounded-lg p-4">
               <p className="text-sm text-muted-foreground mb-1">{t('sweep.weldcrm.invoicesSection.paid')}</p>
               <p className="text-xl font-semibold text-green-600">
-                {formatCurrency(paidValue)}
+                {formatCurrency(paidValue, intlLocale)}
               </p>
             </div>
             <div className="bg-background border border-border rounded-lg p-4">
               <p className="text-sm text-muted-foreground mb-1">{t('sweep.weldcrm.invoicesSection.pending')}</p>
               <p className="text-xl font-semibold text-yellow-600">
-                {formatCurrency(totalValue - paidValue)}
+                {formatCurrency(totalValue - paidValue, intlLocale)}
               </p>
               <p className="text-xs text-muted-foreground">{t('sweep.weldcrm.invoicesSection.invoiceCount', { count: pendingInvoices.length })}</p>
             </div>
@@ -116,6 +110,7 @@ export function InvoicesSection({ invoices, totalCount }: Readonly<InvoicesSecti
 
 function InvoiceCard({ invoice }: Readonly<{ invoice: CustomerInvoice }>) {
   const t = useTranslations();
+  const { intlLocale, language } = useDateLocale();
   const status = invoice.status || 'pending';
   const config = statusConfig[status] || statusConfig.pending;
   const IconComponent = config.icon;
@@ -140,14 +135,14 @@ function InvoiceCard({ invoice }: Readonly<{ invoice: CustomerInvoice }>) {
           </span>
         </div>
         <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
-          <span>{t('sweep.weldcrm.invoicesSection.createdOn', { date: formatDate(invoice.createdAt) })}</span>
+          <span>{t('sweep.weldcrm.invoicesSection.createdOn', { date: formatMediumDate(invoice.createdAt, language) })}</span>
           {invoice.dueDate && (
             <>
               <span>·</span>
               <span className={cn(
                 status === 'overdue' && 'text-red-600'
               )}>
-                {t('sweep.weldcrm.invoicesSection.dueOn', { date: formatDate(invoice.dueDate) })}
+                {t('sweep.weldcrm.invoicesSection.dueOn', { date: formatMediumDate(invoice.dueDate, language) })}
               </span>
             </>
           )}
@@ -156,11 +151,11 @@ function InvoiceCard({ invoice }: Readonly<{ invoice: CustomerInvoice }>) {
 
       <div className="text-right">
         <p className="font-medium text-foreground">
-          {formatCurrency(invoice.amount, invoice.currency)}
+          {formatCurrency(invoice.amount, intlLocale, invoice.currency)}
         </p>
         {invoice.paidAt && (
           <p className="text-xs text-green-600">
-            {t('sweep.weldcrm.invoicesSection.paidOn', { date: formatDate(invoice.paidAt) })}
+            {t('sweep.weldcrm.invoicesSection.paidOn', { date: formatMediumDate(invoice.paidAt, language) })}
           </p>
         )}
       </div>

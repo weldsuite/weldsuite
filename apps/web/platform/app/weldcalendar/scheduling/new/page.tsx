@@ -50,7 +50,8 @@ import type { BookingDateOverride, WeeklyAvailability, TimeRange } from '@/hooks
 import { findAvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import type { AvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import { WEEK_STARTS_ON, useTimeFormat } from '../../lib/calendar-format';
-import { DEFAULT_AVAILABILITY, DURATION_OPTIONS } from '../../types';
+import { weekdayKey } from '../../lib/booking-availability';
+import { DEFAULT_AVAILABILITY, DURATION_OPTIONS, formatDurationMinutes } from '../../types';
 import {
   HOURS as SHARED_HOURS,
   DEFAULT_HOUR_HEIGHT,
@@ -83,6 +84,8 @@ import type {
   EditableOverride,
   OverrideProblem,
 } from '../../lib/booking-editor-settings';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 export interface BookingPageEditorProps {
   mode?: 'create' | 'edit';
@@ -188,12 +191,12 @@ function resolveInitialValues(
 function formatWeekHeaderLabel(weekStart: Date): string {
   const weekEnd = addDays(weekStart, 6);
   if (weekStart.getMonth() === weekEnd.getMonth() && weekStart.getFullYear() === weekEnd.getFullYear()) {
-    return format(weekStart, 'MMMM yyyy');
+    return formatLocalized(weekStart, 'MMMM yyyy');
   }
   const yearLabel = weekStart.getFullYear() === weekEnd.getFullYear()
     ? format(weekEnd, 'yyyy')
     : `${format(weekStart, 'yyyy')} – ${format(weekEnd, 'yyyy')}`;
-  return `${format(weekStart, 'MMM')} – ${format(weekEnd, 'MMM')} ${yearLabel}`;
+  return `${formatLocalized(weekStart, 'MMM')} – ${formatLocalized(weekEnd, 'MMM')} ${yearLabel}`;
 }
 
 function isCurrentWeek(weekStart: Date): boolean {
@@ -216,8 +219,7 @@ function getAvailabilityBlocks(
   // An adjusted date replaces the weekly hours for that date (empty = unavailable).
   const override = specificDates.find((d) => d.date === format(dayDate, DATE_KEY_FORMAT));
   if (override) return override.ranges;
-  const dayName = format(dayDate, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
-  return availability[dayName] || [];
+  return availability[weekdayKey(dayDate)] || [];
 }
 
 function destinationForNewPage(newId: string | null | undefined): BookingPageDestination {
@@ -1032,7 +1034,7 @@ function DurationSection({
             </SelectTrigger>
             <SelectContent>
               {DURATION_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={String(opt.value)}>{opt.label}</SelectItem>
+                <SelectItem key={opt.value} value={String(opt.value)}>{formatDurationMinutes(opt.value)}</SelectItem>
               ))}
               <SelectItem
                 value="custom"
@@ -1478,7 +1480,7 @@ function SpecificDatesEditor({ specific }: Readonly<{ specific: SpecificDatesApi
         {specific.dates.map((sd, sdIdx) => (
           <div key={sd.date} className="flex items-start py-3 group/sd min-h-[44px]">
             <span className="text-sm font-medium w-[90px] shrink-0 h-9 flex items-center">
-              {parseDateKey(sd.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              {parseDateKey(sd.date).toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' })}
             </span>
             <div className="flex-1 space-y-2">
               {sd.ranges.map((range, rIdx) => (
@@ -1681,7 +1683,7 @@ function DatePickerInput({
           className={cn("font-normal", widthClass)}
         >
           {showPlusIcon && <Plus className="h-4 w-4" />}
-          <span>{value ? value.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : placeholder}</span>
+          <span>{value ? value.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', year: 'numeric' }) : placeholder}</span>
           {showIcon && <LucideCalendar className="h-4 w-4 text-muted-foreground" />}
         </Button>
       </PopoverTrigger>

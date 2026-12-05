@@ -43,7 +43,7 @@ const ENUM_LIKE_FIELDS = new Set(['status', 'priority', 'type']);
 const ENUM_LABEL_OVERRIDES: Record<string, 'todo'> = { todo: 'todo' };
 
 /** "in_progress" -> "In progress", "todo" -> "To Do" for status-like fields. */
-function formatChangeValue(key: string, value: unknown, labels: AuditValueLabels): string {
+function formatChangeValue(key: string, value: unknown, labels: AuditValueLabels, locale: string): string {
   if (key === 'repeat' && value && typeof value === 'object') {
     const frequency = (value as { frequency?: unknown }).frequency;
     if (typeof frequency === 'string') return frequency;
@@ -56,7 +56,7 @@ function formatChangeValue(key: string, value: unknown, labels: AuditValueLabels
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) && /(Date|At)$/.test(key)) {
     const d = new Date(value);
-    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString();
+    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString(locale);
   }
   return formatValue(value, labels);
 }
@@ -68,11 +68,11 @@ function ChangeDetails({
   changes,
   formatValueOverride,
 }: Readonly<{ changes: Record<string, { from: unknown; to: unknown }>; formatValueOverride?: AuditValueFormatter }>) {
-  const labels = useUiLabels().auditTimeline;
+  const { auditTimeline: labels, locale } = useUiLabels();
   const entries = Object.entries(changes);
   if (entries.length === 0) return null;
   const show = (key: string, value: unknown) =>
-    formatValueOverride?.(key, value) ?? formatChangeValue(key, value, labels);
+    formatValueOverride?.(key, value) ?? formatChangeValue(key, value, labels, locale);
 
   return (
     <div>
@@ -154,7 +154,7 @@ export interface AuditTimelineProps {
  * Its text comes from the `auditTimeline` labels of `UiLabelsProvider`.
  */
 export function AuditTimeline({ logs, showEntityType, formatValue: formatValueOverride }: Readonly<AuditTimelineProps>) {
-  const labels = useUiLabels().auditTimeline;
+  const { auditTimeline: labels, dateFnsLocale } = useUiLabels();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   if (logs.length === 0) {
@@ -200,7 +200,7 @@ export function AuditTimeline({ logs, showEntityType, formatValue: formatValueOv
                   dateTime={log.createdAt}
                   className="relative top-px shrink-0 text-xs leading-5 tabular-nums text-muted-foreground"
                 >
-                  {formatDistanceToNowStrict(new Date(log.createdAt), { addSuffix: true })}
+                  {formatDistanceToNowStrict(new Date(log.createdAt), { addSuffix: true, locale: dateFnsLocale })}
                 </time>
               </div>
 

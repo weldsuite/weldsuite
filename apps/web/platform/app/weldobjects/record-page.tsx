@@ -22,6 +22,8 @@ import {
 import { RecordFormDialog } from './record-form-dialog';
 import { groupFields } from './field-input';
 import { asText } from '@weldsuite/text';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** Render one stored value for display. Mirrors the input coercions. */
 function displayValue(fieldType: string, value: unknown): React.ReactNode {
@@ -31,7 +33,7 @@ function displayValue(fieldType: string, value: unknown): React.ReactNode {
     case 'boolean':
       return value ? '✓' : '—';
     case 'date':
-      return typeof value === 'string' ? <span className="tabular-nums">{new Date(value).toLocaleDateString()}</span> : asText(value);
+      return typeof value === 'string' ? <span className="tabular-nums">{new Date(value).toLocaleDateString(getIntlLocale(getLocale()))}</span> : asText(value);
     case 'multi_select':
       return Array.isArray(value) ? (
         <div className="flex flex-wrap gap-1">

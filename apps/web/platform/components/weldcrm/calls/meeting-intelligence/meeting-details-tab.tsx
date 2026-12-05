@@ -1,7 +1,7 @@
 
 import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/member-avatar';
-import { format } from 'date-fns';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { Link } from '@tanstack/react-router';
 import { LogIn, LogOut, Phone, Timer, Video, UserCircle2, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';

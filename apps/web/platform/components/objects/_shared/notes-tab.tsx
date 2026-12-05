@@ -13,7 +13,8 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { format, isThisMonth, isThisWeek, isThisYear, isToday, isYesterday } from 'date-fns';
+import { isThisMonth, isThisWeek, isThisYear, isToday, isYesterday } from 'date-fns';
+import { formatMediumDateNow } from '@/lib/i18n/date-locale';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
@@ -96,7 +97,7 @@ function applyNoteFilters(items: NoteListItem[], filters: ActiveFilter[]): NoteL
 function formatNoteDate(date: Date, todayLabel: string, yesterdayLabel: string): string {
   if (isToday(date)) return todayLabel;
   if (isYesterday(date)) return yesterdayLabel;
-  return format(date, 'MMM d, yyyy');
+  return formatMediumDateNow(date);
 }
 
 export function NotesTab({ entityId, entityKind, entityName }: Readonly<NotesTabProps>) {
@@ -160,7 +161,7 @@ export function NotesTab({ entityId, entityKind, entityName }: Readonly<NotesTab
       if (draftIdRef.current) return Promise.resolve(draftIdRef.current);
       draftCreateRef.current ??= createMut
         .mutateAsync({
-          subject: 'Note',
+          subject: 'Note', // i18n-ignore: stored activity subject, not rendered
           description: content,
           recordKind: entityKind === 'company' ? 'company' : 'person',
           recordId: entityId,

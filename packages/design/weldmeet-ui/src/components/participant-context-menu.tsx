@@ -33,6 +33,7 @@ import { PersonAvatar } from './person-avatar';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { enableMicrophone } from '../lib/microphone';
 import type { MeetingClient, MeetingPeer } from '../types';
+import { formatMeetNumber, useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
 /** The point a participant menu hangs from, in viewport pixels. */
 export interface ParticipantMenuAnchor {
@@ -124,9 +125,13 @@ export function ParticipantContextMenu({
   canManageParticipants = false,
   onRemoveParticipant,
 }: Readonly<ParticipantContextMenuProps>) {
-  const name = participant?.name || 'Participant';
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.participantMenu;
+  const locale = useMeetLocale();
+  const name = participant?.name || meetLabels.common.participant;
   const showLocalPlayback =
     !isSelf && typeof volume === 'number' && !!onVolumeChange && !!onLocalMutedChange;
+  const localMuteLabel = localMuted ? l.unmuteForMe : l.muteForMe;
   const menuRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
@@ -246,7 +251,7 @@ export function ParticipantContextMenu({
             className="h-5 w-5"
             innerClassName="text-[9px]"
           />
-          <span className="text-sm font-semibold truncate">{isSelf ? 'You' : name}</span>
+          <span className="text-sm font-semibold truncate">{isSelf ? meetLabels.common.you : name}</span>
         </div>
 
         <div className="-mx-px h-px bg-border" />
@@ -258,6 +263,7 @@ export function ParticipantContextMenu({
               <div className="flex items-center gap-2 px-2 py-1 rounded-sm">
                 <button
                   onClick={() => onLocalMutedChange!(!localMuted)}
+                  aria-label={localMuteLabel}
                   className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors -ml-[3px]"
                 >
                   {localMuted || volume === 0 ? (
@@ -271,6 +277,7 @@ export function ParticipantContextMenu({
                   min={0}
                   max={100}
                   value={localMuted ? 0 : volume}
+                  aria-label={l.volume}
                   onChange={(e) => {
                     const v = Number(e.target.value);
                     onVolumeChange!(v);
@@ -280,7 +287,7 @@ export function ParticipantContextMenu({
                   className="flex-1 h-1 accent-primary cursor-pointer"
                 />
                 <span className="text-[10px] text-muted-foreground tabular-nums w-7 text-right flex-shrink-0">
-                  {localMuted ? 0 : volume}%
+                  {formatMeetNumber(locale, localMuted ? 0 : (volume ?? 0) / 100, { style: 'percent' })}
                 </span>
               </div>
             </div>
@@ -302,7 +309,7 @@ export function ParticipantContextMenu({
                 className={MENU_ITEM_CLASS}
               >
                 {participant.audioEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4 text-red-500" />}
-                {participant.audioEnabled ? 'Mute' : 'Unmute'}
+                {participant.audioEnabled ? l.mute : l.unmute}
               </button>
               <button
                 onClick={() => {
@@ -314,7 +321,7 @@ export function ParticipantContextMenu({
                 className={MENU_ITEM_CLASS}
               >
                 {participant.videoEnabled ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4 text-red-500" />}
-                {participant.videoEnabled ? 'Turn off camera' : 'Turn on camera'}
+                {participant.videoEnabled ? l.turnOffCamera : l.turnOnCamera}
               </button>
             </>
           )}
@@ -329,7 +336,7 @@ export function ParticipantContextMenu({
               className={MENU_ITEM_CLASS}
             >
               {localMuted ? <VolumeX className="h-4 w-4 text-red-500" /> : <Volume2 className="h-4 w-4" />}
-              {localMuted ? 'Unmute for me' : 'Mute for me'}
+              {localMuteLabel}
             </button>
           )}
 
@@ -343,7 +350,7 @@ export function ParticipantContextMenu({
             className={MENU_ITEM_CLASS}
           >
             <Pin className={cn('h-4 w-4', pinned && 'text-primary fill-primary')} />
-            {pinned ? 'Unpin' : 'Pin'}
+            {pinned ? l.unpin : l.pin}
           </button>
 
           <button
@@ -356,7 +363,7 @@ export function ParticipantContextMenu({
             className={MENU_ITEM_CLASS}
           >
             <Maximize className="h-4 w-4" />
-            Spotlight
+            {l.spotlight}
           </button>
 
           {!isSelf && onSendMessage && (
@@ -369,7 +376,7 @@ export function ParticipantContextMenu({
               className={MENU_ITEM_CLASS}
             >
               <MessageSquare className="h-4 w-4" />
-              Send message
+              {l.sendMessage}
             </button>
           )}
 
@@ -383,7 +390,7 @@ export function ParticipantContextMenu({
               className={MENU_ITEM_CLASS}
             >
               <UserCircle2 className="h-4 w-4" />
-              View profile
+              {l.viewProfile}
             </button>
           )}
         </div>
@@ -435,6 +442,7 @@ function DestructiveActions({
   ParticipantContextMenuProps,
   'participant' | 'isSelf' | 'meeting' | 'onClose' | 'onRemoveParticipant'
 >>) {
+  const l = useMeetLabels().participantMenu;
   return (
     <>
       <div className="-mx-px h-px bg-border" />
@@ -450,7 +458,7 @@ function DestructiveActions({
             className={MENU_BUTTON_BASE}
           >
             <PhoneOff className="h-4 w-4" />
-            Leave call
+            {l.leaveCall}
           </button>
         ) : (
           <>
@@ -461,7 +469,7 @@ function DestructiveActions({
               className={cn(MENU_BUTTON_BASE, !participant.audioEnabled && 'opacity-40 pointer-events-none')}
             >
               <MicOff className="h-4 w-4" />
-              Mute for everyone
+              {l.muteForEveryone}
             </button>
             <button
               onClick={() => runAndClose(() => participant.disableVideo?.(), 'Disable video failed:', onClose)}
@@ -470,7 +478,7 @@ function DestructiveActions({
               className={cn(MENU_BUTTON_BASE, !participant.videoEnabled && 'opacity-40 pointer-events-none')}
             >
               <VideoOff className="h-4 w-4" />
-              Turn off video
+              {l.turnOffVideo}
             </button>
             <button
               onClick={() =>
@@ -484,7 +492,7 @@ function DestructiveActions({
               className={MENU_BUTTON_BASE}
             >
               <UserX className="h-4 w-4" />
-              Remove from call
+              {l.removeFromCall}
             </button>
           </>
         )}

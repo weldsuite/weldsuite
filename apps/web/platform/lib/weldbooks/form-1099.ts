@@ -1,3 +1,4 @@
+// i18n-ignore-file: box names are the IRS's own wording on Forms 1099-NEC and 1099-MISC, kept in every language
 /**
  * The 1099 boxes an account can default to. Mirrors the amount boxes of
  * `FORM_1099_BOXES` in `@weldsuite/books-domain/jurisdictions/us/form-1099`

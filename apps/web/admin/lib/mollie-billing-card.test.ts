@@ -13,7 +13,10 @@ vi.mock('@/app/workspaces/[id]/billing/subscription-card', () => ({
 vi.mock('@/app/workspaces/[id]/billing/seat-price-dialog', () => ({ SeatPriceDialog: () => null }));
 
 import { MollieBillingCard } from '@/app/workspaces/[id]/billing/mollie-billing-card';
-import { mollieBillingCopyByLocale } from './mollie-billing-copy';
+import { en as enLocale } from '@weldsuite/i18n/locales/en';
+import { nl as nlLocale } from '@weldsuite/i18n/locales/nl';
+
+const mollieBillingCopyByLocale = { en: enLocale.admin.mollieBilling, nl: nlLocale.admin.mollieBilling };
 import type { PlanOption } from './billing-types';
 
 const en = mollieBillingCopyByLocale.en;

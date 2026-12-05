@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMeetings } from '@/hooks/queries/use-weldmeet-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { MeetHistoryCard, type MeetingHistoryRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldmeetHistorySchema = z.object({
@@ -31,10 +31,10 @@ function formatDate(iso: string | undefined, tm: HomeTime): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) return tm.todayAt(d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+  if (d.toDateString() === now.toDateString()) return tm.todayAt(d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' }));
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86_400_000);
   if (diffDays === 1) return tm.yesterday;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function formatDuration(min: number | undefined): string {
@@ -80,8 +80,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldmeetHistorySett
 export const weldmeetHistoryWidget: HomeWidgetDefinition<WeldmeetHistorySettings> = {
   id: 'weldmeet-history',
   module: 'weldmeet',
-  title: 'Past meetings',
-  description: 'Meeting history',
   icon: Video,
   schema: weldmeetHistorySchema,
   defaultSettings: weldmeetHistorySchema.parse({}),

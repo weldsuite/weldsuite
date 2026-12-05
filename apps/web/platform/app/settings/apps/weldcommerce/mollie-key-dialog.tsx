@@ -96,6 +96,7 @@ export function MollieKeyDialog({ open, onOpenChange }: Readonly<{ open: boolean
                       autoCorrect="off"
                       spellCheck={false}
                       enterKeyHint="next"
+                      // i18n-ignore: format sample
                       placeholder="live_… / test_…"
                       className="font-mono"
                     />

@@ -4,7 +4,7 @@ import type { MessageAttachment, ThreadMessage, WidgetConfigResponse } from '@/l
 import { DRAFT_ID, type Messenger } from '@/hooks/use-messenger';
 import { useAvailability } from '@/hooks/use-availability';
 import { useArticleSuggestions } from '@/hooks/use-self-service';
-import { fill, sentAgoText, t } from '@/lib/i18n';
+import { fill, locale, plural, sentAgoText, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils/cn';
 import {
   ATTACHMENT_ACCEPT,
@@ -96,12 +96,12 @@ function MessageStatus({
   if (message.status === 'failed') {
     return (
       <button type="button" onClick={() => onRetry(message)} className="mt-1 text-[11px] text-red-500 hover:underline">
-        Not sent · Tap to retry
+        {t.conversation.notSent}
       </button>
     );
   }
   if (message.status === 'sending') {
-    return lastInGroup ? <span className="mt-1 mx-1 text-[11px] text-gray-400">Sending…</span> : null;
+    return lastInGroup ? <span className="mt-1 mx-1 text-[11px] text-gray-400">{t.conversation.sending}</span> : null;
   }
   return latest ? <SentLine message={message} who={who} /> : null;
 }
@@ -134,7 +134,7 @@ function MessageRow({ message, prev, next, color, onColor, rating, latest, onRet
   const mine = message.authorType === 'visitor';
   const grouped = groupedWith(prev, message);
   const lastInGroup = !groupedWith(message, next);
-  const author = message.authorName ?? 'Support';
+  const author = message.authorName ?? t.common.support;
   const attachments = message.attachments ?? [];
   // Pictures on their own don't need a coloured bubble around them.
   const mediaOnly =
@@ -157,7 +157,7 @@ function MessageRow({ message, prev, next, color, onColor, rating, latest, onRet
             message.status === 'failed' && 'opacity-60',
           )}
           style={mine && !mediaOnly ? { backgroundColor: color, color: onColor } : undefined}
-          title={new Date(message.createdAt).toLocaleString()}
+          title={new Date(message.createdAt).toLocaleString(locale)}
         >
           {message.body && <LinkifiedText text={message.body} />}
           {attachments.length > 0 && (
@@ -184,9 +184,9 @@ function newestMessage(messages: ThreadMessage[]): ThreadMessage | undefined {
 }
 
 function eventText(message: ThreadMessage, rating: number | null): string {
-  if (message.eventType === 'closed') return 'Conversation closed';
-  if (message.eventType === 'reopened') return 'Conversation reopened';
-  if (message.eventType === 'assigned') return 'A teammate joined the conversation';
+  if (message.eventType === 'closed') return t.conversation.closedEvent;
+  if (message.eventType === 'reopened') return t.conversation.reopenedEvent;
+  if (message.eventType === 'assigned') return t.conversation.assignedEvent;
   if (message.eventType === 'rated') return rating ? fill(t.rating.rated, { rating }) : '';
   return message.body || '';
 }
@@ -221,12 +221,12 @@ export function ConversationView({
   const loading = messenger.loadingThread === conversationId && messages.length === 0;
   const agentTyping = messenger.typing[conversationId] ?? null;
   const assignee = conversation?.assignee ?? null;
-  const title = assignee?.name ?? config.name ?? 'Support';
+  const title = assignee?.name ?? config.name ?? t.common.support;
   const { away, nextOpenAt } = useAvailability(config);
   const rating = conversation?.rating ?? null;
-  let subtitle = replyTimeText(config) ?? 'The team will reply as soon as they can';
+  let subtitle = replyTimeText(config) ?? t.conversation.replySoon;
   if (away) subtitle = t.away.title;
-  if (agentTyping) subtitle = `${agentTyping} is typing…`;
+  if (agentTyping) subtitle = fill(t.conversation.typing, { name: agentTyping });
 
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<PendingFile[]>([]);
@@ -300,7 +300,7 @@ export function ConversationView({
       pendingCounter += 1;
       const key = `f${pendingCounter}`;
       const problem =
-        index >= room ? `You can attach up to ${MAX_MESSAGE_ATTACHMENTS} files` : attachmentProblem(file);
+        index >= room ? plural(t.attachments.tooMany, MAX_MESSAGE_ATTACHMENTS) : attachmentProblem(file);
       if (problem) {
         entries.push({ key, name: file.name, status: 'error', error: problem });
       } else {
@@ -315,15 +315,13 @@ export function ConversationView({
         .then((attachment) =>
           setPending((prev) => prev.map((p) => (p.key === key ? { ...p, status: 'ready', attachment } : p))),
         )
-        .catch((err: unknown) =>
+        .catch((err: unknown) => {
+          // The API's own message is for the logs; the visitor reads it in their language.
+          console.warn('[Weld Widget] Upload failed:', err);
           setPending((prev) =>
-            prev.map((p) =>
-              p.key === key
-                ? { ...p, status: 'error', error: err instanceof Error ? err.message : 'Upload failed' }
-                : p,
-            ),
-          ),
-        );
+            prev.map((p) => (p.key === key ? { ...p, status: 'error', error: t.attachments.uploadFailed } : p)),
+          );
+        });
     }
   };
 
@@ -357,7 +355,7 @@ export function ConversationView({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Back"
+          aria-label={t.common.back}
           data-testid="back-button"
           className="rounded-xl p-[7px] text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
         >
@@ -378,7 +376,7 @@ export function ConversationView({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.common.close}
             data-testid="close-button"
             className="rounded-xl p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
           >
@@ -446,7 +444,7 @@ export function ConversationView({
                   onSubmit={(rating, comment) => messenger.rate(conversation.id, rating, comment)}
                 />
                 <p className="px-4 pt-2 text-center text-xs text-gray-400">
-                  This conversation was closed. Send a message to reopen it.
+                  {t.conversation.closedNotice}
                 </p>
               </>
             )}
@@ -489,7 +487,7 @@ export function ConversationView({
                 <button
                   type="button"
                   onClick={() => removePending(file.key)}
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={fill(t.conversation.removeFile, { name: file.name })}
                   className="rounded-full p-0.5 hover:bg-black/10"
                 >
                   <X className="h-3 w-3" />
@@ -515,8 +513,8 @@ export function ConversationView({
                 void submit();
               }
             }}
-            placeholder={isDraft ? 'Ask a question…' : 'Write a reply…'}
-            aria-label="Message"
+            placeholder={isDraft ? t.conversation.askPlaceholder : t.conversation.replyPlaceholder}
+            aria-label={t.conversation.messageLabel}
             data-testid="message-input"
             className="flex-1 resize-none bg-transparent py-1.5 text-sm leading-5 text-gray-900 outline-none focus-visible:outline-none placeholder:text-gray-400 max-h-[120px]"
           />
@@ -538,7 +536,7 @@ export function ConversationView({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={pending.length >= MAX_MESSAGE_ATTACHMENTS}
-                aria-label="Attach a file"
+                aria-label={t.conversation.attach}
                 data-testid="attach-button"
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 disabled:opacity-40"
               >
@@ -549,7 +547,7 @@ export function ConversationView({
           <button
             type="submit"
             disabled={!canSend}
-            aria-label="Send"
+            aria-label={t.conversation.send}
             data-testid="send-button"
             className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors disabled:bg-gray-200 disabled:text-gray-400"
             style={canSend ? { backgroundColor: color, color: onColor } : undefined}

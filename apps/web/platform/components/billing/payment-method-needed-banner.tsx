@@ -4,6 +4,8 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { Button } from '@weldsuite/ui/components/button';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useI18n } from '@/lib/i18n/provider';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import type { Language } from '@/lib/i18n/locales';
 import { usePathname } from '@/lib/router';
 import { billingProvider } from '@/lib/edition';
 import { useCreateSetupIntent, useSubscription } from '@/hooks/queries/use-billing-queries';
@@ -11,7 +13,7 @@ import type { BillingPaymentMethodRequired } from '@/lib/api/domains/billing';
 
 /** `14 December 2026` / `14 december 2026`, as the billing emails write it. */
 export function formatDueDate(iso: string, language: string): string {
-  return new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', {
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : getIntlLocale(language as Language), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

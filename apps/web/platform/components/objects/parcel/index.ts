@@ -7,7 +7,6 @@ const ParcelPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'parcel',
-  label: 'Parcel',
   component: ParcelPanel,
 });
 

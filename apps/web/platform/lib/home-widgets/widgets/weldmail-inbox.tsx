@@ -218,8 +218,6 @@ function ToggleRow({ label, checked, onChange }: Readonly<{ label: string; check
 export const weldmailInboxWidget: HomeWidgetDefinition<WeldmailInboxSettings> = {
   id: 'weldmail-inbox',
   module: 'weldmail',
-  title: 'WeldMail inbox',
-  description: 'Recent emails',
   icon: Mail,
   schema: weldmailInboxSchema,
   defaultSettings: weldmailInboxSchema.parse({}),

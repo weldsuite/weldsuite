@@ -1707,8 +1707,7 @@ export const projects = {
       confirmDeleteTask: 'Are you sure you want to delete this task?',
       taskDeleted: 'Task deleted',
       taskDeleteFailed: 'Failed to delete task',
-      taskSingular: 'task',
-      taskPlural: 'tasks',
+      taskUnit: { one: 'task', other: 'tasks' },
       overdue: 'overdue',
       assigned: 'assigned',
       unassignedLabel: 'unassigned',
@@ -1803,6 +1802,20 @@ export const projects = {
       rows100: '100 rows',
       page: 'Page',
       of: 'of',
+    },
+
+    // Short texts shared by the project pages (timesheet, Gantt, scope, GitHub link, report editor)
+    pageLabels: {
+      timesheetTotal: '{hours} total',
+      timesheetMore: '+{count} more',
+      timesheetEntries: { one: '{count} entry', other: '{count} entries' },
+      dateRange: '{from} to {to}',
+      untitledMilestone: 'Untitled Milestone',
+      featureMilestone: '{name} - Milestone',
+      goLive: 'go-live {date}',
+      githubProjectNumber: 'Project #{number}',
+      reportTitleFallback: 'Title',
+      reportDescriptionFallback: 'Description',
     },
 
     projectTimesheets: {
@@ -1964,8 +1977,7 @@ export const projects = {
       removeFromProject: 'Remove from Project',
       // Toasts
       pleaseSelectUser: 'Please select at least one user',
-      memberAdded: 'Member added',
-      membersAdded: '{n} members added',
+      membersAdded: { one: 'Member added', other: '{count} members added' },
       failedToAdd1Member: 'Failed to add 1 member',
       failedToAddNMembers: 'Failed to add {n} members',
       failedToAddMembers: 'Failed to add members',
@@ -2050,6 +2062,30 @@ export const projects = {
         tags: 'Comma-separated tags',
         labels: 'Comma-separated labels',
       },
+      importFieldHeaders: {
+        key: 'Key',
+        title: 'Title',
+        description: 'Description',
+        status: 'Status',
+        stageName: 'Stage',
+        priority: 'Priority',
+        type: 'Type',
+        assigneeEmail: 'Assignee Email',
+        startDate: 'Start Date',
+        dueDate: 'Due Date',
+        estimatedHours: 'Estimated Hours',
+        tags: 'Tags',
+        labels: 'Labels',
+      },
+      importTemplate: {
+        sheetName: 'Tasks',
+        example1Title: 'Set up project repository',
+        example1Description: 'Create the GitHub repo and configure CI',
+        example2Title: 'Design login screen',
+        example2Description: 'Wireframes + final mocks in Figma',
+      },
+      importFormatExcel: 'Excel (.xlsx)',
+      importFormatCsv: 'CSV (.csv)',
       pickColor: 'Pick color',
       // Generic keys
       title: 'Settings',
@@ -2490,8 +2526,7 @@ export const projects = {
       projectUpdateFailed: 'Failed to update project',
       projectDeleted: 'Project deleted',
       projectDeleteFailed: 'Failed to delete project',
-      bulkDeletedSingular: 'Deleted 1 project',
-      bulkDeletedPlural: 'Deleted {n} projects',
+      bulkDeleted: { one: 'Deleted {count} project', other: 'Deleted {count} projects' },
       // empty states
       emptyTitle: 'No projects yet',
       emptyDescription: 'Create your first project to get started.',
@@ -2501,8 +2536,7 @@ export const projects = {
       selected: 'selected',
       deleting: 'Deleting...',
       // confirm dialog (bulk delete)
-      bulkDeleteTitleSingular: 'Delete 1 project',
-      bulkDeleteTitlePlural: 'Delete {n} projects',
+      bulkDeleteTitle: { one: 'Delete {count} project', other: 'Delete {count} projects' },
       bulkDeleteDescription: 'This action cannot be undone. All selected projects and their data will be permanently removed.',
       // add project dialog
       addDialogTitle: 'New Project',

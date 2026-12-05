@@ -433,20 +433,12 @@ pub(crate) struct Line {
     pub entry_ids: Vec<String>,
 }
 
-const MONTHS_EN: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-const MONTHS_NL: [&str; 12] = [
-    "jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec",
-];
-
-fn month_name(month: Month, locale: &str) -> &'static str {
-    let names = if locale == "nl" {
-        &MONTHS_NL
-    } else {
-        &MONTHS_EN
-    };
-    names[usize::from(u8::from(month)) - 1]
+fn month_name(month: Month, locale: &str) -> String {
+    weldsuite_i18n::format::month_name(
+        weldsuite_i18n::Locale::parse(locale).unwrap_or_default(),
+        u8::from(month),
+        false,
+    )
 }
 
 /// `24 Nov`, `24–26 Nov`, `28 Nov – 2 Dec`, `28 Dec 2025 – 2 Jan 2026`.
@@ -512,11 +504,10 @@ pub(crate) fn group_lines(entries: &[Priced], grouping: Grouping, locale: &str) 
         let minutes: f64 = list.iter().map(|e| e.minutes).sum();
         let hours = {
             let text = hours_text(minutes / 60.0);
-            if locale == "nl" {
-                text.replace('.', ",")
-            } else {
-                text
-            }
+            let (_, decimal) = weldsuite_i18n::format::separators(
+                weldsuite_i18n::Locale::parse(locale).unwrap_or_default(),
+            );
+            text.replace('.', decimal)
         };
         let range = date_range(first, last, locale);
         let mut parts = vec![project_name];

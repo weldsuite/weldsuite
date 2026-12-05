@@ -1,37 +1,12 @@
+import { en } from '@weldsuite/i18n/locales/en';
+import { getTranslations } from '@/lib/i18n';
 import type { Billing } from '@/lib/api/types/apps/billing.types';
 
-// Curated feature lists per plan, keyed by plan slug. The seat limit and the
-// apps line are not listed here: they are derived from the plan itself (see
-// `planCardFeatures`) so they can never disagree with what is enforced.
-export const PLAN_FEATURES: Record<string, string[]> = {
-  free: [
-    '100 credits included',
-    '1,000 emails per month',
-    'Unlimited contacts',
-    'Passkey sign-in',
-  ],
-  business: [
-    '250 GB storage per user',
-    'API access & webhooks',
-    'Custom email domains',
-    'Roles & permissions',
-    'SSO / SAML',
-    'Standard support',
-  ],
-  scale: [
-    '1 TB storage per user',
-    'Priority support',
-    'Advanced roles & permissions',
-    '90-day automation history',
-    'Call & meeting intelligence',
-  ],
-  enterprise: [
-    '99.999% uptime SLA',
-    'Data residency',
-    'Dedicated support',
-    'Custom integrations',
-  ],
-};
+// Curated feature lists per plan, keyed by plan slug, live in the locale files
+// (`settings.planFeatures`). The seat limit and the apps line are not listed
+// there: they are derived from the plan itself (see `planCardFeatures`) so they
+// can never disagree with what is enforced.
+const PLAN_FEATURE_SLUGS: Record<string, true> = { free: true, business: true, scale: true, enterprise: true };
 
 // The slug is the stable key; the lowercased display name is only a fallback.
 export function resolvePlanKey(plan: Pick<Billing.BillingPlan, 'slug' | 'name'>, known: Record<string, unknown>): string {
@@ -40,7 +15,8 @@ export function resolvePlanKey(plan: Pick<Billing.BillingPlan, 'slug' | 'name'>,
 }
 
 export function formatPlanFeatures(plan: Pick<Billing.BillingPlan, 'slug' | 'name'>): string[] {
-  return PLAN_FEATURES[resolvePlanKey(plan, PLAN_FEATURES)] ?? [];
+  const lists: Record<string, readonly string[]> = getTranslations('settings')?.planFeatures ?? en.settings.planFeatures;
+  return [...(lists[resolvePlanKey(plan, PLAN_FEATURE_SLUGS)] ?? [])];
 }
 
 /** Replaces `{name}` placeholders in a locale string. */
@@ -99,7 +75,7 @@ export function planCardFeatures(
   copy: PlanCardCopy,
 ): string[] {
   const lines = [planSeatLine(plan, copy)];
-  if (resolvePlanKey(plan, PLAN_FEATURES) === 'free') lines.push(copy.allAppsIncluded);
+  if (resolvePlanKey(plan, PLAN_FEATURE_SLUGS) === 'free') lines.push(copy.allAppsIncluded);
   return [...lines, ...formatPlanFeatures(plan)];
 }
 

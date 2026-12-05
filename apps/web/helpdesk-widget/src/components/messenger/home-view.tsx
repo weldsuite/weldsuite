@@ -3,6 +3,7 @@ import type { WidgetConfigResponse } from '@/lib/api/types';
 import type { Messenger } from '@/hooks/use-messenger';
 import { useAvailability } from '@/hooks/use-availability';
 import { useAnnouncements } from '@/hooks/use-self-service';
+import { fill, t } from '@/lib/i18n';
 import { Avatar, AvatarStack, SendArrowIcon, timeAgo } from './parts';
 import { AwayNotice } from './away-notice';
 import { EmailCapture } from './email-capture';
@@ -72,7 +73,7 @@ export function HomeView({ config, messenger, onNewConversation, onOpenConversat
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t.common.close}
               data-testid="close-button"
               className="mt-px rounded-xl p-2 text-white/90 hover:bg-white/15 hover:text-white transition"
             >
@@ -82,7 +83,7 @@ export function HomeView({ config, messenger, onNewConversation, onOpenConversat
         </div>
         <div className="relative pr-[19px]">
           <h1 className="mt-[71px] text-[28px] font-bold leading-[1.2] tracking-[-0.015em] text-white/65">
-            Hi{firstName ? ` ${firstName}` : ' there'} 👋
+            {firstName ? fill(t.home.greeting, { name: firstName }) : t.home.greetingNoName}
           </h1>
           <p className="text-[28px] font-bold leading-[1.2] tracking-[-0.015em]">{config.greeting}</p>
         </div>
@@ -105,17 +106,17 @@ export function HomeView({ config, messenger, onNewConversation, onOpenConversat
             onClick={() => onOpenConversation(recent.id)}
             className="w-full text-left rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.08)] border border-gray-100 hover:shadow-[0_4px_18px_rgba(0,0,0,0.12)] transition"
           >
-            <p className="text-[13px] font-semibold text-gray-900 mb-2">Recent message</p>
+            <p className="text-[13px] font-semibold text-gray-900 mb-2">{t.home.recentMessage}</p>
             <div className="flex items-center gap-3">
               <Avatar
-                name={recent.assignee?.name ?? config.team[0]?.name ?? 'Support'}
+                name={recent.assignee?.name ?? config.team[0]?.name ?? t.common.support}
                 src={recent.assignee?.avatar ?? config.team[0]?.avatar}
                 size={36}
               />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-gray-900 truncate">{recent.lastMessagePreview || recent.title || 'Conversation'}</p>
+                <p className="text-sm text-gray-900 truncate">{recent.lastMessagePreview || recent.title || t.common.conversation}</p>
                 <p className="text-xs text-gray-500">
-                  {recent.lastMessageFromTeam ? recent.assignee?.name ?? 'Support' : 'You'} · {timeAgo(recent.lastMessageAt)}
+                  {recent.lastMessageFromTeam ? recent.assignee?.name ?? t.common.support : t.thread.you} · {timeAgo(recent.lastMessageAt)}
                 </p>
               </div>
               {messenger.isUnread(recent) ? (
@@ -133,7 +134,7 @@ export function HomeView({ config, messenger, onNewConversation, onOpenConversat
           data-testid="new-conversation"
           className="w-full flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4 text-left text-sm font-semibold leading-5 text-gray-900 transition-colors hover:bg-gray-50"
         >
-          <span className="min-w-0 truncate">Send us a message</span>
+          <span className="min-w-0 truncate">{t.home.sendMessage}</span>
           <SendArrowIcon style={{ color }} />
         </button>
       </div>

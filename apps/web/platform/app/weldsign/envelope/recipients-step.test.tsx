@@ -590,8 +590,8 @@ describe('recipients step', () => {
 
 describe('signature level (advanced and qualified signatures)', () => {
   const te = en.weldsign.eidas;
-  const advanced = `Advanced (${format(te.creditMany, { count: '2' })})`;
-  const qualified = `Qualified (${format(te.creditMany, { count: '5' })})`;
+  const advanced = `Advanced (${format(te.credit.other, { count: '2' })})`;
+  const qualified = `Qualified (${format(te.credit.other, { count: '5' })})`;
 
   /** Opens "Add recipient" for someone new and fills in who they are. */
   async function startNew(user: ReturnType<typeof userEvent.setup>) {

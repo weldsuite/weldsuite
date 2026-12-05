@@ -19,7 +19,7 @@ interface OverviewActionsProps {
 }
 
 export function OverviewActions({ envelope, onViewDocuments, onVoid }: Readonly<OverviewActionsProps>) {
-  const { t, format } = useI18n();
+  const { t, plural } = useI18n();
   const to = t.weldsign.overview;
   const download = useDownloadSignedPdf(envelope.id);
   const evidence = useDownloadSignEvidence(envelope.id);
@@ -45,7 +45,7 @@ export function OverviewActions({ envelope, onViewDocuments, onVoid }: Readonly<
     remind.mutate(undefined, {
       onSuccess: (count) => {
         if (count === 0) toast.info(to.remindedRecently);
-        else toast.success(format(count === 1 ? to.remindedOne : to.remindedMany, { count }));
+        else toast.success(plural(count, to.reminded));
       },
     });
 

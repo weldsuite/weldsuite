@@ -619,7 +619,9 @@ function TimesheetWeekView({
   setEntryToDelete: (entry: TimeEntry) => void;
 }>) {
   const st = useTranslations();
-  const tt = useI18n().t.projects.projectTimesheets;
+  const { t: ti, format: fmt } = useI18n();
+  const tt = ti.projects.projectTimesheets;
+  const tp = ti.projects.pageLabels;
   const [hoveredCell, setHoveredCell] = useState<{ task: string; day: number } | null>(null);
   return (
     <div className="min-w-[900px]">
@@ -741,7 +743,7 @@ function TimesheetWeekView({
                       <div className="min-w-0">
                         <div className="text-[13px] font-medium truncate">{task.name}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {format(day.date, 'EEE, MMM d')} · {formatHoursDecimalAsHm(hours)} total
+                          {format(day.date, 'EEE, MMM d')} · {fmt(tp.timesheetTotal, { hours: formatHoursDecimalAsHm(hours) })}
                         </div>
                       </div>
                       <Button
@@ -817,6 +819,8 @@ function TimesheetMonthView({
   getTotalHoursForDate: (date: Date) => number;
   openAddDialogForDate: (date: Date) => void;
 }>) {
+  const { t: ti, format: fmt, plural } = useI18n();
+  const tp = ti.projects.pageLabels;
   return (
     <div className="flex flex-col h-full">
       {/* Calendar Header - Desktop */}
@@ -905,7 +909,7 @@ function TimesheetMonthView({
                     ))}
                     {dayEntries.length > 3 && (
                       <div className="text-[10px] text-[#999] dark:text-[#666] px-1.5">
-                        +{dayEntries.length - 3} more
+                        {fmt(tp.timesheetMore, { count: dayEntries.length - 3 })}
                       </div>
                     )}
                   </div>
@@ -971,7 +975,7 @@ function TimesheetMonthView({
                     </p>
                     {dayEntries.length > 0 && (
                       <p className="text-[12px] text-[#666] dark:text-[#888]">
-                        {dayEntries.length} {dayEntries.length === 1 ? 'entry' : 'entries'}
+                        {plural(dayEntries.length, tp.timesheetEntries)}
                       </p>
                     )}
                   </div>
@@ -1009,7 +1013,7 @@ function TimesheetMonthView({
                   ))}
                   {dayEntries.length > 2 && (
                     <p className="text-[11px] text-[#999] dark:text-[#666]">
-                      +{dayEntries.length - 2} more
+                      {fmt(tp.timesheetMore, { count: dayEntries.length - 2 })}
                     </p>
                   )}
                 </div>

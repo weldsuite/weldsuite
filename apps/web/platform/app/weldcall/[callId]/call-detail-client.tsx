@@ -103,7 +103,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
         await transcribeMut.mutateAsync({ callId: id });
         return { success: true };
       } catch (error: unknown) {
-        return { success: false, error: error instanceof Error ? error.message : 'Failed to start transcription' };
+        return { success: false, error: error instanceof Error ? error.message : getTranslations('weldcall').errors.transcriptionFailed };
       }
     },
     onFetchTranscription: async (id) => {
@@ -136,7 +136,7 @@ export function CallDetailClient({ call, transcription }: Readonly<CallDetailCli
       await deleteCallMut.mutateAsync(id);
       return { success: true };
     } catch (error: unknown) {
-      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete call' };
+      return { success: false, error: error instanceof Error ? error.message : getTranslations('weldcall').errors.deleteFailed };
     }
   };
 

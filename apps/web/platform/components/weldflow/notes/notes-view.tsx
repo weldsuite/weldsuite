@@ -184,7 +184,7 @@ const sampleNotes: Note[] = [
   },
   {
     id: '11',
-    title: 'Contact review',
+    title: 'Contact review', // i18n-ignore: mock data
     content: 'This note has no content.',
     createdAt: new Date('2025-08-04'),
     updatedAt: new Date('2025-08-04'),
@@ -564,6 +564,7 @@ function NoteCard({ note, onToggleFavorite, onClick }: Readonly<{
       <div className="px-4 py-3 border-t border-gray-100 dark:border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <User className="h-3.5 w-3.5 text-gray-400" />
+          {/* i18n-ignore: mock data */}
           <span className="text-xs text-gray-400">tetstet wedwdwde</span>
         </div>
         <span className="text-xs tabular-nums">

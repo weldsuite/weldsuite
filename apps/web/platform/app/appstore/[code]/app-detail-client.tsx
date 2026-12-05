@@ -76,6 +76,7 @@ interface AppDetailClientProps {
 function getCategoryIcon(category: string): LucideIcon {
   const c = category.toLowerCase();
   if (c.includes('sales') || c.includes('marketing') || c.includes('crm') || c.includes('commerce') || c === 'customers') return TrendingUp;
+  // i18n-ignore: category id match, not copy
   if (c.includes('customer support') || c.includes('helpdesk') || (c.includes('support') && !c.includes('chat'))) return Headphones;
   if (c.includes('communication') || c.includes('mail') || c.includes('chat') || c.includes('meet') || c.includes('email')) return MessageSquare;
   if (c.includes('productivity') || c.includes('project') || c.includes('task') || c.includes('calendar') || c === 'work') return CheckSquare;

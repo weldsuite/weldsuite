@@ -23,6 +23,7 @@ import {
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
+import { getTranslations } from '@weldsuite/i18n';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { savedReplyVariableHint } from '../../lib/saved-reply-variables';
 import {
@@ -31,8 +32,8 @@ import {
 } from '@/hooks/queries/use-helpdesk-queries';
 
 const savedReplySchema = z.object({
-  name: z.string().min(1, 'Name is required').max(255),
-  content: z.string().min(1, 'Content is required'),
+  name: z.string().min(1, { error: () => getTranslations('helpdesk').sweep.nameRequired }).max(255),
+  content: z.string().min(1, { error: () => getTranslations('helpdesk').sweep.contentRequired }),
   subject: z.string().max(500).optional(),
   category: z.string().max(100).optional(),
   scope: z.enum(['personal', 'team', 'department', 'global']).default('personal'),

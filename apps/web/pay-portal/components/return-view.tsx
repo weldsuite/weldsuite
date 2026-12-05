@@ -1,10 +1,10 @@
 import { buttonVariants, Button } from '@weldsuite/ui/components/button'
 import { cn } from '@weldsuite/ui/lib/utils'
-import type { Locale, PublicDocument } from '@/lib/contract'
+import type { PublicDocument } from '@/lib/contract'
 import type { PortalActions } from '@/lib/actions'
 import { canPay, paymentOutcome, type PaymentOutcome } from '@/lib/document-state'
 import { formatMoney } from '@/lib/format'
-import { dictionaries } from '@/lib/i18n'
+import { dictionaries, type Locale } from '@/lib/i18n'
 import { PayButton } from './pay-button'
 
 interface ReturnViewProps {

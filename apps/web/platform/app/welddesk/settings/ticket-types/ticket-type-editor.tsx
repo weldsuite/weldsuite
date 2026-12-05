@@ -784,7 +784,7 @@ export function TicketTypeEditor({ open, onOpenChange, editingType, onSave }: Re
                                     <Input
                                       value={option.label}
                                       onChange={(e) => handleUpdateOption(index, optIndex, e.target.value)}
-                                      placeholder={`Option ${optIndex + 1}`}
+                                      placeholder={t.helpdesk.canvasNodes.optionN.replace('{n}', String(optIndex + 1))}
                                       className="h-7 text-sm flex-1"
                                     />
                                     <Button

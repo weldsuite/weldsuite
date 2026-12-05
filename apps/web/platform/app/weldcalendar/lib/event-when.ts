@@ -1,6 +1,7 @@
-import { format, isSameDay, startOfDay } from 'date-fns';
+import { isSameDay, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '@/hooks/queries/use-calendar-queries';
 import { formatClock, formatClockRange, type TimeFormat } from './calendar-format';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 type WhenEvent = Pick<CalendarEvent, 'startTime' | 'endTime' | 'allDay'>;
 
@@ -20,13 +21,13 @@ export function formatEventWhen(event: WhenEvent, timeFormat: TimeFormat): strin
 
   if (event.allDay) {
     if (validEnd && !isSameDay(start, validEnd) && startOfDay(validEnd).getTime() > startOfDay(start).getTime()) {
-      return `${format(start, DAY_FORMAT)} – ${format(validEnd, DAY_FORMAT)}`;
+      return `${formatLocalized(start, DAY_FORMAT)} – ${formatLocalized(validEnd, DAY_FORMAT)}`;
     }
-    return format(start, 'EEEE, MMMM d');
+    return formatLocalized(start, 'EEEE, MMMM d');
   }
 
-  const day = format(start, DAY_FORMAT);
+  const day = formatLocalized(start, DAY_FORMAT);
   if (!validEnd) return `${day} · ${formatClock(start, timeFormat)}`;
   if (isSameDay(start, validEnd)) return `${day} · ${formatClockRange(start, validEnd, timeFormat)}`;
-  return `${day} · ${formatClock(start, timeFormat)} – ${format(validEnd, DAY_FORMAT)} · ${formatClock(validEnd, timeFormat)}`;
+  return `${day} · ${formatClock(start, timeFormat)} – ${formatLocalized(validEnd, DAY_FORMAT)} · ${formatClock(validEnd, timeFormat)}`;
 }

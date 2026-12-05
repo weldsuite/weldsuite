@@ -14,6 +14,7 @@ import type {
   PartnerStatus,
   WorkspaceLicenceStatus,
 } from '@weldsuite/app-api-client/schemas/partners';
+import type { PluralForm, PluralForms } from '@weldsuite/i18n/plural';
 import { useI18n } from '@/lib/i18n/provider';
 import { formatCents, formatMoneyString, formatUnitPrice } from '@/lib/partner/money';
 import { cn } from '@/lib/utils';
@@ -166,10 +167,12 @@ export function RequestStatusBadge({ status }: Readonly<{ status: PartnerRequest
   return <Badge variant={REQUEST_STATUS_VARIANT[status]}>{t.partner.requestStatus[status]}</Badge>;
 }
 
-/** Locale-aware money and date formatting for the portal. */
+/** Locale-aware money, number, count and date formatting for the portal. */
 export function useFormatters() {
   const { language } = useI18n();
   return useMemo(() => {
+    const numbers = new Intl.NumberFormat(language);
+    const plurals = new Intl.PluralRules(language);
     const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
     const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
     // Statement periods are UTC calendar months.
@@ -183,7 +186,10 @@ export function useFormatters() {
       cents: (cents: number, currency = 'USD') => formatCents(cents, currency, language),
       money: (amount: string, currency = 'USD') => formatMoneyString(amount, currency, language),
       unitPrice: (price: string, currency = 'USD') => formatUnitPrice(price, currency, language),
-      number: (n: number) => new Intl.NumberFormat(language).format(n),
+      number: (n: number) => numbers.format(n),
+      /** The form of `forms` that `language` uses for `n`, its `{count}` written as a number of that language. */
+      count: (n: number, forms: PluralForms) =>
+        (forms[plurals.select(n) as PluralForm] ?? forms.other).replaceAll('{count}', numbers.format(n)),
       date: (iso: string | null | undefined) => safe(date, iso),
       dateTime: (iso: string | null | undefined) => safe(dateTime, iso),
       month: (iso: string | null | undefined) => safe(month, iso),

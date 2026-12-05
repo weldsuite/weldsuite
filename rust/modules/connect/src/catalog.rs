@@ -7,19 +7,14 @@
 use serde_json::Value;
 use weldsuite_connect_domain::workflow_catalog::{catalog, list};
 
-/// `toTemplateLocale(value)`: `en` or `nl` from `nl-NL`, `NL_be`, …; `en`
-/// otherwise.
+/// `toTemplateLocale(value)`: the language of `nl-NL`, `NL_be`, … when the
+/// catalog has built-in templates in it; `en` otherwise.
 pub(crate) fn template_locale(value: Option<&str>) -> &'static str {
-    let base = value
-        .map(|v| {
-            v.to_lowercase()
-                .split(['-', '_'])
-                .next()
-                .unwrap_or_default()
-                .to_owned()
-        })
-        .unwrap_or_default();
-    if base == "nl" { "nl" } else { "en" }
+    let locale = weldsuite_i18n::Locale::resolve([value]).as_str();
+    let has_templates = catalog()
+        .get("templates")
+        .is_some_and(|templates| templates.get(locale).is_some());
+    if has_templates { locale } else { "en" }
 }
 
 /// The built-in templates (`ResolvedBuiltInTemplate`) in `locale`.

@@ -74,26 +74,25 @@ function likelyText(
   plannedEnd: PlannedEnd,
   copy: PhasesCopy,
   format: I18n['format'],
+  plural: I18n['plural'],
   locale: string,
 ): string {
-  const likely = format(forecast.sprintsLeft === 1 ? copy.likelyDoneOne : copy.likelyDone, {
+  const likely = format(plural(forecast.sprintsLeft, copy.likelyDone), {
     date: shortDate(dateOfDay(finishDay), locale),
-    count: forecast.sprintsLeft,
   });
   if (forecast.state !== 'late' || !plannedEnd) return likely;
-  const behind = format(forecast.lateBySprints === 1 ? copy.behindPlanOne : copy.behindPlan, {
+  const behind = format(plural(forecast.lateBySprints, copy.behindPlan), {
     end: shortDate(plannedEnd, locale),
-    count: forecast.lateBySprints,
   });
   return `${likely} ${behind}`;
 }
 
 /** The sentence under the forecast, or null when there is nothing to say. */
-function forecastVerdict(forecast: Forecast, plannedEnd: PlannedEnd, copy: PhasesCopy, format: I18n['format'], locale: string): string | null {
+function forecastVerdict(forecast: Forecast, plannedEnd: PlannedEnd, copy: PhasesCopy, format: I18n['format'], plural: I18n['plural'], locale: string): string | null {
   if (forecast.state === 'done') return copy.nothingLeft;
   if (forecast.state === 'unknown') return copy.noVelocity;
   if (forecast.finishDay === null) return null;
-  return likelyText(forecast, forecast.finishDay, plannedEnd, copy, format, locale);
+  return likelyText(forecast, forecast.finishDay, plannedEnd, copy, format, plural, locale);
 }
 
 /** One sprint as a chip on its phase's row; nothing when it has no dates. */
@@ -257,7 +256,7 @@ function ForecastPanel({
   backlog: { open: number; total: number } | undefined;
   capacity: number | null;
 }>) {
-  const { t, format, language } = useI18n();
+  const { t, format, plural, language } = useI18n();
   const copy = t.flowAgileSprints.phases;
   const stateText: Record<ForecastState, string> = {
     onPlan: copy.stateOnPlan,
@@ -265,7 +264,7 @@ function ForecastPanel({
     unknown: copy.stateUnknown,
     done: copy.stateDone,
   };
-  const verdict = forecastVerdict(forecast, active.plannedEnd, copy, format, intlLocaleOf(language));
+  const verdict = forecastVerdict(forecast, active.plannedEnd, copy, format, plural, intlLocaleOf(language));
 
   return (
     <div className="grid gap-2 rounded-lg border bg-muted/30 p-3">

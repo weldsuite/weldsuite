@@ -59,7 +59,13 @@ const RANGES: [&str; 13] = [
     "all_time",
 ];
 const FREQUENCIES: [&str; 3] = ["daily", "weekly", "monthly"];
-const LOCALES: [&str; 2] = ["en", "nl"];
+/// The languages a report can be mailed in: every one with a catalog.
+fn locales() -> Vec<&'static str> {
+    weldsuite_i18n::Locale::all()
+        .into_iter()
+        .map(weldsuite_i18n::Locale::as_str)
+        .collect()
+}
 /// `HELPDESK_REPORT_MAX_RECIPIENTS`.
 const MAX_RECIPIENTS: usize = 20;
 
@@ -191,7 +197,7 @@ impl ScheduleRow {
             "timezone": self.timezone,
             "recipients": self.recipients,
             "attachCsv": self.attach_csv,
-            "locale": if self.locale == "nl" { "nl" } else { "en" },
+            "locale": weldsuite_i18n::Locale::resolve([Some(self.locale.as_str())]).as_str(),
             "enabled": self.enabled,
             "createdById": self.created_by_id,
             "nextRunAt": stamp(self.next_run_at),
@@ -377,7 +383,7 @@ fn read_schedule(issues: &mut Issues, body: &Map<String, Value>, partial: bool) 
             .boolean(body, "attachCsv", Presence::Optional)
             .into_option(),
         locale: issues
-            .choice(body, "locale", Presence::Optional, &LOCALES)
+            .choice(body, "locale", Presence::Optional, &locales())
             .into_option(),
         enabled: issues
             .boolean(body, "enabled", Presence::Optional)

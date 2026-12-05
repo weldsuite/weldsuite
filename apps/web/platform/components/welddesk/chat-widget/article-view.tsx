@@ -397,7 +397,7 @@ export function ArticleView({ article, onBack, onClose }: Readonly<ArticleViewPr
         </div>
       </div>
       
-      {/* Custom Scrollbar Styles */}
+      {/* Custom Scrollbar Styles i18n-ignore: CSS */}
       <style>{`
         .scrollbar-thin {
           scrollbar-width: thin;

@@ -141,7 +141,7 @@ function AccessRequestStatusPill({
 }
 
 export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAnimation }: Readonly<GlobalNotificationsPanelProps>) {
-  const { t } = useI18n();
+  const { t, format, language } = useI18n();
   const tn = t.common.notificationsPanel;
   const {
     notifications: rawNotifications,
@@ -179,10 +179,10 @@ export function GlobalNotificationsPanel({ isOpen, onClose, width = 400, skipAni
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
     if (minutes < 1) return t.common.time.justNow;
-    if (minutes < 60) return `${minutes}m`;
-    if (hours < 24) return `${hours}h`;
-    if (days < 7) return `${days}d`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (minutes < 60) return format(t.weldsuiteHome.time.minutesShort, { count: minutes });
+    if (hours < 24) return format(t.weldsuiteHome.time.hoursShort, { count: hours });
+    if (days < 7) return format(t.weldsuiteHome.time.daysShort, { count: days });
+    return date.toLocaleDateString(language, { month: 'short', day: 'numeric' });
   };
 
   const handleMarkAsRead = (id: string) => {

@@ -46,6 +46,7 @@ import { apiUrl } from '@/lib/api/public-env';
 import { isPrivateStorageUrl } from '@/lib/storage/private-url';
 import { copyText } from '@/lib/clipboard';
 import { getAuthToken } from '@/lib/auth';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 function triggerAnchorDownload(href: string, filename: string, openInNewTab: boolean) {
   const a = document.createElement('a');
@@ -247,7 +248,7 @@ function formatFileSize(bytes: number | null): string {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /**

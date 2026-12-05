@@ -50,6 +50,7 @@ import { SkeletonRows, EmptyState, DemoBadge } from '@/lib/home-widgets/common';
 import {
   ConversationListItem,
   groupByDate,
+  todayDateLabel,
   type ConversationItem,
 } from '@/components/shared/conversation-list';
 // ---------- Analytics — activity across the whole WeldSuite ----------
@@ -200,7 +201,7 @@ export function AnalyticsCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
                   {chartConfig[chart].label}
                 </span>
                 <span className="max-w-full truncate text-lg leading-none font-bold @2xl:text-3xl">
-                  {total[key as keyof typeof total].toLocaleString()}
+                  {total[key as keyof typeof total].toLocaleString(language)}
                 </span>
               </Button>
             );
@@ -405,12 +406,24 @@ function demoDate(daysAgo: number, hour: number, minute: number): Date {
   return d;
 }
 
-const DEMO_EMAILS: MailRow[] = [
-  { id: 'demo-1', accountId: 'demo', name: 'Sara Mertens', email: 'sara@example.com', subject: 'Re: Q2 invoicing review', preview: 'Looks great — one tweak on the VAT lines and we can send.', date: demoDate(0, 8, 42), isRead: false, isStarred: true, isPinned: false, hasAttachments: false, labels: [], messageCount: 1, unreadCount: 1 },
-  { id: 'demo-2', accountId: 'demo', name: 'Acme Logistics', email: 'orders@example.com', subject: 'Shipment update — order #38421', preview: 'Tracking has been updated. Expected delivery is Thursday.', date: demoDate(0, 8, 14), isRead: false, isStarred: false, isPinned: true, hasAttachments: true, labels: [], messageCount: 1, unreadCount: 1 },
-  { id: 'demo-3', accountId: 'demo', name: 'Jeroen Van Damme', email: 'jeroen@example.com', subject: 'Need approval on the supplier quote', preview: 'Hey — can you sign off on the quote before noon today?', date: demoDate(0, 7, 31), isRead: false, isStarred: false, isPinned: false, hasAttachments: false, labels: [], messageCount: 3, unreadCount: 1 },
-  { id: 'demo-4', accountId: 'demo', name: 'Stripe', email: 'no-reply@stripe.com', subject: 'Payout of €4,820 sent to your bank', preview: 'A payout of €4,820.00 has been initiated to BE68***1234.', date: demoDate(1, 16, 12), isRead: true, isStarred: false, isPinned: false, hasAttachments: false, labels: [], messageCount: 1, unreadCount: 0 },
-  { id: 'demo-5', accountId: 'demo', name: 'Lien De Smet', email: 'lien@example.com', subject: 'Roadmap doc v3', preview: 'Updated the doc with feedback from yesterday\'s sync.', date: demoDate(3, 10, 5), isRead: true, isStarred: false, isPinned: false, hasAttachments: true, labels: [], messageCount: 2, unreadCount: 0 },
+type DemoStrings = ReturnType<typeof useI18n>['t']['weldsuiteHome']['cards']['demo'];
+
+/** Demo-mode sample text for the home cards, in the active language. */
+function useDemoStrings(): DemoStrings {
+  return useI18n().t.weldsuiteHome.cards.demo;
+}
+
+/** Joins the language-neutral sample fields with the translated text fields, row by row. */
+function withDemoText<B extends object, T extends object>(base: readonly B[], texts: readonly T[]): Array<B & T> {
+  return base.map((row, i) => ({ ...row, ...texts[i] }) as B & T);
+}
+
+const DEMO_EMAILS_BASE: Omit<MailRow, 'subject' | 'preview'>[] = [
+  { id: 'demo-1', accountId: 'demo', name: 'Sara Mertens', email: 'sara@example.com', date: demoDate(0, 8, 42), isRead: false, isStarred: true, isPinned: false, hasAttachments: false, labels: [], messageCount: 1, unreadCount: 1 },
+  { id: 'demo-2', accountId: 'demo', name: 'Acme Logistics', email: 'orders@example.com', date: demoDate(0, 8, 14), isRead: false, isStarred: false, isPinned: true, hasAttachments: true, labels: [], messageCount: 1, unreadCount: 1 },
+  { id: 'demo-3', accountId: 'demo', name: 'Jeroen Van Damme', email: 'jeroen@example.com', date: demoDate(0, 7, 31), isRead: false, isStarred: false, isPinned: false, hasAttachments: false, labels: [], messageCount: 3, unreadCount: 1 },
+  { id: 'demo-4', accountId: 'demo', name: 'Stripe', email: 'no-reply@stripe.com', date: demoDate(1, 16, 12), isRead: true, isStarred: false, isPinned: false, hasAttachments: false, labels: [], messageCount: 1, unreadCount: 0 },
+  { id: 'demo-5', accountId: 'demo', name: 'Lien De Smet', email: 'lien@example.com', date: demoDate(3, 10, 5), isRead: true, isStarred: false, isPinned: false, hasAttachments: true, labels: [], messageCount: 2, unreadCount: 0 },
 ];
 
 function mailRowToConversationItem(row: MailRow): ConversationItem {
@@ -433,7 +446,7 @@ function mailRowToConversationItem(row: MailRow): ConversationItem {
 }
 
 export function MailCard({
-  rows = DEMO_EMAILS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{
@@ -441,6 +454,8 @@ export function MailCard({
   isLoading?: boolean;
   isDemo?: boolean;
 }> = {}) {
+  const demo = useDemoStrings();
+  const rows: MailRow[] = rowsProp ?? withDemoText(DEMO_EMAILS_BASE, demo.mail);
   if (isLoading) {
     return (
       <CardShell>
@@ -469,7 +484,7 @@ export function MailCard({
       <FitContent stretch>
         {Object.entries(grouped).flatMap(([dateLabel, group]) => {
           const nodes: React.ReactNode[] = [];
-          if (dateLabel !== 'Today') {
+          if (dateLabel !== todayDateLabel()) {
             nodes.push(
               <div
                 key={`header-${dateLabel}`}
@@ -529,18 +544,18 @@ export type FlowRow = {
   priority: FlowPriority;
 };
 
-const DEMO_TASKS: FlowRow[] = [
-  { title: 'Wire app-api auth middleware', project: 'Backend', status: 'in_progress', priority: 'high' },
-  { title: 'Migrate /quotes route to app-api', project: 'WeldCRM', status: 'todo', priority: 'high' },
-  { title: 'Design Q3 onboarding flow', project: 'Growth', status: 'review', priority: 'medium' },
-  { title: 'Review pricing page copy', project: 'Marketing', status: 'todo', priority: 'low' },
-  { title: 'Investigate Stripe webhook retries', project: 'Billing', status: 'in_progress', priority: 'medium' },
-  { title: 'Polish dark mode for app cards', project: 'Platform', status: 'in_progress', priority: 'low' },
-  { title: 'Ship the new home dashboard', project: 'Platform', status: 'done', priority: 'medium' },
+const DEMO_TASKS_BASE: Omit<FlowRow, 'title' | 'project'>[] = [
+  { status: 'in_progress', priority: 'high' },
+  { status: 'todo', priority: 'high' },
+  { status: 'review', priority: 'medium' },
+  { status: 'todo', priority: 'low' },
+  { status: 'in_progress', priority: 'medium' },
+  { status: 'in_progress', priority: 'low' },
+  { status: 'done', priority: 'medium' },
 ];
 
 export function FlowCard({
-  rows = DEMO_TASKS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
   onRowClick,
@@ -550,6 +565,8 @@ export function FlowCard({
   isDemo?: boolean;
   onRowClick?: (row: FlowRow) => void;
 }> = {}) {
+  const demo = useDemoStrings();
+  const rows: FlowRow[] = rowsProp ?? withDemoText(DEMO_TASKS_BASE, demo.tasks);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -650,18 +667,18 @@ export type ProjectRow = {
   due: string;
 };
 
-const DEMO_PROJECTS: ProjectRow[] = [
-  { name: 'Platform redesign', color: 'bg-blue-500', status: 'on-track', priority: 'high', progress: 65, due: 'May 31' },
-  { name: 'WeldCRM v2', color: 'bg-violet-500', status: 'at-risk', priority: 'critical', progress: 38, due: 'Jun 14' },
-  { name: 'Q3 onboarding flow', color: 'bg-pink-500', status: 'on-hold', priority: 'medium', progress: 12, due: 'Jul 01' },
-  { name: 'Stripe migration', color: 'bg-emerald-500', status: 'on-track', priority: 'high', progress: 78, due: 'May 28' },
-  { name: 'Mobile app — Expo 54', color: 'bg-cyan-500', status: 'on-track', priority: 'medium', progress: 45, due: 'Aug 15' },
-  { name: 'Marketing site refresh', color: 'bg-amber-500', status: 'off-track', priority: 'medium', progress: 30, due: 'Jun 20' },
-  { name: 'API consolidation', color: 'bg-rose-500', status: 'on-track', priority: 'low', progress: 82, due: 'Jul 11' },
+const DEMO_PROJECTS_BASE: Omit<ProjectRow, 'name' | 'due'>[] = [
+  { color: 'bg-blue-500', status: 'on-track', priority: 'high', progress: 65 },
+  { color: 'bg-violet-500', status: 'at-risk', priority: 'critical', progress: 38 },
+  { color: 'bg-pink-500', status: 'on-hold', priority: 'medium', progress: 12 },
+  { color: 'bg-emerald-500', status: 'on-track', priority: 'high', progress: 78 },
+  { color: 'bg-cyan-500', status: 'on-track', priority: 'medium', progress: 45 },
+  { color: 'bg-amber-500', status: 'off-track', priority: 'medium', progress: 30 },
+  { color: 'bg-rose-500', status: 'on-track', priority: 'low', progress: 82 },
 ];
 
 export function ProjectsCard({
-  rows = DEMO_PROJECTS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
   onRowClick,
@@ -671,6 +688,8 @@ export function ProjectsCard({
   isDemo?: boolean;
   onRowClick?: (row: ProjectRow) => void;
 }> = {}) {
+  const demo = useDemoStrings();
+  const rows: ProjectRow[] = rowsProp ?? withDemoText(DEMO_PROJECTS_BASE, demo.projects);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -926,11 +945,11 @@ export type DeskTicketRow = {
   priority: string;
   unread: boolean;
 };
-const DEMO_TICKETS: DeskTicketRow[] = [
-  { id: 'demo-t1', from: 'Sara Mertens', email: 'sara@example.com', subject: 'Invoice missing VAT line', preview: 'I noticed the latest invoice doesn\'t include the VAT breakdown…', date: demoDate(0, 9, 12), priority: 'urgent', unread: true },
-  { id: 'demo-t2', from: 'Pieter Janssens', email: 'pieter@example.com', subject: 'Cannot access portal', preview: 'Login keeps redirecting me back to the SSO screen — anything you can…', date: demoDate(0, 8, 30), priority: 'high', unread: true },
-  { id: 'demo-t3', from: 'Maxime Leroy', email: 'maxime@example.com', subject: 'Refund question on order 2241', preview: 'Hi! The order arrived damaged. What\'s the process to get a refund?', date: demoDate(1, 16, 5), priority: 'normal', unread: false },
-  { id: 'demo-t4', from: 'Camille R.', email: 'camille@example.com', subject: 'How to export contacts?', preview: 'Quick one — is there a way to bulk-export contacts as CSV?', date: demoDate(3, 10, 22), priority: 'low', unread: false },
+const DEMO_TICKETS_BASE: Omit<DeskTicketRow, 'subject' | 'preview'>[] = [
+  { id: 'demo-t1', from: 'Sara Mertens', email: 'sara@example.com', date: demoDate(0, 9, 12), priority: 'urgent', unread: true },
+  { id: 'demo-t2', from: 'Pieter Janssens', email: 'pieter@example.com', date: demoDate(0, 8, 30), priority: 'high', unread: true },
+  { id: 'demo-t3', from: 'Maxime Leroy', email: 'maxime@example.com', date: demoDate(1, 16, 5), priority: 'normal', unread: false },
+  { id: 'demo-t4', from: 'Camille R.', email: 'camille@example.com', date: demoDate(3, 10, 22), priority: 'low', unread: false },
 ];
 
 function deskRowToConversationItem(row: DeskTicketRow): ConversationItem {
@@ -952,10 +971,12 @@ function deskRowToConversationItem(row: DeskTicketRow): ConversationItem {
 }
 
 export function DeskCard({
-  rows = DEMO_TICKETS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskTicketRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskTicketRow[] = rowsProp ?? withDemoText(DEMO_TICKETS_BASE, demo.tickets);
   if (isLoading) {
     return (
       <CardShell>
@@ -980,7 +1001,7 @@ export function DeskCard({
       <FitContent stretch>
         {Object.entries(grouped).flatMap(([dateLabel, group]) => {
           const nodes: React.ReactNode[] = [];
-          if (dateLabel !== 'Today') {
+          if (dateLabel !== todayDateLabel()) {
             nodes.push(
               <div
                 key={`header-${dateLabel}`}
@@ -1014,20 +1035,22 @@ export function DeskCard({
 
 // ---------- WeldDesk — Emails (newest support emails) ----------
 export type DeskEmailRow = { from: string; initials: string; subject: string; preview: string; when: string; priority: string; unread: boolean };
-const DEMO_DESK_EMAILS: DeskEmailRow[] = [
-  { from: 'Sara Mertens', initials: 'S', subject: 'Re: invoice missing VAT line', preview: 'Thanks — adding the VAT breakdown now and resending the corrected invoice.', when: '09:42', priority: 'urgent', unread: true },
-  { from: 'orders@example.com', initials: 'A', subject: 'Shipment delayed — order #38421', preview: 'Customs hold cleared this morning. New ETA Thursday 24th.', when: '08:55', priority: 'high', unread: true },
-  { from: 'Pieter Janssens', initials: 'P', subject: 'Cannot access portal', preview: 'Login keeps redirecting me back to the SSO screen — anything you can do?', when: '08:30', priority: 'high', unread: true },
-  { from: 'Maxime Leroy', initials: 'M', subject: 'Refund question on order 2241', preview: 'Hi! The order arrived damaged. What\'s the process to get a refund?', when: 'Yest', priority: 'normal', unread: false },
-  { from: 'support@example.com', initials: 'V', subject: 'Webhook retries failing', preview: 'We see 502s on the /events endpoint for the last hour.', when: 'Yest', priority: 'high', unread: false },
-  { from: 'Camille R.', initials: 'C', subject: 'How to export contacts?', preview: 'Quick one — is there a way to bulk-export contacts as CSV?', when: 'Mon', priority: 'low', unread: false },
+const DEMO_DESK_EMAILS_BASE: Omit<DeskEmailRow, 'subject' | 'preview' | 'when'>[] = [
+  { from: 'Sara Mertens', initials: 'S', priority: 'urgent', unread: true },
+  { from: 'orders@example.com', initials: 'A', priority: 'high', unread: true },
+  { from: 'Pieter Janssens', initials: 'P', priority: 'high', unread: true },
+  { from: 'Maxime Leroy', initials: 'M', priority: 'normal', unread: false },
+  { from: 'support@example.com', initials: 'V', priority: 'high', unread: false },
+  { from: 'Camille R.', initials: 'C', priority: 'low', unread: false },
 ];
 
 export function DeskEmailsCard({
-  rows = DEMO_DESK_EMAILS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskEmailRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskEmailRow[] = rowsProp ?? withDemoText(DEMO_DESK_EMAILS_BASE, demo.deskEmails);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1076,20 +1099,22 @@ export function DeskEmailsCard({
 
 // ---------- WeldDesk — Live chat (newest widget conversations) ----------
 export type DeskLiveChatRow = { visitor: string; initials: string; url: string; preview: string; when: string; online: boolean; unread: number; href?: string };
-const DEMO_DESK_CHATS: DeskLiveChatRow[] = [
-  { visitor: 'Anonymous visitor', initials: 'A', url: '/pricing', preview: 'Hi — does the Pro plan include the WMS module?', when: 'now', online: true, unread: 2 },
-  { visitor: 'Lien De Smet', initials: 'L', url: '/checkout', preview: 'Stuck on payment — Stripe says 3-D secure failed.', when: '2m', online: true, unread: 1 },
-  { visitor: 'Tom Hendrickx', initials: 'T', url: '/docs/api', preview: 'How do I rotate the API key?', when: '8m', online: true, unread: 1 },
-  { visitor: 'Anonymous visitor', initials: 'A', url: '/features', preview: 'Can WeldFlow sync with Jira?', when: '24m', online: false, unread: 0 },
-  { visitor: 'Jeroen V.', initials: 'J', url: '/contact', preview: 'Looking for a callback this afternoon.', when: '1h', online: false, unread: 0 },
-  { visitor: 'Camille R.', initials: 'C', url: '/blog/release-2-1', preview: 'Where can I find the changelog?', when: '3h', online: false, unread: 0 },
+const DEMO_DESK_CHATS_BASE: Omit<DeskLiveChatRow, 'visitor' | 'preview' | 'when'>[] = [
+  { initials: 'A', url: '/pricing', online: true, unread: 2 },
+  { initials: 'L', url: '/checkout', online: true, unread: 1 },
+  { initials: 'T', url: '/docs/api', online: true, unread: 1 },
+  { initials: 'A', url: '/features', online: false, unread: 0 },
+  { initials: 'J', url: '/contact', online: false, unread: 0 },
+  { initials: 'C', url: '/blog/release-2-1', online: false, unread: 0 },
 ];
 
 export function DeskLiveChatCard({
-  rows = DEMO_DESK_CHATS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskLiveChatRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskLiveChatRow[] = rowsProp ?? withDemoText(DEMO_DESK_CHATS_BASE, demo.deskChats);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1157,16 +1182,17 @@ export function DeskLiveChatCard({
 }
 
 // ---------- WeldDesk — Slack ----------
-const DESK_SLACK: Array<{ channel: string; sender: string; message: string; when: string; unread: number }> = [
-  { channel: 'support-acme', sender: 'Acme · Pieter', message: 'Are you guys seeing the same 502s on /events?', when: '4m', unread: 2 },
-  { channel: 'support-vinta', sender: 'Vinta · Jeroen', message: 'Quote attached, please sign off by EOD.', when: '17m', unread: 1 },
-  { channel: 'cs-escalations', sender: 'Sara', message: 'Refund processed for order 2241 — case closed.', when: '52m', unread: 0 },
-  { channel: 'support-lumiere', sender: 'Lumière · Marie', message: 'Domain transfer confirmed — DNS propagating now.', when: '2h', unread: 0 },
-  { channel: 'support-vermeulen', sender: 'Vermeulen · Sara', message: 'Got the corrected invoice, thanks!', when: 'Yest', unread: 0 },
+const DESK_SLACK_BASE: Array<{ channel: string; sender: string; unread: number }> = [
+  { channel: 'support-acme', sender: 'Acme · Pieter', unread: 2 },
+  { channel: 'support-vinta', sender: 'Vinta · Jeroen', unread: 1 },
+  { channel: 'cs-escalations', sender: 'Sara', unread: 0 },
+  { channel: 'support-lumiere', sender: 'Lumière · Marie', unread: 0 },
+  { channel: 'support-vermeulen', sender: 'Vermeulen · Sara', unread: 0 },
 ];
 
 export function DeskSlackCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
   const { t } = useI18n();
+  const demo = t.weldsuiteHome.cards.demo;
   const tc = t.weldsuiteHome.cards;
   return (
     <CardShell>
@@ -1175,7 +1201,7 @@ export function DeskSlackCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
         <HeaderCell className="flex-1">{tc.headers.channel}</HeaderCell>
         <HeaderCell className="w-[60px] text-right">{tc.headers.when}</HeaderCell>
       </TableHeader>
-      {DESK_SLACK.map((s) => (
+      {DESK_SLACK_BASE.map((base, i) => ({ ...base, ...demo.deskSlack[i] })).map((s) => (
         <div
           key={s.channel + s.when}
           className={cn(ROW_CLASS, 'relative', s.unread > 0 && 'bg-blue-50/40 dark:bg-blue-950/20')}
@@ -1214,16 +1240,17 @@ export function DeskSlackCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
 }
 
 // ---------- WeldDesk — Discord ----------
-const DESK_DISCORD: Array<{ guild: string; channel: string; sender: string; message: string; when: string; unread: number }> = [
-  { guild: 'WeldSuite Community', channel: 'support', sender: 'thomas#3142', message: 'Getting CORS errors on the widget — anyone?', when: '6m', unread: 3 },
-  { guild: 'WeldSuite Community', channel: 'feature-requests', sender: 'lien#9087', message: 'Would love bulk-edit on tickets!', when: '21m', unread: 1 },
-  { guild: 'Acme Devs', channel: 'integrations', sender: 'pieter#1023', message: 'Webhook signing key rotated successfully.', when: '1h', unread: 0 },
-  { guild: 'WeldSuite Community', channel: 'help', sender: 'maxime#7711', message: 'Where do I find the API rate-limit headers?', when: '3h', unread: 0 },
-  { guild: 'Vinta Dev', channel: 'general', sender: 'jeroen#4422', message: 'Deployment looks clean from our side.', when: 'Yest', unread: 0 },
+const DESK_DISCORD_BASE: Array<{ guild: string; channel: string; sender: string; unread: number }> = [
+  { guild: 'WeldSuite Community', channel: 'support', sender: 'thomas#3142', unread: 3 },
+  { guild: 'WeldSuite Community', channel: 'feature-requests', sender: 'lien#9087', unread: 1 },
+  { guild: 'Acme Devs', channel: 'integrations', sender: 'pieter#1023', unread: 0 },
+  { guild: 'WeldSuite Community', channel: 'help', sender: 'maxime#7711', unread: 0 },
+  { guild: 'Vinta Dev', channel: 'general', sender: 'jeroen#4422', unread: 0 },
 ];
 
 export function DeskDiscordCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
   const { t } = useI18n();
+  const demo = t.weldsuiteHome.cards.demo;
   const tc = t.weldsuiteHome.cards;
   return (
     <CardShell>
@@ -1232,7 +1259,7 @@ export function DeskDiscordCard(_props: Readonly<{ isDemo?: boolean }> = {}) {
         <HeaderCell className="flex-1">{tc.headers.channel}</HeaderCell>
         <HeaderCell className="w-[60px] text-right">{tc.headers.when}</HeaderCell>
       </TableHeader>
-      {DESK_DISCORD.map((d) => (
+      {DESK_DISCORD_BASE.map((base, i) => ({ ...base, ...demo.deskDiscord[i] })).map((d) => (
         <div
           key={d.guild + d.channel + d.when}
           className={cn(ROW_CLASS, 'relative', d.unread > 0 && 'bg-blue-50/40 dark:bg-blue-950/20')}
@@ -1282,20 +1309,22 @@ const AI_AGENT_STATE: Record<AiAgentState, { color: string; bg: string }> = {
 };
 
 export type DeskAiActiveRow = { customer: string; initials: string; intent: string; state: AiAgentState; turns: number; started: string };
-const DEMO_DESK_AI_ACTIVE: DeskAiActiveRow[] = [
-  { customer: 'Sara Mertens', initials: 'S', intent: 'Refund on order #2241 — damaged shipment', state: 'collecting-info', turns: 4, started: '2m' },
-  { customer: 'Anonymous visitor', initials: 'A', intent: 'Pricing question about Pro plan + WMS', state: 'searching-kb', turns: 2, started: '4m' },
-  { customer: 'Pieter Janssens', initials: 'P', intent: 'SSO redirect loop on portal login', state: 'handing-off', turns: 6, started: '11m' },
-  { customer: 'Tom Hendrickx', initials: 'T', intent: 'How to rotate API key', state: 'resolving', turns: 3, started: '18m' },
-  { customer: 'Maxime Leroy', initials: 'M', intent: 'Track replacement shipment ETA', state: 'awaiting-customer', turns: 5, started: '42m' },
-  { customer: 'Camille R.', initials: 'C', intent: 'Bulk-export contacts as CSV', state: 'resolving', turns: 2, started: '1h' },
+const DEMO_DESK_AI_ACTIVE_BASE: Omit<DeskAiActiveRow, 'customer' | 'intent' | 'started'>[] = [
+  { initials: 'S', state: 'collecting-info', turns: 4 },
+  { initials: 'A', state: 'searching-kb', turns: 2 },
+  { initials: 'P', state: 'handing-off', turns: 6 },
+  { initials: 'T', state: 'resolving', turns: 3 },
+  { initials: 'M', state: 'awaiting-customer', turns: 5 },
+  { initials: 'C', state: 'resolving', turns: 2 },
 ];
 
 export function DeskAiActiveCard({
-  rows = DEMO_DESK_AI_ACTIVE,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskAiActiveRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskAiActiveRow[] = rowsProp ?? withDemoText(DEMO_DESK_AI_ACTIVE_BASE, demo.deskAiActive);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1361,20 +1390,22 @@ const AI_RESOLUTION: Record<AiResolution, { color: string; bg: string }> = {
 };
 
 export type DeskAiResolvedRow = { customer: string; initials: string; intent: string; resolution: AiResolution; csat: number | null; resolvedIn: string; when: string };
-const DEMO_DESK_AI_RESOLVED: DeskAiResolvedRow[] = [
-  { customer: 'Lien De Smet', initials: 'L', intent: 'How to invite a team member', resolution: 'kb-article', csat: 5, resolvedIn: '32s', when: '4m' },
-  { customer: 'Anonymous visitor', initials: 'A', intent: 'Pricing for the Pro plan', resolution: 'self-serve', csat: 5, resolvedIn: '18s', when: '12m' },
-  { customer: 'Tom Hendrickx', initials: 'T', intent: 'Reset 2FA without backup code', resolution: 'workflow', csat: 4, resolvedIn: '1m 8s', when: '38m' },
-  { customer: 'Pieter Janssens', initials: 'P', intent: 'Bug — invoice PDF blank for EU customers', resolution: 'escalated', csat: null, resolvedIn: '2m 14s', when: '1h' },
-  { customer: 'Camille R.', initials: 'C', intent: 'Where is the export button?', resolution: 'kb-article', csat: 5, resolvedIn: '22s', when: '2h' },
-  { customer: 'Jeroen V.', initials: 'J', intent: 'Cancel auto-renewal on domain', resolution: 'macro', csat: 4, resolvedIn: '54s', when: 'Yest' },
+const DEMO_DESK_AI_RESOLVED_BASE: Omit<DeskAiResolvedRow, 'customer' | 'intent' | 'when'>[] = [
+  { initials: 'L', resolution: 'kb-article', csat: 5, resolvedIn: '32s' },
+  { initials: 'A', resolution: 'self-serve', csat: 5, resolvedIn: '18s' },
+  { initials: 'T', resolution: 'workflow', csat: 4, resolvedIn: '1m 8s' },
+  { initials: 'P', resolution: 'escalated', csat: null, resolvedIn: '2m 14s' },
+  { initials: 'C', resolution: 'kb-article', csat: 5, resolvedIn: '22s' },
+  { initials: 'J', resolution: 'macro', csat: 4, resolvedIn: '54s' },
 ];
 
 export function DeskAiResolvedCard({
-  rows = DEMO_DESK_AI_RESOLVED,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskAiResolvedRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskAiResolvedRow[] = rowsProp ?? withDemoText(DEMO_DESK_AI_RESOLVED_BASE, demo.deskAiResolved);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1446,20 +1477,22 @@ export function DeskAiResolvedCard({
 
 // ---------- WeldDesk — Reviews ----------
 export type DeskReviewRow = { customer: string; initials: string; rating: number; source: string; comment: string; when: string };
-const DEMO_DESK_REVIEWS: DeskReviewRow[] = [
-  { customer: 'Sara Mertens', initials: 'S', rating: 5, source: 'In-app', comment: 'Lightning-fast support — issue solved in under 10 minutes!', when: '12m' },
-  { customer: 'Pieter Janssens', initials: 'P', rating: 4, source: 'Email', comment: 'Helpful, but took a couple of back-and-forths to resolve.', when: '1h' },
-  { customer: 'Maxime Leroy', initials: 'M', rating: 2, source: 'Widget', comment: 'Refund process is slower than I\'d expect for damage claims.', when: '3h' },
-  { customer: 'Camille R.', initials: 'C', rating: 5, source: 'In-app', comment: 'Knowledge base saved me — answered my question instantly.', when: 'Yest' },
-  { customer: 'Jeroen V.', initials: 'J', rating: 5, source: 'Email', comment: 'Always responsive, always friendly. 10/10.', when: 'Yest' },
-  { customer: 'Tom Hendrickx', initials: 'T', rating: 3, source: 'Widget', comment: 'Got my answer but the chat agent felt scripted.', when: 'Mon' },
+const DEMO_DESK_REVIEWS_BASE: Omit<DeskReviewRow, 'customer' | 'source' | 'comment' | 'when'>[] = [
+  { initials: 'S', rating: 5 },
+  { initials: 'P', rating: 4 },
+  { initials: 'M', rating: 2 },
+  { initials: 'C', rating: 5 },
+  { initials: 'J', rating: 5 },
+  { initials: 'T', rating: 3 },
 ];
 
 export function DeskReviewsCard({
-  rows = DEMO_DESK_REVIEWS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DeskReviewRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DeskReviewRow[] = rowsProp ?? withDemoText(DEMO_DESK_REVIEWS_BASE, demo.deskReviews);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1548,21 +1581,23 @@ export type CrmTaskRow = {
   due: string | null;
 };
 
-const DEMO_CRM_TASKS: CrmTaskRow[] = [
-  { title: 'Follow up with Acme on quote', company: 'Acme Logistics', status: 'in_progress', priority: 'high', due: 'May 21' },
-  { title: 'Prep demo for Vinta', company: 'Vinta', status: 'todo', priority: 'medium', due: 'May 22' },
-  { title: 'Send Q2 invoicing review', company: 'Vermeulen BV', status: 'done', priority: 'medium', due: 'May 19' },
-  { title: 'Schedule onboarding call', company: 'BlueTrack', status: 'todo', priority: 'low', due: 'May 24' },
-  { title: 'Update pricing breakdown', company: 'Telia AB', status: 'in_progress', priority: 'medium', due: 'Today' },
-  { title: 'Renewal contract — Telia', company: 'Telia AB', status: 'review', priority: 'high', due: 'May 28' },
-  { title: 'Lead qualification call', company: 'Lumière SARL', status: 'testing', priority: 'medium', due: 'May 25' },
+const DEMO_CRM_TASKS_BASE: Omit<CrmTaskRow, 'title' | 'due'>[] = [
+  { company: 'Acme Logistics', status: 'in_progress', priority: 'high' },
+  { company: 'Vinta', status: 'todo', priority: 'medium' },
+  { company: 'Vermeulen BV', status: 'done', priority: 'medium' },
+  { company: 'BlueTrack', status: 'todo', priority: 'low' },
+  { company: 'Telia AB', status: 'in_progress', priority: 'medium' },
+  { company: 'Telia AB', status: 'review', priority: 'high' },
+  { company: 'Lumière SARL', status: 'testing', priority: 'medium' },
 ];
 
 export function CrmCard({
-  rows = DEMO_CRM_TASKS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: CrmTaskRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: CrmTaskRow[] = rowsProp ?? withDemoText(DEMO_CRM_TASKS_BASE, demo.crmTasks);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1679,28 +1714,26 @@ export type PipelineDealRow = {
   probability: number;
 };
 
-const DEMO_PIPELINE_DEALS: PipelineDealRow[] = [
-  // Lead
-  { stage: 'lead', title: 'BlueTrack expansion', company: 'BlueTrack', value: 24000, probability: 20 },
-  { stage: 'lead', title: 'Lumière addon', company: 'Lumière SARL', value: 12000, probability: 25 },
-  { stage: 'lead', title: 'Newshop migration', company: 'Newshop', value: 8500, probability: 15 },
-  // Qualified
-  { stage: 'qualified', title: 'Vinta SaaS deal', company: 'Vinta', value: 32500, probability: 45 },
-  { stage: 'qualified', title: 'Acme platform license', company: 'Acme Logistics', value: 86000, probability: 50 },
-  { stage: 'qualified', title: 'Telia rollout', company: 'Telia AB', value: 64000, probability: 55 },
-  // Proposal
-  { stage: 'proposal', title: 'Nordics rollout', company: 'Telia AB', value: 86000, probability: 60 },
-  { stage: 'proposal', title: 'Multi-seat plan', company: 'Vermeulen BV', value: 42500, probability: 70 },
-  // Negotiation
-  { stage: 'negotiation', title: 'Annual renewal', company: 'Acme Logistics', value: 42500, probability: 80 },
-  { stage: 'negotiation', title: 'Premium expansion', company: 'Vinta', value: 18200, probability: 85 },
+const DEMO_PIPELINE_DEALS_BASE: Omit<PipelineDealRow, 'title'>[] = [
+  { stage: 'lead', company: 'BlueTrack', value: 24000, probability: 20 },
+  { stage: 'lead', company: 'Lumière SARL', value: 12000, probability: 25 },
+  { stage: 'lead', company: 'Newshop', value: 8500, probability: 15 },
+  { stage: 'qualified', company: 'Vinta', value: 32500, probability: 45 },
+  { stage: 'qualified', company: 'Acme Logistics', value: 86000, probability: 50 },
+  { stage: 'qualified', company: 'Telia AB', value: 64000, probability: 55 },
+  { stage: 'proposal', company: 'Telia AB', value: 86000, probability: 60 },
+  { stage: 'proposal', company: 'Vermeulen BV', value: 42500, probability: 70 },
+  { stage: 'negotiation', company: 'Acme Logistics', value: 42500, probability: 80 },
+  { stage: 'negotiation', company: 'Vinta', value: 18200, probability: 85 },
 ];
 
 export function PipelineCard({
-  rows = DEMO_PIPELINE_DEALS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: PipelineDealRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: PipelineDealRow[] = rowsProp ?? withDemoText(DEMO_PIPELINE_DEALS_BASE, demo.pipeline);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1784,21 +1817,23 @@ export type SequenceRow = {
   lastRun: string;
 };
 
-const DEMO_SEQUENCES: SequenceRow[] = [
-  { name: 'Q3 outbound — Tech sector', description: 'Cold email to CTOs at mid-market SaaS', status: 'active', enrolled: 142, active: 38, lastRun: 'Today' },
-  { name: 'Cold lead nurture', description: 'Weekly value email + case study', status: 'active', enrolled: 280, active: 96, lastRun: 'Yest' },
-  { name: 'Trial onboarding', description: 'Day 0/2/7 walk-through emails', status: 'paused', enrolled: 64, active: 0, lastRun: 'May 15' },
-  { name: 'Renewal reminder', description: '30/14/3 day pre-renewal touch', status: 'active', enrolled: 18, active: 12, lastRun: 'Today' },
-  { name: 'Upgrade prompt — Pro', description: 'Triggers when usage > 80%', status: 'draft', enrolled: 0, active: 0, lastRun: '—' },
-  { name: 'Re-engagement EU', description: '90-day inactive customers', status: 'active', enrolled: 320, active: 142, lastRun: '2h ago' },
-  { name: 'Welcome series', description: 'First 14 days after signup', status: 'active', enrolled: 86, active: 8, lastRun: 'May 19' },
+const DEMO_SEQUENCES_BASE: Omit<SequenceRow, 'name' | 'description' | 'lastRun'>[] = [
+  { status: 'active', enrolled: 142, active: 38 },
+  { status: 'active', enrolled: 280, active: 96 },
+  { status: 'paused', enrolled: 64, active: 0 },
+  { status: 'active', enrolled: 18, active: 12 },
+  { status: 'draft', enrolled: 0, active: 0 },
+  { status: 'active', enrolled: 320, active: 142 },
+  { status: 'active', enrolled: 86, active: 8 },
 ];
 
 export function SequencesCard({
-  rows = DEMO_SEQUENCES,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: SequenceRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: SequenceRow[] = rowsProp ?? withDemoText(DEMO_SEQUENCES_BASE, demo.sequences);
   const { t, format } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -1915,18 +1950,18 @@ export type ExecutionRow = {
   startedAgo: string;
 };
 
-const DEMO_EXECUTIONS: ExecutionRow[] = [
-  { id: 'exe_8f4a1c2bd9e3', workflowName: 'Sync Stripe → invoices', status: 'completed', completed: 8, total: 8, duration: '4.2s', startedAgo: '2m ago' },
-  { id: 'exe_d62fa90e7c14', workflowName: 'New ticket → Slack alert', status: 'running', completed: 3, total: 5, duration: '12.4s', startedAgo: '12m ago' },
-  { id: 'exe_b91e3704a2f5', workflowName: 'Daily AP digest email', status: 'failed', completed: 2, total: 6, duration: '1.8s', startedAgo: '38m ago' },
-  { id: 'exe_47c5a8d3e1b6', workflowName: 'Lead → CRM contact upsert', status: 'completed', completed: 4, total: 4, duration: '850ms', startedAgo: '1h ago' },
-  { id: 'exe_2e0f4b91d8a7', workflowName: 'Domain renewal reminder', status: 'queued', completed: 0, total: 3, duration: '—', startedAgo: '2h ago' },
-  { id: 'exe_91d7c2e85f3a', workflowName: 'Order confirmation → email', status: 'completed', completed: 5, total: 5, duration: '2.1s', startedAgo: '3h ago' },
-  { id: 'exe_5a3f8e1b4c92', workflowName: 'Webhook retry — Stripe', status: 'cancelled', completed: 1, total: 4, duration: '6m 12s', startedAgo: 'Yest' },
+const DEMO_EXECUTIONS_BASE: Omit<ExecutionRow, 'workflowName' | 'startedAgo'>[] = [
+  { id: 'exe_8f4a1c2bd9e3', status: 'completed', completed: 8, total: 8, duration: '4.2s' },
+  { id: 'exe_d62fa90e7c14', status: 'running', completed: 3, total: 5, duration: '12.4s' },
+  { id: 'exe_b91e3704a2f5', status: 'failed', completed: 2, total: 6, duration: '1.8s' },
+  { id: 'exe_47c5a8d3e1b6', status: 'completed', completed: 4, total: 4, duration: '850ms' },
+  { id: 'exe_2e0f4b91d8a7', status: 'queued', completed: 0, total: 3, duration: '—' },
+  { id: 'exe_91d7c2e85f3a', status: 'completed', completed: 5, total: 5, duration: '2.1s' },
+  { id: 'exe_5a3f8e1b4c92', status: 'cancelled', completed: 1, total: 4, duration: '6m 12s' },
 ];
 
 export function ConnectCard({
-  rows = DEMO_EXECUTIONS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
   onRowClick,
@@ -1936,6 +1971,8 @@ export function ConnectCard({
   isDemo?: boolean;
   onRowClick?: (row: ExecutionRow) => void;
 }> = {}) {
+  const demo = useDemoStrings();
+  const rows: ExecutionRow[] = rowsProp ?? withDemoText(DEMO_EXECUTIONS_BASE, demo.executions);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -2048,18 +2085,18 @@ export type WorkflowRow = {
   status: WorkflowStatus;
 };
 
-const DEMO_WORKFLOWS: WorkflowRow[] = [
-  { name: 'Sync Stripe → invoices', description: 'Mirror Stripe charges into WeldBooks as paid invoices', trigger: 'webhook', steps: 8, executions: 1248, successRate: 98, status: 'active' },
-  { name: 'Lead → CRM contact upsert', description: 'Create or update a CRM contact from new website leads', trigger: 'webhook', steps: 4, executions: 856, successRate: 96, status: 'active' },
-  { name: 'Daily AP digest email', description: 'Send a digest of open bills + due dates every morning', trigger: 'schedule', steps: 6, executions: 124, successRate: 100, status: 'active' },
-  { name: 'New ticket → Slack alert', description: 'Notify #support when a new high-priority ticket lands', trigger: 'webhook', steps: 5, executions: 421, successRate: 92, status: 'active' },
-  { name: 'Order confirmation → email', description: 'Send branded confirmation email on new web shop order', trigger: 'webhook', steps: 5, executions: 1892, successRate: 88, status: 'paused' },
-  { name: 'Domain renewal reminder', description: 'Email customers 30 days before their domain expires', trigger: 'schedule', steps: 3, executions: 18, successRate: 100, status: 'active' },
-  { name: 'Welcome email sequence', description: 'Three-step onboarding sequence for new signups', trigger: 'manual', steps: 4, executions: 0, successRate: 0, status: 'draft' },
+const DEMO_WORKFLOWS_BASE: Omit<WorkflowRow, 'name' | 'description'>[] = [
+  { trigger: 'webhook', steps: 8, executions: 1248, successRate: 98, status: 'active' },
+  { trigger: 'webhook', steps: 4, executions: 856, successRate: 96, status: 'active' },
+  { trigger: 'schedule', steps: 6, executions: 124, successRate: 100, status: 'active' },
+  { trigger: 'webhook', steps: 5, executions: 421, successRate: 92, status: 'active' },
+  { trigger: 'webhook', steps: 5, executions: 1892, successRate: 88, status: 'paused' },
+  { trigger: 'schedule', steps: 3, executions: 18, successRate: 100, status: 'active' },
+  { trigger: 'manual', steps: 4, executions: 0, successRate: 0, status: 'draft' },
 ];
 
 export function WorkflowsCard({
-  rows = DEMO_WORKFLOWS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
   onRowClick,
@@ -2069,7 +2106,9 @@ export function WorkflowsCard({
   isDemo?: boolean;
   onRowClick?: (row: WorkflowRow) => void;
 }> = {}) {
-  const { t } = useI18n();
+  const demo = useDemoStrings();
+  const rows: WorkflowRow[] = rowsProp ?? withDemoText(DEMO_WORKFLOWS_BASE, demo.workflows);
+  const { t, language } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
     return <CardShell><div className="p-3"><SkeletonRows count={5} variant="table" /></div></CardShell>;
@@ -2132,7 +2171,7 @@ export function WorkflowsCard({
             {/* Runs — execution count + success rate */}
             <div className="w-[80px] text-right">
               <div className="text-sm font-mono font-medium text-gray-600 dark:text-muted-foreground tabular-nums">
-                {w.executions.toLocaleString()}
+                {w.executions.toLocaleString(language)}
               </div>
               {w.executions > 0 && (
                 <div className={cn('text-xs font-mono tabular-nums', rateColor)}>{w.successRate}%</div>
@@ -2161,19 +2200,21 @@ export function WorkflowsCard({
 
 // ---------- WeldMeet ----------
 export type MeetingRow = { time: string; title: string; duration: string; attendees: number; status: string };
-const DEMO_MEETINGS: MeetingRow[] = [
-  { time: '10:00', title: 'Weekly leadership sync', duration: '60m', attendees: 6, status: 'upcoming' },
-  { time: '11:30', title: 'Demo — Acme Logistics', duration: '30m', attendees: 3, status: 'upcoming' },
-  { time: '14:00', title: '1:1 with Lien', duration: '30m', attendees: 2, status: 'upcoming' },
-  { time: '16:00', title: 'Roadmap planning Q3', duration: '90m', attendees: 8, status: 'upcoming' },
-  { time: 'Yest 16:00', title: 'Customer interview — BlueTrack', duration: '45m', attendees: 4, status: 'recorded' },
+const DEMO_MEETINGS_BASE: Omit<MeetingRow, 'time' | 'title'>[] = [
+  { duration: '60m', attendees: 6, status: 'upcoming' },
+  { duration: '30m', attendees: 3, status: 'upcoming' },
+  { duration: '30m', attendees: 2, status: 'upcoming' },
+  { duration: '90m', attendees: 8, status: 'upcoming' },
+  { duration: '45m', attendees: 4, status: 'recorded' },
 ];
 
 export function MeetCard({
-  rows = DEMO_MEETINGS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: MeetingRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: MeetingRow[] = rowsProp ?? withDemoText(DEMO_MEETINGS_BASE, demo.meetings);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -2224,21 +2265,23 @@ export type MeetingHistoryRow = {
 /** The first three participants show as stacked avatars, one per slot. */
 const PARTICIPANT_AVATAR_SLOTS = [0, 1, 2];
 
-const DEMO_MEETING_HISTORY: MeetingHistoryRow[] = [
-  { title: 'Weekly leadership sync', type: 'video', date: 'Today, 10:00 AM', participants: ['L', 'T', 'S'], totalParticipants: 6, duration: '58m 12s', recorded: true },
-  { title: 'Demo — Acme Logistics', type: 'video', date: 'Today, 11:30 AM', participants: ['S', 'A', 'T'], totalParticipants: 3, duration: '32m 04s', recorded: true },
-  { title: 'Sales call — BlueTrack', type: 'audio', date: 'Yest, 4:00 PM', participants: ['J', 'B', 'M'], totalParticipants: 3, duration: '24m 18s', recorded: false },
-  { title: 'Customer interview — Vinta', type: 'video', date: 'Yest, 2:30 PM', participants: ['T', 'V'], totalParticipants: 2, duration: '45m 50s', recorded: true },
-  { title: '1:1 with Lien', type: 'video', date: 'May 18', participants: ['G', 'L'], totalParticipants: 2, duration: '28m 36s', recorded: false },
-  { title: 'Q3 roadmap planning', type: 'video', date: 'May 17', participants: ['L', 'T', 'S'], totalParticipants: 8, duration: '1h 42m', recorded: true },
-  { title: 'Quick sync — Camille', type: 'audio', date: 'May 16', participants: ['C', 'G'], totalParticipants: 2, duration: '8m 42s', recorded: false },
+const DEMO_MEETING_HISTORY_BASE: Omit<MeetingHistoryRow, 'title' | 'date'>[] = [
+  { type: 'video', participants: ['L', 'T', 'S'], totalParticipants: 6, duration: '58m 12s', recorded: true },
+  { type: 'video', participants: ['S', 'A', 'T'], totalParticipants: 3, duration: '32m 04s', recorded: true },
+  { type: 'audio', participants: ['J', 'B', 'M'], totalParticipants: 3, duration: '24m 18s', recorded: false },
+  { type: 'video', participants: ['T', 'V'], totalParticipants: 2, duration: '45m 50s', recorded: true },
+  { type: 'video', participants: ['G', 'L'], totalParticipants: 2, duration: '28m 36s', recorded: false },
+  { type: 'video', participants: ['L', 'T', 'S'], totalParticipants: 8, duration: '1h 42m', recorded: true },
+  { type: 'audio', participants: ['C', 'G'], totalParticipants: 2, duration: '8m 42s', recorded: false },
 ];
 
 export function MeetHistoryCard({
-  rows = DEMO_MEETING_HISTORY,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: MeetingHistoryRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: MeetingHistoryRow[] = rowsProp ?? withDemoText(DEMO_MEETING_HISTORY_BASE, demo.meetingHistory);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -2523,21 +2566,23 @@ export function ChatDMsCard({
 
 // ---------- WeldChat — Channels ----------
 export type ChannelRow = { name: string; sender: string; message: string; when: string; unread: number; members: number };
-const DEMO_CHANNELS: ChannelRow[] = [
-  { name: 'product-launch', sender: 'Lien', message: '@gert can you review the pricing page tonight?', when: '12m', unread: 3, members: 12 },
-  { name: 'support-escalations', sender: 'Sara', message: 'Yes — Vermeulen got the corrected invoice this morning.', when: '38m', unread: 1, members: 6 },
-  { name: 'sales', sender: 'Jeroen', message: '@gert supplier quote needs your sign-off by EOD.', when: '2h', unread: 0, members: 8 },
-  { name: 'design', sender: 'Camille', message: 'Updated the Figma file with feedback from yesterday.', when: '4h', unread: 0, members: 5 },
-  { name: 'devops', sender: 'Pieter', message: 'Production deploy at 22:00 CET — heads up.', when: 'Yest', unread: 0, members: 4 },
-  { name: 'general', sender: 'Anne', message: 'Coffee break at 15:00 today!', when: 'Mon', unread: 0, members: 24 },
-  { name: 'random', sender: 'Tom', message: 'Anyone else having issues with the VPN?', when: 'Sun', unread: 0, members: 18 },
+const DEMO_CHANNELS_BASE: Omit<ChannelRow, 'message' | 'when'>[] = [
+  { name: 'product-launch', sender: 'Lien', unread: 3, members: 12 },
+  { name: 'support-escalations', sender: 'Sara', unread: 1, members: 6 },
+  { name: 'sales', sender: 'Jeroen', unread: 0, members: 8 },
+  { name: 'design', sender: 'Camille', unread: 0, members: 5 },
+  { name: 'devops', sender: 'Pieter', unread: 0, members: 4 },
+  { name: 'general', sender: 'Anne', unread: 0, members: 24 },
+  { name: 'random', sender: 'Tom', unread: 0, members: 18 },
 ];
 
 export function ChatChannelsCard({
-  rows = DEMO_CHANNELS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: ChannelRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: ChannelRow[] = rowsProp ?? withDemoText(DEMO_CHANNELS_BASE, demo.channels);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -2602,19 +2647,21 @@ const DOMAIN_STATUS: Record<'active' | 'pending' | 'expiring', { color: string; 
 };
 
 export type DomainRow = { name: string; status: 'active' | 'pending' | 'expiring'; expires: string; registrar: string };
-const DEMO_DOMAINS: DomainRow[] = [
-  { name: 'weldsuite.com', status: 'expiring', expires: 'Jun 01', registrar: 'WeldSuite' },
-  { name: 'acmelogistics.eu', status: 'active', expires: 'Jun 17', registrar: 'GoDaddy' },
-  { name: 'lumiere.fr', status: 'active', expires: 'Jul 23', registrar: 'Gandi' },
-  { name: 'northwind.io', status: 'active', expires: 'Nov 16', registrar: 'WeldSuite' },
-  { name: 'newshop.be', status: 'pending', expires: '—', registrar: 'WeldSuite' },
+const DEMO_DOMAINS_BASE: Omit<DomainRow, 'expires'>[] = [
+  { name: 'weldsuite.com', status: 'expiring', registrar: 'WeldSuite' },
+  { name: 'acmelogistics.eu', status: 'active', registrar: 'GoDaddy' },
+  { name: 'lumiere.fr', status: 'active', registrar: 'Gandi' },
+  { name: 'northwind.io', status: 'active', registrar: 'WeldSuite' },
+  { name: 'newshop.be', status: 'pending', registrar: 'WeldSuite' },
 ];
 
 export function HostCard({
-  rows = DEMO_DOMAINS,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: DomainRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: DomainRow[] = rowsProp ?? withDemoText(DEMO_DOMAINS_BASE, demo.domains);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {
@@ -2662,19 +2709,21 @@ const FILE_ICON_TONE: Record<string, string> = {
 };
 
 export type FileRow = { name: string; ext: string; size: string; author: string; when: string };
-const DEMO_FILES: FileRow[] = [
-  { name: 'Q2 budget — final', ext: 'xlsx', size: '124 KB', author: 'Lien', when: '12m ago' },
-  { name: 'Brand guidelines v3', ext: 'pdf', size: '4.2 MB', author: 'Tom', when: '1h ago' },
-  { name: 'Onboarding deck', ext: 'pptx', size: '8.6 MB', author: 'Sara', when: 'Yest' },
-  { name: 'Supplier contract — Acme', ext: 'pdf', size: '320 KB', author: 'Jeroen', when: '2d' },
-  { name: 'Logo set', ext: 'png', size: '1.8 MB', author: 'Tom', when: '3d' },
+const DEMO_FILES_BASE: Omit<FileRow, 'name' | 'when'>[] = [
+  { ext: 'xlsx', size: '124 KB', author: 'Lien' },
+  { ext: 'pdf', size: '4.2 MB', author: 'Tom' },
+  { ext: 'pptx', size: '8.6 MB', author: 'Sara' },
+  { ext: 'pdf', size: '320 KB', author: 'Jeroen' },
+  { ext: 'png', size: '1.8 MB', author: 'Tom' },
 ];
 
 export function DriveCard({
-  rows = DEMO_FILES,
+  rows: rowsProp,
   isLoading = false,
   isDemo = false,
 }: Readonly<{ rows?: FileRow[]; isLoading?: boolean; isDemo?: boolean }> = {}) {
+  const demo = useDemoStrings();
+  const rows: FileRow[] = rowsProp ?? withDemoText(DEMO_FILES_BASE, demo.files);
   const { t } = useI18n();
   const tc = t.weldsuiteHome.cards;
   if (isLoading) {

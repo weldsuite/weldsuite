@@ -16,7 +16,7 @@
 import { z } from 'zod'
 
 /** Decimal amounts and quantities travel as strings, never as floats. */
-const decimal = z.string().regex(/^-?\d+(\.\d+)?$/, 'not a decimal string')
+const decimal = z.string().regex(/^-?\d+(\.\d+)?$/, 'not a decimal string') // i18n-ignore: response contract check, never shown
 
 export const addressSchema = z.object({
   line1: z.string().nullish(),
@@ -29,8 +29,6 @@ export type Address = z.infer<typeof addressSchema>
 
 export const DOCUMENT_KINDS = ['invoice', 'quote'] as const
 export const DOCUMENT_STATUSES = ['open', 'overdue', 'paid', 'partially_paid', 'cancelled', 'accepted', 'declined', 'expired'] as const
-export const LOCALES = ['nl', 'en'] as const
-export type Locale = (typeof LOCALES)[number]
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number]
 
 export const sellerSchema = z.object({
@@ -81,8 +79,9 @@ export const documentSchema = z.object({
   dueDate: z.string().nullable(),
   validUntil: z.string().nullable(),
   currency: z.string().length(3),
-  // A language this portal has no copy for is not an error: the browser's decides.
-  locale: z.enum(LOCALES).nullable().catch(null),
+  // The document's language tag. One this portal has no copy for is not an
+  // error: the browser's decides (lib/i18n.ts, chooseLocale).
+  locale: z.string().max(35).nullable().catch(null),
   seller: sellerSchema,
   buyer: z.object({ name: z.string(), address: addressSchema.nullish() }),
   lines: z.array(lineSchema),

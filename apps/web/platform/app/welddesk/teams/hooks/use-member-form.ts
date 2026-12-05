@@ -10,13 +10,14 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useI18n } from '@/lib/i18n/provider';
+import { getTranslations } from '@weldsuite/i18n';
 import { useCreateAgent, useUpdateAgent } from '@/hooks/queries/use-helpdesk-queries';
 
 // Form validation schema
 export const memberFormSchema = z.object({
-  userId: z.string().min(1, 'Please select a user'),
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
+  userId: z.string().min(1, { error: () => getTranslations('helpdesk').sweep.selectUser }),
+  name: z.string().min(1, { error: () => getTranslations('helpdesk').sweep.nameRequired }),
+  email: z.string().email({ error: () => getTranslations('validation').invalidEmail }),
   role: z.enum(['agent', 'senior_agent', 'team_lead', 'supervisor', 'admin']),
   status: z.enum(['active', 'inactive', 'on_leave', 'training']),
   availability: z.enum(['available', 'busy', 'away', 'offline']),

@@ -44,19 +44,18 @@ import type { EmailBrand } from '../packages/core/emails/src/brand';
 import { EmailLayout } from '../packages/core/emails/src/components/layout';
 import type { EmailTemplate } from '../packages/core/emails/src/define';
 import { formatDate, formatTime, formatWhen } from '../packages/core/emails/src/format';
-import { emailStrings, type EmailLocale } from '../packages/core/emails/src/i18n';
+import { EMAIL_LOCALES, emailStrings, type EmailLocale } from '../packages/core/emails/src/i18n';
 import { renderEmail, renderHtml, renderTemplate } from '../packages/core/emails/src/render';
 import { formatReportNumber } from '../packages/core/emails/src/templates/desk/report';
 import { alertConditionText, formatAlertPeriod, formatPanelValue } from '../packages/core/emails/src/templates/panel/monitor-text';
 import { templates, type TemplateId } from '../packages/core/emails/src/templates/index';
 import { theme } from '../packages/core/emails/src/theme';
-import { emails as en } from '../packages/core/i18n/src/locales/en/emails';
-import { emails as nl } from '../packages/core/i18n/src/locales/nl/emails';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(repo, 'rust', 'catalogs', 'emails');
 
-const LOCALES: EmailLocale[] = ['en', 'nl'];
+/** The registered languages (`EMAIL_REGISTRY`): a language is added there, nowhere in this script. */
+const LOCALES: readonly EmailLocale[] = EMAIL_LOCALES;
 const BRANDS = ['weldsuite', 'workspace', 'workspace_logo'] as const;
 type BrandKey = (typeof BRANDS)[number];
 
@@ -322,7 +321,7 @@ const SPECS: Spec[] = [
         summary: f.has('summary') ? R(i, 'summary') : null,
       }),
       counted: (locale, n) => {
-        const latest = (locale === 'nl' ? nl : en).forms.digest.latest;
+        const latest = emailStrings(locale).forms.digest.latest;
         return { [`${latest} · ${n}`]: `${latest} · ${S('listed')}` };
       },
     },
@@ -1651,13 +1650,29 @@ function sync(files: Map<string, string>, check: boolean): string[] {
   return stale;
 }
 
+/** An `emails.ts` in a locale folder that `EMAIL_REGISTRY` does not list would never be sent. */
+function assertRegistered(): void {
+  const localesDir = path.join(repo, 'packages', 'core', 'i18n', 'src', 'locales');
+  const missing = readdirSync(localesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(path.join(localesDir, entry.name, 'emails.ts')))
+    .map((entry) => entry.name)
+    .filter((code) => !(LOCALES as readonly string[]).includes(code));
+  if (missing.length > 0) {
+    console.error(
+      `locales/${missing.join(', ')}/emails.ts is not registered: add it to EMAIL_REGISTRY in packages/core/emails/src/i18n.ts ` +
+        '(and its export in packages/core/i18n/package.json).',
+    );
+    process.exit(1);
+  }
+}
+
 async function main() {
   const check = process.argv.includes('--check');
+  assertRegistered();
   const files = new Map<string, string>();
   files.set('layouts.json', await exportLayouts());
   for (const spec of SPECS) files.set(`templates/${spec.name ?? spec.id}.json`, await exportTemplate(spec));
-  files.set('strings.en.json', stableJson(en));
-  files.set('strings.nl.json', stableJson(nl));
+  for (const locale of LOCALES) files.set(`strings.${locale}.json`, stableJson(emailStrings(locale)));
   const caseFile = path.join(repo, 'rust', 'crates', 'emails', 'tests', 'fixtures', 'render-cases.json');
   files.set(path.relative(outDir, caseFile).split(path.sep).join('/'), await renderCases());
 

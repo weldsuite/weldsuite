@@ -26,6 +26,8 @@ import {
 import { Input } from '@weldsuite/ui/components/input';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { cn } from '@weldsuite/ui/lib/utils';
+import type { EmojiCategoryId } from '../labels/meet-labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
@@ -54,22 +56,23 @@ function addRecentEmoji(emoji: string) {
   }
 }
 
-const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'Recently Used': Clock,
-  'Smileys': Smile,
-  'Gestures': Hand,
-  'Hearts': Heart,
-  'Animals': Dog,
-  'Food': UtensilsCrossed,
-  'Activities': Trophy,
-  'Travel': Plane,
-  'Objects': Lightbulb,
-  'Flags': Flag,
+const CATEGORY_ICONS: Record<EmojiCategoryId, React.ComponentType<{ className?: string }>> = {
+  recent: Clock,
+  smileys: Smile,
+  gestures: Hand,
+  hearts: Heart,
+  animals: Dog,
+  food: UtensilsCrossed,
+  activities: Trophy,
+  travel: Plane,
+  objects: Lightbulb,
+  flags: Flag,
 };
 
-const CATEGORIES: { name: string; emojis: string[] }[] = [
+/** The emoji by category; category names are `MeetLabels.emojiPicker.categories[id]`. */
+const CATEGORIES: { id: EmojiCategoryId; emojis: string[] }[] = [
   {
-    name: 'Smileys',
+    id: 'smileys',
     emojis: [
       '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩',
       '😘','😗','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐',
@@ -81,7 +84,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Gestures',
+    id: 'gestures',
     emojis: [
       '👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆',
       '🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️',
@@ -90,7 +93,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Hearts',
+    id: 'hearts',
     emojis: [
       '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','💕','💞','💓','💗',
       '💖','💘','💝','💟','❣️','💯','💢','💥','💫','💦','💨','🔥','⭐','🌟','✨','⚡',
@@ -99,7 +102,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Animals',
+    id: 'animals',
     emojis: [
       '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸',
       '🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺',
@@ -112,7 +115,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Food',
+    id: 'food',
     emojis: [
       '🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝',
       '🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🫑','🌽','🥕','🫒','🧄','🧅','🥔','🍠','🥐',
@@ -124,7 +127,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Activities',
+    id: 'activities',
     emojis: [
       '⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🥅','⛳',
       '🪃','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂',
@@ -135,7 +138,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Travel',
+    id: 'travel',
     emojis: [
       '🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🛵','🏍️',
       '🛺','🚲','🛴','🚨','🚔','🚍','🚘','🚖','🛞','🚡','🚠','🚟','🚃','🚋','🚞','🚝',
@@ -147,7 +150,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Objects',
+    id: 'objects',
     emojis: [
       '💡','🔦','🕯️','📱','💻','⌨️','🖥️','🖨️','📷','📹','🎥','📺','📻','🎙️','🎚️','🎛️',
       '🧭','⏱️','⏲️','⏰','🕰️','⌛','📡','🔋','🔌','🪫','🔔','🔕','📌','📎','🔗','📝',
@@ -159,7 +162,7 @@ const CATEGORIES: { name: string; emojis: string[] }[] = [
     ],
   },
   {
-    name: 'Flags',
+    id: 'flags',
     emojis: [
       '🏁','🚩','🏳️','🏴','🏳️‍🌈','🏳️‍⚧️','🏴‍☠️','🇳🇱','🇧🇪','🇩🇪','🇫🇷','🇬🇧','🇺🇸','🇪🇸','🇮🇹','🇵🇹',
       '🇧🇷','🇦🇷','🇲🇽','🇨🇦','🇦🇺','🇯🇵','🇰🇷','🇨🇳','🇮🇳','🇷🇺','🇹🇷','🇸🇦','🇦🇪','🇿🇦','🇳🇬','🇪🇬',
@@ -208,6 +211,7 @@ const EMOJI_KEYWORDS: Record<string, string> = {
 };
 
 export function EmojiPicker({ onSelect }: Readonly<EmojiPickerProps>) {
+  const l = useMeetLabels().emojiPicker;
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState(0);
   const [recentEmojis, setRecentEmojis] = useState<string[]>(getRecentEmojis);
@@ -222,7 +226,7 @@ export function EmojiPicker({ onSelect }: Readonly<EmojiPickerProps>) {
   const allCategories = useMemo(() => {
     const cats = [...CATEGORIES];
     if (recentEmojis.length > 0) {
-      cats.unshift({ name: 'Recently Used', emojis: recentEmojis });
+      cats.unshift({ id: 'recent', emojis: recentEmojis });
     }
     return cats;
   }, [recentEmojis]);
@@ -255,7 +259,7 @@ export function EmojiPicker({ onSelect }: Readonly<EmojiPickerProps>) {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search emoji..."
+            placeholder={l.search}
             className="h-[34px] pl-7 text-sm"
             autoFocus
           />
@@ -266,16 +270,17 @@ export function EmojiPicker({ onSelect }: Readonly<EmojiPickerProps>) {
       {!search && (
         <div className="flex items-center justify-between px-2 pb-1.5 border-b">
           {allCategories.map((cat, i) => {
-            const Icon = CATEGORY_ICONS[cat.name] || Smile;
+            const Icon = CATEGORY_ICONS[cat.id];
             return (
               <button
-                key={cat.name}
+                key={cat.id}
                 onClick={() => scrollToCategory(i)}
                 className={cn(
                   'h-8 w-8 flex items-center justify-center rounded-lg hover:bg-accent transition-colors',
                   activeCategory === i ? 'bg-accent text-foreground' : 'text-muted-foreground',
                 )}
-                title={cat.name}
+                title={l.categories[cat.id]}
+                aria-label={l.categories[cat.id]}
               >
                 <Icon className="h-[18px] w-[18px]" />
               </button>
@@ -288,16 +293,16 @@ export function EmojiPicker({ onSelect }: Readonly<EmojiPickerProps>) {
       <ScrollArea className="flex-1">
         <div className="p-2">
           {filtered.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-8">No emoji found</p>
+            <p className="text-sm text-muted-foreground text-center py-8">{l.empty}</p>
           )}
           {filtered.map((cat, catIndex) => (
             <div
-              key={cat.name}
+              key={cat.id}
               ref={(el) => { categoryRefs.current[catIndex] = el; }}
               className={catIndex > 0 ? 'mt-5' : ''}
             >
               <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wide px-1 pb-1.5">
-                {cat.name}
+                {l.categories[cat.id]}
               </p>
               <div className="grid grid-cols-8 gap-1 justify-items-center">
                 {cat.emojis.map((emoji, i) => (

@@ -31,15 +31,15 @@ import {
   useAccountingAccounts,
 } from '@/hooks/queries/use-accounting-queries';
 import { ReconciliationRuleFormDialog } from '@/components/accounting/reconciliation-rule-form-dialog';
+import type { PluralForms } from '@weldsuite/i18n/plural';
 import type { Account, ReconciliationRule } from '@/lib/api/domains/weldbooks';
 import { useI18n } from '@/lib/i18n/provider';
 import { useWeldbooksFormat } from '@/lib/weldbooks/use-weldbooks-format';
 
-function summarizeConditions(rule: ReconciliationRule, condSummary: string, condSummaryPlural: string): string {
+function summarizeConditions(rule: ReconciliationRule, condSummary: PluralForms, plural: (count: number, forms: PluralForms) => string): string {
   const count = rule.conditions?.length ?? 0;
   const mode = rule.matchMode === 'any' ? 'any' : 'all';
-  const template = count === 1 ? condSummary : condSummaryPlural;
-  return template.replace('{count}', String(count)).replace('{mode}', mode);
+  return plural(count, condSummary).replace('{mode}', mode);
 }
 
 function summarizeActions(
@@ -62,7 +62,7 @@ export default function ReconciliationRulesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editRule, setEditRule] = useState<ReconciliationRule | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const { formatDateTime } = useWeldbooksFormat();
   const tbp = t.accounting.bankingPages;
 
@@ -95,7 +95,7 @@ export default function ReconciliationRulesPage() {
       header: tbp.columns_rules.conditions,
       width: 'w-[200px]',
       render: (r) => (
-        <RowText>{summarizeConditions(r, tbp.conditionsSummary, tbp.conditionsSummaryPlural)}</RowText>
+        <RowText>{summarizeConditions(r, tbp.conditionsSummary, plural)}</RowText>
       ),
     },
     {

@@ -2,11 +2,13 @@ import {
   isToday,
   isYesterday,
   isThisYear,
-  format,
   startOfWeek,
   differenceInCalendarWeeks,
 } from 'date-fns';
-import { formatLocalized } from '@/lib/i18n/date-locale';
+import { getLocale, getTranslations } from '@/lib/i18n';
+import { formatLocalized, formatMediumDateNow, formatShortDateNow } from '@/lib/i18n/date-locale';
+import { plural } from '@/lib/i18n/plural';
+import { interpolate } from '@/lib/i18n/provider';
 
 const AVATAR_COLORS = [
   '#4F46E5', '#7C3AED', '#EC4899', '#EF4444', '#F97316',
@@ -44,17 +46,23 @@ const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 // of this week, Last week / N weeks ago, then one bucket per month (with the
 // year once it's no longer the current year).
 function getDateLabel(date: Date, now: Date = new Date()): string {
-  if (isToday(date)) return 'Today';
-  if (isYesterday(date)) return 'Yesterday';
+  const labels = getTranslations('platformShell').conversationList;
+  if (isToday(date)) return labels.today;
+  if (isYesterday(date)) return labels.yesterday;
   // Future dates (e.g. scheduled sends) keep a precise day label.
-  if (date > now) return format(date, 'MMMM d');
-  if (date >= startOfWeek(now, WEEK_OPTIONS)) return format(date, 'EEEE');
+  if (date > now) return formatLocalized(date, 'MMMM d');
+  if (date >= startOfWeek(now, WEEK_OPTIONS)) return formatLocalized(date, 'EEEE');
 
   const weeksAgo = differenceInCalendarWeeks(now, date, WEEK_OPTIONS);
-  if (weeksAgo === 1) return 'Last week';
-  if (weeksAgo <= 3) return `${weeksAgo} weeks ago`;
+  if (weeksAgo === 1) return labels.lastWeek;
+  if (weeksAgo <= 3) return interpolate(plural(weeksAgo, labels.weeksAgo, getLocale()), { count: weeksAgo });
 
-  return isThisYear(date) ? format(date, 'MMMM') : format(date, 'MMMM yyyy');
+  return isThisYear(date) ? formatLocalized(date, 'MMMM') : formatLocalized(date, 'MMMM yyyy');
+}
+
+/** The heading `groupByDate` gives today's items, in the UI language: callers leave it out. */
+export function todayDateLabel(): string {
+  return getTranslations('platformShell').conversationList.today;
 }
 
 // Row timestamp: the time for today's items, the date for anything else
@@ -62,7 +70,7 @@ function getDateLabel(date: Date, now: Date = new Date()): string {
 export function formatListDate(date: Date): string {
   // The time in the UI language's own clock (1:21 AM in English, 01:21 in Dutch), as the reading pane shows it.
   if (isToday(date)) return formatLocalized(date, 'p');
-  return isThisYear(date) ? format(date, 'MMM d') : format(date, 'MMM d, yyyy');
+  return isThisYear(date) ? formatShortDateNow(date) : formatMediumDateNow(date);
 }
 
 export function groupByDate<T extends { date: Date }>(items: T[]): Record<string, T[]> {

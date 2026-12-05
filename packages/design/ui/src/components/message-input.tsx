@@ -3,6 +3,7 @@
 import React from 'react';
 import { Send, Paperclip, Plus, ArrowUp } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 export interface MessageInputProps {
   value: string;
@@ -26,12 +27,12 @@ export function MessageInput({
   value,
   onChange,
   onSend,
-  placeholder = 'Write your message...',
+  placeholder,
   rows = 3,
   disabled = false,
   showAttachment = true,
   showActions = true,
-  sendButtonText = 'Send',
+  sendButtonText,
   sendButtonVariant = 'text',
   backgroundVariant = 'gray',
   className,
@@ -39,6 +40,7 @@ export function MessageInput({
   onActionsClick,
   actionButtons,
 }: Readonly<MessageInputProps>) {
+  const labels = useUiLabels().messageInput;
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -60,7 +62,7 @@ export function MessageInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder ?? labels.placeholder}
           disabled={disabled}
           className="w-full px-4 pt-4 pb-3 bg-transparent text-base text-gray-700 dark:text-muted-foreground placeholder-gray-400 focus:outline-none resize-none disabled:opacity-50 disabled:cursor-not-allowed"
           rows={rows}
@@ -75,7 +77,8 @@ export function MessageInput({
                     onClick={onAttachmentClick}
                     disabled={disabled}
                     className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="Attach file"
+                    title={labels.attachFile}
+                    aria-label={labels.attachFile}
                   >
                     <Paperclip className="h-4 w-4" />
                   </button>
@@ -85,7 +88,8 @@ export function MessageInput({
                     onClick={onActionsClick}
                     disabled={disabled}
                     className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="More actions"
+                    title={labels.moreActions}
+                    aria-label={labels.moreActions}
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -106,7 +110,8 @@ export function MessageInput({
                     ? 'bg-primary hover:bg-primary/90 text-primary-foreground'
                     : 'bg-gray-200 dark:bg-secondary text-gray-400 dark:text-muted-foreground cursor-not-allowed'
                 )}
-                title="Send"
+                title={labels.send}
+                aria-label={labels.send}
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -122,7 +127,7 @@ export function MessageInput({
                 )}
               >
                 <Send className="h-3.5 w-3.5" />
-                {sendButtonText}
+                {sendButtonText ?? labels.send}
               </button>
             )}
           </div>

@@ -12,6 +12,7 @@ import { StageIndicators } from './tools/stage-indicators';
 import { filterBreakoutParticipants } from '../tools/tools-store';
 import { useMeetingToolsController } from '../tools/use-meeting-tools-controller';
 import type { MeetingRoomViewProps, ViewMode, MeetingPeer } from '../types';
+import { pluralLabel, useMeetLabels, useMeetLocale } from '../providers/meet-labels-provider';
 
 /**
  * Audio-only playback for a single remote participant.
@@ -455,6 +456,17 @@ function MobileDuoLayout({
   );
 }
 
+/** "N others" on the last tile when more people are in the call than the grid shows. */
+function OverflowBadge({ count }: Readonly<{ count: number }>) {
+  const others = useMeetLabels().roomView.others;
+  const locale = useMeetLocale();
+  return (
+    <div className="absolute top-2 right-2 z-10 rounded-[7px] bg-black/70 px-3 py-1 text-[13px] font-medium text-white backdrop-blur pointer-events-none">
+      {pluralLabel(locale, count, others)}
+    </div>
+  );
+}
+
 /**
  * Mobile in-call grid, laid out like the Google Meet phone app, with every
  * tile a square:
@@ -500,9 +512,7 @@ function MobileGridLayout({ ctx, allParticipants, screenShareEntries }: Readonly
             <div key={t.key} className="relative min-h-0 h-full w-full">
               {t.node}
               {showBadge && (
-                <div className="absolute top-2 right-2 z-10 rounded-[7px] bg-black/70 px-3 py-1 text-[13px] font-medium text-white backdrop-blur pointer-events-none">
-                  {overflow} {overflow === 1 ? 'other' : 'others'}
-                </div>
+                <OverflowBadge count={overflow} />
               )}
             </div>
           );
@@ -618,9 +628,7 @@ function TiledGridLayout({ ctx, allParticipants, screenShareEntries }: Readonly<
                 <div key={t.key} className="relative h-full min-w-0" style={{ width: tileWidth }}>
                   {t.node}
                   {showBadge && (
-                    <div className="absolute top-2 right-2 z-10 rounded-[7px] bg-black/70 px-3 py-1 text-[13px] font-medium text-white backdrop-blur pointer-events-none">
-                      {overflow} {overflow === 1 ? 'other' : 'others'}
-                    </div>
+                    <OverflowBadge count={overflow} />
                   )}
                 </div>
               );

@@ -8,7 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number, currency = "USD"): string {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(currentIntlLocale(), {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -41,15 +41,18 @@ const ISO_DATE_LOCALES: Record<string, string> = {
   es: "es-ES",
 }
 
-/** Calendar date for an ISO timestamp, pinned to UTC so a midnight `Z` value stays on that day. */
+/**
+ * Calendar date for an ISO timestamp, pinned to UTC so a midnight `Z` value stays on that day. `locale` is a
+ * language code or BCP 47 tag; it defaults to the UI language.
+ */
 export function formatIsoDate(
   date: string | Date | null | undefined,
-  locale = "en-US",
+  locale?: string,
 ): string {
   if (date == null || date === "") return "—"
   const d = typeof date === "string" ? new Date(date) : date
   if (Number.isNaN(d.getTime())) return "—"
-  return new Intl.DateTimeFormat(ISO_DATE_LOCALES[locale] ?? locale, {
+  return new Intl.DateTimeFormat(locale ? (ISO_DATE_LOCALES[locale] ?? locale) : currentIntlLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -69,7 +72,7 @@ export function formatDateTime(date: string | Date): string {
 }
 
 export function formatNumber(num: number): string {
-  return new Intl.NumberFormat("en-US").format(num)
+  return new Intl.NumberFormat(currentIntlLocale()).format(num)
 }
 
 export function calculateDaysOverdue(dueDate: Date | string): number {

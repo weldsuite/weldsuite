@@ -63,7 +63,7 @@ export function ChangelogView({
       description: t.helpdeskWidget.changelog.items.trainFin.description,
       imageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=400&fit=crop&q=90&sharp=20',
       date: t.helpdeskWidget.changelog.items.trainFin.date,
-      tags: [{ label: 'Fin', color: 'gray' }, { label: t.helpdeskWidget.changelog.tags.newFeature, color: 'blue' }]
+      tags: [{ label: 'Fin', color: 'gray' }, { label: t.helpdeskWidget.changelog.tags.newFeature, color: 'blue' }] // i18n-ignore: product name
     },
     {
       id: '2',

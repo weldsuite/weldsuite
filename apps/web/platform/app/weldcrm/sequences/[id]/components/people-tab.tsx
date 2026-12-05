@@ -4,6 +4,7 @@ import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useI18n } from '@/lib/i18n/provider';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { Avatar, AvatarFallback } from '@weldsuite/ui/components/avatar';
 import { Button } from '@weldsuite/ui/components/button';
 import {
@@ -390,6 +391,8 @@ export function PeopleTab({
   steps = NO_STEPS,
 }: Readonly<PeopleTabProps>) {
   const t = useTranslations();
+  const { language } = useI18n();
+  const { intlLocale } = useDateLocale();
   // While the sequence is paused, people who are active or pending are held by it.
   const sequencePaused = sequenceStatus === 'paused';
   const durationLabels = useI18n().t.weldconnect.workflowEditorClient.nodeSummary.duration;
@@ -449,11 +452,12 @@ export function PeopleTab({
     const diffDays = Math.floor(diffMs / 86400000);
 
     if (diffMins < 1) return t('crm.peopleTab.relativeTimeJustNow');
-    if (diffMins < 60) return diffMins !== 1 ? t('crm.peopleTab.relativeTimeMinutesPlural', { count: diffMins }) : t('crm.peopleTab.relativeTimeMinutes', { count: diffMins });
-    if (diffHours < 24) return diffHours !== 1 ? t('crm.peopleTab.relativeTimeHoursPlural', { count: diffHours }) : t('crm.peopleTab.relativeTimeHours', { count: diffHours });
-    if (diffDays < 30) return diffDays !== 1 ? t('crm.peopleTab.relativeTimeDaysPlural', { count: diffDays }) : t('crm.peopleTab.relativeTimeDays', { count: diffDays });
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  }, [t]);
+    const one = (n: number) => new Intl.PluralRules(language).select(n) === 'one';
+    if (diffMins < 60) return !one(diffMins) ? t('crm.peopleTab.relativeTimeMinutesPlural', { count: diffMins }) : t('crm.peopleTab.relativeTimeMinutes', { count: diffMins });
+    if (diffHours < 24) return !one(diffHours) ? t('crm.peopleTab.relativeTimeHoursPlural', { count: diffHours }) : t('crm.peopleTab.relativeTimeHours', { count: diffHours });
+    if (diffDays < 30) return !one(diffDays) ? t('crm.peopleTab.relativeTimeDaysPlural', { count: diffDays }) : t('crm.peopleTab.relativeTimeDays', { count: diffDays });
+    return d.toLocaleDateString(intlLocale, { month: 'short', day: 'numeric', year: 'numeric' });
+  }, [t, language, intlLocale]);
 
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
   const [search, setSearch] = useState('');

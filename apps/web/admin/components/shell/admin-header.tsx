@@ -13,6 +13,7 @@ import {
 } from '@weldsuite/ui/components/breadcrumb';
 import { SidebarTrigger } from '@weldsuite/ui/components/sidebar';
 import { getActiveArea } from './nav-config';
+import { adminCopy } from '@/lib/i18n';
 
 interface Crumb {
   label: string;
@@ -30,7 +31,7 @@ function humanize(segment: string): string {
 }
 
 function buildCrumbs(pathname: string, areaName: string, areaHref: string): Crumb[] {
-  if (pathname === '/') return [{ label: 'Overview' }];
+  if (pathname === '/') return [{ label: adminCopy().shell.overview }];
 
   const segments = pathname.split('/').filter(Boolean);
   const crumbs: Crumb[] = [{ label: areaName, href: areaHref }];

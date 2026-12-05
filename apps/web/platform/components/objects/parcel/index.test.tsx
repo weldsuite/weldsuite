@@ -4,7 +4,6 @@ import { Suspense, type ComponentType } from 'react';
 
 interface Registration {
   type: string;
-  label: string;
   component: ComponentType<{ id: string }>;
 }
 
@@ -24,7 +23,6 @@ describe('parcel object panel registration', () => {
     expect(registered).toHaveLength(1);
     const registration = registered[0] as Registration;
     expect(registration.type).toBe('parcel');
-    expect(registration.label).toBe('Parcel');
 
     const Lazy = registration.component;
     render(

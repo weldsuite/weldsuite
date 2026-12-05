@@ -1,3 +1,4 @@
+// i18n-ignore-file: sample data for the help-docs screenshot scenes, not product UI
 /**
  * WeldForms preview fixtures: four forms in two folders built from the engine's
  * starter templates, ~40 completed responses over 14 days for the customer

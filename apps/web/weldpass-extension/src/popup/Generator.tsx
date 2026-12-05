@@ -8,7 +8,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/weldpass-passwords';
 import { fillNewPassword } from '../lib/actions';
 import { chromePage, type ActiveTab } from '../lib/chrome-page';
-import { t, type MessageKey } from '../lib/i18n';
+import { t, tPlural, type MessageKey } from '../lib/i18n';
 import { blockedMessageKey } from '../lib/messages';
 import { Button } from '@weldsuite/ui/components/button';
 import { Checkbox } from '@weldsuite/ui/components/checkbox';
@@ -68,7 +68,7 @@ export function Generator({ tab, notify }: { tab: ActiveTab | null; notify: Noti
     const outcome = await fillNewPassword(chromePage, tab.id, password).finally(() =>
       setFilling(false),
     );
-    if (outcome.ok) notify('ok', t('genFilled', outcome.fields));
+    if (outcome.ok) notify('ok', tPlural('genFilled', outcome.fields));
     else if (outcome.reason === 'no-fields') notify('error', t('genNoFields'));
     else notify('error', t(blockedMessageKey(outcome.reason)));
   }

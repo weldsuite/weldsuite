@@ -27,7 +27,7 @@ import {
 } from '@weldsuite/ui/components/table';
 import { CreditCard, Landmark, Loader2, MoreHorizontal, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 import type { BillingPaymentMethodResponse } from '@/lib/api/domains/billing';
 import {
   useCreateSetupIntent,
@@ -200,7 +200,7 @@ export function PaymentMethodsSection({ canManage }: Readonly<{ canManage: boole
           <TableCell className="h-[42px] py-0 px-3">
             <span className={`text-sm tabular-nums${method.createdAt ? '' : ' text-muted-foreground'}`}>
               {method.createdAt
-                ? format(new Date(method.createdAt), 'MMM d, yyyy')
+                ? formatLocalized(new Date(method.createdAt), 'MMM d, yyyy')
                 : '—'}
             </span>
           </TableCell>

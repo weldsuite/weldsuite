@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useRouter } from '@/lib/router';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import type {
   WelddataCell,
   WelddataColumn,
@@ -130,6 +131,7 @@ function GridSkeleton() {
  */
 export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<WelddataLeadsGridProps>) {
   const t = useTranslations();
+  const { intlLocale } = useDateLocale();
   const router = useRouter();
   const { open: openObjectPanel } = useObjectPanel();
   const cacheLead = useSetAtom(welddataLeadCacheAtom);
@@ -432,7 +434,7 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
           await removeLead.mutateAsync({ id, listId });
           return { success: true };
         } catch (err) {
-          return { success: false, error: err instanceof Error ? err.message : 'Failed' };
+          return { success: false, error: err instanceof Error ? err.message : t('welddata.enrich.statusError') };
         }
       },
       onBulkDelete: async (ids) => {
@@ -606,7 +608,7 @@ export function WelddataLeadsGrid({ listId, listName, listKind }: Readonly<Weldd
             {typeof detail?.cell.creditsUsed === 'number' && (
               <span>{t('welddata.enrich.creditsUsed', { count: detail.cell.creditsUsed })}</span>
             )}
-            {detail?.cell.ranAt && <span>{new Date(detail.cell.ranAt).toLocaleString()}</span>}
+            {detail?.cell.ranAt && <span>{new Date(detail.cell.ranAt).toLocaleString(intlLocale)}</span>}
           </div>
 
           <DialogFooter>

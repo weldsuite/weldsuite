@@ -11,7 +11,8 @@
  */
 
 import { Link } from '@tanstack/react-router';
-import { format, isToday } from 'date-fns';
+import { isToday } from 'date-fns';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { Plus } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { HrShift } from '@weldsuite/app-api-client/domains/weldhr';

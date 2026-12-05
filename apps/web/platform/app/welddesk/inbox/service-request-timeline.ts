@@ -6,6 +6,8 @@
 
 import { getTranslations } from '@/lib/i18n';
 import type { DeskEventType, DeskMessage } from '@/hooks/queries/use-desk-queries';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 const REQUEST_EVENTS = new Set<DeskEventType>(['approval_requested', 'approval_approved', 'approval_rejected', 'fulfilment_started']);
 
@@ -39,7 +41,7 @@ export function serviceRequestEventSentence(
       return withComment(t.approvalRejected.replace('{actor}', actor).replace('{step}', stepName));
     case 'fulfilment_started': {
       const count = Array.isArray(meta.taskIds) ? meta.taskIds.length : 0;
-      return count === 1 ? t.fulfilmentStartedOne : t.fulfilmentStartedOther.replace('{count}', String(count));
+      return plural(count, t.fulfilmentStartedForms, getLocale());
     }
     default:
       return null;

@@ -7,7 +7,6 @@ const QuotePanel = lazy(() => import('./quote-panel').then((m) => ({ default: m.
 
 registerObjectPanel({
   type: 'quote',
-  label: 'Quote',
   component: QuotePanel,
 });
 

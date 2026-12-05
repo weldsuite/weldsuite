@@ -9,6 +9,5 @@ const PullRequestPanel = lazy(() =>
 
 registerObjectPanel({
   type: MERGE_PULL_REQUEST_PANEL_TYPE,
-  label: 'Pull request',
   component: PullRequestPanel,
 });

@@ -7,7 +7,6 @@ const PickListPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'pick-list',
-  label: 'Pick list',
   component: PickListPanel,
 });
 

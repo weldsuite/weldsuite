@@ -134,7 +134,7 @@ function criterionIcon(satisfied: boolean, blocked: boolean) {
 
 /** The next gate: its criteria with the data behind each, the approval request and who has to approve. */
 export function GateCard({ projectId, gate, nextName, canManage, isSponsor }: Readonly<Props>) {
-  const { t, language } = useI18n();
+  const { t, language, plural } = useI18n();
   const copy = t.flowSchedule.phases;
   const locale = intlLocaleOf(language);
   const tick = useTickCriterion();
@@ -146,8 +146,7 @@ export function GateCard({ projectId, gate, nextName, canManage, isSponsor }: Re
   const blocked = gate.requestBlockedReason;
   let reason: string | null = null;
   if (blocked) {
-    const criteriaOpen = open === 1 ? copy.gate.criteriaOpenOne : copy.gate.blocked.criteria_open;
-    reason = blocked === 'criteria_open' ? fill(criteriaOpen, { count: open }) : copy.gate.blocked[blocked];
+    reason = blocked === 'criteria_open' ? plural(open, copy.gate.criteriaOpen) : copy.gate.blocked[blocked];
   }
   let footnote: string | null = reason;
   if (!canManage) footnote = copy.gate.readOnly;

@@ -1,4 +1,6 @@
 
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useState } from 'react';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
@@ -112,7 +114,7 @@ const generateSampleData = (type: WidgetType): WidgetData | null => {
       return {
         current: 68,
         target: 100,
-        label: 'of target',
+        label: 'of target', // i18n-ignore: mock data
       };
     default:
       return null;
@@ -204,7 +206,7 @@ export function AnalyticsView() {
         return (
           <div className="flex flex-col justify-center h-full">
             <div className="text-3xl font-bold">
-              {widget.data?.value?.toLocaleString() || '0'}
+              {widget.data?.value?.toLocaleString(getIntlLocale(getLocale())) || '0'}
             </div>
             {widget.data?.change && (
               <div className={cn(

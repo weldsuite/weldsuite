@@ -34,12 +34,8 @@ use crate::model::{blank_definition, new_block_id};
 
 /// The language names the prompts use (`LANGUAGE`).
 fn language_name(code: &str) -> &'static str {
-    match code {
-        "nl" => "Dutch",
-        "es" => "Spanish",
-        "fr" => "French",
-        _ => "English",
-    }
+    let key = format!("forms.languageName.{}", code.trim().to_ascii_lowercase());
+    weldsuite_i18n::lookup(weldsuite_i18n::Locale::EN, &key).unwrap_or("English")
 }
 
 /// A definition's `presentation.language` (`en`, `nl`).

@@ -7,7 +7,6 @@ const OrderPanel = lazy(() => import('./order-panel').then((m) => ({ default: m.
 
 registerObjectPanel({
   type: 'order',
-  label: 'Order',
   component: OrderPanel,
 });
 

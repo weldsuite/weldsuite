@@ -35,7 +35,7 @@ vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
   }),
 }));
 
-vi.mock('@/lib/i18n/date-locale', () => ({ useDateLocale: () => ({ intlLocale: 'en-GB' }) }));
+vi.mock('@/lib/i18n/date-locale', () => ({ useDateLocale: () => ({ intlLocale: 'en-GB' }), getIntlLocale: () => 'en-GB' }));
 
 import { ItemDetailDialog } from './item-detail-dialog';
 

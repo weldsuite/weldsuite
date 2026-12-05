@@ -50,7 +50,7 @@ export default function InboxPage() {
     return {
       id: msg.id,
       messageId: msg.messageId,
-      subject: msg.subject || '(No Subject)',
+      subject: msg.subject || t.mail.sweep.noSubject,
       from: fromName || fromEmail,
       fromEmail: fromEmail,
       to: toEmails,

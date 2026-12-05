@@ -152,26 +152,20 @@ pub(crate) async fn for_number(db: &PgPool, to_number: &str) -> Result<RouteOpti
     Ok(resolve(options.flatten().as_ref()))
 }
 
-fn is_dutch(language: &str) -> bool {
-    language.to_lowercase().starts_with("nl")
+/// The caller's language: the options' language tag (`nl-NL`), English when
+/// it has no catalog.
+fn locale_of(language: &str) -> weldsuite_i18n::Locale {
+    weldsuite_i18n::Locale::parse(language).unwrap_or_default()
 }
 
 /// `defaultVoicemailGreeting(language)`.
 pub(crate) fn default_voicemail_greeting(language: &str) -> &'static str {
-    if is_dutch(language) {
-        "Laat na de piep een bericht achter."
-    } else {
-        "Please leave a message after the tone."
-    }
+    weldsuite_i18n::t(locale_of(language), "call.voicemailGreeting")
 }
 
 /// `invalidChoicePrompt(language)`.
 pub(crate) fn invalid_choice_prompt(language: &str) -> &'static str {
-    if is_dutch(language) {
-        "Dat is geen geldige keuze."
-    } else {
-        "That is not a valid choice."
-    }
+    weldsuite_i18n::t(locale_of(language), "call.invalidChoice")
 }
 
 /// `phoneQueueName(workspaceId, departmentId)`: the Telnyx queue a call

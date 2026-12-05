@@ -105,8 +105,8 @@ export default function ConversationListClient({ initialConversations, accessTok
             toast.success(ti.newConversationStarted, {
               description: ti.newConversationVia.replace('{channel}', conversation.channel || 'widget'),
             });
-            void showBrowserNotification('New Helpdesk Conversation', {
-              body: `A new conversation has been started via ${conversation.channel || 'widget'}`,
+            void showBrowserNotification(t.helpdesk.sweep.newConversationNotificationTitle, {
+              body: ti.newConversationVia.replace('{channel}', conversation.channel || 'widget'),
               playSound: true,
               actionUrl: `/welddesk/inbox/all/${conversation.id}`,
             });

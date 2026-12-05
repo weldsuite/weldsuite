@@ -277,6 +277,7 @@ export default function CustomObjectDetailPage() {
                     value={icon}
                     onChange={(e) => setIcon(e.target.value)}
                     onBlur={() => patch({ icon })}
+                    // i18n-ignore: format sample
                     placeholder="Box"
                   />
                   <p className="text-xs text-muted-foreground">{t.settings.iconHelp}</p>

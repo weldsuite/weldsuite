@@ -11,6 +11,5 @@ const StakeholderPanel = lazy(() =>
 
 registerObjectPanel({
   type: STAKEHOLDER_PANEL_TYPE,
-  label: 'Stakeholder',
   component: StakeholderPanel,
 });

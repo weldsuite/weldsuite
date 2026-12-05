@@ -5,7 +5,6 @@ import './index';
 describe('order object panel', () => {
   it('is registered, so an order opens in the object panel', () => {
     const definition = resolveObjectPanel('order');
-    expect(definition?.label).toBe('Order');
     expect(definition?.component).toBeDefined();
   });
 });

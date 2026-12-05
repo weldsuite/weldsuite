@@ -58,6 +58,8 @@ import {
   type RecordChatFilter,
   type RecordChatsSearch,
 } from '../lib/record-chats-page';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -86,7 +88,7 @@ function formatRelative(dateStr: string | null | undefined, st: Translate): stri
   if (hours < 24) return st('sweep.weldchat.relativeTime.hoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return st('sweep.weldchat.relativeTime.daysAgo', { count: days });
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
 function recordChatName(chat: Pick<RecordChatListItem, 'entityDisplayName' | 'name'>): string {

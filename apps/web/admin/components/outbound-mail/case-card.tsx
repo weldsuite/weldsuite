@@ -2,17 +2,19 @@ import Link from '@/components/link';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { formatDateTime } from '@/lib/billing-format';
 import { cn } from '@/lib/utils';
-import { CASE_STATUS_LABELS, TRIGGER_LABELS, isCaseTrigger, sourceLabel, verdictLine } from '@/lib/outbound-mail';
+import { caseStatusLabels, isCaseTrigger, sourceLabel, triggerLabels, verdictLine } from '@/lib/outbound-mail';
+import { adminCopy, fill } from '@/lib/i18n';
 import type { CaseRow } from '@/lib/outbound-mail-data';
 import { CaseActions } from './case-actions';
 import { CaseStatusBadge, Facts, RiskScore, SeverityBadge } from './parts';
 
 function triggerLabel(trigger: string): string {
-  return isCaseTrigger(trigger) ? TRIGGER_LABELS[trigger] : trigger;
+  return isCaseTrigger(trigger) ? triggerLabels()[trigger] : trigger;
 }
 
 /** Who the case is about: a workspace (linked), a personal WeldMail account, or the platform. */
 function CaseSubject({ row, linkWorkspace }: Readonly<{ row: CaseRow; linkWorkspace: boolean }>) {
+  const t = adminCopy().outboundMail.caseCard;
   if (row.workspaceId) {
     const name = row.workspaceName ?? row.workspaceId;
     return linkWorkspace ? (
@@ -23,8 +25,10 @@ function CaseSubject({ row, linkWorkspace }: Readonly<{ row: CaseRow; linkWorksp
       <span className="font-medium">{name}</span>
     );
   }
-  if (row.personalAccountId) return <span className="font-medium">Personal account {row.personalAccountId}</span>;
-  return <span className="font-medium">Platform</span>;
+  if (row.personalAccountId) {
+    return <span className="font-medium">{fill(t.personalAccount, { id: row.personalAccountId })}</span>;
+  }
+  return <span className="font-medium">{t.platform}</span>;
 }
 
 /** One case: what tripped, the AI verdict, the numbers, and the review. */
@@ -34,14 +38,17 @@ export function CaseCard({
   highlighted = false,
   linkWorkspace = true,
 }: Readonly<{ row: CaseRow; canWrite: boolean; highlighted?: boolean; linkWorkspace?: boolean }>) {
+  const copy = adminCopy();
+  const t = copy.outboundMail.caseCard;
+  const separator = copy.shared.listSeparator;
   const facts: Array<{ label: string; value: React.ReactNode }> = [];
-  if (row.subject) facts.push({ label: 'Subject', value: row.subject });
+  if (row.subject) facts.push({ label: t.subject, value: row.subject });
   if (row.sampleDomains.length > 0) {
-    facts.push({ label: 'Recipient domains', value: <span className="font-mono">{row.sampleDomains.join(', ')}</span> });
+    facts.push({ label: t.recipientDomains, value: <span className="font-mono">{row.sampleDomains.join(', ')}</span> });
   }
-  if (row.sources.length > 0) facts.push({ label: 'Sent through', value: row.sources.map(sourceLabel).join(', ') });
+  if (row.sources.length > 0) facts.push({ label: t.sentThrough, value: row.sources.map(sourceLabel).join(separator) });
   for (const item of row.metrics) facts.push({ label: item.label, value: <span className="tabular-nums">{item.value}</span> });
-  if (row.fingerprint) facts.push({ label: 'Fingerprint', value: <span className="font-mono">{row.fingerprint}</span> });
+  if (row.fingerprint) facts.push({ label: t.fingerprint, value: <span className="font-mono">{row.fingerprint}</span> });
 
   return (
     <Card id={`case-${row.id}`} className={cn('py-4', highlighted && 'ring-2 ring-primary/60')}>
@@ -57,7 +64,7 @@ export function CaseCard({
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             {row.riskScore !== null && (
               <span>
-                Risk <RiskScore score={row.riskScore} />
+                {t.risk} <RiskScore score={row.riskScore} />
               </span>
             )}
             <span className="tabular-nums">{formatDateTime(row.createdAt)}</span>
@@ -69,7 +76,7 @@ export function CaseCard({
         {row.verdict && (
           <div className="space-y-1 rounded-md border px-3 py-2">
             <p className="text-sm">
-              <span className="text-xs uppercase tracking-wide text-muted-foreground">AI verdict</span>{' '}
+              <span className="text-xs uppercase tracking-wide text-muted-foreground">{t.aiVerdict}</span>{' '}
               <span className="font-medium">{verdictLine(row.verdict)}</span>
               {row.verdict.modelId && <span className="text-xs text-muted-foreground"> · {row.verdict.modelId}</span>}
             </p>
@@ -87,9 +94,9 @@ export function CaseCard({
 
         {row.reviewedAt && (
           <p className="text-xs text-muted-foreground">
-            {row.status === 'open' ? 'Reviewed' : CASE_STATUS_LABELS[row.status]} {formatDateTime(row.reviewedAt)}
-            {row.reviewedBy ? ` by ${row.reviewedBy}` : ''}
-            {row.reviewNotes ? `: “${row.reviewNotes}”` : ''}
+            {row.status === 'open' ? t.reviewed : caseStatusLabels()[row.status]} {formatDateTime(row.reviewedAt)}
+            {row.reviewedBy ? fill(t.reviewedBy, { email: row.reviewedBy }) : ''}
+            {row.reviewNotes ? fill(t.reviewNotes, { notes: row.reviewNotes }) : ''}
           </p>
         )}
 

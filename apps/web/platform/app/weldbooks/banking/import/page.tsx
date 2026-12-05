@@ -422,7 +422,7 @@ function ImportResult({
   formatMoney: (value: number) => string;
   formatDate: (value: string) => string;
 }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const ti = t.weldbooksUs.banking.import;
   const tp = t.weldbooksUs.banking.importPreview;
   const { can } = usePermissions();
@@ -491,11 +491,11 @@ function ImportResult({
             {(undone.kept > 0 ? ti.undoImportKept : ti.undoImportDone)
               .replace(
                 '{removed}',
-                (undone.deleted === 1 ? ti.undoImportRemovedOne : ti.undoImportRemovedMany).replace('{count}', String(undone.deleted)),
+                plural(undone.deleted, ti.undoImportRemovedCount),
               )
               .replace(
                 '{kept}',
-                (undone.kept === 1 ? ti.undoImportKeptOne : ti.undoImportKeptMany).replace('{count}', String(undone.kept)),
+                plural(undone.kept, ti.undoImportKeptCount),
               )}
           </p>
         ) : null}

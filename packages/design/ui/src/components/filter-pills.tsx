@@ -9,6 +9,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@weldsuite/ui/components/popover';
+import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
+import { useUiLabels, type UiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -44,33 +46,36 @@ export interface FilterPillsProps {
 
 // ---------------------------------------------------------------------------
 
-function getOperatorsForType(filterType?: FilterConfig['filterType']) {
+function getOperatorsForType(
+  filterType: FilterConfig['filterType'],
+  labels: UiLabels['filterPills']['operators'],
+) {
   switch (filterType) {
     case 'text':
       return [
-        { value: 'contains', label: 'contains' },
-        { value: 'not contains', label: 'not contains' },
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
+        { value: 'contains', label: labels.contains },
+        { value: 'not contains', label: labels.notContains },
+        { value: 'is', label: labels.is },
+        { value: 'is not', label: labels.isNot },
       ];
     case 'number':
       return [
-        { value: 'equals', label: 'equals' },
-        { value: 'gt', label: 'greater than' },
-        { value: 'lt', label: 'less than' },
+        { value: 'equals', label: labels.equals },
+        { value: 'gt', label: labels.greaterThan },
+        { value: 'lt', label: labels.lessThan },
       ];
     case 'date':
       return [
-        { value: 'is', label: 'is' },
-        { value: 'before', label: 'before' },
-        { value: 'after', label: 'after' },
+        { value: 'is', label: labels.is },
+        { value: 'before', label: labels.before },
+        { value: 'after', label: labels.after },
       ];
     case 'boolean':
-      return [{ value: 'is', label: 'is' }];
+      return [{ value: 'is', label: labels.is }];
     default:
       return [
-        { value: 'is', label: 'is' },
-        { value: 'is not', label: 'is not' },
+        { value: 'is', label: labels.is },
+        { value: 'is not', label: labels.isNot },
       ];
   }
 }
@@ -89,6 +94,7 @@ export function FilterPills({
   maxFilters = 5,
   onFiltersChange,
 }: Readonly<FilterPillsProps>) {
+  const { filterPills: labels, locale } = useUiLabels();
   const filterIdCounter = React.useRef(0);
   const [filterMenuOpen, setFilterMenuOpen] = React.useState(false);
   const [editingFilterIndex, setEditingFilterIndex] = React.useState<number | null>(null);
@@ -165,10 +171,10 @@ export function FilterPills({
   const getFilterDisplayValue = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
     if (config?.getDisplayValue) return config.getDisplayValue(filter.value);
-    if (config?.filterType === 'boolean') return filter.value === 'true' ? 'Yes' : 'No';
+    if (config?.filterType === 'boolean') return filter.value === 'true' ? labels.yes : labels.no;
     if (config?.filterType === 'date') {
       try {
-        return new Date(filter.value).toLocaleDateString();
+        return new Date(filter.value).toLocaleDateString(locale);
       } catch {
         return filter.value;
       }
@@ -179,15 +185,19 @@ export function FilterPills({
 
   const getOperatorLabel = (filter: ActiveFilter) => {
     const config = getFilterConfig(filter.field);
-    const operators = getOperatorsForType(config?.filterType);
+    const operators = getOperatorsForType(config?.filterType, labels.operators);
     return operators.find((o) => o.value === filter.operator)?.label || filter.operator;
   };
 
   const getPlaceholder = (field: string) => {
     const config = getFilterConfig(field);
-    if (config?.filterType === 'text') return `Type ${config.label.toLowerCase()}`;
-    if (config?.filterType === 'number') return 'Enter value';
-    return `Select ${config?.label.toLowerCase() || 'value'}`;
+    if (config?.filterType === 'text') {
+      return fillTemplate(labels.typeValue, { field: config.label.toLocaleLowerCase(locale) });
+    }
+    if (config?.filterType === 'number') return labels.enterValue;
+    return fillTemplate(labels.selectValue, {
+      field: config?.label.toLocaleLowerCase(locale) || labels.value,
+    });
   };
 
   const renderValuePopoverContent = (
@@ -215,7 +225,7 @@ export function FilterPills({
                 className="h-8 text-sm"
               />
               <Button type="submit" size="sm" className="w-full mt-2 h-7 text-xs">
-                Apply
+                {labels.apply}
               </Button>
             </form>
           </div>
@@ -235,11 +245,11 @@ export function FilterPills({
                 type="number"
                 value={textInputValue}
                 onChange={(e) => setTextInputValue(e.target.value)}
-                placeholder="Enter value"
+                placeholder={labels.enterValue}
                 className="h-8 text-sm"
               />
               <Button type="submit" size="sm" className="w-full mt-2 h-7 text-xs">
-                Apply
+                {labels.apply}
               </Button>
             </form>
           </div>
@@ -267,14 +277,14 @@ export function FilterPills({
               onClick={() => updateFilterValue(index, 'true')}
               className="flex items-center justify-between w-full px-2 py-1.5 text-sm text-left hover:bg-muted rounded"
             >
-              <span>Yes</span>
+              <span>{labels.yes}</span>
               {filter.value === 'true' && <Check className="h-3.5 w-3.5 text-primary" />}
             </button>
             <button
               onClick={() => updateFilterValue(index, 'false')}
               className="flex items-center justify-between w-full px-2 py-1.5 text-sm text-left hover:bg-muted rounded"
             >
-              <span>No</span>
+              <span>{labels.no}</span>
               {filter.value === 'false' && <Check className="h-3.5 w-3.5 text-primary" />}
             </button>
           </>
@@ -284,13 +294,13 @@ export function FilterPills({
         if (!config?.options || config.options.length === 0) {
           return (
             <div className="px-2 py-3 text-sm text-muted-foreground text-center">
-              No options available
+              {labels.noOptions}
             </div>
           );
         }
         const filtered = config.searchable
           ? config.options.filter((o) =>
-              o.label.toLowerCase().includes(valueSearchQuery.toLowerCase()),
+              o.label.toLocaleLowerCase(locale).includes(valueSearchQuery.toLocaleLowerCase(locale)),
             )
           : config.options;
 
@@ -303,7 +313,7 @@ export function FilterPills({
                   autoFocus
                   value={valueSearchQuery}
                   onChange={(e) => setValueSearchQuery(e.target.value)}
-                  placeholder="Search..."
+                  placeholder={labels.search}
                   className="flex-1 text-[13px] bg-transparent outline-none placeholder:text-muted-foreground"
                 />
               </div>
@@ -311,7 +321,7 @@ export function FilterPills({
             <div className={config.searchable ? 'max-h-[200px] overflow-y-auto p-1' : ''}>
               {filtered.length === 0 ? (
                 <div className="px-2 py-3 text-xs text-muted-foreground text-center">
-                  No results
+                  {labels.noResults}
                 </div>
               ) : (
                 filtered.map((option) => (
@@ -342,7 +352,7 @@ export function FilterPills({
     filterTrigger = (
       <button
         className="flex items-center justify-center h-[32px] w-[30px] border border-dashed border-border rounded-md text-muted-foreground hover:text-foreground hover:border-border"
-        aria-label="Add filter"
+        aria-label={labels.addFilter}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>
@@ -353,7 +363,7 @@ export function FilterPills({
         variant="outline"
         className="h-8 text-sm px-3 shadow-none text-muted-foreground"
       >
-        Filter
+        {labels.filter}
       </Button>
     );
   }
@@ -362,7 +372,7 @@ export function FilterPills({
     <div className="flex items-center gap-2">
       {filters.map((filter, index) => {
         const config = getFilterConfig(filter.field);
-        const operators = getOperatorsForType(config?.filterType);
+        const operators = getOperatorsForType(config?.filterType, labels.operators);
 
         return (
           <div
@@ -387,7 +397,7 @@ export function FilterPills({
                     filter.operator ? 'text-foreground' : 'text-muted-foreground/60'
                   }`}
                 >
-                  {filter.operator ? getOperatorLabel(filter) : 'Select condition'}
+                  {filter.operator ? getOperatorLabel(filter) : labels.selectCondition}
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-auto min-w-28 p-1">
@@ -445,7 +455,7 @@ export function FilterPills({
             <button
               onClick={() => removeFilter(index)}
               className="px-[7px] text-muted-foreground hover:text-foreground hover:bg-muted h-full rounded-r-md transition-colors"
-              aria-label="Remove filter"
+              aria-label={labels.removeFilter}
             >
               <X className="h-3.5 w-3.5" />
             </button>

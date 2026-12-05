@@ -84,8 +84,10 @@ export const weldbooksUsBanking = {
   },
 
   undepositedCallout: {
-    messageOne: '{count} betaling ({total}) wacht in Nog niet gestorte ontvangsten.',
-    messageMany: '{count} betalingen ({total}) wachten in Nog niet gestorte ontvangsten.',
+    message: {
+      one: '{count} betaling ({total}) wacht in Nog niet gestorte ontvangsten.',
+      other: '{count} betalingen ({total}) wachten in Nog niet gestorte ontvangsten.',
+    },
     viewDeposits: 'Stortingen bekijken',
     makeDeposit: 'Storting doen',
   },
@@ -138,10 +140,14 @@ export const weldbooksUsBanking = {
     undoImportDescription: 'Verwijdert de transacties die deze import heeft toegevoegd en haalt ze van het saldo af. Transacties die je al hebt afgestemd blijven staan.',
     undoImportDone: '{removed}.',
     undoImportKept: '{removed}, {kept}.',
-    undoImportRemovedOne: '1 transactie verwijderd',
-    undoImportRemovedMany: '{count} transacties verwijderd',
-    undoImportKeptOne: '1 afgestemde transactie blijft staan',
-    undoImportKeptMany: '{count} afgestemde transacties blijven staan',
+    undoImportRemovedCount: {
+      one: '{count} transactie verwijderd',
+      other: '{count} transacties verwijderd',
+    },
+    undoImportKeptCount: {
+      one: '{count} afgestemde transactie blijft staan',
+      other: '{count} afgestemde transacties blijven staan',
+    },
     undoImportFailed: 'De import kon niet ongedaan worden gemaakt.',
   },
 

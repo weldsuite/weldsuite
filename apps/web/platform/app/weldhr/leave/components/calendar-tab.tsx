@@ -1,5 +1,7 @@
 /** Leave → Calendar: a month grid of approved and pending leave. */
 
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -66,7 +68,7 @@ export function CalendarTab() {
           <ChevronRight className="h-4 w-4" />
         </Button>
         <span className="ml-2 text-sm font-medium">
-          {first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+          {first.toLocaleDateString(getIntlLocale(getLocale()), { month: 'long', year: 'numeric' })}
         </span>
       </div>
 

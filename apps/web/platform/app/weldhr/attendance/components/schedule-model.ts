@@ -4,7 +4,8 @@
  * to the shifts. No React here, so it can be unit tested.
  */
 
-import { addDays, addMonths, endOfMonth, format, getDaysInMonth, startOfMonth } from 'date-fns';
+import { addDays, addMonths, endOfMonth, getDaysInMonth, startOfMonth } from 'date-fns';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import type { HrAbsence, HrLeaveRequest, HrShift } from '@weldsuite/app-api-client/domains/weldhr';
 import { shiftIsoDate } from '../../components/shared';
 

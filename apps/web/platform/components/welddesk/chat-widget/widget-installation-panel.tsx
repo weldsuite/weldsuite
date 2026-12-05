@@ -147,7 +147,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
 
       {/* Framework Instructions */}
       <div className="border border-gray-200 dark:border-border rounded-lg overflow-hidden">
-        {/* Vanilla JavaScript */}
+        {/* Vanilla JavaScript i18n-ignore: framework name */}
         <FrameworkSection id="vanilla" title="Vanilla JavaScript / HTML" expandedId={expandedFramework} onToggle={toggleFramework}>
           <div className="space-y-2">
             <p className="text-xs text-gray-600 dark:text-muted-foreground">{t('sweep.welddesk.widgetInstallation.addToHtmlFile')}</p>
@@ -159,7 +159,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
           </div>
         </FrameworkSection>
 
-        {/* React */}
+        {/* React i18n-ignore: framework name */}
         <FrameworkSection id="react" title="React / Next.js" expandedId={expandedFramework} onToggle={toggleFramework}>
           <div className="space-y-2">
             <p className="text-xs text-gray-600 dark:text-muted-foreground">{t('sweep.welddesk.widgetInstallation.installPackage')}</p>
@@ -177,7 +177,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
           </div>
         </FrameworkSection>
 
-        {/* Vue */}
+        {/* Vue i18n-ignore: framework name */}
         <FrameworkSection id="vue" title="Vue 3" expandedId={expandedFramework} onToggle={toggleFramework}>
           <div className="space-y-2">
             <p className="text-xs text-gray-600 dark:text-muted-foreground">{t('sweep.welddesk.widgetInstallation.installPackage')}</p>
@@ -195,7 +195,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
           </div>
         </FrameworkSection>
 
-        {/* Angular */}
+        {/* Angular i18n-ignore: framework name */}
         <FrameworkSection id="angular" title="Angular" expandedId={expandedFramework} onToggle={toggleFramework}>
           <div className="space-y-2">
             <p className="text-xs text-gray-600 dark:text-muted-foreground">{t('sweep.welddesk.widgetInstallation.installPackage')}</p>
@@ -213,7 +213,7 @@ export function WidgetInstallationPanel({ widgetId }: Readonly<WidgetInstallatio
           </div>
         </FrameworkSection>
 
-        {/* Svelte */}
+        {/* Svelte i18n-ignore: framework name */}
         <FrameworkSection id="svelte" title="Svelte" expandedId={expandedFramework} onToggle={toggleFramework}>
           <div className="space-y-2">
             <p className="text-xs text-gray-600 dark:text-muted-foreground">{t('sweep.welddesk.widgetInstallation.installPackage')}</p>

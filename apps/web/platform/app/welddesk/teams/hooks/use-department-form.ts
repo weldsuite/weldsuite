@@ -10,6 +10,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useI18n } from '@/lib/i18n/provider';
+import { getTranslations } from '@weldsuite/i18n';
 import { useCreateDepartment, useUpdateDepartment } from '@/hooks/queries/use-helpdesk-queries';
 
 // Day hours schema for business hours
@@ -21,9 +22,9 @@ const dayHoursSchema = z.object({
 
 // Form validation schema
 export const departmentFormSchema = z.object({
-  name: z.string().min(1, 'Department name is required'),
+  name: z.string().min(1, { error: () => getTranslations('helpdesk').sweep.departmentNameRequired }),
   description: z.string().optional(),
-  email: z.string().email('Invalid email address').optional().or(z.literal('')),
+  email: z.string().email({ error: () => getTranslations('validation').invalidEmail }).optional().or(z.literal('')),
   autoAssignment: z.boolean(),
   roundRobinAssignment: z.boolean(),
   defaultPriority: z.enum(['low', 'medium', 'high', 'urgent', 'critical']),

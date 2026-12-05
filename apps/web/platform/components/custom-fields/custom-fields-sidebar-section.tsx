@@ -40,6 +40,8 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { cn } from '@/lib/utils';
 import type { CustomFieldDefinition } from '@/lib/api/domains/settings';
 import { asText } from '@weldsuite/text';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface CustomFieldsSidebarSectionProps {
   entityType: string;
@@ -516,7 +518,7 @@ function RowDisplayContent({
 }: Readonly<{ ctx: FieldContext; placeholder: string }>) {
   const { def, value, hasValue } = ctx;
   if (!hasValue) return <span className="text-muted-foreground/70">{placeholder}</span>;
-  if (def.fieldType === 'date') return <span className="tabular-nums">{new Date(String(value)).toLocaleDateString()}</span>;
+  if (def.fieldType === 'date') return <span className="tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
 
@@ -615,7 +617,7 @@ function LabeledField({ name, children }: Readonly<{ name: string; children: Rea
 function StackedDisplayContent({ ctx }: Readonly<{ ctx: FieldContext }>) {
   const { def, value, hasValue } = ctx;
   if (hasValue && def.fieldType === 'date') {
-    return <span className="text-sm tabular-nums">{new Date(String(value)).toLocaleDateString()}</span>;
+    return <span className="text-sm tabular-nums">{new Date(String(value)).toLocaleDateString(getIntlLocale(getLocale()))}</span>;
   }
   return <>{renderDisplayValue(def, value, hasValue)}</>;
 }
@@ -741,13 +743,13 @@ function renderDisplayValue(def: CustomFieldDefinition, value: unknown, hasValue
       );
 
     case 'number':
-      return <span className="text-sm">{Number(value).toLocaleString()}</span>;
+      return <span className="text-sm">{Number(value).toLocaleString(getIntlLocale(getLocale()))}</span>;
 
     case 'currency': {
       const config = def.config as { currency?: string } | null;
       const currency = config?.currency || 'EUR';
       try {
-        const formatted = new Intl.NumberFormat(undefined, {
+        const formatted = new Intl.NumberFormat(getIntlLocale(getLocale()), {
           style: 'currency',
           currency,
         }).format(Number(value));

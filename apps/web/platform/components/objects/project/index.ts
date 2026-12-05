@@ -9,7 +9,6 @@ const ProjectPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'project',
-  label: 'Project',
   component: ProjectPanel,
 });
 

@@ -218,7 +218,7 @@ mod tests {
 
     fn invite(meeting_url: &str) -> RenderedEmail {
         event(
-            EmailLocale::En,
+            EmailLocale::EN,
             &EmailBrand::weldsuite("WeldCalendar"),
             &CalendarEventEmail {
                 kind: CalendarEventKind::Invite,

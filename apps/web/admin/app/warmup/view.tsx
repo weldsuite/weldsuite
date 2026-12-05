@@ -31,9 +31,10 @@ import {
   sumPlacement,
   type PoolStatus,
 } from '@/lib/warmup-network';
+import { adminCopy, fill, formatNumber, pluralText } from '@/lib/i18n';
 import type { WarmupNetworkPageData } from './data';
 
-const number = (n: number) => n.toLocaleString('en-GB');
+const number = (n: number) => formatNumber(n);
 
 const sumStatuses = (counts: Record<PoolStatus, number>, statuses: readonly PoolStatus[]) =>
   statuses.reduce((sum, status) => sum + counts[status], 0);
@@ -49,6 +50,8 @@ export function WarmupNetworkPage({
   mailboxTableLimit,
   trendDays,
 }: Readonly<WarmupNetworkPageData>) {
+  const copy = adminCopy();
+  const t = copy.warmup;
   const flag = poolDomainsFlag(overview.participatingDomains);
   const taking = sumStatuses(overview.byStatus, PARTICIPATING_STATUSES);
   const stalled = sumStatuses(overview.byStatus, STALLED_STATUSES);
@@ -62,46 +65,52 @@ export function WarmupNetworkPage({
           title={
             <span className="flex items-center gap-2">
               <Flame className="h-6 w-6 text-primary" />
-              Warmup network
+              {t.title}
             </span>
           }
-          description="WeldReach mailboxes from every workspace exchange generated emails to build their sending reputation. The pool, today's volume, where the mail lands, and the mailboxes that need a look."
+          description={t.description}
         />
 
         {flag.belowMinimum && (
           <div role="alert" className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <p>
-              <strong>Warmup is waiting.</strong> The mailboxes that take part span{' '}
-              {overview.participatingDomains === 1 ? '1 domain' : `${overview.participatingDomains} domains`}, and the
-              planner needs at least {WARMUP_MIN_POOL_DOMAINS}: it never pairs two mailboxes on the same domain. Add
-              mailboxes on {flag.missing === 1 ? 'one more domain' : `${flag.missing} more domains`}.
+              <strong>{t.waitingTitle}</strong>{' '}
+              {fill(t.waitingText, {
+                domains: pluralText(overview.participatingDomains, t.domains),
+                minimum: WARMUP_MIN_POOL_DOMAINS,
+                missing: pluralText(flag.missing, t.moreDomains),
+              })}
             </p>
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat
-            label="In the network"
+            label={t.stats.inNetwork}
             value={number(taking)}
-            hint={stalled > 0 ? `${number(stalled)} paused or in error` : 'None paused or in error'}
+            hint={stalled > 0 ? fill(t.stats.stalled, { count: number(stalled) }) : t.stats.noneStalled}
           />
           <Stat
-            label="Domains"
+            label={t.stats.domains}
             value={number(overview.participatingDomains)}
             tone={flag.belowMinimum ? 'warning' : 'default'}
-            hint={flag.belowMinimum ? `Below the minimum of ${WARMUP_MIN_POOL_DOMAINS}` : `Minimum is ${WARMUP_MIN_POOL_DOMAINS}`}
+            hint={
+              flag.belowMinimum
+                ? fill(t.stats.belowMinimum, { minimum: WARMUP_MIN_POOL_DOMAINS })
+                : fill(t.stats.minimum, { minimum: WARMUP_MIN_POOL_DOMAINS })
+            }
           />
-          <Stat label="Sent today (UTC)" value={number(today.sent)} hint={`${number(today.planned)} planned`} />
+          <Stat label={t.stats.sentToday} value={number(today.sent)} hint={fill(t.stats.planned, { count: number(today.planned) })} />
           <Stat
-            label={`Inbox placement, ${trendDays} days`}
+            label={fill(t.stats.placement, { days: trendDays })}
             value={formatRate(weekRate)}
             tone={weekRate !== null && weekRate < WARMUP_MIN_INBOX_RATE ? 'warning' : 'default'}
-            hint={weekRate === null ? 'Nothing judged yet' : `${number(week.inbox + week.spam + week.missing)} emails judged`}
+            hint={weekRate === null ? t.stats.nothingJudged : pluralText(week.inbox + week.spam + week.missing, t.stats.judged)}
           />
         </div>
 
-        <Section title="Pool by status" note="Removed mailboxes left the pool; their logins are wiped.">
+        <Section title={t.poolByStatus} note={t.poolByStatusNote}>
           <ul className="flex flex-wrap gap-3">
             {POOL_STATUSES.map((status) => (
               <li key={status} className="flex items-center gap-2 rounded-lg border px-3 py-2">
@@ -112,29 +121,26 @@ export function WarmupNetworkPage({
           </ul>
         </Section>
 
-        <Section title="Today" note={`UTC day ${today.day}`}>
+        <Section title={t.today} note={fill(t.todayNote, { day: today.day })}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Planned" value={number(today.planned)} />
-            <Stat label="Sent" value={number(today.sent)} />
-            <Stat label="Engaged" value={number(today.engaged)} hint="Checked in the recipient's mailbox" />
-            <Stat label="Failed" value={number(today.failed)} tone={today.failed > 0 ? 'warning' : 'default'} />
+            <Stat label={t.planned} value={number(today.planned)} />
+            <Stat label={t.sent} value={number(today.sent)} />
+            <Stat label={t.engaged} value={number(today.engaged)} hint={t.engagedHint} />
+            <Stat label={t.failed} value={number(today.failed)} tone={today.failed > 0 ? 'warning' : 'default'} />
           </div>
         </Section>
 
-        <Section
-          title="Placement trend"
-          note="By day of sending. Pending means sent but not checked in the recipient's mailbox yet."
-        >
+        <Section title={t.trend} note={t.trendNote}>
           <TableFrame
             head={
               <>
-                <Th>Day (UTC)</Th>
-                <Th right>Sent</Th>
-                <Th right>Inbox</Th>
-                <Th right>Spam</Th>
-                <Th right>Missing</Th>
-                <Th right>Pending</Th>
-                <Th right>Inbox rate</Th>
+                <Th>{t.trendColumns.day}</Th>
+                <Th right>{t.trendColumns.sent}</Th>
+                <Th right>{t.trendColumns.inbox}</Th>
+                <Th right>{t.trendColumns.spam}</Th>
+                <Th right>{t.trendColumns.missing}</Th>
+                <Th right>{t.trendColumns.pending}</Th>
+                <Th right>{t.trendColumns.inboxRate}</Th>
               </>
             }
           >
@@ -162,61 +168,61 @@ export function WarmupNetworkPage({
         </Section>
 
         <Section
-          title="Pool breakdown"
+          title={t.breakdown}
           note={
             flag.belowMinimum
-              ? `The pool spans ${overview.participatingDomains} of the ${WARMUP_MIN_POOL_DOMAINS} domains it needs.`
-              : `${number(overview.participatingDomains)} domains take part (minimum ${WARMUP_MIN_POOL_DOMAINS}).`
+              ? fill(t.breakdownShort, { count: number(overview.participatingDomains), minimum: WARMUP_MIN_POOL_DOMAINS })
+              : fill(t.breakdownOk, { count: number(overview.participatingDomains), minimum: WARMUP_MIN_POOL_DOMAINS })
           }
         >
           <div className="grid gap-6 lg:grid-cols-2">
             <GroupTable
-              title="By domain"
-              keyLabel="Domain"
+              title={t.byDomain}
+              keyLabel={t.domain}
               rows={overview.byDomain}
-              empty="No mailboxes in the pool yet."
+              empty={t.noPoolMailboxes}
               mono
             />
             <div className="space-y-6">
-              <GroupTable title="By mailbox type" keyLabel="Type" rows={overview.byType} empty="No mailboxes in the pool yet." />
+              <GroupTable title={t.byType} keyLabel={t.type} rows={overview.byType} empty={t.noPoolMailboxes} />
               <GroupTable
-                title="By workspace"
-                keyLabel="Workspace"
+                title={t.byWorkspace}
+                keyLabel={t.workspace}
                 rows={overview.byWorkspace}
-                empty="No mailboxes in the pool yet."
+                empty={t.noPoolMailboxes}
                 href={(row) => `/workspaces/${row.key}`}
               />
             </div>
           </div>
           {(overview.hiddenDomains > 0 || overview.hiddenWorkspaces > 0) && (
             <p className="text-xs text-muted-foreground">
-              Showing the biggest groups only
-              {overview.hiddenDomains > 0 ? `, ${number(overview.hiddenDomains)} more domains` : ''}
-              {overview.hiddenWorkspaces > 0 ? `, ${number(overview.hiddenWorkspaces)} more workspaces` : ''}.
+              {t.biggestOnly}
+              {overview.hiddenDomains > 0 ? pluralText(overview.hiddenDomains, t.hiddenDomains) : ''}
+              {overview.hiddenWorkspaces > 0 ? pluralText(overview.hiddenWorkspaces, t.hiddenWorkspaces) : ''}.
             </p>
           )}
         </Section>
 
         <Section
-          title="Needs attention"
-          note="Mailboxes that are paused or in error. A login error pauses the mailbox until someone fixes the login."
+          title={t.needsAttention}
+          note={t.needsAttentionNote}
         >
           <TableFrame
             head={
               <>
-                <Th>Mailbox</Th>
-                <Th>Workspace</Th>
-                <Th>Status</Th>
-                <Th>Reason</Th>
-                <Th>Last login error</Th>
-                <Th>Changed</Th>
+                <Th>{t.columns.mailbox}</Th>
+                <Th>{t.columns.workspace}</Th>
+                <Th>{t.columns.status}</Th>
+                <Th>{t.columns.reason}</Th>
+                <Th>{t.columns.lastLoginError}</Th>
+                <Th>{t.columns.changed}</Th>
                 <Th>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t.columns.actions}</span>
                 </Th>
               </>
             }
           >
-            {problems.length === 0 && <EmptyRow colSpan={7}>Every mailbox in the pool is taking part.</EmptyRow>}
+            {problems.length === 0 && <EmptyRow colSpan={7}>{t.allTakingPart}</EmptyRow>}
             {problems.map((row) => (
               <TableRow key={row.id} className="h-12 hover:bg-muted/50">
                 <TableCell className="py-2 text-sm font-medium">{row.email}</TableCell>
@@ -249,11 +255,11 @@ export function WarmupNetworkPage({
         </Section>
 
         <Section
-          title="Mailboxes"
+          title={t.mailboxes}
           note={
             mailboxes.total > mailboxes.rows.length
-              ? `Showing ${number(mailboxes.rows.length)} of ${number(mailboxes.total)}. Search to narrow it down.`
-              : `${number(mailboxes.total)} in the pool`
+              ? fill(t.showingSome, { shown: number(mailboxes.rows.length), total: number(mailboxes.total) })
+              : fill(t.inPool, { count: number(mailboxes.total) })
           }
         >
           <form method="get" action="/warmup" className="flex items-center gap-2">
@@ -261,19 +267,19 @@ export function WarmupNetworkPage({
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 name="q"
-                aria-label="Search warmup mailboxes"
+                aria-label={t.searchLabel}
                 defaultValue={q}
-                placeholder="Email, domain or workspace…"
+                placeholder={t.searchPlaceholder}
                 className="h-8 w-72 pl-9"
                 maxLength={100}
               />
             </div>
             <Button type="submit" variant="outline" size="sm" className="h-8">
-              Search
+              {t.search}
             </Button>
             {q && (
               <Button asChild variant="ghost" size="sm" className="h-8">
-                <Link href="/warmup">Clear</Link>
+                <Link href="/warmup">{t.clear}</Link>
               </Button>
             )}
           </form>
@@ -281,22 +287,22 @@ export function WarmupNetworkPage({
           <TableFrame
             head={
               <>
-                <Th>Mailbox</Th>
-                <Th>Workspace</Th>
-                <Th>Status</Th>
-                <Th right>Ramp day</Th>
-                <Th right>Inbox 3d</Th>
-                <Th right>Inbox 7d</Th>
-                <Th right>Sent 7d</Th>
-                <Th right>Spam rescues 7d</Th>
+                <Th>{t.columns.mailbox}</Th>
+                <Th>{t.columns.workspace}</Th>
+                <Th>{t.columns.status}</Th>
+                <Th right>{t.columns.rampDay}</Th>
+                <Th right>{t.columns.inbox3d}</Th>
+                <Th right>{t.columns.inbox7d}</Th>
+                <Th right>{t.columns.sent7d}</Th>
+                <Th right>{t.columns.spamRescues7d}</Th>
                 <Th>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t.columns.actions}</span>
                 </Th>
               </>
             }
           >
             {mailboxes.rows.length === 0 && (
-              <EmptyRow colSpan={9}>{q ? 'No mailboxes match.' : 'No mailboxes in the pool yet.'}</EmptyRow>
+              <EmptyRow colSpan={9}>{q ? t.noMatch : t.noPoolMailboxes}</EmptyRow>
             )}
             {mailboxes.rows.map((row) => (
               <TableRow key={row.id} className="h-12 hover:bg-muted/50">
@@ -328,7 +334,7 @@ export function WarmupNetworkPage({
             ))}
           </TableFrame>
           {mailboxes.total > mailboxTableLimit && !q && (
-            <p className="text-xs text-muted-foreground">The table lists the first {mailboxTableLimit} mailboxes by address.</p>
+            <p className="text-xs text-muted-foreground">{fill(t.firstOnly, { limit: mailboxTableLimit })}</p>
           )}
         </Section>
       </PageBody>

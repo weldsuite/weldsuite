@@ -1,3 +1,4 @@
+// i18n-ignore-file: matches an API error message, not shown
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useOrganization } from '@/lib/auth';
 import { toast } from 'sonner';

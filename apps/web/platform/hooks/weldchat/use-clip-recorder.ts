@@ -7,6 +7,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { getTranslations } from '@weldsuite/i18n';
 
 // ============================================================================
 // Types
@@ -192,9 +193,9 @@ export function useClipRecorder(): UseClipRecorderReturn {
       setState('previewing');
       startAudioMonitoring(mediaStream);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to access media device';
-      if (msg.includes('Permission denied') || msg.includes('NotAllowedError')) {
-        setError('Permission denied. Please allow access to your microphone/camera.');
+      const msg = err instanceof Error ? err.message : getTranslations('weldchat').sweep.mediaDeviceFailed;
+      if (msg.includes('Permission denied') || msg.includes('NotAllowedError')) { // i18n-ignore: browser error text to match
+        setError(getTranslations('weldchat').sweep.micCameraDenied);
       } else {
         setError(msg);
       }

@@ -41,6 +41,8 @@ import {
 import { cn } from "@/lib/utils"
 import { useI18n } from "@/lib/i18n/provider"
 import { ExpandingSearchInput } from "@/components/settings/expanding-search-input"
+import { getLocale } from "@weldsuite/i18n"
+import { plural } from "@weldsuite/i18n/plural"
 import {
   useExternalWebhookEvents,
   useExternalWebhooks,
@@ -431,7 +433,7 @@ export function ExternalWebhooksSection() {
                     </TableCell>
                     <TableCell>
                       <span className="text-xs text-muted-foreground">
-                        {webhook.events.length === 1 ? ts.eventCount : ts.eventCountPlural.replace("{count}", String(webhook.events.length))}
+                        {plural(webhook.events.length, { one: ts.eventCount, other: ts.eventCountPlural }, getLocale())}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -624,6 +626,7 @@ export function ExternalWebhooksSection() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs">{delivery.responseStatus ?? "—"}</TableCell>
+                      {/* i18n-ignore: unit */}
                       <TableCell className="text-xs">{delivery.responseTimeMs ? `${delivery.responseTimeMs}ms` : "—"}</TableCell>
                       <TableCell className="text-xs">{delivery.attemptNumber}</TableCell>
                       <TableCell className="text-xs tabular-nums">{formatDate(delivery.createdAt)}</TableCell>

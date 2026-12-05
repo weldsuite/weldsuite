@@ -4,6 +4,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { AppAccessCard } from '@/components/app-access/app-access-card';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
 import type { AccessRequestPageData } from './data';
+import { adminCopy } from '@/lib/i18n';
 
 export function AccessRequestPage({ access, usage, canWrite }: Readonly<AccessRequestPageData>) {
   return (
@@ -13,7 +14,7 @@ export function AccessRequestPage({ access, usage, canWrite }: Readonly<AccessRe
           <Button variant="ghost" size="sm" asChild className="-ml-2 mb-2 text-muted-foreground">
             <Link href="/access-requests">
               <ArrowLeft className="h-4 w-4" />
-              All access requests
+              {adminCopy().accessRequests.back}
             </Link>
           </Button>
 

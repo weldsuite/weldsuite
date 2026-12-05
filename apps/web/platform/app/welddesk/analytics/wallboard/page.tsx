@@ -39,6 +39,8 @@ import type { DeskWallboard } from '@weldsuite/core-api-client/schemas/helpdesk-
 import { formatClock, liveSeconds, countdownTo } from '../lib/wallboard-format';
 import { formatDuration } from '../lib/report-labels';
 import { useThrottledCallback } from './use-throttled-callback';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type WallboardT = ReturnType<typeof useI18n>['t']['helpdesk']['wallboard'];
 type ReportsT = ReturnType<typeof useI18n>['t']['helpdesk']['reports'];
@@ -59,7 +61,7 @@ function useNow(): number {
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 function Tiles({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number; t: WallboardT; tr: ReportsT }>) {
@@ -68,9 +70,9 @@ function Tiles({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number
   return (
     <div className="space-y-4">
       <KpiGrid className="lg:grid-cols-4">
-        <KpiCard size="large" label={t.tiles.open} icon={Inbox} value={queue.open.toLocaleString()} />
-        <KpiCard size="large" label={t.tiles.unassigned} icon={UserX} value={queue.unassigned.toLocaleString()} />
-        <KpiCard size="large" label={t.tiles.waiting} icon={Hourglass} value={queue.waiting.toLocaleString()} />
+        <KpiCard size="large" label={t.tiles.open} icon={Inbox} value={queue.open.toLocaleString(getIntlLocale(getLocale()))} />
+        <KpiCard size="large" label={t.tiles.unassigned} icon={UserX} value={queue.unassigned.toLocaleString(getIntlLocale(getLocale()))} />
+        <KpiCard size="large" label={t.tiles.waiting} icon={Hourglass} value={queue.waiting.toLocaleString(getIntlLocale(getLocale()))} />
         <KpiCard size="large" label={t.tiles.longestWait} icon={Clock} value={formatClock(longestWait, tr)} />
       </KpiGrid>
       <KpiGrid className="lg:grid-cols-3 xl:grid-cols-5">
@@ -79,17 +81,17 @@ function Tiles({ data, now, t, tr }: Readonly<{ data: DeskWallboard; now: number
           label={t.tiles.slaBreached}
           icon={ShieldAlert}
           tone={sla.breached > 0 ? 'danger' : 'default'}
-          value={sla.breached.toLocaleString()}
+          value={sla.breached.toLocaleString(getIntlLocale(getLocale()))}
         />
         <KpiCard
           size="large"
           label={t.tiles.slaAtRisk}
           icon={ShieldCheck}
           tone={sla.atRisk > 0 ? 'warning' : 'default'}
-          value={sla.atRisk.toLocaleString()}
+          value={sla.atRisk.toLocaleString(getIntlLocale(getLocale()))}
         />
-        <KpiCard size="large" label={t.tiles.newToday} icon={Sparkles} value={today.created.toLocaleString()} />
-        <KpiCard size="large" label={t.tiles.resolvedToday} icon={CheckCircle2} value={today.resolved.toLocaleString()} />
+        <KpiCard size="large" label={t.tiles.newToday} icon={Sparkles} value={today.created.toLocaleString(getIntlLocale(getLocale()))} />
+        <KpiCard size="large" label={t.tiles.resolvedToday} icon={CheckCircle2} value={today.resolved.toLocaleString(getIntlLocale(getLocale()))} />
         <KpiCard
           size="large"
           label={t.tiles.firstResponseMedian}
@@ -159,12 +161,12 @@ function PhoneBlock({
 }: Readonly<{ phone: NonNullable<DeskWallboard['phone']>; generatedAt: string; now: number; t: WallboardT; tr: ReportsT }>) {
   const longestWait = liveSeconds(phone.longestWaitSeconds, generatedAt, now);
   const items: Array<{ label: string; value: string; tone?: 'warning' }> = [
-    { label: t.phone.waiting, value: phone.waiting.toLocaleString(), tone: phone.waiting > 0 ? 'warning' : undefined },
+    { label: t.phone.waiting, value: phone.waiting.toLocaleString(getIntlLocale(getLocale())), tone: phone.waiting > 0 ? 'warning' : undefined },
     { label: t.phone.longestWait, value: formatClock(longestWait, tr) },
-    { label: t.phone.availableAgents, value: phone.availableAgents.toLocaleString() },
-    { label: t.phone.answeredToday, value: phone.answeredToday.toLocaleString() },
-    { label: t.phone.missedToday, value: phone.missedToday.toLocaleString() },
-    { label: t.phone.abandonedToday, value: phone.abandonedToday.toLocaleString() },
+    { label: t.phone.availableAgents, value: phone.availableAgents.toLocaleString(getIntlLocale(getLocale())) },
+    { label: t.phone.answeredToday, value: phone.answeredToday.toLocaleString(getIntlLocale(getLocale())) },
+    { label: t.phone.missedToday, value: phone.missedToday.toLocaleString(getIntlLocale(getLocale())) },
+    { label: t.phone.abandonedToday, value: phone.abandonedToday.toLocaleString(getIntlLocale(getLocale())) },
   ];
   return (
     <SectionCard title={t.phone.title}>
@@ -209,16 +211,16 @@ function TeamLoad({ teams, t }: Readonly<{ teams: DeskWallboard['teams']; t: Wal
             {teams.map((team) => (
               <tr key={team.id}>
                 <td className="py-2 font-medium">{team.name}</td>
-                <td className="py-2 text-right tabular-nums">{team.open.toLocaleString()}</td>
-                <td className="py-2 text-right tabular-nums">{team.unassigned.toLocaleString()}</td>
-                <td className="py-2 text-right tabular-nums">{team.waiting.toLocaleString()}</td>
+                <td className="py-2 text-right tabular-nums">{team.open.toLocaleString(getIntlLocale(getLocale()))}</td>
+                <td className="py-2 text-right tabular-nums">{team.unassigned.toLocaleString(getIntlLocale(getLocale()))}</td>
+                <td className="py-2 text-right tabular-nums">{team.waiting.toLocaleString(getIntlLocale(getLocale()))}</td>
                 <td
                   className={cn(
                     'py-2 text-right tabular-nums',
                     team.breached > 0 && 'font-semibold text-destructive',
                   )}
                 >
-                  {team.breached.toLocaleString()}
+                  {team.breached.toLocaleString(getIntlLocale(getLocale()))}
                 </td>
               </tr>
             ))}
@@ -245,7 +247,7 @@ function AgentLoad({ agents, t }: Readonly<{ agents: DeskWallboard['agents']; t:
                   {agent.away && <SoftBadge tone="neutral">{t.agents.away}</SoftBadge>}
                 </span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {t.agents.open.replace('{count}', agent.open.toLocaleString())}
+                  {t.agents.open.replace('{count}', agent.open.toLocaleString(getIntlLocale(getLocale())))}
                 </span>
               </div>
               <div className="h-2 rounded-full bg-muted">

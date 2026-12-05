@@ -38,7 +38,7 @@ function submittedValue(type: SignPortalEnvelope['fields'][number]['type'], raw:
 
 /** The signer's turn: consent, then the document with its fields, then Finish. */
 export function SignView({ envelope, disclosureVersion, withSession, onEnvelope, onLocaleChange, returned = null }: Readonly<SignViewProps>) {
-  const { t, locale } = usePortal();
+  const { t } = usePortal();
   const [consented, setConsented] = useState(envelope.recipient.consented);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
@@ -92,9 +92,9 @@ export function SignView({ envelope, disclosureVersion, withSession, onEnvelope,
       if (type === 'name') return envelope.recipient.name ?? '';
       if (type === 'email') return envelope.recipient.email ?? '';
       // The server stamps the real date; this is what the signer will see.
-      return new Intl.DateTimeFormat(locale === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+      return new Intl.DateTimeFormat(t.intlLocale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     },
-    [envelope.recipient.name, envelope.recipient.email, locale],
+    [envelope.recipient.name, envelope.recipient.email, t.intlLocale],
   );
 
   async function agree() {

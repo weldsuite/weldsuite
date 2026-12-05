@@ -12,6 +12,7 @@
 use std::cmp::Ordering;
 
 use serde_json::{Value, json};
+use weldsuite_i18n::{Locale, plural, t, tf};
 
 use crate::blueprint::Json;
 use crate::js::{millis_of, number_value, slice_utf16, to_fixed};
@@ -107,48 +108,42 @@ pub fn may_change_lesson(author_id: &str, user_id: Option<&str>, can_manage: boo
 }
 
 /// The language a published page's headings are written in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LessonPageLocale {
-    En,
-    Nl,
-}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LessonPageLocale(Locale);
 
 impl LessonPageLocale {
-    /// `en` or `nl`.
+    /// English, the default.
+    pub const EN: Self = Self(Locale::EN);
+
+    /// A language tag (`nl`) with a catalog under `rust/catalogs/i18n`.
     pub fn parse(text: &str) -> Option<Self> {
-        match text {
-            "en" => Some(Self::En),
-            "nl" => Some(Self::Nl),
-            _ => None,
-        }
+        Locale::parse(text).map(Self)
     }
 
     /// The heading of a category on the page.
     fn category(self, category: &str) -> &'static str {
-        match (self, category) {
-            (Self::En, "went_well") => "Went well",
-            (Self::En, "went_badly") => "Didn't go well",
-            (Self::En, _) => "Do differently",
-            (Self::Nl, "went_well") => "Ging goed",
-            (Self::Nl, "went_badly") => "Ging niet goed",
-            (Self::Nl, _) => "Anders doen",
-        }
+        t(
+            self.0,
+            match category {
+                "went_well" => "flow.lessons.category.wentWell",
+                "went_badly" => "flow.lessons.category.wentBadly",
+                _ => "flow.lessons.category.doDifferently",
+            },
+        )
     }
 
     /// `1 vote`, `2 votes`.
     fn votes(self, count: usize) -> String {
-        let (one, many) = match self {
-            Self::En => ("vote", "votes"),
-            Self::Nl => ("stem", "stemmen"),
-        };
-        format!("{count} {}", if count == 1 { one } else { many })
+        plural(
+            self.0,
+            "flow.lessons.votes",
+            i64::try_from(count).unwrap_or(i64::MAX),
+            &[],
+        )
     }
 
     fn default_title(self, project_name: &str) -> String {
-        match self {
-            Self::En => format!("Lessons learned: {project_name}"),
-            Self::Nl => format!("Geleerde lessen: {project_name}"),
-        }
+        tf(self.0, "flow.lessons.title", &[("project", project_name)])
     }
 }
 
@@ -994,7 +989,7 @@ mod tests {
                     &json!({ "category": "went_well", "text": "Weekly reports", "votes": ["a"] }),
                 ),
             ],
-            LessonPageLocale::En,
+            LessonPageLocale::EN,
         );
         assert_eq!(
             lines(&blocks),
@@ -1018,7 +1013,7 @@ mod tests {
                 "les_1",
                 &json!({ "category": "went_badly", "text": "Te laat gestart", "votes": ["a", "b"] }),
             )],
-            LessonPageLocale::Nl,
+            LessonPageLocale::parse("nl").expect("nl has a catalog"),
         );
         assert_eq!(
             lines(&blocks),
@@ -1027,13 +1022,13 @@ mod tests {
                 "bulletListItem:Te laat gestart (2 stemmen)"
             ]
         );
-        assert_eq!(lesson_blocks(&[], LessonPageLocale::En).len(), 0);
+        assert_eq!(lesson_blocks(&[], LessonPageLocale::EN).len(), 0);
     }
 
     #[test]
     fn the_page_is_named_with_a_default_per_language_and_a_limit_of_500_characters() {
-        let en = LessonPageLocale::En;
-        let nl = LessonPageLocale::Nl;
+        let en = LessonPageLocale::EN;
+        let nl = LessonPageLocale::parse("nl").expect("nl has a catalog");
         assert_eq!(
             lessons_page_title("Portal", en, None),
             "Lessons learned: Portal"

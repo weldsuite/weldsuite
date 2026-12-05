@@ -1,6 +1,8 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { fillTemplate, formatNumber } from '@weldsuite/ui/lib/ui-text';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -165,6 +167,7 @@ function OverflowTabs({
   | 'innerClassName'
   | 'children'
 >>) {
+  const { pageTabs: labels, locale } = useUiLabels();
   const rowRef = React.useRef<HTMLDivElement>(null);
   const measureRef = React.useRef<HTMLDivElement>(null);
   const moreRef = React.useRef<HTMLDivElement>(null);
@@ -225,7 +228,8 @@ function OverflowTabs({
     setWidths(next);
     setMoreWidth(moreRef.current?.offsetWidth ?? 0);
     setMoreActiveWidth(moreActiveRef.current?.offsetWidth ?? 0);
-  }, [tabs, activeTab]);
+    // The "+N more" text changes width with the language.
+  }, [tabs, activeTab, labels.moreCount, locale]);
 
   const { visibleIndices, overflowIndices } = React.useMemo(() => {
     const n = tabs.length;
@@ -309,7 +313,7 @@ function OverflowTabs({
                 <button
                   type="button"
                   className="group/tab relative pb-2 flex items-center flex-shrink-0"
-                  aria-label="More tabs"
+                  aria-label={labels.moreTabs}
                 >
                   <span
                     className={cn(
@@ -328,7 +332,7 @@ function OverflowTabs({
                         </span>
                       </>
                     ) : (
-                      <>+{overflowIndices.length} more</>
+                      <>{fillTemplate(labels.moreCount, { count: formatNumber(locale, overflowIndices.length) })}</>
                     )}
                   </span>
                   {overflowActive ? (
@@ -411,7 +415,7 @@ function OverflowTabs({
           ))}
           <div ref={moreRef} className="group/tab relative pb-2 flex items-center flex-shrink-0">
             <span className="flex items-center gap-1 text-sm font-medium px-2 py-1 whitespace-nowrap">
-              +88 more
+              {fillTemplate(labels.moreCount, { count: formatNumber(locale, 88) })}
             </span>
           </div>
           <div ref={moreActiveRef} className="group/tab relative pb-2 flex items-center flex-shrink-0">

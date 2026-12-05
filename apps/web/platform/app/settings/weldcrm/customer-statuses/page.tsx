@@ -196,7 +196,7 @@ export default function CustomerStatusesPage() {
                               style.bg
                             )}
                           >
-                            {opt.label}
+                            {settingsT.weldcrm.customerStatuses.builtin[opt.value as keyof typeof settingsT.weldcrm.customerStatuses.builtin] ?? opt.value}
                           </span>
                         </td>
                         <td className="h-[42px] px-3 align-middle text-xs text-muted-foreground font-mono">

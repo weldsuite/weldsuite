@@ -50,6 +50,8 @@ import {
   ContextMenuTrigger,
 } from './context-menu';
 import { cn } from '../lib/utils';
+import { fillTemplate } from '../lib/ui-text';
+import { useUiLabels } from '../providers/ui-labels-provider';
 import {
   getAddRange,
   getDateAtOffset,
@@ -116,7 +118,7 @@ export type TimelineData = {
   }[];
 }[];
 
-/** Strings the chart renders itself, for hosts that translate. English when omitted. */
+/** Strings the chart renders itself; `UiLabels.gantt` when omitted. */
 export type GanttLabels = {
   /** "Today" flag on the current-day line. */
   today?: string;
@@ -127,7 +129,7 @@ export type GanttLabels = {
 };
 
 export type GanttContextProps = {
-  /** date-fns locale for month, weekday and date labels. English when omitted. */
+  /** date-fns locale for month, weekday and date labels; `UiLabels.dateFnsLocale` when omitted. */
   locale?: Locale;
   labels?: GanttLabels;
   zoom: number;
@@ -324,6 +326,7 @@ const MonthlyHeader: FC = () => {
 
 const QuarterlyHeader: FC = () => {
   const gantt = useContext(GanttContext);
+  const text = useUiLabels().gantt;
 
   return gantt.timelineData.map((year) =>
     year.quarters.map((quarter, quarterIndex) => (
@@ -340,7 +343,7 @@ const QuarterlyHeader: FC = () => {
               })}
             </p>
           )}
-          title={`Q${quarterIndex + 1} ${year.year}`}
+          title={fillTemplate(text.quarter, { quarter: quarterIndex + 1, year: year.year })}
         />
         <GanttColumns columns={quarter.months.length} />
       </div>
@@ -360,6 +363,7 @@ const WeeklyHeader: FC = () => {
   const lastYear = gantt.timelineData.at(-1)?.year ?? 0;
   const endDate = useMemo(() => new Date(lastYear, 11, 31), [lastYear]);
   const totalWeeks = Math.ceil(differenceInDays(endDate, startDate) / 7) + 1;
+  const text = useUiLabels().gantt;
 
   // Group week columns by the year they FALL IN (start day) so the title
   // row matches the existing year headers used by Daily/Monthly views.
@@ -390,7 +394,7 @@ const WeeklyHeader: FC = () => {
           // ISO-style week-of-year (Mon-aligned), formatted "Week N".
           return (
             <p>
-              {gantt.labels?.week ?? 'Week'} {format(weekStart, 'I')}
+              {gantt.labels?.week ?? text.week} {format(weekStart, 'I')}
             </p>
           );
         }}
@@ -443,15 +447,16 @@ export const GanttSidebarItem: FC<GanttSidebarItemProps> = ({
   unscheduledLabel,
 }) => {
   const gantt = useContext(GanttContext);
+  const text = useUiLabels().gantt;
   const tempEndAt =
     feature.endAt && isSameDay(feature.startAt, feature.endAt)
       ? addDays(feature.endAt, 1)
       : feature.endAt;
   const duration = feature.unscheduled
-    ? (unscheduledLabel ?? 'No dates')
+    ? (unscheduledLabel ?? text.noDates)
     : tempEndAt
       ? formatDistance(feature.startAt, tempEndAt, { locale: gantt.locale })
-      : (gantt.labels?.soFar ?? ((distance: string) => `${distance} so far`))(
+      : (gantt.labels?.soFar ?? ((distance: string) => fillTemplate(text.soFar, { duration: distance })))(
           formatDistance(feature.startAt, new Date(), { locale: gantt.locale })
         );
 
@@ -506,14 +511,16 @@ export type GanttSidebarHeaderProps = {
 
 export const GanttSidebarHeader: FC<GanttSidebarHeaderProps> = ({
   onAddTask,
-  label = 'Issues',
-  secondaryLabel = 'Duration',
-}) => (
+  label,
+  secondaryLabel,
+}) => {
+  const text = useUiLabels().gantt;
+  return (
   <div
     className="sticky top-0 z-10 flex shrink-0 items-end justify-between gap-2.5 border-border/50 border-b bg-background/90 p-2.5 font-medium text-muted-foreground text-xs backdrop-blur-sm"
     style={{ height: 'var(--gantt-header-height)' }}
   >
-    <p className="flex-1 truncate text-left">{label}</p>
+    <p className="flex-1 truncate text-left">{label ?? text.items}</p>
     <div className="shrink-0 flex flex-col items-end gap-1">
       {onAddTask && (
         <button
@@ -524,10 +531,11 @@ export const GanttSidebarHeader: FC<GanttSidebarHeaderProps> = ({
           <PlusIcon className="h-3.5 w-3.5" />
         </button>
       )}
-      <p>{secondaryLabel}</p>
+      <p>{secondaryLabel ?? text.duration}</p>
     </div>
   </div>
-);
+  );
+};
 
 export type GanttSidebarGroupProps = {
   children: ReactNode;
@@ -1254,6 +1262,7 @@ export const GanttMarker: FC<
   }
 > = memo(({ label, date, id, onRemove, onRename, onSelect, className }) => {
   const gantt = useContext(GanttContext);
+  const text = useUiLabels().gantt;
   const differenceIn = useMemo(
     () => getDifferenceIn(gantt.range),
     [gantt.range]
@@ -1313,7 +1322,7 @@ export const GanttMarker: FC<
               onClick={handleRename}
             >
               <PencilIcon size={16} className="text-muted-foreground" />
-              Rename
+              {text.rename}
             </ContextMenuItem>
           ) : null}
           {onRemove ? (
@@ -1322,7 +1331,7 @@ export const GanttMarker: FC<
               onClick={handleRemove}
             >
               <TrashIcon size={16} />
-              Remove marker
+              {text.removeMarker}
             </ContextMenuItem>
           ) : null}
         </ContextMenuContent>
@@ -1345,7 +1354,7 @@ export type GanttProviderProps = {
 };
 
 export const GanttProvider: FC<GanttProviderProps> = ({
-  locale,
+  locale: localeProp,
   labels,
   zoom = 100,
   range = 'monthly',
@@ -1353,6 +1362,8 @@ export const GanttProvider: FC<GanttProviderProps> = ({
   children,
   className,
 }) => {
+  const uiLabels = useUiLabels();
+  const locale = localeProp ?? uiLabels.dateFnsLocale;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [timelineData, setTimelineData] = useState<TimelineData>(
     createInitialTimelineData(new Date())
@@ -1615,7 +1626,8 @@ export type GanttTodayProps = {
 export const GanttToday: FC<GanttTodayProps> = ({ className }) => {
   const date = useMemo(() => new Date(), []);
   const gantt = useContext(GanttContext);
-  const label = gantt.labels?.today ?? 'Today';
+  const text = useUiLabels().gantt;
+  const label = gantt.labels?.today ?? text.today;
   const timelineStartDate = useMemo(
     () => new Date(gantt.timelineData.at(0)?.year ?? 0, 0, 1),
     [gantt.timelineData]

@@ -473,28 +473,37 @@ const SUPPORTED_CURRENCIES: [(&str, &str, &str); 15] = [
     ("BRL", "Brazilian Real", "R$"),
 ];
 
+/// Currency names in a UI language the server has no strings for yet (one
+/// not in `rust/catalogs/i18n/locales.json`), as language, code and name.
+/// A line goes when its language gets a `server-books.ts` with the name.
+const NAMES_WITHOUT_CATALOG: [(&str, &str, &str); 1] = [("pt", "BRL", "Real brasileiro")];
+
 /// `getSupportedCurrencies(locale)`: the currency list, INR and BRL named
 /// in the locale's language.
 pub fn supported_currencies(locale: &str) -> Value {
-    let lang: String = locale.chars().take(2).collect::<String>().to_lowercase();
-    let inr = match lang.as_str() {
-        "nl" => "Indiase Roepie",
-        _ => "Indian Rupee",
-    };
-    let brl = match lang.as_str() {
-        "nl" => "Braziliaanse real",
-        "pt" => "Real brasileiro",
-        _ => "Brazilian Real",
-    };
+    let language = locale.get(..2).unwrap_or(locale).to_ascii_lowercase();
+    let catalog = weldsuite_i18n::Locale::parse(&language);
     Value::Array(
         SUPPORTED_CURRENCIES
             .iter()
             .map(|(code, name, symbol)| {
-                let name = match *code {
-                    "INR" => inr,
-                    "BRL" => brl,
-                    _ => name,
+                // A currency a language names differently has a catalog key.
+                let own = if catalog.is_none() {
+                    NAMES_WITHOUT_CATALOG
+                        .iter()
+                        .find(|(l, c, _)| *l == language && c == code)
+                        .map(|(_, _, name)| *name)
+                } else {
+                    None
                 };
+                let name = own
+                    .or_else(|| {
+                        weldsuite_i18n::lookup(
+                            catalog.unwrap_or_default(),
+                            &format!("books.currency.{code}"),
+                        )
+                    })
+                    .unwrap_or(name);
                 json!({ "code": code, "name": name, "symbol": symbol })
             })
             .collect(),
@@ -504,6 +513,25 @@ pub fn supported_currencies(locale: &str) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_currencies_in_the_language_asked_for() {
+        let name = |locale: &str, code: &str| {
+            supported_currencies(locale)
+                .as_array()
+                .expect("a list")
+                .iter()
+                .find(|c| c["code"] == code)
+                .map(|c| c["name"].clone())
+        };
+        assert_eq!(name("en", "BRL"), Some(json!("Brazilian Real")));
+        assert_eq!(name("nl-NL", "BRL"), Some(json!("Braziliaanse real")));
+        assert_eq!(name("nl", "INR"), Some(json!("Indiase Roepie")));
+        // Portuguese has no server strings yet: its name for the real stays.
+        assert_eq!(name("pt-BR", "BRL"), Some(json!("Real brasileiro")));
+        assert_eq!(name("pt", "INR"), Some(json!("Indian Rupee")));
+        assert_eq!(name("xx", "EUR"), Some(json!("Euro")));
+    }
 
     #[test]
     fn parses_the_ecb_cubes() {

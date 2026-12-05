@@ -21,6 +21,7 @@ import {
   type WeldReachLimits,
   type WeldReachTermKey,
 } from '@weldsuite/app-api-client/schemas/reach';
+import { adminCopy, adminIntlLocale, fill } from './i18n';
 
 export { WELDREACH_APP_CODE, WELDREACH_CONSENT_COUNTRIES };
 
@@ -34,13 +35,10 @@ export function isAccessStatus(value: unknown): value is AppAccessStatus {
   return typeof value === 'string' && (ACCESS_STATUSES as readonly string[]).includes(value);
 }
 
-export const STATUS_LABELS: Record<AppAccessStatus, string> = {
-  requested: 'Requested',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  suspended: 'Suspended',
-  revoked: 'Revoked',
-};
+/** Status names in the console's language. */
+export function statusLabels(): Record<AppAccessStatus, string> {
+  return adminCopy().appAccess.statuses;
+}
 
 // ---------------------------------------------------------------------------
 // Status actions
@@ -107,12 +105,14 @@ export function planAccessUpdate(params: {
 }): PlannedUpdate {
   const { action, from, appCode, reviewer } = params;
   const reason = params.reason.trim();
+  const t = adminCopy().appAccess;
 
   if (!ALLOWED_FROM[action].includes(from)) {
-    return { ok: false, error: `Cannot ${action} access that is ${from === 'none' ? 'not requested' : from}.` };
+    const status = from === 'none' ? t.errors.notRequestedStatus : t.statuses[from].toLowerCase();
+    return { ok: false, error: fill(t.errors.cannot, { action: t.actions[action].toLowerCase(), status }) };
   }
   if (reason.length < MIN_REASON_LENGTH) {
-    return { ok: false, error: `Give a reason of at least ${MIN_REASON_LENGTH} characters.` };
+    return { ok: false, error: fill(t.errors.reasonTooShort, { min: MIN_REASON_LENGTH }) };
   }
 
   const set: AccessUpdate = {
@@ -172,23 +172,24 @@ export function parseDomainList(text: string): { domains: string[]; invalid: str
 
 function parseCount(label: string, raw: string): { ok: true; value: number } | { ok: false; error: string } {
   const text = raw.trim();
-  if (!/^\d+$/.test(text)) return { ok: false, error: `${label} must be a whole number, 0 or more.` };
+  if (!/^\d+$/.test(text)) return { ok: false, error: fill(adminCopy().appAccess.errors.wholeNumber, { label }) };
   return { ok: true, value: Number(text) };
 }
 
 export function parseLimitsForm(
   values: LimitsFormValues,
 ): { ok: true; limits: WeldReachLimits } | { ok: false; error: string } {
-  const domains = parseCount('Max domains', values.maxDomains);
+  const t = adminCopy().appAccess;
+  const domains = parseCount(t.limits.maxDomains, values.maxDomains);
   if (!domains.ok) return domains;
-  const mailboxes = parseCount('Max mailboxes', values.maxMailboxes);
+  const mailboxes = parseCount(t.limits.maxMailboxes, values.maxMailboxes);
   if (!mailboxes.ok) return mailboxes;
-  const sends = parseCount('Max daily sends', values.maxDailySends);
+  const sends = parseCount(t.limits.maxDailySendsField, values.maxDailySends);
   if (!sends.ok) return sends;
 
   const list = parseDomainList(values.forceAllowDomains);
   if (list.invalid.length > 0) {
-    return { ok: false, error: `Not a domain name: ${list.invalid.slice(0, 5).join(', ')}.` };
+    return { ok: false, error: fill(t.errors.notDomain, { domains: list.invalid.slice(0, 5).join(', ') }) };
   }
 
   const parsed = weldReachLimitsSchema.safeParse({
@@ -200,7 +201,7 @@ export function parseLimitsForm(
   });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return { ok: false, error: issue ? `${issue.path.join('.')}: ${issue.message}` : 'The limits are not valid.' };
+    return { ok: false, error: issue ? `${issue.path.join('.')}: ${issue.message}` : t.errors.invalidLimits };
   }
   return { ok: true, limits: parsed.data };
 }
@@ -209,38 +210,25 @@ export function parseLimitsForm(
 // Request answers
 // ---------------------------------------------------------------------------
 
-export const LIST_SOURCE_LABELS: Record<string, string> = {
-  own_customers: 'Own customers',
-  own_research: 'Own research',
-  bought_list: 'Bought list',
-  other: 'Other',
-};
-
-/** The terms the requester ticks, in the contract's order. The keys come from `WELDREACH_TERMS`. */
-export const TERM_LABELS: Record<WeldReachTermKey, string> = {
-  b2b_only: 'Business addresses only, never consumers',
-  comply_with_law: 'Complies with anti-spam and privacy law in every country emailed',
-  identify_and_opt_out: 'Every email identifies the sender and has a working opt-out',
-  lawful_lists: 'No bought lists collected without a lawful basis',
-  suspension: 'WeldSuite may pause or suspend sending, and share details when required by law',
-  responsible_for_content: 'Responsible for the content sent and the people contacted',
-  warmup_network: 'Mailboxes take part in the WeldSuite warmup network and exchange generated emails with other WeldReach mailboxes',
-};
+/** The terms the requester ticks, in the console's language. The keys come from `WELDREACH_TERMS`. */
+export function termLabels(): Record<WeldReachTermKey, string> {
+  return adminCopy().appAccess.terms;
+}
 
 export function listSourceLabel(source: string): string {
-  return LIST_SOURCE_LABELS[source] ?? source;
+  return adminCopy().appAccess.listSources[source] ?? source;
 }
 
 export function isConsentCountry(code: string): boolean {
   return (WELDREACH_CONSENT_COUNTRIES as readonly string[]).includes(code.toUpperCase());
 }
 
-/** `NL` → `Netherlands (NL)`; unknown codes are shown as they are. */
+/** `NL` → `Netherlands (NL)` (in the console's language); unknown codes are shown as they are. */
 export function countryLabel(code: string): string {
   const upper = code.toUpperCase();
   try {
-    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(upper);
-    return name && name !== upper ? `${name} (${upper})` : upper;
+    const name = new Intl.DisplayNames([adminIntlLocale()], { type: 'region' }).of(upper);
+    return name && name !== upper ? fill(adminCopy().appAccess.countryLabel, { name, code: upper }) : upper;
   } catch {
     return upper;
   }
@@ -277,11 +265,16 @@ export function rate(part: number | null, whole: number | null): number | null {
 
 export function formatRate(value: number | null): string {
   if (value === null) return '—';
-  return `${(value * 100).toFixed(value < 0.1 ? 1 : 0)}%`;
+  const digits = value < 0.1 ? 1 : 0;
+  return new Intl.NumberFormat(adminIntlLocale(), {
+    style: 'percent',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
 }
 
 export function formatCount(value: number | null): string {
-  return value === null ? '—' : value.toLocaleString('en-GB');
+  return value === null ? '—' : value.toLocaleString(adminIntlLocale());
 }
 
 /** `12 / 30`, or `12` when there is no limit to compare with, `—` when unknown. */

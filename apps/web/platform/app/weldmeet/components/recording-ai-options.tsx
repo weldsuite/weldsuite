@@ -13,11 +13,13 @@ import {
 } from '@weldsuite/ui/components/select';
 import type { MeetingAiPricingResult } from '@weldsuite/app-api-client/schemas/weldmeet-recordings';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useRouter } from '@/lib/router';
 import {
   fillTemplate,
   formatCredits,
   parseInsufficientCredits,
+  pickPluralTemplate,
   type InsufficientCreditsDetails,
 } from '@/lib/weldmeet/recording';
 
@@ -67,6 +69,7 @@ export function requiredCreditsForChoice(choice: RecordingAiChoice, pricing: Mee
 /** Inline "not enough credits" message with the numbers the API returned and a top-up link. */
 export function InsufficientCreditsNotice({ details }: Readonly<{ details: InsufficientCreditsDetails }>) {
   const t = getTranslations('weldmeet');
+  const locale = getIntlLocale(getLocale());
   const router = useRouter();
   const hasNumbers = details.required !== undefined && details.currentBalance !== undefined;
 
@@ -79,8 +82,8 @@ export function InsufficientCreditsNotice({ details }: Readonly<{ details: Insuf
       <p className="mt-0.5 text-[13px]">
         {hasNumbers
           ? fillTemplate(t.recording.credits.notEnoughDetail, {
-              required: formatCredits(details.required ?? 0),
-              balance: formatCredits(details.currentBalance ?? 0),
+              required: formatCredits(details.required ?? 0, locale),
+              balance: formatCredits(details.currentBalance ?? 0, locale),
             })
           : t.recording.credits.notEnough}
       </p>
@@ -140,6 +143,7 @@ export function RecordingAiOptionsFields({
   idPrefix,
 }: Readonly<RecordingAiOptionsFieldsProps>) {
   const t = getTranslations('weldmeet');
+  const locale = getIntlLocale(getLocale());
   const unavailable = pricingFailed && !pricing;
   const locked = disabled || unavailable;
 
@@ -160,9 +164,10 @@ export function RecordingAiOptionsFields({
   const rate = (credits: number | undefined) =>
     credits === undefined
       ? null
-      : fillTemplate(credits === 1 ? t.recording.ai.perMinuteOne : t.recording.ai.perMinute, {
-          credits: formatCredits(credits),
-        });
+      : fillTemplate(
+          pickPluralTemplate(credits, locale, { one: t.recording.ai.perMinuteOne, other: t.recording.ai.perMinute }),
+          { credits: formatCredits(credits, locale) },
+        );
 
   return (
     <div className="space-y-3">
@@ -242,7 +247,7 @@ export function RecordingAiOptionsFields({
         )}
         {unavailable && !pricingLoading && <p>{t.recording.ai.pricingUnavailable}</p>}
         {pricing && (
-          <p>{fillTemplate(t.recording.ai.balance, { credits: formatCredits(pricing.balance) })}</p>
+          <p>{fillTemplate(t.recording.ai.balance, { credits: formatCredits(pricing.balance, locale) })}</p>
         )}
         {lowBalance && <p className="text-amber-700 dark:text-amber-400">{t.recording.ai.lowBalance}</p>}
         {pricing && <p>{t.recording.ai.chargeNote}</p>}

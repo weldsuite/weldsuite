@@ -18,6 +18,7 @@ import { apiUrl } from '@/lib/api/public-env';
 import { getAuthToken as getSessionToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import { projectStageKeys } from '@/hooks/queries/project-stage-keys';
+import { getTranslations } from '@/lib/i18n';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -380,10 +381,10 @@ async function appApiPost<T>(path: string, data?: unknown): Promise<ApiResponse<
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const message = body?.error?.message || body?.error || `Request failed (${res.status})`;
+      const message = body?.error?.message || body?.error || getTranslations('common').toast.requestFailed;
       return {
         success: false,
-        error: typeof message === 'string' ? message : 'Request failed',
+        error: typeof message === 'string' ? message : getTranslations('common').toast.requestFailed,
         status: res.status,
         details: body?.error?.details,
       };
@@ -392,7 +393,7 @@ async function appApiPost<T>(path: string, data?: unknown): Promise<ApiResponse<
     return { success: true, data: body.data };
   } catch (error) {
     console.error('[Projects API Client] app-api error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
+    return { success: false, error: error instanceof Error ? error.message : getTranslations('common').toast.networkError };
   }
 }
 
@@ -405,13 +406,13 @@ async function appApiGet<T>(path: string): Promise<ApiResponse<T>> {
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const message = body?.error?.message || body?.error || `Request failed (${res.status})`;
-      return { success: false, error: typeof message === 'string' ? message : 'Request failed', status: res.status, details: body?.error?.details };
+      const message = body?.error?.message || body?.error || getTranslations('common').toast.requestFailed;
+      return { success: false, error: typeof message === 'string' ? message : getTranslations('common').toast.requestFailed, status: res.status, details: body?.error?.details };
     }
     const body = (await res.json()) as { data: T };
     return { success: true, data: body.data };
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
+    return { success: false, error: error instanceof Error ? error.message : getTranslations('common').toast.networkError };
   }
 }
 
@@ -428,13 +429,13 @@ async function appApiPatch<T>(path: string, data?: unknown): Promise<ApiResponse
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const message = body?.error?.message || body?.error || `Request failed (${res.status})`;
-      return { success: false, error: typeof message === 'string' ? message : 'Request failed', status: res.status, details: body?.error?.details };
+      const message = body?.error?.message || body?.error || getTranslations('common').toast.requestFailed;
+      return { success: false, error: typeof message === 'string' ? message : getTranslations('common').toast.requestFailed, status: res.status, details: body?.error?.details };
     }
     const body = (await res.json()) as { data: T };
     return { success: true, data: body.data };
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
+    return { success: false, error: error instanceof Error ? error.message : getTranslations('common').toast.networkError };
   }
 }
 
@@ -451,13 +452,13 @@ async function appApiPut<T>(path: string, data?: unknown): Promise<ApiResponse<T
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      const message = body?.error?.message || body?.error || `Request failed (${res.status})`;
-      return { success: false, error: typeof message === 'string' ? message : 'Request failed', status: res.status, details: body?.error?.details };
+      const message = body?.error?.message || body?.error || getTranslations('common').toast.requestFailed;
+      return { success: false, error: typeof message === 'string' ? message : getTranslations('common').toast.requestFailed, status: res.status, details: body?.error?.details };
     }
     const body = (await res.json()) as { data: T };
     return { success: true, data: body.data };
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
+    return { success: false, error: error instanceof Error ? error.message : getTranslations('common').toast.networkError };
   }
 }
 
@@ -470,17 +471,17 @@ async function appApiDelete<T>(path: string): Promise<ApiResponse<T>> {
     });
     if (!res.ok && res.status !== 204) {
       const body = await res.json().catch(() => ({}));
-      const message = body?.error?.message || body?.error || `Request failed (${res.status})`;
+      const message = body?.error?.message || body?.error || getTranslations('common').toast.requestFailed;
       return {
         success: false,
-        error: typeof message === 'string' ? message : 'Request failed',
+        error: typeof message === 'string' ? message : getTranslations('common').toast.requestFailed,
         status: res.status,
         details: body?.error?.details,
       };
     }
     return { success: true } as ApiResponse<T>;
   } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
+    return { success: false, error: error instanceof Error ? error.message : getTranslations('common').toast.networkError };
   }
 }
 
@@ -1072,7 +1073,7 @@ export const filesApi = {
         data: { uploadUrl: body.uploadUrl, uploadToken: body.uploadToken, fileKey: body.fileKey },
       };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Network error' };
+      return { success: false, error: err instanceof Error ? err.message : getTranslations('common').toast.networkError };
     }
   },
 
@@ -1149,7 +1150,7 @@ export const filesApi = {
     } catch (err) {
       return {
         success: false,
-        error: err instanceof Error ? err.message : 'Network error',
+        error: err instanceof Error ? err.message : getTranslations('common').toast.networkError,
       } as ApiResponse<ApiProjectFile>;
     }
   },

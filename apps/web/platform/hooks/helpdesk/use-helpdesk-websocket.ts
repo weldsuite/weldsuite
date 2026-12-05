@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from '@/lib/auth';
 import type { Helpdesk } from '@/lib/api/types/apps/helpdesk.types';
 import { useTopic } from '@weldsuite/realtime/react';
+import { getTranslations } from '@weldsuite/i18n';
 
 interface UseHelpdeskWebSocketOptions {
   conversationId?: string;
@@ -81,7 +82,7 @@ export function useHelpdeskWebSocket({
         const d = event.data as HelpdeskEventData;
         onNewConversationRef.current?.({
           id: d.conversationId || d.id,
-          subject: d.subject || 'New conversation',
+          subject: d.subject || getTranslations('helpdesk').sweep.newConversationSubject,
           status: 'active',
           priority: (d.priority as Helpdesk.TicketPriority | undefined) || 'medium',
           channel: (d.channel as Helpdesk.TicketChannel | undefined) || 'chat',

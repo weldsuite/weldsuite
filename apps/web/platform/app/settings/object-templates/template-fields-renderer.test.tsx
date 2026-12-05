@@ -99,8 +99,8 @@ describe('TemplateFieldsRenderer', () => {
     render(<Harness entityType="company" slugs={['name', 'phone', 'status']} />);
 
     // English names of the catalog; a required field is starred.
-    expect(screen.getByLabelText('Name *')).toHaveAttribute('maxlength', '255');
-    expect(screen.getByLabelText('Phone')).toHaveAttribute('type', 'tel');
+    expect(screen.getByLabelText('sweep.entities.fieldName *')).toHaveAttribute('maxlength', '255');
+    expect(screen.getByLabelText('sweep.entities.fieldPhone')).toHaveAttribute('type', 'tel');
     // Translated: the label is read from its key.
     expect(screen.getByLabelText('sweep.entities.fieldStatus')).toBeInTheDocument();
   });
@@ -113,8 +113,8 @@ describe('TemplateFieldsRenderer', () => {
   it('keeps a wide field on a row of its own and pairs the others', () => {
     render(<Harness entityType="company" slugs={['name', 'phone', 'status']} />);
 
-    expect(cellOf(screen.getByLabelText('Name *'))).toHaveClass('@md:col-span-2');
-    expect(cellOf(screen.getByLabelText('Phone'))).not.toHaveClass('@md:col-span-2');
+    expect(cellOf(screen.getByLabelText('sweep.entities.fieldName *'))).toHaveClass('@md:col-span-2');
+    expect(cellOf(screen.getByLabelText('sweep.entities.fieldPhone'))).not.toHaveClass('@md:col-span-2');
     expect(cellOf(screen.getByLabelText('sweep.entities.fieldStatus'))).not.toHaveClass('@md:col-span-2');
   });
 

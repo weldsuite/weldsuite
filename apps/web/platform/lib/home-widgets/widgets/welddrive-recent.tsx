@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDriveFiles } from '@/hooks/queries/use-drive-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { DriveCard, type FileRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const welddriveRecentSchema = z.object({
@@ -48,7 +48,7 @@ function relativeWhen(iso: string | undefined, tm: HomeTime): string {
   const diffDays = Math.floor(diffMin / 1440);
   if (diffDays === 1) return tm.yesterday;
   if (diffDays < 7) return tm.days(diffDays);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapFile(api: ApiFile, tm: HomeTime): FileRow {
@@ -87,8 +87,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WelddriveRecentSett
 export const welddriveRecentWidget: HomeWidgetDefinition<WelddriveRecentSettings> = {
   id: 'welddrive-recent',
   module: 'welddrive',
-  title: 'Recent files',
-  description: 'Recently modified files',
   icon: FolderOpen,
   schema: welddriveRecentSchema,
   defaultSettings: welddriveRecentSchema.parse({}),

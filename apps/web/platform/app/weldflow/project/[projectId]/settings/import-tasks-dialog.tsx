@@ -1,3 +1,5 @@
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { Check, ChevronRight, ChevronsUpDown, Download, FileSpreadsheet, Loader2, AlertCircle, CheckCircle2, XCircle, UploadIcon } from "lucide-react";
@@ -48,19 +50,19 @@ import { asText } from '@weldsuite/text';
 // Task fields that can be mapped to. `key` is the external id used to upsert
 // existing tasks (matches tasks.key in the DB).
 const TASK_FIELDS = [
-  { header: "Key", accessorKey: "key", description: "External code for updating existing tasks" },
-  { header: "Title", accessorKey: "title", description: "Task title (required)", required: true },
-  { header: "Description", accessorKey: "description", description: "Task description" },
-  { header: "Status", accessorKey: "status", description: "todo, in_progress, review, done, cancelled" },
-  { header: "Stage", accessorKey: "stageName", description: "Pipeline stage name (matched case-insensitively)" },
-  { header: "Priority", accessorKey: "priority", description: "critical, high, medium, low, none" },
-  { header: "Type", accessorKey: "type", description: "task, bug, story, epic, feature, improvement, subtask" },
-  { header: "Assignee Email", accessorKey: "assigneeEmail", description: "Email of a workspace member" },
-  { header: "Start Date", accessorKey: "startDate", description: "ISO date (YYYY-MM-DD)" },
-  { header: "Due Date", accessorKey: "dueDate", description: "ISO date (YYYY-MM-DD)" },
-  { header: "Estimated Hours", accessorKey: "estimatedHours", description: "Decimal hours (e.g. 4.5)" },
-  { header: "Tags", accessorKey: "tags", description: "Comma-separated tags" },
-  { header: "Labels", accessorKey: "labels", description: "Comma-separated labels" },
+  { header: "Key", accessorKey: "key" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Title", accessorKey: "title", required: true }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Description", accessorKey: "description" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Status", accessorKey: "status" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Stage", accessorKey: "stageName" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Priority", accessorKey: "priority" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Type", accessorKey: "type" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Assignee Email", accessorKey: "assigneeEmail" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Start Date", accessorKey: "startDate" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Due Date", accessorKey: "dueDate" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Estimated Hours", accessorKey: "estimatedHours" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Tags", accessorKey: "tags" }, // i18n-ignore: English import column, accepted next to the localized one
+  { header: "Labels", accessorKey: "labels" }, // i18n-ignore: English import column, accepted next to the localized one
 ];
 
 interface Column {
@@ -74,10 +76,18 @@ function normalizeString(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, "").trim();
 }
 
+/** Text of the example rows in the downloadable template (`projects.settings.importTemplate`). */
+interface TemplateTexts {
+  example1Title: string;
+  example1Description: string;
+  example2Title: string;
+  example2Description: string;
+}
+
 const TEMPLATE_EXAMPLE_1: Record<string, string> = {
   key: "",
-  title: "Set up project repository",
-  description: "Create the GitHub repo and configure CI",
+  title: "",
+  description: "",
   status: "todo",
   stageName: "Backlog",
   priority: "high",
@@ -92,8 +102,8 @@ const TEMPLATE_EXAMPLE_1: Record<string, string> = {
 
 const TEMPLATE_EXAMPLE_2: Record<string, string> = {
   key: "",
-  title: "Design login screen",
-  description: "Wireframes + final mocks in Figma",
+  title: "",
+  description: "",
   status: "in_progress",
   stageName: "In Progress",
   priority: "medium",
@@ -106,25 +116,30 @@ const TEMPLATE_EXAMPLE_2: Record<string, string> = {
   labels: "ui",
 };
 
-function getTemplateRows(): { headers: string[]; rows: string[][] } {
-  const headers = TASK_FIELDS.map((f) => f.header);
-  const row1 = TASK_FIELDS.map((f) => TEMPLATE_EXAMPLE_1[f.accessorKey] ?? "");
-  const row2 = TASK_FIELDS.map((f) => TEMPLATE_EXAMPLE_2[f.accessorKey] ?? "");
+function getTemplateRows(
+  fieldHeaders: Record<string, string>,
+  texts: TemplateTexts,
+): { headers: string[]; rows: string[][] } {
+  const headers = TASK_FIELDS.map((f) => fieldHeaders[f.accessorKey] ?? f.header);
+  const example1: Record<string, string> = { ...TEMPLATE_EXAMPLE_1, title: texts.example1Title, description: texts.example1Description };
+  const example2: Record<string, string> = { ...TEMPLATE_EXAMPLE_2, title: texts.example2Title, description: texts.example2Description };
+  const row1 = TASK_FIELDS.map((f) => example1[f.accessorKey] ?? "");
+  const row2 = TASK_FIELDS.map((f) => example2[f.accessorKey] ?? "");
   return { headers, rows: [row1, row2] };
 }
 
-function buildTemplateCsv(): string {
+function buildTemplateCsv(fieldHeaders: Record<string, string>, texts: TemplateTexts): string {
   const escape = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const { headers, rows } = getTemplateRows();
+  const { headers, rows } = getTemplateRows(fieldHeaders, texts);
   return [headers, ...rows].map((row) => row.map(escape).join(",")).join("\n");
 }
 
-function buildTemplateXlsx(): ArrayBuffer {
-  const { headers, rows } = getTemplateRows();
+function buildTemplateXlsx(fieldHeaders: Record<string, string>, texts: TemplateTexts, sheetName: string): ArrayBuffer {
+  const { headers, rows } = getTemplateRows(fieldHeaders, texts);
   const aoa = [headers, ...rows];
   const worksheet = XLSX.utils.aoa_to_sheet(aoa);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Tasks");
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   return XLSX.write(workbook, { type: "array", bookType: "xlsx" });
 }
 
@@ -158,6 +173,8 @@ const FieldCombobox = ({
 }: FieldComboboxProps) => {
   const { t } = useI18n();
   const descriptions: Record<string, string> = t.projects.settings.importFieldDescriptions;
+  const headers: Record<string, string> = t.projects.settings.importFieldHeaders;
+  const headerOf = (column: Column) => headers[column.accessorKey] ?? column.header;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -173,7 +190,7 @@ const FieldCombobox = ({
           className="w-full justify-between h-9"
         >
           <span className="truncate">
-            {selectedColumn ? selectedColumn.header : t.projects.settings.skipThisColumn}
+            {selectedColumn ? headerOf(selectedColumn) : t.projects.settings.skipThisColumn}
           </span>
           <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
         </Button>
@@ -222,11 +239,11 @@ const FieldCombobox = ({
                   >
                     <div className="flex flex-col">
                       <span className="flex items-center gap-1">
-                        {column.header}
+                        {headerOf(column)}
                         {column.required && <span className="text-red-500">*</span>}
                       </span>
-                      {(descriptions[column.accessorKey] ?? column.description) && (
-                        <span className="text-xs text-muted-foreground">{descriptions[column.accessorKey] ?? column.description}</span>
+                      {descriptions[column.accessorKey] && (
+                        <span className="text-xs text-muted-foreground">{descriptions[column.accessorKey]}</span>
                       )}
                     </div>
                     {isUsed && <span className="ml-auto text-xs text-muted-foreground">{t.projects.settings.usedBadge}</span>}
@@ -397,7 +414,7 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
 
   const handleDownloadTemplateCsv = useCallback(() => {
     try {
-      const csv = buildTemplateCsv();
+      const csv = buildTemplateCsv(t.projects.settings.importFieldHeaders, t.projects.settings.importTemplate);
       const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
       triggerDownload(blob, "tasks_import_template.csv");
       toast.success(t.projects.settings.templateDownloaded);
@@ -409,7 +426,11 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
 
   const handleDownloadTemplateXlsx = useCallback(() => {
     try {
-      const buffer = buildTemplateXlsx();
+      const buffer = buildTemplateXlsx(
+        t.projects.settings.importFieldHeaders,
+        t.projects.settings.importTemplate,
+        t.projects.settings.importTemplate.sheetName,
+      );
       const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
@@ -490,9 +511,13 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
             if (usedAutoFields.has(field.accessorKey)) return false;
             const normalizedAccessor = normalizeString(field.accessorKey);
             const normalizedHeader = normalizeString(field.header);
+            const localizedHeader = normalizeString(
+              (t.projects.settings.importFieldHeaders as Record<string, string>)[field.accessorKey] ?? field.header,
+            );
             return (
               normalizedAccessor === normalizedCol ||
               normalizedHeader === normalizedCol ||
+              localizedHeader === normalizedCol ||
               normalizedAccessor.includes(normalizedCol) ||
               normalizedCol.includes(normalizedAccessor)
             );
@@ -767,11 +792,11 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
                 <DropdownMenuContent align="end" className="w-[--radix-dropdown-menu-trigger-width]">
                   <DropdownMenuItem onClick={handleDownloadTemplateXlsx}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
-                    Excel (.xlsx)
+                    {t.projects.settings.importFormatExcel}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleDownloadTemplateCsv}>
                     <FileSpreadsheet className="h-4 w-4 mr-0.5" />
-                    CSV (.csv)
+                    {t.projects.settings.importFormatCsv}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -912,8 +937,8 @@ export function ImportTasksDialog({ open, onOpenChange, projectId }: Readonly<Im
                     {jobStatus.status === "queued" && t.projects.settings.startingImport}
                     {jobStatus.status === "running" &&
                       t.projects.settings.importingProgress
-                        .replace('{processed}', jobStatus.processed.toLocaleString())
-                        .replace('{total}', jobStatus.total.toLocaleString())}
+                        .replace('{processed}', jobStatus.processed.toLocaleString(getIntlLocale(getLocale())))
+                        .replace('{total}', jobStatus.total.toLocaleString(getIntlLocale(getLocale())))}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {t.projects.settings.importContinuesBackground}
