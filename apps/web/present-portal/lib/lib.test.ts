@@ -5,6 +5,7 @@ import { showSocketUrl, unwrapData } from '@/lib/client/api'
 import { ANY_FRAMING, NO_FRAMING, frameAncestorsFor, isEmbedPath } from '@/lib/csp'
 import { canAdvance, keyIndex, stepIndex, swipeDelta } from '@/lib/deck-nav'
 import { playOptions, parsePlaySearch } from '@/lib/embed-options'
+import { dictionaryFor } from '@/lib/server/dictionaries'
 import { fill, localeFromRequest } from '@/lib/i18n'
 import { JOIN_CODE_LENGTH, isJoinCode, normalizeJoinCode } from '@/lib/join-code'
 import {
@@ -373,5 +374,19 @@ describe('language', () => {
   it('fills placeholders and leaves unknown ones', () => {
     expect(fill('Slide {number} of {total}', { number: 2, total: 5 })).toBe('Slide 2 of 5')
     expect(fill('Hello {who}', {})).toBe('Hello {who}')
+  })
+})
+
+describe('dictionaryFor', () => {
+  it('gives each language a dictionary with every key English has', () => {
+    const keys = (value: unknown, prefix = ''): string[] =>
+      value && typeof value === 'object'
+        ? Object.entries(value).flatMap(([key, inner]) => keys(inner, `${prefix}${key}.`))
+        : [prefix]
+    const english = keys(dictionaryFor('en')).sort()
+    for (const locale of ['nl', 'es', 'fr'] as const) {
+      expect(dictionaryFor(locale)).not.toBe(dictionaryFor('en'))
+      expect(keys(dictionaryFor(locale)).sort()).toEqual(english)
+    }
   })
 })

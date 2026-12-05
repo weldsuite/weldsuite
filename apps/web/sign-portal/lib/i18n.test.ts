@@ -30,3 +30,40 @@ describe('portal languages', () => {
     expect(dictionaries.nl.intlLocale).toBe('nl-NL')
   })
 })
+
+type Sentence = (...args: unknown[]) => string
+
+/** Every sentence a dictionary builds from values (its functions), by path. */
+function sentences(value: unknown, path = ''): [string, Sentence][] {
+  if (typeof value === 'function') return [[path, value as Sentence]]
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, inner]) => sentences(inner, path ? `${path}.${key}` : key))
+  }
+  return []
+}
+
+describe('sentences with values', () => {
+  const english = new Map(sentences(dictionaries.en))
+
+  it('every language has the sentences English has', () => {
+    for (const dictionary of Object.values(dictionaries)) {
+      expect(sentences(dictionary).map(([path]) => path).sort()).toEqual([...english.keys()].sort())
+    }
+  })
+
+  it('every language fills in the values English fills in, and writes something for any value', () => {
+    const values = ['Ana', 'Bea', 'Cas']
+    for (const [locale, dictionary] of Object.entries(dictionaries)) {
+      for (const [path, sentence] of sentences(dictionary)) {
+        const shown = english.get(path)?.(...values) ?? ''
+        const filled = sentence(...values)
+        for (const value of values) {
+          if (shown.includes(value)) expect(filled, `${locale} ${path}`).toContain(value)
+        }
+        for (const args of [[null, null, null], [1, 1, 1], [3, 3, 3]]) {
+          expect(sentence(...args), `${locale} ${path}`).toMatch(/\S/)
+        }
+      }
+    }
+  })
+})
