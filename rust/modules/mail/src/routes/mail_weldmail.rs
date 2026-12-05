@@ -764,7 +764,7 @@ mod db_tests {
         assert!(
             body["error"]["message"]
                 .as_str()
-                .is_some_and(|m| m.contains("plan limit of 2"))
+                .is_some_and(|m| m.contains("address limit (2)"))
         );
 
         let (_, body) = read(list(State(state.clone()), caller(&tenant)).await).await;
