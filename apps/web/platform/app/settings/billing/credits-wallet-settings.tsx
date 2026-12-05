@@ -5,9 +5,9 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
-import { useCreditPackages, useCreditsBalance, useBuyCredits } from '@/hooks/queries/use-billing-queries';
+import { useCreditsBalance, useBuyCredits } from '@/hooks/queries/use-billing-queries';
 import { useI18n } from '@/lib/i18n/provider';
-import { BuyCreditsDialog, type CreditPackageOption } from './buy-credits-dialog';
+import { BuyCreditsDialog } from './buy-credits-dialog';
 import { useCreditCheckoutReturn } from './credit-checkout-return';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
@@ -26,18 +26,16 @@ export function CreditsWalletSettings() {
   const canManageBilling = can('billing:manage');
 
   const { data: balanceData, isLoading } = useCreditsBalance();
-  const { data: packagesData } = useCreditPackages();
   const buyCredits = useBuyCredits();
   const [buyOpen, setBuyOpen] = useState(false);
   useCreditCheckoutReturn(ts);
 
   const wallet = (balanceData?.data as { currentBalance?: number; isLow?: boolean } | undefined) ?? null;
-  const packages = (packagesData?.data as CreditPackageOption[] | undefined) ?? [];
   const balance = wallet?.currentBalance ?? 0;
 
-  const handleBuy = async (packageId: string) => {
+  const handleBuy = async (amount: number) => {
     try {
-      const { url } = await buyCredits.mutateAsync(packageId);
+      const { url } = await buyCredits.mutateAsync(amount);
       if (url) window.location.href = url;
       else toast.error(ts.purchaseFailed);
     } catch {
@@ -89,9 +87,8 @@ export function CreditsWalletSettings() {
         open={buyOpen}
         onOpenChange={setBuyOpen}
         balance={balance}
-        packages={packages}
         pending={buyCredits.isPending}
-        onBuy={(packageId) => void handleBuy(packageId)}
+        onBuy={(amount) => void handleBuy(amount)}
       />
     </div>
   );

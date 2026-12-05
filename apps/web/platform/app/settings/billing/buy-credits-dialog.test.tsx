@@ -11,49 +11,105 @@ vi.mock('@/lib/i18n/provider', async () => {
 import { en } from '@weldsuite/i18n/locales/en';
 import { BuyCreditsDialog } from './buy-credits-dialog';
 
-const packages = [{ id: 'pkg_small', name: 'Small', credits: 1000, price: 10, currency: 'EUR', isPopular: true }];
+const ts = en.settings.billing.creditsWallet;
+
+function renderDialog(props: Partial<Parameters<typeof BuyCreditsDialog>[0]> = {}) {
+  const onBuy = vi.fn();
+  render(<BuyCreditsDialog open onOpenChange={vi.fn()} balance={40} pending={false} onBuy={onBuy} {...props} />);
+  return { onBuy };
+}
+
+const amountField = () => screen.getByRole('spinbutton', { name: ts.amountLabel });
+/** The submit button: the presets are radios, so only it is a button that names a price. */
+const buyButton = (price: RegExp) => screen.getByRole('button', { name: price });
+const errorShown = () => screen.queryByText(/Enter a whole number of credits/);
 
 describe('BuyCreditsDialog', () => {
-  it('says the prices exclude VAT when plans are billed through Mollie', async () => {
-    const onBuy = vi.fn();
-    render(
-      <BuyCreditsDialog
-        open
-        onOpenChange={vi.fn()}
-        balance={40}
-        packages={packages}
-        pending={false}
-        onBuy={onBuy}
-        priceNote={en.settings.billing.mollie.excludingVat}
-      />,
-    );
-    expect(screen.getByText(en.settings.billing.mollie.excludingVat)).toBeInTheDocument();
-    expect(screen.getByText('€10.00')).toBeInTheDocument();
-    // The package's own button (its credit count is formatted in the machine's locale).
-    const pkg = screen.getByText('€10.00').closest('button');
-    expect(pkg).not.toBeNull();
-    await userEvent.click(pkg as HTMLButtonElement);
-    expect(onBuy).toHaveBeenCalledWith('pkg_small');
+  it('buys a preset, a thousand credits to start with', async () => {
+    const user = userEvent.setup();
+    const { onBuy } = renderDialog();
+
+    expect(screen.getByRole('dialog', { name: ts.buyCredits })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /€10\.00/ })).toHaveAttribute('aria-checked', 'true');
+    expect(amountField()).toHaveValue(1000);
+
+    await user.click(screen.getByRole('radio', { name: /€50\.00/ }));
+    expect(amountField()).toHaveValue(5000);
+    await user.click(buyButton(/for €50\.00$/));
+
+    expect(onBuy).toHaveBeenCalledWith(5000);
   });
 
-  it('has no note without one, and none without packages', () => {
-    const { unmount } = render(
-      <BuyCreditsDialog open onOpenChange={vi.fn()} balance={0} packages={packages} pending={false} onBuy={vi.fn()} />,
-    );
+  it('buys any amount typed in, a cent a credit', async () => {
+    const user = userEvent.setup();
+    const { onBuy } = renderDialog();
+
+    await user.clear(amountField());
+    await user.type(amountField(), '2500');
+    // Not a preset: none is selected.
+    for (const preset of screen.getAllByRole('radio')) expect(preset).toHaveAttribute('aria-checked', 'false');
+    await user.click(buyButton(/for €25\.00$/));
+
+    expect(onBuy).toHaveBeenCalledWith(2500);
+  });
+
+  it('says what is wrong once the field is left, not while typing, and clears it once fixed', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    const field = amountField();
+
+    await user.clear(field);
+    await user.type(field, '500');
+    expect(field).toHaveAttribute('aria-invalid', 'false');
+    expect(errorShown()).not.toBeInTheDocument();
+
+    await user.tab();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    const error = errorShown();
+    expect(error).toBeInTheDocument();
+    const errorId = error?.closest('p')?.id;
+    expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(errorId);
+    // The icon says it is an error, in words.
+    expect(screen.getByRole('img', { name: en.common.labels.error })).toBeInTheDocument();
+
+    await user.type(field, '0');
+    expect(field).toHaveValue(5000);
+    expect(field).toHaveAttribute('aria-invalid', 'false');
+    expect(errorShown()).not.toBeInTheDocument();
+    expect(field.getAttribute('aria-describedby')).not.toContain(errorId);
+  });
+
+  it('refuses an amount it cannot sell and moves focus to the field', async () => {
+    const user = userEvent.setup();
+    const { onBuy } = renderDialog();
+
+    await user.clear(amountField());
+    await user.type(amountField(), '2000000');
+    await user.click(screen.getByRole('button', { name: ts.buyCredits }));
+
+    expect(onBuy).not.toHaveBeenCalled();
+    expect(errorShown()).toBeInTheDocument();
+    expect(amountField()).toHaveFocus();
+    expect(amountField()).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('says the prices exclude VAT when plans are billed through Mollie', () => {
+    renderDialog({ priceNote: en.settings.billing.mollie.excludingVat });
+    expect(screen.getByText(en.settings.billing.mollie.excludingVat)).toBeInTheDocument();
+  });
+
+  it('has no note without one', () => {
+    renderDialog();
     expect(screen.queryByText(en.settings.billing.mollie.excludingVat)).not.toBeInTheDocument();
-    unmount();
-    render(
-      <BuyCreditsDialog
-        open
-        onOpenChange={vi.fn()}
-        balance={0}
-        packages={[]}
-        pending={false}
-        onBuy={vi.fn()}
-        priceNote={en.settings.billing.mollie.excludingVat}
-      />,
-    );
-    expect(screen.getByText(en.settings.billing.creditsWallet.noPackages)).toBeInTheDocument();
-    expect(screen.queryByText(en.settings.billing.mollie.excludingVat)).not.toBeInTheDocument();
+  });
+
+  it("can't be sent twice while the checkout starts", async () => {
+    const user = userEvent.setup();
+    const { onBuy } = renderDialog({ pending: true });
+
+    expect(buyButton(/for €10\.00$/)).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent(ts.redirecting);
+    await user.click(buyButton(/for €10\.00$/));
+    expect(onBuy).not.toHaveBeenCalled();
   });
 });

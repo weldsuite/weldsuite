@@ -1,5 +1,6 @@
 //! Credit top-ups while plans are billed through Mollie (ADR BILL-014,
-//! amended): a `credit_packages` price is before VAT, as plan prices are.
+//! amended): a top-up's price (a cent a credit, ADR BILL-016) is before VAT,
+//! as plan prices are.
 //! The payment is BILL-013's (`weldsuite-core-platform`'s `topup`: the
 //! checkout, the grant and the clawback on a full refund); this module
 //! prices it and invoices it.
@@ -33,10 +34,9 @@ pub struct TopUpRequest<'a> {
     pub checkout_id: &'a str,
     pub workspace_id: &'a str,
     pub user_id: &'a str,
-    pub package_id: &'a str,
-    pub package_name: &'a str,
+    /// The credits bought.
     pub credits: i64,
-    /// The package's price in cents, before VAT.
+    /// Their price in cents, before VAT.
     pub net: i64,
     pub currency: &'a str,
 }
@@ -50,12 +50,12 @@ pub struct QuotedTopUp {
     pub gross: i64,
 }
 
-/// The invoice line: `Starter: 1000 credits`.
-pub fn credits_description(package_name: &str, credits: i64) -> String {
-    format!("{package_name}: {credits} credits")
+/// The invoice line: `5000 credits`.
+pub fn credits_description(credits: i64) -> String {
+    format!("{credits} credits")
 }
 
-/// Prices a package for the buyer's workspace and writes the charge its
+/// Prices a top-up for the buyer's workspace and writes the charge its
 /// invoice comes from. 400 `BILLING_DETAILS_REQUIRED` until the billing
 /// details are complete, as for a plan: the VAT, and the invoice, need them.
 pub async fn quote_top_up(
@@ -63,7 +63,7 @@ pub async fn quote_top_up(
     request: &TopUpRequest<'_>,
 ) -> BillingResult<QuotedTopUp> {
     if request.net <= 0 || request.credits <= 0 {
-        return Err(ApiError::bad_request("Credit package is not purchasable").into());
+        return Err(ApiError::bad_request("A top-up buys at least one credit").into());
     }
     let master = &state.master;
     let Some(workspace) = Workspace::load(master, request.workspace_id).await? else {
@@ -94,7 +94,7 @@ pub async fn quote_top_up(
         request.currency,
         vec![Line {
             kind: LineKind::Credits,
-            description: credits_description(request.package_name, request.credits),
+            description: credits_description(request.credits),
             quantity: 1,
             unit_amount: request.net,
             amount: request.net,
@@ -121,7 +121,7 @@ pub async fn quote_top_up(
         applied: None,
         charged_back: None,
         credits: Some(request.credits),
-        package_id: Some(request.package_id.to_owned()),
+        package_id: None,
     };
     let row = ChargeRow::create(
         master,
@@ -146,7 +146,7 @@ mod tests {
             "EUR",
             vec![Line {
                 kind: LineKind::Credits,
-                description: credits_description("Starter", 1000),
+                description: credits_description(1000),
                 quantity: 1,
                 unit_amount: net,
                 amount: net,
@@ -160,14 +160,14 @@ mod tests {
     }
 
     #[test]
-    fn a_package_price_gets_vat_on_top() {
+    fn a_top_up_price_gets_vat_on_top() {
         // €10.00 excl. VAT to a Dutch customer: €12.10.
         let domestic = credits_charge(1000, decide("NL", "NL", VatCheck::None));
         assert_eq!(
             (domestic.net, domestic.tax, domestic.gross),
             (1000, 210, 1210)
         );
-        assert_eq!(domestic.lines[0].description, "Starter: 1000 credits");
+        assert_eq!(domestic.lines[0].description, "1000 credits");
         // A Belgian company with a valid VAT number: reverse charge, €10.00.
         let reverse = credits_charge(1000, decide("NL", "BE", VatCheck::Valid));
         assert_eq!(reverse.vat.treatment, Treatment::ReverseCharge);

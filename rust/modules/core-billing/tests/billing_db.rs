@@ -714,8 +714,6 @@ async fn a_subscription_from_checkout_to_free() {
         checkout_id: "ctp_billingdb1",
         workspace_id: WS,
         user_id: "user_billingdb",
-        package_id: "pkg_billingdb",
-        package_name: "Starter",
         credits: 1000,
         net: 1000,
         currency: "EUR",
@@ -737,7 +735,6 @@ async fn a_subscription_from_checkout_to_free() {
                 "kind": "credit_topup",
                 "checkoutId": "ctp_billingdb1",
                 "workspaceId": WS,
-                "packageId": "pkg_billingdb",
                 "credits": 1000,
                 "billingChargeId": quoted.charge_id,
             },
@@ -775,7 +772,7 @@ async fn a_subscription_from_checkout_to_free() {
     let invoice = requests.last().expect("invoice");
     assert_eq!(invoice.charge.gross, 1210);
     assert_eq!(invoice.charge.lines[0].kind, LineKind::Credits);
-    assert_eq!(invoice.charge.lines[0].description, "Starter: 1000 credits");
+    assert_eq!(invoice.charge.lines[0].description, "1000 credits");
     let (status, kind): (String, String) = sqlx::query_as(
         "select status, kind from billing_payments where id = $1 and invoice_id is not null",
     )
