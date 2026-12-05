@@ -728,6 +728,11 @@ bundle:
 postgres:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie
+  # With more than one instance: CloudNativePG's synchronous replication
+  # (the Cluster's postgresql.synchronous), e.g. {method: any, number: 1,
+  # dataDurability: preferred}. Empty: the standbys replicate asynchronously,
+  # and a failover can lose the last committed transactions.
+  synchronous: {}
   parameters:
     max_connections: "300"
     shared_buffers: 256MB
@@ -741,6 +746,25 @@ postgres:
       memory: 512Mi
     limits:
       memory: 2Gi
+  # Continuous backups of the bundled Postgres (WAL archive plus a nightly
+  # base backup) with CloudNativePG's barman-cloud plugin, to an S3 bucket:
+  # on when destinationPath is set. Needs the plugin next to the operator
+  # (the install script installs it). Put the bucket outside this cluster:
+  # a backup on the same disks survives nothing. Restoring is a new Cluster
+  # bootstrapped from it (the self-hosting guide, "Backups").
+  backup:
+    # s3://<bucket>/<path>, e.g. s3://weldsuite-backups/postgres.
+    destinationPath: ""
+    # The S3 endpoint; empty: AWS.
+    endpointURL: ""
+    # A Secret in this namespace with the bucket's key pair.
+    s3Credentials:
+      existingSecret: ""
+      accessKeyIdKey: ACCESS_KEY_ID
+      secretAccessKeyKey: ACCESS_SECRET_KEY
+    retentionPolicy: 30d
+    # CloudNativePG's six-field cron (seconds first): 03:00 every night.
+    schedule: "0 0 3 * * *"
 
 # The bundled object store (bundle.objectStorage): one RustFS node (Apache-2.0,
 # S3-compatible) on a volume. The buckets are created by the server at start.
@@ -822,6 +846,16 @@ restate:
       memory: 2Gi
   storage:
     size: 10Gi
+
+# `helm test <release>` runs `weldsuite doctor` in a pod with the server's
+# environment (templates/tests/doctor.yaml): every check of the install and
+# what it points at, without calling a model or starting a sandbox. Its log
+# lists the checks: `kubectl logs <release>-doctor`.
+tests:
+  doctor:
+    enabled: true
+    # More doctor arguments, e.g. a check to skip.
+    extraArgs: []
 
 # The database migrations: a Job that runs `weldsuite migrate` with the same
 # image, Secret and settings as the server, as a Helm pre-install and

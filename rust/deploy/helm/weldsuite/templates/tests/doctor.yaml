@@ -1,0 +1,59 @@
+{{- if .Values.tests.doctor.enabled }}
+# `helm test <release>`: `weldsuite doctor` with the server's environment,
+# from inside the cluster, so it reaches what the server reaches (the
+# databases, Valkey, NATS, Restate, the object store, the identity provider,
+# the mail relays). It fails when a check fails; `kubectl logs
+# <release>-doctor` shows every check and what to fix. No model is called
+# and no sandbox is started (doctor's --no-model-calls and
+# --no-sandbox-probe), so it costs nothing and leaves nothing behind.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-doctor
+  labels:
+    {{- include "weldsuite.migrateLabels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  serviceAccountName: {{ include "weldsuite.serviceAccountName" . }}
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: doctor
+      image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      args:
+        - doctor
+        - --no-model-calls
+        - --no-sandbox-probe
+        {{- range .Values.tests.doctor.extraArgs }}
+        - {{ . | quote }}
+        {{- end }}
+      env:
+        {{- include "weldsuite.env" . | nindent 8 }}
+        {{- with include "weldsuite.mta.clientEnv" . }}{{ . | nindent 8 }}{{- end }}
+      envFrom:
+        {{- include "weldsuite.envFrom" . | nindent 8 }}
+      securityContext:
+        {{- toYaml .Values.securityContext | nindent 8 }}
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+  {{- with .Values.nodeSelector }}
+  nodeSelector:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.tolerations }}
+  tolerations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}

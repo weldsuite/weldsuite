@@ -18,9 +18,14 @@
 #   5. every HelmRelease's chart rendered at its pinned version with its own
 #      values file and schema-checked, after checking the pin in the
 #      HelmRelease matches the one here, and again with the weldid-switch
-#      layer's values over them where it has some; WeldID's chart too when
+#      layer's values over them where it has some; the weldsuite chart's
+#      bundled dependencies (Chart.yaml, Chart.lock, charts/) at those same
+#      pinned versions; WeldID's chart too when
 #      WELDID_CHART names it (below); then every image the layers' own
 #      manifests run (chart values aside) is one pinned here, at its version;
+#      and the self-hosted install script (install/install.sh) pins the same
+#      charts, repositories and images, parses, and passes shellcheck where
+#      shellcheck is installed;
 #   6. with an eu cluster: the weldsuite version production pins
 #      (WELDSUITE_VERSION) is a release X.Y.Z or a main build X.Y.Z-main.N
 #      (ADR OPS-020), and a drill cluster pins the same one; a cluster whose
@@ -264,6 +269,50 @@ for entry in "${releases[@]}"; do
   kc "$work/rendered.yaml"
 done
 
+echo "== The weldsuite chart's bundled dependencies against the Flux pins"
+# A self-hosted install that bundles Valkey, NATS or Restate runs the
+# version the EU clusters run: each dependency in Chart.yaml is pinned in
+# the list above at the same version, Chart.lock agrees, and the chart is
+# vendored in charts/.
+pinned() {
+  local entry chart version
+  for entry in "${releases[@]}"; do
+    read -r _ _ chart version _ <<<"$entry"
+    chart=${chart##*|}
+    chart=${chart##*/}
+    if [ "$chart" = "$1" ]; then
+      echo "$version"
+      return
+    fi
+  done
+}
+deps=$(tr -d '\r"' <helm/weldsuite/Chart.yaml | awk '
+  /^dependencies:/ { d = 1; next }
+  d && /^[^ -]/ { d = 0 }
+  d && $1 == "-" && $2 == "name:" { name = $3 }
+  d && $1 == "version:" { print name, $2 }')
+[ -n "$deps" ] || { echo "FAIL helm/weldsuite/Chart.yaml: no dependencies read" >&2; exit 1; }
+while read -r dep version; do
+  want=$(pinned "$dep")
+  if [ -z "$want" ]; then
+    echo "FAIL helm/weldsuite depends on $dep, which no Flux release above pins" >&2
+    exit 1
+  fi
+  if [ "$version" != "$want" ]; then
+    echo "FAIL helm/weldsuite bundles $dep $version, the Flux release $want" >&2
+    exit 1
+  fi
+  if ! tr -d '\r"' <helm/weldsuite/Chart.lock | grep -A2 -- "- name: $dep$" | grep -q "version: $version$"; then
+    echo "FAIL helm/weldsuite/Chart.lock does not lock $dep $version (helm dependency update)" >&2
+    exit 1
+  fi
+  if [ ! -f "helm/weldsuite/charts/$dep-$version.tgz" ]; then
+    echo "FAIL helm/weldsuite/charts/$dep-$version.tgz is missing (helm dependency build)" >&2
+    exit 1
+  fi
+  echo "-- $dep $version"
+done <<<"$deps"
+
 echo "-- weldsuite (rust/deploy/helm/weldsuite)"
 substitute "$settings" <flux/apps/eu/values/weldsuite.yaml >"$work/values.yaml"
 helm template weldsuite helm/weldsuite --namespace weldsuite -f "$work/values.yaml" >"$work/rendered.yaml"
@@ -330,6 +379,56 @@ while IFS= read -r file; do
     fi
   done < <(image_refs "$file")
 done < <(grep -rlE --include='*.yaml' --exclude-dir=values '^[ -]*(image|imageName): ' flux/infrastructure flux/apps)
+
+echo "== The install script's pins against the Flux pins"
+# install/install.sh installs cert-manager, CloudNativePG, its barman-cloud
+# plugin, LiveKit and WeldID's Postgres at the versions the EU clusters run.
+script_pin() { tr -d '\r' <install/install.sh | sed -nE "s/^$1=\"([^\"]*)\"$/\1/p"; }
+pinned_repo() {
+  local entry chart
+  for entry in "${releases[@]}"; do
+    read -r _ _ chart _ <<<"$entry"
+    if [ "${chart##*|}" = "$1" ]; then
+      echo "${chart%%|*}"
+      return
+    fi
+  done
+}
+for pair in cert-manager:CERT_MANAGER cloudnative-pg:CNPG plugin-barman-cloud:BARMAN_PLUGIN livekit-server:LIVEKIT; do
+  chart=${pair%%:*}
+  prefix=${pair#*:}
+  version=$(script_pin "${prefix}_VERSION")
+  [ -n "$version" ] || version=$(script_pin "${prefix}_CHART_VERSION")
+  if [ "$version" != "$(pinned "$chart")" ]; then
+    echo "FAIL install/install.sh installs $chart '$version', the Flux release $(pinned "$chart")" >&2
+    exit 1
+  fi
+  repo=$(script_pin "${prefix}_CHART_REPO")
+  if [ -n "$repo" ] && [ "$repo" != "$(pinned_repo "$chart")" ]; then
+    echo "FAIL install/install.sh takes $chart from $repo, the Flux release from $(pinned_repo "$chart")" >&2
+    exit 1
+  fi
+  echo "-- $chart $version"
+done
+livekit_tag=$(tr -d '\r"' <flux/infrastructure/video/values/livekit.yaml | awk '$1 == "tag:" { print $2; exit }')
+if [ "$(script_pin LIVEKIT_IMAGE_TAG)" != "$livekit_tag" ]; then
+  echo "FAIL install/install.sh runs livekit-server $(script_pin LIVEKIT_IMAGE_TAG), EU $livekit_tag" >&2
+  exit 1
+fi
+echo "-- livekit-server image $livekit_tag"
+postgres_image=$(script_pin POSTGRES_IMAGE)
+if ! printf '%s' "$pinned" | grep -Fx "$postgres_image" >/dev/null; then
+  echo "FAIL install/install.sh runs $postgres_image, which is not pinned here" >&2
+  exit 1
+fi
+echo "-- $postgres_image"
+bash -n install/install.sh
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck --severity=warning install/install.sh
+  echo "-- shellcheck"
+else
+  echo "-- shellcheck is not installed: skipped"
+fi
 
 echo "== weldsuite version"
 # A release from the "Rust release" workflow (.github/workflows/rust-release.yml),
