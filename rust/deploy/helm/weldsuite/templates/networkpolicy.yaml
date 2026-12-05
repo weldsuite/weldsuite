@@ -47,6 +47,12 @@ spec:
             matchLabels:
               {{- include "weldsuite.payPortal.selectorLabels" $ | nindent 14 }}
         {{- end }}
+        {{- if $.Values.presentPortal.enabled }}
+        # The present portal calls /public/present/* and tunnels the show socket (/ws/show/*).
+        - podSelector:
+            matchLabels:
+              {{- include "weldsuite.presentPortal.selectorLabels" $ | nindent 14 }}
+        {{- end }}
         {{- if $.Values.admin.enabled }}
         # The admin console calls /internal/outbound (ADR FE-018).
         - podSelector:
@@ -151,6 +157,28 @@ spec:
         - port: http
           protocol: TCP
       {{- with .Values.networkPolicy.payPortalFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
+{{- if .Values.presentPortal.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "weldsuite.presentPortal.fullname" . }}
+  labels:
+    {{- include "weldsuite.presentPortal.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "weldsuite.presentPortal.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: http
+          protocol: TCP
+      {{- with .Values.networkPolicy.presentPortalFrom }}
       from:
         {{- toYaml . | nindent 8 }}
       {{- end }}

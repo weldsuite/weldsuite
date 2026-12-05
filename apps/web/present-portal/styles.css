@@ -1,0 +1,68 @@
+@import "@weldsuite/ui/globals.css";
+@import "@fontsource-variable/inter";
+
+/* Tailwind finds class names by scanning this folder, minus what .gitignore
+   lists. The image build (rust/Dockerfile, ADR FE-017) has no .gitignore, so
+   the server build would also scan the client build's output in dist/, make
+   different CSS, and link a stylesheet under a hash the client never wrote
+   (as sign-portal/styles.css notes). */
+@source not "./dist";
+
+body {
+  font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* The slide: sized to fit the space it has, keeping its aspect ratio. */
+.wp-stage {
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+/* A ranking item being dragged follows the pointer; the line marks where it lands. */
+.wp-rank-item[data-dragging="true"] {
+  position: relative;
+  z-index: 1;
+  opacity: 0.9;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+  pointer-events: none;
+}
+.wp-rank-item[data-drop="before"] {
+  box-shadow: 0 -3px 0 0 var(--primary);
+}
+.wp-rank-item[data-drop="after"] {
+  box-shadow: 0 3px 0 0 var(--primary);
+}
+@media (forced-colors: active) {
+  .wp-rank-item[data-drop="before"] {
+    box-shadow: 0 -3px 0 0 Highlight;
+  }
+  .wp-rank-item[data-drop="after"] {
+    box-shadow: 0 3px 0 0 Highlight;
+  }
+}
+.wp-rank-handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+body.wp-dragging,
+body.wp-dragging * {
+  cursor: grabbing !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

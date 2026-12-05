@@ -1,0 +1,47 @@
+{
+  "name": "present-portal",
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite dev --port 3035",
+    "build": "vite build",
+    "build:node": "vite build",
+    "start:node": "node node/server.mjs",
+    "type-check": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.4",
+    "@weldsuite/app-api-client": "workspace:*",
+    "@weldsuite/docs-engine": "workspace:*",
+    "@weldsuite/i18n": "workspace:*",
+    "@weldsuite/slides-engine": "workspace:*",
+    "@weldsuite/slides-renderer": "workspace:*",
+    "@weldsuite/ui": "workspace:*",
+    "lucide-react": "^0.544.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@weldsuite/eslint-config": "workspace:*",
+    "@weldsuite/typescript-config": "workspace:*",
+    "eslint": "^9.32.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.12"
+  },
+  "type": "module"
+}

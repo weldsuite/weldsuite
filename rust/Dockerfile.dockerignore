@@ -18,6 +18,7 @@
 !apps/web/admin
 !apps/web/storefront
 !apps/web/pay-portal
+!apps/web/present-portal
 !apps/web/docs
 !apps/web/helpdesk-widget
 # The collab-rooms service, which bundles the room classes of
