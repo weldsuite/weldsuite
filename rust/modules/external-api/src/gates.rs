@@ -2,13 +2,12 @@
 //! (`middleware/licence.ts`) and the per-workspace rate limit
 //! (`middleware/rate-limit.ts`).
 
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
-
 use axum::extract::{OriginalUri, Request, State};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::{HeaderValue, Method, StatusCode};
 use weldsuite_catalogs::{ApiModule, api_module, find_module_for_path};
+use weldsuite_core_domain::api_rate_limit::count_workspace_request;
 use weldsuite_db::ReadOnlyReason;
 use weldsuite_kit::ApiError;
 use weldsuite_pipeline::{app_not_licensed, workspace_read_only};
@@ -113,25 +112,12 @@ pub(crate) fn is_before_authentication(path: &str) -> bool {
     path.starts_with("/v1/oauth/")
 }
 
-/// Requests per minute by tier (`RATE_LIMITS`, the `[[ratelimits]]` of
-/// `wrangler.toml`); an unknown tier is `free`'s.
-pub(crate) fn tier_limit(tier: &str) -> i64 {
-    match tier {
-        "business" => 300,
-        "scale" => 1_000,
-        "enterprise" => 5_000,
-        _ => 60,
-    }
-}
-
-const RATE_WINDOW_SECONDS: u64 = 60;
-
-/// `rateLimitMiddleware`: a fixed one-minute window per workspace on the
-/// cache's atomic counters (Cloudflare's native rate limit binding on
-/// Global, per location and eventually consistent; Valkey here, exact across
-/// pods). `X-RateLimit-Limit` on every answer, 429 with `Retry-After` past
-/// the limit. Without a cache the limit is not enforced (one process could
-/// only count its own share).
+/// `rateLimitMiddleware`: the workspace's requests a minute, from its plan
+/// (`weldsuite_core_domain::api_rate_limit`), counted together with its MCP
+/// sessions. 429 with `Retry-After` past the limit; `X-RateLimit-Limit`, `-Remaining` and
+/// `-Reset` on every counted answer. An unlimited plan is not counted; a
+/// request that could not be counted (no cache, or the counter failed) goes
+/// through with only `X-RateLimit-Limit`.
 pub async fn rate_limit(
     State(state): State<ExternalApiState>,
     request: Request,
@@ -143,36 +129,25 @@ pub async fn rate_limit(
     let Some(session) = request.extensions().get::<ApiSession>() else {
         return unauthorized("Unauthorized").into_response();
     };
-    let limit = tier_limit(&session.tier);
-    let mut allowed = true;
-    if let Some(cache) = &state.cache {
-        let window = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_secs() / RATE_WINDOW_SECONDS);
-        let key = format!("extapi:rl:{}:{window}", session.workspace_id);
-        match cache
-            .increment_boxed(&key, 1, Some(Duration::from_secs(RATE_WINDOW_SECONDS * 2)))
-            .await
-        {
-            Ok(count) => allowed = count <= limit,
-            // A cache outage lets requests through, as the binding does.
-            Err(error) => tracing::warn!(%error, "external-api: rate limit counter unavailable"),
-        }
-    }
-    let mut response = if allowed {
-        next.run(request).await
-    } else {
-        ApiError::new(
+    let limit = session.requests_per_minute;
+    let verdict = count_workspace_request(state.cache.as_ref(), &session.workspace_id, limit).await;
+    let mut response = match verdict {
+        Some(verdict) if !verdict.allowed => ApiError::new(
             StatusCode::TOO_MANY_REQUESTS,
             "RATE_LIMITED",
             "Too many requests. Please try again later.",
         )
-        .with_retry_after(u32::try_from(RATE_WINDOW_SECONDS).unwrap_or(60))
-        .into_response()
+        .into_response(),
+        _ => next.run(request).await,
     };
-    response
-        .headers_mut()
-        .insert("x-ratelimit-limit", HeaderValue::from(limit));
+    let headers = response.headers_mut();
+    match (verdict, limit) {
+        (Some(verdict), _) => verdict.apply(headers),
+        (None, Some(limit)) => {
+            headers.insert("x-ratelimit-limit", HeaderValue::from(limit));
+        }
+        (None, None) => {}
+    }
     response
 }
 
@@ -244,11 +219,5 @@ mod tests {
             refusal(Some("other")).2.as_deref(),
             Some("licence_inactive")
         );
-    }
-
-    #[test]
-    fn tiers_have_their_limits() {
-        assert_eq!(tier_limit("enterprise"), 5_000);
-        assert_eq!(tier_limit("unknown"), 60);
     }
 }

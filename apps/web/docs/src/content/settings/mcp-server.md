@@ -98,7 +98,7 @@ A report says what the assistant was trying to do, what went wrong and which too
 
 ## Usage limits
 
-Requests are limited per workspace, per minute, so one busy assistant cannot slow down the rest of your team. If you hit the limit, the assistant reports a rate-limit message and how long to wait — usually less than a minute. Higher plans get more headroom.
+Requests are limited per workspace, per minute, so one busy assistant cannot slow down the rest of your team. The limit is shared with your workspace's API keys: Free 60 requests a minute, Starter 300, Business 1,000 and Enterprise 5,000. If you hit the limit, the assistant reports a rate-limit message and how long to wait — usually less than a minute.
 
 ---
 

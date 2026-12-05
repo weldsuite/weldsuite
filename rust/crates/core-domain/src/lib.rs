@@ -5,8 +5,11 @@
 //! `/api/drive` (`weldsuite-core-files`) are built on all of it. Also the
 //! plan limits ([`plan_limits`]): what a workspace's plan allows per feature
 //! (WeldForms' monthly response quota). And the prepaid credits wallet
-//! ([`credits`], `@weldsuite/credits`) every metered feature charges.
+//! ([`credits`], `@weldsuite/credits`) every metered feature charges. And the
+//! public API and MCP rate limits ([`api_rate_limit`]), read from the plan
+//! catalogue ([`plan_catalogue`]).
 
+pub mod api_rate_limit;
 pub mod credits;
 pub mod custom_field_query;
 pub mod custom_field_values;

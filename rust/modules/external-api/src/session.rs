@@ -36,9 +36,13 @@ pub struct ApiSession {
     pub user_id: Option<String>,
     #[serde(default)]
     pub scopes: Vec<String>,
-    /// `free`, `business`, `scale` or `enterprise`.
+    /// `free`, `starter`, `business`, `scale` or `enterprise`.
     #[serde(default = "free_tier")]
     pub tier: String,
+    /// Requests a minute the workspace's plan allows on the API and MCP
+    /// together (`weldsuite_core_domain::api_rate_limit`); `None` is unlimited.
+    #[serde(default)]
+    pub requests_per_minute: Option<i64>,
     /// The workspace's identity-provider organization id.
     #[serde(default)]
     pub clerk_org_id: Option<String>,

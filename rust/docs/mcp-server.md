@@ -38,9 +38,10 @@ paths.
   permissions** in that workspace (role, teams, member grants and denies),
   never the token's scopes. No member, or a role with no permissions: 403.
   No `wsk_` keys.
-- **Rate limit.** Per workspace and plan tier, a `RateLimiter` Durable Object
-  (60 a minute for `free`; the table names `starter`, `professional`,
-  `enterprise`, so `business` and `scale` fall back to `free`'s 60).
+- **Rate limit.** Per workspace, the plan row's `apiRequestsPerMinute` from
+  the plan catalogue, counted on the same key as the workspace's API keys
+  (`weldsuite_core_domain::api_rate_limit`, ADR API-019). On Global it was a
+  `RateLimiter` Durable Object with its own tier table.
 - **Tools.** 290 static tools in 11 groups (`src/tools/*`: crm 40, reach 38,
   workspace 36, projects 35, weldflow 31, chat 30, social 28, mail 20,
   helpdesk 11, knowledge 11, and the domain and time-entry tools 10; the
@@ -223,7 +224,7 @@ paths.
   document found through the challenge. Global's worker points at `…/mcp`
   the same way.
 - **Bindings on Kubernetes.** KV caches → the cache port (Valkey); the
-  rate limiter → the cache's atomic counters, as external-api's; the D1
+  rate limiter → the cache's atomic counters, shared with external-api; the D1
   due index → `weldsuite_db::due_index` (in the ported WeldReach routes);
   the mailbox store → Postgres (the only mode the Rust mail module has);
   Hyperdrive → the master pool; the queue → the event bus; R2 → the S3 file

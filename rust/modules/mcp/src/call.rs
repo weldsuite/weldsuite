@@ -138,6 +138,9 @@ fn api_session(session: &McpSession) -> ApiSession {
         user_id: Some(session.user_id.clone()),
         scopes: session.permissions.clone(),
         tier: session.tier.clone(),
+        // The MCP request was counted when it came in (`auth::rate_limit`);
+        // its in-process `/v1` calls pass no rate limit layer.
+        requests_per_minute: None,
         clerk_org_id: Some(session.clerk_org_id.clone()),
         licensed_apps: session.licensed_apps.clone(),
         read_only: session.read_only,

@@ -12,7 +12,9 @@ use http::StatusCode;
 use sea_orm::ActiveValue::Set;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
+use weldsuite_core_domain::api_rate_limit::{RateVerdict, count_token_request};
 use weldsuite_db::orm;
+use weldsuite_kit::client_ip::forwarded_client_ip;
 use weldsuite_kit::id::{generate_id, random_string};
 use weldsuite_schema::master::{
     user_app_installs, user_app_oauth_clients, user_app_tokens, user_apps,
@@ -146,9 +148,37 @@ fn timing_safe_equal(a: &str, b: &str) -> bool {
         == 0
 }
 
-/// `POST /v1/oauth/token`.
+/// `TRUSTED_PROXIES` (default 1): how many proxies append to
+/// `X-Forwarded-For` in front of the server.
+fn trusted_proxies(state: &ExternalApiState) -> usize {
+    state
+        .env
+        .get("TRUSTED_PROXIES")
+        .and_then(|value| value.trim().parse::<usize>().ok())
+        .filter(|proxies| *proxies > 0)
+        .unwrap_or(1)
+}
+
+/// The 429 of a client or address that used up its minute
+/// ([`count_token_request`]).
+fn too_many_requests(verdict: &RateVerdict) -> Response {
+    let mut response = oauth_error(
+        StatusCode::TOO_MANY_REQUESTS,
+        "rate_limited",
+        &format!(
+            "Too many token requests. Try again in {} seconds.",
+            verdict.retry_after
+        ),
+    );
+    verdict.apply(response.headers_mut());
+    response
+}
+
+/// `POST /v1/oauth/token`. Each attempt that reaches the credential check
+/// counts against its client's and its address's minute.
 pub(crate) async fn token(State(state): State<ExternalApiState>, request: Request) -> Response {
     let master = master_db(&state, request.extensions());
+    let address = forwarded_client_ip(request.headers(), trusted_proxies(&state));
     let Some(body) = parse_token_request(request).await else {
         return oauth_error(
             StatusCode::BAD_REQUEST,
@@ -180,6 +210,15 @@ pub(crate) async fn token(State(state): State<ExternalApiState>, request: Reques
             "client_id, client_secret and workspace_id are required",
         );
     };
+    if let Some(refused) = count_token_request(
+        state.cache.as_ref(),
+        Some(client_id.as_str()),
+        address.as_deref(),
+    )
+    .await
+    {
+        return too_many_requests(&refused);
+    }
     match mint(&master, &client_id, &client_secret, &workspace_id).await {
         Ok(response) => response,
         Err(error) => {
