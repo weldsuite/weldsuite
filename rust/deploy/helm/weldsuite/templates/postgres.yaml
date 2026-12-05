@@ -9,6 +9,18 @@ role's passwords are generated once into basic-auth Secrets, as CloudNativePG
 takes them, and kept across upgrades and uninstalls like the data.
 */}}
 {{- $cluster := include "weldsuite.postgres.fullname" . }}
+{{- $backup := .Values.postgres.backup }}
+{{- if $backup.destinationPath }}
+{{- if not (.Capabilities.APIVersions.Has "barmancloud.cnpg.io/v1/ObjectStore") }}
+{{- fail "postgres.backup needs CloudNativePG's barman-cloud plugin (its barmancloud.cnpg.io/v1 API); install it first, as the install script does" }}
+{{- end }}
+{{- if not (regexMatch "^s3://[^/]+" $backup.destinationPath) }}
+{{- fail (printf "postgres.backup.destinationPath must be s3://<bucket>/<path>, got %q" $backup.destinationPath) }}
+{{- end }}
+{{- if not $backup.s3Credentials.existingSecret }}
+{{- fail "postgres.backup needs postgres.backup.s3Credentials.existingSecret: a Secret with the bucket's key pair" }}
+{{- end }}
+{{- end }}
 {{- range $role := list "owner" "tenant" }}
 {{- $name := printf "%s-%s" $cluster $role }}
 {{- $existing := lookup "v1" "Secret" $.Release.Namespace $name }}
@@ -76,4 +88,58 @@ spec:
     {{- end }}
   resources:
     {{- toYaml .Values.postgres.resources | nindent 4 }}
+  {{- if $backup.destinationPath }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ $cluster }}-backups
+  {{- end }}
+{{- if $backup.destinationPath }}
+---
+# Where the WAL archive and the base backups go (postgres.backup).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: {{ $cluster }}-backups
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+  annotations:
+    # The Cluster archives into it; it goes with the Cluster, by hand.
+    helm.sh/resource-policy: keep
+spec:
+  retentionPolicy: {{ $backup.retentionPolicy | quote }}
+  configuration:
+    destinationPath: {{ $backup.destinationPath | quote }}
+    {{- with $backup.endpointURL }}
+    endpointURL: {{ . | quote }}
+    {{- end }}
+    s3Credentials:
+      accessKeyId:
+        name: {{ $backup.s3Credentials.existingSecret | quote }}
+        key: {{ $backup.s3Credentials.accessKeyIdKey | quote }}
+      secretAccessKey:
+        name: {{ $backup.s3Credentials.existingSecret | quote }}
+        key: {{ $backup.s3Credentials.secretAccessKeyKey | quote }}
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+# A base backup every night; the WAL archive covers the time in between.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ $cluster }}-nightly
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  schedule: {{ $backup.schedule | quote }}
+  backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+  cluster:
+    name: {{ $cluster }}
+{{- end }}
 {{- end }}

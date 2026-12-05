@@ -1,0 +1,58 @@
+# Sizing profile: one machine (k3s from the install script), everything
+# bundled, one replica of each. Pass it before your own values:
+#   helm install weldsuite <chart> -f profiles/single-node.yaml -f my-values.yaml
+# A floor of 4 vCPU, 16 GB of memory and 100 GB of disk; 8 vCPU and 32 GB
+# for about 50 active users. Nothing here survives the machine: back up
+# Postgres off the machine (postgres.backup) and the object store.
+
+replicaCount: 1
+
+# One pod each: a disruption budget of one would stop `kubectl drain`, and
+# there is no second node to spread over.
+podDisruptionBudget:
+  enabled: false
+topologySpread:
+  enabled: false
+autoscaling:
+  enabled: false
+
+bundle:
+  postgres: true
+  valkey: true
+  nats: true
+  restate: true
+  objectStorage: true
+
+secret:
+  generate: true
+
+consume:
+  enabled: true
+  replicaCount: 1
+  podDisruptionBudget:
+    enabled: false
+
+postgres:
+  instances: 1
+  parameters:
+    max_connections: "300"
+    shared_buffers: 1GB
+  storage:
+    size: 50Gi
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+    limits:
+      memory: 4Gi
+
+signPortal:
+  replicaCount: 1
+formsPortal:
+  replicaCount: 1
+payPortal:
+  replicaCount: 1
+presentPortal:
+  replicaCount: 1
+docs:
+  replicaCount: 1

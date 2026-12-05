@@ -18,7 +18,9 @@
 #   5. every HelmRelease's chart rendered at its pinned version with its own
 #      values file and schema-checked, after checking the pin in the
 #      HelmRelease matches the one here, and again with the weldid-switch
-#      layer's values over them where it has some; WeldID's chart too when
+#      layer's values over them where it has some; the weldsuite chart's
+#      bundled dependencies (Chart.yaml, Chart.lock, charts/) at those same
+#      pinned versions; WeldID's chart too when
 #      WELDID_CHART names it (below); then every image the layers' own
 #      manifests run (chart values aside) is one pinned here, at its version;
 #   6. with an eu cluster: the weldsuite version production pins
@@ -263,6 +265,50 @@ for entry in "${releases[@]}"; do
     -f "$work/values.yaml" -f "$work/overlay.yaml" >"$work/rendered.yaml"
   kc "$work/rendered.yaml"
 done
+
+echo "== The weldsuite chart's bundled dependencies against the Flux pins"
+# A self-hosted install that bundles Valkey, NATS or Restate runs the
+# version the EU clusters run: each dependency in Chart.yaml is pinned in
+# the list above at the same version, Chart.lock agrees, and the chart is
+# vendored in charts/.
+pinned() {
+  local entry chart version
+  for entry in "${releases[@]}"; do
+    read -r _ _ chart version _ <<<"$entry"
+    chart=${chart##*|}
+    chart=${chart##*/}
+    if [ "$chart" = "$1" ]; then
+      echo "$version"
+      return
+    fi
+  done
+}
+deps=$(tr -d '\r"' <helm/weldsuite/Chart.yaml | awk '
+  /^dependencies:/ { d = 1; next }
+  d && /^[^ -]/ { d = 0 }
+  d && $1 == "-" && $2 == "name:" { name = $3 }
+  d && $1 == "version:" { print name, $2 }')
+[ -n "$deps" ] || { echo "FAIL helm/weldsuite/Chart.yaml: no dependencies read" >&2; exit 1; }
+while read -r dep version; do
+  want=$(pinned "$dep")
+  if [ -z "$want" ]; then
+    echo "FAIL helm/weldsuite depends on $dep, which no Flux release above pins" >&2
+    exit 1
+  fi
+  if [ "$version" != "$want" ]; then
+    echo "FAIL helm/weldsuite bundles $dep $version, the Flux release $want" >&2
+    exit 1
+  fi
+  if ! tr -d '\r"' <helm/weldsuite/Chart.lock | grep -A2 -- "- name: $dep$" | grep -q "version: $version$"; then
+    echo "FAIL helm/weldsuite/Chart.lock does not lock $dep $version (helm dependency update)" >&2
+    exit 1
+  fi
+  if [ ! -f "helm/weldsuite/charts/$dep-$version.tgz" ]; then
+    echo "FAIL helm/weldsuite/charts/$dep-$version.tgz is missing (helm dependency build)" >&2
+    exit 1
+  fi
+  echo "-- $dep $version"
+done <<<"$deps"
 
 echo "-- weldsuite (rust/deploy/helm/weldsuite)"
 substitute "$settings" <flux/apps/eu/values/weldsuite.yaml >"$work/values.yaml"
