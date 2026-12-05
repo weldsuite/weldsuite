@@ -140,6 +140,21 @@ export const navigation = [
     ],
   },
   {
+    title: 'WeldSlides',
+    links: [
+      { title: 'Overview', href: '/weldslides' },
+      { title: 'Create a presentation', href: '/weldslides/create-a-presentation' },
+      { title: 'Edit slides', href: '/weldslides/edit-slides' },
+      { title: 'Animate', href: '/weldslides/animate' },
+      { title: 'Present', href: '/weldslides/present' },
+      { title: 'Audience polls', href: '/weldslides/audience-polls' },
+      { title: 'Share and publish', href: '/weldslides/share-and-publish' },
+      { title: 'Import and export', href: '/weldslides/import-and-export' },
+      { title: 'AI and agents', href: '/weldslides/ai-and-agents' },
+      { title: 'Settings', href: '/weldslides/settings' },
+    ],
+  },
+  {
     title: 'WeldPanel',
     links: [
       { title: 'Overview', href: '/weldpanel' },
