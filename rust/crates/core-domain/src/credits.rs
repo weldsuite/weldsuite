@@ -643,6 +643,13 @@ pub async fn charge_up_to(
     }
 }
 
+/// What a ledger key charged, if a row has it: what a refund of that
+/// charge may give back, since [`charge_up_to`] can take less than it was
+/// asked for.
+pub async fn charged_for_key(master: &PgPool, key: &str) -> Result<Option<Charged>, DbErr> {
+    Ok(find_row(&orm(master), key).await?.map(charged_of))
+}
+
 /// `refundCredits` (`grantCredits` of type `refund`): give `amount` back
 /// and record it. The transaction id.
 pub async fn refund_credits(
