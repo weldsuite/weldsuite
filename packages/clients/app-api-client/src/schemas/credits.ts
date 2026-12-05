@@ -48,8 +48,35 @@ const platformCheckoutUrlSchema = z
       'URL must use an allowed platform origin (app.weldsuite.eu or local Vite ports)',
   });
 
+/**
+ * A top-up buys an amount of credits, a cent each before VAT, the same for
+ * everyone (ADR BILL-016). Keep in sync with `MIN_TOP_UP`, `MAX_TOP_UP` and
+ * `TOKEN_CENTS` in `rust/modules/core-platform/src/topup/mod.rs`.
+ */
+export const TOP_UP_MIN_CREDITS = 1_000;
+export const TOP_UP_MAX_CREDITS = 1_000_000;
+export const CREDIT_PRICE_CENTS = 1;
+/** The amounts the platform offers as shortcuts into the amount field. */
+export const TOP_UP_PRESETS = [1_000, 5_000, 10_000] as const;
+
+/** What `credits` cost before VAT, in cents. */
+export function topUpPriceCents(credits: number): number {
+  return credits * CREDIT_PRICE_CENTS;
+}
+
+/** A whole number of credits a top-up can buy. */
+export function isTopUpAmount(credits: number | undefined): credits is number {
+  return (
+    credits !== undefined &&
+    Number.isInteger(credits) &&
+    credits >= TOP_UP_MIN_CREDITS &&
+    credits <= TOP_UP_MAX_CREDITS
+  );
+}
+
 export const creditTopupCheckoutSchema = z.object({
-  packageId: z.string().min(1),
+  /** The credits to buy. */
+  amount: z.number().int().min(TOP_UP_MIN_CREDITS).max(TOP_UP_MAX_CREDITS),
   successUrl: platformCheckoutUrlSchema.optional(),
   cancelUrl: platformCheckoutUrlSchema.optional(),
 });

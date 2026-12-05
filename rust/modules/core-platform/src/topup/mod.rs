@@ -1,14 +1,15 @@
-//! Buying credits on the Kubernetes editions: a Mollie payment for a
-//! `credit_packages` row (ADR OPS-012: Mollie, Amsterdam, is the EU
-//! edition's payment provider). Global's twin is a Stripe Checkout through
-//! billing-worker (`billing-worker/src/routes/credit-topup.ts`, granted by
-//! `handleCreditTopupCheckout` in `routes/webhooks.ts`).
+//! Buying credits on the Kubernetes editions: a Mollie payment for an
+//! amount of tokens (ADR OPS-012: Mollie, Amsterdam, is the EU edition's
+//! payment provider). A token is the wallet credit, at €0.01 before VAT for
+//! everyone and any amount, and a top-up buys at least [`MIN_TOP_UP`] (ADR
+//! BILL-016). The `credit_packages` rows that priced top-ups before are no
+//! longer read.
 //!
 //! 1. `POST /api/credits/checkout` (`groups::credits`) creates the payment
-//!    for the package's EUR price and answers Mollie's hosted checkout, the
+//!    for the amount's EUR price and answers Mollie's hosted checkout, the
 //!    `{ data: { url } }` the platform already redirects to. The payment's
-//!    metadata names the workspace, the package, the credits quoted and the
-//!    member; the customer returns to the platform's `successUrl` with
+//!    metadata names the workspace, the credits bought and the member; the
+//!    customer returns to the platform's `successUrl` with
 //!    `checkout=<id>` added (Mollie has one return address for every
 //!    outcome), or to its `cancelUrl` after cancelling on Mollie's page.
 //! 2. `POST /api/webhooks/mollie` ([`webhook_router`]) gets only `id=tr_…`
@@ -23,12 +24,12 @@
 //!    here (the same idempotent grant). Without the cached checkout the
 //!    ledger says whether it was paid.
 //!
-//! On its own (BILL-013) Mollie is only the payment: the package's price is
+//! On its own (BILL-013) Mollie is only the payment: the amount's price is
 //! charged as is and no invoice is made. When plans are billed through
 //! Mollie as well (ADR BILL-014, `BILLING_PROVIDER=mollie`) the binary hands
-//! the top-up a [`TopUpBilling`]: the package's price is before VAT, the
-//! payment is that price plus the VAT the buyer's billing details lead to,
-//! and a paid top-up gets a WeldBooks invoice like a plan charge.
+//! the top-up a [`TopUpBilling`]: the price is before VAT, the payment is
+//! that price plus the VAT the buyer's billing details lead to, and a paid
+//! top-up gets a WeldBooks invoice like a plan charge.
 
 pub mod ledger;
 pub use weldsuite_mollie as mollie;
@@ -43,13 +44,11 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use http::StatusCode;
 use http::request::Parts;
-use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::DbErr;
 use serde_json::{Value, json};
-use weldsuite_db::{MasterDb, PgPool, orm};
+use weldsuite_db::{MasterDb, PgPool};
 use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_ports::{BoxFuture, DynCache, OutboundHttp};
-use weldsuite_schema::master::credit_packages;
 
 use crate::{CorePlatformState, PlatformError, PlatformResult};
 use ledger::{Applied, Purchase, Reversed};
@@ -58,8 +57,19 @@ use mollie::{Mollie, Money, NewPayment, Payment, PaymentStatus};
 /// Where the webhook is served.
 pub const WEBHOOK_PATH: &str = "/api/webhooks/mollie";
 
-/// The currency every package must be priced in.
+/// The currency tokens are sold in.
 pub const CURRENCY: &str = "EUR";
+
+/// What a token costs before VAT, in cents: €0.01, the same for everyone and
+/// any amount (ADR BILL-016).
+pub const TOKEN_CENTS: i64 = 1;
+
+/// The fewest tokens a top-up buys: €10 (ADR BILL-016).
+pub const MIN_TOP_UP: i64 = 1_000;
+
+/// The most tokens one top-up buys: €10,000 before VAT. A larger purchase
+/// is several top-ups.
+pub const MAX_TOP_UP: i64 = 1_000_000;
 
 /// How long the return page can look its checkout up.
 const PENDING_TTL: Duration = Duration::from_hours(7 * 24);
@@ -164,7 +174,7 @@ pub fn top_up_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
 /// through Mollie too. The binary implements it over `weldsuite-core-billing`
 /// (module crates don't depend on each other).
 pub trait TopUpBilling: Send + Sync {
-    /// Prices a package for the buyer's workspace (its price is before VAT)
+    /// Prices a top-up for the buyer's workspace (its price is before VAT)
     /// and writes the charge its invoice comes from. A refusal, such as 400
     /// `BILLING_DETAILS_REQUIRED`, is the checkout's answer.
     fn quote<'a>(&'a self, request: TopUpQuote<'a>) -> BoxFuture<'a, Result<TopUpPrice, ApiError>>;
@@ -182,10 +192,9 @@ pub struct TopUpQuote<'a> {
     pub checkout_id: &'a str,
     pub workspace_id: &'a str,
     pub user_id: &'a str,
-    pub package_id: &'a str,
-    pub package_name: &'a str,
+    /// The tokens bought.
     pub credits: i64,
-    /// The package's price, before VAT.
+    /// Their price, before VAT.
     pub net: &'a Money,
 }
 
@@ -226,7 +235,8 @@ impl std::fmt::Debug for TopUp {
 /// What the checkout route read from its body.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CheckoutInput {
-    pub package_id: String,
+    /// The tokens to buy: [`MIN_TOP_UP`] to [`MAX_TOP_UP`].
+    pub amount: i64,
     pub success_url: Option<String>,
     pub cancel_url: Option<String>,
 }
@@ -238,22 +248,13 @@ pub struct Buyer<'a> {
     pub user_id: &'a str,
 }
 
-/// A package as the checkout prices it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Package {
-    id: String,
-    name: String,
-    credits: i64,
-    price: Option<Money>,
-}
-
-/// What the cache keeps of a pending checkout.
+/// What the cache keeps of a pending checkout. A checkout cached before
+/// top-ups were bought by amount also has a `packageId`, which is ignored.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Pending {
     payment_id: String,
     workspace_id: String,
-    package_id: String,
     credits: i64,
 }
 
@@ -266,6 +267,11 @@ fn is_checkout_id(id: &str) -> bool {
     id.strip_prefix("ctp_").is_some_and(|rest| {
         !rest.is_empty() && rest.len() <= 40 && rest.bytes().all(|b| b.is_ascii_alphanumeric())
     })
+}
+
+/// What `credits` tokens cost before VAT (ADR BILL-016).
+pub fn top_up_price(credits: i64) -> Money {
+    Money::from_cents(CURRENCY, credits.saturating_mul(TOKEN_CENTS))
 }
 
 /// `url` with `name=value` added to its query.
@@ -417,38 +423,16 @@ impl TopUp {
         })
     }
 
-    async fn package(master: &PgPool, id: &str) -> Result<Option<Package>, DbErr> {
-        use credit_packages::Column;
-        // `price::text`: the numeric as Postgres writes it.
-        let price = sea_orm::ExprTrait::cast_as(Expr::col(Column::Price), "text");
-        let row: Option<(String, String, i32, String, String)> = credit_packages::Entity::find()
-            .select_only()
-            .columns([Column::Id, Column::Name, Column::Credits])
-            .expr_as(price, "price")
-            .column(Column::Currency)
-            .filter(Column::Id.eq(id))
-            .filter(Column::IsActive.eq(1))
-            .into_tuple()
-            .one(&orm(master))
-            .await?;
-        Ok(row.map(|(id, name, credits, price, currency)| Package {
-            id,
-            name,
-            credits: i64::from(credits),
-            price: Money::parse(&currency, &price),
-        }))
-    }
-
-    /// What the checkout charges for `package` (priced `price`) and the
-    /// charge plan billing priced it against. With plan billing the price is
-    /// before VAT, so the VAT goes on top; without it the price is charged.
+    /// What the checkout charges for `credits` tokens and the charge plan
+    /// billing priced them against. With plan billing the price is before
+    /// VAT, so the VAT goes on top; without it the price is charged.
     async fn price(
         &self,
-        package: &Package,
-        price: Money,
+        credits: i64,
         buyer: Buyer<'_>,
         checkout_id: &str,
     ) -> PlatformResult<(Money, Option<String>)> {
+        let price = top_up_price(credits);
         let Some(billing) = &self.billing else {
             return Ok((price, None));
         };
@@ -457,9 +441,7 @@ impl TopUp {
                 checkout_id,
                 workspace_id: buyer.workspace_id,
                 user_id: buyer.user_id,
-                package_id: &package.id,
-                package_name: &package.name,
-                credits: package.credits,
+                credits,
                 net: &price,
             })
             .await?;
@@ -470,34 +452,22 @@ impl TopUp {
     /// The wallet isn't touched; the webhook grants once the payment is paid.
     pub async fn start(
         &self,
-        master: &PgPool,
         http: Option<OutboundHttp>,
         buyer: Buyer<'_>,
         input: &CheckoutInput,
     ) -> PlatformResult<String> {
-        // `pkg?.isActive !== 1`: 404 `Credit package not found`.
-        let Some(package) = Self::package(master, &input.package_id).await? else {
-            return Err(ApiError::not_found("Credit package", None).into());
-        };
-        let Some(price) = package
-            .price
-            .clone()
-            .filter(|price| price.currency == CURRENCY && price.cents > 0)
-        else {
-            return Err(ApiError::bad_request(
-                "Credit package is not purchasable (no EUR price configured)",
-            )
-            .into());
-        };
-        if package.credits <= 0 {
-            return Err(ApiError::bad_request(
-                "Credit package is not purchasable (no credits configured)",
-            )
+        // The route read the body as `creditTopupCheckoutSchema`; a caller
+        // that skipped it is held to the same range.
+        let credits = input.amount;
+        if !(MIN_TOP_UP..=MAX_TOP_UP).contains(&credits) {
+            return Err(ApiError::bad_request(format!(
+                "A top-up buys {MIN_TOP_UP} to {MAX_TOP_UP} credits"
+            ))
             .into());
         }
         let http = self.http(http)?;
         let checkout_id = generate_id("ctp");
-        let (amount, charge_id) = self.price(&package, price, buyer, &checkout_id).await?;
+        let (amount, charge_id) = self.price(credits, buyer, &checkout_id).await?;
         let success = input.success_url.as_deref().unwrap_or(&self.redirect_url);
         let redirect_url = with_query(success, "checkout", &checkout_id).ok_or_else(|| {
             PlatformError::internal(
@@ -505,16 +475,12 @@ impl TopUp {
                 "the return URL is invalid",
             )
         })?;
-        let description = format!(
-            "WeldSuite credits: {} ({} credits)",
-            package.name, package.credits
-        );
+        let description = format!("WeldSuite: {credits} credits");
         let mut metadata = json!({
             "kind": KIND,
             "checkoutId": checkout_id,
             "workspaceId": buyer.workspace_id,
-            "packageId": package.id,
-            "credits": package.credits,
+            "credits": credits,
             "userId": buyer.user_id,
         });
         if let Some(charge_id) = &charge_id {
@@ -546,8 +512,7 @@ impl TopUp {
             let pending = Pending {
                 payment_id: created.id.clone(),
                 workspace_id: buyer.workspace_id.to_owned(),
-                package_id: package.id.clone(),
-                credits: package.credits,
+                credits,
             };
             let stored = match serde_json::to_string(&pending) {
                 Ok(text) => {
@@ -566,7 +531,7 @@ impl TopUp {
             checkout = %checkout_id,
             payment = %created.id,
             workspace = %buyer.workspace_id,
-            package = %package.id,
+            credits,
             test = self.mollie.is_test(),
             charge = charge_id.as_deref().unwrap_or("-"),
             "credits: Mollie checkout started"
@@ -839,6 +804,59 @@ mod tests {
         for bad in ["", "ctp_", "tr_abc", "ctp_a/b", "ctp_a b"] {
             assert!(!is_checkout_id(bad), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn a_credit_costs_a_cent_whatever_the_amount() {
+        assert_eq!(top_up_price(MIN_TOP_UP).value(), "10.00");
+        assert_eq!(top_up_price(5_000).value(), "50.00");
+        assert_eq!(top_up_price(12_345).value(), "123.45");
+        assert_eq!(top_up_price(MAX_TOP_UP).value(), "10000.00");
+        assert_eq!(top_up_price(1_000).currency, "EUR");
+    }
+
+    #[tokio::test]
+    async fn a_checkout_buys_from_a_thousand_to_a_million_credits() {
+        let settings = TopUpSettings::from_lookup(&lookup(&[
+            ("MOLLIE_API_KEY", "test_key"),
+            ("PUBLIC_URL", "https://app.weldsuite.eu"),
+        ]))
+        .expect("valid")
+        .expect("configured");
+        // No HTTP client: a checkout in range would fail later, at Mollie.
+        let top_up = TopUp::new(&settings, None, None);
+        let buyer = Buyer {
+            workspace_id: "ws_1",
+            user_id: "user_1",
+        };
+        for amount in [0, MIN_TOP_UP - 1, MAX_TOP_UP + 1, -1_000] {
+            let refused = top_up
+                .start(
+                    None,
+                    buyer,
+                    &CheckoutInput {
+                        amount,
+                        ..CheckoutInput::default()
+                    },
+                )
+                .await
+                .expect_err("out of range")
+                .respond();
+            assert_eq!(refused.status(), StatusCode::BAD_REQUEST, "{amount}");
+        }
+        let in_range = top_up
+            .start(
+                None,
+                buyer,
+                &CheckoutInput {
+                    amount: MIN_TOP_UP,
+                    ..CheckoutInput::default()
+                },
+            )
+            .await
+            .expect_err("no HTTP client")
+            .respond();
+        assert_eq!(in_range.status(), StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     fn payment(status: PaymentStatus, metadata: &Value) -> Payment {
