@@ -41,12 +41,12 @@ export default defineTemplate<BillingWalletEmailProps>({
     const copy = t[props.kind];
     const values = { workspace: props.workspaceName, date: props.renewsOn, credits: props.credits };
     const workspace = { label: t.workspace, value: props.workspaceName };
-    const rows =
-      props.kind === 'planUsed'
-        ? [workspace, { label: t.renewsOn, value: props.renewsOn }]
-        : props.kind === 'autoTopUpFailed'
-          ? [workspace, { label: t.credits, value: props.credits }]
-          : [workspace];
+    const extra = {
+      empty: [],
+      planUsed: [{ label: t.renewsOn, value: props.renewsOn }],
+      autoTopUpFailed: [{ label: t.credits, value: props.credits }],
+    }[props.kind];
+    const rows = [workspace, ...extra];
     return (
       <EmailLayout brand={brand} locale={locale} preview={fill(copy.preview, values)}>
         <Kicker>{t.kicker}</Kicker>

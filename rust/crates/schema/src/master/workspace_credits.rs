@@ -74,10 +74,7 @@ pub struct Model {
     pub auto_top_up_at: Option<TimeDateTimeWithTimeZone>,
     /// When a failed charge turned auto top-up off; cleared when it is
     /// turned on again.
-    #[serde(
-        rename = "autoTopUpFailedAt",
-        with = "crate::js::timestamptz::option"
-    )]
+    #[serde(rename = "autoTopUpFailedAt", with = "crate::js::timestamptz::option")]
     pub auto_top_up_failed_at: Option<TimeDateTimeWithTimeZone>,
     /// A spend used the last plan token: the billing owners are told once,
     /// by `billing-renewals`, which clears it.

@@ -497,13 +497,18 @@ const SPECS: Spec[] = [
     flags: ['planused', 'topupfailed'],
     fields: ['workspace_name', 'renews_on', 'credits', 'url'],
     exclude: (f) => f.has('planused') && f.has('topupfailed'),
-    props: (f) => ({
-      kind: f.has('topupfailed') ? 'autoTopUpFailed' : f.has('planused') ? 'planUsed' : 'empty',
-      workspaceName: S('workspace_name'),
-      renewsOn: S('renews_on'),
-      credits: S('credits'),
-      url: S('url'),
-    }),
+    props: (f) => {
+      let kind = 'empty';
+      if (f.has('topupfailed')) kind = 'autoTopUpFailed';
+      else if (f.has('planused')) kind = 'planUsed';
+      return {
+        kind,
+        workspaceName: S('workspace_name'),
+        renewsOn: S('renews_on'),
+        credits: S('credits'),
+        url: S('url'),
+      };
+    },
   },
   // The invoice of a paid charge (ADR BILL-014, decision 5). The VAT line is
   // a flag per treatment: none is VAT charged at a rate (domestic or OSS),
