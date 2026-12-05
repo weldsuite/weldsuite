@@ -188,6 +188,8 @@ valid_ipv4() {
     ((10#$part <= 255)) || return 1
   done
 }
+# newer_version A B: A is a later release than B.
+newer_version() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]; }
 valid_smtp_url() { [[ "$1" =~ ^smtps?://[^[:space:]]+$ ]]; }
 valid_chart() { [[ "$1" =~ ^oci://[A-Za-z0-9._/:-]+$ ]]; }
 
@@ -241,7 +243,8 @@ save_state() {
       echo "ACME_EMAIL=$ACME_EMAIL"
       echo "MAIL_FROM=$MAIL_FROM"
       echo "ADMIN_EMAIL=$ADMIN_EMAIL"
-      echo "VERSION=$VERSION"
+      # Only a release given with --version; otherwise the script's own.
+      echo "VERSION=$VERSION_PINNED"
       echo "CHART=$CHART"
       echo "ISSUER=$ISSUER"
       # Only an address given with --public-ip; a detected one is detected again.
@@ -262,7 +265,7 @@ write_secret_file() {
 }
 
 # ── Settings ─────────────────────────────────────────────────────────────────
-HOST="" ACME_EMAIL="" SMTP_URL_FILE="" MAIL_FROM="" ADMIN_EMAIL="" VERSION="" CHART=""
+HOST="" ACME_EMAIL="" SMTP_URL_FILE="" MAIL_FROM="" ADMIN_EMAIL="" VERSION="" VERSION_PINNED="" CHART=""
 ISSUER="" PUBLIC_IP="" PUBLIC_IP_GIVEN="" INGRESS_CLASS=""
 
 resolve_settings() {
@@ -328,8 +331,15 @@ resolve_settings() {
   valid_email "$ADMIN_EMAIL" || die "'$ADMIN_EMAIL' is not an e-mail address"
   ADMIN_EMAIL="$(printf '%s' "$ADMIN_EMAIL" | tr '[:upper:]' '[:lower:]')"
 
-  VERSION="${OPT_VERSION:-${WELDSUITE_VERSION:-${SAVED[VERSION]:-$WELDSUITE_VERSION_DEFAULT}}}"
+  # The release this script pins, unless --version names one; a release
+  # named that way is remembered until --version names another.
+  VERSION_PINNED="${OPT_VERSION:-${WELDSUITE_VERSION:-${SAVED[VERSION]:-}}}"
+  VERSION="${VERSION_PINNED:-$WELDSUITE_VERSION_DEFAULT}"
   valid_version "$VERSION" || die "'$VERSION' is not a release version (X.Y.Z)"
+  if [ -z "${OPT_VERSION:-${WELDSUITE_VERSION:-}}" ] && [ -n "$VERSION_PINNED" ] \
+    && newer_version "$WELDSUITE_VERSION_DEFAULT" "$VERSION_PINNED"; then
+    warn "an earlier run pinned WeldSuite $VERSION_PINNED with --version; this script's release is $WELDSUITE_VERSION_DEFAULT: pass --version $WELDSUITE_VERSION_DEFAULT to upgrade"
+  fi
   CHART="${OPT_CHART:-${WELDSUITE_CHART:-${SAVED[CHART]:-$WELDSUITE_CHART_DEFAULT}}}"
   valid_chart "$CHART" || die "'$CHART' is not a chart reference (oci://...)"
 

@@ -91,15 +91,21 @@ lists them). With `-y` the script never asks and stops when something is
 missing:
 
 ```bash
-sudo WELDSUITE_SMTP_URL='smtp://user:password@smtp.example.com:587' ./install.sh -y \
+sudo install -m 600 /dev/null /root/smtp-url
+sudo nano /root/smtp-url    # one line: smtp://user:password@smtp.example.com:587
+sudo ./install.sh -y \
+  --smtp-url-file /root/smtp-url \
   --host weldsuite.example.com \
   --acme-email ops@example.com \
   --admin-email admin@example.com
 ```
 
-There is no flag for the SMTP URL, so its password never shows in the
-process list: use `WELDSUITE_SMTP_URL`, or `--smtp-url-file <file>` with the
-URL in a file.
+There is no flag for the SMTP URL itself, so its password never shows in the
+process list or the shell history: put it in a file only root can read and
+pass `--smtp-url-file`, or let the script ask for it. `WELDSUITE_SMTP_URL` is
+for automation that already holds the URL in its environment, such as a CI
+secret; typed on a command line it would show in both. The script keeps its
+own copy in the state folder, so the file can go after the first run.
 
 Other options:
 
@@ -123,13 +129,17 @@ Run the script again, with a newer release if you like:
 sudo ./install.sh --version 1.1.0
 ```
 
-Settings from the last run are remembered, so no other flags are needed. Each
+Without `--version` it installs the release the script pins, so use the
+script of the release you upgrade to. A release given with `--version` is
+remembered until `--version` names another; the script warns when its own
+release is newer. Every other setting from the last run is remembered too,
+so no other flags are needed. Each
 run uses `helm upgrade --install` for every component; the databases, the
 files and every key stay. When LiveKit itself is upgraded, the old pod waits
 for calls in progress to end, and new calls start once the new pod is up.
 
-Use the script of the release you upgrade to: it pins the versions of k3s,
-the operators, WeldID and LiveKit that go with it.
+The script also pins the versions of k3s, the operators, WeldID and LiveKit
+that go with its release.
 
 ## What it installs
 
