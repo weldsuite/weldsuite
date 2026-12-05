@@ -6,8 +6,7 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde_json::Value;
 use weldsuite_core_domain::credits::{
-    self, Consumed, CreditsError, GrantKind, LedgerEntry, check_credits, consume_credits_by,
-    grant_credits, refund_credits,
+    self, CreditsError, LedgerEntry, charge_up_to, check_credits, refund_credits,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::ApiError;
@@ -84,8 +83,8 @@ pub(crate) struct Charge<'a> {
 }
 
 /// Take the credits; when a concurrent spend emptied the wallet since the
-/// check, book them as debt: the labels exist. Logged, never failing the
-/// request (the labels are made).
+/// check, take what it holds and write the rest off (ADR BILL-019): the
+/// labels exist. Logged, never failing the request (the labels are made).
 pub(crate) async fn charge(master: &PgPool, charge: &Charge<'_>) {
     if charge.credits <= 0 {
         return;
@@ -100,34 +99,33 @@ pub(crate) async fn charge(master: &PgPool, charge: &Charge<'_>) {
         description: Some(charge.description.clone()),
         metadata: Some(charge.metadata.clone()),
     };
-    match consume_credits_by(master, &entry, charge.user_id).await {
-        Ok(Consumed::Ok { .. }) => {}
-        Ok(Consumed::Insufficient { .. }) => {
-            let debt = LedgerEntry {
-                amount: -charge.credits,
-                idempotency_key: Some(format!("{}:debt", charge.idempotency_key)),
-                ..entry
-            };
-            if let Err(error) =
-                grant_credits(master, &debt, GrantKind::Adjustment, charge.user_id).await
-            {
-                tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge not booked");
-            }
-        }
-        Err(error) => {
-            tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge failed");
-        }
+    if let Err(error) = charge_up_to(master, &entry, charge.user_id).await {
+        tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge failed");
     }
 }
 
-/// Give the credits of voided, unscanned labels back. Logged on failure.
+/// Give the credits of voided, unscanned labels back: no more than their
+/// charge (`charge_key`) took, since a charge the wallet couldn't cover took
+/// what it held and wrote the rest off (ADR BILL-019). Without that charge
+/// nothing comes back. Logged on failure.
 pub(crate) async fn refund(
     master: &PgPool,
     workspace: &str,
     credits: i64,
     parcel_id: &str,
-    idempotency_key: String,
+    charge_key: &str,
 ) {
+    if credits <= 0 {
+        return;
+    }
+    let taken = match credits::charged_for_key(master, charge_key).await {
+        Ok(charged) => charged.map_or(0, |charged| charged.taken),
+        Err(error) => {
+            tracing::error!(%error, parcel = parcel_id, "[stash] label charge unreadable; no refund");
+            return;
+        }
+    };
+    let credits = credits.min(taken);
     if credits <= 0 {
         return;
     }
@@ -135,7 +133,7 @@ pub(crate) async fn refund(
         workspace_id: workspace,
         amount: credits,
         service_type: Some(SERVICE_TYPE),
-        idempotency_key: Some(idempotency_key),
+        idempotency_key: Some(format!("{charge_key}:refund")),
         reference_id: Some(parcel_id),
         reference_type: Some("parcel"),
         description: Some("Voided shipping labels".to_owned()),

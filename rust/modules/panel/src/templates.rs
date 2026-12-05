@@ -16,7 +16,7 @@ use crate::saved::report_spec;
 /// `PANEL_TEMPLATE_LOCALES`: the languages a template may be asked for in
 /// (the request's `locale` is validated against them). A language with no
 /// text for a template reads it in English (`rust/catalogs/i18n`).
-pub(crate) const LOCALES: &[&str] = &["en", "nl"];
+pub(crate) const LOCALES: &[&str] = &["en", "nl", "es", "fr"];
 
 /// A text by its key in the `panel.templates` strings, read in the
 /// language asked for.
@@ -476,7 +476,9 @@ mod tests {
     #[test]
     fn the_locale_comes_from_the_request() {
         assert_eq!(template_locale(None, Some("nl-NL,nl;q=0.9,en;q=0.8")), "nl");
-        assert_eq!(template_locale(None, Some("de-DE,fr;q=0.9")), "en");
+        assert_eq!(template_locale(None, Some("de-DE,fr;q=0.9")), "fr");
+        assert_eq!(template_locale(None, Some("de-DE,it;q=0.9")), "en");
+        assert_eq!(template_locale(Some("es"), Some("nl")), "es");
         assert_eq!(template_locale(Some("en"), Some("nl")), "en");
     }
 }

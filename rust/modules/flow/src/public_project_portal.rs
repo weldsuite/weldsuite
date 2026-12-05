@@ -1275,6 +1275,14 @@ mod tests {
         assert_eq!(ok.workspace, "Acme");
         assert_eq!(ok.email, "Femke@Client.test");
         assert_eq!(ok.locale.as_deref(), Some("nl"));
+        for locale in ["es", "fr"] {
+            let read = parse_body(
+                &bytes(&json!({"workspace":"acme","email":"a@b.test","locale":locale})),
+                read_request_code,
+            )
+            .expect("valid");
+            assert_eq!(read.locale.as_deref(), Some(locale));
+        }
         for bad in [
             json!({"workspace":"acme","email":"not-an-email"}),
             json!({"workspace":"","email":"a@b.test"}),

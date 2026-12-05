@@ -68,6 +68,11 @@ import {
   PROVIDER_MARKUP,
   WORKERS_AI_FALLBACK_PRICE,
 } from '../packages/core/ai/src/billing-rates';
+import {
+  PAST_ALLOWANCE_MODES,
+  PLAN_COUNTS,
+  PLAN_METERS,
+} from '../packages/clients/app-api-client/src/schemas/plan-limits';
 import { buildPermissionCases } from './rust-permission-cases';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -188,6 +193,13 @@ async function main(): Promise<void> {
     'catalogs/sheet-data.json': sheetDataCatalog(),
     'catalogs/forms-templates.json': formsTemplatesCatalog(),
     'catalogs/ai.json': aiCatalog(),
+    // The plan catalogue's keys (ADR BILL-017), for rust/crates/core-domain's
+    // `plan_catalogue`, in the TypeScript lists' order.
+    'catalogs/plan-limits.json': {
+      meters: PLAN_METERS,
+      counts: PLAN_COUNTS,
+      pastAllowance: PAST_ALLOWANCE_MODES,
+    },
     'catalogs/permissions.json': {
       objects: PERMISSION_CATALOG_OBJECTS,
       systemRoles: SYSTEM_ROLES,

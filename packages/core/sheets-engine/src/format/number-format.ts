@@ -73,6 +73,60 @@ export const NL_LOCALE: FormatLocale = {
   dateOrder: 'dmy',
 };
 
+/** Spanish (es-ES): the month and day names the server writes too (`server-format.ts`). */
+export const ES_LOCALE: FormatLocale = {
+  decimal: ',',
+  group: '.',
+  monthNames: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
+  monthShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
+  dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  dayShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+  ampm: ['a. m.', 'p. m.'],
+  dateOrder: 'dmy',
+};
+
+/** French (fr-FR): a narrow no-break space between groups, as `Intl` writes. */
+export const FR_LOCALE: FormatLocale = {
+  decimal: ',',
+  group: '\u202f',
+  monthNames: [
+    'janvier',
+    'février',
+    'mars',
+    'avril',
+    'mai',
+    'juin',
+    'juillet',
+    'août',
+    'septembre',
+    'octobre',
+    'novembre',
+    'décembre',
+  ],
+  monthShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  dayNames: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+  dayShort: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
+  ampm: ['AM', 'PM'],
+  dateOrder: 'dmy',
+};
+
+/** Every language a sheet is shown, read and written in, by language code. */
+export const FORMAT_LOCALES = { en: EN_LOCALE, nl: NL_LOCALE, es: ES_LOCALE, fr: FR_LOCALE } as const;
+export type FormatLanguage = keyof typeof FORMAT_LOCALES;
+
 export interface FormattedValue {
   text: string;
   /** CSS hex colour from a [Red] / [ColorN] tag. */

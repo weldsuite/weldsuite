@@ -54,33 +54,39 @@ fn at(millis: i64, zone: &str) -> Result<At, EmailError> {
 }
 
 /// `timeZoneName: 'short'`: the locale's abbreviation where it has one,
-/// else `GMT`, `GMT+2`, `GMT+5:30`.
+/// else the offset form, `GMT`, `GMT+2`, `GMT+5:30` (`UTC+0`, `UTC+2`,
+/// `UTC−3` in French: `email-format.zone.prefix|minus|zero`).
 fn zone_name(at: &At, locale: EmailLocale) -> String {
     let offset = at.zoned.offset().seconds() / 60;
+    // Which column of the table the language reads (`email-format.zone.column`):
+    // `0` en-US, `1` nl-NL, anything else none.
+    let column = crate::data::format_text(locale, "zone.column");
     let named = ZONE_NAMES
         .iter()
         .find(|(zone, minutes, _, _)| zone.eq_ignore_ascii_case(&at.zone) && *minutes == offset)
-        .map(|(_, _, en, nl)| {
-            // Which column of the table the language reads (`email-format.zone.column`).
-            if crate::data::format_text(locale, "zone.column") == "1" {
-                *nl
-            } else {
-                *en
-            }
+        .and_then(|(_, _, en, nl)| match column {
+            "0" => Some(*en),
+            "1" => Some(*nl),
+            _ => None,
         })
         .filter(|name| !name.is_empty());
     if let Some(name) = named {
         return name.to_owned();
     }
     if offset == 0 {
-        return "GMT".to_owned();
+        return crate::data::format_text(locale, "zone.zero").to_owned();
     }
-    let sign = if offset < 0 { '-' } else { '+' };
+    let prefix = crate::data::format_text(locale, "zone.prefix");
+    let sign = if offset < 0 {
+        crate::data::format_text(locale, "zone.minus")
+    } else {
+        "+"
+    };
     let (hours, minutes) = (offset.abs() / 60, offset.abs() % 60);
     if minutes == 0 {
-        format!("GMT{sign}{hours}")
+        format!("{prefix}{sign}{hours}")
     } else {
-        format!("GMT{sign}{hours}:{minutes:02}")
+        format!("{prefix}{sign}{hours}:{minutes:02}")
     }
 }
 
@@ -127,7 +133,7 @@ pub fn format_time(
 }
 
 /// `formatDateTime`: `Wednesday, July 1, 2026 at 11:00 PM GMT+2` /
-/// `woensdag 1 juli 2026 om 23:00 CEST`.
+/// `woensdag 1 juli 2026 om 23:00 CEST`, by `email-format.when.pattern`.
 fn format_date_time(
     millis: i64,
     locale: EmailLocale,
@@ -136,8 +142,10 @@ fn format_date_time(
 ) -> Result<String, EmailError> {
     let date = long_date(millis, locale, zone)?;
     let time = format_time(millis, locale, zone, with_zone)?;
-    let joiner = crate::data::format_text(locale, "when.joiner");
-    Ok(format!("{date} {joiner} {time}"))
+    Ok(weldsuite_i18n::fill(
+        crate::data::format_text(locale, "when.pattern"),
+        &[("date", &date), ("time", &time)],
+    ))
 }
 
 /// The calendar day in `zone` (`sameDay`).

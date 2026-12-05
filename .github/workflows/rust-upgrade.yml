@@ -1,0 +1,106 @@
+name: Rust upgrade
+
+# The upgrade path self-hosted installs take: the newest release's chart and
+# image installed into kind, a workspace seeded and written to, then upgraded
+# to this commit's chart and image; the migration Job, `weldsuite doctor`, the
+# API, the install state and the skip guard checked
+# (rust/deploy/kind/upgrade-test.sh). Until a release is recent enough for the
+# test, it upgrades from the newest main build and says a release is due.
+#
+# Runs nightly on main, by hand (optionally from a given release), and from
+# ci.yml ("Rust · upgrade") on a pull request that touches the chart, the
+# kind harness, the migrations or `weldsuite migrate` (the "upgrade" area,
+# .github/scripts/ci-changes.mjs). Not a required check.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Upgrade from this release (X.Y.Z) or main chart (X.Y.Z-main.N); empty for the newest release
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      from:
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    name: Upgrade from the newest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # Main's newest green CI run, for "Pick the Cargo profile".
+      actions: read
+    steps:
+      # The image build outgrows the runner's free disk on a cache miss (see
+      # ci.yml's rust-image).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          df -h /
+      - uses: actions/checkout@v4
+      # As in ci.yml's rust-image: `release` when the backend's inputs match
+      # main's newest green CI run (its layer is cached), `ci-image` for a PR
+      # that compiles the backend anyway. Nightly and by hand: `release`.
+      - name: Pick the Cargo profile
+        id: profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          profile=release
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            profile=ci-image
+            inputs=(rust/Dockerfile rust/Dockerfile.dockerignore rust/rust-toolchain.toml rust/Cargo.toml
+              rust/Cargo.lock rust/clippy.toml rust/.cargo rust/catalogs rust/crates rust/modules rust/bins
+              rust/migrations)
+            sha="$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty' || true)"
+            if [ -n "$sha" ] && git fetch --quiet --depth=1 origin "$sha" && git diff --quiet "$sha" HEAD -- "${inputs[@]}"; then
+              profile=release
+            fi
+          fi
+          echo "Cargo profile: $profile"
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
+      - name: Date the geo database
+        id: geoip
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+        with:
+          cleanup: false
+      # Main's cache, saved by ci.yml's pushes; this workflow saves none.
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          load: true
+          tags: weldsuite:dev
+          build-args: |
+            CARGO_PROFILE=${{ steps.profile.outputs.profile }}
+            GEOIP_DATE=${{ steps.geoip.outputs.date }}
+            WELDSUITE_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=rust-image
+      - uses: azure/setup-helm@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: weldsuite-upgrade
+      - name: Upgrade the newest release to this commit
+        env:
+          KIND_CLUSTER: weldsuite-upgrade
+          KEEP_CLUSTER: "1"
+          FROM: ${{ inputs.from || '' }}
+        run: rust/deploy/kind/upgrade-test.sh

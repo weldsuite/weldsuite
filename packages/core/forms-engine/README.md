@@ -27,7 +27,7 @@ the fixtures, the Rust backend (`rust/modules/forms`). See
 | `displayAnswer(field, value)` | an answer as human text (exports, recall, emails, events) |
 | `searchText(def, answers)` | lowercased text answers for `form_responses.search_text` |
 | `newBlockId(prefix)`, `createBlankDefinition()`, `createField(type, init)`, `createStatement`, `createGroup`, `createPageBreak`, `createEnding`, `createChoice`, `uniqueRef(def, base, ignoreId?)`, `slugifyRef` | builder helpers |
-| `STARTER_TEMPLATES` | the built-in template gallery (8 templates, English content, en/nl names) |
+| `STARTER_TEMPLATES` | the built-in template gallery (8 templates, English content, names and descriptions in en, nl, es and fr) |
 
 ## Rules
 

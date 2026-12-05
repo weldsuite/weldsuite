@@ -356,20 +356,16 @@ async fn readyz(State(state): State<AppState>) -> Response {
 
 /// What `/version` answers: the server's own version, the chart release and
 /// image tag the Helm chart installed it with (`WELDSUITE_RELEASE`,
-/// `WELDSUITE_BUILD`; `null` outside the chart), and when this process
-/// started. EU production follows the test cluster's build once test has
-/// served it for a while (ADR OPS-020), and reads both from here.
+/// `WELDSUITE_BUILD`; `null` outside the chart), the commit it was built
+/// from (`crate::release`), and when this process started. EU production
+/// follows the test cluster's build once test has served it for a while
+/// (ADR OPS-020), and reads the release and build from here.
 static BUILD: LazyLock<Value> = LazyLock::new(|| {
-    let read = |name: &str| {
-        std::env::var(name)
-            .ok()
-            .map(|value| value.trim().to_owned())
-            .filter(|value| !value.is_empty())
-    };
     json!({
         "version": env!("CARGO_PKG_VERSION"),
-        "release": read("WELDSUITE_RELEASE"),
-        "build": read("WELDSUITE_BUILD"),
+        "release": crate::release::release(),
+        "build": crate::release::build(),
+        "commit": crate::release::commit(),
         "startedAt": iso_timestamp(),
     })
 });
@@ -413,6 +409,8 @@ async fn health(State(state): State<AppState>) -> Response {
     let body = json!({
         "status": if status == StatusCode::OK { db_status } else { "fail" },
         "service": state.service,
+        // The release, or the crate's version outside the chart.
+        "version": crate::release::version(),
         "environment": state.environment,
         "timestamp": iso_timestamp(),
         "checks": { "master_db": master_db },
@@ -445,7 +443,8 @@ async fn config_json(State(state): State<AppState>, headers: axum::http::HeaderM
         .collect();
     let mut body = json!({
         "backend": "rust",
-        "version": env!("CARGO_PKG_VERSION"),
+        // The release, or the crate's version outside the chart.
+        "version": crate::release::version(),
         "modules": modules,
     });
     // Edition flags (4.F3): the edition, the features this backend lacks,
@@ -491,7 +490,7 @@ async fn not_found(OriginalUri(uri): OriginalUri) -> ApiError {
 }
 
 /// `Date#toISOString()`: UTC, milliseconds, `Z`.
-fn iso_timestamp() -> String {
+pub(crate) fn iso_timestamp() -> String {
     let now = time::OffsetDateTime::now_utc();
     format!(
         "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z",
@@ -661,6 +660,7 @@ mod tests {
         let body: Value = serde_json::from_str(&body).expect("json");
         assert_eq!(body["status"], "fail");
         assert_eq!(body["service"], "weldsuite");
+        assert_eq!(body["version"], crate::release::version());
         assert_eq!(body["checks"]["master_db"]["status"], "fail");
         assert_eq!(body["timestamp"].as_str().map(str::len), Some(24));
     }
@@ -673,6 +673,7 @@ mod tests {
         let body: Value = serde_json::from_str(&body).expect("json");
         assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
         assert!(body.get("release").is_some() && body.get("build").is_some());
+        assert!(body.get("commit").is_some());
         assert_eq!(body["startedAt"].as_str().map(str::len), Some(24));
     }
 

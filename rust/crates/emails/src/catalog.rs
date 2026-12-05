@@ -503,7 +503,7 @@ pub fn render(
 mod tests {
     use super::*;
 
-    const LOCALES: [&str; 2] = ["en", "nl"];
+    const LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
     const BRANDS: [&str; 3] = ["weldsuite", "workspace", "workspace_logo"];
 
     /// A file the export wrote but nobody compiled in would be dead weight;

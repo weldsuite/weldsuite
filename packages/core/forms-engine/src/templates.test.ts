@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FORM_LANGUAGES } from './definition';
 import { computePath } from './path';
 import { evaluateSubmission } from './submission';
 import { STARTER_TEMPLATES } from './templates';
@@ -13,11 +14,14 @@ function parsed(id: string) {
 }
 
 describe('STARTER_TEMPLATES', () => {
-  it('has eight templates with unique ids and both languages', () => {
+  it('has eight templates with unique ids and a name and description in every form language', () => {
     expect(STARTER_TEMPLATES).toHaveLength(8);
     expect(new Set(STARTER_TEMPLATES.map((t) => t.id)).size).toBe(8);
     for (const t of STARTER_TEMPLATES) {
-      expect(t.name.en && t.name.nl && t.description.en && t.description.nl).toBeTruthy();
+      for (const language of FORM_LANGUAGES) {
+        expect(t.name[language].trim(), `${t.id} name in ${language}`).not.toBe('');
+        expect(t.description[language].trim(), `${t.id} description in ${language}`).not.toBe('');
+      }
     }
   });
 

@@ -45,9 +45,14 @@ function shapeMismatches(locale: unknown): string[] {
 }
 
 describe('locale shape', () => {
-  it('gives Dutch every key English has', () => {
-    const dutch = leaves(nl);
-    const missing = [...leaves(en).keys()].filter((path) => !dutch.has(path));
+  // The languages offered in the pickers: each needs every key English has.
+  it.each([
+    ['nl', nl],
+    ['es', es],
+    ['fr', fr],
+  ] as const)('gives %s every key English has', (_locale, bundle) => {
+    const theirs = leaves(bundle);
+    const missing = [...leaves(en).keys()].filter((path) => !theirs.has(path));
     expect(missing).toEqual([]);
   });
 

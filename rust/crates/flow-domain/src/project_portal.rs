@@ -105,7 +105,7 @@ pub const PORTAL_STATUS_COLOURS: [&str; 4] = ["green", "amber", "red", "grey"];
 pub const PORTAL_DECISIONS: [&str; 3] = ["approved", "rejected", "info_requested"];
 
 /// `PORTAL_LOCALES`.
-pub const PORTAL_LOCALES: [&str; 2] = ["en", "nl"];
+pub const PORTAL_LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
 
 /// The subjects of approvals the portal shows.
 pub fn is_portal_approval_subject(subject_type: &str) -> bool {

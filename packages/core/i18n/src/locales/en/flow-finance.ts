@@ -1,5 +1,5 @@
 /**
- * WeldFlow project cost, forecast and earned value (project-control slice E). Strings of the slice go here, in en and nl.
+ * WeldFlow project cost, forecast and earned value (project-control slice E). Strings of the slice go here, in en, nl, es and fr.
  */
 export const flowFinance = {
   title: 'Finance',

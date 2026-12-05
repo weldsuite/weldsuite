@@ -15,4 +15,6 @@ pub mod drive_sharing;
 pub mod files;
 pub mod folders;
 pub mod js;
+pub mod plan_catalogue;
 pub mod plan_limits;
+pub mod wallet;

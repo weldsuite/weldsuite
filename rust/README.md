@@ -972,6 +972,30 @@ scripts and the self-hosted operator. The commands' rules and writes are in
   changes gets an audit row. It needs the server's `WELDPASS_ROOT_KEY` (and
   `_V2`), which a server pod has. `bins/weldsuite/src/admin_weldpass.rs`,
   `modules/pass/src/rotation.rs`.
+- **`flags`**: feature flag overrides, master `feature_flag_overrides`
+  (what `FEATURE_FLAGS=master-db` reads): `list [--workspace <ws>]` shows
+  each catalog flag's default, the value for everyone and the workspace's;
+  `set <key> <value>` and `unset <key>`, for everyone or with
+  `--workspace`, check the key and the value against the catalog
+  (`rust/catalogs/feature-flags.json`) as the console does.
+  `crates/staff-domain/src/flags.rs`.
+- **`apps`**: the apps installed in a workspace
+  (`workspace_installed_apps` in its database): `list <ws>`, and
+  `enable|disable <ws> --app <code>`. Enabling installs the app as the App
+  Store does (or turns it back on with its settings); disabling keeps the
+  row. Apps on request only (WeldReach) go through `access approve`. The app
+  and its audit row are two writes. `crates/staff-domain/src/apps.rs`.
+- **`workspaces`**: `list [--search] [--status active|suspended|scheduled|deleted]
+  [--limit]`, `show <ws>` (plan, members, billing, where the database
+  lives, a move in progress, deletion), `suspend <ws>` (`is_active` off:
+  requests refused, crons and `weldsuite migrate` pass it by) and
+  `unsuspend <ws>`, which first migrates its database to this release,
+  since `weldsuite migrate` skipped it. A workspace scheduled for deletion
+  is unsuspended only with `--cancel-deletion`, which clears the schedule
+  as the console's "cancel deletion" does. Servers cache a workspace for
+  five minutes, so a suspension reaches every pod within that time.
+  `crates/staff-domain/src/workspaces.rs`; the three areas' arguments are
+  in `bins/weldsuite/src/admin_platform.rs`.
 - **`import-global`**: the move from Global (ADR OPS-025, plan
   `retire-global-edition.md`, phase 4), in steps that can each run again:
   `check` (what moves, what stays, and what stops it; writes nothing),
@@ -995,12 +1019,14 @@ kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin staff add you@weld
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access list --status requested
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access approve acme --as you@weldsuite.org --reason "B2B, own customer list"
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access limits acme --max-mailboxes 20 --as you@weldsuite.org --reason "launch"
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin flags set weldreach-sending false --workspace acme --as you@weldsuite.org --reason "bounce spike"
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin workspaces suspend acme --as you@weldsuite.org --reason "unpaid since March"
 ```
 
 The module's gate caches a workspace's status for 60 seconds per pod, so a
 decision reaches requests within a minute; WeldReach's sending reads the
-master database on every batch. Not there yet (SEC-014's other areas): feature
-flags, the app catalog's flags, workspaces and plans, which are still SQL.
+master database on every batch. Not there yet (SEC-014's other areas): the
+app catalog's flags and plans, which are still SQL.
 
 ## Running it
 
@@ -1013,22 +1039,24 @@ docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .           
 docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .       # WeldCommerce's online store renderer (Node, ADR COM-015), behind the storefront edge
 docker build -t weldsuite-haraka:dev rust/deploy/haraka                                # the MX (MAIL-010)
 rust/deploy/kind/smoke-test.sh     # kind + Postgres + Valkey + NATS + RustFS + Restate + the chart; a signed request through the pipeline, a job through Restate, the SPA, the portal, inbound mail over SMTP
+rust/deploy/kind/upgrade-test.sh   # the newest release installed into kind, then upgraded to weldsuite:dev and this chart (FROM=X.Y.Z picks the release)
 ```
 
 Built images for the test clusters: the "Rust images" workflow
-(`.github/workflows/rust-images.yml`) pushes
-`ghcr.io/weldsuite/weldsuite`, `ghcr.io/weldsuite/weldsuite-sign-portal`,
-`ghcr.io/weldsuite/weldsuite-collab-rooms` and the other portal images
-(the storefront renderer's `ghcr.io/weldsuite/weldsuite-storefront` among
-them), amd64, tagged
-`sha-<12 characters of the commit>`, on every push to `main` or a
-`deploy/*` branch that changes what the images are built from. A push to
-`main` also moves the tag `main` and publishes the chart as
-`<base>-main.<run>`; the EU test cluster follows the newest one. Production
-runs releases: the "Rust release" workflow
-(`.github/workflows/rust-release.yml`) promotes one of those builds, a commit
-on `main`, to a version, `X.Y.Z`, with the same image digests and the
-chart of the same commit (`deploy/hetzner/README.md`, "Releases").
+(`.github/workflows/rust-images.yml`) pushes eleven images,
+`ghcr.io/weldsuite/weldsuite` and `weldsuite-sign-portal`, `-forms-portal`,
+`-storefront`, `-pay-portal`, `-present-portal`, `-docs`, `-admin`,
+`-collab-rooms`, `-haraka` and `-sandbox`, each one index for linux/amd64
+and linux/arm64, tagged `sha-<12 characters of the commit>`, on every push
+to `main` or a `deploy/*` branch that changes what the images are built
+from. A push to `main` also moves the tag `main` and publishes the chart as
+`<base>-main.<run>`; the EU test cluster follows the newest one. Every image
+and chart is signed, and every image carries an SBOM and build provenance
+("Verifying an image"). Production and self-hosted installs run releases: the
+"Rust release" workflow (`.github/workflows/rust-release.yml`) promotes one
+of those builds, a commit on `main`, to a version, `X.Y.Z`, with the same
+image digests and the chart of the same commit ("Releases" below, and
+`deploy/hetzner/README.md`, "Releases").
 
 The image carries the platform SPA, in
 `/srv/spa`, and the server serves it for every path its routes don't answer
@@ -1244,6 +1272,108 @@ collector's project records follow the replay tier of their workspace's plan
 with every registry write, and moved by the usage settlement of
 `weldsuite cron panel-usage`, as on Global. Without the bucket WeldPanel
 analytics is off.
+
+## Releases and upgrades
+
+### Versions
+
+`weldsuite version` names the release, the commit and the build:
+`weldsuite 1.4.0 (commit 0123456789ab, build sha-0123456789ab)`. The commit
+is stamped into the image (the Dockerfile's `WELDSUITE_COMMIT` build
+argument in its last stage, read with `option_env!`, so the cached Rust layer
+is reused); the release is `WELDSUITE_RELEASE`, which the chart sets to its
+own version (a release's `X.Y.Z`, a main build's `X.Y.Z-main.N`), and the
+build `WELDSUITE_BUILD`, the image tag. `/version` answers all three with the
+package version and the start time; `/health` and `/config.json` carry
+`version`, the release (the package version when none is set).
+
+### Releases
+
+A release is the "Rust release" workflow, run by hand from `main` with a
+main build's tag (`sha-<12>`), a version newer than every release, and
+whether it becomes the `stable` or the `lts` channel's release. It checks
+that every image of that build has both platforms and a valid signature from
+"Rust images", tags the same digests `X.Y.Z` and signs them again under its
+own name, publishes the chart to `oci://ghcr.io/weldsuite/releases/weldsuite`
+(signed), and creates the GitHub release `weldsuite-vX.Y.Z`: notes listing
+the pull requests since the previous release that touched `rust/`
+(`.github/scripts/release-notes.mjs`), the SBOMs, and `channels.json`.
+
+The channels (`.github/scripts/release-channels.mjs`): `latest` is the
+newest release; `stable` a release chosen each month, with fixes for a month;
+`lts` one chosen a year, with fixes for twelve months. A fix release on a
+channel's line (the same `X.Y`) keeps the line's end-of-fix date. The
+current channels are always at
+`https://github.com/weldsuite/weldsuite/releases/download/weldsuite-channels/channels.json`:
+
+```json
+{ "schema": 1, "updatedAt": "2026-12-05",
+  "latest": { "version": "1.4.0", "releasedAt": "2026-12-05" },
+  "stable": { "version": "1.4.0", "since": "2026-12-05", "fixesUntil": "2027-01-05" },
+  "lts":    { "version": "1.0.2", "since": "2026-06-01", "fixesUntil": "2027-06-01" } }
+```
+
+An install upgrades by at most two minor versions at a time: `weldsuite
+migrate` (the chart's migration Job) compares `WELDSUITE_RELEASE` with the
+release the install last ran and refuses a bigger jump, exit status 3, before
+it migrates anything. Upgrade through the releases in between, or add
+`--allow-skip` to `migrations.args` when the release notes say the jump is
+safe. Into a new major version, `X.0` and `X.1` count one and two steps past
+the last release of the major before. A rollback, a main build, a
+development build and a fresh install are never refused. After a successful
+run over the master database, `migrate` records the install in the master
+database's `system_settings`: `install.id` (an `ins_…` id, made once),
+`install.release`, and `install.release_history` (the last hundred releases,
+each with its build, commit and time). `weldsuite doctor` names them.
+
+`deploy/kind/upgrade-test.sh` (the "Rust upgrade" workflow, nightly and on
+pull requests that touch the chart, the kind harness, the migrations or
+`migrate`) installs the newest release into kind, seeds a workspace, writes
+to it, upgrades to the checkout's chart and image, and checks the
+migrations, `weldsuite doctor`, the API, the install state and the skip
+guard. Until a release is recent enough for it (0.2.0 or later: 0.1.0
+predates OIDC sign-in and these migrations), it upgrades from the newest main
+build and warns.
+
+### Verifying an image
+
+Every image index and chart is signed with cosign, keyless: the certificate
+names the workflow that signed it. A main build ("Rust images"):
+
+```bash
+cosign verify ghcr.io/weldsuite/weldsuite:sha-<12> \
+  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-images.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+A release ("Rust release"), and its chart:
+
+```bash
+cosign verify ghcr.io/weldsuite/weldsuite:1.4.0 \
+  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/weldsuite/releases/weldsuite:1.4.0 \
+  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+GitHub's build provenance, for every index:
+
+```bash
+gh attestation verify oci://ghcr.io/weldsuite/weldsuite:1.4.0 --repo weldsuite/weldsuite
+```
+
+Each platform's image has an SPDX SBOM from syft as a signed attestation
+(a release also attaches them all, `weldsuite-<version>-sbom.tar.gz`):
+
+```bash
+digest="$(docker buildx imagetools inspect ghcr.io/weldsuite/weldsuite:1.4.0 --raw \
+  | jq -r '.manifests[] | select(.platform.architecture == "arm64") | .digest')"
+cosign verify-attestation --type spdxjson ghcr.io/weldsuite/weldsuite@"$digest" \
+  --certificate-identity https://github.com/weldsuite/weldsuite/.github/workflows/rust-images.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  | jq -r .payload | base64 -d | jq .predicate
+```
 
 ## WeldMeet on LiveKit
 
@@ -1531,7 +1661,19 @@ Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
 `BILLING_GRACE_DAYS`, `BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and
-`PUBLIC_URL` for the links.
+`PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
+BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
+(`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of
+the balance, which alone pay for purchases), and never goes below zero: usage
+that already happened takes what the wallet holds and writes the rest off
+(BILL-019). Under `shadow` a paid plan's grant stays its flat
+`monthly_credits` and nothing expires; each grant's metadata records what the
+live rules would have granted and expired. Under `live` a paid plan grants
+`includedTokensPerSeat` × its seats on each anchor (prorated for seats added
+in a period), the plan tokens left expire first, and an unpaid plan gets its
+tokens per member on the wallet's first use in each calendar month, with no
+job iterating workspaces.
 `BILLING_PROVIDER=mollie` with one missing stops the start. Chart:
 `config.billing` and `cron.jobs.billing-renewals`. Credit top-ups join plan
 billing: a package's price is before VAT, so `POST /api/credits/checkout`
@@ -1634,9 +1776,9 @@ docs have the design).
 
 Not there yet: group-claim workspaces for a
 customer's own provider (P7), the Neon API fallback for a workspace without a stored `database_url` (the
-Kubernetes editions always store it), Clerk member linking on
-`/api/me/permissions`, and an admin screen for `feature_flag_overrides` (the table
-that `FEATURE_FLAGS=master-db` reads; set rows with SQL for now).
+Kubernetes editions always store it) and Clerk member linking on
+`/api/me/permissions`. (`feature_flag_overrides`, the table that
+`FEATURE_FLAGS=master-db` reads, is set with `weldsuite admin flags`.)
 
 ## Rules
 

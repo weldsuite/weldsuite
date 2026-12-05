@@ -136,7 +136,7 @@ pub(crate) fn generate_form(
         .choice(b, "layout", Presence::Optional, FORM_LAYOUTS)
         .into_option();
     let language = issues
-        .choice(b, "language", Presence::Optional, &["en", "nl"])
+        .choice(b, "language", Presence::Optional, &["en", "nl", "es", "fr"])
         .into_option();
     (prompt, layout, language)
 }

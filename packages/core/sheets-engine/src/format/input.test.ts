@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseInput, type ParseInputOptions } from './input';
-import { formatValue, NL_LOCALE } from './number-format';
+import { formatValue, FR_LOCALE, NL_LOCALE } from './number-format';
 
 const opts: ParseInputOptions = { currentYear: 2026 };
 const value = (text: string, o: ParseInputOptions = opts) => parseInput(text, o);
@@ -67,6 +67,21 @@ describe('parseInput', () => {
     expect(value('15/1/2026', nl)).toEqual({ kind: 'value', value: 46037, numFmt: 'd/m/yyyy' });
     expect(value('15 mei 2026', nl)).toEqual({ kind: 'value', value: 46157, numFmt: 'd mmm yyyy' });
     expect(value('1 maart 2026', nl)).toEqual({ kind: 'value', value: 46082, numFmt: 'd mmmm yyyy' });
+  });
+
+  it('reads French thousands grouped with any kind of space', () => {
+    const fr: ParseInputOptions = { locale: FR_LOCALE, currentYear: 2026 };
+    const grouped = { kind: 'value', value: 1234.5, numFmt: '#,##0.00' };
+    expect(value('1 234,50', fr)).toEqual(grouped);
+    expect(value('1\u00a0234,50', fr)).toEqual(grouped);
+    expect(value('1\u202f234,50', fr)).toEqual(grouped);
+    expect(value('-1 234 567', fr)).toEqual({ kind: 'value', value: -1234567, numFmt: '#,##0' });
+    expect(value('1\u00a0234,50\u00a0€', fr)).toEqual({ kind: 'value', value: 1234.5, numFmt: '#,##0.00" €"' });
+    expect(value('1234,5', fr)).toEqual({ kind: 'value', value: 1234.5 });
+    // Groups are threes, and only a space-grouping locale reads a space as one.
+    expect(value('12 34', fr)).toEqual({ kind: 'value', value: '12 34' });
+    expect(value('1 234')).toEqual({ kind: 'value', value: '1 234' });
+    expect(value('1 234', { locale: NL_LOCALE })).toEqual({ kind: 'value', value: '1 234' });
   });
 
   it('parses mixed fractions', () => {

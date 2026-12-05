@@ -383,11 +383,16 @@ COPY --from=panel-sdk /panel /srv/panel
 # WeldPanel's geo database and its attribution (/srv/geoip/NOTICE), the
 # default of PANEL_GEOIP_FILE.
 COPY --from=geoip /geoip /srv/geoip
+# The commit this image is built from, for `weldsuite version` and /version
+# (bins/weldsuite/src/release.rs); CI passes it. Here in the last stage, not
+# in `build`, so a new commit doesn't rebuild the cached backend.
+ARG WELDSUITE_COMMIT=
 # Serve the SPA for every path the API doesn't answer; SPA_DIR= (empty) for
 # the API alone. The widget is served only on the hosts HELPDESK_WIDGET_HOSTS
 # names (none by default).
 ENV SPA_DIR=/srv/spa \
-    HELPDESK_WIDGET_DIR=/srv/helpdesk-widget
+    HELPDESK_WIDGET_DIR=/srv/helpdesk-widget \
+    WELDSUITE_COMMIT=${WELDSUITE_COMMIT}
 USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/weldsuite"]

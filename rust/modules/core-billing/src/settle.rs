@@ -390,14 +390,10 @@ async fn paid(
             // Inboxes paused when an earlier plan ended send again.
             crate::addons::resume_inboxes_on(tx, workspace_id).await?;
             let plan = Plan::load(&state.master, &plan_id).await?;
-            let plan_credits = plan
-                .as_ref()
-                .and_then(|p| p.monthly_credits)
-                .map_or(0, i64::from);
             credits::grant_monthly(
                 tx,
                 workspace_id,
-                plan_credits,
+                credits::GrantSize::of(plan.as_ref(), seats),
                 paid_at,
                 crate::period::add_months_on_anchor(paid_at, 1, anchor),
             )

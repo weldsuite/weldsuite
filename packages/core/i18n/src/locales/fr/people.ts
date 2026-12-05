@@ -2,7 +2,6 @@ export const people = {
   title: 'Personnes',
   person: 'Personne',
   people: 'Personnes',
-
   firstName: 'Prénom',
   lastName: 'Nom',
   fullName: 'Nom complet',
@@ -12,19 +11,16 @@ export const people = {
   title2: 'Titre',
   department: 'Département',
   role: 'Rôle',
-
   email: 'E-mail',
   directPhone: 'Téléphone direct',
   mobilePhone: 'Mobile',
   extension: 'Poste',
   linkedinUrl: 'LinkedIn',
   twitterHandle: 'Twitter',
-
   status: 'Statut',
   lifecycleStage: 'Étape du cycle de vie',
   rating: 'Évaluation',
   source: 'Source',
-
   isSupplier: 'Fournisseur',
   isLead: 'Prospect',
   isFavorite: 'Favori',
@@ -32,22 +28,18 @@ export const people = {
   isBillingContact: 'Contact facturation',
   isTechnicalContact: 'Contact technique',
   influenceLevel: "Niveau d'influence",
-
   affiliatedWith: 'Affilié à',
   primary: 'Principal',
   past: 'Passé',
-
   notFound: 'Personne introuvable',
   loading: 'Chargement…',
   emptyList: 'Aucune personne',
-
   actions: {
     create: 'Créer une personne',
     edit: 'Modifier',
     delete: 'Supprimer',
     openFullPage: 'Ouvrir en pleine page',
   },
-
   tabs: {
     overview: 'Aperçu',
     companies: 'Entreprises',
@@ -57,14 +49,12 @@ export const people = {
     tickets: 'Tickets',
     notes: 'Notes',
   },
-
   filters: {
     all: 'Toutes',
     customers: 'Clients',
     suppliers: 'Fournisseurs',
     leads: 'Prospects',
   },
-
   quickAdd: {
     title: 'Ajouter une personne',
     description: 'Créez une nouvelle personne.',
@@ -72,8 +62,16 @@ export const people = {
     lastNamePlaceholder: 'Dupont',
     emailPlaceholder: 'jeanne@exemple.fr',
     titlePlaceholder: 'VP Ingénierie',
-    phonePlaceholder: '+33 6 …',
+    phonePlaceholder: '+31 6 …',
     nameRequiredError: 'Indiquez au moins un prénom, un nom ou un e-mail',
     markAsCustomer: 'Marquer comme client',
   },
-} as const;
+  fieldCatalog: {
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    directPhone: 'Téléphone direct',
+    mobilePhone: 'Téléphone mobile',
+    jobTitle: 'Fonction',
+    department: 'Service',
+  },
+};
