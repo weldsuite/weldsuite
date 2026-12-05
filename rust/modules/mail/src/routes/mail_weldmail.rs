@@ -371,9 +371,8 @@ async fn reserve(
         if let Some(max) = max
             && existing >= max
         {
-            let plural = if max == 1 { "" } else { "es" };
             return Err(MailError::bad_request(format!(
-                "You have reached your plan limit of {max} WeldMail address{plural}. Upgrade your plan to add more."
+                "You have reached your plan's WeldMail address limit ({max}). Upgrade your plan to add more."
             )));
         }
 

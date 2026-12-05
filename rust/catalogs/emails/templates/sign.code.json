@@ -21,6 +21,32 @@
         }
       }
     },
+    "es": {
+      "": {
+        "footer": "Si no acabas de abrir un enlace de firma, puedes ignorar este correo.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Tu código para abrir el documento</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Introduce este código en la página de firma:</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">El código caduca en {{ minutes }} minutos.</p>",
+        "preview": "Tu código es {{ code }}.",
+        "subject": "Tu código para abrir \"{{ title }}\": {{ code }}",
+        "text": {
+          "weldsuite": "Tu código para abrir el documento\n\n{{ title|collapse }}\n\nIntroduce este código en la página de firma:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no acabas de abrir un enlace de firma, puedes ignorar este correo.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nTu código para abrir el documento\n\n{{ title|collapse }}\n\nIntroduce este código en la página de firma:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no acabas de abrir un enlace de firma, puedes ignorar este correo.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Tu código para abrir el documento\n\n{{ title|collapse }}\n\nIntroduce este código en la página de firma:\n\n{{ code|collapse }}\n\nEl código caduca en {{ minutes|collapse }} minutos.\n\nSi no acabas de abrir un enlace de firma, puedes ignorar este correo.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
+    "fr": {
+      "": {
+        "footer": "Si vous n'avez pas ouvert de lien de signature à l'instant, vous pouvez ignorer cet e-mail.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Votre code pour ouvrir le document</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Saisissez ce code sur la page de signature :</p><p style=\"font-size:30px;line-height:24px;margin:0 0 24px;padding:18px 0;background-color:#f4f4f5;border-radius:8px;text-align:center;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, &#x27;Liberation Mono&#x27;, monospace;font-weight:600;letter-spacing:0.25em;color:#09090b;margin-top:0;margin-right:0;margin-bottom:24px;margin-left:0\">{{ code }}</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Le code expire dans {{ minutes }} minutes.</p>",
+        "preview": "Votre code est {{ code }}.",
+        "subject": "Votre code pour ouvrir \"{{ title }}\" : {{ code }}",
+        "text": {
+          "weldsuite": "Votre code pour ouvrir le document\n\n{{ title|collapse }}\n\nSaisissez ce code sur la page de signature :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas ouvert de lien de signature à l'instant, vous pouvez ignorer cet e-mail.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nVotre code pour ouvrir le document\n\n{{ title|collapse }}\n\nSaisissez ce code sur la page de signature :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas ouvert de lien de signature à l'instant, vous pouvez ignorer cet e-mail.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Votre code pour ouvrir le document\n\n{{ title|collapse }}\n\nSaisissez ce code sur la page de signature :\n\n{{ code|collapse }}\n\nLe code expire dans {{ minutes|collapse }} minutes.\n\nSi vous n'avez pas ouvert de lien de signature à l'instant, vous pouvez ignorer cet e-mail.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
     "nl": {
       "": {
         "footer": "Heb je net geen ondertekenlink geopend, dan kun je deze e-mail negeren.",

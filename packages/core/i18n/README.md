@@ -36,6 +36,9 @@ WeldSuite uses an **auto-inferred translation system** that provides:
   language pickers (`experimental` in `locales/index.ts`)
 
 Every new string needs `en`, `nl`, `es` and `fr`; `pt` falls back to English.
+That includes the modules only the Rust backend reads (`server-*.ts`,
+`api-errors*.ts`, `emails.ts`): `pnpm rust:i18n` and `pnpm rust:emails` fail
+when `nl`, `es` or `fr` lacks a key or a placeholder.
 
 ---
 

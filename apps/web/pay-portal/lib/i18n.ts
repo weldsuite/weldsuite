@@ -1,5 +1,5 @@
 /**
- * Customer-facing copy, one dictionary per language (en, nl), as in
+ * Customer-facing copy, one dictionary per language (en, nl, es, fr), as in
  * sign-portal. The language is the document's `locale` (the sender's choice
  * for this customer) once it is loaded; before that, and for a link that does
  * not work, the browser's Accept-Language decides. A language without a
@@ -8,7 +8,8 @@
  * Adding a language is adding its dictionary to `dictionaries`: the language
  * matching and the number and date formats follow from it.
  *
- * Dutch uses the informal "je", as the other portals do.
+ * Dutch uses the informal "je" and Spanish "tú", as the other portals do;
+ * French uses "vous".
  */
 
 const en = {
@@ -235,7 +236,227 @@ const nl: Dictionary = {
 }
 
 /** Every language the portal speaks, one dictionary each. */
-export const dictionaries = { en, nl } satisfies Record<string, Dictionary>
+const es: Dictionary = {
+  intlLocale: 'es-ES',
+  metaDescription: 'Consulta, descarga y paga tu factura, o acepta tu presupuesto.',
+  home: {
+    title: 'Facturas y presupuestos',
+    body: 'Abre el enlace del correo electrónico que has recibido para consultar tu factura o presupuesto, descargarlo y pagarlo o aceptarlo en línea.',
+  },
+  invalid: {
+    title: 'Este enlace ya no es válido',
+    body: 'Este enlace ya no es válido. Pide al remitente uno nuevo.',
+  },
+  error: {
+    title: 'Algo ha salido mal',
+    body: 'No hemos podido cargar esta página. Comprueba tu conexión e inténtalo de nuevo.',
+    retry: 'Intentarlo de nuevo',
+  },
+  kind: { invoice: 'Factura', quote: 'Presupuesto' },
+  from: 'De',
+  billTo: 'Facturar a',
+  quoteFor: 'Preparado para',
+  issueDate: 'Fecha de emisión',
+  dueDate: 'Fecha de vencimiento',
+  validUntil: 'Válido hasta',
+  lines: {
+    caption: 'Líneas',
+    description: 'Descripción',
+    quantity: 'Cant.',
+    unitPrice: 'Precio unitario',
+    vat: 'IVA',
+    total: 'Total',
+  },
+  totals: {
+    subtotal: 'Subtotal',
+    vatAt: (rate: string) => `IVA ${rate}%`,
+    total: 'Total',
+    paid: 'Pagado',
+    balanceDue: 'Saldo pendiente',
+  },
+  notes: 'Notas',
+  paymentTerms: 'Condiciones de pago',
+  details: {
+    title: 'Pagar por transferencia bancaria',
+    iban: 'IBAN',
+    bic: 'BIC',
+    reference: 'Referencia',
+    vatNumber: 'Número de IVA',
+    registrationNumber: 'Registro mercantil',
+    email: 'Correo electrónico',
+    phone: 'Teléfono',
+  },
+  status: {
+    paid: { title: 'Pagada', body: 'Esta factura ha sido pagada. Gracias.' },
+    partiallyPaid: (balance: string) => ({ title: 'Pagada parcialmente', body: `Aún quedan ${balance} pendientes.` }),
+    overdue: (date: string) => ({ title: 'Vencida', body: `Esta factura venció el ${date}. Págala lo antes posible, por favor.` }),
+    cancelled: { title: 'Cancelado', body: 'Este documento ha sido cancelado. No hay nada que pagar.' },
+    pending: { title: 'Pago pendiente', body: 'Tu pago se está procesando. Esto puede tardar un momento.' },
+    accepted: { title: 'Aceptado', body: 'Este presupuesto ha sido aceptado.' },
+    declined: { title: 'Rechazado', body: 'Este presupuesto ha sido rechazado.' },
+    expired: (date: string | null) => ({
+      title: 'Caducado',
+      body: date ? `Este presupuesto era válido hasta el ${date} y ya no se puede aceptar.` : 'Este presupuesto ha caducado y ya no se puede aceptar.',
+    }),
+  },
+  actions: {
+    downloadPdf: 'Descargar PDF',
+    payNow: (amount: string) => `Pagar ahora ${amount}`,
+    paying: 'Abriendo la página de pago',
+    printPage: 'Imprimir',
+  },
+  pay: {
+    methods: 'Paga en línea con iDEAL, Bancontact, tarjeta u otro método.',
+    conflict: 'No queda nada por pagar en este documento. Recarga la página para ver su estado más reciente.',
+    unavailable: 'El pago en línea no está disponible en este momento. Puedes pagar por transferencia bancaria con los datos que aparecen a continuación.',
+    rateLimited: 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+    notFound: 'Este enlace ya no es válido. Pide al remitente uno nuevo.',
+    generic: 'No hemos podido iniciar el pago. Inténtalo de nuevo.',
+  },
+  accept: {
+    title: 'Aceptar este presupuesto',
+    intro: 'Introduce tu nombre y tu dirección de correo electrónico para aceptar este presupuesto.',
+    name: 'Nombre completo',
+    email: 'Dirección de correo electrónico',
+    emailHint: 'Formato: tu@ejemplo.com',
+    agree: 'Acepto este presupuesto y sus condiciones',
+    submit: 'Aceptar presupuesto',
+    submitting: 'Aceptando',
+    nameRequired: 'Introduce tu nombre completo.',
+    emailInvalid: 'Introduce una dirección de correo electrónico con el formato tu@ejemplo.com.',
+    agreeRequired: 'Marca la casilla para aceptar el presupuesto.',
+    errorPrefix: 'Error',
+    conflict: 'Este presupuesto ya no se puede aceptar. Recarga la página para ver su estado más reciente.',
+    rateLimited: 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+    notFound: 'Este enlace ya no es válido. Pide al remitente uno nuevo.',
+    generic: 'No hemos podido guardar tu respuesta. Inténtalo de nuevo.',
+    doneTitle: 'Presupuesto aceptado',
+    doneBody: (name: string, when: string) => `Aceptado por ${name} el ${when}.`,
+    thanks: 'Gracias. Se ha avisado al remitente.',
+  },
+  return: {
+    title: 'Pago',
+    received: { title: 'Pago recibido', body: 'Gracias. Hemos recibido tu pago.' },
+    pending: { title: 'Pago pendiente', body: 'Tu pago aún no está confirmado. Esto puede tardar un momento: vuelve a comprobarlo en un minuto.' },
+    notCompleted: { title: 'Pago no completado', body: 'El pago no se ha completado y no se ha cobrado nada. Puedes intentarlo de nuevo.' },
+    tryAgain: 'Intentarlo de nuevo',
+    refresh: 'Volver a comprobar',
+    back: 'Volver al documento',
+  },
+  language: 'Español',
+}
+
+const fr: Dictionary = {
+  intlLocale: 'fr-FR',
+  metaDescription: 'Consultez, téléchargez et payez votre facture, ou acceptez votre devis.',
+  home: {
+    title: 'Factures et devis',
+    body: 'Ouvrez le lien contenu dans l’e-mail que vous avez reçu pour consulter votre facture ou votre devis, le télécharger et le payer ou l’accepter en ligne.',
+  },
+  invalid: {
+    title: 'Ce lien n’est plus valide',
+    body: 'Ce lien n’est plus valide. Demandez-en un nouveau à l’expéditeur.',
+  },
+  error: {
+    title: 'Une erreur s’est produite',
+    body: 'Nous n’avons pas pu charger cette page. Vérifiez votre connexion et réessayez.',
+    retry: 'Réessayer',
+  },
+  kind: { invoice: 'Facture', quote: 'Devis' },
+  from: 'De',
+  billTo: 'Facturé à',
+  quoteFor: 'Établi pour',
+  issueDate: 'Date d’émission',
+  dueDate: 'Date d’échéance',
+  validUntil: 'Valable jusqu’au',
+  lines: {
+    caption: 'Lignes',
+    description: 'Description',
+    quantity: 'Qté',
+    unitPrice: 'Prix unitaire',
+    vat: 'TVA',
+    total: 'Total',
+  },
+  totals: {
+    subtotal: 'Sous-total',
+    vatAt: (rate: string) => `TVA ${rate} %`,
+    total: 'Total',
+    paid: 'Payé',
+    balanceDue: 'Solde à payer',
+  },
+  notes: 'Remarques',
+  paymentTerms: 'Conditions de paiement',
+  details: {
+    title: 'Payer par virement bancaire',
+    iban: 'IBAN',
+    bic: 'BIC',
+    reference: 'Référence',
+    vatNumber: 'N° de TVA',
+    registrationNumber: 'Chambre de commerce',
+    email: 'E-mail',
+    phone: 'Téléphone',
+  },
+  status: {
+    paid: { title: 'Payée', body: 'Cette facture a été payée. Merci.' },
+    partiallyPaid: (balance: string) => ({ title: 'Partiellement payée', body: `Un solde de ${balance} reste à régler.` }),
+    overdue: (date: string) => ({ title: 'En retard', body: `Cette facture était due le ${date}. Veuillez la régler dès que possible.` }),
+    cancelled: { title: 'Annulé', body: 'Ce document a été annulé. Il n’y a rien à payer.' },
+    pending: { title: 'Paiement en attente', body: 'Votre paiement est en cours de traitement. Cela peut prendre un moment.' },
+    accepted: { title: 'Accepté', body: 'Ce devis a été accepté.' },
+    declined: { title: 'Refusé', body: 'Ce devis a été refusé.' },
+    expired: (date: string | null) => ({
+      title: 'Expiré',
+      body: date ? `Ce devis était valable jusqu’au ${date} et ne peut plus être accepté.` : 'Ce devis a expiré et ne peut plus être accepté.',
+    }),
+  },
+  actions: {
+    downloadPdf: 'Télécharger le PDF',
+    payNow: (amount: string) => `Payer maintenant ${amount}`,
+    paying: 'Ouverture de la page de paiement',
+    printPage: 'Imprimer',
+  },
+  pay: {
+    methods: 'Payez en ligne avec iDEAL, Bancontact, par carte ou avec un autre moyen de paiement.',
+    conflict: 'Il n’y a plus rien à payer sur ce document. Rechargez la page pour voir son dernier état.',
+    unavailable: 'Le paiement en ligne n’est pas disponible pour le moment. Vous pouvez payer par virement bancaire avec les informations ci-dessous.',
+    rateLimited: 'Trop de tentatives. Patientez une minute et réessayez.',
+    notFound: 'Ce lien n’est plus valide. Demandez-en un nouveau à l’expéditeur.',
+    generic: 'Nous n’avons pas pu lancer le paiement. Veuillez réessayer.',
+  },
+  accept: {
+    title: 'Accepter ce devis',
+    intro: 'Saisissez votre nom et votre adresse e-mail pour accepter ce devis.',
+    name: 'Nom complet',
+    email: 'Adresse e-mail',
+    emailHint: 'Format : vous@exemple.fr',
+    agree: 'J’accepte ce devis et ses conditions',
+    submit: 'Accepter le devis',
+    submitting: 'Acceptation en cours',
+    nameRequired: 'Saisissez votre nom complet.',
+    emailInvalid: 'Saisissez une adresse e-mail au format vous@exemple.fr.',
+    agreeRequired: 'Cochez la case pour accepter le devis.',
+    errorPrefix: 'Erreur',
+    conflict: 'Ce devis ne peut plus être accepté. Rechargez la page pour voir son dernier état.',
+    rateLimited: 'Trop de tentatives. Patientez une minute et réessayez.',
+    notFound: 'Ce lien n’est plus valide. Demandez-en un nouveau à l’expéditeur.',
+    generic: 'Nous n’avons pas pu enregistrer votre réponse. Veuillez réessayer.',
+    doneTitle: 'Devis accepté',
+    doneBody: (name: string, when: string) => `Accepté par ${name} le ${when}.`,
+    thanks: 'Merci. L’expéditeur a été prévenu.',
+  },
+  return: {
+    title: 'Paiement',
+    received: { title: 'Paiement reçu', body: 'Merci. Votre paiement a bien été reçu.' },
+    pending: { title: 'Paiement en attente', body: 'Votre paiement n’a pas encore été confirmé. Cela peut prendre un moment : vérifiez à nouveau dans une minute.' },
+    notCompleted: { title: 'Paiement non abouti', body: 'Le paiement n’a pas abouti et rien n’a été débité. Vous pouvez réessayer.' },
+    tryAgain: 'Réessayer',
+    refresh: 'Vérifier à nouveau',
+    back: 'Retour au document',
+  },
+  language: 'Français',
+}
+
+export const dictionaries = { en, nl, es, fr } satisfies Record<string, Dictionary>
 
 export type Locale = keyof typeof dictionaries
 export const DEFAULT_LOCALE: Locale = 'en'

@@ -29,10 +29,11 @@
  * `locales.json` lists the languages that have any of the three. A language
  * without a module for some text uses English for it.
  *
- * Check rules: the English strings are the reference for `nl` (every key and
- * placeholder); every extracted message has a Dutch translation with the same
- * placeholders and no translation is left over for a message that is gone.
- * Other languages may be partial.
+ * Check rules: the English strings are the reference for the complete
+ * languages, `nl`, `es` and `fr` (every key and placeholder); every extracted
+ * message has a translation in each of them with the same placeholders, and no
+ * translation is left over for a message that is gone. Other languages (`pt`)
+ * may be partial.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,7 +47,7 @@ const outDir = path.join(repo, 'rust', 'catalogs', 'i18n');
 const rustDir = path.join(repo, 'rust');
 
 /** The languages whose translations must be complete (the rest may fall back to English). */
-const COMPLETE = ['nl'];
+const COMPLETE = ['nl', 'es', 'fr'];
 const DEFAULT = 'en';
 
 type Tree = { [key: string]: string | Tree };

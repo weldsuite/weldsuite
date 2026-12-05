@@ -364,7 +364,9 @@ describe('language', () => {
   it('uses the locale cookie, then Accept-Language, then English', () => {
     expect(localeFromRequest('locale=nl', 'en')).toBe('nl')
     expect(localeFromRequest(null, 'nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
-    expect(localeFromRequest('locale=de', 'fr')).toBe('en')
+    expect(localeFromRequest('locale=de', 'it')).toBe('en')
+    expect(localeFromRequest('locale=de', 'fr')).toBe('fr')
+    expect(localeFromRequest('locale=es', 'nl')).toBe('es')
     expect(localeFromRequest(null, null)).toBe('en')
   })
 

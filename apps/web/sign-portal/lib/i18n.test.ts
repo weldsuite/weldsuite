@@ -4,7 +4,7 @@ import { dictionaries, isLocale, LOCALES, localeFromAcceptLanguage, localeOrDefa
 describe('portal languages', () => {
   it('are the languages there is a dictionary for', () => {
     expect(LOCALES).toEqual(Object.keys(dictionaries))
-    expect(LOCALES).toEqual(['en', 'nl'])
+    expect(LOCALES).toEqual(['en', 'nl', 'es', 'fr'])
     expect(isLocale('nl')).toBe(true)
     expect(isLocale('de')).toBe(false)
     expect(isLocale('toString')).toBe(false)
@@ -13,7 +13,8 @@ describe('portal languages', () => {
   it('takes the first Accept-Language with a dictionary, else English', () => {
     expect(localeFromAcceptLanguage('nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
     expect(localeFromAcceptLanguage('de-DE, nl;q=0.8')).toBe('nl')
-    expect(localeFromAcceptLanguage('fr-FR')).toBe('en')
+    expect(localeFromAcceptLanguage('fr-FR')).toBe('fr')
+    expect(localeFromAcceptLanguage('it-IT')).toBe('en')
     expect(localeFromAcceptLanguage(null)).toBe('en')
   })
 
