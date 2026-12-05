@@ -33,6 +33,7 @@ use weldsuite_schema::master::{
 use crate::orm::{db_error_text, orm, orm_error};
 
 use crate::crypto::{DecryptError, Keyring, resolve_database_url};
+use crate::install_licence::InstallLicence;
 use crate::restrictions::{
     ReadOnlyReason, RestrictionInput, WorkspaceRestrictions, compute_workspace_restrictions,
 };
@@ -277,6 +278,9 @@ pub struct Workspaces {
     master: PgPool,
     keyring: Keyring,
     config: WorkspaceConfig,
+    /// The install's licence (ADR OPS-028); off (community, never read)
+    /// unless [`Workspaces::with_install_licence`] set one.
+    install: Arc<InstallLicence>,
     resolved: Mutex<HashMap<String, (Instant, Arc<Resolved>)>>,
     pools: Mutex<HashMap<String, TenantPool>>,
 }
@@ -286,6 +290,7 @@ impl fmt::Debug for Workspaces {
         f.debug_struct("Workspaces")
             .field("keyring", &self.keyring)
             .field("config", &self.config)
+            .field("install", &self.install)
             .finish_non_exhaustive()
     }
 }
@@ -299,9 +304,23 @@ impl Workspaces {
             master,
             keyring,
             config,
+            install: Arc::new(InstallLicence::off()),
             resolved: Mutex::new(HashMap::new()),
             pools: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Resolves workspaces under the install's licence: its apps and, past
+    /// its grace, read-only apply to every workspace.
+    #[must_use]
+    pub fn with_install_licence(mut self, install: Arc<InstallLicence>) -> Self {
+        self.install = install;
+        self
+    }
+
+    /// The install's licence.
+    pub fn install_licence(&self) -> &Arc<InstallLicence> {
+        &self.install
     }
 
     /// The master database pool.
@@ -393,6 +412,11 @@ impl Workspaces {
         let database_url = resolve_database_url(stored, &row.id, &self.keyring)
             .map_err(WorkspaceError::Decrypt)?;
         let licence_apps = string_array(row.licence_apps.as_ref());
+        let install = self
+            .install
+            .current(&self.master)
+            .await
+            .ceiling(time::OffsetDateTime::now_utc());
         let restrictions = compute_workspace_restrictions(&RestrictionInput {
             billing_mode: row.billing_mode.as_deref(),
             licence: row
@@ -401,6 +425,7 @@ impl Workspaces {
                 .map(|status| (status, licence_apps.as_slice())),
             partner_status: row.partner_status.as_deref(),
             database_move_in_progress: row.database_move_in_progress,
+            install: install.as_ref(),
         });
         Ok(Resolved {
             id: row.id,

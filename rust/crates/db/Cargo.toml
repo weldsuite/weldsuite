@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 weldsuite-auth = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-licence = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-schema = { workspace = true }
 async-trait = { workspace = true }
@@ -31,6 +32,7 @@ tracing = { workspace = true }
 axum = { workspace = true, features = ["http1", "tokio"] }
 http-body-util = { workspace = true }
 tower = { workspace = true, features = ["util"] }
+weldsuite-licence = { workspace = true, features = ["test-key"] }
 weldsuite-permissions = { workspace = true }
 weldsuite-pipeline = { workspace = true }
 # rt-multi-thread, sync and time: the spike tool in examples/tenant_bench.

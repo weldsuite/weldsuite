@@ -1274,6 +1274,7 @@
     "GitHub full-sync workflow binding not configured",
     "GitHub is not configured for WeldMerge",
     "GitHub project-sync workflow binding not configured",
+    "Give a reason of at least 3 characters",
     "Give either a report or a spec",
     "Give the shop an address first (Settings → Apps → WeldCommerce → Online store)",
     "Give this repository a team first: imported issues belong to it",
@@ -1475,6 +1476,7 @@
     "Pass userId (your Clerk user id) or use a personal API key. The platform iframe matches the preview to the signed-in user.",
     "Pass userId as a query param when using a workspace API key",
     "Password does not meet the requirements",
+    "Paste the licence: it starts with wsl1.",
     "Payment connections are not available on this server",
     "Payment not found",
     "Payments are not available on this server",
@@ -1697,6 +1699,7 @@
     "The release's repository is no longer connected",
     "The report is in a different project",
     "The report’s query is no longer valid",
+    "The request body is too large",
     "The request could not be completed",
     "The request is not valid",
     "The requested endpoint does not exist",
@@ -2180,6 +2183,7 @@
     "The {0} plan has no {1} price for {2} billing.",
     "The {0} plan is available on request. Please contact sales.",
     "The {0} was not filed: {1}",
+    "This WeldSuite install's licence has no seats left ({0} of {1} in use). Ask the install's administrator for more seats.",
     "This domain does not have a {0} zone yet.",
     "This domain does not have a {0} zone yet. Complete verification first.",
     "This installation does not allow your own {0} key",
@@ -2502,5 +2506,5 @@
     "Workspace selection",
     "vault"
   ],
-  "dynamic": 292
+  "dynamic": 293
 }

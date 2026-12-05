@@ -14,6 +14,7 @@ import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AdminIndexRouteImport } from './routes/_admin/index'
 import { Route as AdminActivityRouteImport } from './routes/_admin/activity'
 import { Route as AdminFlagsRouteImport } from './routes/_admin/flags'
+import { Route as AdminLicenceRouteImport } from './routes/_admin/licence'
 import { Route as AdminStaffRouteImport } from './routes/_admin/staff'
 import { Route as AdminWarmupRouteImport } from './routes/_admin/warmup'
 import { Route as AdminWeldformsRouteImport } from './routes/_admin/weldforms'
@@ -56,6 +57,11 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
 const AdminFlagsRoute = AdminFlagsRouteImport.update({
   id: '/flags',
   path: '/flags',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLicenceRoute = AdminLicenceRouteImport.update({
+  id: '/licence',
+  path: '/licence',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminStaffRoute = AdminStaffRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/unauthorized': typeof UnauthorizedRoute
   '/activity': typeof AdminActivityRoute
   '/flags': typeof AdminFlagsRoute
+  '/licence': typeof AdminLicenceRoute
   '/staff': typeof AdminStaffRoute
   '/warmup': typeof AdminWarmupRoute
   '/weldforms': typeof AdminWeldformsRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/unauthorized': typeof UnauthorizedRoute
   '/activity': typeof AdminActivityRoute
   '/flags': typeof AdminFlagsRoute
+  '/licence': typeof AdminLicenceRoute
   '/staff': typeof AdminStaffRoute
   '/warmup': typeof AdminWarmupRoute
   '/weldforms': typeof AdminWeldformsRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/unauthorized': typeof UnauthorizedRoute
   '/_admin/activity': typeof AdminActivityRoute
   '/_admin/flags': typeof AdminFlagsRoute
+  '/_admin/licence': typeof AdminLicenceRoute
   '/_admin/staff': typeof AdminStaffRoute
   '/_admin/warmup': typeof AdminWarmupRoute
   '/_admin/weldforms': typeof AdminWeldformsRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/activity'
     | '/flags'
+    | '/licence'
     | '/staff'
     | '/warmup'
     | '/weldforms'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/activity'
     | '/flags'
+    | '/licence'
     | '/staff'
     | '/warmup'
     | '/weldforms'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/unauthorized'
     | '/_admin/activity'
     | '/_admin/flags'
+    | '/_admin/licence'
     | '/_admin/staff'
     | '/_admin/warmup'
     | '/_admin/weldforms'
@@ -356,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/flags'
       fullPath: '/flags'
       preLoaderRoute: typeof AdminFlagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/licence': {
+      id: '/_admin/licence'
+      path: '/licence'
+      fullPath: '/licence'
+      preLoaderRoute: typeof AdminLicenceRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/staff': {
@@ -497,6 +516,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
   AdminFlagsRoute: typeof AdminFlagsRoute
+  AdminLicenceRoute: typeof AdminLicenceRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminWarmupRoute: typeof AdminWarmupRoute
   AdminWeldformsRoute: typeof AdminWeldformsRoute
@@ -518,6 +538,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
   AdminFlagsRoute: AdminFlagsRoute,
+  AdminLicenceRoute: AdminLicenceRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminWarmupRoute: AdminWarmupRoute,
   AdminWeldformsRoute: AdminWeldformsRoute,

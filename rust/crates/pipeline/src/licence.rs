@@ -1,10 +1,12 @@
 //! `licenceGate()` (`worker-kit/src/middleware/licence-gate.ts`) and the
 //! read-only rules (`worker-kit/src/read-only.ts`).
 //!
-//! A partner-managed workspace may use only the apps in its licence: a path
-//! owned by a module none of them opens is refused with 403
+//! A partner-managed workspace may use only the apps in its licence, and
+//! every workspace only the apps the install's licence covers (ADR OPS-028):
+//! a path owned by a module none of them opens is refused with 403
 //! `APP_NOT_LICENSED`. A read-only workspace (partner suspended, licence not
-//! active) refuses writes with 403 `WORKSPACE_READ_ONLY`; one whose database
+//! active, the install's licence expired past its grace) refuses writes with
+//! 403 `WORKSPACE_READ_ONLY`; one whose database
 //! is being moved answers 503 `WORKSPACE_MOVING` with `Retry-After`. Reads,
 //! search and the user-level paths always pass.
 
@@ -73,21 +75,22 @@ pub fn app_not_licensed(app: &str) -> ApiError {
     .with_details(json!({ "app": app }))
 }
 
-/// 403 `WORKSPACE_READ_ONLY` (`workspaceReadOnlyBody`).
+/// 403 `WORKSPACE_READ_ONLY` (`workspaceReadOnlyBody`); `details.reason` is
+/// `partner_suspended`, `install_licence_expired` (the install's licence,
+/// ADR OPS-028) or `licence_inactive`.
 pub fn workspace_read_only(reason: Option<ReadOnlyReason>) -> ApiError {
-    let partner_suspended = reason == Some(ReadOnlyReason::PartnerSuspended);
-    let message = if partner_suspended {
-        "This workspace is read-only because the account that manages it is suspended. You can view and export your data."
-    } else {
-        "This workspace is read-only because its licence is not active. You can view and export your data."
+    let reason = match reason {
+        Some(
+            reason @ (ReadOnlyReason::PartnerSuspended | ReadOnlyReason::InstallLicenceExpired),
+        ) => reason,
+        _ => ReadOnlyReason::LicenceInactive,
     };
-    let reason = if partner_suspended {
-        ReadOnlyReason::PartnerSuspended
-    } else {
-        ReadOnlyReason::LicenceInactive
-    };
-    ApiError::new(StatusCode::FORBIDDEN, "WORKSPACE_READ_ONLY", message)
-        .with_details(json!({ "reason": reason.as_str() }))
+    ApiError::new(
+        StatusCode::FORBIDDEN,
+        "WORKSPACE_READ_ONLY",
+        weldsuite_db::read_only_message(Some(reason)),
+    )
+    .with_details(json!({ "reason": reason.as_str() }))
 }
 
 /// The gate's decision for one request; `None` lets it through.
@@ -153,6 +156,7 @@ mod tests {
         for reason in [
             ReadOnlyReason::PartnerSuspended,
             ReadOnlyReason::LicenceInactive,
+            ReadOnlyReason::InstallLicenceExpired,
         ] {
             assert_eq!(
                 workspace_read_only(Some(reason)).message(),
@@ -224,6 +228,67 @@ mod tests {
         assert_eq!(
             (refusal.status().as_u16(), refusal.code()),
             (403, "WORKSPACE_READ_ONLY")
+        );
+    }
+
+    /// The install's licence (ADR OPS-028) through the gate: without one
+    /// nothing changes; with one its modules and, past grace, read-only
+    /// apply to every workspace.
+    #[tokio::test]
+    async fn the_install_licence_through_the_gate() {
+        use weldsuite_db::{InstallCeiling, RestrictionInput, compute_workspace_restrictions};
+        let crm = weldsuite_catalogs::api_module("crm").expect("crm");
+        let crm_path = format!("{}/1", crm.prefixes[0]);
+        let books = weldsuite_catalogs::api_module("books").expect("books");
+        let books_path = format!("{}/1", books.prefixes[0]);
+        let crm_app = crm.apps.as_ref().expect("gated")[0].clone();
+        let gate = |install: Option<&InstallCeiling>, method: Method, path: &str| {
+            let restrictions = compute_workspace_restrictions(&RestrictionInput {
+                install,
+                ..RestrictionInput::default()
+            });
+            licence_decision(&tenant(restrictions), &method, path)
+        };
+
+        // No install licence: a direct workspace may do anything, as before.
+        for (method, path) in [
+            (Method::GET, crm_path.as_str()),
+            (Method::POST, crm_path.as_str()),
+            (Method::DELETE, books_path.as_str()),
+        ] {
+            assert!(gate(None, method, path).is_none());
+        }
+
+        // A licence for WeldCRM only: WeldBooks is refused, WeldCRM writes.
+        let crm_only = InstallCeiling {
+            apps: Some(vec![crm_app.clone()]),
+            read_only: false,
+        };
+        assert!(gate(Some(&crm_only), Method::POST, &crm_path).is_none());
+        let refusal = gate(Some(&crm_only), Method::GET, &books_path).expect("refused");
+        assert_eq!(refusal.code(), "APP_NOT_LICENSED");
+        assert!(gate(Some(&crm_only), Method::GET, "/api/me/permissions").is_none());
+
+        // Past grace: reads pass, writes are refused with the install's reason.
+        let expired = InstallCeiling {
+            apps: None,
+            read_only: true,
+        };
+        assert!(gate(Some(&expired), Method::GET, &crm_path).is_none());
+        assert!(gate(Some(&expired), Method::PATCH, "/api/me/profile").is_none());
+        let refusal = gate(Some(&expired), Method::POST, &crm_path).expect("refused");
+        assert_eq!(
+            (refusal.status().as_u16(), refusal.code()),
+            (403, "WORKSPACE_READ_ONLY")
+        );
+        assert_eq!(
+            refusal.details(),
+            Some(&json!({ "reason": "install_licence_expired" }))
+        );
+        assert!(
+            refusal
+                .message()
+                .contains("licence of this WeldSuite install")
         );
     }
 

@@ -78,6 +78,7 @@ weldsuite-integrations = { path = "modules/integrations" }
 weldsuite-kit = { path = "crates/kit" }
 weldsuite-lakehouse = { path = "crates/lakehouse" }
 weldsuite-legal-entities = { path = "crates/legal-entities" }
+weldsuite-licence = { path = "crates/licence" }
 weldsuite-mcp = { path = "modules/mcp" }
 weldsuite-know = { path = "modules/know" }
 weldsuite-know-domain = { path = "crates/know-domain" }
@@ -142,6 +143,9 @@ aws-lc-rs = "1.19.0"
 axum = { version = "0.8.9", default-features = false }
 base64 = "0.22.1"
 bytes = "1.12.1"
+# PKCS #11, for weldsuite-licensor only: it signs licences on a hardware token
+# (ADR OPS-028). Loads the token's library at run time; not in the image.
+cryptoki = "0.12.1"
 encoding_rs = "0.8.42"
 flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] }
 form_urlencoded = "1.2.2"

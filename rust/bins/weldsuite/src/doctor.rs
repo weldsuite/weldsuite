@@ -10,6 +10,8 @@
 //! - the master database answers;
 //! - the install's id and the release `weldsuite migrate` recorded
 //!   (`crate::install_state`);
+//! - the install's licence (ADR OPS-028): its state, and whether `serve`
+//!   would refuse the token;
 //! - WeldPass's root keys wrap and open a vault key (`WELDPASS_ROOT_KEY`,
 //!   `WELDPASS_ROOT_KEY_V2`);
 //! - AI (ADR AI-012): the install provider, each provider key the install
@@ -154,6 +156,7 @@ async fn checks(config: &Config, model_calls: bool, sandbox_probe: bool) -> Vec<
     );
     out.push(master_database(config).await);
     out.push(install(config).await);
+    out.push(licence_check(config).await);
     out.push(weldpass_check(&weldpass_keys()));
     let http = match weldsuite_adapters_oss::ReqwestOutbound::new(MODEL_TIMEOUT) {
         Ok(client) => OutboundHttp(Arc::new(client)),
@@ -349,6 +352,58 @@ async fn install(config: &Config) -> Check {
             format!("no answer in {} s", DATABASE_TIMEOUT.as_secs()),
         ),
     }
+}
+
+/// The install's licence (ADR OPS-028), read as `serve` reads it: an
+/// invalid token (`serve` won't start) and an expired one past its grace
+/// (the install is read-only) fail; grace, or 30 days or fewer left, warns.
+async fn licence_check(config: &Config) -> Check {
+    let name = "licence";
+    let now = time::OffsetDateTime::now_utc();
+    let install = match weldsuite_db::InstallLicence::new(
+        std::env::var(weldsuite_db::install_licence::ENV)
+            .ok()
+            .as_deref(),
+        weldsuite_licence::Keyring::release(),
+        now,
+    ) {
+        Ok(install) => install,
+        Err(error) => return Check::new(Status::Fail, name, error.to_string()),
+    };
+    let Ok(pool) = weldsuite_db::master_pool(&config.master_database_url, 1) else {
+        return Check::new(Status::Skip, name, "no master database to read it from");
+    };
+    if let Err(error) = install.check_stored(&pool, now).await {
+        return Check::new(Status::Fail, name, error.to_string());
+    }
+    let view = match tokio::time::timeout(
+        DATABASE_TIMEOUT,
+        weldsuite_staff_domain::licence::view(&pool, &install, now),
+    )
+    .await
+    {
+        Ok(Ok(view)) => view,
+        Ok(Err(error)) => return Check::new(Status::Skip, name, error.to_string()),
+        Err(_) => return Check::new(Status::Skip, name, "the master database doesn't answer"),
+    };
+    let mut detail = crate::licence_cli::state_line(&view);
+    if let Some(licence) = &view.licence {
+        detail = format!("{detail}; {} ({})", licence.customer, licence.id);
+        if let Some(seats) = licence.seats {
+            detail = format!("{detail}; {} of {seats} seats in use", view.seats_used);
+        }
+    }
+    let status = match (view.state, view.days_left) {
+        (weldsuite_licence::State::Expired | weldsuite_licence::State::Invalid, _) => Status::Fail,
+        (weldsuite_licence::State::Grace, _) => Status::Warn,
+        (weldsuite_licence::State::Valid, Some(days))
+            if i64::from(days) <= weldsuite_licence::GRACE_DAYS =>
+        {
+            Status::Warn
+        }
+        _ => Status::Pass,
+    };
+    Check::new(status, name, detail)
 }
 
 /// `select 1`: whether the database answers, with sqlx's own error text.

@@ -30,7 +30,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::permissions;
-use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_db::{PgPool, install_licence, orm, utc_now};
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{
@@ -479,6 +479,46 @@ async fn existing_member_conflict(db: &PgPool, email: &str) -> TeamResult<Option
     })
 }
 
+/// The install's seats (ADR OPS-028), above every workspace's own: the
+/// refusal when every seat the install's licence includes is taken and the
+/// invitee holds none yet (someone already active in another workspace of
+/// this install takes no new seat). No licence, or one without a seat cap,
+/// is no limit; a failed lookup never blocks. Nothing turns read-only over
+/// the cap: only new invitations are refused.
+async fn check_install_seats(
+    state: &CoreTeamState,
+    caller: &Caller,
+    email: &str,
+) -> Option<ApiError> {
+    let master = caller.master(state);
+    let cap = state
+        .workspaces
+        .install_licence()
+        .current(&master)
+        .await
+        .seats()?;
+    let used = match install_licence::active_member_count(&master).await {
+        Ok(used) => used,
+        Err(error) => {
+            tracing::error!(error = %weldsuite_db::db_error_text(&error), "team members: install seat count failed, continuing");
+            return None;
+        }
+    };
+    if used < u64::from(cap) {
+        return None;
+    }
+    match install_licence::holds_a_seat(&master, email).await {
+        Ok(true) => None,
+        Ok(false) => Some(ApiError::forbidden().with_message(format!(
+            "This WeldSuite install's licence has no seats left ({used} of {cap} in use). Ask the install's administrator for more seats."
+        ))),
+        Err(error) => {
+            tracing::error!(error = %weldsuite_db::db_error_text(&error), "team members: install seat lookup failed, continuing");
+            None
+        }
+    }
+}
+
 /// `checkSeatsForInvite`: the refusal when the workspace is full; with room,
 /// the provider's cap is raised to the plan first. A failed lookup never
 /// blocks (the provider is the hard gate behind this).
@@ -595,6 +635,9 @@ async fn invite_member(
         return Err(TeamError::api(ApiError::conflict(conflict)));
     }
 
+    if let Some(refusal) = check_install_seats(state, caller, &body.email).await {
+        return Err(TeamError::api(refusal));
+    }
     let idp = seats::identity(caller, state);
     if is_guest {
         make_room_for_guest(&*idp, &org).await;

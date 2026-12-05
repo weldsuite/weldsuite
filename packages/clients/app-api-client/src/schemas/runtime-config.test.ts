@@ -84,6 +84,50 @@ describe('runtime config (/config.json)', () => {
     expect(config?.auth && 'identityProvider' in config.auth ? config.auth.identityProvider : undefined).toBeUndefined();
   });
 
+  describe('licence', () => {
+    it('is absent when the backend sends none', () => {
+      expect(parseRuntimeConfig({})?.licence).toBeUndefined();
+    });
+
+    it('reads a valid licence with its dates and days left', () => {
+      const config = parseRuntimeConfig({
+        licence: {
+          state: 'valid',
+          expiresAt: '2027-12-05T00:00:00Z',
+          readOnlyAt: '2028-01-04T00:00:00Z',
+          daysLeft: 12,
+        },
+      });
+      expect(config?.licence).toEqual({
+        state: 'valid',
+        expiresAt: '2027-12-05T00:00:00Z',
+        readOnlyAt: '2028-01-04T00:00:00Z',
+        daysLeft: 12,
+      });
+    });
+
+    it('reads community without dates', () => {
+      expect(parseRuntimeConfig({ licence: { state: 'community' } })?.licence).toEqual({ state: 'community' });
+    });
+
+    it('keeps the document when the state is one this build does not know', () => {
+      const config = parseRuntimeConfig({ licence: { state: 'suspended' }, edition: 'self-hosted' });
+      expect(config?.edition).toBe('self-hosted');
+      expect(config?.licence?.state).toBe('community');
+    });
+
+    it('treats a block it cannot read as absent', () => {
+      const config = parseRuntimeConfig({ licence: 'valid', edition: 'self-hosted' });
+      expect(config?.edition).toBe('self-hosted');
+      expect(config?.licence).toBeUndefined();
+    });
+
+    it('drops a bad field instead of the block', () => {
+      const config = parseRuntimeConfig({ licence: { state: 'grace', daysLeft: 'soon', expiresAt: 5 } });
+      expect(config?.licence).toEqual({ state: 'grace' });
+    });
+  });
+
   it('refuses a document that breaks the contract', () => {
     expect(parseRuntimeConfig(null)).toBeNull();
     expect(parseRuntimeConfig('<html>')).toBeNull();

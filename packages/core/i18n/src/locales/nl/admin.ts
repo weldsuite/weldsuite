@@ -20,6 +20,7 @@ export const admin = {
     flags: 'Feature flags',
     flagsGroup: 'Uitrol',
     flagsList: 'Alle flags',
+    licenceGroup: 'Self-hosted',
   },
 
   signIn: {
@@ -915,6 +916,7 @@ export const admin = {
     appCatalog: 'Appcatalogus',
     accessRequests: 'Toegangsaanvragen',
     warmupNetwork: 'Warmupnetwerk',
+    licence: 'Licentie',
     outboundMail: 'Uitgaande mail',
     workspaces: 'Werkruimtes',
     catalogGroup: 'Catalogus',
@@ -1786,6 +1788,87 @@ export const admin = {
       alreadyDeleted: 'Deze werkruimte is al verwijderd.',
       cannotRestore: 'Deze werkruimte is al verwijderd en kan hier niet worden hersteld.',
       notScheduled: 'Deze werkruimte is niet gepland voor verwijdering.',
+    },
+  },
+
+  /** De licentiepagina van de installatie (ADR OPS-028): wat de licentie toestaat en een nieuwe toepassen. */
+  licence: {
+    title: 'Installatielicentie',
+    description:
+      'De licentie van deze WeldSuite-installatie. De seats en modules gelden voor de hele installatie. Zonder licentie draait de installatie als Community, zonder limieten.',
+    notConfigured:
+      'De interne API van de server is niet ingesteld voor deze console, dus de licentie kan hier niet worden getoond of gewijzigd.',
+    unavailable: 'De licentie kon niet worden geladen: {message}',
+    errors: {
+      apiNotConfigured: 'De interne API van de server is niet ingesteld voor deze console.',
+      unreachable: 'De server is niet bereikbaar.',
+      answered: 'De server antwoordde {status}.',
+      notUnderstood: 'De server stuurde een antwoord dat deze console niet begrijpt.',
+    },
+    states: {
+      community: 'Community',
+      valid: 'Geldig',
+      grace: 'Coulanceperiode',
+      expired: 'Verlopen',
+    },
+    stateHints: {
+      community: 'Geen licentiebestand: geen limieten, alle modules.',
+      valid: 'De licentie geldt voor de hele installatie.',
+      grace: 'De licentie is verlopen. Alles blijft werken tot {readOnlyAt}, daarna wordt de hele installatie alleen-lezen.',
+      expired: 'De licentie is verlopen en de coulanceperiode is voorbij: de hele installatie is alleen-lezen.',
+    },
+    sources: {
+      none: 'Geen',
+      environment: 'Omgeving (WELDSUITE_LICENCE)',
+      database: 'Toegepast in deze console',
+    },
+    sections: {
+      status: 'Status',
+      details: 'Licentie',
+    },
+    fields: {
+      state: 'Status',
+      source: 'Bron',
+      customer: 'Klant',
+      licenceId: 'Licentie-id',
+      keyId: 'Ondertekeningssleutel',
+      edition: 'Editie',
+      seats: 'Seats',
+      modules: 'Modules',
+      support: 'Support',
+      lts: 'LTS',
+      issuedAt: 'Uitgegeven',
+      validFrom: 'Geldig vanaf',
+      expiresAt: 'Verloopt',
+      readOnlyAt: 'Alleen-lezen vanaf',
+      daysLeft: 'Resterende dagen',
+      appliedBy: 'Toegepast door',
+      appliedAt: 'Toegepast op',
+    },
+    seatsOf: '{used} van {limit}',
+    seatsUnlimited: '{used} (onbeperkt)',
+    modulesAll: 'Alle modules',
+    daysLeftValue: {
+      one: '{count} dag',
+      other: '{count} dagen',
+    },
+    apply: {
+      title: 'Licentie toepassen',
+      description:
+        'Plak het licentietoken dat u hebt ontvangen. Het wordt gecontroleerd tegen de licentiesleutels die deze installatie vertrouwt, en vervangt de licentie die hier eerder is toegepast.',
+      tokenLabel: 'Licentietoken',
+      tokenPlaceholder: 'wsl1.…',
+      tokenHint: 'Het begint met wsl1.',
+      tokenInvalid: 'Een licentietoken begint met wsl1.',
+      reasonLabel: 'Reden',
+      reasonPlaceholder: 'Waarom past u deze licentie toe? Dit wordt bewaard in het activiteitenlogboek.',
+      submit: 'Licentie toepassen',
+      submitting: 'Toepassen…',
+      success: 'Licentie toegepast.',
+      environmentTitle: 'Deze installatie leest haar licentie uit de omgeving',
+      environmentText:
+        'De licentie komt uit de omgevingsvariabele WELDSUITE_LICENCE, gevuld vanuit een Kubernetes Secret, dus ze kan hier niet worden gewijzigd. Werk de Secret bij en herstart de server.',
+      viewerText: 'Uw account heeft alleen-leestoegang, dus u kunt geen licentie toepassen.',
     },
   },
 

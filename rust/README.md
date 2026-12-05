@@ -552,6 +552,7 @@ rust/
   docs/spikes.md        the answers to spikes S3 (PgBouncer) and S4 (thousands of tenants)
   Dockerfile            the image (distroless, nonroot, cross-compiled for arm64) with the platform SPA; context is the repo root
   bins/weldsuite/       the one binary: `serve` (routes/, infra.rs), `consume` (consume/), `cron <job>` (cron.rs), `migrate` (migrate.rs)
+  bins/weldsuite-licensor/ issues and inspects licences (ADR OPS-028), signing on a PKCS #11 hardware token; not in the image
   crates/kit/           envelope, errors, ids, CORS, request id, pagination, cursors, zod-shaped validation;
                         for tests (feature `openapi-contract`), the native apps' OpenAPI files checked
                         against the routes (apps/mobile-shared/README.md)
@@ -633,6 +634,8 @@ rust/
                         why the rest doesn't), each tenant database copied at Global's migration level then migrated,
                         and its files; staff command `weldsuite admin import-global`; its database tests need
                         `WELDSUITE_TEST_DATABASE_URL`
+  crates/licence/       the install licence (ADR OPS-028): the `wsl1.` token, its Ed25519 check against the compiled-in
+                        keys (src/keys.rs) and its state over time
   crates/legal-entities/ legal entities (@weldsuite/core-domain/legal-entities): per-entity access, the
                         legal_entity_context layer and record guard for books and hr, the core service
                         (entities, registrations, bank accounts, access) and its request schemas
@@ -1001,6 +1004,71 @@ The module's gate caches a workspace's status for 60 seconds per pod, so a
 decision reaches requests within a minute; WeldReach's sending reads the
 master database on every batch. Not there yet (SEC-014's other areas): feature
 flags, the app catalog's flags, workspaces and plans, which are still SQL.
+
+## Licence
+
+A self-hosted install runs without a licence as the **community edition**:
+every module, any number of users, nothing switched off. A licence (ADR
+OPS-028) is an offline, Ed25519-signed token, `wsl1.<payload>.<signature>`,
+that adds the support tier and the LTS entitlement and holds the install to
+its seats and modules. It never phones home. `crates/licence` parses and
+verifies it; the public keys it trusts are compiled in
+(`crates/licence/src/keys.rs`), so a release build trusts only WeldSuite's
+own keys.
+
+- **States**: `community` (no licence), `valid`, `grace` (expired at most 30
+  days ago: everything still works, the platform shows a banner), `expired`
+  (past the grace: every workspace is read-only, `WORKSPACE_READ_ONLY` with
+  reason `install_licence_expired`, until a renewed licence is applied) and
+  `invalid` (malformed, signed by an unknown key, tampered with, or not valid
+  yet: refused).
+- **Where it comes from**: `WELDSUITE_LICENCE` (the chart's
+  `licence.existingSecret`, a Secret you manage, key `licence.key`) wins;
+  otherwise the token `weldsuite licence apply` stored in the master
+  `system_settings` (`install.licence`). `serve` refuses to start on a token
+  it doesn't accept, from either place, and reads a stored one again every
+  minute.
+- **What it holds the install to**: the licence's modules narrow every
+  workspace's apps (`compute_workspace_restrictions`), so `/api`, `/v1` and
+  `/mcp` answer `APP_NOT_LICENSED` for the rest and `/config.json` leaves
+  them out of `modules`; its seats cap the active members across the install:
+  past the cap new invitations are refused, nothing turns read-only.
+  `/config.json`'s `licence` (state, expiry, read-only date, days left) drives
+  the platform's banner.
+- **`weldsuite licence`** in a server pod: `show [--json]`; `apply <token>` or
+  `apply --file <path>` (`-` reads standard input) and `remove`, each with `--as <email>` (an active,
+  non-viewer staff member), `--reason` and `--dry-run`, audited in
+  `admin_audit_events` (`install.licence.apply`, `install.licence.remove`).
+  The admin console's Licence page does the same through the server's
+  `/internal/licence` (`OUTBOUND_ADMIN_SECRET`). Both refuse while
+  `WELDSUITE_LICENCE` is set: change the Secret instead. `weldsuite doctor`
+  prints the licence's state.
+
+```bash
+kubectl -n weldsuite exec -i deploy/weldsuite -- weldsuite licence apply --file - --as you@example.com --reason "2027 renewal" < licence.txt
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite licence show
+```
+
+**Issuing** is `bins/weldsuite-licensor`, which is not in the image: `issue`
+signs on a hardware token through its PKCS #11 library (`CKM_EDDSA`, an
+Ed25519 key pair), `inspect` shows what a token says and who signed it, and
+`pubkey` prints the key's public half as the line for `keys.rs`. Its
+`--key-file` signs with a raw seed, for tests only, and refuses a key id the
+build trusts.
+
+```bash
+cargo run -p weldsuite-licensor -- pubkey --kid weldsuite-2027-1 \
+  --pkcs11-module /usr/lib/x86_64-linux-gnu/libykcs11.so --key-label "Private key for Digital Signature"
+cargo run -p weldsuite-licensor -- issue --kid weldsuite-2027-1 --customer "Acme B.V." \
+  --seats 50 --modules weldcrm,welddesk --support priority --lts --expires 2028-01-01 \
+  --pkcs11-module /usr/lib/x86_64-linux-gnu/libykcs11.so --key-label "Private key for Digital Signature" > licence.txt
+cargo run -p weldsuite-licensor -- inspect --file licence.txt
+```
+
+**Trusting a new key** (the first production key, or a rotation) is one line
+in `crates/licence/src/keys.rs`, the output of `pubkey`; keep the old key's
+line while licences signed with it are in use. The test key
+(`weldsuite_licence::testing`, feature `test-key`) is only in tests.
 
 ## Running it
 
