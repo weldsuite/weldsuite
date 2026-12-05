@@ -50,6 +50,7 @@ import type { BookingDateOverride, WeeklyAvailability, TimeRange } from '@/hooks
 import { findAvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import type { AvailabilityProblem } from '@weldsuite/core-api-client/schemas/booking-pages';
 import { WEEK_STARTS_ON, useTimeFormat } from '../../lib/calendar-format';
+import { weekdayKey } from '../../lib/booking-availability';
 import { DEFAULT_AVAILABILITY, DURATION_OPTIONS, formatDurationMinutes } from '../../types';
 import {
   HOURS as SHARED_HOURS,
@@ -218,8 +219,7 @@ function getAvailabilityBlocks(
   // An adjusted date replaces the weekly hours for that date (empty = unavailable).
   const override = specificDates.find((d) => d.date === format(dayDate, DATE_KEY_FORMAT));
   if (override) return override.ranges;
-  const dayName = formatLocalized(dayDate, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
-  return availability[dayName] || [];
+  return availability[weekdayKey(dayDate)] || [];
 }
 
 function destinationForNewPage(newId: string | null | undefined): BookingPageDestination {

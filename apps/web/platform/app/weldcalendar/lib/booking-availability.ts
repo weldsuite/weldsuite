@@ -1,6 +1,5 @@
 import { addDays, addMinutes, differenceInMinutes, format, startOfDay } from 'date-fns';
 import type { BookingPage, TimeRange, WeeklyAvailability } from '@/hooks/queries/use-calendar-queries';
-import { formatLocalized } from '@/lib/i18n/date-locale';
 
 /** The API's defaults when a booking page stores no notice or advance window. */
 const DEFAULT_MIN_NOTICE_MINUTES = 60;
@@ -10,6 +9,22 @@ type AvailabilitySource = Pick<
   BookingPage,
   'availability' | 'dateOverrides' | 'minNotice' | 'maxAdvance' | 'duration'
 >;
+
+/** `WeeklyAvailability`'s keys by `Date.getDay()`. They are data, so never in the UI language. */
+const WEEKDAY_KEYS: ReadonlyArray<keyof WeeklyAvailability> = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+/** The `WeeklyAvailability` key of `day`'s weekday. */
+export function weekdayKey(day: Date): keyof WeeklyAvailability {
+  return WEEKDAY_KEYS[day.getDay()] ?? 'sunday';
+}
 
 const toMinutes = (clock: string): number => {
   const [h = 0, m = 0] = clock.split(':').map(Number);
@@ -27,8 +42,7 @@ const toClock = (minutes: number): string =>
 export function offeredRangesForDay(page: AvailabilitySource, day: Date): TimeRange[] {
   const override = page.dateOverrides?.find((o) => o.date === format(day, 'yyyy-MM-dd'));
   if (override) return override.slots;
-  const dayName = formatLocalized(day, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
-  return page.availability?.[dayName] ?? [];
+  return page.availability?.[weekdayKey(day)] ?? [];
 }
 
 /**

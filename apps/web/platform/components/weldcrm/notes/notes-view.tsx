@@ -30,6 +30,7 @@ import { RowOverlayButton } from '@/components/shared/row-overlay-button';
 import { noteRecordKey, useNoteRecordAvatars } from './use-note-record-avatars';
 import { NotePopupDialog } from './note-popup-dialog';
 import { getNoteTitle } from './note-title';
+import { noteSubjectFromContent } from '@/lib/note-title';
 import { useSyncedList } from './use-synced-list';
 
 interface Note {
@@ -258,7 +259,7 @@ export function NotesView({ initialNotes = NO_NOTES }: Readonly<NotesViewProps>)
     if (isBlankNote(content)) return null;
     const create = createNoteMutation
       .mutateAsync({
-        subject: t('crm.sharedLabels.noteSubject'),
+        subject: noteSubjectFromContent(content),
         description: content,
         recordKind: note.recordKind,
         recordId: note.recordId,

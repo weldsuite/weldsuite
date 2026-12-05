@@ -41,6 +41,10 @@ pub(crate) struct TableRow {
     pub(crate) label: String,
     pub(crate) code: Option<Value>,
     pub(crate) values: Vec<(String, Value)>,
+    /// Whether the label is report text to translate. Rows of kind
+    /// `account` hold data (an account, a customer, a month) unless marked
+    /// with [`TableRow::report_label`].
+    pub(crate) localize: bool,
 }
 
 impl TableRow {
@@ -51,7 +55,15 @@ impl TableRow {
             label: label.into(),
             code: None,
             values: Vec::new(),
+            localize: kind != "account",
         }
+    }
+
+    /// An `account` row whose label is report text rather than data (a
+    /// cash-flow category): it is translated like the section and total rows.
+    pub(crate) fn report_label(mut self) -> Self {
+        self.localize = true;
+        self
     }
 
     pub(crate) fn code(mut self, code: Value) -> Self {
@@ -102,7 +114,8 @@ pub(crate) struct Table {
 
 impl Table {
     /// The table with its labels, title and notes in `locale`; the rows of
-    /// accounts, customers and the like (kind `account`) are data and stay.
+    /// accounts, customers and the like (kind `account`, unless marked
+    /// [`TableRow::report_label`]) are data and stay.
     pub(crate) fn localized(mut self, locale: Locale) -> Self {
         if locale.is_default() {
             return self;
@@ -112,7 +125,7 @@ impl Table {
             column.label = tr(locale, &column.label);
         }
         for row in &mut self.rows {
-            if row.kind != "account" {
+            if row.localize {
                 row.label = tr(locale, &row.label);
             }
         }
@@ -144,17 +157,19 @@ pub(crate) struct Meta<'a> {
     pub(crate) locale: Locale,
 }
 
-/// The msgids that carry values, as English templates (`{0}`, `{1}`).
-const DYNAMIC: [&str; 9] = [
-    "Basis: {0}",
-    "Amounts in {0}",
-    "Period: {0} to {1}",
-    "As of {0}",
-    "{0} days",
-    "Assets and liabilities plus equity differ by {0}.",
-    "General ledger: {0} {1}",
-    "Net cash from {0} activities",
-    "Open documents as of {0}.",
+/// The msgids that carry values, as English templates (`{0}`, `{1}`), and
+/// whether those values are labels to translate too (a basis, an activity)
+/// rather than data (a date, an amount, an account code and name).
+const DYNAMIC: [(&str, bool); 9] = [
+    ("Basis: {0}", true),
+    ("Amounts in {0}", false),
+    ("Period: {0} to {1}", false),
+    ("As of {0}", false),
+    ("{0} days", false),
+    ("Assets and liabilities plus equity differ by {0}.", false),
+    ("General ledger: {0} {1}", false),
+    ("Net cash from {0} activities", true),
+    ("Open documents as of {0}.", false),
 ];
 
 /// The values `text` carries when it is `template` filled in.
@@ -189,7 +204,7 @@ pub(crate) fn tr(locale: Locale, text: &str) -> String {
     if let Some(found) = weldsuite_i18n::lookup(locale, &format!("books.reports.msg.{text}")) {
         return found.to_owned();
     }
-    for template in DYNAMIC {
+    for (template, values_are_labels) in DYNAMIC {
         let Some(values) = values_of(template, text) else {
             continue;
         };
@@ -198,8 +213,16 @@ pub(crate) fn tr(locale: Locale, text: &str) -> String {
         else {
             continue;
         };
-        // A value that is itself a label (an activity, a basis) is translated too.
-        let owned: Vec<String> = values.iter().map(|v| tr(locale, v)).collect();
+        let owned: Vec<String> = values
+            .iter()
+            .map(|v| {
+                if values_are_labels {
+                    tr(locale, v)
+                } else {
+                    (*v).to_owned()
+                }
+            })
+            .collect();
         let args: Vec<(String, &String)> = owned
             .iter()
             .enumerate()
@@ -752,7 +775,7 @@ pub(crate) fn cash_flow_table(report: &CashFlow) -> Table {
         rows.push(TableRow::new("section", 0, activity_label(block.activity)));
         for (category, f) in active {
             rows.push(figures(
-                TableRow::new("account", 1, category_label(category)),
+                TableRow::new("account", 1, category_label(category)).report_label(),
                 f,
             ));
         }
@@ -928,7 +951,48 @@ mod tests {
                 "Periode: 2026-01-01 t/m 2026-03-31"
             );
             assert_eq!(tr(nl, "Sales"), "Sales");
+            assert_eq!(tr(nl, "Basis: Accrual"), "Grondslag: Transactiebasis");
+            // An account's code and name are data, even when the name is also a label.
+            assert_eq!(tr(nl, "General ledger: 1000 Cash"), "Grootboek: 1000 Cash");
         }
+    }
+
+    #[test]
+    fn cash_flow_categories_are_translated_and_accounts_are_not() {
+        let Some(nl) = Locale::parse("nl") else {
+            return;
+        };
+        let figures = |inflows: &str, outflows: &str, net: &str| super::super::cash_flow::Figures {
+            inflows: inflows.to_owned(),
+            outflows: outflows.to_owned(),
+            net: net.to_owned(),
+        };
+        let report = CashFlow {
+            period: weldsuite_books_domain::reports_basis::DateRange {
+                from: "2026-01-01".to_owned(),
+                to: "2026-03-31".to_owned(),
+            },
+            opening_balance: "0.00".to_owned(),
+            closing_balance: "100.00".to_owned(),
+            monthly: vec![("Cash".to_owned(), figures("100.00", "0.00", "100.00"))],
+            totals: figures("100.00", "0.00", "100.00"),
+            activities: vec![super::super::cash_flow::ActivityBlock {
+                activity: "operating",
+                figures: figures("100.00", "0.00", "100.00"),
+                categories: vec![("customer_receipts", figures("100.00", "0.00", "100.00"))],
+            }],
+            cash_accounts: Vec::new(),
+        };
+        let table = cash_flow_table(&report).localized(nl);
+        let labels: Vec<&str> = table.rows.iter().map(|r| r.label.as_str()).collect();
+        let category = table
+            .rows
+            .iter()
+            .find(|r| r.label == "Ontvangsten van klanten");
+        // Translated, and still the `account` row the export lays out.
+        assert_eq!(category.map(|r| r.kind), Some("account"), "{labels:?}");
+        // A data row of kind `account` keeps its text, even one the catalog knows.
+        assert!(labels.contains(&"Cash"), "{labels:?}");
     }
 
     #[test]

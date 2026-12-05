@@ -2029,7 +2029,6 @@ export const crm = {
 
     sharedLabels: {
       summaryTab: 'Samenvatting',
-      noteSubject: 'Notitie',
       taskCopyTitle: '{title} (kopie)',
       removeFromListFailed: 'Verwijderen uit lijst mislukt',
     },

@@ -21,7 +21,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use axum::body::{Body, to_bytes};
+use axum::body::{Body, HttpBody as _, to_bytes};
 use axum::extract::Request;
 use axum::middleware::Next;
 use axum::response::Response;
@@ -239,13 +239,22 @@ async fn localize_response(locale: Locale, response: Response) -> Response {
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .is_some_and(|value| value.starts_with("application/json"));
-    if !is_json {
+    // An error that may not fit in `MAX_BODY` (large `details`, or a body
+    // of unknown length) passes through untouched, in English: reading it
+    // would cut it off.
+    let fits = response
+        .body()
+        .size_hint()
+        .upper()
+        .and_then(|upper| usize::try_from(upper).ok())
+        .is_some_and(|upper| upper <= MAX_BODY);
+    if !is_json || !fits {
         return response;
     }
     let (mut parts, body) = response.into_parts();
     let Ok(bytes) = to_bytes(body, MAX_BODY).await else {
-        // Too large (or broken): the body is gone, but errors are small, so
-        // this is not a case that happens; answer what we can.
+        // A broken body: it is gone, so say so rather than claim its length.
+        parts.headers.remove(CONTENT_LENGTH);
         return Response::from_parts(parts, Body::empty());
     };
     let translated = serde_json::from_slice::<Value>(&bytes)
@@ -387,8 +396,22 @@ mod tests {
                     &json!({ "error": { "code": "NOT_FOUND", "message": "Not found" } }),
                 )
             };
+            let large = || async {
+                let details = "x".repeat(super::super::MAX_BODY);
+                let body = json!({
+                    "error": { "code": "VALIDATION_ERROR", "message": "Not found", "details": details }
+                })
+                .to_string();
+                let mut response = json_response(StatusCode::UNPROCESSABLE_ENTITY, &json!(null));
+                response
+                    .headers_mut()
+                    .insert("content-length", body.len().into());
+                *response.body_mut() = Body::from(body);
+                response
+            };
             Router::new()
                 .route("/api/thing", get(missing))
+                .route("/api/large", get(large))
                 .route("/v1/thing", get(missing))
                 .route(
                     "/api/ok",
@@ -444,6 +467,34 @@ mod tests {
                 assert_eq!(body["error"]["message"], json!("Not found"), "{language:?}");
                 assert_eq!(vary.as_deref(), Some("accept-language"), "{language:?}");
             }
+        }
+
+        #[tokio::test]
+        async fn an_error_too_large_to_read_passes_through_whole() {
+            let response = app()
+                .oneshot(
+                    Request::builder()
+                        .uri("/api/large")
+                        .header("accept-language", "nl")
+                        .body(Body::empty())
+                        .expect("a valid request"),
+                )
+                .await
+                .expect("the router answers");
+            let length = response
+                .headers()
+                .get("content-length")
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.parse::<usize>().ok());
+            let bytes = response
+                .into_body()
+                .collect()
+                .await
+                .expect("a body")
+                .to_bytes();
+            assert_eq!(length, Some(bytes.len()));
+            let body: Value = serde_json::from_slice(&bytes).expect("JSON");
+            assert_eq!(body["error"]["message"], json!("Not found"));
         }
 
         #[tokio::test]
