@@ -62,7 +62,12 @@ function TopUpForm({
   const { t, language, format } = useI18n();
   const ts = t.settings.billing.creditsWallet;
   const id = useId();
-  const ids = { amount: `${id}-amount`, label: `${id}-label`, hint: `${id}-hint`, error: `${id}-error` };
+  const ids = {
+    amountId: `${id}-amount`,
+    labelId: `${id}-label`,
+    hintId: `${id}-hint`,
+    errorId: `${id}-error`,
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const announceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -126,17 +131,17 @@ function TopUpForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label id={ids.label} htmlFor={ids.amount}>
+        <Label id={ids.labelId} htmlFor={ids.amountId}>
           {ts.amountLabel}
         </Label>
         {/* Above the field, so an on-screen keyboard doesn't cover it. */}
-        <p id={ids.hint} className="text-xs text-muted-foreground">
+        <p id={ids.hintId} className="text-xs text-muted-foreground">
           {format(ts.amountHint, { ...range, price: price(1) })}
         </p>
         <ToggleGroup
           type="single"
           variant="outline"
-          aria-labelledby={ids.label}
+          aria-labelledby={ids.labelId}
           value={preset}
           onValueChange={(value) => {
             if (!value) return;
@@ -160,7 +165,7 @@ function TopUpForm({
         </ToggleGroup>
         <NumberInput
           ref={inputRef}
-          id={ids.amount}
+          id={ids.amountId}
           name="amount"
           required
           min={TOP_UP_MIN_CREDITS}
@@ -173,12 +178,12 @@ function TopUpForm({
           onBlur={handleBlur}
           disabled={pending}
           aria-invalid={showError}
-          aria-describedby={showError ? `${ids.hint} ${ids.error}` : ids.hint}
+          aria-describedby={showError ? `${ids.hintId} ${ids.errorId}` : ids.hintId}
         />
         {/* The slot keeps its height, so an error appearing as the field is left doesn't move the button being clicked. */}
         <div className="min-h-5">
           {showError && (
-            <p id={ids.error} className="flex items-start gap-1.5 text-sm text-destructive">
+            <p id={ids.errorId} className="flex items-start gap-1.5 text-sm text-destructive">
               <AlertCircle className="mt-0.5 size-4 shrink-0" role="img" aria-label={t.common.labels.error} />
               <span>{errorText}</span>
             </p>
