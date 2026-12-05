@@ -10,6 +10,8 @@
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
+use http::HeaderValue;
+use http::header::CACHE_CONTROL;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde_json::{Value, json};
@@ -20,6 +22,7 @@ use weldsuite_catalogs::permission_keys::PRESENTATIONS_SHARE;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::{ApiError, Data, NoContent, generate_id};
+use weldsuite_ports::FileStores;
 use weldsuite_ports::files::PutOptions;
 use weldsuite_schema::tenant::presentation_publications as publications;
 use weldsuite_slides_domain::{hash_password, publication_hash, publication_token};
@@ -407,4 +410,100 @@ pub(crate) async fn refresh_title(state: &SlidesState, caller: &Caller, deck: &D
     {
         tracing::warn!("[slides-api] rewriting a publication's title failed");
     }
+}
+
+/// The publication a workspace member may view: the deck has one, it has not
+/// expired, and it keeps its snapshot. The caller's Drive role is not
+/// checked: sharing in the workspace is the point (ADR SLIDES-005).
+async fn live_publication(
+    state: &SlidesState,
+    caller: &Caller,
+    id: &str,
+) -> Result<(String, FileStores), Refusal> {
+    let Some(row) = row_of(&caller.db, id).await? else {
+        return Err(Refusal::not_found("Presentation", id));
+    };
+    if row
+        .expires_at
+        .is_some_and(|at| at <= OffsetDateTime::now_utc())
+    {
+        return Err(Refusal::not_found("Presentation", id));
+    }
+    let key = if let Some(key) = row.snapshot_key {
+        key
+    } else {
+        let Some(deck) = crate::records::get_deck(&caller.db, id).await? else {
+            return Err(Refusal::not_found("Presentation", id));
+        };
+        default_snapshot_key(&deck, &caller.workspace_id)
+    };
+    Ok((key, caller.files(state)?))
+}
+
+/// `GET /:id/publication/deck`: the audience snapshot with the title, for a
+/// member who may not open the deck in WeldDrive.
+pub(crate) async fn deck(
+    State(state): State<SlidesState>,
+    caller: Caller,
+    Path(id): Path<String>,
+) -> Response {
+    answer(
+        async {
+            let (key, files) = live_publication(&state, &caller, &id).await?;
+            let Some(object) = files.private.get_boxed(&key).await.map_err(|error| {
+                tracing::error!(%error, "[slides-api] reading an audience snapshot failed");
+                ApiError::internal()
+            })?
+            else {
+                return Err(Refusal::not_found("Presentation", &id));
+            };
+            let mut body: Value = serde_json::from_slice(&object.bytes).map_err(|error| {
+                tracing::error!(%error, "[slides-api] an audience snapshot is not JSON");
+                ApiError::internal()
+            })?;
+            let title = files
+                .private
+                .get_boxed(&info_key(&key))
+                .await
+                .ok()
+                .flatten()
+                .and_then(|info| serde_json::from_slice::<Value>(&info.bytes).ok())
+                .and_then(|info| info["title"].as_str().map(str::to_owned));
+            if let (Some(title), Some(fields)) = (title, body.as_object_mut()) {
+                fields.insert("title".to_owned(), Value::String(title));
+            }
+            let mut response = Data(body).into_response();
+            response
+                .headers_mut()
+                .insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));
+            Ok(response)
+        }
+        .await,
+    )
+}
+
+/// `GET /:id/publication/media/:file_id`: a file the published snapshot lists.
+pub(crate) async fn media(
+    State(state): State<SlidesState>,
+    caller: Caller,
+    Path((id, file_id)): Path<(String, String)>,
+) -> Response {
+    answer(
+        async {
+            let (key, files) = live_publication(&state, &caller, &id).await?;
+            let listed = files
+                .private
+                .get_boxed(&key)
+                .await
+                .ok()
+                .flatten()
+                .and_then(|object| String::from_utf8(object.bytes).ok())
+                .is_some_and(|text| crate::public::snapshot_lists(&text, &file_id));
+            if !listed {
+                return Err(Refusal::not_found("File", &file_id));
+            }
+            Ok(crate::public::media_bytes(&files, &caller.db, &file_id).await)
+        }
+        .await,
+    )
 }

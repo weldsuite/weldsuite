@@ -26,7 +26,8 @@ use weldsuite_kit::{ApiError, Data, generate_id};
 use weldsuite_schema::master::presentation_links as link_rows;
 use weldsuite_schema::tenant::{files, presentation_poll_responses as responses};
 use weldsuite_slides_domain::{
-    Claims, check_password, join_code_hash, joins_key, publication_hash, sha256_hex, sign, verify,
+    Claims, audience_key, check_password, join_code_hash, publication_hash, sha256_hex, sign,
+    verify,
 };
 
 use crate::SlidesState;
@@ -170,14 +171,19 @@ pub(crate) async fn join(
     let Some(live) = env.live(&show_id).await else {
         return failure(StatusCode::NOT_FOUND, "NOT_FOUND", "That show has ended");
     };
+    // The limit counts the audience sockets the room holds now (the realtime
+    // gateway keeps the count), so a rejoin does not use up a seat.
     if live.audience_limit > 0
         && let Some(cache) = &env.cache
     {
-        let joined = cache
-            .increment_boxed(&joins_key(&show_id), 1, Some(Duration::from_hours(12)))
+        let seated: i64 = cache
+            .get_boxed(&audience_key(&show_id))
             .await
+            .ok()
+            .flatten()
+            .and_then(|text| text.parse().ok())
             .unwrap_or(0);
-        if joined > i64::from(live.audience_limit) {
+        if seated >= i64::from(live.audience_limit) {
             return failure(
                 StatusCode::FORBIDDEN,
                 "AUDIENCE_FULL",
@@ -272,9 +278,18 @@ async fn media_response(state: &SlidesState, workspace_id: &str, file_id: &str) 
     let Ok(tenant) = workspaces.tenant(workspace_id).await else {
         return not_found();
     };
+    media_bytes(stores, &tenant.db, file_id).await
+}
+
+/// The bytes of a Drive file of the workspace whose database is `db`.
+pub(crate) async fn media_bytes(
+    stores: &weldsuite_ports::FileStores,
+    db: &weldsuite_db::PgPool,
+    file_id: &str,
+) -> Response {
     let row = match files::Entity::find_by_id(file_id)
         .filter(files::Column::DeletedAt.is_null())
-        .one(&orm(&tenant.db))
+        .one(&orm(db))
         .await
     {
         Ok(Some(row)) => row,
@@ -644,6 +659,24 @@ async fn unlock(
     Data(json!({ "token": viewer })).into_response()
 }
 
+/// Whether the audience snapshot lists `file_id` among its media.
+pub(crate) fn snapshot_lists(text: &str, file_id: &str) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Listed {
+        #[serde(default)]
+        media: Vec<Value>,
+    }
+    serde_json::from_str::<Listed>(text)
+        .map(|listed| listed.media)
+        .unwrap_or_default()
+        .iter()
+        .any(|entry| {
+            entry.as_str() == Some(file_id)
+                || entry["fileId"].as_str() == Some(file_id)
+                || entry["id"].as_str() == Some(file_id)
+        })
+}
+
 async fn publication_deck(
     State(state): State<SlidesState>,
     headers: HeaderMap,
@@ -704,20 +737,24 @@ async fn publication_media(
     let Some(text) = read_text(&state, key).await else {
         return not_found();
     };
-    #[allow(clippy::items_after_statements, reason = "the shape is only read here")]
-    #[derive(serde::Deserialize)]
-    struct Listed {
-        #[serde(default)]
-        media: Vec<Value>,
-    }
-    let listed = serde_json::from_str::<Listed>(&text).map(|listed| listed.media);
-    let known = listed.unwrap_or_default().iter().any(|entry| {
-        entry.as_str() == Some(file_id.as_str())
-            || entry["fileId"].as_str() == Some(file_id.as_str())
-            || entry["id"].as_str() == Some(file_id.as_str())
-    });
-    if !known {
+    if !snapshot_lists(&text, &file_id) {
         return not_found();
     }
     media_response(&state, &link.workspace_id, &file_id).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snapshot_lists;
+
+    #[test]
+    fn a_file_is_served_only_when_the_snapshot_lists_it() {
+        let text = r#"{"media":["fil_a",{"fileId":"fil_b"},{"id":"fil_c"}]}"#;
+        for listed in ["fil_a", "fil_b", "fil_c"] {
+            assert!(snapshot_lists(text, listed), "{listed}");
+        }
+        assert!(!snapshot_lists(text, "fil_d"));
+        assert!(!snapshot_lists("{}", "fil_a"));
+        assert!(!snapshot_lists("not json", "fil_a"));
+    }
 }

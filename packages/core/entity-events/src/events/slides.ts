@@ -25,4 +25,10 @@ export const SLIDES_ENTITY_EVENTS = {
    * (`presentation_poll_responses`); `updated` when the respondent changes it.
    */
   presentation_poll_response: ['created', 'updated'],
+  /**
+   * WeldSlides' workspace settings (`/api/presentations/settings`): default
+   * slide size and theme, public links, anonymous audiences, audience limit.
+   * The entity id is the workspace.
+   */
+  presentation_settings: ['updated'],
 } as const;

@@ -20,10 +20,11 @@ pub fn show_key(show_id: &str) -> String {
     format!("present:show:{show_id}")
 }
 
-/// The cache key of the joins counted against a show's audience limit.
+/// The cache key of the live audience sockets of a show's room (kept by the
+/// realtime gateway, read for the audience limit).
 #[must_use]
-pub fn joins_key(show_id: &str) -> String {
-    format!("present:joins:{show_id}")
+pub fn audience_key(show_id: &str) -> String {
+    format!("present:aud:{show_id}")
 }
 
 /// The cache key of the peak audience seen in a show's room.

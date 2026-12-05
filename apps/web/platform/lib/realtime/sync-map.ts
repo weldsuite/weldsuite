@@ -636,6 +636,7 @@ export const platformSyncMap: EntitySyncMap = {
   presentation_version: inv(['weldslides', 'versions']),
   presentation_show: inv(['weldslides', 'shows']),
   presentation_poll_response: inv(['weldslides', 'shows']),
+  presentation_settings: inv(['weldslides', 'settings']),
   brand_kit: inv(['brand-kit']),
   // A connected table added, changed or removed: the data sources panel.
   sheet_data_source: inv(['weldsheets', 'data-sources']),

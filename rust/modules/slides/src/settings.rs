@@ -3,7 +3,8 @@
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::response::{IntoResponse, Response};
-use serde_json::Value;
+use serde_json::{Value, json};
+use weldsuite_catalogs::entity_events::PRESENTATION_SETTINGS_UPDATED;
 use weldsuite_kit::{ApiError, Data};
 
 use crate::links;
@@ -80,6 +81,19 @@ pub(crate) async fn put(State(state): State<SlidesState>, caller: Caller, body: 
                 }
                 crate::publications::demote_public(&caller.db).await?;
             }
+            caller.publish(
+                &state,
+                PRESENTATION_SETTINGS_UPDATED,
+                &caller.workspace_id,
+                &json!({
+                    "defaultWidth": settings.default_width,
+                    "defaultHeight": settings.default_height,
+                    "defaultTheme": settings.default_theme,
+                    "allowPublicLinks": settings.allow_public_links,
+                    "allowAnonymousAudiences": settings.allow_anonymous_audiences,
+                    "audienceLimit": settings.audience_limit,
+                }),
+            );
             Ok(Data(settings).into_response())
         }
         .await,

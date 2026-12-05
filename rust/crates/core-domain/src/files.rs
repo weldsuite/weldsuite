@@ -728,6 +728,49 @@ async fn board_version_keys(
         .await
 }
 
+/// The ids of the presentations backed by `file_ids` (listed before a purge:
+/// their shows, poll responses and publications go with them by cascade, their
+/// master links need [`revoke_presentation_links`]).
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn presentation_ids(db: &PgPool, file_ids: &[String]) -> Result<Vec<String>, DbErr> {
+    if file_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    presentations::Entity::find()
+        .select_only()
+        .column(presentations::Column::Id)
+        .filter(presentations::Column::FileId.is_in(file_ids))
+        .into_tuple()
+        .all(&orm(db))
+        .await
+}
+
+/// Revokes the public links and join codes (`presentation_links`, master) of
+/// purged presentations. Ids are generated and unique across workspaces.
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn revoke_presentation_links(
+    master: &PgPool,
+    presentation_ids: &[String],
+) -> Result<(), DbErr> {
+    use weldsuite_schema::master::presentation_links as links;
+    if presentation_ids.is_empty() {
+        return Ok(());
+    }
+    links::Entity::update_many()
+        .col_expr(links::Column::RevokedAt, Expr::current_timestamp())
+        .filter(links::Column::PresentationId.is_in(presentation_ids))
+        .filter(links::Column::RevokedAt.is_null())
+        .exec(&orm(master))
+        .await?;
+    Ok(())
+}
+
 /// The checkpoint and thumbnail of the presentations backed by `file_ids`.
 async fn presentation_keys(
     db: &DatabaseConnection,

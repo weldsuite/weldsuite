@@ -13,6 +13,7 @@ mod host;
 pub(crate) mod integrations;
 pub(crate) mod mail_domains;
 mod me;
+mod slides_v1;
 
 use std::sync::{Arc, OnceLock};
 
@@ -2107,13 +2108,10 @@ fn core_files(router: Router<AppState>, state: &AppState) -> Router<AppState> {
         return router;
     }
     let files = core_files_state(state);
-    state
-        .infra
-        .job_registry
-        .register(weldsuite_core_files::TrashPurgeJob::new(
-            tenant_databases(state),
-            file_stores(state),
-        ));
+    state.infra.job_registry.register(
+        weldsuite_core_files::TrashPurgeJob::new(tenant_databases(state), file_stores(state))
+            .with_master(state.workspaces.master().clone()),
+    );
     let gate = &state.permissions;
     router
         .nest(
@@ -3109,7 +3107,10 @@ fn chat_tenants(state: &AppState) -> weldsuite_chat::TenantDatabases {
 /// (`weldsuite_external_api::router`).
 pub(crate) fn external_api(state: &AppState) -> Router {
     let external = external_api_state(state);
-    let api = weldsuite_external_api::router::<()>(external.clone(), &mounts);
+    let api = with_slides(
+        weldsuite_external_api::router::<()>(external.clone(), &mounts),
+        state,
+    );
     let api = api
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),
@@ -3137,13 +3138,27 @@ pub(crate) fn external_api(state: &AppState) -> Router {
     )
 }
 
+/// `/v1/presentations` beside the object groups of `weldsuite_external_api`,
+/// where WeldSlides is served: the module cannot be a dependency of the public
+/// API, so the server composes its routes ([`slides_v1`]).
+fn with_slides(api: Router, state: &AppState) -> Router {
+    if mounts("slides") {
+        api.merge(slides_v1::routes(slides_state(state)))
+    } else {
+        api
+    }
+}
+
 /// The MCP server (mcp-server): `/mcp` on this host, its tools calling the
 /// public API's `/v1` routes in process (`weldsuite_mcp`, design in
 /// `rust/docs/mcp-server.md`), and the OAuth discovery documents. The bearer
 /// token is checked by the server's session verifier.
 pub(crate) fn mcp(state: &AppState) -> Router {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
-    let v1 = weldsuite_external_api::router::<()>(external_api_state(state), &mounts);
+    let v1 = with_slides(
+        weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
+        state,
+    );
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()

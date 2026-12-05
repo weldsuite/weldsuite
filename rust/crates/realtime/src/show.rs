@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use serde_json::json;
 use weldsuite_ports::DynCache;
-use weldsuite_slides_domain::{SHOW_TTL_SECONDS, ShowLive, peak_key, show_key};
+use weldsuite_slides_domain::{SHOW_TTL_SECONDS, ShowLive, audience_key, peak_key, show_key};
 
 use crate::gateway::Gateway;
 use crate::room::{Room, RoomConn};
@@ -33,10 +33,6 @@ impl Gateway {
 pub(crate) async fn live(gate: &ShowGate, show_id: &str) -> Option<ShowLive> {
     let text = gate.cache.get_boxed(&show_key(show_id)).await.ok()??;
     serde_json::from_str(&text).ok()
-}
-
-fn audience_key(show_id: &str) -> String {
-    format!("present:aud:{show_id}")
 }
 
 /// A socket joined: it gets the position and each poll state, and the room

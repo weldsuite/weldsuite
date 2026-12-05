@@ -138,6 +138,14 @@ where
             get(publications::get).route_layer(read()),
         )
         .route(
+            "/{id}/publication/deck",
+            get(publications::deck).route_layer(read()),
+        )
+        .route(
+            "/{id}/publication/media/{file_id}",
+            get(publications::media).route_layer(read()),
+        )
+        .route(
             "/{id}/publication",
             put(publications::put).route_layer(share()),
         )

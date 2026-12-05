@@ -676,6 +676,31 @@ pub async fn purge_trashed(
     Ok(())
 }
 
+/// The ids of the presentations [`purge_trashed`] removes.
+///
+/// # Errors
+///
+/// When the query fails.
+pub async fn list_purged_presentation_ids(
+    db: &PgPool,
+    file_ids: &[String],
+    folder_ids: &[String],
+) -> Result<Vec<String>, DbErr> {
+    if file_ids.is_empty() && folder_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    presentations::Entity::find()
+        .select_only()
+        .column(presentations::Column::Id)
+        .filter(
+            presentations::Column::FileId
+                .in_subquery(file_ids_where(&purged_files(file_ids, folder_ids))),
+        )
+        .into_tuple()
+        .all(&orm(db))
+        .await
+}
+
 /// The storage keys of what [`purge_trashed`] removes: the files, and the
 /// snapshots of the spreadsheets and documents among them
 /// (`listPurgedFileKeys`).

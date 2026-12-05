@@ -339,5 +339,6 @@
   "presentation",
   "presentation_version",
   "presentation_show",
-  "presentation_poll_response"
+  "presentation_poll_response",
+  "presentation_settings"
 ]

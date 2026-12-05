@@ -18266,6 +18266,501 @@
      "taskSupport": "forbidden"
     }
    }
+  },
+  {
+   "name": "find_presentations",
+   "scope": "presentations:read",
+   "method": "GET",
+   "path": "/v1/presentations",
+   "pathParams": [],
+   "exactId": true,
+   "definition": {
+    "name": "find_presentations",
+    "title": "Find presentations",
+    "description": "Find WeldSlides presentations by name (the ones the user can open), most recently changed first.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Part of the presentation name"
+      },
+      "limit": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 50,
+       "description": "How many to return (1-50, default 20)"
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Find presentations",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "create_presentation",
+   "scope": "presentations:write",
+   "method": "POST",
+   "path": "/v1/presentations",
+   "pathParams": [],
+   "exactId": true,
+   "definition": {
+    "name": "create_presentation",
+    "title": "Create presentation",
+    "description": "Create a new presentation in the user's My Drive from the slides you describe. Describe slides (a layout, a title, bullets, notes, a table, a poll); the slides engine lays them out.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255
+      },
+      "content": {
+       "type": "object",
+       "description": "The slides to make; the slides engine lays them out",
+       "properties": {
+        "title": {
+         "type": "string",
+         "maxLength": 200,
+         "description": "The title of the presentation"
+        },
+        "slides": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 100,
+         "items": {
+          "type": "object",
+          "properties": {
+           "layout": {
+            "type": "string",
+            "enum": [
+             "title",
+             "section",
+             "content",
+             "twoContent",
+             "comparison",
+             "titleOnly",
+             "blank",
+             "pictureCaption"
+            ]
+           },
+           "title": {
+            "type": "string",
+            "maxLength": 2000
+           },
+           "subtitle": {
+            "type": "string",
+            "maxLength": 2000
+           },
+           "bullets": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+             "type": "object",
+             "properties": {
+              "text": {
+               "type": "string",
+               "maxLength": 2000
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 4
+              }
+             },
+             "required": [
+              "text"
+             ]
+            }
+           },
+           "right": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+             "type": "object",
+             "properties": {
+              "text": {
+               "type": "string",
+               "maxLength": 2000
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 4
+              }
+             },
+             "required": [
+              "text"
+             ]
+            }
+           },
+           "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Speaker notes"
+           },
+           "table": {
+            "type": "object",
+            "properties": {
+             "rows": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+               "type": "array",
+               "maxItems": 10,
+               "items": {
+                "type": "string",
+                "maxLength": 2000
+               }
+              }
+             },
+             "header": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "rows"
+            ]
+           },
+           "poll": {
+            "type": "object",
+            "properties": {
+             "question": {
+              "type": "string",
+              "maxLength": 2000
+             },
+             "options": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+               "type": "string",
+               "maxLength": 200
+              }
+             }
+            },
+            "required": [
+             "question"
+            ]
+           }
+          }
+         }
+        }
+       },
+       "required": [
+        "slides"
+       ]
+      }
+     },
+     "required": [
+      "content"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Create presentation",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "read_presentation",
+   "scope": "presentations:read",
+   "method": "GET",
+   "path": "/v1/presentations/:id",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "read_presentation",
+    "title": "Read presentation",
+    "description": "Read a presentation: its slides (id, layout, title, text, notes) or just its text. Includes edits others are making right now.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The presentation id (from find_presentations or create_presentation)"
+      },
+      "format": {
+       "type": "string",
+       "enum": [
+        "outline",
+        "text"
+       ],
+       "description": "outline: slides with id, title and text (default); text: the text only"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Read presentation",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "add_slides",
+   "scope": "presentations:write",
+   "method": "POST",
+   "path": "/v1/presentations/:id/slides",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "add_slides",
+    "title": "Add slides",
+    "description": "Add slides to a presentation, at the end or after a slide. Describe them; the slides engine lays them out. Everyone with the deck open sees them arrive; the user can undo it from version history.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The presentation id (from find_presentations or create_presentation)"
+      },
+      "content": {
+       "type": "object",
+       "description": "The slides to make; the slides engine lays them out",
+       "properties": {
+        "title": {
+         "type": "string",
+         "maxLength": 200,
+         "description": "The title of the presentation"
+        },
+        "slides": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 100,
+         "items": {
+          "type": "object",
+          "properties": {
+           "layout": {
+            "type": "string",
+            "enum": [
+             "title",
+             "section",
+             "content",
+             "twoContent",
+             "comparison",
+             "titleOnly",
+             "blank",
+             "pictureCaption"
+            ]
+           },
+           "title": {
+            "type": "string",
+            "maxLength": 2000
+           },
+           "subtitle": {
+            "type": "string",
+            "maxLength": 2000
+           },
+           "bullets": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+             "type": "object",
+             "properties": {
+              "text": {
+               "type": "string",
+               "maxLength": 2000
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 4
+              }
+             },
+             "required": [
+              "text"
+             ]
+            }
+           },
+           "right": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+             "type": "object",
+             "properties": {
+              "text": {
+               "type": "string",
+               "maxLength": 2000
+              },
+              "level": {
+               "type": "integer",
+               "minimum": 0,
+               "maximum": 4
+              }
+             },
+             "required": [
+              "text"
+             ]
+            }
+           },
+           "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Speaker notes"
+           },
+           "table": {
+            "type": "object",
+            "properties": {
+             "rows": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+               "type": "array",
+               "maxItems": 10,
+               "items": {
+                "type": "string",
+                "maxLength": 2000
+               }
+              }
+             },
+             "header": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "rows"
+            ]
+           },
+           "poll": {
+            "type": "object",
+            "properties": {
+             "question": {
+              "type": "string",
+              "maxLength": 2000
+             },
+             "options": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+               "type": "string",
+               "maxLength": 200
+              }
+             }
+            },
+            "required": [
+             "question"
+            ]
+           }
+          }
+         }
+        }
+       },
+       "required": [
+        "slides"
+       ]
+      },
+      "after": {
+       "type": "string",
+       "maxLength": 64,
+       "description": "A slide id from read_presentation to add after (default: at the end)"
+      }
+     },
+     "required": [
+      "id",
+      "content"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Add slides",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "update_presentation",
+   "scope": "presentations:write",
+   "method": "PATCH",
+   "path": "/v1/presentations/:id",
+   "pathParams": [
+    [
+     "id",
+     "id"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "update_presentation",
+    "title": "Update presentation",
+    "description": "Rename a presentation.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The presentation id (from find_presentations or create_presentation)"
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255
+      }
+     },
+     "required": [
+      "id",
+      "name"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Update presentation",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
   }
  ],
  "apiRoutes": [
@@ -21924,6 +22419,26 @@
   [
    "GET",
    "/v1/panel/groups/:type/:key"
+  ],
+  [
+   "GET",
+   "/v1/presentations"
+  ],
+  [
+   "POST",
+   "/v1/presentations"
+  ],
+  [
+   "GET",
+   "/v1/presentations/:id"
+  ],
+  [
+   "POST",
+   "/v1/presentations/:id/slides"
+  ],
+  [
+   "PATCH",
+   "/v1/presentations/:id"
   ]
  ]
 }

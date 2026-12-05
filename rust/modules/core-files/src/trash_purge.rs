@@ -12,7 +12,9 @@ use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use time::PrimitiveDateTime;
-use weldsuite_core_domain::files::list_document_snapshot_keys;
+use weldsuite_core_domain::files::{
+    list_document_snapshot_keys, presentation_ids, revoke_presentation_links,
+};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_ports::{BoxFuture, FileStores, Job, JobContext, JobError, StepRetry, step};
@@ -80,11 +82,24 @@ async fn delete_rows(db: &PgPool, file_id: &str) -> Result<(), DbErr> {
 pub struct TrashPurgeJob {
     tenants: TenantDatabases,
     files: Option<FileStores>,
+    master: Option<PgPool>,
 }
 
 impl TrashPurgeJob {
     pub fn new(tenants: TenantDatabases, files: Option<FileStores>) -> Self {
-        Self { tenants, files }
+        Self {
+            tenants,
+            files,
+            master: None,
+        }
+    }
+
+    /// The master database, to revoke the public links of a purged
+    /// presentation.
+    #[must_use]
+    pub fn with_master(mut self, master: PgPool) -> Self {
+        self.master = Some(master);
+        self
     }
 
     async fn purge(&self, job: &TrashPurge) -> Result<bool, JobError> {
@@ -126,10 +141,18 @@ impl TrashPurgeJob {
                 .await
                 .map_err(JobError::failed)?,
         );
+        let presentations = presentation_ids(&db, std::slice::from_ref(&job.file_id))
+            .await
+            .map_err(JobError::failed)?;
         self.delete_objects(&keys).await;
         delete_rows(&db, &job.file_id)
             .await
             .map_err(JobError::failed)?;
+        if let Some(master) = &self.master
+            && let Err(error) = revoke_presentation_links(master, &presentations).await
+        {
+            tracing::warn!(%error, "trash purge: revoking presentation links failed");
+        }
         tracing::info!(file_id = job.file_id, "trash purge: file deleted for good");
         Ok(true)
     }

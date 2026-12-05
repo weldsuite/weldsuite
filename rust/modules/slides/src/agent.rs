@@ -42,7 +42,11 @@ pub struct AgentScope<'a> {
 
 fn message(refusal: &Refusal) -> String {
     match refusal {
-        Refusal::Response(_) => "The request was refused".to_owned(),
+        Refusal::Response(response) => match response.status() {
+            http::StatusCode::NOT_FOUND => "Presentation not found".to_owned(),
+            http::StatusCode::FORBIDDEN => "Forbidden".to_owned(),
+            _ => "The request was refused".to_owned(),
+        },
         Refusal::Database(_) => "Internal server error".to_owned(),
     }
 }

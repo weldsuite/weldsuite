@@ -1195,6 +1195,9 @@
     "created",
     "updated"
   ],
+  "presentation_settings": [
+    "updated"
+  ],
   "presentation_show": [
     "created",
     "updated",

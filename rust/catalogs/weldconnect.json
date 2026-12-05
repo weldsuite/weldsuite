@@ -4650,6 +4650,7 @@
     "presentation_show.updated",
     "presentation_show.ended",
     "presentation_poll_response.created",
-    "presentation_poll_response.updated"
+    "presentation_poll_response.updated",
+    "presentation_settings.updated"
   ]
 }
