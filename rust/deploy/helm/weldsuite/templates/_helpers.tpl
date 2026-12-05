@@ -146,9 +146,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ . | toString | quote }}
 {{- end }}
 {{- $weldid := eq ($.Values.config.identity.provider | default "") "weldid" }}
+{{- $byo := eq ($.Values.config.identity.provider | default "") "oidc" }}
 {{- with .oidc.signIn }}
 {{- if and (eq . "platform") $weldid }}
 {{- fail "config.auth.oidc.signIn platform is Zitadel's login API; WeldID (config.identity.provider weldid) shows its own sign-in screens" }}
+{{- end }}
+{{- if and (eq . "platform") $byo }}
+{{- fail "config.auth.oidc.signIn platform is Zitadel's login API; a customer's own provider (config.identity.provider oidc) shows its own sign-in screens" }}
 {{- end }}
 {{- if and (eq . "platform") (not $.Values.config.identity.zitadel.apiUrl) }}
 {{- fail "config.auth.oidc.signIn platform needs config.identity.zitadel.apiUrl" }}
@@ -156,7 +160,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: OIDC_SIGN_IN
   value: {{ . | quote }}
 {{- end }}
-{{- $source := .oidc.workspaceSource | default (ternary "header" "" $weldid) }}
+{{- $source := .oidc.workspaceSource | default (ternary "header" "" (or $weldid $byo)) }}
 {{- if $source }}
 {{- if not (has $source (list "claim" "header")) }}
 {{- fail "config.auth.oidc.workspaceSource must be claim or header" }}
@@ -164,8 +168,30 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- if and $weldid (eq $source "claim") }}
 {{- fail "config.identity.provider weldid needs config.auth.oidc.workspaceSource header: WeldID's tokens name no workspace" }}
 {{- end }}
+{{- if and $byo (eq $source "claim") }}
+{{- fail "config.identity.provider oidc needs config.auth.oidc.workspaceSource header: WeldSuite keeps the memberships" }}
+{{- end }}
 - name: OIDC_WORKSPACE_SOURCE
   value: {{ $source | quote }}
+{{- end }}
+{{- with .oidc.scopes }}
+{{- if not (has "openid" .) }}
+{{- fail "config.auth.oidc.scopes must include openid" }}
+{{- end }}
+- name: OIDC_SCOPES
+  value: {{ join " " . | quote }}
+{{- end }}
+{{- with .oidc.audienceScope }}
+- name: OIDC_AUDIENCE_SCOPE
+  value: {{ . | quote }}
+{{- end }}
+{{- with .oidc.organizationScope }}
+- name: OIDC_ORGANIZATION_SCOPE
+  value: {{ . | quote }}
+{{- end }}
+{{- with .oidc.accountUrl }}
+- name: OIDC_ACCOUNT_URL
+  value: {{ . | quote }}
 {{- end }}
 {{- end }}
 - name: DATABASE_MASTER_MAX_CONNECTIONS
@@ -361,6 +387,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ required "config.identity.weldid.adminUrl is required with config.identity.provider weldid" .weldid.adminUrl | quote }}
 - name: WELDID_CLIENT_ID
   value: {{ required "config.identity.weldid.clientId is required with config.identity.provider weldid" .weldid.clientId | toString | quote }}
+{{- else if eq $provider "oidc" }}
+- name: IDENTITY_PROVIDER
+  value: "oidc"
+{{- with .oidc.emailVerifiedClaim }}
+- name: OIDC_EMAIL_VERIFIED_CLAIM
+  value: {{ . | quote }}
+{{- end }}
 {{- else if eq $provider "zitadel" }}
 {{- if not .zitadel.apiUrl }}
 {{- fail "config.identity.provider zitadel needs config.identity.zitadel.apiUrl" }}
@@ -368,11 +401,11 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: IDENTITY_PROVIDER
   value: "zitadel"
 {{- else if $provider }}
-{{- fail "config.identity.provider must be zitadel or weldid" }}
+{{- fail "config.identity.provider must be zitadel, weldid or oidc" }}
 {{- end }}
 {{- end }}
 {{- with .Values.config.identity.zitadel }}
-{{- if and .apiUrl (ne ($.Values.config.identity.provider | default "") "weldid") }}
+{{- if and .apiUrl (not (has ($.Values.config.identity.provider | default "") (list "weldid" "oidc"))) }}
 - name: ZITADEL_API_URL
   value: {{ .apiUrl | quote }}
 - name: ZITADEL_PROJECT_ID

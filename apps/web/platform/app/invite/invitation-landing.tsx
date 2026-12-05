@@ -29,6 +29,7 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import type { AcceptedInvitation } from '@weldsuite/app-api-client/schemas/invitations';
 import {
   getAccountUrl,
+  isWeldIdProvider,
   redirectToSignIn,
   useAuth,
   useOrganizationList,
@@ -581,6 +582,9 @@ function UnverifiedScreen({ view }: ScreenProps) {
   const copy = landingCopy();
   const accountUrl = getAccountUrl();
   const address = view.userEmail ?? view.inviteeEmail ?? '';
+  // WeldID confirms the address in its account settings; a customer's own
+  // provider (`IDENTITY_PROVIDER=oidc`) may leave that to its administrator.
+  const description = isWeldIdProvider() ? copy.unverifiedDescription : copy.unverifiedDescriptionOwnProvider;
   return (
     <OutcomeScreen
       icon={<StatusIcon tone="warning" icon={<MailWarning className="size-7" />} />}
@@ -600,7 +604,7 @@ function UnverifiedScreen({ view }: ScreenProps) {
         </>
       }
     >
-      <Trans template={copy.unverifiedDescription} values={{ email: strong(address) }} />
+      <Trans template={description} values={{ email: strong(address) }} />
     </OutcomeScreen>
   );
 }

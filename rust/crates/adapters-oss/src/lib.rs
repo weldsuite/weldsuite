@@ -13,7 +13,7 @@
 //! | `SystemMail` | [`SmtpMail`] (any SMTP relay) | Email Service `SEND_EMAIL` |
 //! | `MailTransport` | [`SmtpMailTransport`] (customer mail, its own relay identity, MAIL-010) | `SEND_EMAIL` for user-written mail |
 //! | `LedgerStore` | [`ValkeyLedgerStore`] (one Lua script per commit) | the `OutboundLedger` / `OutboundPlatformBudget` Durable Objects |
-//! | `Identity` | [`ZitadelIdentity`]; [`WeldIdIdentity`] (WeldID's admin API, WeldSuite's own memberships) | Clerk's Backend API |
+//! | `Identity` | [`ZitadelIdentity`]; in membership mode, WeldSuite's own memberships with [`WeldIdIdentity`] (WeldID's admin API) or [`OidcIdentity`] (any OIDC provider, people from their tokens) | Clerk's Backend API |
 //! | `SsoDirectory` | [`WeldIdSso`] (WeldID's SSO connections, over [`WeldIdIdentity`]'s admin client) | Clerk's SAML connections |
 //! | `WorkspaceSelections` | [`WeldIdWorkspaceSelections`] (WeldID's tenant selection for MCP sign-ins, over [`WeldIdIdentity`]'s admin client) | Clerk's organization picker at OAuth consent |
 //! | `SignInProvider` | [`ZitadelSignIn`] (Zitadel's session API, as its login client) | Clerk's sign-in, which Global's browser calls itself |
@@ -34,8 +34,10 @@ mod embeddings;
 mod flags;
 mod http;
 mod imap;
+mod memberships;
 mod nats;
 mod nats_consume;
+mod oidc_identity;
 pub mod realtime;
 mod restate;
 mod s3;
@@ -57,6 +59,9 @@ pub use embeddings::{OpenAiEmbeddings, OpenAiEmbeddingsOptions};
 pub use flags::{DEFAULT_FLAG_REFRESH, MasterDbFlagSource};
 pub use http::ReqwestOutbound;
 pub use imap::AsyncImapConnector;
+pub use memberships::{
+    INVITATION_DAYS, INVITATION_EMAIL_MISMATCH, INVITATION_EMAIL_UNVERIFIED, INVITATION_EXPIRED,
+};
 pub use nats::{
     DEFAULT_ENTITY_EVENTS_STREAM, DEFAULT_PANEL_EVENTS_STREAM, DEFAULT_PANEL_EVENTS_SUBJECT,
     DEFAULT_PANEL_STATE_STREAM, JetStreamEventBus, NatsOptions, PANEL_REPLAYS_SUBJECT,
@@ -66,6 +71,9 @@ pub use nats::{
 pub use nats_consume::{
     Action, CONSUMER_MESSAGES_METRIC, ConsumerSpec, dead_letter_stream_config, dead_letter_subject,
     decide, ensure_consumer, publish_dead_letter, run_consumer,
+};
+pub use oidc_identity::{
+    DEFAULT_EMAIL_VERIFIED_CLAIM, OidcIdentity, OidcIdentityOptions, TokenPerson,
 };
 pub use restate::{
     JOBS_SERVICE, JobCall, RestateJobs, SIGNALS_OBJECT, WeldsuiteJobSignals, WeldsuiteJobs,
@@ -77,10 +85,7 @@ pub use smtp_transport::{SmtpMailTransport, refusal_code};
 pub use valkey::{ValkeyCache, ValkeyRealtime, connect_valkey};
 pub use valkey_lease::ValkeyLease;
 pub use valkey_ledger::ValkeyLedgerStore;
-pub use weldid::{
-    INVITATION_DAYS, INVITATION_EMAIL_MISMATCH, INVITATION_EMAIL_UNVERIFIED, INVITATION_EXPIRED,
-    WELDID_ADMIN_SCOPES, WeldIdIdentity, WeldIdOptions,
-};
+pub use weldid::{WELDID_ADMIN_SCOPES, WeldIdIdentity, WeldIdOptions};
 pub use weldid_sso::{WELDID_SSO_TENANTS_PATH, WeldIdSso};
 pub use weldid_workspace_selection::{WELDID_TENANT_SELECTIONS_PATH, WeldIdWorkspaceSelections};
 pub use zitadel::{ZitadelIdentity, ZitadelOptions};

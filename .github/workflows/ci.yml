@@ -233,11 +233,18 @@ jobs:
       # How the Restate container reaches the test process on the runner.
       WELDSUITE_TEST_RESTATE_ENDPOINT_HOST: host.docker.internal
       WELDSUITE_TEST_SMTP_URL: smtp://127.0.0.1:1025
+      # A customer's own OIDC provider (IDENTITY_PROVIDER=oidc): Keycloak with
+      # the realm in rust/bins/weldsuite/tests/fixtures/keycloak-realm.json.
+      WELDSUITE_TEST_KEYCLOAK_URL: http://127.0.0.1:8180
     steps:
       - uses: actions/checkout@v4
-      - name: Start Postgres (pgvector), Valkey, NATS, RustFS (S3), Restate and Mailpit (SMTP)
+      - name: Start Postgres (pgvector), Valkey, NATS, RustFS (S3), Restate, Mailpit (SMTP) and Keycloak
         run: |
           set -euo pipefail
+          # Keycloak first: it takes longest to come up.
+          docker run -d --name keycloak -p 8180:8080 \
+            -v "$GITHUB_WORKSPACE/rust/bins/weldsuite/tests/fixtures/keycloak-realm.json:/opt/keycloak/data/import/weldsuite-realm.json:ro" \
+            quay.io/keycloak/keycloak:26.4 start-dev --import-realm
           docker run -d --name pg -p 5432:5432 -e POSTGRES_USER=weldsuite -e POSTGRES_PASSWORD=weldsuite -e POSTGRES_DB=scratch pgvector/pgvector:pg17
           docker run -d --name valkey -p 6379:6379 valkey/valkey:8-alpine
           docker run -d --name nats -p 4222:4222 nats:2-alpine -js
@@ -247,6 +254,8 @@ jobs:
           for _ in $(seq 1 60); do docker exec pg pg_isready -U weldsuite >/dev/null 2>&1 && break; sleep 1; done
           for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:9000/health >/dev/null 2>&1 && break; sleep 1; done
           for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:9070/health >/dev/null 2>&1 && break; sleep 1; done
+          for _ in $(seq 1 120); do curl -fsS http://127.0.0.1:8180/realms/weldsuite/.well-known/openid-configuration >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8180/realms/weldsuite/.well-known/openid-configuration >/dev/null || { docker logs keycloak | tail -50; exit 1; }
           sleep 2
           docker exec pg psql -U weldsuite -d scratch -c "create database master" -c "create database tenant"
       - uses: ./.github/actions/setup-monorepo

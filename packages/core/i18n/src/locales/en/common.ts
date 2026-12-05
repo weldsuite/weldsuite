@@ -810,6 +810,8 @@ export const common = {
         unverifiedTitle: 'Confirm your email address first',
         unverifiedDescription:
           'Before you can join, confirm in your account settings that {email} is your address. Then come back to this page.',
+        unverifiedDescriptionOwnProvider:
+          "Your organization's sign-in service hasn't confirmed that {email} is your address yet. Confirm it there, or ask your administrator to, then come back to this page.",
         openAccount: 'Open account settings',
         tryAgain: 'Try again',
         failed: "Joining didn't work. Check your connection and try again.",

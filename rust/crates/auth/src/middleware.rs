@@ -7,13 +7,13 @@ use axum::response::{IntoResponse, Response};
 use http::request::Parts;
 use weldsuite_kit::ApiError;
 
-use crate::{AuthContext, SessionVerifier, StepUpEnabled};
+use crate::{AuthContext, SessionClaims, SessionVerifier, StepUpEnabled};
 
 /// Middleware: `axum::middleware::from_fn_with_state(verifier, session_auth)`.
-/// Verifies the bearer token and puts the [`AuthContext`] in the request
-/// extensions, or answers 401. With a verifier
-/// built [`with_step_up`](SessionVerifier::with_step_up), [`StepUpEnabled`]
-/// goes in too.
+/// Verifies the bearer token and puts the [`AuthContext`] and the token's
+/// [`SessionClaims`] in the request extensions, or answers 401. With a
+/// verifier built [`with_step_up`](SessionVerifier::with_step_up),
+/// [`StepUpEnabled`] goes in too.
 pub async fn session_auth(
     State(verifier): State<Arc<SessionVerifier>>,
     mut request: Request,
@@ -26,9 +26,12 @@ pub async fn session_auth(
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
-    match verifier.authenticate(authorization, now).await {
-        Ok(context) => {
-            request.extensions_mut().insert(context);
+    match verifier.authenticate_with_claims(authorization, now).await {
+        Ok(session) => {
+            request.extensions_mut().insert(session.context);
+            request
+                .extensions_mut()
+                .insert(SessionClaims(Arc::new(session.claims)));
             if verifier.step_up() {
                 request.extensions_mut().insert(StepUpEnabled);
             }

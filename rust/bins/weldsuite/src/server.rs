@@ -307,10 +307,54 @@ fn authenticated(api: Router<AppState>, state: &AppState) -> Router<AppState> {
         )),
         None => api,
     };
+    with_session(api, state)
+}
+
+/// The session layer, and with a customer's own provider
+/// (`IDENTITY_PROVIDER=oidc`) the caller's identity right behind it.
+fn with_session(api: Router<AppState>, state: &AppState) -> Router<AppState> {
+    let api = match &state.infra.oidc_identity {
+        Some(oidc) => api.layer(axum::middleware::from_fn_with_state(
+            Arc::clone(oidc),
+            oidc_caller,
+        )),
+        None => api,
+    };
     api.layer(axum::middleware::from_fn_with_state(
         Arc::clone(&state.verifier),
         weldsuite_auth::session_auth,
     ))
+}
+
+/// `IDENTITY_PROVIDER=oidc`: a customer's own provider says who someone is
+/// only in their token. The request's identity port is the one that knows
+/// the caller's token (accepting an invitation binds their verified
+/// address), and their name and address are kept in the master `users` row
+/// (once per server and change).
+async fn oidc_caller(
+    State(oidc): State<Arc<weldsuite_adapters_oss::OidcIdentity>>,
+    mut request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let person = match (
+        request.extensions().get::<weldsuite_auth::AuthContext>(),
+        request.extensions().get::<weldsuite_auth::SessionClaims>(),
+    ) {
+        (Some(context), Some(claims)) => Some(oidc.person(&context.user_id, &claims.0)),
+        _ => None,
+    };
+    if let Some(person) = person {
+        if let Err(error) = oidc.record_sign_in(&person).await {
+            // The request goes on: the row is written on a later one.
+            tracing::warn!(%error, "the signed-in person's users row was not written");
+        }
+        request
+            .extensions_mut()
+            .insert(weldsuite_ports::IdentityProvider(Arc::new(
+                oidc.for_caller(person),
+            )));
+    }
+    next.run(request).await
 }
 
 /// The session alone, for the routes that need no workspace
@@ -325,10 +369,7 @@ fn signed_in(api: Router<AppState>, state: &AppState) -> Router<AppState> {
         )),
         None => api,
     };
-    api.layer(axum::middleware::from_fn_with_state(
-        Arc::clone(&state.verifier),
-        weldsuite_auth::session_auth,
-    ))
+    with_session(api, state)
 }
 
 /// The public routes as they are.
@@ -548,6 +589,9 @@ mod tests {
     use weldsuite_db::{Keyring, WorkspaceConfig};
 
     use super::*;
+
+    /// A customer's own provider end to end, against Keycloak.
+    mod keycloak;
 
     /// A master database nobody listens on, failing fast.
     fn unreachable_master() -> weldsuite_db::PgPool {
@@ -1051,6 +1095,7 @@ mod tests {
             let mut state = state();
             state.public_auth = Some(Arc::new(oidc_public_auth(&OidcClients {
                 settings: &settings,
+                scopes: &crate::public_auth::ScopeSettings::default(),
                 web_client_id: Some("weldsuite-web"),
                 mobile_client_id: mobile,
                 desktop_client_id: None,

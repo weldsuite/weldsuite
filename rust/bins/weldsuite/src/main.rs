@@ -345,6 +345,7 @@ fn session_verifier(
 ) -> Result<(SessionVerifier, Arc<serde_json::Value>), weldsuite_auth::KeyError> {
     let public = public_auth::oidc_public_auth(&public_auth::OidcClients {
         settings: &auth.settings,
+        scopes: &auth.scopes,
         web_client_id: auth.web_client_id.as_deref(),
         mobile_client_id: auth.mobile_client_id.as_deref(),
         desktop_client_id: auth.desktop_client_id.as_deref(),
