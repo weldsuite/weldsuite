@@ -24,6 +24,8 @@ const auth = vi.hoisted(() => ({
   memberships: [] as FakeMembership[],
   /** Which id `workspaceRefOf` picks: `workspace` is WeldID's membership mode. */
   workspaceIds: 'workspace' as 'workspace' | 'organization',
+  /** WeldID signs people in; false: a customer's own provider (`IDENTITY_PROVIDER=oidc`). */
+  weldId: true as boolean,
 }));
 vi.mock('@/lib/auth', () => ({
   useAuth: () => ({ ...auth.state, signOut: auth.signOut }),
@@ -34,6 +36,7 @@ vi.mock('@/lib/auth', () => ({
   }),
   redirectToSignIn: auth.redirectToSignIn,
   getAccountUrl: () => 'https://auth.example.test/account',
+  isWeldIdProvider: () => auth.weldId,
   workspaceRefOf: ({ organizationId, workspaceId }: { organizationId?: string | null; workspaceId?: string | null }) =>
     (auth.workspaceIds === 'workspace' ? workspaceId || organizationId : organizationId) || null,
 }));
@@ -93,6 +96,7 @@ beforeEach(() => {
   auth.email = null;
   auth.memberships = [];
   auth.workspaceIds = 'workspace';
+  auth.weldId = true;
   auth.revalidate.mockResolvedValue(undefined);
   auth.setActive.mockResolvedValue(undefined);
   queries.accept.mockResolvedValue({
@@ -304,7 +308,17 @@ describe('InvitationLanding', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: t.join.replace('{workspace}', 'Acme') }));
     expect(await screen.findByRole('heading', { name: t.unverifiedTitle })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: t.openAccount })).toHaveAttribute('href', 'https://auth.example.test/account');
+    expect(document.body).toHaveTextContent(t.unverifiedDescription.replace('{email}', 'ann@acme.test'));
     first.unmount();
+
+    // A customer's own provider: confirming the address may be its administrator's job.
+    auth.weldId = false;
+    queries.accept.mockRejectedValueOnce(refused(403, 'invitation_email_unverified'));
+    const own = landing();
+    await userEvent.setup().click(screen.getByRole('button', { name: t.join.replace('{workspace}', 'Acme') }));
+    expect(await screen.findByRole('heading', { name: t.unverifiedTitle })).toBeInTheDocument();
+    expect(document.body).toHaveTextContent(t.unverifiedDescriptionOwnProvider.replace('{email}', 'ann@acme.test'));
+    own.unmount();
 
     queries.accept.mockRejectedValueOnce(new Error('offline'));
     landing();

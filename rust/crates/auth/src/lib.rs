@@ -25,4 +25,4 @@ pub use second_factor::{
     SecondFactorCheck, StepUp, StepUpCheck, StepUpEnabled, StepUpGuard, StepUpLevel,
     check_second_factor, check_step_up, require_second_factor,
 };
-pub use verifier::{AuthContext, KeyError, TokenError, VerifiedSession};
+pub use verifier::{AuthContext, KeyError, SessionClaims, TokenError, VerifiedSession};

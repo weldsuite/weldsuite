@@ -30,6 +30,13 @@ pub struct VerifiedSession {
     pub claims: Map<String, Value>,
 }
 
+/// Every claim of the request's verified session token, which
+/// [`session_auth`](crate::session_auth) puts in the request extensions next
+/// to the [`AuthContext`]: for a layer that reads more than the context
+/// (a customer's own provider's email and name, in membership mode).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SessionClaims(pub std::sync::Arc<Map<String, Value>>);
+
 /// Why a token was refused. Never contains the token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenError {

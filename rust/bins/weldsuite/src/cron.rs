@@ -2375,6 +2375,18 @@ fn tenant_databases(workspaces: &Arc<Workspaces>) -> weldsuite_core_onboarding::
 }
 
 async fn identity_sync(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    // A customer's own provider has no feed to read: what WeldSuite knows of
+    // someone comes from their token as they sign in.
+    if config.infra.oidc_identity.is_some() {
+        println!(
+            "{}",
+            serde_json::json!({
+                "job": "identity-sync",
+                "result": { "skipped": "IDENTITY_PROVIDER=oidc has nothing to sync" },
+            })
+        );
+        return Ok(());
+    }
     let infra = workspace_infra(&config)?;
     let Some(identity) = infra.identity else {
         return Err(
@@ -2406,7 +2418,7 @@ async fn identity_sync(config: Config) -> Result<(), Box<dyn std::error::Error>>
 async fn workspace_deletion(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let infra = workspace_infra(&config)?;
     let Some(identity) = infra.identity else {
-        return Err("workspace-deletion needs an identity provider: ZITADEL_API_URL, ZITADEL_SERVICE_TOKEN and ZITADEL_PROJECT_ID, or IDENTITY_PROVIDER=weldid with WELDID_*".into());
+        return Err("workspace-deletion needs an identity provider: ZITADEL_API_URL, ZITADEL_SERVICE_TOKEN and ZITADEL_PROJECT_ID, or IDENTITY_PROVIDER=weldid with WELDID_*, or IDENTITY_PROVIDER=oidc".into());
     };
     let result =
         weldsuite_core_onboarding::sweep_scheduled_deletions(&infra.master, &identity).await?;
