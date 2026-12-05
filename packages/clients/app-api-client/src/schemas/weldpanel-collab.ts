@@ -387,7 +387,7 @@ export const PANEL_DASHBOARD_TEMPLATES = ['website-overview', 'acquisition', 'pr
 export type PanelDashboardTemplateId = (typeof PANEL_DASHBOARD_TEMPLATES)[number];
 
 /** Languages template names and texts come in. */
-export const PANEL_TEMPLATE_LOCALES = ['en', 'nl'] as const;
+export const PANEL_TEMPLATE_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
 export type PanelTemplateLocale = (typeof PANEL_TEMPLATE_LOCALES)[number];
 
 export const createPanelDashboardFromTemplateSchema = z.object({

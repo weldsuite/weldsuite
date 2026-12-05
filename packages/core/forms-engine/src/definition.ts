@@ -551,7 +551,7 @@ export const FORM_LAYOUTS = ['conversational', 'classic'] as const;
 export type FormLayout = (typeof FORM_LAYOUTS)[number];
 
 /** Languages of the renderer's own texts (Next, Submit, errors). */
-export const FORM_LANGUAGES = ['en', 'nl'] as const;
+export const FORM_LANGUAGES = ['en', 'nl', 'es', 'fr'] as const;
 export type FormLanguage = (typeof FORM_LANGUAGES)[number];
 
 export const presentationSchema = z

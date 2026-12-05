@@ -39,7 +39,7 @@ pub const LESSON_CATEGORIES: [&str; 3] = ["went_well", "went_badly", "do_differe
 pub const RETRO_ACTION_CATEGORY: &str = "action";
 /// The categories of a sprint retro's cards.
 pub const RETRO_CATEGORIES: [&str; 4] = ["went_well", "went_badly", "do_differently", "action"];
-pub const LESSON_PAGE_LOCALES: [&str; 2] = ["en", "nl"];
+pub const LESSON_PAGE_LOCALES: [&str; 4] = ["en", "nl", "es", "fr"];
 
 /// Whether a lesson may have this category: the three of every lesson, and
 /// `action` on a sprint's retro card.

@@ -64,6 +64,10 @@ export type CreditTopupCheckoutInput = z.infer<typeof creditTopupCheckoutSchema>
 export const creditBalanceSchema = z.object({
   currentBalance: z.number(),
   planCredits: z.number(),
+  /** The plan tokens left this period: spent first, expire at the next grant (ADR BILL-018). */
+  planTokens: z.number().optional(),
+  /** The bought tokens: never expire, and alone pay for purchases (ADR BILL-018). */
+  boughtTokens: z.number().optional(),
   subscribedCredits: z.number(),
   monthlyAllocation: z.number(),
   rolledOverCredits: z.number(),

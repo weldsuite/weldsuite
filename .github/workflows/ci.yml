@@ -11,11 +11,12 @@ name: CI
 # without updating branch protection in the same change leaves a required check
 # permanently pending and blocks every PR.
 #
-# Every job in this file now blocks. There are no informational jobs left.
+# Every job in this file blocks but Rust · upgrade, which installs a published
+# release from ghcr.io and is not a required check.
 #
 # On a pull request most jobs run only when the PR touches what they check:
 # the "changes" job maps the changed files onto areas (libraries, platform,
-# desktop, packages, rust, image, crossbuild, deploy, native; see
+# desktop, packages, rust, image, crossbuild, deploy, upgrade, native; see
 # .github/scripts/ci-changes.mjs) and
 # each job skips when its area is "false". A job skipped by its `if:` counts as
 # passed for branch protection, and the aggregating jobs accept "skipped" too.
@@ -63,6 +64,7 @@ jobs:
       image: ${{ steps.areas.outputs.image }}
       crossbuild: ${{ steps.areas.outputs.crossbuild }}
       deploy: ${{ steps.areas.outputs.deploy }}
+      upgrade: ${{ steps.areas.outputs.upgrade }}
       native: ${{ steps.areas.outputs.native }}
     steps:
       # Full history without file contents, so the diff against the base
@@ -373,6 +375,7 @@ jobs:
           build-args: |
             CARGO_PROFILE=${{ steps.profile.outputs.profile }}
             GEOIP_DATE=${{ steps.geoip.outputs.date }}
+            WELDSUITE_COMMIT=${{ github.sha }}
           cache-from: type=gha,scope=rust-image
           cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=rust-image' || '' }}
       - name: Build the sign portal's image
@@ -489,6 +492,11 @@ jobs:
           set -euo pipefail
           version="$(docker run --rm weldsuite:dev version)"
           echo "$version"
+          # The commit stamped into the image's last stage (WELDSUITE_COMMIT).
+          case "$version" in
+            *"commit ${GITHUB_SHA::12}"*) ;;
+            *) echo "::error::the image does not name commit ${GITHUB_SHA::12}"; exit 1 ;;
+          esac
       - uses: azure/setup-helm@v4
       - name: Lint the chart
         run: |
@@ -611,6 +619,21 @@ jobs:
           if [ "${{ job.status }}" != success ]; then
             sudo dmesg | grep -iE 'out of memory|oom-kill|killed process' | tail -20 || true
           fi
+
+  # The upgrade path of a self-hosted install: the newest release installed
+  # into kind, then upgraded to this PR's chart and image
+  # (rust-upgrade.yml, rust/deploy/kind/upgrade-test.sh). On a PR that touches
+  # the chart, the kind harness, the migrations or `weldsuite migrate` (the
+  # "upgrade" area); it also runs nightly on main. Not in "Rust": it depends
+  # on what is published in ghcr.io, so it informs rather than blocks.
+  rust-upgrade:
+    name: Rust · upgrade
+    needs: [changes]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.upgrade != 'false' }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/rust-upgrade.yml
 
   # The EU deploy configuration (rust/deploy): OpenTofu for Hetzner validated,
   # every Flux layer built and schema-checked, every pinned chart rendered with

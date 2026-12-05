@@ -1,0 +1,38 @@
+{
+  "counts": [
+    "custom_email_domains",
+    "shared_mailboxes",
+    "mail_accounts",
+    "dns_zones",
+    "active_workflows",
+    "help_centers",
+    "social_profiles",
+    "ad_accounts",
+    "warehouses",
+    "online_stores",
+    "books_companies",
+    "bank_feeds"
+  ],
+  "meters": [
+    "workflow_runs",
+    "sequence_runs",
+    "sign_requests",
+    "emails",
+    "campaign_emails",
+    "form_responses",
+    "transcription_minutes",
+    "recording_minutes",
+    "meeting_bot_minutes",
+    "call_minutes",
+    "agent_browser_minutes",
+    "analytics_events",
+    "session_recordings",
+    "hosted_app_requests",
+    "webhook_deliveries",
+    "secret_reads"
+  ],
+  "pastAllowance": [
+    "spend",
+    "stop"
+  ]
+}

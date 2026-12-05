@@ -1,22 +1,25 @@
 //! Metering: the Rust twin of `@weldsuite/core-domain/ai-billing` (AI-005 to
-//! AI-007). Charge the model that served, at the shared rate table:
-//! `max(1, ceil(cost × 2.5 × 100))` credits, into the master
-//! `workspace_credits` wallet (`weldsuite_core_domain::credits`), with the ops
-//! ledger row (`ai_provider_usage`, `gateway = 'direct'`, `key_source`,
-//! `feature`) for every call on WeldSuite's account. A charge the wallet can't
-//! cover is booked as a negative adjustment (debt). Own-key calls write the
-//! ops ledger with `key_source = 'own'`, no cost and no credits. An install
-//! with `AI_BILLING=display` meters (the ops ledger, with the credits the call
-//! would have cost) and never charges.
+//! AI-007). Charge the model that served, at the shared rate table, in
+//! thousandths of a token (ADR AI-013): `ceil(cost × 2.5 × 100 × 1000)`
+//! millitokens, with no minimum. They join the wallet's accrual on the master
+//! `workspace_credits` row, which charges whole tokens as it passes them
+//! (`weldsuite_core_domain::credits::charge_millitokens`). Every call on
+//! WeldSuite's account writes the ops ledger row (`ai_provider_usage`,
+//! `gateway = 'direct'`, `key_source`, `feature`) with its provider cost and
+//! the whole tokens it charged. A charge the wallet can't cover takes what it
+//! holds and the rest is written off, never booked as debt (BILL-019).
+//! Own-key calls write the ops ledger with `key_source = 'own'`, no cost and
+//! no credits. An install with `AI_BILLING=display` meters (the ops ledger,
+//! with the tokens the call would have cost, rounded up) and never charges.
 //!
 //! Fail-open, as the TypeScript twin: without a master database, or when the
 //! wallet can't be reached, the call still runs, unmetered.
 
 use sea_orm::sea_query::OnConflict;
-use sea_orm::{ActiveValue::Set, EntityTrait};
+use sea_orm::{ActiveValue::Set, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Value, json};
 use weldsuite_core_domain::credits::{
-    self, Consumed, GrantKind, LedgerEntry, check_credits, consume_credits_by, grant_credits,
+    self, LedgerEntry, MILLITOKENS_PER_TOKEN, charge_millitokens, check_credits,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
@@ -123,15 +126,29 @@ pub fn ocr_cost_usd(model: &str, pages: u32, annotated: bool) -> f64 {
     per_page.map_or(0.0, |per_page| f64::from(pages) * per_page)
 }
 
-/// Credits for a USD cost, at least 1 (`creditsForCostUsd`).
-pub fn credits_for_cost_usd(cost_usd: f64) -> i64 {
-    if cost_usd.is_nan() || cost_usd <= 0.0 {
-        return 1;
+/// What a USD cost is charged, in thousandths of a token (ADR AI-013):
+/// `ceil(cost × markup × credits per USD × 1000)`, with no minimum; 0 for
+/// no cost. A hair is taken off before rounding up, so float error in an
+/// exact price (`$0.04` → 10,000) doesn't add a millitoken.
+pub fn millitokens_for_cost_usd(cost_usd: f64) -> i64 {
+    if !cost_usd.is_finite() || cost_usd <= 0.0 {
+        return 0;
     }
-    let credits = (cost_usd * catalog::provider_markup() * catalog::credits_per_usd()).ceil();
+    #[allow(clippy::cast_precision_loss)]
+    let per_token = MILLITOKENS_PER_TOKEN as f64;
+    let millitokens =
+        cost_usd * catalog::provider_markup() * catalog::credits_per_usd() * per_token;
     #[allow(clippy::cast_possible_truncation)]
-    let credits = credits.min(9.0e15) as i64;
-    credits.max(1)
+    let millitokens = (millitokens - 1e-6).ceil().clamp(0.0, 9.0e15) as i64;
+    millitokens
+}
+
+/// The whole tokens a USD cost comes to, rounded up (`creditsForCostUsd`):
+/// for estimates and display-only installs. A call is charged in
+/// millitokens ([`millitokens_for_cost_usd`]).
+pub fn credits_for_cost_usd(cost_usd: f64) -> i64 {
+    let millitokens = millitokens_for_cost_usd(cost_usd);
+    (millitokens + MILLITOKENS_PER_TOKEN - 1) / MILLITOKENS_PER_TOKEN
 }
 
 /// USD → integer nano-USD (`nanoUsd`): never negative.
@@ -155,7 +172,7 @@ struct Charge<'a> {
     served: &'a Target,
     usage: Usage,
     cost_usd: f64,
-    credits: i64,
+    millitokens: i64,
 }
 
 impl Charge<'_> {
@@ -197,7 +214,7 @@ impl Charge<'_> {
             .map_or("ai", |tag| tag.reference_type.as_str())
     }
 
-    /// The caller's idempotency key with `suffix` (`""`, `:debt`, `:usage`).
+    /// The caller's idempotency key with `suffix` (`""`, `:usage`).
     fn idempotency_key(&self, suffix: &str) -> Option<String> {
         self.call
             .ledger
@@ -225,9 +242,34 @@ impl Charge<'_> {
         }
     }
 
-    /// `consumeCredits`, or the debt when the wallet can't cover it. The
-    /// credits charged.
+    /// Whether the ops ledger already has this call (its key's `:usage`
+    /// row): a replay, which charges nothing more.
+    async fn recorded(&self, master: &PgPool) -> bool {
+        let Some(key) = self.idempotency_key(":usage") else {
+            return false;
+        };
+        ai_provider_usage::Entity::find()
+            .filter(ai_provider_usage::Column::IdempotencyKey.eq(key))
+            .count(&orm(master))
+            .await
+            .is_ok_and(|count| count > 0)
+    }
+
+    /// The call's millitokens into the wallet's accrual, whole tokens
+    /// charged up to what the wallet holds: the rest is written off, never
+    /// booked as debt (ADR AI-013, BILL-019). The tokens charged; a replay of
+    /// the caller's key charges nothing more and answers the first charge.
     async fn settle(&self, master: &PgPool) -> i64 {
+        if self.recorded(master).await {
+            let Some(key) = self.idempotency_key("") else {
+                return 0;
+            };
+            return credits::charged_for_key(master, &key)
+                .await
+                .ok()
+                .flatten()
+                .map_or(0, |charged| charged.taken);
+        }
         let label = self
             .call
             .ledger
@@ -235,28 +277,9 @@ impl Charge<'_> {
             .map_or("AI", |tag| tag.label.as_str());
         let description = format!("{label} ({}) [{}]", self.call.op_name(), self.served.model);
         let user = self.call.user_id.as_deref();
-        let entry = self.entry(self.credits, description.clone(), self.metadata(), "");
-        match consume_credits_by(master, &entry, user).await {
-            Ok(Consumed::Ok { .. }) => self.credits,
-            Ok(Consumed::Insufficient { .. }) => {
-                let mut metadata = self.metadata();
-                if let Some(fields) = metadata.as_object_mut() {
-                    fields.insert("forcedSettlement".to_owned(), json!(true));
-                }
-                let debt = self.entry(
-                    -self.credits,
-                    format!("{description} — settled into negative balance"),
-                    metadata,
-                    ":debt",
-                );
-                match grant_credits(master, &debt, GrantKind::Adjustment, user).await {
-                    Ok(_) => self.credits,
-                    Err(error) => {
-                        tracing::error!(%error, "[weldsuite-ai] credit settlement failed (untracked AI usage!)");
-                        0
-                    }
-                }
-            }
+        let entry = self.entry(self.millitokens, description, self.metadata(), "");
+        match charge_millitokens(master, &entry, user).await {
+            Ok(charged) => charged.taken,
             Err(error) => {
                 tracing::error!(%error, "[weldsuite-ai] credit settlement failed (untracked AI usage!)");
                 0
@@ -301,8 +324,8 @@ impl Charge<'_> {
     }
 }
 
-/// The credits a call on `served` is charged: none on an own key or a
-/// display-only install, else [`credits_for_cost_usd`].
+/// The whole tokens a call on `served` comes to, rounded up: none on an
+/// own key or a display-only install, else [`credits_for_cost_usd`].
 pub fn credits_for(config: &AiConfig, served: &Target, cost_usd: f64) -> i64 {
     if served.key_source == KeySource::Own || config.billing == BillingMode::Display {
         0
@@ -323,10 +346,10 @@ pub async fn charge(
     let Some((master, workspace)) = metering(call).await else {
         return 0;
     };
-    let credits = if served.key_source == KeySource::Own {
+    let millitokens = if served.key_source == KeySource::Own {
         0
     } else {
-        credits_for_cost_usd(cost_usd)
+        millitokens_for_cost_usd(cost_usd)
     };
     let charge = Charge {
         workspace: &workspace,
@@ -334,16 +357,17 @@ pub async fn charge(
         served,
         usage,
         cost_usd,
-        credits,
+        millitokens,
     };
-    let charged = if credits > 0 && config.billing == BillingMode::Credits {
+    let charged = if millitokens > 0 && config.billing == BillingMode::Credits {
         charge.settle(master).await
     } else {
         0
     };
-    // A display-only install records what the call would have cost.
+    // A display-only install records what the call would have cost, in
+    // whole tokens rounded up.
     let recorded = if config.billing == BillingMode::Display {
-        credits
+        (millitokens + MILLITOKENS_PER_TOKEN - 1) / MILLITOKENS_PER_TOKEN
     } else {
         charged
     };
@@ -410,10 +434,24 @@ mod tests {
     }
 
     #[test]
-    fn credits_are_cost_times_markup_rounded_up_at_least_one() {
-        assert_eq!(credits_for_cost_usd(0.0), 1);
-        assert_eq!(credits_for_cost_usd(-3.0), 1);
-        assert_eq!(credits_for_cost_usd(f64::NAN), 1);
+    fn a_call_costs_its_price_in_millitokens_with_no_minimum() {
+        assert_eq!(millitokens_for_cost_usd(0.0), 0);
+        assert_eq!(millitokens_for_cost_usd(-3.0), 0);
+        assert_eq!(millitokens_for_cost_usd(f64::NAN), 0);
+        assert_eq!(millitokens_for_cost_usd(f64::INFINITY), 0);
+        // $0.0001 × 2.5 × 100 × 1000 = 25: forty such calls make a token.
+        assert_eq!(millitokens_for_cost_usd(0.000_1), 25);
+        assert_eq!(millitokens_for_cost_usd(0.75), 187_500);
+        // An exact price stays exact despite float error.
+        assert_eq!(millitokens_for_cost_usd(0.04), 10_000);
+        assert_eq!(millitokens_for_cost_usd(0.000_000_1), 1);
+    }
+
+    #[test]
+    fn credits_are_the_millitokens_rounded_up_to_whole_tokens() {
+        assert_eq!(credits_for_cost_usd(0.0), 0);
+        assert_eq!(credits_for_cost_usd(-3.0), 0);
+        assert_eq!(credits_for_cost_usd(f64::NAN), 0);
         assert_eq!(credits_for_cost_usd(0.000_01), 1);
         // $0.75 × 2.5 × 100 = 187.5 → 188.
         assert_eq!(credits_for_cost_usd(0.75), 188);

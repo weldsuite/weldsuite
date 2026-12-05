@@ -9,6 +9,7 @@
  * billing-worker and are reached via app-api proxies where the browser needs them.
  */
 
+import type { PlanAllowances } from '@weldsuite/app-api-client/schemas/plan-limits';
 import { BaseEntity } from '../complete-api.types';
 
 // The `Billing.X` dot-access pattern below is consumed across many files
@@ -138,6 +139,8 @@ export namespace Billing {
     aiCreditsPerMonth: number;
     monthlyCredits: number;
     currentUsage: UsageSnapshot;
+    /** The plan catalogue resolved for the workspace (ADR BILL-017). */
+    allowances?: PlanAllowances;
   }
 
   export interface DowngradeValidationResult {

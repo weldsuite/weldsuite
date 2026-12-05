@@ -1,12 +1,12 @@
 export const errors = {
-  "notFound": "[TRANSLATE] Not found",
-  "unauthorized": "[TRANSLATE] Unauthorized",
-  "forbidden": "[TRANSLATE] Access forbidden",
-  "serverError": "[TRANSLATE] Server error",
-  "networkError": "[TRANSLATE] Network error",
-  "validationError": "[TRANSLATE] Validation error",
-  "duplicateEntry": "[TRANSLATE] Duplicate entry",
-  "referenceError": "[TRANSLATE] Referenced by other records",
-  "insufficientFunds": "[TRANSLATE] Insufficient funds",
-  "limitExceeded": "[TRANSLATE] Limit exceeded"
+  notFound: 'Introuvable',
+  unauthorized: 'Non autorisé',
+  forbidden: 'Accès interdit',
+  serverError: 'Erreur du serveur',
+  networkError: 'Erreur réseau',
+  validationError: 'Erreur de validation',
+  duplicateEntry: 'Entrée en double',
+  referenceError: 'Référencé par d’autres enregistrements',
+  insufficientFunds: 'Fonds insuffisants',
+  limitExceeded: 'Limite dépassée',
 };

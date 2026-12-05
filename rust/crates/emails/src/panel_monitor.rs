@@ -183,18 +183,15 @@ fn intl_number(value: f64, shift: i32, max_fraction: i32, locale: EmailLocale) -
     let fraction = fraction.trim_end_matches('0');
     let integer = integer.trim_start_matches('0');
     let integer = if integer.is_empty() { "0" } else { integer };
-    let (group, decimal) = crate::data::separators(locale);
+    let (_, decimal) = crate::data::separators(locale);
     let mut out = String::new();
     if negative {
         out.push('-');
     }
-    let len = integer.len();
-    for (i, c) in integer.chars().enumerate() {
-        if i > 0 && (len - i) % 3 == 0 {
-            out.push_str(group);
-        }
-        out.push(c);
-    }
+    out.push_str(&weldsuite_i18n::format::group_digits(
+        locale.locale(),
+        integer,
+    ));
     if !fraction.is_empty() {
         out.push_str(decimal);
         out.push_str(fraction);
@@ -203,13 +200,15 @@ fn intl_number(value: f64, shift: i32, max_fraction: i32, locale: EmailLocale) -
 }
 
 /// `formatPanelValue(value, format, locale)`: `1,234` / `1.234`, `12.5%` /
-/// `12,5%`; `–` without a finite number.
+/// `12,5%` / `12,5 %`; `–` without a finite number.
 pub fn format_value(value: Option<f64>, format: NumberFormat, locale: EmailLocale) -> String {
     let Some(value) = value.filter(|v| v.is_finite()) else {
         return "–".to_owned();
     };
     match format {
-        NumberFormat::Percent => format!("{}%", intl_number(value, 2, 1, locale)),
+        NumberFormat::Percent => {
+            weldsuite_i18n::format::percent(locale.locale(), &intl_number(value, 2, 1, locale))
+        }
         NumberFormat::Number => intl_number(value, 0, 2, locale),
     }
 }

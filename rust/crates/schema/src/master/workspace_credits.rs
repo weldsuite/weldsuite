@@ -49,6 +49,17 @@ pub struct Model {
     pub created_at: TimeDateTimeWithTimeZone,
     #[serde(rename = "updatedAt", with = "crate::js::timestamptz")]
     pub updated_at: TimeDateTimeWithTimeZone,
+    /// The plan tokens left this period, part of `current_balance` (ADR
+    /// BILL-018): usage spends them first, and what is left expires when the
+    /// next period's tokens are granted. The rest of the balance is bought
+    /// tokens, which never expire and alone pay for purchases.
+    #[serde(rename = "planTokens")]
+    pub plan_tokens: i32,
+    /// AI usage not charged yet, in thousandths of a token (ADR AI-013):
+    /// each call adds its cost, and whole tokens are charged from the
+    /// balance as the accrual passes them, so this stays under 1,000.
+    #[serde(rename = "aiMillitokens")]
+    pub ai_millitokens: i32,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -94,6 +105,22 @@ pub const DDL: Table = Table {
         },
         DdlColumn {
             name: "rolled_over_credits",
+            sql_type: None,
+            default: Some(DdlDefault::Number("0")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "plan_tokens",
+            sql_type: None,
+            default: Some(DdlDefault::Number("0")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "ai_millitokens",
             sql_type: None,
             default: Some(DdlDefault::Number("0")),
             generated: None,

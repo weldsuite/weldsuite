@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { err } from '../values';
-import { EN_LOCALE, formatCategory, formatValue, isDateFormat, NL_LOCALE } from './number-format';
+import { EN_LOCALE, ES_LOCALE, FORMAT_LOCALES, FR_LOCALE, formatCategory, formatValue, isDateFormat, NL_LOCALE } from './number-format';
 
 const fmt = (v: number | string, code: string | undefined, locale = EN_LOCALE) => formatValue(v, code, locale).text;
 
@@ -222,5 +222,25 @@ describe('formatCategory', () => {
     expect(isDateFormat('d-mmm')).toBe(true);
     expect(isDateFormat('0.00')).toBe(false);
     expect(isDateFormat(undefined)).toBe(false);
+  });
+});
+
+describe('formatValue: Spanish and French', () => {
+  it('groups, writes decimals and names months as the language does', () => {
+    expect(fmt(1234.5, '#,##0.00', ES_LOCALE)).toBe('1.234,50');
+    expect(fmt(1234.5, '#,##0.00', FR_LOCALE)).toBe('1\u202f234,50');
+    expect(fmt(0.125, '0.0%', FR_LOCALE)).toBe('12,5%');
+    expect(fmt(46157, 'd mmmm yyyy', ES_LOCALE)).toBe('15 mayo 2026');
+    expect(fmt(46157, 'dddd d mmm', FR_LOCALE)).toBe('vendredi 15 mai');
+  });
+
+  it('has a locale for every language a sheet is shown in', () => {
+    expect(Object.keys(FORMAT_LOCALES)).toEqual(['en', 'nl', 'es', 'fr']);
+    for (const locale of Object.values(FORMAT_LOCALES)) {
+      expect(locale.monthNames).toHaveLength(12);
+      expect(locale.monthShort).toHaveLength(12);
+      expect(locale.dayNames).toHaveLength(7);
+      expect(locale.dayShort).toHaveLength(7);
+    }
   });
 });

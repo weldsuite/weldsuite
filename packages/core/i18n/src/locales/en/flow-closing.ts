@@ -1,5 +1,5 @@
 /**
- * WeldFlow closing a project, lessons learned and templates (project-control slice F). Strings of the slice go here, in en and nl.
+ * WeldFlow closing a project, lessons learned and templates (project-control slice F). Strings of the slice go here, in en, nl, es and fr.
  *
  * `close` is the Close project page, `templates` the "Save as template" dialog
  * (on the Close page and in the project menu). Counts that read "1 task" / "2

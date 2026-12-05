@@ -184,11 +184,13 @@ describe('ScheduleDialog form', () => {
     });
   });
 
-  it('defaults the email language to the interface language when it is nl', () => {
+  it('defaults the email language to the interface language when reports have it', () => {
     state.language = 'nl';
     expect(defaultScheduleValues('nl').locale).toBe('nl');
     expect(defaultScheduleValues('en').locale).toBe('en');
-    expect(defaultScheduleValues('fr').locale).toBe('en');
+    expect(defaultScheduleValues('es').locale).toBe('es');
+    expect(defaultScheduleValues('fr').locale).toBe('fr');
+    expect(defaultScheduleValues('de').locale).toBe('en');
   });
 
   it('updates an existing schedule, clearing the saved report when it is the overview', async () => {

@@ -4695,7 +4695,7 @@ export const helpdesk = {
         removeRecipient: '{email} verwijderen',
         attachCsv: 'De gegevens als CSV bijvoegen',
         locale: 'Taal van de e-mail',
-        locales: { en: 'English', nl: 'Nederlands' },
+        locales: { en: 'English', nl: 'Nederlands', es: 'Español', fr: 'Français' },
         enabled: 'Volgens schema versturen',
         save: 'Opslaan',
         saving: 'Opslaan...',
