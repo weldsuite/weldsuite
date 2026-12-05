@@ -38,6 +38,10 @@ pub(crate) struct AuthConfig {
     /// them (`/api/sign-in`, ADR SEC-016). Unset or `provider`: the
     /// provider's own pages.
     pub(crate) platform_sign_in: bool,
+    /// `OIDC_SCOPES`, `OIDC_AUDIENCE_SCOPE`, `OIDC_ORGANIZATION_SCOPE` and
+    /// `OIDC_ACCOUNT_URL`: what `/config.json` tells the clients to ask for,
+    /// over the mode's defaults (`public_auth.rs`).
+    pub(crate) scopes: crate::public_auth::ScopeSettings,
 }
 
 impl AuthConfig {
@@ -77,6 +81,11 @@ impl AuthConfig {
         }
         settings.jwks_url = lookup("OIDC_JWKS_URL");
         settings.workspace_source = workspace_source(lookup, problems);
+        let scopes = crate::public_auth::ScopeSettings::from_lookup(
+            lookup,
+            settings.workspace_source,
+            problems,
+        );
         let platform_sign_in = match lookup("OIDC_SIGN_IN").as_deref() {
             None | Some("" | "provider") => false,
             Some("platform") => true,
@@ -92,29 +101,32 @@ impl AuthConfig {
             desktop_client_id: lookup("OIDC_DESKTOP_CLIENT_ID"),
             extension_client_id: lookup("OIDC_EXTENSION_CLIENT_ID"),
             platform_sign_in,
+            scopes,
         }
     }
 }
 
 /// `OIDC_WORKSPACE_SOURCE`: `claim` or `header` (membership mode). Unset:
-/// `header` with WeldID, whose tokens carry no workspace, else `claim`.
+/// `header` with WeldID or a customer's own provider (`IDENTITY_PROVIDER=oidc`),
+/// whose tokens carry no workspace, else `claim`.
 fn workspace_source(
     lookup: &impl Fn(&str) -> Option<String>,
     problems: &mut Vec<String>,
 ) -> weldsuite_auth::WorkspaceSource {
-    let weldid = lookup("IDENTITY_PROVIDER").as_deref() == Some("weldid");
+    let provider = lookup("IDENTITY_PROVIDER");
+    let memberships_here = matches!(provider.as_deref(), Some("weldid" | "oidc"));
     match lookup("OIDC_WORKSPACE_SOURCE")
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty())
     {
-        None if weldid => weldsuite_auth::WorkspaceSource::Header,
+        None if memberships_here => weldsuite_auth::WorkspaceSource::Header,
         None => weldsuite_auth::WorkspaceSource::Claim,
         Some(value) => match weldsuite_auth::WorkspaceSource::parse(&value) {
-            Some(weldsuite_auth::WorkspaceSource::Claim) if weldid => {
-                problems.push(
-                    "IDENTITY_PROVIDER=weldid needs OIDC_WORKSPACE_SOURCE=header: WeldID's tokens name no workspace"
-                        .to_owned(),
-                );
+            Some(weldsuite_auth::WorkspaceSource::Claim) if memberships_here => {
+                problems.push(format!(
+                    "IDENTITY_PROVIDER={} needs OIDC_WORKSPACE_SOURCE=header: its tokens name no workspace, and WeldSuite keeps the memberships",
+                    provider.as_deref().unwrap_or_default()
+                ));
                 weldsuite_auth::WorkspaceSource::Header
             }
             Some(source) => source,
@@ -141,12 +153,22 @@ impl AuthConfig {
                     .to_owned(),
             );
         }
+        if infra.oidc_identity.is_some() && self.platform_sign_in {
+            problems.push(
+                "IDENTITY_PROVIDER=oidc needs OIDC_SIGN_IN=provider: the provider shows its own sign-in screens, and /api/sign-in is Zitadel's"
+                    .to_owned(),
+            );
+        }
     }
 
     /// The platform's own sign-in screens are served by the provider's
     /// login API: without it there is nothing behind them.
     fn check_sign_in_screens(&self, infra: &InfraConfig, problems: &mut Vec<String>) {
-        if self.platform_sign_in && infra.identity.is_none() && infra.weldid.is_none() {
+        if self.platform_sign_in
+            && infra.identity.is_none()
+            && infra.weldid.is_none()
+            && infra.oidc_identity.is_none()
+        {
             problems.push(
                 "OIDC_SIGN_IN=platform needs ZITADEL_API_URL, ZITADEL_SERVICE_TOKEN and ZITADEL_PROJECT_ID"
                     .to_owned(),
@@ -316,6 +338,10 @@ pub(crate) struct InfraConfig {
     /// `IDENTITY_PROVIDER=weldid` and `WELDID_*`: WeldID's admin API, with
     /// WeldSuite's own memberships (membership mode).
     pub(crate) weldid: Option<WeldIdConfig>,
+    /// `IDENTITY_PROVIDER=oidc`: a customer's own provider (Keycloak, Entra
+    /// ID, Authentik, …) that only signs people in, with WeldSuite's own
+    /// memberships (membership mode).
+    pub(crate) oidc_identity: Option<OidcIdentityConfig>,
     /// `TENANT_SHARDS`: the CloudNativePG shards new workspace databases go
     /// on. Unset: no provisioning, so no new workspaces.
     pub(crate) tenant_shards: Option<Vec<weldsuite_adapters_oss::CnpgShard>>,
@@ -414,13 +440,28 @@ impl fmt::Debug for WeldIdConfig {
     }
 }
 
-/// `IDENTITY_PROVIDER`: `zitadel`, `weldid`, or unset (Zitadel when
-/// `ZITADEL_*` is set, as before there was a choice). The Zitadel settings
-/// and WeldID's, of which at most one is used.
+/// A customer's own OIDC provider in membership mode
+/// (`crates/adapters-oss/src/oidc_identity.rs`): nothing to call, only how to
+/// read its tokens.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct OidcIdentityConfig {
+    /// `OIDC_EMAIL_VERIFIED_CLAIM`: the claim saying the token's `email` is
+    /// verified (default `email_verified`; Entra ID: `xms_edov`). An
+    /// invitation binds only to a verified address.
+    pub(crate) email_verified_claim: String,
+}
+
+/// `IDENTITY_PROVIDER`: `zitadel`, `weldid`, `oidc`, or unset (Zitadel when
+/// `ZITADEL_*` is set, as before there was a choice). The Zitadel settings,
+/// WeldID's and a customer's own provider's, of which at most one is used.
 fn identity_providers(
     lookup: &impl Fn(&str) -> Option<String>,
     problems: &mut Vec<String>,
-) -> (Option<IdentityConfig>, Option<WeldIdConfig>) {
+) -> (
+    Option<IdentityConfig>,
+    Option<WeldIdConfig>,
+    Option<OidcIdentityConfig>,
+) {
     let set = |name: &str| lookup(name).filter(|value| !value.trim().is_empty());
     match set("IDENTITY_PROVIDER").as_deref() {
         None => {
@@ -428,7 +469,23 @@ fn identity_providers(
                 problems
                     .push("WELDID_ADMIN_URL is set but IDENTITY_PROVIDER is not weldid".to_owned());
             }
-            (IdentityConfig::from_lookup(lookup, problems), None)
+            (IdentityConfig::from_lookup(lookup, problems), None, None)
+        }
+        Some("oidc") => {
+            if set("WELDID_ADMIN_URL").is_some() {
+                problems
+                    .push("WELDID_ADMIN_URL is set but IDENTITY_PROVIDER is not weldid".to_owned());
+            }
+            if set("ZITADEL_API_URL").is_some() {
+                tracing::warn!("IDENTITY_PROVIDER=oidc: the ZITADEL_* settings are ignored");
+            }
+            let oidc = OidcIdentityConfig {
+                email_verified_claim: set("OIDC_EMAIL_VERIFIED_CLAIM").map_or_else(
+                    || weldsuite_adapters_oss::DEFAULT_EMAIL_VERIFIED_CLAIM.to_owned(),
+                    |claim| claim.trim().to_owned(),
+                ),
+            };
+            (None, None, Some(oidc))
         }
         Some("zitadel") => {
             let zitadel = IdentityConfig::from_lookup(lookup, problems);
@@ -438,7 +495,7 @@ fn identity_providers(
                         .to_owned(),
                 );
             }
-            (zitadel, None)
+            (zitadel, None, None)
         }
         Some("weldid") => {
             let mut required = |name: &str| {
@@ -456,11 +513,11 @@ fn identity_providers(
             if set("ZITADEL_API_URL").is_some() {
                 tracing::warn!("IDENTITY_PROVIDER=weldid: the ZITADEL_* settings are ignored");
             }
-            (None, Some(weldid))
+            (None, Some(weldid), None)
         }
         Some(_) => {
-            problems.push("IDENTITY_PROVIDER must be zitadel or weldid".to_owned());
-            (None, None)
+            problems.push("IDENTITY_PROVIDER must be zitadel, weldid or oidc".to_owned());
+            (None, None, None)
         }
     }
 }
@@ -620,7 +677,7 @@ impl InfraConfig {
                 None
             }
         };
-        let (identity, weldid) = identity_providers(lookup, problems);
+        let (identity, weldid, oidc_identity) = identity_providers(lookup, problems);
         Self {
             valkey_url: lookup("VALKEY_URL"),
             valkey_cache_prefix: lookup("VALKEY_CACHE_PREFIX")
@@ -654,6 +711,7 @@ impl InfraConfig {
             system_email_from: lookup("SYSTEM_EMAIL_FROM").filter(|from| !from.trim().is_empty()),
             identity,
             weldid,
+            oidc_identity,
             tenant_shards: lookup("TENANT_SHARDS")
                 .filter(|shards| !shards.trim().is_empty())
                 .and_then(|shards| {
@@ -1176,7 +1234,13 @@ mod tests {
             desktop_client_id,
             extension_client_id,
             platform_sign_in,
+            scopes,
         } = &oidc.auth;
+        assert_eq!(
+            scopes,
+            &crate::public_auth::ScopeSettings::default(),
+            "the mode's scopes by default"
+        );
         assert!(!platform_sign_in, "the provider's own pages by default");
         assert_eq!(settings.issuer, "https://auth.eu.example");
         assert_eq!(
@@ -1337,6 +1401,58 @@ mod tests {
     }
 
     #[test]
+    fn a_customers_own_provider_is_membership_mode_with_its_own_screens() {
+        let vars = [
+            ("DATABASE_URL_MASTER", "postgres://master"),
+            ("OIDC_ISSUER", "https://keycloak.example/realms/acme"),
+            ("OIDC_AUDIENCE", "weldsuite"),
+            ("IDENTITY_PROVIDER", "oidc"),
+        ];
+        let parsed = config(&vars).expect("valid");
+        let oidc = parsed.infra.oidc_identity.as_ref().expect("oidc");
+        assert_eq!(oidc.email_verified_claim, "email_verified");
+        assert!(parsed.infra.identity.is_none() && parsed.infra.weldid.is_none());
+        assert!(parsed.auth.workspace_from_header(), "header by default");
+        assert!(
+            !parsed.edition.sso_connections,
+            "only WeldID manages SSO connections"
+        );
+
+        let with = |extra: &[(&'static str, &'static str)]| {
+            let mut all = vars.to_vec();
+            all.extend_from_slice(extra);
+            config(&all)
+        };
+        // Microsoft Entra ID says so in an optional claim of its own.
+        let entra = with(&[("OIDC_EMAIL_VERIFIED_CLAIM", "xms_edov")]).expect("valid");
+        assert_eq!(
+            entra
+                .infra
+                .oidc_identity
+                .expect("oidc")
+                .email_verified_claim,
+            "xms_edov"
+        );
+        let error = with(&[("OIDC_SIGN_IN", "platform")]).expect_err("Zitadel's screens");
+        assert_eq!(
+            error.0,
+            [
+                "IDENTITY_PROVIDER=oidc needs OIDC_SIGN_IN=provider: the provider shows its own sign-in screens, and /api/sign-in is Zitadel's"
+            ]
+        );
+        let error = with(&[("OIDC_WORKSPACE_SOURCE", "claim")]).expect_err("no claim");
+        assert!(
+            error.0[0].starts_with("IDENTITY_PROVIDER=oidc needs OIDC_WORKSPACE_SOURCE=header"),
+            "{error}"
+        );
+        let error = with(&[("WELDID_ADMIN_URL", "http://weldid:8080")]).expect_err("not WeldID");
+        assert_eq!(
+            error.0,
+            ["WELDID_ADMIN_URL is set but IDENTITY_PROVIDER is not weldid"]
+        );
+    }
+
+    #[test]
     fn the_identity_provider_and_workspace_source_are_checked() {
         let oidc = [
             ("DATABASE_URL_MASTER", "postgres://master"),
@@ -1365,7 +1481,7 @@ mod tests {
             ),
             (
                 &[("IDENTITY_PROVIDER", "keycloak")][..],
-                "IDENTITY_PROVIDER must be zitadel or weldid",
+                "IDENTITY_PROVIDER must be zitadel, weldid or oidc",
             ),
             (
                 &[("IDENTITY_PROVIDER", "zitadel")][..],

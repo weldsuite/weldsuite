@@ -2761,7 +2761,7 @@ fn onboarding(state: &AppState) -> Router<AppState> {
     } else {
         if provisioner.is_some() {
             tracing::warn!(
-                "TENANT_SHARDS is set but no identity provider is (ZITADEL_API_URL, or IDENTITY_PROVIDER=weldid): signup cannot create workspaces"
+                "TENANT_SHARDS is set but no identity provider is (ZITADEL_API_URL, or IDENTITY_PROVIDER=weldid or oidc): signup cannot create workspaces"
             );
         }
         None

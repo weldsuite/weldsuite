@@ -8,10 +8,10 @@
 use std::sync::Arc;
 
 use weldsuite_adapters_oss::{
-    CnpgOptions, CnpgProvisioner, JetStreamEventBus, MasterDbFlagSource, NatsOptions, S3FileStore,
-    SmtpMail, ValkeyCache, ValkeyRealtime, WeldIdIdentity, WeldIdOptions, WeldIdSso,
-    WeldIdWorkspaceSelections, ZitadelIdentity, ZitadelOptions, connect_valkey,
-    entity_events_stream_config,
+    CnpgOptions, CnpgProvisioner, JetStreamEventBus, MasterDbFlagSource, NatsOptions, OidcIdentity,
+    OidcIdentityOptions, S3FileStore, SmtpMail, ValkeyCache, ValkeyRealtime, WeldIdIdentity,
+    WeldIdOptions, WeldIdSso, WeldIdWorkspaceSelections, ZitadelIdentity, ZitadelOptions,
+    connect_valkey, entity_events_stream_config,
 };
 use weldsuite_db::{Keyring, PgPool};
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
@@ -21,7 +21,9 @@ use weldsuite_ports::{
     SsoDirectory, WorkspaceSelections,
 };
 
-use crate::config::{FlagSourceKind, IdentityConfig, InfraConfig, WeldIdConfig};
+use crate::config::{
+    FlagSourceKind, IdentityConfig, InfraConfig, OidcIdentityConfig, WeldIdConfig,
+};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -45,8 +47,14 @@ pub(crate) struct Infra {
     pub(crate) job_registry: JobRegistry,
     /// System mail (the workers' `SEND_EMAIL`), from `SYSTEM_EMAIL_FROM` when set.
     pub(crate) mail: Option<Arc<dyn DynSystemMail>>,
-    /// The identity provider's management API (Zitadel, or WeldID), when configured.
+    /// The identity provider's management API (Zitadel, or WeldID), when
+    /// configured; with a customer's own provider, WeldSuite's own
+    /// memberships.
     pub(crate) identity: Option<Arc<dyn Identity>>,
+    /// `IDENTITY_PROVIDER=oidc`: the same adapter as `identity`, which the
+    /// request layer gives each signed-in caller's token
+    /// (`server::oidc_caller`).
+    pub(crate) oidc_identity: Option<Arc<OidcIdentity>>,
     /// Enterprise SSO connections at the identity provider: WeldID's, with
     /// `IDENTITY_PROVIDER=weldid` (`/api/sso` in WeldID mode).
     pub(crate) sso: Option<Arc<dyn SsoDirectory>>,
@@ -98,6 +106,7 @@ impl Infra {
             mail: None,
             flags: Arc::new(DefaultFlags),
             identity: None,
+            oidc_identity: None,
             sso: None,
             workspace_selections: None,
             provisioner: None,
@@ -265,6 +274,9 @@ pub(crate) fn system_mail(config: &InfraConfig) -> Result<Option<Arc<dyn DynSyst
 /// What the identity provider offers through its management API.
 pub(crate) struct IdentityPorts {
     pub(crate) identity: Option<Arc<dyn Identity>>,
+    /// A customer's own provider (`IDENTITY_PROVIDER=oidc`): `identity`,
+    /// concrete.
+    pub(crate) oidc_identity: Option<Arc<OidcIdentity>>,
     /// Enterprise SSO connections: only WeldID's.
     pub(crate) sso: Option<Arc<dyn SsoDirectory>>,
     /// The workspace step of MCP sign-ins: only WeldID's.
@@ -273,8 +285,9 @@ pub(crate) struct IdentityPorts {
 
 /// The identity provider's management API: WeldID's with
 /// `IDENTITY_PROVIDER=weldid` (memberships in the master database, and the
-/// SSO connections over the same admin client), else Zitadel's when
-/// `ZITADEL_*` is set.
+/// SSO connections over the same admin client), WeldSuite's own memberships
+/// with `IDENTITY_PROVIDER=oidc` (the provider has no API to call), else
+/// Zitadel's when `ZITADEL_*` is set.
 pub(crate) fn identity(
     config: &InfraConfig,
     master: &PgPool,
@@ -290,16 +303,30 @@ pub(crate) fn identity(
             Arc::new(WeldIdWorkspaceSelections::new(Arc::clone(&weldid)));
         return Ok(IdentityPorts {
             identity: Some(weldid),
+            oidc_identity: None,
             sso: Some(sso),
             workspace_selections: Some(workspace_selections),
         });
     }
+    if let Some(settings) = &config.oidc_identity {
+        let oidc = Arc::new(OidcIdentity::new(
+            oidc_identity_options(settings, mail),
+            master.clone(),
+        ));
+        return Ok(IdentityPorts {
+            identity: Some(Arc::clone(&oidc) as Arc<dyn Identity>),
+            oidc_identity: Some(oidc),
+            sso: None,
+            workspace_selections: None,
+        });
+    }
     let Some(settings) = &config.identity else {
         tracing::warn!(
-            "no identity provider (ZITADEL_API_URL, or IDENTITY_PROVIDER=weldid): onboarding and team changes fail"
+            "no identity provider (ZITADEL_API_URL, or IDENTITY_PROVIDER=weldid or oidc): onboarding and team changes fail"
         );
         return Ok(IdentityPorts {
             identity: None,
+            oidc_identity: None,
             sso: None,
             workspace_selections: None,
         });
@@ -307,9 +334,23 @@ pub(crate) fn identity(
     let identity = ZitadelIdentity::new(zitadel_options(settings, mail))?;
     Ok(IdentityPorts {
         identity: Some(Arc::new(identity)),
+        oidc_identity: None,
         sso: None,
         workspace_selections: None,
     })
+}
+
+/// A customer's own provider in membership mode. With system mail,
+/// invitations go out in WeldSuite's template (the provider knows no
+/// workspaces).
+pub(crate) fn oidc_identity_options(
+    settings: &OidcIdentityConfig,
+    mail: Option<&Arc<dyn DynSystemMail>>,
+) -> OidcIdentityOptions {
+    OidcIdentityOptions {
+        email_verified_claim: settings.email_verified_claim.clone(),
+        invitation_mailer: invitation_mailer(mail),
+    }
 }
 
 /// How to reach WeldID's admin API. With system mail, invitations go out in
@@ -403,6 +444,7 @@ pub(crate) async fn connect(
     let mail = system_mail(config)?;
     let IdentityPorts {
         identity,
+        oidc_identity,
         sso,
         workspace_selections,
     } = identity(config, master, mail.as_ref())?;
@@ -419,6 +461,7 @@ pub(crate) async fn connect(
         public_files,
         mail,
         identity,
+        oidc_identity,
         sso,
         workspace_selections,
         provisioner,

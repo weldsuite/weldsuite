@@ -135,8 +135,29 @@ config:
       # the memberships (Zitadel). header: membership mode, the request
       # names its workspace in X-Weld-Workspace and WeldSuite's own
       # memberships decide (a customer's own provider). Empty with
-      # config.identity.provider weldid: header.
+      # config.identity.provider weldid or oidc: header.
       workspaceSource: ""
+      # What the platform, the apps and the extension ask the provider for,
+      # told to them by /config.json. Empty: the mode's defaults, which are
+      # openid profile email offline_access, plus Zitadel's
+      # urn:zitadel:iam:org:projects:roles in claim mode (OIDC_SCOPES).
+      scopes: []
+      # The scope that puts the API in the access token's aud, {audience}
+      # standing for audience's first value (OIDC_AUDIENCE_SCOPE). Empty:
+      # Zitadel's urn:zitadel:iam:org:project:id:{audience}:aud in claim
+      # mode, none in header mode; none: none. Microsoft Entra ID:
+      # api://{audience}/access_as_user, with audience the app's client id.
+      audienceScope: ""
+      # The scope that narrows a sign-in to one workspace, {orgId} standing
+      # for its organization (OIDC_ORGANIZATION_SCOPE; claim mode only).
+      # Empty: Zitadel's urn:zitadel:iam:org:roles:id:{orgId} in claim mode,
+      # none in header mode; none: none.
+      organizationScope: ""
+      # Where people manage their account at the provider, linked from the
+      # platform (OIDC_ACCOUNT_URL). Empty: WeldID's account pages with
+      # config.identity.provider weldid, else no link. Keycloak:
+      # <issuer>/account; Entra ID: https://myaccount.microsoft.com.
+      accountUrl: ""
   masterMaxConnections: 10
   # One connection per workspace database and up to 2,000 pools: the pair
   # that held 300 active workspaces through PgBouncer in spike S4
@@ -432,13 +453,29 @@ config:
   # SSO connections, and weldid:tenants for the workspace step of MCP
   # sign-ins, with WeldID's registration.tenantSelectionUrl set to
   # https://<app host>/auth/mcp-workspace).
+  #
+  # A customer's own provider (Keycloak, Microsoft Entra ID, Authentik, or
+  # any other OIDC provider): provider oidc. As with WeldID the provider
+  # only authenticates and WeldSuite keeps workspaces, members and
+  # invitations (membership mode, config.auth.oidc.workspaceSource header),
+  # but there is no API to call: what WeldSuite knows of a person comes from
+  # their token as they sign in. Invitations are emailed by WeldSuite and
+  # bind on the first sign-in whose verified email matches; identity-sync
+  # has nothing to do. The operator guides are on the help site under
+  # Self-hosting.
   identity:
-    # IDENTITY_PROVIDER: zitadel or weldid. Empty: zitadel when
+    # IDENTITY_PROVIDER: zitadel, weldid or oidc. Empty: zitadel when
     # zitadel.apiUrl is set, else no identity provider.
     provider: ""
     weldid:
       adminUrl: ""           # WELDID_ADMIN_URL: http://weldid.weldid.svc:8080 (sent with the issuer's host)
       clientId: ""           # WELDID_CLIENT_ID: weldsuite-backend
+    oidc:
+      # The claim saying the token's email is verified, which an
+      # invitation needs (OIDC_EMAIL_VERIFIED_CLAIM). Empty: email_verified.
+      # Microsoft Entra ID sends none; its optional claim xms_edov says the
+      # address's domain is one the tenant verified.
+      emailVerifiedClaim: ""
     zitadel:
       apiUrl: ""             # http://zitadel.zitadel.svc:8080
       # The instance's external domain, sent as Host when apiUrl is in-cluster.
