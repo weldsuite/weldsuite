@@ -62,7 +62,7 @@ function flatten(tree: Tree, prefix: string, out: Strings, where: string): void 
 }
 
 const placeholders = (text: string): string[] =>
-  [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? '').sort();
+  [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? '').sort((a, b) => a.localeCompare(b));
 
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
@@ -210,7 +210,7 @@ function syncFiles(files: Map<string, string>, check: boolean): string[] {
   }
   for (const [name, text] of files) {
     const file = path.join(outDir, name);
-    const current = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
+    const current = existsSync(file) ? readFileSync(file, 'utf8').replaceAll('\r\n', '\n') : null;
     if (current === text) continue;
     if (check) problems.push(`rust/catalogs/i18n/${name} is ${current === null ? 'missing' : 'stale'}`);
     else writeFileSync(file, text);

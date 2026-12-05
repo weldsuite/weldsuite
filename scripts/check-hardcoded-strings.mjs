@@ -118,7 +118,7 @@ const NOT_PROSE = [
 
 function isProse(raw, strict) {
   const t = raw.replace(/\s+/g, ' ').trim();
-  if (t.length < 2 || !/[A-Za-z]{2,}/.test(t.replace(/\{\}/g, ' '))) return false;
+  if (t.length < 2 || !/[A-Za-z]{2,}/.test(t.replaceAll('{}', ' '))) return false;
   if (NOT_PROSE.some((test) => test(t))) return false;
   return !(strict && /^[a-z][a-z0-9]*$/.test(t));
 }

@@ -145,8 +145,8 @@ const ESCAPE = /\\(u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[\n\r]\s*|[\s\S])/g;
 
 /** What an escape (after its backslash) stands for; null for a `\u` Rust rejects. */
 function unescapeOne(seq: string): string | null {
-  if (seq.startsWith('u{')) return String.fromCodePoint(parseInt(seq.slice(2, -1).replace(/_/g, ''), 16));
-  if (seq.length === 3 && seq.startsWith('x')) return String.fromCharCode(parseInt(seq.slice(1), 16));
+  if (seq.startsWith('u{')) return String.fromCodePoint(Number.parseInt(seq.slice(2, -1).replaceAll('_', ''), 16));
+  if (seq.length === 3 && seq.startsWith('x')) return String.fromCodePoint(Number.parseInt(seq.slice(1), 16));
   if (seq === 'u') return null;
   if (seq.startsWith('\n') || seq.startsWith('\r')) return '';
   return ESCAPES[seq] ?? seq;
@@ -217,7 +217,7 @@ const CALLS: Array<{ re: RegExp; arg: number; kind: Kind }> = [
 
 /** The defaults the other `ApiError` constructors carry (`crates/kit/src/response.rs`). */
 function kitDefaults(rustDir: string): string[] {
-  const src = readFileSync(path.join(rustDir, KIT_RESPONSE), 'utf8').replace(/\r\n/g, '\n');
+  const src = readFileSync(path.join(rustDir, KIT_RESPONSE), 'utf8').replaceAll('\r\n', '\n');
   const out: string[] = [];
   const body = productionPart(src);
   const re = /Self::new\(/g;
@@ -397,11 +397,11 @@ function readSources(rustDir: string): Source[] {
   for (const root of ROOTS) walk(path.join(rustDir, root), files);
   files.sort(byCodeUnit);
   return files.map((file) => {
-    const rel = path.relative(rustDir, file).replace(/\\/g, '/');
+    const rel = path.relative(rustDir, file).replaceAll('\\', '/');
     return {
       rel,
       crate: rel.split('/').slice(0, 2).join('/'),
-      src: productionPart(readFileSync(file, 'utf8').replace(/\r\n/g, '\n')),
+      src: productionPart(readFileSync(file, 'utf8').replaceAll('\r\n', '\n')),
     };
   });
 }
