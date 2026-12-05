@@ -23,6 +23,9 @@
 #      pinned versions; WeldID's chart too when
 #      WELDID_CHART names it (below); then every image the layers' own
 #      manifests run (chart values aside) is one pinned here, at its version;
+#      and the self-hosted install script (install/install.sh) pins the same
+#      charts, repositories and images, parses, and passes shellcheck where
+#      shellcheck is installed;
 #   6. with an eu cluster: the weldsuite version production pins
 #      (WELDSUITE_VERSION) is a release X.Y.Z or a main build X.Y.Z-main.N
 #      (ADR OPS-020), and a drill cluster pins the same one; a cluster whose
@@ -376,6 +379,56 @@ while IFS= read -r file; do
     fi
   done < <(image_refs "$file")
 done < <(grep -rlE --include='*.yaml' --exclude-dir=values '^[ -]*(image|imageName): ' flux/infrastructure flux/apps)
+
+echo "== The install script's pins against the Flux pins"
+# install/install.sh installs cert-manager, CloudNativePG, its barman-cloud
+# plugin, LiveKit and WeldID's Postgres at the versions the EU clusters run.
+script_pin() { tr -d '\r' <install/install.sh | sed -nE "s/^$1=\"([^\"]*)\"$/\1/p"; }
+pinned_repo() {
+  local entry chart
+  for entry in "${releases[@]}"; do
+    read -r _ _ chart _ <<<"$entry"
+    if [ "${chart##*|}" = "$1" ]; then
+      echo "${chart%%|*}"
+      return
+    fi
+  done
+}
+for pair in cert-manager:CERT_MANAGER cloudnative-pg:CNPG plugin-barman-cloud:BARMAN_PLUGIN livekit-server:LIVEKIT; do
+  chart=${pair%%:*}
+  prefix=${pair#*:}
+  version=$(script_pin "${prefix}_VERSION")
+  [ -n "$version" ] || version=$(script_pin "${prefix}_CHART_VERSION")
+  if [ "$version" != "$(pinned "$chart")" ]; then
+    echo "FAIL install/install.sh installs $chart '$version', the Flux release $(pinned "$chart")" >&2
+    exit 1
+  fi
+  repo=$(script_pin "${prefix}_CHART_REPO")
+  if [ -n "$repo" ] && [ "$repo" != "$(pinned_repo "$chart")" ]; then
+    echo "FAIL install/install.sh takes $chart from $repo, the Flux release from $(pinned_repo "$chart")" >&2
+    exit 1
+  fi
+  echo "-- $chart $version"
+done
+livekit_tag=$(tr -d '\r"' <flux/infrastructure/video/values/livekit.yaml | awk '$1 == "tag:" { print $2; exit }')
+if [ "$(script_pin LIVEKIT_IMAGE_TAG)" != "$livekit_tag" ]; then
+  echo "FAIL install/install.sh runs livekit-server $(script_pin LIVEKIT_IMAGE_TAG), EU $livekit_tag" >&2
+  exit 1
+fi
+echo "-- livekit-server image $livekit_tag"
+postgres_image=$(script_pin POSTGRES_IMAGE)
+if ! printf '%s' "$pinned" | grep -Fx "$postgres_image" >/dev/null; then
+  echo "FAIL install/install.sh runs $postgres_image, which is not pinned here" >&2
+  exit 1
+fi
+echo "-- $postgres_image"
+bash -n install/install.sh
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck --severity=warning install/install.sh
+  echo "-- shellcheck"
+else
+  echo "-- shellcheck is not installed: skipped"
+fi
 
 echo "== weldsuite version"
 # A release from the "Rust release" workflow (.github/workflows/rust-release.yml),
