@@ -842,6 +842,7 @@ export const common = {
       openWorkspace: 'Ouvrir {workspace}',
       unverifiedTitle: 'Confirmez d’abord votre adresse e-mail',
       unverifiedDescription: 'Avant de pouvoir rejoindre, confirmez dans les paramètres de votre compte que {email} est bien votre adresse. Revenez ensuite sur cette page.',
+      unverifiedDescriptionOwnProvider: 'Le service de connexion de votre organisation n’a pas encore confirmé que {email} est bien votre adresse. Confirmez-la là-bas, ou demandez à votre administrateur de le faire, puis revenez sur cette page.',
       openAccount: 'Ouvrir les paramètres du compte',
       tryAgain: 'Réessayer',
       failed: 'La connexion n’a pas abouti. Vérifiez votre connexion internet et réessayez.',
