@@ -11,6 +11,7 @@ import {
   Key,
   Fingerprint,
   Landmark,
+  Palette,
   Scale,
   Keyboard,
   Receipt,
@@ -77,6 +78,7 @@ const APP_SETTINGS_ITEMS = [
   { appCode: 'weldpass', title: 'WeldPass', href: '/settings/apps/weldpass' },
   { appCode: 'weldpanel', title: 'WeldPanel', href: '/settings/apps/weldpanel' },
   { appCode: 'weldreach', title: 'WeldReach', href: '/settings/apps/weldreach' },
+  { appCode: 'weldslides', title: 'WeldSlides', href: '/settings/apps/weldslides' },
   { appCode: 'social', title: 'WeldSocial', href: '/settings/apps/social' },
 ].map(({ appCode, title, href }) => ({ appCode, title, href, icon: makeAppLogoIcon(appCode, title) }));
 
@@ -196,6 +198,7 @@ export function useSettingsSidebarItems(enabled: boolean) {
           { title: ts.menu.plans, href: '/settings/plans', icon: CreditCard },
           { title: ts.menu.billing, href: '/settings/billing', icon: Receipt },
           { title: ts.menu.businessSettings, href: '/settings/business', icon: Building, isActive: pathname === '/settings/business' || pathname === '/settings/general' },
+          { title: ts.menu.brandKit, href: '/settings/brand-kit', icon: Palette },
           // WeldBooks entities and WeldHR payroll employers.
           ...(hasEntityApps
             ? [{ title: ts.menu.entities, href: '/settings/entities', icon: Landmark, isActive: (pathname ?? '').startsWith('/settings/entities') }]

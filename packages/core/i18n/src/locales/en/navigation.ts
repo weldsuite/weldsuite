@@ -226,6 +226,9 @@ export const navigation = {
         releases: 'Releases',
         settings: 'Settings',
       },
+      weldslides: {
+        presentations: 'Presentations',
+      },
       welddocs: {
         documents: 'Documents',
       },

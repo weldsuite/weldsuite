@@ -170,6 +170,7 @@ export const welddrive = {
       openInWeldSheets: 'Openen in WeldSheets',
       openInWeldDocs: 'Openen in WeldDocs',
       openInWeldBoard: 'Openen in WeldBoard',
+      openInWeldSlides: 'Openen in WeldSlides',
       download: 'Downloaden',
       details: 'Details',
       addToStarred: 'Aan favorieten toevoegen',

@@ -34,6 +34,7 @@ import {
   Loader2,
   UserPlus,
   type LucideIcon,
+  Presentation as PresentationIcon,
 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
@@ -50,6 +51,7 @@ import { DriveFileCard, DriveRestrictedIcon, canOpenInWeldSheets, downloadFile, 
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
 import { canOpenInWeldDocs, useOpenInWeldDocs } from '@/app/welddocs/use-doc-files';
 import { canOpenInWeldBoard, useOpenInWeldBoard } from '@/app/weldboard/use-board-open';
+import { canOpenInWeldSlides, useOpenInWeldSlides } from '@/app/weldslides/use-slide-files';
 import { driveFileToUnified, driveItemLink, driveListParams, driveSourceKey, driveSourceLabel, isUploadedFile } from './drive-utils';
 import { copyText } from '@/lib/clipboard';
 import {
@@ -346,6 +348,7 @@ function FileRowMenuContent({ file, isStarred, actions, align }: Readonly<{
   const openInSheets = useOpenInWeldSheets();
   const openInDocs = useOpenInWeldDocs();
   const openInBoard = useOpenInWeldBoard();
+  const openInSlides = useOpenInWeldSlides();
   return (
     <DropdownMenuContent align={align} className="w-52" sideOffset={4}>
       {file.isWeldDoc && (
@@ -370,6 +373,12 @@ function FileRowMenuContent({ file, isStarred, actions, align }: Readonly<{
         <DropdownMenuItem onClick={() => void openInBoard(file)}>
           <FileText className="h-4 w-4 mr-0.5" />
           {t.welddrive.page.actions.openInWeldBoard}
+        </DropdownMenuItem>
+      )}
+      {openInSlides && canOpenInWeldSlides(file) && (
+        <DropdownMenuItem onClick={() => void openInSlides(file)}>
+          <PresentationIcon className="h-4 w-4 mr-0.5" />
+          {t.welddrive.page.actions.openInWeldSlides}
         </DropdownMenuItem>
       )}
       {!file.isWeldDoc && file.url && (

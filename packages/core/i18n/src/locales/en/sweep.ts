@@ -562,6 +562,7 @@ export const sweep = {
       "groupHidden": "{group} is hidden from your sidebar",
       "groups": {
         "board": "Boards",
+        "presentation": "Presentations",
         "company": "Companies",
         "doc": "Documents",
         "domain": "Domains",
@@ -580,6 +581,7 @@ export const sweep = {
       "muteAllFailed": "Couldn't update these chats",
       "open": {
         "board": "Open board",
+        "presentation": "Open presentation",
         "company": "Open company",
         "doc": "Open document",
         "domain": "Open domain",
@@ -639,6 +641,7 @@ export const sweep = {
       "title": "Record chats",
       "types": {
         "board": "Board",
+        "presentation": "Presentation",
         "company": "Company",
         "doc": "Document",
         "domain": "Domain",
@@ -991,6 +994,7 @@ export const sweep = {
         "document": "Create document",
         "sheet": "Create spreadsheet",
         "board": "Create board",
+        "presentation": "Create presentation",
         "form": "Create form",
         "signRequest": "Create signing request",
         "knowledgePage": "Create knowledge page",
@@ -1038,6 +1042,7 @@ export const sweep = {
         "document": "Documents",
         "sheet": "Spreadsheets",
         "board": "Boards",
+        "presentation": "Presentations",
         "form": "Forms",
         "sign_envelope": "Signing requests",
         "drive_file": "Files",

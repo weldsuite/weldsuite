@@ -25,6 +25,7 @@ import {
   Table2,
   SquareMenu,
   StickyNote,
+  Presentation,
   Signature,
   ChartSpline,
   GitPullRequest,
@@ -217,6 +218,17 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     logo: {
       iconLight: '/assets/images/weldboard/logo-light.svg?v=2',
       iconDark: '/assets/images/weldboard/logo-dark.svg?v=2',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
+  },
+  // WeldSlides (presentations). Icon-only logo like WeldDocs: a filled rounded
+  // square with a slide (a title bar and a block) cut out.
+  weldslides: {
+    lucideIcon: Presentation,
+    icon: '/assets/images/weldslides/icon.svg?v=1',
+    logo: {
+      iconLight: '/assets/images/weldslides/logo-light.svg?v=1',
+      iconDark: '/assets/images/weldslides/logo-dark.svg?v=1',
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
   },

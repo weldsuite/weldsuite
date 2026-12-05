@@ -102,6 +102,7 @@ import {
   MessageSquareText,
   Signature,
   LayoutTemplate,
+  Presentation,
   UserX,
   ChartSpline,
   GitPullRequest,
@@ -398,6 +399,17 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldboard.boards, href: '/weldboard', icon: StickyNote, permission: 'boards:read' },
           { title: t.navigation.moduleSidebar.weldboard.templates, href: '/weldboard/templates', icon: LayoutTemplate, permission: 'boards:read' },
         ],
+      },
+    ],
+  },
+  weldslides: {
+    appName: 'WeldSlides',
+    appIcon: Presentation,
+    appLogo: getAppLogoConfig('weldslides'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [{ title: t.navigation.moduleSidebar.weldslides.presentations, href: '/weldslides', icon: Presentation, permission: 'presentations:read' }],
       },
     ],
   },

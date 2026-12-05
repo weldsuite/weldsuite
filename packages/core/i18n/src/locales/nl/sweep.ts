@@ -562,6 +562,7 @@ export const sweep = {
       "groupHidden": "{group} is verborgen in je zijbalk",
       "groups": {
         "board": "Borden",
+        "presentation": "Presentaties",
         "company": "Bedrijven",
         "doc": "Documenten",
         "domain": "Domeinen",
@@ -580,6 +581,7 @@ export const sweep = {
       "muteAllFailed": "Deze chats konden niet worden bijgewerkt",
       "open": {
         "board": "Bord openen",
+        "presentation": "Presentatie openen",
         "company": "Bedrijf openen",
         "doc": "Document openen",
         "domain": "Domein openen",
@@ -639,6 +641,7 @@ export const sweep = {
       "title": "Recordchats",
       "types": {
         "board": "Bord",
+        "presentation": "Presentatie",
         "company": "Bedrijf",
         "doc": "Document",
         "domain": "Domein",
@@ -991,6 +994,7 @@ export const sweep = {
         "document": "Document aanmaken",
         "sheet": "Spreadsheet aanmaken",
         "board": "Bord aanmaken",
+        "presentation": "Presentatie aanmaken",
         "form": "Formulier aanmaken",
         "signRequest": "Ondertekenverzoek aanmaken",
         "knowledgePage": "Kennispagina aanmaken",
@@ -1038,6 +1042,7 @@ export const sweep = {
         "document": "Documenten",
         "sheet": "Spreadsheets",
         "board": "Borden",
+        "presentation": "Presentaties",
         "form": "Formulieren",
         "sign_envelope": "Ondertekenverzoeken",
         "drive_file": "Bestanden",

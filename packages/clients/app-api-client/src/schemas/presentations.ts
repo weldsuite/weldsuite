@@ -317,7 +317,8 @@ export type ShowEvent =
 
 // ---------------------------------------------------------------- public (present portal)
 
-export const JOIN_CODE_PATTERN = /^[0-9]{6}$/;
+/** Eight digits: guessing a live show stays impractical with per-address rate limits. */
+export const JOIN_CODE_PATTERN = /^[0-9]{8}$/;
 
 export const joinShowSchema = z.object({
   code: z.string().regex(JOIN_CODE_PATTERN),
@@ -465,3 +466,18 @@ export const presentationVersionSchema = z.object({
   createdAt: z.string(),
   createdById: z.string().nullable(),
 }) satisfies z.ZodType<PresentationVersion>;
+
+// ---------------------------------------------------------------- settings
+
+/** `PUT /api/presentations/settings`: a partial update of Settings → Apps → WeldSlides. */
+export const slidesSettingsSchema = z.object({
+  defaultWidth: z.number().min(100).max(10_000).optional(),
+  defaultHeight: z.number().min(100).max(10_000).optional(),
+  /** Template id new decks start from; empty for the plain default. */
+  defaultTheme: z.string().max(255).optional(),
+  allowPublicLinks: z.boolean().optional(),
+  allowAnonymousAudiences: z.boolean().optional(),
+  /** Most people in one audience (0 for no limit). */
+  audienceLimit: z.number().int().min(0).max(1_000_000).optional(),
+});
+export type SlidesSettingsInput = z.infer<typeof slidesSettingsSchema>;

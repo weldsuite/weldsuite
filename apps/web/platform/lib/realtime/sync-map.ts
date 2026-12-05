@@ -630,6 +630,13 @@ export const platformSyncMap: EntitySyncMap = {
   // is live over its own room socket; this only refreshes the lists.
   board: inv(['weldboard'], ['drive']),
   board_version: inv(['weldboard', 'versions']),
+  // WeldSlides decks (create/rename/trash also publish `file`). An open deck is live
+  // over its own room socket; this only refreshes the lists, the publication and the shows.
+  presentation: inv(['weldslides'], ['drive']),
+  presentation_version: inv(['weldslides', 'versions']),
+  presentation_show: inv(['weldslides', 'shows']),
+  presentation_poll_response: inv(['weldslides', 'shows']),
+  brand_kit: inv(['brand-kit']),
   // A connected table added, changed or removed: the data sources panel.
   sheet_data_source: inv(['weldsheets', 'data-sources']),
 

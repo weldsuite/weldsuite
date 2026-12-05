@@ -88,6 +88,7 @@ import {
   Variable,
   Video,
   Warehouse,
+  Presentation,
   Webhook,
   Workflow,
 } from 'lucide-react';
@@ -367,6 +368,7 @@ export const CREATE_ACTIONS: readonly CreateAction[] = [
   { id: 'document', app: 'welddocs', permissions: ['docs:create'], title: (c) => c.document, keywords: 'document doc', href: withCreateIntent('/welddocs'), icon: NotebookText },
   { id: 'sheet', app: 'weldsheets', permissions: ['sheets:create'], title: (c) => c.sheet, keywords: 'spreadsheet sheet rekenblad', href: withCreateIntent('/weldsheets'), icon: Table2 },
   { id: 'board', app: 'weldboard', permissions: ['boards:create'], title: (c) => c.board, keywords: 'board whiteboard bord', href: withCreateIntent('/weldboard'), icon: SquareDashedMousePointer },
+  { id: 'presentation', app: 'weldslides', permissions: ['presentations:create'], title: (c) => c.presentation, keywords: 'presentation slides deck slideshow presentatie dia', href: withCreateIntent('/weldslides'), icon: Presentation },
   { id: 'form', app: 'weldforms', permissions: ['forms:create'], title: (c) => c.form, keywords: 'form survey formulier enquête', href: withCreateIntent('/weldforms'), icon: ClipboardList },
   { id: 'sign-request', app: 'weldsign', permissions: ['sign_envelopes:create'], title: (c) => c.signRequest, keywords: 'signature sign envelope request handtekening ondertekenen', href: withCreateIntent('/weldsign'), icon: Signature },
   { id: 'knowledge-page', app: 'weldknow', permissions: ['knowledge:create'], title: (c) => c.knowledgePage, keywords: 'knowledge page wiki kennis pagina', href: withCreateIntent('/weldknow'), icon: ScrollText },
@@ -795,6 +797,7 @@ export function settingsCommands(
     { code: 'weldmerge', title: 'WeldMerge', keywords: 'weldmerge git providers repositories teams labels settings', href: '/settings/apps/weldmerge' },
     { code: 'weldpass', title: 'WeldPass', keywords: 'weldpass passwords vaults offline copy phones devices autofill settings', href: '/settings/apps/weldpass' },
     { code: 'weldpanel', title: 'WeldPanel', keywords: 'weldpanel analytics usage exports api mcp settings', href: '/settings/apps/weldpanel' },
+    { code: 'weldslides', title: 'WeldSlides', keywords: 'weldslides presentations slides default size theme public links audience brand kit settings', href: '/settings/apps/weldslides' },
     { code: 'weldreach', title: 'WeldReach', keywords: 'weldreach outreach sender sending defaults suppressions settings', href: '/settings/apps/weldreach' },
     { code: 'weldhr', title: search.weldhrSettings, keywords: `${search.weldhrSettings} ${search.configureWeldhr} weldhr payroll pay schedules`, href: '/settings/apps/weldhr' },
     { code: 'social', title: 'WeldSocial', keywords: 'weldsocial social publishing timezone approval team settings', href: '/settings/apps/social' },

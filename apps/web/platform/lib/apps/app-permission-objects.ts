@@ -47,6 +47,7 @@ const POST_REFACTOR_APPS: Record<string, string[]> = {
   weldmerge: ['merge_issues', 'merge_pull_requests', 'merge_releases', 'merge_teams', 'merge_connections'],
   welddocs: ['docs'],
   weldboard: ['boards'],
+  weldslides: ['presentations'],
 };
 
 /**

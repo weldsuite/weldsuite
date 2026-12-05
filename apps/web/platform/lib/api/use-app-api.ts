@@ -90,6 +90,7 @@ import { createReachApi } from '@weldsuite/app-api-client/domains/reach';
 import { createSheetsApi } from '@weldsuite/app-api-client/domains/sheets';
 import { createDocsApi } from '@weldsuite/app-api-client/domains/docs';
 import { createBoardsApi } from '@weldsuite/app-api-client/domains/boards';
+import { createBrandKitApi, createPresentationsApi } from '@weldsuite/app-api-client/domains/presentations';
 import { createWeldSignApi } from '@weldsuite/app-api-client/domains/weldsign';
 import { createWeldPanelApi } from '@weldsuite/app-api-client/domains/weldpanel';
 import { createWeldPanelAnalysisApi } from '@weldsuite/app-api-client/domains/weldpanel-analysis';
@@ -293,6 +294,10 @@ export function useAppApi() {
       docs: createDocsApi(lazyClient),
       // WeldBoard records (board-api); a board's content goes over its room socket.
       boards: createBoardsApi(lazyClient),
+      // WeldSlides records (rust/modules/slides): decks, versions, publication, shows and AI; a deck's content goes over its room socket.
+      presentations: createPresentationsApi(lazyClient),
+      // The workspace brand kit (core-platform), used by WeldSlides first.
+      brandKit: createBrandKitApi(lazyClient),
       weldsign: createWeldSignApi(lazyClient),
       // WeldPanel (panel-api): projects and their install check.
       weldpanel: createWeldPanelApi(panelClient),
