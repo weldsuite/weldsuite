@@ -554,6 +554,20 @@
       "when": 1796444844347,
       "tag": "0078_weldslides_links",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796485977576,
+      "tag": "0079_wallet_plan_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796487573804,
+      "tag": "0080_wallet_ai_millitokens",
+      "breakpoints": true
     }
   ]
 }

@@ -10,13 +10,14 @@ use sea_orm::{
 };
 use serde_json::json;
 use time::OffsetDateTime;
+use weldsuite_core_domain::wallet::{WalletRules, wallet_rules};
 use weldsuite_db::{OrmConn, PgPool, orm, utc_timestamp};
 use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_mollie::{
     Money, NewCustomer, NewPayment, Payment, Sequence, checkout_locale, with_query,
 };
 use weldsuite_ports::OutboundHttp;
-use weldsuite_schema::master::{billing_accounts, billing_payments, workspaces};
+use weldsuite_schema::master::{billing_accounts, billing_payments, plans, workspaces};
 
 use crate::account::{self, Account, Scheduled};
 use crate::buyer::{self, BillingDetails};
@@ -748,6 +749,15 @@ pub async fn set_seats(
     .await
 }
 
+/// A workspace's plan, seats and period before a change: `(plan_id,
+/// purchased_seats, period start, period end)`.
+type BeforeChange = (
+    Option<String>,
+    i32,
+    Option<time::PrimitiveDateTime>,
+    Option<time::PrimitiveDateTime>,
+);
+
 /// Plan, seats and seat price now; the period stays.
 pub(crate) async fn apply_change(
     tx: &impl ConnectionTrait,
@@ -756,6 +766,23 @@ pub(crate) async fn apply_change(
     seats: i64,
     unit: i64,
 ) -> Result<(), DbErr> {
+    // What the workspace was on, for the plan tokens the change adds under
+    // live wallet rules (ADR BILL-018).
+    let before: Option<BeforeChange> = if wallet_rules() == WalletRules::Live {
+        workspaces::Entity::find_by_id(workspace_id.to_owned())
+            .select_only()
+            .columns([
+                workspaces::Column::PlanId,
+                workspaces::Column::PurchasedSeats,
+                workspaces::Column::SubscriptionCurrentPeriodStart,
+                workspaces::Column::SubscriptionCurrentPeriodEnd,
+            ])
+            .into_tuple()
+            .one(tx)
+            .await?
+    } else {
+        None
+    };
     // What was scheduled for the period end stays, except what this change
     // replaces now: the seats always, the plan when it changes. A scheduled
     // cycle switch is never replaced (a cycle change is always scheduled).
@@ -795,6 +822,25 @@ pub(crate) async fn apply_change(
         .exec(tx)
         .await?;
     account::set_unit_amount(tx, workspace_id, unit).await?;
+    if let Some((from_plan, from_seats, Some(start), Some(end))) = before {
+        let from = match from_plan {
+            Some(id) => plans::Entity::find_by_id(id).one(tx).await?.map(Plan::from),
+            None => None,
+        };
+        let to = plans::Entity::find_by_id(plan_id.to_owned())
+            .one(tx)
+            .await?
+            .map(Plan::from);
+        credits::grant_for_change(
+            tx,
+            workspace_id,
+            credits::GrantSize::of(from.as_ref(), i64::from(from_seats)),
+            credits::GrantSize::of(to.as_ref(), seats),
+            (start.assume_utc(), end.assume_utc()),
+            OffsetDateTime::now_utc(),
+        )
+        .await?;
+    }
     Ok(())
 }
 

@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_credits" ADD COLUMN "ai_millitokens" integer DEFAULT 0 NOT NULL;
