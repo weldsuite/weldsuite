@@ -8,6 +8,11 @@
 //! - the configuration, with every problem `serve` would stop on;
 //! - the settings still on a default that names Global (`global_defaults`);
 //! - the master database answers;
+//! - what the install depends on (`services`): the master database's
+//!   migrations, Valkey, NATS and its stream, Restate's admin API, the object
+//!   store (one probe object, written, read and deleted), the OIDC issuer's
+//!   discovery document and keys, the clock against the issuer's, the system
+//!   mail relay, and the install's public URL from inside;
 //! - WeldPass's root keys wrap and open a vault key (`WELDPASS_ROOT_KEY`,
 //!   `WELDPASS_ROOT_KEY_V2`);
 //! - AI (ADR AI-012): the install provider, each provider key the install
@@ -29,6 +34,8 @@ use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 use crate::config::Config;
 use crate::edition::Edition;
+
+mod services;
 
 const USAGE: &str = "\
 usage: weldsuite doctor [--no-model-calls] [--no-sandbox-probe]
@@ -151,6 +158,7 @@ async fn checks(config: &Config, model_calls: bool, sandbox_probe: bool) -> Vec<
             .map(|line| Check::new(Status::Warn, "global default", line.as_str())),
     );
     out.push(master_database(config).await);
+    out.extend(services::checks(config).await);
     out.push(weldpass_check(&weldpass_keys()));
     let http = match weldsuite_adapters_oss::ReqwestOutbound::new(MODEL_TIMEOUT) {
         Ok(client) => OutboundHttp(Arc::new(client)),
