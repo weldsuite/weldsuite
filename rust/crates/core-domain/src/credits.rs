@@ -14,21 +14,23 @@
 //! [`crate::wallet`]): usage spends plan tokens first, a purchase bought
 //! tokens only. The wallet never goes below zero (BILL-019): usage that
 //! already happened takes what the wallet holds and the rest is written off
-//! ([`charge_up_to`]).
+//! ([`charge_up_to`]). AI is metered in thousandths of a token through an
+//! accrual on the wallet (ADR AI-013, [`charge_millitokens`]).
 
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, DbErr, EntityTrait, QueryFilter,
-    QuerySelect, RuntimeErr, TryInsertResult,
+    ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbErr,
+    EntityTrait, QueryFilter, QuerySelect, RuntimeErr, TryInsertResult,
 };
 use serde_json::{Value, json};
 use time::OffsetDateTime;
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{credit_transactions, workspace_credits, workspaces};
 
 use crate::wallet::{
-    BalanceChange, Funding, WalletRules, ensure_wallet, grant_unpaid_month, month_due, wallet_rules,
+    self, BalanceChange, Funding, WalletRules, ensure_wallet, grant_unpaid_month, month_due,
+    wallet_rules,
 };
 
 use workspace_credits::Column as W;
@@ -245,7 +247,7 @@ impl GrantKind {
 
 /// The ledger row; `None` when a concurrent call won the idempotency key.
 async fn insert_transaction(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     entry: &LedgerEntry<'_>,
     kind: &str,
     amount: i64,
@@ -491,7 +493,7 @@ pub async fn grant_credits(
 }
 
 /// What [`charge_up_to`] did.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Charged {
     /// The ledger row (empty when a concurrent call won a key-less race).
     pub transaction_id: String,
@@ -509,7 +511,7 @@ pub fn affordable(amount: i64, balance: i64) -> i64 {
 
 /// The ledger row of `key`: `(id, amount, metadata)`.
 async fn find_row(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     key: &str,
 ) -> Result<Option<(String, i32, Option<Value>)>, DbErr> {
     credit_transactions::Entity::find()
@@ -645,9 +647,126 @@ pub async fn charge_up_to(
 
 /// What a ledger key charged, if a row has it: what a refund of that
 /// charge may give back, since [`charge_up_to`] can take less than it was
-/// asked for.
+/// asked for, and what a replay of work that already ran was charged.
 pub async fn charged_for_key(master: &PgPool, key: &str) -> Result<Option<Charged>, DbErr> {
     Ok(find_row(&orm(master), key).await?.map(charged_of))
+}
+
+/// Thousandths of a token in a token (ADR AI-013).
+pub const MILLITOKENS_PER_TOKEN: i64 = 1_000;
+
+/// An accrual of `accrued` millitokens and a cost of `millitokens`: the
+/// whole tokens that come due, and the millitokens left (under one token).
+pub fn accrue(accrued: i64, millitokens: i64) -> (i64, i64) {
+    let total = accrued.max(0) + millitokens.max(0);
+    (total / MILLITOKENS_PER_TOKEN, total % MILLITOKENS_PER_TOKEN)
+}
+
+/// AI usage, in thousandths of a token (ADR AI-013): `entry.amount`
+/// millitokens join the wallet's accrual, and the whole tokens the accrual
+/// passes are charged, plan tokens first, up to what the wallet holds (the
+/// rest is written off, BILL-019). One transaction on the locked wallet row.
+///
+/// A ledger row is written only when whole tokens come due: a
+/// `consumption`, or a `write_off` of 0 when the wallet was empty, with the
+/// call's millitokens in its metadata. A key a ledger row already has
+/// changes nothing; a call that brought no whole token leaves no row, so its
+/// caller guards a replay of it (`weldsuite-ai` checks its own ops ledger).
+pub async fn charge_millitokens(
+    master: &PgPool,
+    entry: &LedgerEntry<'_>,
+    user_id: Option<&str>,
+) -> Result<Charged, CreditsError> {
+    if entry.amount <= 0 {
+        return Err(CreditsError::Invalid(format!(
+            "[credits] millitokens must be a positive integer, got {}",
+            entry.amount
+        )));
+    }
+    if let Some(key) = &entry.idempotency_key
+        && let Some(row) = find_row(&orm(master), key).await?
+    {
+        return Ok(charged_of(row));
+    }
+    open_wallet(master, entry.workspace_id).await?;
+    let mut tx = master.begin().await.map_err(orm_error)?;
+    let charged = {
+        let conn = OrmConn::new(&mut tx);
+        let Some(wallet) = wallet::lock(&conn, entry.workspace_id).await? else {
+            return Ok(Charged::default());
+        };
+        if let Some(key) = &entry.idempotency_key
+            && let Some(row) = find_row(&conn, key).await?
+        {
+            return Ok(charged_of(row));
+        }
+        let (due, left) = accrue(i64::from(wallet.ai_millitokens), entry.amount);
+        let balance = i64::from(wallet.current_balance);
+        let taken = affordable(due, balance);
+        let plan_tokens = i64::from(wallet.plan_tokens);
+        let (balance_after, plan_after) = BalanceChange::Spend {
+            amount: int(taken)?,
+            funding: Funding::PlanFirst,
+        }
+        .apply(balance, plan_tokens)
+        .unwrap_or((balance, plan_tokens));
+        workspace_credits::Entity::update_many()
+            .col_expr(W::CurrentBalance, Expr::value(int(balance_after)?))
+            .col_expr(W::PlanTokens, Expr::value(int(plan_after.max(0))?))
+            .col_expr(W::AiMillitokens, Expr::value(int(left)?))
+            .col_expr(W::UpdatedAt, Expr::value(now()))
+            .filter(W::WorkspaceId.eq(entry.workspace_id))
+            .exec(&conn)
+            .await?;
+        if due == 0 {
+            Charged::default()
+        } else {
+            let written_off = due - taken;
+            let mut metadata = entry.metadata.clone().unwrap_or_else(|| json!({}));
+            if let Some(fields) = metadata.as_object_mut() {
+                fields.insert("millitokens".to_owned(), json!(entry.amount));
+                fields.insert("tokensDue".to_owned(), json!(due));
+                if written_off > 0 {
+                    fields.insert("requested".to_owned(), json!(due));
+                    fields.insert("writtenOff".to_owned(), json!(written_off));
+                }
+            }
+            let row = LedgerEntry {
+                metadata: Some(metadata),
+                ..entry.clone()
+            };
+            let description = entry.description.clone().unwrap_or_else(|| {
+                format!("{} consumption", entry.service_type.unwrap_or("undefined"))
+            });
+            let description = if written_off > 0 {
+                format!("{description} ({written_off} written off)")
+            } else {
+                description
+            };
+            let kind = if taken > 0 {
+                "consumption"
+            } else {
+                "write_off"
+            };
+            let id = insert_transaction(
+                &conn,
+                &row,
+                kind,
+                -taken,
+                int(balance_after)?,
+                &description,
+                user_id,
+            )
+            .await?;
+            Charged {
+                transaction_id: id.unwrap_or_default(),
+                taken,
+                written_off,
+            }
+        }
+    };
+    tx.commit().await.map_err(orm_error)?;
+    Ok(charged)
 }
 
 /// `refundCredits` (`grantCredits` of type `refund`): give `amount` back
@@ -691,6 +810,18 @@ mod tests {
         assert_eq!(affordable(130, 100), 100);
         assert_eq!(affordable(30, 0), 0);
         assert_eq!(affordable(30, -20), 0);
+    }
+
+    #[test]
+    fn the_accrual_charges_whole_tokens_and_keeps_the_rest() {
+        // A $0.0001 call is 25 millitokens: forty of them make a token.
+        assert_eq!(accrue(0, 25), (0, 25));
+        assert_eq!(accrue(975, 25), (1, 0));
+        // A $0.75 call is 187,500 millitokens.
+        assert_eq!(accrue(0, 187_500), (187, 500));
+        assert_eq!(accrue(500, 187_500), (188, 0));
+        assert_eq!(accrue(999, 2), (1, 1));
+        assert_eq!(accrue(-5, 10), (0, 10));
     }
 
     #[test]
