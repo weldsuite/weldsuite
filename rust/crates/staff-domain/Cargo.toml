@@ -9,9 +9,12 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-catalogs = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-emails = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-migrations = { workspace = true }
+weldsuite-permissions = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-reach-domain = { workspace = true }
 regex = { workspace = true }
