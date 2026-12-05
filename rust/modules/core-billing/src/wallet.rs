@@ -22,7 +22,7 @@
 //! Only master is scanned; a tenant database is opened only for a workspace
 //! with an email to send or a charge to make (its billing details).
 
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, NullOrdering, Order, Query};
 use sea_orm::{
     ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QueryOrder,
     QuerySelect, SelectExt,
@@ -60,12 +60,12 @@ const AUTO_KEY: &str = "auto_top_up:";
 /// A wallet with an alert due: the workspace and the two stamps as read.
 type DueAlerts = (String, Option<OffsetDateTime>, Option<OffsetDateTime>);
 
-/// Emails the billing owners of each wallet with an alert due.
+/// Emails the billing owners of each wallet with an alert due. One wallet's
+/// error is logged and counted, and doesn't stop the others.
 pub(crate) async fn send_alerts(
     state: &BillingState,
     report: &mut RenewalReport,
 ) -> BillingResult<()> {
-    let master = &state.master;
     let due: Vec<DueAlerts> = workspace_credits::Entity::find()
         .select_only()
         .columns([W::WorkspaceId, W::PlanTokensAlertDueAt, W::EmptyAlertDueAt])
@@ -76,32 +76,86 @@ pub(crate) async fn send_alerts(
         )
         .limit(BATCH)
         .into_tuple()
-        .all(&orm(master))
+        .all(&orm(&state.master))
         .await?;
     for (workspace_id, plan_tokens, empty) in due {
-        if !claim_alerts(master, &workspace_id, plan_tokens, empty).await? {
-            continue;
+        match alert(state, &workspace_id, plan_tokens, empty).await {
+            Ok(true) => report.wallet_alerts += 1,
+            Ok(false) => {}
+            Err(error) => {
+                tracing::error!(?error, workspace = %workspace_id, "billing-renewals: wallet alert not sent, the next run tries again");
+                report.failed += 1;
+            }
         }
-        let wallet: Option<(i32, i32)> = workspace_credits::Entity::find()
-            .select_only()
-            .columns([W::CurrentBalance, W::PlanTokens])
-            .filter(W::WorkspaceId.eq(&workspace_id))
-            .into_tuple()
-            .one(&orm(master))
+    }
+    Ok(())
+}
+
+/// Claims one wallet's alerts and sends the email they still call for;
+/// `true` when it went out. An error comes before anything is sent, so the
+/// stamps go back and the next run tries again.
+async fn alert(
+    state: &BillingState,
+    workspace_id: &str,
+    plan_tokens: Option<OffsetDateTime>,
+    empty: Option<OffsetDateTime>,
+) -> BillingResult<bool> {
+    let master = &state.master;
+    if !claim_alerts(master, workspace_id, plan_tokens, empty).await? {
+        return Ok(false);
+    }
+    let sent = mail_alert(state, workspace_id, plan_tokens.is_some(), empty.is_some()).await;
+    if sent.is_err()
+        && let Err(error) = restore_alerts(master, workspace_id, plan_tokens, empty).await
+    {
+        tracing::error!(?error, workspace = %workspace_id, "billing-renewals: wallet alert stamps not put back");
+    }
+    sent
+}
+
+/// Sends the email the claimed alerts still call for, as the wallet now
+/// stands; `true` when it went out.
+async fn mail_alert(
+    state: &BillingState,
+    workspace_id: &str,
+    plan_due: bool,
+    empty_due: bool,
+) -> BillingResult<bool> {
+    let wallet: Option<(i32, i32)> = workspace_credits::Entity::find()
+        .select_only()
+        .columns([W::CurrentBalance, W::PlanTokens])
+        .filter(W::WorkspaceId.eq(workspace_id))
+        .into_tuple()
+        .one(&orm(&state.master))
+        .await?;
+    let kind = wallet.and_then(|(balance, plan)| {
+        alert_for(empty_due, plan_due, i64::from(balance), i64::from(plan))
+    });
+    let Some(kind) = kind else {
+        return Ok(false);
+    };
+    wallet_mail(state, workspace_id, kind, None).await
+}
+
+/// Puts claimed stamps back, where no spend has stamped the wallet again
+/// since.
+async fn restore_alerts(
+    master: &PgPool,
+    workspace_id: &str,
+    plan_tokens: Option<OffsetDateTime>,
+    empty: Option<OffsetDateTime>,
+) -> Result<(), DbErr> {
+    for (column, stamp) in [
+        (W::PlanTokensAlertDueAt, plan_tokens),
+        (W::EmptyAlertDueAt, empty),
+    ] {
+        let Some(at) = stamp else { continue };
+        workspace_credits::Entity::update_many()
+            .col_expr(column, Expr::value(Some(at)))
+            .filter(W::WorkspaceId.eq(workspace_id))
+            .filter(column.is_null())
+            .exec(&orm(master))
             .await?;
-        let kind = wallet.and_then(|(balance, plan)| {
-            alert_for(
-                empty.is_some(),
-                plan_tokens.is_some(),
-                i64::from(balance),
-                i64::from(plan),
-            )
-        });
-        if let Some(kind) = kind
-            && wallet_mail(state, &workspace_id, kind, None).await?
-        {
-            report.wallet_alerts += 1;
-        }
     }
     Ok(())
 }
@@ -243,7 +297,9 @@ pub(crate) async fn run_auto_top_ups(
                 .add(W::AutoTopUpAt.is_null())
                 .add(W::AutoTopUpAt.lte(now - AUTO_TOP_UP_EVERY)),
         )
-        .order_by_asc(W::AutoTopUpAt)
+        .filter(no_open_auto_charge())
+        // A wallet's first top-up comes first, then the longest waiting.
+        .order_by_with_nulls(W::AutoTopUpAt, Order::Asc, NullOrdering::First)
         .limit(BATCH)
         .into_tuple()
         .all(&orm(&state.master))
@@ -379,6 +435,27 @@ async fn top_up(
             ))
         }
     }
+}
+
+/// The sweep's `not exists` on [`open_auto_charge`]: a wallet waiting on an
+/// open auto top-up (a SEPA debit takes days) takes no place in the batch.
+fn no_open_auto_charge() -> Expr {
+    use billing_payments::Column as P;
+    use sea_orm::ExprTrait as _;
+    let open = Query::select()
+        .expr(Expr::val(1))
+        .from(billing_payments::Entity)
+        .and_where(
+            Expr::col((billing_payments::Entity, P::WorkspaceId))
+                .equals((workspace_credits::Entity, W::WorkspaceId)),
+        )
+        .and_where(P::Provider.eq("mollie"))
+        .and_where(P::Kind.eq("credits"))
+        .and_where(P::Status.eq("processing"))
+        .and_where(P::ProviderPaymentId.is_not_null())
+        .and_where(P::IdempotencyKey.starts_with(AUTO_KEY))
+        .to_owned();
+    Expr::exists(open).not()
 }
 
 /// An auto top-up charge of the workspace's that Mollie hasn't settled yet.
