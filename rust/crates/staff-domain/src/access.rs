@@ -1083,7 +1083,7 @@ async fn install_in_tenant(
     }
 }
 
-async fn install(db: &PgPool, app_code: &str, installed_by: &str) -> Result<(), DbErr> {
+pub(crate) async fn install(db: &PgPool, app_code: &str, installed_by: &str) -> Result<(), DbErr> {
     use installed::Column;
     use sea_orm::ExprTrait as _;
     let db = orm(db);
