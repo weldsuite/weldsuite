@@ -6,8 +6,7 @@
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter};
 use serde_json::Value;
 use weldsuite_core_domain::credits::{
-    self, Consumed, CreditsError, GrantKind, LedgerEntry, check_credits, consume_credits_by,
-    grant_credits, refund_credits,
+    self, CreditsError, LedgerEntry, charge_up_to, check_credits, refund_credits,
 };
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::ApiError;
@@ -84,8 +83,8 @@ pub(crate) struct Charge<'a> {
 }
 
 /// Take the credits; when a concurrent spend emptied the wallet since the
-/// check, book them as debt: the labels exist. Logged, never failing the
-/// request (the labels are made).
+/// check, take what it holds and write the rest off (ADR BILL-019): the
+/// labels exist. Logged, never failing the request (the labels are made).
 pub(crate) async fn charge(master: &PgPool, charge: &Charge<'_>) {
     if charge.credits <= 0 {
         return;
@@ -100,23 +99,8 @@ pub(crate) async fn charge(master: &PgPool, charge: &Charge<'_>) {
         description: Some(charge.description.clone()),
         metadata: Some(charge.metadata.clone()),
     };
-    match consume_credits_by(master, &entry, charge.user_id).await {
-        Ok(Consumed::Ok { .. }) => {}
-        Ok(Consumed::Insufficient { .. }) => {
-            let debt = LedgerEntry {
-                amount: -charge.credits,
-                idempotency_key: Some(format!("{}:debt", charge.idempotency_key)),
-                ..entry
-            };
-            if let Err(error) =
-                grant_credits(master, &debt, GrantKind::Adjustment, charge.user_id).await
-            {
-                tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge not booked");
-            }
-        }
-        Err(error) => {
-            tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge failed");
-        }
+    if let Err(error) = charge_up_to(master, &entry, charge.user_id).await {
+        tracing::error!(%error, parcel = charge.parcel_id, "[stash] label charge failed");
     }
 }
 

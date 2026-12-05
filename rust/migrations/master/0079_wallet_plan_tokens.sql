@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_credits" ADD COLUMN "plan_tokens" integer DEFAULT 0 NOT NULL;

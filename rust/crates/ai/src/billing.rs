@@ -15,9 +15,7 @@
 use sea_orm::sea_query::OnConflict;
 use sea_orm::{ActiveValue::Set, EntityTrait};
 use serde_json::{Value, json};
-use weldsuite_core_domain::credits::{
-    self, Consumed, GrantKind, LedgerEntry, check_credits, consume_credits_by, grant_credits,
-};
+use weldsuite_core_domain::credits::{self, LedgerEntry, charge_up_to, check_credits};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::ai_provider_usage;
@@ -225,8 +223,8 @@ impl Charge<'_> {
         }
     }
 
-    /// `consumeCredits`, or the debt when the wallet can't cover it. The
-    /// credits charged.
+    /// `consumeCredits`, up to what the wallet holds: the rest is written
+    /// off, never booked as debt (ADR BILL-019). The credits charged.
     async fn settle(&self, master: &PgPool) -> i64 {
         let label = self
             .call
@@ -235,28 +233,9 @@ impl Charge<'_> {
             .map_or("AI", |tag| tag.label.as_str());
         let description = format!("{label} ({}) [{}]", self.call.op_name(), self.served.model);
         let user = self.call.user_id.as_deref();
-        let entry = self.entry(self.credits, description.clone(), self.metadata(), "");
-        match consume_credits_by(master, &entry, user).await {
-            Ok(Consumed::Ok { .. }) => self.credits,
-            Ok(Consumed::Insufficient { .. }) => {
-                let mut metadata = self.metadata();
-                if let Some(fields) = metadata.as_object_mut() {
-                    fields.insert("forcedSettlement".to_owned(), json!(true));
-                }
-                let debt = self.entry(
-                    -self.credits,
-                    format!("{description} — settled into negative balance"),
-                    metadata,
-                    ":debt",
-                );
-                match grant_credits(master, &debt, GrantKind::Adjustment, user).await {
-                    Ok(_) => self.credits,
-                    Err(error) => {
-                        tracing::error!(%error, "[weldsuite-ai] credit settlement failed (untracked AI usage!)");
-                        0
-                    }
-                }
-            }
+        let entry = self.entry(self.credits, description, self.metadata(), "");
+        match charge_up_to(master, &entry, user).await {
+            Ok(charged) => charged.taken,
             Err(error) => {
                 tracing::error!(%error, "[weldsuite-ai] credit settlement failed (untracked AI usage!)");
                 0
