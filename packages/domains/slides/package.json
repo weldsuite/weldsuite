@@ -25,7 +25,6 @@
   "dependencies": {
     "@weldsuite/app-api-client": "workspace:*",
     "@weldsuite/collab": "workspace:*",
-    "@weldsuite/core-domain": "workspace:*",
     "@weldsuite/db": "workspace:*",
     "@weldsuite/docs-engine": "workspace:*",
     "@weldsuite/entity-events": "workspace:*",

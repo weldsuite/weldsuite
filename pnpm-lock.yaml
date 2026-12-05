@@ -3194,9 +3194,6 @@ importers:
       '@weldsuite/collab':
         specifier: workspace:*
         version: link:../../core/collab
-      '@weldsuite/core-domain':
-        specifier: workspace:*
-        version: link:../core
       '@weldsuite/db':
         specifier: workspace:*
         version: link:../../core/db
