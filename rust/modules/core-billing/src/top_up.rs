@@ -14,13 +14,16 @@
 //!    the WeldBooks invoice, which shows on the billing page next to the
 //!    plan's. The renewal job retries an invoice the issuer refused.
 //!
+//! An auto top-up (ADR BILL-018, `crate::wallet`) is priced the same way
+//! ([`write_charge`]), by the renewal job, and charged on the mandate.
+//!
 //! A top-up never touches the plan, the mandate or past due: a failed one is
 //! only recorded, and a chargeback reopens nothing (the top-up takes the
 //! credits back).
 
 use weldsuite_kit::ApiError;
 
-use crate::buyer;
+use crate::buyer::{self, BillingDetails};
 use crate::engine::refuse_partner;
 use crate::lines::{Charge, Line, LineKind};
 use crate::store::{ChargeMeta, ChargeRow, Purpose};
@@ -83,6 +86,48 @@ pub async fn quote_top_up(
         Ok(details) => details,
         Err(missing) => return Err(buyer::details_required(&missing).into()),
     };
+    let key = format!("credits:{}", request.checkout_id);
+    let charge = TopUpCharge {
+        credits: request.credits,
+        net: request.net,
+        currency: request.currency,
+        key: &key,
+        user_id: Some(request.user_id),
+        auto: false,
+    };
+    let row = write_charge(state, &workspace.id, details, &charge).await?;
+    Ok(QuotedTopUp {
+        charge_id: row.id,
+        gross: i64::from(row.amount),
+    })
+}
+
+/// What [`write_charge`] prices.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct TopUpCharge<'a> {
+    /// The credits bought.
+    pub(crate) credits: i64,
+    /// Their price in cents, before VAT.
+    pub(crate) net: i64,
+    pub(crate) currency: &'a str,
+    /// One charge row per key: a checkout's (`credits:ctp_…`), or an auto
+    /// top-up's day (`auto_top_up:<workspace>:<day>`).
+    pub(crate) key: &'a str,
+    /// Who bought them; nobody for an auto top-up.
+    pub(crate) user_id: Option<&'a str>,
+    /// An auto top-up (`crate::wallet`).
+    pub(crate) auto: bool,
+}
+
+/// Decides the VAT on the buyer's `details` (VIES for a VAT number, as for
+/// a plan) and writes the `credits` charge row the payment names and the
+/// invoice comes from.
+pub(crate) async fn write_charge(
+    state: &BillingState,
+    workspace_id: &str,
+    details: BillingDetails,
+    top_up: &TopUpCharge<'_>,
+) -> BillingResult<ChargeRow> {
     let vat = buyer::vat_for(
         state.http.as_ref(),
         &state.settings.seller_country,
@@ -91,13 +136,13 @@ pub async fn quote_top_up(
     .await;
     let language = details.language();
     let charge = Charge::new(
-        request.currency,
+        top_up.currency,
         vec![Line {
             kind: LineKind::Credits,
-            description: credits_description(request.credits),
+            description: credits_description(top_up.credits),
             quantity: 1,
-            unit_amount: request.net,
-            amount: request.net,
+            unit_amount: top_up.net,
+            amount: top_up.net,
             period_start: None,
             period_end: None,
             plan_id: None,
@@ -115,25 +160,16 @@ pub async fn quote_top_up(
         period_start: None,
         period_end: None,
         settles: None,
-        user_id: Some(request.user_id.to_owned()),
+        user_id: top_up.user_id.map(str::to_owned),
         language: Some(language.as_str().to_owned()),
         customer: Some(details),
         applied: None,
         charged_back: None,
-        credits: Some(request.credits),
+        credits: Some(top_up.credits),
         package_id: None,
+        auto_top_up: top_up.auto.then_some(true),
     };
-    let row = ChargeRow::create(
-        master,
-        &workspace.id,
-        &format!("credits:{}", request.checkout_id),
-        &meta,
-    )
-    .await?;
-    Ok(QuotedTopUp {
-        charge_id: row.id,
-        gross: i64::from(row.amount),
-    })
+    Ok(ChargeRow::create(&state.master, workspace_id, top_up.key, &meta).await?)
 }
 
 #[cfg(test)]

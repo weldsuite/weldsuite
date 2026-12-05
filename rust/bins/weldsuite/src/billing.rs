@@ -23,11 +23,13 @@ use time::OffsetDateTime;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line,
-    LineKind, TopUpRequest, Treatment, WEBHOOK_PATH,
+    LineKind, TopUpRequest, Treatment, WEBHOOK_PATH, WalletMail, WalletMailKind,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error};
-use weldsuite_emails::billing::{Dunning, DunningKind, Invoice, InvoiceVat, dunning, invoice};
+use weldsuite_emails::billing::{
+    Dunning, DunningKind, Invoice, InvoiceVat, Wallet, WalletKind, dunning, invoice, wallet,
+};
 use weldsuite_emails::{EmailBrand, EmailLocale, RenderedEmail, SystemEmail, send_system_email};
 use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_ports::{BoxFuture, DynSystemMail, OutboundHttp};
@@ -495,9 +497,46 @@ impl BillingMailer for SystemMailer {
             }
         })
     }
+
+    fn send_wallet<'a>(&'a self, message: &'a WalletMail) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(self.send_wallet_mail(message))
+    }
 }
 
 impl SystemMailer {
+    /// The credit wallet's emails (ADR BILL-018): sent when one billing
+    /// owner took it.
+    async fn send_wallet_mail(&self, message: &WalletMail) -> Result<(), String> {
+        let props = Wallet {
+            kind: match message.kind {
+                WalletMailKind::Empty => WalletKind::Empty,
+                WalletMailKind::PlanUsed => WalletKind::PlanUsed,
+                WalletMailKind::AutoTopUpFailed => WalletKind::AutoTopUpFailed,
+            },
+            workspace_name: message.workspace_name.clone(),
+            renews_on: message.renews_on.clone().unwrap_or_default(),
+            credits: message.credits.clone().unwrap_or_default(),
+            url: message.billing_url.clone(),
+        };
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let rendered = wallet(email_locale(message.language), &brand, &props)
+            .map_err(|error| error.to_string())?;
+        let failures = self.each(&message.recipients, &rendered, &brand).await;
+        if failures.len() < message.recipients.len() {
+            if !failures.is_empty() {
+                tracing::warn!(
+                    failures = failures.join("; "),
+                    workspace = %message.workspace_id,
+                    kind = message.kind.as_str(),
+                    "billing: wallet email refused for some billing owners"
+                );
+            }
+            Ok(())
+        } else {
+            Err(failures.join("; "))
+        }
+    }
+
     /// Sends `rendered` to each recipient on its own; the refusals.
     async fn each(
         &self,

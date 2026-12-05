@@ -60,6 +60,32 @@ pub struct Model {
     /// balance as the accrual passes them, so this stays under 1,000.
     #[serde(rename = "aiMillitokens")]
     pub ai_millitokens: i32,
+    /// Auto top-up (ADR BILL-018): while on, a balance under
+    /// `auto_top_up_threshold` buys `auto_top_up_amount` tokens on the
+    /// plan's Mollie mandate, at most once a day.
+    #[serde(rename = "autoTopUpEnabled")]
+    pub auto_top_up_enabled: bool,
+    #[serde(rename = "autoTopUpThreshold")]
+    pub auto_top_up_threshold: i32,
+    #[serde(rename = "autoTopUpAmount")]
+    pub auto_top_up_amount: i32,
+    /// When the last auto top-up started: the next one waits a day.
+    #[serde(rename = "autoTopUpAt", with = "crate::js::timestamptz::option")]
+    pub auto_top_up_at: Option<TimeDateTimeWithTimeZone>,
+    /// When a failed charge turned auto top-up off; cleared when it is
+    /// turned on again.
+    #[serde(rename = "autoTopUpFailedAt", with = "crate::js::timestamptz::option")]
+    pub auto_top_up_failed_at: Option<TimeDateTimeWithTimeZone>,
+    /// A spend used the last plan token: the billing owners are told once,
+    /// by `billing-renewals`, which clears it.
+    #[serde(
+        rename = "planTokensAlertDueAt",
+        with = "crate::js::timestamptz::option"
+    )]
+    pub plan_tokens_alert_due_at: Option<TimeDateTimeWithTimeZone>,
+    /// A spend emptied the wallet: told and cleared the same way.
+    #[serde(rename = "emptyAlertDueAt", with = "crate::js::timestamptz::option")]
+    pub empty_alert_due_at: Option<TimeDateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -123,6 +149,30 @@ pub const DDL: Table = Table {
             name: "ai_millitokens",
             sql_type: None,
             default: Some(DdlDefault::Number("0")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "auto_top_up_enabled",
+            sql_type: None,
+            default: Some(DdlDefault::Bool(false)),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "auto_top_up_threshold",
+            sql_type: None,
+            default: Some(DdlDefault::Number("1000")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "auto_top_up_amount",
+            sql_type: None,
+            default: Some(DdlDefault::Number("5000")),
             generated: None,
             default_fn: false,
             on_update: false,

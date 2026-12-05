@@ -489,6 +489,27 @@ const SPECS: Spec[] = [
       noMethod: f.has('nomethod'),
     }),
   },
+  // The credit wallet (ADR BILL-018): no flag, the wallet is empty;
+  // `planused`, the plan's credits for the period are used up; `topupfailed`,
+  // an automatic top-up couldn't be charged and is off.
+  {
+    id: 'billing.wallet',
+    flags: ['planused', 'topupfailed'],
+    fields: ['workspace_name', 'renews_on', 'credits', 'url'],
+    exclude: (f) => f.has('planused') && f.has('topupfailed'),
+    props: (f) => {
+      let kind = 'empty';
+      if (f.has('topupfailed')) kind = 'autoTopUpFailed';
+      else if (f.has('planused')) kind = 'planUsed';
+      return {
+        kind,
+        workspaceName: S('workspace_name'),
+        renewsOn: S('renews_on'),
+        credits: S('credits'),
+        url: S('url'),
+      };
+    },
+  },
   // The invoice of a paid charge (ADR BILL-014, decision 5). The VAT line is
   // a flag per treatment: none is VAT charged at a rate (domestic or OSS),
   // `reverse` a reverse charge, `outside` a customer outside the EU.

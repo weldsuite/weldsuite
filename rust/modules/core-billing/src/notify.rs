@@ -1,7 +1,8 @@
 //! The billing owners' emails (ADR BILL-014): dunning (a charge failed, with
 //! a pay link; a reminder halfway through the grace period; the plan ended),
-//! the notice before the renewal of a plan without a payment method, and the
-//! invoice of every paid charge (decision 5). The binary sends them
+//! the notice before the renewal of a plan without a payment method, the
+//! invoice of every paid charge (decision 5), and the credit wallet's alerts
+//! and failed auto top-ups (ADR BILL-018, `crate::wallet`). The binary sends them
 //! as system mail through the EU MTA (`BillingMailer`); without a mailer a
 //! dunning email is logged and skipped, and an invoice email waits for one.
 //!
@@ -89,6 +90,45 @@ pub struct InvoiceMail {
     pub billing_url: String,
 }
 
+/// Which credit wallet email (ADR BILL-018).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WalletMailKind {
+    /// Usage took the last credit: what costs credits stops.
+    Empty,
+    /// Usage took the last of the credits the plan includes this period.
+    PlanUsed,
+    /// An auto top-up couldn't be charged, so auto top-up is off.
+    AutoTopUpFailed,
+}
+
+impl WalletMailKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Empty => "billing.wallet.empty",
+            Self::PlanUsed => "billing.wallet.plan-used",
+            Self::AutoTopUpFailed => "billing.wallet.auto-top-up-failed",
+        }
+    }
+}
+
+/// A credit wallet email to the billing owners.
+#[derive(Debug, Clone)]
+pub struct WalletMail {
+    pub kind: WalletMailKind,
+    pub workspace_id: String,
+    pub workspace_name: String,
+    pub recipients: Vec<String>,
+    pub language: Language,
+    /// [`WalletMailKind::PlanUsed`]: when the plan's credits renew,
+    /// formatted (`1 januari 2027`).
+    pub renews_on: Option<String>,
+    /// [`WalletMailKind::AutoTopUpFailed`]: the credits it tried to buy,
+    /// formatted (`5.000`).
+    pub credits: Option<String>,
+    /// The billing page.
+    pub billing_url: String,
+}
+
 /// Sends billing emails (the binary's system mail).
 pub trait BillingMailer: Send + Sync {
     fn send<'a>(&'a self, mail: &'a BillingMail) -> BoxFuture<'a, Result<(), String>>;
@@ -97,6 +137,10 @@ pub trait BillingMailer: Send + Sync {
     /// them took it, so it can be tried again without anyone getting it
     /// twice; a recipient refused among others is the mailer's to log.
     fn send_invoice<'a>(&'a self, mail: &'a InvoiceMail) -> BoxFuture<'a, Result<(), String>>;
+
+    /// Sends a credit wallet email to each recipient. `Err` only when none
+    /// of them took it.
+    fn send_wallet<'a>(&'a self, mail: &'a WalletMail) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// The billing owners' addresses.
@@ -152,6 +196,11 @@ pub(crate) fn rate_text(rate_bps: u32, language: Language) -> String {
     text.replace('.', decimal)
 }
 
+/// A number of credits: `5.000` (Dutch) or `5,000` (English).
+pub(crate) fn credits_text(credits: i64, language: Language) -> String {
+    weldsuite_i18n::format::integer(language.locale(), credits)
+}
+
 /// `14 november 2026` / `14 November 2026`.
 pub(crate) fn date_text(at: time::OffsetDateTime, language: Language) -> String {
     weldsuite_i18n::format::date_by(
@@ -178,6 +227,29 @@ pub(crate) async fn send(mailer: Option<&std::sync::Arc<dyn BillingMailer>>, mai
     }
 }
 
+/// Sends a wallet email when a mailer is configured: `true` when someone
+/// took it; a failure is logged.
+pub(crate) async fn send_wallet(
+    mailer: Option<&std::sync::Arc<dyn BillingMailer>>,
+    mail: &WalletMail,
+) -> bool {
+    if mail.recipients.is_empty() {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no billing owner to email");
+        return false;
+    }
+    let Some(mailer) = mailer else {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: no mailer, email skipped");
+        return false;
+    };
+    match mailer.send_wallet(mail).await {
+        Ok(()) => true,
+        Err(error) => {
+            tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: email not sent");
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use time::macros::datetime;
@@ -201,5 +273,7 @@ mod tests {
             "28 november 2026"
         );
         assert_eq!(date_text(at, Language::EN), "28 November 2026");
+        assert_eq!(credits_text(5_000, Language::parse(Some("nl"))), "5.000");
+        assert_eq!(credits_text(1_000_000, Language::EN), "1,000,000");
     }
 }

@@ -16,7 +16,9 @@
 //!    due, and the plan keeps working through the grace period;
 //! 4. emails the invoices whose email is still due (no mailer when they were
 //!    issued, or nobody took it), then issues the invoices of paid charges
-//!    the issuer couldn't take earlier, emailing each as it is issued.
+//!    the issuer couldn't take earlier, emailing each as it is issued;
+//! 5. tops up the wallets with auto top-up on that ran low, and emails the
+//!    wallet alerts that are due (ADR BILL-018, `crate::wallet`).
 
 use sea_orm::sea_query::extension::postgres as pg;
 use sea_orm::sea_query::{Expr, LockBehavior, LockType, Query};
@@ -42,7 +44,7 @@ use crate::plans::{CURRENCY, Plan};
 use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
-use crate::{BillingError, BillingResult, BillingState, Language, credits, seats};
+use crate::{BillingError, BillingResult, BillingState, Language, credits, seats, wallet};
 
 /// At most this many anchors per run; the rest wait for the next hour.
 const BATCH: usize = 200;
@@ -60,6 +62,11 @@ pub struct RenewalReport {
     pub comps_ended: usize,
     pub invoices_issued: usize,
     pub invoices_mailed: usize,
+    /// Wallet alerts emailed: the plan's credits, or all credits, used up.
+    pub wallet_alerts: usize,
+    /// Auto top-ups charged, and those that failed (now off).
+    pub auto_top_ups: usize,
+    pub auto_top_ups_failed: usize,
     pub failed: usize,
 }
 
@@ -75,6 +82,9 @@ impl RenewalReport {
             "compsEnded": self.comps_ended,
             "invoicesIssued": self.invoices_issued,
             "invoicesMailed": self.invoices_mailed,
+            "walletAlerts": self.wallet_alerts,
+            "autoTopUps": self.auto_top_ups,
+            "autoTopUpsFailed": self.auto_top_ups_failed,
             "failed": self.failed,
         })
     }
@@ -121,6 +131,15 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
                 break;
             }
         }
+    }
+    // After the renewals, whose grants may lift a wallet over its threshold.
+    if let Err(error) = wallet::run_auto_top_ups(state, now, &mut report).await {
+        tracing::error!(?error, "billing-renewals: auto top-ups not swept");
+        report.failed += 1;
+    }
+    if let Err(error) = wallet::send_alerts(state, &mut report).await {
+        tracing::error!(?error, "billing-renewals: wallet alerts not sent");
+        report.failed += 1;
     }
     // Before the invoices below, so one whose email nobody takes now waits
     // an hour instead of being tried again at once.
@@ -815,6 +834,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         charged_back: None,
         credits: None,
         package_id: None,
+        auto_top_up: None,
     };
     // The charge row commits with the period it pays for: if Mollie can't
     // be reached, or this run stops before the call, `resend_unsent` sends it.

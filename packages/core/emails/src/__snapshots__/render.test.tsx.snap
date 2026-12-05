@@ -1528,6 +1528,262 @@ Of open deze link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'en' > matches the text snapshot 1`] = `
+"Auto top-up failed for "Acme Studio"
+
+Credits
+
+Auto top-up failed
+
+We couldn’t charge the automatic top-up of 5,000 credits for Acme Studio to its payment method, so auto top-up is now off.
+
+Workspace: Acme Studio
+
+Credits: 5,000
+
+Check the payment method on the billing page, then turn auto top-up on again. You get this email because you manage billing for the workspace.
+
+Open billing https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'es' > matches the text snapshot 1`] = `
+"La recarga automática de "Acme Studio" ha fallado
+
+Créditos
+
+La recarga automática ha fallado
+
+No hemos podido cobrar la recarga automática de 5,000 créditos de Acme Studio en su método de pago, así que la recarga automática se ha desactivado.
+
+Espacio de trabajo: Acme Studio
+
+Créditos: 5,000
+
+Revisa el método de pago en la página de facturación y vuelve a activar la recarga automática. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'fr' > matches the text snapshot 1`] = `
+"Échec de la recharge automatique pour "Acme Studio"
+
+Crédits
+
+Échec de la recharge automatique
+
+Nous n'avons pas pu prélever la recharge automatique de 5,000 crédits pour Acme Studio sur son mode de paiement : la recharge automatique est donc désactivée.
+
+Espace de travail: Acme Studio
+
+Crédits: 5,000
+
+Vérifiez le mode de paiement sur la page de facturation, puis réactivez la recharge automatique. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'nl' > matches the text snapshot 1`] = `
+"Automatisch aanvullen mislukt voor "Acme Studio"
+
+Credits
+
+Automatisch aanvullen mislukt
+
+We konden de automatische aankoop van 5,000 credits voor Acme Studio niet afschrijven van de betaalmethode, dus automatisch aanvullen staat nu uit.
+
+Werkruimte: Acme Studio
+
+Credits: 5,000
+
+Controleer de betaalmethode op de facturatiepagina en zet automatisch aanvullen daarna weer aan. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Naar facturatie https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" has no credits left
+
+Credits
+
+No credits left
+
+Acme Studio has used all its credits. AI, calls and other usage that costs credits stop until you buy more.
+
+Workspace: Acme Studio
+
+Auto top-up can buy credits for you when the balance runs low. You get this email because you manage billing for the workspace.
+
+Buy credits https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" se ha quedado sin créditos
+
+Créditos
+
+No quedan créditos
+
+Acme Studio ha usado todos sus créditos. La IA, las llamadas y el resto del uso que cuesta créditos se detienen hasta que compres más.
+
+Espacio de trabajo: Acme Studio
+
+La recarga automática puede comprar créditos por ti cuando el saldo esté bajo. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Comprar créditos https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" n'a plus de crédits
+
+Crédits
+
+Plus de crédits
+
+Acme Studio a utilisé tous ses crédits. L'IA, les appels et tout autre usage qui coûte des crédits s'arrêtent jusqu'à ce que vous en achetiez.
+
+Espace de travail: Acme Studio
+
+La recharge automatique peut acheter des crédits pour vous quand le solde devient bas. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Acheter des crédits https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" heeft geen credits meer
+
+Credits
+
+Geen credits meer
+
+Acme Studio heeft alle credits gebruikt. AI, gesprekken en ander gebruik dat credits kost stoppen tot je nieuwe credits koopt.
+
+Werkruimte: Acme Studio
+
+Automatisch aanvullen koopt credits voor je als het saldo laag wordt. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Credits kopen https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'planUsed' / 'en' > matches the text snapshot 1`] = `
+"The plan credits of "Acme Studio" are used up
+
+Credits
+
+Your plan credits are used up
+
+Acme Studio has used all the credits its plan includes for this period. Until they renew on 1 January 2027, usage comes from the credits you bought.
+
+Workspace: Acme Studio
+
+Plan credits renew on: 1 January 2027
+
+When the bought credits run out too, usage that costs credits stops. You get this email because you manage billing for the workspace.
+
+View credits https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'planUsed' / 'es' > matches the text snapshot 1`] = `
+"Los créditos del plan de "Acme Studio" se han agotado
+
+Créditos
+
+Los créditos de tu plan se han agotado
+
+Acme Studio ha usado todos los créditos que incluye su plan en este periodo. Hasta que se renueven el 1 January 2027, el uso sale de los créditos que compraste.
+
+Espacio de trabajo: Acme Studio
+
+Los créditos del plan se renuevan el: 1 January 2027
+
+Cuando también se agoten los créditos comprados, el uso que cuesta créditos se detiene. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver créditos https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'planUsed' / 'fr' > matches the text snapshot 1`] = `
+"Les crédits de l'offre de "Acme Studio" sont épuisés
+
+Crédits
+
+Les crédits de votre offre sont épuisés
+
+Acme Studio a utilisé tous les crédits que son offre inclut pour cette période. Jusqu'à leur renouvellement le 1 January 2027, l'usage est pris sur les crédits que vous avez achetés.
+
+Espace de travail: Acme Studio
+
+Crédits de l'offre renouvelés le: 1 January 2027
+
+Quand les crédits achetés sont épuisés à leur tour, l'usage qui coûte des crédits s'arrête. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir les crédits https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'planUsed' / 'nl' > matches the text snapshot 1`] = `
+"De abonnementscredits van "Acme Studio" zijn op
+
+Credits
+
+Je abonnementscredits zijn op
+
+Acme Studio heeft alle credits gebruikt die het abonnement voor deze periode bevat. Tot ze op 1 January 2027 vernieuwen, gaat het gebruik van de credits af die je hebt gekocht.
+
+Werkruimte: Acme Studio
+
+Abonnementscredits vernieuwen op: 1 January 2027
+
+Zijn ook de gekochte credits op, dan stopt gebruik dat credits kost. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Credits bekijken https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'booking' / 'cancelled' / 'en' > matches the text snapshot 1`] = `
 "Booking cancelled: 30 minute intro call on Wednesday, October 14, 2026
 

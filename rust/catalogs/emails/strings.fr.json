@@ -151,6 +151,36 @@
     "vatReverse": "Autoliquidation",
     "workspace": "Espace de travail"
   },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "Nous n'avons pas pu prélever la recharge automatique de {credits} crédits pour {workspace} sur son mode de paiement : la recharge automatique est donc désactivée.",
+      "button": "Ouvrir la facturation",
+      "heading": "Échec de la recharge automatique",
+      "note": "Vérifiez le mode de paiement sur la page de facturation, puis réactivez la recharge automatique. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "La recharge automatique est désactivée jusqu'à ce que vous la réactiviez.",
+      "subject": "Échec de la recharge automatique pour \"{workspace}\""
+    },
+    "credits": "Crédits",
+    "empty": {
+      "body": "{workspace} a utilisé tous ses crédits. L'IA, les appels et tout autre usage qui coûte des crédits s'arrêtent jusqu'à ce que vous en achetiez.",
+      "button": "Acheter des crédits",
+      "heading": "Plus de crédits",
+      "note": "La recharge automatique peut acheter des crédits pour vous quand le solde devient bas. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "L'usage qui coûte des crédits s'arrête jusqu'à ce que vous en achetiez.",
+      "subject": "\"{workspace}\" n'a plus de crédits"
+    },
+    "kicker": "Crédits",
+    "planUsed": {
+      "body": "{workspace} a utilisé tous les crédits que son offre inclut pour cette période. Jusqu'à leur renouvellement le {date}, l'usage est pris sur les crédits que vous avez achetés.",
+      "button": "Voir les crédits",
+      "heading": "Les crédits de votre offre sont épuisés",
+      "note": "Quand les crédits achetés sont épuisés à leur tour, l'usage qui coûte des crédits s'arrête. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+      "preview": "L'usage est désormais pris sur les crédits achetés jusqu'au {date}.",
+      "subject": "Les crédits de l'offre de \"{workspace}\" sont épuisés"
+    },
+    "renewsOn": "Crédits de l'offre renouvelés le",
+    "workspace": "Espace de travail"
+  },
   "booking": {
     "date": "Date",
     "host": "Hôte",

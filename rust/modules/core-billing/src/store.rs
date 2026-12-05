@@ -102,6 +102,10 @@ pub(crate) struct ChargeMeta {
     pub(crate) credits: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) package_id: Option<String>,
+    /// An auto top-up's (ADR BILL-018): charged on the mandate by the
+    /// renewal job, and a failure turns auto top-up off (`crate::wallet`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) auto_top_up: Option<bool>,
 }
 
 /// `billing_payments.status` for a Mollie state: what Global's mirror uses.

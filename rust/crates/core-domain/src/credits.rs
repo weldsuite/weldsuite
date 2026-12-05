@@ -29,8 +29,8 @@ use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{credit_transactions, workspace_credits, workspaces};
 
 use crate::wallet::{
-    self, BalanceChange, Funding, WalletRules, ensure_wallet, grant_unpaid_month, month_due,
-    wallet_rules,
+    self, AlertsDue, BalanceChange, Funding, WalletRules, due_now, due_when, ensure_wallet,
+    grant_unpaid_month, month_due, wallet_rules,
 };
 
 use workspace_credits::Column as W;
@@ -296,13 +296,22 @@ async fn change_balance(
     if let Some(guard) = change.guard() {
         condition = condition.add(guard);
     }
-    let updated = workspace_credits::Entity::update_many()
+    let mut update = workspace_credits::Entity::update_many()
         .col_expr(W::CurrentBalance, change.balance_expr())
         .col_expr(W::PlanTokens, change.plan_tokens_expr())
-        .col_expr(W::UpdatedAt, Expr::value(now()))
-        .filter(condition)
-        .exec_with_returning(db)
-        .await?;
+        .col_expr(W::UpdatedAt, Expr::value(now()));
+    // The billing owners hear when usage takes the last plan token or the
+    // last token (ADR BILL-018), from the billing renewals job.
+    if let Some(used) = change.uses_last_plan_token() {
+        update = update.col_expr(
+            W::PlanTokensAlertDueAt,
+            due_when(used, W::PlanTokensAlertDueAt),
+        );
+    }
+    if let Some(emptied) = change.empties_wallet() {
+        update = update.col_expr(W::EmptyAlertDueAt, due_when(emptied, W::EmptyAlertDueAt));
+    }
+    let updated = update.filter(condition).exec_with_returning(db).await?;
     Ok(updated
         .first()
         .map(|wallet| (wallet.current_balance, wallet.plan_tokens)))
@@ -710,11 +719,19 @@ pub async fn charge_millitokens(
         }
         .apply(balance, plan_tokens)
         .unwrap_or((balance, plan_tokens));
-        workspace_credits::Entity::update_many()
+        let mut update = workspace_credits::Entity::update_many()
             .col_expr(W::CurrentBalance, Expr::value(int(balance_after)?))
             .col_expr(W::PlanTokens, Expr::value(int(plan_after.max(0))?))
             .col_expr(W::AiMillitokens, Expr::value(int(left)?))
-            .col_expr(W::UpdatedAt, Expr::value(now()))
+            .col_expr(W::UpdatedAt, Expr::value(now()));
+        let alerts = AlertsDue::of((balance, plan_tokens), (balance_after, plan_after));
+        if alerts.plan_tokens_used {
+            update = update.col_expr(W::PlanTokensAlertDueAt, due_now(W::PlanTokensAlertDueAt));
+        }
+        if alerts.emptied {
+            update = update.col_expr(W::EmptyAlertDueAt, due_now(W::EmptyAlertDueAt));
+        }
+        update
             .filter(W::WorkspaceId.eq(entry.workspace_id))
             .exec(&conn)
             .await?;

@@ -39,6 +39,12 @@ export const WORKSPACE_ENTITY_EVENTS = {
   ai_settings: ['updated'],
   ai_provider_key: ['set', 'removed'],
   /**
+   * The credit wallet's auto top-up (Settings → Billing; ADR BILL-018): on or
+   * off, the balance it tops up under and the credits it buys. Never payment
+   * details.
+   */
+  credit_auto_top_up: ['updated'],
+  /**
    * A tenant's connection to a third-party app through the connector
    * framework (WeldConnect › Connectors).
    *

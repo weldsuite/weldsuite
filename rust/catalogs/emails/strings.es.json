@@ -151,6 +151,36 @@
     "vatReverse": "Inversión del sujeto pasivo",
     "workspace": "Espacio de trabajo"
   },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "No hemos podido cobrar la recarga automática de {credits} créditos de {workspace} en su método de pago, así que la recarga automática se ha desactivado.",
+      "button": "Abrir facturación",
+      "heading": "La recarga automática ha fallado",
+      "note": "Revisa el método de pago en la página de facturación y vuelve a activar la recarga automática. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "La recarga automática está desactivada hasta que la vuelvas a activar.",
+      "subject": "La recarga automática de \"{workspace}\" ha fallado"
+    },
+    "credits": "Créditos",
+    "empty": {
+      "body": "{workspace} ha usado todos sus créditos. La IA, las llamadas y el resto del uso que cuesta créditos se detienen hasta que compres más.",
+      "button": "Comprar créditos",
+      "heading": "No quedan créditos",
+      "note": "La recarga automática puede comprar créditos por ti cuando el saldo esté bajo. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El uso que cuesta créditos se detiene hasta que compres más.",
+      "subject": "\"{workspace}\" se ha quedado sin créditos"
+    },
+    "kicker": "Créditos",
+    "planUsed": {
+      "body": "{workspace} ha usado todos los créditos que incluye su plan en este periodo. Hasta que se renueven el {date}, el uso sale de los créditos que compraste.",
+      "button": "Ver créditos",
+      "heading": "Los créditos de tu plan se han agotado",
+      "note": "Cuando también se agoten los créditos comprados, el uso que cuesta créditos se detiene. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El uso sale ahora de los créditos comprados hasta el {date}.",
+      "subject": "Los créditos del plan de \"{workspace}\" se han agotado"
+    },
+    "renewsOn": "Los créditos del plan se renuevan el",
+    "workspace": "Espacio de trabajo"
+  },
   "booking": {
     "date": "Fecha",
     "host": "Anfitrión",

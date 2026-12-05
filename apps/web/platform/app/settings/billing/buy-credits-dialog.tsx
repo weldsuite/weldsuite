@@ -204,9 +204,9 @@ function TopUpForm({
           {valid ? format(ts.buyAmount, { credits: count(amount), price: price(amount) }) : ts.buyCredits}
         </Button>
         {/* Live regions are in the page before their text changes, or it isn't read reliably. */}
-        <p role="status" className="min-h-4 text-center text-xs text-muted-foreground">
+        <output className="block min-h-4 text-center text-xs text-muted-foreground">
           {pending ? ts.redirecting : ''}
-        </p>
+        </output>
         <p aria-live="polite" className="sr-only">
           {announcement}
         </p>
