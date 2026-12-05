@@ -353,6 +353,8 @@ export const platformSyncMap: EntitySyncMap = {
   // Settings → AI (EU and self-hosted editions).
   ai_settings: inv(['ai-settings']),
   ai_provider_key: inv(['ai-settings']),
+  // Settings → Billing → Auto top-up (creditsKeys.autoTopUp in use-billing-queries).
+  credit_auto_top_up: inv(['credits', 'auto-top-up']),
   // Settings → Apps → WeldDesk → Asset register (device import sources).
   asset_source: inv(['asset-sources']),
   // Phase 3 gaps — API/agent surfaces today; provisional kebab prefixes match
