@@ -22,10 +22,11 @@ use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::{HeaderMap, StatusCode};
-use serde::Deserialize;
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use weldsuite_db::Workspaces;
+use weldsuite_kit::validation::json_body;
 use weldsuite_kit::{ApiError, Data};
 use weldsuite_staff_domain::StaffError;
 use weldsuite_staff_domain::licence::{self, LicenceChangeError};
@@ -139,12 +140,6 @@ async fn show(State(api): State<LicenceApi>, headers: HeaderMap) -> Response {
     view(&api).await
 }
 
-#[derive(Deserialize)]
-struct ApplyBody {
-    token: Option<String>,
-    reason: Option<String>,
-}
-
 async fn apply(State(api): State<LicenceApi>, headers: HeaderMap, body: Bytes) -> Response {
     let email = match admin(&api, &headers) {
         Ok(email) => email,
@@ -157,11 +152,17 @@ async fn apply(State(api): State<LicenceApi>, headers: HeaderMap, body: Bytes) -
             "The request body is too large",
         );
     }
-    let Ok(body) = serde_json::from_slice::<ApplyBody>(&body) else {
+    // The shared JSON reader every route uses: an untyped tree, of which only
+    // the two strings below are read.
+    let content_type = headers
+        .get(http::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok());
+    let Ok(body) = json_body(content_type, &body) else {
         return ApiError::bad_request("Invalid request body").into_response();
     };
-    let token = body.token.as_deref().map(str::trim).unwrap_or_default();
-    let reason = body.reason.as_deref().map(str::trim).unwrap_or_default();
+    let text = |field: &str| body.get(field).and_then(Value::as_str).map(str::trim);
+    let token = text("token").unwrap_or_default();
+    let reason = text("reason").unwrap_or_default();
     if token.is_empty() {
         return error(
             StatusCode::BAD_REQUEST,

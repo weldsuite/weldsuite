@@ -97,21 +97,6 @@
  *     "defaultProvider": "mistral",
  *     "providers": [{ "id": "mistral", "region": "eu", "keySources": ["weldsuite"] }]
  *   },
- *   // The install's licence (self-hosted, ADR OPS-028), always present on the
- *   // Rust backend. `state`: "community" (no licence file, no caps; the default
- *   // for an absent block or a state this build doesn't know), "valid", "grace"
- *   // (expired, everything still works for 30 days) or "expired" (the whole
- *   // install is read-only). `expiresAt` and `readOnlyAt` (expiresAt + 30 days)
- *   // are ISO 8601 and present for valid, grace and expired. `daysLeft`: whole
- *   // days until expiresAt (valid) or readOnlyAt (grace), absent otherwise.
- *   // `InstallLicenceNotice` (`components/licence`) warns from 30 days before
- *   // the expiry; a block this build can't read counts as absent.
- *   "licence": {
- *     "state": "valid",
- *     "expiresAt": "2027-12-05T00:00:00Z",
- *     "readOnlyAt": "2028-01-04T00:00:00Z",
- *     "daysLeft": 12
- *   },
  *   // Any other public build-time value, by its `VITE_*` name. Wins over the
  *   // baked-in value (`VITE_MAPBOX_ACCESS_TOKEN`, …).
  *   "env": { "VITE_MEETING_PORTAL_URL": "https://meet.example.eu" }

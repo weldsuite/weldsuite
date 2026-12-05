@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: false,
-    include: ['lib/**/*.test.ts', 'components/**/*.test.ts'],
+    // Components render to static HTML (react-dom/server): node is enough.
+    include: ['lib/**/*.test.ts', 'actions/**/*.test.ts', '{app,components}/**/*.test.{ts,tsx}'],
   },
   resolve: {
     alias: {

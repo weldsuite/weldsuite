@@ -110,12 +110,9 @@ export function InstallLicenceNotice() {
     );
   }
 
-  const title =
-    notice.daysLeft === 0
-      ? tl.expiresTodayTitle
-      : notice.daysLeft === 1
-        ? tl.expiresTomorrowTitle
-        : format(tl.expiresInDaysTitle, { count: notice.daysLeft });
+  let title = format(tl.expiresInDaysTitle, { count: notice.daysLeft });
+  if (notice.daysLeft === 0) title = tl.expiresTodayTitle;
+  else if (notice.daysLeft === 1) title = tl.expiresTomorrowTitle;
   return (
     <InfoBanner variant="warning" title={title} dismissible onDismiss={onDismiss} data-testid="install-licence-notice">
       {tl.expiringBody}
