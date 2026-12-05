@@ -232,7 +232,7 @@ async fn send_invite(state: &CommerceState, caller: &Caller, buyer: &Value) {
         &state.mail,
         props,
         buyer["email"].as_str().unwrap_or_default(),
-        EmailLocale::En,
+        EmailLocale::EN,
     )
     .await;
 }

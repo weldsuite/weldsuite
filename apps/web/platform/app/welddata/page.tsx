@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import { Button } from '@weldsuite/ui/components/button';
 import { SearchIconButton } from '@/components/entity-grid';
 import {
@@ -24,6 +25,7 @@ const INFINITE_SCROLL_ENABLED = true;
 
 export default function WelddataFindLeadsPage() {
   const t = useTranslations();
+  const { t: tr } = useI18n();
   const [kind, setKind] = useState<Kind>('person');
   const [keyword, setKeyword] = useState('');
   const [filters, setFilters] = useState<FilterValues>({});
@@ -33,7 +35,7 @@ export default function WelddataFindLeadsPage() {
   const search = useInfiniteSearchLeads(submitted);
   const { data: searchData, isError, fetchNextPage, hasNextPage, isFetchingNextPage } = search;
 
-  const definitions = useMemo(() => filtersForKind(kind), [kind]);
+  const definitions = useMemo(() => filtersForKind(kind, tr), [kind, tr]);
   const rows = useMemo(() => searchData?.pages.flatMap((p) => p.rows) ?? [], [searchData]);
   const totalCount = searchData?.pages[0]?.total ?? 0;
   const hasSearched = submitted !== null;

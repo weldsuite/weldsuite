@@ -218,8 +218,8 @@ export function Toolbar({ controller: c, onImage, onFile, onTemplates, onRecords
                         <button
                           key={w}
                           type="button"
-                          aria-label={`${w} px`}
-                          title={`${tt.penWidth}: ${w} px`}
+                          aria-label={/* i18n-ignore: px unit */ `${w} px`}
+                          title={/* i18n-ignore: px unit */ `${tt.penWidth}: ${w} px`}
                           aria-pressed={c.toolOptions.penWidth === w}
                           className={cn('flex size-8 items-center justify-center rounded-md hover:bg-accent', c.toolOptions.penWidth === w && 'bg-accent')}
                           onClick={() => c.setToolOptions({ penWidth: w })}

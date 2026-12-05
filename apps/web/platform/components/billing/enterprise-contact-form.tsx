@@ -134,7 +134,7 @@ export function EnterpriseContactForm({ trigger, onSuccess }: Readonly<Enterpris
                 <Label htmlFor="companyName">{t('sweep.settings.enterpriseContact.companyName')} *</Label>
                 <Input
                   id="companyName"
-                  placeholder="Acme Inc."
+                  placeholder="Acme Inc." // i18n-ignore: example company name
                   value={formData.companyName}
                   onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                   required
@@ -166,7 +166,7 @@ export function EnterpriseContactForm({ trigger, onSuccess }: Readonly<Enterpris
                 <Label htmlFor="contactName">{t('sweep.settings.enterpriseContact.yourName')} *</Label>
                 <Input
                   id="contactName"
-                  placeholder="John Smith"
+                  placeholder="John Smith" // i18n-ignore: example person name
                   value={formData.contactName}
                   onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                   required

@@ -29,7 +29,7 @@ export function SignInRequired({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t.common.close}
               data-testid="close-button"
               className="rounded-xl p-2 opacity-80 hover:opacity-100 hover:bg-white/15 transition"
             >

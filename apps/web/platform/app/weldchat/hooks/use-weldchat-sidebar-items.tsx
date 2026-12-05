@@ -281,6 +281,7 @@ function buildArchiveAction(
   }
   return {
     label: st('sweep.weldchat.sidebar.archive'),
+    separatorBefore: true,
     icon: Archive,
     onClick: () => setPendingArchive({ id: ch.id, name, kind }),
   };
@@ -374,6 +375,7 @@ function buildDmActions(
     buildArchiveAction(dm, dmLabel, 'dm', handlers),
     {
       label: st('sweep.weldchat.sidebar.delete'),
+      destructive: true,
       icon: Trash2,
       onClick: () => setPendingDelete({ id: dm.id, name: dmLabel, kind: 'dm' }),
     },
@@ -748,6 +750,7 @@ export function useWeldchatSidebarItems(isActive: boolean): {
         buildArchiveAction(ch, ch.name ?? '', 'channel', { st, unarchiveChannel, setPendingArchive }),
         {
           label: st('sweep.weldchat.sidebar.delete'),
+          destructive: true,
           icon: Trash2,
           onClick: () =>
             setPendingDelete({ id: ch.id, name: ch.name ?? '', kind: 'channel' }),
@@ -828,21 +831,21 @@ export function useWeldchatSidebarItems(isActive: boolean): {
     hideLabel: true,
     items: [
       {
-        title: t.activity ?? 'Activity',
+        title: t.activity,
         href: '/weldchat/activity',
         icon: AtSign,
         bold: unreadActivityCount > 0,
         badge: toBadge(unreadActivityCount),
       },
       {
-        title: t.drafts ?? 'Drafts',
+        title: t.drafts,
         href: '/weldchat/drafts',
         icon: SquarePen,
         bold: draftCount > 0,
         badge: toBadge(draftCount),
       },
       {
-        title: t.directories ?? 'Directories',
+        title: t.directories,
         href: '/weldchat/directories',
         icon: BookUser,
       },

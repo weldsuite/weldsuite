@@ -8,6 +8,10 @@
   "actionTitle": {
     "message": "WeldPass"
   },
+  "language": {
+    "message": "nl",
+    "description": "This file's language as a BCP 47 tag, used for dates and plurals. Set it to the file's own language code; do not translate."
+  },
   "loading": {
     "message": "Laden…"
   },
@@ -88,7 +92,11 @@
   "passwordCopied": {
     "message": "Wachtwoord gekopieerd."
   },
-  "totpCopied": {
+  "totpCopied_one": {
+    "message": "2FA-code gekopieerd. Nog $1 seconde geldig.",
+    "description": "$1 is a number of seconds (one)."
+  },
+  "totpCopied_other": {
     "message": "2FA-code gekopieerd. Nog $1 seconden geldig.",
     "description": "$1 is a number of seconds."
   },
@@ -191,8 +199,12 @@
   "genFill": {
     "message": "Invullen op pagina"
   },
-  "genFilled": {
-    "message": "$1 wachtwoordveld(en) ingevuld.",
+  "genFilled_one": {
+    "message": "$1 wachtwoordveld ingevuld.",
+    "description": "$1 is a number of fields (one)."
+  },
+  "genFilled_other": {
+    "message": "$1 wachtwoordvelden ingevuld.",
     "description": "$1 is a number of fields."
   },
   "genNoFields": {
@@ -227,6 +239,13 @@
   },
   "close": {
     "message": "Sluiten"
+  },
+  "moreTabs": {
+    "message": "Meer tabbladen"
+  },
+  "moreTabsCount": {
+    "message": "+{count} meer",
+    "description": "The overflow menu of the tabs. Keep {count} as it is: it is filled in by the page, not by the browser."
   },
   "errorServer": {
     "message": "WeldPass kan zijn achtergronddienst niet bereiken. Sluit dit en probeer het opnieuw."
@@ -450,6 +469,53 @@
   "filterRemove": {
     "message": "Filter verwijderen"
   },
+  "filterContains": {
+    "message": "bevat"
+  },
+  "filterNotContains": {
+    "message": "bevat niet"
+  },
+  "filterEquals": {
+    "message": "is gelijk aan"
+  },
+  "filterGreaterThan": {
+    "message": "groter dan"
+  },
+  "filterLessThan": {
+    "message": "kleiner dan"
+  },
+  "filterBefore": {
+    "message": "voor"
+  },
+  "filterAfter": {
+    "message": "na"
+  },
+  "filterTypeField": {
+    "message": "{field} typen",
+    "description": "Placeholder of a text filter. Keep {field} as it is: the page fills in the field name in lower case."
+  },
+  "filterSelectField": {
+    "message": "{field} kiezen",
+    "description": "Placeholder of a value picker. Keep {field} as it is: the page fills in the field name in lower case."
+  },
+  "filterSelectValue": {
+    "message": "Kies een waarde"
+  },
+  "filterEnterValue": {
+    "message": "Voer een waarde in"
+  },
+  "filterApply": {
+    "message": "Toepassen"
+  },
+  "filterNoOptions": {
+    "message": "Geen opties beschikbaar"
+  },
+  "filterSearch": {
+    "message": "Zoeken..."
+  },
+  "filterNoResults": {
+    "message": "Geen resultaten"
+  },
   "toolsTitle": {
     "message": "Hulpmiddelen"
   },
@@ -492,8 +558,13 @@
   "healthOld": {
     "message": "Oud"
   },
-  "healthReusedOn": {
-    "message": "Hergebruikt bij $1 logins"
+  "healthReusedOn_one": {
+    "message": "Hergebruikt bij $1 login",
+    "description": "$1 is a number of logins (one)."
+  },
+  "healthReusedOn_other": {
+    "message": "Hergebruikt bij $1 logins",
+    "description": "$1 is a number of logins."
   },
   "healthAttention": {
     "message": "Aandacht nodig"

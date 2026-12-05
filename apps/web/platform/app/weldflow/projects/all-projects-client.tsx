@@ -171,7 +171,7 @@ export function AllProjectsClient({
   onSortChange,
 }: Readonly<AllProjectsClientProps>) {
   const t = useI18n().t.projects;
-  const { format } = useI18n();
+  const { format, plural } = useI18n();
   const squareLabels = useI18n().t.common.coloredSquare;
   const { formatShort } = useDateLocale();
 
@@ -384,7 +384,7 @@ export function AllProjectsClient({
     setSelectedRows(new Set());
     if (successCount > 0) {
       setProjects(prev => prev.filter(p => !selectedRows.has(p.id)));
-      toast.success(successCount > 1 ? t.allProjects.bulkDeletedPlural.replace('{n}', String(successCount)) : t.allProjects.bulkDeletedSingular);
+      toast.success(plural(successCount, t.allProjects.bulkDeleted));
     }
   };
 
@@ -778,7 +778,7 @@ export function AllProjectsClient({
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        title={selectedRows.size > 1 ? t.allProjects.bulkDeleteTitlePlural.replace('{n}', String(selectedRows.size)) : t.allProjects.bulkDeleteTitleSingular}
+        title={plural(selectedRows.size, t.allProjects.bulkDeleteTitle)}
         description={t.allProjects.bulkDeleteDescription}
         variant="destructive"
         confirmLabel={t.allProjects.actionDelete}

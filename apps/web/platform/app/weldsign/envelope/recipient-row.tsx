@@ -96,7 +96,7 @@ export function RecipientRow({ recipient, signature, colorIndex, showOrder, canR
 
 /** Under the row: why they declined, or when a signer who has not acted was last reminded. */
 function RecipientNotes({ recipient }: Readonly<{ recipient: SignRecipientDto }>) {
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const to = t.weldsign.overview;
   const when = useDateTime();
 
@@ -107,8 +107,8 @@ function RecipientNotes({ recipient }: Readonly<{ recipient: SignRecipientDto }>
   if (isSigningNow(recipient) && recipient.lastRemindedAt) {
     // "Reminded Oct 24, 10:00 · 2 automatic reminders"
     const reminded = format(to.lastReminded, { date: when(recipient.lastRemindedAt) });
-    const automatic = recipient.remindersSent === 1 ? to.automaticReminders : to.automaticRemindersPlural;
-    notes.push(recipient.remindersSent > 0 ? `${reminded} · ${format(automatic, { count: recipient.remindersSent })}` : reminded);
+    const automatic = plural(recipient.remindersSent, to.automaticReminders);
+    notes.push(recipient.remindersSent > 0 ? `${reminded} · ${automatic}` : reminded);
   }
 
   return notes.map((note) => (

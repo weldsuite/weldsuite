@@ -5,7 +5,7 @@
  * it in the day view.
  */
 
-import { format } from 'date-fns';
+import { formatLocalized as format } from '@/lib/i18n/date-locale';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { TODAY_BLUE } from '@/app/weldcalendar/components/calendar-shared';
 import { cn } from '@/lib/utils';

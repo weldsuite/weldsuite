@@ -1,3 +1,4 @@
+// i18n-ignore-file: matches an API error message, not shown
 /** Small pieces shared by the absenteeism dialogs and lists. */
 
 import { errorMessage, shiftIsoDate, todayIso } from '../../components/shared';

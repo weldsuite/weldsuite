@@ -1,5 +1,7 @@
 /** Small pieces shared across the WeldPass pages. */
 
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { Card } from '@weldsuite/ui/components/card';
@@ -40,7 +42,7 @@ export function TimeAgo({ value }: Readonly<{ value: string | null }>) {
 
   const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
   return (
-    <span title={date.toLocaleString()} className="text-foreground tabular-nums">
+    <span title={date.toLocaleString(getIntlLocale(getLocale()))} className="text-foreground tabular-nums">
       {formatter.format(-amount, unit)}
     </span>
   );

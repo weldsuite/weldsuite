@@ -2,7 +2,6 @@
 import { useRouter, Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { format } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -18,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface Ticket {
   id: string;
@@ -158,7 +158,7 @@ export function MemberDetailClient({ memberData }: Readonly<MemberDetailClientPr
       sortable: true,
       render: (ticket) => (
         <span className="text-sm tabular-nums">
-          {format(ticket.createdAt, 'MMM d, yyyy · h:mm a')}
+          {formatLocalized(ticket.createdAt, 'MMM d, yyyy · h:mm a')}
         </span>
       ),
     },
@@ -230,7 +230,7 @@ export function MemberDetailClient({ memberData }: Readonly<MemberDetailClientPr
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
-                  <span>{md.joinedDate.replace('{date}', format(memberData.joinedDate, 'MMM d, yyyy'))}</span>
+                  <span>{md.joinedDate.replace('{date}', formatLocalized(memberData.joinedDate, 'MMM d, yyyy'))}</span>
                 </div>
               </div>
             </div>

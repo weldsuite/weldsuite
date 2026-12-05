@@ -6,6 +6,7 @@ import {
   TooltipTrigger,
 } from '@weldsuite/ui/components/tooltip';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 export interface InfoTooltipProps {
   /**
@@ -55,6 +56,7 @@ export function InfoTooltip({
   align = 'center',
   delayDuration = 0,
 }: Readonly<InfoTooltipProps>) {
+  const labels = useUiLabels().infoTooltip;
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
@@ -62,7 +64,7 @@ export function InfoTooltip({
           <button
             type="button"
             className="inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="More information"
+            aria-label={labels.moreInformation}
           >
             <Info className={cn('h-4 w-4', iconClassName)} />
           </button>

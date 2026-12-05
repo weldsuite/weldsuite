@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useActivities } from '@/hooks/queries/use-activities-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { CrmCard, type CrmTaskRow, type CrmTaskStatus, type CrmTaskPriority } from '@/components/home/app-cards';
+import { uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldcrmMyTasksSchema = z.object({
@@ -49,7 +50,7 @@ function formatDue(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function mapActivity(api: ApiActivity): CrmTaskRow {
@@ -97,8 +98,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldcrmMyTasksSetti
 export const weldcrmMyTasksWidget: HomeWidgetDefinition<WeldcrmMyTasksSettings> = {
   id: 'weldcrm-my-tasks',
   module: 'weldcrm',
-  title: 'CRM tasks',
-  description: 'CRM follow-ups',
   icon: Briefcase,
   schema: weldcrmMyTasksSchema,
   defaultSettings: weldcrmMyTasksSchema.parse({}),

@@ -29,6 +29,9 @@ pub(crate) static INVOICE_DATA: LazyLock<Value> = LazyLock::new(|| {
 pub fn invoice_requirements(code: &str, locale: &str) -> Option<&'static Value> {
     let code = code.to_uppercase();
     let by_language = INVOICE_DATA["requirements"].get(code.as_str())?;
+    // Which language the law fixes: the Dutch and the Brazilian invoice
+    // requirements are statutory wording, chosen by jurisdiction and
+    // language, not a UI language list.
     let variant = match code.as_str() {
         "NL" if locale.starts_with("nl") => "nl",
         "BR" if locale.to_lowercase().starts_with("pt") => "pt",

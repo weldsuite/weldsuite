@@ -981,7 +981,7 @@ async fn after_approval(
                 recipient_name: name,
                 ..props.clone()
             };
-            weldsuite_emails::reach::access_approved(EmailLocale::En, &brand(), &props)
+            weldsuite_emails::reach::access_approved(EmailLocale::EN, &brand(), &props)
         })
         .await
         {
@@ -1005,7 +1005,7 @@ async fn after_rejection(
         .map(|u| format!("{}/appstore/weldreach", u.trim_end_matches('/')));
     let result = send_access_email(effects.mail, access, |name| {
         weldsuite_emails::reach::access_rejected(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand(),
             &AccessRejected {
                 recipient_name: name,

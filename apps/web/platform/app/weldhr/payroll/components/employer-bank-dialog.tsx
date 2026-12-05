@@ -174,7 +174,7 @@ export function EmployerBankDialog({ employer, onClose }: Readonly<{ employer: H
                   control={form.control}
                   name="iban"
                   label="IBAN"
-                  placeholder={bank?.ibanMasked ?? 'NL91 ABNA 0417 1643 00'}
+                  placeholder={/* i18n-ignore: sample IBAN */ bank?.ibanMasked ?? 'NL91 ABNA 0417 1643 00'}
                   description={bank?.ibanMasked ? t('weldhr.payroll.settings.bank.keepHint') : undefined}
                   maxLength={34}
                 />

@@ -143,7 +143,7 @@ async fn try_send(
         organizer.email.as_str()
     };
     let rendered = invitation(
-        EmailLocale::En,
+        EmailLocale::EN,
         &EmailBrand::weldsuite("WeldMeet"),
         &MeetInvitation {
             organizer_name: organizer.name.clone(),

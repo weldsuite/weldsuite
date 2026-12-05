@@ -1,3 +1,5 @@
+import { WORKFLOW_CANVAS_LABELS } from '../../providers/ui-labels-defaults';
+
 /**
  * Structural type duplicates lifted from packages/db/src/schema/workflows.ts.
  * No Drizzle runtime imports — safe to use in any package.
@@ -131,63 +133,9 @@ export interface BranchLabels {
   forEachItem?: string;
 }
 
-export const DEFAULT_CANVAS_LABELS: Required<WorkflowCanvasLabels> = {
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
-  resetLayout: 'Reset layout',
-  selectTrigger: 'Select Trigger',
-  triggerLabels: {
-    schedule: 'Scheduled Trigger',
-    entity_event: 'Entity Event',
-    integration_event: 'Integration Event',
-    webhook: 'Webhook Trigger',
-    manual: 'Manual Trigger',
-    api: 'API Trigger',
-    workflow_complete: 'On Workflow Complete',
-  },
-  actionLabels: {
-    send_email: 'Send Email',
-    http_request: 'HTTP Request',
-    delay: 'Delay',
-    condition: 'Condition',
-    loop: 'Loop',
-    set_variable: 'Set Variable',
-    transform_data: 'Transform Data',
-    create_record: 'Create Record',
-    create_customer: 'Create Company',
-    create_contact: 'Create Contact',
-    update_contact: 'Update Contact',
-    create_lead: 'Create Lead',
-    create_deal: 'Create Deal',
-    move_deal_stage: 'Move Deal Stage',
-    log_activity: 'Log Activity',
-    create_task: 'Create Task',
-    create_conversation: 'Open Inbox Conversation',
-    parse_alert: 'Read Alert',
-    update_record: 'Update Record',
-    delete_record: 'Delete Record',
-    query_data: 'Query Data',
-    send_notification: 'Send Notification',
-    post_chat_message: 'Post Chat Message',
-    run_script: 'Run Script',
-    ai_generate: 'AI Generate',
-    ai_extract: 'AI Extract',
-    ai_summarize: 'AI Summarize',
-    send_message: 'Send Bot Message',
-    send_choices: 'Send Choices',
-    collect_input: 'Collect Input',
-    ai_agent: 'AI Agent',
-    manual_step: 'Manual Step',
-  },
-  subAgentNodeAgentLabel: 'Agent',
-  setupRequired: 'Setup required',
-  addStep: 'Add step',
-  branchLabels: {
-    ifTrue: 'If true',
-    ifFalse: 'If false',
-    conditionMet: 'Condition met',
-    conditionNotMet: 'Condition not met',
-    forEachItem: 'For each item',
-  },
-  lockedTriggerSummary: 'Person added to sequence',
-};
+/**
+ * The canvas's English text. The canvas itself starts from
+ * `UiLabels.workflowCanvas.canvas` (the app's language); this is the same text
+ * for code that runs outside a React tree, such as `workflowToFlow`.
+ */
+export const DEFAULT_CANVAS_LABELS: Required<WorkflowCanvasLabels> = WORKFLOW_CANVAS_LABELS.canvas;

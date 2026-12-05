@@ -46,6 +46,8 @@ import {
 } from '@weldsuite/ui/components/dialog';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 function formatRelativeTime(dateStr: string | null): string {
   if (!dateStr) return 'Never';
@@ -59,7 +61,7 @@ function formatRelativeTime(dateStr: string | null): string {
   if (diffHours < 24) return `${diffHours}h ago`;
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString();
+  return date.toLocaleDateString(getIntlLocale(getLocale()));
 }
 
 function StatusBadge({ status }: Readonly<{ status: GithubConnection['status'] }>) {

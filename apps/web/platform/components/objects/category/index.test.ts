@@ -5,7 +5,6 @@ import './index';
 describe('category object panel', () => {
   it('is registered, so a category opens in the object panel', () => {
     const definition = resolveObjectPanel('category');
-    expect(definition?.label).toBe('Category');
     expect(definition?.component).toBeDefined();
   });
 });

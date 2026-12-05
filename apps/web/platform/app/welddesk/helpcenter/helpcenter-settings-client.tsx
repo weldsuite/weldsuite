@@ -563,7 +563,7 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
           <Textarea
             value={settings.customCss || ''}
             onChange={(e) => updateField('customCss', e.target.value)}
-            placeholder=".hero { background: linear-gradient(...); }"
+            placeholder=".hero { background: linear-gradient(...); }" // i18n-ignore: CSS sample
             rows={5}
             className="font-mono text-sm"
           />
@@ -573,7 +573,7 @@ export function HelpcenterSettingsClient({ initialSettings }: Readonly<Props>) {
           <Input
             value={settings.googleAnalyticsId || ''}
             onChange={(e) => updateField('googleAnalyticsId', e.target.value)}
-            placeholder="G-XXXXXXXXXX"
+            placeholder="G-XXXXXXXXXX" // i18n-ignore: Google Analytics id format
           />
         </div>
         <div className="space-y-2">

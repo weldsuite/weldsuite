@@ -1,4 +1,14 @@
 export const mail = {
+    sweep: {
+      to: 'to',
+      enterLinkUrl: 'Enter link URL:',
+      campaign: 'Campaign',
+      noSubject: '(No subject)',
+      requestFailed: 'Request failed',
+      networkError: 'Network error',
+      draftNotFound: 'Draft not found',
+      sendFailed: 'Send failed',
+    },
     title: 'Mail',
     description: 'Email management and communication',
 
@@ -353,6 +363,7 @@ export const mail = {
       selectMessageDescription: 'Choose a message from the list to read it',
       newEmails: 'You have {count} new email',
       newEmailsPlural: 'You have {count} new emails',
+      newEmailsForms: { one: 'You have {count} new email', other: 'You have {count} new emails' },
     },
 
     // Split layout

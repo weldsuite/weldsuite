@@ -1411,8 +1411,11 @@ function CustomFormulaModal({
           <div className="space-y-2">
             <Label>{t('sweep.weldcrm.customFormulaModal.exampleFormulas')}</Label>
             <div className="text-xs text-muted-foreground space-y-1">
+              {/* i18n-ignore: formula sample */}
               <div>• <code className="bg-gray-100 dark:bg-background px-1 py-0.5 rounded">total_value * 0.9</code> - {t('sweep.weldcrm.customFormulaModal.example90Percent')}</div>
+              {/* i18n-ignore: formula sample */}
               <div>• <code className="bg-gray-100 dark:bg-background px-1 py-0.5 rounded">average_value * count</code> - {t('sweep.weldcrm.customFormulaModal.exampleTotalFromAverage')}</div>
+              {/* i18n-ignore: formula sample */}
               <div>• <code className="bg-gray-100 dark:bg-background px-1 py-0.5 rounded">count / 2</code> - {t('sweep.weldcrm.customFormulaModal.exampleHalfCount')}</div>
             </div>
           </div>

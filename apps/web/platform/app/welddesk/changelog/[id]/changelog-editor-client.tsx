@@ -2,7 +2,6 @@
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import { useAutosizeTextarea } from '@/hooks/use-autosize-textarea';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { format } from 'date-fns';
 import { Button } from '@weldsuite/ui/components/button';
 import { Input } from '@weldsuite/ui/components/input';
 import { Label } from '@weldsuite/ui/components/label';
@@ -45,6 +44,7 @@ import {
   nextCommandIndex,
   previousCommandIndex,
 } from '@/app/welddesk/lib/rich-editor-keydown';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface Command {
   id: string;
@@ -93,7 +93,7 @@ export function ChangelogEditorClient(_props: Readonly<ChangelogEditorClientProp
   const coverImageInputRef = useRef<HTMLInputElement>(null);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState<Date | undefined>(publishDate);
-  const [dateInputValue, setDateInputValue] = useState(format(publishDate, 'MMMM d, yyyy'));
+  const [dateInputValue, setDateInputValue] = useState(formatLocalized(publishDate, 'MMMM d, yyyy'));
 
   // Focus title on mount
   useEffect(() => {
@@ -674,7 +674,7 @@ export function ChangelogEditorClient(_props: Readonly<ChangelogEditorClientProp
                       onSelect={(date) => {
                         if (date) {
                           setPublishDate(date);
-                          setDateInputValue(format(date, 'MMMM d, yyyy'));
+                          setDateInputValue(formatLocalized(date, 'MMMM d, yyyy'));
                           setIsCalendarOpen(false);
                         }
                       }}

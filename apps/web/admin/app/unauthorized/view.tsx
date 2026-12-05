@@ -8,6 +8,7 @@ import type { UnauthorizedPageData } from './data';
 
 export function UnauthorizedPage({ isAdmin }: Readonly<UnauthorizedPageData>) {
   const signOut = useSignOut();
+  const t = adminCopy();
   return (
     <div className="flex h-full items-center justify-center p-6">
       <Card className="w-full max-w-md py-8">
@@ -16,19 +17,19 @@ export function UnauthorizedPage({ isAdmin }: Readonly<UnauthorizedPageData>) {
             <ShieldAlert className="h-6 w-6 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold">Access restricted</h1>
+            <h1 className="text-lg font-semibold">{t.shell.unauthorized.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {isAdmin ? 'This area is limited to superadmins. Ask a superadmin if you need access.' : adminCopy().signIn.notOnRoster}
+              {isAdmin ? t.shell.unauthorized.superadminOnly : t.signIn.notOnRoster}
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-2">
             {isAdmin ? (
               <Button asChild>
-                <Link href="/">Back to dashboard</Link>
+                <Link href="/">{t.shared.backToDashboard}</Link>
               </Button>
             ) : (
               <Button variant="outline" onClick={signOut}>
-                Sign out
+                {t.shared.signOut}
               </Button>
             )}
           </div>

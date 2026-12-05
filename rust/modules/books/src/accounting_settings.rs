@@ -551,7 +551,7 @@ fn templates_answer(entity_id: &str, settings: Option<&Value>) -> Response {
     ok(json!({
         "entityId": entity_id,
         "kinds": t::KINDS,
-        "locales": t::LOCALES,
+        "locales": t::locales(),
         "placeholders": t::PLACEHOLDERS,
         "templates": t::view(settings),
     }))

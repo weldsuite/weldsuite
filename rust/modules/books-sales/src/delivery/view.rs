@@ -18,6 +18,7 @@ use weldsuite_books_domain::simple_pdf::{
     DocumentPdf, PdfLabels, PdfLine, PdfLink, PdfParty, PdfQr,
 };
 use weldsuite_db::{Keyring, PgPool, orm};
+use weldsuite_i18n::Locale;
 use weldsuite_schema::tenant::{companies, parties, people};
 
 use crate::persist::{owned, text};
@@ -126,56 +127,28 @@ fn symbol(currency: &str) -> String {
 
 /// `1234.5` in `locale`: `€ 1.234,50` (nl) or `€1,234.50` (en).
 pub(crate) fn money(amount: &str, currency: &str, locale: &str) -> String {
-    let c = cents(amount);
-    let abs = c.unsigned_abs();
-    let whole = (abs / 100).to_string();
-    let (thousands, decimal) = if locale == "nl" {
-        ('.', ',')
-    } else {
-        (',', '.')
-    };
-    let mut grouped = String::new();
-    for (i, ch) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i).is_multiple_of(3) {
-            grouped.push(thousands);
-        }
-        grouped.push(ch);
-    }
-    let sign = if c < 0 { "-" } else { "" };
-    let space = if locale == "nl" && symbol(currency).ends_with('€') {
-        " "
-    } else {
-        ""
-    };
-    format!(
-        "{sign}{}{space}{grouped}{decimal}{:02}",
-        symbol(currency),
-        abs % 100
-    )
+    weldsuite_i18n::format::money(locale_code(locale), &symbol(currency), cents(amount))
 }
 
-const MONTHS_EN: [&str; 12] = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
+fn locale_code(locale: &str) -> Locale {
+    Locale::parse(locale).unwrap_or_default()
+}
 
-/// `2026-11-27` as `27-11-2026` (nl) or `27 Nov 2026` (en).
+/// `2026-11-27` as `27-11-2026` (nl) or `27 Nov 2026` (en): the language's
+/// short date.
 pub(crate) fn date_text(iso: &str, locale: &str) -> String {
     let parts: Vec<&str> = iso.get(..10).unwrap_or("").split('-').collect();
     let [y, m, d] = parts.as_slice() else {
         return iso.to_owned();
     };
-    let Ok(month) = m.parse::<usize>() else {
+    let (Ok(year), Ok(month), Ok(day)) = (y.parse::<i32>(), m.parse::<u8>(), d.parse::<u8>())
+    else {
         return iso.to_owned();
     };
-    if locale == "nl" {
-        format!("{d}-{m}-{y}")
-    } else {
-        format!(
-            "{} {} {y}",
-            d.trim_start_matches('0'),
-            MONTHS_EN.get(month.wrapping_sub(1)).unwrap_or(&"")
-        )
+    if !(1..=12).contains(&month) {
+        return iso.to_owned();
     }
+    weldsuite_i18n::format::date(locale_code(locale), "short", year, month, day)
 }
 
 /// The status the portal shows for an invoice.
@@ -302,74 +275,52 @@ struct Words {
     scan_to_pay: &'static str,
     /// Before the pay link.
     pay_online: &'static str,
-    terms_days: fn(i64) -> String,
+    /// `Payment within {days} days`.
+    terms_days: &'static str,
 }
 
+impl Words {
+    fn terms(&self, days: i64) -> String {
+        weldsuite_i18n::fill(self.terms_days, &[("days", &days.to_string())])
+    }
+}
+
+/// The words of a document in `locale` (`books.document.*`).
 fn words(locale: &str) -> Words {
-    if locale == "nl" {
-        Words {
-            labels: PdfLabels {
-                description: "Omschrijving".into(),
-                quantity: "Aantal".into(),
-                unit_price: "Prijs".into(),
-                tax: "BTW".into(),
-                amount: "Bedrag".into(),
-                subtotal: "Subtotaal".into(),
-                total: "Totaal".into(),
-                paid: "Betaald".into(),
-                balance_due: "Openstaand".into(),
-                notes: "Opmerkingen".into(),
-                payment: "Betalen".into(),
-                from: "Van".into(),
-                to: "Aan".into(),
-            },
-            invoice: "Factuur",
-            credit_note: "Creditnota",
-            quote: "Offerte",
-            issue_date: "Datum",
-            due_date: "Vervaldatum",
-            valid_until: "Geldig tot",
-            reference: "Kenmerk",
-            vat: "BTW-nummer",
-            registration: "KvK-nummer",
-            pay_to: "Maak het bedrag over naar IBAN",
-            pay_ref: "onder vermelding van",
-            scan_to_pay: "Scan om te betalen met je bank-app",
-            pay_online: "Online betalen:",
-            terms_days: |n| format!("Betaling binnen {n} dagen"),
-        }
-    } else {
-        Words {
-            labels: PdfLabels {
-                description: "Description".into(),
-                quantity: "Qty".into(),
-                unit_price: "Unit price".into(),
-                tax: "VAT".into(),
-                amount: "Amount".into(),
-                subtotal: "Subtotal".into(),
-                total: "Total".into(),
-                paid: "Paid".into(),
-                balance_due: "Balance due".into(),
-                notes: "Notes".into(),
-                payment: "Payment".into(),
-                from: "From".into(),
-                to: "To".into(),
-            },
-            invoice: "Invoice",
-            credit_note: "Credit note",
-            quote: "Quote",
-            issue_date: "Date",
-            due_date: "Due date",
-            valid_until: "Valid until",
-            reference: "Reference",
-            vat: "VAT number",
-            registration: "Registration number",
-            pay_to: "Please transfer the amount to IBAN",
-            pay_ref: "quoting",
-            scan_to_pay: "Scan to pay with your banking app",
-            pay_online: "Pay online:",
-            terms_days: |n| format!("Payment within {n} days"),
-        }
+    let locale = locale_code(locale);
+    let word = |key: &str| {
+        weldsuite_i18n::lookup(locale, &format!("books.document.{key}")).unwrap_or_default()
+    };
+    Words {
+        labels: PdfLabels {
+            description: word("description").into(),
+            quantity: word("quantity").into(),
+            unit_price: word("unitPrice").into(),
+            tax: word("tax").into(),
+            amount: word("amount").into(),
+            subtotal: word("subtotal").into(),
+            total: word("total").into(),
+            paid: word("paid").into(),
+            balance_due: word("balanceDue").into(),
+            notes: word("notes").into(),
+            payment: word("payment").into(),
+            from: word("from").into(),
+            to: word("to").into(),
+        },
+        invoice: word("invoice"),
+        credit_note: word("creditNote"),
+        quote: word("quote"),
+        issue_date: word("issueDate"),
+        due_date: word("dueDate"),
+        valid_until: word("validUntil"),
+        reference: word("reference"),
+        vat: word("vat"),
+        registration: word("registration"),
+        pay_to: word("payTo"),
+        pay_ref: word("payRef"),
+        scan_to_pay: word("scanToPay"),
+        pay_online: word("payOnline"),
+        terms_days: word("termsDays"),
     }
 }
 
@@ -687,7 +638,7 @@ pub(crate) async fn invoice_document(
         .get("paymentTermsDays")
         .and_then(Value::as_i64)
         .filter(|d| *d > 0)
-        .map(w.terms_days);
+        .map(|days| w.terms(days));
     Ok(Some(assemble(Parts {
         kind: "invoice",
         title: if credit { w.credit_note } else { w.invoice },

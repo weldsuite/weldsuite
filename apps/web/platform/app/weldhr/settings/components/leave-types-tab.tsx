@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import { usePermissions } from '@weldsuite/permissions/react';
 import type { HrLeaveType } from '@weldsuite/app-api-client/domains/weldhr';
 import {
@@ -54,6 +55,7 @@ const EMPTY_FORM: FormState = {
 
 export function LeaveTypesTab() {
   const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   const { can } = usePermissions();
   const canManage = can('employees:manage');
   const [includeInactive, setIncludeInactive] = useState(false);
@@ -76,9 +78,7 @@ export function LeaveTypesTab() {
 
   const formatAllowance = (days: number | null) => {
     if (days === null) return t('weldhr.settings.leaveTypes.unlimited');
-    const key =
-      days === 1 ? 'weldhr.settings.leaveTypes.daysPerYear' : 'weldhr.settings.leaveTypes.daysPerYearPlural';
-    return t(key, { count: days });
+    return plural(days, tt.weldhr.settings.leaveTypes.daysPerYear);
   };
 
   const columns: ColumnDef<HrLeaveType>[] = [

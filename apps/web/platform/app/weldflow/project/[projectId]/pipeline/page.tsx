@@ -789,7 +789,7 @@ function BoardSprintBar({
 }
 
 export function PipelineView({ projectId, sprintId = null, embedded = false, onSprintChange }: Readonly<PipelineViewProps>) {
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const stageLabel = useStageLabel();
   const { canWrite, isAdmin } = useProjectPermissions();
   const { can } = usePermissions();
@@ -1275,12 +1275,12 @@ export function PipelineView({ projectId, sprintId = null, embedded = false, onS
     const unassigned = columnTasks.filter(t => !t.owner).length;
 
     switch (calcType) {
-      case 'count': return <span><span className="font-medium">{taskCount}</span> {taskCount === 1 ? t.projects.pipeline.taskSingular : t.projects.pipeline.taskPlural}</span>;
+      case 'count': return <span><span className="font-medium">{taskCount}</span> {plural(taskCount, t.projects.pipeline.taskUnit)}</span>;
       case 'overdue': return <span><span className="font-medium">{overdueTasks}</span> {t.projects.pipeline.overdue}</span>;
       case 'assigned': return <span><span className="font-medium">{assigned}</span> {t.projects.pipeline.assigned}</span>;
       case 'unassigned': return <span><span className="font-medium">{unassigned}</span> {t.projects.pipeline.unassignedLabel}</span>;
       case 'none': return <span className="text-gray-400">-</span>;
-      default: return <span><span className="font-medium">{taskCount}</span> {taskCount === 1 ? t.projects.pipeline.taskSingular : t.projects.pipeline.taskPlural}</span>;
+      default: return <span><span className="font-medium">{taskCount}</span> {plural(taskCount, t.projects.pipeline.taskUnit)}</span>;
     }
   };
 

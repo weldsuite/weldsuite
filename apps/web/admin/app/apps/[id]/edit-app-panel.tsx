@@ -17,6 +17,7 @@ import { AppForm, type AppFormValues } from '@/components/app-form';
 import { PageHeading } from '@/components/shell/admin-shell';
 import type { AppCatalogEntry } from '@/lib/apps-data';
 import { updateApp, deleteApp } from '@/actions/apps';
+import { adminCopy, fill } from '@/lib/i18n';
 
 function entryToFormValues(app: AppCatalogEntry): AppFormValues {
   return {
@@ -46,6 +47,8 @@ function entryToFormValues(app: AppCatalogEntry): AppFormValues {
 
 export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
   const router = useRouter();
+  const copy = adminCopy();
+  const t = copy.appCatalog;
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showDelete, setShowDelete] = useState(false);
   const [isSaving, startSave] = useTransition();
@@ -55,7 +58,7 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
     startDelete(async () => {
       const result = await deleteApp(app.id);
       if (result.ok) {
-        toast.success(`Deleted "${app.name}"`);
+        toast.success(fill(t.toasts.deleted, { name: app.name }));
         router.push('/apps');
       } else {
         toast.error(result.error);
@@ -90,7 +93,7 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
         contactUrl: values.contactUrl.trim() || null,
       });
       if (result.ok) {
-        toast.success(`Updated "${result.data.name}"`);
+        toast.success(fill(t.toasts.updated, { name: result.data.name }));
         router.refresh();
       } else {
         setSubmitError(result.error);
@@ -101,7 +104,7 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
   return (
     <>
       <PageHeading
-        title="Edit app"
+        title={t.edit.title}
         description={<span className="font-mono text-sm">{app.code}</span>}
         actions={
           <Button
@@ -113,7 +116,7 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
             className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
-            Delete app
+            {t.edit.deleteApp}
           </Button>
         }
       />
@@ -121,7 +124,7 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
       <AppForm
         initial={entryToFormValues(app)}
         isEdit
-        submitLabel="Save changes"
+        submitLabel={t.edit.save}
         onSubmit={handleSubmit}
         onCancel={() => router.push('/apps')}
         isSubmitting={isSaving}
@@ -131,19 +134,15 @@ export function EditAppPanel({ app }: Readonly<{ app: AppCatalogEntry }>) {
       <Dialog open={showDelete} onOpenChange={setShowDelete}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete &quot;{app.name}&quot;?</DialogTitle>
-            <DialogDescription>
-              This permanently deletes the catalog entry and any attached screenshots. Workspaces
-              that installed this app will keep their data, but the entry will disappear from the
-              App Store.
-            </DialogDescription>
+            <DialogTitle>{fill(t.deleteDialog.title, { name: app.name })}</DialogTitle>
+            <DialogDescription>{t.deleteDialog.description}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" disabled={isDeleting} onClick={() => setShowDelete(false)}>
-              Cancel
+              {copy.shared.cancel}
             </Button>
             <Button variant="destructive" disabled={isDeleting} onClick={handleDelete}>
-              {isDeleting ? 'Deleting…' : 'Delete'}
+              {isDeleting ? copy.shared.deleting : copy.shared.delete}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -44,10 +44,7 @@ pub const WELDREACH_INBOX_CENTS: i64 = 800;
 
 /// `WeldReach inboxes`.
 pub fn inbox_description(language: Language) -> &'static str {
-    match language {
-        Language::Nl => "WeldReach-inboxen",
-        Language::En => "WeldReach inboxes",
-    }
+    weldsuite_i18n::t(language.locale(), "billing.inboxes")
 }
 
 /// The renewal's line for `count` inboxes over `period` (anchor to anchor).
@@ -265,10 +262,7 @@ pub async fn charge_inbox_added(
     let http = http_of(state, None)?;
     let vat = buyer::vat_for(Some(&http), &state.settings.seller_country, &details).await;
     let language = details.language();
-    let description = match language {
-        Language::Nl => "WeldReach-inbox, rest van de maand",
-        Language::En => "WeldReach inbox, rest of the month",
-    };
+    let description = weldsuite_i18n::t(language.locale(), "billing.inboxRestOfMonth");
     let charge = Charge::new(
         CURRENCY,
         vec![Line {
@@ -468,7 +462,7 @@ mod tests {
                 datetime!(2026-11-14 10:00 UTC),
                 datetime!(2026-12-14 10:00 UTC),
             ),
-            Language::Nl,
+            Language::parse(Some("nl")),
         );
         assert_eq!(line.kind, LineKind::Addon);
         assert_eq!(
@@ -481,7 +475,7 @@ mod tests {
             line.period_end.as_deref().and_then(parse_iso),
             Some(datetime!(2026-12-14 10:00 UTC))
         );
-        assert_eq!(inbox_description(Language::En), "WeldReach inboxes");
+        assert_eq!(inbox_description(Language::EN), "WeldReach inboxes");
     }
 
     #[test]

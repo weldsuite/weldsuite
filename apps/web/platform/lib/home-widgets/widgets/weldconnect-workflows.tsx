@@ -96,8 +96,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldconnectWorkflow
 export const weldconnectWorkflowsWidget: HomeWidgetDefinition<WeldconnectWorkflowsSettings> = {
   id: 'weldconnect-workflows',
   module: 'weldconnect',
-  title: 'Workflows',
-  description: 'Configured workflows',
   icon: WorkflowIcon,
   schema: weldconnectWorkflowsSchema,
   defaultSettings: weldconnectWorkflowsSchema.parse({}),

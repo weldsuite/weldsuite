@@ -10,12 +10,11 @@
 
 export const CUSTOMER_STATUS_OPTIONS: Array<{
   value: string;
-  label: string;
   color: string;
 }> = [
-  { value: 'prospect', label: 'Prospect', color: 'blue' },
-  { value: 'active', label: 'Active', color: 'green' },
-  { value: 'inactive', label: 'Inactive', color: 'gray' },
-  { value: 'churned', label: 'Churned', color: 'red' },
-  { value: 'blacklisted', label: 'Blacklisted', color: 'zinc' },
+  { value: 'prospect', color: 'blue' },
+  { value: 'active', color: 'green' },
+  { value: 'inactive', color: 'gray' },
+  { value: 'churned', color: 'red' },
+  { value: 'blacklisted', color: 'zinc' },
 ];

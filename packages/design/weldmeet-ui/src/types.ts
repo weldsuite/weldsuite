@@ -74,7 +74,7 @@ export type WaitlistedPeer = Omit<
  * Props for the shared MeetingRoomView. Pure presentational — no Clerk, no
  * workspace context, no query hooks. Everything flows in from the host app.
  */
-/** Label overrides for the call bar's leave button / menu (package has no i18n). */
+/** Overrides for the call bar's leave button / menu; the rest comes from `MeetLabels.leave`. */
 export interface LeaveLabels {
   /** Tooltip / aria label of the leave button. */
   leave?: string;
@@ -84,7 +84,7 @@ export interface LeaveLabels {
   endForAll?: string;
 }
 
-/** Label overrides for the "recorder is starting" feedback (package has no i18n). */
+/** Overrides for the recording feedback; the rest comes from `MeetLabels.recording`. */
 export interface RecordingLabels {
   /** Short inline label in the header while the recorder spins up. Default "Starting…". */
   starting?: string;
@@ -100,7 +100,7 @@ export interface RecordingLabels {
   paused?: string;
 }
 
-/** Label overrides for the header's panel buttons (package has no i18n). */
+/** Overrides for the header's panel buttons; the rest comes from `MeetLabels.header`. */
 export interface HeaderLabels {
   /** Meeting details button. Default "Details". */
   details?: string;
@@ -140,7 +140,7 @@ export interface MeetingRoomViewProps {
   /** The browser blocks microphone / camera access for this site. */
   micBlocked?: boolean;
   cameraBlocked?: boolean;
-  /** Copy for the blocked-permission help. English when omitted. */
+  /** Copy for the blocked-permission help. The `MeetLabelsProvider`'s when omitted. */
   permissionHelpLabels?: PermissionHelpLabels;
   isScreenSharing: boolean;
   handRaised: boolean;
@@ -165,7 +165,7 @@ export interface MeetingRoomViewProps {
    * all" (this). When omitted the leave button is a single action, as before.
    */
   onEndForAll?: () => void;
-  /** Overrides for the leave-button labels (English defaults when omitted). */
+  /** Overrides for the leave-button labels (the `MeetLabelsProvider`'s when omitted). */
   leaveLabels?: LeaveLabels;
   onToggleFullscreen?: () => void;
   onPictureInPicture?: () => void;
@@ -199,9 +199,9 @@ export interface MeetingRoomViewProps {
    * slow start reads as progress rather than a hang. Omit to hide.
    */
   recordingStartElapsedSeconds?: number;
-  /** Copy for the recording-start feedback. English when omitted. */
+  /** Copy for the recording-start feedback. The `MeetLabelsProvider`'s when omitted. */
   recordingLabels?: RecordingLabels;
-  /** Copy for the header's panel buttons. English when omitted. */
+  /** Copy for the header's panel buttons. The `MeetLabelsProvider`'s when omitted. */
   headerLabels?: HeaderLabels;
 
   // ── Background effects (omit to hide) ─────────────────────────────────────
@@ -231,7 +231,7 @@ export interface MeetingRoomViewProps {
   showToolsButton?: boolean;
   /**
    * Copy for the meeting tools (timer, polls, Q&A, breakout rooms, transcript,
-   * translation, live stream). English when omitted.
+   * translation, live stream). The `MeetLabelsProvider`'s when omitted.
    */
   toolsLabels?: MeetingToolsLabels;
 

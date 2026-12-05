@@ -46,7 +46,7 @@ export default function ChatListClient({ initialConversations, workspaceId }: Re
     const newConversation: Helpdesk.Conversation = {
       id: conversation.id || '',
       conversationNumber: conversation.id || '',
-      subject: conversation.subject || 'New conversation',
+      subject: conversation.subject || t.helpdesk.sweep.newConversationSubject,
       status: conversation.status || 'active',
       priority: conversation.priority || 'medium',
       channel: conversation.channel || 'chat',
@@ -73,7 +73,7 @@ export default function ChatListClient({ initialConversations, workspaceId }: Re
       playSound: true,
       actionUrl: `/welddesk/inbox/chat/${newConversation.id}`,
     });
-  }, [queryClient, ti.newChat, ti.newConversationFrom, ti.newLiveChat, ti.unknownCustomer, ti.customerFallback]);
+  }, [queryClient, t.helpdesk.sweep.newConversationSubject, ti.newChat, ti.newConversationFrom, ti.newLiveChat, ti.unknownCustomer, ti.customerFallback]);
 
   const handleAgentAssigned = useCallback((data: { conversationId: string; agentId: string; agentName: string }) => {
     void queryClient.invalidateQueries({ queryKey: helpdeskExtraKeys.conversations() });

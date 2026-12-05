@@ -25,6 +25,8 @@ import {
   type DeskApprovalDecision,
   type DeskConversationRequest,
 } from '@/hooks/queries/use-desk-catalog-queries';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 type Strings = ReturnType<typeof getTranslations<'deskCatalog'>>['request'];
 type StepStatus = DeskConversationRequest['approvals'][number]['status'];
@@ -275,7 +277,7 @@ export function ServiceRequestSection({
       onSuccess: (result) => {
         const created = result?.created ?? 0;
         if (created === 0) toast.success(t.toast.tasksNone);
-        else toast.success(created === 1 ? t.toast.tasksCreatedOne : t.toast.tasksCreatedOther.replace('{count}', String(created)));
+        else toast.success(plural(created, t.toast.tasksCreatedForms, getLocale()));
       },
       onError: (err) => toast.error(failureMessage(err, t)),
     });

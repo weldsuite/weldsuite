@@ -1,3 +1,5 @@
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FileText, Plus, X } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -405,7 +407,7 @@ function ReportEditor({ id, manage, onGone, onOpen }: Readonly<{ id: string; man
   // A draft says how fresh its data is; a published report when it was frozen.
   let headerNote = '';
   if (!draft) headerNote = fill(copy.report.frozen, { date: dateText(report.publishedAt) });
-  else if (report.snapshot) headerNote = fill(copy.report.asOf, { date: new Date(report.snapshot.asOf).toLocaleString() });
+  else if (report.snapshot) headerNote = fill(copy.report.asOf, { date: new Date(report.snapshot.asOf).toLocaleString(getIntlLocale(getLocale())) });
 
   return (
     <div className="flex flex-col">

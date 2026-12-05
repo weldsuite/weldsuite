@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Calculator, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { parseExpression } from '@weldsuite/panel-domain/expression';
+import { parseExpression, type ExpressionErrorCode } from '@weldsuite/panel-domain/expression';
 import type { PanelComputedPropertyDto, PanelComputedPropertySource } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
 import { PANEL_FILTER_COLUMNS, type PanelFilterColumn } from '@weldsuite/app-api-client/schemas/weldpanel-query';
 import { Button } from '@weldsuite/ui/components/button';
@@ -39,10 +39,12 @@ const MAX_INPUTS = 5;
 type Kind = 'formula' | 'coalesce';
 
 /** Why a formula does not parse, with a 1-based position, or null. */
-export function propertyFormulaProblem(expression: string): { message: string; position: number } | null {
+export function propertyFormulaProblem(expression: string): { message: string; code: ExpressionErrorCode; params?: Record<string, string | number>; position: number } | null {
   if (expression.trim() === '') return null;
   const parsed = parseExpression(expression, { identifiers: 'properties' });
-  return parsed.ok ? null : { message: parsed.error.message, position: parsed.error.position + 1 };
+  return parsed.ok
+    ? null
+    : { message: parsed.error.message, code: parsed.error.code, params: parsed.error.params, position: parsed.error.position + 1 };
 }
 
 function sourceText(source: PanelComputedPropertySource, columns: FilterLabels['columns']): string {
@@ -95,7 +97,13 @@ function ComputedPropertyEditor({
 
   const formulaProblem = kind === 'formula' ? propertyFormulaProblem(expression) : null;
   let formulaStatus = tx.kindHints.formula;
-  if (formulaProblem) formulaStatus = format(tx.invalid, { position: formulaProblem.position, message: formulaProblem.message });
+  if (formulaProblem) {
+    const expressionErrors: Record<string, string> = t.weldpanel.explore.expressionErrors;
+    formulaStatus = format(tx.invalid, {
+      position: formulaProblem.position,
+      message: format(expressionErrors[formulaProblem.code] ?? formulaProblem.message, formulaProblem.params ?? {}),
+    });
+  }
   else if (expression.trim() !== '') formulaStatus = tx.valid;
   const updateInput = (index: number, next: PanelComputedPropertySource) => setInputs((list) => list.map((k, i) => (i === index ? next : k)));
 

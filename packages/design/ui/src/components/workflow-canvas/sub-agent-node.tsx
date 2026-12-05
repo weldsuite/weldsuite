@@ -5,6 +5,7 @@ import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { Bot, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useUiLabels } from '../../providers/ui-labels-provider';
 import type { SubAgentNodeData } from './flow-utils';
 
 interface SubAgentNodeDataExtended extends SubAgentNodeData {
@@ -13,6 +14,7 @@ interface SubAgentNodeDataExtended extends SubAgentNodeData {
 
 function SubAgentNodeComponent({ data, selected }: NodeProps) {
   const nodeData = data as unknown as SubAgentNodeDataExtended;
+  const labels = useUiLabels().workflowCanvas;
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -58,7 +60,7 @@ function SubAgentNodeComponent({ data, selected }: NodeProps) {
               </span>
             </div>
             <span className="text-[11px] font-medium text-muted-foreground/70 ml-2 flex-shrink-0">
-              {nodeData.agentLabel || 'Agent'}
+              {nodeData.agentLabel || labels.canvas.subAgentNodeAgentLabel}
             </span>
           </div>
         </div>
@@ -71,6 +73,9 @@ function SubAgentNodeComponent({ data, selected }: NodeProps) {
             e.stopPropagation();
             nodeData.onRemove?.();
           }}
+          type="button"
+          aria-label={labels.subAgentNode.remove}
+          title={labels.subAgentNode.remove}
           className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-foreground/80 hover:bg-foreground flex items-center justify-center transition-colors"
         >
           <X className="w-3 h-3 text-background" />

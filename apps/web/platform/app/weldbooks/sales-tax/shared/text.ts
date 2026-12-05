@@ -3,26 +3,29 @@
  * placeholders in translations and the wording of a due date countdown.
  */
 
+import type { PluralForms } from '@weldsuite/i18n/plural';
+
 /** Replaces each `{name}` in a translation with its value. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replaceAll(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
 }
 
+/** Picks the plural form of a translation for a count: `plural` from `useI18n()`. */
+export type PluralPicker = (count: number, forms: PluralForms) => string;
+
 export interface DueTexts {
   inDays: string;
   tomorrow: string;
   today: string;
-  overdueOne: string;
-  overdueMany: string;
+  overdue: PluralForms;
 }
 
 /** "Due in 5 days", "Due today", "3 days overdue" for the days until a due date (negative once past). */
-export function dueCountdown(texts: DueTexts, daysUntilDue: number): string {
+export function dueCountdown(texts: DueTexts, daysUntilDue: number, pickPlural: PluralPicker): string {
   if (daysUntilDue > 1) return fill(texts.inDays, { count: daysUntilDue });
   if (daysUntilDue === 1) return texts.tomorrow;
   if (daysUntilDue === 0) return texts.today;
-  if (daysUntilDue === -1) return texts.overdueOne;
-  return fill(texts.overdueMany, { count: Math.abs(daysUntilDue) });
+  return pickPlural(Math.abs(daysUntilDue), texts.overdue);
 }
 
 export type DueTone = 'overdue' | 'soon' | 'later';

@@ -59,6 +59,8 @@ import {
 import { cn } from '@/lib/utils';
 import { memberFormSchema, type MemberFormValues } from '../hooks/use-member-form';
 import { useCreateAgent } from '@/hooks/queries/use-helpdesk-queries';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 interface TeamMember {
   id: string;
@@ -512,7 +514,7 @@ export function SupportTeamClient({
           visibilityText={tm.memberOf.replace('{team}', teamName)}
           showHeaderActions={false}
           fields={getMemberFields(selectedMember)}
-          descriptionValue={(selectedMember.activeTickets !== 1 ? tm.memberDescriptionSummaryPlural : tm.memberDescriptionSummary).replace('{role}', selectedMember.role.charAt(0).toUpperCase() + selectedMember.role.slice(1)).replace('{count}', String(selectedMember.activeTickets))}
+          descriptionValue={plural(selectedMember.activeTickets, tm.memberDescriptionSummaryForms, getLocale()).replace('{role}', selectedMember.role.charAt(0).toUpperCase() + selectedMember.role.slice(1))}
           descriptionLabel={tm.summaryLabel}
           activities={getMemberActivities(selectedMember)}
           onShare={() => {}}

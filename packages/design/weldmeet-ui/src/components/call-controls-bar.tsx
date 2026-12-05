@@ -13,12 +13,10 @@ import {
 } from '@weldsuite/ui/components/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import type { ViewMode, RecordingState, MeetingClient, LeaveLabels, NoiseCancellationControl } from '../types';
-import {
-  DEFAULT_PERMISSION_HELP_LABELS,
-  PermissionHelp,
-  type PermissionHelpLabels,
-  type PermissionKind,
-} from './permission-help';
+import { PermissionHelp, type PermissionHelpLabels, type PermissionKind } from './permission-help';
+import { formatLabel } from '../tools/labels';
+import type { ScreenResolutionId } from '../labels/meet-labels';
+import { useMeetLabels, withLabelOverrides } from '../providers/meet-labels-provider';
 import { refreshSpeakerDevices, useSpeakerDevices } from '../hooks/use-speaker-output';
 import { useIsMobile } from '../hooks/use-is-mobile';
 import { CallControlsMoreSheet } from './call-controls-more-sheet';
@@ -58,7 +56,7 @@ export interface CallControlsBarProps {
    * button is a plain single-action leave button.
    */
   onEndForAll?: () => void;
-  /** Overrides for the leave-button labels (English defaults when omitted). */
+  /** Overrides for the leave-button labels (the provider's `leave` copy when omitted). */
   leaveLabels?: LeaveLabels;
 
   // Browser permission blocked (optional). When true the button renders in
@@ -66,7 +64,7 @@ export interface CallControlsBarProps {
   // access instead of toggling (toggling can't succeed while blocked).
   micBlocked?: boolean;
   cameraBlocked?: boolean;
-  /** Copy for the blocked tooltip + help popover. English when omitted. */
+  /** Copy for the blocked tooltip + help popover. The provider's when omitted. */
   permissionHelpLabels?: PermissionHelpLabels;
 
   // Background effects (optional)
@@ -152,14 +150,14 @@ export interface CallControlsDeviceSource {
 // -realtime seedPresets) — these client-side constraints will only be honored
 // up to that cap. Higher entries here exist for monitor selection only; they
 // still capture at the requested resolution, but RTK will downscale for
-// transmission.
-const SCREEN_RESOLUTIONS = [
-  { label: '1080p · 30 fps (recommended)', width: 1920, height: 1080, frameRate: 30 },
-  { label: '1440p · 30 fps (sharp)', width: 2560, height: 1440, frameRate: 30 },
-  { label: '4K · 30 fps (sharpest)', width: 3840, height: 2160, frameRate: 30 },
-  { label: '1080p · 60 fps (high motion)', width: 1920, height: 1080, frameRate: 60 },
-  { label: '720p · 30 fps (low bandwidth)', width: 1280, height: 720, frameRate: 30 },
-] as const;
+// transmission. Their names are `MeetLabels.controls.resolutions`.
+const SCREEN_RESOLUTIONS: ReadonlyArray<{ id: ScreenResolutionId; width: number; height: number; frameRate: number }> = [
+  { id: 'fhd30', width: 1920, height: 1080, frameRate: 30 },
+  { id: 'qhd30', width: 2560, height: 1440, frameRate: 30 },
+  { id: 'uhd30', width: 3840, height: 2160, frameRate: 30 },
+  { id: 'fhd60', width: 1920, height: 1080, frameRate: 60 },
+  { id: 'hd30', width: 1280, height: 720, frameRate: 30 },
+];
 
 /** Starts a share at the picked quality preset, with or without system audio. */
 function startShareAtQuality(
@@ -401,6 +399,7 @@ function DeviceList({
   onChange: (deviceId: string) => void;
   fallbackPrefix: string;
 }>) {
+  const { unnamedDevice } = useMeetLabels().common;
   return (
     <>
       {devices.map((d) => (
@@ -409,7 +408,9 @@ function DeviceList({
           onClick={() => onChange(d.deviceId)}
           className="flex items-center justify-between"
         >
-          <span className="truncate">{d.label || `${fallbackPrefix} ${d.deviceId.slice(0, 8)}`}</span>
+          <span className="truncate">
+            {d.label || formatLabel(unnamedDevice, { device: fallbackPrefix, id: d.deviceId.slice(0, 8) })}
+          </span>
           {d.deviceId === activeId && <Check className="h-4 w-4 text-primary" />}
         </DropdownMenuItem>
       ))}
@@ -445,6 +446,7 @@ function DeviceMenu({
   };
   noiseCancellation?: NoiseCancellationControl;
 }>) {
+  const common = useMeetLabels().common;
   const hasOutputs = !!output && output.devices.length > 0;
   if (devices.length === 0 && !hasOutputs && !noiseCancellation) return null;
   return (
@@ -463,18 +465,18 @@ function DeviceMenu({
       </CallTooltip>
       <DropdownMenuContent side="top" align="start" sideOffset={7} className="w-64">
         {hasOutputs && devices.length > 0 && (
-          <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Microphone</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{common.microphone}</DropdownMenuLabel>
         )}
         <DeviceList devices={devices} activeId={activeId} onChange={onChange} fallbackPrefix={fallbackPrefix} />
         {hasOutputs && (
           <>
             {devices.length > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Speaker</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{common.speaker}</DropdownMenuLabel>
             <DeviceList
               devices={output.devices}
               activeId={output.activeId}
               onChange={output.onChange}
-              fallbackPrefix="Speaker"
+              fallbackPrefix={common.speaker}
             />
           </>
         )}
@@ -499,13 +501,14 @@ function DeviceMenu({
 
 /** Screen share button shown while sharing is not possible yet: visible, not clickable. */
 function DisabledScreenShareControl({ reason }: Readonly<{ reason: string }>) {
+  const l = useMeetLabels().controls;
   return (
     <div className="flex items-center rounded-[18px] overflow-hidden ring-1 ring-border">
       <CallTooltip label={reason}>
         <Button
           variant="secondary"
           size="icon"
-          aria-label="Share screen"
+          aria-label={l.shareScreen}
           aria-disabled="true"
           className={cn("h-12 w-12 rounded-none rounded-l-[18px] border-0 transition-all", DISABLED_CONTROL_CLASSES)}
         >
@@ -517,7 +520,7 @@ function DisabledScreenShareControl({ reason }: Readonly<{ reason: string }>) {
       <Button
         variant="secondary"
         size="icon"
-        aria-label="Screen share options"
+        aria-label={l.screenShareOptions}
         disabled
         className="relative h-12 w-[30px] rounded-none rounded-r-[18px] border-0 border-l border-border/30 px-0 hidden md:flex items-center justify-center"
       >
@@ -541,14 +544,15 @@ function ScreenShareOptionsMenu({
   shareScreenAudio: boolean;
   toggleShareScreenAudio: () => void;
 }>) {
+  const l = useMeetLabels().controls;
   return (
     <DropdownMenu>
-      <CallTooltip label="Screen share options">
+      <CallTooltip label={l.screenShareOptions}>
       <DropdownMenuTrigger asChild>
         <Button
           variant={isScreenSharing ? 'default' : 'secondary'}
           size="icon"
-          aria-label="Screen share options"
+          aria-label={l.screenShareOptions}
           className={cn(
             "group/arrow relative h-12 w-[30px] rounded-none rounded-r-[18px] border-0 px-0 hidden md:flex items-center justify-center transition-colors",
             isScreenSharing
@@ -564,7 +568,7 @@ function ScreenShareOptionsMenu({
         {/* Share-audio toggle — controls whether the captured system/tab
             audio is forwarded. Keep the menu open on click so the user can
             toggle without it dismissing. */}
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Audio</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{l.audio}</DropdownMenuLabel>
         <DropdownMenuItem
           onSelect={(e) => e.preventDefault()}
           onClick={toggleShareScreenAudio}
@@ -572,19 +576,19 @@ function ScreenShareOptionsMenu({
         >
           <span className="flex items-center gap-2">
             {shareScreenAudio ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            Share system audio
+            {l.shareSystemAudio}
           </span>
           {shareScreenAudio && <Check className="h-4 w-4 text-primary" />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Quality</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{l.quality}</DropdownMenuLabel>
         {SCREEN_RESOLUTIONS.map((res, idx) => (
           <DropdownMenuItem
-            key={res.label}
+            key={res.id}
             onClick={() => onSelectResolution(idx)}
             className="flex items-center justify-between"
           >
-            <span>{res.label}</span>
+            <span>{l.resolutions[res.id]}</span>
             {selectedResolutionIdx === idx && <Check className="h-4 w-4 text-primary" />}
           </DropdownMenuItem>
         ))}
@@ -616,6 +620,7 @@ function ScreenShareControl({
   /** Set when sharing is not possible yet: the button is shown, not clickable. */
   disabledReason?: string;
 }>) {
+  const labels = useMeetLabels().controls;
   async function selectResolution(idx: number) {
     const res = SCREEN_RESOLUTIONS[idx]!;
     setSelectedResolutionIdx(idx);
@@ -636,13 +641,14 @@ function ScreenShareControl({
 
   if (disabledReason) return <DisabledScreenShareControl reason={disabledReason} />;
 
+  const shareLabel = isScreenSharing ? labels.stopSharingScreen : labels.shareScreen;
   return (
     <div className="flex items-center rounded-[18px] overflow-hidden ring-1 ring-border">
-      <CallTooltip label={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}>
+      <CallTooltip label={shareLabel}>
         <Button
           variant={isScreenSharing ? 'default' : 'secondary'}
           size="icon"
-          aria-label={isScreenSharing ? 'Stop sharing screen' : 'Share screen'}
+          aria-label={shareLabel}
           className={cn("group/icon h-12 w-12 rounded-none rounded-l-[18px] border-0 transition-all", isScreenSharing ? "hover:bg-primary" : "hover:bg-secondary")}
           onClick={isScreenSharing
             ? stopScreenShare
@@ -680,20 +686,21 @@ function RecordingMenuSection({
   /** Closes the menu, then runs the action on the next frame (see `CallControlsBar`). */
   runAfterClose: (action: () => void) => void;
 }>) {
+  const rec = useMeetLabels().recording;
   if (!startRecording) return null;
   const paused = recordingState === 'PAUSED';
   return (
     <>
-      <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Recording</DropdownMenuLabel>
+      <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{rec.section}</DropdownMenuLabel>
       {isRecording ? (
         <>
-          <DropdownMenuItem onClick={() => toggleRecordingPause(paused, pauseRecording, resumeRecording)}>
+          <DropdownMenuItem onClick={() => toggleRecordingPause(paused, rec, pauseRecording, resumeRecording)}>
             {paused ? <Play className="h-4 w-4 mr-0.5" /> : <Pause className="h-4 w-4 mr-0.5" />}
-            {paused ? 'Resume recording' : 'Pause recording'}
+            {paused ? rec.resume : rec.pause}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => stopRecordingWithToast(stopRecording)} className="text-red-500 focus:text-red-500">
+          <DropdownMenuItem onClick={() => stopRecordingWithToast(rec, stopRecording)} className="text-red-500 focus:text-red-500">
             <Square className="h-4 w-4 mr-0.5 fill-current" />
-            Stop recording
+            {rec.stop}
           </DropdownMenuItem>
         </>
       ) : (
@@ -705,7 +712,7 @@ function RecordingMenuSection({
             disabled={recordingState === 'STARTING' || recordingState === 'STOPPING'}
           >
             <Circle className="h-4 w-4 mr-0.5 text-red-500 fill-red-500" />
-            Start recording
+            {rec.start}
           </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />
@@ -715,10 +722,11 @@ function RecordingMenuSection({
 
 /** Layout section of the More-options dropdown. */
 function LayoutMenuSection({ viewMode, setViewMode }: Readonly<{ viewMode: ViewMode; setViewMode: (mode: ViewMode) => void }>) {
+  const l = useMeetLabels().controls;
   return (
     <>
-      <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">Layout</DropdownMenuLabel>
-      {LAYOUT_OPTIONS.map(({ value, label, icon: Icon }) => {
+      <DropdownMenuLabel className="text-xs text-muted-foreground font-medium">{l.layout}</DropdownMenuLabel>
+      {LAYOUT_OPTIONS.map(({ value, icon: Icon }) => {
         const selected = viewMode === value;
         return (
           <DropdownMenuItem
@@ -731,7 +739,7 @@ function LayoutMenuSection({ viewMode, setViewMode }: Readonly<{ viewMode: ViewM
           >
             <span className="flex items-center gap-2">
               <Icon className="h-4 w-4" />
-              {label}
+              {l.layouts[value]}
             </span>
             {selected && <Check className="h-4 w-4 text-primary" />}
           </DropdownMenuItem>
@@ -747,6 +755,7 @@ function ViewOptionsMenuSection({
   onToggleFullscreen,
   onPictureInPicture,
 }: Readonly<Pick<CallControlsBarProps, 'isFullscreen' | 'onToggleFullscreen' | 'onPictureInPicture'>>) {
+  const l = useMeetLabels().controls;
   if (!onToggleFullscreen && !onPictureInPicture) return null;
   return (
     <>
@@ -754,13 +763,13 @@ function ViewOptionsMenuSection({
       {onToggleFullscreen && (
         <DropdownMenuItem onClick={onToggleFullscreen}>
           {isFullscreen ? <Minimize className="h-4 w-4 mr-0.5" /> : <Maximize className="h-4 w-4 mr-0.5" />}
-          {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          {isFullscreen ? l.exitFullscreen : l.fullscreen}
         </DropdownMenuItem>
       )}
       {onPictureInPicture && (
         <DropdownMenuItem onClick={onPictureInPicture}>
           <PictureInPicture2 className="h-4 w-4 mr-0.5" />
-          Picture in picture
+          {l.pictureInPicture}
         </DropdownMenuItem>
       )}
     </>
@@ -791,6 +800,9 @@ function MicControl({
   speaker: ReturnType<typeof useSpeakerDevices>;
   noiseCancellation?: NoiseCancellationControl;
 }>) {
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.controls;
+  const toggleLabel = isMuted ? l.turnOnMicrophone : l.turnOffMicrophone;
   return (
     <div className={cn("flex items-center rounded-[18px] overflow-hidden", !(isMuted || micBlocked) && "ring-1 ring-border")}>
       {micBlocked ? (
@@ -798,11 +810,11 @@ function MicControl({
           <MicOff className="!h-[20px] !w-[20px]" />
         </BlockedMediaButton>
       ) : (
-        <CallTooltip label={isMuted ? 'Turn on microphone' : 'Turn off microphone'}>
+        <CallTooltip label={toggleLabel}>
           <Button
             variant="secondary"
             size="icon"
-            aria-label={isMuted ? 'Turn on microphone' : 'Turn off microphone'}
+            aria-label={toggleLabel}
             className={cn("group/icon h-12 w-12 rounded-none rounded-l-[18px] border-0 transition-all", isMuted ? OFF_STATE_CLASSES : "hover:bg-secondary")}
             onClick={toggleMute}
           >
@@ -814,12 +826,12 @@ function MicControl({
       )}
 
       <DeviceMenu
-        tooltip="Microphone options"
+        tooltip={l.microphoneOptions}
         off={isMuted || micBlocked}
         devices={audioDevices}
         activeId={activeDeviceId}
         onChange={handleDeviceChange}
-        fallbackPrefix="Microphone"
+        fallbackPrefix={meetLabels.common.microphone}
         output={{ devices: speaker.devices, activeId: speaker.activeDeviceId, onChange: speaker.setDeviceId }}
         noiseCancellation={noiseCancellation}
       />
@@ -845,6 +857,9 @@ function CameraControl({
   activeVideoDeviceId: string;
   handleVideoDeviceChange: (deviceId: string) => void;
 }>) {
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.controls;
+  const toggleLabel = isVideoOff ? l.turnOnCamera : l.turnOffCamera;
   return (
     <div className={cn("flex items-center rounded-[18px] overflow-hidden", !(isVideoOff || cameraBlocked) && "ring-1 ring-border")}>
       {cameraBlocked ? (
@@ -852,11 +867,11 @@ function CameraControl({
           <VideoOff className="!h-[20px] !w-[20px]" />
         </BlockedMediaButton>
       ) : (
-        <CallTooltip label={isVideoOff ? 'Turn on camera' : 'Turn off camera'}>
+        <CallTooltip label={toggleLabel}>
           <Button
             variant="secondary"
             size="icon"
-            aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'}
+            aria-label={toggleLabel}
             className={cn("group/icon h-12 w-12 rounded-none rounded-l-[18px] border-0 transition-all", isVideoOff ? OFF_STATE_CLASSES : "hover:bg-secondary")}
             onClick={toggleVideo}
           >
@@ -885,12 +900,12 @@ function CameraControl({
         </CallTooltip>
       )}
       <DeviceMenu
-        tooltip="Camera options"
+        tooltip={l.cameraOptions}
         off={isVideoOff || cameraBlocked}
         devices={videoDevices}
         activeId={activeVideoDeviceId}
         onChange={handleVideoDeviceChange}
-        fallbackPrefix="Camera"
+        fallbackPrefix={meetLabels.common.camera}
       />
     </div>
   );
@@ -906,6 +921,7 @@ function HandRaiseControl({
   toggleHandRaise: () => void;
   disabledReason?: string;
 }>) {
+  const l = useMeetLabels().controls;
   if (disabledReason) {
     return (
       <div className="rounded-[18px] overflow-hidden ring-1 ring-border">
@@ -913,7 +929,7 @@ function HandRaiseControl({
           <Button
             variant="secondary"
             size="icon"
-            aria-label="Raise hand"
+            aria-label={l.raiseHand}
             aria-disabled="true"
             className={cn("h-12 w-12 rounded-[18px] border-0 transition-all", DISABLED_CONTROL_CLASSES)}
           >
@@ -928,11 +944,11 @@ function HandRaiseControl({
 
   return (
     <div className="rounded-[18px] overflow-hidden ring-1 ring-border">
-      <CallTooltip label={handRaised ? 'Lower hand' : 'Raise hand'}>
+      <CallTooltip label={handRaised ? l.lowerHand : l.raiseHand}>
         <Button
           variant={handRaised ? 'default' : 'secondary'}
           size="icon"
-          aria-label={handRaised ? 'Lower hand' : 'Raise hand'}
+          aria-label={handRaised ? l.lowerHand : l.raiseHand}
           className={cn("group/icon h-12 w-12 rounded-[18px] border-0 transition-all", handRaised ? "hover:bg-primary" : "hover:bg-secondary")}
           onClick={toggleHandRaise}
         >
@@ -975,15 +991,16 @@ function MoreOptionsDropdown({
   /** Closes the menu, then runs the action on the next frame (see `CallControlsBar`). */
   runAfterClose: (action: () => void) => void;
 }>) {
+  const l = useMeetLabels().controls;
   return (
     <div className="rounded-[18px] overflow-hidden ring-1 ring-border">
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
-        <CallTooltip label="More options">
+        <CallTooltip label={l.moreOptions}>
           <DropdownMenuTrigger asChild>
             <Button
               variant="secondary"
               size="icon"
-              aria-label="More options"
+              aria-label={l.moreOptions}
               className="group/icon h-12 w-12 rounded-[18px] border-0 transition-all hover:bg-secondary"
             >
               <IconHighlight tone="default" fill>
@@ -1008,7 +1025,7 @@ function MoreOptionsDropdown({
             <>
               <DropdownMenuItem onClick={() => runAfterClose(onToggleEffects)}>
                 <Image className="h-4 w-4 mr-0.5" />
-                Background effects
+                {l.backgroundEffects}
                 {effectsOpen && <Check className="h-4 w-4 ml-auto" />}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -1029,7 +1046,7 @@ function MoreOptionsDropdown({
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => runAfterClose(onOpenSettings)}>
                 <Settings className="h-4 w-4 mr-0.5" />
-                Host controls
+                {l.hostControls}
               </DropdownMenuItem>
             </>
           )}
@@ -1045,7 +1062,8 @@ function LeaveControl({
   onEndForAll,
   leaveLabels,
 }: Readonly<Pick<CallControlsBarProps, 'onLeave' | 'onEndForAll' | 'leaveLabels'>>) {
-  const leaveLabel = leaveLabels?.leave ?? 'Leave call';
+  const labels = withLabelOverrides(useMeetLabels().leave, leaveLabels);
+  const leaveLabel = labels.leave;
 
   if (!onEndForAll) {
     return (
@@ -1080,11 +1098,11 @@ function LeaveControl({
       <DropdownMenuContent side="top" align="end" sideOffset={7} className="w-56">
         <DropdownMenuItem onClick={onLeave}>
           <LogOut className="h-4 w-4 mr-0.5" />
-          {leaveLabels?.leaveMeeting ?? 'Leave meeting'}
+          {labels.leaveMeeting}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onEndForAll} className="text-red-500 focus:text-red-500">
           <Phone className="h-4 w-4 mr-0.5 rotate-[135deg]" />
-          {leaveLabels?.endForAll ?? 'End meeting for all'}
+          {labels.endForAll}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -1109,7 +1127,7 @@ export function CallControlsBar({
   leaveLabels,
   micBlocked = false,
   cameraBlocked = false,
-  permissionHelpLabels = DEFAULT_PERMISSION_HELP_LABELS,
+  permissionHelpLabels: permissionHelpLabelsProp,
   onToggleEffects,
   effectsOpen,
   noiseCancellation,
@@ -1130,6 +1148,9 @@ export function CallControlsBar({
   disabledControls,
   extraControls,
 }: Readonly<CallControlsBarProps>) {
+  const meetLabels = useMeetLabels();
+  const permissionHelpLabels = permissionHelpLabelsProp ?? meetLabels.permissionHelp;
+  const { camera, microphone, speaker: speakerLabel } = meetLabels.common;
   const isMobile = useIsMobile();
   const canShareScreen = useCanShareScreen();
   const showScreenShare = gates?.screenShare !== false && canShareScreen;
@@ -1229,7 +1250,7 @@ export function CallControlsBar({
           <Button
             variant="secondary"
             size="icon"
-            aria-label="More options"
+            aria-label={meetLabels.controls.moreOptions}
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
             className="group/icon h-12 w-12 rounded-[18px] border-0 transition-all hover:bg-secondary"
@@ -1256,9 +1277,9 @@ export function CallControlsBar({
             onPictureInPicture={onPictureInPicture}
             onOpenSettings={onOpenSettings}
             deviceGroups={[
-              { label: 'Camera', fallbackPrefix: 'Camera', devices: videoDevices, activeId: activeVideoDeviceId, onChange: handleVideoDeviceChange },
-              { label: 'Microphone', fallbackPrefix: 'Microphone', devices: audioDevices, activeId: activeDeviceId, onChange: handleDeviceChange },
-              { label: 'Speaker', fallbackPrefix: 'Speaker', devices: speaker.devices, activeId: speaker.activeDeviceId, onChange: speaker.setDeviceId },
+              { label: camera, fallbackPrefix: camera, devices: videoDevices, activeId: activeVideoDeviceId, onChange: handleVideoDeviceChange },
+              { label: microphone, fallbackPrefix: microphone, devices: audioDevices, activeId: activeDeviceId, onChange: handleDeviceChange },
+              { label: speakerLabel, fallbackPrefix: speakerLabel, devices: speaker.devices, activeId: speaker.activeDeviceId, onChange: speaker.setDeviceId },
             ]}
             isRecording={isRecording}
             recordingState={recordingState}

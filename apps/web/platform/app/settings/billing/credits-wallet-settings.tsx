@@ -9,6 +9,8 @@ import { useCreditPackages, useCreditsBalance, useBuyCredits } from '@/hooks/que
 import { useI18n } from '@/lib/i18n/provider';
 import { BuyCreditsDialog, type CreditPackageOption } from './buy-credits-dialog';
 import { useCreditCheckoutReturn } from './credit-checkout-return';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /**
  * The billing page of an edition without plans or invoices (the Kubernetes
@@ -72,7 +74,7 @@ export function CreditsWalletSettings() {
           )}
         </div>
         <p className="text-lg font-semibold">
-          {balance.toLocaleString()}
+          {balance.toLocaleString(getIntlLocale(getLocale()))}
           <span className="text-sm font-normal text-muted-foreground ml-1">{ts.creditsUnit}</span>
         </p>
         {wallet?.currentBalance === 0 ? (

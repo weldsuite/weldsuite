@@ -184,12 +184,11 @@ export const flowSchedule = {
       requestFailed: 'Approval could not be requested',
       waitingForApproval: 'Waiting for the approvers below.',
       /** `blocked.criteria_open` for a single open criterion. */
-      criteriaOpenOne: '{count} criterion is still open. You can request approval once it is met, or once the sponsor waives it.',
+      criteriaOpen: { one: '{count} criterion is still open. You can request approval once it is met, or once the sponsor waives it.', other: '{count} criteria are still open. You can request approval once they are met, or once the sponsor waives them.' },
       blocked: {
         phase_passed: 'This gate has already been passed.',
         phase_not_active: 'Only the active phase can request its gate.',
         already_requested: 'Approval of this gate has already been requested.',
-        criteria_open: '{count} criteria are still open. You can request approval once they are met, or once the sponsor waives them.',
         no_approver: 'The project has no sponsor or project manager to approve the gate.',
       },
       readOnly: 'Only project managers can request a gate.',

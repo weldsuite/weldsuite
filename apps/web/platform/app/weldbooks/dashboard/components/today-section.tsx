@@ -94,12 +94,9 @@ export function TodaySection({ dashboard }: Readonly<{ dashboard: Dashboard }>) 
   );
 }
 
-const plural = (forms: { one: string; other: string }, count: number) =>
-  count === 1 ? forms.one : forms.other.replace('{count}', String(count));
-
 /** Stripe's "EUR balance / EUR payouts" row: a title that links to the list, the figure, one muted line. */
 function Balances({ dashboard }: Readonly<{ dashboard: Dashboard }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.accounting.dashboard.charts;
   const { formatMoney } = useChartFormat();
 
@@ -131,7 +128,7 @@ function Balances({ dashboard }: Readonly<{ dashboard: Dashboard }>) {
       key: 'cash',
       label: tc.cashBalance,
       value: formatMoney(cash),
-      sub: plural(tc.accounts, accounts.length),
+      sub: plural(accounts.length, tc.accounts),
       href: '/weldbooks/banking',
     },
     {
@@ -141,7 +138,7 @@ function Balances({ dashboard }: Readonly<{ dashboard: Dashboard }>) {
       sub:
         overdue > 0
           ? tc.overdueAmount.replace('{amount}', formatMoney(overdue))
-          : plural(tc.invoiceCount, receivables?.outstandingCount ?? 0),
+          : plural(receivables?.outstandingCount ?? 0, tc.invoiceCount),
       href: '/weldbooks/invoices?show=open',
       subHref: overdue > 0 ? '/weldbooks/invoices?show=overdue' : undefined,
       warn: overdue > 0,
@@ -150,7 +147,7 @@ function Balances({ dashboard }: Readonly<{ dashboard: Dashboard }>) {
       key: 'payables',
       label: tc.toPay,
       value: formatMoney(Number(payables?.outstanding ?? 0)),
-      sub: plural(tc.billCount, payables?.outstandingCount ?? 0),
+      sub: plural(payables?.outstandingCount ?? 0, tc.billCount),
       href: '/weldbooks/bills?show=open',
     },
     {

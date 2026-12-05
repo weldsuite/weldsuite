@@ -21,8 +21,6 @@ export { TriggerNode } from './trigger-node';
 export { ActionNode, PlaceholderNode } from './action-node';
 export { ConditionNode, ConditionBranchNode } from './condition-node';
 export { SubAgentNode } from './sub-agent-node';
-export { AddNodePanel } from './add-node-panel';
-export type { AddNodePanelLabels } from './add-node-panel';
 export { emailBodyToText } from './parts/email-step-card';
 
 // flow-utils

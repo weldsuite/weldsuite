@@ -1707,8 +1707,7 @@ export const projects = {
       confirmDeleteTask: 'Weet u zeker dat u deze taak wilt verwijderen?',
       taskDeleted: 'Taak verwijderd',
       taskDeleteFailed: 'Verwijderen van taak mislukt',
-      taskSingular: 'taak',
-      taskPlural: 'taken',
+      taskUnit: { one: 'taak', other: 'taken' },
       overdue: 'achterstallig',
       assigned: 'toegewezen',
       unassignedLabel: 'niet toegewezen',
@@ -1803,6 +1802,20 @@ export const projects = {
       rows100: '100 rijen',
       page: 'Pagina',
       of: 'van',
+    },
+
+    // Korte teksten die de projectpagina's delen (urenregistratie, Gantt, scope, GitHub-koppeling, rapporteditor)
+    pageLabels: {
+      timesheetTotal: '{hours} totaal',
+      timesheetMore: '+{count} meer',
+      timesheetEntries: { one: '{count} registratie', other: '{count} registraties' },
+      dateRange: '{from} tot {to}',
+      untitledMilestone: 'Naamloze mijlpaal',
+      featureMilestone: '{name} - mijlpaal',
+      goLive: 'go-live {date}',
+      githubProjectNumber: 'Project #{number}',
+      reportTitleFallback: 'Titel',
+      reportDescriptionFallback: 'Beschrijving',
     },
 
     projectTimesheets: {
@@ -1964,8 +1977,7 @@ export const projects = {
       removeFromProject: 'Verwijder uit project',
       // Toasts
       pleaseSelectUser: 'Selecteer minimaal één gebruiker',
-      memberAdded: 'Lid toegevoegd',
-      membersAdded: '{n} leden toegevoegd',
+      membersAdded: { one: 'Lid toegevoegd', other: '{count} leden toegevoegd' },
       failedToAdd1Member: 'Toevoegen van 1 lid mislukt',
       failedToAddNMembers: 'Toevoegen van {n} leden mislukt',
       failedToAddMembers: 'Leden toevoegen mislukt',
@@ -2050,6 +2062,30 @@ export const projects = {
         tags: 'Kommagescheiden tags',
         labels: 'Kommagescheiden labels',
       },
+      importFieldHeaders: {
+        key: 'Sleutel',
+        title: 'Titel',
+        description: 'Beschrijving',
+        status: 'Status',
+        stageName: 'Fase',
+        priority: 'Prioriteit',
+        type: 'Type',
+        assigneeEmail: 'E-mail toegewezene',
+        startDate: 'Startdatum',
+        dueDate: 'Einddatum',
+        estimatedHours: 'Geschatte uren',
+        tags: 'Tags',
+        labels: 'Labels',
+      },
+      importTemplate: {
+        sheetName: 'Taken',
+        example1Title: 'Projectrepository opzetten',
+        example1Description: 'Maak de GitHub-repo aan en configureer CI',
+        example2Title: 'Inlogscherm ontwerpen',
+        example2Description: 'Wireframes + definitieve mockups in Figma',
+      },
+      importFormatExcel: 'Excel (.xlsx)',
+      importFormatCsv: 'CSV (.csv)',
       pickColor: 'Kleur kiezen',
       // Generic keys
       title: 'Instellingen',
@@ -2490,8 +2526,7 @@ export const projects = {
       projectUpdateFailed: 'Project bijwerken mislukt',
       projectDeleted: 'Project verwijderd',
       projectDeleteFailed: 'Project verwijderen mislukt',
-      bulkDeletedSingular: '1 project verwijderd',
-      bulkDeletedPlural: '{n} projecten verwijderd',
+      bulkDeleted: { one: '{count} project verwijderd', other: '{count} projecten verwijderd' },
       // empty states
       emptyTitle: 'Nog geen projecten',
       emptyDescription: 'Maak je eerste project aan om te beginnen.',
@@ -2501,8 +2536,7 @@ export const projects = {
       selected: 'geselecteerd',
       deleting: 'Verwijderen...',
       // confirm dialog (bulk delete)
-      bulkDeleteTitleSingular: '1 project verwijderen',
-      bulkDeleteTitlePlural: '{n} projecten verwijderen',
+      bulkDeleteTitle: { one: '{count} project verwijderen', other: '{count} projecten verwijderen' },
       bulkDeleteDescription: 'Deze actie kan niet ongedaan worden gemaakt. Alle geselecteerde projecten en hun gegevens worden permanent verwijderd.',
       // add project dialog
       addDialogTitle: 'Nieuw project',

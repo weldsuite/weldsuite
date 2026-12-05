@@ -1,5 +1,7 @@
 'use client';
 
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useState } from 'react';
 import { ChevronDown, Play } from 'lucide-react';
 import { toast } from 'sonner';
@@ -39,7 +41,7 @@ function RunRow({ run }: Readonly<{ run: AgentRun }>) {
         <span className={cn('h-2 w-2 shrink-0 rounded-full', STATUS_DOT[run.status] ?? 'bg-muted-foreground')} />
         <span className="font-medium">{status}</span>
         {triggerLabel && <span className="text-muted-foreground">· {triggerLabel}</span>}
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">{new Date(run.createdAt).toLocaleString()}</span>
+        <span className="ml-auto shrink-0 text-xs text-muted-foreground">{new Date(run.createdAt).toLocaleString(getIntlLocale(getLocale()))}</span>
       </div>
       {summary && (
         <div className="mt-1.5 pl-4">

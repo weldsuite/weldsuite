@@ -352,11 +352,10 @@ pub(crate) fn compose(
         &vars,
     );
     if docs.len() > 1 {
-        let heading = if primary.locale == "nl" {
-            "Openstaande facturen:"
-        } else {
-            "Open invoices:"
-        };
+        let heading = weldsuite_i18n::t(
+            weldsuite_i18n::Locale::parse(primary.locale).unwrap_or_default(),
+            "books.delivery.openInvoices",
+        );
         let _ = write!(text, "\n\n{heading}");
         for (doc, link) in docs {
             let _ = write!(

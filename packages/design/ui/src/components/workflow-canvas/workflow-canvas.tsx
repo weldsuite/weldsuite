@@ -24,7 +24,8 @@ import { ActionNode, PlaceholderNode } from './action-node';
 import { ConditionNode, ConditionBranchNode } from './condition-node';
 import { SubAgentNode } from './sub-agent-node';
 import { workflowToFlow, autoLayoutNodes, getNodeHeight, getNodeWidth, getTotalNodeHeight, toSlotPosition, NODE_HEIGHT, NODE_WIDTH, type FlowNodeData } from './flow-utils';
-import { type WorkflowStep, type TriggerConfig, type WorkflowCanvasLabels, type VariableItem, DEFAULT_CANVAS_LABELS } from './types';
+import type { WorkflowStep, TriggerConfig, WorkflowCanvasLabels, VariableItem } from './types';
+import { useUiLabels } from '../../providers/ui-labels-provider';
 import { ZoomControls } from '@weldsuite/ui/components/zoom-controls';
 
 // Alignment threshold in pixels
@@ -338,15 +339,16 @@ function WorkflowCanvasInner({
   const steps = useStructurallyStable(stepsProp);
   const variableItems = useStructurallyStable(variableItemsProp);
   const labelsProp = useStructurallyStable(rawLabelsProp);
+  const baseLabels = useUiLabels().workflowCanvas.canvas;
 
-  // Merge caller-provided labels with English defaults
+  // Merge caller-provided labels over the app's (`UiLabels.workflowCanvas.canvas`)
   const labels: Required<WorkflowCanvasLabels> = useMemo(() => ({
-    ...DEFAULT_CANVAS_LABELS,
+    ...baseLabels,
     ...labelsProp,
-    triggerLabels: { ...DEFAULT_CANVAS_LABELS.triggerLabels, ...labelsProp?.triggerLabels },
-    actionLabels: { ...DEFAULT_CANVAS_LABELS.actionLabels, ...labelsProp?.actionLabels },
-    branchLabels: { ...DEFAULT_CANVAS_LABELS.branchLabels, ...labelsProp?.branchLabels },
-  }), [labelsProp]);
+    triggerLabels: { ...baseLabels.triggerLabels, ...labelsProp?.triggerLabels },
+    actionLabels: { ...baseLabels.actionLabels, ...labelsProp?.actionLabels },
+    branchLabels: { ...baseLabels.branchLabels, ...labelsProp?.branchLabels },
+  }), [baseLabels, labelsProp]);
 
   const flowLabels = useMemo(() => ({
     selectTrigger: labels.selectTrigger,

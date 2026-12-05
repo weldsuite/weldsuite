@@ -7,6 +7,23 @@ export interface Country {
   name: string;
 }
 
+/**
+ * The countries with their names in `language` (the browser's own region names), sorted for that language.
+ * Falls back to the English list where `Intl.DisplayNames` is missing. Use this for anything shown to a person;
+ * `COUNTRIES` stays the English list for codes and lookups.
+ */
+export function localizedCountries(language: string): Country[] {
+  try {
+    const names = new Intl.DisplayNames([language], { type: 'region' });
+    return COUNTRIES.map((c) => {
+      const name = names.of(c.code);
+      return { code: c.code, name: name && name !== c.code ? name : c.name };
+    }).sort((a, b) => a.name.localeCompare(b.name, language));
+  } catch {
+    return COUNTRIES;
+  }
+}
+
 export const COUNTRIES: Country[] = [
   { code: 'AF', name: 'Afghanistan' },
   { code: 'AL', name: 'Albania' },

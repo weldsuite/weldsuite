@@ -328,7 +328,8 @@ export default function AppearanceSettingsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {stableLanguages.map((lang) => (
+            {/* An incomplete language is not offered, but someone who already uses it keeps it selected. */}
+            {(stableLanguages.includes(language) ? stableLanguages : [...stableLanguages, language]).map((lang) => (
               <SelectItem key={lang} value={lang}>
                 {languageNames[lang]}
               </SelectItem>

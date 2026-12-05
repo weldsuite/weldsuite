@@ -88,7 +88,7 @@ mod tests {
             timezone: Some("Europe/Amsterdam".into()),
             join_url: "https://meet.weldsuite.org/ws_1/wm-abc-def-ghi".into(),
         };
-        let email = invitation(EmailLocale::En, &brand, &props).expect("renders");
+        let email = invitation(EmailLocale::EN, &brand, &props).expect("renders");
         assert!(email.subject.contains("Design review"));
         assert!(
             email
@@ -102,6 +102,6 @@ mod tests {
             description: None,
             ..props
         };
-        assert!(invitation(EmailLocale::Nl, &brand, &instant).is_ok());
+        assert!(invitation(EmailLocale::from_tag("nl"), &brand, &instant).is_ok());
     }
 }

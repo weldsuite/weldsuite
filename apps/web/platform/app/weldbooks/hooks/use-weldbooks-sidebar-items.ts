@@ -53,7 +53,7 @@ function writeAccountantCollapsed(collapsed: boolean) {
 
 /** The contact form is one route for both roles: `?role=supplier` makes it the new-supplier form. */
 export function isSupplierContactForm(pathname: string, role: string | null): boolean {
-  return pathname.startsWith(`${CUSTOMERS_HREF}/add`) && role === 'supplier';
+  return pathname.startsWith(`${CUSTOMERS_HREF}/add`) && role === 'supplier'; // i18n-ignore: URL path
 }
 
 /** The pages that are the one Contacts list: the list itself and the old customer and supplier routes. */

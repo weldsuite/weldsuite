@@ -1,5 +1,7 @@
 // Domain purchase client utilities (browser-only)
 
+import { getTranslations } from '@/lib/i18n';
+
 /** Status values the success page and poller emit after normalization. */
 export type NormalizedPurchaseStatus =
   | 'pending'
@@ -175,7 +177,7 @@ export async function pollMultipleRegistrationStatuses(
       domainName: current?.domainName,
       domainId: current?.domainId,
       totalPrice: current?.totalPrice,
-      error: current?.error ?? 'Registration status polling timed out',
+      error: current?.error ?? getTranslations('host').purchaseSuccess.pollingTimedOut,
     });
   }
   onStatusUpdate(statuses);

@@ -5,6 +5,8 @@ import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { Zap, Calendar, Webhook, MousePointerClick, GitMerge, Plus, Plug, Code } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { fillTemplate } from '../../lib/ui-text';
+import { useUiLabels } from '../../providers/ui-labels-provider';
 import type { TriggerNodeData } from './flow-utils';
 import { StepCard, STEP_HANDLE_CLASS } from './parts/step-card';
 import type { TriggerConfig } from './types';
@@ -19,7 +21,7 @@ const triggerIcons: Record<string, React.ElementType> = {
   api: Code,
 };
 
-// Labels injected via node data (passed through workflowToFlow options.labels)
+// Labels injected via node data; `UiLabels.workflowCanvas.triggerNode` fills the rest.
 interface TriggerNodeLabels {
   triggerBadge?: string;
   categories?: Record<string, string>;
@@ -39,14 +41,16 @@ interface TriggerNodeLabels {
 function TriggerNodeComponent({ data, selected }: NodeProps) {
   const nodeData = data as unknown as TriggerNodeData & { labels?: TriggerNodeLabels };
   const labels = nodeData.labels || {};
+  const uiLabels = useUiLabels();
+  const text = uiLabels.workflowCanvas.triggerNode;
   const triggerType = nodeData.trigger?.type || 'manual';
   const Icon = triggerIcons[triggerType] || Zap;
-  const triggerBadge = labels.triggerBadge ?? 'Trigger';
-  const addStepLabel = nodeData.addStepLabel ?? 'Add step';
+  const triggerBadge = labels.triggerBadge ?? text.badge;
+  const addStepLabel = nodeData.addStepLabel ?? uiLabels.workflowCanvas.canvas.addStep;
   const [isHovered, setIsHovered] = useState(false);
 
   const desc = labels.descriptions;
-  const clickToConfigure = desc?.clickToConfigure ?? 'Click to configure';
+  const clickToConfigure = desc?.clickToConfigure ?? text.clickToConfigure;
 
   const getDescription = () => {
     // Schedule/workflow triggers carry extra fields alongside the base config,
@@ -72,7 +76,7 @@ function TriggerNodeComponent({ data, selected }: NodeProps) {
     };
   };
     if (!trigger) return clickToConfigure;
-    if (nodeData.label === 'Select Trigger') return clickToConfigure;
+    if (nodeData.unconfigured) return clickToConfigure;
     if (trigger.summary) return trigger.summary;
 
     switch (trigger.type) {
@@ -82,35 +86,34 @@ function TriggerNodeComponent({ data, selected }: NodeProps) {
         const provider = trigger.provider || trigger.config?.provider;
         const event = trigger.event || trigger.config?.event;
         if (provider && event) return `${provider}: ${event}`;
-        return desc?.integrationEvent ?? 'Connected app event';
+        return desc?.integrationEvent ?? text.integrationEvent;
       }
       case 'schedule': {
         const scheduleType = trigger.scheduleType || trigger.config?.scheduleType;
         const cronExpression = trigger.cronExpression || trigger.config?.cronExpression;
         const executeAt = trigger.executeAt || trigger.config?.executeAt;
-        if (scheduleType === 'recurring') return cronExpression || (desc?.recurringSchedule ?? 'Recurring schedule');
-        if (scheduleType === 'one_time' && executeAt) return new Date(executeAt).toLocaleString();
-        if (scheduleType || cronExpression || executeAt) return cronExpression || (desc?.scheduled ?? 'Scheduled');
+        if (scheduleType === 'recurring') return cronExpression || (desc?.recurringSchedule ?? text.recurringSchedule);
+        if (scheduleType === 'one_time' && executeAt) return new Date(executeAt).toLocaleString(uiLabels.locale);
+        if (scheduleType || cronExpression || executeAt) return cronExpression || (desc?.scheduled ?? text.scheduled);
         return clickToConfigure;
       }
       case 'workflow_complete': {
         const triggerOn = trigger.triggerOn || trigger.config?.triggerOn;
-        const template = desc?.onCompletion ?? 'On {triggerOn}';
-        return template.replace('{triggerOn}', triggerOn || 'completion');
+        return fillTemplate(desc?.onCompletion ?? text.onCompletion, { triggerOn: triggerOn || text.completion });
       }
       case 'webhook':
-        return desc?.httpEndpoint ?? 'HTTP endpoint';
+        return desc?.httpEndpoint ?? text.httpEndpoint;
       case 'manual':
-        return desc?.manuallyTriggered ?? 'Manually triggered';
+        return desc?.manuallyTriggered ?? text.manuallyTriggered;
       case 'api':
-        return desc?.apiTriggered ?? 'Triggered via API';
+        return desc?.apiTriggered ?? text.apiTriggered;
       default:
         return clickToConfigure;
     }
   };
 
   const description = nodeData.locked
-    ? (nodeData.lockedSummary ?? desc?.sequenceAdded ?? 'Person added to sequence')
+    ? (nodeData.lockedSummary ?? desc?.sequenceAdded ?? uiLabels.workflowCanvas.canvas.lockedTriggerSummary)
     : getDescription();
 
   return (

@@ -1,4 +1,14 @@
 export const mail = {
+    sweep: {
+      to: 'aan',
+      enterLinkUrl: 'Voer de link-URL in:',
+      campaign: 'Campagne',
+      noSubject: '(Geen onderwerp)',
+      requestFailed: 'Verzoek mislukt',
+      networkError: 'Netwerkfout',
+      draftNotFound: 'Concept niet gevonden',
+      sendFailed: 'Verzenden mislukt',
+    },
     title: 'Mail',
     description: 'E-mailbeheer en communicatie',
 
@@ -353,6 +363,7 @@ export const mail = {
       selectMessageDescription: 'Kies een bericht uit de lijst om het te lezen',
       newEmails: 'Je hebt {count} nieuwe e-mail',
       newEmailsPlural: 'Je hebt {count} nieuwe e-mails',
+      newEmailsForms: { one: 'Je hebt {count} nieuwe e-mail', other: 'Je hebt {count} nieuwe e-mails' },
     },
 
     // Split layout

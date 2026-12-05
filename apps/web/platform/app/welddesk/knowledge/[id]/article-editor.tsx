@@ -26,11 +26,11 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import { useCreateArticle, useUpdateArticle, useHelpdeskFolders } from '@/hooks/queries/use-helpdesk-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { sanitizeArticleHtml } from '@/lib/sanitize-article-html';
 import { DocumentEditorPage } from '@/components/document-editor-page';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 /**
  * Pair each string with a stable React key built from its text plus how many
@@ -135,7 +135,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
       const excerpt = article.excerpt || content.replace(/<[^<>]*>/g, '').slice(0, 200).trim();
 
       const articleData = {
-        title: title || 'Untitled',
+        title: title || t.helpdesk.sweep.untitled,
         content,
         excerpt,
         // `folderId` maps to the category_id FK server-side; null clears it.
@@ -413,7 +413,7 @@ export function ArticleEditor({ article: initialArticle }: Readonly<ArticleEdito
           <label className="text-sm font-medium mb-2 block">{t.helpdesk.knowledgeEditor.lastEdited}</label>
           <div className="text-sm tabular-nums flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-            {format(article.lastUpdated, 'MMM d, yyyy')}
+            {formatLocalized(article.lastUpdated, 'MMM d, yyyy')}
           </div>
         </div>
       </div>

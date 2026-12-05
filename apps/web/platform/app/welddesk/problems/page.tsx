@@ -23,12 +23,14 @@ import { useDeskProblems, type DeskProblem, type DeskProblemView } from '@/hooks
 import { PRIORITY_DOT } from '../inbox/ticket-fields';
 import { CreateProblemDialog } from './create-problem-dialog';
 import { ProblemStatusBadge } from './problem-status-badge';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const VIEWS: DeskProblemView[] = ['open', 'known_errors', 'done', 'all'];
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(undefined, { dateStyle: 'medium' });
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(getIntlLocale(getLocale()), { dateStyle: 'medium' });
 }
 
 export default function DeskProblemsPage() {

@@ -16,7 +16,9 @@ export const localeConfig = {
   en: { name: 'English', intlLocale: 'en-US', experimental: false },
   nl: { name: 'Nederlands', intlLocale: 'nl-NL', experimental: false },
   fr: { name: 'Français', intlLocale: 'fr-FR', experimental: true },
-  es: { name: 'Español', intlLocale: 'es-ES', experimental: false },
+  // Partial (about 40% of the keys): the rest falls back to English, so it stays out of the
+  // language pickers until it is complete. Someone who already chose it keeps it.
+  es: { name: 'Español', intlLocale: 'es-ES', experimental: true },
   // Parcial (WeldBooks Brasil primeiro): o resto cai no inglês, então fica fora dos seletores de idioma.
   pt: { name: 'Português (Brasil)', intlLocale: 'pt-BR', experimental: true },
 } as const satisfies Record<string, {

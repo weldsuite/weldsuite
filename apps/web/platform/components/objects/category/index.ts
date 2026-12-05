@@ -9,7 +9,6 @@ const CategoryPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'category',
-  label: 'Category',
   component: CategoryPanel,
 });
 

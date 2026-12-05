@@ -9,6 +9,5 @@ const DecisionPanel = lazy(() =>
 
 registerObjectPanel({
   type: DECISION_PANEL_TYPE,
-  label: 'Decision',
   component: DecisionPanel,
 });

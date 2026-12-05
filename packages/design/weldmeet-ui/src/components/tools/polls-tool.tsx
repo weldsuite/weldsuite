@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { formatLabel, type MeetingToolsLabels } from '../../tools/labels';
 import type { MeetingPoll, MeetingPolls } from '../../tools/use-meeting-tools';
 import { EntityList, type ActiveFilter, type FilterConfig } from '../entity-list';
+import { formatMeetNumber, useMeetLocale } from '../../providers/meet-labels-provider';
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
@@ -210,6 +211,7 @@ function NewPollForm({
 }
 
 function PollCard({ poll, polls, labels }: { poll: MeetingPoll; polls: MeetingPolls; labels: MeetingToolsLabels }) {
+  const locale = useMeetLocale();
   const t = labels.polls;
   const [voting, setVoting] = useState(false);
   const hasVoted = polls.selfIds.some((id) => poll.voted?.includes(id));
@@ -274,7 +276,7 @@ function PollCard({ poll, polls, labels }: { poll: MeetingPoll; polls: MeetingPo
                   </span>
                   {showResults && (
                     <span className="flex-shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {count} · {percent}%
+                      {formatMeetNumber(locale, count)} · {formatMeetNumber(locale, percent / 100, { style: 'percent' })}
                     </span>
                   )}
                 </span>

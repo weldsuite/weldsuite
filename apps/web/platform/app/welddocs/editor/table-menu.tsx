@@ -80,7 +80,7 @@ export function TableMenuItems({ controller }: { controller: DocController }) {
         <DropdownMenuSubContent collisionPadding={MENU_EDGE_GAP}>
           {[0, 0.5, 0.75, 1.5, 3].map((w) => (
             <DropdownMenuItem key={w} onSelect={() => formatCurrentTable(controller, { border: { width: w, color: '#000000' } })}>
-              {w === 0 ? tt.noBorders : `${w} pt`}
+              {/* i18n-ignore: pt unit */ w === 0 ? tt.noBorders : `${w} pt`}
             </DropdownMenuItem>
           ))}
         </DropdownMenuSubContent>

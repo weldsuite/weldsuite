@@ -476,25 +476,15 @@ const SUPPORTED_CURRENCIES: [(&str, &str, &str); 15] = [
 /// `getSupportedCurrencies(locale)`: the currency list, INR and BRL named
 /// in the locale's language.
 pub fn supported_currencies(locale: &str) -> Value {
-    let lang: String = locale.chars().take(2).collect::<String>().to_lowercase();
-    let inr = match lang.as_str() {
-        "nl" => "Indiase Roepie",
-        _ => "Indian Rupee",
-    };
-    let brl = match lang.as_str() {
-        "nl" => "Braziliaanse real",
-        "pt" => "Real brasileiro",
-        _ => "Brazilian Real",
-    };
+    let locale =
+        weldsuite_i18n::Locale::parse(locale.get(..2).unwrap_or(locale)).unwrap_or_default();
     Value::Array(
         SUPPORTED_CURRENCIES
             .iter()
             .map(|(code, name, symbol)| {
-                let name = match *code {
-                    "INR" => inr,
-                    "BRL" => brl,
-                    _ => name,
-                };
+                // A currency a language names differently has a catalog key.
+                let name = weldsuite_i18n::lookup(locale, &format!("books.currency.{code}"))
+                    .unwrap_or(name);
                 json!({ "code": code, "name": name, "symbol": symbol })
             })
             .collect(),

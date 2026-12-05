@@ -15,6 +15,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
+import { formatShortDateNow } from '@/lib/i18n/date-locale';
 import { Paperclip, Plus, Star } from 'lucide-react';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Button } from '@weldsuite/ui/components/button';
@@ -85,7 +86,7 @@ function messageDate(m: MailMessageRow): string {
 function formatMailDate(d: Date, yesterdayLabel: string): string {
   if (isToday(d)) return format(d, 'HH:mm');
   if (isYesterday(d)) return yesterdayLabel;
-  return format(d, 'MMM d');
+  return formatShortDateNow(d);
 }
 
 export function EmailsTab({ entityEmail, entityKind, entityAvatar }: Readonly<EmailsTabProps>) {

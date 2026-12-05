@@ -18,7 +18,6 @@ const DomainPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'domain',
-  label: 'Domain',
   component: DomainPanel,
 });
 

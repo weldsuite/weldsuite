@@ -10,6 +10,7 @@
 import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { getTranslations } from '@/lib/i18n';
 import { useAppApiClient } from '@/lib/api/use-app-api';
 import { buildQueryString } from '@weldsuite/api-client';
 import type {
@@ -118,7 +119,7 @@ export function useCreateList() {
     },
     onError: (err) => {
       console.error('[Lists] create failed:', err);
-      toast.error('Failed to create list');
+      toast.error(getTranslations('platformShell').mutationErrors.listCreate);
     },
   });
 }
@@ -137,7 +138,7 @@ export function useUpdateList() {
     },
     onError: (err) => {
       console.error('[Lists] update failed:', err);
-      toast.error('Failed to update list');
+      toast.error(getTranslations('platformShell').mutationErrors.listUpdate);
     },
   });
 }
@@ -155,7 +156,7 @@ export function useDeleteList() {
     },
     onError: (err) => {
       console.error('[Lists] delete failed:', err);
-      toast.error('Failed to delete list');
+      toast.error(getTranslations('platformShell').mutationErrors.listDelete);
     },
   });
 }
@@ -177,7 +178,7 @@ export function useAddListMembers() {
     },
     onError: (err) => {
       console.error('[Lists] add members failed:', err);
-      toast.error('Failed to add members');
+      toast.error(getTranslations('platformShell').mutationErrors.listAddMembers);
     },
   });
 }

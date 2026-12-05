@@ -331,14 +331,14 @@ function organizeTasksWithSubtasks(tasks: RawGanttTask[]): GanttFeature[] {
 }
 
 // Map API milestone to Gantt marker format
-function mapMilestoneToMarker(milestone: RawGanttMilestone): GanttMarkerType {
+function mapMilestoneToMarker(milestone: RawGanttMilestone, untitledLabel: string): GanttMarkerType {
   const dueDate = milestone.dueDate ? new Date(milestone.dueDate) : new Date();
   const statusClass = milestoneStatusColors[milestone.status ?? 'planned'] || milestoneStatusColors.planned;
 
   return {
     id: milestone.id,
     date: dueDate,
-    label: milestone.name || 'Untitled Milestone',
+    label: milestone.name || untitledLabel,
     className: statusClass,
     originalMilestone: milestone,
   };
@@ -426,7 +426,7 @@ const GanttPage = () => {
   const workspaceUrl = useWorkspaceUrl();
   const projectId = params.projectId as string;
   const { canWrite, isAdmin: canManageBaseline } = useProjectPermissions();
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const { dateFnsLocale, formatMedium } = useDateLocale();
 
   const [rawFeatures, setFeatures] = useState<GanttFeature[]>([]);
@@ -681,7 +681,7 @@ const GanttPage = () => {
       }
 
       if (milestonesResult.success && milestonesResult.data) {
-        const mappedMarkers = milestonesResult.data.map((milestone) => mapMilestoneToMarker(milestone));
+        const mappedMarkers = milestonesResult.data.map((milestone) => mapMilestoneToMarker(milestone, t.projects.pageLabels.untitledMilestone));
         setMarkers(mappedMarkers);
       } else {
         console.error('Failed to load milestones:', milestonesResult.error);
@@ -935,7 +935,7 @@ const GanttPage = () => {
     const newMarker: GanttMarkerType = {
       id: tempId,
       date: feature.endAt,
-      label: `${feature.name} - Milestone`,
+      label: format(t.projects.pageLabels.featureMilestone, { name: feature.name }),
       className: 'bg-purple-100 text-purple-900',
     };
 
@@ -952,7 +952,7 @@ const GanttPage = () => {
       // Replace temp with real milestone
       const newMilestone = result.data;
       setMarkers((prev) =>
-        prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(newMilestone) : m))
+        prev.map((m) => (m.id === tempId ? mapMilestoneToMarker(newMilestone, t.projects.pageLabels.untitledMilestone) : m))
       );
       toast.success(t.projects.gantt.milestoneAdded);
     } else {

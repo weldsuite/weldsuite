@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { mollieBillingCopyByLocale } from './mollie-billing-copy';
+import { en as enLocale } from '@weldsuite/i18n/locales/en';
+import { nl as nlLocale } from '@weldsuite/i18n/locales/nl';
+
+const mollieBillingCopyByLocale = { en: enLocale.admin.mollieBilling, nl: nlLocale.admin.mollieBilling };
 import type { MollieBillingAccount } from './billing-types';
 import {
   BILLING_CLI_PREFIX,

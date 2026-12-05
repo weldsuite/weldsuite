@@ -13,7 +13,7 @@ interface Props {
 
 /** Published versions, newest first, with who published them and how many responses each collected. */
 export function VersionsDialog({ formId, open, onOpenChange }: Readonly<Props>) {
-  const { t, format, language } = useI18n();
+  const { t, format, language, plural } = useI18n();
   const tv = t.weldforms.versions;
   const versions = useFormVersions(open ? formId : '');
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -40,7 +40,7 @@ export function VersionsDialog({ formId, open, onOpenChange }: Readonly<Props>) 
                     </div>
                   </div>
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {format(version.responseCount === 1 ? tv.responseOne : tv.responseMany, { count: version.responseCount })}
+                    {plural(version.responseCount, tv.response)}
                   </span>
                 </li>
               ))}

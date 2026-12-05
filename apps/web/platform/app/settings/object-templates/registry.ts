@@ -16,8 +16,6 @@ import type { TemplateEntityRegistration, TemplateFieldSpec } from './types';
 export const TEMPLATE_REGISTRATIONS: readonly TemplateEntityRegistration[] = [
   {
     value: 'company',
-    label: 'Companies',
-    singular: 'company',
     icon: Building,
     fields: COMPANY_FIELDS,
     defaultFields: [
@@ -36,8 +34,6 @@ export const TEMPLATE_REGISTRATIONS: readonly TemplateEntityRegistration[] = [
   },
   {
     value: 'person',
-    label: 'People',
-    singular: 'person',
     icon: User,
     fields: PERSON_FIELDS,
     defaultFields: [
@@ -60,6 +56,14 @@ export const TEMPLATE_REGISTRATIONS: readonly TemplateEntityRegistration[] = [
 
 export function getRegistration(value: string): TemplateEntityRegistration | undefined {
   return TEMPLATE_REGISTRATIONS.find((r) => r.value === value);
+}
+
+/** The object type's plural name for the entity picker, in the active language. */
+export function getRegistrationLabel(
+  names: Readonly<Record<string, string>>,
+  value: string,
+): string {
+  return names[value] ?? value;
 }
 
 export function getFieldSpec(entityType: string, slug: string): TemplateFieldSpec | undefined {

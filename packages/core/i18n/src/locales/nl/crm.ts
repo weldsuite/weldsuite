@@ -2008,6 +2008,52 @@ export const crm = {
       searchPeople: 'Personen zoeken...',
     },
 
+    connectionStrength: {
+      very_strong: 'Zeer sterk',
+      strong: 'Sterk',
+      good: 'Goed',
+      weak: 'Zwak',
+      very_weak: 'Zeer zwak',
+      none: 'Geen communicatie',
+    },
+
+    interactionTypes: {
+      call: 'Telefoongesprek',
+      email: 'E-mail',
+      meeting: 'Afspraak',
+      sms: 'SMS',
+      linkedin: 'LinkedIn',
+      demo: 'Demo',
+      presentation: 'Presentatie',
+    },
+
+    sharedLabels: {
+      summaryTab: 'Samenvatting',
+      noteSubject: 'Notitie',
+      taskCopyTitle: '{title} (kopie)',
+      removeFromListFailed: 'Verwijderen uit lijst mislukt',
+    },
+
+    activityTimeline: {
+      today: 'Vandaag',
+      yesterday: 'Gisteren',
+      justNow: 'zojuist',
+      minutesAgo: '{count} min geleden',
+      hoursAgo: { one: '{count} uur geleden', other: '{count} uur geleden' },
+      yesterdayAt: 'Gisteren om {time}',
+      at: '{day} om {time}',
+      fields: {
+        email: 'E-mail', firstName: 'Voornaam', lastName: 'Achternaam', fullName: 'Volledige naam',
+        companyName: 'Bedrijfsnaam', tradingName: 'Handelsnaam', phone: 'Telefoon', mobile: 'Mobiel',
+        website: 'Website', segment: 'Segment', status: 'Status', source: 'Bron',
+        industry: 'Branche', vatNumber: 'Btw-nummer', registrationNumber: 'Registratienummer',
+        paymentTerms: 'Betalingsvoorwaarden', currency: 'Valuta', notes: 'Notities',
+        employeeCount: 'Aantal medewerkers', funding: 'Financiering', stage: 'Fase',
+        amount: 'Bedrag', probability: 'Kans', closeDate: 'Sluitingsdatum',
+        pipeline: 'Pipeline', type: 'Type', priority: 'Prioriteit',
+      },
+    },
+
     companyColumns: {
       name: 'Bedrijf',
       email: 'E-mail',

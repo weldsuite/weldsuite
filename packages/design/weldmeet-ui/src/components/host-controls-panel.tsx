@@ -5,6 +5,7 @@ import {
 import { Switch } from '@weldsuite/ui/components/switch';
 import type { LucideIcon } from 'lucide-react';
 import type { MeetingClient } from '../types';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 /**
  * Host-control policy values for an in-progress or scheduled meeting. Mirrors
@@ -109,6 +110,7 @@ function applyLiveCaptions(meeting: MeetingClient | null | undefined, on: boolea
 }
 
 export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Readonly<HostControlsPanelProps>) {
+  const l = useMeetLabels().hostControls;
   const hostManaged = controls.hostManagement;
 
   return (
@@ -117,8 +119,8 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={Shield}
-          label="Host management"
-          description="Restrict what participants can enable in this meeting."
+          label={l.hostManagement}
+          description={l.hostManagementDescription}
           checked={controls.hostManagement}
           onCheckedChange={(v) => onChange({ hostManagement: v })}
         />
@@ -126,12 +128,12 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
 
       <div className="px-5 py-2"><div className="h-px bg-border" /></div>
 
-      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">Participant permissions</p></div>
+      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">{l.participantPermissions}</p></div>
       <div className="px-4">
         <SettingRow
           readOnly={readOnly}
           icon={MonitorOff}
-          label="Share their screen"
+          label={l.shareScreen}
           checked={controls.allowScreenShare}
           onCheckedChange={(v) => onChange({ allowScreenShare: v })}
           disabled={!hostManaged}
@@ -139,8 +141,8 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={Mic}
-          label="Turn on their microphone"
-          description="Mutes all when turned off."
+          label={l.microphone}
+          description={l.microphoneDescription}
           checked={controls.allowMicrophone}
           onCheckedChange={(v) => {
             onChange({ allowMicrophone: v });
@@ -151,8 +153,8 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={VideoIcon}
-          label="Turn on their video"
-          description="Disables all cameras when turned off."
+          label={l.video}
+          description={l.videoDescription}
           checked={controls.allowVideo}
           onCheckedChange={(v) => {
             onChange({ allowVideo: v });
@@ -163,7 +165,7 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={Hand}
-          label="Raise hand"
+          label={l.raiseHand}
           checked={controls.allowHandRaise}
           onCheckedChange={(v) => onChange({ allowHandRaise: v })}
           disabled={!hostManaged}
@@ -171,7 +173,7 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={MessageSquare}
-          label="Send reactions"
+          label={l.reactions}
           checked={controls.allowReactions}
           onCheckedChange={(v) => onChange({ allowReactions: v })}
           disabled={!hostManaged}
@@ -179,7 +181,7 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
         <SettingRow
           readOnly={readOnly}
           icon={ImageIcon}
-          label="Use virtual backgrounds"
+          label={l.virtualBackgrounds}
           checked={controls.allowVirtualBackgrounds}
           onCheckedChange={(v) => onChange({ allowVirtualBackgrounds: v })}
           disabled={!hostManaged}
@@ -188,29 +190,29 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
 
       <div className="px-5 py-2"><div className="h-px bg-border" /></div>
 
-      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">Recording</p></div>
+      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">{l.recording}</p></div>
       <div className="px-4">
         <SettingRow
           readOnly={readOnly}
           icon={Circle}
-          label="Auto-record meeting"
-          description="Records on the server as soon as the first person joins. Transcript and summary are offered separately."
+          label={l.autoRecord}
+          description={l.autoRecordDescription}
           checked={controls.autoRecord}
           onCheckedChange={(v) => onChange({ autoRecord: v })}
         />
         <SettingRow
           readOnly={readOnly}
           icon={Circle}
-          label="Allow participants to record"
-          description="Only the host can record when off."
+          label={l.participantRecord}
+          description={l.participantRecordDescription}
           checked={controls.allowParticipantRecord}
           onCheckedChange={(v) => onChange({ allowParticipantRecord: v })}
         />
         <SettingRow
           readOnly={readOnly}
           icon={Captions}
-          label="Live captions"
-          description="Transcribes what people say for captions, translation and the live transcript. Someone already in the call may need to rejoin."
+          label={l.liveCaptions}
+          description={l.liveCaptionsDescription}
           checked={controls.enableCaptions}
           onCheckedChange={(v) => {
             onChange({ enableCaptions: v });
@@ -221,20 +223,20 @@ export function HostControlsPanel({ meeting, controls, onChange, readOnly }: Rea
 
       <div className="px-5 py-2"><div className="h-px bg-border" /></div>
 
-      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">Meeting access</p></div>
+      <div className="px-5 pt-2 pb-1"><p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">{l.meetingAccess}</p></div>
       <div className="px-4 pb-2">
         <SettingRow
           readOnly={readOnly}
           icon={DoorOpen}
-          label="Waiting room"
-          description="Participants must be admitted before joining."
+          label={l.waitingRoom}
+          description={l.waitingRoomDescription}
           checked={controls.waitingRoom}
           onCheckedChange={(v) => onChange({ waitingRoom: v })}
         />
         <SettingRow
           readOnly={readOnly}
           icon={Users}
-          label="Host must join first"
+          label={l.hostMustJoinFirst}
           checked={controls.hostMustJoinFirst}
           onCheckedChange={(v) => onChange({ hostMustJoinFirst: v })}
         />

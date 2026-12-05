@@ -5,6 +5,8 @@ import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { useAiProviderName } from '@/components/ai/ai-meta-badge';
 import { useAiUsage } from '@/hooks/queries/use-ai-settings-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** Credits per provider and feature, and the tokens of own-key calls, this month and last. */
 export function UsageSection() {
@@ -12,7 +14,7 @@ export function UsageSection() {
   const ta = t.settings.ai;
   const providerName = useAiProviderName();
   const { data, isLoading } = useAiUsage();
-  const number = (n: number) => n.toLocaleString();
+  const number = (n: number) => n.toLocaleString(getIntlLocale(getLocale()));
   const months = data?.months ?? [];
   const empty = months.every((m) => m.byProvider.length === 0 && m.byFeature.length === 0);
 

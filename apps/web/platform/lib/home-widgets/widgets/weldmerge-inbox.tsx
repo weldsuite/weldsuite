@@ -99,8 +99,6 @@ function SettingsForm({
 export const weldmergeInboxWidget: HomeWidgetDefinition<WeldmergeInboxSettings> = {
   id: 'weldmerge-inbox',
   module: 'weldmerge',
-  title: 'WeldMerge inbox',
-  description: 'Pull requests and issues that need you',
   icon: GitPullRequest,
   schema: weldmergeInboxSchema,
   defaultSettings: weldmergeInboxSchema.parse({}),

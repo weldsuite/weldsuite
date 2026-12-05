@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { en } from '@weldsuite/i18n/locales/en';
 import {
   checkoutErrorMessage,
   normalizePurchaseStatus,
@@ -79,7 +80,7 @@ describe('pollMultipleRegistrationStatuses', () => {
       1,
     );
     expect(statuses.get('dom_1')?.status).toBe('timeout');
-    expect(statuses.get('dom_1')?.error).toMatch(/timed out/i);
+    expect(statuses.get('dom_1')?.error).toBe(en.host.purchaseSuccess.pollingTimedOut);
   });
 
   it('records a rejected check as failed without aborting sibling registrations', async () => {

@@ -100,7 +100,7 @@ export function LicencePreview({ contract, draft, seats, onSeatsChange }: Readon
         {onSeatsChange && (
           <div className="flex items-center gap-2">
             <Label htmlFor="preview-seats" className="text-xs text-muted-foreground">
-              {format(tp.seatsAssumed, { count: seats })}
+              {f.count(seats, tp.seatsAssumed)}
             </Label>
             <Input
               id="preview-seats"

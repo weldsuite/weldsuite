@@ -1,6 +1,8 @@
 ﻿
 import { useState, useRef, useMemo, useCallback } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
+import { formatShortDate } from '@/lib/i18n/date-locale';
 import {
   DndContext,
   DragEndEvent,
@@ -60,8 +62,6 @@ const priorityColors: Record<string, string> = {
   medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
   low: 'bg-gray-100 text-gray-700 dark:bg-secondary dark:text-muted-foreground',
 };
-
-const shortDateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 
 // ---------- Filtering ----------
 
@@ -138,6 +138,7 @@ function DroppableColumn({ id, children, containerRef }: Readonly<{ id: string; 
 
 function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; priorityLabels: Record<string, string>; onClick?: () => void }>) {
   const t = useTranslations();
+  const { language } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
 
   const style = {
@@ -239,7 +240,7 @@ function TaskCard({ task, priorityLabels, onClick }: Readonly<{ task: Task; prio
         <div className="flex items-center gap-2 mt-2">
           <Calendar className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
           <span className="text-sm tabular-nums">
-            {shortDateFormatter.format(task.dueDate)}
+            {formatShortDate(task.dueDate, language)}
           </span>
         </div>
       )}
@@ -317,6 +318,7 @@ export function CrmTasksPipeline({
   searchPlaceholder,
   newTaskLabel,
 }: Readonly<CrmTasksPipelineProps>) {
+  const { language } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const columns: PipelineColumn[] = useMemo(() => [
@@ -531,7 +533,7 @@ export function CrmTasksPipeline({
                   {activeTask.dueDate && (
                     <div className="flex items-center gap-2 mt-2">
                       <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                      <span className="text-sm tabular-nums">{shortDateFormatter.format(activeTask.dueDate)}</span>
+                      <span className="text-sm tabular-nums">{formatShortDate(activeTask.dueDate, language)}</span>
                     </div>
                   )}
                 </div>

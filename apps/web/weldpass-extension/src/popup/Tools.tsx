@@ -18,7 +18,7 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { openTab } from '../lib/chrome-page';
-import { t, type MessageKey } from '../lib/i18n';
+import { t, tPlural, type MessageKey } from '../lib/i18n';
 import type { PopupApi } from './api';
 import { useAsync } from './hooks';
 import { Empty, LoadError, Loading, Section, SiteIcon } from './list';
@@ -90,7 +90,7 @@ const ISSUE_ORDER: WeldPassPasswordIssue[] = ['weak', 'reused', 'old'];
 const ISSUE_VARIANT = { weak: 'destructive', reused: 'warning', old: 'secondary' } as const;
 
 function issueLabel(entry: WeldPassHealthEntry, issue: WeldPassPasswordIssue): string {
-  if (issue === 'reused') return t('healthReusedOn', entry.reuseCount);
+  if (issue === 'reused') return tPlural('healthReusedOn', entry.reuseCount);
   return t(issue === 'weak' ? 'healthWeak' : 'healthOld');
 }
 

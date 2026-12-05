@@ -62,7 +62,7 @@ export function StepEditPanel({
         </div>
       </div>
       {(() => {
-        const warning = getStepWarningMessage(editingStep);
+        const warning = getStepWarningMessage(editingStep, t.helpdesk.stepWarnings);
         if (!warning) return null;
         return (
           <div className="mx-3 mt-3 p-2.5 rounded-lg bg-amber-50 dark:bg-muted border border-amber-200 dark:border-border">

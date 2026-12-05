@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { plural, type PluralForms } from '@weldsuite/i18n/plural';
 import { daysUntil, dueCountdown, dueTone, fill, sameAmount, toCents } from './text';
 
 const texts = {
   inDays: 'Due in {count} days',
   tomorrow: 'Due tomorrow',
   today: 'Due today',
-  overdueOne: '1 day overdue',
-  overdueMany: '{count} days overdue',
+  overdue: { one: '{count} day overdue', other: '{count} days overdue' },
 };
+const pick = (count: number, forms: PluralForms) => plural(count, forms, 'en');
 
 describe('fill', () => {
   it('replaces every placeholder', () => {
@@ -21,15 +22,15 @@ describe('fill', () => {
 
 describe('dueCountdown', () => {
   it('counts down to the due date', () => {
-    expect(dueCountdown(texts, 17)).toBe('Due in 17 days');
-    expect(dueCountdown(texts, 2)).toBe('Due in 2 days');
-    expect(dueCountdown(texts, 1)).toBe('Due tomorrow');
-    expect(dueCountdown(texts, 0)).toBe('Due today');
+    expect(dueCountdown(texts, 17, pick)).toBe('Due in 17 days');
+    expect(dueCountdown(texts, 2, pick)).toBe('Due in 2 days');
+    expect(dueCountdown(texts, 1, pick)).toBe('Due tomorrow');
+    expect(dueCountdown(texts, 0, pick)).toBe('Due today');
   });
 
   it('counts the days past the due date', () => {
-    expect(dueCountdown(texts, -1)).toBe('1 day overdue');
-    expect(dueCountdown(texts, -12)).toBe('12 days overdue');
+    expect(dueCountdown(texts, -1, pick)).toBe('1 day overdue');
+    expect(dueCountdown(texts, -12, pick)).toBe('12 days overdue');
   });
 });
 

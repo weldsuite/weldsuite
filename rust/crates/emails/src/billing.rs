@@ -172,7 +172,7 @@ mod tests {
             (DunningKind::Ended, false),
             (DunningKind::Upcoming, false),
         ] {
-            for locale in [EmailLocale::En, EmailLocale::Nl] {
+            for locale in [EmailLocale::EN, EmailLocale::from_tag("nl")] {
                 let props = Dunning {
                     no_method,
                     ..props(kind)
@@ -188,7 +188,12 @@ mod tests {
                 assert!(!email.html.contains("⟦"), "no sentinel left");
             }
         }
-        let ended = dunning(EmailLocale::Nl, &brand, &props(DunningKind::Ended)).expect("renders");
+        let ended = dunning(
+            EmailLocale::from_tag("nl"),
+            &brand,
+            &props(DunningKind::Ended),
+        )
+        .expect("renders");
         assert!(
             ended.subject.contains("gratis abonnement"),
             "{}",
@@ -201,7 +206,7 @@ mod tests {
         let brand = EmailBrand::weldsuite("WeldSuite");
         // Before the renewal: add one before the date, nothing is open yet.
         let upcoming =
-            dunning(EmailLocale::En, &brand, &props(DunningKind::Upcoming)).expect("renders");
+            dunning(EmailLocale::EN, &brand, &props(DunningKind::Upcoming)).expect("renders");
         assert!(
             upcoming.subject.contains("Add a payment method")
                 && upcoming.subject.contains("28 november 2026"),
@@ -216,19 +221,24 @@ mod tests {
             upcoming.text
         );
         assert!(!upcoming.text.contains("€ 90,75"), "nothing is open yet");
-        let nl = dunning(EmailLocale::Nl, &brand, &props(DunningKind::Upcoming)).expect("renders");
+        let nl = dunning(
+            EmailLocale::from_tag("nl"),
+            &brand,
+            &props(DunningKind::Upcoming),
+        )
+        .expect("renders");
         assert!(nl.subject.contains("betaalmethode"), "{}", nl.subject);
 
         // The refused renewal: no payment method, not a refused payment.
         let refused =
-            dunning(EmailLocale::En, &brand, &props(DunningKind::Failed)).expect("renders");
+            dunning(EmailLocale::EN, &brand, &props(DunningKind::Failed)).expect("renders");
         assert!(
             refused.text.contains("didn’t go through"),
             "{}",
             refused.text
         );
         let missing = dunning(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             &without_method(DunningKind::Failed),
         )
@@ -245,7 +255,7 @@ mod tests {
         );
         assert!(missing.text.contains("€ 90,75"), "{}", missing.text);
         let reminder = dunning(
-            EmailLocale::Nl,
+            EmailLocale::from_tag("nl"),
             &brand,
             &without_method(DunningKind::Reminder),
         )
@@ -253,10 +263,10 @@ mod tests {
         assert!(reminder.text.contains("betaalmethode"), "{}", reminder.text);
         // The flag means nothing once the plan ended.
         assert_eq!(
-            dunning(EmailLocale::En, &brand, &without_method(DunningKind::Ended))
+            dunning(EmailLocale::EN, &brand, &without_method(DunningKind::Ended))
                 .expect("renders")
                 .subject,
-            dunning(EmailLocale::En, &brand, &props(DunningKind::Ended))
+            dunning(EmailLocale::EN, &brand, &props(DunningKind::Ended))
                 .expect("renders")
                 .subject
         );
@@ -280,7 +290,7 @@ mod tests {
             InvoiceVat::Reverse,
             InvoiceVat::Outside,
         ] {
-            for locale in [EmailLocale::En, EmailLocale::Nl] {
+            for locale in [EmailLocale::EN, EmailLocale::from_tag("nl")] {
                 let email = invoice(locale, &brand, &props(vat)).expect("renders");
                 assert!(email.subject.contains("INV-0042"), "{}", email.subject);
                 assert!(email.html.contains("Acme &lt;Studio&gt;"), "escaped");
@@ -299,12 +309,16 @@ mod tests {
                 );
             }
         }
-        let reverse =
-            invoice(EmailLocale::Nl, &brand, &props(InvoiceVat::Reverse)).expect("renders");
+        let reverse = invoice(
+            EmailLocale::from_tag("nl"),
+            &brand,
+            &props(InvoiceVat::Reverse),
+        )
+        .expect("renders");
         assert!(reverse.text.contains("Verlegd"), "{}", reverse.text);
         assert!(reverse.text.contains("artikel 196"), "{}", reverse.text);
         let outside =
-            invoice(EmailLocale::En, &brand, &props(InvoiceVat::Outside)).expect("renders");
+            invoice(EmailLocale::EN, &brand, &props(InvoiceVat::Outside)).expect("renders");
         assert!(outside.text.contains("outside the EU"), "{}", outside.text);
     }
 }

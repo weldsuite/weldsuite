@@ -20,6 +20,7 @@
 
 import type { Mail } from '@/lib/api/types/apps/mail.types';
 import { apiUrl } from '@/lib/api/public-env';
+import { getTranslations } from '@weldsuite/i18n';
 import { asText } from '@weldsuite/text';
 import { getAuthToken } from '@/lib/auth';
 import { isFeatureAvailable } from '@/lib/edition';
@@ -57,14 +58,14 @@ function errorResponse<T>(body: unknown): ApiResponse<T> {
   if (raw && typeof raw === 'object') {
     return {
       success: false,
-      error: raw.message ?? 'Request failed',
+      error: raw.message ?? getTranslations('mail').sweep.requestFailed,
       errorCode: typeof raw.code === 'string' ? raw.code : undefined,
       errorDetails: 'details' in raw ? raw.details : undefined,
     };
   }
   return {
     success: false,
-    error: typeof raw === 'string' ? raw : (body as { message?: string })?.message ?? 'Request failed',
+    error: typeof raw === 'string' ? raw : (body as { message?: string })?.message ?? getTranslations('mail').sweep.requestFailed,
   };
 }
 
@@ -113,7 +114,7 @@ async function request<T>(
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Network error',
+      error: err instanceof Error ? err.message : getTranslations('mail').sweep.networkError,
     };
   }
 }
@@ -505,7 +506,7 @@ export const mailApi = {
         if (!response.ok) return errorResponse<Blob>(await response.json().catch(() => null));
         return { success: true, data: await response.blob() };
       } catch (err) {
-        return { success: false, error: err instanceof Error ? err.message : 'Network error' };
+        return { success: false, error: err instanceof Error ? err.message : getTranslations('mail').sweep.networkError };
       }
     },
   },
@@ -602,7 +603,7 @@ export const mailApi = {
     ): Promise<ApiResponse<{ messageId: string; sent: boolean }>> => {
       const draft = await appApi<Draft>(`/mail-drafts/${draftId}`);
       if (!draft.success || !draft.data) {
-        return { success: false, error: draft.error ?? 'Draft not found', errorCode: draft.errorCode };
+        return { success: false, error: draft.error ?? getTranslations('mail').sweep.draftNotFound, errorCode: draft.errorCode };
       }
       const send = await appApi<{ messageId: string }>(
         `/mail-accounts/${accountId}/send`,
@@ -623,7 +624,7 @@ export const mailApi = {
         // The guard's denial details (which limit, when to retry) must reach the caller.
         return {
           success: false,
-          error: send.error ?? 'Send failed',
+          error: send.error ?? getTranslations('mail').sweep.sendFailed,
           errorCode: send.errorCode,
           errorDetails: send.errorDetails,
         };

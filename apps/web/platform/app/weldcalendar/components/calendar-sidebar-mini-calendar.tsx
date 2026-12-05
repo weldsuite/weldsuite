@@ -5,6 +5,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { useTranslations } from '@weldsuite/i18n/client';
 
 import { buildMonthGrid, orderWeekdays } from '../lib/week-grid';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 /** Sunday-first, matching the order of the `dayLabels` translation. */
 const WEEKDAY_IDS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -52,7 +54,7 @@ export function MiniCalendar({ selectedDate: externalSelectedDate, onDateSelect 
     return () => window.removeEventListener('weldcalendar:view-date-changed', handler);
   }, []);
 
-  const monthLabel = new Date(viewYear, viewMonth).toLocaleString('default', { month: 'long', year: 'numeric' });
+  const monthLabel = new Date(viewYear, viewMonth).toLocaleString(getIntlLocale(getLocale()), { month: 'long', year: 'numeric' });
 
   const goToPrevMonth = () => {
     if (viewMonth === 0) {

@@ -10,6 +10,7 @@ import { EmptyStateIllustration } from '@/components/entity-list';
 import { Loader2, MessageSquare } from 'lucide-react';
 import { useMeetingMessages } from '@/hooks/queries/use-meeting-chat-queries';
 import { getTranslations } from '@/lib/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 
 interface MeetingChatHistoryProps {
   meetingId: string;
@@ -28,6 +29,7 @@ interface MeetingChatMessage {
 
 export function MeetingChatHistory({ meetingId, hideHeader }: Readonly<MeetingChatHistoryProps>) {
   const t = getTranslations('weldmeet');
+  const { intlLocale } = useDateLocale();
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useMeetingMessages(meetingId);
 
@@ -114,7 +116,7 @@ export function MeetingChatHistory({ meetingId, hideHeader }: Readonly<MeetingCh
                   <div className="flex items-center gap-3 my-3 px-4">
                     <div className="flex-1 border-t" />
                     <span className="text-[11px] text-muted-foreground font-medium">
-                      {new Date(message.createdAt).toLocaleDateString(undefined, {
+                      {new Date(message.createdAt).toLocaleDateString(intlLocale, {
                         month: 'short',
                         day: 'numeric',
                       })}
@@ -146,7 +148,8 @@ function ChatHistoryHeader({ count }: Readonly<{ count: number }>) {
 }
 
 function ChatHistoryMessage({ message, compact }: Readonly<{ message: MeetingChatMessage; compact?: boolean }>) {
-  const timeStr = new Date(message.createdAt).toLocaleTimeString([], {
+  const { intlLocale } = useDateLocale();
+  const timeStr = new Date(message.createdAt).toLocaleTimeString(intlLocale, {
     hour: '2-digit',
     minute: '2-digit',
   });

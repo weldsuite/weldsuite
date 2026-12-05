@@ -35,7 +35,7 @@ function emptyCopy(folder: SignEnvelopeFolder, searching: boolean, th: HomeStrin
 }
 
 export default function WeldSignHome() {
-  const { t, format, language } = useI18n();
+  const { t, format, language, plural } = useI18n();
   const th = t.weldsign.home;
   const router = useRouter();
   const [folder, setFolder] = useState<SignEnvelopeFolder>('all');
@@ -109,7 +109,7 @@ export default function WeldSignHome() {
       width: 'hidden lg:block lg:w-[90px]',
       render: (envelope) => (
         <span className="text-sm tabular-nums text-muted-foreground">
-          {format(envelope.documentCount === 1 ? th.documentCount : th.documentCountPlural, { count: envelope.documentCount })}
+          {plural(envelope.documentCount, th.documentCount)}
         </span>
       ),
     },

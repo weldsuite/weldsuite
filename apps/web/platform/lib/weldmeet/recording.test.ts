@@ -4,9 +4,11 @@ import {
   billableRecordingSeconds,
   billedMinutes,
   estimateCredits,
+  formatCredits,
   hasApiStatus,
   isDeletableRecordingStatus,
   parseInsufficientCredits,
+  pickPluralTemplate,
 } from './recording';
 
 describe('parseInsufficientCredits', () => {
@@ -73,5 +75,22 @@ describe('isDeletableRecordingStatus', () => {
     expect(isDeletableRecordingStatus('deleted')).toBe(false);
     expect(isDeletableRecordingStatus(null)).toBe(false);
     expect(isDeletableRecordingStatus('ready')).toBe(true);
+  });
+});
+
+describe('formatCredits', () => {
+  it('formats amounts for the locale', () => {
+    expect(formatCredits(1234.5, 'en-US')).toBe('1,234.5');
+    expect(formatCredits(1234.5, 'nl-NL')).toBe('1.234,5');
+  });
+});
+
+describe('pickPluralTemplate', () => {
+  const forms = { one: '{credits} credit', other: '{credits} credits' };
+
+  it('picks the singular only where the locale uses it', () => {
+    expect(pickPluralTemplate(1, 'en-US', forms)).toBe(forms.one);
+    expect(pickPluralTemplate(1.5, 'en-US', forms)).toBe(forms.other);
+    expect(pickPluralTemplate(0, 'nl-NL', forms)).toBe(forms.other);
   });
 });

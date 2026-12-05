@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { t } from '@/lib/i18n';
 
 interface Props {
   children: ReactNode;
@@ -35,10 +36,10 @@ export class WidgetErrorBoundary extends Component<Props, State> {
           }}
         >
           <p style={{ fontSize: '15px', fontWeight: 500, margin: '0 0 8px' }}>
-            Something went wrong
+            {t.errors.title}
           </p>
           <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 16px' }}>
-            The widget encountered an error.
+            {t.errors.body}
           </p>
           <button
             onClick={() => this.setState({ hasError: false })}
@@ -51,7 +52,7 @@ export class WidgetErrorBoundary extends Component<Props, State> {
               cursor: 'pointer',
             }}
           >
-            Try again
+            {t.errors.retry}
           </button>
         </div>
       );

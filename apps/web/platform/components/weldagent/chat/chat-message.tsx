@@ -4,6 +4,8 @@ import remarkGfm from 'remark-gfm';
 import { CheckCircle2, ChevronRight, XCircle } from 'lucide-react';
 import { hasReplyMarkers, splitReplyParts, type ReplyPart } from '@weldsuite/app-api-client/schemas/chat-visuals';
 import { cn } from '@/lib/utils';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { getTranslations } from '@/lib/i18n';
 import { renderChatTokens } from '@/app/weldchat/lib/render-tokens';
 import { EntityMentionChip } from '@/app/weldchat/components/entity-mention-chip';
@@ -125,7 +127,7 @@ export function ToolSteps({ steps }: Readonly<{ steps: ToolStep[] }>) {
   const [open, setOpen] = useState(false);
   if (steps.length === 0) return null;
   const failures = steps.filter((s) => s.failed).length;
-  const label = (steps.length === 1 ? t.toolsUsedOne : t.toolsUsed).replace('{count}', String(steps.length));
+  const label = plural(steps.length, getTranslations('weldagent').toolsUsed, getLocale());
 
   return (
     <div className="text-[13px] text-muted-foreground">

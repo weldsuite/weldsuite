@@ -53,6 +53,9 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { integrationKeys } from '@/hooks/queries/use-integration-queries';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { plural } from '@weldsuite/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 // ============================================================================
 // Types
@@ -96,6 +99,7 @@ const mcpIcon = (
   <img
     src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Model_Context_Protocol_logo.svg"
     className="h-7 w-7"
+    // i18n-ignore: brand name
     alt="MCP Servers"
   />
 );
@@ -231,11 +235,11 @@ export default function McpServersPage() {
         {},
       );
       const count = res.data?.tools?.length || 0;
-      toast.success(count !== 1 ? tm.messages.discoveredToolsPlural.replace('{count}', String(count)) : tm.messages.discoveredTools);
+      toast.success(plural(count, { one: tm.messages.discoveredTools, other: tm.messages.discoveredToolsPlural }, getLocale()));
       queryClient.invalidateQueries({ queryKey: ['mcp-connections'] });
       queryClient.invalidateQueries({ queryKey: ['integration-connections-mcp'] });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Tool discovery failed');
+      toast.error(err instanceof Error ? err.message : tm.messages.discoverToolsFailed);
     } finally {
       setDiscoveringId(null);
     }
@@ -408,11 +412,11 @@ export default function McpServersPage() {
                       )}
                       <Badge variant="secondary" className="text-xs">
                         <Wrench className="h-3 w-3 mr-1" />
-                        {tools.length !== 1 ? tm.toolsCountPlural.replace('{count}', String(tools.length)) : tm.toolsCount}
+                        {plural(tools.length, { one: tm.toolsCount, other: tm.toolsCountPlural }, getLocale())}
                       </Badge>
                       {conn.settings?.lastDiscoveredAt && (
                         <span className="text-xs text-muted-foreground">
-                          {tm.lastDiscovered} <span className="text-foreground tabular-nums">{new Date(conn.settings.lastDiscoveredAt).toLocaleDateString()}</span>
+                          {tm.lastDiscovered} <span className="text-foreground tabular-nums">{new Date(conn.settings.lastDiscoveredAt).toLocaleDateString(getIntlLocale(getLocale()))}</span>
                         </span>
                       )}
                     </div>
@@ -428,7 +432,7 @@ export default function McpServersPage() {
                         ))}
                         {tools.length > 8 && (
                           <Badge variant="outline" className="text-xs font-normal">
-                            +{tools.length - 8} more
+                            {tm.moreTools.replace('{count}', String(tools.length - 8))}
                           </Badge>
                         )}
                       </div>

@@ -100,6 +100,7 @@ export function DataDialog({ open, onOpenChange }: Readonly<{ open: boolean; onO
           <h3 className="text-sm font-medium">{td.variablesTitle}</h3>
           <p className="text-xs text-muted-foreground">{td.variablesHelp}</p>
           <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-2 py-1.5 text-sm">
+            {/* i18n-ignore: variable name */}
             <code className="text-xs">score</code>
             <span className="text-xs text-muted-foreground">{td.scoreBuiltIn}</span>
           </div>

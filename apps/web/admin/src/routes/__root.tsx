@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import { ThemeProvider, themeBootstrapScript } from '@/components/shell/theme';
 import { getAdminSession } from '@/lib/session';
 import appCss from '@/app/globals.css?url';
+import { adminCopy } from '@/lib/i18n';
 
 export const Route = createRootRoute({
   // Every page needs a session (what `middleware.ts` did); who may see
@@ -24,8 +25,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'WeldSuite Admin' },
-      { name: 'description', content: 'WeldSuite internal administration' },
+      { title: adminCopy().shell.pageTitle },
+      { name: 'description', content: adminCopy().shell.pageDescription },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],

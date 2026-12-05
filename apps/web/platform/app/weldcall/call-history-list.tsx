@@ -140,18 +140,18 @@ export function formatPhoneNumber(number: string): string {
   return number;
 }
 
-// Status configuration — color/bg tokens only; labels are resolved via i18n inside the component
-export const callStatusConfig: Record<string, { label: string; color: string; bg: string }> = {
-  'initiated': { label: 'Initiated', color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950' },
-  'ringing': { label: 'Ringing', color: 'text-yellow-600 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-950' },
-  'answered': { label: 'Connected', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
-  'bridged': { label: 'Connected', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
-  'recording': { label: 'Recording', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
-  'completed': { label: 'Completed', color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
-  'failed': { label: 'Failed', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
-  'busy': { label: 'Busy', color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950' },
-  'no_answer': { label: 'No Answer', color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
-  'canceled': { label: 'Canceled', color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
+// Status configuration — color/bg tokens only; labels come from `weldmeet.weldcall.callHistory.status`
+export const callStatusConfig: Record<string, { color: string; bg: string }> = {
+  'initiated': { color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950' },
+  'ringing': { color: 'text-yellow-600 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-950' },
+  'answered': { color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
+  'bridged': { color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
+  'recording': { color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
+  'completed': { color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
+  'failed': { color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950' },
+  'busy': { color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-950' },
+  'no_answer': { color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
+  'canceled': { color: 'text-gray-600 dark:text-muted-foreground', bg: 'bg-gray-100 dark:bg-secondary' },
 };
 
 // Map API status keys to i18n keys in weldmeet.weldcall.callHistory.status
@@ -167,6 +167,13 @@ const statusToI18nKey: Record<string, string> = {
   no_answer: 'noAnswer',
   canceled: 'canceled',
 };
+
+function callDirectionLabel(direction: string | undefined, labels: { inbound: string; outbound: string; unknown: string }): string {
+  const d = direction?.toLowerCase();
+  if (d === 'inbound') return labels.inbound;
+  if (d === 'outbound') return labels.outbound;
+  return direction || labels.unknown;
+}
 
 export interface CallHistoryListProps {
   calls: VoipCall[];
@@ -193,6 +200,7 @@ export function CallHistoryList({
   const { setIsDialerOpen } = useCall();
   const t = getTranslations('weldmeet');
   const tc = t.weldcall.callHistory;
+  const tw = getTranslations('weldcall');
 
   const handleCallClick = useCallback((call: VoipCall) => {
     router.push(`/weldcall/${call.id}`);
@@ -213,12 +221,12 @@ export function CallHistoryList({
       label: tc.filters.status,
       options: Object.entries(callStatusConfig).map(([key]) => {
         const i18nKey = statusToI18nKey[key] as keyof typeof tc.status | undefined;
-        const label = i18nKey ? tc.status[i18nKey] : callStatusConfig[key].label;
+        const label = i18nKey ? tc.status[i18nKey] : key;
         return { value: key, label };
       }),
       getDisplayValue: (value) => {
         const i18nKey = statusToI18nKey[value] as keyof typeof tc.status | undefined;
-        return i18nKey ? tc.status[i18nKey] : (callStatusConfig[value]?.label || value);
+        return i18nKey ? tc.status[i18nKey] : value;
       },
     },
     {
@@ -334,7 +342,7 @@ export function CallHistoryList({
         ) : (
           <PhoneOutgoing className="h-4 w-4 text-blue-600" />
         )}
-        <span className="text-sm capitalize">{call.direction || 'Unknown'}</span>
+        <span className="text-sm">{callDirectionLabel(call.direction, tw.direction)}</span>
       </div>
 
       {/* From */}
@@ -375,7 +383,7 @@ export function CallHistoryList({
           const statusKey = call.status?.toLowerCase() || '';
           const status = callStatusConfig[statusKey];
           const i18nKey = statusToI18nKey[statusKey] as keyof typeof tc.status | undefined;
-          const statusLabel = i18nKey ? tc.status[i18nKey] : (status?.label || call.status || tc.status.unknown);
+          const statusLabel = i18nKey ? tc.status[i18nKey] : (call.status || tc.status.unknown);
           return (
             <span className={cn(
               "-translate-y-[1.5px] inline-flex items-center h-[22px] px-2 rounded text-[12px] font-medium leading-none",
@@ -431,7 +439,7 @@ export function CallHistoryList({
         </DropdownMenu>
       </div>
     </div>
-  ), [handleCallClick, tc]);
+  ), [handleCallClick, tc, tw]);
 
   return (
     <EntityList<VoipCall>

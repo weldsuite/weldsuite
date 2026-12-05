@@ -126,7 +126,7 @@ export function CliAuthPage() {
           <input
             value={userCode}
             onChange={(e) => setUserCode(e.target.value.toUpperCase())}
-            placeholder="ABCD-EF12"
+            placeholder="ABCD-EF12" // i18n-ignore: device code format sample
             autoComplete="one-time-code"
             spellCheck={false}
             className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-lg tracking-widest text-foreground outline-none focus:ring-2 focus:ring-primary/30"

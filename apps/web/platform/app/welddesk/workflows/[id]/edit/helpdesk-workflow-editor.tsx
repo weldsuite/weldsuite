@@ -325,8 +325,9 @@ export function HelpdeskWorkflowEditorClient({
       triggerType: initialWorkflow.triggers?.[0]?.type,
       workflowVariables,
       extraVariableGroups: helpdeskVariableGroups,
+      labels: t.uiLibrary.workflowCanvas.variablePicker,
     }),
-    [initialWorkflow.triggers, workflowVariables, helpdeskVariableGroups]
+    [initialWorkflow.triggers, workflowVariables, helpdeskVariableGroups, t.uiLibrary.workflowCanvas.variablePicker]
   );
 
   // Workflow state

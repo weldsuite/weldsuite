@@ -42,6 +42,7 @@ pub mod billing;
 pub mod calendar;
 mod catalog;
 pub mod commerce;
+mod data;
 mod date;
 pub mod desk;
 mod escape;
@@ -62,6 +63,7 @@ pub mod workspace;
 mod zone_names;
 
 pub use catalog::{EmailError, RenderedEmail, render};
+pub use data::strings;
 pub use date::format_date;
 pub use send::{SYSTEM_FROM_ADDRESS, SystemEmail, WithFromAddress, send_system_email};
 pub use when::{EndTime, format_time, format_when};
@@ -103,40 +105,30 @@ fn encode_uri_component(text: &str) -> String {
     out
 }
 
-/// The recipient's language (`EmailLocale`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum EmailLocale {
-    #[default]
-    En,
-    Nl,
-}
+/// The recipient's language (`EmailLocale`): any language with a catalog
+/// under `rust/catalogs/i18n` (`weldsuite_i18n::Locale`). A template a
+/// language has no translation of is sent in English.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct EmailLocale(weldsuite_i18n::Locale);
 
 impl EmailLocale {
+    /// English, the language every template exists in.
+    pub const EN: Self = Self(weldsuite_i18n::Locale::EN);
+
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::En => "en",
-            Self::Nl => "nl",
-        }
+        self.0.as_str()
+    }
+
+    /// `nl-BE` as Dutch; English for a tag without a catalog.
+    #[must_use]
+    pub fn from_tag(tag: &str) -> Self {
+        Self(weldsuite_i18n::Locale::parse(tag).unwrap_or_default())
     }
 
     /// `resolveEmailLocale`: the first candidate whose base language is
     /// supported (`nl-BE` → `nl`), else English.
     pub fn resolve<'a>(candidates: impl IntoIterator<Item = Option<&'a str>>) -> Self {
-        for candidate in candidates.into_iter().flatten() {
-            let base = candidate
-                .trim()
-                .to_lowercase()
-                .split(['-', '_'])
-                .next()
-                .unwrap_or_default()
-                .to_owned();
-            match base.as_str() {
-                "en" => return Self::En,
-                "nl" => return Self::Nl,
-                _ => {}
-            }
-        }
-        Self::En
+        Self(weldsuite_i18n::Locale::resolve(candidates))
     }
 }
 
@@ -226,12 +218,11 @@ mod tests {
 
     #[test]
     fn locales_resolve_like_typescript() {
-        assert_eq!(EmailLocale::resolve([Some("nl-BE")]), EmailLocale::Nl);
-        assert_eq!(
-            EmailLocale::resolve([Some("fr"), Some("NL")]),
-            EmailLocale::Nl
-        );
-        assert_eq!(EmailLocale::resolve([None, Some("es")]), EmailLocale::En);
+        let nl = EmailLocale::from_tag("nl");
+        assert_ne!(nl, EmailLocale::EN);
+        assert_eq!(EmailLocale::resolve([Some("nl-BE")]), nl);
+        assert_eq!(EmailLocale::resolve([Some("xx"), Some("NL")]), nl);
+        assert_eq!(EmailLocale::resolve([None, Some("xx")]), EmailLocale::EN);
     }
 
     #[test]

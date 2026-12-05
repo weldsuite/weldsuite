@@ -133,7 +133,7 @@ function Gallery() {
                         <figcaption className="text-xs text-muted-foreground">
                           {t[theme]} · {t.widths[key]} {WIDTHS[key]}px
                         </figcaption>
-                        <ThemedFrame theme={theme} width={WIDTHS[key]} title={`${t[theme]} ${WIDTHS[key]}px`}>
+                        <ThemedFrame theme={theme} width={WIDTHS[key]} title={/* i18n-ignore: px unit */ `${t[theme]} ${WIDTHS[key]}px`}>
                           <ChatVisualActionsProvider sampleRecords>
                             <ChatVisual visual={visual} className="my-0" />
                           </ChatVisualActionsProvider>

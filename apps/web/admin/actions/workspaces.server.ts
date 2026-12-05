@@ -13,6 +13,7 @@ import {
   sendDeletionCancelledEmail,
   sendDeletionScheduledEmail,
 } from '@/lib/workspace-deletion-email';
+import { adminCopy, fill } from '@/lib/i18n';
 
 const { workspaces } = masterSchema;
 
@@ -37,18 +38,19 @@ export async function scheduleWorkspaceDeletion(
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
 
+  const t = adminCopy();
   const deleteAt = new Date(deleteAtIso);
   if (Number.isNaN(deleteAt.getTime())) {
-    return { ok: false, error: 'Invalid deletion date.' };
+    return { ok: false, error: t.workspaces.errors.invalidDate };
   }
   if (deleteAt.getTime() < Date.now() + MIN_LEAD_MINUTES * 60_000) {
-    return { ok: false, error: `Deletion date must be at least ${MIN_LEAD_MINUTES} minutes in the future.` };
+    return { ok: false, error: fill(t.workspaces.errors.tooSoon, { minutes: MIN_LEAD_MINUTES }) };
   }
 
   const existing = await getWorkspaceById(workspaceId);
-  if (!existing) return { ok: false, error: 'Workspace not found.' };
+  if (!existing) return { ok: false, error: t.shared.workspaceNotFound };
   if (existing.deletionState === 'deleted') {
-    return { ok: false, error: 'This workspace has already been deleted.' };
+    return { ok: false, error: t.workspaces.errors.alreadyDeleted };
   }
 
   const db = getMasterDb();
@@ -98,13 +100,14 @@ export async function cancelWorkspaceDeletion(
   const guard = await guardWrite();
   if (!guard.ok) return { ok: false, error: guard.error };
 
+  const t = adminCopy();
   const existing = await getWorkspaceById(workspaceId);
-  if (!existing) return { ok: false, error: 'Workspace not found.' };
+  if (!existing) return { ok: false, error: t.shared.workspaceNotFound };
   if (existing.deletionState === 'deleted') {
-    return { ok: false, error: 'This workspace has already been deleted and cannot be restored here.' };
+    return { ok: false, error: t.workspaces.errors.cannotRestore };
   }
   if (existing.deletionState !== 'scheduled') {
-    return { ok: false, error: 'This workspace is not scheduled for deletion.' };
+    return { ok: false, error: t.workspaces.errors.notScheduled };
   }
 
   const db = getMasterDb();

@@ -18,7 +18,8 @@ import {
 } from '@weldsuite/ui/components/select';
 import type { PartnerTerritoryErrorDetails } from '@weldsuite/app-api-client/schemas/partners';
 import { TerritoryScreen } from '@/components/partner/territory-screen';
-import { COUNTRIES } from '@/lib/constants/countries';
+import { COUNTRIES, localizedCountries } from '@/lib/constants/countries';
+import { useI18n } from '@/lib/i18n/provider';
 import { territoryErrorDetails } from '@/lib/partner/api-errors';
 import { detectUserCountry } from '@/app/onboarding/types';
 import { useDatabaseStatus, useCreateWorkspace, useFinalizeOnboarding, useAvailableApps } from '@/hooks/use-onboarding';
@@ -68,6 +69,8 @@ interface CreateWorkspaceDialogProps {
 
 export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWorkspaceDialogProps>) {
   const t = useTranslations();
+  const { language } = useI18n();
+  const countryOptions = React.useMemo(() => localizedCountries(language), [language]);
   const [workspaceName, setWorkspaceName] = React.useState('');
   // Where the company is based. Decides whether a partner provides WeldSuite
   // there (then the server answers 409 PARTNER_TERRITORY instead of creating).
@@ -392,7 +395,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: Readonly<CreateWor
                     <SelectValue placeholder={t('partner.createWorkspace.countryPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
-                    {COUNTRIES.map((c) => (
+                    {countryOptions.map((c) => (
                       <SelectItem key={c.code} value={c.code}>
                         {c.name}
                       </SelectItem>

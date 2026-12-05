@@ -30,26 +30,19 @@ use weldsuite_ports::DynSystemMail;
 /// The transport, when the server has one.
 pub(crate) type Mail = Option<Arc<dyn DynSystemMail>>;
 
-/// The recipient's language: an explicit `en` or `nl`, else the request's
-/// `Accept-Language`, else English.
+/// The recipient's language: an explicit tag, else the request's
+/// `Accept-Language`, else English. A language without a catalog is English.
 pub(crate) fn locale(explicit: Option<&str>, headers: Option<&HeaderMap>) -> EmailLocale {
-    let wants_dutch = |tag: &str| tag.trim().to_ascii_lowercase().starts_with("nl");
     if let Some(tag) = explicit.filter(|t| !t.trim().is_empty()) {
-        return if wants_dutch(tag) {
-            EmailLocale::Nl
-        } else {
-            EmailLocale::En
-        };
+        return EmailLocale::from_tag(tag);
     }
     let header = headers
         .and_then(|h| h.get(http::header::ACCEPT_LANGUAGE))
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.split(',').next());
-    if header.is_some_and(wants_dutch) {
-        EmailLocale::Nl
-    } else {
-        EmailLocale::En
-    }
+    header.map_or(EmailLocale::EN, |tag| {
+        EmailLocale::from_tag(tag.split(';').next().unwrap_or_default())
+    })
 }
 
 fn brand(shop: &str) -> EmailBrand {
@@ -204,15 +197,15 @@ mod tests {
     #[test]
     fn the_language_follows_the_request() {
         let mut headers = HeaderMap::new();
-        assert_eq!(locale(None, Some(&headers)), EmailLocale::En);
+        assert_eq!(locale(None, Some(&headers)), EmailLocale::EN);
         headers.insert(
             "accept-language",
             "nl-NL,nl;q=0.9,en;q=0.8".parse().expect("h"),
         );
-        assert_eq!(locale(None, Some(&headers)), EmailLocale::Nl);
-        assert_eq!(locale(Some("en"), Some(&headers)), EmailLocale::En);
-        assert_eq!(locale(Some("NL"), None), EmailLocale::Nl);
-        assert_eq!(locale(Some(""), None), EmailLocale::En);
+        assert_eq!(locale(None, Some(&headers)), EmailLocale::from_tag("nl"));
+        assert_eq!(locale(Some("en"), Some(&headers)), EmailLocale::EN);
+        assert_eq!(locale(Some("NL"), None), EmailLocale::from_tag("nl"));
+        assert_eq!(locale(Some(""), None), EmailLocale::EN);
     }
 
     #[test]

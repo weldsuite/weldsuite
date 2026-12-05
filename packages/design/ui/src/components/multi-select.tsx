@@ -4,6 +4,8 @@ import * as React from "react"
 import { ChevronDown, X } from "lucide-react"
 
 import { cn } from "@weldsuite/ui/lib/utils"
+import { fillTemplate } from "@weldsuite/ui/lib/ui-text"
+import { useUiLabels } from "@weldsuite/ui/providers/ui-labels-provider"
 import { Badge } from "@weldsuite/ui/components/badge"
 import { Button, buttonVariants } from "@weldsuite/ui/components/button"
 import { Checkbox } from "@weldsuite/ui/components/checkbox"
@@ -81,9 +83,9 @@ export function MultiSelect({
   options,
   value,
   onChange,
-  placeholder = "Select…",
-  searchPlaceholder = "Search…",
-  emptyText = "No results.",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   searchable = true,
   disabled = false,
   maxDisplay,
@@ -94,6 +96,7 @@ export function MultiSelect({
   "aria-label": ariaLabel,
   modal = false,
 }: Readonly<MultiSelectProps>) {
+  const labels = useUiLabels().multiSelect
   const [open, setOpen] = React.useState(false)
   const valueId = React.useId()
   const selected = value ?? []
@@ -154,7 +157,7 @@ export function MultiSelect({
         >
           {selected.length === 0 ? (
             <span className="text-muted-foreground font-normal">
-              {placeholder}
+              {placeholder ?? labels.placeholder}
             </span>
           ) : (
             <>
@@ -173,7 +176,7 @@ export function MultiSelect({
                       type="button"
                       tabIndex={-1}
                       disabled={disabled}
-                      aria-label={`Remove ${option?.label ?? v}`}
+                      aria-label={fillTemplate(labels.remove, { label: option?.label ?? v })}
                       className="hover:bg-muted-foreground/20 pointer-events-auto ml-0.5 inline-flex size-3.5 items-center justify-center rounded-sm disabled:pointer-events-none"
                       onClick={() => remove(v)}
                     >
@@ -207,9 +210,9 @@ export function MultiSelect({
             (keywords ?? []).join(" ").toLowerCase().includes(search.toLowerCase()) ? 1 : 0
           }
         >
-          {searchable && <CommandInput placeholder={searchPlaceholder} />}
+          {searchable && <CommandInput placeholder={searchPlaceholder ?? labels.searchPlaceholder} />}
           <CommandList>
-            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandEmpty>{emptyText ?? labels.noResults}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = selected.includes(option.value)

@@ -31,6 +31,8 @@ import type { WebhookView } from '../webhooks-client';
 import { buildWebhookCurl, deriveWebhookStatus, eventStatusTone, webhookDisplayName, type EventTone } from '../webhook-utils';
 import { WebhookStatusBadge } from '../webhook-status-badge';
 import { copyText } from '@/lib/clipboard';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 export type WebhookDetail = WebhookView;
 
@@ -69,7 +71,7 @@ function EventStatusIcon({ status }: Readonly<{ status: string }>) {
   return <Activity className="h-5 w-5 text-yellow-500" />;
 }
 
-const formatDate = (date: string | Date) => new Date(date).toLocaleString();
+const formatDate = (date: string | Date) => new Date(date).toLocaleString(getIntlLocale(getLocale()));
 
 export function WebhookDetailClient({ webhook, initialEvents }: Readonly<WebhookDetailClientProps>) {
   const { t } = useI18n();

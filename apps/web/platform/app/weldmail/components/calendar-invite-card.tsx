@@ -13,6 +13,7 @@ import {
 import { parseIcs, type ParsedIcsEvent } from '../lib/parse-ics';
 import { fetchMailAttachment } from '../lib/download-attachment';
 import { useSaveMailAttachment } from './use-save-mail-attachment';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 interface CalendarInviteCardProps {
   /** Attachment id — the .ics is fetched through mail-api with the member's session. */
@@ -35,17 +36,17 @@ function formatEventWhen(event: ParsedIcsEvent): string {
   if (Number.isNaN(start.getTime())) return '';
 
   if (event.allDay) {
-    return format(start, 'EEE, MMM d, yyyy');
+    return formatLocalized(start, 'EEE, MMM d, yyyy');
   }
 
   const end = event.end ? new Date(event.end) : undefined;
-  const startStr = format(start, 'EEE, MMM d, yyyy · HH:mm');
+  const startStr = formatLocalized(start, 'EEE, MMM d, yyyy · HH:mm');
   if (!end || Number.isNaN(end.getTime())) return startStr;
 
   const sameDay = start.toDateString() === end.toDateString();
   return sameDay
     ? `${startStr} – ${format(end, 'HH:mm')}`
-    : `${startStr} – ${format(end, 'EEE, MMM d, yyyy · HH:mm')}`;
+    : `${startStr} – ${formatLocalized(end, 'EEE, MMM d, yyyy · HH:mm')}`;
 }
 
 /**

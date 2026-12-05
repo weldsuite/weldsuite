@@ -70,6 +70,7 @@ export const TEST_LABELS: FormRendererLabels = {
   noAnswer: 'No answer',
   redirecting: 'Redirecting',
   previewRedirect: 'Redirects to {url}',
+  video: 'Video',
   errors: {
     required: 'This field is required',
     invalid: 'Invalid answer',

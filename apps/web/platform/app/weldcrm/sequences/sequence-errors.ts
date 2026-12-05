@@ -1,3 +1,4 @@
+// i18n-ignore-file: substrings matched against engine error messages, not shown
 /**
  * Reading what the sequences API and the run engine say went wrong.
  * Pure and i18n-free: screens map the result to their own strings.

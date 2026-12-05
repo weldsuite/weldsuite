@@ -51,6 +51,8 @@ import {
   type DnsRecordInput,
 } from '@/hooks/queries/use-host-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import {
   isExternalDomainRegistrar,
   publicDomainRegistrar,
@@ -799,7 +801,7 @@ export function DomainDetailContent({
                         <div>
                           <p className="font-medium text-yellow-900">{td.autoRenewalDisabledTitle}</p>
                           <p className="text-sm text-yellow-800 mt-1">
-                            {td.autoRenewalDisabledDescription.replace('{date}', new Date(domain.expiresAt).toLocaleDateString())}
+                            {td.autoRenewalDisabledDescription.replace('{date}', new Date(domain.expiresAt).toLocaleDateString(getIntlLocale(getLocale())))}
                           </p>
                         </div>
                       </div>

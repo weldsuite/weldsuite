@@ -49,7 +49,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { VideoCameraIcon } from '../components/video-camera-icon';
-import { format, isToday, isYesterday } from 'date-fns';
+import { isToday, isYesterday } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { TabEmptyIllustration } from '@/components/objects/_shared/tab-empty-state';
@@ -62,6 +62,7 @@ import {
   type SortState,
 } from '@/components/entity-list';
 import { getTranslations } from '@/lib/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { usePermissions } from '@weldsuite/permissions/react';
 import {
   useMeetings,
@@ -90,21 +91,24 @@ type MeetingWithRecording = Meeting & { recording?: MeetingRecordingEntry };
 
 type HistoryPageStrings = { dateToday: string; dateYesterday: string };
 
-/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM". */
-function formatMeetingDate(dateStr: string, strings: HistoryPageStrings): string {
+/** "Today, 3:05 PM" / "Yesterday, ..." / "Sep 30, 3:05 PM", in the UI's Intl locale. */
+function formatMeetingDate(dateStr: string, strings: HistoryPageStrings, locale: string): string {
   const date = new Date(dateStr);
-  if (isToday(date)) return strings.dateToday.replace('{time}', format(date, 'h:mm a'));
-  if (isYesterday(date)) return strings.dateYesterday.replace('{time}', format(date, 'h:mm a'));
-  return format(date, 'MMM d, h:mm a');
+  const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  if (isToday(date)) return strings.dateToday.replace('{time}', time);
+  if (isYesterday(date)) return strings.dateYesterday.replace('{time}', time);
+  return date.toLocaleString(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-/** "1h 2m 3s" style label from a duration in seconds (hours omitted when 0). */
-function formatDurationSeconds(secs: number): string {
+/** "1h 2m 3s" style label from a duration in seconds (hours omitted when 0), in the locale's narrow units. */
+function formatDurationSeconds(secs: number, locale: string): string {
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);
   const s = secs % 60;
-  const hours = h > 0 ? `${h}h ` : '';
-  return `${hours}${m}m ${s}s`;
+  const unit = (value: number, name: 'hour' | 'minute' | 'second') =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit: name, unitDisplay: 'narrow' }).format(value);
+  const hours = h > 0 ? `${unit(h, 'hour')} ` : '';
+  return `${hours}${unit(m, 'minute')} ${unit(s, 'second')}`;
 }
 
 /**
@@ -241,6 +245,7 @@ export interface MeetingHistoryListProps {
 
 export function MeetingHistoryList({ filter, className, emptyStateClassName }: Readonly<MeetingHistoryListProps>) {
   const t = getTranslations('weldmeet');
+  const { intlLocale } = useDateLocale();
   const navigate = useNavigate();
   const [sortState, setSortState] = useState<SortState | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
@@ -440,7 +445,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
     const dateStr = getHistoryDateString(meeting);
     const rec = meeting.recording;
     const durationSeconds = getMeetingDurationSeconds(meeting);
-    const durationLabel = durationSeconds > 0 ? formatDurationSeconds(durationSeconds) : null;
+    const durationLabel = durationSeconds > 0 ? formatDurationSeconds(durationSeconds, intlLocale) : null;
     const shareUrl = buildMeetingShareUrl(workspaceId, meeting.joinCode);
     const openMeeting = () => navigate({ to: '/weldmeet/$meetingId', params: { meetingId: meeting.id } });
 
@@ -471,7 +476,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
         {/* Date */}
         <div className="w-[180px]">
           <span className="text-sm tabular-nums">
-            {formatMeetingDate(dateStr, t.historyPage)}
+            {formatMeetingDate(dateStr, t.historyPage, intlLocale)}
           </span>
         </div>
 
@@ -587,7 +592,7 @@ export function MeetingHistoryList({ filter, className, emptyStateClassName }: R
         />
       </div>
     );
-  }, [navigate, t, deleteMeeting, workspaceId, canPlayRecordings, canDeleteRecordings, canUseRecordingAi, downloadRecording]);
+  }, [navigate, t, intlLocale, deleteMeeting, workspaceId, canPlayRecordings, canDeleteRecordings, canUseRecordingAi, downloadRecording]);
 
   return (
     <div className={cn('flex-1 flex flex-col w-full min-h-0 h-full overflow-hidden', className)}>

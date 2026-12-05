@@ -9,7 +9,6 @@ const LeadPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'lead',
-  label: 'Lead',
   component: LeadPanel,
 });
 

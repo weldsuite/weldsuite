@@ -150,7 +150,7 @@ pub(crate) async fn send_published_report(
                 clerk_org_id: None,
                 user_id: user_id.clone(),
                 title: format!("Status report: {}", project.name),
-                body: format!("{}: {overall_text}", period_label(EmailLocale::En, period)),
+                body: format!("{}: {overall_text}", period_label(EmailLocale::EN, period)),
                 category: "projects".to_owned(),
                 notification_type: "project_updated".to_owned(),
                 entity_type: "project_status_report".to_owned(),
@@ -250,7 +250,7 @@ pub(crate) async fn notify_draft_ready(
         title: format!("Status report ready to review: {}", project.name),
         body: format!(
             "The draft for {} is ready.",
-            period_label(EmailLocale::En, period)
+            period_label(EmailLocale::EN, period)
         ),
         category: "projects".to_owned(),
         notification_type: "project_updated".to_owned(),

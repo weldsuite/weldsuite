@@ -31,10 +31,16 @@ export interface DerivedPath {
   steps: Array<{ step: WorkflowStep; index: number }>;
   sourceStepId: string | null; // step that creates this branch (null for root)
   sourceType: 'trigger' | 'reply_button' | 'condition';
-  sourceLabel: string; // e.g. "Option 1" or "True"
+  sourceLabel: string; // e.g. "Option 1" or "True" (stored/fallback text; render with sourceLabelKey)
+  /** Which built-in label this branch uses, so the UI can translate it. */
+  sourceLabelKey?: BranchLabelKey;
+  /** 1-based position for the option key. */
+  sourceLabelIndex?: number;
   hasWarning: boolean; // any step unconfigured
   generation: number; // 0 = root, 1 = branches of root, etc.
 }
+
+export type BranchLabelKey = 'option' | 'escalated' | 'resolved' | 'true' | 'false';
 
 export interface CanvasEdge {
   id: string;
@@ -149,6 +155,8 @@ function stepHasWarning(step: WorkflowStep): boolean {
 interface BranchDef {
   id: string;
   label: string;
+  labelKey?: BranchLabelKey;
+  labelIndex?: number;
   sourceType: DerivedPath['sourceType'];
   edgeId: string;
   fromKey: string;
@@ -163,7 +171,8 @@ function getBranchDefs(step: WorkflowStep): BranchDef[] {
       const branchId = `${step.id}_branch_${opt.value || oi}`;
       return {
         id: branchId,
-        label: opt.label || `Option ${oi + 1}`,
+        label: opt.label || `Option ${oi + 1}`, // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
+        ...(opt.label ? {} : { labelKey: 'option' as const, labelIndex: oi + 1 }),
         sourceType: 'reply_button' as const,
         edgeId: `edge_${step.id}_opt_${opt.value || oi}_to_${branchId}`,
         fromKey: `step:${step.id}:opt:${opt.value || oi}`,
@@ -171,13 +180,13 @@ function getBranchDefs(step: WorkflowStep): BranchDef[] {
     });
   }
 
-  let branches: Array<{ id: string; label: string; value: string }> = [];
+  let branches: Array<{ id: string; label: string; value: string; labelKey?: BranchLabelKey }> = [];
 
   // WeldAgent reply branches into escalated/resolved sub-paths
   if (step.type === 'ai_auto_reply') {
     branches = [
-      { id: `${step.id}_branch_escalated`, label: 'Escalated', value: 'escalated' },
-      { id: `${step.id}_branch_resolved`, label: 'Resolved', value: 'resolved' },
+      { id: `${step.id}_branch_escalated`, label: 'Escalated', labelKey: 'escalated' as const, value: 'escalated' }, // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
+      { id: `${step.id}_branch_resolved`, label: 'Resolved', labelKey: 'resolved' as const, value: 'resolved' }, // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
     ];
   } else if (step.type === 'condition') {
     const condBranches: Array<{ value: string; label: string }> =
@@ -190,14 +199,15 @@ function getBranchDefs(step: WorkflowStep): BranchDef[] {
             value: b.value,
           }))
         : [
-            { id: `${step.id}_if`, label: 'True', value: 'if' },
-            { id: `${step.id}_if_not`, label: 'False', value: 'if_not' },
+            { id: `${step.id}_if`, label: 'True', labelKey: 'true' as const, value: 'if' }, // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
+            { id: `${step.id}_if_not`, label: 'False', labelKey: 'false' as const, value: 'if_not' }, // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
           ];
   }
 
   return branches.map((bd) => ({
     id: bd.id,
     label: bd.label,
+    labelKey: bd.labelKey,
     sourceType: 'condition' as const,
     edgeId: `edge_${step.id}_branch_${bd.value}_to_${bd.id}`,
     fromKey: `step:${step.id}:branch:${bd.value}`,
@@ -230,6 +240,8 @@ export function derivePaths(
           sourceStepId: step.id,
           sourceType: def.sourceType,
           sourceLabel: def.label,
+          sourceLabelKey: def.labelKey,
+          sourceLabelIndex: def.labelIndex,
           hasWarning: branchSteps.some(({ step: s }) => stepHasWarning(s)),
           generation,
         });
@@ -367,7 +379,7 @@ function getConnectorSlots(step: WorkflowStep): ConnectorSlots | null {
     const defs: Array<{ value: string; label: string }> =
       branches.length > 0
         ? branches
-        : [{ value: 'if', label: 'True' }, { value: 'if_not', label: 'False' }];
+        : [{ value: 'if', label: 'True' }, { value: 'if_not', label: 'False' }]; // i18n-ignore: fallback text; also the branch value passed to onSelectBranch
     return {
       keys: defs.map((bd) => `step:${step.id}:branch:${bd.value}`),
       itemHeight: BRANCH_LABEL_H,

@@ -92,17 +92,9 @@
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./providers/*": "./src/providers/*.tsx",
-    "./components/app-sidebar": "./src/components/app-sidebar.tsx",
-    "./providers/secure-auth-provider": "./src/providers/secure-auth-provider.tsx",
     "./providers/auth0-provider": "./src/providers/auth0-provider.tsx",
-    "./hooks/use-secure-auth": "./src/hooks/use-secure-auth.ts",
-    "./hooks/use-form-validation": "./src/hooks/use-form-validation.ts",
     "./components/form-field": "./src/components/form-field.tsx",
     "./components/form-with-errors": "./src/components/form-with-errors.tsx",
-    "./components/zod-form": "./src/components/zod-form.tsx",
-    "./contexts/*": "./src/contexts/*.tsx",
-    "./contexts/pinned-email-context": "./src/contexts/pinned-email-context.tsx",
-    "./components/floating-email-widget": "./src/components/floating-email-widget.tsx",
     "./components/entity-detail-view": "./src/components/entity-detail-view.tsx",
     "./components/workflow-canvas": "./src/components/workflow-canvas/index.tsx",
     "./components/workflow-canvas/parts/variable-picker": "./src/components/workflow-canvas/parts/variable-picker.tsx",
@@ -110,7 +102,6 @@
     "./components/workflow-canvas/parts/filter-builder": "./src/components/workflow-canvas/parts/filter-builder.tsx",
     "./components/workflow-canvas/parts/field-builder": "./src/components/workflow-canvas/parts/field-builder.tsx",
     "./components/workflow-canvas/parts/entity-type-select": "./src/components/workflow-canvas/parts/entity-type-select.tsx",
-    "./components/workflow-canvas/parts/action-step-card": "./src/components/workflow-canvas/parts/action-step-card.tsx",
     "./components/workflow-canvas/*": "./src/components/workflow-canvas/*"
   }
 }

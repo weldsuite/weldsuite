@@ -9,7 +9,6 @@ const PersonPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'person',
-  label: 'Person',
   component: PersonPanel,
 });
 

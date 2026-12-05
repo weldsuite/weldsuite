@@ -119,8 +119,26 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json();
 }
 
+/** The `locale` cookie the web apps keep (`cookieAdapter` in `@weldsuite/i18n`). */
+function languageFromCookie(): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const match = /(?:^|; )locale=([^;]*)/.exec(document.cookie);
+  if (match?.[1] === undefined) return undefined;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return undefined;
+  }
+}
+
+/** A BCP 47 language tag, as `Accept-Language` takes it; anything else is dropped. */
+function acceptLanguage(language: string | null | undefined): string | undefined {
+  const tag = language?.trim();
+  return tag && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(tag) ? tag : undefined;
+}
+
 export function createClientApi(options: ClientApiOptions): ClientApi {
-  const { getToken, baseUrl, apiPrefix = '/api', getExtraHeaders, onStepUp } = options;
+  const { getToken, baseUrl, apiPrefix = '/api', getExtraHeaders, onStepUp, getLanguage } = options;
 
   /** One request, sent once more after the user confirms a step-up the API asked for. */
   const send = (init: () => Promise<{ path: string; init: RequestInit }>) =>
@@ -136,7 +154,11 @@ export function createClientApi(options: ClientApiOptions): ClientApi {
     }));
 
   async function extraHeaders(): Promise<Record<string, string>> {
-    return (await getExtraHeaders?.()) ?? {};
+    const language = acceptLanguage(getLanguage ? getLanguage() : languageFromCookie());
+    return {
+      ...(language ? { 'Accept-Language': language } : {}),
+      ...((await getExtraHeaders?.()) ?? {}),
+    };
   }
 
   async function getAuthHeaders(): Promise<Record<string, string>> {

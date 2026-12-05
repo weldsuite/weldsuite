@@ -16,6 +16,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { EditorPanelBody, EditorPanelHeader, EditorSidePanel } from '@weldsuite/ui/components/editor-side-panel';
 import { WorkflowCanvas, type WorkflowCanvasLabels } from '@weldsuite/ui/components/workflow-canvas';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { useI18n } from '@/lib/i18n/provider';
 import {
   replaceReachStepsSchema,
   type ReachCampaignDetail,
@@ -47,15 +48,15 @@ const NOOP = () => undefined;
 
 /** "3 days, 4 hours" for a Wait node. */
 function useWaitSummary() {
-  const t = useTranslations();
+  const { t: tt, plural } = useI18n();
   return useCallback(
     (days: number, hours: number) => {
       const parts: string[] = [];
-      if (days > 0) parts.push(days === 1 ? t('reachEngage.sequence.canvas.oneDay') : t('reachEngage.sequence.canvas.days', { count: days }));
-      if (hours > 0) parts.push(hours === 1 ? t('reachEngage.sequence.canvas.oneHour') : t('reachEngage.sequence.canvas.hours', { count: hours }));
+      if (days > 0) parts.push(plural(days, tt.reachEngage.sequence.canvas.days));
+      if (hours > 0) parts.push(plural(hours, tt.reachEngage.sequence.canvas.hours));
       return parts.join(', ');
     },
-    [t],
+    [tt, plural],
   );
 }
 

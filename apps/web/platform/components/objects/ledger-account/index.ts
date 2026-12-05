@@ -9,7 +9,6 @@ const LedgerAccountPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'ledger_account',
-  label: 'Ledger account',
   component: LedgerAccountPanel,
 });
 

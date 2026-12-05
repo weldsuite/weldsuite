@@ -235,7 +235,7 @@ export function BankAccountFormDialog({
               id="ba-name"
               value={values.name}
               onChange={(e) => set('name', e.target.value)}
-              placeholder={isUs ? tf.namePlaceholder : 'ABN AMRO Business'}
+              placeholder={isUs ? tf.namePlaceholder : 'ABN AMRO Business'} // i18n-ignore: example bank name
               aria-invalid={hasProblem('name') || undefined}
               autoFocus
             />
@@ -270,7 +270,7 @@ export function BankAccountFormDialog({
                   id="ba-iban"
                   value={values.iban}
                   onChange={(e) => set('iban', e.target.value.toUpperCase())}
-                  placeholder="NL91 ABNA 0417 1643 00"
+                  placeholder="NL91 ABNA 0417 1643 00" // i18n-ignore: IBAN sample
                   aria-invalid={hasProblem('iban') || undefined}
                 />
                 {hasProblem('iban') ? (
@@ -283,7 +283,7 @@ export function BankAccountFormDialog({
                   id="ba-bic"
                   value={values.bic}
                   onChange={(e) => set('bic', e.target.value.toUpperCase())}
-                  placeholder="ABNANL2A"
+                  placeholder="ABNANL2A" // i18n-ignore: BIC sample
                 />
               </div>
             </div>
@@ -385,7 +385,7 @@ export function BankAccountFormDialog({
                 id="ba-bank"
                 value={values.bankName}
                 onChange={(e) => set('bankName', e.target.value)}
-                placeholder={isUs ? 'Chase' : 'ABN AMRO'}
+                placeholder={isUs ? 'Chase' : 'ABN AMRO'} // i18n-ignore: example bank names
               />
             </div>
             <div>
@@ -394,7 +394,7 @@ export function BankAccountFormDialog({
                 id="ba-holder"
                 value={values.accountHolderName}
                 onChange={(e) => set('accountHolderName', e.target.value)}
-                placeholder={isUs ? 'Weld Corp LLC' : 'WeldCorp BV'}
+                placeholder={isUs ? 'Weld Corp LLC' : 'WeldCorp BV'} // i18n-ignore: example company names
               />
             </div>
           </div>

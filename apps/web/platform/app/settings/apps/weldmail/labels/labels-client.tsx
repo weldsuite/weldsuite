@@ -49,6 +49,8 @@ import {
   useDeleteMailLabel,
 } from '@/hooks/queries/use-mail-queries';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { isFeatureAvailable } from '@/lib/edition';
 import { DEFAULT_LABEL_COLOR, LABEL_COLORS, type LabelColorValue } from '@/app/weldmail/lib/label-colors';
 
@@ -402,7 +404,7 @@ export function LabelsClient({ initialLabels, accountId }: Readonly<LabelsClient
                         )}
                         {label.count > 0 && (
                           <span className="text-sm text-muted-foreground">
-                            ({label.count} {label.count === 1 ? t.mail.settingsLabels.emailSingular : t.mail.settingsLabels.emailPlural})
+                            ({plural(label.count, { one: `{count} ${t.mail.settingsLabels.emailSingular}`, other: `{count} ${t.mail.settingsLabels.emailPlural}` }, getLocale())})
                           </span>
                         )}
                       </>

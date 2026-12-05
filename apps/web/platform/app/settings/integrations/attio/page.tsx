@@ -31,12 +31,14 @@ import {
   useIntegrationSyncLogs,
 } from '@/hooks/queries/use-integration-queries';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 function formatDate(dateStr: string | null, neverLabel: string): string {
   if (!dateStr) return neverLabel;
   const d = new Date(dateStr);
   const isCurrentYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(getIntlLocale(getLocale()), {
     ...(isCurrentYear ? {} : { year: 'numeric' }),
     month: '2-digit',
     day: '2-digit',
@@ -49,7 +51,7 @@ function formatDate(dateStr: string | null, neverLabel: string): string {
 function formatDateExact(dateStr: string | null): string {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(getIntlLocale(getLocale()), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -141,6 +143,7 @@ export default function AttioSettingsPage() {
   const attioIcon = (
     <img
       src="https://icons.duckduckgo.com/ip3/attio.com.ico"
+      // i18n-ignore: brand name
       alt="Attio"
       className="h-8 w-8 rounded-[4px]"
     />

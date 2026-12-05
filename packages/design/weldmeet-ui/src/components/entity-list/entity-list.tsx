@@ -26,6 +26,7 @@ import {
 import { cn } from '@weldsuite/ui/lib/utils';
 import { FilterPills } from './filter-pills';
 import { useIsMobile } from '../../hooks/use-is-mobile';
+import { useMeetLabels } from '../../providers/meet-labels-provider';
 import type {
   EntityListProps,
   ActiveFilter,
@@ -143,7 +144,7 @@ export function EntityList<T extends { id: string }>({
   mobileToolbarRow = true,
 
   // Search
-  searchPlaceholder = 'Search...',
+  searchPlaceholder: searchPlaceholderProp,
   searchFields,
 
   // Controlled-mode props
@@ -176,6 +177,8 @@ export function EntityList<T extends { id: string }>({
   // phones in their own row under the search. Hiding one copy with CSS alone
   // would leave two of each in the page (two open popovers, doubled controls).
   const isMobile = useIsMobile();
+  const l = useMeetLabels().entityList;
+  const searchPlaceholder = searchPlaceholderProp ?? l.search;
   const [searchOpen, setSearchOpen] = useState(false);
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
   const [internalActiveFilters, setInternalActiveFilters] = useState<ActiveFilter[]>([]);
@@ -376,19 +379,24 @@ export function EntityList<T extends { id: string }>({
   const renderDefaultRowActions = (item: T) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100"
+          aria-label={l.rowActions}
+        >
           <EllipsisVertical className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={(e) => { e.stopPropagation(); rowHandlers.onEdit(item); }}>
           <Pencil className="mr-0.5 h-4 w-4" />
-          Edit
+          {l.edit}
         </DropdownMenuItem>
         {onDuplicateItem && (
           <DropdownMenuItem onClick={(e) => { e.stopPropagation(); rowHandlers.onDuplicate(item); }}>
             <Copy className="mr-0.5 h-4 w-4" />
-            Duplicate
+            {l.duplicate}
           </DropdownMenuItem>
         )}
         {onDeleteItem && (
@@ -399,7 +407,7 @@ export function EntityList<T extends { id: string }>({
               className="text-red-600 hover:!bg-red-50 hover:!text-red-600 dark:text-red-400 dark:hover:!bg-red-950 dark:hover:!text-red-400"
             >
               <Trash2 className="mr-0.5 h-4 w-4 text-red-500" />
-              Delete
+              {l.delete}
             </DropdownMenuItem>
           </>
         )}
@@ -431,7 +439,7 @@ export function EntityList<T extends { id: string }>({
     return (
       <div className="flex flex-1 items-center justify-center gap-2 h-full min-h-[60vh]">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">Loading...</span>
+        <span className="text-sm text-muted-foreground">{l.loading}</span>
       </div>
     );
   }
@@ -440,8 +448,8 @@ export function EntityList<T extends { id: string }>({
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <AlertCircle className="h-10 w-10 text-red-500 mb-4" />
-        <p className="text-lg font-medium">Failed to load data</p>
-        <p className="text-muted-foreground">Please try again later</p>
+        <p className="text-lg font-medium">{l.loadError}</p>
+        <p className="text-muted-foreground">{l.loadErrorHint}</p>
       </div>
     );
   }
@@ -653,7 +661,7 @@ export function EntityList<T extends { id: string }>({
               <p className="text-sm text-muted-foreground mb-4">{noResultsState.description}</p>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={clearFilters}>
-                  {noResultsState.clearLabel ?? 'Clear filter'}
+                  {noResultsState.clearLabel ?? l.clearFilter}
                 </Button>
                 {noResultsState.action && (
                   <Button variant="outline" size="sm" onClick={noResultsState.action.onClick}>

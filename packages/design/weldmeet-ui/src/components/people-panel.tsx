@@ -6,6 +6,9 @@ import { cn } from '@weldsuite/ui/lib/utils';
 import { getInitials, getPeerColorSeed } from '../lib/person-theme';
 import { PersonAvatar } from './person-avatar';
 import type { MeetingClient, MeetingPeer, WaitlistedPeer } from '../types';
+import type { MeetLabels } from '../labels/meet-labels';
+import { formatLabel } from '../tools/labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 export interface PeoplePanelProps {
   meeting: MeetingClient | null;
@@ -36,6 +39,8 @@ export function PeoplePanel({
 }: Readonly<PeoplePanelProps>) {
   const [waitlisted, setWaitlisted] = useState<WaitlistedPeer[]>([]);
   const [codeCopied, setCodeCopied] = useState(false);
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.peoplePanel;
 
   const handleCopyCode = async () => {
     if (!shareUrl) return;
@@ -84,7 +89,8 @@ export function PeoplePanel({
               <button
                 onClick={handleCopyCode}
                 className="ml-auto shrink-0 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                title="Copy meeting link"
+                title={l.copyLink}
+                aria-label={l.copyLink}
               >
                 {codeCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
@@ -96,7 +102,7 @@ export function PeoplePanel({
       <div className="px-4 pb-6">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input placeholder="Search people..." className="h-[37px] text-xs pl-8" />
+          <Input placeholder={l.search} className="h-[37px] text-xs pl-8" />
         </div>
       </div>
 
@@ -104,7 +110,7 @@ export function PeoplePanel({
         <>
           <div className="px-5 pb-1">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">
-              Waiting to join ({waitlisted.length})
+              {formatLabel(l.waitingCount, { count: waitlisted.length })}
             </p>
           </div>
           <div className="px-4">
@@ -113,7 +119,7 @@ export function PeoplePanel({
             ))}
             {waitlisted.length > 1 && (
               <Button variant="secondary" size="sm" className="w-full mt-1" onClick={handleAdmitAll}>
-                Admit all ({waitlisted.length})
+                {formatLabel(meetLabels.common.admitAllCount, { count: waitlisted.length })}
               </Button>
             )}
           </div>
@@ -122,7 +128,9 @@ export function PeoplePanel({
       )}
 
       <div className="px-5 pb-1">
-        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">In this call ({participants.length})</p>
+        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">
+          {formatLabel(l.inCallCount, { count: participants.length })}
+        </p>
       </div>
       <div className="px-4">
         {participants.map((p, i) => (
@@ -148,6 +156,7 @@ function WaitlistedRow({
   onAdmit: (id: string) => void;
   onReject: (id: string) => void;
 }>) {
+  const common = useMeetLabels().common;
   return (
     <div className="flex items-center gap-3 py-2">
       <PersonAvatar
@@ -157,13 +166,13 @@ function WaitlistedRow({
         className="h-7 w-7"
         innerClassName="text-[10px]"
       />
-      <span className="flex-1 text-[13px] font-medium truncate">{peer.name ?? 'Guest'}</span>
+      <span className="flex-1 text-[13px] font-medium truncate">{peer.name ?? common.guest}</span>
       <div className="flex items-center gap-1.5">
         <Button variant="outline" size="sm" className="text-muted-foreground" onClick={() => onReject(peer.id)}>
-          Deny
+          {common.deny}
         </Button>
         <Button size="sm" onClick={() => onAdmit(peer.id)}>
-          Admit
+          {common.admit}
         </Button>
       </div>
     </div>
@@ -187,9 +196,9 @@ function MediaStateBadge({
   );
 }
 
-function participantDisplayName(participant: MeetingPeer, isSelf: boolean): string {
-  if (isSelf) return 'You';
-  return participant.name ?? 'Participant';
+function participantDisplayName(participant: MeetingPeer, isSelf: boolean, common: MeetLabels['common']): string {
+  if (isSelf) return common.you;
+  return participant.name ?? common.participant;
 }
 
 function ParticipantRow({
@@ -203,6 +212,7 @@ function ParticipantRow({
   selfIsHost: boolean;
   onClickDetails?: (participant: MeetingPeer) => void;
 }>) {
+  const meetLabels = useMeetLabels();
   const content = (
     <>
       <div className="relative">
@@ -217,13 +227,15 @@ function ParticipantRow({
             the right, so muting (e.g. by the host) must not grey this out. */}
         <div
           className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-500"
-          title="In call"
+          title={meetLabels.common.inCall}
         />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-[13px] font-medium leading-tight truncate">
-          {participantDisplayName(p, isSelf)}
-          {isSelf && selfIsHost && <span className="text-muted-foreground font-normal"> (Host)</span>}
+          {participantDisplayName(p, isSelf, meetLabels.common)}
+          {isSelf && selfIsHost && (
+            <span className="text-muted-foreground font-normal"> {meetLabels.peoplePanel.hostSuffix}</span>
+          )}
         </p>
       </div>
       <div className="flex items-center gap-1">

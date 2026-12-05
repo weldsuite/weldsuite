@@ -33,7 +33,7 @@ import { NumberField, SelectField, SwitchField, TextField } from './form-fields'
 import { InfoLine } from './payroll-ui';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD'); // i18n-ignore: schema message, the shown text is translated
 const signature = z.string().trim().min(1, 'Required').max(255);
 
 export interface TaxElectionTarget {

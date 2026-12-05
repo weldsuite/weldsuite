@@ -922,8 +922,6 @@ export const projects = {
       confirmDeleteTask: '¿Estás seguro de que quieres eliminar esta tarea?',
       taskDeleted: 'Tarea eliminada',
       taskDeleteFailed: 'No se pudo eliminar la tarea',
-      taskSingular: 'tarea',
-      taskPlural: 'tareas',
       overdue: 'vencida',
       assigned: 'asignada',
       unassignedLabel: 'sin asignar',
@@ -1157,8 +1155,6 @@ export const projects = {
       removeFromProject: 'Quitar del Proyecto',
       // Toasts
       pleaseSelectUser: 'Por favor selecciona al menos un usuario',
-      memberAdded: 'Miembro añadido',
-      membersAdded: '{n} miembros añadidos',
       failedToAdd1Member: 'No se pudo añadir 1 miembro',
       failedToAddNMembers: 'No se pudieron añadir {n} miembros',
       failedToAddMembers: 'No se pudieron añadir miembros',
@@ -1611,8 +1607,6 @@ export const projects = {
       projectUpdateFailed: 'No se pudo actualizar el proyecto',
       projectDeleted: 'Proyecto eliminado',
       projectDeleteFailed: 'No se pudo eliminar el proyecto',
-      bulkDeletedSingular: '1 proyecto eliminado',
-      bulkDeletedPlural: '{n} proyectos eliminados',
       // empty states
       emptyTitle: 'Aún no hay proyectos',
       emptyDescription: 'Crea tu primer proyecto para empezar.',
@@ -1622,8 +1616,6 @@ export const projects = {
       selected: 'seleccionado(s)',
       deleting: 'Eliminando...',
       // confirm dialog (bulk delete)
-      bulkDeleteTitleSingular: 'Eliminar 1 proyecto',
-      bulkDeleteTitlePlural: 'Eliminar {n} proyectos',
       bulkDeleteDescription: 'Esta acción no se puede deshacer. Todos los proyectos seleccionados y sus datos se eliminarán permanentemente.',
       // add project dialog
       addDialogTitle: 'Nuevo Proyecto',

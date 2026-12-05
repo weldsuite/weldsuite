@@ -3,6 +3,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { AtSign, Image, Paperclip, Settings, Plus, Mic, X, FileText } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { formatNumber } from '../lib/ui-text';
+import { useUiLabels } from '../providers/ui-labels-provider';
 import { MessageInput } from './message-input';
 
 export interface AttachmentPreview {
@@ -58,10 +60,11 @@ function randomBase36(length: number): string {
   return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+function formatFileSize(locale: string, bytes: number): string {
+  const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  if (bytes < 1024) return formatNumber(locale, bytes) + ' B';
+  if (bytes < 1024 * 1024) return formatNumber(locale, bytes / 1024, oneDecimal) + ' KB';
+  return formatNumber(locale, bytes / (1024 * 1024), oneDecimal) + ' MB';
 }
 
 function isImageFile(fileName: string): boolean {
@@ -73,7 +76,7 @@ export function WeldAgentInput({
   value,
   onChange,
   onSend,
-  placeholder = 'Ask WeldAgent anything...',
+  placeholder: placeholderProp,
   rows = 1,
   disabled = false,
   className,
@@ -86,6 +89,8 @@ export function WeldAgentInput({
   onPlusClick,
   onMicClick,
 }: Readonly<WeldAgentInputProps>) {
+  const { weldagentInput: labels, locale } = useUiLabels();
+  const placeholder = placeholderProp ?? labels.placeholder;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachments, setAttachments] = useState<AttachmentPreview[]>([]);
@@ -125,7 +130,8 @@ export function WeldAgentInput({
               onClick={onMentionClick}
               disabled={disabled}
               className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Mention"
+              title={labels.mention}
+              aria-label={labels.mention}
             >
               <AtSign className="h-4 w-4" />
             </button>
@@ -133,7 +139,8 @@ export function WeldAgentInput({
               onClick={onImageClick}
               disabled={disabled}
               className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Add image"
+              title={labels.addImage}
+              aria-label={labels.addImage}
             >
               <Image className="h-4 w-4" />
             </button>
@@ -141,7 +148,8 @@ export function WeldAgentInput({
               onClick={onAttachClick}
               disabled={disabled}
               className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Attach file"
+              title={labels.attachFile}
+              aria-label={labels.attachFile}
             >
               <Paperclip className="h-4 w-4" />
             </button>
@@ -149,7 +157,8 @@ export function WeldAgentInput({
               onClick={onSettingsClick}
               disabled={disabled}
               className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Settings"
+              title={labels.settings}
+              aria-label={labels.settings}
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -186,7 +195,7 @@ export function WeldAgentInput({
         id: `${Date.now()}-${randomBase36(9)}`,
         file,
         name: file.name,
-        size: formatFileSize(file.size),
+        size: formatFileSize(locale, file.size),
         type: isImage ? 'image' : 'file',
         previewUrl: isImage ? URL.createObjectURL(file) : undefined,
       };
@@ -251,6 +260,7 @@ export function WeldAgentInput({
                   />
                   <button
                     onClick={() => removeAttachment(attachment.id)}
+                    aria-label={labels.removeAttachment}
                     className="absolute -top-1.5 -right-1.5 p-1 bg-gray-900 dark:bg-accent rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <X className="h-3 w-3 text-white" />
@@ -265,6 +275,7 @@ export function WeldAgentInput({
                   </div>
                   <button
                     onClick={() => removeAttachment(attachment.id)}
+                    aria-label={labels.removeAttachment}
                     className="p-0.5 hover:bg-gray-200 dark:hover:bg-accent rounded"
                   >
                     <X className="h-3.5 w-3.5 text-gray-400" />
@@ -297,7 +308,8 @@ export function WeldAgentInput({
             onClick={handlePlusClick}
             disabled={disabled}
             className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-foreground hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Add attachment"
+            title={labels.addAttachment}
+            aria-label={labels.addAttachment}
           >
             <Plus className="h-[18px] w-[18px]" />
           </button>
@@ -310,7 +322,8 @@ export function WeldAgentInput({
             onClick={onMicClick}
             disabled={disabled}
             className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-foreground hover:bg-gray-100 dark:hover:bg-accent rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Voice input"
+            title={labels.voiceInput}
+            aria-label={labels.voiceInput}
           >
             <Mic className="h-[18px] w-[18px]" />
           </button>
@@ -323,7 +336,8 @@ export function WeldAgentInput({
                 ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                 : 'bg-gray-300 dark:bg-muted text-gray-500 dark:text-muted-foreground cursor-not-allowed'
             )}
-            title="Send message"
+            title={labels.sendMessage}
+            aria-label={labels.sendMessage}
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={cn("h-[15px] w-[15px]", hasContent && !disabled ? "text-primary-foreground" : "text-gray-500 dark:text-muted-foreground")}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" />

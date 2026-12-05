@@ -3,6 +3,8 @@ import { Check, Circle, Hand, Image, Info, LayoutGrid, Maximize, Minimize, Monit
 import { cn } from '@weldsuite/ui/lib/utils';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@weldsuite/ui/components/drawer';
 import type { RecordingState, ViewMode } from '../types';
+import { formatLabel } from '../tools/labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 import { LAYOUT_OPTIONS, stopRecordingWithToast, toggleRecordingPause } from './call-controls-shared';
 
 /** One pickable device list (camera, microphone or speaker). */
@@ -136,6 +138,9 @@ export function CallControlsMoreSheet({
   pauseRecording,
   resumeRecording,
 }: Readonly<CallControlsMoreSheetProps>) {
+  const meetLabels = useMeetLabels();
+  const l = meetLabels.controls;
+  const rec = meetLabels.recording;
   const paused = recordingState === 'PAUSED';
   const pickableGroups = deviceGroups.filter((group) => group.devices.length > 1);
 
@@ -143,7 +148,7 @@ export function CallControlsMoreSheet({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent aria-describedby={undefined}>
         <DrawerHeader className="pb-0">
-          <DrawerTitle>More options</DrawerTitle>
+          <DrawerTitle>{l.moreOptions}</DrawerTitle>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-3 gap-2 pt-4">
@@ -152,7 +157,7 @@ export function CallControlsMoreSheet({
             {screenShare && (
               <SheetTile
                 icon={screenShare.active ? MonitorX : MonitorUp}
-                label={screenShare.active ? 'Stop sharing screen' : 'Share screen'}
+                label={screenShare.active ? l.stopSharingScreen : l.shareScreen}
                 selected={screenShare.active}
                 disabled={screenShare.disabled}
                 onClick={() => {
@@ -164,7 +169,7 @@ export function CallControlsMoreSheet({
             {handRaise && (
               <SheetTile
                 icon={Hand}
-                label={handRaise.raised ? 'Lower hand' : 'Raise hand'}
+                label={handRaise.raised ? l.lowerHand : l.raiseHand}
                 selected={handRaise.raised}
                 disabled={handRaise.disabled}
                 onClick={() => {
@@ -174,15 +179,15 @@ export function CallControlsMoreSheet({
               />
             )}
             {onOpenInfo && (
-              <SheetTile icon={Info} label="Meeting details" onClick={() => runAfterClose(onOpenInfo)} />
+              <SheetTile icon={Info} label={l.meetingDetails} onClick={() => runAfterClose(onOpenInfo)} />
             )}
             {onOpenTools && (
-              <SheetTile icon={LayoutGrid} label="Meeting tools" onClick={() => runAfterClose(onOpenTools)} />
+              <SheetTile icon={LayoutGrid} label={l.meetingTools} onClick={() => runAfterClose(onOpenTools)} />
             )}
             {onToggleEffects && (
               <SheetTile
                 icon={Image}
-                label="Background effects"
+                label={l.backgroundEffects}
                 selected={effectsOpen}
                 onClick={() => runAfterClose(onToggleEffects)}
               />
@@ -190,25 +195,25 @@ export function CallControlsMoreSheet({
             {onToggleFullscreen && (
               <SheetTile
                 icon={isFullscreen ? Minimize : Maximize}
-                label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                label={isFullscreen ? l.exitFullscreen : l.fullscreen}
                 onClick={() => runAfterClose(onToggleFullscreen)}
               />
             )}
             {onPictureInPicture && (
-              <SheetTile icon={PictureInPicture2} label="Picture in picture" onClick={() => runAfterClose(onPictureInPicture)} />
+              <SheetTile icon={PictureInPicture2} label={l.pictureInPicture} onClick={() => runAfterClose(onPictureInPicture)} />
             )}
             {onOpenSettings && (
-              <SheetTile icon={Settings} label="Host controls" onClick={() => runAfterClose(onOpenSettings)} />
+              <SheetTile icon={Settings} label={l.hostControls} onClick={() => runAfterClose(onOpenSettings)} />
             )}
           </div>
 
-          <SectionLabel>Layout</SectionLabel>
+          <SectionLabel>{l.layout}</SectionLabel>
           <div className="grid grid-cols-4 gap-2">
-            {LAYOUT_OPTIONS.map(({ value, label, icon }) => (
+            {LAYOUT_OPTIONS.map(({ value, icon }) => (
               <SheetTile
                 key={value}
                 icon={icon}
-                label={label}
+                label={l.layouts[value]}
                 selected={viewMode === value}
                 onClick={() => runAfterClose(() => setViewMode(value))}
               />
@@ -221,7 +226,11 @@ export function CallControlsMoreSheet({
               {group.devices.map((device) => (
                 <SheetRow key={device.deviceId} onClick={() => group.onChange(device.deviceId)}>
                   <span className="min-w-0 flex-1 truncate">
-                    {device.label || `${group.fallbackPrefix} ${device.deviceId.slice(0, 8)}`}
+                    {device.label ||
+                      formatLabel(meetLabels.common.unnamedDevice, {
+                        device: group.fallbackPrefix,
+                        id: device.deviceId.slice(0, 8),
+                      })}
                   </span>
                   {device.deviceId === group.activeId && <Check className="h-4 w-4 flex-shrink-0 text-primary" />}
                 </SheetRow>
@@ -231,16 +240,16 @@ export function CallControlsMoreSheet({
 
           {startRecording && (
             <>
-              <SectionLabel>Recording</SectionLabel>
+              <SectionLabel>{rec.section}</SectionLabel>
               {isRecording ? (
                 <>
-                  <SheetRow onClick={() => toggleRecordingPause(paused, pauseRecording, resumeRecording)}>
+                  <SheetRow onClick={() => toggleRecordingPause(paused, rec, pauseRecording, resumeRecording)}>
                     {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                    {paused ? 'Resume recording' : 'Pause recording'}
+                    {paused ? rec.resume : rec.pause}
                   </SheetRow>
-                  <SheetRow onClick={() => stopRecordingWithToast(stopRecording)} className="text-red-500">
+                  <SheetRow onClick={() => stopRecordingWithToast(rec, stopRecording)} className="text-red-500">
                     <Square className="h-4 w-4 fill-current" />
-                    Stop recording
+                    {rec.stop}
                   </SheetRow>
                 </>
               ) : (
@@ -249,7 +258,7 @@ export function CallControlsMoreSheet({
                   disabled={recordingState === 'STARTING' || recordingState === 'STOPPING'}
                 >
                   <Circle className="h-4 w-4 fill-red-500 text-red-500" />
-                  Start recording
+                  {rec.start}
                 </SheetRow>
               )}
             </>

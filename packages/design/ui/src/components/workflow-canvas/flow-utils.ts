@@ -1,5 +1,5 @@
 import type { Node, Edge } from '@xyflow/react';
-import type { WorkflowStep, TriggerConfig, BranchLabels } from './types';
+import { DEFAULT_CANVAS_LABELS, type WorkflowStep, type TriggerConfig, type BranchLabels } from './types';
 import { isStepConfigured } from './validation';
 
 // Node types used in the flow editor
@@ -9,6 +9,8 @@ export type FlowNodeType = 'trigger' | 'action' | 'condition' | 'sub_agent';
 export interface TriggerNodeData extends Record<string, unknown> {
   trigger: TriggerConfig;
   label: string;
+  /** No trigger is set up yet: `label` is the "Select trigger" prompt. */
+  unconfigured?: boolean;
   entityEvent?: string;
   isLastNode: boolean;
   /** Translated text of the add-step control under the last node. */
@@ -535,7 +537,7 @@ function getTallestBranchChildrenHeight(branchChildrenMap: Map<string, BranchChi
   const branchIds = [`${stepId}_if`, `${stepId}_if_not`, getLoopBodyBranchId(stepId)];
   // Also check multi-branch IDs
   for (const [key] of branchChildrenMap) {
-    if (key.startsWith(`${stepId}_branch_`)) {
+    if (key.startsWith(`${stepId}_branch_`)) { // i18n-ignore: a node id prefix
       branchIds.push(key);
     }
   }
@@ -569,67 +571,18 @@ export function getTotalNodeHeight(stepType: string, subAgentCount?: number, bra
 
 // Get a user-friendly label for trigger type
 function getTriggerLabel(trigger: TriggerConfig, customLabels?: Record<string, string>): string {
-  if (!trigger) return customLabels?.trigger ?? 'Trigger';
+  const labels = { ...DEFAULT_CANVAS_LABELS.triggerLabels, ...customLabels };
+  const generic = labels.trigger ?? trigger?.type ?? '';
+  if (!trigger) return generic;
   if (trigger.name) return trigger.name;
-
-  switch (trigger.type) {
-    case 'schedule':
-      return customLabels?.schedule ?? 'Scheduled Trigger';
-    case 'entity_event':
-      return customLabels?.entity_event ?? 'Entity Event';
-    case 'integration_event':
-      return customLabels?.integration_event ?? 'Integration Event';
-    case 'webhook':
-      return customLabels?.webhook ?? 'Webhook Trigger';
-    case 'manual':
-      return customLabels?.manual ?? 'Manual Trigger';
-    case 'api':
-      return customLabels?.api ?? 'API Trigger';
-    case 'workflow_complete':
-      return customLabels?.workflow_complete ?? 'On Workflow Complete';
-    default:
-      return customLabels?.trigger ?? 'Trigger';
-  }
+  return labels[trigger.type] ?? generic;
 }
 
-// Get a user-friendly label for action type
+// Get a user-friendly label for action type (English: callers pass their own `actionLabels`)
 function getActionLabel(actionType: string): string {
-  const labels: Record<string, string> = {
-    send_email: 'Send Email',
-    http_request: 'HTTP Request',
-    delay: 'Delay',
-    condition: 'Condition',
-    loop: 'Loop',
-    set_variable: 'Set Variable',
-    transform_data: 'Transform Data',
-    create_record: 'Create Record',
-    create_customer: 'Create Customer',
-    create_contact: 'Create Contact',
-    update_contact: 'Update Contact',
-    create_lead: 'Create Lead',
-    create_deal: 'Create Deal',
-    move_deal_stage: 'Move Deal Stage',
-    log_activity: 'Log Activity',
-    create_task: 'Create Task',
-    create_conversation: 'Open Inbox Conversation',
-    parse_alert: 'Read Alert',
-    update_record: 'Update Record',
-    delete_record: 'Delete Record',
-    query_data: 'Query Data',
-    send_notification: 'Send Notification',
-    post_chat_message: 'Post Chat Message',
-    run_script: 'Run Script',
-    ai_generate: 'AI Generate',
-    ai_extract: 'AI Extract',
-    ai_summarize: 'AI Summarize',
-    send_message: 'Send Bot Message',
-    send_choices: 'Send Choices',
-    collect_input: 'Collect Input',
-    ai_agent: 'AI Agent',
-    manual_step: 'Manual Step',
-  };
-  return labels[actionType] || actionType;
+  return DEFAULT_CANVAS_LABELS.actionLabels[actionType] || actionType;
 }
+
 
 type WorkflowFlowCallbacks = {
   onSelectTrigger?: () => void;
@@ -688,8 +641,9 @@ function buildTriggerNode(
     type: 'trigger',
     position: { x: START_X, y: START_Y },
     data: {
-      trigger: trigger || { type: 'manual', name: 'Trigger', config: {} } as TriggerConfig,
-      label: trigger ? getTriggerLabel(trigger, options?.labels?.triggerLabels) : (options?.labels?.selectTrigger ?? 'Select Trigger'),
+      trigger: trigger || { type: 'manual', name: '', config: {} } as TriggerConfig,
+      label: trigger ? getTriggerLabel(trigger, options?.labels?.triggerLabels) : (options?.labels?.selectTrigger ?? DEFAULT_CANVAS_LABELS.selectTrigger),
+      unconfigured: !trigger,
       entityEvent: getTriggerEntityEvent(trigger),
       isLastNode: steps.length === 0,
       addStepLabel: options?.labels?.addStep,
@@ -891,8 +845,8 @@ function buildLegacyBranchNodes(
     buildConditionBranchNode({
       id: ifBranchNodeId,
       branchType: 'if',
-      label: branchLabels?.ifTrue ?? 'If true',
-      conditionLabel: (step.config as ConditionStepConfig).expression || (branchLabels?.conditionMet ?? 'Condition met'),
+      label: branchLabels?.ifTrue ?? DEFAULT_CANVAS_LABELS.branchLabels.ifTrue ?? '',
+      conditionLabel: (step.config as ConditionStepConfig).expression || (branchLabels?.conditionMet ?? DEFAULT_CANVAS_LABELS.branchLabels.conditionMet ?? ''),
       step,
       stepIndex,
       x: ifBranchX,
@@ -903,8 +857,8 @@ function buildLegacyBranchNodes(
     buildConditionBranchNode({
       id: ifNotBranchNodeId,
       branchType: 'if_not',
-      label: branchLabels?.ifFalse ?? 'If false',
-      conditionLabel: branchLabels?.conditionNotMet ?? 'Condition not met',
+      label: branchLabels?.ifFalse ?? DEFAULT_CANVAS_LABELS.branchLabels.ifFalse ?? '',
+      conditionLabel: branchLabels?.conditionNotMet ?? DEFAULT_CANVAS_LABELS.branchLabels.conditionNotMet ?? '',
       step,
       stepIndex,
       x: ifNotBranchX,
@@ -929,7 +883,7 @@ function buildLoopBodyNode(
   return buildConditionBranchNode({
     id: branchNodeId,
     branchType: 'each',
-    label: branchLabels?.forEachItem ?? 'For each item',
+    label: branchLabels?.forEachItem ?? DEFAULT_CANVAS_LABELS.branchLabels.forEachItem ?? '',
     conditionLabel: typeof items === 'string' ? items : '',
     step,
     stepIndex,
@@ -956,7 +910,7 @@ function buildConditionFlowNodes(
     data: {
       step,
       stepIndex,
-      label: step.name || (options?.labels?.actionLabels?.[step.type] ?? (step.type === 'loop' ? 'Loop' : 'Condition')),
+      label: step.name || (options?.labels?.actionLabels?.[step.type] ?? getActionLabel(step.type === 'loop' ? 'loop' : 'condition')),
       condition: (step.config as ConditionStepConfig).expression,
       thenStepId: (step.config as ConditionStepConfig).thenAction,
       elseStepId: (step.config as ConditionStepConfig).elseAction,

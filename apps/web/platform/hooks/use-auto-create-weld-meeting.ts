@@ -69,7 +69,7 @@ export async function provisionWeldMeeting(
 ): Promise<{ url: string; meetingId: string }> {
   const t = getTranslations('weldmeet');
   const body: CreateMeetingRequest = {
-    title: title || 'Meeting',
+    title: title || getTranslations('platformShell').defaultMeetingTitle,
     meetingType: 'video',
     accessType: options.accessType ?? 'anyone_with_link',
     waitingRoom: options.waitingRoom ?? true,

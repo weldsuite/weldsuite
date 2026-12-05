@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { getLocale, getTranslations, type TranslationNamespaces } from '@/lib/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useRouter } from '@/lib/router';
 import { HostEntityFormLayout, type HostFormSection, type HostSummaryField } from '@/app/weldhost/components/host-entity-form-layout';
@@ -659,7 +660,7 @@ export function NewNumberClient({
           return;
         }
       }
-      toast.success(cartNumbers.length === 1 ? tn.provisioning : tn.provisioningMultiple.replace('{count}', String(cartNumbers.length)));
+      toast.success(plural(cartNumbers.length, { one: tn.provisioning, other: tn.provisioningMultiple }, getLocale()));
       router.push('/settings/apps/phone-numbers');
     } catch (error) {
       console.error('Provision error:', error);

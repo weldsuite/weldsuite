@@ -10,7 +10,7 @@ import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-she
 import { addStaff, removeStaff } from '@/actions/staff';
 import { formatDateTime } from '@/lib/billing-format';
 import { adminCopy, fill } from '@/lib/i18n';
-import { ADMIN_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, type AdminRole } from '@/lib/roles';
+import { ADMIN_ROLES, roleDescriptions, roleLabels, type AdminRole } from '@/lib/roles';
 import { normalizeStaffEmail } from '@/lib/staff';
 import type { StaffPageData, StaffRow } from './data';
 
@@ -71,7 +71,7 @@ export function StaffPage({ staff, me, canWrite }: Readonly<StaffPageData>) {
                     </div>
                     {row.name && <div className="text-xs text-muted-foreground">{row.email}</div>}
                   </TableCell>
-                  <TableCell>{ROLE_LABELS[row.role]}</TableCell>
+                  <TableCell>{roleLabels()[row.role]}</TableCell>
                   <TableCell>
                     <Badge variant={row.isActive ? 'success' : 'secondary'}>{row.isActive ? t.active : t.removed}</Badge>
                   </TableCell>
@@ -129,7 +129,7 @@ function RoleSelect({ id, value, onChange }: Readonly<{ id: string; value: Admin
       <SelectContent>
         {ADMIN_ROLES.map((role) => (
           <SelectItem key={role} value={role}>
-            {ROLE_LABELS[role]} · {ROLE_DESCRIPTIONS[role]}
+            {roleLabels()[role]} · {roleDescriptions()[role]}
           </SelectItem>
         ))}
       </SelectContent>
@@ -159,7 +159,7 @@ function AddStaffDialog({
         if (!valid) return { ok: false as const, error: t.errors.invalidEmail };
         return addStaff({ email, role, name: name || null, reason });
       }}
-      successMessage={(data) => fill(t.added, { email: data.email, role: ROLE_LABELS[data.role] })}
+      successMessage={(data) => fill(t.added, { email: data.email, role: roleLabels()[data.role] })}
     >
       <Field label={t.email} htmlFor="staff-email">
         <Input id="staff-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
@@ -185,7 +185,7 @@ function ChangeRoleDialog({ row, onClose }: Readonly<{ row: StaffRow; onClose: (
       invalidMessage={null}
       onClose={onClose}
       onSubmit={(reason) => addStaff({ email: row.email, role, reason })}
-      successMessage={(data) => fill(t.roleChanged, { email: data.email, role: ROLE_LABELS[data.role] })}
+      successMessage={(data) => fill(t.roleChanged, { email: data.email, role: roleLabels()[data.role] })}
     >
       <Field label={t.role} htmlFor="staff-change-role">
         <RoleSelect id="staff-change-role" value={role} onChange={setRole} />

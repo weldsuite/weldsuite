@@ -46,7 +46,14 @@ export const partner = {
     saved: 'Wijzigingen opgeslagen.',
     saveFailed: 'Uw wijzigingen konden niet worden opgeslagen.',
     noPermission: 'Uw rol staat deze actie niet toe.',
-    credits: '{count} credits',
+    credits: {
+      one: '{count} credit',
+      other: '{count} credits',
+    },
+    appCount: {
+      one: '{count} app',
+      other: '{count} apps',
+    },
     perMonth: '/ maand',
     seats: 'plekken',
     updated: 'Bijgewerkt',
@@ -124,12 +131,21 @@ export const partner = {
     contractTitle: 'Uw contract',
     revenueShare: 'Aandeel WeldSuite: {percent}%',
     baseMinimum: 'Minimumprijs per werkruimte: {amount} / maand',
-    includedSeats: '{count} plekken inbegrepen in het minimum',
+    includedSeats: {
+      one: '{count} plek inbegrepen in het minimum',
+      other: '{count} plekken inbegrepen in het minimum',
+    },
     seatFloor: 'Elke extra plek: minimaal {price} / maand',
-    includedCredits: '{count} credits inbegrepen in het minimum',
+    includedCredits: {
+      one: '{count} credit inbegrepen in het minimum',
+      other: '{count} credits inbegrepen in het minimum',
+    },
     creditFloor: 'Daarboven minimaal {price} per credit',
     extraCreditPrice: 'Extra credits toekennen: {price} per credit',
-    paymentTerms: 'Betaaltermijn: {days} dagen',
+    paymentTerms: {
+      one: 'Betaaltermijn: {count} dag',
+      other: 'Betaaltermijn: {count} dagen',
+    },
     nearLimitTitle: 'Werkruimtes met bijna geen credits meer',
     nearLimitEmpty: 'Geen enkele werkruimte zit dicht bij de creditlimiet.',
     nearLimitRow: '{balance} van {allowance} credits over',
@@ -235,7 +251,10 @@ export const partner = {
 
   preview: {
     title: 'Maandelijkse schatting',
-    seatsAssumed: 'Gebaseerd op {count} factureerbare plekken',
+    seatsAssumed: {
+      one: 'Gebaseerd op {count} factureerbare plek',
+      other: 'Gebaseerd op {count} factureerbare plekken',
+    },
     customerPays: 'Klant betaalt u',
     weldsuiteShare: 'Aandeel WeldSuite ({percent}%)',
     minimum: 'Minimumprijs voor deze licentie',
@@ -292,7 +311,10 @@ export const partner = {
     grantNote: 'Notitie (optioneel)',
     grantCost: 'Toegevoegd aan uw afrekening: {amount}',
     grantSubmit: 'Credits toekennen',
-    granted: '{count} credits toegevoegd.',
+    granted: {
+      one: '{count} credit toegevoegd.',
+      other: '{count} credits toegevoegd.',
+    },
     grantFailed: 'De credits konden niet worden toegekend.',
     history: 'Licentiegeschiedenis',
     historyEmpty: 'Nog geen wijzigingen vastgelegd.',
@@ -302,7 +324,7 @@ export const partner = {
       admin: 'WeldSuite',
       system: 'het systeem',
     },
-    historySummary: '{apps} apps, {credits} credits, {price}',
+    historySummary: '{apps}, {credits}, {price}',
     changedFrom: 'Status: {status}',
   },
 
@@ -347,7 +369,7 @@ export const partner = {
     saved: 'Pakket opgeslagen.',
     saveFailed: 'Het pakket kon niet worden opgeslagen.',
     archiveFailed: 'Het pakket kon niet worden gearchiveerd.',
-    summary: '{apps} apps · {credits} credits',
+    summary: '{apps} · {credits}',
     submitCreate: 'Pakket aanmaken',
     defaultPrice: 'Standaardprijs',
     pricePerMonth: '{amount} / maand',

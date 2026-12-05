@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { adminCopy } from './i18n';
 
 /**
  * What a plan save may contain, for `lib/plans-direct.ts`: the console writes
@@ -9,7 +10,8 @@ import { z } from 'zod';
 const money = z
   .string()
   .trim()
-  .regex(/^\d{1,9}(\.\d{1,2})?$/, 'Use an amount like 12 or 12.50');
+  // The message is read when a value fails, in the console's language (never at module load).
+  .regex(/^\d{1,9}(\.\d{1,2})?$/, { error: () => adminCopy().planInput.amount });
 const optionalInt = (min: number, max: number) => z.number().int().min(min).max(max).nullable();
 
 export const planFields = {
@@ -52,7 +54,7 @@ export const planCreateSchema = z.object({
     .trim()
     .min(2)
     .max(100)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, digits and dashes'),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: () => adminCopy().planInput.slug }),
 });
 
 /** The slug is fixed once created: code looks plans up by it (e.g. `free`). */
@@ -61,6 +63,6 @@ export const planUpdateSchema = z.object(planFields).partial();
 /** The first problem zod found, as one line for a toast. */
 export function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0];
-  if (!issue) return 'Invalid plan.';
+  if (!issue) return adminCopy().planInput.invalid;
   return issue.path.length > 0 ? `${issue.path.join('.')}: ${issue.message}` : issue.message;
 }

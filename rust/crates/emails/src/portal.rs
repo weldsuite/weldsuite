@@ -62,7 +62,7 @@ mod tests {
             url: Some("https://orders.example/acme/auth/callback?token=abc".into()),
             expires_in_minutes: Some(15),
         };
-        let email = sign_in(EmailLocale::En, &brand, &props).expect("renders");
+        let email = sign_in(EmailLocale::EN, &brand, &props).expect("renders");
         assert!(
             email
                 .html
@@ -70,7 +70,7 @@ mod tests {
         );
         assert!(email.text.contains("123456"));
         let code_only = sign_in(
-            EmailLocale::En,
+            EmailLocale::EN,
             &brand,
             &PortalSignIn { url: None, ..props },
         )

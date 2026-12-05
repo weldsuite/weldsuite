@@ -3,38 +3,37 @@
  * and the browser (no local time zone), so the page hydrates without warnings.
  */
 
-import type { Address, Locale } from './contract'
-
-const BCP47: Record<Locale, string> = { en: 'en-GB', nl: 'nl-NL' }
+import type { Address } from './contract'
+import { intlLocale, type Locale } from './i18n'
 
 /** An amount string ("312.18") in the document's currency. */
 export function formatMoney(amount: string, currency: string, locale: Locale): string {
   const value = Number(amount)
   try {
-    return new Intl.NumberFormat(BCP47[locale], { style: 'currency', currency }).format(value)
+    return new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency }).format(value)
   } catch {
     // An unknown currency code: show the number and the code.
-    return `${new Intl.NumberFormat(BCP47[locale], { minimumFractionDigits: 2 }).format(value)} ${currency}`
+    return `${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 2 }).format(value)} ${currency}`
   }
 }
 
 /** A quantity or a rate ("2", "21", "1.5"): no trailing zeros. */
 export function formatNumber(value: string, locale: Locale): string {
-  return new Intl.NumberFormat(BCP47[locale], { maximumFractionDigits: 4 }).format(Number(value))
+  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 4 }).format(Number(value))
 }
 
 /** "2026-11-15" as a long date. A date has no time zone, so it never shifts a day. */
 export function formatDate(value: string, locale: Locale): string {
   const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(BCP47[locale], { dateStyle: 'long', timeZone: 'UTC' }).format(date)
+  return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeZone: 'UTC' }).format(date)
 }
 
 /** A moment in UTC, labelled as such. */
 export function formatDateTime(value: string, locale: Locale): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(BCP47[locale], { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC', timeZoneName: 'short' }).format(date)
+  return new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC', timeZoneName: 'short' }).format(date)
 }
 
 /** The lines of an address, empty ones left out: street, then "postal code city", then country. */

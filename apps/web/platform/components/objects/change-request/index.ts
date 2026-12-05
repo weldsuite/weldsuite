@@ -9,6 +9,5 @@ const ChangeRequestPanel = lazy(() =>
 
 registerObjectPanel({
   type: CHANGE_REQUEST_PANEL_TYPE,
-  label: 'Change request',
   component: ChangeRequestPanel,
 });

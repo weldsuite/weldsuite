@@ -105,7 +105,10 @@ export default function PartnerPackagesPage() {
                   {pkg.isArchived && <Badge variant="secondary">{tp.archivedBadge}</Badge>}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {format(tp.summary, { apps: pkg.allowedApps.length, credits: f.number(pkg.monthlyCredits) })}
+                  {format(tp.summary, {
+                    apps: f.count(pkg.allowedApps.length, t.partner.common.appCount),
+                    credits: f.count(pkg.monthlyCredits, t.partner.common.credits),
+                  })}
                 </p>
                 <p className="text-sm">
                   <span className="text-muted-foreground">{tp.defaultPrice}: </span>

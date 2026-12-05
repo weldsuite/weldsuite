@@ -9,7 +9,7 @@ import { MIN_FILL_MS, submitWaitMs } from './client/submit-timing'
 import { forwardedClientIp } from './forwarded-ip'
 import { formCacheKey, requestHost } from './host'
 import { parseInvitation } from './invitation'
-import { localeFromRequest } from './i18n'
+import { isLocale, localeFromRequest } from './server/dictionaries'
 
 describe('hiddenFromSearch', () => {
   it('keeps only declared names, as written', () => {
@@ -144,6 +144,14 @@ describe('localeFromRequest', () => {
     expect(localeFromRequest('locale=nl', 'en')).toBe('nl')
     expect(localeFromRequest(null, 'nl-NL,nl;q=0.9,en;q=0.8')).toBe('nl')
     expect(localeFromRequest(null, 'fr-FR')).toBe('en')
+  })
+
+  it('skips a language without a dictionary and matches a regional tag on its language', () => {
+    expect(localeFromRequest('locale=fr', 'de-DE, nl;q=0.8')).toBe('nl')
+    expect(localeFromRequest(null, 'en', 'nl-BE')).toBe('nl')
+    expect(localeFromRequest('locale=nl', null, 'de')).toBe('nl')
+    expect(isLocale('nl')).toBe(true)
+    expect(isLocale('toString')).toBe(false)
   })
 })
 

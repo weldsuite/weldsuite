@@ -4,9 +4,10 @@ import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
 import { cn } from '@/lib/utils';
 import type { PoolGroupRow } from '@/lib/warmup-network-data';
+import { adminCopy } from '@/lib/i18n';
 import {
-  POOL_STATUS_LABELS,
   formatRate,
+  poolStatusLabels,
   rateTone,
   type PoolStatus,
 } from '@/lib/warmup-network';
@@ -34,7 +35,7 @@ export function PoolStatusBadge({ status }: Readonly<{ status: PoolStatus }>) {
   return (
     <Badge variant={STATUS_VARIANT[status]} className="gap-1.5">
       <span className={cn('h-1.5 w-1.5 rounded-full', STATUS_DOT[status])} />
-      {POOL_STATUS_LABELS[status]}
+      {poolStatusLabels()[status]}
     </Badge>
   );
 }
@@ -65,7 +66,7 @@ export function RateText({ rate }: Readonly<{ rate: number | null }>) {
   return (
     <span
       className={cn('tabular-nums', tone === 'low' && 'font-medium text-amber-600 dark:text-amber-400', tone === 'none' && 'text-muted-foreground')}
-      title={tone === 'none' ? 'Not enough judged emails yet' : undefined}
+      title={tone === 'none' ? adminCopy().warmup.notEnoughJudged : undefined}
     >
       {formatRate(rate)}
     </span>
@@ -134,6 +135,7 @@ export function GroupTable({
   href?: (row: PoolGroupRow) => string;
   mono?: boolean;
 }>) {
+  const columns = adminCopy().warmup.columns;
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
@@ -141,8 +143,8 @@ export function GroupTable({
         head={
           <>
             <Th>{keyLabel}</Th>
-            <Th right>In network</Th>
-            <Th right>Paused or error</Th>
+            <Th right>{columns.inNetwork}</Th>
+            <Th right>{columns.stalled}</Th>
           </>
         }
       >

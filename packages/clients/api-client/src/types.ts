@@ -26,6 +26,14 @@ export interface ClientApiOptions {
    * `getToken`; without it, or on `false`, the refusal is thrown as usual.
    */
   onStepUp?: StepUpHandler;
+  /**
+   * The UI language (`nl`, `en`, …) sent as `Accept-Language`, so the API
+   * answers its error messages in it. Defaults to the `locale` cookie the
+   * web apps keep (`@weldsuite/i18n`); without either, the browser's own
+   * `Accept-Language` goes out. An explicit `Accept-Language` in
+   * `getExtraHeaders` wins.
+   */
+  getLanguage?: () => string | null | undefined;
 }
 
 export interface ClientApi {

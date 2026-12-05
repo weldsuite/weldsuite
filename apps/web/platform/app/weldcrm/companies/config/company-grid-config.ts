@@ -1,3 +1,4 @@
+// i18n-ignore-file: static fallback labels; translateColumnNames shows the translated ones
 /**
  * Grid column config for the Companies page.
  *
@@ -59,6 +60,8 @@ import {
 } from '@/components/entity-grid';
 import { LIFECYCLE_STAGES } from '@weldsuite/app-api-client/schemas/companies';
 import { getWorkspaceFormat } from '@/lib/weldbooks/workspace-format';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 export const companyStatusConfig: Record<string, StatusStyle> = {
   active: { label: 'Active', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950' },
@@ -214,7 +217,7 @@ function formatMoney(amount: number | null, currency: string | null): string {
       notation: 'compact',
     }).format(amount);
   } catch {
-    return amount.toLocaleString();
+    return amount.toLocaleString(getIntlLocale(getLocale()));
   }
 }
 
@@ -705,7 +708,7 @@ export const companyColumns: GridColumnDef<Company>[] = [
     sortable: false,
     getValue: (c) =>
       (attrs(c)?.deals ?? [])
-        .flatMap((d) => (d.closeDate ? [new Date(d.closeDate).toLocaleDateString()] : []))
+        .flatMap((d) => (d.closeDate ? [new Date(d.closeDate).toLocaleDateString(getIntlLocale(getLocale()))] : []))
         .join(', '),
   },
   {

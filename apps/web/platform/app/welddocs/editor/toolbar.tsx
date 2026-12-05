@@ -136,7 +136,7 @@ export function Toolbar({ controller, end }: { controller: DocController; end?: 
           <ImagePlus />
         </IconButton>
         <TableButton controller={controller} label={tt.table} disabled={ro} />
-        <IconButton label={`${tr.addComment} (Ctrl+Alt+M)`} onClick={() => controller.startComment()} disabled={!controller.commentsAvailable || (ro && !controller.canComment)}>
+        <IconButton label={/* i18n-ignore: key combination */ `${tr.addComment} (Ctrl+Alt+M)`} onClick={() => controller.startComment()} disabled={!controller.commentsAvailable || (ro && !controller.canComment)}>
           <MessageSquarePlus />
         </IconButton>
         <Divider />

@@ -31,6 +31,8 @@ import {
   useUpdateConnectionSettings,
   type IntegrationConnection,
 } from '@/hooks/queries/use-integration-queries';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const PROVIDER = 'hubspot';
 const PROVIDER_LABEL = 'HubSpot';
@@ -39,7 +41,7 @@ type HubspotConnection = IntegrationConnection & { opportunitiesSynced?: number 
 
 function formatDate(dateStr: string | null): string | null {
   if (!dateStr) return null;
-  return new Date(dateStr).toLocaleString();
+  return new Date(dateStr).toLocaleString(getIntlLocale(getLocale()));
 }
 
 function formatDuration(ms: number | null): string {
@@ -112,7 +114,7 @@ function ConnectionCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
             <h3 className="text-[0.9375rem] font-semibold text-foreground m-0">
-              {connection.name || `${PROVIDER_LABEL} Connection`}
+              {connection.name || t('settings.integrationConnectionName', { provider: PROVIDER_LABEL })}
             </h3>
             <StatusBadge status={connection.status} />
           </div>
@@ -280,6 +282,7 @@ const hubspotIcon = (
   <img
     src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/hubspot-icon.svg"
     className="h-7 w-7"
+    // i18n-ignore: brand name
     alt="HubSpot"
   />
 );

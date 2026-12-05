@@ -11,6 +11,7 @@ import {
   suspendWorkspaceForms,
   unsuspendForm,
 } from '@/actions/weldforms';
+import { adminCopy, fill, pluralText } from '@/lib/i18n';
 
 type Dialog = 'suspend' | 'unsuspend' | 'release' | 'dismiss' | 'actioned' | 'workspace' | null;
 
@@ -42,6 +43,7 @@ export function ModerationActions({
 }>) {
   const [dialog, setDialog] = useState<Dialog>(null);
   if (!canWrite) return null;
+  const t = adminCopy().weldforms.actions;
   const close = () => setDialog(null);
   const workspace = workspaceName ?? workspaceId;
 
@@ -59,77 +61,73 @@ export function ModerationActions({
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {linkExists && !suspended && button('Suspend form', 'suspend', true)}
-      {linkExists && suspended && button('Unsuspend', 'unsuspend')}
-      {linkExists && held && !suspended && button('Release', 'release')}
-      {reportId && reportOpen && button('Dismiss', 'dismiss')}
-      {reportId && reportOpen && button('Mark actioned', 'actioned')}
-      {button('Suspend workspace forms', 'workspace')}
+      {linkExists && !suspended && button(t.suspendForm, 'suspend', true)}
+      {linkExists && suspended && button(t.unsuspend, 'unsuspend')}
+      {linkExists && held && !suspended && button(t.release, 'release')}
+      {reportId && reportOpen && button(t.dismiss, 'dismiss')}
+      {reportId && reportOpen && button(t.markActioned, 'actioned')}
+      {button(t.suspendWorkspace, 'workspace')}
 
       {dialog === 'suspend' && (
         <ActionDialog
-          title={`Suspend form ${publicId}`}
-          description={
-            reportId
-              ? 'Respondents see "no longer available" at once. The report is marked actioned. The reason is kept in the activity log.'
-              : 'Respondents see "no longer available" at once. The form and its responses stay in the workspace. The reason is kept in the activity log.'
-          }
-          submitLabel="Suspend form"
+          title={fill(t.suspendTitle, { id: publicId })}
+          description={reportId ? t.suspendReportDescription : t.suspendDescription}
+          submitLabel={t.suspendForm}
           destructive
           onClose={close}
           onSubmit={(reason) => suspendForm(publicId, reason, reportId)}
-          successMessage="Form suspended"
+          successMessage={t.suspended}
         />
       )}
       {dialog === 'unsuspend' && (
         <ActionDialog
-          title={`Unsuspend form ${publicId}`}
-          description="The form answers respondents again (unless it is also held). The reason is kept in the activity log."
-          submitLabel="Unsuspend"
+          title={fill(t.unsuspendTitle, { id: publicId })}
+          description={t.unsuspendDescription}
+          submitLabel={t.unsuspend}
           onClose={close}
           onSubmit={(reason) => unsuspendForm(publicId, reason)}
-          successMessage="Form unsuspended"
+          successMessage={t.unsuspended}
         />
       )}
       {dialog === 'release' && (
         <ActionDialog
-          title={`Release held form ${publicId}`}
-          description="The publish content screen held this form for review. Releasing it opens the form to respondents. The reason is kept in the activity log."
-          submitLabel="Release form"
+          title={fill(t.releaseTitle, { id: publicId })}
+          description={t.releaseDescription}
+          submitLabel={t.releaseSubmit}
           onClose={close}
           onSubmit={(reason) => releaseHeldForm(publicId, reason)}
-          successMessage="Form released"
+          successMessage={t.released}
         />
       )}
       {dialog === 'dismiss' && reportId && (
         <ActionDialog
-          title="Dismiss report"
-          description="The report is closed as not a problem; the form is left as it is. The reason is kept in the activity log."
-          submitLabel="Dismiss report"
+          title={t.dismissTitle}
+          description={t.dismissDescription}
+          submitLabel={t.dismissSubmit}
           onClose={close}
           onSubmit={(reason) => dismissReport(reportId, reason)}
-          successMessage="Report dismissed"
+          successMessage={t.dismissed}
         />
       )}
       {dialog === 'actioned' && reportId && (
         <ActionDialog
-          title="Mark report actioned"
-          description="Close the report as dealt with, for example after warning the workspace. This does not suspend the form. The reason is kept in the activity log."
-          submitLabel="Mark actioned"
+          title={t.actionedTitle}
+          description={t.actionedDescription}
+          submitLabel={t.markActioned}
           onClose={close}
           onSubmit={(reason) => markReportActioned(reportId, reason)}
-          successMessage="Report marked actioned"
+          successMessage={t.actioned}
         />
       )}
       {dialog === 'workspace' && (
         <ActionDialog
-          title={`Suspend every public form of ${workspace}`}
-          description="All public forms of this workspace that are not suspended stop answering at once. Use it for a workspace that is abusing WeldForms. The reason is kept in the activity log."
-          submitLabel="Suspend all forms"
+          title={fill(t.workspaceTitle, { workspace })}
+          description={t.workspaceDescription}
+          submitLabel={t.workspaceSubmit}
           destructive
           onClose={close}
           onSubmit={(reason) => suspendWorkspaceForms(workspaceId, reason)}
-          successMessage={(data) => `${data.suspended} ${data.suspended === 1 ? 'form' : 'forms'} suspended`}
+          successMessage={(data) => pluralText(data.suspended, t.workspaceSuspended)}
         />
       )}
     </div>

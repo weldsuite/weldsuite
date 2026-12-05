@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { useRouter, Link } from '@/lib/router';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
-import { format } from 'date-fns';
 import {
   Mail,
   Calendar,
@@ -46,6 +45,8 @@ import {
 } from '@/components/person-detail';
 import { useI18n } from '@/lib/i18n/provider';
 import { copyText } from '@/lib/clipboard';
+import { formatLocalized, getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface ConversationData {
   id: string;
@@ -144,7 +145,7 @@ function ConversationsTable({ tc, conversations, router }: Readonly<{
                   </Badge>
                 </TableCell>
                 <TableCell className="tabular-nums">
-                  {format(conversation.lastMessageAt, 'MMM d, yyyy')}
+                  {formatLocalized(conversation.lastMessageAt, 'MMM d, yyyy')}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
@@ -196,7 +197,7 @@ function ActivityLog({ tc, lastContact }: Readonly<{ tc: CustomersTranslations; 
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-foreground">{tc.startedNewConversation}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{format(lastContact, 'MMM d, yyyy')}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{formatLocalized(lastContact, 'MMM d, yyyy')}</p>
         </div>
       </div>
       <div className="flex items-start gap-3 p-4">
@@ -310,7 +311,7 @@ export function CustomerDetailClient({ customerData }: Readonly<CustomerDetailCl
               { icon: <Building className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: tc.company, value: customer.company || tc.notProvided },
               { icon: <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: tc.location, value: customer.location || tc.unknown },
               { icon: <Hash className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: tc.id, value: customer.id.slice(0, 12) },
-              { icon: <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: tc.lastContactField, value: format(customer.lastContact, 'MMM d, yyyy') },
+              { icon: <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />, label: tc.lastContactField, value: formatLocalized(customer.lastContact, 'MMM d, yyyy') },
             ],
           },
           {
@@ -341,7 +342,7 @@ export function CustomerDetailClient({ customerData }: Readonly<CustomerDetailCl
       content={{
         stats: [
           { label: tc.conversations, value: customerData.conversationCount },
-          { label: tc.totalSpent, value: `€${customerData.totalSpent.toLocaleString()}` },
+          { label: tc.totalSpent, value: `€${customerData.totalSpent.toLocaleString(getIntlLocale(getLocale()))}` },
           { label: tc.orders, value: customerData.orderCount },
           { label: tc.loyalty, value: customerData.loyaltyTier || tc.none },
         ],

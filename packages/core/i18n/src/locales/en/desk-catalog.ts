@@ -45,6 +45,7 @@ export const deskCatalog = {
       orderFailed: 'Changing the order failed. Try again.',
       inUseOne: 'This item has 1 request waiting for approval. Decide that request first, or switch the item off instead.',
       inUseOther: 'This item has {count} requests waiting for approval. Decide those requests first, or switch the item off instead.',
+      inUseForms: { one: 'This item has {count} request waiting for approval. Decide that request first, or switch the item off instead.', other: 'This item has {count} requests waiting for approval. Decide those requests first, or switch the item off instead.' },
     },
     delete: {
       title: 'Delete this item?',
@@ -179,6 +180,7 @@ export const deskCatalog = {
       failed: 'Something went wrong. Try again.',
       tasksCreatedOne: '1 task created',
       tasksCreatedOther: '{count} tasks created',
+      tasksCreatedForms: { one: '{count} task created', other: '{count} tasks created' },
       tasksNone: 'No tasks were missing',
     },
     refusals: {
@@ -222,5 +224,6 @@ export const deskCatalog = {
     withComment: '{sentence}: "{comment}"',
     fulfilmentStartedOne: 'Fulfilment started: 1 task created',
     fulfilmentStartedOther: 'Fulfilment started: {count} tasks created',
+    fulfilmentStartedForms: { one: 'Fulfilment started: {count} task created', other: 'Fulfilment started: {count} tasks created' },
   },
 };

@@ -9,7 +9,6 @@ const JournalEntryPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'journal_entry',
-  label: 'Journal entry',
   component: JournalEntryPanel,
 });
 

@@ -9,7 +9,6 @@ const TaskPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'task',
-  label: 'Task',
   component: TaskPanel,
 });
 

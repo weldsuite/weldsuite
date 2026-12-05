@@ -33,6 +33,8 @@ import {
   type GroupConfig,
   type HeaderColumn,
 } from '@/components/entity-list';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type DraftCategory = 'channel' | 'thread' | 'dm' | 'other';
 
@@ -93,7 +95,7 @@ function formatRelative(
   if (hours < 24) return st('sweep.weldchat.relativeTime.hoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return st('sweep.weldchat.relativeTime.daysAgo', { count: days });
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric' });
 }
 
 export default function DraftsPage() {
@@ -106,7 +108,7 @@ export default function DraftsPage() {
 
   useBreadcrumbs([
     { label: st('sweep.weldchat.breadcrumb.chat'), href: '/weldchat' },
-    { label: t.drafts ?? 'Drafts' },
+    { label: t.drafts },
   ]);
 
   const { data, isLoading } = useChatDrafts();
@@ -125,11 +127,11 @@ export default function DraftsPage() {
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'type',
-      label: t.activityPage?.typeLabel ?? 'Type',
+      label: t.activityPage?.typeLabel,
       options: [
-        { value: 'channel', label: t.draftsPage?.channel ?? 'Channel' },
-        { value: 'thread', label: t.draftsPage?.thread ?? 'Thread' },
-        { value: 'dm', label: t.draftsPage?.directMessageGroup ?? 'Direct message' },
+        { value: 'channel', label: t.draftsPage?.channel },
+        { value: 'thread', label: t.draftsPage?.thread },
+        { value: 'dm', label: t.draftsPage?.directMessageGroup },
       ],
     },
   ], [t]);
@@ -148,16 +150,16 @@ export default function DraftsPage() {
   const groupConfigs: GroupConfig<DraftItem>[] = useMemo(() => {
     if (groupBy === 'none') return [];
     return [
-      { id: 'channel', label: t.draftsPage?.channels ?? 'Channels', filter: (d) => categorize(d) === 'channel', sortOrder: 0 },
-      { id: 'thread', label: t.draftsPage?.threads ?? 'Threads', filter: (d) => categorize(d) === 'thread', sortOrder: 1 },
-      { id: 'dm', label: t.draftsPage?.directMessages ?? 'Direct messages', filter: (d) => categorize(d) === 'dm', sortOrder: 2 },
-      { id: 'other', label: t.draftsPage?.other ?? 'Other', filter: (d) => categorize(d) === 'other', sortOrder: 3 },
+      { id: 'channel', label: t.draftsPage?.channels, filter: (d) => categorize(d) === 'channel', sortOrder: 0 },
+      { id: 'thread', label: t.draftsPage?.threads, filter: (d) => categorize(d) === 'thread', sortOrder: 1 },
+      { id: 'dm', label: t.draftsPage?.directMessages, filter: (d) => categorize(d) === 'dm', sortOrder: 2 },
+      { id: 'other', label: t.draftsPage?.other, filter: (d) => categorize(d) === 'other', sortOrder: 3 },
     ];
   }, [groupBy, t]);
 
   const groupByOptions = [
-    { value: 'type' as const, label: t.activityPage?.groupByType ?? 'Type' },
-    { value: 'none' as const, label: t.activityPage?.groupByNone ?? 'None' },
+    { value: 'type' as const, label: t.activityPage?.groupByType },
+    { value: 'none' as const, label: t.activityPage?.groupByNone },
   ];
   const groupByLabel = groupByOptions.find(o => o.value === groupBy)?.label ?? (t.activityPage?.groupByType ?? 'Type');
 
@@ -193,9 +195,9 @@ export default function DraftsPage() {
   );
 
   const headerColumns: HeaderColumn[] = useMemo(() => [
-    { id: 'name', header: t.draftsPage?.draft ?? 'Draft', width: 'w-[260px] flex-shrink-0' },
-    { id: 'preview', header: t.draftsPage2?.previewHeader ?? 'Preview', width: 'flex-1 min-w-0' },
-    { id: 'last', header: t.draftsPage2?.updatedHeader ?? 'Updated', width: 'w-[120px] flex-shrink-0' },
+    { id: 'name', header: t.draftsPage?.draft, width: 'w-[260px] flex-shrink-0' },
+    { id: 'preview', header: t.draftsPage2?.previewHeader, width: 'flex-1 min-w-0' },
+    { id: 'last', header: t.draftsPage2?.updatedHeader, width: 'w-[120px] flex-shrink-0' },
   ], [t]);
 
   const handleContinueWriting = useCallback((draft: DraftItem) => {
@@ -270,7 +272,7 @@ export default function DraftsPage() {
             size="icon"
             className="h-7 w-7 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
             onClick={() => setDeletingId(draft.id)}
-            title={t.draftsPage?.deleteDraft ?? 'Delete draft'}
+            title={t.draftsPage?.deleteDraft}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
@@ -293,7 +295,7 @@ export default function DraftsPage() {
           applyFilters={applyFilters}
           renderRow={renderRow}
           leftActionButtons={groupByMenu}
-          searchPlaceholder={t.draftsPage2?.searchPlaceholder ?? 'Search drafts...'}
+          searchPlaceholder={t.draftsPage2?.searchPlaceholder}
           searchFields={['content', 'channelName'] as (keyof DraftItem)[]}
           activeFilters={activeFilters}
           onFiltersChange={setActiveFilters}
@@ -309,13 +311,13 @@ export default function DraftsPage() {
                 </svg>
               </EmptyStateIllustration>
             ),
-            title: t.draftsEmpty ?? 'You have no drafts',
-            description: t.draftsEmptyHint ?? "Start typing a message and we'll save it here.",
+            title: t.draftsEmpty,
+            description: t.draftsEmptyHint,
           }}
           noResultsState={{
             icon: <Pencil className="w-4 h-4 text-gray-400" />,
-            title: t.draftsPage2?.noResultsTitle ?? 'No drafts found',
-            description: t.draftsPage2?.noResultsDescription ?? "We couldn't find any drafts matching your filter.",
+            title: t.draftsPage2?.noResultsTitle,
+            description: t.draftsPage2?.noResultsDescription,
           }}
         />
       </div>
@@ -323,19 +325,19 @@ export default function DraftsPage() {
       <AlertDialog open={!!deletingId} onOpenChange={(open) => { if (!open) setDeletingId(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t.draftsPage?.deleteTitle ?? 'Delete draft?'}</AlertDialogTitle>
+            <AlertDialogTitle>{t.draftsPage?.deleteTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t.draftsPage?.deleteDescription ?? 'This draft will be permanently removed. This action cannot be undone.'}
+              {t.draftsPage?.deleteDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t.draftsPage?.cancel ?? 'Cancel'}</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t.draftsPage?.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {t.draftsPage?.delete ?? 'Delete'}
+              {t.draftsPage?.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

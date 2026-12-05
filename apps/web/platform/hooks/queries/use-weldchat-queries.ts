@@ -13,6 +13,7 @@
  */
 
 import { SHELL_QUERY_STALE_TIME_MS } from '@/lib/query-client';
+import { getTranslations } from '@/lib/i18n';
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData, type QueryClient, type QueryKey, type InfiniteData } from '@tanstack/react-query';
 import { useAuth, useUser } from '@/lib/auth';
@@ -1816,7 +1817,7 @@ export function useCreateSection() {
       if (context?.previous !== undefined) {
         queryClient.setQueryData(weldchatKeys.sections(), context.previous);
       }
-      toast.error('Could not create section. Please try again.');
+      toast.error(getTranslations('platformShell').mutationErrors.chatSectionCreate);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: weldchatKeys.sections() });

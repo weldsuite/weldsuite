@@ -2,10 +2,8 @@ import type { ReactNode } from 'react';
 import { Signature } from 'lucide-react';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { safeLogoUrl } from '@/lib/brand';
-import { LOCALES, type Locale } from '@/lib/i18n';
+import { dictionaries, LOCALES, type Locale } from '@/lib/i18n';
 import { usePortal } from './portal-context';
-
-const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', nl: 'Nederlands' };
 
 interface PortalFrameProps {
   brand: { name: string; logoUrl: string | null } | null;
@@ -40,7 +38,7 @@ export function PortalFrame({ brand, onLocaleChange, actions, hasBottomBar, chil
                 type="button"
                 lang={code}
                 aria-pressed={locale === code}
-                aria-label={LANGUAGE_NAMES[code]}
+                aria-label={dictionaries[code].languageName}
                 onClick={() => onLocaleChange(code)}
                 className={cn(
                   'px-2.5 py-1.5 uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',

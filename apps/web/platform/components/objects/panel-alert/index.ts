@@ -7,6 +7,5 @@ const PanelAlertPanel = lazy(() => import('./panel-alert-panel').then((m) => ({ 
 
 registerObjectPanel({
   type: PANEL_ALERT_TYPE,
-  label: 'Alert',
   component: PanelAlertPanel,
 });

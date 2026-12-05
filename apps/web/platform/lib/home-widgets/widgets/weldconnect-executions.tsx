@@ -7,7 +7,7 @@ import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { ConnectCard, type ExecutionRow, type ExecStatus } from '@/components/home/app-cards';
 import type { WorkflowExecution } from '@/lib/api/domains/weldconnect';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const weldconnectExecutionsSchema = z.object({
@@ -25,7 +25,7 @@ function relativeAgo(iso: string | undefined, tm: HomeTime): string {
   if (diffMin < 1440) return tm.hoursAgo(Math.floor(diffMin / 60));
   const diffDays = Math.floor(diffMin / 1440);
   if (diffDays === 1) return tm.yesterday;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' });
 }
 
 function formatDuration(ms: number | undefined): string {
@@ -85,8 +85,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WeldconnectExecutio
 export const weldconnectExecutionsWidget: HomeWidgetDefinition<WeldconnectExecutionsSettings> = {
   id: 'weldconnect-executions',
   module: 'weldconnect',
-  title: 'Recent executions',
-  description: 'Workflow run history',
   icon: ListTodo,
   schema: weldconnectExecutionsSchema,
   defaultSettings: weldconnectExecutionsSchema.parse({}),

@@ -2,8 +2,6 @@
 //! times as `Intl.DateTimeFormat` writes them for `en-US` and `nl-NL`, in the
 //! recipient's zone, the zone written once at the end of a range.
 
-use std::sync::LazyLock;
-
 use jiff::Timestamp;
 use jiff::Zoned;
 use jiff::tz::TimeZone;
@@ -62,9 +60,13 @@ fn zone_name(at: &At, locale: EmailLocale) -> String {
     let named = ZONE_NAMES
         .iter()
         .find(|(zone, minutes, _, _)| zone.eq_ignore_ascii_case(&at.zone) && *minutes == offset)
-        .map(|(_, _, en, nl)| match locale {
-            EmailLocale::En => *en,
-            EmailLocale::Nl => *nl,
+        .map(|(_, _, en, nl)| {
+            // Which column of the table the language reads (`email-format.zone.column`).
+            if crate::data::format_text(locale, "zone.column") == "1" {
+                *nl
+            } else {
+                *en
+            }
         })
         .filter(|name| !name.is_empty());
     if let Some(name) = named {
@@ -85,17 +87,21 @@ fn zone_name(at: &At, locale: EmailLocale) -> String {
 /// `hour: 'numeric', minute: '2-digit'`: `3:00 PM` / `15:00`.
 fn clock(at: &At, locale: EmailLocale) -> String {
     let (hour, minute) = (at.zoned.hour(), at.zoned.minute());
-    match locale {
-        EmailLocale::En => {
-            let suffix = if hour < 12 { "AM" } else { "PM" };
-            let twelve = match hour % 12 {
-                0 => 12,
-                h => h,
-            };
-            format!("{twelve}:{minute:02} {suffix}")
-        }
-        EmailLocale::Nl => format!("{hour:02}:{minute:02}"),
-    }
+    let twelve = match hour % 12 {
+        0 => 12,
+        h => h,
+    };
+    let period = crate::data::format_text(locale, if hour < 12 { "time.am" } else { "time.pm" });
+    weldsuite_i18n::fill(
+        crate::data::format_text(locale, "time.pattern"),
+        &[
+            ("h12", &twelve.to_string()),
+            ("h", &hour.to_string()),
+            ("hh", &format!("{hour:02}")),
+            ("mm", &format!("{minute:02}")),
+            ("period", period),
+        ],
+    )
 }
 
 fn long_date(millis: i64, locale: EmailLocale, zone: &str) -> Result<String, EmailError> {
@@ -130,10 +136,7 @@ fn format_date_time(
 ) -> Result<String, EmailError> {
     let date = long_date(millis, locale, zone)?;
     let time = format_time(millis, locale, zone, with_zone)?;
-    let joiner = match locale {
-        EmailLocale::En => "at",
-        EmailLocale::Nl => "om",
-    };
+    let joiner = crate::data::format_text(locale, "when.joiner");
     Ok(format!("{date} {joiner} {time}"))
 }
 
@@ -141,20 +144,6 @@ fn format_date_time(
 fn same_day(a: i64, b: i64, zone: &str) -> Result<bool, EmailError> {
     Ok(at(a, zone)?.zoned.date() == at(b, zone)?.zoned.date())
 }
-
-/// `dates.allDay` in each locale (`{date} (all day)`).
-static ALL_DAY: LazyLock<(String, String)> = LazyLock::new(|| {
-    let read = |json: &str| {
-        serde_json::from_str::<serde_json::Value>(json)
-            .ok()
-            .and_then(|strings| strings["dates"]["allDay"].as_str().map(str::to_owned))
-            .unwrap_or_else(|| "{date}".to_owned())
-    };
-    (
-        read(include_str!("../../../catalogs/emails/strings.en.json")),
-        read(include_str!("../../../catalogs/emails/strings.nl.json")),
-    )
-});
 
 /// An end time as `formatWhen` reads it: none (absent or `''`), an instant,
 /// or a value `new Date()` can't read (which makes the formatting throw).
@@ -192,10 +181,9 @@ pub fn format_when(
             ),
             _ => long_date(start, locale, zone)?,
         };
-        let template = match locale {
-            EmailLocale::En => &ALL_DAY.0,
-            EmailLocale::Nl => &ALL_DAY.1,
-        };
+        let template = crate::data::strings(locale)["dates"]["allDay"]
+            .as_str()
+            .unwrap_or("{date}");
         return Ok(template.replace("{date}", &days));
     }
     let Some(end) = end else {
@@ -233,7 +221,7 @@ mod tests {
                 start,
                 EndTime::None,
                 false,
-                EmailLocale::En,
+                EmailLocale::EN,
                 "Europe/Amsterdam"
             )
             .expect("when"),
@@ -244,20 +232,20 @@ mod tests {
                 start,
                 EndTime::None,
                 false,
-                EmailLocale::Nl,
+                EmailLocale::from_tag("nl"),
                 "Europe/Amsterdam"
             )
             .expect("when"),
             "woensdag 1 juli 2026 om 23:00 CEST"
         );
         assert_eq!(
-            format_when(start, EndTime::At(end), false, EmailLocale::En, "UTC").expect("when"),
+            format_when(start, EndTime::At(end), false, EmailLocale::EN, "UTC").expect("when"),
             "Wednesday, July 1, 2026 at 9:00 PM – 9:30 PM UTC"
         );
         assert_eq!(
             format_time(
                 ms("2026-01-01T09:05:00Z"),
-                EmailLocale::En,
+                EmailLocale::EN,
                 "America/New_York",
                 true
             )
@@ -267,7 +255,7 @@ mod tests {
         assert_eq!(
             format_time(
                 ms("2026-01-01T09:05:00Z"),
-                EmailLocale::Nl,
+                EmailLocale::from_tag("nl"),
                 "Asia/Kolkata",
                 true
             )
@@ -277,7 +265,7 @@ mod tests {
         assert_eq!(
             format_time(
                 ms("2026-01-01T09:05:00Z"),
-                EmailLocale::En,
+                EmailLocale::EN,
                 "Europe/London",
                 true
             )
@@ -285,9 +273,9 @@ mod tests {
             "9:05 AM GMT"
         );
         assert_eq!(
-            format_when(start, EndTime::At(end), true, EmailLocale::En, "UTC").expect("when"),
+            format_when(start, EndTime::At(end), true, EmailLocale::EN, "UTC").expect("when"),
             "Wednesday, July 1, 2026 (all day)"
         );
-        assert!(format_when(start, EndTime::Invalid, false, EmailLocale::En, "UTC").is_err());
+        assert!(format_when(start, EndTime::Invalid, false, EmailLocale::EN, "UTC").is_err());
     }
 }

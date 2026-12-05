@@ -46,7 +46,7 @@ export function FileReturnDialog({
   onRecalculate,
   onRecordPayment,
 }: Readonly<FileReturnDialogProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tf = t.weldbooksUs.salesTax.center.returnPage.fileDialog;
   const { today, formatDate } = useWeldbooksFormat();
   const fileReturn = useFileTaxReturn(ret.id);
@@ -174,7 +174,7 @@ export function FileReturnDialog({
             ) : null}
             {findingsCount > 0 ? (
               <InfoBanner variant="warning">
-                <p>{findingsCount === 1 ? tf.findingsNoteOne : fill(tf.findingsNoteMany, { count: findingsCount })}</p>
+                <p>{plural(findingsCount, tf.findingsNote)}</p>
               </InfoBanner>
             ) : null}
 

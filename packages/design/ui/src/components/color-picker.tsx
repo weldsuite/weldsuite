@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@weldsuite/ui/components/select';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 interface ColorPickerContextValue {
   hue: number;
@@ -299,11 +300,12 @@ const formats = ['hex', 'rgb', 'css', 'hsl'];
 
 export const ColorPickerOutput = ({ className, ...props }: ColorPickerOutputProps) => {
   const { mode, setMode } = useColorPicker();
+  const labels = useUiLabels().colorPicker;
 
   return (
     <Select onValueChange={setMode} value={mode}>
       <SelectTrigger className="h-8 w-20 shrink-0 text-xs" {...props}>
-        <SelectValue placeholder="Mode" />
+        <SelectValue placeholder={labels.mode} />
       </SelectTrigger>
       <SelectContent>
         {formats.map((format) => (

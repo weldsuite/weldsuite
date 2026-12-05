@@ -33,6 +33,9 @@ import type { WorkflowErrorsData } from '@/hooks/queries/use-workflow-error-quer
 import { formatTrendLabel, formatTrendTick, type TrendApiPeriod } from '../components/chart-utils';
 import { errorsByWorkflowChart, type summarizeExecutions } from './analytics-utils';
 import { ErrorLog } from './error-log';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { plural } from '@weldsuite/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 type WorkflowStatsSummary = ReturnType<typeof summarizeExecutions>;
 
@@ -80,7 +83,7 @@ const COLORS = {
 
 /** "1 successful execution", "3 successful executions". */
 function countText(count: number, one: string, other: string): string {
-  return (count === 1 ? one : other).replace('{count}', String(count));
+  return plural(count, { one, other }, getLocale());
 }
 
 export function AnalyticsDashboardClient({
@@ -325,7 +328,7 @@ export function AnalyticsDashboardClient({
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate">{execution.workflowName}</p>
                             <p className={`text-xs tabular-nums${execution.startedAt ? '' : ' text-muted-foreground'}`}>
-                              {execution.startedAt ? new Date(execution.startedAt).toLocaleString() : '—'}
+                              {execution.startedAt ? new Date(execution.startedAt).toLocaleString(getIntlLocale(getLocale())) : '—'}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">

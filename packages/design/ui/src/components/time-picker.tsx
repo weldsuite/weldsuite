@@ -4,6 +4,7 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@weldsuite/ui/components/popover';
 import { ScrollArea } from '@weldsuite/ui/components/scroll-area';
 import { cn } from '@weldsuite/ui/lib/utils';
+import { useUiLabels } from '@weldsuite/ui/providers/ui-labels-provider';
 
 export interface TimePickerProps
   extends Omit<React.ComponentProps<typeof Button>, 'children' | 'onChange' | 'value'> {
@@ -13,7 +14,7 @@ export interface TimePickerProps
   placeholder?: string;
   /** How the trigger and the hour list read: "2:30 PM" (12) or "14:30" (24). Defaults to 12. */
   hourCycle?: 12 | 24;
-  /** Column headings of the picker; English when left out (the library holds no translations). */
+  /** Column headings of the picker; `UiLabels.timePicker` when left out. */
   hourLabel?: string;
   minuteLabel?: string;
   /**
@@ -21,13 +22,27 @@ export interface TimePickerProps
    * empties the field (`onChange('')`). Picking an hour or a minute can't.
    */
   clearable?: boolean;
-  /** The Clear button's text; English when left out. */
+  /** The Clear button's text; `UiLabels.timePicker.clear` when left out. */
   clearLabel?: string;
 }
 
-function hourText(hour: number, hourCycle: 12 | 24): string {
+/** The locale's name for the half of the day `hour` falls in ("AM"/"PM" in US English). */
+function dayPeriod(locale: string, hour: number): string {
+  try {
+    const parts = new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12' }).formatToParts(
+      new Date(2000, 0, 1, hour),
+    );
+    const period = parts.find((part) => part.type === 'dayPeriod')?.value;
+    if (period) return period;
+  } catch {
+    // An unknown locale tag: fall through to US English.
+  }
+  return hour >= 12 ? 'PM' : 'AM';
+}
+
+function hourText(hour: number, hourCycle: 12 | 24, locale: string): string {
   if (hourCycle === 24) return hour.toString().padStart(2, '0');
-  return `${hour % 12 || 12} ${hour >= 12 ? 'PM' : 'AM'}`;
+  return `${hour % 12 || 12} ${dayPeriod(locale, hour)}`;
 }
 
 /**
@@ -38,15 +53,20 @@ function hourText(hour: number, hourCycle: 12 | 24): string {
 export function TimePicker({
   value,
   onChange,
-  placeholder = 'Select time',
+  placeholder: placeholderProp,
   hourCycle = 12,
-  hourLabel = 'Hour',
-  minuteLabel = 'Min',
+  hourLabel: hourLabelProp,
+  minuteLabel: minuteLabelProp,
   clearable,
-  clearLabel = 'Clear',
+  clearLabel: clearLabelProp,
   className,
   ...props
 }: Readonly<TimePickerProps>) {
+  const { timePicker: labels, locale } = useUiLabels();
+  const placeholder = placeholderProp ?? labels.placeholder;
+  const hourLabel = hourLabelProp ?? labels.hour;
+  const minuteLabel = minuteLabelProp ?? labels.minute;
+  const clearLabel = clearLabelProp ?? labels.clear;
   const [open, setOpen] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement>(null);
 
@@ -81,9 +101,8 @@ export function TimePicker({
     const [h, m] = value.split(':');
     const hour = Number.parseInt(h ?? '0', 10);
     if (hourCycle === 24) return `${hour.toString().padStart(2, '0')}:${m}`;
-    const ampm = hour >= 12 ? 'PM' : 'AM';
     const hour12 = hour % 12 || 12;
-    return `${hour12}:${m} ${ampm}`;
+    return `${hour12}:${m} ${dayPeriod(locale, hour)}`;
   };
 
   return (
@@ -120,7 +139,7 @@ export function TimePicker({
                     className="w-full justify-center h-8 mb-1"
                     onClick={() => handleTimeSelect('hours', hh)}
                   >
-                    {hourText(hour, hourCycle)}
+                    {hourText(hour, hourCycle, locale)}
                   </Button>
                 );
               })}

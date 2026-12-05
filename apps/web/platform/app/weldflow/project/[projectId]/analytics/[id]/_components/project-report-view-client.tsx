@@ -376,7 +376,7 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
           <div className="flex items-center gap-2">
             {isEditMode && isEditingTitle ? (
               <div className="relative inline-block">
-                <span className="text-2xl font-bold tracking-tight invisible whitespace-pre">{pageTitle || 'Title'}</span>
+                <span className="text-2xl font-bold tracking-tight invisible whitespace-pre">{pageTitle || t.projects.pageLabels.reportTitleFallback}</span>
                 <input
                   type="text"
                   value={pageTitle}
@@ -409,7 +409,7 @@ export function ProjectReportViewClient({ report, charts: initialCharts, project
           <div className="flex items-center gap-2 mt-1">
             {isEditMode && isEditingDescription ? (
               <div className="relative inline-block">
-                <span className="text-muted-foreground invisible whitespace-pre">{pageDescription || 'Description'}</span>
+                <span className="text-muted-foreground invisible whitespace-pre">{pageDescription || t.projects.pageLabels.reportDescriptionFallback}</span>
                 <input
                   type="text"
                   value={pageDescription}

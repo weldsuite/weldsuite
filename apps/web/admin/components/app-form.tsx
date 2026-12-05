@@ -16,6 +16,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { LucideIconPicker } from './lucide-icon-picker';
+import { adminCopy, fill } from '@/lib/i18n';
 
 export const APP_CATEGORIES = [
   'Sales & Marketing',
@@ -96,6 +97,8 @@ export function AppForm({
   isSubmitting,
   errorMessage,
 }: Readonly<AppFormProps>) {
+  const copy = adminCopy();
+  const t = copy.appCatalog.form;
   const [values, setValues] = useState<AppFormValues>(initial);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -104,29 +107,29 @@ export function AppForm({
   }
 
   function validate(): string | null {
-    if (!values.code.trim()) return 'Code is required.';
-    if (!/^[a-z0-9_-]{2,50}$/.test(values.code)) return 'Code must be 2–50 chars of [a-z0-9_-].';
-    if (!values.name.trim()) return 'Name is required.';
-    if (!values.description.trim()) return 'Description is required.';
-    if (!values.icon.trim()) return 'Icon is required.';
-    if (!values.category) return 'Category is required.';
-    if (!values.path.startsWith('/')) return 'Path must start with /.';
+    if (!values.code.trim()) return t.errors.codeRequired;
+    if (!/^[a-z0-9_-]{2,50}$/.test(values.code)) return t.errors.codeFormat;
+    if (!values.name.trim()) return t.errors.nameRequired;
+    if (!values.description.trim()) return t.errors.descriptionRequired;
+    if (!values.icon.trim()) return t.errors.iconRequired;
+    if (!values.category) return t.errors.categoryRequired;
+    if (!values.path.startsWith('/')) return t.errors.pathStart;
     for (const [field, label] of [
-      ['websiteUrl', 'Website URL'],
-      ['documentationUrl', 'Documentation URL'],
-      ['contactUrl', 'Contact URL'],
+      ['websiteUrl', t.websiteUrl],
+      ['documentationUrl', t.documentationUrl],
+      ['contactUrl', t.contactUrl],
     ] as const) {
       const v = values[field].trim();
       if (!v) continue;
       try {
         new URL(v);
       } catch {
-        return `${label} must be a valid URL.`;
+        return fill(t.errors.invalidUrl, { label });
       }
     }
     if (values.releasedAt) {
       const d = new Date(values.releasedAt);
-      if (Number.isNaN(d.getTime())) return 'Release date must be a valid date.';
+      if (Number.isNaN(d.getTime())) return t.errors.releaseDate;
     }
     return null;
   }
@@ -152,12 +155,8 @@ export function AppForm({
         </div>
       )}
 
-      <Section title="Identity">
-        <Field
-          label="Code"
-          required
-          hint="Unique slug used in code (e.g. weldcrm). Cannot be changed casually."
-        >
+      <Section title={t.sections.identity}>
+        <Field label={t.code} required hint={t.codeHint}>
           <Input
             value={values.code}
             onChange={(e) => set('code', e.target.value.toLowerCase())}
@@ -167,7 +166,7 @@ export function AppForm({
           />
         </Field>
 
-        <Field label="Name" required>
+        <Field label={t.name} required>
           <Input
             value={values.name}
             onChange={(e) => set('name', e.target.value)}
@@ -175,16 +174,16 @@ export function AppForm({
           />
         </Field>
 
-        <Field label="Description" required hint="Short one-liner shown in catalog listings.">
+        <Field label={t.description} required hint={t.descriptionHint}>
           <Input
             value={values.description}
             onChange={(e) => set('description', e.target.value)}
-            placeholder="Manage leads, contacts, and sales pipelines"
+            placeholder={t.descriptionPlaceholder}
           />
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Path" required hint="URL path inside the platform.">
+          <Field label={t.path} required hint={t.pathHint}>
             <Input
               value={values.path}
               onChange={(e) => set('path', e.target.value)}
@@ -193,7 +192,7 @@ export function AppForm({
             />
           </Field>
 
-          <Field label="Category" required>
+          <Field label={t.category} required>
             <Select value={values.category} onValueChange={(v) => set('category', v)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -210,10 +209,10 @@ export function AppForm({
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Provider">
+          <Field label={t.provider}>
             <Input value={values.provider} onChange={(e) => set('provider', e.target.value)} />
           </Field>
-          <Field label="Version">
+          <Field label={t.version}>
             <Input
               value={values.version}
               onChange={(e) => set('version', e.target.value)}
@@ -223,7 +222,7 @@ export function AppForm({
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Release date" hint="Shown next to version on the detail page.">
+          <Field label={t.releaseDate} hint={t.releaseDateHint}>
             <Input
               type="date"
               value={values.releasedAt}
@@ -231,16 +230,16 @@ export function AppForm({
             />
           </Field>
           <Toggle
-            label="Verified"
-            description="Shows the verified badge next to the app name."
+            label={t.verified}
+            description={t.verifiedDescription}
             checked={values.verified}
             onChange={(v) => set('verified', v)}
           />
         </div>
       </Section>
 
-      <Section title="Resources" description="Links shown in the detail page sidebar. Leave blank to hide.">
-        <Field label="Website URL">
+      <Section title={t.sections.resources} description={t.sections.resourcesDescription}>
+        <Field label={t.websiteUrl}>
           <Input
             type="url"
             value={values.websiteUrl}
@@ -248,7 +247,7 @@ export function AppForm({
             placeholder="https://example.com"
           />
         </Field>
-        <Field label="Documentation URL">
+        <Field label={t.documentationUrl}>
           <Input
             type="url"
             value={values.documentationUrl}
@@ -256,7 +255,7 @@ export function AppForm({
             placeholder="https://docs.example.com"
           />
         </Field>
-        <Field label="Contact URL" hint="Use a mailto: link for an email address.">
+        <Field label={t.contactUrl} hint={t.contactUrlHint}>
           <Input
             type="url"
             value={values.contactUrl}
@@ -266,31 +265,31 @@ export function AppForm({
         </Field>
       </Section>
 
-      <Section title="Icon">
-        <Field label="Lucide icon" required>
+      <Section title={t.sections.icon}>
+        <Field label={t.lucideIcon} required>
           <LucideIconPicker value={values.icon} onChange={(name) => set('icon', name)} />
         </Field>
       </Section>
 
-      <Section title="Detail content" description="Shown on the app's detail page in the App Store.">
-        <Field label="Overview" hint="Long description, multi-paragraph supported.">
+      <Section title={t.sections.detail} description={t.sections.detailDescription}>
+        <Field label={t.overview} hint={t.overviewHint}>
           <Textarea
             value={values.overview}
             onChange={(e) => set('overview', e.target.value)}
             className="min-h-[140px] resize-y"
-            placeholder="WeldCRM helps you build stronger customer relationships…"
+            placeholder={t.overviewPlaceholder}
           />
         </Field>
 
-        <Field label="Features">
+        <Field label={t.features}>
           <StringListEditor
             items={values.features}
             onChange={(items) => set('features', items)}
-            placeholder="Add a feature bullet…"
+            placeholder={t.featurePlaceholder}
           />
         </Field>
 
-        <Field label="How it works">
+        <Field label={t.howItWorks}>
           <HowItWorksEditor
             items={values.howItWorks}
             onChange={(items) => set('howItWorks', items)}
@@ -298,34 +297,34 @@ export function AppForm({
         </Field>
       </Section>
 
-      <Section title="Status">
+      <Section title={t.sections.status}>
         <div className="grid grid-cols-2 gap-4">
           <Toggle
-            label="Active"
-            description="Inactive apps are hidden everywhere."
+            label={t.active}
+            description={t.activeDescription}
             checked={values.isActive}
             onChange={(v) => set('isActive', v)}
           />
           <Toggle
-            label="Published"
-            description="Visible in the App Store."
+            label={t.published}
+            description={t.publishedDescription}
             checked={values.isPublished}
             onChange={(v) => set('isPublished', v)}
           />
           <Toggle
-            label="Beta"
-            description="Shows a BETA badge on the app icon in the platform sidebar."
+            label={t.beta}
+            description={t.betaDescription}
             checked={values.isBeta}
             onChange={(v) => set('isBeta', v)}
           />
           <Toggle
-            label="Requires approval"
-            description="On request only: the App Store shows Request access, and a workspace can install it only after WeldSuite staff approve it under Access requests."
+            label={t.requiresApproval}
+            description={t.requiresApprovalDescription}
             checked={values.requiresApproval}
             onChange={(v) => set('requiresApproval', v)}
           />
         </div>
-        <Field label="Sort order" hint="Lower = appears first.">
+        <Field label={t.sortOrder} hint={t.sortOrderHint}>
           <Input
             type="number"
             value={values.sortOrder}
@@ -338,11 +337,11 @@ export function AppForm({
       <div className="flex items-center justify-end gap-2 border-t pt-4">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {copy.shared.cancel}
           </Button>
         )}
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving…' : submitLabel}
+          {isSubmitting ? copy.shared.saving : submitLabel}
         </Button>
       </div>
     </form>
@@ -470,6 +469,7 @@ function StringListEditor({
   onChange: (items: string[]) => void;
   placeholder?: string;
 }>) {
+  const t = adminCopy().appCatalog.form;
   const [draft, setDraft] = useState('');
   const { keys, remove, move } = useReorderableList(items, onChange);
 
@@ -503,7 +503,7 @@ function StringListEditor({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => remove(i)}
-                aria-label="Remove"
+                aria-label={t.remove}
                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
@@ -526,7 +526,7 @@ function StringListEditor({
         />
         <Button type="button" variant="outline" onClick={add} disabled={!draft.trim()}>
           <Plus className="h-4 w-4" />
-          Add
+          {t.add}
         </Button>
       </div>
     </div>
@@ -540,6 +540,7 @@ function HowItWorksEditor({
   items: { title: string; description: string }[];
   onChange: (items: { title: string; description: string }[]) => void;
 }>) {
+  const t = adminCopy().appCatalog.form;
   const { keys, remove, move } = useReorderableList(items, onChange);
 
   function add() {
@@ -554,7 +555,7 @@ function HowItWorksEditor({
       {items.map((step, i) => (
         <div key={keys[i]} className="space-y-2 rounded-md border bg-muted/30 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Step {i + 1}</span>
+            <span className="text-xs font-semibold text-muted-foreground">{fill(t.step, { number: i + 1 })}</span>
             <div className="flex items-center gap-1">
               <ReorderButtons
                 onUp={() => move(i, -1)}
@@ -567,7 +568,7 @@ function HowItWorksEditor({
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => remove(i)}
-                aria-label="Remove step"
+                aria-label={t.removeStep}
                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
@@ -577,19 +578,19 @@ function HowItWorksEditor({
           <Input
             value={step.title}
             onChange={(e) => update(i, { title: e.target.value })}
-            placeholder="Step title"
+            placeholder={t.stepTitle}
           />
           <Textarea
             value={step.description}
             onChange={(e) => update(i, { description: e.target.value })}
-            placeholder="Step description"
+            placeholder={t.stepDescription}
             className="min-h-[60px] resize-y"
           />
         </div>
       ))}
       <Button type="button" variant="outline" onClick={add}>
         <Plus className="h-4 w-4" />
-        Add step
+        {t.addStep}
       </Button>
     </div>
   );
@@ -606,6 +607,7 @@ function ReorderButtons({
   disableUp?: boolean;
   disableDown?: boolean;
 }>) {
+  const t = adminCopy().appCatalog.form;
   return (
     <div className="flex items-center gap-0.5">
       <Button
@@ -614,7 +616,7 @@ function ReorderButtons({
         size="icon-sm"
         onClick={onUp}
         disabled={disableUp}
-        aria-label="Move up"
+        aria-label={t.moveUp}
         className="disabled:opacity-30"
       >
         <ArrowUp className="h-3.5 w-3.5" />
@@ -625,7 +627,7 @@ function ReorderButtons({
         size="icon-sm"
         onClick={onDown}
         disabled={disableDown}
-        aria-label="Move down"
+        aria-label={t.moveDown}
         className="disabled:opacity-30"
       >
         <ArrowDown className="h-3.5 w-3.5" />

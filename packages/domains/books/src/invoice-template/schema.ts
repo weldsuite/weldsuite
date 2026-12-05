@@ -338,18 +338,18 @@ export const invoiceTemplateDocumentSchema = z
   .superRefine((doc, ctx) => {
     const tables = doc.blocks.filter((b) => b.type === 'lineItems');
     if (tables.length !== 1) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'A template has exactly one line-items table' });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'A template has exactly one line-items table', params: { code: 'oneLineItemsTable' } });
     }
     if (tables[0]?.everyPage) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'The line-items table cannot repeat on every page' });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'The line-items table cannot repeat on every page', params: { code: 'lineItemsEveryPage' } });
     }
     if (tables[0]?.hidden) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'The line-items table cannot be hidden' });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: 'The line-items table cannot be hidden', params: { code: 'lineItemsHidden' } });
     }
     const ids = new Set<string>();
     for (const block of doc.blocks) {
       if (ids.has(block.id)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: `Duplicate block id ${block.id}` });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks'], message: `Duplicate block id ${block.id}`, params: { code: 'duplicateBlockId', id: block.id } });
       }
       ids.add(block.id);
     }

@@ -24,10 +24,12 @@ import {
 type IntegrationConnectionWithDeals = IntegrationConnection & { opportunitiesSynced?: number };
 import { FieldMappingEditor } from '@/components/settings/field-mapping-editor';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 function formatDate(dateStr: string | null): string | null {
   if (!dateStr) return null;
-  return new Date(dateStr).toLocaleString();
+  return new Date(dateStr).toLocaleString(getIntlLocale(getLocale()));
 }
 
 function formatDuration(ms: number | null): string {

@@ -2,22 +2,37 @@ import { Fragment, createElement, type ReactNode } from 'react';
 import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
 
-export type EmailLocale = 'en' | 'nl';
 export type EmailStrings = typeof en;
 
-export const EMAIL_LOCALES: readonly EmailLocale[] = ['en', 'nl'];
+/**
+ * The languages system emails are written in: one line per language, next to
+ * its `locales/<code>/emails.ts` and the `@weldsuite/i18n/locales/<code>/emails`
+ * export. `intl` is the BCP 47 tag dates are formatted with. `pnpm rust:emails`
+ * exports every registered language for the Rust backend, and fails when a
+ * `locales/*\/emails.ts` exists that is not registered here. The Rust side
+ * needs no change: it reads the exported catalogs (and `server-format.ts` /
+ * `server-email-format.ts` for number and date formats).
+ */
+export const EMAIL_REGISTRY = {
+  en: { strings: en, intl: 'en-US' },
+  nl: { strings: nl as EmailStrings, intl: 'nl-NL' },
+} as const satisfies Record<string, { strings: EmailStrings; intl: string }>;
 
-const STRINGS: Record<EmailLocale, EmailStrings> = { en, nl };
+export type EmailLocale = keyof typeof EMAIL_REGISTRY;
 
-/** BCP 47 tags used for date formatting. */
-const INTL_LOCALE: Record<EmailLocale, string> = { en: 'en-US', nl: 'nl-NL' };
+export const EMAIL_LOCALES = Object.keys(EMAIL_REGISTRY) as readonly EmailLocale[];
 
 export function emailStrings(locale: EmailLocale): EmailStrings {
-  return STRINGS[locale];
+  return EMAIL_REGISTRY[locale].strings;
 }
 
 export function intlLocale(locale: EmailLocale): string {
-  return INTL_LOCALE[locale];
+  return EMAIL_REGISTRY[locale].intl;
+}
+
+/** The character the language puts before the decimals (`.`, `,`), as `Intl` knows it. */
+export function decimalSeparator(locale: EmailLocale): string {
+  return new Intl.NumberFormat(intlLocale(locale)).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
 }
 
 /**

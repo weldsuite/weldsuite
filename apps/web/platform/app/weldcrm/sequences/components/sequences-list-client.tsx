@@ -2,6 +2,8 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { useBreadcrumbs } from '@/contexts/breadcrumb-context';
 import { useRouter } from '@/lib/router';
 import { Button } from '@weldsuite/ui/components/button';
@@ -51,19 +53,16 @@ interface SequencesListClientProps {
   total: number;
 }
 
-const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
+const statusConfig: Record<string, { color: string; bg: string }> = {
   active: {
-    label: 'Active',
     color: 'text-green-600 dark:text-green-400',
     bg: 'bg-green-50 dark:bg-green-950',
   },
   paused: {
-    label: 'Paused',
     color: 'text-yellow-600 dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950',
   },
   draft: {
-    label: 'Draft',
     color: 'text-gray-600 dark:text-muted-foreground',
     bg: 'bg-gray-100 dark:bg-secondary',
   },
@@ -71,6 +70,7 @@ const statusConfig: Record<string, { label: string; color: string; bg: string }>
 
 export function SequencesListClient({ initialSequences }: Readonly<SequencesListClientProps>) {
   const t = useTranslations();
+  const intlLocale = getIntlLocale(getLocale());
   useBreadcrumbs([
     { label: t('crm.sequences.breadcrumbCRM'), href: '/weldcrm' },
     { label: t('crm.sequences.breadcrumbSequences') },
@@ -105,10 +105,11 @@ export function SequencesListClient({ initialSequences }: Readonly<SequencesList
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
 
-    if (diffMinutes < 60) return `${diffMinutes}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 30) return `${diffDays}d ago`;
-    return d.toLocaleDateString();
+    const relative = new Intl.RelativeTimeFormat(intlLocale, { style: 'narrow', numeric: 'always' });
+    if (diffMinutes < 60) return relative.format(-diffMinutes, 'minute');
+    if (diffHours < 24) return relative.format(-diffHours, 'hour');
+    if (diffDays < 30) return relative.format(-diffDays, 'day');
+    return d.toLocaleDateString(intlLocale);
   };
 
   // The row menu's Delete opens this dialog; its button does the DELETE.

@@ -33,6 +33,9 @@ import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import { useMessages, useWorkspaceMembers } from '@/hooks/queries/use-weldchat-queries';
 import { useChatContext, type FilterType, type ChatFilters } from './chat-context';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@/lib/i18n/plural';
 
 interface RawChatFilterAttachment {
   mimeType?: string;
@@ -378,7 +381,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                     !filters.date && 'text-muted-foreground',
                   )}
                 >
-                  {filters.date ? filters.date.toLocaleDateString() : t.weldchat.chatFilters.selectDate}
+                  {filters.date ? filters.date.toLocaleDateString(getIntlLocale(getLocale())) : t.weldchat.chatFilters.selectDate}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto overflow-hidden p-0" align="start">
@@ -401,7 +404,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
       {hasActiveFilters && (
         <div className="px-4 h-9 flex items-center justify-between flex-shrink-0 border-b bg-muted/30">
           <span className="text-xs font-medium text-muted-foreground">
-            {filteredMessages.length} {filteredMessages.length === 1 ? t.weldchat.chatFilters.result : t.weldchat.chatFilters.results}
+            {plural(filteredMessages.length, t.weldchat.chatFilters.resultCountForms, getLocale())}
           </span>
           <Button
             size="sm"
@@ -472,7 +475,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                       <span className="font-normal text-muted-foreground">
                         {' '}
                         ·{' '}
-                        {new Date(msg.createdAt).toLocaleTimeString([], {
+                        {new Date(msg.createdAt).toLocaleTimeString(getIntlLocale(getLocale()), {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
@@ -486,7 +489,7 @@ export function ChatFiltersPanel({ embedded = false }: { embedded?: boolean } = 
                   )}
                   {(msg.attachments?.length ?? 0) > 0 && (
                     <div className="text-xs text-muted-foreground mt-1">
-                      {msg.attachments!.length} {msg.attachments!.length === 1 ? t.weldchat.chatFiltersPanel.attachment : t.weldchat.chatFiltersPanel.attachments}
+                      {plural(msg.attachments!.length, t.weldchat.chatFiltersPanel.attachmentCountForms, getLocale())}
                     </div>
                   )}
                 </div>

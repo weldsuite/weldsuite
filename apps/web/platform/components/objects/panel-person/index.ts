@@ -7,6 +7,5 @@ const PanelPersonPanel = lazy(() => import('./panel-person-panel').then((m) => (
 
 registerObjectPanel({
   type: PANEL_PERSON_TYPE,
-  label: 'Person',
   component: PanelPersonPanel,
 });

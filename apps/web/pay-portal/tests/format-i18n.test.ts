@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addressLines, formatDate, formatMoney, isPositive, safeImageUrl } from '@/lib/format'
-import { chooseLocale, dictionaries, localeFromAcceptLanguage, localeOfLoaderData } from '@/lib/i18n'
+import { chooseLocale, dictionaries, LOCALES, localeFromAcceptLanguage, localeOfLoaderData } from '@/lib/i18n'
 
 describe('format', () => {
   it('formats money per locale', () => {
@@ -45,6 +45,12 @@ describe('locale', () => {
     expect(chooseLocale('nl', 'en')).toBe('nl')
     expect(chooseLocale(null, 'nl-NL')).toBe('nl')
     expect(chooseLocale(null, 'de')).toBe('en')
+  })
+  it('a document language without a dictionary falls back to the browser, then English', () => {
+    expect(chooseLocale('de', 'nl-NL')).toBe('nl')
+    expect(chooseLocale('fr', null)).toBe('en')
+    expect(chooseLocale('nl-BE', 'en')).toBe('nl')
+    expect(LOCALES).toEqual(Object.keys(dictionaries))
   })
   it('loader data carries a locale', () => {
     expect(localeOfLoaderData('nl')).toBe('nl')

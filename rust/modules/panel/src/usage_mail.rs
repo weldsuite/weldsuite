@@ -107,7 +107,7 @@ pub async fn send_usage_notice(
         url: usage_url(platform_url, notice.clerk_org_id.as_deref()),
     };
     // `resolveEmailLocale(null)`: panel-api knows no owner's language.
-    let rendered = match usage(EmailLocale::En, &brand, &props) {
+    let rendered = match usage(EmailLocale::EN, &brand, &props) {
         Ok(rendered) => rendered,
         Err(error) => {
             tracing::error!(%error, workspace = %notice.workspace_id, "[panel-api] usage mail failed");

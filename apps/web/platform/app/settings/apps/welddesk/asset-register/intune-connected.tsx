@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { formatLocalized } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
+import { plural } from '@weldsuite/i18n/plural';
 import { toast } from 'sonner';
 import {
   ASSET_SOURCE_MAX_INTERVAL_HOURS,
@@ -49,7 +51,7 @@ function formatTime(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return format(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
+  return formatLocalized(date, date.getFullYear() === new Date().getFullYear() ? 'MMM d, h:mm a' : 'MMM d, yyyy, h:mm a');
 }
 
 /** The connected source: status, the last import, progress, schedule, sync by hand, secret and disconnect. */
@@ -97,7 +99,7 @@ export function IntuneConnected({ source }: Readonly<{ source: AssetSource }>) {
   const intervals = INTERVAL_PRESETS.includes(source.intervalHours)
     ? INTERVAL_PRESETS
     : [...INTERVAL_PRESETS, source.intervalHours].sort((a, b) => a - b);
-  const intervalLabel = (hours: number) => (hours === 1 ? ti.schedule.everyHour : ti.schedule.everyHours.replace('{hours}', String(hours)));
+  const intervalLabel = (hours: number) => plural(hours, { one: ti.schedule.everyHour, other: ti.schedule.everyHours.replace('{hours}', '{count}') }, getLocale());
 
   const stats = source.lastStats;
   const lastImport = formatTime(source.lastSyncAt);

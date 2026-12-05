@@ -149,11 +149,15 @@ export function FormatMenu({ cmd, menuValue }: Readonly<MenuProps>) {
             <MenubarItem onSelect={() => cmd.exec('indent')}>
               <IndentIncrease />
               {t('sweep.entities.docMenuIncreaseIndent')}
+              {/* i18n-ignore: key name on a keyboard */}
+              {/* i18n-ignore: key name */}
               <MenubarShortcut>Tab</MenubarShortcut>
             </MenubarItem>
             <MenubarItem onSelect={() => cmd.exec('outdent')}>
               <IndentDecrease />
+              {/* i18n-ignore: key name on a keyboard */}
               {t('sweep.entities.docMenuDecreaseIndent')}
+              {/* i18n-ignore: key name */}
               <MenubarShortcut>⇧Tab</MenubarShortcut>
             </MenubarItem>
           </MenubarSubContent>

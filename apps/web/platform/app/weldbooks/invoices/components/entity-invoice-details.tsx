@@ -187,7 +187,7 @@ export function EntityInvoiceDetailsDialog({
 
           {asked.includes('vatNumber') && textField('vatNumber')}
           {asked.includes('registrationNumber') && textField('registrationNumber')}
-          {asked.includes('iban') && textField('iban', { placeholder: 'NL00 BANK 0123 4567 89' })}
+          {asked.includes('iban') && textField('iban', { placeholder: 'NL00 BANK 0123 4567 89' /* i18n-ignore: IBAN sample */ })}
           {asked.includes('bic') && textField('bic')}
           {asked.includes('address') && (
             <div className="space-y-2">

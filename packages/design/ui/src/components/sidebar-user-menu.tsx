@@ -12,6 +12,7 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { useUiLabels } from "../providers/ui-labels-provider";
 import { Button } from "./button";
 import { formatShortcut } from "../lib/shortcut";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
@@ -29,7 +30,6 @@ import {
 } from "./dropdown-menu";
 import {
   StatusDot,
-  STATUS_LABELS,
   PRESENCE_STATUSES,
 } from "./status-dot";
 
@@ -142,19 +142,23 @@ export function SidebarUserMenu({
   onEmailAccountAdd,
   defaultEmailAccountId,
   onSetDefaultEmailAccount,
-  setDefaultLabel = "Set as default",
-  defaultLabel = "Default",
+  setDefaultLabel,
+  defaultLabel,
   onSignOut,
   onSettings,
   collapsed = false,
   presence,
 }: Readonly<SidebarUserMenuProps>) {
+  const uiLabels = useUiLabels();
+  const text = uiLabels.sidebarUserMenu;
+  const setDefaultText = setDefaultLabel ?? text.setAsDefault;
+  const defaultText = defaultLabel ?? text.defaultAccount;
   const [open, setOpen] = useState(false);
 
   const myStatus = presence?.myStatus;
   const setMyStatus = presence?.setMyStatus;
   const statusOptions = presence?.statusOptions ?? PRESENCE_STATUSES;
-  const statusLabels = presence?.statusLabels ?? STATUS_LABELS;
+  const statusLabels = presence?.statusLabels ?? uiLabels.presence;
   const labels: Record<string, string> = statusLabels;
   const labelFor = (status?: string) =>
     labels[(status as string) || "offline"] ?? labels["offline"];
@@ -231,7 +235,7 @@ export function SidebarUserMenu({
         <DropdownMenuContent align="end" className="w-72">
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
+              <p className="text-sm font-medium leading-none">{user?.name || text.user}</p>
               <p className="text-xs leading-none text-muted-foreground">
                 {user?.email || "user@example.com"}
               </p>
@@ -249,7 +253,7 @@ export function SidebarUserMenu({
                 <DropdownMenuSubTrigger className="gap-2 [&_svg:not([class*='text-'])]:text-muted-foreground">
                   <Mail className="h-4 w-4" />
                   <span className="truncate">
-                    {currentEmailAccount?.email || "Select Account"}
+                    {currentEmailAccount?.email || text.selectAccount}
                   </span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
@@ -278,8 +282,8 @@ export function SidebarUserMenu({
                         {onSetDefaultEmailAccount && (
                           <button
                             type="button"
-                            title={defaultEmailAccountId === account.id ? defaultLabel : setDefaultLabel}
-                            aria-label={defaultEmailAccountId === account.id ? defaultLabel : setDefaultLabel}
+                            title={defaultEmailAccountId === account.id ? defaultText : setDefaultText}
+                            aria-label={defaultEmailAccountId === account.id ? defaultText : setDefaultText}
                             aria-pressed={defaultEmailAccountId === account.id}
                             onClick={(e) => {
                               e.preventDefault();
@@ -305,7 +309,7 @@ export function SidebarUserMenu({
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={onEmailAccountAdd}>
                           <Plus className="h-4 w-4" />
-                          Add Account
+                          {text.addAccount}
                         </DropdownMenuItem>
                       </>
                     )}
@@ -323,7 +327,7 @@ export function SidebarUserMenu({
                 <DropdownMenuSubTrigger className="gap-2 [&_svg:not([class*='text-'])]:text-muted-foreground">
                   <Building className="h-4 w-4" />
                   <span className="truncate">
-                    {currentWorkspace?.name || "Workspace"}
+                    {currentWorkspace?.name || text.workspace}
                   </span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
@@ -341,7 +345,7 @@ export function SidebarUserMenu({
                     {onWorkspaceCreate && (
                       <DropdownMenuItem onClick={onWorkspaceCreate}>
                         <Plus className="h-4 w-4" />
-                        Create Workspace
+                        {text.createWorkspace}
                       </DropdownMenuItem>
                     )}
                   </DropdownMenuSubContent>
@@ -354,7 +358,7 @@ export function SidebarUserMenu({
           {onSettings && (
             <DropdownMenuItem onClick={onSettings}>
               <Settings className="h-4 w-4" />
-              <span>Settings</span>
+              <span>{text.settings}</span>
               <span className="ml-auto text-xs text-muted-foreground">{formatShortcut(["mod", ","])}</span>
             </DropdownMenuItem>
           )}
@@ -363,7 +367,7 @@ export function SidebarUserMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onSignOut}>
                 <LogOut className="h-4 w-4" />
-                Sign out
+                {text.signOut}
               </DropdownMenuItem>
             </>
           )}
@@ -390,7 +394,7 @@ export function SidebarUserMenu({
           </div>
           <div className="flex flex-1 flex-col items-start truncate">
             <span className="text-sm font-medium truncate w-full text-left">
-              {user?.name || "User"}
+              {user?.name || text.user}
             </span>
             <span className="text-xs text-muted-foreground truncate w-full text-left">
               {user?.email || "user@example.com"}
@@ -402,7 +406,7 @@ export function SidebarUserMenu({
       <DropdownMenuContent align="start" sideOffset={5} className="w-[241px]">
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.name || "User"}</p>
+            <p className="text-sm font-medium leading-none">{user?.name || text.user}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user?.email || "user@example.com"}
             </p>
@@ -417,13 +421,13 @@ export function SidebarUserMenu({
         {emailAccounts.length > 0 && (
           <>
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-              Email Account
+              {text.emailAccount}
             </DropdownMenuLabel>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="gap-2 [&_svg:not([class*='text-'])]:text-muted-foreground">
                 <Mail className="h-4 w-4" />
                 <span className="truncate">
-                  {currentEmailAccount?.email || "Select Account"}
+                  {currentEmailAccount?.email || text.selectAccount}
                 </span>
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
@@ -452,8 +456,8 @@ export function SidebarUserMenu({
                       {onSetDefaultEmailAccount && (
                         <button
                           type="button"
-                          title={defaultEmailAccountId === account.id ? defaultLabel : setDefaultLabel}
-                          aria-label={defaultEmailAccountId === account.id ? defaultLabel : setDefaultLabel}
+                          title={defaultEmailAccountId === account.id ? defaultText : setDefaultText}
+                          aria-label={defaultEmailAccountId === account.id ? defaultText : setDefaultText}
                           aria-pressed={defaultEmailAccountId === account.id}
                           onClick={(e) => {
                             e.preventDefault();
@@ -479,7 +483,7 @@ export function SidebarUserMenu({
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={onEmailAccountAdd}>
                         <Plus className="h-4 w-4" />
-                        Add Account
+                        {text.addAccount}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -494,13 +498,13 @@ export function SidebarUserMenu({
         {(workspaces.length > 0 || onWorkspaceCreate) && (
           <>
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-              Workspace
+              {text.workspace}
             </DropdownMenuLabel>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="gap-2 [&_svg:not([class*='text-'])]:text-muted-foreground">
                 <Building className="h-4 w-4" />
                 <span className="truncate">
-                  {currentWorkspace?.name || "Workspace"}
+                  {currentWorkspace?.name || text.workspace}
                 </span>
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
@@ -518,7 +522,7 @@ export function SidebarUserMenu({
                   {onWorkspaceCreate && (
                     <DropdownMenuItem onClick={onWorkspaceCreate}>
                       <Plus className="h-4 w-4" />
-                      Create Workspace
+                      {text.createWorkspace}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuSubContent>
@@ -531,7 +535,7 @@ export function SidebarUserMenu({
         {onSettings && (
           <DropdownMenuItem onClick={onSettings}>
             <Settings className="h-4 w-4" />
-            <span>Settings</span>
+            <span>{text.settings}</span>
             <span className="ml-auto text-xs text-muted-foreground">{formatShortcut(["mod", ","])}</span>
           </DropdownMenuItem>
         )}
@@ -540,7 +544,7 @@ export function SidebarUserMenu({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onSignOut}>
               <LogOut className="h-4 w-4" />
-              Sign out
+              {text.signOut}
             </DropdownMenuItem>
           </>
         )}

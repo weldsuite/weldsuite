@@ -9,7 +9,6 @@ const RecurringInvoicePanel = lazy(() =>
 
 registerObjectPanel({
   type: 'recurring_invoice',
-  label: 'Recurring invoice',
   component: RecurringInvoicePanel,
 });
 

@@ -73,8 +73,7 @@ interface VotingLabels {
   leftOne: string;
   noneLeft: string;
   results: string;
-  votes: string;
-  oneVote: string;
+  votes: { one: string; other: string };
 }
 
 /**
@@ -86,9 +85,10 @@ function votingSummary(
   state: { open: boolean; canTakePart: boolean; myLeft: number; totalVotes: number },
   tv: VotingLabels,
   format: (template: string, values: Record<string, unknown>) => string,
+  plural: (count: number, forms: { one?: string; other: string }) => string,
 ): string {
   if (!state.open) {
-    const total = state.totalVotes === 1 ? tv.oneVote : format(tv.votes, { count: state.totalVotes });
+    const total = plural(state.totalVotes, tv.votes);
     return `${tv.results} · ${total}`;
   }
   if (!state.canTakePart) return tv.title;
@@ -208,7 +208,7 @@ export function FacilitateButton({
  */
 export function FacilitationPanel({ controller: c, onClose }: { controller: BoardController; onClose: () => void }) {
   useSyncExternalStore(c.subscribe, c.getVersion);
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const te = t.weldboard.editor;
   const tt = te.timer;
   const tv = te.voting;
@@ -287,7 +287,7 @@ export function FacilitationPanel({ controller: c, onClose }: { controller: Boar
             <h3 className="text-xs font-medium text-muted-foreground">{tv.title}</h3>
             {round ? (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm">{votingSummary({ open: round.status === 'open', canTakePart, myLeft, totalVotes }, tv, format)}</span>
+                <span className="text-sm">{votingSummary({ open: round.status === 'open', canTakePart, myLeft, totalVotes }, tv, format, plural)}</span>
                 {canRun && round.status === 'open' && (
                   <Button size="sm" variant="outline" className="h-7" onClick={() => {
                     const op = closeVotingOp(c.board);

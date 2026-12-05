@@ -52,7 +52,7 @@ export function ReviewSummary({
   counts,
   envelope,
 }: Readonly<{ counts: { documents: number; recipients: number; fields: number }; envelope?: Pick<SignEnvelopeDetail, 'recipientList'> }>) {
-  const { t, format } = useI18n();
+  const { t, format, plural } = useI18n();
   const tr = t.weldsign.editor.review;
   const te = t.weldsign.eidas;
   const { capabilities } = useSignCapabilities();
@@ -75,7 +75,7 @@ export function ReviewSummary({
           <div className="flex justify-between gap-4 border-t pt-2">
             <dt className="text-muted-foreground">{format(te.creditsLine, { count: credits.signers })}</dt>
             <dd className="text-right font-medium tabular-nums">
-              {format(credits.credits === 1 ? te.creditsTotalOne : te.creditsTotalMany, { count: credits.credits })}
+              {plural(credits.credits, te.creditsTotal)}
             </dd>
           </div>
           <p className="text-xs text-muted-foreground">{te.creditsNote}</p>

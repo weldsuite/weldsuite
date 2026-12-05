@@ -1,11 +1,13 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
+import type { Language } from '@/lib/i18n/locales';
 
 // =============================================================================
 // Types
 // =============================================================================
 
-export type Locale = 'en' | 'nl' | 'fr' | 'de' | 'es';
+/** The UI language: the languages `@weldsuite/i18n` ships, so a new one needs no change here. */
+export type Locale = Language;
 type Currency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD';
 
 // =============================================================================

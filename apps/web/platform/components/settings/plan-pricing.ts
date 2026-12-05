@@ -3,6 +3,8 @@
  * (`billing-settings-section.tsx`), the Billing page and the seats dialog
  * (`components/billing/manage-seats.tsx`).
  */
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 /** What `hasRunningPlan` reads: Global's and Mollie's subscription both fit. */
 export interface PlanOfSubscription {
@@ -42,7 +44,7 @@ export function hasRunningPlan(subscription: PlanOfSubscription | null | undefin
 /** Cents as a price: whole amounts drop the decimals (`€49`), others keep two (`€42.50`). */
 export function formatPlanPrice(cents: number, currency: string = 'USD'): string {
   const amount = cents / 100;
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getIntlLocale(getLocale()), {
     style: 'currency',
     currency: currency,
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,

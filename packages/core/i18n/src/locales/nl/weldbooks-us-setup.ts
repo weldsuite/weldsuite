@@ -203,8 +203,10 @@ export const weldbooksUsSetup = {
     unmappedTitle: 'Rekeningen zonder belastingregel',
     unmappedEmpty: 'Elke opbrengst- en kostenrekening heeft een belastingregel.',
     lineEmpty: 'Geen rekeningen op deze regel',
-    accountsCount: '{count} rekeningen',
-    accountsCountOne: '1 rekening',
+    accountsCount: {
+      one: '{count} rekening',
+      other: '{count} rekeningen',
+    },
     reassign: 'Belastingregel wijzigen',
     saved: 'Belastingregel bijgewerkt',
     saveFailed: 'De belastingregel kon niet worden bijgewerkt',

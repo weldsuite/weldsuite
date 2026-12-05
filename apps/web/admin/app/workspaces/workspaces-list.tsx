@@ -26,10 +26,12 @@ import {
   TableRow,
 } from '@weldsuite/ui/components/table';
 import { Textarea } from '@weldsuite/ui/components/textarea';
+import { Trans } from '@weldsuite/i18n/trans';
 import { cn } from '@/lib/utils';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
 import type { WorkspaceRow } from '@/lib/workspaces-data';
 import { cancelWorkspaceDeletion, scheduleWorkspaceDeletion } from '@/actions/workspaces';
+import { adminCopy, fill, pluralText } from '@/lib/i18n';
 import { StatusBadge, formatDate } from './workspace-presentation';
 
 const PRESETS = [7, 30, 60, 90] as const;
@@ -42,6 +44,8 @@ export function WorkspacesList({
   workspaces: WorkspaceRow[];
   initialSearch: string;
 }>) {
+  const copy = adminCopy();
+  const t = copy.workspaces;
   const router = useRouter();
   const [search, setSearch] = useState(initialSearch);
   const [scheduleTarget, setScheduleTarget] = useState<WorkspaceRow | null>(null);
@@ -61,7 +65,7 @@ export function WorkspacesList({
     startMutation(async () => {
       const result = await cancelWorkspaceDeletion(target.id);
       if (result.ok) {
-        toast.success(`Restored "${target.name}"`);
+        toast.success(fill(t.restored, { name: target.name }));
         setCancelTarget(null);
         router.refresh();
       } else {
@@ -89,16 +93,16 @@ export function WorkspacesList({
           title={
             <span className="flex items-center gap-2">
               <Building2 className="h-6 w-6 text-primary" />
-              Workspaces
+              {t.title}
             </span>
           }
-          description="Schedule a workspace for deletion. It is suspended immediately and permanently deleted on the chosen date — cancel any time before then to restore it."
+          description={t.description}
         />
 
         <div className="grid grid-cols-3 gap-3">
-          <StatCard label="Active" value={counts.active} />
-          <StatCard label="Scheduled for deletion" value={counts.scheduled} />
-          <StatCard label="Deleted" value={counts.deleted} muted />
+          <StatCard label={t.stats.active} value={counts.active} />
+          <StatCard label={t.stats.scheduled} value={counts.scheduled} />
+          <StatCard label={t.stats.deleted} value={counts.deleted} muted />
         </div>
 
         <div className="space-y-3">
@@ -112,15 +116,15 @@ export function WorkspacesList({
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                aria-label="Search workspaces"
+                aria-label={t.searchLabel}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name or slug…"
+                placeholder={t.searchPlaceholder}
                 className="h-8 pl-9"
               />
             </div>
             <Button type="submit" variant="outline" size="sm" className="h-8">
-              Search
+              {t.search}
             </Button>
           </form>
 
@@ -128,12 +132,12 @@ export function WorkspacesList({
             <Table>
               <TableHeader className="[&_tr]:border-border/70">
                 <TableRow>
-                  <TableHead className="text-[13.5px]">Workspace</TableHead>
-                  <TableHead className="w-28 text-[13.5px]">Plan</TableHead>
-                  <TableHead className="w-24 text-right text-[13.5px]">Members</TableHead>
-                  <TableHead className="w-72 text-[13.5px]">Status</TableHead>
-                  <TableHead className="w-32 text-[13.5px]">Created</TableHead>
-                  <TableHead className="w-44 text-right text-[13.5px]">Actions</TableHead>
+                  <TableHead className="text-[13.5px]">{t.columns.workspace}</TableHead>
+                  <TableHead className="w-28 text-[13.5px]">{t.columns.plan}</TableHead>
+                  <TableHead className="w-24 text-right text-[13.5px]">{t.columns.members}</TableHead>
+                  <TableHead className="w-72 text-[13.5px]">{t.columns.status}</TableHead>
+                  <TableHead className="w-32 text-[13.5px]">{t.columns.created}</TableHead>
+                  <TableHead className="w-44 text-right text-[13.5px]">{t.columns.actions}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="[&_tr]:border-border/70">
@@ -143,7 +147,7 @@ export function WorkspacesList({
                       colSpan={6}
                       className="py-16 text-center text-sm text-muted-foreground"
                     >
-                      No workspaces found.
+                      {t.empty}
                     </TableCell>
                   </TableRow>
                 )}
@@ -195,7 +199,7 @@ export function WorkspacesList({
                             className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            Schedule deletion
+                            {t.scheduleDeletion}
                           </Button>
                         )}
                         {w.deletionState === 'scheduled' && (
@@ -208,7 +212,7 @@ export function WorkspacesList({
                             }}
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            Cancel deletion
+                            {t.cancelDeletion}
                           </Button>
                         )}
                         {w.deletionState === 'deleted' && (
@@ -234,7 +238,7 @@ export function WorkspacesList({
             startMutation(async () => {
               const result = await scheduleWorkspaceDeletion(target.id, deleteAtIso, reason);
               if (result.ok) {
-                toast.success(`"${target.name}" scheduled for deletion`);
+                toast.success(fill(t.scheduled, { name: target.name }));
                 setScheduleTarget(null);
                 router.refresh();
               } else {
@@ -248,21 +252,21 @@ export function WorkspacesList({
       <Dialog open={cancelTarget !== null} onOpenChange={(open) => !open && setCancelTarget(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cancel deletion of &quot;{cancelTarget?.name}&quot;?</DialogTitle>
+            <DialogTitle>{fill(t.cancelDialog.title, { name: cancelTarget?.name ?? '' })}</DialogTitle>
             <DialogDescription>
-              The workspace will be reactivated immediately and the scheduled deletion
               {cancelTarget?.scheduledDeletionAt
-                ? ` (${formatDate(cancelTarget.scheduledDeletionAt, true)})`
-                : ''}{' '}
-              removed. Its owners will be notified that it is active again.
+                ? fill(t.cancelDialog.descriptionWithDate, {
+                    date: formatDate(cancelTarget.scheduledDeletionAt, true),
+                  })
+                : t.cancelDialog.description}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" disabled={isMutating} onClick={() => setCancelTarget(null)}>
-              Keep scheduled
+              {t.cancelDialog.keep}
             </Button>
             <Button disabled={isMutating} onClick={performCancel}>
-              {isMutating ? 'Restoring…' : 'Cancel deletion'}
+              {isMutating ? t.cancelDialog.restoring : t.cancelDeletion}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -282,6 +286,8 @@ function ScheduleDialog({
   onClose: () => void;
   onConfirm: (deleteAtIso: string, reason: string) => void;
 }>) {
+  const copy = adminCopy();
+  const t = copy.workspaces.scheduleDialog;
   const [mode, setMode] = useState<'preset' | 'custom'>('preset');
   const [presetDays, setPresetDays] = useState<number>(DEFAULT_PRESET);
   const [customValue, setCustomValue] = useState<string>('');
@@ -306,18 +312,22 @@ function ScheduleDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-destructive" />
-            Schedule deletion
+            {t.title}
           </DialogTitle>
           <DialogDescription>
-            <span className="font-medium text-foreground">{workspace.name}</span> will be{' '}
-            <strong>suspended immediately</strong> (all members locked out) and permanently deleted
-            on the date below. You can cancel any time before then to fully restore it.
+            <Trans
+              template={t.description}
+              values={{
+                name: <span className="font-medium text-foreground">{workspace.name}</span>,
+                suspended: <strong>{t.suspended}</strong>,
+              }}
+            />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">
           <Label className="text-xs uppercase tracking-wide text-muted-foreground">
-            Delete after
+            {t.deleteAfter}
           </Label>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((days) => (
@@ -331,7 +341,7 @@ function ScheduleDialog({
                   setPresetDays(days);
                 }}
               >
-                {days} days
+                {pluralText(days, t.days)}
               </Button>
             ))}
             <Button
@@ -340,7 +350,7 @@ function ScheduleDialog({
               variant={mode === 'custom' ? 'default' : 'outline'}
               onClick={() => setMode('custom')}
             >
-              Custom date
+              {t.customDate}
             </Button>
           </div>
 
@@ -355,38 +365,35 @@ function ScheduleDialog({
 
         <div className="space-y-1.5">
           <Label className="text-xs uppercase tracking-wide text-muted-foreground">
-            Reason (optional)
+            {t.reason}
           </Label>
           <Textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={2}
-            placeholder="Included in the notification to the workspace owners."
+            placeholder={t.reasonPlaceholder}
             className="resize-none"
           />
         </div>
 
         <div className="rounded-md border bg-muted/30 p-3 text-xs">
           {isValid && deleteAt ? (
-            <>
-              Permanent deletion on <strong>{formatDate(deleteAt.toISOString(), true)}</strong>. The
-              owners will be emailed.
-            </>
+            <Trans template={t.summary} values={{ date: <strong>{formatDate(deleteAt.toISOString(), true)}</strong> }} />
           ) : (
-            <span className="text-destructive">Pick a date at least 5 minutes in the future.</span>
+            <span className="text-destructive">{t.tooSoon}</span>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="ghost" disabled={isMutating} onClick={onClose}>
-            Cancel
+            {copy.shared.cancel}
           </Button>
           <Button
             variant="destructive"
             disabled={isMutating || !isValid}
             onClick={() => deleteAt && onConfirm(deleteAt.toISOString(), reason)}
           >
-            {isMutating ? 'Scheduling…' : 'Suspend & schedule deletion'}
+            {isMutating ? t.scheduling : t.submit}
           </Button>
         </DialogFooter>
       </DialogContent>

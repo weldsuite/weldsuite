@@ -1,5 +1,6 @@
 import { addDays, addMinutes, differenceInMinutes, format, startOfDay } from 'date-fns';
 import type { BookingPage, TimeRange, WeeklyAvailability } from '@/hooks/queries/use-calendar-queries';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 /** The API's defaults when a booking page stores no notice or advance window. */
 const DEFAULT_MIN_NOTICE_MINUTES = 60;
@@ -26,7 +27,7 @@ const toClock = (minutes: number): string =>
 export function offeredRangesForDay(page: AvailabilitySource, day: Date): TimeRange[] {
   const override = page.dateOverrides?.find((o) => o.date === format(day, 'yyyy-MM-dd'));
   if (override) return override.slots;
-  const dayName = format(day, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
+  const dayName = formatLocalized(day, 'EEEE').toLowerCase() as keyof WeeklyAvailability;
   return page.availability?.[dayName] ?? [];
 }
 

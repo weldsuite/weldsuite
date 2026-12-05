@@ -20,7 +20,7 @@ export function useCompanyTabList(): CompanyTab[] {
       companyTabs(showBuyers, showFinance).map((tab) => {
         if (tab.id === 'buyers') return { ...tab, label: getTranslations('commerce').buyers.tab };
         if (tab.id === 'finance') return { ...tab, label: getTranslations('weldbooksContactPage').finance.tab };
-        return tab;
+        return { ...tab, label: getTranslations('platformShell').objectTabs[tab.id] };
       }),
     // The locale is read inside getTranslations: a change of language must rebuild the labels.
     // eslint-disable-next-line react-hooks/exhaustive-deps

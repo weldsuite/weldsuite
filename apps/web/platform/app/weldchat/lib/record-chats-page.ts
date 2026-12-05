@@ -95,5 +95,5 @@ export const RECORD_CHAT_FILTER_LABEL_KEYS: Record<RecordChatFilter, string> = {
 
 /** i18n keys of the empty list under a filter, before any search. */
 export function recordChatsEmptyKeys(filter: RecordChatFilter): { title: string; description: string } {
-  return { title: `${K}.empty.${filter}.title`, description: `${K}.empty.${filter}.description` };
+  return { title: `${K}.empty.${filter}.title`, description: `${K}.empty.${filter}.description` }; // i18n-ignore: i18n key path
 }

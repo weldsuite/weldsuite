@@ -42,24 +42,27 @@ export interface PersonTab extends ObjectPanelTabDescriptor {
   required?: boolean;
 }
 
-export const PERSON_TABS: PersonTab[] = [
-  { id: 'overview', label: 'Details', icon: ChartNoAxesGantt, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'activity', label: 'Activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'companies', label: 'Companies', icon: Building, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'emails', label: 'Emails', icon: Mail, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'calls', label: 'Calls', icon: Phone, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'deals', label: 'Deals', icon: SquareKanban, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'notes', label: 'Notes', icon: StickyNote, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'meetings', label: 'Meetings', icon: Video, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'tasks', label: 'Tasks', icon: SquareCheck, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'files', label: 'Files', icon: Folder, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'forms', label: 'Forms', icon: FileText, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+/** A tab without its label: the label is the UI language's, see `t.platformShell.objectTabs`. */
+export type PersonTabSpec = Omit<PersonTab, 'label'>;
+
+export const PERSON_TABS: PersonTabSpec[] = [
+  { id: 'overview', icon: ChartNoAxesGantt, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'companies', icon: Building, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'emails', icon: Mail, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'calls', icon: Phone, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'deals', icon: SquareKanban, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'notes', icon: StickyNote, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'meetings', icon: Video, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'tasks', icon: SquareCheck, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'files', icon: Folder, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'forms', icon: FileText, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldBooks contact page: only where the edition has it and the member can read invoices, see `personTabs`.
-  { id: 'finance', label: 'Finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'audit', label: 'Audit Log', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'audit', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
 ];
 
 /** The tabs a member gets: Finance only where the edition has the WeldBooks contact page and invoices are readable. */
-export function personTabs(showFinance: boolean): PersonTab[] {
+export function personTabs(showFinance: boolean): PersonTabSpec[] {
   return showFinance ? PERSON_TABS : PERSON_TABS.filter((tab) => tab.id !== 'finance');
 }

@@ -41,6 +41,8 @@ import { PickOne } from '../../inbox/ticket-fields';
 import { ProblemIncidentsCard } from '../problem-incidents-card';
 import { ProblemStatusBadge } from '../problem-status-badge';
 import { ShareWorkaroundDialog } from '../share-workaround-dialog';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 const TEXT_FIELDS = ['description', 'rootCause', 'workaround', 'resolution'] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
@@ -74,7 +76,7 @@ function draftPatch(saved: Draft, draft: Draft): DeskProblemUpdate {
 function formatDateTime(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleString(getIntlLocale(getLocale()), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 type ProblemLabels = ReturnType<typeof getTranslations<'deskProblems'>>;

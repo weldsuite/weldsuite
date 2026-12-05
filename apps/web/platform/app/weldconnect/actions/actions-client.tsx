@@ -72,6 +72,8 @@ import {
 } from '@weldsuite/ui/components/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/components/tabs';
 import { Switch } from '@weldsuite/ui/components/switch';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 interface ActionTypeDto {
   id: string;
@@ -229,7 +231,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                 <span className="text-muted-foreground hidden sm:inline">•</span>
                 <span className="flex items-center gap-1">
                   <TrendingUp className="h-3.5 w-3.5 md:h-4 md:w-4 text-green-600" />
-                  <span className="font-medium">{totalUsage.toLocaleString()}</span> {t.weldconnect.actions.uses}
+                  <span className="font-medium">{totalUsage.toLocaleString(getIntlLocale(getLocale()))}</span> {t.weldconnect.actions.uses}
                 </span>
                 {premiumActions > 0 && (
                   <>
@@ -429,7 +431,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                         <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
                           <span>{t.weldconnect.actions.inputs.replace('{count}', String(action.inputs?.length || 0))}</span>
                           <span>{t.weldconnect.actions.outputs.replace('{count}', String(action.outputs?.length || 0))}</span>
-                          <span className="ml-auto">{t.weldconnect.actions.usageCount.replace('{count}', (action.usageCount ?? 0).toLocaleString())}</span>
+                          <span className="ml-auto">{t.weldconnect.actions.usageCount.replace('{count}', (action.usageCount ?? 0).toLocaleString(getIntlLocale(getLocale())))}</span>
                         </div>
                       </CardContent>
                     </Card>
@@ -511,7 +513,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                         </div>
                         <div>
                           <label className="text-sm text-muted-foreground">{t.weldconnect.actions.usageCountLabel}</label>
-                          <p className="text-sm mt-1">{t.weldconnect.actions.usageCountTimes.replace('{count}', (selectedAction.usageCount ?? 0).toLocaleString())}</p>
+                          <p className="text-sm mt-1">{t.weldconnect.actions.usageCountTimes.replace('{count}', (selectedAction.usageCount ?? 0).toLocaleString(getIntlLocale(getLocale())))}</p>
                         </div>
                         <div>
                           <label className="text-sm text-muted-foreground">{t.weldconnect.actions.typeKeyLabel}</label>

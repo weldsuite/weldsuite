@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectLocale, fill, sentAgoText, t } from './i18n';
+import { detectLocale, fill, plural, sentAgoText, t } from './i18n';
 
 const NOW = new Date('2026-11-27T15:00:00Z').getTime();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
@@ -35,10 +35,22 @@ describe('detectLocale', () => {
     expect(detectLocale(['en-US'])).toBe('en');
     expect(detectLocale([])).toBe('en');
   });
+
+  it('takes the first of the visitor languages it has a dictionary for, English when none', () => {
+    expect(detectLocale(['de-DE', 'nl'])).toBe('nl');
+    expect(detectLocale(['fr-FR', 'de'])).toBe('en');
+  });
 });
 
 describe('fill', () => {
   it('fills known placeholders and leaves unknown ones', () => {
     expect(fill('{name} · {when} {other}', { name: 'You', when: 'Just now' })).toBe('You · Just now {other}');
+  });
+});
+
+describe('plural', () => {
+  it('picks the one or other form and fills the count', () => {
+    expect(plural(t.attachments.tooMany, 1)).toBe('You can attach up to 1 file');
+    expect(plural(t.attachments.tooMany, 10)).toBe('You can attach up to 10 files');
   });
 });

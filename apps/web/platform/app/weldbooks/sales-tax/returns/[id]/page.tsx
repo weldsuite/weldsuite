@@ -58,7 +58,7 @@ function ReturnSkeleton() {
 }
 
 function ReturnContent({ id }: Readonly<{ id: string }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.salesTax.center;
   const tr = tc.returnPage;
   const { can } = usePermissions();
@@ -210,7 +210,7 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
                   )}
                 >
                   {fill(tr.due, { date: formatDate(ret.dueDate) })}
-                  {filed ? '' : ` (${dueCountdown(tc.due, daysUntil(ret.dueDate))})`}
+                  {filed ? '' : ` (${dueCountdown(tc.due, daysUntil(ret.dueDate), plural)})`}
                 </span>
               </>
             ) : null}
@@ -285,7 +285,7 @@ function ReturnContent({ id }: Readonly<{ id: string }>) {
             </Button>
           }
         >
-          <p>{openExceptions === 1 ? tr.exceptions.bannerOne : fill(tr.exceptions.bannerMany, { count: openExceptions })}</p>
+          <p>{plural(openExceptions, tr.exceptions.banner)}</p>
         </InfoBanner>
       ) : null}
 

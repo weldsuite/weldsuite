@@ -44,7 +44,7 @@ import {
   useUpdateObjectTemplate,
   useDeleteObjectTemplate,
 } from '@/hooks/queries/use-object-templates-queries';
-import { TEMPLATE_REGISTRATIONS, getFieldSpec, getRegistration } from './registry';
+import { TEMPLATE_REGISTRATIONS, getFieldSpec, getRegistration, getRegistrationLabel } from './registry';
 import { useTemplateFieldLabel } from './use-template-field-label';
 import { TemplateDialog, type TemplateFormValues } from './template-dialog';
 
@@ -75,7 +75,8 @@ export function ObjectTemplatesManager() {
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const entity = useMemo(() => (isAll ? null : getRegistration(selectedEntity)!), [selectedEntity, isAll]);
-  const selectedLabel = isAll ? tot.allLabel : entity!.label;
+  const entityLabel = (value: string) => getRegistrationLabel(tot.entityTypes, value);
+  const selectedLabel = isAll ? tot.allLabel : entityLabel(entity!.value);
   // In "All" mode, new templates default to the first registered object type.
   const createEntityType = isAll ? TEMPLATE_REGISTRATIONS[0].value : selectedEntity;
   const rows = templates ?? [];
@@ -192,7 +193,7 @@ export function ObjectTemplatesManager() {
                       return (
                         <CommandItem
                           key={reg.value}
-                          value={reg.label}
+                          value={entityLabel(reg.value)}
                           onSelect={() => {
                             setSelectedEntity(reg.value);
                             setEntityOpen(false);
@@ -201,7 +202,7 @@ export function ObjectTemplatesManager() {
                         >
                           <span className="flex items-center gap-1.5">
                             <Icon className="h-3.5 w-3.5" />
-                            {reg.label}
+                            {entityLabel(reg.value)}
                           </span>
                           <Check className={cn('h-4 w-4', isCurrent ? 'opacity-100' : 'opacity-0')} />
                         </CommandItem>
@@ -310,7 +311,7 @@ export function ObjectTemplatesManager() {
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     <p className="text-sm text-muted-foreground">
-                      {isAll ? tot.noTemplates : tot.noTemplatesForEntity.replace('{entity}', entity!.label.toLowerCase())}
+                      {isAll ? tot.noTemplates : tot.noTemplatesForEntity.replace('{entity}', entityLabel(entity!.value).toLowerCase())}
                     </p>
                   </TableCell>
                 </TableRow>

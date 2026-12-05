@@ -29,7 +29,7 @@ interface AgencyOverviewCardProps {
 
 /** One agency: its next period with the due date and estimate, what is overdue and what was filed last. */
 export function AgencyOverviewCard({ agency, canCreate, openingAgencyId, onOpenReturn }: Readonly<AgencyOverviewCardProps>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.salesTax.center;
   const to = tc.overview;
   const { formatMoney, formatDate } = useWeldbooksFormat();
@@ -63,9 +63,7 @@ export function AgencyOverviewCard({ agency, canCreate, openingAgencyId, onOpenR
           </div>
           {agency.overduePeriods > 0 ? (
             <Badge variant="destructive">
-              {agency.overduePeriods === 1
-                ? to.overdueBadgeOne
-                : fill(to.overdueBadgeMany, { count: agency.overduePeriods })}
+              {plural(agency.overduePeriods, to.overdueBadge)}
             </Badge>
           ) : null}
         </div>
@@ -96,7 +94,7 @@ export function AgencyOverviewCard({ agency, canCreate, openingAgencyId, onOpenR
                 >
                   <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{fill(tc.due.dueOn, { date: formatDate(next.dueDate) })}</span>
-                  {returnDone ? null : <span>· {dueCountdown(tc.due, next.daysUntilDue)}</span>}
+                  {returnDone ? null : <span>· {dueCountdown(tc.due, next.daysUntilDue, plural)}</span>}
                 </p>
               </>
             ) : (

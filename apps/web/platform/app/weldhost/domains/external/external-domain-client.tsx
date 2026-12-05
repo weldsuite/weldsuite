@@ -39,10 +39,12 @@ import {
   type DomainVerificationRecord as VerificationRecord,
 } from '@weldsuite/core-api-client/schemas/domains';
 
+import { getLocale } from '@weldsuite/i18n';
+
 type Step = 'enter' | 'verify' | 'import' | 'nameservers';
 
 const countText = (count: number, singular: string, plural: string) =>
-  count === 1 ? singular : plural.replace('{count}', String(count));
+  new Intl.PluralRules(getLocale()).select(count) === 'one' ? singular : plural.replace('{count}', String(count));
 
 // A copy of `set` with `key` added, or removed if it was there.
 function toggleInSet(set: Set<string>, key: string): Set<string> {
@@ -683,7 +685,7 @@ function ExternalDomainWizard({ initial }: { initial: ResumedWizard }) {
 
           <div className="space-y-2">
             {nameservers.map((ns, i) => (
-              <CopyRow key={ns} label={`NS${i + 1}`} value={ns} />
+              <CopyRow key={ns} label={/* i18n-ignore: record name */ `NS${i + 1}`} value={ns} />
             ))}
           </div>
 

@@ -413,7 +413,7 @@ export const host = {
       renewsAt: 'Renews at {price}',
       priceUnavailable: 'Price unavailable',
       selectAtLeastOne: 'Please select at least one domain',
-      redirectingToCheckout: 'Redirecting to checkout for {count} domain{plural}',
+      redirectingToCheckout: { one: 'Redirecting to checkout for {count} domain', other: 'Redirecting to checkout for {count} domains' },
       mixedCurrencyCart: 'All domains in the cart must use the same currency',
       cartLimit: 'You can register up to {max} domains at a time',
     },
@@ -499,7 +499,7 @@ export const host = {
       processingDomains: 'Processing Your Domains',
       domainReady: 'Your {count} domain{plural} now ready to use',
       contactSupport: 'contact support',
-      processingCount: 'Processing {count} domain{plural}...',
+      processingCount: { one: 'Processing {count} domain...', other: 'Processing {count} domains...' },
       completed: 'Completed',
       processing: 'Processing',
       timedOut: 'Timed out',
@@ -852,7 +852,9 @@ export const host = {
       domainsReadyPlural: 'Your {count} domains are now ready to use',
       domainReadySingular: 'Your domain is now ready to use',
       pricePerYear: '{price}/year',
-      contactSupportPrefix: 'Please ',
+      // {link} is failedContactSupportLink, rendered as a link to the support page.
+      failedContactSupport: 'Please {link}',
+      failedContactSupportLink: 'contact support',
     },
 
     // Domain registration hero rotating phrases

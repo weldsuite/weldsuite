@@ -1,5 +1,7 @@
 import { Badge } from '@weldsuite/ui/components/badge';
 import { useI18n } from '@/lib/i18n/provider';
+import { getLocale } from '@/lib/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { EmptyStateIllustration } from '@/components/entity-list';
 import { useMemo, type ReactNode } from 'react';
 
@@ -8,6 +10,11 @@ import { useMemo, type ReactNode } from 'react';
  * widgets show ("now", "12m", "Yest", ...). Widget row mappers take this so
  * they stay plain functions outside React.
  */
+/** BCP 47 tag of the UI language, for the dates and times the widgets print. */
+export function uiLocale(): string {
+  return getIntlLocale(getLocale());
+}
+
 export function useHomeTime() {
   const { t, format } = useI18n();
   const tm = t.weldsuiteHome.time;

@@ -7577,6 +7577,7 @@ dependencies = [
  "weldsuite-global-import",
  "weldsuite-host",
  "weldsuite-hr",
+ "weldsuite-i18n",
  "weldsuite-integrations",
  "weldsuite-kit",
  "weldsuite-know",
@@ -7908,6 +7909,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-digipoort",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-outside-eu",
@@ -7970,6 +7972,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-digipoort",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-permissions",
@@ -8000,6 +8003,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-mollie",
@@ -8141,6 +8145,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-desk-domain",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-outside-eu",
  "weldsuite-permissions",
@@ -8301,6 +8306,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
  "weldsuite-merge-domain",
@@ -8393,6 +8399,7 @@ dependencies = [
  "weldsuite-books-domain",
  "weldsuite-db",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mollie",
  "weldsuite-permissions",
@@ -8757,6 +8764,7 @@ dependencies = [
  "weldsuite-desk-domain",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
  "weldsuite-notifications",
@@ -8867,6 +8875,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "url",
+ "weldsuite-i18n",
  "weldsuite-ports",
 ]
 
@@ -8957,6 +8966,7 @@ dependencies = [
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-flow-domain",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-know-domain",
  "weldsuite-mail-domain",
@@ -8979,6 +8989,7 @@ dependencies = [
  "time",
  "weldsuite-db",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-schema",
 ]
@@ -9014,6 +9025,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-flow-domain",
  "weldsuite-forms-engine",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-mail-domain",
  "weldsuite-notifications",
@@ -9104,6 +9116,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
  "weldsuite-notifications",
@@ -9112,6 +9125,18 @@ dependencies = [
  "weldsuite-pipeline",
  "weldsuite-ports",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-i18n"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "http-body-util",
+ "serde_json",
+ "tokio",
+ "tower",
 ]
 
 [[package]]
@@ -9608,6 +9633,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-notifications",
  "weldsuite-panel-domain",
@@ -9935,6 +9961,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-events",
+ "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-pades",
  "weldsuite-permissions",

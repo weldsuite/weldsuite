@@ -64,8 +64,8 @@ interface HomeWidgetSettingsFormProps<TSettings> {
 export interface HomeWidgetDefinition<TSettings = Record<string, unknown>> {
   id: WidgetId;
   module: WidgetModule;
-  title: string;
-  description: string;
+  // Title and description are not stored here: the settings and home page read them from
+  // `t.weldsuiteHome.widgets[id]`, so they follow the active language.
   icon: LucideIcon;
   // Schema is contravariant on input — defaults make the parsed output stricter than
   // the inferred input, so we relax the input slot to `any`.

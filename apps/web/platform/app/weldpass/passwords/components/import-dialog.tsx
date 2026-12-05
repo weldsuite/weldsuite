@@ -37,11 +37,11 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 const FORMATS: Array<{ value: WeldPassImportFormat; label?: string }> = [
   { value: 'auto' },
-  { value: 'lastpass', label: 'LastPass' },
-  { value: 'nordpass', label: 'NordPass' },
+  { value: 'lastpass', label: 'LastPass' }, // i18n-ignore: brand name
+  { value: 'nordpass', label: 'NordPass' }, // i18n-ignore: brand name
   { value: '1password', label: '1Password' },
-  { value: 'bitwarden', label: 'Bitwarden' },
-  { value: 'chrome', label: 'Chrome / Edge' },
+  { value: 'bitwarden', label: 'Bitwarden' }, // i18n-ignore: brand name
+  { value: 'chrome', label: 'Chrome / Edge' }, // i18n-ignore: brand name
 ];
 
 function NoteList({
@@ -230,7 +230,7 @@ export function ImportDialog({
                 setContent(event.target.value);
                 setFileName(null);
               }}
-              placeholder="name,url,username,password,note"
+              placeholder={/* i18n-ignore: CSV header sample */ "name,url,username,password,note"}
               className="font-mono text-xs"
               spellCheck={false}
             />

@@ -95,7 +95,7 @@ function tableColumns(c: DataCtx): Partial<Record<LineItemColumnKey, TableColumn
   };
   if (items.some((item) => item.unit)) columns.unit = { label: dl.unit };
   if (items.some((item) => positive(item.discountPercent))) columns.discount = { label: dl.discount, align: 'right' };
-  if (gst) columns.hsnSac = { label: pl.hsnSac ?? 'HSN/SAC', required: true };
+  if (gst) columns.hsnSac = { label: pl.hsnSac ?? 'HSN/SAC', required: true }; // i18n-ignore: official GST term
   return columns;
 }
 
@@ -171,7 +171,7 @@ function legalData(c: DataCtx): LegalData {
     fiscalDocument: fiscal
       ? [[fiscal.label, fiscalNumber].filter(Boolean).join(' '), accessKey ? `${pl.br?.accessKey ?? ''}: ${accessKey}` : ''].filter(Boolean)
       : null,
-    pix: pix ? { title: pl.br?.pixPayment ?? 'Pix', key: pix.key, payload: pix.payload, matrix: pixQrMatrix(pix.payload) } : null,
+    pix: pix ? { title: pl.br?.pixPayment ?? 'Pix' /* i18n-ignore: product name */, key: pix.key, payload: pix.payload, matrix: pixQrMatrix(pix.payload) } : null,
   };
 }
 

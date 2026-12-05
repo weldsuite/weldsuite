@@ -41,7 +41,7 @@ import { revealPassword } from '../lib/actions';
 import { SquareArrowUpRightExit } from '../lib/icons';
 import { openTab } from '../lib/chrome-page';
 import { errorMessageKey } from '../lib/errors';
-import { t, textLanguage, type MessageKey } from '../lib/i18n';
+import { t, textLanguage, tPlural, type MessageKey } from '../lib/i18n';
 import { safeExternalUrl } from '../lib/urls';
 import type { PopupApi } from './api';
 import { copyText } from './clipboard';
@@ -234,7 +234,7 @@ export function LoginDetails({
               code={totp?.code ?? null}
               seconds={totpSeconds}
               onShow={() => void showCode()}
-              onCopy={(code) => void copy(code, t('totpCopied', totpSeconds))}
+              onCopy={(code) => void copy(code, tPlural('totpCopied', totpSeconds))}
             />
           )}
 

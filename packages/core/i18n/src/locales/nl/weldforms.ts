@@ -137,8 +137,7 @@ export const weldforms = {
     description: 'Bij elke publicatie krijgt het formulier een nieuwe versie. Mensen ronden af op de versie waarmee ze zijn begonnen.',
     none: 'Nog geen versies.',
     version: 'Versie {number}',
-    responseOne: '{count} antwoord',
-    responseMany: '{count} antwoorden',
+    response: { one: '{count} antwoord', other: '{count} antwoorden' },
   },
 
   outline: {
@@ -826,6 +825,7 @@ export const weldforms = {
     noAnswer: 'Geen antwoord',
     redirecting: 'Doorsturen…',
     previewRedirect: 'In een echt formulier gaat de respondent nu naar {url}',
+    video: 'Video',
     errors: {
       required: 'Deze vraag is verplicht.',
       invalid: 'Dit antwoord is niet geldig.',

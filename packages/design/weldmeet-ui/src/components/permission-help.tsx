@@ -1,62 +1,13 @@
 import { CircleAlert } from 'lucide-react';
+import type { PermissionHelpLabels } from '../labels/meet-labels';
+import { useMeetLabels } from '../providers/meet-labels-provider';
 
 export type PermissionKind = 'microphone' | 'camera';
 
 type Browser = 'chromium' | 'firefox' | 'safari' | 'other';
 
-/**
- * Copy for the "access blocked" help. Step strings may contain `{device}`,
- * replaced with `microphoneDevice` / `cameraDevice`, the device name exactly
- * as the browser's site-settings panel shows it in the user's language.
- * Shared by the platform (which passes translated copy) and the meeting
- * portal (English defaults).
- */
-export interface PermissionHelpLabels {
-  microphoneTitle: string;
-  cameraTitle: string;
-  microphoneDescription: string;
-  cameraDescription: string;
-  /** Tooltip + aria-label of the blocked mic button. */
-  microphoneBlockedAction: string;
-  /** Tooltip + aria-label of the blocked camera button. */
-  cameraBlockedAction: string;
-  microphoneDevice: string;
-  cameraDevice: string;
-  steps: Record<Browser, readonly string[]>;
-}
-
-export const DEFAULT_PERMISSION_HELP_LABELS: PermissionHelpLabels = {
-  microphoneTitle: 'Microphone access blocked',
-  cameraTitle: 'Camera access blocked',
-  microphoneDescription: 'Your browser is blocking microphone access for this site. To fix it:',
-  cameraDescription: 'Your browser is blocking camera access for this site. To fix it:',
-  microphoneBlockedAction: 'Microphone access blocked — click for help',
-  cameraBlockedAction: 'Camera access blocked — click for help',
-  microphoneDevice: 'Microphone',
-  cameraDevice: 'Camera',
-  steps: {
-    chromium: [
-      'Click the lock or tune icon on the left side of the address bar.',
-      'Find "{device}" and switch it to "Allow".',
-      'Reload this page.',
-    ],
-    firefox: [
-      'Click the lock icon in the address bar.',
-      'Remove the "Blocked" entry for {device}.',
-      'Reload this page.',
-    ],
-    safari: [
-      'Open Safari → Settings for This Website…',
-      'Set "{device}" to "Allow".',
-      'Reload this page.',
-    ],
-    other: [
-      "Open your browser's site settings for this page.",
-      'Allow access to "{device}".',
-      'Reload this page.',
-    ],
-  },
-};
+// The copy lives with the other meeting labels (`MeetLabels.permissionHelp`).
+export { DEFAULT_PERMISSION_HELP_LABELS, type PermissionHelpLabels } from '../labels/meet-labels';
 
 function detectBrowser(): Browser {
   if (typeof navigator === 'undefined') return 'other';
@@ -67,10 +18,13 @@ function detectBrowser(): Browser {
   return 'other';
 }
 
+/** How to allow a blocked device. `labels` overrides the provider's `permissionHelp` copy. */
 export function PermissionHelp({
   kind,
-  labels = DEFAULT_PERMISSION_HELP_LABELS,
+  labels: labelsProp,
 }: Readonly<{ kind: PermissionKind; labels?: PermissionHelpLabels }>) {
+  const contextLabels = useMeetLabels().permissionHelp;
+  const labels = labelsProp ?? contextLabels;
   const isMic = kind === 'microphone';
   const device = isMic ? labels.microphoneDevice : labels.cameraDevice;
   const steps = labels.steps[detectBrowser()].map((s) => s.replace(/\{device\}/g, device));

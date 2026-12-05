@@ -154,6 +154,10 @@ describe('locales', () => {
     expect(Object.keys(nl).sort()).toEqual(Object.keys(en).sort());
   });
 
+  it("names each file's own language, which dates and plurals follow", () => {
+    for (const [locale, messages] of Object.entries(locales)) expect(messages.language.message).toBe(locale);
+  });
+
   it('uses the same placeholders in every language', () => {
     for (const key of Object.keys(en)) {
       expect(placeholders(locales.nl[key].message), key).toEqual(placeholders(locales.en[key].message));

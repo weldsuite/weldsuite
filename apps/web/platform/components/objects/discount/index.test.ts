@@ -5,7 +5,6 @@ import './index';
 describe('discount object panel', () => {
   it('is registered, so a discount opens in the object panel', () => {
     const definition = resolveObjectPanel('discount');
-    expect(definition?.label).toBe('Discount');
     expect(definition?.component).toBeDefined();
   });
 });

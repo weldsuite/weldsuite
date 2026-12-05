@@ -34,6 +34,7 @@ import {
   type OutboundTrustLevel,
   type OutboundUsage,
 } from '@weldsuite/app-api-client/schemas/outbound-mail';
+import { adminCopy, adminIntlLocale, fill, pluralText } from './i18n';
 
 export {
   OUTBOUND_CASE_SEVERITIES,
@@ -74,128 +75,68 @@ export const isCaseSeverity = (value: unknown): value is OutboundCaseSeverity =>
 // Labels
 // ---------------------------------------------------------------------------
 
-export const STATE_LABELS: Record<OutboundState, string> = {
-  active: 'Active',
-  restricted: 'Restricted',
-  hold: 'On hold',
-  suspended: 'Suspended',
-};
+// Every label is read when it is shown, in the console's language (never at module load).
+
+function copy() {
+  return adminCopy().outboundMail;
+}
+
+export function stateLabels(): Record<OutboundState, string> {
+  return copy().states;
+}
 
 /** What each state does, for the policy form. */
-export const STATE_HINTS: Record<OutboundState, string> = {
-  active: 'The limits of the trust level apply.',
-  restricted: 'Tight limits and no mail to first-contact recipients. Replies still go.',
-  hold: 'No new conversations. Replies still go.',
-  suspended: 'Nothing goes out, unless replies are allowed below.',
-};
+export function stateHints(): Record<OutboundState, string> {
+  return copy().stateHints;
+}
 
-export const TRUST_LABELS: Record<OutboundTrustLevel, string> = {
-  new: 'New',
-  standard: 'Standard',
-  trusted: 'Trusted',
-};
+export function trustLabels(): Record<OutboundTrustLevel, string> {
+  return copy().trustLevels;
+}
 
-export const TRIGGER_LABELS: Record<OutboundCaseTrigger, string> = {
-  cold_outreach_template: 'Cold outreach template',
-  phishing: 'Phishing',
-  bounce_rate: 'Bounce rate',
-  complaints: 'Complaints',
-  risk_score: 'Risk score',
-  platform_budget: 'Platform budget',
-  staff_review: 'Staff review',
-};
+export function triggerLabels(): Record<OutboundCaseTrigger, string> {
+  return copy().triggers;
+}
 
-export const SEVERITY_LABELS: Record<OutboundCaseSeverity, string> = {
-  info: 'Info',
-  warning: 'Warning',
-  urgent: 'Urgent',
-};
+export function severityLabels(): Record<OutboundCaseSeverity, string> {
+  return copy().severities;
+}
 
-export const CASE_STATUS_LABELS: Record<OutboundCaseStatus, string> = {
-  open: 'Open',
-  confirmed: 'Confirmed',
-  dismissed: 'Dismissed',
-};
+export function caseStatusLabels(): Record<OutboundCaseStatus, string> {
+  return copy().caseStatuses;
+}
 
-export const GUARD_MODE_LABELS: Record<OutboundGuardMode, string> = {
-  off: 'Off',
-  shadow: 'Shadow (logs, never blocks)',
-  enforce: 'Enforcing',
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  personal_1to1: 'One-to-one',
-  transactional: 'Transactional',
-  cold_outreach: 'Cold outreach',
-  marketing_bulk: 'Bulk marketing',
-  phishing_or_scam: 'Phishing or scam',
-  other: 'Other',
-};
-
-const SOURCE_LABELS: Record<string, string> = {
-  compose: 'Compose',
-  reply: 'Reply',
-  forward: 'Forward',
-  scheduled: 'Scheduled send',
-  api: 'API',
-  crm_sequence: 'CRM sequence',
-  workflow: 'WeldConnect workflow',
-  desk: 'WeldDesk',
-  calendar: 'Calendar',
-  meet: 'WeldMeet',
-  sign: 'WeldSign',
-  personal: 'Personal WeldMail',
-  subscription: 'Subscription',
-};
-
-const EVENT_KIND_LABELS: Record<string, string> = {
-  state_changed: 'State changed',
-  trust_changed: 'Trust level changed',
-  limits_changed: 'Limits changed',
-  case_opened: 'Case opened',
-  case_reviewed: 'Case reviewed',
-  platform_breaker: 'Platform breaker',
-};
-
-const DENIAL_LABELS: Record<string, string> = {
-  SENDING_LIMITED: 'Volume limit reached',
-  FIRST_CONTACT_LIMITED: 'First-contact limit reached',
-  SENDING_ON_HOLD: 'On hold',
-  SENDING_SUSPENDED: 'Suspended',
-  SENDER_NOT_OWNED: 'Sender not owned',
-  TOO_MANY_RECIPIENTS: 'Too many recipients',
-  RECIPIENT_SUPPRESSED: 'Recipient suppressed',
-  PLATFORM_LIMITED: 'Platform budget reached',
-};
-
-export function guardModeLabel(mode: string): string {
-  return (GUARD_MODE_LABELS as Record<string, string>)[mode] ?? humanizeKey(mode);
+export function guardModeLabel(mode: OutboundGuardMode | string): string {
+  return copy().guardModes[mode] ?? humanizeKey(mode);
 }
 
 export function categoryLabel(category: string): string {
-  return CATEGORY_LABELS[category] ?? humanizeKey(category);
+  return copy().categories[category] ?? humanizeKey(category);
 }
 
 export function sourceLabel(source: string): string {
-  return SOURCE_LABELS[source] ?? humanizeKey(source);
+  return copy().sources[source] ?? humanizeKey(source);
 }
 
 export function eventKindLabel(kind: string): string {
-  return EVENT_KIND_LABELS[kind] ?? humanizeKey(kind);
+  return copy().eventKinds[kind] ?? humanizeKey(kind);
 }
 
 /** A trail event's from/to value in words: states, trust levels, triggers and case statuses get their labels. */
 export function eventValueLabel(kind: string, value: string | null): string {
   if (value === null || value === '') return '—';
-  if (kind === 'state_changed' && isOutboundState(value)) return STATE_LABELS[value];
-  if (kind === 'trust_changed') return isTrustLevel(value) ? TRUST_LABELS[value] : humanizeKey(value);
-  if (kind === 'case_opened' && isCaseTrigger(value)) return TRIGGER_LABELS[value];
-  if (kind === 'case_reviewed' && isCaseStatus(value)) return CASE_STATUS_LABELS[value];
+  if (kind === 'state_changed' && isOutboundState(value)) return stateLabels()[value];
+  if (kind === 'trust_changed') {
+    if (isTrustLevel(value)) return trustLabels()[value];
+    return value === 'computed' ? copy().computed : humanizeKey(value);
+  }
+  if (kind === 'case_opened' && isCaseTrigger(value)) return triggerLabels()[value];
+  if (kind === 'case_reviewed' && isCaseStatus(value)) return caseStatusLabels()[value];
   return value;
 }
 
 export function denialLabel(code: string): string {
-  return DENIAL_LABELS[code] ?? humanizeKey(code.toLowerCase());
+  return copy().denials[code] ?? humanizeKey(code.toLowerCase());
 }
 
 /** `firstContactRecipients` / `hard_bounce_rate` → "First contact recipients" / "Hard bounce rate". */
@@ -252,10 +193,11 @@ export interface TrustDisplay {
 
 /** The staff override when there is one, otherwise the computed level, labelled as such. */
 export function trustDisplay(override: string | null | undefined, computed: OutboundTrustLevel): TrustDisplay {
+  const t = copy();
   if (isTrustLevel(override)) {
-    return { level: override, pinned: true, label: `${TRUST_LABELS[override]} (set by staff)` };
+    return { level: override, pinned: true, label: fill(t.trustSetByStaff, { level: t.trustLevels[override] }) };
   }
-  return { level: computed, pinned: false, label: `${TRUST_LABELS[computed]} (computed)` };
+  return { level: computed, pinned: false, label: fill(t.trustComputed, { level: t.trustLevels[computed] }) };
 }
 
 // ---------------------------------------------------------------------------
@@ -273,41 +215,46 @@ export function riskTone(score: number | null | undefined): RiskTone {
   return 'low';
 }
 
+/** A fraction as a percentage in the console's language, with up to `digits` decimals: 0.054 → "5.4%". */
 function percent(value: number, digits = 1): string {
-  const factor = 10 ** digits;
-  return `${Math.round(value * 100 * factor) / factor}%`;
+  return new Intl.NumberFormat(adminIntlLocale(), { style: 'percent', maximumFractionDigits: digits }).format(value);
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+/**
+ * "2 overrides": the from/to value of a `limits_changed` trail event. It is
+ * stored in the trail, so it stays in English whatever the console's language.
+ */
+function overrideCount(n: number): string {
+  return `${n.toLocaleString('en-GB')} ${n === 1 ? 'override' : 'overrides'}`;
 }
 
 /**
  * One of the guard's machine risk reasons (`first_contact_share:0.80`,
- * `complaints:2`, …; see `computeRisk` in the mail domain) in plain English.
+ * `complaints:2`, …; see `computeRisk` in the mail domain) in plain words.
  * Unknown reasons come back as they are.
  */
 export function describeRiskReason(reason: string): string {
   const [key, raw] = reason.split(':', 2);
   const value = raw === undefined ? Number.NaN : Number(raw);
   const has = !Number.isNaN(value);
+  const t = copy().riskReasons;
   switch (key) {
     case 'phishing_verdict':
-      return 'The AI called a template phishing or a scam';
+      return t.phishingVerdict;
     case 'first_contact_share':
-      return has ? `${percent(value, 0)} of today's recipients are first contact` : reason;
+      return has ? fill(t.firstContactShare, { percent: percent(value, 0) }) : reason;
     case 'template_first_contact':
-      return has ? `One template reached ${plural(value, 'first-contact recipient', 'first-contact recipients')} today` : reason;
+      return has ? pluralText(value, t.templateFirstContact) : reason;
     case 'hard_bounce_rate':
-      return has ? `Hard bounce rate over 7 days is ${percent(value)}` : reason;
+      return has ? fill(t.hardBounceRate, { percent: percent(value) }) : reason;
     case 'complaints':
-      return has ? `${plural(value, 'complaint', 'complaints')} in 7 days` : reason;
+      return has ? pluralText(value, t.complaints) : reason;
     case 'flagged_content':
-      return "Over 30% of today's sends tripped the content screen";
+      return t.flaggedContent;
     case 'automated_first_contact':
-      return 'Mostly automated sends (API, sequences, workflows) to first-contact recipients';
+      return t.automatedFirstContact;
     case 'cold_templates':
-      return has ? `${plural(value, 'template', 'templates')} classified as cold outreach today` : reason;
+      return has ? pluralText(value, t.coldTemplates) : reason;
     default:
       return reason;
   }
@@ -328,15 +275,10 @@ export const LIMIT_KEYS = [
 ] as const satisfies readonly (keyof OutboundLimits)[];
 export type LimitKey = (typeof LIMIT_KEYS)[number];
 
-export const LIMIT_FIELDS: Record<LimitKey, { label: string; hint: string }> = {
-  recipientsPerMessage: { label: 'Recipients per message', hint: 'To, cc and bcc together. 1 to 50.' },
-  senderPerHour: { label: 'Per sender per hour', hint: 'Recipients one address may reach in the clock hour.' },
-  senderPerDay: { label: 'Per sender per day', hint: 'Recipients one address may reach in 24 hours.' },
-  workspacePerDay: { label: 'Workspace per day', hint: 'Recipients the whole workspace may reach in 24 hours.' },
-  firstContactPerDay: { label: 'First contact per day', hint: 'Recipients who never wrote to the workspace.' },
-  repliesPerSenderPerDay: { label: 'Reply floor per sender', hint: 'Replies that always go, even when other windows are full.' },
-  monthlyRecipients: { label: 'Recipients per month', hint: 'Calendar month, whole workspace. Blank = no monthly cap.' },
-};
+/** Each limit's label and hint, in the console's language. */
+export function limitFields(): Record<LimitKey, { label: string; hint: string }> {
+  return copy().limits;
+}
 
 export type LimitOverrideFormValues = Record<LimitKey, string>;
 
@@ -368,27 +310,32 @@ export function limitOverridesToForm(raw: unknown): LimitOverrideFormValues {
 export function limitDefault(key: LimitKey, trustLevel: OutboundTrustLevel, state: OutboundState): string {
   const set = state === 'restricted' ? OUTBOUND_DEFAULT_LIMITS.restricted : OUTBOUND_DEFAULT_LIMITS[trustLevel];
   const value = set[key];
-  return value === null ? 'No cap' : value.toLocaleString('en-GB');
+  return value === null ? copy().noCap : value.toLocaleString(adminIntlLocale());
 }
 
 /** Form text in, overrides out. Blank fields are not overridden; everything else must be a whole number in range. */
 export function parseLimitOverridesForm(
   values: LimitOverrideFormValues,
 ): { ok: true; limits: OutboundLimitOverrides } | { ok: false; error: string } {
+  const t = copy();
+  const fields = t.limits;
   const candidate: Record<string, number> = {};
   for (const key of LIMIT_KEYS) {
     // Thousands separators and spaces are fine ("2,000"); a decimal point is not.
     const text = (values[key] ?? '').replace(/[\s,_]/g, '');
     if (text === '') continue;
-    if (!/^\d+$/.test(text)) return { ok: false, error: `${LIMIT_FIELDS[key].label} must be a whole number, 0 or more.` };
+    if (!/^\d+$/.test(text)) return { ok: false, error: fill(t.errors.wholeNumber, { label: fields[key].label }) };
     candidate[key] = Number(text);
   }
   const parsed = outboundLimitOverridesSchema.safeParse(candidate);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const key = issue?.path[0];
-    const label = typeof key === 'string' && key in LIMIT_FIELDS ? LIMIT_FIELDS[key as LimitKey].label : 'A limit';
-    return { ok: false, error: issue ? `${label}: ${issue.message.toLowerCase()}.` : 'The limits are not valid.' };
+    const label = typeof key === 'string' && key in fields ? fields[key as LimitKey].label : t.errors.aLimit;
+    return {
+      ok: false,
+      error: issue ? fill(t.errors.limitIssue, { label, message: issue.message.toLowerCase() }) : t.errors.invalidLimits,
+    };
   }
   return { ok: true, limits: parsed.data };
 }
@@ -468,7 +415,7 @@ export function changedFields(current: PolicySnapshot, next: PolicySnapshot): Po
 /** Who set something, for display: the guard's own changes are recorded as `system`. */
 export function actorLabel(actor: string | null | undefined): string | null {
   if (!actor) return null;
-  return actor === 'system' ? 'the guard' : actor;
+  return actor === 'system' ? copy().actorGuard : actor;
 }
 
 /**
@@ -485,7 +432,7 @@ export function planPolicyUpdate(current: PolicySnapshot, update: OutboundPolicy
   let stateReason = update.stateReason === undefined ? current.stateReason : blankToNull(update.stateReason);
   if (state === 'active') stateReason = null;
   if (stateChanged && state !== 'active' && (stateReason === null || stateReason.length < 3)) {
-    return { ok: false, error: `Give the customer a reason for "${STATE_LABELS[state]}". They see it in WeldMail.` };
+    return { ok: false, error: fill(copy().errors.reasonRequired, { state: copy().states[state] }) };
   }
 
   const next: PolicySnapshot = {
@@ -517,8 +464,8 @@ export function planPolicyUpdate(current: PolicySnapshot, update: OutboundPolicy
   if (changed.includes('limits')) {
     events.push({
       kind: 'limits_changed',
-      fromValue: plural(Object.keys(current.limits).length, 'override', 'overrides'),
-      toValue: plural(Object.keys(next.limits).length, 'override', 'overrides'),
+      fromValue: overrideCount(Object.keys(current.limits).length),
+      toValue: overrideCount(Object.keys(next.limits).length),
       details: { before: current.limits, after: next.limits },
     });
   }
@@ -540,9 +487,10 @@ export interface CaseVerdictView {
 
 /** "Cold outreach, 82% sure, unsolicited". */
 export function verdictLine(verdict: CaseVerdictView): string {
-  const parts = [categoryLabel(verdict.category), `${Math.round(verdict.confidence * 100)}% sure`];
-  if (verdict.unsolicited) parts.push('unsolicited');
-  return parts.join(', ');
+  const t = copy();
+  const parts = [categoryLabel(verdict.category), fill(t.verdictSure, { percent: percent(verdict.confidence, 0) })];
+  if (verdict.unsolicited) parts.push(t.verdictUnsolicited);
+  return parts.join(adminCopy().shared.listSeparator);
 }
 
 export interface MetricItem {
@@ -552,10 +500,11 @@ export interface MetricItem {
 
 function metricValue(value: unknown): string {
   if (value === null || value === undefined) return '—';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? adminCopy().shared.yes : adminCopy().shared.no;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return String(value);
-    return Number.isInteger(value) ? value.toLocaleString('en-GB') : value.toLocaleString('en-GB', { maximumFractionDigits: 3 });
+    const locale = adminIntlLocale();
+    return Number.isInteger(value) ? value.toLocaleString(locale) : value.toLocaleString(locale, { maximumFractionDigits: 3 });
   }
   if (typeof value === 'string') return value;
   return JSON.stringify(value);
@@ -654,8 +603,13 @@ export function quotaShare(used: number, quota: number | null): number | null {
 /** "1,234 of 50,000 (2.5%)", or just the count without a quota. */
 export function formatAgainstQuota(used: number, quota: number | null): string {
   const share = quotaShare(used, quota);
-  if (quota === null || share === null) return used.toLocaleString('en-GB');
-  return `${used.toLocaleString('en-GB')} of ${quota.toLocaleString('en-GB')} (${percent(share)})`;
+  const locale = adminIntlLocale();
+  if (quota === null || share === null) return used.toLocaleString(locale);
+  return fill(copy().againstQuota, {
+    used: used.toLocaleString(locale),
+    quota: quota.toLocaleString(locale),
+    percent: percent(share),
+  });
 }
 
 /** A rate as "2.1%", or a dash when there is nothing to divide by. */

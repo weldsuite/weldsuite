@@ -136,6 +136,9 @@ struct Context {
     query: Query,
     /// `Date.now()` of the request (the test's faked clock in conformance).
     now: i64,
+    /// The language of a CSV or print export: the request's
+    /// `Accept-Language`, else the entity's, else English.
+    locale: weldsuite_i18n::Locale,
 }
 
 impl Context {
@@ -195,7 +198,14 @@ async fn report_context(caller: &Caller, with_basis: bool) -> Result<Context, Fa
         class_id: query.present("classId").map(str::to_owned),
         location_id: query.present("locationId").map(str::to_owned),
     };
+    let locale = caller
+        .header("accept-language")
+        .and_then(weldsuite_i18n::Locale::from_accept_language)
+        .unwrap_or_else(|| {
+            weldsuite_i18n::Locale::resolve([entity.get("locale").and_then(Value::as_str)])
+        });
     Ok(Context {
+        locale,
         now: caller.now_ms(),
         entity,
         entity_id,
@@ -220,11 +230,13 @@ fn respond(ctx: &Context, answer: &Answer<'_>) -> Response {
     if ctx.format == Format::Json {
         return crate::ordered::ok(&answer.json);
     }
-    let table = (answer.table)();
+    let table = (answer.table)().localized(ctx.locale);
+    let period_label = export::tr(ctx.locale, &answer.period_label);
     let meta = Meta {
+        locale: ctx.locale,
         entity_name: ctx.entity_text("name").unwrap_or_default(),
         basis: answer.show_basis.then(|| ctx.basis.as_str()),
-        period_label: &answer.period_label,
+        period_label: &period_label,
         currency: ctx.entity_text("baseCurrency").unwrap_or_default(),
     };
     if ctx.format == Format::Csv {

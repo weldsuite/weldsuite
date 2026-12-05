@@ -4,6 +4,7 @@ import { redirect } from '@tanstack/react-router';
 import { getRequest } from '@tanstack/react-start/server';
 import { currentAdminIdentity } from '@/lib/server/identity';
 import type { AdminRole } from './roles';
+import { adminCopy } from './i18n';
 
 export interface AdminIdentity {
   /** The admin's user id at the identity provider. */
@@ -60,9 +61,9 @@ export type Guarded =
  */
 export async function guardWrite(): Promise<Guarded> {
   const identity = await getAdminIdentity();
-  if (!identity) return { ok: false, error: 'Not authorized' };
+  if (!identity) return { ok: false, error: adminCopy().shared.notAuthorized };
   if (identity.role === 'viewer') {
-    return { ok: false, error: 'Your account has read-only access' };
+    return { ok: false, error: adminCopy().shared.readOnly };
   }
   return { ok: true, identity };
 }

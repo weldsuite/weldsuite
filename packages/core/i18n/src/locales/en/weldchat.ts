@@ -1,4 +1,8 @@
 export const weldchat = {
+    sweep: {
+      micCameraDenied: 'Permission denied. Please allow access to your microphone/camera.',
+      mediaDeviceFailed: 'Failed to access media device',
+    },
     guest: {
       badge: 'Guest',
       tooltip: 'External guest — only sees channels they\'re invited to',
@@ -257,6 +261,7 @@ export const weldchat = {
       noMatchingMessagesHint: 'Try adjusting your filters',
       noPeopleFound: 'No people found.',
       result: 'result',
+      resultCountForms: { one: '{count} result', other: '{count} results' },
       results: 'results',
       reset: 'Reset',
       loadMore: 'Load more messages',
@@ -534,6 +539,7 @@ export const weldchat = {
         muteThisConversationHint: "You get no notifications from it while it's muted.",
         quietHours: 'Quiet hours',
         quietHoursHint: 'Suppress notifications during scheduled windows. Configure each day independently.',
+        quietHoursEnabledFor: '{day} quiet hours enabled',
         enableQuietHours: 'Enable quiet hours',
         enableAllDays: 'Enable all days',
         disableAllDays: 'Disable all days',
@@ -623,6 +629,7 @@ export const weldchat = {
       commentOn: 'Comment on {place}',
       aDirectMessage: 'a direct message',
       reply: 'reply',
+      replyCountForms: { one: '{count} reply', other: '{count} replies' },
       replies: 'replies',
       edited: '(edited)',
       inChannel: 'in #{name}',
@@ -705,6 +712,7 @@ export const weldchat = {
       voiceCall: 'Voice',
       call: 'call',
       person: 'person',
+      participantCountForms: { one: '{count} person', other: '{count} people' },
       people: 'people',
       join: 'Join',
     },
@@ -929,6 +937,7 @@ export const weldchat = {
     },
     chatFiltersPanel: {
       attachment: 'attachment',
+      attachmentCountForms: { one: '{count} attachment', other: '{count} attachments' },
       attachments: 'attachments',
     },
     draftsPage2: {

@@ -108,7 +108,8 @@ function LinkRow({
 
 /** The impact of moving the selected task, before it is saved. */
 function ImpactSection({ projectId, schedule, task, canWrite }: Readonly<{ projectId: string; schedule: ProjectSchedule; task: ScheduleTask; canWrite: boolean }>) {
-  const { t, language } = useI18n();
+  const { t, language, format } = useI18n();
+  const common = t.projects.pageLabels;
   const copy = t.flowSchedule.dependencies.impact;
   const locale = intlLocaleOf(language);
   const current = task.plannedStart ?? '';
@@ -168,7 +169,7 @@ function ImpactSection({ projectId, schedule, task, canWrite }: Readonly<{ proje
                   <span className="min-w-0 flex-1 truncate">{other?.title}</span>
                   <span className={cn('shrink-0 text-xs tabular-nums', moved.shiftDays > 0 ? 'text-orange-700 dark:text-orange-400' : 'text-muted-foreground')}>
                     {moved.taskId === task.id
-                      ? `${shortDate(moved.toStart, locale)} to ${shortDate(moved.toFinish, locale)}`
+                      ? format(common.dateRange, { from: shortDate(moved.toStart, locale), to: shortDate(moved.toFinish, locale) })
                       : fill(copy.movedBy, { days: moved.shiftDays })}
                   </span>
                 </li>
@@ -245,7 +246,7 @@ function taskStatusText(task: ScheduleTask, copy: { critical: string; done: stri
 
 /** The selected task: what it waits for, what waits for it, and what a move would do. */
 export function TaskPanel({ projectId, schedule, task, canWrite, onAddLink }: Readonly<PanelProps>) {
-  const { t, language } = useI18n();
+  const { t, language, format } = useI18n();
   const copy = t.flowSchedule.dependencies.panel;
   const locale = intlLocaleOf(language);
   if (!task) {
@@ -270,7 +271,7 @@ export function TaskPanel({ projectId, schedule, task, canWrite, onAddLink }: Re
         </div>
         <h2 className="mt-1 text-base font-semibold">{task.title}</h2>
         {task.plannedStart && task.plannedFinish && (
-          <p className="mt-0.5 text-xs text-muted-foreground">{`${shortDate(task.plannedStart, locale)} to ${shortDate(task.plannedFinish, locale)}`}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{format(t.projects.pageLabels.dateRange, { from: shortDate(task.plannedStart, locale), to: shortDate(task.plannedFinish, locale) })}</p>
         )}
 
         {([

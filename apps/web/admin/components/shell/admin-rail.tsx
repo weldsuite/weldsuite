@@ -26,7 +26,7 @@ export function AdminRail() {
       <div className="flex h-full w-16 flex-col items-center gap-1 py-3">
         <Link
           href="/"
-          aria-label="WeldSuite Admin"
+          aria-label="WeldSuite Admin" // i18n-ignore: product name
           className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg text-primary"
         >
           <Shield className="h-5 w-5" />

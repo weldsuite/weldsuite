@@ -91,4 +91,14 @@ export const people = {
     nameRequiredError: 'Provide at least a first name, last name, or email',
     markAsCustomer: 'Mark as customer',
   },
+
+  // Labels of the built-in person fields of object templates
+  fieldCatalog: {
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    directPhone: 'Direct Phone',
+    mobilePhone: 'Mobile Phone',
+    jobTitle: 'Job Title',
+    department: 'Department',
+  },
 } as const;

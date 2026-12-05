@@ -14,8 +14,6 @@ function Render() {
 export const weldflowWorkloadWidget: HomeWidgetDefinition<WeldflowWorkloadSettings> = {
   id: 'weldflow-workload',
   module: 'weldflow',
-  title: 'Workload',
-  description: 'Team availability + utilization',
   icon: Users,
   schema: weldflowWorkloadSchema,
   defaultSettings: {},

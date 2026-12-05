@@ -4,6 +4,8 @@ import type {
   TimeRange,
   WeeklyAvailability,
 } from '@/hooks/queries/use-calendar-queries';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 /** What the API stores when the editor never set the value. */
 export const DEFAULT_MIN_NOTICE_MINUTES = 60;
@@ -170,12 +172,12 @@ export interface SummaryLabels {
 export function formatNotice(minutes: number, labels: Pick<SummaryLabels, 'hour' | 'hours' | 'minutes'>): string {
   if (minutes > 0 && minutes % 60 !== 0) return `${minutes} ${labels.minutes}`;
   const hours = minutes / 60;
-  return `${hours} ${hours === 1 ? labels.hour : labels.hours}`;
+  return `${hours} ${plural(hours, { one: labels.hour, other: labels.hours }, getLocale())}`;
 }
 
 export function schedulingWindowSummary(minNotice: number, maxAdvance: number, labels: SummaryLabels): string {
   return fill(labels.schedulingWindowSummary, {
-    days: `${maxAdvance} ${maxAdvance === 1 ? labels.day : labels.days}`,
+    days: `${maxAdvance} ${plural(maxAdvance, { one: labels.day, other: labels.days }, getLocale())}`,
     notice: formatNotice(minNotice, labels),
   });
 }

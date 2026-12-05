@@ -38,6 +38,8 @@ import {
 } from '@/hooks/queries/use-helpdesk-queries';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { TicketTypeEditor } from './ticket-type-editor';
+import { plural } from '@/lib/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 const ICON_MAP: Record<string, LucideIcon> = {
   bug: Bug,
@@ -199,7 +201,7 @@ export function TicketTypesSettings() {
                       {type.description || ttp.noDescription}
                       {type.fields && type.fields.length > 0 && (
                         <span className="ml-2 text-xs">
-                          ({type.fields.length !== 1 ? ttp.fieldCountPlural.replace('{count}', String(type.fields.length)) : ttp.fieldCount.replace('{count}', String(type.fields.length))})
+                          ({plural(type.fields.length, ttp.fieldCountForms, getLocale())})
                         </span>
                       )}
                     </p>

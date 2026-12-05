@@ -74,6 +74,7 @@ import {
 import { isSystemLabel } from '../lib/label-config';
 import { useI18n } from '@/lib/i18n/provider';
 import { toPublicPath } from '@/lib/workspace-url-rewrite';
+import { formatLocalized } from '@/lib/i18n/date-locale';
 
 type EmailMessage = MailTypes.Email;
 
@@ -153,7 +154,7 @@ function threadToConversationItem(thread: ThreadSummary, folder: string, isUnifi
     isStarred: thread.isStarred,
     isImportant: hasLabel(thread.labels, 'IMPORTANT') || (thread.messages ?? []).some((m) => m.isImportant),
     importantLabel: text.important,
-    statusLabel: snoozedUntil ? text.snoozedUntil(format(snoozedUntil, 'PPp')) : undefined,
+    statusLabel: snoozedUntil ? text.snoozedUntil(formatLocalized(snoozedUntil, 'PPp')) : undefined,
     hasAttachments: thread.hasAttachments,
     labels: isScheduled
       ? [...thread.labels, 'scheduled']
@@ -1209,7 +1210,7 @@ export function MessageList({
                       )}
                     >
                       <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
-                      {draftFilter.dateWithinDate ? format(draftFilter.dateWithinDate, 'PP') : t.mail.messageList.filterDatePlaceholder}
+                      {draftFilter.dateWithinDate ? formatLocalized(draftFilter.dateWithinDate, 'PP') : t.mail.messageList.filterDatePlaceholder}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">

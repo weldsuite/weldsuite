@@ -2,7 +2,7 @@
 // the same reason as workspaces/workspace-presentation.tsx: these strings are
 // server-rendered and then hydrated in the viewer's zone.
 
-import type { AdminCopy } from './i18n';
+import { adminIntlLocale, type AdminCopy } from './i18n';
 import { ssoActionLabel } from './sso-copy';
 import { mollieActionLabel } from './mollie-billing-copy';
 
@@ -21,7 +21,7 @@ export function formatDecimal(amount: string | null | undefined, currency: strin
 function formatAmount(value: number, currency: string | null | undefined): string {
   const code = (currency ?? 'EUR').toUpperCase();
   try {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: code }).format(value);
+    return new Intl.NumberFormat(adminIntlLocale(), { style: 'currency', currency: code }).format(value);
   } catch {
     return `${value.toFixed(2)} ${code}`;
   }
@@ -31,18 +31,18 @@ export function formatDay(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-GB', { timeZone: 'UTC', dateStyle: 'medium' });
+  return d.toLocaleDateString(adminIntlLocale(), { timeZone: 'UTC', dateStyle: 'medium' });
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return `${d.toLocaleString('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })} UTC`;
+  return `${d.toLocaleString(adminIntlLocale(), { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })} UTC`;
 }
 
 export function formatCredits(value: number): string {
-  return new Intl.NumberFormat('en-GB').format(value);
+  return new Intl.NumberFormat(adminIntlLocale()).format(value);
 }
 
 /** Subscription status → label; unknown statuses fall through as-is. */

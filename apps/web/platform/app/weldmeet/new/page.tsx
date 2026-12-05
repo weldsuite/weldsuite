@@ -32,12 +32,14 @@ import { MeetingInvitePicker } from '../components/meeting-invite-picker';
 import { QuickCreateCard } from '@/app/weldcalendar/components/calendar-view';
 import { useUserCalendars } from '@/hooks/queries/use-calendar-queries';
 import { placeCardNearAnchor } from '@/app/weldcalendar/lib/popover-position';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 
 export default function NewMeetingPage() {
   const t = getTranslations('weldmeet');
+  const { intlLocale } = useDateLocale();
+  const formatTime = (date: Date) => date.toLocaleTimeString(intlLocale, { hour: 'numeric', minute: '2-digit' });
   const navigate = useNavigate();
   const { orgId, userId } = useAuth();
   const workspaceId = useWorkspaceId() || orgId;
@@ -398,8 +400,10 @@ export default function NewMeetingPage() {
                       <div className="min-w-0 flex-1">
                         {start && (
                           <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                            {format(start, 'EEE, MMM d')} · {format(start, 'h:mm a')}
-                            {end && ` – ${format(end, 'h:mm a')}`}
+                            {start.toLocaleDateString(intlLocale, { weekday: 'short', month: 'short', day: 'numeric' })}
+                            {' · '}
+                            {formatTime(start)}
+                            {end && ` – ${formatTime(end)}`}
                           </p>
                         )}
                         <p className="mt-0.5 text-base truncate">{meeting.title}</p>

@@ -96,6 +96,8 @@ export interface FormRendererLabels {
   redirecting: string;
   /** `{url}`: shown in preview instead of redirecting. */
   previewRedirect: string;
+  /** Accessible name of an embedded video that has no alt text of its own. */
+  video: string;
   /**
    * Per error code. Placeholders: `{max}` (too_long, too_large, too_many_choices,
    * too_many_files, date_too_late), `{min}` (too_small, too_few_choices,

@@ -109,7 +109,7 @@ function LocationTable({ title, lines }: Readonly<LocationTableProps>) {
 
 /** The notices under the worksheet: what the numbers include and what to look at. */
 function WorksheetNotices({ summary }: Readonly<{ summary: ReturnSummary }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tw = t.weldbooksUs.salesTax.center.returnPage.worksheet;
   const { formatMoney } = useWeldbooksFormat();
 
@@ -126,8 +126,7 @@ function WorksheetNotices({ summary }: Readonly<{ summary: ReturnSummary }>) {
           }
         >
           <p>
-            {fill(summary.uncuredExempt.lines === 1 ? tw.uncuredOne : tw.uncuredMany, {
-              count: summary.uncuredExempt.lines,
+            {fill(plural(summary.uncuredExempt.lines, tw.uncured), {
               sales: formatMoney(summary.uncuredExempt.sales),
               tax: formatMoney(summary.uncuredExempt.tax),
             })}
@@ -154,8 +153,7 @@ function WorksheetNotices({ summary }: Readonly<{ summary: ReturnSummary }>) {
       {summary.carriedForward && summary.carriedForward.rowCount > 0 ? (
         <InfoBanner data-testid="carried-forward-notice">
           <p>
-            {fill(summary.carriedForward.rowCount === 1 ? tw.carriedForwardOne : tw.carriedForwardMany, {
-              count: summary.carriedForward.rowCount,
+            {fill(plural(summary.carriedForward.rowCount, tw.carriedForward), {
               tax: formatMoney(summary.carriedForward.taxAmount),
             })}
           </p>
@@ -169,9 +167,7 @@ function WorksheetNotices({ summary }: Readonly<{ summary: ReturnSummary }>) {
       {summary.foreignCurrencyRows > 0 ? (
         <InfoBanner>
           <p>
-            {fill(summary.foreignCurrencyRows === 1 ? tw.foreignCurrencyOne : tw.foreignCurrencyMany, {
-              count: summary.foreignCurrencyRows,
-            })}
+            {plural(summary.foreignCurrencyRows, tw.foreignCurrency)}
           </p>
         </InfoBanner>
       ) : null}
@@ -181,7 +177,7 @@ function WorksheetNotices({ summary }: Readonly<{ summary: ReturnSummary }>) {
 
 /** The worksheet of a calculated return: gross sales to tax due, then the tax by location. */
 export function WorksheetCard({ ret }: Readonly<{ ret: TaxReturnDetail }>) {
-  const { t } = useI18n();
+  const { t, plural } = useI18n();
   const tc = t.weldbooksUs.salesTax.center;
   const tw = tc.returnPage.worksheet;
   const bases = tc.bases as Record<string, string>;
@@ -200,9 +196,7 @@ export function WorksheetCard({ ret }: Readonly<{ ret: TaxReturnDetail }>) {
         <p className="text-xs text-muted-foreground">
           {fill(tc.basisLabel, { basis: bases[summary.reportingBasis] ?? summary.reportingBasis })}
           {' · '}
-          {fill(summary.documentCount === 1 ? tw.documentsCountOne : tw.documentsCountMany, {
-            count: summary.documentCount,
-          })}
+          {plural(summary.documentCount, tw.documentsCount)}
           {' · '}
           {fill(tw.calculatedAt, { date: formatDateTime(summary.calculatedAt) })}
         </p>

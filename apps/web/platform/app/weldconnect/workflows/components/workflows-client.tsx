@@ -43,6 +43,9 @@ import { EntityList, EmptyStateIllustration, type HeaderColumn, type FilterConfi
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { isUnsupportedWorkflowError } from '../../mvp';
 import { getTriggerLabel } from '../../trigger-labels';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { plural } from '@weldsuite/i18n/plural';
+import { getLocale } from '@weldsuite/i18n';
 
 interface Workflow {
   id: string;
@@ -374,8 +377,8 @@ export function WorkflowsClient({
   initialWorkflows,
   basePath = '/weldconnect/workflows',
   apiBasePath = '/workflows',
-  entityLabel = 'Workflow',
-  entityLabelPlural = 'Workflows',
+  entityLabel: entityLabelProp,
+  entityLabelPlural: entityLabelPluralProp,
   parentLabel,
   parentHref = '/weldconnect',
   showTemplatesButton = true,
@@ -394,8 +397,10 @@ export function WorkflowsClient({
 }: Readonly<WorkflowsClientProps>) {
   const { t } = useI18n();
   const st = useTranslations();
+  const entityLabel = entityLabelProp ?? t.weldconnect.workflows.workflow;
+  const entityLabelPlural = entityLabelPluralProp ?? t.weldconnect.workflows.title;
   // "1 workflow", "2 workflows" in the bulk delete texts.
-  const bulkLabel = (count: number) => (count === 1 ? entityLabel : entityLabelPlural).toLowerCase();
+  const bulkLabel = (count: number) => plural(count, { one: entityLabel, other: entityLabelPlural }, getLocale()).toLowerCase();
   const resolvedParentLabel = parentLabel ?? t.weldconnect.breadcrumbs.connect;
   useBreadcrumbs([
     { label: resolvedParentLabel, href: parentHref },
@@ -452,7 +457,7 @@ export function WorkflowsClient({
     } else if (diffDays < 30) {
       return st('sweep.weldconnect.workflowsClient.daysAgoShort', { count: diffDays });
     } else {
-      return d.toLocaleDateString();
+      return d.toLocaleDateString(getIntlLocale(getLocale()));
     }
   }, [st, t.weldconnect.workflowsClient.justNow]);
 

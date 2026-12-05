@@ -42,29 +42,32 @@ export interface CompanyTab extends ObjectPanelTabDescriptor {
   required?: boolean;
 }
 
-export const COMPANY_TABS: CompanyTab[] = [
-  { id: 'overview', label: 'Details', icon: ChartNoAxesGantt, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'activity', label: 'Activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'people', label: 'People', icon: User, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'emails', label: 'Emails', icon: Mail, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'calls', label: 'Calls', icon: Phone, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'deals', label: 'Deals', icon: SquareKanban, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'notes', label: 'Notes', icon: StickyNote, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'meetings', label: 'Meetings', icon: Video, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'tasks', label: 'Tasks', icon: SquareCheck, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'files', label: 'Files', icon: Folder, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+/** A tab without its label: the label is the UI language's, see `t.platformShell.objectTabs`. */
+export type CompanyTabSpec = Omit<CompanyTab, 'label'>;
+
+export const COMPANY_TABS: CompanyTabSpec[] = [
+  { id: 'overview', icon: ChartNoAxesGantt, required: true, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'activity', icon: SquareActivity, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'people', icon: User, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'emails', icon: Mail, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'calls', icon: Phone, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'deals', icon: SquareKanban, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'notes', icon: StickyNote, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'meetings', icon: Video, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'tasks', icon: SquareCheck, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'files', icon: Folder, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldBooks contact page: only where the edition has it and the member can read invoices, see `companyTabs`.
-  { id: 'finance', label: 'Finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
-  { id: 'audit', label: 'Audit Log', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'finance', icon: Wallet, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'audit', icon: History, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
   // WeldCommerce (phase 6): only where WeldCommerce is offered and the member can read companies, see `companyTabs`.
-  { id: 'buyers', label: 'Buyers', icon: Store, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
+  { id: 'buyers', icon: Store, defaultVisibleInPanel: true, defaultVisibleInFullscreen: true },
 ];
 
 /**
  * The tabs a member gets: Buyers only where WeldCommerce is offered (edition) and companies are readable, Finance
  * only where the edition has the WeldBooks contact page and invoices are readable.
  */
-export function companyTabs(showBuyers: boolean, showFinance = false): CompanyTab[] {
+export function companyTabs(showBuyers: boolean, showFinance = false): CompanyTabSpec[] {
   return COMPANY_TABS.filter((tab) => (tab.id !== 'buyers' || showBuyers) && (tab.id !== 'finance' || showFinance));
 }
 

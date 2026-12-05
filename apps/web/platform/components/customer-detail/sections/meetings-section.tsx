@@ -49,11 +49,14 @@ function getPlatformIcon(platform?: string | null) {
   switch (platform.toLowerCase()) {
     case 'googlemeet':
     case 'google_meet':
+      // i18n-ignore: brand name
       return <img src="/logos/google-meet.png" alt="Google Meet" className="h-4 w-4" />;
     case 'teams':
     case 'microsoft_teams':
+      // i18n-ignore: brand name
       return <img src="/logos/teams.svg" alt="Microsoft Teams" className="h-4 w-4" />;
     case 'zoom':
+      // i18n-ignore: brand name
       return <img src="/logos/zoom.svg" alt="Zoom" className="h-4 w-4" />;
     default:
       return <Video className="h-4 w-4 text-muted-foreground" />;
@@ -290,9 +293,9 @@ export function MeetingsSection(_props: Readonly<SectionProps>) {
       field: 'platform',
       label: t('sweep.weldcrm.meetingsSection.platform'),
       options: [
-        { value: 'googlemeet', label: 'Google Meet' },
-        { value: 'teams', label: 'Teams' },
-        { value: 'zoom', label: 'Zoom' },
+        { value: 'googlemeet', label: 'Google Meet' }, // i18n-ignore: brand name
+        { value: 'teams', label: 'Teams' }, // i18n-ignore: brand name
+        { value: 'zoom', label: 'Zoom' }, // i18n-ignore: brand name
       ],
     },
   ], [t]);

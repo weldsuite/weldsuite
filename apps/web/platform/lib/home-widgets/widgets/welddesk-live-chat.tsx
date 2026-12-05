@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDeskConversations } from '@/hooks/queries/use-desk-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { DeskLiveChatCard, type DeskLiveChatRow } from '@/components/home/app-cards';
-import { useHomeTime, type HomeTime } from '../common';
+import { useHomeTime, type HomeTime, uiLocale } from '../common';
 import type { HomeWidgetDefinition } from '../types';
 
 const welddeskLiveChatSchema = z.object({
@@ -23,7 +23,7 @@ function relativeWhen(iso: string | undefined, tm: HomeTime): string {
   if (diffMin < 1440) return tm.hours(Math.floor(diffMin / 60));
   const diffDays = Math.floor(diffMin / 1440);
   if (diffDays === 1) return tm.yesterday;
-  return d.toLocaleDateString(undefined, { weekday: 'short' });
+  return d.toLocaleDateString(uiLocale(), { weekday: 'short' });
 }
 
 function Render({ settings }: Readonly<{ settings: WelddeskLiveChatSettings }>) {
@@ -63,8 +63,6 @@ function SettingsForm({ value, onChange }: Readonly<{ value: WelddeskLiveChatSet
 export const welddeskLiveChatWidget: HomeWidgetDefinition<WelddeskLiveChatSettings> = {
   id: 'welddesk-live-chat',
   module: 'welddesk',
-  title: 'Inbox',
-  description: 'Open visitor conversations',
   icon: MessageSquare,
   schema: welddeskLiveChatSchema,
   defaultSettings: welddeskLiveChatSchema.parse({}),

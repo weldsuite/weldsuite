@@ -22,76 +22,77 @@ import {
   type ConnectorSyncDef,
 } from '@/hooks/queries/use-connector-queries';
 
-const EXTERNAL_FIELDS: Record<string, Array<{ value: string; label: string }>> = {
+// External (shop / bookkeeping) field paths; labels come from t.settings.integrations.connectors.externalFields.
+const EXTERNAL_FIELDS: Record<string, Array<{ value: string; labelKey: ExternalFieldKey }>> = {
   product: [
-    { value: 'name', label: 'Name' },
-    { value: 'title', label: 'Title' },
-    { value: 'slug', label: 'Slug' },
-    { value: 'sku', label: 'SKU' },
-    { value: 'description', label: 'Description' },
-    { value: 'short_description', label: 'Short description' },
-    { value: 'price', label: 'Price' },
-    { value: 'regular_price', label: 'Regular price' },
-    { value: 'status', label: 'Status' },
-    { value: 'weight', label: 'Weight' },
-    { value: 'vendor', label: 'Vendor' },
-    { value: 'type', label: 'Type' },
+    { value: 'name', labelKey: 'name' },
+    { value: 'title', labelKey: 'title' },
+    { value: 'slug', labelKey: 'slug' },
+    { value: 'sku', labelKey: 'sku' },
+    { value: 'description', labelKey: 'description' },
+    { value: 'short_description', labelKey: 'shortDescription' },
+    { value: 'price', labelKey: 'price' },
+    { value: 'regular_price', labelKey: 'regularPrice' },
+    { value: 'status', labelKey: 'status' },
+    { value: 'weight', labelKey: 'weight' },
+    { value: 'vendor', labelKey: 'vendor' },
+    { value: 'type', labelKey: 'type' },
   ],
   order: [
-    { value: 'number', label: 'Order number' },
-    { value: 'status', label: 'Status' },
-    { value: 'currency', label: 'Currency' },
-    { value: 'total', label: 'Total' },
-    { value: 'subtotal', label: 'Subtotal' },
-    { value: 'billing.email', label: 'Billing email' },
-    { value: 'billing.first_name', label: 'Billing first name' },
-    { value: 'billing.last_name', label: 'Billing last name' },
-    { value: 'customer_note', label: 'Customer note' },
+    { value: 'number', labelKey: 'orderNumber' },
+    { value: 'status', labelKey: 'status' },
+    { value: 'currency', labelKey: 'currency' },
+    { value: 'total', labelKey: 'total' },
+    { value: 'subtotal', labelKey: 'subtotal' },
+    { value: 'billing.email', labelKey: 'billingEmail' },
+    { value: 'billing.first_name', labelKey: 'billingFirstName' },
+    { value: 'billing.last_name', labelKey: 'billingLastName' },
+    { value: 'customer_note', labelKey: 'customerNote' },
   ],
   person: [
-    { value: 'email', label: 'Email' },
-    { value: 'first_name', label: 'First name' },
-    { value: 'last_name', label: 'Last name' },
-    { value: 'billing.phone', label: 'Phone' },
-    { value: 'billing.address_1', label: 'Address' },
-    { value: 'billing.city', label: 'City' },
-    { value: 'billing.country', label: 'Country' },
+    { value: 'email', labelKey: 'email' },
+    { value: 'first_name', labelKey: 'firstName' },
+    { value: 'last_name', labelKey: 'lastName' },
+    { value: 'billing.phone', labelKey: 'phone' },
+    { value: 'billing.address_1', labelKey: 'address' },
+    { value: 'billing.city', labelKey: 'city' },
+    { value: 'billing.country', labelKey: 'country' },
   ],
   party: [
-    { value: 'company_name', label: 'Company name' },
-    { value: 'firstname', label: 'First name' },
-    { value: 'lastname', label: 'Last name' },
-    { value: 'email', label: 'Email' },
-    { value: 'phone', label: 'Phone' },
-    { value: 'address1', label: 'Address' },
-    { value: 'city', label: 'City' },
-    { value: 'country', label: 'Country' },
+    { value: 'company_name', labelKey: 'companyName' },
+    { value: 'firstname', labelKey: 'firstName' },
+    { value: 'lastname', labelKey: 'lastName' },
+    { value: 'email', labelKey: 'email' },
+    { value: 'phone', labelKey: 'phone' },
+    { value: 'address1', labelKey: 'address' },
+    { value: 'city', labelKey: 'city' },
+    { value: 'country', labelKey: 'country' },
   ],
   invoice: [
-    { value: 'invoice_id', label: 'Invoice id' },
-    { value: 'reference', label: 'Reference' },
-    { value: 'state', label: 'State' },
-    { value: 'currency', label: 'Currency' },
-    { value: 'total_price_incl_tax', label: 'Total incl. tax' },
-    { value: 'due_date', label: 'Due date' },
+    { value: 'invoice_id', labelKey: 'invoiceId' },
+    { value: 'reference', labelKey: 'reference' },
+    { value: 'state', labelKey: 'state' },
+    { value: 'currency', labelKey: 'currency' },
+    { value: 'total_price_incl_tax', labelKey: 'totalInclTax' },
+    { value: 'due_date', labelKey: 'dueDate' },
   ],
   bill: [
-    { value: 'reference', label: 'Reference' },
-    { value: 'state', label: 'State' },
-    { value: 'currency', label: 'Currency' },
-    { value: 'total_price_incl_tax', label: 'Total incl. tax' },
-    { value: 'due_date', label: 'Due date' },
+    { value: 'reference', labelKey: 'reference' },
+    { value: 'state', labelKey: 'state' },
+    { value: 'currency', labelKey: 'currency' },
+    { value: 'total_price_incl_tax', labelKey: 'totalInclTax' },
+    { value: 'due_date', labelKey: 'dueDate' },
   ],
   bank_account: [
-    { value: 'name', label: 'Name' },
-    { value: 'identifier', label: 'IBAN' },
-    { value: 'currency', label: 'Currency' },
+    { value: 'name', labelKey: 'name' },
+    { value: 'identifier', labelKey: 'iban' },
+    { value: 'currency', labelKey: 'currency' },
   ],
   bank_transaction: [
-    { value: 'date', label: 'Date' },
-    { value: 'amount', label: 'Amount' },
-    { value: 'message', label: 'Message' },
-    { value: 'contra_account_name', label: 'Contra account' },
+    { value: 'date', labelKey: 'date' },
+    { value: 'amount', labelKey: 'amount' },
+    { value: 'message', labelKey: 'message' },
+    { value: 'contra_account_name', labelKey: 'contraAccount' },
   ],
 };
 
@@ -168,6 +169,8 @@ const INTERNAL_FIELDS: Record<string, string[]> = {
     'counterpartyName',
   ],
 };
+
+type ExternalFieldKey = keyof ReturnType<typeof useI18n>['t']['settings']['integrations']['connectors']['externalFields'];
 
 const DIRECTION_ICONS = {
   inbound: <ArrowDown className="h-3 w-3" />,
@@ -474,7 +477,10 @@ export function ConnectorFieldMappingEditor({
             <MappingRow
               key={rowKey(mapping)}
               mapping={mapping}
-              externalFields={EXTERNAL_FIELDS[activeEntityType] ?? []}
+              externalFields={(EXTERNAL_FIELDS[activeEntityType] ?? []).map((f) => ({
+                value: f.value,
+                label: tc.externalFields[f.labelKey],
+              }))}
               internalFields={(INTERNAL_FIELDS[activeEntityType] ?? []).map((value) => ({
                 value,
                 label: tc.mappingFields[value as keyof typeof tc.mappingFields] ?? value,

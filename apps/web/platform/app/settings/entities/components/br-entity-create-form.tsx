@@ -249,6 +249,7 @@ export function BrEntityCreateForm({ jurisdictionPicker }: Readonly<BrEntityCrea
               />
             </BrField>
             <BrField id="br-entity-ie" label={tb.ie} help={tb.ieHelp} error={errors.ie?.message}>
+              {/* i18n-ignore: format sample */}
               <Input id="br-entity-ie" placeholder="ISENTO" autoComplete="off" aria-invalid={errors.ie ? true : undefined} {...form.register('ie')} />
             </BrField>
           </CardContent>
@@ -296,6 +297,7 @@ export function BrEntityCreateForm({ jurisdictionPicker }: Readonly<BrEntityCrea
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <BrField id="br-entity-bankName" label={tb.bankName}>
+              {/* i18n-ignore: format sample */}
               <Input id="br-entity-bankName" placeholder="Banco do Brasil (001)" {...form.register('bankName')} />
             </BrField>
             <BrField id="br-entity-agencia" label={tb.agencia}>

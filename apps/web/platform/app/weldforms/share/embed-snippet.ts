@@ -44,7 +44,7 @@ export interface EmbedConfig {
 export const DEFAULT_EMBED_CONFIG: EmbedConfig = {
   mode: 'inline',
   size: 'medium',
-  buttonText: 'Open the form',
+  buttonText: 'Open the form', // i18n-ignore: default text of the embed snippet, edited by the member
   buttonColor: '#171717',
   hidden: [],
   autoHeight: true,

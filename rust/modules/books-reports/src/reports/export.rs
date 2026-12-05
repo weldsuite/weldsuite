@@ -7,6 +7,7 @@ use http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use serde_json::{Map, Value, json};
 use weldsuite_books_domain::js::number_text;
 use weldsuite_books_domain::reports_basis::ReportColumn;
+use weldsuite_i18n::Locale;
 
 use super::build::{
     AccountRow, AgedReport, BUCKETS, BalanceSheet, GeneralLedger, ProfitLoss, TrialBalance,
@@ -100,6 +101,27 @@ pub(crate) struct Table {
 }
 
 impl Table {
+    /// The table with its labels, title and notes in `locale`; the rows of
+    /// accounts, customers and the like (kind `account`) are data and stay.
+    pub(crate) fn localized(mut self, locale: Locale) -> Self {
+        if locale.is_default() {
+            return self;
+        }
+        self.title = tr(locale, &self.title);
+        for column in &mut self.columns {
+            column.label = tr(locale, &column.label);
+        }
+        for row in &mut self.rows {
+            if row.kind != "account" {
+                row.label = tr(locale, &row.label);
+            }
+        }
+        for note in &mut self.notes {
+            *note = tr(locale, note);
+        }
+        self
+    }
+
     pub(crate) fn json(&self) -> Value {
         json!({
             "report": self.report,
@@ -118,6 +140,75 @@ pub(crate) struct Meta<'a> {
     pub(crate) basis: Option<&'a str>,
     pub(crate) period_label: &'a str,
     pub(crate) currency: &'a str,
+    /// The language the labels are written in.
+    pub(crate) locale: Locale,
+}
+
+/// The msgids that carry values, as English templates (`{0}`, `{1}`).
+const DYNAMIC: [&str; 9] = [
+    "Basis: {0}",
+    "Amounts in {0}",
+    "Period: {0} to {1}",
+    "As of {0}",
+    "{0} days",
+    "Assets and liabilities plus equity differ by {0}.",
+    "General ledger: {0} {1}",
+    "Net cash from {0} activities",
+    "Open documents as of {0}.",
+];
+
+/// The values `text` carries when it is `template` filled in.
+fn values_of<'t>(template: &str, text: &'t str) -> Option<Vec<&'t str>> {
+    let mut literals: Vec<&str> = Vec::new();
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        literals.push(&rest[..open]);
+        rest = &rest[open + 3..];
+    }
+    literals.push(rest);
+    let mut values = Vec::new();
+    let mut cursor = text.strip_prefix(literals[0])?;
+    for literal in &literals[1..literals.len() - 1] {
+        let at = cursor.find(literal)?;
+        values.push(&cursor[..at]);
+        cursor = &cursor[at + literal.len()..];
+    }
+    let last = literals[literals.len() - 1];
+    values.push(cursor.strip_suffix(last)?);
+    (values.iter().all(|v| !v.is_empty())).then_some(values)
+}
+
+/// A label of a report in `locale`: the catalog's text for the English
+/// label (`books.reports.msg.<English>`), the template's translation for a
+/// label with values in it, else the label as it is (an account name, a
+/// period). English stays English.
+pub(crate) fn tr(locale: Locale, text: &str) -> String {
+    if locale.is_default() {
+        return text.to_owned();
+    }
+    if let Some(found) = weldsuite_i18n::lookup(locale, &format!("books.reports.msg.{text}")) {
+        return found.to_owned();
+    }
+    for template in DYNAMIC {
+        let Some(values) = values_of(template, text) else {
+            continue;
+        };
+        let Some(translated) =
+            weldsuite_i18n::lookup(locale, &format!("books.reports.msg.{template}"))
+        else {
+            continue;
+        };
+        // A value that is itself a label (an activity, a basis) is translated too.
+        let owned: Vec<String> = values.iter().map(|v| tr(locale, v)).collect();
+        let args: Vec<(String, &String)> = owned
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (i.to_string(), v))
+            .collect();
+        let refs: Vec<(&str, &str)> = args.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        return weldsuite_i18n::fill(translated, &refs);
+    }
+    text.to_owned()
 }
 
 // ---------------------------------------------------------------------------
@@ -173,20 +264,27 @@ fn csv_cell(value: Option<&Value>) -> String {
 pub(crate) fn to_csv(table: &Table, meta: &Meta<'_>) -> String {
     let mut lines: Vec<String> = vec![csv_text(&table.title), csv_text(meta.entity_name)];
     if let Some(basis) = meta.basis.filter(|b| !b.is_empty()) {
-        lines.push(csv_text(&format!(
-            "Basis: {}",
-            if basis == "cash" { "Cash" } else { "Accrual" }
+        let name = tr(
+            meta.locale,
+            if basis == "cash" { "Cash" } else { "Accrual" },
+        );
+        lines.push(csv_text(&weldsuite_i18n::fill(
+            &tr(meta.locale, "Basis: {0}"),
+            &[("0", &name)],
         )));
     }
     lines.push(csv_text(meta.period_label));
-    lines.push(csv_text(&format!("Amounts in {}", meta.currency)));
+    lines.push(csv_text(&weldsuite_i18n::fill(
+        &tr(meta.locale, "Amounts in {0}"),
+        &[("0", meta.currency)],
+    )));
     lines.push(String::new());
 
     let mut header: Vec<String> = Vec::new();
     if table.has_code {
-        header.push("Code".to_owned());
+        header.push(tr(meta.locale, "Code"));
     }
-    header.push("Name".to_owned());
+    header.push(tr(meta.locale, "Name"));
     header.extend(table.columns.iter().map(|c| c.label.clone()));
     lines.push(
         header
@@ -814,6 +912,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn labels_with_values_are_matched_and_english_is_left_alone() {
+        assert_eq!(tr(Locale::EN, "Total income"), "Total income");
+        assert_eq!(
+            values_of("Period: {0} to {1}", "Period: a to b"),
+            Some(vec!["a", "b"])
+        );
+        assert_eq!(values_of("{0} days", "30 days"), Some(vec!["30"]));
+        assert_eq!(values_of("{0} days", " days"), None);
+        assert_eq!(values_of("As of {0}", "Until x"), None);
+        if let Some(nl) = Locale::parse("nl") {
+            assert_eq!(tr(nl, "Profit and loss"), "Winst- en verliesrekening");
+            assert_eq!(
+                tr(nl, "Period: 2026-01-01 to 2026-03-31"),
+                "Periode: 2026-01-01 t/m 2026-03-31"
+            );
+            assert_eq!(tr(nl, "Sales"), "Sales");
+        }
+    }
+
+    #[test]
     fn csv_guards_formulas_and_quotes() {
         assert_eq!(neutralize("=SUM(A1)"), "'=SUM(A1)");
         assert_eq!(neutralize("-12.50"), "-12.50");
@@ -844,6 +962,7 @@ mod tests {
                 basis: Some("cash"),
                 period_label: "Period: a to b",
                 currency: "EUR",
+                locale: Locale::EN,
             },
         );
         assert_eq!(

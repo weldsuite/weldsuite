@@ -5,6 +5,8 @@
  */
 
 import type { TranslationsType } from '@/lib/i18n/types';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type ReportsT = TranslationsType['helpdesk']['reports'];
 
@@ -29,7 +31,7 @@ export function formatDuration(seconds: number | null | undefined, t: ReportsT):
 }
 
 export function formatPercent(value: number | null | undefined): string {
-  return value == null ? '—' : `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+  return value == null ? '—' : `${value.toLocaleString(getIntlLocale(getLocale()), { maximumFractionDigits: 1 })}%`;
 }
 
 /** The dimension a builder metric groups on, for its labels. */

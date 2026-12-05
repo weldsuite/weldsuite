@@ -5,6 +5,7 @@ export interface TimezoneOption {
 
 export function getUtcOffset(tz: string): string {
   try {
+    // `en-US` on purpose: the offset is read back as `GMT+h:mm`, a machine format, not shown in the UI language.
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,
       timeZoneName: 'shortOffset',
@@ -33,6 +34,7 @@ export function getBrowserTimezone(): string {
  * RangeError on an unknown zone, which is what the callers below catch.
  */
 function zoneOffsetMs(instant: Date, timeZone: string): number {
+  // `en-US` on purpose: only the numeric parts are read back, never shown.
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hour12: false,

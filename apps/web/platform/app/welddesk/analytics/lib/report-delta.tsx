@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TranslationsType } from '@/lib/i18n/types';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 type ReportsT = TranslationsType['helpdesk']['reports'];
 
@@ -14,8 +16,8 @@ type ReportsT = TranslationsType['helpdesk']['reports'];
 export function bucketDateLabel(date: string, bucket: 'day' | 'week' | 'month'): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   const day = new Date(`${date}T00:00:00Z`);
-  if (bucket === 'month') return day.toLocaleDateString(undefined, { month: 'short', year: '2-digit', timeZone: 'UTC' });
-  return day.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  if (bucket === 'month') return day.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', year: '2-digit', timeZone: 'UTC' });
+  return day.toLocaleDateString(getIntlLocale(getLocale()), { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 /** The colour of a change: muted when it is neither good nor bad, else green or red. */

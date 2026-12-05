@@ -2,7 +2,7 @@ import { cn } from '@weldsuite/ui/lib/utils'
 import type { PublicDocument } from '@/lib/contract'
 import type { BannerKind } from '@/lib/document-state'
 import { formatDate, formatMoney } from '@/lib/format'
-import type { Dictionary } from '@/lib/i18n'
+import type { Dictionary, Locale } from '@/lib/i18n'
 
 const TONE: Record<BannerKind, string> = {
   paid: 'border-emerald-600/40 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100',
@@ -16,7 +16,7 @@ const TONE: Record<BannerKind, string> = {
 }
 
 /** The words of a banner, in the document's language. */
-export function bannerText(t: Dictionary, kind: BannerKind, document: PublicDocument, locale: 'en' | 'nl'): { title: string; body: string } {
+export function bannerText(t: Dictionary, kind: BannerKind, document: PublicDocument, locale: Locale): { title: string; body: string } {
   switch (kind) {
     case 'paid':
       return t.status.paid

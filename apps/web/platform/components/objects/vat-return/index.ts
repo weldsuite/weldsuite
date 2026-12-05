@@ -9,7 +9,6 @@ const VatReturnPanel = lazy(() =>
 
 registerObjectPanel({
   type: 'vat_return',
-  label: 'VAT return',
   component: VatReturnPanel,
 });
 

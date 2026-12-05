@@ -1,6 +1,7 @@
 import '@tanstack/react-start/server-only';
 
 import { masterSchema } from './db';
+import { adminCopy, fill } from './i18n';
 
 const APP_CATEGORIES = masterSchema.APP_CATEGORIES as readonly string[];
 
@@ -58,19 +59,24 @@ function isStr(v: unknown): v is string {
   return typeof v === 'string';
 }
 
+/** The server's messages, read when a save is checked (never at module load). */
+function msg() {
+  return adminCopy().appCatalog.validation;
+}
+
 function parseOptionalUrl(
   value: unknown,
   label: string,
 ): { ok: true; data: string | null } | { ok: false; message: string } {
   if (value === null || value === '' || value === undefined) return { ok: true, data: null };
-  if (!isStr(value)) return { ok: false, message: `${label} must be a string or null` };
+  if (!isStr(value)) return { ok: false, message: fill(msg().mustBeStringOrNull, { field: label }) };
   const trimmed = value.trim();
   if (!trimmed) return { ok: true, data: null };
-  if (trimmed.length > 500) return { ok: false, message: `${label} max 500 chars` };
+  if (trimmed.length > 500) return { ok: false, message: fill(msg().maxChars, { field: label, max: 500 }) };
   try {
     new URL(trimmed);
   } catch {
-    return { ok: false, message: `${label} must be a valid URL` };
+    return { ok: false, message: fill(msg().validUrl, { field: label }) };
   }
   return { ok: true, data: trimmed };
 }
@@ -85,14 +91,14 @@ type ParsedOut = Partial<ParsedCatalog>;
 type Section = (body: CatalogInput, out: ParsedOut, partial: boolean) => string | null;
 
 function missingField(name: string, partial: boolean): string | null {
-  return partial ? null : `${name} is required`;
+  return partial ? null : fill(msg().required, { field: name });
 }
 
 const parseCode: Section = (body, out, partial) => {
   if (body.code === undefined) return missingField('code', partial);
-  if (!isStr(body.code)) return 'code must be a string';
+  if (!isStr(body.code)) return fill(msg().mustBeString, { field: 'code' });
   const code = body.code.trim();
-  if (!/^[a-z0-9_-]{2,50}$/.test(code)) return 'code must be 2–50 chars of [a-z0-9_-]';
+  if (!/^[a-z0-9_-]{2,50}$/.test(code)) return msg().codeFormat;
   out.code = code;
   return null;
 };
@@ -102,8 +108,8 @@ function requiredText(key: 'name' | 'description' | 'icon', maxLength?: number):
   return (body, out, partial) => {
     const value = body[key];
     if (value === undefined) return missingField(key, partial);
-    if (!isStr(value) || !value.trim()) return `${key} is required`;
-    if (maxLength !== undefined && value.length > maxLength) return `${key} max ${maxLength} chars`;
+    if (!isStr(value) || !value.trim()) return fill(msg().required, { field: key });
+    if (maxLength !== undefined && value.length > maxLength) return fill(msg().maxChars, { field: key, max: maxLength });
     out[key] = value.trim();
     return null;
   };
@@ -112,7 +118,7 @@ function requiredText(key: 'name' | 'description' | 'icon', maxLength?: number):
 const parseCategory: Section = (body, out, partial) => {
   if (body.category === undefined) return missingField('category', partial);
   if (!isStr(body.category) || !APP_CATEGORIES.includes(body.category)) {
-    return `category must be one of: ${APP_CATEGORIES.join(', ')}`;
+    return fill(msg().categoryOneOf, { categories: APP_CATEGORIES.join(', ') });
   }
   out.category = body.category;
   return null;
@@ -120,8 +126,8 @@ const parseCategory: Section = (body, out, partial) => {
 
 const parsePath: Section = (body, out, partial) => {
   if (body.path === undefined) return missingField('path', partial);
-  if (!isStr(body.path) || !body.path.startsWith('/')) return 'path must start with /';
-  if (body.path.length > 100) return 'path max 100 chars';
+  if (!isStr(body.path) || !body.path.startsWith('/')) return msg().pathStart;
+  if (body.path.length > 100) return fill(msg().maxChars, { field: 'path', max: 100 });
   out.path = body.path.trim();
   return null;
 };
@@ -132,7 +138,7 @@ const parseOverview: Section = (body, out) => {
     out.overview = null;
     return null;
   }
-  if (!isStr(body.overview)) return 'overview must be a string or null';
+  if (!isStr(body.overview)) return fill(msg().mustBeStringOrNull, { field: 'overview' });
   out.overview = body.overview;
   return null;
 };
@@ -143,22 +149,22 @@ const parseFeatures: Section = (body, out, partial) => {
     return null;
   }
   if (!Array.isArray(body.features) || !body.features.every(isStr)) {
-    return 'features must be an array of strings';
+    return msg().featuresArray;
   }
   const features = (body.features as string[]).map((f) => f.trim()).filter(Boolean);
-  if (features.some((f) => f.length > 200)) return 'each feature max 200 chars';
+  if (features.some((f) => f.length > 200)) return msg().featureMax;
   out.features = features;
   return null;
 };
 
 /** Parses one howItWorks entry: the item, or an error message string. */
 function parseHowItWorksItem(item: unknown): ParsedHowItWorks | string {
-  if (!item || typeof item !== 'object') return 'howItWorks item must be an object';
+  if (!item || typeof item !== 'object') return msg().howItWorksItem;
   const i = item as { title?: unknown; description?: unknown };
-  if (!isStr(i.title) || !i.title.trim()) return 'howItWorks.title is required';
-  if (!isStr(i.description) || !i.description.trim()) return 'howItWorks.description is required';
-  if (i.title.length > 100) return 'howItWorks.title max 100 chars';
-  if (i.description.length > 500) return 'howItWorks.description max 500 chars';
+  if (!isStr(i.title) || !i.title.trim()) return fill(msg().required, { field: 'howItWorks.title' });
+  if (!isStr(i.description) || !i.description.trim()) return fill(msg().required, { field: 'howItWorks.description' });
+  if (i.title.length > 100) return fill(msg().maxChars, { field: 'howItWorks.title', max: 100 });
+  if (i.description.length > 500) return fill(msg().maxChars, { field: 'howItWorks.description', max: 500 });
   return { title: i.title.trim(), description: i.description.trim() };
 }
 
@@ -167,7 +173,7 @@ const parseHowItWorks: Section = (body, out, partial) => {
     if (!partial) out.howItWorks = [];
     return null;
   }
-  if (!Array.isArray(body.howItWorks)) return 'howItWorks must be an array';
+  if (!Array.isArray(body.howItWorks)) return msg().howItWorksArray;
   const items: ParsedHowItWorks[] = [];
   for (const item of body.howItWorks) {
     const parsed = parseHowItWorksItem(item);
@@ -189,7 +195,7 @@ function booleanField(
       if (!partial) out[key] = defaultValue;
       return null;
     }
-    if (typeof value !== 'boolean') return `${key} must be boolean`;
+    if (typeof value !== 'boolean') return fill(msg().mustBeBoolean, { field: key });
     out[key] = value;
     return null;
   };
@@ -201,7 +207,7 @@ const parseSortOrder: Section = (body, out, partial) => {
     return null;
   }
   if (typeof body.sortOrder !== 'number' || !Number.isInteger(body.sortOrder)) {
-    return 'sortOrder must be an integer';
+    return msg().sortOrderInteger;
   }
   out.sortOrder = body.sortOrder;
   return null;
@@ -219,8 +225,8 @@ function shortTextField(
       if (!partial) out[key] = defaultValue;
       return null;
     }
-    if (!isStr(value)) return `${key} must be a string`;
-    if (value.length > maxLength) return `${key} max ${maxLength} chars`;
+    if (!isStr(value)) return fill(msg().mustBeString, { field: key });
+    if (value.length > maxLength) return fill(msg().maxChars, { field: key, max: maxLength });
     out[key] = value.trim();
     return null;
   };
@@ -233,9 +239,9 @@ const parseReleasedAt: Section = (body, out) => {
     out.releasedAt = null;
     return null;
   }
-  if (!isStr(value)) return 'releasedAt must be an ISO date string or null';
+  if (!isStr(value)) return msg().releasedAtType;
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return 'releasedAt must be a valid ISO date';
+  if (Number.isNaN(d.getTime())) return msg().releasedAtValid;
   out.releasedAt = d;
   return null;
 };

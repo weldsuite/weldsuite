@@ -18,7 +18,6 @@ import {
 
 interface Registration {
   type: string;
-  label: string;
   component: ComponentType<{
     id: string;
     isOpen: boolean;
@@ -79,9 +78,9 @@ const expected: Array<[string, string, string]> = [
 ];
 
 describe('My HR object panels', () => {
-  it('registers one panel per type, with its label', () => {
+  it('registers one panel per type', () => {
     const registrations = mocks.registered as Registration[];
-    expect(registrations.map((r) => [r.type, r.label])).toEqual(expected.map(([type, label]) => [type, label]));
+    expect(registrations.map((r) => r.type)).toEqual(expected.map(([type]) => type));
   });
 
   it.each(expected)('loads the %s panel body when it is opened', async (type, _label, body) => {

@@ -1,6 +1,7 @@
 import { Badge } from '@weldsuite/ui/components/badge';
 import { cn } from '@/lib/utils';
 import type { WorkspaceRow } from '@/lib/workspaces-data';
+import { adminCopy, adminIntlLocale, fill } from '@/lib/i18n';
 
 /**
  * Shared between the workspaces list and the workspace detail screen.
@@ -15,7 +16,7 @@ import type { WorkspaceRow } from '@/lib/workspaces-data';
 export function formatDate(iso: string, withTime: boolean): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const formatted = d.toLocaleString('en-GB', {
+  const formatted = d.toLocaleString(adminIntlLocale(), {
     timeZone: 'UTC',
     dateStyle: 'medium',
     ...(withTime ? { timeStyle: 'short' } : {}),
@@ -47,10 +48,11 @@ export function DotBadge({
 
 /** Deletion lifecycle cell — the state pill plus its supporting detail lines. */
 export function StatusBadge({ workspace: w }: Readonly<{ workspace: WorkspaceRow }>) {
+  const t = adminCopy().workspaces;
   if (w.deletionState === 'deleted') {
     return (
       <div>
-        <DotBadge tone="secondary">Deleted</DotBadge>
+        <DotBadge tone="secondary">{t.deletionStates.deleted}</DotBadge>
         {w.deletedAt && (
           <div className="mt-1 text-[11px] text-muted-foreground">
             {formatDate(w.deletedAt, true)}
@@ -63,14 +65,14 @@ export function StatusBadge({ workspace: w }: Readonly<{ workspace: WorkspaceRow
   if (w.deletionState === 'scheduled') {
     return (
       <div>
-        <DotBadge tone="warning">Scheduled</DotBadge>
+        <DotBadge tone="warning">{t.deletionStates.scheduled}</DotBadge>
         {w.scheduledDeletionAt && (
           <div className="mt-1 text-[11px] text-muted-foreground">
-            deletes {formatDate(w.scheduledDeletionAt, true)}
+            {fill(t.deletes, { date: formatDate(w.scheduledDeletionAt, true) })}
           </div>
         )}
         <div className="mt-0.5 text-[11px] text-muted-foreground">
-          {w.adminInitiated ? `by ${w.deletionRequestedBy}` : 'trial-expiry policy'}
+          {w.adminInitiated ? fill(t.by, { actor: w.deletionRequestedBy ?? '' }) : t.trialExpiry}
         </div>
         {w.deletionReason && (
           <div className="mt-0.5 truncate text-[11px] italic text-muted-foreground">
@@ -81,5 +83,5 @@ export function StatusBadge({ workspace: w }: Readonly<{ workspace: WorkspaceRow
     );
   }
 
-  return <DotBadge tone="success">Active</DotBadge>;
+  return <DotBadge tone="success">{t.deletionStates.active}</DotBadge>;
 }

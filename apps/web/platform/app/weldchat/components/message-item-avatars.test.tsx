@@ -16,6 +16,7 @@ vi.mock('@/lib/i18n/provider', () => ({
           edited: '(edited)',
           reply: 'reply',
           replies: 'replies',
+          replyCountForms: { one: '{count} reply', other: '{count} replies' },
           forwardedFrom: 'Forwarded from',
           aDirectMessage: 'a direct message',
           commentOn: 'Comment on {place}',
@@ -52,6 +53,8 @@ vi.mock('@/lib/router', async () => {
 });
 
 import { MessageItem, type MessageItemMessage } from './message-item';
+import { getLocale } from '@weldsuite/i18n';
+import { getIntlLocale } from '@/lib/i18n/date-locale';
 
 function message(overrides: Partial<MessageItemMessage> = {}): MessageItemMessage {
   return {
@@ -178,7 +181,7 @@ describe('thread replies', () => {
     const lastReplyAt = new Date();
     lastReplyAt.setHours(21, 45, 0, 0);
     render(<MessageItem message={message({ threadReplyCount: 1, threadLastReplyAt: lastReplyAt.toISOString() })} />);
-    const time = lastReplyAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const time = lastReplyAt.toLocaleTimeString(getIntlLocale(getLocale()), { hour: '2-digit', minute: '2-digit' });
     expect(screen.getByTestId('chat-thread-indicator').textContent).toBe(`1 reply· ${time}`);
   });
 

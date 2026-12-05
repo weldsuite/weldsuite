@@ -87,7 +87,7 @@ export function useCustomerStatusOptions(): { options: CustomerStatusOption[]; i
   const custom = [...(data?.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
   const options: CustomerStatusOption[] = [
     // Built-in statuses are named by their slug in the user's language; a custom one keeps its own name.
-    ...CUSTOMER_STATUS_OPTIONS.map((o) => ({ ...o, label: customerStatusLabel(o.value, o.label, t) })),
+    ...CUSTOMER_STATUS_OPTIONS.map((o) => ({ ...o, label: customerStatusLabel(o.value, o.value, t) })),
     ...custom.map((s) => ({ value: s.slug, label: s.name, color: s.color })),
   ];
   return { options, isLoading };

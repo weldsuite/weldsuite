@@ -4,6 +4,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { useIsMobile } from '../hooks/use-is-mobile';
 import type { HeaderLabels, RecordingLabels, RecordingState } from '../types';
+import type { MeetHeaderLabels, MeetRecordingLabels } from '../labels/meet-labels';
+import { formatMeetNumber, useMeetLabels, useMeetLocale, withLabelOverrides } from '../providers/meet-labels-provider';
 import type { RightPanelKind } from './meeting-right-panel';
 
 export interface MeetingHeaderProps {
@@ -12,9 +14,9 @@ export interface MeetingHeaderProps {
   recordingState?: RecordingState;
   /** Whole seconds since the recorder was asked to start (shown while STARTING). */
   recordingStartElapsedSeconds?: number;
-  /** Copy for the recording-start cue. English when omitted. */
+  /** Copy for the recording-start cue. The provider's `recording` copy when omitted. */
   recordingLabels?: RecordingLabels;
-  /** Copy for the panel buttons. English when omitted. */
+  /** Copy for the panel buttons. The provider's `header` copy when omitted. */
   headerLabels?: HeaderLabels;
   waitlistedCount?: number;
   /** Number of people currently in the call — rendered inline on the People button. */
@@ -62,7 +64,10 @@ function RecordingCue({
   recordingState,
   recordingStartElapsedSeconds,
   recordingLabels,
-}: Readonly<Pick<MeetingHeaderProps, 'isRecording' | 'recordingState' | 'recordingStartElapsedSeconds' | 'recordingLabels'>>) {
+}: Readonly<Pick<MeetingHeaderProps, 'isRecording' | 'recordingState' | 'recordingStartElapsedSeconds'> & {
+  recordingLabels: MeetRecordingLabels;
+}>) {
+  const locale = useMeetLocale();
   if (isRecording) {
     const paused = recordingState === 'PAUSED';
     return (
@@ -72,9 +77,7 @@ function RecordingCue({
         className="flex items-center gap-1.5 rounded-md bg-red-500/10 px-1.5 py-0.5 text-[11px] font-medium text-red-500 flex-shrink-0"
       >
         <span className={cn('h-2 w-2 rounded-full bg-red-500', !paused && 'animate-pulse')} />
-        {paused
-          ? (recordingLabels?.paused ?? 'Recording paused')
-          : (recordingLabels?.active ?? 'Recording')}
+        {paused ? recordingLabels.paused : recordingLabels.active}
       </output>
     );
   }
@@ -82,11 +85,13 @@ function RecordingCue({
   return (
     <span
       className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
-      title={recordingLabels?.startingHint ?? 'Recording is starting'}
+      title={recordingLabels.startingHint}
     >
-      <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />{recordingLabels?.starting ?? 'Starting…'}
+      <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />{recordingLabels.starting}
       {typeof recordingStartElapsedSeconds === 'number' && (
-        <span className="tabular-nums">{recordingStartElapsedSeconds}s</span>
+        <span className="tabular-nums">
+          {formatMeetNumber(locale, recordingStartElapsedSeconds, { style: 'unit', unit: 'second', unitDisplay: 'narrow' })}
+        </span>
       )}
     </span>
   );
@@ -97,10 +102,12 @@ function MeetingTitle({
   meetingTitle,
   onRenameMeeting,
   isMobile,
+  labels,
 }: Readonly<{
   meetingTitle: string;
   onRenameMeeting?: (newTitle: string) => void;
   isMobile: boolean;
+  labels: Pick<MeetHeaderLabels, 'renameHint' | 'titleInput'>;
 }>) {
   const [editingTitle, setEditingTitle] = useState(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -170,7 +177,7 @@ function MeetingTitle({
         type="text"
         value={draftTitle}
         maxLength={50}
-        aria-label="Meeting title"
+        aria-label={labels.titleInput}
         size={Math.max(draftTitle.length, 8)}
         className={cn(titleBaseClass, "border-gray-400 bg-transparent dark:border-gray-500", isMobile && "min-w-0")}
         onChange={(e) => setDraftTitle(e.target.value)}
@@ -197,7 +204,7 @@ function MeetingTitle({
         type="button"
         className={cn(titleBaseClass, "border-transparent text-left hover:border-border cursor-text", titleTruncateClass)}
         onClick={startEditingTitle}
-        title="Click to rename"
+        title={labels.renameHint}
       >
         {displayTitle}
       </button>
@@ -265,7 +272,7 @@ function PeopleButton({
       size={hasCount || !isMobile ? 'sm' : 'icon-sm'}
       className={cn("relative overflow-visible max-md:h-9 max-md:min-w-9", !isMobile && 'border', !isMobile && hasCount && 'pr-[10px]')}
       onClick={onClick}
-      title="People"
+      title={label}
       aria-label={isMobile ? label : undefined}
     >
       {isMobile ? <Users className="h-4 w-4" /> : label}
@@ -308,6 +315,9 @@ export function MeetingHeader({
   onMinimize,
   iconButtons = false,
 }: Readonly<MeetingHeaderProps>) {
+  const meetLabels = useMeetLabels();
+  const labels = withLabelOverrides(meetLabels.header, headerLabels);
+  const recLabels = withLabelOverrides(meetLabels.recording, recordingLabels);
   const isMobile = useIsMobile();
   // The buttons take the phone's icon-only look on a phone, or everywhere when asked.
   const iconOnly = isMobile || iconButtons;
@@ -319,10 +329,12 @@ export function MeetingHeader({
       isRecording={isRecording}
       recordingState={recordingState}
       recordingStartElapsedSeconds={recordingStartElapsedSeconds}
-      recordingLabels={recordingLabels}
+      recordingLabels={recLabels}
     />
   );
-  const title = <MeetingTitle meetingTitle={meetingTitle} onRenameMeeting={onRenameMeeting} isMobile={isMobile} />;
+  const title = (
+    <MeetingTitle meetingTitle={meetingTitle} onRenameMeeting={onRenameMeeting} isMobile={isMobile} labels={labels} />
+  );
 
   return (
     <div className="flex items-center justify-between gap-2 px-3 md:px-4 border-b flex-shrink-0 h-[53px]">
@@ -350,8 +362,8 @@ export function MeetingHeader({
             active={rightPanel === 'info'}
             isMobile={iconOnly}
             icon={<Info className="h-4 w-4" />}
-            label={headerLabels?.details ?? 'Details'}
-            title="Meeting details"
+            label={labels.details}
+            title={labels.detailsTitle}
             onClick={() => onToggleRightPanel('info')}
           />
         )}
@@ -359,7 +371,7 @@ export function MeetingHeader({
           <PeopleButton
             active={rightPanel === 'people'}
             isMobile={iconOnly}
-            label={headerLabels?.people ?? 'People'}
+            label={labels.people}
             participantsCount={participantsCount}
             waitlistedCount={waitlistedCount}
             onClick={() => onToggleRightPanel('people')}
@@ -372,8 +384,8 @@ export function MeetingHeader({
             // The phone's larger tap target only on a phone; on desktop it matches its neighbours.
             mobileSize={isMobile ? 'icon' : 'icon-sm'}
             icon={<MessageSquare className="h-4 w-4" />}
-            label={headerLabels?.chat ?? 'Chat'}
-            title="Chat"
+            label={labels.chat}
+            title={labels.chat}
             onClick={onToggleChat}
           />
         )}
@@ -382,8 +394,8 @@ export function MeetingHeader({
             active={rightPanel === 'tools'}
             isMobile={iconOnly}
             icon={<LayoutGrid className="h-4 w-4" />}
-            label={headerLabels?.tools ?? 'Tools'}
-            title="Meeting tools"
+            label={labels.tools}
+            title={labels.toolsTitle}
             onClick={() => onToggleRightPanel('tools')}
           />
         )}
@@ -396,8 +408,8 @@ export function MeetingHeader({
             size="icon-sm"
             className={cn(!iconOnly && 'border')}
             onClick={onMinimize}
-            title={headerLabels?.minimize ?? 'Minimize'}
-            aria-label={headerLabels?.minimize ?? 'Minimize'}
+            title={labels.minimize}
+            aria-label={labels.minimize}
           >
             <Minimize className="h-4 w-4" />
           </Button>

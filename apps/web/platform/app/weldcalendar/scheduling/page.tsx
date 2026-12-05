@@ -2,6 +2,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { CalendarDays, Plus } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
+import { formatDurationMinutes } from '../types';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
 import { cn } from '@/lib/utils';
@@ -61,7 +62,7 @@ export default function SchedulingPage() {
                 <span className="block">
                   <span className={cn('block text-sm font-medium', isInactive && 'text-muted-foreground')}>{bp.name}</span>
                   {!!bp.duration && (
-                    <span className="block text-xs text-muted-foreground">{bp.duration} min</span>
+                    <span className="block text-xs text-muted-foreground">{formatDurationMinutes(bp.duration, 'short')}</span>
                   )}
                 </span>
               </span>

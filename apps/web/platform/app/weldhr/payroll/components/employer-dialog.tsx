@@ -361,8 +361,8 @@ function NlSettings({ form }: Readonly<{ form: EmployerForm }>) {
             name="nlSettings.payslipLanguage"
             label={t('weldhr.payroll.settings.employers.payslipLanguage')}
             options={[
-              { value: 'nl', label: 'Nederlands' },
-              { value: 'en', label: 'English' },
+              { value: 'nl', label: 'Nederlands' }, // i18n-ignore: language name in its own language
+              { value: 'en', label: 'English' }, // i18n-ignore: language name in its own language
             ]}
           />
         </div>

@@ -1,12 +1,16 @@
 import { FileText } from 'lucide-react';
 import type { MessageAttachment } from '@/lib/api/types';
+import { locale } from '@/lib/i18n';
 import { isImageAttachment, safeHref } from '@/lib/utils/attachments';
 import { cn } from '@/lib/utils/cn';
+
+/** Megabytes with one decimal, written as the visitor's language writes numbers ("1.5" / "1,5"). */
+const megabytes = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${megabytes.format(bytes / (1024 * 1024))} MB`;
 }
 
 /** Files on a message: images as thumbnails linking to the full file, everything else as a file link. */

@@ -25,7 +25,7 @@ import {
 } from '@weldsuite/ui/components/select';
 import { Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { FIELD_TYPES, getEntityTypeConfig, ENTITY_TYPES } from './entity-types';
+import { FIELD_TYPES, getEntityTypeConfig, getEntityTypeLabel, getFieldTypeLabel, ENTITY_TYPES } from './entity-types';
 import type { CustomFieldDefinition, UpdateCustomFieldData } from '@/lib/api/domains/settings';
 import { hasUsableSelectOptions, slugifyCustomFieldName } from '@weldsuite/app-api-client/schemas/custom-fields';
 import { isApiError } from '@weldsuite/api-client';
@@ -233,7 +233,7 @@ export function FieldDefinitionDialog({
           </DialogTitle>
           {!showEntityPicker && entityConfig && (
             <p className="text-muted-foreground font-normal text-sm">
-              {ts.forEntity.replace('{entityType}', entityConfig.label)}
+              {ts.forEntity.replace('{entityType}', getEntityTypeLabel(ts, entityConfig.value))}
             </p>
           )}
         </DialogHeader>
@@ -261,7 +261,7 @@ export function FieldDefinitionDialog({
                       )}
                     >
                       <Icon className="h-4 w-4" />
-                      {et.label}
+                      {getEntityTypeLabel(ts, et.value)}
                     </Button>
                   );
                 })}
@@ -308,7 +308,7 @@ export function FieldDefinitionDialog({
               name="fieldType"
               render={({ field: controllerField }) => {
                 const value = controllerField.value || 'text';
-                const isKnown = FIELD_TYPES.some((ft) => ft.value === value);
+                const isKnown = FIELD_TYPES.some((ft) => ft === value);
                 return (
                   <Select value={value} onValueChange={controllerField.onChange}>
                     <SelectTrigger>
@@ -319,8 +319,8 @@ export function FieldDefinitionDialog({
                         <SelectItem value={value}>{value}</SelectItem>
                       )}
                       {FIELD_TYPES.map((ft) => (
-                        <SelectItem key={ft.value} value={ft.value}>
-                          {ft.label}
+                        <SelectItem key={ft} value={ft}>
+                          {getFieldTypeLabel(ts, ft)}
                         </SelectItem>
                       ))}
                     </SelectContent>

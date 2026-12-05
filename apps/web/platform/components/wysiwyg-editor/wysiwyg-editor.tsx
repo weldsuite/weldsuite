@@ -61,16 +61,16 @@ interface SlashCommand {
 }
 
 const fontFamilies = [
-  { value: 'Inter', label: 'Inter' },
-  { value: 'Roboto', label: 'Roboto' },
-  { value: 'Open Sans', label: 'Open Sans' },
-  { value: 'Lato', label: 'Lato' },
-  { value: 'Montserrat', label: 'Montserrat' },
-  { value: 'Poppins', label: 'Poppins' },
-  { value: 'Playfair Display', label: 'Playfair Display' },
-  { value: 'Merriweather', label: 'Merriweather' },
-  { value: 'Source Code Pro', label: 'Source Code Pro' },
-  { value: 'Nunito', label: 'Nunito' },
+  { value: 'Inter', label: 'Inter' }, // i18n-ignore: font name
+  { value: 'Roboto', label: 'Roboto' }, // i18n-ignore: font name
+  { value: 'Open Sans', label: 'Open Sans' }, // i18n-ignore: font name
+  { value: 'Lato', label: 'Lato' }, // i18n-ignore: font name
+  { value: 'Montserrat', label: 'Montserrat' }, // i18n-ignore: font name
+  { value: 'Poppins', label: 'Poppins' }, // i18n-ignore: font name
+  { value: 'Playfair Display', label: 'Playfair Display' }, // i18n-ignore: font name
+  { value: 'Merriweather', label: 'Merriweather' }, // i18n-ignore: font name
+  { value: 'Source Code Pro', label: 'Source Code Pro' }, // i18n-ignore: font name
+  { value: 'Nunito', label: 'Nunito' }, // i18n-ignore: font name
 ];
 
 const GOOGLE_FONTS_URL =

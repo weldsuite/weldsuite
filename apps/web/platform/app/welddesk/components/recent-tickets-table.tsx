@@ -1,3 +1,5 @@
+import { getIntlLocale } from '@/lib/i18n/date-locale';
+import { getLocale } from '@weldsuite/i18n';
 
 import * as React from "react"
 import {
@@ -35,6 +37,7 @@ import { Avatar, AvatarFallback } from "@weldsuite/ui/components/avatar"
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/lib/router"
 import { useI18n } from "@/lib/i18n/provider"
+import { plural } from '@/lib/i18n/plural';
 
 export type ActivityType = 'customer_created' | 'conversation_started' | 'ticket_created' | 'ticket_resolved' | 'review_left'
 
@@ -177,10 +180,10 @@ export function RecentActivityTable({ activities }: Readonly<ActivityTableProps>
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
 
     if (diffMinutes < 1) return td.justNow
-    if (diffMinutes < 60) return diffMinutes === 1 ? td.minuteAgo.replace('{count}', '1') : td.minutesAgo.replace('{count}', String(diffMinutes))
-    if (diffHours < 24) return diffHours === 1 ? td.hourAgo.replace('{count}', '1') : td.hoursAgo.replace('{count}', String(diffHours))
-    if (diffDays < 7) return diffDays === 1 ? td.dayAgo.replace('{count}', '1') : td.daysAgo.replace('{count}', String(diffDays))
-    return then.toLocaleDateString()
+    if (diffMinutes < 60) return plural(diffMinutes, td.minutesAgoForms, getLocale())
+    if (diffHours < 24) return plural(diffHours, td.hoursAgoForms, getLocale())
+    if (diffDays < 7) return plural(diffDays, td.daysAgoForms, getLocale())
+    return then.toLocaleDateString(getIntlLocale(getLocale()))
   }, [td])
 
   const columns = React.useMemo(() => buildColumns(td, activityTypeLabels), [td, activityTypeLabels])

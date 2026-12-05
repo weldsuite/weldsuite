@@ -215,7 +215,7 @@ export function BankTransactionFormDialog({
                 id="bt-iban"
                 value={counterpartyIban}
                 onChange={(e) => setCounterpartyIban(e.target.value.toUpperCase())}
-                placeholder="NL91 ABNA 0417 1643 00"
+                placeholder="NL91 ABNA 0417 1643 00" // i18n-ignore: IBAN sample
               />
             </div>
             <div>

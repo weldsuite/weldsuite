@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { formatDistanceToNow, type Locale } from 'date-fns';
-import { nl } from 'date-fns/locale';
+import { useDateLocale } from '@/lib/i18n/date-locale';
 import { MemberAvatar } from '@/components/member-avatar';
 import { toast } from 'sonner';
 import { Loader2, MailX, RefreshCw } from 'lucide-react';
@@ -266,7 +266,8 @@ function UnsubscribeConfirmDialog({
  * ones still subscribed and the ones unsubscribed from.
  */
 export default function SubscriptionsPage() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
+  const { dateFnsLocale: dateLocale } = useDateLocale();
   const ts = t.mail.subscriptions;
 
   useBreadcrumbs([
@@ -366,7 +367,6 @@ export default function SubscriptionsPage() {
     );
   }
 
-  const dateLocale = language === 'nl' ? nl : undefined;
   const busyId = unsubscribe.isPending ? unsubscribe.variables : undefined;
 
   return (

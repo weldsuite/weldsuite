@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { isWidgetDisabledError, widgetApi } from '@/lib/api/client';
 import type { WidgetConfigResponse } from '@/lib/api/types';
+import { t } from '@/lib/i18n';
 import { Messenger } from '@/components/messenger/messenger';
 import { Launcher } from '@/components/widget/chat/launcher';
 import { WidgetErrorBoundary } from '@/components/widget/error-boundary';
@@ -35,7 +36,8 @@ export function WidgetPage() {
   const embedded = isEmbedded();
 
   const [config, setConfig] = useState<WidgetConfigResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** The settings could not be loaded: the visitor sees a sentence, the console the reason. */
+  const [failed, setFailed] = useState(false);
   /** The widget's owner switched it off: render nothing at all. */
   const [disabled, setDisabled] = useState(false);
   const [isOpen, setIsOpen] = useState(!embedded && searchParams.get('open') === 'true');
@@ -54,7 +56,8 @@ export function WidgetPage() {
 
   useEffect(() => {
     if (!widgetId) {
-      setError('Missing widgetId');
+      console.error('[Weld Widget] Missing widgetId');
+      setFailed(true);
       return;
     }
     let cancelled = false;
@@ -70,7 +73,10 @@ export function WidgetPage() {
           }
           // A cold worker or flaky network shouldn't leave a dead widget.
           if (attempt < 3) setTimeout(() => load(attempt + 1), 1000 * 2 ** attempt);
-          else setError(err.message);
+          else {
+            console.error('[Weld Widget] Could not load the widget settings:', err.message);
+            setFailed(true);
+          }
         });
     };
     load(0);
@@ -118,8 +124,8 @@ export function WidgetPage() {
   }, [embedded, postToParent]);
 
   if (disabled || config?.enabled === false) return null;
-  if (error) {
-    return <div className="p-4 text-sm text-red-600">{error}</div>;
+  if (failed) {
+    return <div className="p-4 text-sm text-red-600">{t.errors.loadFailed}</div>;
   }
   if (!config) {
     return embedded ? <div className="h-full w-full bg-white" /> : null;

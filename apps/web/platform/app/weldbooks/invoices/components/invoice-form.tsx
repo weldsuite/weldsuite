@@ -110,7 +110,7 @@ const addressSchema = z.object({
 
 function createInvoiceFormSchema(
   st: (key: string) => string,
-  overrideMessages: { reasonRequired: string; amountInvalid: string; hsnInvalid?: string },
+  overrideMessages: { reasonRequired: string; amountInvalid: string; hsnInvalid: string },
   brMessages: { line: BrLineMessages; document: BrDocumentMessages },
 ) {
   const lineItemSchema = z
@@ -136,7 +136,7 @@ function createInvoiceFormSchema(
     .superRefine(brLineChecks(brMessages.line))
     .superRefine((line, ctx) => {
       if (!isValidHsnSac(line.hsnSac)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['hsnSac'], message: overrideMessages.hsnInvalid ?? 'HSN/SAC must be 4 to 8 digits' });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['hsnSac'], message: overrideMessages.hsnInvalid });
       }
     });
 

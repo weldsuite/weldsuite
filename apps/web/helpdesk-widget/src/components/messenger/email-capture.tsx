@@ -22,11 +22,15 @@ export function EmailCapture({ messenger, color, away = false, className = 'mx-4
   if (messenger.verified && !messenger.profile.email) return null;
 
   if (messenger.profile.email) {
+    // The address sits where the language puts `{email}`, in bold.
+    const [before = '', after = ''] = t.email.notifiedAt.split('{email}');
     return (
       <div className={cn('flex items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600', className)}>
         <Mail className="h-3.5 w-3.5 flex-shrink-0" />
         <span className="truncate">
-          You&apos;ll be notified at <span className="font-medium text-gray-900">{messenger.profile.email}</span>
+          {before}
+          <span className="font-medium text-gray-900">{messenger.profile.email}</span>
+          {after}
         </span>
       </div>
     );
@@ -54,9 +58,9 @@ export function EmailCapture({ messenger, color, away = false, className = 'mx-4
       className={cn('rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm', className)}
       data-testid="email-capture"
     >
-      <p className="text-[13px] font-semibold text-gray-900">{away ? t.away.emailTitle : 'Get notified by email'}</p>
+      <p className="text-[13px] font-semibold text-gray-900">{away ? t.away.emailTitle : t.email.title}</p>
       <p className="text-xs text-gray-500 mt-0.5">
-        {away ? t.away.emailHint : "We'll email you when we reply, in case you've left."}
+        {away ? t.away.emailHint : t.email.hint}
       </p>
       <div className="mt-2.5 flex items-center gap-2">
         <input
@@ -68,7 +72,7 @@ export function EmailCapture({ messenger, color, away = false, className = 'mx-4
             setEmail(e.target.value);
             if (state === 'error') setState('idle');
           }}
-          placeholder="you@example.com"
+          placeholder={t.email.placeholder}
           className={cn(
             'min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus-visible:outline-none focus:border-gray-400',
             state === 'error' ? 'border-red-400' : 'border-gray-200',
@@ -80,10 +84,10 @@ export function EmailCapture({ messenger, color, away = false, className = 'mx-4
           className="rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-60"
           style={{ backgroundColor: color, color: readableOn(color) }}
         >
-          {state === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save'}
+          {state === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : t.email.save}
         </button>
       </div>
-      {state === 'error' && <p className="mt-1.5 text-xs text-red-500">Please enter a valid email address.</p>}
+      {state === 'error' && <p className="mt-1.5 text-xs text-red-500">{t.email.invalid}</p>}
     </form>
   );
 }

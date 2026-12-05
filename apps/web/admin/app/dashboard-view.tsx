@@ -2,22 +2,24 @@ import Link from '@/components/link';
 import { ArrowRight, Building2, Package } from 'lucide-react';
 import { Card, CardContent } from '@weldsuite/ui/components/card';
 import { PageBody, PageContent, PageHeading } from '@/components/shell/admin-shell';
+import { adminCopy, fill, formatNumber } from '@/lib/i18n';
 import type { DashboardPageData } from './dashboard-data';
 
 export function DashboardPage({ greetingName, appStats }: Readonly<DashboardPageData>) {
+  const t = adminCopy().dashboard;
   const cards: { href: string; icon: typeof Package; title: string; description: string; stat: string | null }[] = [
     {
       href: '/apps',
       icon: Package,
-      title: 'App Catalog',
-      description: 'Apps shown in the App Store',
-      stat: `${appStats.published} published · ${appStats.total} total`,
+      title: t.appsTitle,
+      description: t.appsDescription,
+      stat: fill(t.appsStat, { published: formatNumber(appStats.published), total: formatNumber(appStats.total) }),
     },
     {
       href: '/workspaces',
       icon: Building2,
-      title: 'Workspaces',
-      description: 'Tenants, members and deletion schedules',
+      title: t.workspacesTitle,
+      description: t.workspacesDescription,
       stat: null,
     },
   ];
@@ -26,8 +28,8 @@ export function DashboardPage({ greetingName, appStats }: Readonly<DashboardPage
     <PageContent>
       <PageBody className="space-y-8">
         <PageHeading
-          title={`Welcome back, ${greetingName}`}
-          description="WeldSuite internal administration."
+          title={fill(t.welcome, { name: greetingName })}
+          description={t.description}
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
