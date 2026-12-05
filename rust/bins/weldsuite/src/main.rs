@@ -24,6 +24,8 @@ mod edition;
 mod forms_domains;
 mod infra;
 mod install_state;
+mod licence_api;
+mod licence_cli;
 mod mail_cli;
 mod migrate;
 mod monitoring;
@@ -72,6 +74,8 @@ commands:
              them, and the domain registry backfill (weldsuite mail --help)
   admin      staff work: access to apps on request only (WeldReach) and the
              staff list (weldsuite admin --help)
+  licence    the install's licence: show it, apply one, remove it
+             (weldsuite licence --help)
   backup     the master and every tenant database into a dump (ADR
              DATA-020; weldsuite backup --help)
   restore    a backup into an empty install of the same release
@@ -121,6 +125,7 @@ fn main() -> ExitCode {
         Some("mta") => mta::run(&args[1..]),
         Some("mail") => mail_cli::run(&args[1..]),
         Some("doctor") => doctor::run(&args[1..]),
+        Some("licence") => licence_cli::run(&args[1..]),
         Some("backup") => dump_cli::backup_command(&args[1..]),
         Some("restore") => dump_cli::restore_command(&args[1..]),
         Some("workspace") => dump_cli::workspace_command(&args[1..]),
@@ -188,11 +193,11 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     // Lazy: the pod starts and reports not-ready until the database answers,
     // instead of crash-looping while it comes up.
     let master = master_pool(&config.master_database_url, config.master_max_connections)?;
-    let workspaces = Arc::new(Workspaces::new(
-        master,
-        config.keyring.clone(),
-        config.workspaces.clone(),
-    ));
+    let install = install_licence(&master).await?;
+    let workspaces = Arc::new(
+        Workspaces::new(master, config.keyring.clone(), config.workspaces.clone())
+            .with_install_licence(Arc::new(install)),
+    );
     // Membership mode: the workspace a request names, checked against
     // WeldSuite's own memberships.
     let workspace_header = config.auth.workspace_from_header().then(|| {
@@ -343,6 +348,38 @@ async fn run(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     }
     tracing::info!("stopped");
     Ok(())
+}
+
+/// The install's licence (ADR OPS-028): `WELDSUITE_LICENCE` if set, else
+/// the one `weldsuite licence apply` stored. A token this build doesn't
+/// accept stops the server: it never runs as the community edition by
+/// mistake.
+async fn install_licence(
+    master: &sqlx::PgPool,
+) -> Result<weldsuite_db::InstallLicence, Box<dyn std::error::Error>> {
+    let now = time::OffsetDateTime::now_utc();
+    let install = weldsuite_db::InstallLicence::new(
+        std::env::var(weldsuite_db::install_licence::ENV)
+            .ok()
+            .as_deref(),
+        weldsuite_licence::Keyring::release(),
+        now,
+    )?;
+    install.check_stored(master, now).await?;
+    let snapshot = install.current(master).await;
+    if let Some(licence) = &snapshot.licence {
+        tracing::info!(
+            state = %snapshot.state(now),
+            source = snapshot.source.as_str(),
+            licence = %licence.id,
+            customer = %licence.customer,
+            expires = %weldsuite_licence::format_time(licence.expires),
+            "licence"
+        );
+    } else {
+        tracing::info!(state = "community", "licence");
+    }
+    Ok(install)
 }
 
 /// The session verifier, and what `/config.json` tells the frontends about

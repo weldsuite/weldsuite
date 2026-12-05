@@ -10,6 +10,7 @@
 //! - [`access`]: workspaces' access to apps on request only (WeldReach):
 //!   approve, reject, suspend, unsuspend, revoke, limits
 //!   (`apps/web/admin/actions/app-access.ts`, ADR REACH-003).
+//! - [`licence`]: the install's licence (ADR OPS-028): show, apply, remove.
 //! - [`flags`]: feature flag overrides (master `feature_flag_overrides`),
 //!   for everyone or one workspace (`apps/web/admin/actions/flags.server.ts`).
 //! - [`apps`]: the apps installed in a workspace, turned on or off.
@@ -26,6 +27,7 @@ pub mod access;
 pub mod apps;
 pub mod audit;
 pub mod flags;
+pub mod licence;
 pub mod staff;
 pub mod workspaces;
 

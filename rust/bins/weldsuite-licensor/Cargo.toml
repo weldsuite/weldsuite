@@ -1,0 +1,23 @@
+[package]
+name = "weldsuite-licensor"
+description = "Issues and inspects WeldSuite licences (ADR OPS-028), signing on a PKCS #11 hardware token. Not part of the image."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-licence = { workspace = true }
+aws-lc-rs = { workspace = true }
+cryptoki = { workspace = true }
+hex = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true, features = ["formatting", "macros", "parsing"] }
+
+[dev-dependencies]
+weldsuite-licence = { workspace = true, features = ["test-key"] }
+
+[lints]
+workspace = true

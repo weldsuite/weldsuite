@@ -20,6 +20,7 @@ export const admin = {
     flags: 'Feature flags',
     flagsGroup: 'Rollout',
     flagsList: 'All flags',
+    licenceGroup: 'Self-hosted',
   },
 
   signIn: {
@@ -917,6 +918,7 @@ export const admin = {
     accessRequests: 'Access requests',
     warmupNetwork: 'Warmup network',
     outboundMail: 'Outbound mail',
+    licence: 'Licence',
     workspaces: 'Workspaces',
     catalogGroup: 'Catalog',
     allApps: 'All Apps',
@@ -1788,6 +1790,87 @@ export const admin = {
       alreadyDeleted: 'This workspace has already been deleted.',
       cannotRestore: 'This workspace has already been deleted and cannot be restored here.',
       notScheduled: 'This workspace is not scheduled for deletion.',
+    },
+  },
+
+  /** The install licence page (ADR OPS-028): what the licence allows, and applying a new one. */
+  licence: {
+    title: 'Install licence',
+    description:
+      'The licence of this WeldSuite install. Its seats and modules apply install-wide. Without one the install runs as Community, with no caps.',
+    notConfigured:
+      "The server's internal API is not configured for this console, so the licence cannot be shown or changed here.",
+    unavailable: 'The licence could not be loaded: {message}',
+    errors: {
+      apiNotConfigured: "The server's internal API is not configured for this console.",
+      unreachable: 'The server could not be reached.',
+      answered: 'The server answered {status}.',
+      notUnderstood: 'The server sent an answer this console does not understand.',
+    },
+    states: {
+      community: 'Community',
+      valid: 'Valid',
+      grace: 'Grace period',
+      expired: 'Expired',
+    },
+    stateHints: {
+      community: 'No licence file: no caps, every module.',
+      valid: 'The licence applies install-wide.',
+      grace: 'The licence expired. Everything keeps working until {readOnlyAt}, then the whole install becomes read-only.',
+      expired: 'The licence expired and the grace period is over: the whole install is read-only.',
+    },
+    sources: {
+      none: 'None',
+      environment: 'Environment (WELDSUITE_LICENCE)',
+      database: 'Applied in this console',
+    },
+    sections: {
+      status: 'Status',
+      details: 'Licence',
+    },
+    fields: {
+      state: 'State',
+      source: 'Source',
+      customer: 'Customer',
+      licenceId: 'Licence id',
+      keyId: 'Signing key',
+      edition: 'Edition',
+      seats: 'Seats',
+      modules: 'Modules',
+      support: 'Support',
+      lts: 'LTS',
+      issuedAt: 'Issued',
+      validFrom: 'Valid from',
+      expiresAt: 'Expires',
+      readOnlyAt: 'Read-only from',
+      daysLeft: 'Days left',
+      appliedBy: 'Applied by',
+      appliedAt: 'Applied at',
+    },
+    seatsOf: '{used} of {limit}',
+    seatsUnlimited: '{used} (unlimited)',
+    modulesAll: 'Every module',
+    daysLeftValue: {
+      one: '{count} day',
+      other: '{count} days',
+    },
+    apply: {
+      title: 'Apply a licence',
+      description:
+        'Paste the licence token you received. It is checked against the licence keys this install trusts, and replaces the licence applied here before.',
+      tokenLabel: 'Licence token',
+      tokenPlaceholder: 'wsl1.…',
+      tokenHint: 'It starts with wsl1.',
+      tokenInvalid: 'A licence token starts with wsl1.',
+      reasonLabel: 'Reason',
+      reasonPlaceholder: 'Why are you applying this licence? It is saved in the activity log.',
+      submit: 'Apply licence',
+      submitting: 'Applying…',
+      success: 'Licence applied.',
+      environmentTitle: 'This install reads its licence from the environment',
+      environmentText:
+        'The licence comes from the WELDSUITE_LICENCE environment variable, set from a Kubernetes Secret, so it cannot be changed here. Update the Secret and restart the server.',
+      viewerText: 'Your account has read-only access, so you cannot apply a licence.',
     },
   },
 

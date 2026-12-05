@@ -13,6 +13,7 @@ weldsuite-catalogs = { workspace = true }
 weldsuite-db = { workspace = true }
 weldsuite-emails = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-licence = { workspace = true }
 weldsuite-migrations = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-ports = { workspace = true }
@@ -26,6 +27,7 @@ weldsuite-schema = { workspace = true }
 time = { workspace = true, features = ["macros", "parsing", "formatting"] }
 
 [dev-dependencies]
+weldsuite-licence = { workspace = true, features = ["test-key"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
 
 [lints]

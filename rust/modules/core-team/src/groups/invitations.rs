@@ -55,7 +55,7 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::access::js;
-use crate::{AccountCaller, CoreTeamState, TeamError, TeamResult, answer, validate};
+use crate::{AccountCaller, CoreTeamState, TeamError, TeamResult, answer, install_seats, validate};
 
 pub(crate) fn router() -> Router<CoreTeamState> {
     Router::new()
@@ -384,6 +384,12 @@ async fn run_accept(
     let failed =
         |error: &dyn std::fmt::Display| TeamError::internal("Failed to accept invitation", error);
     let master = caller.master(state);
+    // The install's seats (ADR OPS-028), checked again here: invitations
+    // sent while seats were left can't overrun the cap. Before the provider,
+    // so a refused invitation stays pending.
+    if let Some(refusal) = check_install_seats(state, &master, &caller.user_id).await {
+        return Err(TeamError::api(refusal));
+    }
     let identity = caller.identity(state);
     // Membership mode: the invitation becomes a membership here, WeldSuite's
     // own, and the invited member row is linked to it as below.
@@ -438,6 +444,22 @@ async fn run_accept(
         return Err(TeamError::api(ApiError::not_found("Invitation", None)));
     };
     Ok(Data(accepted(&master, &org, &workspace_name, &role).await).into_response())
+}
+
+/// The refusal when the install's licence has no seat left for `user_id`
+/// (`crate::install_seats`); someone already active in another workspace of
+/// the install takes no new one.
+async fn check_install_seats(
+    state: &CoreTeamState,
+    master: &PgPool,
+    user_id: &str,
+) -> Option<ApiError> {
+    let full = install_seats::full(state, master).await?;
+    let holds = weldsuite_db::install_licence::user_holds_a_seat(master, user_id).await;
+    let install_seats::Full { used, cap } = install_seats::refused(Some(full), holds)?;
+    Some(ApiError::forbidden().with_message(format!(
+        "This WeldSuite install's licence has no seats left ({used} of {cap} in use), so the invitation can't be accepted yet. Ask the install's administrator for more seats."
+    )))
 }
 
 // ── GET /public/invitations/:token ─────────────────────────────────────────
@@ -1392,6 +1414,112 @@ mod tests {
         .execute(tenant)
         .await
         .expect("clean tenant");
+    }
+
+    /// The install's seat cap holds at acceptance too (ADR OPS-028): with
+    /// every seat taken, a newcomer's accept is refused and the invitation
+    /// stays pending, while someone already holding a seat still joins.
+    /// Runs when `WELDSUITE_TEST_MASTER_URL` is set.
+    #[tokio::test]
+    async fn accepting_takes_no_seat_past_the_install_cap() {
+        let Ok(url) = std::env::var("WELDSUITE_TEST_MASTER_URL") else {
+            eprintln!("WELDSUITE_TEST_MASTER_URL not set; skipping");
+            return;
+        };
+        let master = weldsuite_db::master_pool(&url, 2).expect("master pool");
+        clean_seat_case(&master).await;
+        // The holder's active membership is a seat in use, so a one-seat
+        // licence is full whatever else the database holds.
+        sqlx::raw_sql(
+            r"insert into workspaces (id, name, slug) values ('ws_inv_seat', 'Seat Co', 'inv-seat');
+              insert into users (id, email) values
+                  ('user_seat_holder', 'holder@seat.test'),
+                  ('user_seat_new', 'new@seat.test');
+              insert into user_workspaces (id, user_id, workspace_id, status)
+                  values ('uw_seat_1', 'user_seat_holder', 'ws_inv_seat', 'ACTIVE');",
+        )
+        .execute(&master)
+        .await
+        .expect("seed");
+
+        let now = time::OffsetDateTime::now_utc();
+        let mut licence = weldsuite_licence::testing::licence(now + time::Duration::days(30));
+        licence.seats = Some(1);
+        let install = weldsuite_db::InstallLicence::new(
+            Some(&weldsuite_licence::testing::sign(&licence)),
+            weldsuite_licence::testing::keyring(),
+            now,
+        )
+        .expect("licence");
+        let invitation = |id: &str, email: &str| Invitation {
+            id: id.to_owned(),
+            email_address: email.to_owned(),
+            role: "org:member".to_owned(),
+            status: "pending".to_owned(),
+            expires_at: Some(now_millis() + 86_400_000),
+            ..Invitation::default()
+        };
+        let identity = Arc::new(
+            MemoryIdentity::new()
+                .keeping_invitations()
+                .with_organization(Organization {
+                    id: "org_inv_seat".to_owned(),
+                    name: "Other Co".to_owned(),
+                    ..Organization::default()
+                })
+                .with_invitation("org_inv_seat", invitation("inv_seat_new", "new@seat.test"))
+                .with_invitation(
+                    "org_inv_seat",
+                    invitation("inv_seat_holder", "holder@seat.test"),
+                )
+                .with_user("new@seat.test", "user_seat_new")
+                .with_user("holder@seat.test", "user_seat_holder"),
+        );
+        let tracker = weldsuite_events::TaskTracker::new();
+        let mut state = test_state(
+            &master,
+            Arc::new(weldsuite_ports::RecordingRealtime::new()),
+            &tracker,
+        );
+        state.workspaces = Arc::new(
+            weldsuite_db::Workspaces::new(
+                master.clone(),
+                weldsuite_db::Keyring::default(),
+                weldsuite_db::WorkspaceConfig::default(),
+            )
+            .with_install_licence(Arc::new(install)),
+        );
+        state.identity = Some(Arc::clone(&identity) as Arc<dyn weldsuite_ports::Identity>);
+
+        let (status, body) = accept_as(&state, "user_seat_new", "inv_seat_new").await;
+        assert_eq!(status, 403, "{body}");
+        let message = body["error"]["message"].as_str().unwrap_or_default();
+        assert!(message.contains("no seats left"), "{body}");
+        // Never handed to the provider: the invitation is still pending.
+        assert!(
+            !identity
+                .calls()
+                .iter()
+                .any(|call| matches!(call, IdentityCall::AcceptInvitation(..)))
+        );
+
+        let (status, body) = accept_as(&state, "user_seat_holder", "inv_seat_holder").await;
+        tracker.close();
+        tracker.wait().await;
+        assert_eq!(status, 200, "{body}");
+        clean_seat_case(&master).await;
+    }
+
+    /// The rows the seat test writes, which it removes before and after.
+    async fn clean_seat_case(master: &PgPool) {
+        sqlx::raw_sql(
+            r"delete from user_workspaces where id = 'uw_seat_1' or user_id in ('user_seat_holder', 'user_seat_new');
+              delete from users where id in ('user_seat_holder', 'user_seat_new');
+              delete from workspaces where id = 'ws_inv_seat';",
+        )
+        .execute(master)
+        .await
+        .expect("clean");
     }
 
     // ── the invitation link's preview, signed out ────────────────────────

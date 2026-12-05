@@ -197,6 +197,14 @@ pub(crate) fn router(state: AppState) -> Router {
         .nest("/api", api)
         .nest("/public/sign-portal", crate::routes::sign_portal(&state))
         .nest("/public/forms", crate::routes::forms_public(&state))
+        // The admin console's licence page (ADR OPS-028), server to server.
+        .nest(
+            "/internal/licence",
+            crate::licence_api::routes(crate::licence_api::LicenceApi {
+                workspaces: Arc::clone(&state.workspaces),
+                secret: crate::config::env_value("OUTBOUND_ADMIN_SECRET").map(Arc::from),
+            }),
+        )
         .fallback(not_found)
         .with_state(state)
         .layer(axum::middleware::from_fn_with_state(
@@ -471,14 +479,22 @@ async fn health(State(state): State<AppState>) -> Response {
 /// TypeScript. With an OIDC provider, `auth` tells the frontends where to
 /// sign in (issuer, the platform's PKCE client id, the organization claim).
 /// `realtimeUrl` is the WebSocket gateway on the same origin
-/// (`crate::realtime`).
+/// (`crate::realtime`). The install's licence (ADR OPS-028) narrows
+/// `modules` to the ones it covers, and `licence` carries its state for the
+/// platform's banner (`LicenceSnapshot::public_json`).
 async fn config_json(State(state): State<AppState>, headers: axum::http::HeaderMap) -> Response {
+    let install = state
+        .workspaces
+        .install_licence()
+        .current(state.workspaces.master())
+        .await;
     let modules: Vec<&str> = std::iter::once("core")
         .chain(
             weldsuite_catalogs::api_modules()
                 .iter()
                 .filter(|module| module.rust && module.id != "core")
                 .filter(|module| state.edition.offers(&module.id))
+                .filter(|module| install.covers_module(module.apps.as_deref()))
                 .map(|module| module.id.as_str()),
         )
         .collect();
@@ -487,6 +503,7 @@ async fn config_json(State(state): State<AppState>, headers: axum::http::HeaderM
         // The release, or the crate's version outside the chart.
         "version": crate::release::version(),
         "modules": modules,
+        "licence": install.public_json(time::OffsetDateTime::now_utc()),
     });
     // Edition flags (4.F3): the edition, the features this backend lacks,
     // the public settings and the native apps' minimum versions
@@ -770,6 +787,50 @@ mod tests {
             body.get("realtimeUrl").is_none(),
             "no gateway without Valkey"
         );
+        // No licence: the community edition, every module above.
+        assert_eq!(body["licence"], json!({ "state": "community" }));
+    }
+
+    /// ADR OPS-028: a licence for WeldCRM and WeldDesk offers the core
+    /// platform and those two, and tells the banner when it runs out.
+    #[tokio::test]
+    async fn config_follows_the_install_licence() {
+        use weldsuite_licence::testing;
+
+        let now = time::OffsetDateTime::now_utc();
+        let expires = now + time::Duration::days(10);
+        let token = testing::sign(&testing::licence(expires));
+        let install = weldsuite_db::InstallLicence::new(Some(&token), testing::keyring(), now)
+            .expect("the test key signed it");
+        let mut state = state();
+        state.workspaces = Arc::new(
+            Workspaces::new(
+                unreachable_master(),
+                Keyring::default(),
+                WorkspaceConfig::default(),
+            )
+            .with_install_licence(Arc::new(install)),
+        );
+        let (status, _, body) = call(state, get("/config.json")).await;
+        assert_eq!(status, StatusCode::OK);
+        let body: Value = serde_json::from_str(&body).expect("json");
+        // As the `/api` gate: a module opens to any of its apps, so WeldFlow
+        // (which WeldCRM's pages use) stays; WeldBooks and WeldStash go.
+        let modules = body["modules"].as_array().expect("modules");
+        assert_eq!(modules.first(), Some(&json!("core")));
+        for offered in ["crm", "desk", "flow"] {
+            assert!(modules.contains(&json!(offered)), "{offered}: {body}");
+        }
+        for withheld in ["books", "stash", "know", "sign"] {
+            assert!(!modules.contains(&json!(withheld)), "{withheld}: {body}");
+        }
+        assert_eq!(body["licence"]["state"], "valid");
+        assert_eq!(
+            body["licence"]["expiresAt"],
+            json!(weldsuite_licence::format_time(expires))
+        );
+        assert_eq!(body["licence"]["daysLeft"], 10);
+        assert!(body["licence"].get("customer").is_none(), "{body}");
     }
 
     /// The widget's origin, so its install code points sites at this

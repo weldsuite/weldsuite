@@ -698,6 +698,22 @@ secret:
   # nats below). Change it there too if you change it here.
   generatedName: weldsuite-generated
 
+# The install's licence (ADR OPS-028). Without one the install is the
+# community edition: every module, any number of users. A licence (a
+# `wsl1.` token) adds the support tier and the LTS entitlement, and holds
+# the install to its seats and modules; 30 days after it expires the
+# install turns read-only until it is renewed. Nothing is sent anywhere.
+# Either apply it in a server pod (`kubectl exec -i deploy/<release> --
+# weldsuite licence apply --file - --as <email> --reason <text> < licence.txt`,
+# or the admin console's Licence page), which stores it in the master
+# database, or name a Secret you manage here: its key becomes
+# WELDSUITE_LICENCE in the server, the consume role and the cron jobs, and
+# wins over a stored licence. The server refuses to start on a token this
+# build doesn't accept.
+licence:
+  existingSecret: ""
+  key: WELDSUITE_LICENCE
+
 # Dependencies the chart runs itself (Chart.yaml's dependencies, pinned to
 # the EU cluster's versions; weldsuite-documentation/plans/self-hosted-edition.md, decision 2).
 # On, the chart also sets the server's settings for it from the generated

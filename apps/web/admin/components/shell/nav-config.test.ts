@@ -16,6 +16,7 @@ describe('getNavAreas', () => {
         '/access-requests',
         '/warmup',
         '/outbound-mail',
+        '/licence',
         '/weldforms',
         '/workspaces',
         '/plans',

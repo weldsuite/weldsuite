@@ -1,5 +1,20 @@
 export const platformShell = {
   agentButton: 'Agent',
+  installLicence: {
+    noticesLabel: 'Avis',
+    expiresTodayTitle: 'Cette licence WeldSuite expire aujourd’hui',
+    expiresTomorrowTitle: 'Cette licence WeldSuite expire demain',
+    expiresInDaysTitle: 'Cette licence WeldSuite expire dans {count} jours',
+    expiringBody: 'Demandez à votre administrateur de la renouveler pour que rien ne s’interrompe.',
+    graceTitle: 'Cette licence WeldSuite a expiré le {date}',
+    graceBody:
+      'Tout continue de fonctionner jusqu’au {readOnlyDate}. Ensuite, tous les espaces de travail passent en lecture seule. Demandez à votre administrateur de renouveler la licence.',
+    expiredTitle: 'Cette installation WeldSuite est en lecture seule',
+    expiredBody:
+      'Sa licence a expiré le {date}. Vous pouvez consulter et exporter vos données. Demandez à votre administrateur de renouveler la licence.',
+    errorTitle: 'Cette installation est en lecture seule',
+    errorBody: 'La licence de cette installation WeldSuite a expiré : les modifications sont donc suspendues. Demandez à votre administrateur de la renouveler.',
+  },
   defaultMeetingTitle: 'Réunion',
   objectTabs: {
     overview: 'Détails',

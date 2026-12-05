@@ -1,5 +1,7 @@
 //! What a workspace's billing mode, licence and partner allow
-//! (`computeWorkspaceRestrictions` in `worker-kit/src/read-only.ts`).
+//! (`computeWorkspaceRestrictions` in `worker-kit/src/read-only.ts`), under
+//! the install's own licence (ADR OPS-028): an install-wide ceiling above
+//! every workspace.
 
 /// Why a workspace may only be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -10,15 +12,31 @@ pub enum ReadOnlyReason {
     LicenceInactive,
     /// The tenant database is being moved: 503 `WORKSPACE_MOVING`.
     DatabaseMove,
+    /// The install's licence expired past its grace (ADR OPS-028): 403
+    /// `WORKSPACE_READ_ONLY`.
+    InstallLicenceExpired,
 }
 
 impl ReadOnlyReason {
-    /// The wire value: `partner_suspended`, `licence_inactive`, `database_move`.
+    /// The wire value: `partner_suspended`, `licence_inactive`,
+    /// `database_move`, `install_licence_expired`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::PartnerSuspended => "partner_suspended",
             Self::LicenceInactive => "licence_inactive",
             Self::DatabaseMove => "database_move",
+            Self::InstallLicenceExpired => "install_licence_expired",
+        }
+    }
+
+    /// From [`ReadOnlyReason::as_str`].
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "partner_suspended" => Some(Self::PartnerSuspended),
+            "licence_inactive" => Some(Self::LicenceInactive),
+            "database_move" => Some(Self::DatabaseMove),
+            "install_licence_expired" => Some(Self::InstallLicenceExpired),
+            _ => None,
         }
     }
 }
@@ -36,6 +54,9 @@ pub fn read_only_message(reason: Option<ReadOnlyReason>) -> &'static str {
         Some(ReadOnlyReason::PartnerSuspended) => {
             "This workspace is read-only because the account that manages it is suspended. You can view and export your data."
         }
+        Some(ReadOnlyReason::InstallLicenceExpired) => {
+            "This workspace is read-only because the licence of this WeldSuite install has expired. You can view and export your data."
+        }
         Some(ReadOnlyReason::LicenceInactive) | None => {
             "This workspace is read-only because its licence is not active. You can view and export your data."
         }
@@ -51,6 +72,16 @@ pub struct WorkspaceRestrictions {
     pub read_only_reason: Option<ReadOnlyReason>,
 }
 
+/// What the install's licence puts above every workspace
+/// (`crate::install_licence`); no licence is no ceiling.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct InstallCeiling {
+    /// App codes the install's licence covers; `None` = every app.
+    pub apps: Option<Vec<String>>,
+    /// The licence expired past its grace: every workspace is read-only.
+    pub read_only: bool,
+}
+
 /// The master-DB facts the restrictions are computed from.
 #[derive(Debug, Clone, Default)]
 pub struct RestrictionInput<'a> {
@@ -60,12 +91,17 @@ pub struct RestrictionInput<'a> {
     pub partner_status: Option<&'a str>,
     /// A database move in a write-blocking status.
     pub database_move_in_progress: bool,
+    /// The install's licence; `None` is the community edition.
+    pub install: Option<&'a InstallCeiling>,
 }
 
 /// Direct workspaces are unrestricted. A partner workspace may use the apps
 /// in its licence (none without a licence row, failing closed) and is
-/// read-only while its partner is suspended or its licence is not active. A
-/// database move outranks both: the answer is "try again".
+/// read-only while its partner is suspended or its licence is not active.
+/// The install's licence narrows every workspace's apps to the ones it
+/// covers, and once it expired past its grace makes every workspace
+/// read-only, ahead of the partner's reasons. A database move outranks them
+/// all: the answer is "try again".
 pub fn compute_workspace_restrictions(input: &RestrictionInput<'_>) -> WorkspaceRestrictions {
     let mut restrictions = if input.billing_mode == Some("partner") {
         let reason = if input.partner_status == Some("suspended") {
@@ -88,6 +124,21 @@ pub fn compute_workspace_restrictions(input: &RestrictionInput<'_>) -> Workspace
     } else {
         WorkspaceRestrictions::default()
     };
+    if let Some(install) = input.install {
+        if let Some(covered) = &install.apps {
+            restrictions.licensed_apps = Some(match restrictions.licensed_apps.take() {
+                Some(own) => own
+                    .into_iter()
+                    .filter(|app| covered.contains(app))
+                    .collect(),
+                None => covered.clone(),
+            });
+        }
+        if install.read_only {
+            restrictions.read_only = true;
+            restrictions.read_only_reason = Some(ReadOnlyReason::InstallLicenceExpired);
+        }
+    }
     if input.database_move_in_progress {
         restrictions.read_only = true;
         restrictions.read_only_reason = Some(ReadOnlyReason::DatabaseMove);
@@ -108,6 +159,79 @@ mod tests {
             read_only_message(Some(ReadOnlyReason::LicenceInactive))
         );
         assert!(read_only_message(Some(ReadOnlyReason::DatabaseMove)).contains("moved"));
+        assert!(
+            read_only_message(Some(ReadOnlyReason::InstallLicenceExpired))
+                .contains("licence of this WeldSuite install")
+        );
+        for reason in [
+            ReadOnlyReason::PartnerSuspended,
+            ReadOnlyReason::LicenceInactive,
+            ReadOnlyReason::DatabaseMove,
+            ReadOnlyReason::InstallLicenceExpired,
+        ] {
+            assert_eq!(ReadOnlyReason::parse(reason.as_str()), Some(reason));
+        }
+        assert_eq!(ReadOnlyReason::parse("other"), None);
+    }
+
+    #[test]
+    fn the_install_licence_is_a_ceiling() {
+        let crm = ["weldcrm".to_owned()];
+        let crm_and_desk = ["weldcrm".to_owned(), "welddesk".to_owned()];
+        let install = InstallCeiling {
+            apps: Some(crm_and_desk.to_vec()),
+            read_only: false,
+        };
+        // Every app, unexpired: nothing changes.
+        let open = InstallCeiling::default();
+        assert_eq!(
+            compute_workspace_restrictions(&RestrictionInput {
+                install: Some(&open),
+                ..RestrictionInput::default()
+            }),
+            WorkspaceRestrictions::default()
+        );
+        // A direct workspace gets the install's apps.
+        let direct = compute_workspace_restrictions(&RestrictionInput {
+            install: Some(&install),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(direct.licensed_apps, Some(crm_and_desk.to_vec()));
+        assert!(!direct.read_only);
+        // A partner workspace gets what both licences cover.
+        let books_and_crm = ["weldbooks".to_owned(), "weldcrm".to_owned()];
+        let partner = compute_workspace_restrictions(&RestrictionInput {
+            billing_mode: Some("partner"),
+            licence: Some(("active", &books_and_crm)),
+            install: Some(&install),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(partner.licensed_apps, Some(crm.to_vec()));
+        assert!(!partner.read_only);
+        // Past grace: read-only, ahead of a suspended partner…
+        let expired = InstallCeiling {
+            apps: None,
+            read_only: true,
+        };
+        let suspended = compute_workspace_restrictions(&RestrictionInput {
+            billing_mode: Some("partner"),
+            licence: Some(("active", &crm)),
+            partner_status: Some("suspended"),
+            install: Some(&expired),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(
+            suspended.read_only_reason,
+            Some(ReadOnlyReason::InstallLicenceExpired)
+        );
+        assert_eq!(suspended.licensed_apps, Some(crm.to_vec()));
+        // …but behind a database move.
+        let moving = compute_workspace_restrictions(&RestrictionInput {
+            database_move_in_progress: true,
+            install: Some(&expired),
+            ..RestrictionInput::default()
+        });
+        assert_eq!(moving.read_only_reason, Some(ReadOnlyReason::DatabaseMove));
     }
 
     #[test]
@@ -140,6 +264,7 @@ mod tests {
             licence: Some(("active", &apps)),
             partner_status: Some("suspended"),
             database_move_in_progress: false,
+            install: None,
         });
         assert_eq!(
             suspended.read_only_reason,

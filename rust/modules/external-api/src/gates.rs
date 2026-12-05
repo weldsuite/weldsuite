@@ -66,9 +66,20 @@ pub(crate) fn is_read_only_request_allowed(method: &Method, path: &str) -> bool 
     path == "/v1/search" || path.starts_with("/v1/search/")
 }
 
-/// `licenceMiddleware`: a partner-managed workspace's licence, and a
-/// read-only workspace's refusal of writes (a moving database answers a
-/// retryable 503).
+/// A read-only workspace's refusal of a write, by the session's
+/// `read_only_reason`: a moving database answers a retryable 503; anything
+/// else 403 `WORKSPACE_READ_ONLY` with its reason (an unknown one reads as an
+/// inactive licence).
+pub(crate) fn read_only_refusal(reason: Option<&str>) -> ApiError {
+    match reason.and_then(ReadOnlyReason::parse) {
+        Some(ReadOnlyReason::DatabaseMove) => ApiError::workspace_moving(),
+        reason => workspace_read_only(reason),
+    }
+}
+
+/// `licenceMiddleware`: a partner-managed workspace's licence and the
+/// install's (ADR OPS-028), and a read-only workspace's refusal of writes (a
+/// moving database answers a retryable 503).
 pub async fn licence_gate(request: Request, next: Next) -> Response {
     let path = full_path(&request);
     if is_before_authentication(&path) {
@@ -82,13 +93,7 @@ pub async fn licence_gate(request: Request, next: Next) -> Response {
             return app_not_licensed(missing).into_response();
         }
         if session.read_only && !is_read_only_request_allowed(request.method(), path) {
-            return match session.read_only_reason.as_deref() {
-                Some("database_move") => ApiError::workspace_moving().into_response(),
-                Some("partner_suspended") => {
-                    workspace_read_only(Some(ReadOnlyReason::PartnerSuspended)).into_response()
-                }
-                _ => workspace_read_only(Some(ReadOnlyReason::LicenceInactive)).into_response(),
-            };
+            return read_only_refusal(session.read_only_reason.as_deref()).into_response();
         }
     }
     next.run(request).await
@@ -202,6 +207,43 @@ mod tests {
         assert!(!is_read_only_request_allowed(&Method::POST, "/v1/people"));
         assert!(is_read_only_request_allowed(&Method::POST, "/v1/search/x"));
         assert!(!is_read_only_request_allowed(&Method::POST, "/v1/searches"));
+    }
+
+    #[test]
+    fn read_only_refusals_carry_their_reason() {
+        let refusal = |reason| {
+            let error = read_only_refusal(reason);
+            (
+                error.status().as_u16(),
+                error.code().to_owned(),
+                error
+                    .details()
+                    .and_then(|d| d["reason"].as_str().map(str::to_owned)),
+            )
+        };
+        assert_eq!(
+            refusal(Some("database_move")),
+            (503, "WORKSPACE_MOVING".to_owned(), None)
+        );
+        for reason in [
+            "partner_suspended",
+            "install_licence_expired",
+            "licence_inactive",
+        ] {
+            assert_eq!(
+                refusal(Some(reason)),
+                (
+                    403,
+                    "WORKSPACE_READ_ONLY".to_owned(),
+                    Some(reason.to_owned())
+                )
+            );
+        }
+        assert_eq!(refusal(None).2.as_deref(), Some("licence_inactive"));
+        assert_eq!(
+            refusal(Some("other")).2.as_deref(),
+            Some("licence_inactive")
+        );
     }
 
     #[test]

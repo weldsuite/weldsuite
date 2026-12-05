@@ -43,6 +43,13 @@ export function isReadOnlyError(err: unknown): boolean {
   return apiErrorCode(err) === 'WORKSPACE_READ_ONLY';
 }
 
+/** `WORKSPACE_READ_ONLY` because the install's licence expired (ADR OPS-028), not because of a partner. */
+export function isInstallLicenceExpiredError(err: unknown): boolean {
+  if (!isReadOnlyError(err)) return false;
+  const details = apiErrorDetails<{ reason?: unknown }>(err);
+  return !!details && typeof details === 'object' && details.reason === 'install_licence_expired';
+}
+
 export function isPartnerManagedError(err: unknown): boolean {
   return apiErrorCode(err) === 'PARTNER_MANAGED';
 }

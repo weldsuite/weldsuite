@@ -52,6 +52,7 @@ weldsuite-books-sales-tax = { workspace = true }
 weldsuite-books-tax = { workspace = true }
 weldsuite-flow = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-licence = { workspace = true }
 weldsuite-host = { workspace = true }
 weldsuite-lakehouse = { workspace = true }
 weldsuite-hr = { workspace = true }
@@ -106,6 +107,7 @@ redis = { workspace = true, features = ["tokio-comp", "connection-manager"] }
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
 url = { workspace = true }
 sqlx = { workspace = true }
 time = { workspace = true }
@@ -124,6 +126,7 @@ weldsuite-schema = { workspace = true }
 http-body-util = { workspace = true }
 tower = { workspace = true, features = ["util"] }
 weldsuite-kit = { workspace = true, features = ["openapi-contract"] }
+weldsuite-licence = { workspace = true, features = ["test-key"] }
 
 [lints]
 workspace = true

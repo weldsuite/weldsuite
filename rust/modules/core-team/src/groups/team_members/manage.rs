@@ -30,7 +30,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_auth::{StepUp, StepUpGuard};
 use weldsuite_catalogs::permissions;
-use weldsuite_db::{PgPool, orm, utc_now};
+use weldsuite_db::{PgPool, install_licence, orm, utc_now};
 use weldsuite_kit::validation::{Format, Issues, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, NoContent, generate_id};
 use weldsuite_permissions::{
@@ -42,7 +42,7 @@ use weldsuite_schema::master::api_key_registry;
 use weldsuite_schema::tenant::{api_keys, roles, workspace_members as members};
 
 use crate::groups::seats::{self, SeatLimit, align_cap_with_plan, make_room_for_guest};
-use crate::{Caller, CoreTeamState, TeamError, TeamResult, answer};
+use crate::{Caller, CoreTeamState, TeamError, TeamResult, answer, install_seats};
 
 pub(crate) fn router<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<CoreTeamState>
 where
@@ -479,6 +479,23 @@ async fn existing_member_conflict(db: &PgPool, email: &str) -> TeamResult<Option
     })
 }
 
+/// The install's seats (ADR OPS-028, `crate::install_seats`): the refusal
+/// when every seat the install's licence includes is taken and the invitee
+/// holds none yet. Accepting checks the cap again.
+async fn check_install_seats(
+    state: &CoreTeamState,
+    caller: &Caller,
+    email: &str,
+) -> Option<ApiError> {
+    let master = caller.master(state);
+    let full = install_seats::full(state, &master).await?;
+    let holds = install_licence::holds_a_seat(&master, email).await;
+    let install_seats::Full { used, cap } = install_seats::refused(Some(full), holds)?;
+    Some(ApiError::forbidden().with_message(format!(
+        "This WeldSuite install's licence has no seats left ({used} of {cap} in use). Ask the install's administrator for more seats."
+    )))
+}
+
 /// `checkSeatsForInvite`: the refusal when the workspace is full; with room,
 /// the provider's cap is raised to the plan first. A failed lookup never
 /// blocks (the provider is the hard gate behind this).
@@ -595,6 +612,9 @@ async fn invite_member(
         return Err(TeamError::api(ApiError::conflict(conflict)));
     }
 
+    if let Some(refusal) = check_install_seats(state, caller, &body.email).await {
+        return Err(TeamError::api(refusal));
+    }
     let idp = seats::identity(caller, state);
     if is_guest {
         make_room_for_guest(&*idp, &org).await;

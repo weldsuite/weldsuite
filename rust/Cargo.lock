@@ -1443,6 +1443,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "cryptoki"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "625cf4599c43d69a16996ce2573fc80745a0b0300c962f0bfa11d55b6cab2b2d"
+dependencies = [
+ "bitflags 2.13.2",
+ "cryptoki-sys",
+ "libloading",
+ "log",
+ "secrecy",
+]
+
+[[package]]
+name = "cryptoki-sys"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1fd850498411e4057f1cba79e6e2bc7cbe960544c1046ab46d4685c403a1121"
+dependencies = [
+ "libloading",
+]
+
+[[package]]
 name = "csv"
 version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3852,6 +3874,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
+name = "libloading"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "liblzma"
 version = "0.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5960,6 +5992,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "secrecy"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e891af845473308773346dc847b2c23ee78fe442e0472ac50e22a18a93d3ae5a"
+dependencies = [
+ "zeroize",
+]
+
+[[package]]
 name = "security-framework"
 version = "3.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7520,6 +7561,7 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
+ "sha2 0.11.1",
  "sqlx",
  "time",
  "tokio",
@@ -7583,6 +7625,7 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-know",
  "weldsuite-lakehouse",
+ "weldsuite-licence",
  "weldsuite-mail",
  "weldsuite-mail-dmarc",
  "weldsuite-mail-domain",
@@ -8616,6 +8659,7 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-legal-entities",
+ "weldsuite-licence",
  "weldsuite-notifications",
  "weldsuite-permissions",
  "weldsuite-ports",
@@ -8737,6 +8781,7 @@ dependencies = [
  "tracing",
  "weldsuite-auth",
  "weldsuite-kit",
+ "weldsuite-licence",
  "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-schema",
@@ -9306,6 +9351,29 @@ dependencies = [
  "weldsuite-kit",
  "weldsuite-permissions",
  "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-licence"
+version = "0.0.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "time",
+]
+
+[[package]]
+name = "weldsuite-licensor"
+version = "0.0.0"
+dependencies = [
+ "aws-lc-rs",
+ "cryptoki",
+ "hex",
+ "serde_json",
+ "time",
+ "weldsuite-licence",
 ]
 
 [[package]]
@@ -10101,6 +10169,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-kit",
+ "weldsuite-licence",
  "weldsuite-migrations",
  "weldsuite-permissions",
  "weldsuite-ports",

@@ -444,6 +444,14 @@ exists, and needs only the databases.
 {{- define "weldsuite.env" -}}
 {{- include "weldsuite.envBase" . }}
 {{- include "weldsuite.bundleEnv" . }}
+{{- /* The install's licence (ADR OPS-028) from the operator's Secret; unset, the one `weldsuite licence apply` stored. */}}
+{{- with (.Values.licence).existingSecret }}
+- name: WELDSUITE_LICENCE
+  valueFrom:
+    secretKeyRef:
+      name: {{ . | quote }}
+      key: {{ $.Values.licence.key | default "WELDSUITE_LICENCE" | quote }}
+{{- end }}
 {{- /* WeldBooks e-mails invoices and quotes with a link to the pay portal (BOOKS-014); the server needs its address. */}}
 {{- with .Values.payPortal.publicUrl }}
 - name: PAY_PORTAL_PUBLIC_URL
