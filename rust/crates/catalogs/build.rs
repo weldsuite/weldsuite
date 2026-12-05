@@ -183,6 +183,18 @@ fn flags_rs(catalog: &Value) -> String {
         };
         writeln!(code, "{line}").expect("write to string");
     }
+    // Every flag, whatever its type, in key order.
+    writeln!(code, "pub const ALL: [Definition; {}] = [", map.len()).expect("write to string");
+    for (key, definition) in map {
+        writeln!(
+            code,
+            "    Definition {{ key: {key:?}, kind: {:?}, default_json: {:?} }},",
+            definition["type"].as_str().unwrap_or_default(),
+            definition["default"].to_string()
+        )
+        .expect("write to string");
+    }
+    writeln!(code, "];").expect("write to string");
     code
 }
 
