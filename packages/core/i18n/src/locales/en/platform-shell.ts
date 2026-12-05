@@ -3,6 +3,22 @@
  */
 export const platformShell = {
   agentButton: 'Agent',
+  /** The install's licence (ADR OPS-028): the app-wide notices and the read-only error toast. */
+  installLicence: {
+    noticesLabel: 'Notices',
+    expiresTodayTitle: 'This WeldSuite licence expires today',
+    expiresTomorrowTitle: 'This WeldSuite licence expires tomorrow',
+    expiresInDaysTitle: 'This WeldSuite licence expires in {count} days',
+    expiringBody: 'Ask your administrator to renew it so nothing is interrupted.',
+    graceTitle: 'This WeldSuite licence expired on {date}',
+    graceBody:
+      'Everything keeps working until {readOnlyDate}. After that every workspace becomes read-only. Ask your administrator to renew the licence.',
+    expiredTitle: 'This WeldSuite install is read-only',
+    expiredBody:
+      'Its licence expired on {date}. You can view and export your data. Ask your administrator to renew the licence.',
+    errorTitle: 'This install is read-only',
+    errorBody: 'The licence of this WeldSuite install expired, so changes are paused. Ask your administrator to renew it.',
+  },
   defaultMeetingTitle: 'Meeting',
   objectTabs: {
     overview: 'Details',

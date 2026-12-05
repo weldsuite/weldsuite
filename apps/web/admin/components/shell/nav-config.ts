@@ -5,6 +5,7 @@ import {
   Flag,
   FileText,
   Flame,
+  KeyRound,
   LayoutDashboard,
   MailWarning,
   History,
@@ -72,6 +73,7 @@ export function getNavAreas(): NavArea[] {
           { title: t.accessRequests, href: '/access-requests', icon: ShieldCheck },
           { title: t.warmupNetwork, href: '/warmup', icon: Flame },
           { title: t.outboundMail, href: '/outbound-mail', icon: MailWarning },
+          { title: t.licence, href: '/licence', icon: KeyRound },
           { title: 'WeldForms', href: '/weldforms', icon: FileText },
           { title: t.workspaces, href: '/workspaces', icon: Building2 },
           { title: billing.plans, href: '/plans', icon: CreditCard },
@@ -130,6 +132,18 @@ export function getNavAreas(): NavArea[] {
       {
         group: 'WeldMail',
         items: [{ title: t.outboundMail, href: '/outbound-mail', icon: MailWarning }],
+      },
+    ],
+  },
+  {
+    key: 'licence',
+    name: t.licence,
+    icon: KeyRound,
+    href: '/licence',
+    groups: [
+      {
+        group: billing.licenceGroup,
+        items: [{ title: t.licence, href: '/licence', icon: KeyRound }],
       },
     ],
   },

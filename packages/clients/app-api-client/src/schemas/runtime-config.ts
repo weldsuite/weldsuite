@@ -122,6 +122,24 @@ export const runtimeAuthSchema = z.discriminatedUnion('provider', [
   }),
 ]);
 
+/**
+ * The install licence (ADR OPS-028): `community` = no licence file, no caps;
+ * `valid`; `grace` = expired, everything still works for 30 days;
+ * `expired` = the whole install is read-only. `daysLeft` is whole days until
+ * `expiresAt` (valid) or `readOnlyAt` (grace) and absent otherwise. A state
+ * this build doesn't know reads as `community` (no banner), never as a
+ * rejected document.
+ */
+export const licenceStates = ['community', 'valid', 'grace', 'expired'] as const;
+export type LicenceState = (typeof licenceStates)[number];
+
+export const runtimeLicenceSchema = z.object({
+  state: z.enum(licenceStates).catch('community'),
+  expiresAt: z.string().optional().catch(undefined),
+  readOnlyAt: z.string().optional().catch(undefined),
+  daysLeft: z.number().int().optional().catch(undefined),
+});
+
 export const runtimeConfigSchema = z.object({
   backend: z.string().min(1).optional(),
   version: z.string().optional(),
@@ -147,10 +165,16 @@ export const runtimeConfigSchema = z.object({
    * provider is configured. A block this build can't read counts as absent.
    */
   ai: runtimeAiConfigSchema.optional().catch(undefined),
+  /**
+   * The install's licence (self-hosted, ADR OPS-028). A block this build can't
+   * read counts as absent, which behaves like `community`.
+   */
+  licence: runtimeLicenceSchema.optional().catch(undefined),
   env: z.record(z.string(), z.string()).optional(),
 });
 
 export type RuntimeConfig = z.infer<typeof runtimeConfigSchema>;
+export type RuntimeLicenceConfig = NonNullable<RuntimeConfig['licence']>;
 export type RuntimeAuthConfig = NonNullable<RuntimeConfig['auth']>;
 export type RuntimeOidcAuthConfig = Extract<RuntimeAuthConfig, { provider: 'oidc' }>;
 

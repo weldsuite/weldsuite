@@ -110,8 +110,9 @@ function rememberDismissed(key: string): void {
 }
 
 /**
- * The same notice in the app shell, floating at the bottom so it never changes
- * the height module pages are laid out in. Only on the Mollie edition, only for
+ * The same notice in the app shell. It renders as a child of the shell's
+ * `FloatingNoticeStack`, which floats it at the bottom (so it never changes
+ * the height module pages are laid out in) and stacks it with the others. Only on the Mollie edition, only for
  * members who manage billing, and not on the billing page, which shows its own.
  * Dismissed for the browser session; a new due date (the renewal was refused)
  * brings it back.
@@ -130,18 +131,15 @@ export function PaymentMethodNeededNotice() {
   if (dismissedNow === key || dismissedFor() === key) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
-      <PaymentMethodNeededBanner
-        required={required}
-        planName={subscription?.planName ?? ''}
-        payUrl={subscription?.outstanding?.payUrl}
-        dismissible
-        onDismiss={() => {
-          rememberDismissed(key);
-          setDismissedNow(key);
-        }}
-        className="pointer-events-auto w-full max-w-2xl shadow-lg"
-      />
-    </div>
+    <PaymentMethodNeededBanner
+      required={required}
+      planName={subscription?.planName ?? ''}
+      payUrl={subscription?.outstanding?.payUrl}
+      dismissible
+      onDismiss={() => {
+        rememberDismissed(key);
+        setDismissedNow(key);
+      }}
+    />
   );
 }

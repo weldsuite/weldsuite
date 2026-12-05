@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '@weldsuite/api-client';
 import {
   apiErrorCode,
+  isInstallLicenceExpiredError,
   isNotLicensedError,
   isPartnerManagedError,
   isReadOnlyError,
@@ -69,5 +70,28 @@ describe('safeHttpUrl', () => {
     expect(safeHttpUrl('not a url')).toBeNull();
     expect(safeHttpUrl(null)).toBeNull();
     expect(safeHttpUrl('')).toBeNull();
+  });
+});
+
+describe('install licence read-only', () => {
+  it('tells an expired install licence from a partner read-only', () => {
+    const licence = new ApiError('ro', 403, {
+      error: { code: 'WORKSPACE_READ_ONLY', message: 'ro', details: { reason: 'install_licence_expired' } },
+    });
+    expect(isInstallLicenceExpiredError(licence)).toBe(true);
+    expect(isReadOnlyError(licence)).toBe(true);
+
+    const partnerOnly = new ApiError('ro', 403, {
+      error: { code: 'WORKSPACE_READ_ONLY', message: 'ro', details: { reason: 'partner_suspended' } },
+    });
+    expect(isInstallLicenceExpiredError(partnerOnly)).toBe(false);
+    const noDetails = new ApiError('ro', 403, { error: { code: 'WORKSPACE_READ_ONLY', message: 'ro' } });
+    expect(isInstallLicenceExpiredError(noDetails)).toBe(false);
+  });
+
+  it('needs the read-only code as well as the reason', () => {
+    const other = new ApiError('x', 403, { error: { code: 'FORBIDDEN', message: 'x', details: { reason: 'install_licence_expired' } } });
+    expect(isInstallLicenceExpiredError(other)).toBe(false);
+    expect(isInstallLicenceExpiredError(new Error('boom'))).toBe(false);
   });
 });

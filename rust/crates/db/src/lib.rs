@@ -16,6 +16,7 @@ pub mod account_pictures;
 mod atomically;
 mod crypto;
 pub mod due_index;
+pub mod install_licence;
 mod membership;
 mod middleware;
 mod orm;
@@ -34,6 +35,7 @@ pub use crypto::{
     decrypt_workspace_database_url, encrypt_field, encrypt_workspace_database_url,
     resolve_database_url, workspace_database_url_aad,
 };
+pub use install_licence::{InstallLicence, LicenceSnapshot, LicenceSource};
 pub use membership::{
     DEFAULT_MEMBERSHIP_TTL, MemberWorkspace, MemberWorkspacesFuture, MembershipFuture,
     MembershipLookup, MembershipsFuture, SoleWorkspace, WorkspaceSelector, workspace_from_header,
@@ -47,8 +49,8 @@ pub use pg_errors::{
     is_unique_violation, pg_constraint, pg_error_code,
 };
 pub use restrictions::{
-    ReadOnlyReason, RestrictionInput, WorkspaceRestrictions, compute_workspace_restrictions,
-    read_only_message,
+    InstallCeiling, ReadOnlyReason, RestrictionInput, WorkspaceRestrictions,
+    compute_workspace_restrictions, read_only_message,
 };
 pub use rows::{camel_case, js_row, js_timestamp};
 pub use sqlx::PgPool;

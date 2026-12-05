@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-db = { workspace = true }
 weldsuite-emails = { workspace = true }
 weldsuite-kit = { workspace = true }
+weldsuite-licence = { workspace = true }
 weldsuite-ports = { workspace = true }
 weldsuite-reach-domain = { workspace = true }
 regex = { workspace = true }
@@ -23,6 +24,7 @@ weldsuite-schema = { workspace = true }
 time = { workspace = true, features = ["macros", "parsing", "formatting"] }
 
 [dev-dependencies]
+weldsuite-licence = { workspace = true, features = ["test-key"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
 
 [lints]

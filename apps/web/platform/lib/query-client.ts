@@ -9,14 +9,16 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getTranslations } from '@/lib/i18n';
-import { isNotLicensedError, isReadOnlyError } from '@/lib/partner/api-errors';
+import { isInstallLicenceExpiredError, isNotLicensedError, isReadOnlyError } from '@/lib/partner/api-errors';
 import { partnerKeys } from '@/lib/partner/partner-keys';
 
 /**
  * Two failures are expected in a partner-managed workspace and are explained
  * once instead of surfacing as a broken screen:
  *  - `APP_NOT_LICENSED` (403): the licence leaves out the app behind this call;
- *  - `WORKSPACE_READ_ONLY` (403): the workspace is paused for non-payment.
+ *  - `WORKSPACE_READ_ONLY` (403): the workspace is paused for non-payment, or,
+ *    with `details.reason === 'install_licence_expired'`, the whole install is
+ *    read-only because its licence expired (ADR OPS-028).
  * One toast per kind every few seconds; the read-only case also refreshes the
  * managed-billing query so the banner appears without a reload.
  */
@@ -46,6 +48,11 @@ function explainLicenceError(error: unknown) {
       t.notLicensedTitle,
       partner ? t.notLicensedWithPartner.replace('{partner}', partner) : t.notLicensed,
     );
+  } else if (isInstallLicenceExpiredError(error)) {
+    // The whole install is read-only because its licence expired (ADR OPS-028):
+    // not a partner matter, so no partner wording and no managed-billing refresh.
+    const t = getTranslations('platformShell').installLicence;
+    toastOnce('install-licence-expired', t.errorTitle, t.errorBody);
   } else if (isReadOnlyError(error)) {
     const t = getTranslations('partner').errors;
     toastOnce('workspace-read-only', t.readOnlyTitle, t.readOnly);
