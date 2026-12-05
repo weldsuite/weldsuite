@@ -1635,7 +1635,19 @@ Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
 `BILLING_GRACE_DAYS`, `BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and
-`PUBLIC_URL` for the links.
+`PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
+BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
+(`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of
+the balance, which alone pay for purchases), and never goes below zero: usage
+that already happened takes what the wallet holds and writes the rest off
+(BILL-019). Under `shadow` a paid plan's grant stays its flat
+`monthly_credits` and nothing expires; each grant's metadata records what the
+live rules would have granted and expired. Under `live` a paid plan grants
+`includedTokensPerSeat` × its seats on each anchor (prorated for seats added
+in a period), the plan tokens left expire first, and an unpaid plan gets its
+tokens per member on the wallet's first use in each calendar month, with no
+job iterating workspaces.
 `BILLING_PROVIDER=mollie` with one missing stops the start. Chart:
 `config.billing` and `cron.jobs.billing-renewals`. Credit top-ups join plan
 billing: a package's price is before VAT, so `POST /api/credits/checkout`

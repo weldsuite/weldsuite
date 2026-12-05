@@ -255,22 +255,31 @@ async fn metering(master: &PgPool) {
         input_tokens: 1_000_000,
         output_tokens: 1_000_000,
     };
-    // An empty wallet: the charge is booked as debt.
+    // An empty wallet: the answer is delivered and its charge written off,
+    // never booked as debt (ADR BILL-019).
     let cost = billing::provider_cost_usd(&mistral.model, usage, 0, 0.0);
     assert_eq!(
         billing::charge(&config, &call, &mistral, cost, usage).await,
-        188
+        0
     );
-    assert_eq!(balance(master).await, -188);
-    let (kind, amount, description, user): (String, i32, String, Option<String>) = sqlx::query_as(
-        "select type, amount, description, user_id from credit_transactions where workspace_id = $1",
+    assert_eq!(balance(master).await, 0);
+    let (kind, amount, description, user, written_off): (
+        String,
+        i32,
+        String,
+        Option<String>,
+        Option<i64>,
+    ) = sqlx::query_as(
+        "select type, amount, description, user_id, (metadata ->> 'writtenOff')::bigint
+         from credit_transactions where workspace_id = $1",
     )
     .bind(WORKSPACE)
     .fetch_one(master)
     .await
-    .expect("debt");
-    assert_eq!(kind, "adjustment");
-    assert_eq!(amount, -188);
+    .expect("write-off");
+    assert_eq!(kind, "write_off");
+    assert_eq!(amount, 0);
+    assert_eq!(written_off, Some(188));
     assert!(description.starts_with("AI (mail_draft) [mistral/mistral-small-2603]"));
     assert_eq!(user.as_deref(), Some("user_1"));
 
@@ -290,7 +299,7 @@ async fn metering(master: &PgPool) {
     };
     match billing::assert_credits(&gated, &call, &route).await {
         Err(AiError::InsufficientCredits { balance, required }) => {
-            assert_eq!((balance, required), (-188, 1));
+            assert_eq!((balance, required), (0, 1));
         }
         other => panic!("{other:?}"),
     }
@@ -334,7 +343,7 @@ async fn metering(master: &PgPool) {
             "weldsuite".to_owned(),
             Some("mail".to_owned()),
             750_000_000,
-            188
+            0
         )
     );
     assert!(rows.iter().any(|r| r.2 == "own" && r.4 == 0 && r.5 == 0));
@@ -347,7 +356,7 @@ async fn metering(master: &PgPool) {
         .find(|r| r.provider == "mistral")
         .expect("mistral usage");
     assert_eq!(mistral_row.calls, 2);
-    assert_eq!(mistral_row.credits, 376);
+    assert_eq!(mistral_row.credits, 188);
     assert_eq!(mistral_row.feature.as_deref(), Some("mail"));
     let own_row = report
         .this_month

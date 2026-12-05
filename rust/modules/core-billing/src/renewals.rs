@@ -636,15 +636,13 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
         Some(id) => Plan::load(master, id).await?,
         None => None,
     };
-    let plan_credits =
-        |plan: Option<&Plan>| plan.and_then(|p| p.monthly_credits).map_or(0, i64::from);
 
     // A comp pays the plan: no charge, credits still come.
     if workspace.comp_active(now) {
         credits::grant_monthly(
             &OrmConn::new(&mut tx),
             &workspace_id,
-            plan_credits(current_plan.as_ref()),
+            credits::GrantSize::of(current_plan.as_ref(), i64::from(workspace.purchased_seats)),
             due,
             next_anchor,
         )
@@ -786,7 +784,7 @@ async fn renew_next(state: &BillingState, now: OffsetDateTime) -> BillingResult<
     credits::grant_monthly(
         &OrmConn::new(&mut tx),
         &workspace_id,
-        plan_credits(Some(&plan)),
+        credits::GrantSize::of(Some(&plan), seats_count),
         due,
         next_anchor,
     )

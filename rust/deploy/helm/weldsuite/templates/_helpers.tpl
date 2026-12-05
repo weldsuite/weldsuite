@@ -311,6 +311,13 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ . | quote }}
 {{- end }}
 {{- end }}
+{{- with .walletRules }}
+{{- if not (has . (list "shadow" "live")) }}
+{{- fail "config.billing.walletRules must be shadow or live" }}
+{{- end }}
+- name: WALLET_RULES
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}
 {{- with .Values.config.sign.portalUrl }}
 - name: SIGN_PORTAL_URL
