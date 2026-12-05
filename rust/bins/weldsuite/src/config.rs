@@ -205,6 +205,12 @@ pub(crate) struct Config {
     /// `PUBLIC_APP_URL`: the platform links in WeldSign's mail go to; unset,
     /// the EU install's hosts for the `ENVIRONMENT`.
     pub(crate) public_app_url: Option<String>,
+    /// The origins `/api` answers CORS for besides the first-party list
+    /// (`weldsuite_kit::api_cors_with`): the operator's `CORS_ALLOWED_ORIGINS`
+    /// (comma-separated exact origins), and the origins of `PUBLIC_URL`,
+    /// `PUBLIC_APP_URL` and `PRESENT_PORTAL_PUBLIC_URL`, the install's own
+    /// pages.
+    pub(crate) cors_extra_origins: Vec<String>,
     /// Settings still on a default that names Global (`global_defaults`),
     /// one sentence each: logged at start, and for `weldsuite doctor`.
     pub(crate) global_defaults: Vec<String>,
@@ -811,6 +817,7 @@ impl Config {
                 "HELPDESK_WIDGET_HOSTS needs HELPDESK_WIDGET_DIR, the widget's build".to_owned(),
             );
         }
+        let cors_extra_origins = cors_extra_origins(&lookup, &mut problems);
 
         if !problems.is_empty() {
             return Err(ConfigError(problems));
@@ -841,6 +848,7 @@ impl Config {
             sign_session_secret: lookup("SIGN_SESSION_SECRET").filter(|s| !s.is_empty()),
             sign_portal_url: lookup("SIGN_PORTAL_URL").filter(|s| !s.is_empty()),
             public_app_url: lookup("PUBLIC_APP_URL").filter(|s| !s.trim().is_empty()),
+            cors_extra_origins,
             global_defaults: global_defaults(&lookup),
             project_portal_url: lookup("PROJECT_PORTAL_URL").filter(|s| !s.is_empty()),
             sign_portal_secret: lookup("SIGN_PORTAL_SECRET").filter(|s| !s.is_empty()),
@@ -873,6 +881,47 @@ pub(crate) fn env_value(name: &str) -> Option<String> {
     std::env::var(name)
         .ok()
         .filter(|value| !value.is_empty() || name == crate::monitoring::METRICS_ADDR)
+}
+
+/// `Config::cors_extra_origins`. An entry of `CORS_ALLOWED_ORIGINS` that is
+/// not an exact http(s) origin is a problem: a path or a wildcard would
+/// never match, or match more than the operator meant.
+fn cors_extra_origins(
+    lookup: &impl Fn(&str) -> Option<String>,
+    problems: &mut Vec<String>,
+) -> Vec<String> {
+    let mut origins: Vec<String> = Vec::new();
+    let mut add = |origin: String| {
+        if !origins.contains(&origin) {
+            origins.push(origin);
+        }
+    };
+    for raw in lookup("CORS_ALLOWED_ORIGINS")
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|raw| !raw.is_empty())
+    {
+        match http_origin(raw).filter(|origin| origin == raw.trim_end_matches('/')) {
+            Some(origin) if !raw.contains('*') => add(origin),
+            _ => problems.push(format!(
+                "CORS_ALLOWED_ORIGINS: {raw} is not an exact origin such as \
+                 https://intranet.example.com (scheme and host, no path or wildcard)"
+            )),
+        }
+    }
+    for name in ["PUBLIC_URL", "PUBLIC_APP_URL", "PRESENT_PORTAL_PUBLIC_URL"] {
+        if let Some(origin) = lookup(name).as_deref().and_then(http_origin) {
+            add(origin);
+        }
+    }
+    origins
+}
+
+/// `url`'s origin when it is an http(s) URL.
+fn http_origin(url: &str) -> Option<String> {
+    let url = url::Url::parse(url.trim()).ok()?;
+    matches!(url.scheme(), "https" | "http").then(|| url.origin().ascii_serialization())
 }
 
 fn saturate(value: u64) -> u32 {
@@ -942,6 +991,27 @@ pub(crate) fn global_defaults(lookup: &impl Fn(&str) -> Option<String>) -> Vec<S
              as spoofed (chart config.mail.from)"
                 .to_owned(),
         );
+    }
+    for (name, links, host, value) in [
+        (
+            "SIGN_PORTAL_URL",
+            "WeldSign's signing links",
+            "sign.weldsuite.eu",
+            "config.sign.portalUrl",
+        ),
+        (
+            "FORMS_PORTAL_URL",
+            "WeldForms' form and invitation links",
+            "forms.weldsuite.eu",
+            "config.forms.portalUrl",
+        ),
+    ] {
+        if !set(name) {
+            out.push(format!(
+                "{name} is not set: {links} open the hosted EU install's {host} (chart {value}, \
+                 or the portal's own ingress)"
+            ));
+        }
     }
     if !weldsuite_video_rooms::configured(lookup) {
         out.push(
@@ -1440,6 +1510,8 @@ mod tests {
             "PUBLIC_URL is not set",
             "S3_PUBLIC_URL is not set",
             "SYSTEM_EMAIL_FROM is not set",
+            "SIGN_PORTAL_URL is not set",
+            "FORMS_PORTAL_URL is not set",
             "no video service",
         ] {
             assert!(
@@ -1448,8 +1520,8 @@ mod tests {
             );
         }
         // Without S3 or SMTP there is nothing to say about them: only the
-        // public URL and the video service are left.
-        assert_eq!(defaults(&[]).len(), 2);
+        // public URL, the two portals and the video service are left.
+        assert_eq!(defaults(&[]).len(), 4);
     }
 
     #[test]
@@ -1461,6 +1533,8 @@ mod tests {
             ("S3_PUBLIC_URL", "https://files.weldsuite.example.com"),
             ("SMTP_URL", "smtp://relay:25"),
             ("SYSTEM_EMAIL_FROM", "WeldSuite <noreply@example.com>"),
+            ("SIGN_PORTAL_URL", "https://sign.weldsuite.example.com"),
+            ("FORMS_PORTAL_URL", "https://forms.weldsuite.example.com"),
             ("LIVEKIT_URL", "wss://lk.example.com"),
             ("LIVEKIT_API_KEY", "key"),
             ("LIVEKIT_API_SECRET", "secret"),
@@ -1490,6 +1564,49 @@ mod tests {
             "{urls}"
         );
         assert!(!urls.contains("PLATFORM_URL"), "{urls}");
+    }
+
+    #[test]
+    fn cors_takes_the_installs_own_origins_and_exact_extra_ones() {
+        let base = [
+            ("DATABASE_URL_MASTER", "postgres://master"),
+            ("OIDC_ISSUER", "https://idp.example"),
+            ("OIDC_AUDIENCE", "weldsuite"),
+            ("PUBLIC_URL", "https://weldsuite.example.com/"),
+            ("PUBLIC_APP_URL", "https://weldsuite.example.com"),
+            ("PRESENT_PORTAL_PUBLIC_URL", "https://present.example.com/j"),
+        ];
+        let mut vars = base.to_vec();
+        vars.push((
+            "CORS_ALLOWED_ORIGINS",
+            " https://intranet.example.com , http://localhost:8443/",
+        ));
+        assert_eq!(
+            config(&vars).expect("valid").cors_extra_origins,
+            [
+                "https://intranet.example.com",
+                "http://localhost:8443",
+                "https://weldsuite.example.com",
+                "https://present.example.com",
+            ]
+        );
+        for bad in [
+            "https://intranet.example.com/app",
+            "https://*.example.com",
+            "intranet.example.com",
+            "ftp://files.example.com",
+        ] {
+            let mut vars = base.to_vec();
+            vars.push(("CORS_ALLOWED_ORIGINS", bad));
+            let error = config(&vars).expect_err(bad);
+            assert!(
+                error
+                    .0
+                    .iter()
+                    .any(|p| p.starts_with("CORS_ALLOWED_ORIGINS")),
+                "{bad}: {error:?}"
+            );
+        }
     }
 
     #[test]

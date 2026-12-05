@@ -23,7 +23,9 @@ use weldsuite_mail_domain::outbound::guard::{
     release_outbound,
 };
 use weldsuite_mail_domain::outbound::transmit::{SendEmailParams, send_email};
-use weldsuite_mail_domain::outbound::{MimeAttachment, OutboundBindings, OutboundKind};
+use weldsuite_mail_domain::outbound::{
+    MimeAttachment, OutboundBindings, OutboundKind, bare_address,
+};
 use weldsuite_ports::DynCache;
 use weldsuite_schema::tenant::{user_preferences, workspace_members, workspace_settings};
 
@@ -461,12 +463,13 @@ async fn send_attendee_mail(
         },
     )
     .map_err(|e| e.to_string())?;
+    // `SYSTEM_EMAIL_FROM` without the display name it may carry.
     let address = context
         .from_override
         .as_deref()
-        .map(str::trim)
+        .map(bare_address)
         .filter(|a| !a.is_empty())
-        .unwrap_or(SYSTEM_SENDER);
+        .unwrap_or_else(|| SYSTEM_SENDER.to_owned());
     let params = SendEmailParams {
         from: format!("WeldCalendar <{address}>"),
         to: vec![email.to_owned()],

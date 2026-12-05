@@ -369,6 +369,34 @@ fn build() -> Catalog {
 
 static CATALOG: LazyLock<Catalog> = LazyLock::new(build);
 
+/// Where the exported WeldSuite layout loads its logo from: the hosted EU
+/// install's platform, which serves it as a static asset.
+const HOSTED_LOGO_URL: &str = "https://app.weldsuite.eu/email/weldsuite-logo.png";
+
+/// The platform this install serves (`PLATFORM_URL`, `PUBLIC_APP_URL`, else
+/// the chart's `PUBLIC_URL`), as an origin: WeldSuite-branded mail loads its
+/// logo from there rather than from the hosted EU install. Unset, or not a
+/// URL: the hosted logo.
+static ASSET_ORIGIN: LazyLock<Option<String>> = LazyLock::new(|| {
+    ["PLATFORM_URL", "PUBLIC_APP_URL", "PUBLIC_URL"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok().and_then(|url| http_origin(&url)))
+});
+
+/// `url`'s origin when it is an http(s) URL.
+fn http_origin(url: &str) -> Option<String> {
+    let url = url::Url::parse(url.trim()).ok()?;
+    matches!(url.scheme(), "https" | "http").then(|| url.origin().ascii_serialization())
+}
+
+/// `html` with the hosted logo replaced by the one `origin` serves.
+fn with_logo_from(html: &str, origin: &str) -> String {
+    html.replace(
+        HOSTED_LOGO_URL,
+        &format!("{origin}/email/weldsuite-logo.png"),
+    )
+}
+
 /// The theme's accent colour (`theme.color.accent`).
 pub(crate) fn theme_accent() -> &'static str {
     &CATALOG.accent
@@ -463,6 +491,10 @@ pub fn render(
         &format!("layout/{layout_locale}/{}/{shape}", brand.key()),
         &Value::from(layout),
     )?;
+    let html = match (brand, ASSET_ORIGIN.as_deref()) {
+        (EmailBrand::WeldSuite { .. }, Some(origin)) => with_logo_from(&html, origin),
+        _ => html,
+    };
     let text = render_part(&name(&format!("text/{}", brand.key())), &ctx)?;
     Ok(RenderedEmail {
         subject,
@@ -502,6 +534,34 @@ mod tests {
             .map(|(id, _)| (*id).to_owned())
             .collect();
         assert_eq!(listed, exported);
+    }
+
+    #[test]
+    fn the_logo_comes_from_the_platform_the_install_names() {
+        let layout = CATALOG
+            .env
+            .get_template("layout/en/weldsuite/plain")
+            .expect("layout")
+            .render(minijinja::context! {
+                __content => "",
+                __preview => "",
+                __brand_name => "WeldSuite",
+                __logo_url => "",
+            })
+            .expect("render");
+        assert!(
+            layout.contains(HOSTED_LOGO_URL),
+            "the export moved the logo"
+        );
+        let own = with_logo_from(&layout, "https://weldsuite.example.com");
+        assert!(!own.contains("weldsuite.eu/email"));
+        assert!(own.contains("https://weldsuite.example.com/email/weldsuite-logo.png"));
+        assert_eq!(
+            http_origin(" https://weldsuite.example.com/app/ ").as_deref(),
+            Some("https://weldsuite.example.com")
+        );
+        assert_eq!(http_origin("ftp://files.example"), None);
+        assert_eq!(http_origin("not a url"), None);
     }
 
     #[test]
