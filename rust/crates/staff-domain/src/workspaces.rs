@@ -299,17 +299,7 @@ pub async fn show(master: &PgPool, reference: &str) -> StaffResult<WorkspaceDeta
     };
     let members = count(MembershipStatus::ACTIVE).await?;
     let pending_members = count(MembershipStatus::PENDING).await?;
-    let database_move: Option<(String, String)> = workspace_database_moves::Entity::find()
-        .select_only()
-        .columns([
-            workspace_database_moves::Column::Kind,
-            workspace_database_moves::Column::Status,
-        ])
-        .filter(workspace_database_moves::Column::WorkspaceId.eq(found.id.as_str()))
-        .filter(workspace_database_moves::Column::Status.is_in(ACTIVE_MOVE_STATUSES))
-        .into_tuple()
-        .one(&db)
-        .await?;
+    let database_move = active_move(master, &found.id).await?;
     let plans = plan_names(master).await?;
     Ok(WorkspaceDetails {
         summary: WorkspaceSummary {
@@ -384,6 +374,22 @@ type CurrentRow = (
     Option<PrimitiveDateTime>,
     Option<String>,
 );
+
+/// The kind and status of the workspace's database move in progress, if
+/// any: its database is being copied or locked on purpose.
+async fn active_move(master: &PgPool, id: &str) -> StaffResult<Option<(String, String)>> {
+    Ok(workspace_database_moves::Entity::find()
+        .select_only()
+        .columns([
+            workspace_database_moves::Column::Kind,
+            workspace_database_moves::Column::Status,
+        ])
+        .filter(workspace_database_moves::Column::WorkspaceId.eq(id))
+        .filter(workspace_database_moves::Column::Status.is_in(ACTIVE_MOVE_STATUSES))
+        .into_tuple()
+        .one(&orm(master))
+        .await?)
+}
 
 async fn current(master: &PgPool, id: &str) -> StaffResult<Current> {
     use workspaces::Column;
@@ -492,8 +498,17 @@ where
         );
     }
 
-    // An unsuspend first brings the database to this release's level.
+    // An unsuspend first brings the database to this release's level, but
+    // not while it is being moved: `weldsuite migrate` leaves it alone too,
+    // and the move migrates the copy when it finishes.
     if !request.suspend && state.has_database {
+        if let Some((kind, status)) = active_move(master, &outcome.workspace.id).await? {
+            return Err(refused(format!(
+                "Its database is being moved ({kind}, {status}): unsuspend it once the move \
+                 has finished."
+            ))
+            .await);
+        }
         let pool = tenant(outcome.workspace.id.clone()).await?;
         match bring_up_to_date(&pool, request.dry_run).await {
             Ok((migrations, warning)) => {
@@ -568,7 +583,8 @@ async fn bring_up_to_date(
         })?;
     let warning = migrated.journal_gap.map(|gap| {
         format!(
-            "Its database is not at the journal level ({gap}); run              `weldsuite migrate --apply-skipped`."
+            "Its database is not at the journal level ({gap}); run `weldsuite migrate \
+             --apply-skipped`."
         )
     });
     Ok((migrated.applied, warning))

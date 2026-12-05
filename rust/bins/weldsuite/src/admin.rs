@@ -405,7 +405,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                     words.get(2).map(String::as_str),
                     words.get(3).map(String::as_str),
                 ),
-                app_flag.clone(),
+                app_flag.as_deref(),
                 &mut take,
             )?)
         }

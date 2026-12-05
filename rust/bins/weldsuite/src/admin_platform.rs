@@ -3,6 +3,8 @@
 //! the writes are in `weldsuite_staff_domain::{flags, apps, workspaces}`;
 //! this file parses the words after the area and prints.
 
+use std::fmt::Write as _;
+
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_staff_domain::access::find_workspace;
@@ -62,7 +64,7 @@ impl PlatformCommand {
         area: &str,
         action: Option<&str>,
         words: (Option<&str>, Option<&str>),
-        app: Option<String>,
+        app: Option<&str>,
         take: &mut dyn FnMut(&str) -> Option<String>,
     ) -> Result<Self, String> {
         let (first, second) = words;
@@ -100,7 +102,7 @@ impl PlatformCommand {
             },
             ("apps", Some(word @ ("enable" | "disable"))) => Self::AppsChange {
                 workspace: named("workspace")?,
-                app: app.clone().ok_or("name the app: --app <code>")?,
+                app: app.map(str::to_owned).ok_or("name the app: --app <code>")?,
                 enable: word == "enable",
             },
             ("workspaces", Some("list")) => Self::WorkspacesList {
@@ -410,7 +412,7 @@ pub(crate) async fn execute(
                         Value::String(text) => text,
                         other => other.to_string(),
                     };
-                    out.push_str(&format!("{key:<width$}  {text}\n"));
+                    let _ = writeln!(out, "{key:<width$}  {text}");
                 }
             }
             Ok(out)
@@ -461,12 +463,13 @@ pub(crate) async fn execute(
                 );
             }
             if !outcome.migrations.is_empty() {
-                out.push_str(&format!(
-                    "{} {} migration(s) on its database first: {}\n",
+                let _ = writeln!(
+                    out,
+                    "{} {} migration(s) on its database first: {}",
                     if dry_run { "Would apply" } else { "Applied" },
                     outcome.migrations.len(),
                     outcome.migrations.join(", ")
-                ));
+                );
             }
             for warning in &outcome.warnings {
                 out.push_str(warning);
@@ -498,7 +501,7 @@ mod tests {
                 .position(|(f, _)| f == flag)
                 .map(|index| flags.remove(index).1)
         };
-        PlatformCommand::parse(area, action, words, app.map(str::to_owned), &mut take)
+        PlatformCommand::parse(area, action, words, app, &mut take)
     }
 
     #[test]
