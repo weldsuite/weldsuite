@@ -1,9 +1,9 @@
 //! The public API's and the MCP server's rate limits (ADR API-019): requests
 //! a minute per workspace, from the plan catalogue's `apiRequestsPerMinute`
 //! ([`crate::plan_catalogue`], ADR BILL-017), counted once for API keys, app
-//! tokens and MCP sessions together; and the attempts a minute on
-//! `/v1/oauth/token`, per client and per address, which comes before any
-//! workspace is known. `weldsuite-external-api` and `weldsuite-mcp` both use
+//! tokens and MCP sessions together; and the limits on `/v1/oauth/token`,
+//! which comes before any workspace is known: attempts a minute per address,
+//! and failed credential checks a minute per client from one address. `weldsuite-external-api` and `weldsuite-mcp` both use
 //! it, so it lives here rather than in either module.
 //!
 //! The counters are fixed one-minute windows on the cache's atomic counters
@@ -29,8 +29,8 @@ pub const RATE_WINDOW_SECONDS: u64 = 60;
 /// five minutes.
 const PLAN_CACHE_TTL: Duration = Duration::from_secs(300);
 
-/// Token requests a minute per OAuth client.
-pub const TOKEN_REQUESTS_PER_CLIENT: i64 = 10;
+/// Failed credential checks a minute per OAuth client and calling address.
+pub const TOKEN_FAILURES_PER_CLIENT: i64 = 10;
 /// Token requests a minute per calling address.
 pub const TOKEN_REQUESTS_PER_ADDRESS: i64 = 30;
 
@@ -188,35 +188,56 @@ pub async fn count_workspace_request(
     .await
 }
 
-/// The counter of a client's token requests. The client id is the caller's
-/// text, so it is hashed into a key of fixed length.
-fn client_counter(client_id: &str, window: u64) -> String {
-    let digest = sha256_hex(client_id);
-    format!("extapi:oauth:client:{}:{window}", &digest[..32])
+/// The counter of a client's failed credential checks from one address.
+/// Both are the caller's text, so they are hashed into a key of fixed length.
+/// It is per address as well because a `client_id` is not a secret: failures
+/// sent from elsewhere must not lock the client's own backend out. A request
+/// without an address shares the client's empty-address counter.
+fn failure_counter(client_id: &str, address: Option<&str>, window: u64) -> String {
+    let digest = sha256_hex(&format!("{client_id}\n{}", address.unwrap_or_default()));
+    format!("extapi:oauth:fail:{}:{window}", &digest[..32])
 }
 
 fn address_counter(address: &str, window: u64) -> String {
     format!("extapi:oauth:ip:{address}:{window}")
 }
 
-/// Counts one `/v1/oauth/token` request against its address's and its
-/// client's minute; the refusal when either is used up, else `None`.
-pub async fn count_token_request(
+/// The current count of `name`'s window, without counting. `None` when it
+/// could not be read: no cache, or the cache failed (logged).
+async fn peek(
     cache: Option<&Arc<dyn DynCache>>,
-    client_id: Option<&str>,
-    address: Option<&str>,
-) -> Option<RateVerdict> {
-    count_token_request_at(cache, client_id, address, now_seconds()).await
+    name: impl Fn(u64) -> String,
+    now: u64,
+) -> Option<i64> {
+    match cache?.get_boxed(&name(now / RATE_WINDOW_SECONDS)).await {
+        Ok(raw) => Some(raw.and_then(|raw| raw.parse().ok()).unwrap_or(0)),
+        Err(error) => {
+            tracing::warn!(%error, "api-rate-limit: counter unavailable");
+            None
+        }
+    }
 }
 
-/// [`count_token_request`] at `now` (seconds since the epoch).
-async fn count_token_request_at(
+/// Admits one `/v1/oauth/token` request before its credentials are checked:
+/// counts it against its address's minute (every attempt), and reads, without
+/// counting, the failed checks its client made from that address this
+/// minute. The refusal when either is used up, else `None`. A successful
+/// request never counts against its client.
+pub async fn admit_token_request(
     cache: Option<&Arc<dyn DynCache>>,
-    client_id: Option<&str>,
+    client_id: &str,
+    address: Option<&str>,
+) -> Option<RateVerdict> {
+    admit_token_request_at(cache, client_id, address, now_seconds()).await
+}
+
+/// [`admit_token_request`] at `now` (seconds since the epoch).
+async fn admit_token_request_at(
+    cache: Option<&Arc<dyn DynCache>>,
+    client_id: &str,
     address: Option<&str>,
     now: u64,
 ) -> Option<RateVerdict> {
-    let mut refused = None;
     if let Some(address) = address {
         let verdict = hit(
             cache,
@@ -225,19 +246,49 @@ async fn count_token_request_at(
             now,
         )
         .await;
-        refused = verdict.filter(|verdict| !verdict.allowed);
+        if let Some(refused) = verdict.filter(|verdict| !verdict.allowed) {
+            return Some(refused);
+        }
     }
-    if let Some(client_id) = client_id.filter(|id| !id.is_empty()) {
-        let verdict = hit(
-            cache,
-            |window| client_counter(client_id, window),
-            TOKEN_REQUESTS_PER_CLIENT,
-            now,
-        )
-        .await;
-        refused = refused.or(verdict.filter(|verdict| !verdict.allowed));
-    }
-    refused
+    let failures = peek(
+        cache,
+        |window| failure_counter(client_id, address, window),
+        now,
+    )
+    .await?;
+    // This attempt would be the next failure.
+    Some(RateVerdict::new(
+        failures.saturating_add(1),
+        TOKEN_FAILURES_PER_CLIENT,
+        now,
+    ))
+    .filter(|verdict| !verdict.allowed)
+}
+
+/// Counts one failed credential check (`invalid_client`) against its
+/// client's minute from its address.
+pub async fn count_failed_token_request(
+    cache: Option<&Arc<dyn DynCache>>,
+    client_id: &str,
+    address: Option<&str>,
+) {
+    count_failed_token_request_at(cache, client_id, address, now_seconds()).await;
+}
+
+/// [`count_failed_token_request`] at `now` (seconds since the epoch).
+async fn count_failed_token_request_at(
+    cache: Option<&Arc<dyn DynCache>>,
+    client_id: &str,
+    address: Option<&str>,
+    now: u64,
+) {
+    hit(
+        cache,
+        |window| failure_counter(client_id, address, window),
+        TOKEN_FAILURES_PER_CLIENT,
+        now,
+    )
+    .await;
 }
 
 #[cfg(test)]
@@ -291,13 +342,18 @@ mod tests {
             address_counter("203.0.113.9", 20),
             "extapi:oauth:ip:203.0.113.9:20"
         );
-        let client = client_counter("uac_client", 20);
-        assert!(client.starts_with("extapi:oauth:client:"));
-        assert_eq!(
-            client.len(),
-            "extapi:oauth:client:".len() + 32 + ":20".len()
+        let client = failure_counter("uac_client", Some("203.0.113.9"), 20);
+        assert!(client.starts_with("extapi:oauth:fail:"));
+        assert_eq!(client.len(), "extapi:oauth:fail:".len() + 32 + ":20".len());
+        assert_ne!(
+            client,
+            failure_counter("uac_other", Some("203.0.113.9"), 20)
         );
-        assert_ne!(client, client_counter("uac_other", 20));
+        assert_ne!(
+            client,
+            failure_counter("uac_client", Some("198.51.100.7"), 20)
+        );
+        assert_ne!(client, failure_counter("uac_client", None, 20));
     }
 
     fn memory_cache() -> Arc<dyn DynCache> {
@@ -325,52 +381,73 @@ mod tests {
         assert!(other.allowed);
     }
 
-    #[tokio::test]
-    async fn token_requests_stop_after_ten_per_client() {
-        let cache = memory_cache();
-        let attempt = |client: &'static str, address: &'static str| {
-            let cache = Arc::clone(&cache);
-            async move { count_token_request_at(Some(&cache), Some(client), Some(address), 1_230).await }
-        };
-        for _ in 0..TOKEN_REQUESTS_PER_CLIENT {
-            assert_eq!(attempt("uac_one", "203.0.113.9").await, None);
+    /// One token request at 1,230 that fails its credential check.
+    async fn fail(cache: &Arc<dyn DynCache>, client: &str, address: &str) -> Option<RateVerdict> {
+        let refused = admit_token_request_at(Some(cache), client, Some(address), 1_230).await;
+        if refused.is_none() {
+            count_failed_token_request_at(Some(cache), client, Some(address), 1_230).await;
         }
-        let refused = attempt("uac_one", "203.0.113.9")
+        refused
+    }
+
+    #[tokio::test]
+    async fn failed_checks_stop_a_client_after_ten_from_one_address() {
+        let cache = memory_cache();
+        for _ in 0..TOKEN_FAILURES_PER_CLIENT {
+            assert_eq!(fail(&cache, "wac_one", "203.0.113.9").await, None);
+        }
+        let refused = fail(&cache, "wac_one", "203.0.113.9")
             .await
-            .expect("the 11th is refused");
-        assert_eq!(refused.limit, TOKEN_REQUESTS_PER_CLIENT);
+            .expect("the 11th attempt after ten failures is refused");
+        assert_eq!(refused.limit, TOKEN_FAILURES_PER_CLIENT);
         assert_eq!(refused.retry_after, 30);
-        // Another client, from another address, keeps its own minute.
-        assert_eq!(attempt("uac_two", "198.51.100.7").await, None);
-        // The next window starts again.
+        // TASK-44 review: a `client_id` is not a secret, so failures from
+        // another address don't lock the client's own backend out.
         assert_eq!(
-            count_token_request_at(Some(&cache), Some("uac_one"), Some("203.0.113.9"), 1_260).await,
+            admit_token_request_at(Some(&cache), "wac_one", Some("198.51.100.7"), 1_230).await,
             None
         );
+        // The next window starts again.
+        assert_eq!(
+            admit_token_request_at(Some(&cache), "wac_one", Some("203.0.113.9"), 1_260).await,
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn successful_requests_never_count_against_their_client() {
+        let cache = memory_cache();
+        // Twenty good requests from one address: under the address's 30, and
+        // none of them a failure.
+        for _ in 0..20 {
+            assert_eq!(
+                admit_token_request_at(Some(&cache), "wac_one", Some("203.0.113.9"), 1_230).await,
+                None
+            );
+        }
     }
 
     #[tokio::test]
     async fn token_requests_stop_after_thirty_per_address() {
         let cache = memory_cache();
         for attempt in 0..TOKEN_REQUESTS_PER_ADDRESS {
-            let client = format!("uac_{attempt}");
+            let client = format!("wac_{attempt}");
             assert_eq!(
-                count_token_request_at(Some(&cache), Some(&client), Some("203.0.113.9"), 1_230)
-                    .await,
+                admit_token_request_at(Some(&cache), &client, Some("203.0.113.9"), 1_230).await,
                 None
             );
         }
-        let refused =
-            count_token_request_at(Some(&cache), Some("uac_new"), Some("203.0.113.9"), 1_230)
-                .await
-                .expect("the 31st from one address is refused");
+        let refused = admit_token_request_at(Some(&cache), "wac_new", Some("203.0.113.9"), 1_230)
+            .await
+            .expect("the 31st from one address is refused");
         assert_eq!(refused.limit, TOKEN_REQUESTS_PER_ADDRESS);
     }
 
     #[tokio::test]
     async fn nothing_is_refused_without_a_counter() {
+        count_failed_token_request_at(None, "wac_one", Some("203.0.113.9"), 1_230).await;
         assert_eq!(
-            count_token_request_at(None, Some("uac_one"), Some("203.0.113.9"), 1_230).await,
+            admit_token_request_at(None, "wac_one", Some("203.0.113.9"), 1_230).await,
             None
         );
         assert_eq!(count_workspace_request(None, "ws_1", Some(1)).await, None);

@@ -12,7 +12,9 @@ use http::StatusCode;
 use sea_orm::ActiveValue::Set;
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
-use weldsuite_core_domain::api_rate_limit::{RateVerdict, count_token_request};
+use weldsuite_core_domain::api_rate_limit::{
+    RateVerdict, admit_token_request, count_failed_token_request,
+};
 use weldsuite_db::orm;
 use weldsuite_kit::client_ip::forwarded_client_ip;
 use weldsuite_kit::id::{generate_id, random_string};
@@ -159,8 +161,8 @@ fn trusted_proxies(state: &ExternalApiState) -> usize {
         .unwrap_or(1)
 }
 
-/// The 429 of a client or address that used up its minute
-/// ([`count_token_request`]).
+/// The 429 of an address that used up its minute, or a client that used up
+/// its failed attempts from it ([`admit_token_request`]).
 fn too_many_requests(verdict: &RateVerdict) -> Response {
     let mut response = oauth_error(
         StatusCode::TOO_MANY_REQUESTS,
@@ -175,7 +177,9 @@ fn too_many_requests(verdict: &RateVerdict) -> Response {
 }
 
 /// `POST /v1/oauth/token`. Each attempt that reaches the credential check
-/// counts against its client's and its address's minute.
+/// counts against its address's minute; a failed check also counts against
+/// its client's minute from that address, so a third party who knows a
+/// `client_id` can't lock the client's own backend out.
 pub(crate) async fn token(State(state): State<ExternalApiState>, request: Request) -> Response {
     let master = master_db(&state, request.extensions());
     let address = forwarded_client_ip(request.headers(), trusted_proxies(&state));
@@ -210,17 +214,18 @@ pub(crate) async fn token(State(state): State<ExternalApiState>, request: Reques
             "client_id, client_secret and workspace_id are required",
         );
     };
-    if let Some(refused) = count_token_request(
-        state.cache.as_ref(),
-        Some(client_id.as_str()),
-        address.as_deref(),
-    )
-    .await
-    {
+    let cache = state.cache.as_ref();
+    if let Some(refused) = admit_token_request(cache, &client_id, address.as_deref()).await {
         return too_many_requests(&refused);
     }
     match mint(&master, &client_id, &client_secret, &workspace_id).await {
-        Ok(response) => response,
+        Ok(response) => {
+            // `mint` answers 401 only as `invalid_client`: a wrong secret.
+            if response.status() == StatusCode::UNAUTHORIZED {
+                count_failed_token_request(cache, &client_id, address.as_deref()).await;
+            }
+            response
+        }
         Err(error) => {
             tracing::error!(%error, "external-api: oauth token failed");
             crate::session::internal().into_response()

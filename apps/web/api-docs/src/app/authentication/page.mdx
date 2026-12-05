@@ -196,7 +196,7 @@ The limit is shared: requests made with the workspace's API keys, its app tokens
 
 On a plan with a limit, every response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (when the current minute ends, in Unix seconds). Exceeding the limit returns `429` with `code: "RATE_LIMITED"` and a `Retry-After` header.
 
-`POST /v1/oauth/token` has its own limit, before any workspace is known: 10 requests a minute per `client_id` and 30 per IP address. Past it, the endpoint answers `429` with `error: "rate_limited"` and a `Retry-After` header. A token is valid for an hour, so a backend only needs a new one about once an hour.
+`POST /v1/oauth/token` has its own limits, before any workspace is known: 30 requests a minute per IP address, and 10 failed attempts (a wrong `client_secret`) a minute per `client_id` from one IP address. Successful requests don't count against the `client_id`. Past a limit, the endpoint answers `429` with `error: "rate_limited"` and a `Retry-After` header. A token is valid for an hour, so a backend only needs a new one about once an hour.
 
 ---
 
