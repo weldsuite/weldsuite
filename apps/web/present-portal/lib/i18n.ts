@@ -1,22 +1,24 @@
 /**
  * The portal's languages and the small text helpers around its strings. The
- * strings live in @weldsuite/i18n (`presentPortal`, en and nl); the server picks
- * the language and sends that one dictionary with the page (lib/page-data.ts),
- * so the browser never loads the other.
+ * strings live in @weldsuite/i18n (`presentPortal`: en, nl, es and fr); the
+ * server picks the language and sends that one dictionary with the page
+ * (lib/page-data.ts), so the browser never loads the others.
  *
  * Which language: the `locale` cookie (the convention of @weldsuite/i18n's
  * cookie adapter), then Accept-Language, then English.
  */
 import type { presentPortal } from '@weldsuite/i18n/locales/en/present-portal'
 
-export type Locale = 'en' | 'nl'
+export type Locale = 'en' | 'nl' | 'es' | 'fr'
 export const DEFAULT_LOCALE: Locale = 'en'
 export const LOCALE_COOKIE = 'locale'
 
 export type PortalStrings = typeof presentPortal
 
+const LOCALES: readonly string[] = ['en', 'nl', 'es', 'fr'] satisfies readonly Locale[]
+
 export function isLocale(value: unknown): value is Locale {
-  return value === 'en' || value === 'nl'
+  return typeof value === 'string' && LOCALES.includes(value)
 }
 
 function cookieLocale(cookieHeader: string | null): Locale | undefined {

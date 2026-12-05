@@ -1,12 +1,7 @@
-/**
- * WeldData — lead database (Lemlist-backed).
- */
 export const welddata = {
   title: 'WeldData',
   findLeads: 'Buscar leads',
   lists: 'Listas',
-
-  // Search / find leads
   search: {
     people: 'Personas',
     companies: 'Empresas',
@@ -25,8 +20,6 @@ export const welddata = {
     addToList: 'Añadir a lista',
     selected: '{count} seleccionados',
   },
-
-  // Filter inputs (database search sidebar)
   filters: {
     any: 'Cualquiera',
     min: 'Mín',
@@ -38,8 +31,6 @@ export const welddata = {
     noCountries: 'No se encontraron países',
     countrySelected: '{count} seleccionados',
   },
-
-  // Result / lead columns
   columns: {
     name: 'Nombre',
     title: 'Puesto',
@@ -54,8 +45,6 @@ export const welddata = {
     status: 'Estado',
     convertedAt: 'Convertido',
   },
-
-  // Lists
   listsPage: {
     title: 'Listas',
     description: 'Leads guardados, agrupados en listas. Nada entra en WeldCRM hasta que lo conviertas.',
@@ -68,8 +57,6 @@ export const welddata = {
     chooseList: 'Elige una lista',
     orCreateNew: 'o crea una nueva',
   },
-
-  // Lead detail / list detail
   detail: {
     backToLists: 'Volver a las listas',
     empty: 'Esta lista aún no tiene leads guardados.',
@@ -83,8 +70,6 @@ export const welddata = {
     viewInCrm: 'Ver en CRM',
     convertPersonWithCompany: 'Crear y vincular también la empresa',
   },
-
-  // Add to CRM list
   crmList: {
     add: 'Añadir a lista de CRM',
     dialogTitle: 'Añadir a lista de CRM',
@@ -92,15 +77,11 @@ export const welddata = {
     create: 'Crear lista "{name}"',
     peopleLabel: 'Personas',
     companiesLabel: 'Empresas',
-    personDescription:
-      'Solo se muestran tus listas de personas — cada lista de CRM contiene un único tipo, así que las personas van a listas de personas.',
-    companyDescription:
-      'Solo se muestran tus listas de empresas — cada lista de CRM contiene un único tipo, así que las empresas van a listas de empresas.',
+    personDescription: 'Solo se muestran tus listas de personas — cada lista de CRM contiene un único tipo, así que las personas van a listas de personas.',
+    companyDescription: 'Solo se muestran tus listas de empresas — cada lista de CRM contiene un único tipo, así que las empresas van a listas de empresas.',
     personEmpty: 'Aún no hay listas de personas. Escribe un nombre para crear una.',
     companyEmpty: 'Aún no hay listas de empresas. Escribe un nombre para crear una.',
   },
-
-  // Enrichment columns
   enrich: {
     addColumn: 'Añadir columna',
     addColumnTitle: 'Añadir columna de enriquecimiento',
@@ -117,11 +98,9 @@ export const welddata = {
     provider: 'Proveedor',
     emailFinderHint: 'Busca un correo de trabajo verificado a partir del nombre del lead y el dominio de la empresa.',
     phoneFinderTitle: 'Buscar teléfono en el sitio web',
-    phoneFinderHint:
-      'Lee el propio sitio web de la empresa (a partir de su dominio) y extrae un número de teléfono comercial publicado. Gratis, y solo devuelve un número que el sitio realmente muestra — nunca una suposición. El lead necesita un dominio.',
+    phoneFinderHint: 'Lee el propio sitio web de la empresa (a partir de su dominio) y extrae un número de teléfono comercial publicado. Gratis, y solo devuelve un número que el sitio realmente muestra — nunca una suposición. El lead necesita un dominio.',
     phoneFinderWebFallback: 'Buscar en la web si no está en el sitio',
-    phoneFinderWebFallbackHint:
-      'Cuando el sitio web no tiene número, ejecuta una búsqueda web como alternativa. Usa créditos por consulta y los resultados son aproximados (marcados como no verificados).',
+    phoneFinderWebFallbackHint: 'Cuando el sitio web no tiene número, ejecuta una búsqueda web como alternativa. Usa créditos por consulta y los resultados son aproximados (marcados como no verificados).',
     prompt: 'Prompt',
     promptPlaceholder: 'Escribe un resumen de una línea de {{companyName}} ({{domain}})',
     promptHint: 'Inserta valores de la fila con {{tokens}}, p. ej. {{name}}, {{companyName}}, {{title}}, {{industry}}, {{domain}}. Referencia otra columna por su nombre.',
@@ -156,8 +135,6 @@ export const welddata = {
     create: 'Crear columna',
     save: 'Guardar',
   },
-
-  // Toasts
   toasts: {
     listCreated: 'Lista creada',
     columnCreated: 'Columna añadida',
@@ -178,4 +155,246 @@ export const welddata = {
     addToCrmListFailed: 'No se pudo añadir a la lista de CRM',
     searchFailed: 'La búsqueda falló. Inténtalo de nuevo.',
   },
-} as const;
+  catalog: {
+    currentTitle: {
+      label: 'Cargo actual',
+      placeholder: 'p. ej. directora de Ventas, CTO',
+      description: 'Filtra por el cargo actual del cliente potencial. Coincide con títulos originales y normalizados, con tolerancia a diacríticos y al orden de las palabras.',
+    },
+    pastTitle: {
+      label: 'Cargo anterior',
+      placeholder: 'p. ej. fundador, director de Ventas',
+      description: 'Filtra por un cargo que el cliente potencial ocupó en una experiencia anterior (no el actual).',
+    },
+    seniority: {
+      label: 'Nivel jerárquico',
+      description: 'Filtra por el nivel jerárquico deducido del cliente potencial. Llega a los responsables de decisión en el nivel adecuado.',
+    },
+    department: {
+      label: 'Departamento',
+      description: 'Filtra por departamento funcional, sin importar el cargo exacto.',
+    },
+    currentPositionTenure: {
+      label: 'Antigüedad en el puesto actual',
+      description: 'Cuánto tiempo lleva el cliente potencial en su puesto actual.',
+    },
+    yearsOfExperience: {
+      label: 'Años de experiencia',
+      description: 'Total de años de experiencia profesional del cliente potencial.',
+    },
+    country: {
+      label: 'País',
+      placeholder: 'p. ej. Estados Unidos, Francia',
+      description: 'Filtra por el país de residencia del cliente potencial (donde vive la persona).',
+    },
+    location: {
+      label: 'Ciudad / Estado',
+      placeholder: 'p. ej. París, Bay Area, Berlín',
+      description: 'Filtra por la ciudad o el estado de residencia del cliente potencial. Más detallado que el país.',
+    },
+    region: {
+      label: 'Región',
+      description: 'Filtra por la región geográfica del cliente potencial. Los nombres de región se expanden a una lista de países seleccionada.',
+    },
+    currentCompany: {
+      label: 'Empresa actual',
+      placeholder: 'p. ej. Stripe, Datadog',
+      description: 'Filtra por el nombre del empleador actual del cliente potencial (solo la experiencia actual).',
+    },
+    pastCompany: {
+      label: 'Empresa anterior',
+      placeholder: 'p. ej. Stripe, Datadog',
+      description: 'Filtra por una empresa en la que el cliente potencial trabajó y que ya ha dejado.',
+    },
+    currentCompanySubIndustry: {
+      label: 'Sector de la empresa',
+      description: 'Filtra por el sector de la empresa actual del cliente potencial.',
+    },
+    currentCompanyHeadcount: {
+      label: 'Tamaño de la empresa',
+      description: 'Filtra por el rango de plantilla de la empresa actual (pyme, mercado medio, gran empresa).',
+    },
+    currentCompanyCountry: {
+      label: 'País de la empresa',
+      placeholder: 'p. ej. Estados Unidos, Alemania',
+      description: 'Filtra por el país de la sede de la empresa actual.',
+    },
+    currentCompanyRegion: {
+      label: 'Región de la empresa',
+      description: 'Filtra por la región de la sede de la empresa actual.',
+    },
+    currentCompanyLocation: {
+      label: 'Ciudad / estado de la empresa',
+      placeholder: 'p. ej. San Francisco, Londres',
+      description: 'Filtra por la ciudad o el estado donde está el puesto. En las empresas, la ciudad de la sede.',
+    },
+    currentCompanyMarket: {
+      label: 'Mercado de la empresa',
+      description: 'Filtra por el mercado al que sirve la empresa actual (estrategia de salida al mercado).',
+    },
+    currentCompanyType: {
+      label: 'Tipo de empresa',
+      description: 'Filtra por el tipo o la forma jurídica de la empresa.',
+    },
+    currentCompanyRevenue: {
+      label: 'Ingresos de la empresa',
+      description: 'Filtra empresas por rango de ingresos anuales (USD). Solo en la pestaña Empresas.',
+    },
+    currentCompanyFounded: {
+      label: 'Año de fundación de la empresa',
+      description: 'Filtra por el rango de años de fundación de la empresa actual.',
+    },
+    currentCompanySizeGrowth: {
+      label: 'Crecimiento de la empresa (6 m)',
+      description: 'Tasa de crecimiento de la plantilla en 6 meses (%). Para llegar a empresas de crecimiento rápido.',
+    },
+    currentCompanyTechnologies: {
+      label: 'Tecnologías de la empresa',
+      placeholder: 'p. ej. Salesforce, AWS, Segment',
+      description: 'Filtra por las tecnologías que usa la empresa actual.',
+    },
+    currentCompanyLastFundingRoundAt: {
+      label: 'Fecha de la última financiación',
+      description: 'Hace cuánto tiempo cerró la empresa actual su última ronda de financiación.',
+    },
+    keywordInCompany: {
+      label: 'Palabra clave en la empresa',
+      placeholder: 'p. ej. fintech, código abierto',
+      description: 'Búsqueda de texto completo por palabra clave en el nombre y la descripción de la empresa.',
+    },
+    numberOfLeadsPerCompany: {
+      label: 'Clientes potenciales por empresa',
+      description: 'Filtra empresas por cuántos clientes potenciales coincidentes tienen.',
+    },
+    skill: {
+      label: 'Habilidades',
+      placeholder: 'p. ej. Python, marketing basado en cuentas',
+      description: 'Filtra por una habilidad que el cliente potencial declaró en su perfil.',
+    },
+    interest: {
+      label: 'Intereses',
+      placeholder: 'p. ej. una empresa o un tema que sigue',
+      description: 'Filtra por un interés declarado en el perfil (una empresa, un influyente o un tema que sigue).',
+    },
+    schoolName: {
+      label: 'Nombre del centro educativo',
+      placeholder: 'p. ej. Stanford, INSEAD',
+      description: 'Filtra por un centro educativo al que asistió el cliente potencial (cualquier entrada de formación).',
+    },
+    schoolDegree: {
+      label: 'Titulación',
+      placeholder: 'p. ej. MBA, Informática',
+      description: 'Filtra por el programa o la titulación que cursó el cliente potencial.',
+    },
+    keyword: {
+      label: 'Palabra clave en el perfil',
+      placeholder: 'p. ej. IA, clima',
+      description: 'Búsqueda de texto libre en todo el perfil: resumen, habilidades, intereses, formación y más.',
+    },
+    numberOfConnections: {
+      label: 'Número de contactos',
+      description: 'Filtra por el rango de número de contactos del cliente potencial en LinkedIn.',
+    },
+    leadLinkedInUrl: {
+      label: 'URL de LinkedIn del contacto',
+      placeholder: 'https://linkedin.com/in/…',
+      description: 'Filtra por la URL del perfil de LinkedIn del cliente potencial.',
+    },
+    currentCompanyLinkedInUrl: {
+      label: 'URL de LinkedIn de la empresa',
+      placeholder: 'https://linkedin.com/company/…',
+      description: 'Filtra por la URL de LinkedIn de la empresa.',
+    },
+    currentCompanyWebsiteUrl: {
+      label: 'URL del sitio web de la empresa',
+      placeholder: 'https://example.com',
+      description: 'Filtra por la URL del sitio web de la empresa.',
+    },
+    options: {
+      'Entry-Level': 'Nivel inicial',
+      'Mid-Level (Individual Contributor)': 'Nivel intermedio (colaborador individual)',
+      'Upper Mid-Level / Experienced IC': 'Nivel intermedio-alto / colaborador individual con experiencia',
+      'People Management / Leadership': 'Gestión de personas / liderazgo',
+      'Department Leadership': 'Dirección de departamento',
+      'Executive Leadership': 'Alta dirección',
+      'Ownership / Firm Leadership': 'Propiedad / dirección de la firma',
+      'Less than 6 months': 'Menos de 6 meses',
+      '6 months to 1 year': 'De 6 meses a 1 año',
+      '1 to 3 years': 'De 1 a 3 años',
+      '3 to 5 years': 'De 3 a 5 años',
+      'More than 5 years': 'Más de 5 años',
+      'less than 1 year': 'menos de 1 año',
+      '1 to 2 years': 'de 1 a 2 años',
+      '2 to 5 years': 'de 2 a 5 años',
+      '5 to 10 years': 'de 5 a 10 años',
+      'More than 10 years': 'Más de 10 años',
+      'Less than 1 month': 'Menos de 1 mes',
+      '1 month to 3 months': 'De 1 a 3 meses',
+      '3 months to 6 months': 'De 3 a 6 meses',
+      'More than 6 months': 'Más de 6 meses',
+      'less than 50': 'menos de 50',
+      'Public Company': 'Empresa cotizada',
+      'Privately Held': 'Empresa privada',
+      Nonprofit: 'Sin ánimo de lucro',
+      'Educational Institution': 'Institución educativa',
+      Educational: 'Educativa',
+      Partnership: 'Sociedad colectiva',
+      'Self Employed': 'Autónomo',
+      'Self Owned': 'Por cuenta propia',
+      'Government Agency': 'Organismo público',
+      'Sole Proprietorship': 'Empresario individual',
+      Europe: 'Europa',
+      'Western Europe': 'Europa occidental',
+      'Southern Europe': 'Europa meridional',
+      'Northern Europe': 'Europa septentrional',
+      'Eastern Europe': 'Europa oriental',
+      Balkans: 'Balcanes',
+      DACH: 'DACH',
+      America: 'América',
+      'North America': 'Norteamérica',
+      'Central America': 'Centroamérica',
+      Caribbean: 'Caribe',
+      'South America': 'Sudamérica',
+      Africa: 'África',
+      'North Africa (Maghreb)': 'Norte de África (Magreb)',
+      'West Africa': 'África occidental',
+      'Central Africa': 'África central',
+      'East Africa': 'África oriental',
+      'Southern Africa': 'África meridional',
+      Asia: 'Asia',
+      'East Asia': 'Asia oriental',
+      'Southeast Asia': 'Sudeste asiático',
+      'South Asia': 'Asia meridional',
+      'Central Asia': 'Asia central',
+      'Middle East': 'Oriente Medio',
+      Oceania: 'Oceanía',
+      Accounting: 'Contabilidad',
+      Administrative: 'Administrativo',
+      'Arts and Design': 'Arte y diseño',
+      'Business Development': 'Desarrollo de negocio',
+      'Community and Social Services': 'Comunidad y servicios sociales',
+      Consulting: 'Consultoría',
+      Education: 'Educación',
+      Engineering: 'Ingeniería',
+      Entrepreneurship: 'Emprendimiento',
+      Finance: 'Finanzas',
+      'Healthcare Services': 'Servicios sanitarios',
+      'Human Resources': 'Recursos humanos',
+      'Information Technology': 'Tecnologías de la información',
+      Legal: 'Jurídico',
+      Marketing: 'Marketing',
+      'Media and Communication': 'Medios y comunicación',
+      'Military and Protective Services': 'Servicios militares y de protección',
+      Operations: 'Operaciones',
+      Other: 'Otro',
+      'Product Management': 'Gestión de producto',
+      'Program and Project Management': 'Gestión de programas y proyectos',
+      Purchasing: 'Compras',
+      'Quality Assurance': 'Control de calidad',
+      'Real Estate': 'Inmobiliario',
+      Research: 'Investigación',
+      Sales: 'Ventas',
+      Support: 'Soporte',
+    },
+  },
+};

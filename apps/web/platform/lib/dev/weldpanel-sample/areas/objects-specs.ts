@@ -391,11 +391,18 @@ export function seedDashboards(): { dashboards: PanelDashboardDto[]; tiles: Tile
 // Dashboard templates
 // ---------------------------------------------------------------------------
 
+/** Sample text in English and Dutch; the other template languages show the English. */
+type SampleText = { en: string; nl: string } & Partial<Record<PanelTemplateLocale, string>>;
+
+export function sampleText(text: SampleText, locale: PanelTemplateLocale): string {
+  return text[locale] ?? text.en;
+}
+
 interface TemplateSeed {
   id: PanelDashboardTemplateId;
-  name: Record<PanelTemplateLocale, string>;
-  description: Record<PanelTemplateLocale, string>;
-  tiles: Array<{ kind: 'report' | 'text'; name?: Record<PanelTemplateLocale, string>; reportKind?: PanelReportSpecKind; text?: Record<PanelTemplateLocale, string>; layout: PanelDashboardTileDto['layout'] }>;
+  name: SampleText;
+  description: SampleText;
+  tiles: Array<{ kind: 'report' | 'text'; name?: SampleText; reportKind?: PanelReportSpecKind; text?: SampleText; layout: PanelDashboardTileDto['layout'] }>;
 }
 
 const TEMPLATES: TemplateSeed[] = [
@@ -452,13 +459,13 @@ const TEMPLATES: TemplateSeed[] = [
 export function templateDtos(locale: PanelTemplateLocale): PanelDashboardTemplateDto[] {
   return TEMPLATES.map((t) => ({
     id: t.id,
-    name: t.name[locale],
-    description: t.description[locale],
+    name: sampleText(t.name, locale),
+    description: sampleText(t.description, locale),
     tiles: t.tiles.map((x) => ({
       kind: x.kind,
-      reportName: x.name ? x.name[locale] : null,
+      reportName: x.name ? sampleText(x.name, locale) : null,
       reportKind: x.reportKind ?? null,
-      text: x.text ? x.text[locale] : null,
+      text: x.text ? sampleText(x.text, locale) : null,
       layout: x.layout,
     })),
   }));

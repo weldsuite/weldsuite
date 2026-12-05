@@ -170,7 +170,7 @@ pub(crate) const CREATE_PANEL_DASHBOARD_FROM_TEMPLATE: Z = Z::Obj(
             "visibility",
             Z::Def(&Z::Enum(&["private", "workspace"], None), "\"private\""),
         ),
-        ("locale", Z::Opt(&Z::Enum(&["en", "nl"], None))),
+        ("locale", Z::Opt(&Z::Enum(&["en", "nl", "es", "fr"], None))),
     ],
     Keys::Strip,
 );

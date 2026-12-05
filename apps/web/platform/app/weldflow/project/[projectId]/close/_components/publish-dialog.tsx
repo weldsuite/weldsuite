@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import type { PublishLessonsResult } from '@weldsuite/app-api-client/domains/project-closing';
+import { LESSON_PAGE_LOCALES } from '@weldsuite/app-api-client/schemas/project-closing';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
 import { useKnowledgeSpaces } from '@/hooks/queries/use-knowledge-queries';
@@ -83,7 +84,7 @@ export function PublishDialog({ open, onClose }: Readonly<{ open: boolean; onClo
       return;
     }
     try {
-      const res = await publish.mutateAsync({ projectId, spaceId, locale: language === 'nl' ? 'nl' : 'en' });
+      const res = await publish.mutateAsync({ projectId, spaceId, locale: LESSON_PAGE_LOCALES.find((l) => l === language) ?? 'en' });
       setResult(res.data);
     } catch (error) {
       toast.error(apiMessage(error, copy.failed));

@@ -409,6 +409,11 @@ config:
     renewalNoticeDays: 14
     # Where checkouts return (empty: <publicUrl>/settings/billing).
     returnUrl: ""
+    # WALLET_RULES (ADR BILL-018): shadow keeps a paid plan's flat monthly
+    # credits and expires nothing, recording what the live rules would have
+    # done; live grants included tokens per seat, expires the plan tokens
+    # left at each grant and gives an unpaid plan its tokens each month.
+    walletRules: shadow
   # The identity provider's management API (Zitadel, ADR SEC-012):
   # onboarding creates a workspace's organization through it, the team
   # routes change members, and the identity-sync cron reads its changes.

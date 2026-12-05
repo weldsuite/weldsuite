@@ -1,16 +1,10 @@
 export const weldconnect = {
-  // Module title
   title: 'WeldConnect',
   description: 'Automatización de flujos de trabajo — acciones, disparadores, flujos, ejecuciones, plantillas, variables, webhooks, análisis',
-
-
-
-  // Not installed screen
   notInstalled: 'Aplicación no instalada',
-
-  // Dashboard page
   dashboard: {
     title: 'Panel de control',
+    periodLabel: 'Período',
     loading: 'Cargando panel de control...',
     loadError: 'No se pudieron cargar los datos del panel. Inténtalo de nuevo.',
     retry: 'Reintentar',
@@ -21,14 +15,24 @@ export const weldconnect = {
       yearly: 'Este año',
     },
     stats: {
-      activeWorkflows: { one: '{count} flujo activo', other: '{count} flujos activos' },
-      failedExecutions: { one: '{count} ejecución fallida', other: '{count} ejecuciones fallidas' },
-      runningExecutions: { one: '{count} ejecución en curso', other: '{count} ejecuciones en curso' },
-      successfulExecutions: { one: '{count} ejecución correcta', other: '{count} ejecuciones correctas' },
+      activeWorkflows: {
+        one: '{count} flujo activo',
+        other: '{count} flujos activos',
+      },
+      failedExecutions: {
+        one: '{count} ejecución fallida',
+        other: '{count} ejecuciones fallidas',
+      },
+      runningExecutions: {
+        one: '{count} ejecución en curso',
+        other: '{count} ejecuciones en curso',
+      },
+      successfulExecutions: {
+        one: '{count} ejecución correcta',
+        other: '{count} ejecuciones correctas',
+      },
     },
   },
-
-  // Workflows
   workflows: {
     title: 'Flujos de trabajo',
     workflow: 'Flujo de trabajo',
@@ -66,6 +70,7 @@ export const weldconnect = {
       trigger: 'Disparador',
     },
     actions: {
+      rename: 'Renombrar',
       open: 'Abrir',
       edit: 'Editar',
       openInVisualEditor: 'Abrir en editor visual',
@@ -75,6 +80,7 @@ export const weldconnect = {
       delete: 'Eliminar',
     },
     dialogs: {
+      renameTitle: 'Renombrar {entityLabel}',
       createTitle: 'Crear {entityLabel}',
       nameLabel: 'Nombre de {entityLabel}',
       namePlaceholder: 'Ingresa el nombre de {entityLabel}...',
@@ -87,10 +93,13 @@ export const weldconnect = {
       confirmLabel: 'Restablecer predeterminados',
     },
     toasts: {
+      renamed: 'Flujo de trabajo renombrado',
+      renameFailed: 'No se pudo renombrar el flujo de trabajo',
       deleted: '{entityLabel} eliminado',
       deleteFailed: 'No se pudo eliminar {entityLabel}',
       activated: 'Flujo de trabajo activado',
       activateFailed: 'No se pudo activar el flujo de trabajo',
+      activateUnsupported: 'Este flujo de trabajo usa disparadores o acciones que aún no están disponibles. Ábrelo en el editor para sustituirlos.',
       paused: 'Flujo de trabajo pausado',
       pauseFailed: 'No se pudo pausar el flujo de trabajo',
       duplicated: 'Flujo de trabajo duplicado',
@@ -115,8 +124,6 @@ export const weldconnect = {
       partial: 'Se eliminaron {success} de {count} {entityLabel}',
     },
   },
-
-  // Workflow form
   workflowForm: {
     basicInformation: 'Información básica',
     basicInformationDescription: 'Define los detalles básicos de tu flujo de trabajo',
@@ -137,8 +144,6 @@ export const weldconnect = {
       createFailed: 'No se pudo crear el flujo de trabajo',
     },
   },
-
-  // Workflow editor
   workflowEditor: {
     title: 'Editor de flujos de trabajo',
     saving: 'Guardando...',
@@ -155,8 +160,6 @@ export const weldconnect = {
     editTrigger: 'Editar disparador',
     workflowNotFound: 'Flujo de trabajo no encontrado',
   },
-
-  // Actions
   actions: {
     title: 'Biblioteca de acciones',
     documentation: 'Documentación',
@@ -212,8 +215,6 @@ export const weldconnect = {
       copied: 'Configuración de {name} copiada',
     },
   },
-
-  // Triggers
   triggers: {
     title: 'Disparadores de flujos de trabajo',
     subtitle: 'Configura cuándo y cómo deben ejecutarse tus flujos de trabajo',
@@ -228,7 +229,39 @@ export const weldconnect = {
       all: 'Todos los disparadores',
       schedule: 'Programado',
       entityEvent: 'Eventos de entidad',
+      integration: 'Integraciones',
       webhook: 'Webhooks',
+      manual: 'Manual',
+    },
+    types: {
+      manual: {
+        name: 'Manual',
+        description: 'Lanzar manualmente',
+      },
+      schedule: {
+        name: 'Programación',
+        description: 'Ejecutar según una programación',
+      },
+      webhook: {
+        name: 'Webhook',
+        description: 'Lanzar mediante un webhook HTTP',
+      },
+      entity_event: {
+        name: 'Evento de entidad',
+        description: 'Lanzar cuando cambia un registro de WeldSuite',
+      },
+      integration_event: {
+        name: 'Evento de integración',
+        description: 'Lanzar desde aplicaciones conectadas (Slack, Google Sheets, …)',
+      },
+      workflow_complete: {
+        name: 'Después de otro flujo de trabajo',
+        description: 'Lanzar cuando otro flujo de trabajo termina',
+      },
+      api: {
+        name: 'Llamada a la API',
+        description: 'Lanzar mediante la API de WeldConnect',
+      },
     },
     howToUse: {
       title: 'Cómo usar los disparadores',
@@ -251,8 +284,6 @@ export const weldconnect = {
       },
     },
   },
-
-  // Executions
   executions: {
     title: 'Ejecuciones',
     noExecutions: 'Aún no hay ejecuciones',
@@ -262,6 +293,19 @@ export const weldconnect = {
     searchPlaceholder: 'Buscar ejecuciones...',
     refresh: 'Actualizar',
     justNow: 'Ahora mismo',
+    loadMore: 'Cargar más',
+    loadingMore: 'Cargando...',
+    showingCount: {
+      one: 'Mostrando {shown} de {count} ejecución',
+      other: 'Mostrando {shown} de {count} ejecuciones',
+    },
+    loadError: 'No se pudieron cargar las ejecuciones',
+    loadErrorDescription: 'Algo salió mal al obtener las ejecuciones.',
+    tryAgain: 'Reintentar',
+    testBadge: 'Prueba',
+    copyId: 'Copiar ID de la ejecución',
+    idCopied: 'ID de la ejecución copiado',
+    rowActions: 'Acciones de la ejecución',
     columns: {
       workflow: 'Flujo de trabajo',
       status: 'Estado',
@@ -275,6 +319,8 @@ export const weldconnect = {
     filters: {
       status: 'Estado',
       trigger: 'Disparador',
+      workflow: 'Flujo de trabajo',
+      removeFilter: 'Quitar filtro',
       allExecutions: 'Todas las ejecuciones',
     },
     statuses: {
@@ -285,6 +331,8 @@ export const weldconnect = {
       cancelled: 'Cancelado',
       queued: 'En cola',
       timeout: 'Tiempo agotado',
+      skipped: 'Omitida',
+      waiting_for_input: 'A la espera de aprobación',
     },
     actions: {
       viewDetails: 'Ver detalles',
@@ -294,12 +342,12 @@ export const weldconnect = {
     toasts: {
       retried: 'Ejecución reintentada correctamente',
       retryFailed: 'No se pudo reintentar la ejecución',
+      workflowInactive: 'Activa primero el flujo de trabajo y luego reintenta esta ejecución.',
+      workflowDeleted: 'Se eliminó el flujo de trabajo de esta ejecución, así que no se puede volver a ejecutar.',
       cancelled: 'Ejecución cancelada',
       cancelFailed: 'No se pudo cancelar la ejecución',
     },
   },
-
-  // Execution detail
   executionDetail: {
     title: 'Detalle de ejecución',
     entityType: 'Ejecución',
@@ -317,6 +365,15 @@ export const weldconnect = {
     export: 'Exportar',
     cancelExecution: 'Cancelar',
     retryExecution: 'Reintentar',
+    cancelDialogTitle: '¿Cancelar esta ejecución?',
+    cancelDialogDescription: 'La ejecución se detiene de inmediato y no se ejecutará ningún paso más. Los pasos que ya se ejecutaron no se deshacen.',
+    cancelDialogConfirm: 'Cancelar ejecución',
+    cancelDialogKeep: 'Seguir ejecutando',
+    retryDialogTitle: '¿Reintentar esta ejecución?',
+    retryDialogDescription: 'El reintento inicia una nueva ejecución desde el primer paso. Los pasos que ya se ejecutaron volverán a ejecutarse, incluidos los correos, notificaciones u otras acciones que envíen.',
+    retryDialogRerunSteps: 'Ya correctos y se volverán a ejecutar ({count}): {steps}',
+    retryDialogConfirm: 'Reintentar ejecución',
+    retryDialogCancel: 'No reintentar',
     workflowLabel: 'Flujo de trabajo:',
     unknownWorkflow: 'Flujo de trabajo desconocido',
     stepsCompleted: '{successful} / {total} completados',
@@ -350,6 +407,18 @@ export const weldconnect = {
     stepOutput: 'Salida',
     stepError: 'Error',
     stepLog: 'Paso: {name}',
+    retryOf: 'Reintento de',
+    testRun: 'Ejecución de prueba',
+    notFoundTitle: 'Ejecución no encontrada',
+    notFoundDescription: 'Esta ejecución no existe o no tienes acceso a ella.',
+    loadErrorTitle: 'No se pudo cargar esta ejecución',
+    loadErrorDescription: 'Algo salió mal al obtener la ejecución. Inténtalo de nuevo.',
+    tryAgain: 'Reintentar',
+    showDetails: 'Mostrar detalles',
+    hideDetails: 'Ocultar detalles',
+    expandStep: 'Mostrar detalles del paso',
+    collapseStep: 'Ocultar detalles del paso',
+    copyId: 'Copiar ID de la ejecución',
     tabs: {
       steps: 'Pasos de ejecución',
       input: 'Datos de entrada',
@@ -365,6 +434,8 @@ export const weldconnect = {
       queued: 'En cola',
       cancelled: 'Cancelado',
       timeout: 'Tiempo agotado',
+      skipped: 'Omitida',
+      waiting_for_input: 'A la espera de aprobación',
     },
     stepStatuses: {
       success: 'Correcto',
@@ -375,16 +446,32 @@ export const weldconnect = {
       queued: 'En cola',
       cancelled: 'Cancelado',
       skipped: 'Omitido',
+      waiting_for_input: 'A la espera de aprobación',
+    },
+    approval: {
+      title: 'A la espera de aprobación',
+      approvers: 'Aprobadores: {names}',
+      anyManager: 'Puede decidir cualquiera que pueda gestionar ejecuciones de flujos de trabajo.',
+      notAllowed: 'Solo pueden decidir los aprobadores de este paso.',
+      expiresNote: 'Si nadie decide en los 7 días siguientes a la solicitud, el paso falla.',
+      commentLabel: 'Comentario (opcional)',
+      commentPlaceholder: 'Por qué apruebas o rechazas',
+      approve: 'Aprobar',
+      reject: 'Rechazar',
+      approved: 'Aprobado, la ejecución continúa',
+      rejected: 'Rechazado, la ejecución continúa con el rechazo',
+      alreadyDecided: 'Alguien ya decidió sobre esta aprobación',
+      failed: 'No se pudo registrar tu decisión',
     },
     toasts: {
       cancelled: 'Ejecución cancelada correctamente',
       cancelFailed: 'No se pudo cancelar la ejecución',
       retried: 'Ejecución reintentada correctamente',
       retryFailed: 'No se pudo reintentar la ejecución',
+      workflowInactive: 'Activa primero el flujo de trabajo y luego reintenta esta ejecución.',
+      workflowDeleted: 'Se eliminó el flujo de trabajo de esta ejecución, así que no se puede volver a ejecutar.',
     },
   },
-
-  // Templates
   templates: {
     title: 'Plantillas',
     newTemplate: 'Nueva plantilla',
@@ -394,31 +481,87 @@ export const weldconnect = {
     useTemplate: 'Usar plantilla',
     useThisTemplate: 'Usar esta plantilla',
     creating: 'Creando...',
-    official: 'Oficial',
-    moreSteps: '+ {count} pasos más',
-    workflowsCreated: '{count} flujos de trabajo creados',
-    difficulty: 'Dificultad',
-    usage: 'Uso',
-    tags: 'Etiquetas',
-    workflowTrigger: 'Disparador del flujo de trabajo',
-    workflowTriggerDescription: 'Este flujo de trabajo se disparará según las condiciones configuradas',
-    workflowActionStep: 'Paso de acción del flujo de trabajo',
+    loadFailed: 'No se pudieron cargar las plantillas.',
+    retry: 'Reintentar',
+    builtIn: 'Integrada',
+    groups: {
+      workspace: 'Tus plantillas',
+      builtin: 'Plantillas iniciales',
+    },
+    columnSteps: 'Pasos',
+    columnSetup: 'Configuración',
+    readyToUse: 'Lista para usar',
+    needsSetupCount: '{count} por configurar',
+    stepNeedsSetup: 'Requiere configuración',
+    stepUnavailable: 'No disponible',
+    triggerLabel: 'Disparador',
+    stepsLabel: 'Pasos',
+    connectionsLabel: 'Necesita una conexión',
+    setupHint: 'Rellena en el editor los pasos marcados como "Requiere configuración" antes de activar el flujo de trabajo.',
+    unavailableHint: 'Algunos pasos todavía no se pueden ejecutar en WeldConnect. Sustitúyelos en el editor antes de activar el flujo de trabajo.',
+    createdHint: 'El nuevo flujo de trabajo es un borrador. No se ejecuta nada hasta que lo actives.',
+    editDetails: 'Editar detalles',
+    editSteps: 'Editar pasos',
+    delete: 'Eliminar',
+    integrationNames: {
+      slack: 'Slack',
+      google_sheets: 'Google Sheets',
+      gmail: 'Gmail',
+      google_calendar: 'Google Calendar',
+      github: 'GitHub',
+    },
     categories: {
-      all: 'Todas las plantillas',
       sales: 'Ventas',
       marketing: 'Marketing',
-      customerService: 'Atención al cliente',
+      support: 'Asistencia',
       operations: 'Operaciones',
       finance: 'Finanzas',
       hr: 'RRHH',
+      development: 'Desarrollo',
+      productivity: 'Productividad',
+      communication: 'Comunicación',
+      data: 'Datos',
+      custom: 'Personalizada',
+    },
+    form: {
+      nameLabel: 'Nombre',
+      namePlaceholder: 'p. ej. Dar la bienvenida a los nuevos clientes potenciales',
+      nameRequired: 'Ponle un nombre a la plantilla.',
+      descriptionLabel: 'Descripción',
+      descriptionPlaceholder: '¿Qué hace esta plantilla?',
+      categoryLabel: 'Categoría',
+    },
+    editDialog: {
+      title: 'Editar plantilla',
+      save: 'Guardar',
+      saving: 'Guardando...',
+    },
+    deleteDialog: {
+      title: 'Eliminar plantilla',
+      description: '"{name}" se quita de la galería. Los flujos de trabajo ya creados a partir de ella no se ven afectados.',
+      confirm: 'Eliminar',
+    },
+    saveAsTemplate: {
+      title: 'Plantilla',
+      hint: 'Guarda este flujo de trabajo como plantilla para que tú y tu equipo podáis crear nuevos flujos a partir de ella.',
+      button: 'Guardar como plantilla',
+      dialogTitle: 'Guardar como plantilla',
+      dialogDescription: 'La plantilla conserva el disparador y los pasos de este flujo de trabajo tal como están guardados ahora.',
+      save: 'Guardar plantilla',
+      saving: 'Guardando...',
     },
     toasts: {
       created: 'Flujo de trabajo creado desde "{name}"',
       createFailed: 'No se pudo crear el flujo de trabajo desde la plantilla',
+      updated: 'Plantilla actualizada',
+      updateFailed: 'No se pudo actualizar la plantilla',
+      deleted: 'Plantilla eliminada',
+      deleteFailed: 'No se pudo eliminar la plantilla',
+      saved: '"{name}" guardada como plantilla',
+      saveFailed: 'No se pudo guardar el flujo de trabajo como plantilla',
+      viewTemplates: 'Ver plantillas',
     },
   },
-
-  // Variables
   variables: {
     title: 'Variables y secretos',
     description: 'Gestiona las variables de flujo de trabajo y los secretos cifrados',
@@ -430,6 +573,7 @@ export const weldconnect = {
     allVariables: 'Todas las variables',
     actionsLabel: 'Acciones',
     viewWorkflow: 'Ver flujo de trabajo',
+    deleteConfirmTitle: 'Eliminar variable',
     deleteConfirm: '¿Estás seguro de que quieres eliminar "{name}"?',
     counts: {
       global: 'Global',
@@ -471,6 +615,7 @@ export const weldconnect = {
       nameLabel: 'Nombre de la variable',
       namePlaceholder: 'p. ej., api_key, user_email, webhook_url',
       nameHint: 'Usa snake_case para los nombres de variables (p. ej., api_key, user_email)',
+      renameHint: 'Renombrar no actualiza los flujos de trabajo que ya usan el nombre anterior.',
       scopeLabel: 'Ámbito',
       workflowIdLabel: 'ID del flujo de trabajo',
       workflowIdPlaceholder: 'Ingresa el ID del flujo de trabajo',
@@ -506,10 +651,17 @@ export const weldconnect = {
       updateFailed: 'No se pudo actualizar la variable',
       created: '{type} creado correctamente',
       createFailed: 'No se pudo crear {type}',
+      nameInvalid: 'Usa solo letras, números y guiones bajos, y no empieces por un número',
+      nameTaken: 'Ya existe una variable con este nombre (los nombres no distinguen mayúsculas de minúsculas)',
+      workflowRequired: 'Selecciona el flujo de trabajo al que pertenece esta variable',
     },
   },
-
-  // Webhooks
+  variablesClient: {
+    emptyTitle: 'Aún no hay variables',
+    emptyDescription: 'Crea variables y secretos para reutilizarlos en tus flujos de trabajo.',
+    noResultsTitle: 'No se encontraron variables',
+    noResultsDescription: 'Prueba a ajustar tu búsqueda o tus filtros.',
+  },
   webhooks: {
     title: 'Webhooks',
     subtitle: 'Gestiona los endpoints de webhook para disparar flujos de trabajo',
@@ -528,7 +680,7 @@ export const weldconnect = {
       active: '{count} activos',
       allTime: 'Todo el tiempo',
       successful: '{count} correctas',
-      total: '{count} total',
+      total: '{count} en total',
       failed: '{count} fallidas',
       last: 'Último: ',
     },
@@ -544,6 +696,9 @@ export const weldconnect = {
     },
     statuses: {
       active: 'Activo',
+      draft: 'Borrador',
+      paused: 'Pausado',
+      archived: 'Archivado',
       disabled: 'Desactivado',
     },
     actions: {
@@ -566,6 +721,7 @@ export const weldconnect = {
       nameRequired: 'Por favor, ingresa un nombre para el webhook',
     },
     confirms: {
+      deleteTitle: 'Eliminar webhook',
       delete: '¿Estás seguro de que quieres eliminar este webhook?',
       rotateSecret: '¿Estás seguro de que quieres rotar el secreto de "{name}"? El secreto anterior dejará de funcionar inmediatamente.',
     },
@@ -590,11 +746,18 @@ export const weldconnect = {
       step3Desc: 'Incluye tus datos como JSON en el cuerpo de la solicitud para disparar flujos de trabajo',
     },
   },
-
-  // Webhook detail
   webhookDetail: {
     triggersWorkflow: 'Dispara el flujo de trabajo: {name}',
     notConnected: 'No conectado a un flujo de trabajo',
+    openInEditor: 'Abrir en el editor',
+    managedNotice: 'Esta URL pertenece al disparador Webhook del flujo de trabajo. Cámbiala o quítala desde el disparador en el editor del flujo de trabajo.',
+    legacyNotice: 'Este webhook no está vinculado a un disparador de su flujo de trabajo. Añade un disparador Webhook al flujo de trabajo para obtener una URL que puedas gestionar allí y elimina después este.',
+    signature: {
+      title: 'Firma',
+      required: 'Obligatoria: cada solicitud debe llevar el HMAC-SHA256 de su cuerpo, con la clave del secreto del webhook, en la cabecera {header}.',
+      notRequired: 'No obligatoria: cualquiera que tenga la URL puede llamarla.',
+      manageHint: 'Activa o desactiva la firma, y obtén un secreto nuevo, desde el disparador Webhook en el editor del flujo de trabajo.',
+    },
     rotateSecretButton: 'Rotar secreto',
     deleteButton: 'Eliminar',
     tabEvents: 'Eventos recientes ({count})',
@@ -645,6 +808,7 @@ export const weldconnect = {
       pending: 'Pendiente',
     },
     confirms: {
+      deleteTitle: 'Eliminar webhook',
       delete: '¿Estás seguro de que quieres eliminar este webhook? Esta acción no se puede deshacer.',
       rotateSecret: '¿Estás seguro de que quieres rotar el secreto del webhook? El secreto anterior dejará de funcionar inmediatamente.',
     },
@@ -659,20 +823,57 @@ export const weldconnect = {
     },
     notFound: 'Webhook no encontrado',
   },
-
-  // Analytics
+  webhooksClient: {
+    columnName: 'Nombre',
+    columnStatus: 'Estado',
+    columnWorkflow: 'Flujo de trabajo',
+    columnCalls: 'Llamadas',
+    columnCreated: 'Creado',
+    lastCalled: 'Última: {date}',
+    notLinked: 'No vinculado a un disparador',
+    goToWorkflows: 'Ir a los flujos de trabajo',
+    noResultsTitle: 'No se encontraron webhooks',
+    noResultsDescription: 'Prueba a ajustar tu búsqueda o tus filtros.',
+  },
   analytics: {
     title: 'Panel de análisis',
     subtitle: 'Métricas de rendimiento de flujos de trabajo e información sobre ejecuciones (últimos 30 días)',
+    errorLog: {
+      title: 'Registro de errores',
+      description: 'Pasos fallidos de ejecuciones reales, los más recientes primero. Confirma un error una vez resuelto.',
+      filterOpen: 'Abiertos',
+      filterAll: 'Todos',
+      acknowledge: 'Confirmar',
+      acknowledgeAll: 'Confirmar todos',
+      acknowledged: 'Confirmado',
+      empty: 'No hay errores que mostrar',
+      viewRun: 'Ver ejecución',
+      deletedWorkflow: 'Flujo de trabajo eliminado',
+      step: 'Paso: {step}',
+      pageOf: 'Página {page} de {pages}',
+      previous: 'Anterior',
+      next: 'Siguiente',
+      severity: {
+        error: 'Error',
+        warning: 'Advertencia',
+      },
+      toasts: {
+        acknowledged: 'Error confirmado',
+        acknowledgedMany: '{count} errores confirmados',
+        failed: 'No se pudo confirmar',
+      },
+    },
     stats: {
       totalExecutions: 'Total de ejecuciones',
       currentlyRunning: '{count} en ejecución ahora',
       successRate: 'Tasa de éxito',
       successfulExecutions: '{count} ejecuciones correctas',
+      successfulExecutionsOne: '{count} ejecución correcta',
       failedExecutions: 'Ejecuciones fallidas',
       unacknowledgedErrors: '{count} errores no reconocidos',
+      unacknowledgedErrorsOne: '{count} error sin confirmar',
       avgDuration: 'Duración media',
-      median: 'Mediana: {value}',
+      minMaxDuration: 'Mín. {min} · Máx. {max}',
       totalErrors: 'Total de errores',
       unacknowledged: 'No reconocidos',
       errorsByType: 'Errores por tipo',
@@ -703,6 +904,8 @@ export const weldconnect = {
       dailyVolume: 'Volumen diario de ejecuciones',
       dailyVolumeDescription: 'Total de ejecuciones por día',
       average: 'Promedio',
+      min: 'Mín.',
+      max: 'Máx.',
       median: 'Mediana',
       p95: 'P95',
       p99: 'P99',
@@ -711,8 +914,6 @@ export const weldconnect = {
       failed: 'Fallidas',
     },
   },
-
-  // Components
   components: {
     recentActivity: {
       title: 'Actividad',
@@ -722,12 +923,15 @@ export const weldconnect = {
       actions: 'Acciones',
       noActivity: 'No se encontró actividad.',
       type: 'Tipo',
+      status: 'Estado',
       detail: 'Detalle',
       time: 'Hora',
       previous: 'Anterior',
       next: 'Siguiente',
+      viewAll: 'Ver todo',
     },
     chart: {
+      seriesGroupLabel: 'Series mostradas en el gráfico',
       noDataAvailable: 'No hay datos disponibles',
       showingActivity: 'Mostrando actividad de los últimos 3 meses',
       noDataToDisplay: 'No hay datos para mostrar',
@@ -736,9 +940,15 @@ export const weldconnect = {
       seriesFailed: 'Fallidas',
     },
   },
-
-  // Workflow settings page
   workflowSettings: {
+    general: {
+      title: 'General',
+      nameLabel: 'Nombre',
+      namePlaceholder: 'p. ej. Dar la bienvenida a los nuevos clientes potenciales',
+      nameRequired: 'Ponle un nombre al flujo de trabajo',
+      descriptionLabel: 'Descripción',
+      descriptionPlaceholder: '¿Qué hace este flujo de trabajo?',
+    },
     tabEditor: 'Editor',
     tabExecutions: 'Ejecuciones',
     tabSettings: 'Configuración',
@@ -753,7 +963,19 @@ export const weldconnect = {
       title: 'Cuotas',
       maxCreditsLabel: 'Créditos máximos utilizados por ejecución',
       maxCreditsHint: 'La ejecución del flujo de trabajo se detendrá si se alcanza este límite',
+      noLimitPlaceholder: 'Sin límite',
+      invalidValue: 'Introduce un número entero entre 1 y 100 000, o déjalo vacío',
       creditsUnit: 'créditos',
+    },
+    concurrency: {
+      title: 'Concurrencia',
+      maxConcurrentRunsLabel: 'Máximo de ejecuciones simultáneas',
+      maxConcurrentRunsHint: 'Déjalo vacío para no tener límite. Mientras haya tantas ejecuciones ya en cola o en curso, una nueva se omite en lugar de iniciarse.',
+      runsUnit: 'ejecuciones',
+      invalidValue: 'Introduce un número entero de 1 o más, o déjalo vacío',
+    },
+    history: {
+      button: 'Historial',
     },
     notifications: {
       title: 'Notificaciones',
@@ -763,8 +985,30 @@ export const weldconnect = {
       notifyOnCompleteHint: 'Recibe una notificación en la aplicación cuando una ejecución se complete correctamente',
     },
   },
-
-  // Workflow detail view
+  versionHistory: {
+    title: 'Historial de versiones',
+    description: 'Cada versión guardada cuando se activó este flujo de trabajo o cambió mientras estaba activo.',
+    close: 'Cerrar',
+    loadFailed: 'No se pudo cargar el historial de versiones',
+    retry: 'Reintentar',
+    empty: 'Aún no hay versiones',
+    emptyHint: 'Se guarda una versión la primera vez que se activa este flujo de trabajo y en cada guardado posterior mientras siga activo.',
+    current: 'Actual',
+    restore: 'Restaurar',
+    restoring: 'Restaurando...',
+    restoreConfirmTitle: '¿Restaurar esta versión?',
+    restoreConfirmDescription: 'Esto sustituye los disparadores, pasos y ajustes actuales del flujo de trabajo por los de la versión {version}. La restauración en sí se convierte en una nueva versión, así que no se pierde nada.',
+    restoreConfirmAction: 'Restaurar la versión {version}',
+    restoreSucceeded: 'Versión {version} restaurada',
+    restoreFailed: 'No se pudo restaurar esta versión',
+    restoreFailedGate: 'Esta versión usa disparadores o acciones que este flujo de trabajo ya no puede usar mientras está activo.',
+    reasons: {
+      activated: 'Activada',
+      saved: 'Guardada',
+      restored: 'Restaurada',
+    },
+    restoredFromNote: 'Restaurada desde la versión {version}',
+  },
   workflowDetail: {
     entityType: 'Flujo de trabajo',
     triggerLabel: 'Disparador: {type}',
@@ -825,8 +1069,6 @@ export const weldconnect = {
       activate: 'Activar este flujo de trabajo',
     },
   },
-
-  // Add action dialog
   addActionDialog: {
     title: 'Añadir acción',
     description: 'Selecciona una acción para añadir a tu flujo de trabajo',
@@ -840,8 +1082,6 @@ export const weldconnect = {
     cancel: 'Cancelar',
     addAction: 'Añadir acción',
   },
-
-  // Action step card
   actionStepCard: {
     needsConfig: 'Necesita configuración',
     configureAction: 'Configura esta acción',
@@ -857,8 +1097,6 @@ export const weldconnect = {
       updated: 'Acción actualizada',
     },
   },
-
-  // Trigger manager
   triggerManager: {
     title: 'Disparadores del flujo de trabajo',
     subtitle: 'Define cuándo debe ejecutarse este flujo de trabajo',
@@ -882,8 +1120,6 @@ export const weldconnect = {
       deleteTrigger: '¿Estás seguro de que quieres eliminar este disparador?',
     },
   },
-
-  // Trigger node (flow editor)
   triggerNode: {
     triggerBadge: 'Disparador',
     categories: {
@@ -901,10 +1137,10 @@ export const weldconnect = {
       manuallyTriggered: 'Disparado manualmente',
       onCompletion: 'Al completar {triggerOn}',
       sequenceAdded: 'Cuando se añade una persona a la secuencia',
+      integrationEvent: 'Evento de una aplicación conectada',
+      apiTriggered: 'Lanzado mediante la API',
     },
   },
-
-  // Add node panel (flow editor popover)
   addNodePanel: {
     addStep: 'Añadir paso',
     searchPlaceholder: 'Buscar acciones...',
@@ -918,34 +1154,180 @@ export const weldconnect = {
       helpdesk: 'Widget de chat',
     },
     actions: {
-      send_email: { name: 'Enviar correo electrónico', description: 'Envía un mensaje de correo electrónico' },
-      send_notification: { name: 'Enviar notificación', description: 'Envía una notificación en la aplicación' },
-      create_record: { name: 'Crear registro', description: 'Crea un nuevo registro en la base de datos' },
-      update_record: { name: 'Actualizar registro', description: 'Actualiza un registro existente' },
-      delete_record: { name: 'Eliminar registro', description: 'Elimina un registro' },
-      query_data: { name: 'Consultar datos', description: 'Busca y filtra registros' },
-      set_variable: { name: 'Establecer variable', description: 'Almacena un valor para uso posterior' },
-      transform_data: { name: 'Transformar datos', description: 'Transforma y mapea datos' },
-      condition: { name: 'Condición', description: 'Bifurca según una condición' },
-      loop: { name: 'Bucle', description: 'Repite acciones para cada elemento' },
-      delay: { name: 'Retardo', description: 'Espera un tiempo especificado' },
-      manual_step: { name: 'Paso manual', description: 'Espera aprobación o entrada humana' },
-      http_request: { name: 'Solicitud HTTP', description: 'Realiza una solicitud a una API' },
-      run_script: { name: 'Ejecutar script', description: 'Ejecuta JavaScript personalizado' },
-      ai_generate: { name: 'Generar con IA', description: 'Genera contenido con IA' },
-      ai_classify: { name: 'Clasificar con IA', description: 'Clasifica texto en categorías con IA' },
-      ai_extract: { name: 'Extraer con IA', description: 'Extrae datos de texto con IA' },
-      ai_summarize: { name: 'Resumir con IA', description: 'Resume contenido de texto con IA' },
-      ai_agent: { name: 'Agente IA', description: 'Ejecuta un agente IA autónomo con herramientas' },
-      send_message: { name: 'Enviar mensaje del bot', description: 'Envía un mensaje al cliente en el chat' },
-      send_choices: { name: 'Enviar opciones', description: 'Envía opciones de elección múltiple al cliente' },
-      collect_input: { name: 'Recopilar entrada', description: 'Solicita información al cliente' },
+      send_email: {
+        name: 'Enviar correo electrónico',
+        description: 'Envía un mensaje de correo electrónico',
+      },
+      send_notification: {
+        name: 'Enviar notificación',
+        description: 'Envía una notificación en la aplicación',
+      },
+      create_record: {
+        name: 'Crear registro',
+        description: 'Crea un nuevo registro en la base de datos',
+      },
+      update_record: {
+        name: 'Actualizar registro',
+        description: 'Actualiza un registro existente',
+      },
+      delete_record: {
+        name: 'Eliminar registro',
+        description: 'Elimina un registro',
+      },
+      query_data: {
+        name: 'Consultar datos',
+        description: 'Busca y filtra registros',
+      },
+      create_customer: {
+        name: 'Crear empresa',
+        description: 'Añadir una empresa a WeldCRM',
+      },
+      create_contact: {
+        name: 'Crear contacto',
+        description: 'Añadir una persona a WeldCRM',
+      },
+      update_contact: {
+        name: 'Actualizar contacto',
+        description: 'Cambiar una persona en WeldCRM',
+      },
+      create_lead: {
+        name: 'Crear cliente potencial',
+        description: 'Añadir un cliente potencial a WeldCRM',
+      },
+      create_deal: {
+        name: 'Crear negociación',
+        description: 'Añadir una oportunidad a WeldCRM',
+      },
+      move_deal_stage: {
+        name: 'Mover etapa de la negociación',
+        description: 'Mover una negociación a otra etapa del embudo',
+      },
+      log_activity: {
+        name: 'Registrar actividad',
+        description: 'Registrar una llamada, un correo, una reunión, una tarea o una nota',
+      },
+      post_chat_message: {
+        name: 'Publicar mensaje de chat',
+        description: 'Publicar un mensaje en un canal de WeldChat',
+      },
+      create_task: {
+        name: 'Crear tarea',
+        description: 'Crear una tarea de proyecto en WeldFlow',
+      },
+      'merge.create_issue': {
+        name: 'WeldMerge: crear incidencia',
+        description: 'Crear una incidencia en un equipo de WeldMerge',
+      },
+      'merge.update_issue': {
+        name: 'WeldMerge: actualizar incidencia',
+        description: 'Cambiar el estado, la prioridad, el responsable o el texto de una incidencia',
+      },
+      'merge.comment_on_issue': {
+        name: 'WeldMerge: comentar en una incidencia',
+        description: 'Añadir un comentario a una incidencia de WeldMerge',
+      },
+      create_conversation: {
+        name: 'Abrir conversación en la bandeja',
+        description: 'Abrir una conversación en la bandeja de WeldDesk o añadir a la que tenga el mismo ID externo',
+      },
+      parse_alert: {
+        name: 'Leer alerta',
+        description: 'Convertir una alerta de Splunk, Datadog o Grafana en campos de ticket: prioridad, estado y un ID externo',
+      },
+      set_variable: {
+        name: 'Establecer variable',
+        description: 'Almacena un valor para uso posterior',
+      },
+      transform_data: {
+        name: 'Transformar datos',
+        description: 'Transforma y mapea datos',
+      },
+      condition: {
+        name: 'Condición',
+        description: 'Bifurca según una condición',
+      },
+      loop: {
+        name: 'Bucle',
+        description: 'Repite acciones para cada elemento',
+      },
+      delay: {
+        name: 'Retardo',
+        description: 'Espera un tiempo especificado',
+      },
+      manual_step: {
+        name: 'Paso manual',
+        description: 'Espera aprobación o entrada humana',
+      },
+      http_request: {
+        name: 'Solicitud HTTP',
+        description: 'Realiza una solicitud a una API',
+      },
+      'slack.post_message': {
+        name: 'Slack: publicar mensaje',
+        description: 'Publicar un mensaje en un canal de Slack',
+      },
+      'github.create_issue': {
+        name: 'GitHub: crear incidencia',
+        description: 'Abrir una incidencia nueva en un repositorio',
+      },
+      'github.create_comment': {
+        name: 'GitHub: crear comentario',
+        description: 'Comentar en una incidencia o pull request',
+      },
+      'google_sheets.append_row': {
+        name: 'Google Sheets: añadir fila',
+        description: 'Añadir una fila a una hoja de cálculo',
+      },
+      'google_sheets.update_row': {
+        name: 'Google Sheets: actualizar fila',
+        description: 'Actualizar una fila de una hoja de cálculo',
+      },
+      'gmail.send_email': {
+        name: 'Gmail: enviar correo',
+        description: 'Enviar un correo desde la cuenta de Gmail conectada',
+      },
+      'google_calendar.create_event': {
+        name: 'Google Calendar: crear evento',
+        description: 'Crear un evento en un calendario de Google',
+      },
+      run_script: {
+        name: 'Ejecutar script',
+        description: 'Ejecuta JavaScript personalizado',
+      },
+      ai_generate: {
+        name: 'Generar con IA',
+        description: 'Genera contenido con IA',
+      },
+      ai_classify: {
+        name: 'Clasificar con IA',
+        description: 'Clasifica texto en categorías con IA',
+      },
+      ai_extract: {
+        name: 'Extraer con IA',
+        description: 'Extrae datos de texto con IA',
+      },
+      ai_summarize: {
+        name: 'Resumir con IA',
+        description: 'Resume contenido de texto con IA',
+      },
+      ai_agent: {
+        name: 'Agente IA',
+        description: 'Ejecuta un agente IA autónomo con herramientas',
+      },
+      send_message: {
+        name: 'Enviar mensaje del bot',
+        description: 'Envía un mensaje al cliente en el chat',
+      },
+      send_choices: {
+        name: 'Enviar opciones',
+        description: 'Envía opciones de elección múltiple al cliente',
+      },
+      collect_input: {
+        name: 'Recopilar entrada',
+        description: 'Solicita información al cliente',
+      },
     },
   },
-
-  // Builder chat (workflow create page) — placeholder + credit/failure copy
-  // is also reused by the "Generate with AI" dialog in the workflow editor
-  // (see `generateWithAi` below).
   builderChat: {
     placeholderDescribe: 'Describe qué quieres automatizar…',
     errors: {
@@ -959,9 +1341,6 @@ export const weldconnect = {
       },
     },
   },
-
-  // Generate workflow with AI (workflow editor toolbar) — single-shot
-  // prompt-to-draft generation, distinct from the disabled chat builder above.
   generateWithAi: {
     button: 'Generar con IA',
     dialogTitle: 'Generar flujo de trabajo con IA',
@@ -995,8 +1374,6 @@ export const weldconnect = {
       topUpCta: 'Recargar créditos',
     },
   },
-
-  // Trigger config dialog
   triggerConfigDialog: {
     titleAdd: 'Añadir disparador',
     titleEdit: 'Editar disparador',
@@ -1006,19 +1383,53 @@ export const weldconnect = {
     updateTrigger: 'Actualizar disparador',
     triggerTypeLabel: 'Tipo de disparador',
     types: {
-      entity_event: { name: 'Evento de entidad', description: 'Disparar cuando un registro es creado, actualizado o eliminado' },
-      schedule: { name: 'Programado', description: 'Ejecutar según un horario (puntual o recurrente)' },
-      workflow_complete: { name: 'Flujo de trabajo completado', description: 'Disparar cuando otro flujo de trabajo se complete' },
-      webhook: { name: 'Webhook', description: 'Disparar mediante URL de webhook HTTP' },
-      manual: { name: 'Manual', description: 'Disparar el flujo de trabajo manualmente' },
+      entity_event: {
+        name: 'Evento de entidad',
+        description: 'Disparar cuando un registro es creado, actualizado o eliminado',
+      },
+      schedule: {
+        name: 'Programado',
+        description: 'Ejecutar según un horario (puntual o recurrente)',
+      },
+      workflow_complete: {
+        name: 'Flujo de trabajo completado',
+        description: 'Disparar cuando otro flujo de trabajo se complete',
+      },
+      webhook: {
+        name: 'Webhook',
+        description: 'Disparar mediante URL de webhook HTTP',
+      },
+      manual: {
+        name: 'Manual',
+        description: 'Disparar el flujo de trabajo manualmente',
+      },
+      integration_event: {
+        name: 'Evento de integración',
+        description: 'Iniciar cuando una aplicación conectada envía un evento (Slack, Google Sheets, …)',
+      },
+      api: {
+        name: 'Llamada a la API',
+        description: 'Lanzar mediante una solicitud a la API',
+      },
     },
     entityEvent: {
+      legacyHint: '{name} (heredado)',
+      updatedHint: 'Se ejecuta con cada cambio en un registro de este tipo, sea cual sea el campo que cambió.',
       entityTypeLabel: 'Tipo de entidad',
       entityTypePlaceholder: 'Selecciona una entidad...',
       eventLabel: 'Evento',
       eventPlaceholder: 'Selecciona un evento...',
     },
+    integrationEvent: {
+      eventLabel: 'Evento de integración',
+      eventPlaceholder: 'Selecciona un evento de aplicación…',
+      noEvents: 'No hay eventos de integración disponibles. Conecta antes aplicaciones en la página Integraciones.',
+      connectHint: 'Requiere una cuenta conectada en Integraciones.',
+    },
     schedule: {
+      cronInvalid: 'No es una expresión cron válida. Usa cinco campos (minuto hora día mes día de la semana), por ejemplo 0 9 * * 1-5.',
+      nextRun: 'Próxima ejecución: {time}',
+      noUpcomingRun: 'Esta programación no tiene ninguna ejecución en el próximo año.',
       scheduleTypeLabel: 'Tipo de programación',
       oneTime: 'Puntual',
       recurring: 'Recurrente',
@@ -1056,14 +1467,15 @@ export const weldconnect = {
     manual: {
       hint: 'Este flujo de trabajo solo puede dispararse manualmente desde la página de flujos de trabajo o mediante la API.',
     },
+    api: {
+      hint: 'Este flujo de trabajo se puede lanzar llamando a la API de WeldConnect con las credenciales de tu espacio de trabajo.',
+    },
     validation: {
       selectEntityAndEvent: 'Por favor, selecciona el tipo de entidad y el evento',
       selectExecutionDate: 'Por favor, selecciona la fecha y hora de ejecución',
       selectSourceWorkflow: 'Por favor, selecciona un flujo de trabajo de origen',
     },
   },
-
-  // Variable input / variable picker (flow editor)
   variablePicker: {
     searchPlaceholder: 'Buscar variables...',
     noVariablesFound: 'No se encontraron variables',
@@ -1073,18 +1485,32 @@ export const weldconnect = {
     groups: {
       workflowVariables: 'Variables del flujo de trabajo',
       environment: 'Entorno',
+      triggerData: 'Datos del disparador',
+    },
+    triggerFields: {
+      entityType: 'Tipo de registro',
+      eventType: 'Evento',
+      recordId: 'ID del registro',
+      scheduledTime: 'Hora programada (UTC)',
+      scheduledTimeLocal: 'Hora programada (zona horaria de la programación)',
+      runId: 'ID de la ejecución',
+      provider: 'Proveedor',
+      event: 'Evento',
+      eventPayload: 'Contenido del evento',
+      completionStatus: 'Estado de finalización',
+      sourceWorkflowName: 'Flujo de trabajo anterior',
+      sourceWorkflowId: 'ID del flujo de trabajo anterior',
+      sourceExecutionId: 'ID de la ejecución anterior',
+      api: 'Lanzado por',
+      apiRequestData: 'Datos de la solicitud',
     },
   },
-
-  // Field builder (flow editor)
   fieldBuilder: {
     fieldPlaceholder: 'Campo...',
     fieldNamePlaceholder: 'Nombre del campo',
     customField: 'Campo personalizado...',
     addField: 'Añadir campo',
   },
-
-  // Filter builder (flow editor)
   filterBuilder: {
     addFilter: 'Añadir filtro',
     noFilters: 'No se añadieron filtros. Se devolverán todos los registros.',
@@ -1105,8 +1531,6 @@ export const weldconnect = {
       isNotNull: 'No está vacío',
     },
   },
-
-  // Workflow editor client (inline editor panels)
   workflowEditError: {
     title: 'No se pudo cargar este flujo de trabajo',
     description: 'El flujo de trabajo no se pudo cargar. Esto puede ocurrir justo después de actualizar la página; inténtalo de nuevo.',
@@ -1116,7 +1540,87 @@ export const weldconnect = {
     notFoundDescription: 'Es posible que este flujo de trabajo se haya eliminado o que no tengas acceso a él.',
   },
   workflowEditorClient: {
+    closePanel: 'Cerrar panel',
+    status: {
+      pause: 'Pausar',
+      pauseHint: 'Pausa este flujo de trabajo. Deja de ejecutarse hasta que lo publiques de nuevo.',
+      resume: 'Reanudar',
+      publishChanges: 'Publicar cambios',
+      liveHint: 'Este flujo de trabajo está activo. Los cambios publicados se aplican desde la próxima ejecución.',
+    },
+    triggerWarnings: {
+      noTrigger: 'Ningún disparador configurado',
+      missingEntityEvent: 'Elige un tipo de registro y un evento',
+      missingScheduleType: 'Elige un tipo de programación',
+      missingCron: 'Introduce una expresión cron',
+      invalidCron: 'La expresión cron no es válida, así que esta programación nunca se ejecutaría',
+      missingExecuteAt: 'Elige una fecha y una hora',
+      missingSourceWorkflow: 'Elige el flujo de trabajo que esperar',
+      missingIntegrationEvent: 'Elige una integración y un evento',
+    },
+    nodeSummary: {
+      configured: 'Configurado',
+      afterSucceeds: 'Después de que "{name}" se complete correctamente',
+      afterFails: 'Después de que "{name}" falle',
+      afterFinishes: 'Después de que "{name}" termine',
+      delay: 'Esperar {duration}',
+      duration: {
+        day: {
+          one: '{count} día',
+          other: '{count} días',
+        },
+        hour: {
+          one: '{count} hora',
+          other: '{count} horas',
+        },
+        minute: {
+          one: '{count} minuto',
+          other: '{count} minutos',
+        },
+        second: {
+          one: '{count} segundo',
+          other: '{count} segundos',
+        },
+      },
+    },
+    publishIssues: {
+      no_trigger: 'Añade un disparador antes de publicar.',
+      unsupported_trigger: 'Este disparador aún no está disponible. Elige otro disparador.',
+      incomplete_entity_event: 'El disparador necesita un tipo de registro y un evento.',
+      unknown_entity_event: 'El disparador usa un evento que no existe. Vuelve a elegirlo.',
+      schedule_not_recurring: 'Este tipo de programación no es compatible.',
+      invalid_cron: 'La programación tiene una expresión cron no válida. Corrígela en el disparador.',
+      invalid_timezone: 'La programación tiene una zona horaria no válida. Vuelve a elegirla en el disparador.',
+      invalid_execute_at: 'Elige una fecha y una hora para la programación única.',
+      schedule_run_at_past: 'La fecha y hora de la programación única están en el pasado. Elige una hora futura.',
+      no_steps: 'Añade al menos un paso antes de publicar.',
+      unsupported_action: 'Este flujo de trabajo tiene una acción que aún no está disponible. Quítala o sustitúyela.',
+      missing_field: 'A un paso le falta un campo obligatorio.',
+      orphan_step: 'Un paso está bajo una rama que ya no existe. Muévelo o elimínalo.',
+      empty_loop: 'Un bucle no tiene pasos que repetir. Añade pasos bajo "Para cada elemento".',
+      missing_source_workflow: 'Elige el flujo de trabajo después del cual se ejecuta este.',
+      self_chained_workflow: 'Un flujo de trabajo no puede ejecutarse después de sí mismo. Elige otro flujo de trabajo.',
+      unknown_source_workflow: 'El flujo de trabajo después del cual se ejecuta este ya no existe. Elige otro.',
+      invalid_trigger_on: 'Elige cuándo ejecutar: si tiene éxito, si falla o en ambos casos.',
+      nested_waiting_step: 'Un paso de aprobación no puede estar dentro de una rama o un bucle. Muévelo al flujo principal.',
+    },
+    testDialog: {
+      title: 'Probar este flujo de trabajo',
+      description: 'Inicia ahora una ejecución del flujo de trabajo guardado.',
+      realRunWarning: 'Es una ejecución real: se envían correos y se crean registros.',
+      unsavedNote: 'Tienes cambios sin guardar. La prueba ejecuta la última versión guardada.',
+      sampleTitle: '{entity} de ejemplo',
+      sampleTitleGeneric: 'Registro de ejemplo',
+      sampleHint: 'Los pasos reciben estos valores como el registro que lanzó el flujo de trabajo.',
+      jsonLabel: 'Registro (JSON)',
+      jsonInvalid: 'Introduce un objeto JSON válido.',
+      cancel: 'Cancelar',
+      run: 'Ejecutar prueba',
+    },
     toasts: {
+      workflowPaused: 'Flujo de trabajo pausado',
+      pauseFailed: 'No se pudo pausar el flujo de trabajo',
+      changesPublished: 'Cambios publicados',
       agentUpdated: 'Agente actualizado',
       agentUpdateFailed: 'No se pudo actualizar el agente',
       workflowSaved: 'Flujo de trabajo guardado',
@@ -1125,11 +1629,22 @@ export const weldconnect = {
       testFailed: 'No se pudo iniciar la prueba',
       workflowPublished: 'Flujo de trabajo publicado',
       publishFailed: 'No se pudo publicar',
+      publishUnsupported: 'Este flujo de trabajo usa disparadores o acciones que aún no están disponibles. Sustitúyelos e inténtalo de nuevo.',
       urlCopied: 'URL copiada al portapapeles',
       secretCopied: 'Secreto copiado al portapapeles',
       nameAndPromptRequired: 'El nombre y el prompt del sistema son obligatorios',
+      signatureEnabled: 'Validación de firma activada',
+      signatureDisabled: 'Validación de firma desactivada',
+      signatureUpdateFailed: 'No se pudo actualizar la configuración de la firma',
     },
     runHistory: {
+      refresh: 'Actualizar',
+      close: 'Cerrar',
+      loadFailed: 'No se pudieron cargar las ejecuciones',
+      retry: 'Reintentar',
+      testRun: 'Prueba',
+      viewAll: 'Ver todas las ejecuciones',
+      viewAllCount: 'Ver las {count} ejecuciones',
       title: 'Historial de ejecuciones',
       noRuns: 'Sin ejecuciones',
       noRunsYet: 'Este flujo de trabajo aún no se ha ejecutado',
@@ -1148,9 +1663,16 @@ export const weldconnect = {
       webhookUrlHint: 'Envía solicitudes HTTP POST a esta URL para disparar el flujo de trabajo',
       webhookSecretLabel: 'Secreto del webhook',
       webhookSecretHint: 'Usa este secreto para verificar las firmas del webhook (encabezado X-Webhook-Signature)',
-      webhookActive: 'El webhook está activo',
-      webhookDisabled: 'El webhook está desactivado',
+      webhookStatus: {
+        active: 'El webhook está activo',
+        draft: 'El webhook aún no está en marcha: publica el flujo de trabajo para empezar a recibir llamadas',
+        paused: 'El webhook está en pausa: reanuda el flujo de trabajo para volver a recibir llamadas',
+        archived: 'El webhook está desactivado: su flujo de trabajo está archivado',
+        disabled: 'El webhook está desactivado',
+      },
       webhookNoUrl: 'Se generará una URL de webhook única cuando guardes este flujo de trabajo.',
+      webhookSignatureLabel: 'Exigir firma',
+      webhookSignatureHint: 'Desactivado por defecto: la URL imposible de adivinar es la credencial. Actívalo para exigir además una firma HMAC válida (cabecera X-Webhook-Signature) en cada llamada.',
       manualHint: 'Este flujo de trabajo solo puede dispararse manualmente.',
     },
     addActionPanel: {
@@ -1158,7 +1680,28 @@ export const weldconnect = {
       addStep: 'Añadir paso',
       noStepsInBranch: 'No hay pasos en esta rama',
     },
+    branchPanel: {
+      parentCondition: 'Condición',
+      parentLoop: 'Bucle',
+      branch: 'Rama',
+      ifTrue: {
+        label: 'Si es verdadero',
+        description: 'Se ejecuta cuando la condición es verdadera',
+      },
+      ifFalse: {
+        label: 'Si es falso',
+        description: 'Se ejecuta cuando la condición es falsa',
+      },
+      forEachItem: {
+        label: 'Para cada elemento',
+        description: 'Se ejecuta una vez por cada elemento de la lista',
+      },
+    },
     editStepPanel: {
+      invalidValuesTitle: 'Revisa estos valores',
+      invalidEmail: '{field}: "{value}" no es una dirección de correo electrónico válida',
+      invalidUrl: '{field}: "{value}" no es una dirección web válida',
+      unknownVariablesHint: 'Estas variables no existen para este flujo de trabajo y se dejarán vacías:',
       editStep: 'Editar paso',
       actionNameLabel: 'Nombre de la acción',
       actionNamePlaceholder: 'Ingresa un nombre...',
@@ -1166,6 +1709,8 @@ export const weldconnect = {
       descriptionPlaceholder: 'Ingresa una descripción...',
       settingsLabel: 'Configuración',
       deleteStep: 'Eliminar paso',
+      addStepAfterCondition: 'Añadir paso después de esta condición',
+      addStepAfterLoop: 'Añadir paso después de este bucle',
       requiredFieldsTitle: 'Obligatorio para continuar',
       requiredFieldsHint: 'Completa estos campos para que este paso pueda ejecutarse:',
       allRequiredDone: 'Todos los campos obligatorios completados',
@@ -1173,10 +1718,13 @@ export const weldconnect = {
     publishGate: {
       cannotPublish: 'Completa {count} pasos antes de publicar',
       cannotPublishOne: 'Completa 1 paso antes de publicar',
+      unsupportedStep: 'Esta acción aún no está disponible. Quítala o sustitúyela por una acción compatible.',
+      unsupportedTrigger: 'Este disparador aún no está disponible. Elige otro disparador.',
       needsSetup: '{count} por configurar',
       chipTooltip: 'Algunos pasos tienen detalles obligatorios pendientes. Haz clic para corregirlos.',
     },
     overviewPanel: {
+      unknownVariables: 'Variables desconocidas: {variables}',
       workflowDetails: 'Detalles del flujo de trabajo',
       checklist: 'Lista de verificación',
       checklistDescription: 'Asegúrate de que todos los problemas estén resueltos antes de publicar',
@@ -1218,8 +1766,6 @@ export const weldconnect = {
       agentDescriptionPlaceholder: 'Qué hace este agente',
     },
   },
-
-  // Template editor client
   templateEditorClient: {
     templateBadge: 'Plantilla',
     noDescription: 'Sin descripción',
@@ -1234,9 +1780,6 @@ export const weldconnect = {
       saveFailed: 'No se pudo guardar la plantilla',
     },
   },
-
-  // Element builder
-  // Action node (flow editor)
   actionNode: {
     noDescription: 'Sin descripción',
     defaultCategory: 'Acción',
@@ -1256,6 +1799,20 @@ export const weldconnect = {
       update_record: 'Registros',
       delete_record: 'Registros',
       query_data: 'Registros',
+      create_customer: 'CRM',
+      create_contact: 'CRM',
+      update_contact: 'CRM',
+      create_lead: 'CRM',
+      create_deal: 'CRM',
+      move_deal_stage: 'CRM',
+      log_activity: 'CRM',
+      post_chat_message: 'Chat',
+      create_task: 'Proyectos',
+      'merge.create_issue': 'WeldMerge',
+      'merge.update_issue': 'WeldMerge',
+      'merge.comment_on_issue': 'WeldMerge',
+      create_conversation: 'Conversaciones',
+      parse_alert: 'Conversaciones',
       send_notification: 'Notificaciones',
       run_script: 'Scripts',
       ai_generate: 'IA',
@@ -1290,8 +1847,6 @@ export const weldconnect = {
       attachment: 'Adjunto',
     },
   },
-
-  // Condition node (flow editor)
   conditionNode: {
     label: 'Condición',
     checkAgentStatus: 'Verificar estado del agente',
@@ -1319,65 +1874,161 @@ export const weldconnect = {
       regex: 'coincide con',
     },
   },
-
-  // Entity type select (flow editor)
   entityTypeSelect: {
     placeholder: 'Selecciona el tipo de entidad...',
     groups: {
       crm: 'CRM',
       helpdesk: 'Helpdesk',
       commerce: 'Commerce',
-      projects: 'Projects',
-      mail: 'Mail',
+      projects: 'Proyectos',
+      mail: 'Correo',
       workflow: 'Workflow',
       host: 'Hosting',
     },
     entities: {
-      lead: { label: 'Lead', description: 'Leads de ventas' },
-      customer: { label: 'Cliente', description: 'Cuentas de clientes' },
-      contact: { label: 'Contacto', description: 'Personas de contacto' },
-      opportunity: { label: 'Oportunidad', description: 'Oportunidades de venta' },
-      activity: { label: 'Actividad', description: 'Actividades de CRM' },
-      pipeline_stage: { label: 'Etapa del pipeline', description: 'Etapas del pipeline de ventas' },
-      ticket: { label: 'Ticket', description: 'Tickets de soporte' },
-      ticket_message: { label: 'Mensaje de ticket', description: 'Respuestas de tickets' },
-      department: { label: 'Departamento', description: 'Departamentos de soporte' },
-      canned_response: { label: 'Respuesta predefinida', description: 'Plantillas de respuesta' },
-      order: { label: 'Pedido', description: 'Pedidos de clientes' },
-      product: { label: 'Producto', description: 'Catálogo de productos' },
-      category: { label: 'Categoría', description: 'Categorías de productos' },
-      cart: { label: 'Carrito', description: 'Carritos de compra' },
-      project: { label: 'Proyecto', description: 'Proyectos' },
-      task: { label: 'Tarea', description: 'Tareas de proyecto' },
-      milestone: { label: 'Hito', description: 'Hitos de proyecto' },
-      time_entry: { label: 'Registro de tiempo', description: 'Registros de seguimiento de tiempo' },
-      project_file: { label: 'Archivo de proyecto', description: 'Archivos de proyecto' },
-      project_member: { label: 'Miembro del proyecto', description: 'Miembros del equipo del proyecto' },
-      mail_account: { label: 'Cuenta de correo', description: 'Cuentas de correo electrónico' },
-      mail_message: { label: 'Mensaje de correo', description: 'Mensajes de correo electrónico' },
-      mail_folder: { label: 'Carpeta de correo', description: 'Carpetas de correo electrónico' },
-      mail_template: { label: 'Plantilla de correo', description: 'Plantillas de correo electrónico' },
-      workflow: { label: 'Flujo de trabajo', description: 'Flujos de trabajo de automatización' },
-      workflow_execution: { label: 'Ejecución de flujo de trabajo', description: 'Ejecuciones de flujos de trabajo' },
-      workflow_schedule: { label: 'Programación de flujo de trabajo', description: 'Disparadores programados' },
-      workflow_variable: { label: 'Variable de flujo de trabajo', description: 'Variables de flujo de trabajo' },
-      workflow_webhook: { label: 'Webhook de flujo de trabajo', description: 'Disparadores webhook' },
-      workflow_integration: { label: 'Integración de flujo de trabajo', description: 'Integraciones de terceros' },
-      host_domain: { label: 'Dominio', description: 'Dominios registrados' },
+      lead: {
+        label: 'Lead',
+        description: 'Leads de ventas',
+      },
+      customer: {
+        label: 'Cliente',
+        description: 'Cuentas de clientes',
+      },
+      contact: {
+        label: 'Contacto',
+        description: 'Personas de contacto',
+      },
+      opportunity: {
+        label: 'Oportunidad',
+        description: 'Oportunidades de venta',
+      },
+      activity: {
+        label: 'Actividad',
+        description: 'Actividades de CRM',
+      },
+      pipeline_stage: {
+        label: 'Etapa del pipeline',
+        description: 'Etapas del pipeline de ventas',
+      },
+      ticket: {
+        label: 'Ticket',
+        description: 'Tickets de soporte',
+      },
+      ticket_message: {
+        label: 'Mensaje de ticket',
+        description: 'Respuestas de tickets',
+      },
+      department: {
+        label: 'Departamento',
+        description: 'Departamentos de soporte',
+      },
+      canned_response: {
+        label: 'Respuesta predefinida',
+        description: 'Plantillas de respuesta',
+      },
+      order: {
+        label: 'Pedido',
+        description: 'Pedidos de clientes',
+      },
+      product: {
+        label: 'Producto',
+        description: 'Catálogo de productos',
+      },
+      category: {
+        label: 'Categoría',
+        description: 'Categorías de productos',
+      },
+      cart: {
+        label: 'Carrito',
+        description: 'Carritos de compra',
+      },
+      project: {
+        label: 'Proyecto',
+        description: 'Proyectos',
+      },
+      task: {
+        label: 'Tarea',
+        description: 'Tareas de proyecto',
+      },
+      milestone: {
+        label: 'Hito',
+        description: 'Hitos de proyecto',
+      },
+      time_entry: {
+        label: 'Registro de tiempo',
+        description: 'Registros de seguimiento de tiempo',
+      },
+      project_file: {
+        label: 'Archivo de proyecto',
+        description: 'Archivos de proyecto',
+      },
+      project_member: {
+        label: 'Miembro del proyecto',
+        description: 'Miembros del equipo del proyecto',
+      },
+      mail_account: {
+        label: 'Cuenta de correo',
+        description: 'Cuentas de correo electrónico',
+      },
+      mail_message: {
+        label: 'Mensaje de correo',
+        description: 'Mensajes de correo electrónico',
+      },
+      mail_folder: {
+        label: 'Carpeta de correo',
+        description: 'Carpetas de correo electrónico',
+      },
+      mail_template: {
+        label: 'Plantilla de correo',
+        description: 'Plantillas de correo electrónico',
+      },
+      workflow: {
+        label: 'Flujo de trabajo',
+        description: 'Flujos de trabajo de automatización',
+      },
+      workflow_execution: {
+        label: 'Ejecución de flujo de trabajo',
+        description: 'Ejecuciones de flujos de trabajo',
+      },
+      workflow_schedule: {
+        label: 'Programación de flujo de trabajo',
+        description: 'Disparadores programados',
+      },
+      workflow_variable: {
+        label: 'Variable de flujo de trabajo',
+        description: 'Variables de flujo de trabajo',
+      },
+      workflow_webhook: {
+        label: 'Webhook de flujo de trabajo',
+        description: 'Disparadores webhook',
+      },
+      workflow_integration: {
+        label: 'Integración de flujo de trabajo',
+        description: 'Integraciones de terceros',
+      },
+      host_domain: {
+        label: 'Dominio',
+        description: 'Dominios registrados',
+      },
     },
   },
-
-  // Template editor page
   templateEditorPage: {
     templateNotFound: 'Plantilla no encontrada',
   },
-
-  // Flow editor node labels / controls
   flowEditor: {
+    branchLabels: {
+      ifTrue: 'Si es verdadero',
+      ifFalse: 'Si es falso',
+      conditionMet: 'Condición cumplida',
+      conditionNotMet: 'Condición no cumplida',
+      forEachItem: 'Para cada elemento',
+    },
+    addStep: 'Añadir paso',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     resetLayout: 'Restablecer diseño',
     setupRequired: 'Configuración requerida',
+    lockedTriggerSummary: 'Persona añadida a la secuencia',
     selectTrigger: 'Seleccionar disparador',
     triggerLabels: {
       trigger: 'Disparador',
@@ -1398,6 +2049,27 @@ export const weldconnect = {
       update_record: 'Actualizar registro',
       delete_record: 'Eliminar registro',
       query_data: 'Consultar datos',
+      create_customer: 'Crear empresa',
+      create_contact: 'Crear contacto',
+      update_contact: 'Actualizar contacto',
+      create_lead: 'Crear cliente potencial',
+      create_deal: 'Crear negociación',
+      move_deal_stage: 'Mover etapa de la negociación',
+      log_activity: 'Registrar actividad',
+      post_chat_message: 'Publicar mensaje de chat',
+      'slack.post_message': 'Slack: publicar mensaje',
+      'github.create_issue': 'GitHub: crear incidencia',
+      'github.create_comment': 'GitHub: crear comentario',
+      'google_sheets.append_row': 'Google Sheets: añadir fila',
+      'google_sheets.update_row': 'Google Sheets: actualizar fila',
+      'gmail.send_email': 'Gmail: enviar correo',
+      'google_calendar.create_event': 'Google Calendar: crear evento',
+      create_task: 'Crear tarea',
+      'merge.create_issue': 'WeldMerge: crear incidencia',
+      'merge.update_issue': 'WeldMerge: actualizar incidencia',
+      'merge.comment_on_issue': 'WeldMerge: comentar en una incidencia',
+      create_conversation: 'Abrir conversación en la bandeja',
+      parse_alert: 'Leer alerta',
       send_notification: 'Enviar notificación',
       run_script: 'Ejecutar script',
       ai_generate: 'Generar con IA',
@@ -1413,10 +2085,13 @@ export const weldconnect = {
       agentLabel: 'Agente',
     },
   },
-
-  // Action config form (workflow editor)
   actionConfigForm: {
-    // SetAttributeForm
+    customerPlaceholders: {
+      name: 'Acme Inc.',
+      email: 'info@acme.com',
+      phone: '+31 20 123 4567',
+      website: 'acme.com',
+    },
     attribute: 'Atributo',
     attributeDesc: 'El campo que se establecerá en el contacto o la conversación',
     selectAttribute: 'Selecciona un atributo',
@@ -1425,16 +2100,418 @@ export const weldconnect = {
     attributeValueDesc: 'Un valor literal o una plantilla {{variable}}',
     attributeValuePlaceholder: 'Valor o {{variable}}',
     selectValue: 'Selecciona un valor',
-    // SendEmailForm
     fromAccount: 'Cuenta remitente',
     fromAccountDesc: 'Selecciona la cuenta de correo electrónico para enviar',
     useDefaultAccount: 'Usar cuenta predeterminada',
+    customerName: 'Nombre de la empresa',
+    customerNameDesc: 'Nombre de la empresa, p. ej. {{trigger.record.name}}',
+    customerEmail: 'Correo electrónico',
+    customerPhone: 'Teléfono',
+    customerWebsite: 'Sitio web',
+    customerNotes: 'Notas',
+    customerStatus: 'Estado',
+    customerStatusDesc: 'Estado que recibe la nueva empresa en WeldCRM',
+    customerStatuses: {
+      active: 'Activa',
+      prospect: 'Prospecto',
+      inactive: 'Inactiva',
+    },
+    skipIfEmailExists: 'Omitir si existe una empresa con este correo',
+    skipIfEmailExistsDesc: 'Reutilizar la empresa existente en lugar de crear un duplicado',
+    customerVariablesHint: 'Usa {{trigger.record.<field>}} para copiar datos del registro que inició el flujo de trabajo.',
+    contactNameOrEmail: 'Nombre o correo',
+    contactToUpdate: 'Contacto que actualizar',
+    contactEmail: 'Correo del contacto',
+    contactFields: {
+      labels: {
+        firstName: 'Nombre',
+        lastName: 'Apellidos',
+        email: 'Correo electrónico',
+        phone: 'Teléfono',
+        title: 'Cargo',
+        companyId: 'Empresa',
+        tags: 'Etiquetas',
+        notes: 'Notas',
+      },
+      placeholders: {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@acme.com',
+        phone: '+31 20 123 4567',
+        title: 'Responsable de operaciones',
+        companyId: '{{steps.<step>.customerId}}',
+        tags: 'cliente, vip',
+      },
+      nameOrEmail: 'Nombre o correo',
+      nameOrEmailDesc: 'Un contacto necesita un nombre, unos apellidos o una dirección de correo electrónico.',
+      companyIdDesc: 'El ID de la empresa, p. ej. de un paso Crear empresa o del registro que inició el flujo de trabajo.',
+      tagsDesc: 'Separa las etiquetas con comas.',
+      contactToUpdate: 'Contacto que actualizar',
+      contactToUpdateDesc: 'El ID del contacto, p. ej. {{trigger.record.id}} o el ID de un paso Crear contacto.',
+      updateHint: 'Solo se cambian los campos que rellenes; los campos vacíos conservan su valor actual.',
+      skipIfEmailExists: 'Reutilizar un contacto con el mismo correo',
+      skipIfEmailExistsDesc: 'Devolver el contacto existente en lugar de crear un duplicado',
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede hacer lo que permite el rol del propietario.',
+    },
+    leadEmail: 'Correo electrónico',
+    leadFields: {
+      labels: {
+        firstName: 'Nombre',
+        lastName: 'Apellidos',
+        email: 'Correo electrónico',
+        companyName: 'Nombre de la empresa',
+        title: 'Cargo',
+        phone: 'Teléfono',
+        mobile: 'Móvil',
+        website: 'Sitio web',
+        source: 'Origen',
+        notes: 'Notas',
+      },
+      placeholders: {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@acme.com',
+        companyName: 'Acme Inc.',
+        title: 'Responsable de operaciones',
+        phone: '+31 20 123 4567',
+        mobile: '+31 6 1234 5678',
+        website: 'https://acme.com',
+        source: 'sitio web',
+      },
+      emailDesc: 'Un cliente potencial siempre necesita una dirección de correo electrónico.',
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede hacer lo que permite el rol del propietario.',
+    },
+    dealName: 'Nombre de la negociación',
+    dealCustomer: 'Empresa',
+    dealFields: {
+      labels: {
+        name: 'Nombre de la negociación',
+        customerId: 'Empresa',
+        description: 'Descripción',
+        amount: 'Valor',
+        currency: 'Moneda',
+        pipeline: 'Embudo',
+        stage: 'Etapa',
+        closeDate: 'Fecha de cierre prevista',
+      },
+      placeholders: {
+        name: 'Renovación de Acme',
+        customerId: '{{steps.<step>.customerId}}',
+        amount: '5000',
+        currency: 'EUR',
+      },
+      customerIdDesc: 'El ID de la empresa, p. ej. de un paso Crear empresa o del registro que inició el flujo de trabajo.',
+      closeDateDesc: 'Por defecto, 30 días a partir de ahora si se deja en blanco.',
+      selectPipeline: 'Selecciona un embudo',
+      selectStage: 'Selecciona una etapa',
+      noStages: 'No hay etapas en este embudo',
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede hacer lo que permite el rol del propietario.',
+    },
+    dealToMove: 'Negociación que mover',
+    dealStage: 'Etapa',
+    moveDealStageFields: {
+      labels: {
+        dealId: 'Negociación que mover',
+        pipeline: 'Embudo',
+        stage: 'Etapa',
+      },
+      dealIdDesc: 'El ID de la negociación, p. ej. {{trigger.record.id}} o el ID de un paso Crear negociación.',
+      selectPipeline: 'Selecciona un embudo',
+      selectStage: 'Selecciona una etapa',
+      noStages: 'No hay etapas en este embudo',
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede hacer lo que permite el rol del propietario.',
+    },
+    activitySubject: 'Asunto',
+    activityFields: {
+      labels: {
+        type: 'Tipo',
+        subject: 'Asunto',
+        description: 'Descripción',
+        dueDate: 'Fecha de vencimiento',
+        customerId: 'Empresa',
+        contactId: 'Contacto',
+        personId: 'Persona',
+        opportunityId: 'Negociación',
+      },
+      placeholders: {
+        subject: 'Llamada de descubrimiento',
+        customerId: '{{steps.<step>.customerId}}',
+        contactId: '{{steps.<step>.contactId}}',
+        personId: '{{trigger.record.id}}',
+        opportunityId: '{{steps.<step>.dealId}}',
+      },
+      types: {
+        note: 'Nota',
+        call: 'Llamada',
+        email: 'Correo',
+        meeting: 'Reunión',
+        task: 'Tarea',
+        sms: 'SMS',
+        linkedin: 'LinkedIn',
+        demo: 'Demo',
+        presentation: 'Presentación',
+      },
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede hacer lo que permite el rol del propietario.',
+    },
+    postChatMessage: {
+      channel: 'Canal',
+      channelDesc: 'El canal de WeldChat en el que publicar.',
+      selectChannel: 'Selecciona un canal',
+      loadingChannels: 'Cargando canales…',
+      noChannels: 'No se encontraron canales. Crea uno primero en WeldChat.',
+      message: 'Mensaje',
+      messageDesc: 'Se publica como el flujo de trabajo, nunca como el propietario. Admite {{variables}}.',
+      messagePlaceholder: 'El informe semanal está listo: {{steps.<step>.url}}',
+      mentions: 'Menciones (opcional)',
+      mentionsDesc: 'IDs de miembros separados por comas a los que notificar, además de las menciones <@id> que ya haya en el mensaje.',
+      mentionsPlaceholder: '{{trigger.record.ownerId}}',
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede publicar donde el propietario podría; se rechaza un canal que el propietario no puede ver.',
+    },
+    slackPostMessage: {
+      connection: 'Conexión de Slack',
+      connectionDesc: 'Con qué espacio de trabajo de Slack conectado publicar.',
+      selectConnection: 'Selecciona una conexión',
+      noConnection: 'Aún no hay ningún espacio de trabajo de Slack conectado. Conecta uno antes desde Configuración → Integraciones.',
+      channel: 'Canal',
+      channelDesc: 'El canal de Slack en el que publicar.',
+      selectChannel: 'Selecciona un canal',
+      loadingChannels: 'Cargando canales…',
+      noChannels: 'No se encontraron canales para esta conexión.',
+      privateChannelHint: 'Publicar en un canal privado requiere invitar antes a él a la aplicación de Slack de WeldSuite (/invite @WeldSuite en Slack).',
+      message: 'Mensaje',
+      messageDesc: 'Admite {{variables}} y el mrkdwn de Slack (*negrita*, _cursiva_, <url|text>).',
+      messagePlaceholder: 'El informe semanal está listo: {{steps.<step>.url}}',
+      threadTs: 'Responder en un hilo (opcional)',
+      threadTsDesc: 'El ts de un mensaje anterior para responder en su hilo, p. ej. {{steps.<step>.ts}} de un paso de Slack anterior.',
+      threadTsPlaceholder: '{{steps.<step>.ts}}',
+      ownerHint: 'Publica con la conexión de Slack del propio espacio de trabajo, no como el propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    githubCreateIssue: {
+      noConnection: 'Aún no hay ninguna instalación de GitHub App conectada. Conéctala antes desde Configuración → Integraciones.',
+      connection: 'Conexión de GitHub',
+      connectionDesc: 'Qué instalación de GitHub conectada usar.',
+      selectConnection: 'Selecciona una conexión',
+      repo: 'Repositorio',
+      repoDesc: 'El repositorio en el que abrir la incidencia.',
+      selectRepo: 'Selecciona un repositorio',
+      loadingRepos: 'Cargando repositorios…',
+      noRepos: 'No se encontraron repositorios para esta instalación.',
+      title: 'Título',
+      titleDesc: 'El título de la incidencia. Admite {{variables}}.',
+      titlePlaceholder: 'Nuevo pedido de {{trigger.customer.name}}',
+      body: 'Cuerpo',
+      bodyDesc: 'La descripción de la incidencia. Admite {{variables}} y Markdown de GitHub.',
+      bodyPlaceholder: 'Detalles: {{steps.<step>.url}}',
+      labels: 'Etiquetas',
+      labelsDesc: 'Nombres de etiquetas separados por comas, p. ej. bug, needs-triage.',
+      labelsPlaceholder: 'bug, needs-triage',
+      assignees: 'Responsables',
+      assigneesDesc: 'Nombres de usuario de GitHub separados por comas.',
+      assigneesPlaceholder: 'octocat',
+      ownerHint: 'Crea la incidencia con la instalación de GitHub App del propio espacio de trabajo, no como el propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    githubCreateComment: {
+      noConnection: 'Aún no hay ninguna instalación de GitHub App conectada. Conéctala antes desde Configuración → Integraciones.',
+      connection: 'Conexión de GitHub',
+      connectionDesc: 'Qué instalación de GitHub conectada usar.',
+      selectConnection: 'Selecciona una conexión',
+      repo: 'Repositorio',
+      repoDesc: 'El repositorio en el que está la incidencia o pull request.',
+      selectRepo: 'Selecciona un repositorio',
+      loadingRepos: 'Cargando repositorios…',
+      noRepos: 'No se encontraron repositorios para esta instalación.',
+      issueNumber: 'Número de incidencia / PR',
+      issueNumberDesc: 'El número de la incidencia o pull request que comentar. Admite {{variables}}.',
+      issueNumberPlaceholder: '{{steps.<step>.number}}',
+      body: 'Comentario',
+      bodyDesc: 'El texto del comentario. Admite {{variables}} y Markdown de GitHub.',
+      bodyPlaceholder: 'Gracias por el aviso: lo estamos revisando.',
+      ownerHint: 'Publica el comentario con la instalación de GitHub App del propio espacio de trabajo, no como el propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    googleSheetsRow: {
+      connection: 'Conexión de Google Sheets',
+      connectionDesc: 'Qué cuenta de Google conectada usar.',
+      selectConnection: 'Selecciona una conexión',
+      noConnection: 'Aún no hay ninguna cuenta de Google conectada. Conecta una antes desde Configuración → Integraciones.',
+      spreadsheet: 'Hoja de cálculo',
+      spreadsheetDesc: 'Pega el enlace o el ID de la hoja de cálculo.',
+      spreadsheetPlaceholder: 'https://docs.google.com/spreadsheets/d/...',
+      spreadsheetLoading: 'Buscando la hoja de cálculo…',
+      spreadsheetError: 'No se pudo abrir esa hoja de cálculo. Comprueba el enlace o ID y que esta cuenta de Google pueda acceder a ella.',
+      sheet: 'Hoja',
+      sheetDesc: 'La pestaña dentro de la hoja de cálculo.',
+      selectSheet: 'Selecciona una hoja',
+      columnMapping: 'Valores de las columnas',
+      columnMappingDesc: 'En qué columna va cada valor. Los valores admiten {{variables}}.',
+      column: 'Columna',
+      columnPlaceholder: 'A',
+      valuePlaceholder: '{{trigger.record.name}}',
+      addColumn: 'Añadir columna',
+      removeColumn: 'Quitar columna',
+      targetMode: 'Encontrar la fila',
+      targetByRow: 'Por número de fila',
+      targetByLookup: 'Buscando un valor',
+      rowNumber: 'Número de fila',
+      rowNumberDesc: 'La fila exacta que actualizar, contando también la fila de encabezado.',
+      lookupColumn: 'Columna de búsqueda',
+      lookupColumnDesc: 'Letra de la columna en la que buscar el valor de búsqueda.',
+      lookupValue: 'Valor de búsqueda',
+      lookupValueDesc: 'El valor que encontrar. Se actualiza la primera fila que coincida.',
+      ownerHint: 'Usa la conexión de Google Sheets del propio espacio de trabajo, no la del propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    gmailSendEmail: {
+      connection: 'Conexión de Gmail',
+      connectionDesc: 'Desde qué cuenta de Gmail conectada enviar.',
+      selectConnection: 'Selecciona una conexión',
+      noConnection: 'Aún no hay ninguna cuenta de Gmail conectada. Conecta una antes desde Configuración → Integraciones.',
+      to: 'Para',
+      toDesc: 'Direcciones de destinatarios separadas por comas. Cada dirección resuelta se valida antes de enviar.',
+      toPlaceholder: 'jane@acme.com, {{trigger.record.email}}',
+      cc: 'Cc',
+      bcc: 'Cco',
+      subject: 'Asunto',
+      body: 'Cuerpo',
+      bodyDesc: 'Admite {{variables}}. Desactiva "El cuerpo es HTML" para enviar texto sin formato.',
+      isHtml: 'El cuerpo es HTML',
+      ownerHint: 'Envía con la conexión de Gmail del propio espacio de trabajo, no la del propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    googleCalendarCreateEvent: {
+      connection: 'Conexión de Google Calendar',
+      connectionDesc: 'Qué cuenta de Google conectada usar.',
+      selectConnection: 'Selecciona una conexión',
+      noConnection: 'Aún no hay ninguna cuenta de Google conectada. Conecta una antes desde Configuración → Integraciones.',
+      calendar: 'Calendario',
+      calendarDesc: 'El calendario en el que crear el evento. Por defecto, el calendario principal de la cuenta conectada.',
+      selectCalendar: 'Selecciona un calendario',
+      loadingCalendars: 'Cargando calendarios…',
+      noCalendars: 'No se encontraron calendarios con permiso de escritura para esta conexión.',
+      title: 'Título',
+      start: 'Inicio',
+      startDesc: 'Fecha y hora ISO 8601. Necesita una zona horaria abajo, salvo que termine en Z (UTC).',
+      startPlaceholder: '2026-07-01T09:00:00',
+      end: 'Fin',
+      timeZone: 'Zona horaria',
+      timeZoneDesc: 'Zona horaria IANA (p. ej. Europe/Amsterdam), obligatoria salvo que el inicio y el fin ya terminen en Z.',
+      timeZonePlaceholder: 'Europe/Amsterdam',
+      description: 'Descripción',
+      attendees: 'Asistentes',
+      attendeesDesc: 'Direcciones de correo electrónico separadas por comas. Cada dirección resuelta se valida antes de crear el evento.',
+      attendeesPlaceholder: 'jane@acme.com, {{trigger.record.email}}',
+      ownerHint: 'Usa la conexión de Google Calendar del propio espacio de trabajo, no la del propietario: solo la rechaza cuando el propietario ha dejado el espacio de trabajo.',
+    },
+    taskProject: 'Proyecto',
+    mergeTeam: 'Equipo',
+    mergeIssue: 'Incidencia',
+    mergeComment: 'Comentario',
+    taskProjectDesc: 'El proyecto de WeldFlow en el que se crea la tarea',
+    taskSelectProject: 'Selecciona un proyecto',
+    taskNoProjects: 'Aún no hay proyectos. Crea uno primero en WeldFlow.',
+    taskFields: {
+      labels: {
+        title: 'Título',
+        description: 'Descripción',
+        assignees: 'Responsables',
+        dueDate: 'Fecha de vencimiento',
+        priority: 'Prioridad',
+        labels: 'Etiquetas',
+        stageId: 'Etapa',
+      },
+      placeholders: {
+        title: 'Hacer seguimiento con {{trigger.record.name}}',
+        description: 'Qué hay que hacer',
+        dueDate: '{{trigger.record.dueDate}}, una fecha ISO o "en 3 días"',
+        stageId: '{{steps.<step>.stageId}}',
+        labels: 'lanzamiento, urgente',
+      },
+      titleVariablesHint: 'Usa {{trigger.record.<field>}} para copiar datos del registro que inició el flujo de trabajo.',
+      assigneesDesc: 'Miembros del espacio de trabajo a los que asignar la tarea',
+      selectAssignees: 'Seleccionar responsables',
+      dueDateDesc: 'Una fecha ISO, una {{variable}} o un valor relativo que se resuelve cuando se ejecuta el paso.',
+      dueDateQuickPick: 'Selección rápida',
+      dueDateIn: {
+        today: 'Hoy',
+        tomorrow: 'Mañana',
+        in3Days: 'En 3 días',
+        in1Week: 'En 1 semana',
+      },
+      stageIdDesc: 'Opcional: la etapa del embudo del proyecto. Ajusta el estado de la tarea en consecuencia.',
+      labelsDesc: 'Separa las etiquetas con comas.',
+      priorities: {
+        critical: 'Crítica',
+        high: 'Alta',
+        medium: 'Media',
+        low: 'Baja',
+        none: 'Ninguna',
+      },
+      ownerPermissionHint: 'El flujo de trabajo actúa como su propietario: solo puede crear tareas en proyectos en los que él pueda escribir.',
+    },
+    conversationFields: {
+      labels: {
+        title: 'Asunto',
+        message: 'Mensaje',
+        name: 'De',
+        email: 'Correo electrónico',
+        externalId: 'ID externo',
+        priority: 'Prioridad',
+        tags: 'Etiquetas',
+        teamId: 'ID del equipo',
+        ticketTypeId: 'ID del tipo de ticket',
+        state: 'Estado',
+      },
+      placeholders: {
+        title: 'Disco casi lleno en web-1',
+        message: 'Lo que debe ver el equipo en la bandeja',
+        name: 'Datadog',
+        email: '{{trigger.record.email}}',
+        externalId: '{{trigger.record.id}}',
+        priority: 'high',
+        tags: 'alerta, producción',
+        teamId: '',
+        ticketTypeId: '',
+        state: 'open',
+      },
+      titleDesc: 'Se muestra como asunto en la bandeja.',
+      messageDesc: 'El texto de la conversación. Admite {{variables}}.',
+      nameDesc: 'De quién procede: un cliente o el sistema que lo envía (p. ej. Datadog).',
+      emailDesc: 'La dirección de correo electrónico del cliente, si la hay.',
+      externalIdDesc: 'El mismo ID añade el mensaje a la misma conversación (reabriéndola si estaba cerrada) en lugar de abrir una nueva, p. ej. un ID de alerta o un número de pedido.',
+      priorityDesc: 'low, medium, high o urgent. También se aplica cuando el mensaje se añade a una conversación existente, de modo que una alerta puede escalar. Cualquier otro valor se ignora.',
+      tagsDesc: 'Separa las etiquetas con comas o pasa una lista de un paso anterior.',
+      teamIdDesc: 'El equipo que debe recibir la conversación. Déjalo vacío para usar las reglas de enrutamiento de la bandeja.',
+      ticketTypeIdDesc: 'El tipo de ticket que establecer. Déjalo vacío para ninguno.',
+      stateDesc: 'open o closed. Con closed se añade el mensaje y después se cierra la conversación, p. ej. para una alerta resuelta. Cualquier otro valor se ignora.',
+    },
+    parseAlertFields: {
+      labels: {
+        payload: 'Contenido de la alerta',
+        source: 'Herramienta de alertas',
+        defaultPriority: 'Prioridad por defecto',
+      },
+      placeholders: {
+        payload: '{{trigger.body}}',
+      },
+      payloadDesc: 'La alerta en JSON. Déjalo vacío para usar el cuerpo del webhook que inició el flujo de trabajo.',
+      sourceDesc: 'Qué herramienta envió la alerta. Automático reconoce Grafana, Datadog y Splunk por la forma del contenido.',
+      defaultPriorityDesc: 'La prioridad cuando la alerta no tiene gravedad o tiene una que no se reconoce.',
+      sources: {
+        auto: 'Detectar automáticamente',
+        splunk: 'Splunk',
+        datadog: 'Datadog',
+        grafana: 'Grafana',
+      },
+      priorities: {
+        low: 'Baja',
+        medium: 'Media',
+        high: 'Alta',
+        urgent: 'Urgente',
+      },
+      outputHint: 'Proporciona el título, el mensaje, la prioridad, el estado (open o closed) y un ID externo para usar en el paso siguiente, por ejemplo Abrir conversación en la bandeja.',
+    },
     to: 'Para',
     subject: 'Asunto',
     body: 'Cuerpo',
     cc: 'CC (Opcional)',
     bcc: 'CCO (Opcional)',
-    // HttpRequestForm
     url: 'URL',
     method: 'Método',
     headers: 'Encabezados',
@@ -1443,7 +2520,6 @@ export const weldconnect = {
     addHeader: 'Añadir encabezado',
     requestBody: 'Cuerpo de la solicitud',
     contentType: 'Tipo de contenido',
-    // ConditionForm
     fieldToCheck: 'Campo a verificar',
     fieldToCheckDesc: 'El valor o variable a evaluar',
     operator: 'Operador',
@@ -1472,7 +2548,6 @@ export const weldconnect = {
       in: 'En lista',
       regex: 'Coincide con regex',
     },
-    // DelayForm
     waitDuration: 'Duración de la espera',
     waitDurationDesc: 'Cuánto tiempo pausar el flujo de trabajo',
     durationUnits: {
@@ -1481,7 +2556,6 @@ export const weldconnect = {
       hours: 'Horas',
       days: 'Días',
     },
-    // LogMessageForm
     message: 'Mensaje',
     logLevel: 'Nivel de registro',
     logLevels: {
@@ -1490,13 +2564,11 @@ export const weldconnect = {
       warning: 'Advertencia',
       error: 'Error',
     },
-    // TransformDataForm
     inputData: 'Datos de entrada',
     inputDataDesc: 'Los datos a transformar',
     transformation: 'Transformación',
     transformationDesc: 'Expresión JavaScript para transformar los datos',
     transformTip: 'Los datos de entrada están disponibles como',
-    // RecordForm / DeleteRecordForm / QueryDataForm
     entityType: 'Tipo de entidad',
     recordId: 'ID del registro',
     fields: 'Campos',
@@ -1520,7 +2592,6 @@ export const weldconnect = {
     },
     limit: 'Límite',
     limitDesc: 'Número máximo de registros a devolver',
-    // LoopForm
     itemsToIterate: 'Elementos a iterar',
     itemsToIterateDesc: 'Arreglo de elementos sobre los que hacer bucle',
     actionToExecute: 'Acción a ejecutar',
@@ -1531,7 +2602,8 @@ export const weldconnect = {
     loopIndexVar: '{{loop.index}}',
     loopItemDesc: 'para el elemento actual',
     loopIndexDesc: 'para el índice.',
-    // SetVariableForm
+    conditionBranchesHint: 'Añade los pasos de cada resultado bajo "Si es verdadero" y "Si es falso" en el lienzo. Cuando la rama se ha ejecutado, el flujo de trabajo continúa con el paso siguiente.',
+    loopBodyHint: 'Añade los pasos que repetir bajo "Para cada elemento" en el lienzo. Se ejecutan una vez por cada elemento (como máximo 100) y después el flujo de trabajo continúa con el paso posterior al bucle.',
     variableName: 'Nombre de la variable',
     variableNameDesc: 'Nombre de la variable a establecer',
     scope: 'Ámbito',
@@ -1539,7 +2611,6 @@ export const weldconnect = {
       execution: 'Ejecución (solo la ejecución actual)',
       workflow: 'Flujo de trabajo (persiste entre ejecuciones)',
     },
-    // SendNotificationForm
     title: 'Título',
     notificationBody: 'Cuerpo',
     recipient: 'Destinatario',
@@ -1572,7 +2643,8 @@ export const weldconnect = {
     },
     actionUrl: 'URL de acción',
     actionUrlDesc: 'Enlace opcional al hacer clic en la notificación',
-    // AssignConversationForm
+    chatChannel: 'Canal',
+    chatMessage: 'Mensaje',
     assignmentStrategy: 'Estrategia de asignación',
     strategies: {
       specific_agent: 'Agente específico',
@@ -1585,7 +2657,6 @@ export const weldconnect = {
     departmentIdDesc: 'El ID del departamento al que asignar',
     selectStrategy: 'Selecciona la estrategia',
     selectAgent: 'Selecciona el agente',
-    // TagConversationForm
     mode: 'Modo',
     tagModes: {
       add: 'Añadir etiquetas',
@@ -1594,7 +2665,6 @@ export const weldconnect = {
     },
     tags: 'Etiquetas',
     typeTagAndEnter: 'Escribe una etiqueta y pulsa Intro',
-    // ChangeConversationStatusForm
     status: 'Estado',
     conversationStatuses: {
       active: 'Activo',
@@ -1606,7 +2676,6 @@ export const weldconnect = {
     snoozeDuration: 'Duración del aplazamiento (minutos)',
     snoozeDurationDesc: 'Cuánto tiempo aplazar la conversación',
     selectStatus: 'Selecciona el estado',
-    // ChangePriorityForm
     priority: 'Prioridad',
     priorities: {
       low: 'Baja',
@@ -1616,7 +2685,6 @@ export const weldconnect = {
       critical: 'Crítica',
     },
     selectPriority: 'Selecciona la prioridad',
-    // SendReplyForm
     messageDesc: 'Admite interpolación {{variable}} desde los datos del disparador',
     authorType: 'Tipo de autor',
     authorTypeDesc: 'De quién aparece el mensaje',
@@ -1624,10 +2692,8 @@ export const weldconnect = {
       system: 'Sistema',
       agent: 'Agente (asignado)',
     },
-    // AddInternalNoteForm
     noteContent: 'Contenido de la nota',
     noteContentDesc: 'Admite interpolación {{variable}}',
-    // CreateTicketFromConversationForm
     ticketCategories: {
       technical_support: 'Soporte técnico',
       billing: 'Facturación',
@@ -1638,13 +2704,10 @@ export const weldconnect = {
       complaint: 'Queja',
       other: 'Otro',
     },
-    // ApplySlaForm
     slaPolicyId: 'ID de la política SLA',
     slaPolicyIdDesc: 'El ID de la política SLA a aplicar',
-    // TriggerCsatForm
     delayMinutes: 'Retardo (minutos)',
     delayMinutesDesc: 'Retardo opcional antes de enviar la encuesta',
-    // AiAutoReplyForm
     agentName: 'Nombre del agente',
     agentNameDesc: 'Nombre visible del agente IA en la conversación',
     tone: 'Tono',
@@ -1659,7 +2722,6 @@ export const weldconnect = {
     customInstructionsDesc: 'Instrucciones adicionales para el agente IA (opcional)',
     maxResponseLength: 'Longitud máxima de respuesta',
     maxResponseLengthDesc: 'Tokens máximos para la respuesta del agente IA',
-    // AiGenerateForm / AiClassifyForm
     prompt: 'Prompt',
     promptDesc: 'La instrucción que se envía al modelo de IA. Admite interpolación de {{variable}} con datos del disparador.',
     modelDesc: 'Déjalo en blanco para usar el modelo predeterminado recomendado',
@@ -1668,7 +2730,6 @@ export const weldconnect = {
     categories: 'Categorías',
     categoriesDesc: 'La lista de categorías entre las que la IA puede elegir',
     typeCategoryAndEnter: 'Escribe una categoría y pulsa Enter',
-    // AiAgentForm
     agentSelect: 'Agente',
     agentSelectDesc: 'Usa una definición de agente guardada o configura en línea',
     configureInline: 'Configurar en línea',
@@ -1712,9 +2773,20 @@ export const weldconnect = {
     maxDelegationDepth: 'Profundidad máxima de delegación',
     maxDelegationDepthDesc: 'Cuántos niveles de profundidad pueden delegar los agentes (1-5)',
     selectAnAgent: 'Selecciona un agente...',
-    // ManualStepForm
     manualTitle: 'Título',
     manualTitleDesc: 'Título mostrado al revisor',
+    approvalStep: {
+      titleDesc: 'Qué hay que aprobar. Se muestra en la notificación y en la página de la ejecución.',
+      titlePlaceholder: 'Aprobar el reembolso de {{trigger.record.name}}',
+      instructions: 'Instrucciones',
+      instructionsDesc: 'Qué debe comprobar el aprobador antes de decidir',
+      instructionsPlaceholder: 'Comprueba el total del pedido antes de aprobar',
+      approvers: 'Aprobadores',
+      approversDesc: 'Reciben una notificación con un enlace a la ejecución. Déjalo vacío para notificar al propietario del flujo de trabajo y dejar que decida cualquiera que pueda gestionar ejecuciones.',
+      selectApprovers: 'Seleccionar aprobadores...',
+      waitNote: 'La ejecución espera una decisión hasta 7 días. Si nadie decide a tiempo, este paso falla.',
+      decisionNote: 'Añade una Condición después de este paso sobre "Aprobado" para hacer algo distinto cuando se rechaza.',
+    },
     description: 'Descripción',
     descriptionDesc: 'Instrucciones para el revisor',
     assignTo: 'Asignar a',
@@ -1747,7 +2819,6 @@ export const weldconnect = {
       select: 'Selección',
       checkbox: 'Casilla de verificación',
     },
-    // CollectInputForm / SendChoicesForm
     promptMessage: 'Mensaje de solicitud',
     promptMessageAboveFields: 'Mostrado sobre los campos del formulario',
     promptMessageAboveButtons: 'Mostrado sobre los botones de elección',
@@ -1767,32 +2838,34 @@ export const weldconnect = {
       number: 'Número',
     },
     placeholderText: 'Texto de marcador de posición (opcional)',
-    // CollectCustomerInfoForm
     fieldsToCollect: 'Campos a recopilar',
     fieldsToCollectDesc: 'Selecciona qué campos solicitar al cliente',
     skipIfKnown: 'Omitir si ya se conoce',
     skipIfKnownDesc: 'Omite este paso si el correo electrónico del cliente ya está en la conversación',
     enabled: 'Activado',
-    // Generic fallback
     configurationJson: 'Configuración (JSON)',
   },
-
-  // Trigger type picker shown when a workflow has no trigger and no steps
   triggerEmptyState: {
     title: 'Elige un disparador',
     subtitle: 'Selecciona cómo debe iniciarse este flujo de trabajo',
     entityEvent: 'Evento de entidad',
     entityEventDesc: 'Ejecutar cuando se cree, actualice o elimine un registro',
+    integrationEvent: 'Evento de integración',
+    integrationEventDesc: 'Ejecutar cuando una aplicación conectada envía un evento',
     schedule: 'Programado',
     scheduleDesc: 'Ejecutar según un horario recurrente o puntual',
+    workflowComplete: 'Después de otro flujo de trabajo',
+    workflowCompleteDesc: 'Ejecutar cuando otro flujo de trabajo termina',
     webhook: 'Webhook',
     webhookDesc: 'Ejecutar cuando se reciba una solicitud HTTP',
     manual: 'Manual',
     manualDesc: 'Ejecutar solo cuando se dispare manualmente',
+    api: 'API',
+    apiDesc: 'Ejecutar cuando se llama mediante la API de WeldConnect',
   },
-
-  // Workflows client — dynamic list strings
   workflowsClient: {
+    justNow: 'ahora mismo',
+    noTrigger: 'Sin disparador',
     searchPlaceholder: 'Buscar {entityLabel}...',
     createButton: 'Nuevo {entityLabel}',
     createButtonAlt: 'Crear {entityLabel}',
@@ -1804,8 +2877,6 @@ export const weldconnect = {
     noResultsTitle: 'No se encontró {entityLabel}',
     noResultsDescription: 'No encontramos ningún {entityLabel} que coincida con tu filtro.',
   },
-
-  // Recent activity table — activity type labels and inline strings
   recentActivityTable: {
     activityTypes: {
       workflow_created: 'Flujo de trabajo creado',
@@ -1818,23 +2889,71 @@ export const weldconnect = {
     triggeredVia: 'Disparado vía {type}',
     triggeredManually: 'Disparado manualmente',
   },
-
-  // Triggers client — dynamic category headings
   triggersClient: {
     categoryHeading: 'Disparadores de {category}',
     entityEventsHeading: 'Eventos de {entityType}',
   },
-
-  // Templates client — list column headers
   templatesClient: {
     columnTemplate: 'Plantilla',
     columnCategory: 'Categoría',
   },
-
-
-
-  // Common breadcrumb labels used across module
+  recordFields: {
+    id: 'ID',
+    firstName: 'Nombre',
+    lastName: 'Apellidos',
+    fullName: 'Nombre completo',
+    displayName: 'Nombre visible',
+    email: 'Correo electrónico',
+    phone: 'Teléfono',
+    mobile: 'Móvil',
+    companyName: 'Nombre de la empresa',
+    title: 'Cargo',
+    website: 'Sitio web',
+    'address.line1': 'Dirección',
+    'address.postalCode': 'Código postal',
+    'address.city': 'Ciudad',
+    'address.country': 'País',
+    source: 'Origen',
+    status: 'Estado',
+    rating: 'Valoración',
+    score: 'Puntuación',
+    ownerId: 'ID del propietario',
+    name: 'Nombre',
+    industry: 'Sector',
+    amount: 'Importe',
+    stage: 'Etapa',
+    stageId: 'ID de la etapa',
+    currency: 'Moneda',
+    customerId: 'ID de la empresa',
+    pipelineId: 'ID del embudo',
+    key: 'Clave de la incidencia',
+    priority: 'Prioridad',
+    teamId: 'ID del equipo',
+    assigneeUserId: 'ID del responsable',
+    state: 'Estado',
+    number: 'Número',
+    url: 'URL',
+    authorLogin: 'Autor',
+    repositoryId: 'ID del repositorio',
+    version: 'Versión',
+    releaseId: 'ID de la versión publicada',
+    'merge.title': 'Título',
+    'merge.pullRequestIds': 'IDs de pull requests',
+    'merge.issueIds': 'IDs de incidencias',
+    'merge.deskTicketIds': 'IDs de tickets',
+    formId: 'ID del formulario',
+    formTitle: 'Título del formulario',
+    respondentEmail: 'Correo de quien responde',
+    personId: 'ID de la persona',
+    submittedAt: 'Enviado el',
+  },
+  outOfScope: {
+    title: 'Aún no forma parte de WeldConnect',
+    description: 'Esta página aún está en desarrollo. Lo que configures aquí todavía no se puede usar en un flujo de trabajo.',
+    back: 'Volver al resumen',
+  },
   breadcrumbs: {
+    connect: 'WeldConnect',
     task: 'Tarea',
     actions: 'Acciones',
     triggers: 'Disparadores',
@@ -1846,5 +2965,7 @@ export const weldconnect = {
     templates: 'Plantillas',
     automation: 'Automatización',
     integrations: 'Integraciones',
+    editor: 'Editor',
+    settings: 'Configuración',
   },
 };

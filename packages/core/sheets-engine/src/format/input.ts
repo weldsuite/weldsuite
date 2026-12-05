@@ -61,12 +61,24 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * A space, a no-break space or a narrow no-break space. A locale that groups
+ * with one of them (French) reads any of the three, as people type and
+ * spreadsheets export them interchangeably.
+ */
+const SPACE_GROUPS = ' \u00a0\u202f';
+
+/** The pattern of the locale's group separator. */
+function groupPattern(locale: FormatLocale): string {
+  return locale.group.length === 1 && SPACE_GROUPS.includes(locale.group) ? `[${SPACE_GROUPS}]` : escapeRe(locale.group);
+}
+
 /** Digits with the locale's group (in threes) and decimal separators, optional exponent. */
 function coreRe(locale: FormatLocale): RegExp {
   const key = locale.decimal + locale.group;
   let re = coreCache.get(key);
   if (!re) {
-    const g = escapeRe(locale.group);
+    const g = groupPattern(locale);
     const d = escapeRe(locale.decimal);
     re = new RegExp(`^(\\d{1,3}(?:${g}\\d{3})+|\\d+)?(?:${d}(\\d*))?(?:[eE]([+-]?\\d+))?$`);
     coreCache.set(key, re);
@@ -102,11 +114,12 @@ function parseNumber(input: string, locale: FormatLocale): Parsed | null {
   const intPart = m[1] ?? '';
   const fracPart = m[2] ?? '';
   if (intPart === '' && fracPart === '') return null;
-  const digits = intPart.split(locale.group).join('');
+  // The integer part is digits and group separators only.
+  const digits = intPart.replace(/\D/g, '');
   const magnitude = Number(`${digits || '0'}.${fracPart || '0'}e${m[3] ?? '0'}`);
   if (!Number.isFinite(magnitude)) return null;
 
-  const numFmt = typedNumberFormat(affixes, m[3] !== undefined, fracPart.length > 0, intPart.includes(locale.group));
+  const numFmt = typedNumberFormat(affixes, m[3] !== undefined, fracPart.length > 0, digits.length < intPart.length);
   return { value: signedValue(magnitude, affixes), numFmt };
 }
 

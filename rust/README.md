@@ -975,6 +975,30 @@ scripts and the self-hosted operator. The commands' rules and writes are in
   changes gets an audit row. It needs the server's `WELDPASS_ROOT_KEY` (and
   `_V2`), which a server pod has. `bins/weldsuite/src/admin_weldpass.rs`,
   `modules/pass/src/rotation.rs`.
+- **`flags`**: feature flag overrides, master `feature_flag_overrides`
+  (what `FEATURE_FLAGS=master-db` reads): `list [--workspace <ws>]` shows
+  each catalog flag's default, the value for everyone and the workspace's;
+  `set <key> <value>` and `unset <key>`, for everyone or with
+  `--workspace`, check the key and the value against the catalog
+  (`rust/catalogs/feature-flags.json`) as the console does.
+  `crates/staff-domain/src/flags.rs`.
+- **`apps`**: the apps installed in a workspace
+  (`workspace_installed_apps` in its database): `list <ws>`, and
+  `enable|disable <ws> --app <code>`. Enabling installs the app as the App
+  Store does (or turns it back on with its settings); disabling keeps the
+  row. Apps on request only (WeldReach) go through `access approve`. The app
+  and its audit row are two writes. `crates/staff-domain/src/apps.rs`.
+- **`workspaces`**: `list [--search] [--status active|suspended|scheduled|deleted]
+  [--limit]`, `show <ws>` (plan, members, billing, where the database
+  lives, a move in progress, deletion), `suspend <ws>` (`is_active` off:
+  requests refused, crons and `weldsuite migrate` pass it by) and
+  `unsuspend <ws>`, which first migrates its database to this release,
+  since `weldsuite migrate` skipped it. A workspace scheduled for deletion
+  is unsuspended only with `--cancel-deletion`, which clears the schedule
+  as the console's "cancel deletion" does. Servers cache a workspace for
+  five minutes, so a suspension reaches every pod within that time.
+  `crates/staff-domain/src/workspaces.rs`; the three areas' arguments are
+  in `bins/weldsuite/src/admin_platform.rs`.
 - **`import-global`**: the move from Global (ADR OPS-025, plan
   `retire-global-edition.md`, phase 4), in steps that can each run again:
   `check` (what moves, what stays, and what stops it; writes nothing),
@@ -998,12 +1022,14 @@ kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin staff add you@weld
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access list --status requested
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access approve acme --as you@weldsuite.org --reason "B2B, own customer list"
 kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin access limits acme --max-mailboxes 20 --as you@weldsuite.org --reason "launch"
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin flags set weldreach-sending false --workspace acme --as you@weldsuite.org --reason "bounce spike"
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite admin workspaces suspend acme --as you@weldsuite.org --reason "unpaid since March"
 ```
 
 The module's gate caches a workspace's status for 60 seconds per pod, so a
 decision reaches requests within a minute; WeldReach's sending reads the
-master database on every batch. Not there yet (SEC-014's other areas): feature
-flags, the app catalog's flags, workspaces and plans, which are still SQL.
+master database on every batch. Not there yet (SEC-014's other areas): the
+app catalog's flags and plans, which are still SQL.
 
 ## Licence
 
@@ -1703,7 +1729,19 @@ Settings: `BILLING_PROVIDER`, `MOLLIE_API_KEY` (and the top-up's
 `MOLLIE_WEBHOOK_URL`, `MOLLIE_API_URL`), `BILLING_ISSUER_WORKSPACE_ID`,
 `BILLING_ISSUER_ENTITY_ID`, `BILLING_PAY_LINK_KEY`, `BILLING_SELLER_COUNTRY`,
 `BILLING_GRACE_DAYS`, `BILLING_RENEWAL_NOTICE_DAYS`, `BILLING_RETURN_URL`, and
-`PUBLIC_URL` for the links.
+`PUBLIC_URL` for the links. `WALLET_RULES` (`shadow`, the default, or
+`live`; chart `config.billing.walletRules`) runs the wallet rules of ADR
+BILL-018 (`crates/core-domain/src/wallet.rs`). The wallet holds plan tokens
+(`workspace_credits.plan_tokens`, spent first) and bought tokens (the rest of
+the balance, which alone pay for purchases), and never goes below zero: usage
+that already happened takes what the wallet holds and writes the rest off
+(BILL-019). Under `shadow` a paid plan's grant stays its flat
+`monthly_credits` and nothing expires; each grant's metadata records what the
+live rules would have granted and expired. Under `live` a paid plan grants
+`includedTokensPerSeat` × its seats on each anchor (prorated for seats added
+in a period), the plan tokens left expire first, and an unpaid plan gets its
+tokens per member on the wallet's first use in each calendar month, with no
+job iterating workspaces.
 `BILLING_PROVIDER=mollie` with one missing stops the start. Chart:
 `config.billing` and `cron.jobs.billing-renewals`. Credit top-ups join plan
 billing: a package's price is before VAT, so `POST /api/credits/checkout`
@@ -1806,9 +1844,9 @@ docs have the design).
 
 Not there yet: group-claim workspaces for a
 customer's own provider (P7), the Neon API fallback for a workspace without a stored `database_url` (the
-Kubernetes editions always store it), Clerk member linking on
-`/api/me/permissions`, and an admin screen for `feature_flag_overrides` (the table
-that `FEATURE_FLAGS=master-db` reads; set rows with SQL for now).
+Kubernetes editions always store it) and Clerk member linking on
+`/api/me/permissions`. (`feature_flag_overrides`, the table that
+`FEATURE_FLAGS=master-db` reads, is set with `weldsuite admin flags`.)
 
 ## Rules
 

@@ -12,9 +12,12 @@ export const serverStrings = {
     pm: 'p.m.',
   },
   when: {
-    joiner: 'om',
+    pattern: '{date} om {time}',
   },
   zone: {
     column: '1',
+    prefix: 'GMT',
+    minus: '-',
+    zero: 'GMT',
   },
 };

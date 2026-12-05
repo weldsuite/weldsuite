@@ -1007,14 +1007,7 @@ async fn void(State(state): State<StashState>, ctx: Ctx, Path(id): Path<String>)
                         )
                         .await
                 {
-                    billing::refund(
-                        master,
-                        &workspace,
-                        credits,
-                        &parcel.id,
-                        format!("{key}:refund"),
-                    )
-                    .await;
+                    billing::refund(master, &workspace, credits, &parcel.id, key).await;
                 }
             }
         }

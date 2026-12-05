@@ -68,7 +68,7 @@ for positioning the library `Dialog` can't do yet).
 
 Text a library component renders on its own (Back, Cancel, Loading…) comes
 from `UiLabelsProvider`, filled in `components/layout/accessibility-bridge.tsx`
-from `@weldsuite/i18n`: add a label there, in `en` and `nl`.
+from `@weldsuite/i18n`: add a label there, in `en`, `nl`, `es` and `fr`.
 
 | Need | From `@weldsuite/ui/components/…` |
 |---|---|

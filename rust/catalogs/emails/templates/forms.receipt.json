@@ -64,6 +64,98 @@
         }
       }
     },
+    "es": {
+      "": {
+        "footer": "Recibes esta copia porque verificaste esta dirección en el formulario.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Gracias por tu respuesta</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Aquí tienes una copia de tus respuestas.</p>",
+        "preview": "Una copia de lo que enviaste en \"{{ title }}\".",
+        "subject": "Tus respuestas a \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nGracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "number": {
+        "footer": "Recibes esta copia porque verificaste esta dirección en el formulario.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Gracias por tu respuesta</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Aquí tienes una copia de tus respuestas.</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Respuesta n.º {{ number }}</p>",
+        "preview": "Una copia de lo que enviaste en \"{{ title }}\".",
+        "subject": "Tus respuestas a \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nGracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "rows": {
+        "footer": "Recibes esta copia porque verificaste esta dirección en el formulario.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Gracias por tu respuesta</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Aquí tienes una copia de tus respuestas.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px;padding:10px 0;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7\"><tbody><tr><td>{% for row in rows %}<table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-text=\"label\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;width:96px;color:#71717a\">{{ row.question }}</td><td data-text=\"value\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#09090b\">{{ row.answer }}</td></tr></tbody></table>{% endfor %}</td></tr></tbody></table>",
+        "preview": "Una copia de lo que enviaste en \"{{ title }}\".",
+        "subject": "Tus respuestas a \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nGracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "rows+number": {
+        "footer": "Recibes esta copia porque verificaste esta dirección en el formulario.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Gracias por tu respuesta</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Aquí tienes una copia de tus respuestas.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px;padding:10px 0;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7\"><tbody><tr><td>{% for row in rows %}<table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-text=\"label\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;width:96px;color:#71717a\">{{ row.question }}</td><td data-text=\"value\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#09090b\">{{ row.answer }}</td></tr></tbody></table>{% endfor %}</td></tr></tbody></table><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Respuesta n.º {{ number }}</p>",
+        "preview": "Una copia de lo que enviaste en \"{{ title }}\".",
+        "subject": "Tus respuestas a \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nGracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Gracias por tu respuesta\n\n{{ title|collapse }}\n\nAquí tienes una copia de tus respuestas.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRespuesta n.º {{ number|collapse }}\n\nRecibes esta copia porque verificaste esta dirección en el formulario.\n\nEnviado a través de WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
+    "fr": {
+      "": {
+        "footer": "Vous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Merci pour votre réponse</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Voici une copie de vos réponses.</p>",
+        "preview": "Une copie de ce que vous avez envoyé dans \"{{ title }}\".",
+        "subject": "Vos réponses à \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nMerci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "number": {
+        "footer": "Vous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Merci pour votre réponse</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Voici une copie de vos réponses.</p><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Réponse n° {{ number }}</p>",
+        "preview": "Une copie de ce que vous avez envoyé dans \"{{ title }}\".",
+        "subject": "Vos réponses à \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nMerci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "rows": {
+        "footer": "Vous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Merci pour votre réponse</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Voici une copie de vos réponses.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px;padding:10px 0;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7\"><tbody><tr><td>{% for row in rows %}<table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-text=\"label\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;width:96px;color:#71717a\">{{ row.question }}</td><td data-text=\"value\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#09090b\">{{ row.answer }}</td></tr></tbody></table>{% endfor %}</td></tr></tbody></table>",
+        "preview": "Une copie de ce que vous avez envoyé dans \"{{ title }}\".",
+        "subject": "Vos réponses à \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nMerci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      },
+      "rows+number": {
+        "footer": "Vous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.",
+        "html": "<p style=\"font-size:14px;line-height:1.6;margin:0 0 8px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0\">Merci pour votre réponse</p><h1 style=\"margin:0 0 24px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:#09090b;text-decoration:none\">{{ title }}</h1><p style=\"font-size:15px;line-height:1.6;margin:0 0 16px;color:#3f3f46;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Voici une copie de vos réponses.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"margin:0 0 24px;padding:10px 0;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7\"><tbody><tr><td>{% for row in rows %}<table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-text=\"label\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;width:96px;color:#71717a\">{{ row.question }}</td><td data-text=\"value\" data-id=\"__react-email-column\" style=\"padding:6px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#09090b\">{{ row.answer }}</td></tr></tbody></table>{% endfor %}</td></tr></tbody></table><p style=\"font-size:14px;line-height:1.6;margin:0 0 16px;color:#71717a;margin-top:0;margin-right:0;margin-bottom:16px;margin-left:0\">Réponse n° {{ number }}</p>",
+        "preview": "Une copie de ce que vous avez envoyé dans \"{{ title }}\".",
+        "subject": "Vos réponses à \"{{ title }}\"",
+        "text": {
+          "weldsuite": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nWeldSuite https://www.weldsuite.eu",
+          "workspace": "{{ __brand_name|collapse }}\n\nMerci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu",
+          "workspace_logo": "Merci pour votre réponse\n\n{{ title|collapse }}\n\nVoici une copie de vos réponses.{% for row in rows %}\n\n{{ row.question|collapse }}: {{ row.answer|collapse }}{% endfor %}\n\nRéponse n° {{ number|collapse }}\n\nVous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.\n\nEnvoyé via WeldSuite https://www.weldsuite.eu"
+        }
+      }
+    },
     "nl": {
       "": {
         "footer": "Je krijgt deze kopie omdat je dit adres op het formulier hebt bevestigd.",

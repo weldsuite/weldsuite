@@ -11,6 +11,7 @@
 //! | `BILLING_SELLER_COUNTRY` | The issuer entity's country, for VAT (default `NL`: WeldSuite B.V.). |
 //! | `BILLING_GRACE_DAYS` | How long a past-due plan keeps working before it ends on Free (default 14). |
 //! | `BILLING_RENEWAL_NOTICE_DAYS` | How many days before its renewal a paid plan without a payment method is warned (default 14). |
+//! | `WALLET_RULES` | `shadow` (default) or `live`: how the monthly grant runs (ADR BILL-018, `weldsuite_core_domain::wallet`). Read where the wallet is used, so it is not part of these settings. |
 //!
 //! `BILLING_PROVIDER=mollie` with anything missing is a start problem, so a
 //! deployment never takes payments it can't confirm or invoice.

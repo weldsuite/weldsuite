@@ -8,7 +8,7 @@ import { useDocumentTexts } from './use-document-texts';
 // Loading a locale bundle is a dynamic import; give it room when the suite runs in parallel.
 const LOAD = { timeout: 10_000 };
 
-function wrapperFor(language: 'en' | 'nl' | 'es') {
+function wrapperFor(language: 'en' | 'nl' | 'es' | 'pt') {
   return function Wrapper({ children }: Readonly<{ children: ReactNode }>) {
     return <I18nProvider initialLanguage={language}>{children}</I18nProvider>;
   };
@@ -26,9 +26,16 @@ describe('useDocumentTexts', () => {
     await waitFor(() => expect(result.current.taxCodes.saas).toBe('Software als dienst (SaaS)'), LOAD);
   });
 
-  it('falls back to English for a language without US bookkeeping texts instead of failing', { timeout: 30_000 }, async () => {
+  it('gives the Spanish texts', { timeout: 30_000 }, async () => {
     const { result } = renderHook(() => useDocumentTexts(), { wrapper: wrapperFor('es') });
     await waitFor(() => expect(isLocaleLoaded('es')).toBe(true), LOAD);
+    await waitFor(() => expect(result.current.taxCodes.saas).toBe('Software como servicio'), LOAD);
+  });
+
+  // Portuguese is partial and has no US bookkeeping texts.
+  it('falls back to English for a language without US bookkeeping texts instead of failing', { timeout: 30_000 }, async () => {
+    const { result } = renderHook(() => useDocumentTexts(), { wrapper: wrapperFor('pt') });
+    await waitFor(() => expect(isLocaleLoaded('pt')).toBe(true), LOAD);
     expect(result.current.taxCodes.saas).toBe('Software as a service');
     expect(result.current.errors.addressRequired).toMatch(/ship-to/);
   });

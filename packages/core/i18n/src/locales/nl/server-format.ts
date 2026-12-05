@@ -6,9 +6,12 @@ export const serverStrings = {
   number: {
     group: '.',
     decimal: ',',
+    minGroup: '1',
+    percent: '{n}%',
   },
   currency: {
     space: ' ',
+    position: 'before',
   },
   date: {
     short: '{dd}-{mm}-{y}',

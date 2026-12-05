@@ -210,7 +210,7 @@ export const weldformsResults = {
       message: 'Bericht',
       messagePlaceholder: 'Een paar woorden boven de knop, optioneel',
       language: 'Taal van de e-mail',
-      languages: { en: 'Engels', nl: 'Nederlands' },
+      languages: { en: 'Engels', nl: 'Nederlands', es: 'Spaans', fr: 'Frans' },
       remindersTitle: 'Herinneringen',
       remindersMode: {
         default: 'De standaardinstelling van de werkruimte gebruiken',

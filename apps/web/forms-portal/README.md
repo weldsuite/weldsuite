@@ -52,7 +52,7 @@ and window before acting. Change the SDK and the portal together.
 
 ## Texts
 
-`packages/core/i18n/src/locales/{en,nl}/forms-portal.ts`: the page's own texts
+`packages/core/i18n/src/locales/{en,nl,es,fr}/forms-portal.ts`: the page's own texts
 and `renderer`, the renderer's labels. Language: the form's `presentation.language`,
 then the `locale` cookie, then Accept-Language.
 

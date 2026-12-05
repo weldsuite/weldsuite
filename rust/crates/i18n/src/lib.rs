@@ -257,7 +257,7 @@ mod tests {
         assert_eq!(Locale::resolve([None, Some("xx"), Some("en")]), Locale::EN);
         assert_eq!(Locale::resolve([None]), Locale::EN);
         if let Some(nl) = Locale::parse("nl") {
-            assert_eq!(Locale::resolve([Some("fr-xx"), Some("nl-NL")]), nl);
+            assert_eq!(Locale::resolve([Some("xx-YY"), Some("nl-NL")]), nl);
         }
     }
 

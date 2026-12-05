@@ -4,25 +4,27 @@
  * definition passes `parseDefinition` (templates.test.ts).
  */
 
-import type { FormDefinitionInput } from './definition';
+import type { FormDefinitionInput, FormLanguage } from './definition';
 
 export type TemplateCategory = 'contact' | 'feedback' | 'events' | 'hr' | 'education' | 'sales' | 'operations';
 
 export interface StarterTemplate {
   id: string;
   category: TemplateCategory;
-  name: { en: string; nl: string };
-  description: { en: string; nl: string };
+  name: Record<FormLanguage, string>;
+  description: Record<FormLanguage, string>;
   definition: FormDefinitionInput;
 }
 
 const contactForm: StarterTemplate = {
   id: 'contact-form',
   category: 'contact',
-  name: { en: 'Contact form', nl: 'Contactformulier' },
+  name: { en: 'Contact form', nl: 'Contactformulier', es: 'Formulario de contacto', fr: 'Formulaire de contact' },
   description: {
     en: 'Let visitors send you a message with their contact details.',
     nl: 'Laat bezoekers een bericht sturen met hun contactgegevens.',
+    es: 'Permite que los visitantes te envíen un mensaje con sus datos de contacto.',
+    fr: 'Permettez aux visiteurs de vous envoyer un message avec leurs coordonnées.',
   },
   definition: {
     blocks: [
@@ -65,10 +67,12 @@ const contactForm: StarterTemplate = {
 const customerFeedback: StarterTemplate = {
   id: 'customer-feedback',
   category: 'feedback',
-  name: { en: 'Customer feedback (NPS)', nl: 'Klanttevredenheid (NPS)' },
+  name: { en: 'Customer feedback (NPS)', nl: 'Klanttevredenheid (NPS)', es: 'Opinión de clientes (NPS)', fr: 'Avis clients (NPS)' },
   description: {
     en: 'Measure your Net Promoter Score and ask unhappy customers what went wrong.',
     nl: 'Meet je Net Promoter Score en vraag ontevreden klanten wat er misging.',
+    es: 'Mide tu Net Promoter Score y pregunta a los clientes insatisfechos qué salió mal.',
+    fr: 'Mesurez votre Net Promoter Score et demandez aux clients mécontents ce qui n’a pas fonctionné.',
   },
   definition: {
     welcome: {
@@ -153,10 +157,12 @@ const customerFeedback: StarterTemplate = {
 const eventRegistration: StarterTemplate = {
   id: 'event-registration',
   category: 'events',
-  name: { en: 'Event registration', nl: 'Inschrijving evenement' },
+  name: { en: 'Event registration', nl: 'Inschrijving evenement', es: 'Inscripción a un evento', fr: 'Inscription à un événement' },
   description: {
     en: 'Collect sign-ups with contact details, dietary needs and consent.',
     nl: 'Verzamel inschrijvingen met contactgegevens, dieetwensen en toestemming.',
+    es: 'Recoge inscripciones con datos de contacto, necesidades alimentarias y consentimiento.',
+    fr: 'Recueillez des inscriptions avec les coordonnées, les régimes alimentaires et le consentement.',
   },
   definition: {
     blocks: [
@@ -215,10 +221,12 @@ const eventRegistration: StarterTemplate = {
 const jobApplication: StarterTemplate = {
   id: 'job-application',
   category: 'hr',
-  name: { en: 'Job application', nl: 'Sollicitatie' },
+  name: { en: 'Job application', nl: 'Sollicitatie', es: 'Solicitud de empleo', fr: 'Candidature' },
   description: {
     en: 'Receive applications with a CV, a portfolio link and a motivation.',
     nl: 'Ontvang sollicitaties met cv, portfoliolink en motivatie.',
+    es: 'Recibe candidaturas con CV, enlace al portafolio y carta de motivación.',
+    fr: 'Recevez des candidatures avec CV, lien vers le portfolio et lettre de motivation.',
   },
   definition: {
     blocks: [
@@ -288,10 +296,12 @@ const scoreAtLeast = (n: number) => ({
 const knowledgeQuiz: StarterTemplate = {
   id: 'knowledge-quiz',
   category: 'education',
-  name: { en: 'Knowledge quiz', nl: 'Kennisquiz' },
+  name: { en: 'Knowledge quiz', nl: 'Kennisquiz', es: 'Cuestionario de conocimientos', fr: 'Quiz de connaissances' },
   description: {
     en: 'A scored quiz that shows the score and the right answers at the end.',
     nl: 'Een quiz met punten die aan het eind de score en de juiste antwoorden toont.',
+    es: 'Un cuestionario con puntos que muestra al final la puntuación y las respuestas correctas.',
+    fr: 'Un quiz noté qui affiche à la fin le score et les bonnes réponses.',
   },
   definition: {
     welcome: { title: 'How well do you know the solar system?', buttonText: 'Start the quiz' },
@@ -383,10 +393,12 @@ const knowledgeQuiz: StarterTemplate = {
 const leadQualification: StarterTemplate = {
   id: 'lead-qualification',
   category: 'sales',
-  name: { en: 'Lead qualification', nl: 'Leadkwalificatie' },
+  name: { en: 'Lead qualification', nl: 'Leadkwalificatie', es: 'Calificación de clientes potenciales', fr: 'Qualification des prospects' },
   description: {
     en: 'Score leads on company size, budget and timing, and route them to the right ending.',
     nl: 'Scoor leads op bedrijfsgrootte, budget en timing en stuur ze naar het juiste eindscherm.',
+    es: 'Puntúa a los clientes potenciales por tamaño de empresa, presupuesto y plazo, y llévalos a la pantalla final adecuada.',
+    fr: 'Notez les prospects selon la taille de l’entreprise, le budget et le calendrier, et dirigez-les vers la bonne fin.',
   },
   definition: {
     blocks: [
@@ -494,10 +506,12 @@ const leadQualification: StarterTemplate = {
 const itRequest: StarterTemplate = {
   id: 'it-request',
   category: 'operations',
-  name: { en: 'IT request', nl: 'IT-verzoek' },
+  name: { en: 'IT request', nl: 'IT-verzoek', es: 'Solicitud de TI', fr: 'Demande informatique' },
   description: {
     en: 'Let colleagues report IT problems with a category, urgency and screenshots.',
     nl: "Laat collega's IT-problemen melden met categorie, urgentie en schermafbeeldingen.",
+    es: 'Permite que tus compañeros informen de problemas de TI con categoría, urgencia y capturas de pantalla.',
+    fr: 'Permettez à vos collègues de signaler des problèmes informatiques avec une catégorie, une urgence et des captures d’écran.',
   },
   definition: {
     blocks: [
@@ -573,10 +587,12 @@ const pulseScale = (id: string, ref: string, title: string) => ({
 const employeePulse: StarterTemplate = {
   id: 'employee-pulse',
   category: 'hr',
-  name: { en: 'Employee pulse survey', nl: 'Medewerkerspeiling' },
+  name: { en: 'Employee pulse survey', nl: 'Medewerkerspeiling', es: 'Encuesta de clima laboral', fr: 'Baromètre collaborateurs' },
   description: {
     en: 'A short recurring survey on workload, recognition, growth and teamwork.',
     nl: 'Een korte terugkerende peiling over werkdruk, waardering, groei en samenwerking.',
+    es: 'Una breve encuesta periódica sobre carga de trabajo, reconocimiento, desarrollo y trabajo en equipo.',
+    fr: 'Une courte enquête récurrente sur la charge de travail, la reconnaissance, l’évolution et le travail d’équipe.',
   },
   definition: {
     presentation: { layout: 'classic', progressBar: 'proportion' },

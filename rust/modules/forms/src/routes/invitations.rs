@@ -194,7 +194,7 @@ fn create_input(issues: &mut Issues, b: &Map<String, Value>) -> CreateInvitation
         )
         .into_option();
     let locale = issues
-        .choice(b, "locale", Presence::Optional, &["en", "nl"])
+        .choice(b, "locale", Presence::Optional, &["en", "nl", "es", "fr"])
         .into_option();
     let reminders = match issues.nested(b, "reminders", Presence::Nullish, |issues, r| {
         ReminderPlan {
