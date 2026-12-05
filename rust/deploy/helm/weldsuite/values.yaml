@@ -795,6 +795,35 @@ migrations:
     limits:
       memory: 256Mi
 
+# Before every upgrade (not a first install): `weldsuite backup`, a Helm
+# pre-upgrade hook Job that runs before the migrations (ADR DATA-020). It
+# writes the master database and every tenant database, table by table, into
+# a dump named backup-<UTC time> under `target`; a failed backup fails the
+# upgrade before anything is migrated. Helm's --timeout (default 5m) covers
+# every hook, this Job and the migrations together: give a large install
+# more (helm upgrade --timeout 60m). The dump holds no keys: keep the
+# release's DATABASE_ENCRYPTION_KEY(_V2) and WELDPASS_ROOT_KEY with it.
+upgrade:
+  backup:
+    enabled: true
+    # s3:<prefix> (the install's private bucket), s3://<bucket>/<prefix> (a
+    # bucket on the same S3_ENDPOINT), or a folder (with existingClaim,
+    # mounted at /backups; leave target empty for /backups itself).
+    target: "s3:backups"
+    # A PersistentVolumeClaim for a folder target.
+    existingClaim: ""
+    # Tenant databases read at once.
+    concurrency: 2
+    backoffLimit: 0
+    activeDeadlineSeconds: 3600
+    hookDeletePolicy: before-hook-creation,hook-succeeded
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 1Gi
+
 serviceAccount:
   create: true
   name: ""
