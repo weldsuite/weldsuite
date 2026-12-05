@@ -44,7 +44,7 @@ export type SignAuthMode = (typeof SIGN_AUTH_MODES)[number];
 export const SIGN_FIELD_TYPES = ['signature', 'initials', 'date_signed', 'name', 'email', 'text', 'checkbox'] as const;
 export type SignFieldType = (typeof SIGN_FIELD_TYPES)[number];
 
-export const SIGN_LOCALES = ['en', 'nl'] as const;
+export const SIGN_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
 export type SignLocale = (typeof SIGN_LOCALES)[number];
 
 export const SIGN_EVENT_TYPES = [

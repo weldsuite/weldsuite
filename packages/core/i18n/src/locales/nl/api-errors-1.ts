@@ -140,7 +140,7 @@ export const apiErrors: Record<string, string> = {
   "At least one user message is required": "Minimaal één gebruikersbericht is vereist",
   "At least one userId is required.": "Minimaal één userId is vereist.",
   "At most 20 filters can be combined.": "Je kunt maximaal 20 filters combineren.",
-  "At most {0} file{1} can be added here.": "Hier kunnen maximaal {0} bestand{1} worden toegevoegd.",
+  "No more files can be added here (limit: {0}).": "Hier kunnen geen bestanden meer worden toegevoegd (limiet: {0}).",
   "At most {0} people can be invited at once.": "Er kunnen maximaal {0} mensen tegelijk worden uitgenodigd.",
   "Attachment": "Bijlage",
   "Attachment is outside this workspace": "Bijlage valt buiten deze werkruimte",

@@ -43,19 +43,7 @@ pub struct AccessRejected {
 /// `n.toLocaleString(intlLocale(locale))` for a whole number: digits grouped
 /// by three, with `,` in en-US and `.` in nl-NL.
 pub fn format_count(n: i64, locale: EmailLocale) -> String {
-    let (separator, _) = crate::data::separators(locale);
-    let digits = n.unsigned_abs().to_string();
-    let mut grouped = String::with_capacity(digits.len() + digits.len() / 3 + 1);
-    if n < 0 {
-        grouped.push('-');
-    }
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index).is_multiple_of(3) {
-            grouped.push_str(separator);
-        }
-        grouped.push(digit);
-    }
-    grouped
+    weldsuite_i18n::format::integer(locale.locale(), n)
 }
 
 /// `props.recipientName?.trim()`, when not empty.

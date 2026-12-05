@@ -1,35 +1,59 @@
 name: Rust release
 
-# Releases a main build of the Rust backend for the EU production cluster
-# (rust/deploy/hetzner/README.md, "Releases"). A release is not a new build:
-# it promotes one the test cluster already ran.
+# Releases a main build of the Rust backend, for the EU production cluster
+# and for self-hosted installs (rust/deploy/hetzner/README.md, "Releases";
+# rust/README.md, "Releases"). A release is not a new build: it promotes one
+# the test cluster already ran.
 #
 # Given the build's image tag (sha-<12 characters of the commit>, as the
 # "Rust images" workflow published it) and a version (X.Y.Z), it
-#   - checks the commit is on main, its `Rust` check passed, and the
-#     version is newer than every earlier release;
-#   - copies the four images to the version's tag, digest for digest:
+#   - checks it runs from main, the commit is on main, its `Rust` check
+#     passed, and the version is newer than every earlier release;
+#   - checks every image of the build is there for linux/amd64 and
+#     linux/arm64 and carries the "Rust images" workflow's cosign signature
+#     (a build from before signing, or one whose arm64 leg failed, can't be
+#     released);
+#   - copies the eleven images to the version's tag, digest for digest:
 #       ghcr.io/weldsuite/weldsuite:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sign-portal:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-forms-portal:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-storefront:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-pay-portal:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-present-portal:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-docs:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-admin:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-collab-rooms:X.Y.Z
-#       ghcr.io/weldsuite/weldsuite-haraka:X.Y.Z (a build from before it
-#       existed can't be released)
-#       ghcr.io/weldsuite/weldsuite-sandbox:X.Y.Z (WeldAgent's sandbox pods;
-#       likewise)
+#       ghcr.io/weldsuite/weldsuite-haraka:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-sandbox:X.Y.Z
+#     and signs each again with this workflow's identity, so a signature by
+#       https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main
+#     means "released". The build's SBOM attestations and GitHub build
+#     provenance are by digest, so they hold for the release too;
 #   - publishes that commit's chart as
 #       oci://ghcr.io/weldsuite/releases/weldsuite:X.Y.Z (appVersion X.Y.Z),
 #     a repository of its own, so the test cluster, which takes the newest
-#     chart in oci://ghcr.io/weldsuite/charts, never picks up a release;
-#   - tags the commit weldsuite-vX.Y.Z, last, so a failed run can be run
-#     again and the tag always means a finished release.
+#     chart in oci://ghcr.io/weldsuite/charts, never picks up a release; and
+#     signs it;
+#   - creates the GitHub release weldsuite-vX.Y.Z on that commit, last, so a
+#     failed run can be run again and the tag always means a finished
+#     release: its notes (the pull requests that touched rust/ since the
+#     previous release, .github/scripts/release-notes.mjs), the release
+#     channels as channels.json (.github/scripts/release-channels.mjs) and
+#     every image's SBOM;
+#   - copies channels.json to the release weldsuite-channels, the fixed
+#     address installs read the channels from:
+#       https://github.com/weldsuite/weldsuite/releases/download/weldsuite-channels/channels.json
+# The channels: `stable` is a release chosen each month, `lts` one chosen a
+# year, with fixes for STABLE_MONTHS and LTS_MONTHS; tick the inputs to make
+# this release one of them. A fix release on a channel's X.Y line keeps the
+# line's end-of-fix date.
 # Production moves to it when Promote in the private repo weldsuite-deploy
 # writes WELDSUITE_VERSION X.Y.Z and the base-layer tag weldsuite-vX.Y.Z into
 # eu/clusters/eu (ADR OPS-018). A maintainer runs this workflow first; no
 # GitHub App can start it.
 #
-# The registry is ghcr.io until the EU registry (P5 work package 5.4). The
-# packages are public, so the cluster pulls without credentials.
+# The registry is ghcr.io (ADR OPS-014). The packages are public, so
+# clusters pull without credentials.
 
 on:
   workflow_dispatch:
@@ -40,21 +64,43 @@ on:
       version:
         description: 'The release version, X.Y.Z, newer than the last release'
         required: true
+      stable:
+        description: 'Make it the stable release (chosen each month)'
+        type: boolean
+        default: false
+      lts:
+        description: 'Make it the LTS release (chosen once a year, 12 months of fixes)'
+        type: boolean
+        default: false
 
 concurrency:
   group: rust-release
   cancel-in-progress: false
 
 permissions:
-  contents: write # the release tag
+  contents: write # the GitHub release and its tag
   packages: write # the image tags and the chart
   checks: read # the commit's `Rust` check
+  id-token: write # cosign keyless signing (Fulcio)
+
+env:
+  REGISTRY: ghcr.io/weldsuite
+  # Every image the chart can install (rust-images.yml builds the same list).
+  IMAGES: >-
+    weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
+    weldsuite-pay-portal weldsuite-present-portal weldsuite-docs weldsuite-admin
+    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox
+  PLATFORMS: linux/amd64 linux/arm64
+  # How long each channel's release gets fixes, in months.
+  STABLE_MONTHS: '1'
+  LTS_MONTHS: '12'
+  OIDC_ISSUER: https://token.actions.githubusercontent.com
 
 jobs:
   release:
     name: Rust · release
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,6 +119,8 @@ jobs:
           set -euo pipefail
           fail() { echo "::error::$*"; exit 1; }
 
+          # The signatures name the workflow on its ref; a release names main.
+          [ "$GITHUB_REF" = refs/heads/main ] || fail "run this workflow from main, not $GITHUB_REF"
           [[ "$BUILD" =~ ^sha-[0-9a-f]{12}$ ]] || fail "build must look like sha-<12 hex characters>, got '$BUILD'"
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "version must be X.Y.Z, got '$VERSION'"
 
@@ -108,6 +156,7 @@ jobs:
             echo "commit=$commit"
             echo "tag=$tag"
             echo "latest=${latest:-none}"
+            echo "previous=${latest:+weldsuite-v$latest}"
           } >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
@@ -116,35 +165,84 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@v4
 
-      # A carbon copy of each manifest under the version's tag: the same
-      # digest the test cluster ran, nothing rebuilt.
-      - name: Tag the images
+      # Every image of the build, for both platforms, signed by the main
+      # build's workflow: what the test cluster ran, nothing else.
+      - name: Check the images
+        env:
+          BUILD: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/rust-images.yml@refs/heads/main"
+          for image in $IMAGES; do
+            raw="$(docker buildx imagetools inspect "$REGISTRY/$image:$BUILD" --raw)" \
+              || { echo "::error::$REGISTRY/$image:$BUILD not found"; exit 1; }
+            platforms="$(jq -r '[.manifests[]? | select(.platform.os != "unknown") | "\(.platform.os)/\(.platform.architecture)"] | join(" ")' <<<"$raw")"
+            for platform in $PLATFORMS; do
+              case " $platforms " in
+                *" $platform "*) ;;
+                *) echo "::error::$REGISTRY/$image:$BUILD has no $platform image (it has: ${platforms:-none}); release a build whose arm64 leg passed"; exit 1 ;;
+              esac
+            done
+            cosign verify "$REGISTRY/$image:$BUILD" \
+              --certificate-identity "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" > /dev/null \
+              || { echo "::error::$REGISTRY/$image:$BUILD carries no signature of $identity (a build from before signing?)"; exit 1; }
+          done
+
+      # A carbon copy of each index under the version's tag: the same digest
+      # the test cluster ran, nothing rebuilt. Then this workflow's signature.
+      - name: Tag and sign the images
         env:
           BUILD: ${{ inputs.build }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          images=(ghcr.io/weldsuite/weldsuite ghcr.io/weldsuite/weldsuite-sign-portal ghcr.io/weldsuite/weldsuite-admin ghcr.io/weldsuite/weldsuite-collab-rooms ghcr.io/weldsuite/weldsuite-haraka ghcr.io/weldsuite/weldsuite-sandbox)
           digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
-          for image in "${images[@]}"; do
-            digest "$image:$BUILD" >/dev/null || { echo "::error::$image:$BUILD not found"; exit 1; }
-          done
           {
             echo "### Images"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          for image in "${images[@]}"; do
-            source_digest="$(digest "$image:$BUILD")"
-            docker buildx imagetools create --prefer-index=false --tag "$image:$VERSION" "$image:$BUILD"
-            release_digest="$(digest "$image:$VERSION")"
+          for image in $IMAGES; do
+            source_digest="$(digest "$REGISTRY/$image:$BUILD")"
+            docker buildx imagetools create --prefer-index=false --tag "$REGISTRY/$image:$VERSION" "$REGISTRY/$image:$BUILD"
+            release_digest="$(digest "$REGISTRY/$image:$VERSION")"
             if [ "$source_digest" != "$release_digest" ]; then
-              echo "::error::$image:$VERSION is $release_digest, not $BUILD's $source_digest"
+              echo "::error::$REGISTRY/$image:$VERSION is $release_digest, not $BUILD's $source_digest"
               exit 1
             fi
-            echo "- \`$image:$VERSION\` = \`$BUILD\` ($source_digest)" >> "$GITHUB_STEP_SUMMARY"
+            for attempt in 1 2 3; do
+              cosign sign --yes "$REGISTRY/$image@$release_digest" && break
+              [ "$attempt" = 3 ] && exit 1
+              sleep $((attempt * 10))
+            done
+            echo "- \`$REGISTRY/$image:$VERSION\` = \`$BUILD\` ($source_digest), signed" >> "$GITHUB_STEP_SUMMARY"
           done
 
+      # Each platform image's SBOM, as the build attested it, for the
+      # release's assets.
+      - name: Collect the SBOMs
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/rust-images.yml@refs/heads/main"
+          dir="$RUNNER_TEMP/sbom/weldsuite-$VERSION-sbom"
+          mkdir -p "$dir"
+          for image in $IMAGES; do
+            raw="$(docker buildx imagetools inspect "$REGISTRY/$image:$VERSION" --raw)"
+            jq -r '.manifests[]? | select(.platform.os != "unknown") | "\(.platform.architecture) \(.digest)"' <<<"$raw" \
+            | while read -r arch digest; do
+              cosign verify-attestation --type spdxjson "$REGISTRY/$image@$digest" \
+                --certificate-identity "$identity" --certificate-oidc-issuer "$OIDC_ISSUER" 2>/dev/null \
+                | tail -n 1 | jq -r .payload | base64 -d | jq .predicate > "$dir/$image-linux-$arch.spdx.json" \
+                || { echo "::error::no SBOM attestation on $REGISTRY/$image@$digest ($arch)"; exit 1; }
+            done
+          done
+          tar -czf "$RUNNER_TEMP/sbom.tar.gz" -C "$RUNNER_TEMP/sbom" "weldsuite-$VERSION-sbom"
+          ls -l "$dir"
+
+      - uses: azure/setup-helm@v4
       - name: Publish the chart
         env:
           COMMIT: ${{ steps.check.outputs.commit }}
@@ -156,15 +254,57 @@ jobs:
           git checkout --quiet --detach "$COMMIT"
           helm package rust/deploy/helm/weldsuite --version "$VERSION" --app-version "$VERSION" --destination "$RUNNER_TEMP/chart"
           echo "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$ACTOR" --password-stdin
-          helm push "$RUNNER_TEMP/chart/weldsuite-$VERSION.tgz" oci://ghcr.io/weldsuite/releases
+          helm push "$RUNNER_TEMP/chart/weldsuite-$VERSION.tgz" oci://ghcr.io/weldsuite/releases 2>&1 | tee "$RUNNER_TEMP/chart-push.log"
+          digest="$(grep -oE 'sha256:[0-9a-f]{64}' "$RUNNER_TEMP/chart-push.log" | head -n 1)"
+          [ -n "$digest" ] || { echo "::error::no digest in helm push's output"; exit 1; }
+          cosign sign --yes "ghcr.io/weldsuite/releases/weldsuite@$digest"
+          git checkout --quiet main
           {
             echo
             echo "### Chart"
             echo
-            echo "\`oci://ghcr.io/weldsuite/releases/weldsuite\` $VERSION (appVersion $VERSION), from $COMMIT"
+            echo "\`oci://ghcr.io/weldsuite/releases/weldsuite\` $VERSION (appVersion $VERSION), \`$digest\`, signed, from $COMMIT"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Tag the commit
+      # The notes and the channels, from main's copy of the scripts.
+      - name: Notes and channels
+        env:
+          COMMIT: ${{ steps.check.outputs.commit }}
+          PREVIOUS: ${{ steps.check.outputs.previous }}
+          VERSION: ${{ inputs.version }}
+          STABLE: ${{ inputs.stable }}
+          LTS: ${{ inputs.lts }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node .github/scripts/release-notes.mjs --version "$VERSION" --commit "$COMMIT" \
+            --previous "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --archs "amd64 arm64" > "$RUNNER_TEMP/notes.md"
+          # The channels so far: the fixed release's copy, none before the first.
+          previous=()
+          if gh release download weldsuite-channels --repo "$GITHUB_REPOSITORY" --pattern channels.json \
+              --dir "$RUNNER_TEMP/previous" 2>/dev/null; then
+            previous=(--previous "$RUNNER_TEMP/previous/channels.json")
+          fi
+          flags=()
+          [ "$STABLE" = "true" ] && flags+=(--stable)
+          [ "$LTS" = "true" ] && flags+=(--lts)
+          node .github/scripts/release-channels.mjs --version "$VERSION" --today "$(date -u +%F)" \
+            --stable-months "$STABLE_MONTHS" --lts-months "$LTS_MONTHS" "${previous[@]}" "${flags[@]}" \
+            > "$RUNNER_TEMP/channels.json"
+          cat "$RUNNER_TEMP/channels.json"
+          {
+            echo
+            echo "### Channels"
+            echo
+            echo '```json'
+            cat "$RUNNER_TEMP/channels.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Last: the GitHub release creates the tag weldsuite-vX.Y.Z on the
+      # commit. GitHub's "latest" is the highest version, not a fix release
+      # of an older line.
+      - name: Create the GitHub release
         env:
           COMMIT: ${{ steps.check.outputs.commit }}
           TAG: ${{ steps.check.outputs.tag }}
@@ -173,13 +313,29 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" >/dev/null
+          cp "$RUNNER_TEMP/sbom.tar.gz" "$RUNNER_TEMP/weldsuite-$VERSION-sbom.tar.gz"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
+            --title "WeldSuite $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest \
+            "$RUNNER_TEMP/channels.json" "$RUNNER_TEMP/weldsuite-$VERSION-sbom.tar.gz"
           {
             echo
             echo "### Release $VERSION"
             echo
-            echo "Tagged \`$TAG\` at $COMMIT (previous release: $LATEST)."
+            echo "Created the GitHub release \`$TAG\` at $COMMIT (previous release: $LATEST)."
             echo
             echo "To put it in production, run **Promote** in weldsuite-deploy with target \`eu\`"
             echo "and version \`$VERSION\`: it sets WELDSUITE_VERSION and the base-layer tag there."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The channels' fixed address. A prerelease, so it is never "latest".
+      - name: Publish the channels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! gh release view weldsuite-channels --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create weldsuite-channels --repo "$GITHUB_REPOSITORY" --target main --prerelease \
+              --title "Release channels" \
+              --notes "The current stable and LTS releases of WeldSuite's Rust backend, as channels.json. Updated by every release (.github/workflows/rust-release.yml)."
+          fi
+          gh release upload weldsuite-channels "$RUNNER_TEMP/channels.json" --repo "$GITHUB_REPOSITORY" --clobber

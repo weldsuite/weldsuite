@@ -23,7 +23,7 @@ Run the standard agent pipeline:
    - `pnpm build` of the touched app(s)
    - Tenant scoping on every query touched
    - Permission check on any route touched
-   - i18n keys added to both `en` and `nl` (`packages/core/i18n/src/locales/<locale>/`) if UI strings changed
+   - i18n keys added to `en`, `nl`, `es` and `fr` (`packages/core/i18n/src/locales/<locale>/`) if UI strings changed
 5. Call `update_task` with a comment linking the commit/PR and flip status to done (or `review` if a PR was opened).
 
 Stop and ask before:

@@ -6,7 +6,7 @@ description: "Design, add or change a WeldSuite system email (calendar invites, 
 # WeldSuite system emails
 
 Every email WeldSuite sends on its own behalf lives in **`packages/core/emails`**
-(`@weldsuite/emails`): React Email templates on **one shared layout**, en + nl copy,
+(`@weldsuite/emails`): React Email templates on **one shared layout**, en, nl, es and fr copy,
 sent from `notifications@mail.weldsuite.eu`. The React templates are the one
 source. The Rust backend sends them: `pnpm rust:emails` (`scripts/rust-emails.ts`)
 exports each template to minijinja under `rust/catalogs/emails/`, and
@@ -26,7 +26,7 @@ send user-written mail from a workspace's own address.
 | `src/brand.ts` | `EmailBrand`: `{ kind: 'weldsuite', module }` for members, `{ kind: 'workspace', name, logoUrl, accentColor }` for external people. |
 | `src/templates/<area>/<name>.tsx` | One template each, built with `defineTemplate`. |
 | `src/templates/index.ts` | Registry: template id → template. |
-| `packages/core/i18n/src/locales/{en,nl}/emails.ts` | All copy. `nl` is typed against `en`, so a missing key fails type-check. |
+| `packages/core/i18n/src/locales/{en,nl,es,fr}/emails.ts` | All copy. Each language is typed against `en`, so a missing key fails type-check. A language is registered in `EMAIL_REGISTRY` (`src/i18n.ts`). |
 | `src/format.ts` | Locale- and timezone-aware dates (`formatWhen`, `formatDate`, `formatTimeRange`). |
 | `src/ics.ts` | `buildIcs` / `icsAttachment` for calendar attachments. |
 | `src/send.ts` | `sendSystemEmail(transport, { template, props, to, locale, brand, replyTo, attachments })`, for Node apps. |
@@ -77,13 +77,13 @@ The look is that of Linear, Vercel or Stripe mail, not a marketing template. Kee
 
 ## Copy rules
 
-- Every user-visible string goes in `emails.ts` for **both** `en` and `nl`,
+- Every user-visible string goes in `emails.ts` for **every** language, `en`, `nl`, `es` and `fr`,
   under the template's area (`emails.calendar.*`, `emails.booking.*`, …).
   Shared strings go under `emails.layout`.
 - Use `{name}` placeholders. Fill them with `fill()` for plain text, or with
   `rich()` when a value needs markup (a bold name inside a sentence). Never
   build sentences by concatenating translated fragments.
-- Dutch uses informal "je". Product names (WeldCalendar, WeldMeet, …) are not
+- Dutch uses informal "je", Spanish "tú", French "vous". Product names (WeldCalendar, WeldMeet, …) are not
   translated.
 - Format dates with `src/format.ts` in the recipient's locale and the event's
   timezone, never with `toLocaleString('en-US')`.

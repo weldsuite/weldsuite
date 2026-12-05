@@ -284,7 +284,7 @@ pub(crate) async fn export(
             let locale = weldsuite_kit::validation::query_values(raw.as_deref())
                 .get("locale")
                 .and_then(Value::as_str)
-                .filter(|locale| matches!(*locale, "en" | "nl"))
+                .filter(|locale| crate::routes::LOCALES.contains(locale))
                 .map(str::to_owned);
             let bytes = caller
                 .engine(&state, "exportWorkbook", json!([workbook, locale]))

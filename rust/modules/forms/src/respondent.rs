@@ -752,14 +752,7 @@ pub(crate) async fn upload_file(
             return Err(forms_error_with(
                 422,
                 "TOO_MANY_FILES",
-                format!(
-                    "At most {max_text} file{} can be added here.",
-                    if (max_files - 1.0).abs() < f64::EPSILON {
-                        ""
-                    } else {
-                        "s"
-                    }
-                ),
+                format!("No more files can be added here (limit: {max_text})."),
                 json!({ "max": crate::engine::js::number_value(max_files) }),
             ));
         }

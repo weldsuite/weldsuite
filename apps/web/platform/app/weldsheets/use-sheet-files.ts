@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCan } from '@weldsuite/permissions/react';
-import type { SheetFileLocale, SheetImportWarning } from '@weldsuite/app-api-client/schemas/sheets';
+import { sheetFileLocaleSchema, type SheetFileLocale, type SheetImportWarning } from '@weldsuite/app-api-client/schemas/sheets';
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
@@ -20,7 +20,7 @@ type FileStrings = I18n['t']['weldsheets']['files'];
 
 /** The language a file is read in: the reader's own. */
 export function fileLocale(language: string): SheetFileLocale {
-  return language === 'nl' ? 'nl' : 'en';
+  return sheetFileLocaleSchema.safeParse(language).data ?? 'en';
 }
 
 /** "Imported X", saying what the file had that the spreadsheet does not. */

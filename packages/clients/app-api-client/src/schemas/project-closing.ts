@@ -140,7 +140,7 @@ export const updateLessonSchema = z
 export type UpdateLessonInput = z.infer<typeof updateLessonSchema>;
 
 /** Languages a published page is written in. */
-export const LESSON_PAGE_LOCALES = ['en', 'nl'] as const;
+export const LESSON_PAGE_LOCALES = ['en', 'nl', 'es', 'fr'] as const;
 export type LessonPageLocale = (typeof LESSON_PAGE_LOCALES)[number];
 
 /** `POST /api/project-lessons/publish`: one WeldKnow page with every lesson of the project. */

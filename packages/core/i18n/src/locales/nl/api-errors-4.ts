@@ -492,7 +492,7 @@ export const apiErrors: Record<string, string> = {
   "You do not have write access to this project": "Je hebt geen schrijftoegang tot dit project",
   "You do not have write access to this task's project": "Je hebt geen schrijftoegang tot het project van deze taak",
   "You have no softphone credential yet": "Je hebt nog geen softphone-inloggegevens",
-  "You have reached your plan limit of {0} WeldMail address{1}. Upgrade your plan to add more.": "Je hebt de limiet van je plan bereikt: {0} WeldMail-adres{1}. Upgrade je plan om er meer toe te voegen.",
+  "You have reached your plan's WeldMail address limit ({0}). Upgrade your plan to add more.": "Je hebt de limiet voor WeldMail-adressen van je plan bereikt ({0}). Upgrade je plan om er meer toe te voegen.",
   "You may not create tasks": "Je mag geen taken aanmaken",
   "You may not publish workspace templates": "Je mag geen werkruimtesjablonen publiceren",
   "You may read this chat but not write in it": "Je mag deze chat lezen maar er niet in schrijven",

@@ -23,7 +23,7 @@ Closes #
 - [ ] Every DB query is scoped by `workspaceId` (tenant isolation preserved)
 - [ ] Permission checks present on new/changed backend routes
 - [ ] Zod (v3) validation on both client and server, where applicable
-- [ ] New user-visible strings added to **both** `en.json` and `nl.json`
+- [ ] New user-visible strings added to `en`, `nl`, `es` and `fr` (`packages/core/i18n/src/locales/<locale>/`)
 - [ ] `pnpm lint` passes in the changed workspace(s)
 - [ ] `pnpm build` passes for the changed app(s)
 - [ ] No stray `console.log`, `any`, or `@ts-ignore`
