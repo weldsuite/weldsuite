@@ -5,6 +5,7 @@
  */
 
 export * from './model/types';
+export { compareCodeUnits } from './model/compare';
 export { PRESET_GEOMETRIES, CONNECTOR_GEOMETRIES, isPresetGeometry } from './model/geometry-names';
 export {
   LIMITS,

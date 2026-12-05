@@ -169,7 +169,8 @@ function randomSet(p: Presentation, slide: SlideNode, elements: ElementNode[], r
 function positions(text: string): number[] {
   const out: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
+    // At a trailing surrogate codePointAt gives the surrogate itself.
+    const c = text.codePointAt(i) ?? 0;
     if (!(c >= 0xdc00 && c <= 0xdfff)) out.push(i);
   }
   return out;

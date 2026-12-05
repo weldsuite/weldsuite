@@ -163,7 +163,7 @@ export function paintOf(fill: Fill | undefined, colors: ColorContext): Paint | u
 function shadePaint(paint: Paint | undefined, mode: 'lighten' | 'lightenLess' | 'darken' | 'darkenLess'): Paint | undefined {
   if (!paint || paint.kind !== 'solid') return paint;
   const amount = { lighten: 0.4, lightenLess: 0.2, darken: -0.4, darkenLess: -0.2 }[mode];
-  const n = parseInt(paint.color.slice(1), 16);
+  const n = Number.parseInt(paint.color.slice(1), 16);
   const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(amount > 0 ? c + (255 - c) * amount : c * (1 + amount)));
   return { ...paint, color: `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}` };
 }

@@ -147,7 +147,7 @@ function storyText(p: Presentation, storyId: string): string {
 /** `s` without the line breaks at its end (a loop: `/\n+$/` backtracks on long runs of them). */
 function trimTrailingNewlines(s: string): string {
   let end = s.length;
-  while (end > 0 && s.charCodeAt(end - 1) === 10) end--;
+  while (end > 0 && s.codePointAt(end - 1) === 10) end--;
   return s.slice(0, end);
 }
 

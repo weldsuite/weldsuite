@@ -6,6 +6,7 @@
 
 import {
   PptxImportError,
+  compareCodeUnits,
   readOdp,
   readPptx,
   repointSources,
@@ -60,7 +61,7 @@ export async function readImport(fileName: string, bytes: Uint8Array, storeMedia
   }
   const warnings = new Set(read.warnings);
   if (read.media.length > srcs.size && !storeMedia) warnings.add('missingParts');
-  return { name: read.title?.trim() || deckNameOf(fileName), snapshot: repointSources(read.snapshot, srcs), warnings: [...warnings].sort() };
+  return { name: read.title?.trim() || deckNameOf(fileName), snapshot: repointSources(read.snapshot, srcs), warnings: [...warnings].sort(compareCodeUnits) };
 }
 
 /** The deck source of a WeldDrive file. */

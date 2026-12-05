@@ -116,7 +116,7 @@ function dataUrlBytes(src: string): Fetched | null {
   const meta = src.slice(5, comma);
   const body = src.slice(comma + 1);
   try {
-    const bytes = /;base64$/i.test(meta) ? Uint8Array.from(atob(body), (c) => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(body));
+    const bytes = /;base64$/i.test(meta) ? Uint8Array.from(atob(body), (c) => c.codePointAt(0) ?? 0) : new TextEncoder().encode(decodeURIComponent(body));
     return { bytes, mime: sniff(bytes, meta.split(';')[0] ?? '') };
   } catch {
     return null;

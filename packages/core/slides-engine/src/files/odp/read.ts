@@ -396,7 +396,7 @@ class OdpReader {
 
   private readMaster(mp: ONode | undefined, order: string, theme: ThemeNode): void {
     const name = at(mp, 'name') ?? 'Default';
-    const display = at(mp, 'display-name') ?? name.replace(/_20_/g, ' ');
+    const display = at(mp, 'display-name') ?? name.replaceAll('_20_', ' ');
     const node: MasterNode = { id: this.makeId(), kind: 'master', order, name: display.slice(0, 200) || 'Master', theme: theme.id };
     const page = merged(this.styleScope.chain('drawing-page', at(mp, 'style-name')), 'page');
     const bg = this.readFill(page);
@@ -1075,7 +1075,7 @@ class OdpReader {
 
   private fontOf(rec: Rec): string | undefined {
     const name = rec['font-name'];
-    if (name) return this.store.fonts.get(name) ?? name.replace(/_20_/g, ' ');
+    if (name) return this.store.fonts.get(name) ?? name.replaceAll('_20_', ' ');
     return firstFamily(rec['font-family']);
   }
 

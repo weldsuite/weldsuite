@@ -67,8 +67,8 @@ export function MediaOverlay({ media, box, resolveSrc, command, active, label, l
     if (!el) return;
     if (playing) {
       if (el.currentTime < startS) el.currentTime = startS;
-      const attempt = el.play();
-      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => setPlaying(false));
+      // Older engines return nothing from play(); Promise.resolve covers both.
+      Promise.resolve(el.play()).catch(() => setPlaying(false));
     } else el.pause();
   }, [playing, startS]);
 

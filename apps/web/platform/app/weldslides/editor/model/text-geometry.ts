@@ -39,7 +39,7 @@ function runWidthTo(run: RunLayout, n: number, measurer: TextMeasurer): number {
   if (run.kind !== 'text' || run.text === undefined) return n <= 0 ? 0 : run.width;
   const text = run.text.slice(0, n);
   let w = measurer.measure(text, run.style.font) + (run.style.spacing ?? 0) * n;
-  if (run.wordSpacing) for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 32) w += run.wordSpacing;
+  if (run.wordSpacing) for (let i = 0; i < text.length; i++) if (text.codePointAt(i) === 32) w += run.wordSpacing;
   return w;
 }
 

@@ -10,19 +10,20 @@ export class FakeBucket {
   readonly objects = new Map<string, Uint8Array>();
   readonly types = new Map<string, string | undefined>();
 
-  async put(key: string, body: ArrayBuffer | Uint8Array | string, options?: { httpMetadata?: { contentType?: string } }): Promise<object | null> {
+  put(key: string, body: ArrayBuffer | Uint8Array | string, options?: { httpMetadata?: { contentType?: string } }): Promise<object | null> {
     this.objects.set(key, typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body));
     this.types.set(key, options?.httpMetadata?.contentType);
-    return { key };
+    return Promise.resolve({ key });
   }
 
-  async get(key: string): Promise<{ body: ReadableStream } | null> {
+  get(key: string): Promise<{ body: ReadableStream } | null> {
     const bytes = this.objects.get(key);
-    return bytes ? { body: new Blob([new Uint8Array(bytes)]).stream() } : null;
+    return Promise.resolve(bytes ? { body: new Blob([new Uint8Array(bytes)]).stream() } : null);
   }
 
-  async delete(key: string): Promise<void> {
+  delete(key: string): Promise<void> {
     this.objects.delete(key);
+    return Promise.resolve();
   }
 
   text(key: string): string | null {
@@ -40,37 +41,41 @@ export class FakeStorage {
   readonly data = new Map<string, unknown>();
   alarm: number | null = null;
 
-  async get<T>(key: string): Promise<T | undefined> {
-    return structuredClone(this.data.get(key)) as T | undefined;
+  get<T>(key: string): Promise<T | undefined> {
+    return Promise.resolve(structuredClone(this.data.get(key)) as T | undefined);
   }
 
-  async put(keyOrEntries: string | Record<string, unknown>, value?: unknown): Promise<void> {
+  put(keyOrEntries: string | Record<string, unknown>, value?: unknown): Promise<void> {
     const entries = typeof keyOrEntries === 'string' ? { [keyOrEntries]: value } : keyOrEntries;
     for (const [k, v] of Object.entries(entries)) this.data.set(k, structuredClone(v));
+    return Promise.resolve();
   }
 
-  async delete(keys: string | string[]): Promise<number> {
+  delete(keys: string | string[]): Promise<number> {
     let count = 0;
     for (const k of Array.isArray(keys) ? keys : [keys]) if (this.data.delete(k)) count++;
-    return count;
+    return Promise.resolve(count);
   }
 
-  async list<T>(options: { prefix?: string; end?: string } = {}): Promise<Map<string, T>> {
+  list<T>(options: { prefix?: string; end?: string } = {}): Promise<Map<string, T>> {
     const keys = [...this.data.keys()]
       .filter((k) => k.startsWith(options.prefix ?? '') && (options.end === undefined || k < options.end))
       .sort((a, b) => (a < b ? -1 : 1));
-    return new Map(keys.map((k) => [k, structuredClone(this.data.get(k)) as T]));
+    return Promise.resolve(new Map(keys.map((k) => [k, structuredClone(this.data.get(k)) as T])));
   }
 
-  async getAlarm(): Promise<number | null> {
-    return this.alarm;
+  getAlarm(): Promise<number | null> {
+    return Promise.resolve(this.alarm);
   }
 
-  async setAlarm(at: number): Promise<void> {
+  setAlarm(at: number): Promise<void> {
     this.alarm = at;
+    return Promise.resolve();
   }
 
-  async sync(): Promise<void> {}
+  sync(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 export class FakeSocket {

@@ -8,6 +8,7 @@ import { LINE_BREAK, MetricsMeasurer, OBJECT, PARA } from '@weldsuite/docs-engin
 import { buildSlideDisplay } from '../display/display';
 import { displayToSvg } from '../display/svg';
 import { NOTES_STORY_PREFIX, TEXT_STORY_PREFIX, type ElementNode, type Fill, type PollKind } from '../model/types';
+import { compareCodeUnits } from '../model/compare';
 import { Presentation, notesStoryId, textStoryId, type PresentationSnapshot } from '../model/presentation';
 
 /**
@@ -97,7 +98,7 @@ function storyText(p: Presentation, sid: string): string {
 /** `s` without the line breaks at its end (a loop: `/\n+$/` backtracks on long runs of them). */
 function trimTrailingNewlines(s: string): string {
   let end = s.length;
-  while (end > 0 && s.charCodeAt(end - 1) === 10) end--;
+  while (end > 0 && s.codePointAt(end - 1) === 10) end--;
   return s.slice(0, end);
 }
 
@@ -165,7 +166,7 @@ export function mediaRefs(snapshot: PresentationSnapshot): string[] {
       fill(n.fill);
     } else if (n.kind === 'slide' || n.kind === 'layout' || n.kind === 'master') fill(n.background);
   }
-  return [...ids].sort();
+  return [...ids].sort(compareCodeUnits);
 }
 
 let measurer: MetricsMeasurer | null = null;

@@ -112,7 +112,7 @@ class Bytes {
   }
 
   ascii(s: string): this {
-    for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i) & 0x7f);
+    for (let i = 0; i < s.length; i++) this.u8((s.codePointAt(i) ?? 0) & 0x7f);
     return this;
   }
 

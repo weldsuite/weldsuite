@@ -196,7 +196,7 @@ function useDeckImport(open: (deck: DeckMeta) => void) {
 function DecksIllustration() {
   return (
     <EmptyStateIllustration>
-      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect x="14" y="26" width="92" height="58" rx="6" className="fill-white dark:fill-white/[0.03]" />
         <rect x="14" y="26" width="92" height="58" rx="6" className="stroke-gray-200 dark:stroke-white/15" strokeWidth="1" />
         <rect x="26" y="38" width="40" height="5" rx="2" className="fill-gray-300 dark:fill-white/20" opacity="0.8" />

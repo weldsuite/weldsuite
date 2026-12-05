@@ -114,9 +114,9 @@ export function PublishDialog({ deckId, name, canEdit, onClose }: { deckId: stri
               return (
                 <label key={value} className={`flex items-start gap-2 rounded-lg border p-3 ${access === value ? 'border-primary' : ''} ${blocked ? 'opacity-60' : 'cursor-pointer'}`}>
                   <input type="radio" name="publish-access" className="mt-1 accent-primary" checked={access === value} disabled={blocked} onChange={() => setAccess(value)} />
-                  <span className="flex flex-col">
-                    <span className="font-medium">{tp.accessNames[value]}</span>
-                    <span className="text-xs text-muted-foreground">{blocked ? tp.publicBlocked : tp.accessHints[value]}</span>
+                  <span className="flex flex-col font-medium">
+                    {tp.accessNames[value]}
+                    <span className="text-xs font-normal text-muted-foreground">{blocked ? tp.publicBlocked : tp.accessHints[value]}</span>
                   </span>
                 </label>
               );

@@ -1247,7 +1247,7 @@ export function readColor(container: XmlElement | undefined): Color | undefined 
     }
     if (!color) continue;
     for (const m of c.children) {
-      const v = num(attr(m, 'val'), NaN);
+      const v = num(attr(m, 'val'), Number.NaN);
       if (!Number.isFinite(v)) continue;
       switch (localName(m.name)) {
         case 'lumMod':

@@ -73,7 +73,9 @@ export interface TextStyleKit {
   theme: ThemeNode | undefined;
 }
 
-export function textStyleKit(doc: DocModel, levels: LevelStyle[], colors: ColorContext, theme: ThemeNode | undefined, scale = { font: 1, line: 0 }): TextStyleKit {
+const UNSCALED: Readonly<{ font: number; line: number }> = { font: 1, line: 0 };
+
+export function textStyleKit(doc: DocModel, levels: LevelStyle[], colors: ColorContext, theme: ThemeNode | undefined, scale: Readonly<{ font: number; line: number }> = UNSCALED): TextStyleKit {
   const source = { styles: levelNamedStyles(levels, colors, theme, scale) };
   // Theme fonts and the autofit scale apply to every run, direct formatting included.
   const finish = (style: RunStyle): RunStyle => {

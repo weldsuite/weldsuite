@@ -15,6 +15,7 @@
 
 import { compareOrder } from '@weldsuite/board-engine';
 import { DocModel, type DocSnapshot } from '@weldsuite/docs-engine';
+import { compareCodeUnits } from './compare';
 import {
   NOTES_STORY_PREFIX,
   SNAPSHOT_VERSION,
@@ -102,7 +103,7 @@ export class Presentation {
   }
 
   toSnapshot(): PresentationSnapshot {
-    const ids = [...this.nodes.keys()].sort();
+    const ids = [...this.nodes.keys()].sort(compareCodeUnits);
     return {
       version: SNAPSHOT_VERSION,
       props: canonical(this.props),
@@ -385,7 +386,7 @@ export function canonical<T>(value: T): T {
   if (Array.isArray(value)) return value.map(canonical) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const k of Object.keys(value).sort()) {
+    for (const k of Object.keys(value).sort(compareCodeUnits)) {
       const v = (value as Record<string, unknown>)[k];
       if (v !== undefined) out[k] = canonical(v);
     }

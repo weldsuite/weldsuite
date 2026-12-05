@@ -180,5 +180,5 @@ function PiecesCanvas({ model, plan, from, to, width, height, resolveSrc, onDone
     // The transition runs once for its inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <canvas ref={canvas} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />;
+  return <canvas ref={canvas} role="presentation" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />;
 }

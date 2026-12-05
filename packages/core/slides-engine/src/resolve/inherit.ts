@@ -194,12 +194,14 @@ export function levelOfStyle(style: string | undefined): number {
 
 const BOOLEAN_TEXT_KEYS = ['bold', 'italic', 'underline', 'strike', 'smallCaps', 'allCaps'] as const;
 
+const NO_LINE_SCALE: Readonly<{ line: number }> = { line: 0 };
+
 /**
  * Named styles for laying out an element's text with docs-engine: `normal`
  * is level 1, `lvl2`…`lvl9` the others. Every level states each key level 1
  * sets, so nothing leaks from level 1 into the others through `normal`.
  */
-export function levelNamedStyles(levels: LevelStyle[], colors: ColorContext, theme: ThemeNode | undefined, scale = { line: 0 }): Record<string, NamedStyle> {
+export function levelNamedStyles(levels: LevelStyle[], colors: ColorContext, theme: ThemeNode | undefined, scale: Readonly<{ line: number }> = NO_LINE_SCALE): Record<string, NamedStyle> {
   const out: Record<string, NamedStyle> = {};
   levels.forEach((level, i) => {
     const text = { ...level.text };

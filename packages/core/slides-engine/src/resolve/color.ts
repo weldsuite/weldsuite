@@ -31,7 +31,7 @@ const ALIASES: ReadonlySet<string> = new Set(['bg1', 'tx1', 'bg2', 'tx2']);
 function parseHex(hex: string | undefined): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
   if (!m) return [0, 0, 0];
-  const n = parseInt(m[1]!, 16);
+  const n = Number.parseInt(m[1]!, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 

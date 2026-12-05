@@ -136,7 +136,7 @@ export function bulletContent(items: SpecBullet[]): Content {
 }
 
 function plain(s: string): Content {
-  return { text: s.replace(/\r\n?/g, '\n').replace(/\n/g, PARA) + PARA };
+  return { text: s.replace(/\r\n?/g, '\n').replaceAll('\n', PARA) + PARA };
 }
 
 function pickLayout(p: Presentation, spec: SlideSpec, masterId: string | undefined): LayoutNode | undefined {

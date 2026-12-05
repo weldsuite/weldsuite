@@ -320,7 +320,7 @@ export class SlidePainter {
     const ownCid = own?.cid(cp);
     if (own && ownCid !== null && ownCid !== undefined) return { font: own, code: hex4(ownCid), width: own.width(ownCid) };
     const code = winAnsiCode(cp);
-    if (code !== null) return { font: null, code: String.fromCharCode(code), width: widths[code - FIRST_CHAR] ?? 500 };
+    if (code !== null) return { font: null, code: String.fromCodePoint(code), width: widths[code - FIRST_CHAR] ?? 500 };
     for (const fb of [this.fonts.embedded('fallback', bold, italic), this.fonts.embedded('fallback', false, false)]) {
       const cid = fb?.cid(cp);
       if (fb && cid !== null && cid !== undefined) return { font: fb, code: hex4(cid), width: fb.width(cid) };
