@@ -352,9 +352,17 @@ mod tests {
             default_template("quote", "en")
         );
         assert!(back["emailTemplates"].get("quote").is_none());
+        for language in ["es", "fr"] {
+            let own = json!({ "quote": { language: { "subject": "Q {number}", "body": "b" } } });
+            let out = merged(None, own.as_object().unwrap()).unwrap();
+            assert_eq!(
+                template_for(Some(&out), "quote", language).subject,
+                "Q {number}"
+            );
+        }
         for bad in [
             json!({ "welcome": { "en": { "subject": "a", "body": "b" } } }),
-            json!({ "quote": { "fr": { "subject": "a", "body": "b" } } }),
+            json!({ "quote": { "de": { "subject": "a", "body": "b" } } }),
             json!({ "quote": { "en": { "subject": "", "body": "b" } } }),
             json!({ "quote": { "en": { "subject": "a" } } }),
             json!({ "quote": "x" }),
@@ -379,6 +387,9 @@ mod tests {
         assert_eq!(locale_of(Some("nl-NL")), "nl");
         assert_eq!(locale_of(Some("NL")), "nl");
         assert_eq!(locale_of(Some("en-US")), "en");
+        assert_eq!(locale_of(Some("fr-BE")), "fr");
+        assert_eq!(locale_of(Some("es")), "es");
+        assert_eq!(locale_of(Some("de-DE")), "en");
         assert_eq!(locale_of(None), "en");
     }
 }
