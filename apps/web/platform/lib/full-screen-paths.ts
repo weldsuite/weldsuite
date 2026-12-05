@@ -9,6 +9,9 @@ import { stripWorkspacePrefix } from '@/lib/workspace-url';
 const FULL_SCREEN_WORKSPACE_PATHS: readonly RegExp[] = [
   // The online store editor (WeldCommerce).
   /^\/weldcommerce\/online-store\/[^/]+\/editor\/?$/,
+  // A deck's slideshow and presenter view (WeldSlides): each opens in its own
+  // window and covers it, so the app rail must not sit on top of the slides.
+  /^\/weldslides\/[^/]+\/(?:present|presenter)\/?$/,
 ];
 
 export function isFullScreenWorkspacePath(pathname: string): boolean {
