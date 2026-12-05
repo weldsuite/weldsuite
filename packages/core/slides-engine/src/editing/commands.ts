@@ -311,3 +311,43 @@ function renameTopTable(content: Content, id: string): Content {
     stories,
   };
 }
+
+/** Placeholders each kind of object may take the place of, as PowerPoint fills a content placeholder. */
+const PLACEHOLDER_TARGETS: Partial<Record<ElementNode['type'], readonly string[]>> = {
+  chart: ['chart', 'obj', 'body'],
+  table: ['tbl', 'obj', 'body'],
+  picture: ['pic', 'obj', 'body'],
+  media: ['media', 'obj', 'body'],
+};
+
+/**
+ * Where a new chart, table, picture or video (media) goes on `owner`: into the first
+ * empty placeholder that takes it (a content placeholder with no text),
+ * which it then replaces, or where it was asked to go. A picture or video
+ * keeps its shape and is centred in the placeholder's box.
+ */
+export function placeInPlaceholder(p: Presentation, owner: string, element: NewElement): { element: NewElement; replaces: string | null } {
+  const targets = PLACEHOLDER_TARGETS[element.type];
+  if (!targets) return { element, replaces: null };
+  const target = p
+    .elements(owner)
+    .filter((el) => el.placeholder && targets.includes(el.placeholder.type))
+    .sort((a, b) => targets.indexOf(a.placeholder!.type) - targets.indexOf(b.placeholder!.type))
+    .find((el) => {
+      const story = p.text.story(textStoryId(el.id));
+      return !story || story.text().trim() === '';
+    });
+  if (!target) return { element, replaces: null };
+  let { x, y, w, h } = target;
+  if ((element.type === 'picture' || element.type === 'media') && element.w > 0 && element.h > 0) {
+    const scale = Math.min(w / element.w, h / element.h);
+    const fw = element.w * scale;
+    const fh = element.h * scale;
+    x += (w - fw) / 2;
+    y += (h - fh) / 2;
+    w = fw;
+    h = fh;
+  }
+  const round = (v: number) => Math.round(v * 100) / 100;
+  return { element: { ...element, x: round(x), y: round(y), w: round(w), h: round(h) }, replaces: target.id };
+}

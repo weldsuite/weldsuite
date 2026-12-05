@@ -8,9 +8,12 @@
  * WeldDrive; the snapshot points at them as `pptx-media:<name>` until
  * `repointSources` swaps in their WeldDrive addresses.
  *
- * What WeldSlides has no place for (charts, SmartArt, embedded objects,
- * custom geometry, comments) is reported in `warnings`; where PowerPoint
- * keeps a picture of such an object, the picture is used.
+ * Charts come back as chart values: their embedded workbook (or, without
+ * one, their cached values) with the chart over it (chart.ts).
+ *
+ * What WeldSlides has no place for (charts of other kinds, SmartArt,
+ * embedded objects, custom geometry, comments) is reported in `warnings`;
+ * where PowerPoint keeps a picture of such an object, the picture is used.
  */
 
 import { keysBetween } from '@weldsuite/board-engine';
@@ -60,6 +63,7 @@ import {
 import { isPresetGeometry } from '../../model/geometry-names';
 import { DEFAULT_COLOR_MAP, resolveColor, type ColorContext, type ColorMap } from '../../resolve/color';
 import { levelStyleId } from '../../resolve/inherit';
+import { readPptxChart } from './chart';
 import { findTransition, readTiming, readTransition } from './motion';
 import { ANGLE, EMU, EXT_MIME, NS, PCT, REL_TYPES, attr, bool, kid, kids, num, points, relAttr, relsPath, resolvePath } from './xml';
 
@@ -227,6 +231,8 @@ class PptxReader {
   private readonly media = new Map<string, PptxMedia>();
   private readonly warnings = new Set<PptxImportWarning>();
   private readonly themes = new Map<string, ThemeNode>();
+  /** Chart frames read so far, filled in from their chart parts once every slide is read. */
+  private readonly charts: { el: ElementNode; path: string; colors: ColorContext }[] = [];
 
   constructor(
     private readonly zip: ZipReader,
@@ -304,6 +310,7 @@ class PptxReader {
       await this.readSlide(part, layout, slideKeys[si]!, sections.get(attr(s, 'id') ?? ''));
     }
 
+    await this.finishCharts();
     // Bytes last, so a picture used on many slides is read once.
     await this.finishMedia();
     // Every slide has a notes story and every shape a text story, empty or not.
@@ -511,7 +518,8 @@ class PptxReader {
       const name = localName(c.name);
       if (name === 'AlternateContent') {
         const choice = kid(c, 'Choice');
-        const usable = choice?.children.filter((x) => ['sp', 'pic', 'grpSp', 'cxnSp', 'graphicFrame'].includes(localName(x.name)) && !isOle(x));
+        if (choice?.children.some(isChartEx)) this.warnings.add('charts');
+        const usable = choice?.children.filter((x) => ['sp', 'pic', 'grpSp', 'cxnSp', 'graphicFrame'].includes(localName(x.name)) && !isOle(x) && !isChartEx(x));
         items.push(...(usable?.length ? usable : (kid(c, 'Fallback')?.children ?? [])));
       } else items.push(c);
     }
@@ -1015,7 +1023,16 @@ class PptxReader {
       this.readTable(el, kid(data, 'tbl'), scope);
       return el;
     }
-    if (uri.endsWith('/chart')) this.warnings.add('charts');
+    if (uri.endsWith('/chart')) {
+      const rel = scope.part.rels.get(relAttr(kid(data, 'chart'), 'id') ?? '');
+      if (rel && !rel.external) {
+        const el = this.base(nv, scope, parent, order, 'chart');
+        this.place(el, kid(c, 'xfrm'), map, scope);
+        this.charts.push({ el, path: rel.target, colors: scope.colors });
+        return el;
+      }
+      this.warnings.add('charts');
+    } else if (uri.endsWith('/chartex')) this.warnings.add('charts');
     else if (uri.includes('/diagram')) this.warnings.add('smartArt');
     else this.warnings.add('embeddedObjects');
     // An embedded object's picture, when the frame keeps one.
@@ -1055,6 +1072,8 @@ class PptxReader {
           const fill = kid(tcPr, 'solidFill');
           const color = fill ? readColor(fill) : undefined;
           if (color) props.background = resolveColor(color, scope.colors).hex;
+          const borders = readCellBorders(tcPr, scope.colors);
+          if (borders) props.borders = borders;
           if (Object.keys(props).length) cells[`${row.id}:${col.id}`] = props;
           const tx = kid(tc, 'txBody');
           this.stories[`cell:${el.id}:${row.id}:${col.id}`] = tx ? this.readParagraphs(tx, scope, []) : { text: PARA };
@@ -1071,6 +1090,30 @@ class PptxReader {
     if (Object.keys(cells).length) table.cells = cells;
     this.tables[el.id] = table;
     this.stories[textStoryId(el.id)] = { text: OBJECT + PARA, objects: [[0, { kind: 'table', id: el.id }]] };
+  }
+
+  /** Reads each chart frame's chart part; a chart that cannot be read is left out, with a warning. */
+  private async finishCharts(): Promise<void> {
+    for (const { el, path, colors } of this.charts) {
+      const value = await readPptxChart(this.zip, path, { colors, readColor, width: el.w, height: el.h }).catch(() => null);
+      if (value) el.chart = value;
+      else {
+        this.warnings.add('charts');
+        this.dropElement(el.id);
+      }
+    }
+  }
+
+  /** Removes an element read earlier, and the animations of it. */
+  private dropElement(id: string): void {
+    for (let i = this.nodes.length - 1; i >= 0; i--) {
+      const node = this.nodes[i]!;
+      if (node.id === id || (node.kind === 'effect' && node.target === id)) this.nodes.splice(i, 1);
+      else if (node.kind === 'effect' && node.triggerShape === id) {
+        delete node.triggerShape;
+        node.trigger = 'click';
+      }
+    }
   }
 
   /** Fills in the media bytes once every part has been read. */
@@ -1118,6 +1161,11 @@ function isOle(el: XmlElement): boolean {
   return localName(el.name) === 'graphicFrame' && !!findDeep(el, 'oleObj');
 }
 
+/** A chart of a newer kind (waterfall, treemap, …): PowerPoint keeps a picture of it in the fallback. */
+function isChartEx(el: XmlElement): boolean {
+  return localName(el.name) === 'graphicFrame' && (attr(kid(kid(el, 'graphic'), 'graphicData'), 'uri') ?? '').endsWith('/chartex');
+}
+
 function findDeep(el: XmlElement | undefined, name: string): XmlElement | undefined {
   if (!el) return undefined;
   const stack = [...el.children];
@@ -1152,6 +1200,29 @@ function readTransitionSafe(root: XmlElement): Partial<SlideNode> {
 
 
 /** The colour of an element holding one colour child (`srgbClr`, `schemeClr`, `sysClr`, `prstClr`). */
+const CELL_BORDER_SIDES = [['lnL', 'left'], ['lnR', 'right'], ['lnT', 'top'], ['lnB', 'bottom']] as const;
+
+/** The left, right, top and bottom lines of a table cell (`a:tcPr`); `a:noFill` is a side taken off. */
+function readCellBorders(tcPr: XmlElement | undefined, colors: ColorContext): CellProps['borders'] | undefined {
+  if (!tcPr) return undefined;
+  const out: NonNullable<CellProps['borders']> = {};
+  for (const [tag, side] of CELL_BORDER_SIDES) {
+    const ln = kid(tcPr, tag);
+    if (!ln) continue;
+    if (kid(ln, 'noFill')) {
+      out[side] = { width: 0, color: '#000000' };
+      continue;
+    }
+    const fill = kid(ln, 'solidFill');
+    const color = fill ? readColor(fill) : undefined;
+    if (!color) continue;
+    const width = round2(points(attr(ln, 'w'), 1));
+    const dash = attr(kid(ln, 'prstDash'), 'val');
+    out[side] = { width, color: resolveColor(color, colors).hex, ...(dash === 'sysDot' || dash === 'dot' ? { style: 'dotted' as const } : dash && dash !== 'solid' ? { style: 'dashed' as const } : {}) };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function readColor(container: XmlElement | undefined): Color | undefined {
   if (!container) return undefined;
   for (const c of container.children) {

@@ -7,6 +7,7 @@
 
 import { isWellFormedOp as isWellFormedDocOp } from '@weldsuite/docs-engine';
 import { isOrderKey } from '@weldsuite/board-engine';
+import { isChartValue } from '../charts/value';
 import { isPresetGeometry } from './geometry-names';
 import {
   ARROW_TYPES,
@@ -270,7 +271,7 @@ function isColorMap(v: unknown): boolean {
   return isObj(v) && onlyKeys(v, COLOR_ALIASES) && Object.values(v).every(oneOf(SCHEME_SLOTS));
 }
 
-/** JSON of a bounded size: a chart's workbook, checked further by the chart code. */
+/** JSON of a bounded size: a chart's workbook, checked further by the chart code (charts/value.ts). */
 function isBoundedJson(v: unknown, maxChars: number): boolean {
   if (!isObj(v)) return false;
   try {
@@ -447,7 +448,7 @@ const SCHEMAS: Record<NodeKind, KindSchema> = {
       start: isConnectorEnd,
       end: isConnectorEnd,
       poll: isPoll,
-      chart: (v) => isBoundedJson(v, LIMITS.chartChars),
+      chart: (v) => isBoundedJson(v, LIMITS.chartChars) && isChartValue(v),
     },
   },
   effect: {

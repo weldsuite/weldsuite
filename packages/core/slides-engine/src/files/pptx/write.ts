@@ -2,14 +2,15 @@
  * Writes a presentation as a PowerPoint file (.pptx, PresentationML) that
  * PowerPoint, Keynote and LibreOffice open as it looks in WeldSlides:
  * themes, masters and layouts with their placeholders and text styles,
- * slides with shapes, text, pictures, tables, groups and connectors, speaker
- * notes, hidden slides, sections, transitions and animations.
+ * slides with shapes, text, pictures, tables, charts (with their data as an
+ * embedded workbook, chart.ts), groups and connectors, speaker notes, hidden
+ * slides, sections, transitions and animations.
  *
  * What PowerPoint inherits stays inherited: a placeholder writes only what it
  * sets itself, so the file keeps following its layout and master.
  */
 
-import { LINE_BREAK, OBJECT, PARA, type ParaProps, type StoryContent, type TextStyle } from '@weldsuite/docs-engine';
+import { LINE_BREAK, OBJECT, PARA, type CellProps, type ParaProps, type StoryContent, type TextStyle } from '@weldsuite/docs-engine';
 import { XML_HEADER, attrs, esc, writeZip, type ZipFile } from '@weldsuite/zip-xml';
 import type { Presentation } from '../../model/presentation';
 import { notesStoryId, textStoryId } from '../../model/presentation';
@@ -26,6 +27,7 @@ import type {
   ThemeNode,
 } from '../../model/types';
 import { levelOfStyle } from '../../resolve/inherit';
+import { CHART_CONTENT_TYPE, REL_CHART, XLSX_CONTENT_TYPE, chartGraphicXml, chartRelsXml, pptxChartParts, type PptxChartParts } from './chart';
 import { timingXml, transitionXml } from './motion';
 import { ANGLE, CONTENT_TYPES, DEFAULT_TABLE_STYLE, EMU, IMAGE_EXT, LAYOUT_NAMES, NS, PCT, REL_TYPES, emu } from './xml';
 
@@ -86,6 +88,24 @@ export function colorXml(color: Color | undefined): string {
   return mods ? `<a:srgbClr val="${rgb}">${mods}</a:srgbClr>` : `<a:srgbClr val="${rgb}"/>`;
 }
 
+const BORDER_DASH: Record<string, string> = { dashed: 'dash', dotted: 'sysDot' };
+
+/** A cell's borders, in tcPr order (left, right, top, bottom); a width of 0 is written as no line. */
+function cellBordersXml(borders: CellProps['borders']): string {
+  if (!borders) return '';
+  let out = '';
+  for (const [tag, line] of [['lnL', borders.left], ['lnR', borders.right], ['lnT', borders.top], ['lnB', borders.bottom]] as const) {
+    if (!line) continue;
+    if (!(line.width > 0)) {
+      out += `<a:${tag} w="0"><a:noFill/></a:${tag}>`;
+      continue;
+    }
+    const dash = line.style ? BORDER_DASH[line.style] : undefined;
+    out += `<a:${tag}${attrs({ w: emu(line.width) })}><a:solidFill>${hexColor(line.color)}</a:solidFill>${dash ? `<a:prstDash val="${dash}"/>` : ''}</a:${tag}>`;
+  }
+  return out;
+}
+
 function hexColor(hex: string | undefined): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
   return `<a:srgbClr val="${m ? m[1]!.toUpperCase() : '000000'}"/>`;
@@ -95,8 +115,20 @@ function hexColor(hex: string | undefined): string {
 
 export async function writePptx(p: Presentation, opts: WritePptxOptions = {}): Promise<Uint8Array> {
   const media = await fetchMedia(p, opts.images);
-  const writer = new PptxWriter(p, media);
+  const charts = await chartParts(p, opts.date);
+  const writer = new PptxWriter(p, media, charts);
   return writeZip(writer.write(opts.title, opts.date ?? new Date()), { date: opts.date });
+}
+
+/** The chart part and embedded workbook of every chart element that holds a chart. */
+async function chartParts(p: Presentation, date: Date | undefined): Promise<Map<string, PptxChartParts>> {
+  const out = new Map<string, PptxChartParts>();
+  for (const node of p.nodes.values()) {
+    if (node.kind !== 'element' || node.type !== 'chart' || node.chart === undefined) continue;
+    const parts = await pptxChartParts(node.chart, date ? { date } : {}).catch(() => null);
+    if (parts) out.set(node.id, parts);
+  }
+  return out;
 }
 
 async function fetchMedia(p: Presentation, fetch: WritePptxOptions['images']): Promise<Map<string, Media>> {
@@ -137,10 +169,12 @@ class PptxWriter {
   private readonly overrides: [string, string][] = [];
   private readonly usedExt = new Set<string>();
   private readonly slideParts = new Map<string, string>();
+  private chartCount = 0;
 
   constructor(
     private readonly p: Presentation,
     private readonly media: Map<string, Media>,
+    private readonly charts: Map<string, PptxChartParts> = new Map(),
   ) {}
 
   private add(name: string, data: string | Uint8Array, contentType?: string): void {
@@ -459,7 +493,7 @@ class PptxWriter {
       case 'poll':
         return this.shapeXml({ ...el, textBox: true, line: el.line ?? { fill: { type: 'solid', color: { scheme: 'tx1', tint: 0.3 } } } }, ctx, pollText(el));
       case 'chart':
-        return this.shapeXml(el, ctx, null);
+        return this.chartXml(el, ctx) ?? this.shapeXml(el, ctx, null);
       default:
         return this.shapeXml(el, ctx);
     }
@@ -585,6 +619,20 @@ class PptxWriter {
     return `<p:pic><p:nvPicPr>${this.cNvPr(el, ctx, kind)}<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr>${this.phXml(el)}</p:nvPicPr><p:blipFill>${blip}${crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill>${this.spPrXml({ ...el, fill: undefined }, ctx)}</p:pic>`;
   }
 
+  /** A chart as PowerPoint keeps one: a graphic frame pointing at a chart part, which points at its embedded workbook. */
+  private chartXml(el: ElementNode, ctx: PartContext): string | null {
+    const parts = this.charts.get(el.id);
+    if (!parts) return null;
+    const n = ++this.chartCount;
+    const workbook = `Microsoft_Excel_Worksheet${n}.xlsx`;
+    this.add(`ppt/charts/chart${n}.xml`, parts.xml, CHART_CONTENT_TYPE);
+    this.add(`ppt/charts/_rels/chart${n}.xml.rels`, chartRelsXml(`../embeddings/${workbook}`));
+    this.add(`ppt/embeddings/${workbook}`, parts.xlsx, XLSX_CONTENT_TYPE);
+    const rid = ctx.rels.add(REL_CHART, `../charts/chart${n}.xml`);
+    const locks = el.placeholder ? '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr>' : '<p:cNvGraphicFramePr/>';
+    return `<p:graphicFrame><p:nvGraphicFramePr>${this.cNvPr(el, ctx, 'Chart')}${locks}${this.phXml(el)}</p:nvGraphicFramePr>${this.xfrmXml({ ...el, rotation: undefined, flipH: undefined, flipV: undefined }, 'p:xfrm')}${chartGraphicXml(rid)}</p:graphicFrame>`;
+  }
+
   private connectorXml(el: ElementNode, ctx: PartContext): string {
     const start = el.start ?? { x: el.x, y: el.y };
     const end = el.end ?? { x: el.x + el.w, y: el.y + el.h };
@@ -629,7 +677,7 @@ class PptxWriter {
                 for (let c = 0; c < (props.colSpan ?? 1); c++) if (r || c) covered.add(`${ri + r}:${ci + c}`);
             }
             const merge = covered.has(`${ri}:${ci}`) ? attrs({ hMerge: true, vMerge: true }) : '';
-            const tcPr = `<a:tcPr${attrs({ anchor: props.vAlign ? { top: 't', middle: 'ctr', bottom: 'b' }[props.vAlign] : undefined, marL: props.padding !== undefined ? emu(props.padding) : undefined, marR: props.padding !== undefined ? emu(props.padding) : undefined })}>${props.background ? `<a:solidFill>${hexColor(props.background)}</a:solidFill>` : ''}</a:tcPr>`;
+            const tcPr = `<a:tcPr${attrs({ anchor: props.vAlign ? { top: 't', middle: 'ctr', bottom: 'b' }[props.vAlign] : undefined, marL: props.padding !== undefined ? emu(props.padding) : undefined, marR: props.padding !== undefined ? emu(props.padding) : undefined })}>${cellBordersXml(props.borders)}${props.background ? `<a:solidFill>${hexColor(props.background)}</a:solidFill>` : ''}</a:tcPr>`;
             return `<a:tc${spans}${merge}><a:txBody><a:bodyPr/><a:lstStyle/>${this.paragraphsXml(story, ctx)}</a:txBody>${tcPr}</a:tc>`;
           })
           .join('');

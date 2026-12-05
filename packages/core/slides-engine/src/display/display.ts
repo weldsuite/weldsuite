@@ -10,7 +10,7 @@
  * editor, as a dashed box with a prompt the caller supplies (translated).
  */
 
-import { cellContentOffset, cellHeight, layoutTable, type CellLayouter, type FontSpec, type RunLayout } from '@weldsuite/docs-engine';
+import { cellContentOffset, cellHeight, cellKey, layoutTable, type BorderLine, type CellLayouter, type FontSpec, type RunLayout } from '@weldsuite/docs-engine';
 import type { PathCmd, Rect } from '@weldsuite/board-engine';
 import type { Presentation } from '../model/presentation';
 import type { ArrowEnd, Crop, Dash, ElementNode, Fill, Line, Placeholder, PlaceholderType, SlideNode } from '../model/types';
@@ -19,6 +19,7 @@ import { colorContext, effectiveLook, levelStyles, ownerChain } from '../resolve
 import { presetOutline } from '../geometry/presets';
 import { PathBuilder } from '../geometry/path-builder';
 import { layoutStoryParagraphs, layoutTextBox, textStyleKit, type PlacedParagraph, type TextBoxLayout, type TextEnv } from '../layout/text';
+import { chartDisplayItems } from '../charts/draw';
 
 export type Matrix = [a: number, b: number, c: number, d: number, e: number, f: number];
 
@@ -292,7 +293,7 @@ function elementItem(p: Presentation, el: ElementNode, env: DisplayEnv, slide?: 
       pollItems(el, env, colors, group.items);
       break;
     case 'chart':
-      chartItems(el, colors, group.items);
+      if (!chartDisplayItems(el, colors, group.items, { measurer: env.measurer, font: ownerChain(p, el.owner).theme?.fonts.body })) chartItems(el, colors, group.items);
       break;
   }
   if (!group.items.length) return null;
@@ -483,25 +484,53 @@ function tableItems(p: Presentation, el: ElementNode, env: DisplayEnv, colors: C
   const layout = layoutTable(p.text, el.id, el.w, layouter);
   if (!layout) return;
   const grid = resolveColor({ scheme: 'lt1' }, colors).hex;
+  const gridLine: BorderLine = { width: 1, color: grid };
   let y = el.y;
   for (const row of layout.rows) {
     for (const cell of row.cells) {
       const x = el.x + cell.x;
       const h = cellHeight(layout, cell);
       const rect: Rect = { x, y, w: cell.width, h };
+      const borders = layout.data.cells?.[cellKey(layout.data.rows[cell.rowIndex]!.id, layout.data.cols[cell.colIndex]!.id)]?.borders;
       out.push({
         kind: 'path',
         d: new PathBuilder().polygon([[x, y], [x + cell.width, y], [x + cell.width, y + h], [x, y + h]]).cmds,
         box: rect,
         fill: { kind: 'solid', color: cell.background ?? bandColor(row.index, colors), alpha: 1 },
-        stroke: { paint: { kind: 'solid', color: grid, alpha: 1 }, width: 1, cap: 'butt', join: 'miter' },
+        ...(borders ? {} : { stroke: borderStroke(gridLine) }),
       });
+      // Borders set on the cell replace the default grid line side by side; a width of 0 takes a side off.
+      if (borders) {
+        cellBorder(borders.top ?? gridLine, x, y, x + cell.width, y, out);
+        cellBorder(borders.bottom ?? gridLine, x, y + h, x + cell.width, y + h, out);
+        cellBorder(borders.left ?? gridLine, x, y, x, y + h, out);
+        cellBorder(borders.right ?? gridLine, x + cell.width, y, x + cell.width, y + h, out);
+      }
       const offset = cellContentOffset(layout, cell);
       const placed: PlacedParagraph[] = cell.paragraphs.map((pp) => ({ start: pp.entry.start, end: pp.entry.end, level: 0, layout: pp.layout, x: cell.padding, y: offset + pp.y, column: 0 }));
       paragraphTextItems(placed, x, y, undefined, env, out);
     }
     y += row.height;
   }
+}
+
+function borderStroke(line: BorderLine): StrokeSpec {
+  const stroke: StrokeSpec = { paint: { kind: 'solid', color: line.color, alpha: 1 }, width: line.width, cap: 'butt', join: 'miter' };
+  if (line.style === 'dashed') stroke.dash = [line.width * 4, line.width * 3];
+  else if (line.style === 'dotted') stroke.dash = [line.width, line.width * 2];
+  return stroke;
+}
+
+/** One side of a table cell. */
+function cellBorder(line: BorderLine, x1: number, y1: number, x2: number, y2: number, out: DisplayItem[]): void {
+  if (!(line.width > 0)) return;
+  const half = line.width / 2;
+  out.push({
+    kind: 'path',
+    d: new PathBuilder().move(x1, y1).line(x2, y2).cmds,
+    box: { x: Math.min(x1, x2) - half, y: Math.min(y1, y2) - half, w: Math.abs(x2 - x1) + line.width, h: Math.abs(y2 - y1) + line.width },
+    stroke: borderStroke(line),
+  });
 }
 
 const ARROW_SIZE = { sm: 2, med: 3, lg: 5 } as const;
@@ -622,7 +651,7 @@ function pollItems(el: ElementNode, env: DisplayEnv, colors: ColorContext, out: 
   });
 }
 
-/** A chart until its workbook renders (charts/): a framed area in the theme's colours. */
+/** A chart element without data to plot (charts/ draws the others): a framed area in the theme's colours. */
 function chartItems(el: ElementNode, colors: ColorContext, out: DisplayItem[]): void {
   const box = boxOf(el);
   out.push({ kind: 'path', d: new PathBuilder().polygon([[el.x, el.y], [el.x + el.w, el.y], [el.x + el.w, el.y + el.h], [el.x, el.y + el.h]]).cmds, box, fill: { kind: 'solid', color: resolveColor({ scheme: 'bg1' }, colors).hex, alpha: 1 } });

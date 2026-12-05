@@ -190,3 +190,31 @@ describe('display', () => {
     expect(hidden.items.some((i) => i.kind === 'group' && i.id === ids[0])).toBe(false);
   });
 });
+
+describe('table cell borders', () => {
+  function flat(items: DisplayItem[]): DisplayItem[] {
+    return items.flatMap((i) => (i.kind === 'group' ? flat(i.items) : [i]));
+  }
+
+  it('draws a cell border in place of the grid line, and takes off a side of width 0', () => {
+    const { p, makeId, slide } = deck();
+    const tableId = makeId();
+    const content = tableContent(tableId, 2, 2, makeId);
+    const data = content.tables![tableId]!;
+    const key = `${data.rows[0]!.id}:${data.cols[0]!.id}`;
+    data.cells = { [key]: { borders: { top: { width: 3, color: '#ff0000' }, left: { width: 0, color: '#000000' } } } };
+    applyOp(p, { type: 'create', nodes: [{ id: tableId, kind: 'element', type: 'table', owner: slide, order: 'a5', x: 100, y: 100, w: 240, h: 80 }], text: { [textStoryId(tableId)]: content } });
+    const group = buildSlideDisplay(p, slide, { measurer, mode: 'show' }).items.find((i) => i.kind === 'group' && i.id === tableId);
+    const items = flat(group ? [group] : []).filter((i) => i.kind === 'path');
+    const red = items.filter((i) => i.kind === 'path' && i.stroke?.paint.kind === 'solid' && i.stroke.paint.color === '#ff0000');
+    expect(red).toHaveLength(1);
+    expect(red[0]!.kind === 'path' && red[0]!.stroke?.width).toBe(3);
+    // The bordered cell draws its sides apart: its fill has no outline, and the left side (width 0) is not drawn.
+    const fills = items.filter((i) => i.kind === 'path' && i.fill && !i.stroke);
+    expect(fills).toHaveLength(1);
+    const sides = items.filter((i) => i.kind === 'path' && !i.fill && i.stroke);
+    expect(sides).toHaveLength(3);
+    // The other three cells keep the outlined fill.
+    expect(items.filter((i) => i.kind === 'path' && i.fill && i.stroke)).toHaveLength(3);
+  });
+});

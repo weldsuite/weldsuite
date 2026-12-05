@@ -84,6 +84,7 @@ export {
   groupElements,
   insertElements,
   moveSlides,
+  placeInPlaceholder,
   reorderElements,
   setSlideLayout,
   setStoryText,
@@ -141,3 +142,66 @@ export { SPEC_LAYOUTS, SPEC_LIMITS, applySpec, bulletContent, parseDeckSpec, pre
 export type { DeckSpec, SlideSpec, SpecBullet, SpecLayout } from './spec/spec';
 export { audienceSnapshot, deckText, mediaRefs, outline, pollManifest, renderSlideSvg } from './server/audience';
 export type { OutlineSlide, PollManifestEntry } from './server/audience';
+
+export {
+  ANIM_PREFIX,
+  UNIT_PREFIX,
+  animGroupId,
+  applyTimeline,
+  clickStepCount,
+  compileSlideTimeline,
+  flattenPath,
+  hasAutoStep,
+  samplePath,
+  stateAfter,
+  textUnits,
+  timelineGroups,
+  unitGroupId,
+  wrapElements,
+} from './motion/timeline';
+export type { BuildStep, FinalStyle, MediaAction, MotionFrame, MotionTrack, SlideTimeline, TextUnitMode, TimelineEnv } from './motion/timeline';
+export { clockPolygon, compileMorph, compileTransition, cssMatrix, pieceRects } from './motion/transitions';
+export type { LayerFrame, MorphPair, MorphPlan, PieceKind, PieceRect, TransitionOptions, TransitionPlan } from './motion/transitions';
+
+export { applyBrandKit, brandColors, brandFonts } from './brand/brand';
+export type { BrandKitLike } from './brand/brand';
+export {
+  TEMPLATES,
+  TEMPLATE_CATEGORY_IDS,
+  TEMPLATE_IDS,
+  isTemplateId,
+  templatePresentation,
+  templateTextKeys,
+  templateTextPath,
+} from './templates/templates';
+export type { TemplateBand, TemplateCategoryId, TemplateId, TemplateInfo, TemplateOptions } from './templates/templates';
+
+export {
+  CHART_LIMITS,
+  CHART_SHEET,
+  accentColor,
+  chartDataOf,
+  chartDisplayItems,
+  chartEngine,
+  chartFromData,
+  chartOf,
+  chartRefsResolve,
+  chartRows,
+  chartValueFrom,
+  hasChartValues,
+  isChart,
+  isChartRef,
+  isChartValue,
+  niceScale,
+  setChartData,
+  setChartOptions,
+} from './charts';
+export type { ChartAt, ChartCell, ChartDrawOptions, ChartOptions, ChartPatch, ChartValue } from './charts';
+
+// Deck files beyond .pptx: PDF (slides, notes pages, handouts), OpenDocument, and MP4 video.
+export * from './files/pdf';
+export * from './files/odp';
+export * from './files/mp4';
+// The ZIP writer, for exports of many pictures in one file.
+export { writeZip } from '@weldsuite/zip-xml';
+export type { ZipFile } from '@weldsuite/zip-xml';

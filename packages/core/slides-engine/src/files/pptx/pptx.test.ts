@@ -205,3 +205,32 @@ describe('pptx', () => {
     await expect(readPptx(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))).rejects.toMatchObject({ code: 'encrypted' });
   });
 });
+
+describe('pptx table cells', () => {
+  it('keeps cell fill and borders, including a side taken off and a dashed side', async () => {
+    const makeId = counterIds('t_');
+    const p = newPresentation({}, makeId);
+    const slide = p.slides()[0]!.id;
+    const tableId = makeId();
+    const content = tableContent(tableId, 2, 2, makeId);
+    const data = content.tables![tableId]!;
+    data.cells = {
+      [`${data.rows[0]!.id}:${data.cols[1]!.id}`]: {
+        background: '#336699',
+        borders: { top: { width: 2, color: '#ff0000' }, bottom: { width: 1.5, color: '#00aa00', style: 'dashed' }, left: { width: 0, color: '#000000' } },
+      },
+    };
+    applyOp(p, { type: 'create', nodes: [{ id: tableId, kind: 'element', type: 'table', owner: slide, order: 'z5', x: 100, y: 100, w: 240, h: 80 }], text: { [textStoryId(tableId)]: content } });
+    const { read } = await roundTrip(p);
+    const q = Presentation.fromSnapshot(read.snapshot);
+    const table = q.elements(q.slides()[0]!.id).find((e) => e.type === 'table')!;
+    const back = q.text.tables.get(table.id)!;
+    const cell = back.cells?.[`${back.rows[0]!.id}:${back.cols[1]!.id}`];
+    expect(cell?.background).toBe('#336699');
+    expect(cell?.borders).toEqual({
+      top: { width: 2, color: '#ff0000' },
+      bottom: { width: 1.5, color: '#00aa00', style: 'dashed' },
+      left: { width: 0, color: '#000000' },
+    });
+  });
+});
