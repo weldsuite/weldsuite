@@ -54,6 +54,14 @@ async fn balance(master: &PgPool) -> i32 {
         .expect("balance")
 }
 
+async fn accrued(master: &PgPool) -> i32 {
+    sqlx::query_scalar("select ai_millitokens from workspace_credits where workspace_id = $1")
+        .bind(WORKSPACE)
+        .fetch_one(master)
+        .await
+        .expect("accrual")
+}
+
 #[tokio::test]
 async fn settings_keys_and_metering_on_the_migrated_schema() {
     let (Ok(master_url), Ok(tenant_url)) = (
@@ -255,14 +263,16 @@ async fn metering(master: &PgPool) {
         input_tokens: 1_000_000,
         output_tokens: 1_000_000,
     };
-    // An empty wallet: the answer is delivered and its charge written off,
-    // never booked as debt (ADR BILL-019).
+    // An empty wallet: the answer is delivered and its whole tokens written
+    // off, never booked as debt (ADR BILL-019). $0.75 is 187,500
+    // millitokens (ADR AI-013): 187 tokens written off, 500 left accrued.
     let cost = billing::provider_cost_usd(&mistral.model, usage, 0, 0.0);
     assert_eq!(
         billing::charge(&config, &call, &mistral, cost, usage).await,
         0
     );
     assert_eq!(balance(master).await, 0);
+    assert_eq!(accrued(master).await, 500);
     let (kind, amount, description, user, written_off): (
         String,
         i32,
@@ -279,7 +289,7 @@ async fn metering(master: &PgPool) {
     .expect("write-off");
     assert_eq!(kind, "write_off");
     assert_eq!(amount, 0);
-    assert_eq!(written_off, Some(188));
+    assert_eq!(written_off, Some(187));
     assert!(description.starts_with("AI (mail_draft) [mistral/mistral-small-2603]"));
     assert_eq!(user.as_deref(), Some("user_1"));
 
@@ -304,7 +314,8 @@ async fn metering(master: &PgPool) {
         other => panic!("{other:?}"),
     }
 
-    // With credits the charge is a consumption.
+    // With credits the charge is a consumption: the 500 accrued and this
+    // call's 187,500 make 188 tokens, and nothing is left accrued.
     sqlx::query("update workspace_credits set current_balance = 500 where workspace_id = $1")
         .bind(WORKSPACE)
         .execute(master)
@@ -315,6 +326,7 @@ async fn metering(master: &PgPool) {
         188
     );
     assert_eq!(balance(master).await, 312);
+    assert_eq!(accrued(master).await, 0);
 
     // An own key is counted, not charged.
     let own = Target {
@@ -366,4 +378,26 @@ async fn metering(master: &PgPool) {
     assert_eq!(own_row.provider, "anthropic");
     assert_eq!(own_row.credits, 0);
     assert_eq!(own_row.input_tokens, 1_000_000);
+
+    // A small call is no longer rounded up to a token: $0.0001 is 25
+    // millitokens, accrued without a ledger row.
+    let rows_before: i64 =
+        sqlx::query_scalar("select count(*) from credit_transactions where workspace_id = $1")
+            .bind(WORKSPACE)
+            .fetch_one(master)
+            .await
+            .expect("ledger rows");
+    assert_eq!(
+        billing::charge(&config, &call, &mistral, 0.000_1, usage).await,
+        0
+    );
+    assert_eq!(balance(master).await, 312);
+    assert_eq!(accrued(master).await, 25);
+    let rows_after: i64 =
+        sqlx::query_scalar("select count(*) from credit_transactions where workspace_id = $1")
+            .bind(WORKSPACE)
+            .fetch_one(master)
+            .await
+            .expect("ledger rows");
+    assert_eq!(rows_after, rows_before);
 }

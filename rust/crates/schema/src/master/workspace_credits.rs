@@ -55,6 +55,11 @@ pub struct Model {
     /// tokens, which never expire and alone pay for purchases.
     #[serde(rename = "planTokens")]
     pub plan_tokens: i32,
+    /// AI usage not charged yet, in thousandths of a token (ADR AI-013):
+    /// each call adds its cost, and whole tokens are charged from the
+    /// balance as the accrual passes them, so this stays under 1,000.
+    #[serde(rename = "aiMillitokens")]
+    pub ai_millitokens: i32,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -108,6 +113,14 @@ pub const DDL: Table = Table {
         },
         DdlColumn {
             name: "plan_tokens",
+            sql_type: None,
+            default: Some(DdlDefault::Number("0")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "ai_millitokens",
             sql_type: None,
             default: Some(DdlDefault::Number("0")),
             generated: None,

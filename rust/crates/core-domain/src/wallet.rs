@@ -253,9 +253,8 @@ pub async fn ensure_wallet(
     Ok(())
 }
 
-/// A wallet row locked by the caller's transaction: `(balance, plan
-/// tokens)`.
-async fn lock(
+/// A wallet row locked by the caller's transaction.
+pub(crate) async fn lock(
     tx: &impl ConnectionTrait,
     workspace_id: &str,
 ) -> Result<Option<workspace_credits::Model>, DbErr> {

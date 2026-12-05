@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   MODEL_PRICES,
   creditsForUsage,
+  millitokensForUsage,
   providerCostUsd,
 } from "./billing-rates.js";
 import {
@@ -153,6 +154,18 @@ describe("page and minute prices", () => {
       }),
     ).toBeCloseTo(0.05, 10);
     expect(creditsForUsage("mistral/mistral-ocr-4-1", { pages: 10 })).toBe(10);
+    expect(millitokensForUsage("mistral/mistral-ocr-4-1", { pages: 10 })).toBe(10_000);
+  });
+
+  it("charges a small call its price in thousandths of a token, with no minimum", () => {
+    // One page of OCR is $0.004: 1,000 millitokens, one token.
+    expect(millitokensForUsage("mistral/mistral-ocr-4-1", { pages: 1 })).toBe(1000);
+    expect(creditsForUsage("mistral/mistral-ocr-4-1", { pages: 1 })).toBe(1);
+    // A few tokens on a small model cost far less than a token.
+    const small = creditsForUsage("mistral/mistral-small-2603", { inputTokens: 100, outputTokens: 10 });
+    expect(small).toBeGreaterThan(0);
+    expect(small).toBeLessThan(1);
+    expect(millitokensForUsage("mistral/mistral-small-2603", {})).toBe(0);
   });
 
   it("prices Voxtral per minute of audio", () => {
