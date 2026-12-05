@@ -1,0 +1,96 @@
+{{- if and .Values.upgrade.backup.enabled .Values.migrations.enabled }}
+{{- if and (not .Values.upgrade.backup.target) (not .Values.upgrade.backup.existingClaim) }}
+{{- fail "upgrade.backup.target is empty: name where the pre-upgrade backup goes (s3:<prefix>, s3://<bucket>/<prefix>, or a folder with upgrade.backup.existingClaim), or set upgrade.backup.enabled=false" }}
+{{- end }}
+# `weldsuite backup` before every upgrade (ADR DATA-020): the master database
+# and every tenant database into a dump, before the migrate Job (weight 0) or,
+# with bundle.postgres, the server pods' migrate init container (applied after
+# the hooks) changes them. Not on a first install: there is nothing to back up.
+# A failed backup fails the upgrade before anything is migrated; set
+# upgrade.backup.enabled=false to upgrade without one. It runs with the new
+# release's image against the old release's databases; the dump records the
+# release the install last migrated to.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-backup
+  labels:
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+    app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: backup
+    app.kubernetes.io/version: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    app.kubernetes.io/part-of: weldsuite
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: {{ .Values.upgrade.backup.hookDeletePolicy }}
+spec:
+  backoffLimit: {{ .Values.upgrade.backup.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.upgrade.backup.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: backup
+        app.kubernetes.io/part-of: weldsuite
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      restartPolicy: Never
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # Reading databases and writing objects needs no Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: backup
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - backup
+            - --to
+            - {{ .Values.upgrade.backup.target | default "/backups" | quote }}
+            - --concurrency
+            - {{ .Values.upgrade.backup.concurrency | quote }}
+          env:
+            {{- /* An upgrade: the release's own Secret and the bundled services
+            exist, so the server's environment as it is. */}}
+            {{- include "weldsuite.env" . | nindent 12 }}
+          envFrom:
+            {{- include "weldsuite.envFrom" . | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.upgrade.backup.resources | nindent 12 }}
+          {{- if .Values.upgrade.backup.existingClaim }}
+          volumeMounts:
+            - name: backups
+              mountPath: /backups
+          {{- end }}
+      {{- if .Values.upgrade.backup.existingClaim }}
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: {{ .Values.upgrade.backup.existingClaim }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

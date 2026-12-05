@@ -7569,6 +7569,7 @@ dependencies = [
  "weldsuite-desk-widget",
  "weldsuite-digipoort",
  "weldsuite-docs",
+ "weldsuite-dump",
  "weldsuite-emails",
  "weldsuite-events",
  "weldsuite-external-api",
@@ -8863,6 +8864,29 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-permissions",
+ "weldsuite-ports",
+ "weldsuite-schema",
+]
+
+[[package]]
+name = "weldsuite-dump"
+version = "0.0.0"
+dependencies = [
+ "flate2",
+ "futures-util",
+ "hex",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "sqlx",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-adapters-oss",
+ "weldsuite-db",
+ "weldsuite-kit",
+ "weldsuite-migrations",
  "weldsuite-ports",
  "weldsuite-schema",
 ]

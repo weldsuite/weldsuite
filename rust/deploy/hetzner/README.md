@@ -1622,6 +1622,53 @@ takes longer. The copy streams through the machine the script runs on
 `--keep` leaves the temporary `Cluster` running, and a second restore to the
 same time on the same shard reuses it.
 
+### Logical dumps: `weldsuite backup` and `restore`
+
+Besides the clusters' own backups, the `weldsuite` binary writes logical
+dumps in WeldSuite's own format (ADR DATA-020): every table of the master
+database and of each workspace's database as text, gzipped, with a manifest
+of the release, each database's migration tag and every table's row count
+and checksum. A dump doesn't depend on the Postgres version, so it is the
+way to move an install or a workspace to another cluster; it is not a
+replacement for point-in-time recovery (it is consistent per database, not
+across them, and it takes as long as reading every row).
+
+```bash
+W="kubectl -n weldsuite exec deploy/weldsuite --"
+$W weldsuite backup --to s3:backups               # into the private bucket, backups/backup-<UTC time>/
+$W weldsuite backup --to s3:backups --list
+$W weldsuite restore --from s3:backups --check     # the newest dump; --dump <id> for another
+$W weldsuite workspace export acme --to s3:exports --as you@example.com --reason "to the new install"
+$W weldsuite workspace import --from s3://<bucket>/exports --as you@example.com --reason "from the old install"
+```
+
+- **Before an upgrade.** The chart runs `weldsuite backup` as a
+  `pre-upgrade` hook Job before the migrations (`upgrade.backup.*` values,
+  target `s3:backups` by default), so a failed migration leaves a dump of
+  the databases as they were. The EU values turn it off: there the clusters'
+  WAL archive covers it, and a dump of every tenant would not fit the
+  HelmRelease's timeout. Self-hosted installs keep it on; Helm's `--timeout`
+  (default 5 minutes) then covers the backup and the migrations together, so
+  give a large install more (`helm upgrade --timeout 60m`). A failed backup
+  fails the upgrade before anything is migrated; `--set
+  upgrade.backup.enabled=false` upgrades without one. Expire old dumps with
+  a lifecycle rule on the `backups/` prefix: nothing deletes them.
+- **Restore** goes into an empty install of the dump's release (installed
+  as usual, migrated, no workspace yet): it refuses another release or
+  migration level and an install that has a workspace. It loads the master
+  database in one transaction, makes each workspace's database again on
+  this install's shards, loads and migrates it, and leaves a workspace whose
+  database failed or isn't in the dump `failed` with the reason.
+- **Workspace export and import** move one workspace with its master rows
+  and its files. The export makes the workspace read-only and waits five
+  minutes (`--settle`) for every pod to see that before it reads; the import
+  invites the members again by email, from the new install.
+- **Keys.** A dump holds data, not keys: columns encrypted with
+  `DATABASE_ENCRYPTION_KEY`(`_V2`) or `WELDPASS_ROOT_KEY` stay encrypted in
+  it. Keep those keys (in the secret store) apart from the dumps: a restore
+  or an import needs the same keys on the install it lands on; with other
+  keys its encrypted values can't be read.
+
 ### Offsite copy
 
 The files (the private and public buckets, WeldMail's spool, WeldPanel's

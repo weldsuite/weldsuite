@@ -633,6 +633,10 @@ rust/
                         why the rest doesn't), each tenant database copied at Global's migration level then migrated,
                         and its files; staff command `weldsuite admin import-global`; its database tests need
                         `WELDSUITE_TEST_DATABASE_URL`
+  crates/dump/          WeldSuite's own logical dump format (ADR DATA-020): `weldsuite backup` and `restore` of a
+                        whole install, `weldsuite workspace export|import` of one workspace (`rules.rs` says which
+                        master rows go with a workspace and why the rest don't); its database tests need
+                        `WELDSUITE_TEST_DATABASE_URL`
   crates/legal-entities/ legal entities (@weldsuite/core-domain/legal-entities): per-entity access, the
                         legal_entity_context layer and record guard for books and hr, the core service
                         (entities, registrations, bank accounts, access) and its request schemas
@@ -922,6 +926,64 @@ that way.
 DATABASE_URL_MASTER=postgres://… DATABASE_ENCRYPTION_KEY_V2=… weldsuite migrate --dry-run
 weldsuite migrate --master --tenants --concurrency 4
 weldsuite migrate --tenants --only ws_123 --check-journal
+```
+
+## Backups and workspace moves
+
+WeldSuite's own logical dump format (ADR DATA-020, `crates/dump`): per
+database, table by table, the rows as `COPY`'s text format, gzipped in parts
+of up to 32 MiB, with a `manifest.json` written last that names the release,
+each database's migration tag, and every table's columns, row count and
+SHA-256. No `pg_dump` (the image is distroless) and no tie to a Postgres
+major version. A dump goes to a target: `s3:<prefix>` (the install's private
+bucket), `s3://<bucket>/<prefix>` (another bucket on `S3_ENDPOINT`) or a
+folder.
+
+- `weldsuite backup [--to <target>] [--concurrency <n>]`: the master
+  database and every placed workspace's database (suspended ones too), each
+  in one repeatable-read snapshot, into `backup-<UTC time>/`. A workspace
+  whose database is being moved is left out with a warning; one that fails
+  is listed in the manifest and the command exits 1. `--list` lists the
+  dumps. `BACKUP_TARGET` is the default target.
+- `weldsuite restore --from <target> [--dump <id>] --check|--yes`: into an
+  empty install of the same release. Refused (exit 3) when the install has a
+  workspace, when its master database is at another migration than the
+  backup's, or when both releases are known and differ. The master database
+  loads in one transaction, keeping the install's shards, database moves
+  and `install.*` settings; each workspace's database is made again on
+  `TENANT_SHARDS` at the backup's level for it, loaded, migrated to this
+  release and marked ready. A workspace that fails, or whose database the
+  backup lacks, is left `failed` with the reason.
+- `weldsuite workspace export <workspace> --to <target> --as <staff> --reason
+  <text>`: one workspace (id, slug or organization id). It is soft-locked
+  (read-only) first and the export waits `--settle` seconds (default 300,
+  the servers' workspace cache) before it reads its tenant database, its
+  master rows (`crates/dump/src/rules.rs`, database placement left out) and
+  its files under `workspaces/<id>/` and `workspaces/<org>/` in both
+  buckets. `--keep-locked` leaves it read-only (a move for good),
+  `--no-lock` reads it live.
+- `weldsuite workspace import --from <target> --as <staff> --reason <text>
+  [--slug <slug>] [--no-invite]`: refused for an id this install has, a
+  taken slug, or an export from a newer release. Makes the workspace's
+  organization at the identity provider (the old one when the provider is
+  shared), adds its master rows (plan mapped by id, then slug), makes its
+  database at the export's level, loads and migrates it, puts its files back
+  and invites every member again by email; their rows stay pending until
+  they accept. Records keep the old install's user ids for who did what.
+
+The chart runs `weldsuite backup` as a `pre-upgrade` hook Job (weight -10,
+before the migrate Job at 0 and before the migrate init container of
+`bundle.postgres`), on by default (`upgrade.backup.*`; off on EU, which has
+CloudNativePG's continuous backups). Helm's `--timeout` covers it and the
+migrations together. Dumps hold no keys: encrypted columns stay encrypted,
+so a restore or import needs the source install's
+`DATABASE_ENCRYPTION_KEY`(`_V2`) and `WELDPASS_ROOT_KEY`. A dump is
+consistent per database, not across them.
+
+```bash
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite backup --to s3:backups
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite restore --from s3:backups --check
+kubectl -n weldsuite exec deploy/weldsuite -- weldsuite workspace export acme --to s3:exports --as you@example.com --reason "moving to the new install"
 ```
 
 ## Staff work
