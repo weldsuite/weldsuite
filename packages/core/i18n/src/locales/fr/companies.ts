@@ -2,9 +2,8 @@ export const companies = {
   title: 'Entreprises',
   company: 'Entreprise',
   companies: 'Entreprises',
-
   name: 'Nom',
-  tradingName: "Nom commercial",
+  tradingName: 'Nom commercial',
   displayName: "Nom d'affichage",
   vatNumber: 'Numéro de TVA',
   registrationNumber: "Numéro d'enregistrement",
@@ -12,26 +11,21 @@ export const companies = {
   employeeCount: 'Effectif',
   annualRevenue: 'Chiffre annuel',
   website: 'Site web',
-
   email: 'E-mail',
   phone: 'Téléphone',
   mobile: 'Mobile',
   primaryAddress: 'Adresse principale',
-
   status: 'Statut',
   lifecycleStage: 'Étape du cycle de vie',
   segment: 'Segment',
   rating: 'Évaluation',
   source: 'Source',
-
   isSupplier: 'Fournisseur',
   isLead: 'Prospect',
   isFavorite: 'Favori',
-
   notFound: 'Entreprise introuvable',
   loading: 'Chargement…',
   emptyList: 'Aucune entreprise',
-
   actions: {
     create: 'Créer une entreprise',
     edit: "Modifier l'entreprise",
@@ -40,9 +34,8 @@ export const companies = {
     unarchive: 'Désarchiver',
     openFullPage: 'Ouvrir en pleine page',
   },
-
   tabs: {
-    overview: "Aperçu",
+    overview: 'Aperçu',
     people: 'Personnes',
     activity: 'Activité',
     deals: 'Affaires',
@@ -52,14 +45,12 @@ export const companies = {
     notes: 'Notes',
     documents: 'Documents',
   },
-
   filters: {
     all: 'Toutes',
     customers: 'Clients',
     suppliers: 'Fournisseurs',
     leads: 'Prospects',
   },
-
   quickAdd: {
     title: 'Ajouter une entreprise',
     description: 'Créez une nouvelle entreprise.',
@@ -69,4 +60,9 @@ export const companies = {
     industryPlaceholder: 'SaaS',
     markAsCustomer: 'Marquer comme client',
   },
-} as const;
+  fieldCatalog: {
+    tradingName: 'Nom commercial',
+    registrationNumber: 'Numéro d’immatriculation',
+    vatNumber: 'Numéro de TVA',
+  },
+};

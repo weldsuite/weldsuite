@@ -1,74 +1,209 @@
-import { accounting } from './accounting';
-import { accounts } from './accounts';
-import { assets } from './assets';
-import { banking } from './banking';
-import { bills } from './bills';
-import { weldstash } from './weldstash';
-import { commerce } from './commerce';
 import { common } from './common';
-import { crm } from './crm';
+import { navigation } from './navigation';
+import { dashboard } from './dashboard';
+import { accounts } from './accounts';
+import { journal } from './journal';
+import { invoices } from './invoices';
+import { banking } from './banking';
 import { customers } from './customers';
 // Identity layer (Companies/People refactor)
 import { companies } from './companies';
 import { people } from './people';
 import { lists } from './lists';
-import { dashboard } from './dashboard';
-import { errors } from './errors';
-import { helpdesk } from './helpdesk';
-import { host } from './host';
-import { inbox } from './inbox';
-import { invoices } from './invoices';
-import { journal } from './journal';
-import { mail } from './mail';
-import { navigation } from './navigation';
-import { porting } from './porting';
-import { projects } from './projects';
+import { vendors } from './vendors';
 import { reports } from './reports';
 import { settings } from './settings';
+import { inbox } from './inbox';
+import { validation } from './validation';
+import { errors } from './errors';
+import { bills } from './bills';
+import { assets } from './assets';
+import { accounting } from './accounting';
+import { weldstash } from './weldstash';
+import { commerce } from './commerce';
+import { crm } from './crm';
+import { projects } from './projects';
+import { task } from './task';
+import { helpdesk } from './helpdesk';
+import { host } from './host';
+import { mail } from './mail';
+import { woocommerce } from './woocommerce';
 import { shopify } from './shopify';
 import { social } from './social';
-import { task } from './task';
-import { validation } from './validation';
-import { vendors } from './vendors';
-import { weldcalendar } from './weldcalendar';
+import { porting } from './porting';
 import { weldchat } from './weldchat';
-import { woocommerce } from './woocommerce';
+import { weldcalendar } from './weldcalendar';
+import { weldmeet } from './weldmeet';
+import { welddrive } from './welddrive';
+import { weldconnect } from './weldconnect';
+import { weldsuiteHome } from './weldsuiteHome';
+import { welddata } from './welddata';
+import { weldpass } from './weldpass';
+import { weldsheets } from './weldsheets';
+import { sheetData } from './sheet-data';
+import { weldsign } from './weldsign';
+import { weldpanel } from './weldpanel';
+import { weldmerge } from './weldmerge';
+import { weldforms } from './weldforms';
+import { weldformsResults } from './weldforms-results';
+import { welddocs } from './welddocs';
+import { weldboard } from './weldboard';
+import { weldhr } from './weldhr';
+import { weldknow } from './weldknow';
+import { weldads } from './weldads';
+import { assetSources } from './asset-sources';
+import { deskInbox2 } from './desk-inbox2';
+import { deskCatalog } from './desk-catalog';
+import { deskProblems } from './desk-problems';
+import { deskSipTrunks } from './desk-sip-trunks';
+import { deskCallTranslation } from './desk-call-translation';
+import { deskBi } from './desk-bi';
+import { blockEditor } from './block-editor';
+import { weldapps } from './weldapps';
+import { weldobjects } from './weldobjects';
 import { sweep } from './sweep';
+import { developer } from './developer';
+import { weldbooksUs } from './weldbooks-us';
+import { weldbooksIn } from './weldbooks-in';
+import { weldbooksNl } from './weldbooks-nl';
+import { weldbooksBr } from './weldbooks-br';
+import { weldbooksConnected } from './weldbooks-connected';
+import { weldbooksContactPage } from './weldbooks-contact-page';
+import { weldbooksQuestions } from './weldbooks-questions';
+import { weldbooksReceipts } from './weldbooks-receipts';
+import { weldbooksSales } from './weldbooks-sales';
+import { weldbooksPayments } from './weldbooks-payments';
+import { admin } from './admin';
+import { partner } from './partner';
+import { reach } from './reach';
+import { reachEngage } from './reach-engage';
+import { helpdeskWidget } from './helpdeskWidget';
+// WeldFlow project control and delivery: one module per slice
+import { flowApprovals } from './flow-approvals';
+import { flowGovernance } from './flow-governance';
+import { flowSchedule } from './flow-schedule';
+import { flowReporting } from './flow-reporting';
+import { flowFinance } from './flow-finance';
+import { flowClosing } from './flow-closing';
+import { flowAgile } from './flow-agile';
+import { flowAgileBacklog } from './flow-agile-backlog';
+import { flowAgileSprints } from './flow-agile-sprints';
+import { flowPortfolio } from './flow-portfolio';
+import { projectPortal } from './project-portal';
+import { formsPortal } from './forms-portal';
+import { weldslides } from './weldslides';
+import { weldslidesPresent } from './weldslides-present';
+import { weldslidesFiles } from './weldslides-files';
+import { presentPortal } from './present-portal';
+import { weldstashPurchasing } from './weldstash-purchasing';
+import { weldstashReplenishment } from './weldstash-replenishment';
+import { uiLibrary } from './ui-library';
+import { platformShell } from './platform-shell';
+import { weldcall } from './weldcall';
+import { weldagent } from './weldagent';
+import { onboarding } from './onboarding';
 
 export const fr = {
-  accounting,
-  accounts,
-  assets,
-  banking,
-  bills,
-  weldstash,
-  commerce,
   common,
-  crm,
+  navigation,
+  dashboard,
+  accounts,
+  journal,
+  invoices,
+  banking,
   customers,
   companies,
   people,
   lists,
-  dashboard,
-  errors,
-  helpdesk,
-  host,
-  inbox,
-  invoices,
-  journal,
-  mail,
-  navigation,
-  porting,
-  projects,
+  vendors,
   reports,
   settings,
+  inbox,
+  validation,
+  errors,
+  bills,
+  assets,
+  accounting,
+  weldstash,
+  commerce,
+  crm,
+  projects,
+  task,
+  helpdesk,
+  host,
+  mail,
+  woocommerce,
   shopify,
   social,
-  task,
-  validation,
-  vendors,
-  weldcalendar,
+  porting,
   weldchat,
-  woocommerce,
+  weldcalendar,
+  weldmeet,
+  welddrive,
+  weldconnect,
+  weldsuiteHome,
+  welddata,
+  weldpass,
+  weldsheets,
+  sheetData,
+  weldsign,
+  weldpanel,
+  weldmerge,
+  weldforms,
+  weldformsResults,
+  welddocs,
+  weldboard,
+  weldhr,
+  weldknow,
+  weldads,
+  assetSources,
+  deskInbox2,
+  deskCatalog,
+  deskProblems,
+  deskSipTrunks,
+  deskCallTranslation,
+  deskBi,
+  blockEditor,
+  weldapps,
+  weldobjects,
   sweep,
+  developer,
+  weldbooksUs,
+  weldbooksIn,
+  weldbooksNl,
+  weldbooksBr,
+  weldbooksConnected,
+  weldbooksContactPage,
+  weldbooksQuestions,
+  weldbooksReceipts,
+  weldbooksSales,
+  weldbooksPayments,
+  admin,
+  partner,
+  reach,
+  reachEngage,
+  helpdeskWidget,
+  flowApprovals,
+  flowGovernance,
+  flowSchedule,
+  flowReporting,
+  flowFinance,
+  flowClosing,
+  flowAgile,
+  flowAgileBacklog,
+  flowAgileSprints,
+  flowPortfolio,
+  projectPortal,
+  formsPortal,
+  weldslides,
+  weldslidesPresent,
+  weldslidesFiles,
+  presentPortal,
+  weldstashPurchasing,
+  weldstashReplenishment,
+  uiLibrary,
+  platformShell,
+  weldcall,
+  weldagent,
+  onboarding,
 };

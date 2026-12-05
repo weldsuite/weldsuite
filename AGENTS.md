@@ -323,9 +323,12 @@ is stale. The catalogs only the backend reads (`api-modules.json`,
   `apps/tools/storybook`. **Missing or not quite right? Change the library**
   (component plus story), never a copy in a module folder. Library components
   hold no translations: labels come from `UiLabelsProvider` or props.
-- **Every new user-visible string needs an entry in `en` and `nl`**, in
+- **Every new user-visible string needs an entry in `en`, `nl`, `es` and
+  `fr`**, the languages the pickers offer, in
   `packages/core/i18n/src/locales/<locale>/*.ts` (TypeScript modules, not
-  JSON). `es`, `fr` and `pt` are partial. A wrong key path fails at runtime,
+  JSON). `pt` is partial and not required. System emails (`emails.ts`), the
+  server's strings (`server-*.ts`) and the mobile apps' strings are `en` and
+  `nl` only. A wrong key path fails at runtime,
   not at compile time (`t.common.actions.cancel`, not `t.common.cancel`).
 - Zod 4 (`import { z } from 'zod'`), at 4.6.6 or later: older versions,
   Zod 3 included, can be made to run out of memory by an oversized array.
@@ -443,7 +446,7 @@ WeldSuite itself is the task tracker, through the WeldSuite MCP server
 - Every touched query is scoped by workspace; every new or changed route
   checks a permission and validates its input; every new mutation publishes an
   entity event.
-- New strings in `en` and `nl`.
+- New strings in `en`, `nl`, `es` and `fr`.
 - Web frontend changes were checked against Modern Web Guidance (see "Modern
   web guidance").
 - No stray `console.log`, `any` or `@ts-ignore`.

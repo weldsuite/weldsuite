@@ -30,6 +30,12 @@ WeldSuite uses an **auto-inferred translation system** that provides:
 
 - `en` - English (primary/reference)
 - `nl` - Dutch (Nederlandse)
+- `es` - Spanish (Spain)
+- `fr` - French (France)
+- `pt` - Portuguese (Brazil): partial, WeldBooks Brasil first, and kept out of the
+  language pickers (`experimental` in `locales/index.ts`)
+
+Every new string needs `en`, `nl`, `es` and `fr`; `pt` falls back to English.
 
 ---
 
@@ -340,7 +346,7 @@ export const nl = {
 ### Step 3: Validate
 
 ```bash
-# Ensure EN and NL are in sync
+# Ensure NL, ES and FR are in sync with EN
 pnpm tsx scripts/validate-translations.ts
 
 # Auto-fix missing keys with [TRANSLATE] markers

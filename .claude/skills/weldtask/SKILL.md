@@ -146,7 +146,7 @@ Review the diff yourself for:
 - an entity event (`publish_entity_event`) on every new mutation route
   (except WeldPass)
 - input validated on the server, Zod schemas in the client
-- every new user-visible string in both `en/` and `nl/` under
+- every new user-visible string in `en/`, `nl/`, `es/` and `fr/` under
   `packages/core/i18n/src/locales/`
 - no `console.log`, `any`, or `@ts-ignore`; no edits to `routeTree.gen.ts`
 - an architectural decision made, reversed or replaced: ADR and design doc

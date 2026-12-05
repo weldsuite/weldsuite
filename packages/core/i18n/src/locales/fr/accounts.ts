@@ -1,65 +1,65 @@
 export const accounts = {
-  "title": "[TRANSLATE] Accounts",
-  "chartOfAccounts": "[TRANSLATE] Chart of Accounts",
-  "accountNumber": "[TRANSLATE] Account Code",
-  "accountName": "[TRANSLATE] Account Name",
-  "accountType": "[TRANSLATE] Account Type",
-  "normalBalance": "[TRANSLATE] Normal Balance",
-  "currentBalance": "[TRANSLATE] Current Balance",
-  "description": "[TRANSLATE] Manage your financial account structure",
-  "descriptionField": "[TRANSLATE] Description",
-  "subtype": "[TRANSLATE] Subtype",
-  "isActive": "[TRANSLATE] Is Active",
-  "isCashAccount": "[TRANSLATE] Cash Account",
-  "isBankAccount": "[TRANSLATE] Bank Account",
-  "types": {
-    "asset": "[TRANSLATE] Asset",
-    "liability": "[TRANSLATE] Liability",
-    "equity": "[TRANSLATE] Equity",
-    "revenue": "[TRANSLATE] Revenue",
-    "expense": "[TRANSLATE] Expense"
+  title: 'Comptes',
+  chartOfAccounts: 'Plan comptable',
+  accountNumber: 'Code du compte',
+  accountName: 'Nom du compte',
+  accountType: 'Type de compte',
+  normalBalance: 'Solde normal',
+  currentBalance: 'Solde actuel',
+  description: 'Gérez la structure de vos comptes financiers',
+  descriptionField: 'Description',
+  subtype: 'Sous-type',
+  isActive: 'Est actif',
+  isCashAccount: 'Compte de caisse',
+  isBankAccount: 'Compte bancaire',
+  types: {
+    asset: 'Actif',
+    liability: 'Passif',
+    equity: 'Capitaux propres',
+    revenue: 'Produits',
+    expense: 'Charges',
   },
-  "subtypes": {
-    "currentAsset": "[TRANSLATE] Current Asset",
-    "fixedAsset": "[TRANSLATE] Fixed Asset",
-    "currentLiability": "[TRANSLATE] Current Liability",
-    "longTermLiability": "[TRANSLATE] Long-term Liability",
-    "ownersEquity": "[TRANSLATE] Owner's Equity",
-    "operatingRevenue": "[TRANSLATE] Operating Revenue",
-    "operatingExpense": "[TRANSLATE] Operating Expense",
-    "otherRevenue": "[TRANSLATE] Other Revenue",
-    "otherExpense": "[TRANSLATE] Other Expense",
-    "cash": "[TRANSLATE] Cash",
-    "bank": "[TRANSLATE] Bank",
-    "cogs": "[TRANSLATE] Cost of Goods Sold",
-    "equity": "[TRANSLATE] Equity"
+  subtypes: {
+    currentAsset: 'Actif circulant',
+    fixedAsset: 'Immobilisation',
+    currentLiability: 'Passif à court terme',
+    longTermLiability: 'Passif à long terme',
+    ownersEquity: 'Capitaux propres du propriétaire',
+    operatingRevenue: 'Produits d’exploitation',
+    operatingExpense: 'Charges d’exploitation',
+    otherRevenue: 'Autres produits',
+    otherExpense: 'Autres charges',
+    cash: 'Caisse',
+    bank: 'Banque',
+    cogs: 'Coût des marchandises vendues',
+    equity: 'Capitaux propres',
   },
-  "actions": {
-    "newAccount": "[TRANSLATE] New Account",
-    "editAccount": "[TRANSLATE] Edit Account",
-    "deleteAccount": "[TRANSLATE] Delete Account",
-    "activateAccount": "[TRANSLATE] Activate Account",
-    "deactivateAccount": "[TRANSLATE] Deactivate Account"
+  actions: {
+    newAccount: 'Nouveau compte',
+    editAccount: 'Modifier le compte',
+    deleteAccount: 'Supprimer le compte',
+    activateAccount: 'Activer le compte',
+    deactivateAccount: 'Désactiver le compte',
   },
-  "messages": {
-    "accountCreated": "[TRANSLATE] Account created successfully",
-    "accountUpdated": "[TRANSLATE] Account updated successfully",
-    "accountDeleted": "[TRANSLATE] Account deleted successfully",
-    "cannotDeleteUsedAccount": "[TRANSLATE] Cannot delete account that has been used in transactions",
-    "accountCodeExists": "[TRANSLATE] Account code already exists. Please use a different code."
+  messages: {
+    accountCreated: 'Compte créé',
+    accountUpdated: 'Compte mis à jour',
+    accountDeleted: 'Compte supprimé',
+    cannotDeleteUsedAccount: 'Impossible de supprimer un compte déjà utilisé dans des transactions',
+    accountCodeExists: 'Ce code de compte existe déjà. Veuillez utiliser un autre code.',
   },
-  "help": {
-    "accountTypes": {
-      "title": "[TRANSLATE] Account Types",
-      "content": "[TRANSLATE] Asset: Resources owned by the business (cash, inventory, equipment). Liability: Debts owed by the business (loans, accounts payable). Equity: Owner's stake in the business. Revenue: Income from business operations. Expense: Costs of running the business."
+  help: {
+    accountTypes: {
+      title: 'Types de comptes',
+      content: 'Actif : ressources détenues par l’entreprise (trésorerie, stocks, équipements). Passif : dettes de l’entreprise (emprunts, comptes fournisseurs). Capitaux propres : part du propriétaire dans l’entreprise. Produits : revenus de l’activité. Charges : coûts de fonctionnement de l’entreprise.',
     },
-    "normalBalance": {
-      "title": "[TRANSLATE] Normal Balance",
-      "content": "[TRANSLATE] Each account type has a normal balance side. Assets and Expenses normally have debit balances, while Liabilities, Equity, and Revenue normally have credit balances."
+    normalBalance: {
+      title: 'Solde normal',
+      content: 'Chaque type de compte a un côté de solde normal. Les actifs et les charges ont normalement un solde débiteur, tandis que les passifs, les capitaux propres et les produits ont normalement un solde créditeur.',
     },
-    "accountCode": {
-      "title": "[TRANSLATE] Account Code Format",
-      "content": "[TRANSLATE] Use a systematic numbering scheme: 1000-1999 for Assets, 2000-2999 for Liabilities, 3000-3999 for Equity, 4000-4999 for Revenue, 5000-9999 for Expenses."
-    }
-  }
+    accountCode: {
+      title: 'Format du code de compte',
+      content: 'Utilisez un système de numérotation cohérent : 1000-1999 pour les actifs, 2000-2999 pour les passifs, 3000-3999 pour les capitaux propres, 4000-4999 pour les produits, 5000-9999 pour les charges.',
+    },
+  },
 };

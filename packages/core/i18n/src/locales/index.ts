@@ -15,10 +15,8 @@ const localeLoaders = {
 export const localeConfig = {
   en: { name: 'English', intlLocale: 'en-US', experimental: false },
   nl: { name: 'Nederlands', intlLocale: 'nl-NL', experimental: false },
-  fr: { name: 'Français', intlLocale: 'fr-FR', experimental: true },
-  // Partial (about 40% of the keys): the rest falls back to English, so it stays out of the
-  // language pickers until it is complete. Someone who already chose it keeps it.
-  es: { name: 'Español', intlLocale: 'es-ES', experimental: true },
+  fr: { name: 'Français', intlLocale: 'fr-FR', experimental: false },
+  es: { name: 'Español', intlLocale: 'es-ES', experimental: false },
   // Parcial (WeldBooks Brasil primeiro): o resto cai no inglês, então fica fora dos seletores de idioma.
   pt: { name: 'Português (Brasil)', intlLocale: 'pt-BR', experimental: true },
 } as const satisfies Record<string, {
@@ -60,9 +58,9 @@ function isTree(value: unknown): value is Tree {
 }
 
 /**
- * A locale bundle with every key it lacks taken from English. nl is complete;
- * fr and es are partial, and a namespace missing from them would otherwise be
- * undefined at runtime.
+ * A locale bundle with every key it lacks taken from English. nl, fr and es
+ * are complete; pt is partial, and a namespace missing from it would otherwise
+ * be undefined at runtime.
  */
 export function withEnglishFallback(bundle: unknown, base: unknown = en): unknown {
   if (!isTree(base)) return bundle === undefined ? base : bundle;
