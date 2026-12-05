@@ -1,0 +1,34 @@
+[package]
+name = "weldsuite-dump"
+description = "WeldSuite's own logical dump format (ADR DATA-020): `weldsuite backup` and `restore` of a whole install, and `weldsuite workspace export` and `import` of one workspace"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-db = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-migrations = { workspace = true }
+weldsuite-ports = { workspace = true }
+weldsuite-schema = { workspace = true }
+flate2 = { workspace = true }
+futures-util = { workspace = true, features = ["std"] }
+hex = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlx = { workspace = true }
+time = { workspace = true, features = ["formatting", "macros"] }
+tokio = { workspace = true, features = ["fs", "rt", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+weldsuite-adapters-oss = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

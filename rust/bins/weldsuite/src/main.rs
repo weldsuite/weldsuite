@@ -19,6 +19,7 @@ mod consume;
 mod cron;
 mod desk_http;
 mod doctor;
+mod dump_cli;
 mod edition;
 mod forms_domains;
 mod infra;
@@ -75,6 +76,12 @@ commands:
              staff list (weldsuite admin --help)
   licence    the install's licence: show it, apply one, remove it
              (weldsuite licence --help)
+  backup     the master and every tenant database into a dump (ADR
+             DATA-020; weldsuite backup --help)
+  restore    a backup into an empty install of the same release
+             (weldsuite restore --help)
+  workspace  export one workspace to a dump, or import one into this
+             install (weldsuite workspace --help)
   doctor     check the configuration and what it points at: the master
              database, the AI providers' keys and models (weldsuite doctor --help)
   version   print the version and exit
@@ -119,6 +126,9 @@ fn main() -> ExitCode {
         Some("mail") => mail_cli::run(&args[1..]),
         Some("doctor") => doctor::run(&args[1..]),
         Some("licence") => licence_cli::run(&args[1..]),
+        Some("backup") => dump_cli::backup_command(&args[1..]),
+        Some("restore") => dump_cli::restore_command(&args[1..]),
+        Some("workspace") => dump_cli::workspace_command(&args[1..]),
         Some("version" | "--version" | "-V") => {
             println!("{}", version());
             ExitCode::SUCCESS
