@@ -172,6 +172,7 @@ diagnose() {
   kubectl get pods >&2 || true
   kubectl logs deployment/weldsuite --tail=80 >&2 || true
   kubectl logs job/weldsuite-migrate --tail=80 >&2 || true
+  kubectl logs job/weldsuite-backup --tail=80 >&2 || true
 }
 
 # ── the release ─────────────────────────────────────────────────────────────

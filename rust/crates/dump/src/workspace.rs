@@ -560,17 +560,9 @@ pub async fn import(
         Err(error) => return Err(undo.run(move_id.as_deref(), &written, error).await),
     };
     // Last, once everything is in: an invitation is never sent for a
-    // workspace that isn't here, and a failure to invite fails nothing.
+    // workspace that isn't here.
     let (invited, not_invited) =
-        match invite(identity, org.as_deref(), &url, options, &mut warnings).await {
-            Ok(done) => done,
-            Err(error) => {
-                warnings.push(format!(
-                    "Members were not all invited ({error}): invite them from Settings → Members."
-                ));
-                (Vec::new(), Vec::new())
-            }
-        };
+        invite(identity, org.as_deref(), &url, options, &mut warnings).await;
     moves::finish(
         master,
         &move_id,
@@ -693,17 +685,27 @@ fn export_parts(manifest: &Manifest) -> DumpResult<(&WorkspaceInfo, &Tenant, &Da
 }
 
 /// The members invited again, when asked to and there is a provider and an
-/// organization; a warning when there is no provider.
+/// organization; a warning when there is no provider. Never fails the
+/// import: the workspace is in by now, so a failure is a warning.
 async fn invite(
     identity: Option<&dyn Identity>,
     org: Option<&str>,
     url: &DatabaseUrl,
     options: &ImportOptions,
     warnings: &mut Vec<String>,
-) -> DumpResult<(Vec<String>, Vec<String>)> {
+) -> (Vec<String>, Vec<String>) {
     match (identity, org) {
         (Some(identity), Some(org)) if options.invite => {
-            invite_members(url, identity, org, options.app_url.as_deref(), warnings).await
+            match invite_members(url, identity, org, options.app_url.as_deref(), warnings).await {
+                Ok(done) => done,
+                Err(error) => {
+                    warnings.push(format!(
+                        "Members were not all invited ({error}): invite them from Settings → \
+                         Members."
+                    ));
+                    (Vec::new(), Vec::new())
+                }
+            }
         }
         _ => {
             if options.invite && identity.is_none() {
@@ -713,7 +715,7 @@ async fn invite(
                         .to_owned(),
                 );
             }
-            Ok((Vec::new(), Vec::new()))
+            (Vec::new(), Vec::new())
         }
     }
 }
