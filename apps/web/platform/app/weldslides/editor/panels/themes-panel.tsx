@@ -15,12 +15,12 @@ const BASE = { hlink: '2563EB', folHlink: '7C3AED' };
 
 /** The theme gallery: colour and font sets any deck can switch to; text and shapes follow, as when a PowerPoint theme changes. */
 export const THEME_PRESETS: ThemePreset[] = [
-  { id: 'office', colors: { dk1: '111827', lt1: 'FFFFFF', dk2: '1F2937', lt2: 'F3F4F6', accent1: '4F46E5', accent2: '0EA5E9', accent3: '10B981', accent4: 'F59E0B', accent5: 'EF4444', accent6: '8B5CF6', ...BASE }, fonts: { heading: 'Calibri', body: 'Calibri' } },
-  { id: 'ocean', colors: { dk1: '0B1F33', lt1: 'FFFFFF', dk2: '123A5C', lt2: 'E6F0F8', accent1: '0077B6', accent2: '00B4D8', accent3: '48CAE4', accent4: '90E0EF', accent5: '023E8A', accent6: '03045E', ...BASE }, fonts: { heading: 'Trebuchet MS', body: 'Calibri' } },
-  { id: 'forest', colors: { dk1: '10261A', lt1: 'FFFFFF', dk2: '1B4332', lt2: 'EAF4EC', accent1: '2D6A4F', accent2: '52B788', accent3: '95D5B2', accent4: 'D4A373', accent5: 'BC6C25', accent6: '606C38', ...BASE }, fonts: { heading: 'Georgia', body: 'Calibri' } },
-  { id: 'sunset', colors: { dk1: '2B1B17', lt1: 'FFFFFF', dk2: '5A2A27', lt2: 'FDF0E6', accent1: 'E4572E', accent2: 'F3A712', accent3: 'A8C686', accent4: '669BBC', accent5: '8E3B46', accent6: 'EE964B', ...BASE }, fonts: { heading: 'Georgia', body: 'Verdana' } },
-  { id: 'berry', colors: { dk1: '24112E', lt1: 'FFFFFF', dk2: '4A1942', lt2: 'F8EAF6', accent1: 'B5179E', accent2: '7209B7', accent3: 'F72585', accent4: '4361EE', accent5: '4CC9F0', accent6: '560BAD', ...BASE }, fonts: { heading: 'Trebuchet MS', body: 'Calibri' } },
-  { id: 'mono', colors: { dk1: '000000', lt1: 'FFFFFF', dk2: '262626', lt2: 'F5F5F5', accent1: '404040', accent2: '737373', accent3: 'A3A3A3', accent4: 'D4D4D4', accent5: '171717', accent6: '525252', ...BASE }, fonts: { heading: 'Helvetica', body: 'Helvetica' } },
+  { id: 'office', colors: { dk1: '111827', lt1: 'FFFFFF', dk2: '1F2937', lt2: 'F3F4F6', accent1: '4F46E5', accent2: '0EA5E9', accent3: '10B981', accent4: 'F59E0B', accent5: 'EF4444', accent6: '8B5CF6', ...BASE }, fonts: { heading: 'Calibri', body: 'Calibri' } }, // i18n-ignore: font names
+  { id: 'ocean', colors: { dk1: '0B1F33', lt1: 'FFFFFF', dk2: '123A5C', lt2: 'E6F0F8', accent1: '0077B6', accent2: '00B4D8', accent3: '48CAE4', accent4: '90E0EF', accent5: '023E8A', accent6: '03045E', ...BASE }, fonts: { heading: 'Trebuchet MS', body: 'Calibri' } }, // i18n-ignore: font names
+  { id: 'forest', colors: { dk1: '10261A', lt1: 'FFFFFF', dk2: '1B4332', lt2: 'EAF4EC', accent1: '2D6A4F', accent2: '52B788', accent3: '95D5B2', accent4: 'D4A373', accent5: 'BC6C25', accent6: '606C38', ...BASE }, fonts: { heading: 'Georgia', body: 'Calibri' } }, // i18n-ignore: font names
+  { id: 'sunset', colors: { dk1: '2B1B17', lt1: 'FFFFFF', dk2: '5A2A27', lt2: 'FDF0E6', accent1: 'E4572E', accent2: 'F3A712', accent3: 'A8C686', accent4: '669BBC', accent5: '8E3B46', accent6: 'EE964B', ...BASE }, fonts: { heading: 'Georgia', body: 'Verdana' } }, // i18n-ignore: font names
+  { id: 'berry', colors: { dk1: '24112E', lt1: 'FFFFFF', dk2: '4A1942', lt2: 'F8EAF6', accent1: 'B5179E', accent2: '7209B7', accent3: 'F72585', accent4: '4361EE', accent5: '4CC9F0', accent6: '560BAD', ...BASE }, fonts: { heading: 'Trebuchet MS', body: 'Calibri' } }, // i18n-ignore: font names
+  { id: 'mono', colors: { dk1: '000000', lt1: 'FFFFFF', dk2: '262626', lt2: 'F5F5F5', accent1: '404040', accent2: '737373', accent3: 'A3A3A3', accent4: 'D4D4D4', accent5: '171717', accent6: '525252', ...BASE }, fonts: { heading: 'Helvetica', body: 'Helvetica' } }, // i18n-ignore: font names
 ];
 
 /** Colours and fonts as a swatch strip. */

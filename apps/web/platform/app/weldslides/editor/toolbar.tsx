@@ -222,6 +222,7 @@ export function Toolbar({ controller: ctl, actions }: { controller: SlidesContro
         label={tt.lineWeight}
         disabled={!shapeOn}
         trigger={<Square />}
+        // i18n-ignore: pt unit
         items={LINE_WEIGHTS.map((w) => ({ key: String(w), label: `${w} pt`, checked: single?.line?.width === w, onSelect: () => ctl.setProps(ctl.selected, { line: { ...(single?.line ?? { fill: { type: 'solid', color: { scheme: 'tx1' } } }), width: w } }) }))}
       />
       <span className="mx-auto" />
