@@ -23,7 +23,8 @@ use sea_orm::{
     ActiveValue::Set, ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QuerySelect,
 };
 use serde_json::{Value, json};
-use time::OffsetDateTime;
+use weldsuite_core_domain::credits::affordable;
+use weldsuite_core_domain::wallet::{BalanceChange, ensure_wallet, wallet_rules};
 use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::{credit_transactions, workspace_credits, workspaces};
@@ -79,6 +80,7 @@ pub enum Applied {
 }
 
 /// One ledger row and its balance change.
+#[derive(Clone)]
 struct Entry<'a> {
     workspace_id: &'a str,
     kind: &'static str,
@@ -91,16 +93,6 @@ struct Entry<'a> {
     description: String,
     metadata: Value,
     user_id: Option<&'a str>,
-}
-
-/// The first instants of this UTC month and the next, for a new wallet row.
-fn period(now: OffsetDateTime) -> (OffsetDateTime, OffsetDateTime) {
-    let start = now.date().replace_day(1).unwrap_or(now.date());
-    let next = start
-        .checked_add(time::Duration::days(32))
-        .and_then(|date| date.replace_day(1).ok())
-        .unwrap_or(start);
-    (start.midnight().assume_utc(), next.midnight().assume_utc())
 }
 
 /// Runs `entry` in one transaction: committed when its ledger row was
@@ -138,35 +130,38 @@ async fn write(tx: &impl ConnectionTrait, entry: &Entry<'_>) -> Result<Applied, 
     if workspace.is_none() {
         return Ok(Applied::NoWorkspace);
     }
-    // `getOrCreateWorkspaceCredits`: an empty wallet for this month first.
-    let (start, end) = period(OffsetDateTime::now_utc());
-    let wallet = workspace_credits::ActiveModel {
-        id: Set(generate_id("wcr")),
-        workspace_id: Set(entry.workspace_id.to_owned()),
-        current_balance: Set(0),
-        plan_credits: Set(0),
-        subscribed_credits: Set(0),
-        monthly_allocation: Set(0),
-        rolled_over_credits: Set(0),
-        rollover_cap: Set(None),
-        period_start: Set(start),
-        period_end: Set(end),
-        last_reset_at: Set(None),
-        ..Default::default()
+    // `getOrCreateWorkspaceCredits`: an empty wallet first.
+    ensure_wallet(tx, entry.workspace_id, wallet_rules()).await?;
+    // A purchase adds bought tokens. A clawback takes back what the wallet
+    // holds, bought tokens first, and writes the rest off: the wallet never
+    // goes below zero (ADR BILL-019).
+    let mut written_off = 0;
+    let amount = if entry.amount < 0 {
+        let balance: Option<i32> = workspace_credits::Entity::find()
+            .select_only()
+            .column(workspace_credits::Column::CurrentBalance)
+            .filter(workspace_credits::Column::WorkspaceId.eq(entry.workspace_id))
+            .lock_exclusive()
+            .into_tuple()
+            .one(tx)
+            .await?;
+        let taken = affordable(-entry.amount, i64::from(balance.unwrap_or(0)));
+        written_off = -entry.amount - taken;
+        -taken
+    } else {
+        entry.amount
     };
-    workspace_credits::Entity::insert(wallet)
-        .on_conflict(OnConflict::new().do_nothing().to_owned())
-        .exec_without_returning(tx)
-        .await?;
-    // A clawback may take the balance below zero: visible debt beats hidden
-    // loss (`handleChargeRefunded`).
+    let change = BalanceChange::Adjust(
+        i32::try_from(amount).map_err(|error| DbErr::Custom(error.to_string()))?,
+    );
     let balance = workspace_credits::Entity::update_many()
         .col_expr(
             workspace_credits::Column::CurrentBalance,
-            sea_orm::ExprTrait::add(
-                Expr::col(workspace_credits::Column::CurrentBalance),
-                sea_orm::ExprTrait::cast_as(Expr::value(entry.amount), "int"),
-            ),
+            change.balance_expr(),
+        )
+        .col_expr(
+            workspace_credits::Column::PlanTokens,
+            change.plan_tokens_expr(),
         )
         .col_expr(
             workspace_credits::Column::UpdatedAt,
@@ -179,7 +174,17 @@ async fn write(tx: &impl ConnectionTrait, entry: &Entry<'_>) -> Result<Applied, 
         .next()
         .map(|wallet| wallet.current_balance)
         .ok_or_else(|| DbErr::RecordNotFound("workspace_credits".to_owned()))?;
-    let inserted = credit_transactions::Entity::insert(ledger_row(entry, balance)?)
+    let mut metadata = entry.metadata.clone();
+    if written_off > 0 {
+        metadata["requested"] = json!(-entry.amount);
+        metadata["writtenOff"] = json!(written_off);
+    }
+    let row = Entry {
+        amount,
+        metadata,
+        ..entry.clone()
+    };
+    let inserted = credit_transactions::Entity::insert(ledger_row(&row, balance)?)
         .on_conflict(
             OnConflict::column(credit_transactions::Column::IdempotencyKey)
                 .do_nothing()
@@ -346,28 +351,6 @@ pub async fn granted_for_checkout(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn new_wallets_start_this_calendar_month() {
-        let at = |text: &str| {
-            let format = time::macros::format_description!("[year]-[month]-[day]");
-            time::Date::parse(text, format)
-                .expect("a date")
-                .midnight()
-                .assume_utc()
-        };
-        let iso = weldsuite_events::iso_timestamp;
-        let (start, end) = period(at("2026-11-13"));
-        assert_eq!(
-            (iso(start), iso(end)),
-            (
-                "2026-11-01T00:00:00.000Z".to_owned(),
-                "2026-12-01T00:00:00.000Z".to_owned()
-            )
-        );
-        assert_eq!(iso(period(at("2026-12-31")).1), "2027-01-01T00:00:00.000Z");
-        assert_eq!(iso(period(at("2027-01-31")).1), "2027-02-01T00:00:00.000Z");
-    }
 
     #[test]
     fn keys_name_the_payment() {

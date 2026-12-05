@@ -1973,7 +1973,9 @@ async fn renew(State(state): State<HostState>, caller: Caller, Path(id): Path<St
 
 // ── Nameservers, ownership and the zone ─────────────────────────────────────
 
-/// The worker's list, answered where `WELDHOST_NAMESERVERS` is unset.
+/// The hosted install's branded names, answered where
+/// `WELDHOST_NAMESERVERS` is unset and the domain has no zone with
+/// nameservers of its own.
 const REQUIRED_NAMESERVERS: [&str; 4] = [
     "ns1.weldhost.com",
     "ns2.weldhost.com",
@@ -1987,14 +1989,27 @@ async fn verify_nameservers(
     Path(id): Path<String>,
 ) -> Response {
     let configured = caller.providers(&state).nameservers;
-    let required: Vec<String> = if configured.is_empty() {
-        REQUIRED_NAMESERVERS.map(str::to_owned).to_vec()
-    } else {
-        configured
-    };
-    let result: Result<Option<Value>, DbErr> = async {
+    let result: Result<Option<(Value, Vec<String>)>, DbErr> = async {
         let Some(domain) = live_domain(&caller.db, &id).await? else {
             return Ok(None);
+        };
+        let required = if configured.is_empty() {
+            // The names the DNS provider gave the domain's zone.
+            let zone = live_zone_of_domain(&caller.db, &id).await?;
+            zone.as_ref()
+                .and_then(|zone| zone.get("externalNameservers"))
+                .and_then(Value::as_array)
+                .map(|names| {
+                    names
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                })
+                .filter(|names| !names.is_empty())
+                .unwrap_or_else(|| REQUIRED_NAMESERVERS.map(str::to_owned).to_vec())
+        } else {
+            configured
         };
         domains::Entity::update_many()
             .set(domains::ActiveModel {
@@ -2005,11 +2020,11 @@ async fn verify_nameservers(
             .filter(domains::Column::Id.eq(&id))
             .exec(&orm(&caller.db))
             .await?;
-        Ok(Some(domain))
+        Ok(Some((domain, required)))
     }
     .await;
     match result {
-        Ok(Some(domain)) => {
+        Ok(Some((domain, required))) => {
             let current = match domain.get("nameservers") {
                 Some(value) if crate::js::truthy(Some(value)) => value.clone(),
                 _ => json!([]),

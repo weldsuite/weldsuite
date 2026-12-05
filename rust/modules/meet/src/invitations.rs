@@ -14,7 +14,9 @@ use weldsuite_mail_domain::outbound::guard::{
     CheckOutboundInput, SubjectInput, check_outbound, commit_outbound, release_outbound,
 };
 use weldsuite_mail_domain::outbound::transmit::{SendEmailParams, send_email};
-use weldsuite_mail_domain::outbound::{MimeAttachment, OutboundBindings, OutboundKind};
+use weldsuite_mail_domain::outbound::{
+    MimeAttachment, OutboundBindings, OutboundKind, bare_address,
+};
 use weldsuite_ports::DynCache;
 
 use crate::js::{now_ms, parse_ms};
@@ -137,8 +139,17 @@ async fn try_send(
     let organizer = batch.organizer;
     let start = meeting.scheduled_start.as_deref().and_then(parse_ms);
     let end = meeting.scheduled_end.as_deref().and_then(parse_ms);
+    // The address this install sends from (`SYSTEM_EMAIL_FROM`, without the
+    // display name it may carry), also the invitation's organizer when the
+    // meeting's has no email.
+    let address = batch
+        .from_override
+        .as_deref()
+        .map(bare_address)
+        .filter(|a| !a.is_empty())
+        .unwrap_or_else(|| SYSTEM_SENDER.to_owned());
     let organizer_email = if organizer.email.is_empty() {
-        SYSTEM_SENDER
+        address.as_str()
     } else {
         organizer.email.as_str()
     };
@@ -192,12 +203,6 @@ async fn try_send(
             cid: None,
         });
     }
-    let address = batch
-        .from_override
-        .as_deref()
-        .map(str::trim)
-        .filter(|a| !a.is_empty())
-        .unwrap_or(SYSTEM_SENDER);
     let params = SendEmailParams {
         from: format!("WeldMeet <{address}>"),
         to: vec![email.to_owned()],

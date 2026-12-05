@@ -1,6 +1,6 @@
 {{- if .Values.signPortal.enabled }}
-{{- if and (not .Values.secret.existingSecret) (not (hasKey .Values.secret.values "SIGN_PORTAL_SECRET")) }}
-{{- fail "signPortal.enabled needs SIGN_PORTAL_SECRET in the Secret (secret.values or secret.existingSecret): the portal and the server share it" }}
+{{- if and (not .Values.secret.existingSecret) (not (hasKey .Values.secret.values "SIGN_PORTAL_SECRET")) (not .Values.secret.generate) }}
+{{- fail "signPortal.enabled needs SIGN_PORTAL_SECRET in the Secret (secret.values or secret.existingSecret, or generated with secret.generate): the portal and the server share it" }}
 {{- end }}
 # The WeldSign signer portal (ADR FE-017): TanStack Start's Node build, which
 # calls the server's /public/sign-portal/* endpoints with the shared

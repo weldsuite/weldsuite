@@ -392,13 +392,21 @@ static FRAME_ANCESTOR_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
         .expect("the frame-ancestor pattern compiles")
 });
 
-/// `frame-ancestors` of every bundle response: the platform origins plus
+/// `frame-ancestors` of every bundle response: the platform origins, this
+/// install's own platform (`PUBLIC_APP_URL`'s origin) and
 /// `USER_APP_FRAME_ANCESTORS`, never `*`.
 pub(crate) fn bundle_frame_ancestors<'a>(env: impl Fn(&str) -> Option<&'a str>) -> String {
     let mut sources: Vec<String> = FRAME_ANCESTOR_ORIGINS
         .iter()
         .map(|s| (*s).to_owned())
         .collect();
+    let own = env("PUBLIC_APP_URL")
+        .and_then(|url| url::Url::parse(url.trim()).ok())
+        .filter(|url| matches!(url.scheme(), "https" | "http"))
+        .map(|url| url.origin().ascii_serialization());
+    if let Some(own) = own.filter(|own| !sources.contains(own)) {
+        sources.push(own);
+    }
     for source in env("USER_APP_FRAME_ANCESTORS")
         .unwrap_or_default()
         .split(|c: char| c == ',' || c.is_whitespace())
@@ -554,6 +562,22 @@ mod tests {
         // one is configured.
         assert!(
             bundle_content_security_policy(shared, "https://app.weldsuite.eu").ends_with(SANDBOX)
+        );
+    }
+
+    #[test]
+    fn frame_ancestors_take_the_installs_own_platform() {
+        let own = |key: &str| (key == "PUBLIC_APP_URL").then_some("https://weldsuite.example.com/");
+        assert!(
+            bundle_frame_ancestors(own)
+                .ends_with(" http://localhost:5173 https://weldsuite.example.com")
+        );
+        let hosted = |key: &str| (key == "PUBLIC_APP_URL").then_some("https://app.weldsuite.eu");
+        assert_eq!(
+            bundle_frame_ancestors(hosted)
+                .matches("https://app.weldsuite.eu")
+                .count(),
+            1
         );
     }
 
