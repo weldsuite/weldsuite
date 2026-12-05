@@ -8,6 +8,8 @@
 //! - the configuration, with every problem `serve` would stop on;
 //! - the settings still on a default that names Global (`global_defaults`);
 //! - the master database answers;
+//! - the install's id and the release `weldsuite migrate` recorded
+//!   (`crate::install_state`);
 //! - WeldPass's root keys wrap and open a vault key (`WELDPASS_ROOT_KEY`,
 //!   `WELDPASS_ROOT_KEY_V2`);
 //! - AI (ADR AI-012): the install provider, each provider key the install
@@ -151,6 +153,7 @@ async fn checks(config: &Config, model_calls: bool, sandbox_probe: bool) -> Vec<
             .map(|line| Check::new(Status::Warn, "global default", line.as_str())),
     );
     out.push(master_database(config).await);
+    out.push(install(config).await);
     out.push(weldpass_check(&weldpass_keys()));
     let http = match weldsuite_adapters_oss::ReqwestOutbound::new(MODEL_TIMEOUT) {
         Ok(client) => OutboundHttp(Arc::new(client)),
@@ -313,6 +316,35 @@ async fn master_database(config: &Config) -> Check {
         ),
         Err(_) => Check::new(
             Status::Fail,
+            name,
+            format!("no answer in {} s", DATABASE_TIMEOUT.as_secs()),
+        ),
+    }
+}
+
+/// The install's id and recorded release (`crate::install_state`). A warning
+/// at worst: the master database's own check fails when it doesn't answer.
+async fn install(config: &Config) -> Check {
+    let name = "install";
+    let Ok(pool) = weldsuite_db::master_pool(&config.master_database_url, 1) else {
+        return Check::new(Status::Skip, name, "no master database to read it from");
+    };
+    match tokio::time::timeout(DATABASE_TIMEOUT, crate::install_state::read(&pool)).await {
+        Ok(Ok(state)) => {
+            let status = if state.as_ref().is_some_and(|state| state.id.is_some()) {
+                Status::Pass
+            } else {
+                Status::Warn
+            };
+            Check::new(
+                status,
+                name,
+                crate::install_state::doctor_detail(state.as_ref()),
+            )
+        }
+        Ok(Err(error)) => Check::new(Status::Warn, name, format!("cannot read it: {error}")),
+        Err(_) => Check::new(
+            Status::Warn,
             name,
             format!("no answer in {} s", DATABASE_TIMEOUT.as_secs()),
         ),

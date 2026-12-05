@@ -30,6 +30,11 @@
  *                manifest and lockfile): Rust · image arm64. Decided like
  *                image, by its own paths alone.
  *   deploy       rust/deploy/ changed: Rust · deploy config
+ *   upgrade      what a self-hosted install's upgrade runs changed
+ *                (UPGRADE_PATHS: the chart, the kind harness, the migrations,
+ *                `weldsuite migrate`): Rust · upgrade, which installs the
+ *                newest release and upgrades it to the PR. Decided like
+ *                image, by its own paths alone.
  *   native       the native apps or what they're built from changed
  *                (NATIVE_PATHS): Native · Android and Native · iOS. Nothing
  *                else reads those files, so they turn no other area on, except
@@ -56,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-const AREAS = ['libraries', 'platform', 'desktop', 'packages', 'rust', 'image', 'crossbuild', 'deploy', 'native'];
+const AREAS = ['libraries', 'platform', 'desktop', 'packages', 'rust', 'image', 'crossbuild', 'deploy', 'upgrade', 'native'];
 
 /** Read by every job: a change here runs everything. */
 const GLOBAL = [
@@ -202,6 +207,22 @@ const CROSSBUILD_PATHS = [
 ];
 
 /**
+ * What an upgrade of a self-hosted install runs (Rust · upgrade,
+ * rust-upgrade.yml): the chart and its migration Job, the kind harness, the
+ * migrations, and `weldsuite migrate` with its install state and skip guard.
+ * ci.yml and the workflow are here so a change to the job itself is tested.
+ */
+const UPGRADE_PATHS = [
+  'rust/deploy/helm/',
+  'rust/deploy/kind/',
+  'rust/migrations/',
+  'rust/bins/weldsuite/src/migrate.rs',
+  'rust/bins/weldsuite/src/install_state.rs',
+  '.github/workflows/rust-upgrade.yml',
+  '.github/workflows/ci.yml',
+];
+
+/**
  * Locale files are mostly imported one at a time
  * (`@weldsuite/i18n/locales/en/emails`), and nearly every UI change adds
  * strings to one. A change confined to locale files reaches only the packages
@@ -324,9 +345,9 @@ function allAreas(reason) {
 }
 
 /**
- * area → the reasons it is on (an empty list means off). The image and
- * crossbuild areas are decided by their own paths alone, whatever turned the
- * other areas on.
+ * area → the reasons it is on (an empty list means off). The image,
+ * crossbuild and upgrade areas are decided by their own paths alone, whatever
+ * turned the other areas on.
  */
 function decide(files) {
   const reasons = decideAreas(files);
@@ -334,6 +355,9 @@ function decide(files) {
   reasons.crossbuild = files
     .filter((f) => startsWithAny(f, CROSSBUILD_PATHS))
     .map((f) => `${f} can break the arm64 cross-build`);
+  reasons.upgrade = files
+    .filter((f) => startsWithAny(f, UPGRADE_PATHS))
+    .map((f) => `${f} is part of a self-hosted upgrade`);
   return reasons;
 }
 
