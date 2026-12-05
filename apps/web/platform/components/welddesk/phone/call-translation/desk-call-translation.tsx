@@ -18,12 +18,12 @@ import { CallCaptionsPanel, CallTranslationStoppedBanner } from './call-captions
 import { CallTranslationDialog, DETECT, toRequest, type CallTranslationChoice } from './call-translation-dialog';
 import { cleared, deskCallTranslationAtom } from './call-translation-state';
 
-const OFFERED_UI_LANGUAGES = ['en', 'nl', 'es', 'fr'];
+const OFFERED_UI_LANGUAGES = new Set(['en', 'nl', 'es', 'fr']);
 
 /** The agent's UI language as the default for "your language". */
 function defaultAgentLanguage(): string {
   const ui = getLocale().split('-')[0]!.toLowerCase();
-  return OFFERED_UI_LANGUAGES.includes(ui) ? ui : 'en';
+  return OFFERED_UI_LANGUAGES.has(ui) ? ui : 'en';
 }
 
 /**
