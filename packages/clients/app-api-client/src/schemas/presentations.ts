@@ -124,6 +124,18 @@ export interface PresentationSnapshotResponse<Snapshot = PresentationSnapshotLik
   snapshot: Snapshot;
 }
 
+/**
+ * A published deck for members of the workspace (`GET /:id/publication/deck`):
+ * the publication's audience snapshot, readable without Drive access to the
+ * deck. `title` is the deck's name when it was published.
+ */
+export interface PublishedDeckResponse<Snapshot = PresentationSnapshotLike> {
+  revision: number;
+  presentation: Snapshot;
+  title?: string;
+  media?: unknown;
+}
+
 // ---------------------------------------------------------------- versions
 
 const versionName = z.string().trim().min(1).max(255);

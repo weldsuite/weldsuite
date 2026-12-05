@@ -25,6 +25,7 @@ import type {
   PresentationSummary,
   PresentationVersion,
   Publication,
+  PublishedDeckResponse,
   PutPublicationInput,
   Show,
   ShowResults,
@@ -95,6 +96,14 @@ export function createPresentationsApi(api: ClientApi) {
     },
     unpublish(id: string): Promise<void> {
       return api.delete(`${base}/${id}/publication`);
+    },
+    /** The published deck, for any member while the deck is published, without Drive access to it. */
+    publicationDeck<Snapshot = PresentationSnapshotLike>(id: string): Promise<DataResponse<PublishedDeckResponse<Snapshot>>> {
+      return api.get(`${base}/${id}/publication/deck`);
+    },
+    /** Path of a file the published deck shows, for an authenticated fetch. */
+    publicationMediaPath(id: string, fileId: string): string {
+      return `${base}/${id}/publication/media/${encodeURIComponent(fileId)}`;
     },
 
     // ---- Shows ----

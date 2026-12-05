@@ -17,6 +17,7 @@ const root = ['weldslides'] as const;
 
 export const presentationShowKeys = {
   snapshot: (presentationId: string) => [...root, 'show-snapshot', presentationId] as const,
+  published: (presentationId: string) => [...root, 'published-deck', presentationId] as const,
   list: (presentationId: string) => [...root, 'shows', presentationId] as const,
   show: (showId: string) => [...root, 'show', showId] as const,
   results: (showId: string) => [...root, 'show-results', showId] as const,
@@ -39,6 +40,23 @@ export function usePresentationSnapshot(presentationId: string, enabled = true) 
   });
   const presentation = useMemo(() => (query.data ? Presentation.fromSnapshot(query.data.snapshot) : null), [query.data]);
   return { ...query, presentation, revision: query.data?.revision ?? 0 };
+}
+
+/**
+ * A published deck as a read-only `Presentation`, from the publication's
+ * audience snapshot: any member may view it, Drive access or not. A deck that
+ * is not published (or no longer) is a 404.
+ */
+export function usePublishedDeck(presentationId: string) {
+  const { presentations } = useAppApi();
+  const query = useQuery({
+    queryKey: presentationShowKeys.published(presentationId),
+    enabled: !!presentationId,
+    retry: (count, err) => !(isApiError(err) && (err.status === 404 || err.status === 403)) && count < 2,
+    queryFn: async () => (await presentations.publicationDeck<PresentationSnapshot>(presentationId)).data,
+  });
+  const presentation = useMemo(() => (query.data ? Presentation.fromSnapshot(query.data.presentation) : null), [query.data]);
+  return { ...query, presentation, revision: query.data?.revision ?? 0, title: query.data?.title ?? null };
 }
 
 export function usePresentationRecord(presentationId: string, enabled = true) {

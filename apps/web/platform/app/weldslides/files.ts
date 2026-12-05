@@ -74,10 +74,15 @@ export function driveFileOf(src: string): string | null {
 }
 
 /** Fetches a WeldDrive file's bytes with the member's token. */
-export async function driveBytes(fileId: string, getToken: () => Promise<string | null>): Promise<{ bytes: Uint8Array; mime: string } | null> {
+export function driveBytes(fileId: string, getToken: () => Promise<string | null>): Promise<{ bytes: Uint8Array; mime: string } | null> {
+  return apiBytes(`/api/files/${encodeURIComponent(fileId)}/content`, getToken);
+}
+
+/** Bytes and type of an API path fetched with the member's token, or null when it fails. */
+export async function apiBytes(path: string, getToken: () => Promise<string | null>): Promise<{ bytes: Uint8Array; mime: string } | null> {
   try {
     const token = await getToken();
-    const res = await fetch(apiUrl(`/api/files/${encodeURIComponent(fileId)}/content`), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const res = await fetch(apiUrl(path), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     if (!res.ok) return null;
     return { bytes: new Uint8Array(await res.arrayBuffer()), mime: res.headers.get('content-type')?.split(';')[0]?.trim() ?? '' };
   } catch {
@@ -113,7 +118,14 @@ export class SourceResolver {
   private readonly listeners = new Set<() => void>();
   private version = 0;
 
-  constructor(private readonly getToken: () => Promise<string | null>) {}
+  /**
+   * Files load from WeldDrive with the member's token, or through `fetchFile`
+   * when given (a published deck serves its own files).
+   */
+  constructor(
+    private readonly getToken: () => Promise<string | null>,
+    private readonly fetchFile?: (fileId: string) => Promise<{ bytes: Uint8Array; mime: string } | null>,
+  ) {}
 
   subscribe = (fn: () => void): (() => void) => {
     this.listeners.add(fn);
@@ -134,7 +146,7 @@ export class SourceResolver {
   };
 
   private async load(id: string): Promise<void> {
-    const got = await driveBytes(id, this.getToken);
+    const got = await (this.fetchFile ? this.fetchFile(id) : driveBytes(id, this.getToken));
     this.pending.delete(id);
     this.urls.set(id, got ? URL.createObjectURL(new Blob([got.bytes as BlobPart], { type: got.mime || 'application/octet-stream' })) : null);
     this.version++;

@@ -6,7 +6,8 @@ import { Button } from '@weldsuite/ui/components/button';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { cn } from '@weldsuite/ui/lib/utils';
-import { usePresentationRecord, usePresentationSnapshot } from '@/hooks/queries/use-presentation-show-queries';
+import { usePresentationRecord, usePublishedDeck } from '@/hooks/queries/use-presentation-show-queries';
+import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
 import { rendererLabels } from '../present/present-helpers';
 import { useDeckSource } from '../present/use-deck-source';
@@ -15,14 +16,18 @@ import { useDeckSource } from '../present/use-deck-source';
  * `/weldslides/view/$presentationId`: the published view of a deck, for
  * members of the workspace only (the route sits inside the signed-in app and
  * the backend checks access; public links are the audience portal's job).
+ * It shows the publication's snapshot and its files, so members without
+ * Drive access to the deck can view it; presenting the live deck needs that
+ * access, so the Present button shows only when the deck itself is readable.
  */
 export default function ViewPage() {
   const { t, format } = useI18n();
   const p = t.weldslidesPresent;
   const { presentationId = '' } = useParams({ strict: false });
+  const { presentations } = useAppApi();
   const record = usePresentationRecord(presentationId);
-  const { presentation, revision, isLoading, isError, refetch } = usePresentationSnapshot(presentationId);
-  const resolveSrc = useDeckSource();
+  const { presentation, revision, title: publishedTitle, isLoading, isError, refetch } = usePublishedDeck(presentationId);
+  const resolveSrc = useDeckSource((fileId) => presentations.publicationMediaPath(presentationId, fileId));
   const labels = useMemo(() => rendererLabels(p, format), [p, format]);
   const [at, setAt] = useState<ShowPos | null>(null);
 
@@ -37,13 +42,27 @@ export default function ViewPage() {
       </div>
     );
   }
-  const title = (record.data as { title?: string } | undefined)?.title || p.common.untitled;
-  return <Viewer key={presentationId} presentationId={presentationId} title={title} presentation={presentation} revision={revision} position={at} onPosition={setAt} resolveSrc={resolveSrc} labels={labels} />;
+  const title = (record.data as { title?: string } | undefined)?.title || publishedTitle || p.common.untitled;
+  return (
+    <Viewer
+      key={presentationId}
+      presentationId={presentationId}
+      title={title}
+      canPresent={record.isSuccess}
+      presentation={presentation}
+      revision={revision}
+      position={at}
+      onPosition={setAt}
+      resolveSrc={resolveSrc}
+      labels={labels}
+    />
+  );
 }
 
 function Viewer({
   presentationId,
   title,
+  canPresent,
   presentation,
   revision,
   position,
@@ -53,7 +72,8 @@ function Viewer({
 }: Readonly<{
   presentationId: string;
   title: string;
-  presentation: NonNullable<ReturnType<typeof usePresentationSnapshot>['presentation']>;
+  canPresent: boolean;
+  presentation: NonNullable<ReturnType<typeof usePublishedDeck>['presentation']>;
   revision: number;
   position: ShowPos | null;
   onPosition: (p: ShowPos) => void;
@@ -83,12 +103,14 @@ function Viewer({
           <Button variant="outline" size="icon" disabled={!next} onClick={() => next && onPosition(next)} aria-label={p.view.next}>
             <ChevronRight className="size-4" />
           </Button>
-          <Button asChild size="sm">
-            <Link to="/weldslides/$presentationId/present" params={{ presentationId }}>
-              <Play className="size-4" />
-              {p.view.present}
-            </Link>
-          </Button>
+          {canPresent && (
+            <Button asChild size="sm">
+              <Link to="/weldslides/$presentationId/present" params={{ presentationId }}>
+                <Play className="size-4" />
+                {p.view.present}
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
       <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[10rem_minmax(0,1fr)]">
