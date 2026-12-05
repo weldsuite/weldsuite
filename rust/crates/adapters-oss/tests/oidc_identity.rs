@@ -138,6 +138,7 @@ async fn user_row(
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::too_many_lines)] // one person's account, in order
 async fn a_signed_in_person_is_recorded_from_their_token() {
     let _one_at_a_time = DATABASE.lock().await;
     let Some((identity, master)) = setup(None).await else {
@@ -208,16 +209,33 @@ async fn a_signed_in_person_is_recorded_from_their_token() {
         ))
     );
 
-    // A deleted account is left alone.
-    sqlx::query("update users set is_active = false where id = 'kc-ana'")
-        .execute(&master)
+    // Ana deletes her WeldSuite account (the route clears the row); the
+    // provider still signs her in, and she starts afresh from her token.
+    identity
+        .delete_user("kc-ana")
         .await
-        .expect("deactivated");
-    identity.record_sign_in(&ana).await.expect("skipped");
+        .expect("nothing at the provider");
+    sqlx::query(
+        "update users set is_active = false, email = 'kc-ana@deleted.weldsuite.org',
+         first_name = null, last_name = null where id = 'kc-ana'",
+    )
+    .execute(&master)
+    .await
+    .expect("deleted");
+    identity.record_sign_in(&moved).await.expect("back");
     assert_eq!(
-        user_row(&master, "kc-ana").await.map(|row| row.0),
-        Some("ana@new.acme.test".to_owned())
+        user_row(&master, "kc-ana").await,
+        Some((
+            "ana@new.acme.test".to_owned(),
+            Some("Ana".to_owned()),
+            Some("Alvarez".to_owned())
+        ))
     );
+    let active: bool = sqlx::query_scalar("select is_active from users where id = 'kc-ana'")
+        .fetch_one(&master)
+        .await
+        .expect("read");
+    assert!(active);
 
     assert!(
         identity
@@ -233,14 +251,13 @@ async fn a_signed_in_person_is_recorded_from_their_token() {
             .is_not_found()
     );
     // No directory to search, no account to delete, no feed to read.
-    assert!(
+    assert_eq!(
         identity
             .users_by_email("owner@acme.test", 10)
             .await
-            .expect("answered")
-            .is_empty()
+            .expect("answered"),
+        Vec::<weldsuite_ports::User>::new()
     );
-    identity.delete_user("kc-ana").await.expect("nothing to do");
     assert!(matches!(
         identity.events_after(None, 10).await,
         Err(IdentityError::Unavailable(_))
@@ -376,16 +393,30 @@ async fn invitations_bind_to_the_callers_verified_address() {
     };
     assert!(
         identity
-            .add_membership("ws_acme", &member("kc-stranger"))
+            .add_membership("ws_acme", &member("kc-quiet"))
             .await
             .expect_err("never signed in")
             .is_not_found()
     );
+    // A deleted account comes back with its caller's token.
+    sqlx::query(
+        "update users set is_active = false, email = 'kc-stranger@deleted.weldsuite.org'
+         where id = 'kc-stranger'",
+    )
+    .execute(&master)
+    .await
+    .expect("deleted");
     let added = stranger
         .add_membership("ws_acme", &member("kc-stranger"))
         .await
         .expect("the caller's own token");
     assert_eq!(added.user.user_id, "kc-stranger");
+    let (email, active): (String, bool) =
+        sqlx::query_as("select email, is_active from users where id = 'kc-stranger'")
+            .fetch_one(&master)
+            .await
+            .expect("read");
+    assert_eq!((email.as_str(), active), ("stranger@else.test", true));
     let listed = identity
         .memberships("ws_acme", ListPage::limit(10))
         .await

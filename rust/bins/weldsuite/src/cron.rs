@@ -306,7 +306,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             }
             "desk-sla-sweep" => Box::pin(desk_sla_sweep(config)).await,
             "desk-report-sweep" => Box::pin(desk_report_sweep(config)).await,
-            "asset-import-sweep" => asset_import_sweep(config).await,
+            "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
             "reach-warmup-sweep" | "reach-slot-reconciliation" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {

@@ -56,8 +56,8 @@ pub(crate) enum ScopeTemplate {
 
 impl ScopeTemplate {
     /// Unset or empty: the default; `none`: no such scope; else the template.
-    fn parse(value: Option<String>) -> Self {
-        match value.as_deref().map(str::trim) {
+    fn parse(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
             None | Some("") => Self::Default,
             Some(value) if value.eq_ignore_ascii_case("none") => Self::None,
             Some(value) => Self::Set(value.to_owned()),
@@ -116,7 +116,7 @@ impl ScopeSettings {
         {
             problems.push("OIDC_SCOPES must include openid".to_owned());
         }
-        let organization_scope = ScopeTemplate::parse(lookup("OIDC_ORGANIZATION_SCOPE"));
+        let organization_scope = ScopeTemplate::parse(lookup("OIDC_ORGANIZATION_SCOPE").as_deref());
         if let ScopeTemplate::Set(scope) = &organization_scope {
             if workspace_source == WorkspaceSource::Header {
                 problems.push(
@@ -141,7 +141,7 @@ impl ScopeSettings {
         }
         Self {
             scopes,
-            audience_scope: ScopeTemplate::parse(lookup("OIDC_AUDIENCE_SCOPE")),
+            audience_scope: ScopeTemplate::parse(lookup("OIDC_AUDIENCE_SCOPE").as_deref()),
             organization_scope,
             account_url,
         }
@@ -339,9 +339,9 @@ mod tests {
             WorkspaceSource::Header,
         );
         assert!(problems.is_empty(), "{problems:?}");
-        let settings = settings(WorkspaceSource::Header);
+        let header = settings(WorkspaceSource::Header);
         let public = oidc_public_auth(&OidcClients {
-            settings: &settings,
+            settings: &header,
             scopes: &scopes,
             web_client_id: Some("5d8a4f3e-web"),
             mobile_client_id: None,
@@ -367,9 +367,9 @@ mod tests {
             WorkspaceSource::Claim,
         );
         assert!(problems.is_empty(), "{problems:?}");
-        let settings = settings(WorkspaceSource::Claim);
+        let claim = settings(WorkspaceSource::Claim);
         let public = oidc_public_auth(&OidcClients {
-            settings: &settings,
+            settings: &claim,
             scopes: &scopes,
             web_client_id: None,
             mobile_client_id: None,

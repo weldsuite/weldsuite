@@ -812,7 +812,7 @@ impl MasterMemberships {
             .invitation_state(invitation_id)
             .await
             .map_err(|error| database(&error))?;
-        let Some((status, expired, invited, workspace_id)) = state else {
+        let Some((status, expired, invited_address, workspace_id)) = state else {
             return Err(not_found());
         };
         if status != "pending" {
@@ -836,7 +836,7 @@ impl MasterMemberships {
                 "Verify your email address before accepting the invitation.",
             ));
         };
-        if normalize_email(&email) != invited {
+        if normalize_email(&email) != invited_address {
             return Err(refused(
                 403,
                 INVITATION_EMAIL_MISMATCH,

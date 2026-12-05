@@ -232,17 +232,31 @@ impl OidcIdentity {
     /// Keep the person's master `users` row in step with their token: the
     /// row is made on their first sign-in; later the address follows the
     /// token's, and a name or picture fills in only where WeldSuite has none
-    /// (a name changed in WeldSuite stays). A deactivated row (a deleted
-    /// account) is left alone. Each server writes once per person and
-    /// change, so this is cheap on every request.
+    /// (a name changed in WeldSuite stays). Each server writes once per
+    /// person and change, so this is cheap on every request.
     pub async fn record_sign_in(&self, person: &TokenPerson) -> IdentityResult<()> {
         let fingerprint = person.fingerprint();
         if self.recorded(&person.user_id) == Some(fingerprint) {
             return Ok(());
         }
+        self.write_person(person).await?;
+        self.remember(&person.user_id, fingerprint);
+        Ok(())
+    }
+
+    /// [`Self::record_sign_in`]'s write, whatever this server remembers. A
+    /// deactivated row (the person deleted their WeldSuite account, while
+    /// the provider still signs them in) starts afresh from the token, as a
+    /// first sign-in would: active again, with the token's address, name and
+    /// picture.
+    async fn write_person(&self, person: &TokenPerson) -> IdentityResult<()> {
         let excluded = |column: users::Column| Expr::col((Alias::new("excluded"), column));
         let current = |column: users::Column| Expr::col((users::Entity, column));
-        let fill = |column: users::Column| Func::coalesce([current(column), excluded(column)]);
+        let fill = |column: users::Column| -> Expr {
+            Expr::case(current(users::Column::IsActive).eq(false), excluded(column))
+                .finally(Func::coalesce([current(column), excluded(column)]))
+                .into()
+        };
         let mut on_conflict = OnConflict::column(users::Column::Id);
         if person.email.is_some() {
             on_conflict.update_column(users::Column::Email);
@@ -251,8 +265,8 @@ impl OidcIdentity {
             .value(users::Column::FirstName, fill(users::Column::FirstName))
             .value(users::Column::LastName, fill(users::Column::LastName))
             .value(users::Column::ImageUrl, fill(users::Column::ImageUrl))
-            .value(users::Column::UpdatedAt, Expr::current_timestamp())
-            .action_and_where(current(users::Column::IsActive).eq(true));
+            .value(users::Column::IsActive, Expr::value(true))
+            .value(users::Column::UpdatedAt, Expr::current_timestamp());
         users::Entity::insert(users::ActiveModel {
             id: Set(person.user_id.clone()),
             email: Set(person.email.clone().unwrap_or_default()),
@@ -265,8 +279,27 @@ impl OidcIdentity {
         .exec_without_returning(&orm(self.shared.memberships.master()))
         .await
         .map_err(|error| database(&error))?;
-        self.remember(&person.user_id, fingerprint);
         Ok(())
+    }
+
+    /// Write the caller's row before a membership hangs from it (another
+    /// server may remember a sign-in from before the account was deleted).
+    /// `false`: `user_id` is not the caller.
+    async fn write_caller(&self, user_id: &str) -> IdentityResult<bool> {
+        let Some(person) = self.caller_is(user_id) else {
+            return Ok(false);
+        };
+        self.write_person(person).await?;
+        self.remember(user_id, person.fingerprint());
+        Ok(true)
+    }
+
+    fn forget(&self, user_id: &str) {
+        self.shared
+            .recorded
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(user_id);
     }
 
     fn recorded(&self, user_id: &str) -> Option<u64> {
@@ -345,13 +378,13 @@ impl OidcIdentity {
         if changes.first_name.is_none() && changes.last_name.is_none() {
             return Ok(());
         }
-        let changed = update
+        let written = update
             .col_expr(users::Column::UpdatedAt, Expr::current_timestamp())
             .filter(users::Column::Id.eq(user_id))
             .exec(&orm(self.memberships().master()))
             .await
             .map_err(|error| database(&error))?;
-        if changed.rows_affected == 0 {
+        if written.rows_affected == 0 {
             return Err(not_found());
         }
         Ok(())
@@ -360,22 +393,15 @@ impl OidcIdentity {
     /// A membership hangs from a `users` row: the caller's from their
     /// token, anyone else's only once they signed in.
     async fn ensure_user_row(&self, user_id: &str) -> IdentityResult<()> {
-        if self.memberships().user_known(user_id).await? {
+        if self.write_caller(user_id).await? || self.memberships().user_known(user_id).await? {
             return Ok(());
         }
-        match self.caller_is(user_id) {
-            Some(person) => {
-                self.memberships()
-                    .insert_user(user_id, &person.profile())
-                    .await
-            }
-            None => Err(not_found()),
-        }
+        Err(not_found())
     }
 
     /// The invitee: the request's own person, whose token says whether the
     /// provider verified the address. Anyone else can't be checked.
-    async fn invitee(&self, user_id: &str) -> IdentityResult<Invitee> {
+    fn invitee(&self, user_id: &str) -> IdentityResult<Invitee> {
         let Some(person) = self.caller_is(user_id) else {
             return Err(refused(
                 403,
@@ -497,8 +523,11 @@ impl Identity for OidcIdentity {
         user_id: &'a str,
     ) -> BoxFuture<'a, IdentityResult<Option<Membership>>> {
         Box::pin(async move {
+            self.write_caller(user_id).await?;
             self.memberships()
-                .accept_invitation(invitation_id, user_id, || self.invitee(user_id))
+                .accept_invitation(invitation_id, user_id, || {
+                    std::future::ready(self.invitee(user_id))
+                })
                 .await
                 .map(Some)
         })
@@ -521,8 +550,10 @@ impl Identity for OidcIdentity {
     }
 
     /// The provider's account is the customer's to remove; the route
-    /// clears WeldSuite's `users` row and memberships.
-    fn delete_user<'a>(&'a self, _user_id: &'a str) -> BoxFuture<'a, IdentityResult<()>> {
+    /// clears WeldSuite's `users` row and memberships. A later sign-in
+    /// writes the row afresh.
+    fn delete_user<'a>(&'a self, user_id: &'a str) -> BoxFuture<'a, IdentityResult<()>> {
+        self.forget(user_id);
         done()
     }
 
@@ -551,7 +582,12 @@ impl Identity for OidcIdentity {
         &'a self,
         organization: &'a NewOrganization,
     ) -> BoxFuture<'a, IdentityResult<Organization>> {
-        Box::pin(self.memberships().create_organization(organization))
+        Box::pin(async move {
+            if let Some(creator) = &organization.created_by {
+                self.write_caller(creator).await?;
+            }
+            self.memberships().create_organization(organization).await
+        })
     }
 
     /// Not kept: the onboarding metadata travels in the provisioning job.
@@ -585,7 +621,7 @@ mod tests {
         )
     }
 
-    fn claims(value: Value) -> Map<String, Value> {
+    fn claims(value: &Value) -> Map<String, Value> {
         value.as_object().cloned().expect("object")
     }
 
@@ -594,7 +630,7 @@ mod tests {
         let identity = identity("");
         let person = identity.person(
             "sub-1",
-            &claims(json!({
+            &claims(&json!({
                 "email": " Ann@Acme.test ", "email_verified": true,
                 "given_name": "Ann", "family_name": "Smit", "picture": "https://img/1",
             })),
@@ -612,7 +648,7 @@ mod tests {
         );
         assert_eq!(person.verified_email(), Some("Ann@Acme.test"));
         // Only a name: it is the first name.
-        let named = identity.person("sub-2", &claims(json!({ "name": "Bo Bakker" })));
+        let named = identity.person("sub-2", &claims(&json!({ "name": "Bo Bakker" })));
         assert_eq!(named.first_name.as_deref(), Some("Bo Bakker"));
         assert_eq!(named.last_name, None);
         assert_eq!(named.verified_email(), None);
@@ -632,23 +668,23 @@ mod tests {
         ] {
             let person = standard.person(
                 "sub",
-                &claims(json!({ "email": "a@b.test", "email_verified": value })),
+                &claims(&json!({ "email": "a@b.test", "email_verified": value })),
             );
             assert_eq!(person.email_verified, verified, "{value}");
         }
         // No address: nothing to verify.
-        let bare = standard.person("sub", &claims(json!({ "email_verified": true })));
+        let bare = standard.person("sub", &claims(&json!({ "email_verified": true })));
         assert!(!bare.email_verified);
         // Entra ID: `xms_edov`, and `email_verified` no longer counts.
         let entra = identity("xms_edov");
         let person = entra.person(
             "sub",
-            &claims(json!({ "email": "a@b.test", "xms_edov": true })),
+            &claims(&json!({ "email": "a@b.test", "xms_edov": true })),
         );
         assert!(person.email_verified);
         let person = entra.person(
             "sub",
-            &claims(json!({ "email": "a@b.test", "email_verified": true })),
+            &claims(&json!({ "email": "a@b.test", "email_verified": true })),
         );
         assert!(!person.email_verified);
     }
