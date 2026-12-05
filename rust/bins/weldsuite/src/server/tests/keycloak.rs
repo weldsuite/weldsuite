@@ -52,7 +52,9 @@ async fn token(keycloak: &str, username: &str) -> String {
         .expect("Keycloak answers");
     let status = response.status();
     let body = response.text().await.expect("body");
-    assert!(status.is_success(), "{username}: {status} {body}");
+    // The status and Keycloak's error, not who asked: the caller's line in the
+    // panic's backtrace says which sign-in failed.
+    assert!(status.is_success(), "token request: {status} {body}");
     let body: Value = serde_json::from_str(&body).expect("json");
     body["access_token"]
         .as_str()
