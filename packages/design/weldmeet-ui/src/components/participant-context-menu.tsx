@@ -131,6 +131,7 @@ export function ParticipantContextMenu({
   const name = participant?.name || meetLabels.common.participant;
   const showLocalPlayback =
     !isSelf && typeof volume === 'number' && !!onVolumeChange && !!onLocalMutedChange;
+  const localMuteLabel = localMuted ? l.unmuteForMe : l.muteForMe;
   const menuRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
@@ -262,7 +263,7 @@ export function ParticipantContextMenu({
               <div className="flex items-center gap-2 px-2 py-1 rounded-sm">
                 <button
                   onClick={() => onLocalMutedChange!(!localMuted)}
-                  aria-label={localMuted ? l.unmuteForMe : l.muteForMe}
+                  aria-label={localMuteLabel}
                   className="flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors -ml-[3px]"
                 >
                   {localMuted || volume === 0 ? (
@@ -335,7 +336,7 @@ export function ParticipantContextMenu({
               className={MENU_ITEM_CLASS}
             >
               {localMuted ? <VolumeX className="h-4 w-4 text-red-500" /> : <Volume2 className="h-4 w-4" />}
-              {localMuted ? l.unmuteForMe : l.muteForMe}
+              {localMuteLabel}
             </button>
           )}
 

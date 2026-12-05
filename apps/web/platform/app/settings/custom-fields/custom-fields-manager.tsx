@@ -412,6 +412,7 @@ export function CustomFieldsManager() {
   });
 
   const selectedEntityConfig = ENTITY_TYPES.find(et => et.value === selectedEntityType);
+  const selectedEntityLabel = selectedEntityConfig ? getEntityTypeLabel(ts, selectedEntityConfig.value) : null;
   // Names of the columns in the "Columns" menu, by column id.
   const columnMenuLabels: Record<string, string> = {
     name: t.common.labels.name,
@@ -450,7 +451,7 @@ export function CustomFieldsManager() {
 
     const entityLabel = isAll
       ? st('sweep.settings.customFieldsExtra.anyObject')
-      : (selectedEntityConfig ? getEntityTypeLabel(ts, selectedEntityConfig.value).toLowerCase() : '');
+      : (selectedEntityLabel?.toLowerCase() ?? '');
     return (
       <TableRow>
         <TableCell colSpan={columns.length} className="h-24 text-center">
@@ -493,7 +494,7 @@ export function CustomFieldsManager() {
                 aria-label={ts.objectFilterLabel}
                 className="h-8 justify-between font-normal min-w-[160px]"
               >
-                {isAll ? ts.allObjects : (selectedEntityConfig ? getEntityTypeLabel(ts, selectedEntityConfig.value) : st('sweep.settings.customFieldsExtra.selectEntityType'))}
+                {isAll ? ts.allObjects : (selectedEntityLabel ?? st('sweep.settings.customFieldsExtra.selectEntityType'))}
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </PopoverTrigger>

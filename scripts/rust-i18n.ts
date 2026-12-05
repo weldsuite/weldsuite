@@ -38,7 +38,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { extractMessages } from './rust-i18n-extract';
+import { byCodeUnit, extractMessages } from './rust-i18n-extract';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const localesDir = path.join(repo, 'packages', 'core', 'i18n', 'src', 'locales');
@@ -50,8 +50,9 @@ const COMPLETE = ['nl'];
 const DEFAULT = 'en';
 
 type Tree = { [key: string]: string | Tree };
+type Strings = Record<string, string>;
 
-function flatten(tree: Tree, prefix: string, out: Record<string, string>, where: string): void {
+function flatten(tree: Tree, prefix: string, out: Strings, where: string): void {
   for (const [key, value] of Object.entries(tree)) {
     const full = prefix ? `${prefix}.${key}` : key;
     if (typeof value === 'string') out[full] = value;
@@ -66,6 +67,9 @@ const placeholders = (text: string): string[] =>
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
+
+const sortedEntries = (record: Strings): Strings =>
+  Object.fromEntries(Object.entries(record).sort(([a], [b]) => byCodeUnit(a, b)));
 
 async function load<T>(file: string, exportName: string): Promise<T> {
   const mod = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
@@ -97,51 +101,87 @@ function discover(): LocaleFiles[] {
     .sort((a, b) => (a.locale < b.locale ? -1 : 1));
 }
 
-async function main(): Promise<void> {
-  const check = process.argv.includes('--check');
-  const listDynamic = process.argv.includes('--list-dynamic');
-  const problems: string[] = [];
-  const files = new Map<string, string>();
-
-  const locales = discover();
-  files.set('locales.json', json({ default: DEFAULT, locales: locales.map((l) => l.locale) }));
-
-  // Server strings.
-  const strings = new Map<string, Record<string, string>>();
+/** `strings.<locale>.json` from each language's `server-*.ts`; returns the flattened strings per language. */
+async function exportStrings(locales: LocaleFiles[], files: Map<string, string>): Promise<Map<string, Strings>> {
+  const strings = new Map<string, Strings>();
   for (const l of locales) {
     if (l.server.length === 0) continue;
-    const flat: Record<string, string> = {};
+    const flat: Strings = {};
     for (const file of l.server) {
       const area = file.replace(/^server-/, '').replace(/\.ts$/, '');
       const tree = await load<Tree>(path.join(localesDir, l.locale, file), 'serverStrings');
       flatten(tree, area, flat, `${l.locale}/${file}`);
     }
-    const sorted = Object.fromEntries(Object.entries(flat).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    const sorted = sortedEntries(flat);
     strings.set(l.locale, sorted);
     files.set(`strings.${l.locale}.json`, json(sorted));
   }
-  const reference = strings.get(DEFAULT) ?? {};
-  for (const locale of COMPLETE) {
-    const own = strings.get(locale);
-    if (!own) continue;
-    for (const [key, text] of Object.entries(reference)) {
-      const translated = own[key];
-      if (translated === undefined) problems.push(`strings.${locale}: missing ${key}`);
-      // Date patterns pick the tokens their language needs.
-      else if (!/^(email-)?format.(date|time)./.test(key) && placeholders(translated).join() !== placeholders(text).join()) {
-        problems.push(`strings.${locale}: ${key} has other placeholders than English`);
-      }
-    }
-    for (const key of Object.keys(own)) {
-      if (!(key in reference)) problems.push(`strings.${locale}: ${key} is not in English`);
+  return strings;
+}
+
+/** Date patterns pick the tokens their language needs, so their placeholders may differ from English. */
+const DATE_PATTERN = /^(email-)?format.(date|time)./;
+
+/** A complete language has every English key, with the same placeholders, and no other. */
+function checkStrings(locale: string, reference: Strings, own: Strings): string[] {
+  const problems: string[] = [];
+  for (const [key, text] of Object.entries(reference)) {
+    const translated = own[key];
+    if (translated === undefined) problems.push(`strings.${locale}: missing ${key}`);
+    else if (!DATE_PATTERN.test(key) && placeholders(translated).join() !== placeholders(text).join()) {
+      problems.push(`strings.${locale}: ${key} has other placeholders than English`);
     }
   }
+  for (const key of Object.keys(own)) {
+    if (!(key in reference)) problems.push(`strings.${locale}: ${key} is not in English`);
+  }
+  return problems;
+}
 
-  // API error messages.
+/** A language's `api-errors*.ts`, merged; a message translated in two files is a problem. */
+async function loadErrors(l: LocaleFiles, problems: string[]): Promise<Strings> {
+  const map: Strings = {};
+  for (const file of l.errors) {
+    const part = await load<Strings>(path.join(localesDir, l.locale, file), 'apiErrors');
+    for (const [id, text] of Object.entries(part)) {
+      if (id in map) problems.push(`errors.${l.locale}: ${JSON.stringify(id)} is translated twice`);
+      map[id] = text;
+    }
+  }
+  return map;
+}
+
+/** The placeholders of a message, `{0}` included. */
+const holes = (text: string): string => placeholders(text.replace(/\{(\d+)\}/g, '{n$1}')).join();
+
+/** Every message translated (in a complete language), none left over, the same placeholders. */
+function checkErrors(locale: string, msgids: string[], map: Strings): string[] {
+  const problems: string[] = [];
+  const known = new Set(msgids);
+  const missing = msgids.filter((id) => !(id in map));
+  if (COMPLETE.includes(locale)) {
+    for (const id of missing) problems.push(`errors.${locale}: not translated: ${JSON.stringify(id)}`);
+  } else if (missing.length > 0) {
+    console.warn(`errors.${locale}: ${missing.length} of ${msgids.length} messages are not translated yet (English is used)`);
+  }
+  for (const id of Object.keys(map)) {
+    if (!known.has(id)) problems.push(`errors.${locale}: not an API message any more: ${JSON.stringify(id)}`);
+  }
+  for (const [id, text] of Object.entries(map)) {
+    if (known.has(id) && holes(id) !== holes(text)) problems.push(`errors.${locale}: placeholders differ: ${JSON.stringify(id)}`);
+  }
+  return problems;
+}
+
+/** `error-msgids.json` from the Rust sources, and `errors.<locale>.json` from each language's `api-errors*.ts`. */
+async function exportErrors(
+  locales: LocaleFiles[],
+  files: Map<string, string>,
+  problems: string[],
+  listDynamic: boolean,
+): Promise<{ messages: number; dynamic: number }> {
   const extracted = extractMessages(rustDir);
-  const msgids = [...new Set([...extracted.exact, ...extracted.patterns, ...extracted.entities])].sort((a, b) =>
-    a < b ? -1 : a > b ? 1 : 0,
-  );
+  const msgids = [...new Set([...extracted.exact, ...extracted.patterns, ...extracted.entities])].sort(byCodeUnit);
   files.set(
     'error-msgids.json',
     json({
@@ -154,59 +194,62 @@ async function main(): Promise<void> {
   if (listDynamic) console.log(extracted.dynamic.join('\n'));
   for (const l of locales) {
     if (l.errors.length === 0) continue;
-    const map: Record<string, string> = {};
-    for (const file of l.errors) {
-      const part = await load<Record<string, string>>(path.join(localesDir, l.locale, file), 'apiErrors');
-      for (const [id, text] of Object.entries(part)) {
-        if (id in map) problems.push(`errors.${l.locale}: ${JSON.stringify(id)} is translated twice`);
-        map[id] = text;
-      }
-    }
-    const known = new Set(msgids);
-    const missing = msgids.filter((id) => !(id in map));
-    const stale = Object.keys(map).filter((id) => !known.has(id));
-    const mismatched = Object.entries(map).filter(
-      ([id, text]) => known.has(id) && placeholders(id.replace(/\{(\d+)\}/g, '{n$1}')).join() !== placeholders(text.replace(/\{(\d+)\}/g, '{n$1}')).join(),
-    );
-    if (COMPLETE.includes(l.locale)) {
-      for (const id of missing) problems.push(`errors.${l.locale}: not translated: ${JSON.stringify(id)}`);
-    } else if (missing.length > 0) {
-      console.warn(`errors.${l.locale}: ${missing.length} of ${msgids.length} messages are not translated yet (English is used)`);
-    }
-    for (const id of stale) problems.push(`errors.${l.locale}: not an API message any more: ${JSON.stringify(id)}`);
-    for (const [id] of mismatched) problems.push(`errors.${l.locale}: placeholders differ: ${JSON.stringify(id)}`);
-    const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-    files.set(`errors.${l.locale}.json`, json(sorted));
+    const map = await loadErrors(l, problems);
+    problems.push(...checkErrors(l.locale, msgids, map));
+    files.set(`errors.${l.locale}.json`, json(sortedEntries(map)));
   }
+  return { messages: msgids.length, dynamic: extracted.dynamic.length };
+}
 
-  // Every email locale module must be in the email registry (`pnpm rust:emails`).
-  // (Checked there: it owns the registry.)
-
+/** Writes the files, or with `check` reports each one that differs; either way reports a file nothing exports any more. */
+function syncFiles(files: Map<string, string>, check: boolean): string[] {
+  const problems: string[] = [];
   mkdirSync(outDir, { recursive: true });
-  const expected = new Set(files.keys());
-  for (const name of existsSync(outDir) ? readdirSync(outDir) : []) {
-    if (!expected.has(name)) problems.push(`rust/catalogs/i18n/${name} is not exported any more: delete it`);
+  for (const name of readdirSync(outDir)) {
+    if (!files.has(name)) problems.push(`rust/catalogs/i18n/${name} is not exported any more: delete it`);
   }
   for (const [name, text] of files) {
     const file = path.join(outDir, name);
     const current = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
-    if (check) {
-      if (current !== text) problems.push(`rust/catalogs/i18n/${name} is ${current === null ? 'missing' : 'stale'}`);
-    } else if (current !== text) {
-      writeFileSync(file, text);
-    }
+    if (current === text) continue;
+    if (check) problems.push(`rust/catalogs/i18n/${name} is ${current === null ? 'missing' : 'stale'}`);
+    else writeFileSync(file, text);
+  }
+  return problems;
+}
+
+function fail(problems: string[]): never {
+  const shown = problems.slice(0, 60);
+  console.error(shown.join('\n'));
+  if (problems.length > shown.length) console.error(`... and ${problems.length - shown.length} more`);
+  console.error('\nRun `pnpm rust:i18n`, translate what is missing, and commit rust/catalogs/i18n.');
+  process.exit(1);
+}
+
+async function main(): Promise<void> {
+  const check = process.argv.includes('--check');
+  const problems: string[] = [];
+  const files = new Map<string, string>();
+
+  const locales = discover();
+  files.set('locales.json', json({ default: DEFAULT, locales: locales.map((l) => l.locale) }));
+
+  const strings = await exportStrings(locales, files);
+  const reference = strings.get(DEFAULT) ?? {};
+  for (const locale of COMPLETE) {
+    const own = strings.get(locale);
+    if (own) problems.push(...checkStrings(locale, reference, own));
   }
 
-  if (problems.length > 0) {
-    const shown = problems.slice(0, 60);
-    console.error(shown.join('\n'));
-    if (problems.length > shown.length) console.error(`... and ${problems.length - shown.length} more`);
-    console.error('\nRun `pnpm rust:i18n`, translate what is missing, and commit rust/catalogs/i18n.');
-    process.exit(1);
-  }
+  const errors = await exportErrors(locales, files, problems, process.argv.includes('--list-dynamic'));
+  // Every email locale module must be in the email registry: `pnpm rust:emails`
+  // checks that, as it owns the registry.
+  problems.push(...syncFiles(files, check));
+
+  if (problems.length > 0) fail(problems);
   console.log(
     `${check ? 'checked' : 'wrote'} ${files.size} files: ${locales.map((l) => l.locale).join(', ')}; ` +
-      `${msgids.length} API messages (${extracted.dynamic.length} dynamic, English only)`,
+      `${errors.messages} API messages (${errors.dynamic} dynamic, English only)`,
   );
 }
 
