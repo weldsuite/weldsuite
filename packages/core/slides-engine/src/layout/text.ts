@@ -104,7 +104,8 @@ function markerFor(bullet: Bullet | undefined, level: LevelStyle, count: number,
   let text: string;
   if (bullet.type === 'autoNum') {
     const [format, template] = AUTO_NUM[bullet.format ?? 'arabicPeriod'] ?? AUTO_NUM.arabicPeriod;
-    text = template.replace('%', formatNumber(count + (bullet.startAt ?? 1) - 1, format));
+    const number = formatNumber(count + (bullet.startAt ?? 1) - 1, format);
+    text = template.replaceAll('%', () => number);
   } else text = bullet.char || '•';
   const indent = level.para?.indentLeft ?? 0;
   const hanging = Math.max(0, -(level.para?.indentFirst ?? 0));
