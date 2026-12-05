@@ -1,6 +1,6 @@
 /**
  * WeldFlow approvals, My reviews, change requests and the baseline overlay
- * (project-control slice A). Strings of the slice go here, in en and nl.
+ * (project-control slice A). Strings of the slice go here, in en, nl, es and fr.
  */
 export const flowApprovals = {
   title: 'My reviews',

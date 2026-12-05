@@ -8,9 +8,11 @@
  */
 import { formsPortal as en } from '@weldsuite/i18n/locales/en/forms-portal'
 import { formsPortal as nl } from '@weldsuite/i18n/locales/nl/forms-portal'
+import { formsPortal as es } from '@weldsuite/i18n/locales/es/forms-portal'
+import { formsPortal as fr } from '@weldsuite/i18n/locales/fr/forms-portal'
 import { pickLocale, type PortalStrings } from '@/lib/i18n'
 
-const dictionaries = { en, nl } satisfies Record<string, PortalStrings>
+const dictionaries = { en, nl, es, fr } satisfies Record<string, PortalStrings>
 
 export type Locale = keyof typeof dictionaries
 

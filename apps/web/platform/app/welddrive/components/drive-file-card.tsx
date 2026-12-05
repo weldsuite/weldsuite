@@ -35,7 +35,7 @@ import type { UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
 import { getTranslations } from '@/lib/i18n';
 import { getLocale } from '@weldsuite/i18n';
-import { WELDSHEET_MIME_TYPE } from '@weldsuite/app-api-client/schemas/sheets';
+import { WELDSHEET_MIME_TYPE, sheetFileLocaleSchema } from '@weldsuite/app-api-client/schemas/sheets';
 import { WELDBOARD_MIME_TYPE } from '@weldsuite/app-api-client/schemas/boards';
 import { isImportable } from '@/app/weldsheets/files';
 import { useOpenInWeldSheets } from '@/app/weldsheets/use-sheet-files';
@@ -118,7 +118,7 @@ async function downloadSpreadsheet(sheetId: string, name: string): Promise<void>
   const t = getTranslations('welddrive');
   try {
     const token = await getAuthToken();
-    const locale = getLocale() === 'nl' ? 'nl' : 'en';
+    const locale = sheetFileLocaleSchema.safeParse(getLocale()).data ?? 'en';
     const res = await fetch(apiUrl(`/api/sheets/${sheetId}/export?format=xlsx&locale=${locale}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });

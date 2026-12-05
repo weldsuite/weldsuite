@@ -1,0 +1,796 @@
+{
+  "aiProvider": {
+    "body": "{who} ha activado {provider} como proveedor de IA para {workspace}. Las funciones configuradas para usarlo envían su contenido a {provider}, que lo procesa fuera de la UE.",
+    "enabledBy": "Activado por",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "heading": "{provider} se ha activado para la IA",
+    "keyOwn": "La clave propia del espacio de trabajo",
+    "keySource": "Se paga con",
+    "keyWeldsuite": "La cuenta de WeldSuite, con cargo en créditos de IA",
+    "kicker": "Configuración de IA",
+    "note": "Recibes este correo porque eres el propietario del espacio de trabajo. Puedes volver a desactivar el proveedor en la configuración de IA.",
+    "open": "Abrir configuración de IA",
+    "outsideEu": "Fuera de la UE",
+    "preview": "{provider} procesa datos fuera de la UE.",
+    "provider": "Proveedor",
+    "region": "Región",
+    "subject": "{provider} se ha activado para la IA en \"{workspace}\""
+  },
+  "appAccess": {
+    "company": "Empresa",
+    "consent": "Normas de consentimiento",
+    "consentValue": "{countries}: el consentimiento previo también se aplica a las direcciones profesionales",
+    "contact": "Contacto",
+    "countries": "Países",
+    "email": "Correo electrónico",
+    "kicker": "Nueva solicitud de acceso a {app}",
+    "listSource": "Origen de la lista",
+    "listSourceDetails": "Detalles de la lista",
+    "listSources": {
+      "bought_list": "Lista comprada",
+      "other": "Otro",
+      "own_customers": "Clientes propios",
+      "own_research": "Investigación propia"
+    },
+    "preview": "{company} ha solicitado acceso a {app}.",
+    "review": "Revisar solicitud",
+    "subject": "Solicitud de acceso: {app} para {workspace}",
+    "terms": "Versión de los términos",
+    "useCase": "Caso de uso",
+    "volume": "Envíos al día",
+    "website": "Sitio web",
+    "workspace": "Espacio de trabajo",
+    "workspaceId": "ID del espacio de trabajo"
+  },
+  "auth": {
+    "passwordReset": {
+      "body": "Hemos recibido una solicitud para restablecer la contraseña de {email}.",
+      "expires": "El enlace y el código caducan en {minutes} minutos.",
+      "footer": "Si no lo has solicitado, puedes ignorar este correo. Tu contraseña no cambiará.",
+      "heading": "Elige una nueva contraseña",
+      "kicker": "Restablecimiento de contraseña",
+      "preview": "Elige una nueva contraseña para {email}.",
+      "reset": "Restablecer contraseña",
+      "subject": "Restablece tu contraseña de WeldSuite",
+      "useCode": "O introduce este código en la pantalla de restablecimiento:"
+    },
+    "signInCode": {
+      "body": "Introduce este código para terminar de iniciar sesión:",
+      "expires": "El código caduca en {minutes} minutos.",
+      "footer": "Si no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.",
+      "heading": "Iniciar sesión en WeldSuite",
+      "kicker": "Tu código de acceso",
+      "preview": "Tu código de acceso es {code}.",
+      "subject": "Tu código de acceso a WeldSuite: {code}"
+    },
+    "verifyEmail": {
+      "body": "Confirma esta dirección para terminar de configurar tu cuenta.",
+      "confirm": "Confirmar dirección de correo electrónico",
+      "expires": "El enlace y el código caducan en {minutes} minutos.",
+      "footer": "Si no has creado una cuenta de WeldSuite, puedes ignorar este correo.",
+      "heading": "Te damos la bienvenida a WeldSuite",
+      "kicker": "Confirma tu dirección de correo electrónico",
+      "preview": "Tu código de confirmación es {code}.",
+      "subject": "Confirma tu dirección de correo electrónico para WeldSuite",
+      "useCode": "O introduce este código en la pantalla de inicio de sesión:"
+    }
+  },
+  "billingDunning": {
+    "amount": "Importe pendiente",
+    "ended": {
+      "body": "Un pago de {amount} por el plan {plan} de {workspace} quedó pendiente, por lo que el espacio de trabajo ha pasado al plan Gratuito. Tus datos se conservan. Elige de nuevo un plan para recuperar tus puestos y funciones.",
+      "button": "Elegir un plan",
+      "heading": "Tu plan ha terminado",
+      "note": "Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El plan {plan} ha terminado porque un pago quedó pendiente.",
+      "subject": "\"{workspace}\" está ahora en el plan Gratuito"
+    },
+    "endsOn": "El plan termina el",
+    "failed": {
+      "body": "No hemos podido cobrar {amount} por el plan {plan} de {workspace}. Tu plan seguirá funcionando hasta el {date}. Paga antes de esa fecha para mantenerlo.",
+      "button": "Pagar ahora",
+      "heading": "No se ha podido completar tu pago",
+      "note": "Al pagar, también se guarda el método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Paga {amount} antes del {date} para mantener {plan}.",
+      "subject": "Pago fallido de \"{workspace}\""
+    },
+    "failedNoMethod": {
+      "body": "El plan {plan} de {workspace} se ha renovado, pero no hay ningún método de pago registrado para cobrar {amount}. Tu plan seguirá funcionando hasta el {date}. Añade un método de pago antes de esa fecha para mantenerlo.",
+      "button": "Pagar y añadir método de pago",
+      "heading": "Tu plan necesita un método de pago",
+      "note": "Al pagar el importe pendiente, se guarda tu método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Añade un método de pago antes del {date} para mantener {plan}.",
+      "subject": "Añade un método de pago para \"{workspace}\""
+    },
+    "kicker": "Facturación",
+    "plan": "Plan",
+    "reminder": {
+      "body": "El plan {plan} de {workspace} tiene aún {amount} pendientes. Si no se paga antes del {date}, el espacio de trabajo pasará al plan Gratuito.",
+      "button": "Pagar ahora",
+      "heading": "Tu pago sigue pendiente",
+      "note": "Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Paga {amount} antes del {date} para mantener {plan}.",
+      "subject": "Recordatorio: hay un pago pendiente de \"{workspace}\""
+    },
+    "reminderNoMethod": {
+      "body": "El plan {plan} de {workspace} tiene aún {amount} pendientes porque no hay ningún método de pago registrado. Si no se paga antes del {date}, el espacio de trabajo pasará al plan Gratuito.",
+      "button": "Pagar y añadir método de pago",
+      "heading": "Tu plan sigue necesitando un método de pago",
+      "note": "Al pagar el importe pendiente, se guarda tu método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Añade un método de pago antes del {date} para mantener {plan}.",
+      "subject": "Recordatorio: \"{workspace}\" sigue necesitando un método de pago"
+    },
+    "renewsOn": "Se renueva el",
+    "upcoming": {
+      "body": "El plan {plan} de {workspace} se renueva el {date}, pero no hay ningún método de pago registrado para cobrarlo. Añade un método de pago antes del {date} para mantener {plan}.",
+      "button": "Añadir método de pago",
+      "heading": "Añade un método de pago antes del {date}",
+      "note": "Si no se puede cobrar la renovación, tu plan seguirá funcionando durante un breve período de gracia y después pasará al plan Gratuito. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "Añade un método de pago antes del {date} para mantener {plan}.",
+      "subject": "Añade un método de pago para \"{workspace}\" antes del {date}"
+    },
+    "workspace": "Espacio de trabajo"
+  },
+  "billingInvoice": {
+    "amount": "Total",
+    "amountInclVat": "Total con IVA",
+    "body": "Gracias por tu pago. La factura de {workspace} está lista y ya pagada, así que no queda nada por pagar.",
+    "button": "Abrir facturación",
+    "date": "Fecha de la factura",
+    "heading": "Factura {number}",
+    "kicker": "Facturación",
+    "note": "Abre o imprime la factura en Historial, dentro de Configuración › Facturación. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+    "number": "Número de factura",
+    "preview": "La factura {number} está pagada: {amount}",
+    "reverseNote": "El IVA se aplica mediante inversión del sujeto pasivo: lo declaras tú en tu propia declaración de IVA (artículo 196 de la Directiva de la UE sobre el IVA).",
+    "subject": "Tu factura {number} de WeldSuite para \"{workspace}\"",
+    "vat": "IVA",
+    "vatCharged": "{amount} ({rate} %)",
+    "vatOutside": "Ninguno, fuera de la UE",
+    "vatReverse": "Inversión del sujeto pasivo",
+    "workspace": "Espacio de trabajo"
+  },
+  "billingWallet": {
+    "autoTopUpFailed": {
+      "body": "No hemos podido cobrar la recarga automática de {credits} créditos de {workspace} en su método de pago, así que la recarga automática se ha desactivado.",
+      "button": "Abrir facturación",
+      "heading": "La recarga automática ha fallado",
+      "note": "Revisa el método de pago en la página de facturación y vuelve a activar la recarga automática. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "La recarga automática está desactivada hasta que la vuelvas a activar.",
+      "subject": "La recarga automática de \"{workspace}\" ha fallado"
+    },
+    "credits": "Créditos",
+    "empty": {
+      "body": "{workspace} ha usado todos sus créditos. La IA, las llamadas y el resto del uso que cuesta créditos se detienen hasta que compres más.",
+      "button": "Comprar créditos",
+      "heading": "No quedan créditos",
+      "note": "La recarga automática puede comprar créditos por ti cuando el saldo esté bajo. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El uso que cuesta créditos se detiene hasta que compres más.",
+      "subject": "\"{workspace}\" se ha quedado sin créditos"
+    },
+    "kicker": "Créditos",
+    "planUsed": {
+      "body": "{workspace} ha usado todos los créditos que incluye su plan en este periodo. Hasta que se renueven el {date}, el uso sale de los créditos que compraste.",
+      "button": "Ver créditos",
+      "heading": "Los créditos de tu plan se han agotado",
+      "note": "Cuando también se agoten los créditos comprados, el uso que cuesta créditos se detiene. Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+      "preview": "El uso sale ahora de los créditos comprados hasta el {date}.",
+      "subject": "Los créditos del plan de \"{workspace}\" se han agotado"
+    },
+    "renewsOn": "Los créditos del plan se renuevan el",
+    "workspace": "Espacio de trabajo"
+  },
+  "booking": {
+    "date": "Fecha",
+    "host": "Anfitrión",
+    "intro": {
+      "cancelled": "Hola, {name}: tu reunión con {host} se ha cancelado.",
+      "confirmed": "Hola, {name}: tu reunión con {host} está confirmada. Adjuntamos la invitación para que puedas añadirla a tu calendario.",
+      "guest": "{booker} te ha añadido como invitado a una reunión con {host}. Adjuntamos la invitación.",
+      "rescheduled": "Hola, {name}: tu reunión con {host} se ha movido a otra hora. Adjuntamos la invitación actualizada."
+    },
+    "joinVideoCall": "Unirse a la videollamada",
+    "kicker": {
+      "cancelled": "Reserva cancelada",
+      "confirmed": "Reserva confirmada",
+      "guest": "Estás invitado",
+      "rescheduled": "Reserva reprogramada"
+    },
+    "location": "Ubicación",
+    "manage": {
+      "cancel": "cancelarla",
+      "cancelled": "¿Fue un error, o quieres volver a reservar? Responde a este correo para ponerte en contacto con {host}.",
+      "guest": "¿Tienes preguntas? Responde a este correo para ponerte en contacto con {host}.",
+      "reschedule": "reprogramarla",
+      "withLinks": "¿Necesitas hacer algún cambio? Puedes {reschedule} o {cancel} esta reserva, o responder a este correo para ponerte en contacto con {host}.",
+      "withoutLinks": "¿Necesitas hacer algún cambio? Responde a este correo para ponerte en contacto con {host}."
+    },
+    "messageFrom": "Una nota de {host}",
+    "phone": "Teléfono",
+    "preview": {
+      "cancelled": "Tu reunión con {host} del {date} se ha cancelado.",
+      "confirmed": "Tu reunión con {host} está confirmada para el {date}.",
+      "guest": "{booker} te ha añadido a una reunión con {host} el {date}.",
+      "rescheduled": "Tu reunión con {host} se ha movido al {date}."
+    },
+    "subject": {
+      "cancelled": "Reserva cancelada: {page} el {date}",
+      "confirmed": "Reserva confirmada: {page} el {date}",
+      "guest": "Invitación: {page} el {date}",
+      "rescheduled": "Reserva reprogramada: {page} el {date}"
+    },
+    "time": "Hora",
+    "videoCall": "Videollamada"
+  },
+  "calendar": {
+    "footer": "Si no esperabas esta invitación, puedes ignorar este correo.",
+    "intro": {
+      "cancel": "{organizer} ha cancelado un evento.",
+      "invite": "{organizer} te ha invitado a un evento.",
+      "removed": "{organizer} te ha quitado de un evento.",
+      "reschedule": "{organizer} ha movido un evento a otra hora.",
+      "restored": "{organizer} ha vuelto a programar un evento cancelado.",
+      "update": "{organizer} ha actualizado un evento."
+    },
+    "joinVideo": "Unirse a la videorreunión",
+    "joinWeldMeet": "Unirse a la reunión de WeldMeet",
+    "preview": {
+      "cancel": "{organizer} ha cancelado {title}",
+      "invite": "{organizer} te ha invitado a {title}",
+      "removed": "{organizer} te ha quitado de {title}",
+      "reschedule": "{organizer} ha movido {title} a otra hora",
+      "restored": "{organizer} ha vuelto a programar {title}",
+      "update": "{organizer} ha actualizado {title}"
+    },
+    "subject": {
+      "cancel": "Cancelado: {title}",
+      "invite": "Invitación: {title}",
+      "removed": "Te han quitado de: {title}",
+      "reschedule": "Reprogramado: {title}",
+      "restored": "De nuevo en el calendario: {title}",
+      "update": "Actualizado: {title}"
+    },
+    "viewInCalendar": "Ver en WeldCalendar",
+    "when": "Cuándo",
+    "where": "Dónde"
+  },
+  "commerce": {
+    "approvalDecided": {
+      "bodyApproved": "Tu pedido {order} en {shop} por {currency} {total} ha sido aprobado.",
+      "bodyRejected": "Tu pedido {order} en {shop} por {currency} {total} ha sido rechazado. No se procesará.",
+      "comment": "Comentario",
+      "decidedBy": "Decisión de {name}.",
+      "footer": "Este mensaje se ha enviado en nombre de {shop}.",
+      "heading": "Pedido {order}",
+      "kickerApproved": "Pedido aprobado",
+      "kickerRejected": "Pedido rechazado",
+      "pay": "Pagar ahora",
+      "previewApproved": "Tu pedido {order} por {currency} {total} ha sido aprobado.",
+      "previewRejected": "Tu pedido {order} por {currency} {total} ha sido rechazado.",
+      "subjectApproved": "El pedido {order} ha sido aprobado",
+      "subjectRejected": "El pedido {order} ha sido rechazado"
+    },
+    "approvalRequested": {
+      "body": "{requester} ha hecho el pedido {order} en {shop} por {currency} {total}. Necesita tu aprobación.",
+      "bodyCompany": "{requester} de {company} ha hecho el pedido {order} en {shop} por {currency} {total}. Necesita tu aprobación.",
+      "footer": "Recibes este correo porque puedes aprobar pedidos en {shop}.",
+      "heading": "Pedido {order}",
+      "kicker": "Se necesita aprobación",
+      "open": "Revisar el pedido",
+      "preview": "{requester} ha hecho el pedido {order} por {currency} {total}.",
+      "reasons": {
+        "buyer_limit": "El total supera el límite de pedido de este comprador.",
+        "company_threshold": "El total supera el umbral de aprobación de tu empresa."
+      },
+      "subject": "El pedido {order} necesita tu aprobación"
+    },
+    "buyerInvitation": {
+      "body": "{company} te ha dado acceso para hacer pedidos en su nombre en {shop} como {role}.",
+      "footer": "Este mensaje se ha enviado en nombre de {shop}. Si no lo esperabas, puedes ignorar este correo.",
+      "kicker": "{inviter} te ha dado acceso",
+      "kickerNoInviter": "Te han dado acceso",
+      "open": "Abrir la tienda",
+      "preview": "{company} te ha dado acceso para hacer pedidos en {shop}.",
+      "roles": {
+        "admin": "administrador",
+        "approver": "aprobador",
+        "buyer": "comprador"
+      },
+      "signIn": "Inicias sesión con tu dirección de correo electrónico. Te enviamos un código cada vez, así que no necesitas contraseña.",
+      "subject": "{company} te ha dado acceso para hacer pedidos en {shop}"
+    },
+    "orderConfirmation": {
+      "amount": "{currency} {amount}",
+      "awaitingApproval": "Este pedido está pendiente de la aprobación de un compañero de tu empresa. Lo procesaremos en cuanto se apruebe.",
+      "body": "Hemos recibido tu pedido en {shop}. Esto es lo que has pedido.",
+      "footer": "Este mensaje se ha enviado en nombre de {shop}.",
+      "heading": "Pedido {order}",
+      "kicker": "Confirmación del pedido",
+      "line": "{quantity} × {name}",
+      "onInvoice": "Recibirás una factura por este pedido.",
+      "preview": "Hemos recibido tu pedido {order}.",
+      "shipping": "Envío",
+      "subject": "Tu pedido {order} en {shop}",
+      "subtotal": "Subtotal",
+      "tax": "Impuestos",
+      "total": "Total",
+      "view": "Ver tu pedido"
+    }
+  },
+  "dates": {
+    "allDay": "{date} (todo el día)"
+  },
+  "deletion": {
+    "cancelled": {
+      "body": "Se ha cancelado la eliminación programada de {workspace}. El espacio de trabajo vuelve a estar activo.",
+      "kicker": "Eliminación cancelada",
+      "preview": "Se ha cancelado la eliminación de {workspace}.",
+      "subject": "Tu espacio de trabajo de WeldSuite \"{workspace}\" vuelve a estar activo"
+    },
+    "scheduled": {
+      "body": "{workspace} se ha suspendido y se eliminará de forma permanente el {date}. Mientras esté suspendido, el acceso está desactivado.",
+      "contact": "Si crees que es un error, ponte en contacto con el soporte de WeldSuite antes de esa fecha. Después, el espacio de trabajo y todos sus datos se eliminarán definitivamente.",
+      "kicker": "Espacio de trabajo suspendido",
+      "preview": "{workspace} se eliminará el {date}.",
+      "reason": "Motivo",
+      "subject": "Tu espacio de trabajo de WeldSuite \"{workspace}\" está programado para eliminarse"
+    }
+  },
+  "deskReport": {
+    "agentResolved": "{count} resueltos",
+    "agents": "Agentes destacados",
+    "backlog": "Pendientes ahora",
+    "backlogOpen": "Abiertos",
+    "backlogUnassigned": "Sin asignar",
+    "backlogWaiting": "A la espera del equipo",
+    "csatShort": "CSAT",
+    "csvAttached": "Las cifras van adjuntas en un archivo CSV.",
+    "footer": "{name} programó este informe (\"{schedule}\") en WeldDesk. Para dejar de recibirlo, desactiva la programación en Informes.",
+    "footerNoName": "Este informe se envía según la programación \"{schedule}\" de WeldDesk. Para dejar de recibirlo, desactiva la programación en Informes.",
+    "introOverview": "Cómo le ha ido al equipo en este período, frente al período anterior.",
+    "introSaved": "Las últimas cifras de este informe.",
+    "kicker": "Informe de WeldDesk · {period}",
+    "kpi": {
+      "created": "Tickets nuevos",
+      "csat": "CSAT",
+      "firstResponseMedian": "Primera respuesta (mediana)",
+      "resolutionMedian": "Resolución (mediana)",
+      "resolved": "Resueltos",
+      "slaCompliance": "Cumplimiento del SLA"
+    },
+    "newValue": "nuevo",
+    "noChange": "sin cambios",
+    "noData": "{title}: sin datos.",
+    "noValue": "Sin datos",
+    "open": "Abrir el informe",
+    "overview": "Resumen",
+    "periodRange": "{start} a {end}",
+    "points": "pts",
+    "preview": "{report}, {period}.",
+    "subject": "Informe de WeldDesk: {report} ({period})",
+    "units": {
+      "day": "d",
+      "hour": "h",
+      "minute": "min",
+      "second": "s"
+    }
+  },
+  "digest": {
+    "footer": "Recibes este correo como miembro de {workspace}.",
+    "heading": "Tus tareas",
+    "intro": "Hola, {name}: esto es lo que tienes pendiente.",
+    "kicker": "Resumen diario · {date}",
+    "manage": "Configuración del resumen",
+    "overdue": "Vencidas",
+    "personal": "Personales",
+    "preview": "{overdue} vencidas, {today} para hoy, {week} para esta semana.",
+    "subject": {
+      "overdue": "Tus tareas: {count} vencidas",
+      "upcoming": "Tus tareas para hoy: {count}"
+    },
+    "today": "Vencen hoy",
+    "viewAll": "Ver todas las tareas",
+    "week": "Vencen esta semana"
+  },
+  "enterprise": {
+    "contact": "Contacto",
+    "email": "Correo electrónico",
+    "kicker": "Nueva consulta Enterprise",
+    "org": "Organización de Clerk",
+    "plan": "Plan actual",
+    "replyHint": "Responde a este correo para contestar directamente a {contact}.",
+    "source": "Origen",
+    "subject": "Consulta Enterprise: {company} ({size})",
+    "teamSize": "Tamaño del equipo",
+    "useCase": "Caso de uso",
+    "user": "Usuario de Clerk",
+    "workspace": "Espacio de trabajo"
+  },
+  "forms": {
+    "code": {
+      "body": "Introduce este código en el formulario:",
+      "expires": "El código caduca en {minutes} minutos.",
+      "footer": "Si no has solicitado este código, puedes ignorar este correo.",
+      "kicker": "Tu código para abrir el formulario",
+      "preview": "Tu código es {code}.",
+      "subject": "Tu código para abrir \"{title}\": {code}"
+    },
+    "digest": {
+      "anonymous": "Anónimo",
+      "button": "Ver todas las respuestas",
+      "footer": "Recibes este resumen diario de {workspace} porque sigues este formulario.",
+      "intro": "Han llegado {count} nuevas respuestas desde el último resumen.",
+      "kicker": "Resumen diario",
+      "latest": "Últimas respuestas",
+      "more": "Y {count} más.",
+      "preview": "{count} nuevas respuestas a \"{title}\" desde el último resumen.",
+      "subject": "{count} nuevas respuestas a \"{title}\""
+    },
+    "invite": {
+      "button": "Abrir el formulario",
+      "closes": "El formulario se cierra el {date}.",
+      "footer": "Este enlace es personal. Por favor, no lo reenvíes.",
+      "kicker": "{sender} te ha invitado a rellenar un formulario",
+      "messageFrom": "Un mensaje de {sender}",
+      "preview": "{title}: dentro encontrarás tu enlace personal.",
+      "reminderKicker": "Un recordatorio de {sender}: todavía no has respondido",
+      "reminderPreview": "Aún no has rellenado \"{title}\".",
+      "reminderSubject": "Recordatorio: \"{title}\"",
+      "subject": "{sender} te ha invitado a rellenar \"{title}\""
+    },
+    "quota": {
+      "bodyFull": "Tus formularios muestran \"no se aceptan respuestas en este momento\" a los nuevos visitantes. Quienes ya estén rellenando un formulario aún pueden enviarlo.",
+      "bodyNear": "Los formularios siguen aceptando respuestas hasta que se alcance el límite.",
+      "button": "Ver planes",
+      "footer": "Recibes esto porque eres administrador del espacio de trabajo.",
+      "headingFull": "Has usado todas tus respuestas mensuales",
+      "headingNear": "Has usado el {percent} % de tus respuestas mensuales",
+      "kicker": "Uso de WeldForms",
+      "previewFull": "Se han usado todas las respuestas de este mes ({limit}): {used}.",
+      "previewNear": "{used} de {limit} respuestas usadas este mes.",
+      "resets": "El recuento vuelve a empezar el {date}.",
+      "subjectFull": "{workspace} ha alcanzado su límite mensual de respuestas a formularios",
+      "subjectNear": "{workspace} ha usado el 80 % de sus respuestas mensuales a formularios",
+      "usage": "{used} de {limit} respuestas completadas este mes."
+    },
+    "receipt": {
+      "body": "Aquí tienes una copia de tus respuestas.",
+      "footer": "Recibes esta copia porque verificaste esta dirección en el formulario.",
+      "kicker": "Gracias por tu respuesta",
+      "preview": "Una copia de lo que enviaste en \"{title}\".",
+      "reference": "Respuesta n.º {number}",
+      "subject": "Tus respuestas a \"{title}\""
+    },
+    "response": {
+      "button": "Abrir la respuesta",
+      "footer": "Recibes esto porque sigues este formulario. Puedes cambiarlo en la configuración de notificaciones del formulario.",
+      "kicker": "Nueva respuesta",
+      "kickerFrom": "Nueva respuesta de {respondent}",
+      "linkOnly": "Este formulario tiene campos privados, por lo que las respuestas no aparecen en este correo. Abre la respuesta para leerlas.",
+      "preview": "Alguien ha respondido a \"{title}\".",
+      "subject": "Nueva respuesta a \"{title}\""
+    }
+  },
+  "hrBank": {
+    "byHr": "RR. HH. ha cambiado los datos bancarios en los que {employer} te paga el salario, el {when}.",
+    "byYou": "Has cambiado los datos bancarios en los que {employer} te paga el salario, el {when}.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "heading": "Se han cambiado tus datos bancarios",
+    "kicker": "Nómina",
+    "notYou": "Si no lo esperabas, avisa a RR. HH. de inmediato, antes del próximo pago de nóminas.",
+    "preview": "Se ha cambiado la cuenta en la que cobras tu salario.",
+    "privacy": "Por tu privacidad, el número de cuenta nunca se envía por correo electrónico.",
+    "subject": "Se han cambiado tus datos bancarios para la nómina"
+  },
+  "hrPayslip": {
+    "body": "Tu nómina de {employer} correspondiente al pago del {date} ya está disponible. Puedes consultarla y descargarla en Mi RR. HH.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "heading": "Tu nómina ya está disponible",
+    "kicker": "Nómina",
+    "open": "Abrir mi nómina",
+    "preview": "Ya puedes consultar una nueva nómina de {employer}.",
+    "privacy": "Por tu privacidad, los datos de pago nunca se envían por correo electrónico.",
+    "subject": "Tu nómina de {employer} ya está disponible"
+  },
+  "layout": {
+    "linkFallback": "O abre este enlace:",
+    "sentVia": "Enviado a través de {product}"
+  },
+  "meet": {
+    "footer": "Si no esperabas esta invitación, puedes ignorar este correo.",
+    "intro": "{organizer} te ha invitado a una videorreunión.",
+    "join": "Unirse a la reunión",
+    "noAccount": "No necesitas una cuenta. El enlace abre la reunión en tu navegador.",
+    "subject": "{organizer} te ha invitado a {title}",
+    "when": "Cuándo"
+  },
+  "notifications": {
+    "footer": "Recibes este correo porque tienes activadas las notificaciones por correo.",
+    "manage": "Configuración de notificaciones",
+    "open": "Abrir en WeldSuite"
+  },
+  "outboundAlert": {
+    "domains": "Dominios de los destinatarios",
+    "kicker": "Alerta de correo saliente",
+    "preview": "{summary}",
+    "recipients": "Destinatarios de primer contacto hoy",
+    "review": "Abrir en la consola de administración",
+    "riskScore": "Puntuación de riesgo",
+    "severities": {
+      "info": "Información",
+      "urgent": "Urgente",
+      "warning": "Advertencia"
+    },
+    "severity": "Gravedad",
+    "sources": "Enviado a través de",
+    "state": "Estado de envío",
+    "subject": "[{severity}] Correo saliente: {trigger} en {workspace}",
+    "templateSubject": "Asunto de la plantilla",
+    "trigger": "Desencadenante",
+    "triggers": {
+      "bounce_rate": "Tasa de rebote alta",
+      "cold_outreach_template": "Plantilla de prospección en frío",
+      "complaints": "Quejas por spam",
+      "phishing": "Phishing o estafa",
+      "platform_budget": "Presupuesto de envío de la plataforma",
+      "risk_score": "Puntuación de riesgo alta",
+      "staff_review": "Revisión del personal"
+    },
+    "verdict": "Veredicto de la IA",
+    "workspace": "Espacio de trabajo",
+    "workspaceId": "ID del espacio de trabajo"
+  },
+  "panel": {
+    "alert": {
+      "bodyFired": "{metric} fue {value} durante {period}: {condition}.",
+      "bodyResolved": "{metric} fue {value} durante {period}, ya no {condition}.",
+      "bodyTest": "Esto es una prueba. Cuando la alerta se active, su mensaje llegará aquí como este.",
+      "button": "Abrir alerta",
+      "checked": "Comprobado",
+      "condition": "Condición",
+      "conditionAbove": "por encima de {value}",
+      "conditionAnomaly": "fuera del rango esperado",
+      "conditionAny": "ha cambiado un {percent} % o más respecto al periodo anterior",
+      "conditionBelow": "por debajo de {value}",
+      "conditionDecrease": "un {percent} % o más por debajo del periodo anterior",
+      "conditionIncrease": "un {percent} % o más por encima del periodo anterior",
+      "footer": "Recibes este correo porque eres destinatario de esta alerta de WeldPanel.",
+      "headingFired": "{alert} está activa",
+      "headingResolved": "{alert} ha vuelto a la normalidad",
+      "headingTest": "Mensaje de prueba de {alert}",
+      "intervals": {
+        "daily": "Cada día",
+        "hourly": "Cada hora",
+        "weekly": "Cada semana"
+      },
+      "kicker": "Alerta de WeldPanel · {project}",
+      "limit": "Límite",
+      "metric": "Métrica",
+      "noData": "sin datos",
+      "period": "Período",
+      "preview": "{metric}: {value}",
+      "sensitivity": {
+        "high": "sensibilidad alta",
+        "low": "sensibilidad baja",
+        "medium": "sensibilidad media"
+      },
+      "subjectFired": "Alerta: {alert}",
+      "subjectResolved": "Resuelta: {alert}",
+      "subjectTest": "Prueba: {alert}",
+      "value": "Valor",
+      "weekOf": "semana del {date}"
+    },
+    "exportFailing": {
+      "body": "Los últimos {count} intentos de escribir en {bucket} han fallado. WeldPanel sigue intentándolo; no se omite nada, así que la exportación se pondrá al día en cuanto el destino vuelva a aceptar archivos.",
+      "button": "Abrir exportaciones",
+      "error": "Último error",
+      "footer": "Recibes este correo porque configuraste esta exportación.",
+      "heading": "La exportación {name} está fallando",
+      "kicker": "Exportación de WeldPanel · {project}",
+      "subject": "La exportación {name} de WeldPanel está fallando"
+    },
+    "reportDigest": {
+      "button": "Abrir en WeldPanel",
+      "failed": "No se pudo ejecutar este informe.",
+      "footer": "Recibes este correo porque eres destinatario del informe programado {name}.",
+      "introDashboard": "Las cifras más recientes de este panel.",
+      "introReport": "Las cifras más recientes de este informe.",
+      "kicker": "Informe programado de WeldPanel · {project}",
+      "labels": {
+        "bounceRate": "Tasa de rebote",
+        "breakdown": "Valores principales",
+        "cohortSize": "Personas en el primer periodo",
+        "conversion": "Conversión",
+        "pageviews": "Páginas vistas",
+        "period": "Período {n}",
+        "periods": "Retención por periodo",
+        "retained": "Retenidos tras un periodo",
+        "steps": "Pasos",
+        "topPages": "Páginas principales",
+        "visitors": "Visitantes",
+        "visits": "Visitas"
+      },
+      "more": "{count} informes más en el panel.",
+      "newValue": "nuevo",
+      "noChange": "sin cambios",
+      "noData": "No hay datos en este periodo.",
+      "openToSee": "Abre el informe en WeldPanel para verlo.",
+      "preview": "Las cifras más recientes de {target}.",
+      "previous": "periodo anterior {value}",
+      "subject": "{name}: {target}"
+    },
+    "usage": {
+      "amount": "{used} de {allowance}",
+      "bodyEventsBlocked": "Tu monedero de créditos no puede cubrir el siguiente bloque de uso y los eventos superan la cuota en más de un 10 %, así que se descartarán los nuevos eventos y grabaciones hasta el mes que viene, una recarga o una mejora de plan. Los eventos descartados no se pueden recuperar.",
+      "bodyFull": "El uso por encima de la cuota se cobra ahora de tu monedero de créditos por bloques, así que el seguimiento sigue funcionando.",
+      "bodyNear": "El uso por encima de la cuota se cobra de tu monedero de créditos por bloques, así que el seguimiento sigue funcionando.",
+      "bodyReplayBlocked": "Tu monedero de créditos no puede cubrir el siguiente bloque de uso, así que no se harán nuevas grabaciones. Los eventos se siguen contabilizando. Recarga tus créditos o mejora tu plan para continuar.",
+      "button": "Ver uso",
+      "events": "Eventos",
+      "footer": "Recibes este correo porque eres propietario del espacio de trabajo.",
+      "headingEventsBlocked": "Se están descartando los nuevos eventos",
+      "headingFull": "Has agotado tu cuota mensual",
+      "headingNear": "Has usado el 80 % de tu cuota mensual",
+      "headingReplayBlocked": "Se han detenido las nuevas grabaciones",
+      "kicker": "Uso de WeldPanel",
+      "previewBlocked": "Tu monedero de créditos no puede cubrir más uso de WeldPanel.",
+      "previewFull": "Se ha agotado la cuota de este mes: {events} eventos y {recordings} grabaciones.",
+      "previewNear": "Este mes has usado {events} eventos y {recordings} grabaciones.",
+      "recordings": "Grabaciones",
+      "resets": "El recuento vuelve a empezar el {date}.",
+      "subjectEventsBlocked": "WeldPanel está descartando eventos de {workspace}",
+      "subjectFull": "{workspace} ha usado su límite de WeldPanel de este mes",
+      "subjectNear": "{workspace} ha usado el 80 % de su límite de WeldPanel",
+      "subjectReplayBlocked": "WeldPanel ha dejado de grabar sesiones de {workspace}"
+    }
+  },
+  "portal": {
+    "expiresCode": "El código caduca en {minutes} minutos.",
+    "expiresLink": "El enlace y el código caducan en {minutes} minutos.",
+    "footer": "Si no has intentado iniciar sesión, puedes ignorar este correo.",
+    "kickerCode": "Tu código de acceso",
+    "kickerLink": "Iniciar sesión",
+    "preview": "Tu código de acceso es {code}.",
+    "signIn": "Iniciar sesión",
+    "subject": {
+      "code": "Tu código de acceso a {portal}: {code}",
+      "link": "Iniciar sesión en {portal}"
+    },
+    "useCode": "Introduce este código para iniciar sesión:",
+    "useLink": "O introduce este código:"
+  },
+  "portalInvite": {
+    "body": "En el portal de proyectos de {workspace} puedes seguir el progreso de este proyecto, leer sus informes de estado y aprobar lo que requiera tu decisión.",
+    "footer": "Esta invitación se ha enviado en nombre de {workspace}. Si no la esperabas, puedes ignorar este correo.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "kicker": "{inviter} te ha invitado a seguir un proyecto",
+    "kickerNoInviter": "Te han invitado a seguir un proyecto",
+    "open": "Abrir el portal de proyectos",
+    "preview": "{inviter} te ha invitado a seguir {project}.",
+    "previewNoInviter": "Te han invitado a seguir {project}.",
+    "signIn": "No necesitas contraseña. Abre el portal e introduce esta dirección de correo electrónico: te enviaremos un código de un solo uso para iniciar sesión.",
+    "subject": "Te han invitado a seguir {project}"
+  },
+  "reachApproved": {
+    "body": "Hemos aprobado {workspace} para WeldReach. Ábrelo para añadir los datos del remitente, un método de pago para los buzones y tu primer dominio.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "heading": "WeldReach está listo",
+    "kicker": "Acceso aprobado",
+    "limits": "Para empezar, puedes conectar hasta {domains} dominios y {mailboxes} buzones, y enviar hasta {sends} correos al día. Pídenos más si los necesitas.",
+    "open": "Abrir WeldReach",
+    "preview": "Se ha aprobado tu acceso a WeldReach.",
+    "subject": "WeldReach está listo para {workspace}",
+    "terms": "El envío sigue sujeto a los términos que aceptaste: solo direcciones profesionales, tu identidad y una opción de baja en cada correo, y las bajas se respetan para siempre. WeldSuite puede pausar los envíos si las quejas o los rebotes aumentan demasiado."
+  },
+  "reachRejected": {
+    "again": "Si tu situación cambia, puedes volver a solicitar el acceso desde la tienda de aplicaciones. Si tienes dudas, ponte en contacto con el soporte de WeldSuite.",
+    "body": "Hemos revisado la solicitud de acceso a WeldReach para {workspace} y por ahora no hemos podido aprobarla.",
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "heading": "No hemos podido aprobar tu solicitud",
+    "kicker": "Solicitud de acceso",
+    "open": "Abrir la tienda de aplicaciones",
+    "preview": "No hemos podido aprobar tu solicitud de acceso a WeldReach.",
+    "reason": "Motivo",
+    "subject": "Tu solicitud de acceso a WeldReach para {workspace}"
+  },
+  "sign": {
+    "code": {
+      "body": "Introduce este código en la página de firma:",
+      "expires": "El código caduca en {minutes} minutos.",
+      "footer": "Si no acabas de abrir un enlace de firma, puedes ignorar este correo.",
+      "kicker": "Tu código para abrir el documento",
+      "preview": "Tu código es {code}.",
+      "subject": "Tu código para abrir \"{title}\": {code}"
+    },
+    "completed": {
+      "attached": "El documento firmado va adjunto, junto con un certificado de finalización que registra quién firmó y cuándo.",
+      "button": "Descargar PDF firmado",
+      "download": "Descarga el documento firmado con su certificado de finalización:",
+      "footer": "Conserva este correo o el PDF como tu copia del documento firmado.",
+      "kicker": "Todos han firmado",
+      "open": "Abrir la solicitud",
+      "preview": "Todos han firmado \"{title}\".",
+      "signers": "Firmado por",
+      "subject": "\"{title}\" está firmado"
+    },
+    "declined": {
+      "body": "La solicitud está cerrada; nadie más puede firmarla. Puedes enviar una nueva solicitud cuando lo hayas resuelto.",
+      "kicker": "{name} ha rechazado firmar",
+      "open": "Abrir la solicitud",
+      "preview": "{name} ha rechazado firmar.",
+      "reason": "Su motivo",
+      "subject": "{name} ha rechazado firmar \"{title}\""
+    },
+    "expired": {
+      "body": "No todos firmaron antes de la fecha de caducidad, así que la solicitud está cerrada y sus enlaces han dejado de funcionar. Envía una nueva solicitud si aún necesitas las firmas.",
+      "kicker": "Tu solicitud de firma ha caducado",
+      "open": "Abrir la solicitud",
+      "preview": "No todos firmaron \"{title}\" a tiempo.",
+      "subject": "\"{title}\" ha caducado antes de que todos firmaran",
+      "unsigned": "Sin firmar por"
+    },
+    "request": {
+      "button": "Revisar y firmar",
+      "expires": "Firma antes del {date}. Después, el enlace dejará de funcionar.",
+      "footer": "El enlace de este correo es personal. No lo reenvíes: cualquiera que lo tenga puede abrir y firmar el documento como si fueras tú.",
+      "kicker": "{sender} te ha enviado un documento para firmar",
+      "messageFrom": "Mensaje de {sender}",
+      "preview": "Revisa y firma \"{title}\".",
+      "reminderKicker": "Recordatorio: {sender} está esperando tu firma",
+      "reminderPreview": "Recordatorio para revisar y firmar \"{title}\".",
+      "reminderSubject": "Recordatorio: {sender} está esperando que firmes \"{title}\"",
+      "subject": "{sender} te ha enviado \"{title}\" para que lo firmes"
+    },
+    "voided": {
+      "body": "Ya no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.",
+      "kicker": "{sender} ha cancelado esta solicitud de firma",
+      "preview": "{sender} ha cancelado esta solicitud de firma.",
+      "reason": "Su motivo",
+      "subject": "\"{title}\" se ha cancelado"
+    }
+  },
+  "statusReport": {
+    "footer": "Recibes este correo porque sigues {project}.",
+    "intro": "Hola, {name}: aquí tienes el último informe de estado.",
+    "introNoName": "Aquí tienes el último informe de estado.",
+    "kicker": "Informe de estado · {period}",
+    "preview": "{project}: {status}. Informe de estado de {period}.",
+    "publishedBy": "Publicado por {name}.",
+    "status": {
+      "amber": "En riesgo",
+      "green": "En marcha",
+      "red": "Fuera de plazo"
+    },
+    "statusLabel": "Estado general",
+    "subject": "Informe de estado: {project}, {period} ({status})",
+    "view": "Ver el informe completo"
+  },
+  "task": {
+    "due": "Vencimiento",
+    "intro": "{assigner} te ha asignado una tarea.",
+    "priorities": {
+      "high": "Alta",
+      "low": "Baja",
+      "medium": "Media",
+      "urgent": "Urgente"
+    },
+    "priority": "Prioridad",
+    "project": "Proyecto",
+    "subject": "{assigner} te ha asignado: {title}",
+    "view": "Ver tarea"
+  },
+  "workspaceInvite": {
+    "accept": "Aceptar invitación",
+    "body": "Te han invitado a {workspace} en WeldSuite con el rol de {role}. Acepta la invitación para empezar.",
+    "footer": "Esta invitación se ha enviado a {email}. Si no la esperabas, puedes ignorar este correo.",
+    "intro": "{inviter} te ha invitado a unirte a",
+    "preview": "Únete a {workspace} en WeldSuite.",
+    "subject": "{inviter} te ha invitado a {workspace} en WeldSuite"
+  }
+}

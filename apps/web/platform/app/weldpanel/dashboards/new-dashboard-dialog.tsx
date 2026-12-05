@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, FilePlus2, LayoutTemplate, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { PanelDashboardTemplateDto, PanelTemplateLocale } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
+import { PANEL_TEMPLATE_LOCALES, type PanelDashboardTemplateDto, type PanelTemplateLocale } from '@weldsuite/app-api-client/schemas/weldpanel-collab';
 import type { PanelVisibility } from '@weldsuite/app-api-client/schemas/weldpanel-objects';
 import { Button } from '@weldsuite/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@weldsuite/ui/components/dialog';
@@ -33,7 +33,7 @@ export function NewDashboardDialog({ open, onOpenChange, projectId, onBlank }: R
   const tt = t.weldpanel.collab.dashboards.templates;
   const tc = t.weldpanel.analytics.common;
   const router = useRouter();
-  const locale: PanelTemplateLocale = language === 'nl' ? 'nl' : 'en';
+  const locale: PanelTemplateLocale = PANEL_TEMPLATE_LOCALES.find((l) => l === language) ?? 'en';
   const { data: templates, isLoading, isError, refetch } = useWeldPanelDashboardTemplates(locale, open);
   const create = useCreateWeldPanelDashboardFromTemplate();
   const [chosen, setChosen] = useState<PanelDashboardTemplateDto | null>(null);

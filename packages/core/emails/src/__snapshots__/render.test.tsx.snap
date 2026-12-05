@@ -12,6 +12,30 @@ The scheduled deletion of Acme Studio has been cancelled. The workspace is activ
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'admin.workspace-deletion' / 'cancelled' / 'es' > matches the text snapshot 1`] = `
+"Tu espacio de trabajo de WeldSuite "Acme Studio" vuelve a estar activo
+
+Eliminación cancelada
+
+Acme Studio
+
+Se ha cancelado la eliminación programada de Acme Studio. El espacio de trabajo vuelve a estar activo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'admin.workspace-deletion' / 'cancelled' / 'fr' > matches the text snapshot 1`] = `
+"Votre espace de travail WeldSuite "Acme Studio" est de nouveau actif
+
+Suppression annulée
+
+Acme Studio
+
+La suppression programmée de Acme Studio a été annulée. L'espace de travail est de nouveau actif.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'admin.workspace-deletion' / 'cancelled' / 'nl' > matches the text snapshot 1`] = `
 "Je WeldSuite-werkruimte "Acme Studio" is weer actief
 
@@ -36,6 +60,38 @@ Acme Studio has been suspended and will be permanently deleted on Wednesday, Nov
 Reason: Unpaid invoices
 
 If you believe this is a mistake, contact WeldSuite support before that date. After it, the workspace and all its data are removed for good.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'admin.workspace-deletion' / 'scheduled' / 'es' > matches the text snapshot 1`] = `
+"Tu espacio de trabajo de WeldSuite "Acme Studio" está programado para eliminarse
+
+Espacio de trabajo suspendido
+
+Acme Studio
+
+Acme Studio se ha suspendido y se eliminará de forma permanente el miércoles, 4 de noviembre de 2026, 0:00 UTC. Mientras esté suspendido, el acceso está desactivado.
+
+Motivo: Unpaid invoices
+
+Si crees que es un error, ponte en contacto con el soporte de WeldSuite antes de esa fecha. Después, el espacio de trabajo y todos sus datos se eliminarán definitivamente.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'admin.workspace-deletion' / 'scheduled' / 'fr' > matches the text snapshot 1`] = `
+"Votre espace de travail WeldSuite "Acme Studio" est programmé pour suppression
+
+Espace de travail suspendu
+
+Acme Studio
+
+Acme Studio a été suspendu et sera définitivement supprimé le mercredi 4 novembre 2026 à 00:00 UTC. L'accès est désactivé pendant la suspension.
+
+Motif: Unpaid invoices
+
+Si vous pensez qu'il s'agit d'une erreur, contactez le support WeldSuite avant cette date. Passé ce délai, l'espace de travail et toutes ses données sont supprimés définitivement.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -80,6 +136,62 @@ You get this email because you own the workspace. You can switch the provider of
 Open AI settings https://app.acme.example/settings/ai
 
 Or open this link: https://app.acme.example/settings/ai
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'ai.provider-enabled' / 'ownKey' / 'es' > matches the text snapshot 1`] = `
+"OpenAI se ha activado para la IA en "Acme Studio"
+
+Configuración de IA
+
+OpenAI se ha activado para la IA
+
+Hola:
+
+tom@acme.example ha activado OpenAI como proveedor de IA para Acme Studio. Las funciones configuradas para usarlo envían su contenido a OpenAI, que lo procesa fuera de la UE.
+
+Proveedor: OpenAI
+
+Región: Fuera de la UE
+
+Se paga con: La clave propia del espacio de trabajo
+
+Activado por: tom@acme.example
+
+Recibes este correo porque eres el propietario del espacio de trabajo. Puedes volver a desactivar el proveedor en la configuración de IA.
+
+Abrir configuración de IA https://app.acme.example/settings/ai
+
+O abre este enlace: https://app.acme.example/settings/ai
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'ai.provider-enabled' / 'ownKey' / 'fr' > matches the text snapshot 1`] = `
+"OpenAI a été activé pour l'IA dans "Acme Studio"
+
+Paramètres de l'IA
+
+OpenAI a été activé pour l'IA
+
+Bonjour,
+
+tom@acme.example a activé OpenAI comme fournisseur d'IA pour Acme Studio. Les fonctionnalités configurées pour l'utiliser lui envoient leur contenu, et OpenAI le traite en dehors de l'UE.
+
+Fournisseur: OpenAI
+
+Région: Hors UE
+
+Payé avec: La clé propre à l'espace de travail
+
+Activé par: tom@acme.example
+
+Vous recevez cet e-mail parce que vous êtes propriétaire de l'espace de travail. Vous pouvez désactiver à nouveau le fournisseur dans les paramètres de l'IA.
+
+Ouvrir les paramètres de l'IA https://app.acme.example/settings/ai
+
+Ou ouvrez ce lien : https://app.acme.example/settings/ai
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -140,6 +252,62 @@ Or open this link: https://app.acme.example/settings/ai
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'ai.provider-enabled' / 'weldsuiteAccount' / 'es' > matches the text snapshot 1`] = `
+"Anthropic se ha activado para la IA en "Acme Studio"
+
+Configuración de IA
+
+Anthropic se ha activado para la IA
+
+Hola, Lisa:
+
+Tom Jansen ha activado Anthropic como proveedor de IA para Acme Studio. Las funciones configuradas para usarlo envían su contenido a Anthropic, que lo procesa fuera de la UE.
+
+Proveedor: Anthropic
+
+Región: Fuera de la UE
+
+Se paga con: La cuenta de WeldSuite, con cargo en créditos de IA
+
+Activado por: Tom Jansen
+
+Recibes este correo porque eres el propietario del espacio de trabajo. Puedes volver a desactivar el proveedor en la configuración de IA.
+
+Abrir configuración de IA https://app.acme.example/settings/ai
+
+O abre este enlace: https://app.acme.example/settings/ai
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'ai.provider-enabled' / 'weldsuiteAccount' / 'fr' > matches the text snapshot 1`] = `
+"Anthropic a été activé pour l'IA dans "Acme Studio"
+
+Paramètres de l'IA
+
+Anthropic a été activé pour l'IA
+
+Bonjour Lisa,
+
+Tom Jansen a activé Anthropic comme fournisseur d'IA pour Acme Studio. Les fonctionnalités configurées pour l'utiliser lui envoient leur contenu, et Anthropic le traite en dehors de l'UE.
+
+Fournisseur: Anthropic
+
+Région: Hors UE
+
+Payé avec: Le compte de WeldSuite, facturé en crédits d'IA
+
+Activé par: Tom Jansen
+
+Vous recevez cet e-mail parce que vous êtes propriétaire de l'espace de travail. Vous pouvez désactiver à nouveau le fournisseur dans les paramètres de l'IA.
+
+Ouvrir les paramètres de l'IA https://app.acme.example/settings/ai
+
+Ou ouvrez ce lien : https://app.acme.example/settings/ai
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'ai.provider-enabled' / 'weldsuiteAccount' / 'nl' > matches the text snapshot 1`] = `
 "Anthropic is ingeschakeld voor AI in "Acme Studio"
 
@@ -192,6 +360,54 @@ If you didn't ask for this, you can ignore this email. Your password stays the s
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'auth.password-reset' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Restablece tu contraseña de WeldSuite
+
+Restablecimiento de contraseña
+
+Elige una nueva contraseña
+
+Hemos recibido una solicitud para restablecer la contraseña de tom@example.com.
+
+Restablecer contraseña https://app.weldsuite.eu/auth/reset-password?userId=399&code=K7Q2XR
+
+O abre este enlace: https://app.weldsuite.eu/auth/reset-password?userId=399&code=K7Q2XR
+
+O introduce este código en la pantalla de restablecimiento:
+
+K7Q2XR
+
+El enlace y el código caducan en 60 minutos.
+
+Si no lo has solicitado, puedes ignorar este correo. Tu contraseña no cambiará.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'auth.password-reset' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Réinitialisez votre mot de passe WeldSuite
+
+Réinitialisation du mot de passe
+
+Choisissez un nouveau mot de passe
+
+Nous avons reçu une demande de réinitialisation du mot de passe de tom@example.com.
+
+Réinitialiser le mot de passe https://app.weldsuite.eu/auth/reset-password?userId=399&code=K7Q2XR
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/auth/reset-password?userId=399&code=K7Q2XR
+
+Ou saisissez ce code sur l'écran de réinitialisation :
+
+K7Q2XR
+
+Le lien et le code expirent dans 60 minutes.
+
+Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail. Votre mot de passe reste inchangé.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'auth.password-reset' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Stel je WeldSuite-wachtwoord opnieuw in
 
@@ -230,6 +446,42 @@ Enter this code to finish signing in:
 The code expires in 5 minutes.
 
 If you didn't try to sign in, someone may know your password. Change it as soon as you can.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'auth.sign-in-code' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu código de acceso a WeldSuite: 482913
+
+Tu código de acceso
+
+Iniciar sesión en WeldSuite
+
+Introduce este código para terminar de iniciar sesión:
+
+482913
+
+El código caduca en 5 minutos.
+
+Si no has intentado iniciar sesión, es posible que alguien conozca tu contraseña. Cámbiala lo antes posible.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'auth.sign-in-code' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre code de connexion WeldSuite : 482913
+
+Votre code de connexion
+
+Se connecter à WeldSuite
+
+Saisissez ce code pour terminer la connexion :
+
+482913
+
+Le code expire dans 5 minutes.
+
+Si vous n'avez pas essayé de vous connecter, quelqu'un connaît peut-être votre mot de passe. Changez-le dès que possible.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -276,6 +528,54 @@ If you didn't create a WeldSuite account, you can ignore this email.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'auth.verify-email' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Confirma tu dirección de correo electrónico para WeldSuite
+
+Confirma tu dirección de correo electrónico
+
+Te damos la bienvenida a WeldSuite
+
+Confirma esta dirección para terminar de configurar tu cuenta.
+
+Confirmar dirección de correo electrónico https://app.weldsuite.eu/auth/login?verifyUser=399&verifyCode=K7Q2XR
+
+O abre este enlace: https://app.weldsuite.eu/auth/login?verifyUser=399&verifyCode=K7Q2XR
+
+O introduce este código en la pantalla de inicio de sesión:
+
+K7Q2XR
+
+El enlace y el código caducan en 60 minutos.
+
+Si no has creado una cuenta de WeldSuite, puedes ignorar este correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'auth.verify-email' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Confirmez votre adresse e-mail pour WeldSuite
+
+Confirmez votre adresse e-mail
+
+Bienvenue sur WeldSuite
+
+Confirmez cette adresse pour terminer la configuration de votre compte.
+
+Confirmer l'adresse e-mail https://app.weldsuite.eu/auth/login?verifyUser=399&verifyCode=K7Q2XR
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/auth/login?verifyUser=399&verifyCode=K7Q2XR
+
+Ou saisissez ce code sur l'écran de connexion :
+
+K7Q2XR
+
+Le lien et le code expirent dans 60 minutes.
+
+Si vous n'avez pas créé de compte WeldSuite, vous pouvez ignorer cet e-mail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'auth.verify-email' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Bevestig je e-mailadres voor WeldSuite
 
@@ -314,6 +614,42 @@ You get this email because you manage billing for the workspace.
 Choose a plan https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'ended' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" está ahora en el plan Gratuito
+
+Facturación
+
+Tu plan ha terminado
+
+Un pago de € 90,75 por el plan Business de Acme Studio quedó pendiente, por lo que el espacio de trabajo ha pasado al plan Gratuito. Tus datos se conservan. Elige de nuevo un plan para recuperar tus puestos y funciones.
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Elegir un plan https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'ended' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" est maintenant sur l'offre Gratuite
+
+Facturation
+
+Votre offre a pris fin
+
+Un paiement de € 90,75 pour l'offre Business de Acme Studio est resté en attente, l'espace de travail est donc passé à l'offre Gratuite. Vos données sont conservées. Choisissez à nouveau une offre pour retrouver vos sièges et vos fonctionnalités.
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Choisir une offre https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -358,6 +694,58 @@ Paying also saves the payment method for the next renewals. You get this email b
 Pay now https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'failed' / 'es' > matches the text snapshot 1`] = `
+"Pago fallido de "Acme Studio"
+
+Facturación
+
+No se ha podido completar tu pago
+
+No hemos podido cobrar € 90,75 por el plan Business de Acme Studio. Tu plan seguirá funcionando hasta el 28 november 2026. Paga antes de esa fecha para mantenerlo.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 28 november 2026
+
+Al pagar, también se guarda el método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar ahora https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'failed' / 'fr' > matches the text snapshot 1`] = `
+"Échec du paiement pour "Acme Studio"
+
+Facturation
+
+Votre paiement n'a pas abouti
+
+Nous n'avons pas pu encaisser € 90,75 pour l'offre Business de Acme Studio. Votre offre reste active jusqu'au 28 november 2026. Réglez avant cette date pour la conserver.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 28 november 2026
+
+En payant, vous enregistrez aussi le mode de paiement pour les prochains renouvellements. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer maintenant https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -414,6 +802,58 @@ Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.dunning' / 'failedNoMethod' / 'es' > matches the text snapshot 1`] = `
+"Añade un método de pago para "Acme Studio"
+
+Facturación
+
+Tu plan necesita un método de pago
+
+El plan Business de Acme Studio se ha renovado, pero no hay ningún método de pago registrado para cobrar € 90,75. Tu plan seguirá funcionando hasta el 28 december 2026. Añade un método de pago antes de esa fecha para mantenerlo.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 28 december 2026
+
+Al pagar el importe pendiente, se guarda tu método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar y añadir método de pago https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'failedNoMethod' / 'fr' > matches the text snapshot 1`] = `
+"Ajoutez un mode de paiement pour "Acme Studio"
+
+Facturation
+
+Votre offre nécessite un mode de paiement
+
+L'offre Business de Acme Studio a été renouvelée, mais aucun mode de paiement n'est enregistré pour prélever € 90,75. Votre offre reste active jusqu'au 28 december 2026. Ajoutez un mode de paiement avant cette date pour la conserver.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 28 december 2026
+
+En réglant le montant en attente, vous enregistrez votre mode de paiement pour les prochains renouvellements. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer et ajouter un mode de paiement https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.dunning' / 'failedNoMethod' / 'nl' > matches the text snapshot 1`] = `
 "Voeg een betaalmethode toe voor "Acme Studio"
 
@@ -462,6 +902,58 @@ You get this email because you manage billing for the workspace.
 Pay now https://app.weldsuite.eu/public/billing/pay/token
 
 Or open this link: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminder' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: hay un pago pendiente de "Acme Studio"
+
+Facturación
+
+Tu pago sigue pendiente
+
+El plan Business de Acme Studio tiene aún € 90,75 pendientes. Si no se paga antes del 28 november 2026, el espacio de trabajo pasará al plan Gratuito.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 28 november 2026
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar ahora https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminder' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : un paiement est en attente pour "Acme Studio"
+
+Facturation
+
+Votre paiement est toujours en attente
+
+L'offre Business de Acme Studio a encore € 90,75 en attente. Si ce montant n'est pas réglé d'ici le 28 november 2026, l'espace de travail passe à l'offre Gratuite.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 28 november 2026
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer maintenant https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -518,6 +1010,58 @@ Or open this link: https://app.weldsuite.eu/public/billing/pay/token
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.dunning' / 'reminderNoMethod' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: "Acme Studio" sigue necesitando un método de pago
+
+Facturación
+
+Tu plan sigue necesitando un método de pago
+
+El plan Business de Acme Studio tiene aún € 90,75 pendientes porque no hay ningún método de pago registrado. Si no se paga antes del 28 december 2026, el espacio de trabajo pasará al plan Gratuito.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Importe pendiente: € 90,75
+
+El plan termina el: 28 december 2026
+
+Al pagar el importe pendiente, se guarda tu método de pago para las próximas renovaciones. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Pagar y añadir método de pago https://app.weldsuite.eu/public/billing/pay/token
+
+O abre este enlace: https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'reminderNoMethod' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : "Acme Studio" a toujours besoin d'un mode de paiement
+
+Facturation
+
+Votre offre a toujours besoin d'un mode de paiement
+
+L'offre Business de Acme Studio a encore € 90,75 en attente car aucun mode de paiement n'est enregistré. Si ce montant n'est pas réglé d'ici le 28 december 2026, l'espace de travail passe à l'offre Gratuite.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Montant dû: € 90,75
+
+L'offre se termine le: 28 december 2026
+
+En réglant le montant en attente, vous enregistrez votre mode de paiement pour les prochains renouvellements. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Payer et ajouter un mode de paiement https://app.weldsuite.eu/public/billing/pay/token
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/public/billing/pay/token
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.dunning' / 'reminderNoMethod' / 'nl' > matches the text snapshot 1`] = `
 "Herinnering: "Acme Studio" heeft nog een betaalmethode nodig
 
@@ -564,6 +1108,54 @@ If the renewal can’t be charged, your plan keeps working for a short grace per
 Add payment method https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcoming' / 'es' > matches the text snapshot 1`] = `
+"Añade un método de pago para "Acme Studio" antes del 14 december 2026
+
+Facturación
+
+Añade un método de pago antes del 14 december 2026
+
+El plan Business de Acme Studio se renueva el 14 december 2026, pero no hay ningún método de pago registrado para cobrarlo. Añade un método de pago antes del 14 december 2026 para mantener Business.
+
+Espacio de trabajo: Acme Studio
+
+Plan: Business
+
+Se renueva el: 14 december 2026
+
+Si no se puede cobrar la renovación, tu plan seguirá funcionando durante un breve período de gracia y después pasará al plan Gratuito. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Añadir método de pago https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.dunning' / 'upcoming' / 'fr' > matches the text snapshot 1`] = `
+"Ajoutez un mode de paiement pour "Acme Studio" avant le 14 december 2026
+
+Facturation
+
+Ajoutez un mode de paiement avant le 14 december 2026
+
+L'offre Business de Acme Studio sera renouvelée le 14 december 2026, mais aucun mode de paiement n'est enregistré pour la régler. Ajoutez un mode de paiement avant le 14 december 2026 pour conserver Business.
+
+Espace de travail: Acme Studio
+
+Offre: Business
+
+Renouvellement le: 14 december 2026
+
+Si le renouvellement ne peut pas être prélevé, votre offre reste active pendant un court délai de grâce, puis passe à l'offre Gratuite. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ajouter un mode de paiement https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -620,6 +1212,62 @@ Or open this link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.invoice' / 'charged' / 'es' > matches the text snapshot 1`] = `
+"Tu factura INV-0042 de WeldSuite para "Acme Studio"
+
+Facturación
+
+Factura INV-0042
+
+Gracias por tu pago. La factura de Acme Studio está lista y ya pagada, así que no queda nada por pagar.
+
+Espacio de trabajo: Acme Studio
+
+Número de factura: INV-0042
+
+Fecha de la factura: 19 november 2026
+
+Total con IVA: € 90,75
+
+IVA: € 15,75 (21 %)
+
+Abre o imprime la factura en Historial, dentro de Configuración › Facturación. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.invoice' / 'charged' / 'fr' > matches the text snapshot 1`] = `
+"Votre facture WeldSuite INV-0042 pour "Acme Studio"
+
+Facturation
+
+Facture INV-0042
+
+Merci pour votre paiement. La facture de Acme Studio est disponible et déjà payée : il n'y a plus rien à régler.
+
+Espace de travail: Acme Studio
+
+Numéro de facture: INV-0042
+
+Date de facture: 19 november 2026
+
+Total TTC: € 90,75
+
+TVA: € 15,75 (21 %)
+
+Ouvrez ou imprimez la facture sous Historique dans Paramètres › Facturation. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.invoice' / 'charged' / 'nl' > matches the text snapshot 1`] = `
 "Je WeldSuite-factuur INV-0042 voor "Acme Studio"
 
@@ -672,6 +1320,62 @@ Open or print the invoice under History in Settings › Billing. You get this em
 Open billing https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.invoice' / 'outside' / 'es' > matches the text snapshot 1`] = `
+"Tu factura INV-0044 de WeldSuite para "Acme Corp"
+
+Facturación
+
+Factura INV-0044
+
+Gracias por tu pago. La factura de Acme Corp está lista y ya pagada, así que no queda nada por pagar.
+
+Espacio de trabajo: Acme Corp
+
+Número de factura: INV-0044
+
+Fecha de la factura: 19 november 2026
+
+Total: € 75,00
+
+IVA: Ninguno, fuera de la UE
+
+Abre o imprime la factura en Historial, dentro de Configuración › Facturación. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.invoice' / 'outside' / 'fr' > matches the text snapshot 1`] = `
+"Votre facture WeldSuite INV-0044 pour "Acme Corp"
+
+Facturation
+
+Facture INV-0044
+
+Merci pour votre paiement. La facture de Acme Corp est disponible et déjà payée : il n'y a plus rien à régler.
+
+Espace de travail: Acme Corp
+
+Numéro de facture: INV-0044
+
+Date de facture: 19 november 2026
+
+Total: € 75,00
+
+TVA: Aucune, hors UE
+
+Ouvrez ou imprimez la facture sous Historique dans Paramètres › Facturation. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -734,6 +1438,66 @@ Or open this link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.invoice' / 'reverse' / 'es' > matches the text snapshot 1`] = `
+"Tu factura INV-0043 de WeldSuite para "Acme GmbH"
+
+Facturación
+
+Factura INV-0043
+
+Gracias por tu pago. La factura de Acme GmbH está lista y ya pagada, así que no queda nada por pagar.
+
+Espacio de trabajo: Acme GmbH
+
+Número de factura: INV-0043
+
+Fecha de la factura: 19 november 2026
+
+Total: € 75,00
+
+IVA: Inversión del sujeto pasivo
+
+El IVA se aplica mediante inversión del sujeto pasivo: lo declaras tú en tu propia declaración de IVA (artículo 196 de la Directiva de la UE sobre el IVA).
+
+Abre o imprime la factura en Historial, dentro de Configuración › Facturación. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.invoice' / 'reverse' / 'fr' > matches the text snapshot 1`] = `
+"Votre facture WeldSuite INV-0043 pour "Acme GmbH"
+
+Facturation
+
+Facture INV-0043
+
+Merci pour votre paiement. La facture de Acme GmbH est disponible et déjà payée : il n'y a plus rien à régler.
+
+Espace de travail: Acme GmbH
+
+Numéro de facture: INV-0043
+
+Date de facture: 19 november 2026
+
+Total: € 75,00
+
+TVA: Autoliquidation
+
+La TVA est en autoliquidation : vous la déclarez dans votre propre déclaration de TVA (article 196 de la directive TVA de l'UE).
+
+Ouvrez ou imprimez la facture sous Historique dans Paramètres › Facturation. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.invoice' / 'reverse' / 'nl' > matches the text snapshot 1`] = `
 "Je WeldSuite-factuur INV-0043 voor "Acme GmbH"
 
@@ -786,6 +1550,50 @@ Or open this link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'es' > matches the text snapshot 1`] = `
+"La recarga automática de "Acme Studio" ha fallado
+
+Créditos
+
+La recarga automática ha fallado
+
+No hemos podido cobrar la recarga automática de 5,000 créditos de Acme Studio en su método de pago, así que la recarga automática se ha desactivado.
+
+Espacio de trabajo: Acme Studio
+
+Créditos: 5,000
+
+Revisa el método de pago en la página de facturación y vuelve a activar la recarga automática. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Abrir facturación https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'autoTopUpFailed' / 'fr' > matches the text snapshot 1`] = `
+"Échec de la recharge automatique pour "Acme Studio"
+
+Crédits
+
+Échec de la recharge automatique
+
+Nous n'avons pas pu prélever la recharge automatique de 5,000 crédits pour Acme Studio sur son mode de paiement : la recharge automatique est donc désactivée.
+
+Espace de travail: Acme Studio
+
+Crédits: 5,000
+
+Vérifiez le mode de paiement sur la page de facturation, puis réactivez la recharge automatique. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Ouvrir la facturation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.wallet' / 'autoTopUpFailed' / 'nl' > matches the text snapshot 1`] = `
 "Automatisch aanvullen mislukt voor "Acme Studio"
 
@@ -824,6 +1632,46 @@ Auto top-up can buy credits for you when the balance runs low. You get this emai
 Buy credits https://app.weldsuite.eu/settings/billing
 
 Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" se ha quedado sin créditos
+
+Créditos
+
+No quedan créditos
+
+Acme Studio ha usado todos sus créditos. La IA, las llamadas y el resto del uso que cuesta créditos se detienen hasta que compres más.
+
+Espacio de trabajo: Acme Studio
+
+La recarga automática puede comprar créditos por ti cuando el saldo esté bajo. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Comprar créditos https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'empty' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" n'a plus de crédits
+
+Crédits
+
+Plus de crédits
+
+Acme Studio a utilisé tous ses crédits. L'IA, les appels et tout autre usage qui coûte des crédits s'arrêtent jusqu'à ce que vous en achetiez.
+
+Espace de travail: Acme Studio
+
+La recharge automatique peut acheter des crédits pour vous quand le solde devient bas. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Acheter des crédits https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -870,6 +1718,50 @@ Or open this link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.wallet' / 'planUsed' / 'es' > matches the text snapshot 1`] = `
+"Los créditos del plan de "Acme Studio" se han agotado
+
+Créditos
+
+Los créditos de tu plan se han agotado
+
+Acme Studio ha usado todos los créditos que incluye su plan en este periodo. Hasta que se renueven el 1 January 2027, el uso sale de los créditos que compraste.
+
+Espacio de trabajo: Acme Studio
+
+Los créditos del plan se renuevan el: 1 January 2027
+
+Cuando también se agoten los créditos comprados, el uso que cuesta créditos se detiene. Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver créditos https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.wallet' / 'planUsed' / 'fr' > matches the text snapshot 1`] = `
+"Les crédits de l'offre de "Acme Studio" sont épuisés
+
+Crédits
+
+Les crédits de votre offre sont épuisés
+
+Acme Studio a utilisé tous les crédits que son offre inclut pour cette période. Jusqu'à leur renouvellement le 1 January 2027, l'usage est pris sur les crédits que vous avez achetés.
+
+Espace de travail: Acme Studio
+
+Crédits de l'offre renouvelés le: 1 January 2027
+
+Quand les crédits achetés sont épuisés à leur tour, l'usage qui coûte des crédits s'arrête. Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir les crédits https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.wallet' / 'planUsed' / 'nl' > matches the text snapshot 1`] = `
 "De abonnementscredits van "Acme Studio" zijn op
 
@@ -912,6 +1804,50 @@ Host: Mark Visser (Acme Studio)
 Was this a mistake, or would you like to book again? Reply to this email to reach Mark Visser.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'cancelled' / 'es' > matches the text snapshot 1`] = `
+"Reserva cancelada: 30 minute intro call el miércoles, 14 de octubre de 2026
+
+Acme Studio
+
+Reserva cancelada
+
+30 minute intro call
+
+Hola, Lisa Bakker: tu reunión con Mark Visser (Acme Studio) se ha cancelado.
+
+Fecha: miércoles, 14 de octubre de 2026
+
+Hora: 10:30 – 11:00 CEST
+
+Anfitrión: Mark Visser (Acme Studio)
+
+¿Fue un error, o quieres volver a reservar? Responde a este correo para ponerte en contacto con Mark Visser.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'cancelled' / 'fr' > matches the text snapshot 1`] = `
+"Réservation annulée : 30 minute intro call le mercredi 14 octobre 2026
+
+Acme Studio
+
+Réservation annulée
+
+30 minute intro call
+
+Bonjour Lisa Bakker, votre rendez-vous avec Mark Visser (Acme Studio) a été annulé.
+
+Date: mercredi 14 octobre 2026
+
+Heure: 10:30 – 11:00 UTC+2
+
+Hôte: Mark Visser (Acme Studio)
+
+Était-ce une erreur, ou souhaitez-vous réserver à nouveau ? Répondez à cet e-mail pour joindre Mark Visser.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'cancelled' / 'nl' > matches the text snapshot 1`] = `
@@ -969,6 +1905,72 @@ Need to make a change? You can reschedule https://book.weldsuite.org/manage/abc?
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'booking' / 'confirmed' / 'es' > matches the text snapshot 1`] = `
+"Reserva confirmada: 30 minute intro call el miércoles, 14 de octubre de 2026
+
+Acme Studio
+
+Reserva confirmada
+
+30 minute intro call
+
+Hola, Lisa Bakker: tu reunión con Mark Visser (Acme Studio) está confirmada. Adjuntamos la invitación para que puedas añadirla a tu calendario.
+
+Fecha: miércoles, 14 de octubre de 2026
+
+Hora: 10:30 – 11:00 CEST
+
+Anfitrión: Mark Visser (Acme Studio)
+
+Ubicación: Videollamada
+
+Unirse a la videollamada https://meet.weldsuite.org/r/xyz-abcd-efg
+
+O abre este enlace: https://meet.weldsuite.org/r/xyz-abcd-efg
+
+Una nota de Mark Visser
+
+Looking forward to it.
+Please have your project brief ready.
+
+¿Necesitas hacer algún cambio? Puedes reprogramarla https://book.weldsuite.org/manage/abc?action=reschedule o cancelarla https://book.weldsuite.org/manage/abc?action=cancel esta reserva, o responder a este correo para ponerte en contacto con Mark Visser.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'confirmed' / 'fr' > matches the text snapshot 1`] = `
+"Réservation confirmée : 30 minute intro call le mercredi 14 octobre 2026
+
+Acme Studio
+
+Réservation confirmée
+
+30 minute intro call
+
+Bonjour Lisa Bakker, votre rendez-vous avec Mark Visser (Acme Studio) est confirmé. L’invitation est jointe, vous pouvez donc l’ajouter à votre calendrier.
+
+Date: mercredi 14 octobre 2026
+
+Heure: 10:30 – 11:00 UTC+2
+
+Hôte: Mark Visser (Acme Studio)
+
+Lieu: Appel vidéo
+
+Rejoindre l’appel vidéo https://meet.weldsuite.org/r/xyz-abcd-efg
+
+Ou ouvrez ce lien : https://meet.weldsuite.org/r/xyz-abcd-efg
+
+Un mot de Mark Visser
+
+Looking forward to it.
+Please have your project brief ready.
+
+Un changement à apporter ? Vous pouvez la reporter https://book.weldsuite.org/manage/abc?action=reschedule ou l’annuler https://book.weldsuite.org/manage/abc?action=cancel cette réservation, ou répondre à cet e-mail pour joindre Mark Visser.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'booking' / 'confirmed' / 'nl' > matches the text snapshot 1`] = `
 "Afspraak bevestigd: 30 minute intro call op woensdag 14 oktober 2026
 
@@ -1024,6 +2026,50 @@ Need to make a change? Reply to this email to reach Acme Studio.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'booking' / 'confirmedInPersonWithLogo' / 'es' > matches the text snapshot 1`] = `
+"Reserva confirmada: Studio visit el miércoles, 14 de octubre de 2026
+
+Reserva confirmada
+
+Studio visit
+
+Hola, Lisa Bakker: tu reunión con Acme Studio está confirmada. Adjuntamos la invitación para que puedas añadirla a tu calendario.
+
+Fecha: miércoles, 14 de octubre de 2026
+
+Hora: 14:00 – 15:00 CEST
+
+Anfitrión: Acme Studio
+
+Ubicación: Keizersgracht 123, Amsterdam
+
+¿Necesitas hacer algún cambio? Responde a este correo para ponerte en contacto con Acme Studio.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'confirmedInPersonWithLogo' / 'fr' > matches the text snapshot 1`] = `
+"Réservation confirmée : Studio visit le mercredi 14 octobre 2026
+
+Réservation confirmée
+
+Studio visit
+
+Bonjour Lisa Bakker, votre rendez-vous avec Acme Studio est confirmé. L’invitation est jointe, vous pouvez donc l’ajouter à votre calendrier.
+
+Date: mercredi 14 octobre 2026
+
+Heure: 14:00 – 15:00 UTC+2
+
+Hôte: Acme Studio
+
+Lieu: Keizersgracht 123, Amsterdam
+
+Un changement à apporter ? Répondez à cet e-mail pour joindre Acme Studio.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'booking' / 'confirmedInPersonWithLogo' / 'nl' > matches the text snapshot 1`] = `
 "Afspraak bevestigd: Studio visit op woensdag 14 oktober 2026
 
@@ -1072,6 +2118,62 @@ Or open this link: https://meet.weldsuite.org/r/xyz-abcd-efg
 Questions? Reply to this email to reach Mark Visser.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'guest' / 'es' > matches the text snapshot 1`] = `
+"Invitación: 30 minute intro call el miércoles, 14 de octubre de 2026
+
+Acme Studio
+
+Estás invitado
+
+30 minute intro call
+
+Lisa Bakker te ha añadido como invitado a una reunión con Mark Visser (Acme Studio). Adjuntamos la invitación.
+
+Fecha: miércoles, 14 de octubre de 2026
+
+Hora: 10:30 – 11:00 CEST
+
+Anfitrión: Mark Visser (Acme Studio)
+
+Ubicación: Videollamada
+
+Unirse a la videollamada https://meet.weldsuite.org/r/xyz-abcd-efg
+
+O abre este enlace: https://meet.weldsuite.org/r/xyz-abcd-efg
+
+¿Tienes preguntas? Responde a este correo para ponerte en contacto con Mark Visser.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'guest' / 'fr' > matches the text snapshot 1`] = `
+"Invitation : 30 minute intro call le mercredi 14 octobre 2026
+
+Acme Studio
+
+Vous êtes invité
+
+30 minute intro call
+
+Lisa Bakker vous a ajouté comme invité à un rendez-vous avec Mark Visser (Acme Studio). L’invitation est jointe.
+
+Date: mercredi 14 octobre 2026
+
+Heure: 10:30 – 11:00 UTC+2
+
+Hôte: Mark Visser (Acme Studio)
+
+Lieu: Appel vidéo
+
+Rejoindre l’appel vidéo https://meet.weldsuite.org/r/xyz-abcd-efg
+
+Ou ouvrez ce lien : https://meet.weldsuite.org/r/xyz-abcd-efg
+
+Des questions ? Répondez à cet e-mail pour joindre Mark Visser.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'booking' / 'guest' / 'nl' > matches the text snapshot 1`] = `
@@ -1126,6 +2228,54 @@ Need to make a change? You can reschedule https://book.weldsuite.org/manage/abc?
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'booking' / 'rescheduled' / 'es' > matches the text snapshot 1`] = `
+"Reserva reprogramada: 30 minute intro call el jueves, 15 de octubre de 2026
+
+Acme Studio
+
+Reserva reprogramada
+
+30 minute intro call
+
+Hola, Lisa Bakker: tu reunión con Mark Visser (Acme Studio) se ha movido a otra hora. Adjuntamos la invitación actualizada.
+
+Fecha: jueves, 15 de octubre de 2026
+
+Hora: 15:00 – 15:30 CEST
+
+Anfitrión: Mark Visser (Acme Studio)
+
+Teléfono: +31 20 123 4567
+
+¿Necesitas hacer algún cambio? Puedes reprogramarla https://book.weldsuite.org/manage/abc?action=reschedule o cancelarla https://book.weldsuite.org/manage/abc?action=cancel esta reserva, o responder a este correo para ponerte en contacto con Mark Visser.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'booking' / 'rescheduled' / 'fr' > matches the text snapshot 1`] = `
+"Réservation reportée : 30 minute intro call le jeudi 15 octobre 2026
+
+Acme Studio
+
+Réservation reportée
+
+30 minute intro call
+
+Bonjour Lisa Bakker, votre rendez-vous avec Mark Visser (Acme Studio) a été déplacé à un nouvel horaire. L’invitation mise à jour est jointe.
+
+Date: jeudi 15 octobre 2026
+
+Heure: 15:00 – 15:30 UTC+2
+
+Hôte: Mark Visser (Acme Studio)
+
+Téléphone: +31 20 123 4567
+
+Un changement à apporter ? Vous pouvez la reporter https://book.weldsuite.org/manage/abc?action=reschedule ou l’annuler https://book.weldsuite.org/manage/abc?action=cancel cette réservation, ou répondre à cet e-mail pour joindre Mark Visser.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'booking' / 'rescheduled' / 'nl' > matches the text snapshot 1`] = `
 "Afspraak verplaatst: 30 minute intro call op donderdag 15 oktober 2026
 
@@ -1166,6 +2316,38 @@ View in WeldCalendar https://app.weldsuite.org/weldcalendar
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'calendar.event' / 'allDayUpdate' / 'es' > matches the text snapshot 1`] = `
+"Actualizado: Company offsite
+
+Tom Jansen ha actualizado un evento.
+
+Company offsite
+
+Cuándo: lunes, 2 de noviembre de 2026 – martes, 3 de noviembre de 2026 (todo el día)
+
+Dónde: Utrecht
+
+Ver en WeldCalendar https://app.weldsuite.org/weldcalendar
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'allDayUpdate' / 'fr' > matches the text snapshot 1`] = `
+"Mis à jour : Company offsite
+
+Tom Jansen a mis à jour un événement.
+
+Company offsite
+
+Quand: lundi 2 novembre 2026 – mardi 3 novembre 2026 (toute la journée)
+
+Où: Utrecht
+
+Voir dans WeldCalendar https://app.weldsuite.org/weldcalendar
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'calendar.event' / 'allDayUpdate' / 'nl' > matches the text snapshot 1`] = `
 "Gewijzigd: Company offsite
 
@@ -1190,6 +2372,30 @@ Sanne de Vries cancelled an event.
 Quarterly planning
 
 When: Monday, October 12, 2026 at 3:00 PM – 4:30 PM GMT+2
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'cancel' / 'es' > matches the text snapshot 1`] = `
+"Cancelado: Quarterly planning
+
+Sanne de Vries ha cancelado un evento.
+
+Quarterly planning
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 16:30 CEST
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'cancel' / 'fr' > matches the text snapshot 1`] = `
+"Annulé : Quarterly planning
+
+Sanne de Vries a annulé un événement.
+
+Quarterly planning
+
+Quand: lundi 12 octobre 2026 à 15:00 – 16:30 UTC+2
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -1233,6 +2439,60 @@ If you didn't expect this invitation, you can ignore this email.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'calendar.event' / 'invite' / 'es' > matches the text snapshot 1`] = `
+"Invitación: Quarterly planning
+
+Sanne de Vries te ha invitado a un evento.
+
+Quarterly planning
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 16:30 CEST
+
+Dónde: Room 2.14, Amsterdam office
+
+Agenda:
+1. Q3 results
+2. Q4 goals
+3. Hiring plan
+
+Unirse a la reunión de WeldMeet https://app.weldsuite.eu/w/ws_1/weldmeet/join/abc-defg-hij
+
+Ver en WeldCalendar https://app.weldsuite.eu/weldcalendar
+
+O abre este enlace: https://app.weldsuite.eu/w/ws_1/weldmeet/join/abc-defg-hij
+
+Si no esperabas esta invitación, puedes ignorar este correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'invite' / 'fr' > matches the text snapshot 1`] = `
+"Invitation : Quarterly planning
+
+Sanne de Vries vous a invité à un événement.
+
+Quarterly planning
+
+Quand: lundi 12 octobre 2026 à 15:00 – 16:30 UTC+2
+
+Où: Room 2.14, Amsterdam office
+
+Agenda:
+1. Q3 results
+2. Q4 goals
+3. Hiring plan
+
+Rejoindre la réunion WeldMeet https://app.weldsuite.eu/w/ws_1/weldmeet/join/abc-defg-hij
+
+Voir dans WeldCalendar https://app.weldsuite.eu/weldcalendar
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/w/ws_1/weldmeet/join/abc-defg-hij
+
+Si vous n’attendiez pas cette invitation, vous pouvez ignorer cet e-mail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'calendar.event' / 'invite' / 'nl' > matches the text snapshot 1`] = `
 "Uitnodiging: Quarterly planning
 
@@ -1272,6 +2532,30 @@ When: Monday, October 12, 2026 at 3:00 PM – 4:30 PM GMT+2
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'calendar.event' / 'removed' / 'es' > matches the text snapshot 1`] = `
+"Te han quitado de: Quarterly planning
+
+Sanne de Vries te ha quitado de un evento.
+
+Quarterly planning
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 16:30 CEST
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'removed' / 'fr' > matches the text snapshot 1`] = `
+"Vous avez été retiré de : Quarterly planning
+
+Sanne de Vries vous a retiré d’un événement.
+
+Quarterly planning
+
+Quand: lundi 12 octobre 2026 à 15:00 – 16:30 UTC+2
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'calendar.event' / 'removed' / 'nl' > matches the text snapshot 1`] = `
 "Je bent verwijderd uit: Quarterly planning
 
@@ -1296,6 +2580,38 @@ When: Monday, October 12, 2026 at 3:00 PM – 4:30 PM GMT+2 → Tuesday, October
 Join video meeting https://zoom.us/j/123456789
 
 Or open this link: https://zoom.us/j/123456789
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'reschedule' / 'es' > matches the text snapshot 1`] = `
+"Reprogramado: Quarterly planning
+
+Sanne de Vries ha movido un evento a otra hora.
+
+Quarterly planning
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 16:30 CEST → martes, 13 de octubre de 2026, 11:00 – 12:30 CEST
+
+Unirse a la videorreunión https://zoom.us/j/123456789
+
+O abre este enlace: https://zoom.us/j/123456789
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'reschedule' / 'fr' > matches the text snapshot 1`] = `
+"Reporté : Quarterly planning
+
+Sanne de Vries a déplacé un événement à un nouvel horaire.
+
+Quarterly planning
+
+Quand: lundi 12 octobre 2026 à 15:00 – 16:30 UTC+2 → mardi 13 octobre 2026 à 11:00 – 12:30 UTC+2
+
+Rejoindre la visioconférence https://zoom.us/j/123456789
+
+Ou ouvrez ce lien : https://zoom.us/j/123456789
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -1330,6 +2646,42 @@ Join WeldMeet meeting https://meet.weldsuite.org/r/abc-defg-hij
 View in WeldCalendar https://app.weldsuite.org/weldcalendar
 
 Or open this link: https://meet.weldsuite.org/r/abc-defg-hij
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'restored' / 'es' > matches the text snapshot 1`] = `
+"De nuevo en el calendario: Quarterly planning
+
+Sanne de Vries ha vuelto a programar un evento cancelado.
+
+Quarterly planning
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 16:30 CEST
+
+Unirse a la reunión de WeldMeet https://meet.weldsuite.org/r/abc-defg-hij
+
+Ver en WeldCalendar https://app.weldsuite.org/weldcalendar
+
+O abre este enlace: https://meet.weldsuite.org/r/abc-defg-hij
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'calendar.event' / 'restored' / 'fr' > matches the text snapshot 1`] = `
+"De nouveau prévu : Quarterly planning
+
+Sanne de Vries a de nouveau prévu un événement annulé.
+
+Quarterly planning
+
+Quand: lundi 12 octobre 2026 à 15:00 – 16:30 UTC+2
+
+Rejoindre la réunion WeldMeet https://meet.weldsuite.org/r/abc-defg-hij
+
+Voir dans WeldCalendar https://app.weldsuite.org/weldcalendar
+
+Ou ouvrez ce lien : https://meet.weldsuite.org/r/abc-defg-hij
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -1379,6 +2731,60 @@ This message was sent on behalf of Acme Wholesale.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.approval-decided' / 'approved' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 ha sido aprobado
+
+Acme Wholesale
+
+Pedido aprobado
+
+Pedido ORD-10043
+
+Tu pedido ORD-10043 en Acme Wholesale por EUR 1250.00 ha sido aprobado.
+
+Decisión de Sanne Jansen.
+
+Comentario
+
+Fine for this project.
+Please order the rest next week.
+
+Pagar ahora https://shop.acme.example/pay/ORD-10043
+
+O abre este enlace: https://shop.acme.example/pay/ORD-10043
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-decided' / 'approved' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 a été approuvée
+
+Acme Wholesale
+
+Commande approuvée
+
+Commande ORD-10043
+
+Votre commande ORD-10043 sur Acme Wholesale de EUR 1250.00 a été approuvée.
+
+Décision prise par Sanne Jansen.
+
+Commentaire
+
+Fine for this project.
+Please order the rest next week.
+
+Payer maintenant https://shop.acme.example/pay/ORD-10043
+
+Ou ouvrez ce lien : https://shop.acme.example/pay/ORD-10043
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'commerce.approval-decided' / 'approved' / 'nl' > matches the text snapshot 1`] = `
 "Bestelling ORD-10043 is goedgekeurd
 
@@ -1422,6 +2828,38 @@ This message was sent on behalf of Acme Wholesale.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.approval-decided' / 'approvedMinimal' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 ha sido aprobado
+
+Acme Wholesale
+
+Pedido aprobado
+
+Pedido ORD-10043
+
+Tu pedido ORD-10043 en Acme Wholesale por EUR 1250.00 ha sido aprobado.
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-decided' / 'approvedMinimal' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 a été approuvée
+
+Acme Wholesale
+
+Commande approuvée
+
+Commande ORD-10043
+
+Votre commande ORD-10043 sur Acme Wholesale de EUR 1250.00 a été approuvée.
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'commerce.approval-decided' / 'approvedMinimal' / 'nl' > matches the text snapshot 1`] = `
 "Bestelling ORD-10043 is goedgekeurd
 
@@ -1458,6 +2896,50 @@ This is over budget. Order the smaller set.
 This message was sent on behalf of Acme Wholesale.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-decided' / 'rejected' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 ha sido rechazado
+
+Acme Wholesale
+
+Pedido rechazado
+
+Pedido ORD-10043
+
+Tu pedido ORD-10043 en Acme Wholesale por EUR 1250.00 ha sido rechazado. No se procesará.
+
+Decisión de Sanne Jansen.
+
+Comentario
+
+This is over budget. Order the smaller set.
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-decided' / 'rejected' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 a été refusée
+
+Acme Wholesale
+
+Commande refusée
+
+Commande ORD-10043
+
+Votre commande ORD-10043 sur Acme Wholesale de EUR 1250.00 a été refusée. Elle ne sera pas traitée.
+
+Décision prise par Sanne Jansen.
+
+Commentaire
+
+This is over budget. Order the smaller set.
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-decided' / 'rejected' / 'nl' > matches the text snapshot 1`] = `
@@ -1498,6 +2980,38 @@ This message was sent on behalf of Acme Wholesale.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.approval-decided' / 'rejectedMinimal' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 ha sido rechazado
+
+Acme Wholesale
+
+Pedido rechazado
+
+Pedido ORD-10043
+
+Tu pedido ORD-10043 en Acme Wholesale por EUR 1250.00 ha sido rechazado. No se procesará.
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-decided' / 'rejectedMinimal' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 a été refusée
+
+Acme Wholesale
+
+Commande refusée
+
+Commande ORD-10043
+
+Votre commande ORD-10043 sur Acme Wholesale de EUR 1250.00 a été refusée. Elle ne sera pas traitée.
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'commerce.approval-decided' / 'rejectedMinimal' / 'nl' > matches the text snapshot 1`] = `
 "Bestelling ORD-10043 is afgewezen
 
@@ -1534,6 +3048,50 @@ Or open this link: https://shop.acme.example/approvals/ORD-10043
 You get this because you can approve orders at Acme Wholesale.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-requested' / 'full' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 necesita tu aprobación
+
+Acme Wholesale
+
+Se necesita aprobación
+
+Pedido ORD-10043
+
+Femke de Vries de Jansen Bouw BV ha hecho el pedido ORD-10043 en Acme Wholesale por EUR 1250.00. Necesita tu aprobación.
+
+El total supera el límite de pedido de este comprador.
+
+Revisar el pedido https://shop.acme.example/approvals/ORD-10043
+
+O abre este enlace: https://shop.acme.example/approvals/ORD-10043
+
+Recibes este correo porque puedes aprobar pedidos en Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-requested' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 nécessite votre approbation
+
+Acme Wholesale
+
+Approbation requise
+
+Commande ORD-10043
+
+Femke de Vries de Jansen Bouw BV a passé la commande ORD-10043 sur Acme Wholesale pour EUR 1250.00. Elle nécessite votre approbation.
+
+Le total dépasse la limite de commande de cet acheteur.
+
+Examiner la commande https://shop.acme.example/approvals/ORD-10043
+
+Ou ouvrez ce lien : https://shop.acme.example/approvals/ORD-10043
+
+Vous recevez ce message car vous pouvez approuver des commandes sur Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.approval-requested' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -1576,6 +3134,42 @@ You get this because you can approve orders at Acme Wholesale.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.approval-requested' / 'minimal' / 'es' > matches the text snapshot 1`] = `
+"El pedido ORD-10043 necesita tu aprobación
+
+Acme Wholesale
+
+Se necesita aprobación
+
+Pedido ORD-10043
+
+Femke de Vries ha hecho el pedido ORD-10043 en Acme Wholesale por EUR 1250.00. Necesita tu aprobación.
+
+El total supera el umbral de aprobación de tu empresa.
+
+Recibes este correo porque puedes aprobar pedidos en Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.approval-requested' / 'minimal' / 'fr' > matches the text snapshot 1`] = `
+"La commande ORD-10043 nécessite votre approbation
+
+Acme Wholesale
+
+Approbation requise
+
+Commande ORD-10043
+
+Femke de Vries a passé la commande ORD-10043 sur Acme Wholesale pour EUR 1250.00. Elle nécessite votre approbation.
+
+Le total dépasse le seuil d’approbation de votre entreprise.
+
+Vous recevez ce message car vous pouvez approuver des commandes sur Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'commerce.approval-requested' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
 "Bestelling ORD-10043 wacht op je goedkeuring
 
@@ -1608,6 +3202,38 @@ Jansen Bouw BV has given you access to order for it at Acme Wholesale as an admi
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'admin' / 'es' > matches the text snapshot 1`] = `
+"Jansen Bouw BV te ha dado acceso para hacer pedidos en Acme Wholesale
+
+Acme Wholesale
+
+Sanne Jansen te ha dado acceso
+
+Acme Wholesale
+
+Jansen Bouw BV te ha dado acceso para hacer pedidos en su nombre en Acme Wholesale como administrador.
+
+Este mensaje se ha enviado en nombre de Acme Wholesale. Si no lo esperabas, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'admin' / 'fr' > matches the text snapshot 1`] = `
+"Jansen Bouw BV vous a donné accès pour commander sur Acme Wholesale
+
+Acme Wholesale
+
+Sanne Jansen vous a donné accès
+
+Acme Wholesale
+
+Jansen Bouw BV vous a donné accès pour commander en son nom sur Acme Wholesale en tant que administrateur.
+
+Ce message a été envoyé de la part de Acme Wholesale. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'admin' / 'nl' > matches the text snapshot 1`] = `
@@ -1646,6 +3272,50 @@ Or open this link: https://shop.acme.example/
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'approver' / 'es' > matches the text snapshot 1`] = `
+"Jansen Bouw BV te ha dado acceso para hacer pedidos en Acme Wholesale
+
+Acme Wholesale
+
+Te han dado acceso
+
+Acme Wholesale
+
+Jansen Bouw BV te ha dado acceso para hacer pedidos en su nombre en Acme Wholesale como aprobador.
+
+Inicias sesión con tu dirección de correo electrónico. Te enviamos un código cada vez, así que no necesitas contraseña.
+
+Abrir la tienda https://shop.acme.example/
+
+O abre este enlace: https://shop.acme.example/
+
+Este mensaje se ha enviado en nombre de Acme Wholesale. Si no lo esperabas, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'approver' / 'fr' > matches the text snapshot 1`] = `
+"Jansen Bouw BV vous a donné accès pour commander sur Acme Wholesale
+
+Acme Wholesale
+
+Un accès vous a été donné
+
+Acme Wholesale
+
+Jansen Bouw BV vous a donné accès pour commander en son nom sur Acme Wholesale en tant que approbateur.
+
+Vous vous connectez avec votre adresse e-mail. Nous vous envoyons un code à chaque fois, vous n’avez donc pas besoin de mot de passe.
+
+Ouvrir la boutique https://shop.acme.example/
+
+Ou ouvrez ce lien : https://shop.acme.example/
+
+Ce message a été envoyé de la part de Acme Wholesale. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'approver' / 'nl' > matches the text snapshot 1`] = `
@@ -1690,6 +3360,50 @@ Or open this link: https://shop.acme.example/
 This message was sent on behalf of Acme Wholesale. If you didn't expect it, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Jansen Bouw BV te ha dado acceso para hacer pedidos en Acme Wholesale
+
+Acme Wholesale
+
+Sanne Jansen te ha dado acceso
+
+Acme Wholesale
+
+Jansen Bouw BV te ha dado acceso para hacer pedidos en su nombre en Acme Wholesale como comprador.
+
+Inicias sesión con tu dirección de correo electrónico. Te enviamos un código cada vez, así que no necesitas contraseña.
+
+Abrir la tienda https://shop.acme.example/
+
+O abre este enlace: https://shop.acme.example/
+
+Este mensaje se ha enviado en nombre de Acme Wholesale. Si no lo esperabas, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.buyer-invitation' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Jansen Bouw BV vous a donné accès pour commander sur Acme Wholesale
+
+Acme Wholesale
+
+Sanne Jansen vous a donné accès
+
+Acme Wholesale
+
+Jansen Bouw BV vous a donné accès pour commander en son nom sur Acme Wholesale en tant que acheteur.
+
+Vous vous connectez avec votre adresse e-mail. Nous vous envoyons un code à chaque fois, vous n’avez donc pas besoin de mot de passe.
+
+Ouvrir la boutique https://shop.acme.example/
+
+Ou ouvrez ce lien : https://shop.acme.example/
+
+Ce message a été envoyé de la part de Acme Wholesale. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.buyer-invitation' / 'full' / 'nl' > matches the text snapshot 1`] = `
@@ -1744,6 +3458,70 @@ Or open this link: https://shop.acme.example/orders/ORD-10043
 This message was sent on behalf of Acme Wholesale.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.order-confirmation' / 'awaitingApproval' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido ORD-10043 en Acme Wholesale
+
+Acme Wholesale
+
+Confirmación del pedido
+
+Pedido ORD-10043
+
+Hemos recibido tu pedido en Acme Wholesale. Esto es lo que has pedido.
+
+Este pedido está pendiente de la aprobación de un compañero de tu empresa. Lo procesaremos en cuanto se apruebe.
+
+1 × Safety helmet: EUR 14.99
+
+Subtotal: EUR 14.99
+
+Envío: EUR 0.00
+
+Impuestos: EUR 3.15
+
+Total: EUR 18.14
+
+Ver tu pedido https://shop.acme.example/orders/ORD-10043
+
+O abre este enlace: https://shop.acme.example/orders/ORD-10043
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.order-confirmation' / 'awaitingApproval' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande ORD-10043 sur Acme Wholesale
+
+Acme Wholesale
+
+Confirmation de commande
+
+Commande ORD-10043
+
+Nous avons bien reçu votre commande sur Acme Wholesale. Voici ce que vous avez commandé.
+
+Cette commande est en attente d’approbation par un collègue de votre entreprise. Nous la traiterons dès qu’elle sera approuvée.
+
+1 × Safety helmet: EUR 14.99
+
+Sous-total: EUR 14.99
+
+Livraison: EUR 0.00
+
+Taxe: EUR 3.15
+
+Total: EUR 18.14
+
+Voir votre commande https://shop.acme.example/orders/ORD-10043
+
+Ou ouvrez ce lien : https://shop.acme.example/orders/ORD-10043
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'awaitingApproval' / 'nl' > matches the text snapshot 1`] = `
@@ -1812,6 +3590,74 @@ This message was sent on behalf of Acme Wholesale.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'commerce.order-confirmation' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido ORD-10042 en Acme Wholesale
+
+Acme Wholesale
+
+Confirmación del pedido
+
+Pedido ORD-10042
+
+Hemos recibido tu pedido en Acme Wholesale. Esto es lo que has pedido.
+
+Recibirás una factura por este pedido.
+
+10 × Safety helmet: EUR 149.90
+
+24 × Work gloves, size L: EUR 119.76
+
+Subtotal: EUR 269.66
+
+Envío: EUR 9.95
+
+Impuestos: EUR 58.88
+
+Total: EUR 338.49
+
+Ver tu pedido https://shop.acme.example/orders/ORD-10042
+
+O abre este enlace: https://shop.acme.example/orders/ORD-10042
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.order-confirmation' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande ORD-10042 sur Acme Wholesale
+
+Acme Wholesale
+
+Confirmation de commande
+
+Commande ORD-10042
+
+Nous avons bien reçu votre commande sur Acme Wholesale. Voici ce que vous avez commandé.
+
+Vous recevrez une facture pour cette commande.
+
+10 × Safety helmet: EUR 149.90
+
+24 × Work gloves, size L: EUR 119.76
+
+Sous-total: EUR 269.66
+
+Livraison: EUR 9.95
+
+Taxe: EUR 58.88
+
+Total: EUR 338.49
+
+Voir votre commande https://shop.acme.example/orders/ORD-10042
+
+Ou ouvrez ce lien : https://shop.acme.example/orders/ORD-10042
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'commerce.order-confirmation' / 'full' / 'nl' > matches the text snapshot 1`] = `
 "Je bestelling ORD-10042 bij Acme Wholesale
 
@@ -1870,6 +3716,58 @@ Total: EUR 18.14
 This message was sent on behalf of Acme Wholesale.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.order-confirmation' / 'minimal' / 'es' > matches the text snapshot 1`] = `
+"Tu pedido ORD-10044 en Acme Wholesale
+
+Acme Wholesale
+
+Confirmación del pedido
+
+Pedido ORD-10044
+
+Hemos recibido tu pedido en Acme Wholesale. Esto es lo que has pedido.
+
+1 × Safety helmet: EUR 14.99
+
+Subtotal: EUR 14.99
+
+Envío: EUR 0.00
+
+Impuestos: EUR 3.15
+
+Total: EUR 18.14
+
+Este mensaje se ha enviado en nombre de Acme Wholesale.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'commerce.order-confirmation' / 'minimal' / 'fr' > matches the text snapshot 1`] = `
+"Votre commande ORD-10044 sur Acme Wholesale
+
+Acme Wholesale
+
+Confirmation de commande
+
+Commande ORD-10044
+
+Nous avons bien reçu votre commande sur Acme Wholesale. Voici ce que vous avez commandé.
+
+1 × Safety helmet: EUR 14.99
+
+Sous-total: EUR 14.99
+
+Livraison: EUR 0.00
+
+Taxe: EUR 3.15
+
+Total: EUR 18.14
+
+Ce message a été envoyé de la part de Acme Wholesale.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'commerce.order-confirmation' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -1940,6 +3838,98 @@ Open the report https://app.weldsuite.org/w/org_acme/welddesk/reports
 The numbers are attached as a CSV file.
 
 Sanne Jansen scheduled this report ("Weekly team report") in WeldDesk. To stop it, turn the schedule off under Reports.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'desk.report' / 'overview' / 'es' > matches the text snapshot 1`] = `
+"Informe de WeldDesk: Resumen (Mar 9 to Mar 15, 2026)
+
+Informe de WeldDesk · Mar 9 to Mar 15, 2026
+
+Resumen
+
+Cómo le ha ido al equipo en este período, frente al período anterior.
+
+Tickets nuevos: 128 · +16%
+
+Resueltos: 119 · +18%
+
+Primera respuesta (mediana): 21min · -30%
+
+Resolución (mediana): 4h 15min · +6%
+
+Cumplimiento del SLA: 93,5% · +2,3 pts
+
+CSAT: 88,4% · -1,6 pts
+
+Pendientes ahora
+
+Abiertos — 42
+
+Sin asignar — 7
+
+A la espera del equipo — 15
+
+Agentes destacados
+
+Ann de Vries · 38 resueltos — CSAT 92,5%
+
+Bob Jansen · 31 resueltos —
+
+Chloe Smit · 24 resueltos — CSAT 85%
+
+Abrir el informe https://app.weldsuite.org/w/org_acme/welddesk/reports
+
+Las cifras van adjuntas en un archivo CSV.
+
+Sanne Jansen programó este informe ("Weekly team report") en WeldDesk. Para dejar de recibirlo, desactiva la programación en Informes.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'desk.report' / 'overview' / 'fr' > matches the text snapshot 1`] = `
+"Rapport WeldDesk : Aperçu (Mar 9 to Mar 15, 2026)
+
+Rapport WeldDesk · Mar 9 to Mar 15, 2026
+
+Aperçu
+
+Les résultats de l’équipe sur cette période, par rapport à la période précédente.
+
+Nouveaux tickets: 128 · +16%
+
+Résolus: 119 · +18%
+
+Première réponse (médiane): 21min · -30%
+
+Résolution (médiane): 4h 15min · +6%
+
+Respect des SLA: 93,5% · +2,3 pts
+
+CSAT: 88,4% · -1,6 pts
+
+Backlog actuel
+
+Ouverts — 42
+
+Non assignés — 7
+
+En attente de l’équipe — 15
+
+Meilleurs agents
+
+Ann de Vries · 38 résolus — CSAT 92,5%
+
+Bob Jansen · 31 résolus —
+
+Chloe Smit · 24 résolus — CSAT 85%
+
+Ouvrir le rapport https://app.weldsuite.org/w/org_acme/welddesk/reports
+
+Les chiffres sont joints sous forme de fichier CSV.
+
+Sanne Jansen a programmé ce rapport ("Weekly team report") dans WeldDesk. Pour l'arrêter, désactivez la programmation sous Rapports.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -2026,6 +4016,78 @@ This report is sent by the schedule "Daily check" in WeldDesk. To stop it, turn 
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'desk.report' / 'overviewQuiet' / 'es' > matches the text snapshot 1`] = `
+"Informe de WeldDesk: Resumen (Mar 15, 2026)
+
+Informe de WeldDesk · Mar 15, 2026
+
+Resumen
+
+Cómo le ha ido al equipo en este período, frente al período anterior.
+
+Tickets nuevos: 0 · sin cambios
+
+Resueltos: 3 · nuevo
+
+Primera respuesta (mediana): Sin datos
+
+Resolución (mediana): Sin datos
+
+Cumplimiento del SLA: Sin datos
+
+CSAT: Sin datos
+
+Pendientes ahora
+
+Abiertos — 0
+
+Sin asignar — 0
+
+A la espera del equipo — 0
+
+Abrir el informe https://app.weldsuite.org/welddesk/reports
+
+Este informe se envía según la programación "Daily check" de WeldDesk. Para dejar de recibirlo, desactiva la programación en Informes.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'desk.report' / 'overviewQuiet' / 'fr' > matches the text snapshot 1`] = `
+"Rapport WeldDesk : Aperçu (Mar 15, 2026)
+
+Rapport WeldDesk · Mar 15, 2026
+
+Aperçu
+
+Les résultats de l’équipe sur cette période, par rapport à la période précédente.
+
+Nouveaux tickets: 0 · aucun changement
+
+Résolus: 3 · nouveau
+
+Première réponse (médiane): Aucune donnée
+
+Résolution (médiane): Aucune donnée
+
+Respect des SLA: Aucune donnée
+
+CSAT: Aucune donnée
+
+Backlog actuel
+
+Ouverts — 0
+
+Non assignés — 0
+
+En attente de l’équipe — 0
+
+Ouvrir le rapport https://app.weldsuite.org/welddesk/reports
+
+Ce rapport est envoyé par la programmation "Daily check" dans WeldDesk. Pour l'arrêter, désactivez la programmation sous Rapports.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'desk.report' / 'overviewQuiet' / 'nl' > matches the text snapshot 1`] = `
 "WeldDesk-rapport: Overzicht (Mar 15, 2026)
 
@@ -2096,6 +4158,74 @@ Sanne Jansen scheduled this report ("Monthly volume") in WeldDesk. To stop it, t
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'desk.report' / 'saved' / 'es' > matches the text snapshot 1`] = `
+"Informe de WeldDesk: Support volume by channel (Mar 15, 2026)
+
+Informe de WeldDesk · Mar 15, 2026
+
+Support volume by channel
+
+Las últimas cifras de este informe.
+
+Tickets by channel
+
+email — 212
+
+messenger — 96
+
+phone — 18
+
+Average first response (minutes)
+
+Mar 14 — 21,5
+
+Mar 15 — 17
+
+Ratings distribution: sin datos.
+
+Abrir el informe https://app.weldsuite.org/w/org_acme/welddesk/reports/custom/rpt_1
+
+Las cifras van adjuntas en un archivo CSV.
+
+Sanne Jansen programó este informe ("Monthly volume") en WeldDesk. Para dejar de recibirlo, desactiva la programación en Informes.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'desk.report' / 'saved' / 'fr' > matches the text snapshot 1`] = `
+"Rapport WeldDesk : Support volume by channel (Mar 15, 2026)
+
+Rapport WeldDesk · Mar 15, 2026
+
+Support volume by channel
+
+Les derniers chiffres de ce rapport.
+
+Tickets by channel
+
+email — 212
+
+messenger — 96
+
+phone — 18
+
+Average first response (minutes)
+
+Mar 14 — 21,5
+
+Mar 15 — 17
+
+Ratings distribution : aucune donnée.
+
+Ouvrir le rapport https://app.weldsuite.org/w/org_acme/welddesk/reports/custom/rpt_1
+
+Les chiffres sont joints sous forme de fichier CSV.
+
+Sanne Jansen a programmé ce rapport ("Monthly volume") dans WeldDesk. Pour l'arrêter, désactivez la programmation sous Rapports.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'desk.report' / 'saved' / 'nl' > matches the text snapshot 1`] = `
 "WeldDesk-rapport: Support volume by channel (Mar 15, 2026)
 
@@ -2162,6 +4292,70 @@ You're receiving this as a member of Acme Studio. · Digest settings https://app
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'flow.digest' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tus tareas: 1 vencidas
+
+Acme Studio
+
+Resumen diario · lunes, 5 de octubre de 2026
+
+Tus tareas
+
+Hola, Tom: esto es lo que tienes pendiente.
+
+Vencidas · 1
+
+Send invoice to Globex · Finance — 2 oct
+
+Vencen hoy · 2
+
+Review homepage copy · Website relaunch — 5 oct
+
+Book dentist · Personales — 5 oct
+
+Vencen esta semana · 1
+
+Prepare Q4 budget review · Finance — 9 oct
+
+Ver todas las tareas https://app.weldsuite.org/weldflow/my-tasks
+
+Recibes este correo como miembro de Acme Studio. · Configuración del resumen https://app.weldsuite.org/settings/notifications
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.digest' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Vos tâches : 1 en retard
+
+Acme Studio
+
+Récapitulatif quotidien · lundi 5 octobre 2026
+
+Vos tâches
+
+Bonjour Tom, voici ce qui vous attend.
+
+En retard · 1
+
+Send invoice to Globex · Finance — 2 oct.
+
+À échéance aujourd’hui · 2
+
+Review homepage copy · Website relaunch — 5 oct.
+
+Book dentist · Personnel — 5 oct.
+
+À échéance cette semaine · 1
+
+Prepare Q4 budget review · Finance — 9 oct.
+
+Voir toutes les tâches https://app.weldsuite.org/weldflow/my-tasks
+
+Vous recevez ce message en tant que membre de Acme Studio. · Paramètres du récapitulatif https://app.weldsuite.org/settings/notifications
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'flow.digest' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je taken: 1 te laat
 
@@ -2218,6 +4412,54 @@ This invitation was sent on behalf of Acme Studio. If you didn't expect it, you 
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'flow.portal-invitation' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Te han invitado a seguir Customer Portal Relaunch
+
+Acme Studio
+
+Sanne Jansen te ha invitado a seguir un proyecto
+
+Customer Portal Relaunch
+
+Hola, Femke:
+
+En el portal de proyectos de Acme Studio puedes seguir el progreso de este proyecto, leer sus informes de estado y aprobar lo que requiera tu decisión.
+
+No necesitas contraseña. Abre el portal e introduce esta dirección de correo electrónico: te enviaremos un código de un solo uso para iniciar sesión.
+
+Abrir el portal de proyectos https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+O abre este enlace: https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Esta invitación se ha enviado en nombre de Acme Studio. Si no la esperabas, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.portal-invitation' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Vous avez été invité à suivre Customer Portal Relaunch
+
+Acme Studio
+
+Sanne Jansen vous a invité à suivre un projet
+
+Customer Portal Relaunch
+
+Bonjour Femke,
+
+Dans le portail de projet de Acme Studio, vous pouvez suivre l'avancement de ce projet, lire ses rapports d'avancement et approuver ce qui nécessite votre décision.
+
+Vous n'avez pas besoin de mot de passe. Ouvrez le portail et saisissez cette adresse e-mail : nous vous envoyons un code à usage unique pour vous connecter.
+
+Ouvrir le portail de projet https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Ou ouvrez ce lien : https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Cette invitation a été envoyée au nom de Acme Studio. Si vous ne l'attendiez pas, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'flow.portal-invitation' / 'full' / 'nl' > matches the text snapshot 1`] = `
 "U bent uitgenodigd om Customer Portal Relaunch te volgen
 
@@ -2264,6 +4506,54 @@ Or open this link: https://projects.weldsuite.org/ws_acme/projects/proj_1
 This invitation was sent on behalf of Acme Studio. If you didn't expect it, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.portal-invitation' / 'minimal' / 'es' > matches the text snapshot 1`] = `
+"Te han invitado a seguir Customer Portal Relaunch
+
+Acme Studio
+
+Te han invitado a seguir un proyecto
+
+Customer Portal Relaunch
+
+Hola:
+
+En el portal de proyectos de Acme Studio puedes seguir el progreso de este proyecto, leer sus informes de estado y aprobar lo que requiera tu decisión.
+
+No necesitas contraseña. Abre el portal e introduce esta dirección de correo electrónico: te enviaremos un código de un solo uso para iniciar sesión.
+
+Abrir el portal de proyectos https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+O abre este enlace: https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Esta invitación se ha enviado en nombre de Acme Studio. Si no la esperabas, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.portal-invitation' / 'minimal' / 'fr' > matches the text snapshot 1`] = `
+"Vous avez été invité à suivre Customer Portal Relaunch
+
+Acme Studio
+
+Vous avez été invité à suivre un projet
+
+Customer Portal Relaunch
+
+Bonjour,
+
+Dans le portail de projet de Acme Studio, vous pouvez suivre l'avancement de ce projet, lire ses rapports d'avancement et approuver ce qui nécessite votre décision.
+
+Vous n'avez pas besoin de mot de passe. Ouvrez le portail et saisissez cette adresse e-mail : nous vous envoyons un code à usage unique pour vous connecter.
+
+Ouvrir le portail de projet https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Ou ouvrez ce lien : https://projects.weldsuite.org/ws_acme/projects/proj_1
+
+Cette invitation a été envoyée au nom de Acme Studio. Si vous ne l'attendiez pas, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'flow.portal-invitation' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
@@ -2314,6 +4604,54 @@ You're receiving this because you follow Customer Portal Relaunch.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'flow.status-report' / 'amber' / 'es' > matches the text snapshot 1`] = `
+"Informe de estado: Customer Portal Relaunch, Week 45, 2026 (En riesgo)
+
+Acme Studio
+
+Informe de estado · Week 45, 2026
+
+Customer Portal Relaunch
+
+Hola, Femke: aquí tienes el último informe de estado.
+
+Estado general: En riesgo
+
+The order history migration is the main concern: batch 1 starts on 9 November.
+
+Ver el informe completo https://projects.weldsuite.org/ws_acme/projects/proj_1/reports/rpt_1
+
+O abre este enlace: https://projects.weldsuite.org/ws_acme/projects/proj_1/reports/rpt_1
+
+Recibes este correo porque sigues Customer Portal Relaunch.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.status-report' / 'amber' / 'fr' > matches the text snapshot 1`] = `
+"Rapport d'avancement : Customer Portal Relaunch, Week 45, 2026 (À risque)
+
+Acme Studio
+
+Rapport d'avancement · Week 45, 2026
+
+Customer Portal Relaunch
+
+Bonjour Femke, voici le dernier rapport d'avancement.
+
+Statut global: À risque
+
+The order history migration is the main concern: batch 1 starts on 9 November.
+
+Voir le rapport complet https://projects.weldsuite.org/ws_acme/projects/proj_1/reports/rpt_1
+
+Ou ouvrez ce lien : https://projects.weldsuite.org/ws_acme/projects/proj_1/reports/rpt_1
+
+Vous recevez ce message parce que vous suivez Customer Portal Relaunch.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'flow.status-report' / 'amber' / 'nl' > matches the text snapshot 1`] = `
 "Statusrapport: Customer Portal Relaunch, Week 45, 2026 (In gevaar)
 
@@ -2359,6 +4697,56 @@ View the full report https://app.weldsuite.org/w/org_acme/weldflow/project/proj_
 Or open this link: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
 
 You're receiving this because you follow Customer Portal Relaunch.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.status-report' / 'green' / 'es' > matches the text snapshot 1`] = `
+"Informe de estado: Customer Portal Relaunch, Week 45, 2026 (En marcha)
+
+Informe de estado · Week 45, 2026
+
+Customer Portal Relaunch
+
+Hola, Noor: aquí tienes el último informe de estado.
+
+Estado general: En marcha
+
+The catalogue API is done and the invoice pages started this week.
+Go-live on 15 January still holds.
+
+Publicado por Sanne Jansen.
+
+Ver el informe completo https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+O abre este enlace: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Recibes este correo porque sigues Customer Portal Relaunch.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.status-report' / 'green' / 'fr' > matches the text snapshot 1`] = `
+"Rapport d'avancement : Customer Portal Relaunch, Week 45, 2026 (Dans les temps)
+
+Rapport d'avancement · Week 45, 2026
+
+Customer Portal Relaunch
+
+Bonjour Noor, voici le dernier rapport d'avancement.
+
+Statut global: Dans les temps
+
+The catalogue API is done and the invoice pages started this week.
+Go-live on 15 January still holds.
+
+Publié par Sanne Jansen.
+
+Voir le rapport complet https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Ou ouvrez ce lien : https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Vous recevez ce message parce que vous suivez Customer Portal Relaunch.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -2412,6 +4800,54 @@ You're receiving this because you follow Customer Portal Relaunch.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'flow.status-report' / 'redNoName' / 'es' > matches the text snapshot 1`] = `
+"Informe de estado: Customer Portal Relaunch, November 2026 (Fuera de plazo)
+
+Informe de estado · November 2026
+
+Customer Portal Relaunch
+
+Aquí tienes el último informe de estado.
+
+Estado general: Fuera de plazo
+
+We need a decision on payment API v3 by Friday, otherwise deliverable D4 slips.
+
+Publicado por Sanne Jansen.
+
+Ver el informe completo https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+O abre este enlace: https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Recibes este correo porque sigues Customer Portal Relaunch.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'flow.status-report' / 'redNoName' / 'fr' > matches the text snapshot 1`] = `
+"Rapport d'avancement : Customer Portal Relaunch, November 2026 (En retard)
+
+Rapport d'avancement · November 2026
+
+Customer Portal Relaunch
+
+Voici le dernier rapport d'avancement.
+
+Statut global: En retard
+
+We need a decision on payment API v3 by Friday, otherwise deliverable D4 slips.
+
+Publié par Sanne Jansen.
+
+Voir le rapport complet https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Ou ouvrez ce lien : https://app.weldsuite.org/w/org_acme/weldflow/project/proj_1/governance
+
+Vous recevez ce message parce que vous suivez Customer Portal Relaunch.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'flow.status-report' / 'redNoName' / 'nl' > matches the text snapshot 1`] = `
 "Statusrapport: Customer Portal Relaunch, November 2026 (Achter op schema)
 
@@ -2454,6 +4890,46 @@ The code expires in 10 minutes.
 If you didn't ask for this code, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.code' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu código para abrir "Customer feedback": 482913
+
+Acme Staffing
+
+Tu código para abrir el formulario
+
+Customer feedback
+
+Introduce este código en el formulario:
+
+482913
+
+El código caduca en 10 minutos.
+
+Si no has solicitado este código, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.code' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre code pour ouvrir "Customer feedback" : 482913
+
+Acme Staffing
+
+Votre code pour ouvrir le formulaire
+
+Customer feedback
+
+Saisissez ce code sur le formulaire :
+
+482913
+
+Le code expire dans 10 minutes.
+
+Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.code' / 'default' / 'nl' > matches the text snapshot 1`] = `
@@ -2502,6 +4978,58 @@ You get this daily digest from Acme Staffing because you follow this form.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'forms.digest' / 'default' / 'es' > matches the text snapshot 1`] = `
+"14 nuevas respuestas a "Customer feedback"
+
+Resumen diario
+
+Customer feedback
+
+Han llegado 14 nuevas respuestas desde el último resumen.
+
+Últimas respuestas · 3
+
+ann@example.com · Pro — #14
+
+Anónimo · Free — #13
+
+bob@example.com · Pro — #12
+
+Y 11 más.
+
+Ver todas las respuestas https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses
+
+Recibes este resumen diario de Acme Staffing porque sigues este formulario.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.digest' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"14 nouvelles réponses à "Customer feedback"
+
+Récapitulatif quotidien
+
+Customer feedback
+
+14 nouvelles réponses sont arrivées depuis le dernier récapitulatif.
+
+Dernières réponses · 3
+
+ann@example.com · Pro — #14
+
+Anonyme · Free — #13
+
+bob@example.com · Pro — #12
+
+Et 11 de plus.
+
+Voir toutes les réponses https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses
+
+Vous recevez ce récapitulatif quotidien de Acme Staffing parce que vous suivez ce formulaire.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'forms.digest' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "14 nieuwe reacties op "Customer feedback"
 
@@ -2546,6 +5074,42 @@ This link is personal. Please do not forward it.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'forms.invite' / 'plain' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing te ha invitado a rellenar "Pulse survey"
+
+Acme Staffing
+
+Acme Staffing te ha invitado a rellenar un formulario
+
+Pulse survey
+
+Abrir el formulario https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+O abre este enlace: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Este enlace es personal. Por favor, no lo reenvíes.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.invite' / 'plain' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing vous a invité à remplir "Pulse survey"
+
+Acme Staffing
+
+Acme Staffing vous a invité à remplir un formulaire
+
+Pulse survey
+
+Ouvrir le formulaire https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Ou ouvrez ce lien : https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Ce lien est personnel. Veuillez ne pas le transférer.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'forms.invite' / 'plain' / 'nl' > matches the text snapshot 1`] = `
 "Acme Staffing nodigt je uit om "Pulse survey" in te vullen
 
@@ -2580,6 +5144,42 @@ Or open this link: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
 This link is personal. Please do not forward it.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.invite' / 'reminder' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: "Customer feedback 2027"
+
+Acme Staffing
+
+Un recordatorio de Gert van den Berg: todavía no has respondido
+
+Customer feedback 2027
+
+Abrir el formulario https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+O abre este enlace: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Este enlace es personal. Por favor, no lo reenvíes.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.invite' / 'reminder' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : "Customer feedback 2027"
+
+Acme Staffing
+
+Un rappel de Gert van den Berg : vous n'avez pas encore répondu
+
+Customer feedback 2027
+
+Ouvrir le formulaire https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Ou ouvrez ce lien : https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Ce lien est personnel. Veuillez ne pas le transférer.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'reminder' / 'nl' > matches the text snapshot 1`] = `
@@ -2623,6 +5223,56 @@ The form closes on Monday, November 23, 2026.
 This link is personal. Please do not forward it.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.invite' / 'withMessage' / 'es' > matches the text snapshot 1`] = `
+"Gert van den Berg te ha invitado a rellenar "Customer feedback 2027"
+
+Acme Staffing
+
+Gert van den Berg te ha invitado a rellenar un formulario
+
+Customer feedback 2027
+
+Un mensaje de Gert van den Berg
+
+Hi Ann,
+Would you take two minutes to tell us how we did?
+
+Abrir el formulario https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+O abre este enlace: https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+El formulario se cierra el lunes, 23 de noviembre de 2026.
+
+Este enlace es personal. Por favor, no lo reenvíes.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.invite' / 'withMessage' / 'fr' > matches the text snapshot 1`] = `
+"Gert van den Berg vous a invité à remplir "Customer feedback 2027"
+
+Acme Staffing
+
+Gert van den Berg vous a invité à remplir un formulaire
+
+Customer feedback 2027
+
+Un message de Gert van den Berg
+
+Hi Ann,
+Would you take two minutes to tell us how we did?
+
+Ouvrir le formulaire https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Ou ouvrez ce lien : https://forms.weldsuite.org/i/abcdefghij.0123456789abcdef0123
+
+Le formulaire ferme le lundi 23 novembre 2026.
+
+Ce lien est personnel. Veuillez ne pas le transférer.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'forms.invite' / 'withMessage' / 'nl' > matches the text snapshot 1`] = `
@@ -2670,6 +5320,46 @@ You get this because you are an admin of the workspace.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'forms.quota' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing ha alcanzado su límite mensual de respuestas a formularios
+
+Uso de WeldForms
+
+Has usado todas tus respuestas mensuales
+
+100 de 100 respuestas completadas este mes.
+
+Tus formularios muestran "no se aceptan respuestas en este momento" a los nuevos visitantes. Quienes ya estén rellenando un formulario aún pueden enviarlo.
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver planes https://app.weldsuite.org/settings/billing
+
+Recibes esto porque eres administrador del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.quota' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing a atteint sa limite mensuelle de réponses aux formulaires
+
+Utilisation de WeldForms
+
+Vous avez utilisé toutes vos réponses mensuelles
+
+100 réponses complètes sur 100 ce mois-ci.
+
+Vos formulaires affichent « n'accepte pas de réponses pour le moment » aux nouveaux visiteurs. Les personnes qui remplissent déjà un formulaire peuvent encore l'envoyer.
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir les offres https://app.weldsuite.org/settings/billing
+
+Vous recevez ce message parce que vous êtes administrateur de l'espace de travail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'forms.quota' / 'full' / 'nl' > matches the text snapshot 1`] = `
 "Acme Staffing heeft de maandelijkse limiet voor formulierreacties bereikt
 
@@ -2706,6 +5396,46 @@ The count starts again on Tuesday, December 1, 2026.
 View plans https://app.weldsuite.org/settings/billing
 
 You get this because you are an admin of the workspace.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.quota' / 'near' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing ha usado el 80 % de sus respuestas mensuales a formularios
+
+Uso de WeldForms
+
+Has usado el 80 % de tus respuestas mensuales
+
+80 de 100 respuestas completadas este mes.
+
+Los formularios siguen aceptando respuestas hasta que se alcance el límite.
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver planes https://app.weldsuite.org/settings/billing
+
+Recibes esto porque eres administrador del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.quota' / 'near' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing a utilisé 80 % de ses réponses mensuelles aux formulaires
+
+Utilisation de WeldForms
+
+Vous avez utilisé 80 % de vos réponses mensuelles
+
+80 réponses complètes sur 100 ce mois-ci.
+
+Les formulaires continuent d'accepter des réponses jusqu'à ce que la limite soit atteinte.
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir les offres https://app.weldsuite.org/settings/billing
+
+Vous recevez ce message parce que vous êtes administrateur de l'espace de travail.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -2754,6 +5484,54 @@ You get this copy because you verified this address on the form.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'forms.receipt' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tus respuestas a "Customer feedback"
+
+Acme Staffing
+
+Gracias por tu respuesta
+
+Customer feedback
+
+Aquí tienes una copia de tus respuestas.
+
+Your name: Ann de Vries
+
+Which plan?: Pro
+
+Anything else?: Great service.
+
+Respuesta n.º 42
+
+Recibes esta copia porque verificaste esta dirección en el formulario.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.receipt' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Vos réponses à "Customer feedback"
+
+Acme Staffing
+
+Merci pour votre réponse
+
+Customer feedback
+
+Voici une copie de vos réponses.
+
+Your name: Ann de Vries
+
+Which plan?: Pro
+
+Anything else?: Great service.
+
+Réponse n° 42
+
+Vous recevez cette copie parce que vous avez vérifié cette adresse sur le formulaire.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'forms.receipt' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je antwoorden op "Customer feedback"
 
@@ -2794,6 +5572,38 @@ You get this because you follow this form. Change it in the form's notification 
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'forms.response' / 'linkOnly' / 'es' > matches the text snapshot 1`] = `
+"Nueva respuesta a "Employee survey"
+
+Nueva respuesta
+
+Employee survey
+
+Este formulario tiene campos privados, por lo que las respuestas no aparecen en este correo. Abre la respuesta para leerlas.
+
+Abrir la respuesta https://app.weldsuite.org/w/org_1/weldforms/frm_2/results?tab=responses
+
+Recibes esto porque sigues este formulario. Puedes cambiarlo en la configuración de notificaciones del formulario.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.response' / 'linkOnly' / 'fr' > matches the text snapshot 1`] = `
+"Nouvelle réponse à "Employee survey"
+
+Nouvelle réponse
+
+Employee survey
+
+Ce formulaire comporte des champs privés : les réponses ne figurent donc pas dans cet e-mail. Ouvrez la réponse pour la lire.
+
+Ouvrir la réponse https://app.weldsuite.org/w/org_1/weldforms/frm_2/results?tab=responses
+
+Vous recevez ce message parce que vous suivez ce formulaire. Vous pouvez le modifier dans les paramètres de notification du formulaire.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'forms.response' / 'linkOnly' / 'nl' > matches the text snapshot 1`] = `
 "Nieuwe reactie op "Employee survey"
 
@@ -2824,6 +5634,42 @@ Which plan?: Pro
 Open the response https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses
 
 You get this because you follow this form. Change it in the form's notification settings.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.response' / 'withAnswers' / 'es' > matches the text snapshot 1`] = `
+"Nueva respuesta a "Customer feedback"
+
+Nueva respuesta de ann@example.com
+
+Customer feedback
+
+Your name: Ann de Vries
+
+Which plan?: Pro
+
+Abrir la respuesta https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses
+
+Recibes esto porque sigues este formulario. Puedes cambiarlo en la configuración de notificaciones del formulario.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'forms.response' / 'withAnswers' / 'fr' > matches the text snapshot 1`] = `
+"Nouvelle réponse à "Customer feedback"
+
+Nouvelle réponse de ann@example.com
+
+Customer feedback
+
+Your name: Ann de Vries
+
+Which plan?: Pro
+
+Ouvrir la réponse https://app.weldsuite.org/w/org_1/weldforms/frm_1/results?tab=responses
+
+Vous recevez ce message parce que vous suivez ce formulaire. Vous pouvez le modifier dans les paramètres de notification du formulaire.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -2864,6 +5710,42 @@ For your privacy, the account number is never sent by email.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'hr.bank-changed' / 'byHr' / 'es' > matches the text snapshot 1`] = `
+"Se han cambiado tus datos bancarios para la nómina
+
+Nómina
+
+Se han cambiado tus datos bancarios
+
+Hola, Lisa:
+
+RR. HH. ha cambiado los datos bancarios en los que Acme B.V. te paga el salario, el lunes, 20 de julio de 2026, 11:30 CEST.
+
+Si no lo esperabas, avisa a RR. HH. de inmediato, antes del próximo pago de nóminas.
+
+Por tu privacidad, el número de cuenta nunca se envía por correo electrónico.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'hr.bank-changed' / 'byHr' / 'fr' > matches the text snapshot 1`] = `
+"Vos coordonnées bancaires pour la paie ont été modifiées
+
+Paie
+
+Vos coordonnées bancaires ont été modifiées
+
+Bonjour Lisa,
+
+Les coordonnées bancaires sur lesquelles Acme B.V. verse votre salaire ont été modifiées par les RH, le lundi 20 juillet 2026, 11:30 UTC+2.
+
+Si vous ne vous y attendiez pas, prévenez les RH immédiatement, avant la prochaine paie.
+
+Pour protéger votre vie privée, le numéro de compte n'est jamais envoyé par e-mail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'hr.bank-changed' / 'byHr' / 'nl' > matches the text snapshot 1`] = `
 "Je bankgegevens voor de salarisbetaling zijn gewijzigd
 
@@ -2898,6 +5780,42 @@ You changed the bank details Acme Staffing B.V. pays your salary to, on Monday, 
 If you didn't expect this, tell HR right away, before the next pay run.
 
 For your privacy, the account number is never sent by email."
+`;
+
+exports[`'hr.bank-changed' / 'byYouWhiteLabel' / 'es' > matches the text snapshot 1`] = `
+"Se han cambiado tus datos bancarios para la nómina
+
+Acme Staffing
+
+Nómina
+
+Se han cambiado tus datos bancarios
+
+Hola:
+
+Has cambiado los datos bancarios en los que Acme Staffing B.V. te paga el salario, el lunes, 20 de julio de 2026, 9:30 UTC.
+
+Si no lo esperabas, avisa a RR. HH. de inmediato, antes del próximo pago de nóminas.
+
+Por tu privacidad, el número de cuenta nunca se envía por correo electrónico."
+`;
+
+exports[`'hr.bank-changed' / 'byYouWhiteLabel' / 'fr' > matches the text snapshot 1`] = `
+"Vos coordonnées bancaires pour la paie ont été modifiées
+
+Acme Staffing
+
+Paie
+
+Vos coordonnées bancaires ont été modifiées
+
+Bonjour,
+
+Vous avez modifié, le lundi 20 juillet 2026, 09:30 UTC, les coordonnées bancaires sur lesquelles Acme Staffing B.V. verse votre salaire.
+
+Si vous ne vous y attendiez pas, prévenez les RH immédiatement, avant la prochaine paie.
+
+Pour protéger votre vie privée, le numéro de compte n'est jamais envoyé par e-mail."
 `;
 
 exports[`'hr.bank-changed' / 'byYouWhiteLabel' / 'nl' > matches the text snapshot 1`] = `
@@ -2938,6 +5856,46 @@ For your privacy, pay details are never sent by email.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'hr.payslip-ready' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu nómina de Acme B.V. ya está disponible
+
+Nómina
+
+Tu nómina ya está disponible
+
+Hola, Lisa:
+
+Tu nómina de Acme B.V. correspondiente al pago del viernes, 24 de julio de 2026 ya está disponible. Puedes consultarla y descargarla en Mi RR. HH.
+
+Abrir mi nómina https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
+
+O abre este enlace: https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
+
+Por tu privacidad, los datos de pago nunca se envían por correo electrónico.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'hr.payslip-ready' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre fiche de paie de Acme B.V. est disponible
+
+Fiche de paie
+
+Votre fiche de paie est disponible
+
+Bonjour Lisa,
+
+Votre fiche de paie de Acme B.V. pour le paiement du vendredi 24 juillet 2026 est disponible. Vous pouvez la consulter et la télécharger dans Mes RH.
+
+Ouvrir ma fiche de paie https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
+
+Ou ouvrez ce lien : https://app.weldsuite.org/w/org_acme/weldhr/me/payroll
+
+Pour protéger votre vie privée, les détails de paie ne sont jamais envoyés par e-mail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'hr.payslip-ready' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je loonstrook van Acme B.V. staat klaar
 
@@ -2972,6 +5930,38 @@ Hi,
 Your payslip from Acme Staffing B.V. for the payment on Friday, July 24, 2026 is ready. You can read and download it in My HR.
 
 For your privacy, pay details are never sent by email."
+`;
+
+exports[`'hr.payslip-ready' / 'noLinkWhiteLabel' / 'es' > matches the text snapshot 1`] = `
+"Tu nómina de Acme Staffing B.V. ya está disponible
+
+Acme Staffing
+
+Nómina
+
+Tu nómina ya está disponible
+
+Hola:
+
+Tu nómina de Acme Staffing B.V. correspondiente al pago del viernes, 24 de julio de 2026 ya está disponible. Puedes consultarla y descargarla en Mi RR. HH.
+
+Por tu privacidad, los datos de pago nunca se envían por correo electrónico."
+`;
+
+exports[`'hr.payslip-ready' / 'noLinkWhiteLabel' / 'fr' > matches the text snapshot 1`] = `
+"Votre fiche de paie de Acme Staffing B.V. est disponible
+
+Acme Staffing
+
+Fiche de paie
+
+Votre fiche de paie est disponible
+
+Bonjour,
+
+Votre fiche de paie de Acme Staffing B.V. pour le paiement du vendredi 24 juillet 2026 est disponible. Vous pouvez la consulter et la télécharger dans Mes RH.
+
+Pour protéger votre vie privée, les détails de paie ne sont jamais envoyés par e-mail."
 `;
 
 exports[`'hr.payslip-ready' / 'noLinkWhiteLabel' / 'nl' > matches the text snapshot 1`] = `
@@ -3022,6 +6012,78 @@ Cold outreach to facility managers about our maintenance contracts.
 Review request https://admin.weldsuite.org/access-requests
 
 Or open this link: https://admin.weldsuite.org/access-requests
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.app-access-requested' / 'consentCountriesBoughtList' / 'es' > matches the text snapshot 1`] = `
+"Solicitud de acceso: WeldReach para Globex
+
+Nueva solicitud de acceso a WeldReach
+
+Globex Corporation
+
+Espacio de trabajo: Globex
+
+Sitio web: https://globex.example
+
+Contacto: Hank Scorpio
+
+Correo electrónico: hank@globex.example
+
+Países: NL, DE, US
+
+Normas de consentimiento: NL, DE: el consentimiento previo también se aplica a las direcciones profesionales
+
+Envíos al día: 12.000
+
+Origen de la lista: Lista comprada
+
+Detalles de la lista: Purchased from a data vendor in March, opt-in status unknown.
+
+Caso de uso
+
+Cold outreach to facility managers about our maintenance contracts.
+
+Revisar solicitud https://admin.weldsuite.org/access-requests
+
+O abre este enlace: https://admin.weldsuite.org/access-requests
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.app-access-requested' / 'consentCountriesBoughtList' / 'fr' > matches the text snapshot 1`] = `
+"Demande d'accès : WeldReach pour Globex
+
+Nouvelle demande d'accès à WeldReach
+
+Globex Corporation
+
+Espace de travail: Globex
+
+Site web: https://globex.example
+
+Contact: Hank Scorpio
+
+E-mail: hank@globex.example
+
+Pays: NL, DE, US
+
+Règles de consentement: NL, DE : le consentement préalable s'applique aussi aux adresses professionnelles
+
+Envois par jour: 12 000
+
+Source de la liste: Liste achetée
+
+Détails de la liste: Purchased from a data vendor in March, opt-in status unknown.
+
+Cas d'usage
+
+Cold outreach to facility managers about our maintenance contracts.
+
+Examiner la demande https://admin.weldsuite.org/access-requests
+
+Ou ouvrez ce lien : https://admin.weldsuite.org/access-requests
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3099,6 +6161,80 @@ Or open this link: https://admin.weldsuite.org/access-requests
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'internal.app-access-requested' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Solicitud de acceso: WeldReach para Acme Studio
+
+Nueva solicitud de acceso a WeldReach
+
+Acme Studio B.V.
+
+Espacio de trabajo: Acme Studio
+
+ID del espacio de trabajo: ws_123
+
+Sitio web: https://acme.example
+
+Contacto: Lisa de Vries
+
+Correo electrónico: lisa@acme.example
+
+Países: BE, FR
+
+Envíos al día: 200
+
+Origen de la lista: Clientes propios
+
+Versión de los términos: weldreach-2026-10
+
+Caso de uso
+
+We email past customers about our new service tier.
+Only people who bought from us in the last two years.
+
+Revisar solicitud https://admin.weldsuite.org/access-requests
+
+O abre este enlace: https://admin.weldsuite.org/access-requests
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.app-access-requested' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Demande d'accès : WeldReach pour Acme Studio
+
+Nouvelle demande d'accès à WeldReach
+
+Acme Studio B.V.
+
+Espace de travail: Acme Studio
+
+ID de l'espace de travail: ws_123
+
+Site web: https://acme.example
+
+Contact: Lisa de Vries
+
+E-mail: lisa@acme.example
+
+Pays: BE, FR
+
+Envois par jour: 200
+
+Source de la liste: Clients existants
+
+Version des conditions: weldreach-2026-10
+
+Cas d'usage
+
+We email past customers about our new service tier.
+Only people who bought from us in the last two years.
+
+Examiner la demande https://admin.weldsuite.org/access-requests
+
+Ou ouvrez ce lien : https://admin.weldsuite.org/access-requests
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'internal.app-access-requested' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Toegangsaanvraag: WeldReach voor Acme Studio
 
@@ -3165,6 +6301,72 @@ Replace our CRM, helpdesk and project tool for 300 people.
 Need SSO and EU data residency.
 
 Reply to this email to answer Hank Scorpio directly.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.enterprise-inquiry' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Consulta Enterprise: Globex Corporation (200-500)
+
+Nueva consulta Enterprise
+
+Globex Corporation
+
+Tamaño del equipo: 200-500
+
+Contacto: Hank Scorpio
+
+Correo electrónico: hank@globex.example
+
+Origen: pricing-dialog
+
+Espacio de trabajo: ws_123
+
+Organización de Clerk: org_abc
+
+Usuario de Clerk: user_def
+
+Plan actual: business
+
+Caso de uso
+
+Replace our CRM, helpdesk and project tool for 300 people.
+Need SSO and EU data residency.
+
+Responde a este correo para contestar directamente a Hank Scorpio.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.enterprise-inquiry' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Demande Enterprise : Globex Corporation (200-500)
+
+Nouvelle demande Enterprise
+
+Globex Corporation
+
+Taille de l'équipe: 200-500
+
+Contact: Hank Scorpio
+
+E-mail: hank@globex.example
+
+Source: pricing-dialog
+
+Espace de travail: ws_123
+
+Organisation Clerk: org_abc
+
+Utilisateur Clerk: user_def
+
+Offre actuelle: business
+
+Cas d'usage
+
+Replace our CRM, helpdesk and project tool for 300 people.
+Need SSO and EU data residency.
+
+Répondez à cet e-mail pour répondre directement à Hank Scorpio.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3236,6 +6438,82 @@ hi tokname i came across tokname and noticed you are hiring would you be open to
 Open in the admin console https://admin.weldsuite.org/outbound-mail
 
 Or open this link: https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.outbound-abuse-alert' / 'coldOutreach' / 'es' > matches the text snapshot 1`] = `
+"[Advertencia] Correo saliente: Plantilla de prospección en frío en Acme Studio
+
+Alerta de correo saliente
+
+Plantilla de prospección en frío
+
+A template was classified as cold outreach and reached 31 first-contact recipients today.
+
+Espacio de trabajo: Acme Studio
+
+ID del espacio de trabajo: ws_123
+
+Gravedad: Advertencia
+
+Puntuación de riesgo: 58
+
+Estado de envío: active
+
+Veredicto de la IA: cold_outreach (0.91)
+
+Asunto de la plantilla: Quick question about tokname
+
+Destinatarios de primer contacto hoy: 31
+
+Enviado a través de: crm_sequence
+
+Dominios de los destinatarios: example.com, example.org, example.net
+
+hi tokname i came across tokname and noticed you are hiring would you be open to a toknum minute call next week
+
+Abrir en la consola de administración https://admin.weldsuite.org/outbound-mail
+
+O abre este enlace: https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.outbound-abuse-alert' / 'coldOutreach' / 'fr' > matches the text snapshot 1`] = `
+"[Avertissement] E-mails sortants : Modèle de prospection à froid dans Acme Studio
+
+Alerte sur les e-mails sortants
+
+Modèle de prospection à froid
+
+A template was classified as cold outreach and reached 31 first-contact recipients today.
+
+Espace de travail: Acme Studio
+
+ID de l'espace de travail: ws_123
+
+Gravité: Avertissement
+
+Score de risque: 58
+
+État d'envoi: active
+
+Verdict de l'IA: cold_outreach (0.91)
+
+Objet du modèle: Quick question about tokname
+
+Destinataires contactés pour la première fois aujourd'hui: 31
+
+Envoyé via: crm_sequence
+
+Domaines des destinataires: example.com, example.org, example.net
+
+hi tokname i came across tokname and noticed you are hiring would you be open to a toknum minute call next week
+
+Ouvrir dans la console d'administration https://admin.weldsuite.org/outbound-mail
+
+Ou ouvrez ce lien : https://admin.weldsuite.org/outbound-mail
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3312,6 +6590,74 @@ Or open this link: https://admin.weldsuite.org/outbound-mail
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'internal.outbound-abuse-alert' / 'phishing' / 'es' > matches the text snapshot 1`] = `
+"[Urgente] Correo saliente: Phishing o estafa en Globex
+
+Alerta de correo saliente
+
+Phishing o estafa
+
+A template was classified as phishing or a scam. New conversations are on hold.
+
+Espacio de trabajo: Globex
+
+ID del espacio de trabajo: ws_456
+
+Gravedad: Urgente
+
+Puntuación de riesgo: 100
+
+Estado de envío: hold
+
+Veredicto de la IA: phishing_or_scam (0.95)
+
+Asunto de la plantilla: Your account will be suspended
+
+Destinatarios de primer contacto hoy: 12
+
+Enviado a través de: api
+
+Abrir en la consola de administración https://admin.weldsuite.org/outbound-mail
+
+O abre este enlace: https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.outbound-abuse-alert' / 'phishing' / 'fr' > matches the text snapshot 1`] = `
+"[Urgent] E-mails sortants : Hameçonnage ou arnaque dans Globex
+
+Alerte sur les e-mails sortants
+
+Hameçonnage ou arnaque
+
+A template was classified as phishing or a scam. New conversations are on hold.
+
+Espace de travail: Globex
+
+ID de l'espace de travail: ws_456
+
+Gravité: Urgent
+
+Score de risque: 100
+
+État d'envoi: hold
+
+Verdict de l'IA: phishing_or_scam (0.95)
+
+Objet du modèle: Your account will be suspended
+
+Destinataires contactés pour la première fois aujourd'hui: 12
+
+Envoyé via: api
+
+Ouvrir dans la console d'administration https://admin.weldsuite.org/outbound-mail
+
+Ou ouvrez ce lien : https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'internal.outbound-abuse-alert' / 'phishing' / 'nl' > matches the text snapshot 1`] = `
 "[Urgent] Uitgaande mail: Phishing of oplichting in Globex
 
@@ -3364,6 +6710,42 @@ Or open this link: https://admin.weldsuite.org/outbound-mail
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'internal.outbound-abuse-alert' / 'platformBudget' / 'es' > matches the text snapshot 1`] = `
+"[Urgente] Correo saliente: Presupuesto de envío de la plataforma en WeldSuite
+
+Alerta de correo saliente
+
+Presupuesto de envío de la plataforma
+
+Customer mail used 70% of the Cloudflare account quota today. First-contact sends stop until midnight UTC.
+
+Gravedad: Urgente
+
+Abrir en la consola de administración https://admin.weldsuite.org/outbound-mail
+
+O abre este enlace: https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'internal.outbound-abuse-alert' / 'platformBudget' / 'fr' > matches the text snapshot 1`] = `
+"[Urgent] E-mails sortants : Budget d'envoi de la plateforme dans WeldSuite
+
+Alerte sur les e-mails sortants
+
+Budget d'envoi de la plateforme
+
+Customer mail used 70% of the Cloudflare account quota today. First-contact sends stop until midnight UTC.
+
+Gravité: Urgent
+
+Ouvrir dans la console d'administration https://admin.weldsuite.org/outbound-mail
+
+Ou ouvrez ce lien : https://admin.weldsuite.org/outbound-mail
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'internal.outbound-abuse-alert' / 'platformBudget' / 'nl' > matches the text snapshot 1`] = `
 "[Urgent] Uitgaande mail: Verzendbudget platform in WeldSuite
 
@@ -3396,6 +6778,42 @@ Or open this link: https://meet.weldsuite.org/ws_123/abc-defg-hij
 No account needed. The link opens the meeting in your browser.
 
 If you didn't expect this invitation, you can ignore this email.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'meet.invitation' / 'instant' / 'es' > matches the text snapshot 1`] = `
+"Sanne de Vries te ha invitado a Quick sync
+
+Sanne de Vries te ha invitado a una videorreunión.
+
+Quick sync
+
+Unirse a la reunión https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+O abre este enlace: https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+No necesitas una cuenta. El enlace abre la reunión en tu navegador.
+
+Si no esperabas esta invitación, puedes ignorar este correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'meet.invitation' / 'instant' / 'fr' > matches the text snapshot 1`] = `
+"Sanne de Vries vous a invité à Quick sync
+
+Sanne de Vries vous a invité à une visioconférence.
+
+Quick sync
+
+Rejoindre la réunion https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+Ou ouvrez ce lien : https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+Aucun compte requis. Le lien ouvre la réunion dans votre navigateur.
+
+Si vous n’attendiez pas cette invitation, vous pouvez ignorer cet e-mail.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3440,6 +6858,50 @@ If you didn't expect this invitation, you can ignore this email.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'meet.invitation' / 'scheduled' / 'es' > matches the text snapshot 1`] = `
+"Sanne de Vries te ha invitado a Design review
+
+Sanne de Vries te ha invitado a una videorreunión.
+
+Design review
+
+Cuándo: lunes, 12 de octubre de 2026, 15:00 – 15:45 CEST
+
+Walkthrough of the new onboarding flow.
+
+Unirse a la reunión https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+O abre este enlace: https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+No necesitas una cuenta. El enlace abre la reunión en tu navegador.
+
+Si no esperabas esta invitación, puedes ignorar este correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'meet.invitation' / 'scheduled' / 'fr' > matches the text snapshot 1`] = `
+"Sanne de Vries vous a invité à Design review
+
+Sanne de Vries vous a invité à une visioconférence.
+
+Design review
+
+Quand: lundi 12 octobre 2026 à 15:00 – 15:45 UTC+2
+
+Walkthrough of the new onboarding flow.
+
+Rejoindre la réunion https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+Ou ouvrez ce lien : https://meet.weldsuite.org/ws_123/abc-defg-hij
+
+Aucun compte requis. Le lien ouvre la réunion dans votre navigateur.
+
+Si vous n’attendiez pas cette invitation, vous pouvez ignorer cet e-mail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'meet.invitation' / 'scheduled' / 'nl' > matches the text snapshot 1`] = `
 "Sanne de Vries heeft je uitgenodigd voor Design review
 
@@ -3478,6 +6940,38 @@ You're receiving this because email notifications are on. · Notification settin
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'notification' / 'mention' / 'es' > matches the text snapshot 1`] = `
+"Sanne mentioned you in #marketing
+
+Sanne mentioned you in #marketing
+
+@Tom can you check the copy for the October newsletter before Friday?
+
+Abrir en WeldSuite https://app.weldsuite.org/weldchat
+
+O abre este enlace: https://app.weldsuite.org/weldchat
+
+Recibes este correo porque tienes activadas las notificaciones por correo. · Configuración de notificaciones https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'notification' / 'mention' / 'fr' > matches the text snapshot 1`] = `
+"Sanne mentioned you in #marketing
+
+Sanne mentioned you in #marketing
+
+@Tom can you check the copy for the October newsletter before Friday?
+
+Ouvrir dans WeldSuite https://app.weldsuite.org/weldchat
+
+Ou ouvrez ce lien : https://app.weldsuite.org/weldchat
+
+Vous recevez ce message car les notifications par e-mail sont activées. · Paramètres de notification https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'notification' / 'mention' / 'nl' > matches the text snapshot 1`] = `
 "Sanne mentioned you in #marketing
 
@@ -3506,6 +7000,38 @@ View task https://app.weldsuite.org/weldflow/tasks/123
 Or open this link: https://app.weldsuite.org/weldflow/tasks/123
 
 You're receiving this because email notifications are on. · Notification settings https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'notification' / 'taskAssigned' / 'es' > matches the text snapshot 1`] = `
+"Tom assigned you a task
+
+Tom assigned you a task
+
+Prepare Q4 budget review
+
+View task https://app.weldsuite.org/weldflow/tasks/123
+
+O abre este enlace: https://app.weldsuite.org/weldflow/tasks/123
+
+Recibes este correo porque tienes activadas las notificaciones por correo. · Configuración de notificaciones https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'notification' / 'taskAssigned' / 'fr' > matches the text snapshot 1`] = `
+"Tom assigned you a task
+
+Tom assigned you a task
+
+Prepare Q4 budget review
+
+View task https://app.weldsuite.org/weldflow/tasks/123
+
+Ou ouvrez ce lien : https://app.weldsuite.org/weldflow/tasks/123
+
+Vous recevez ce message car les notifications par e-mail sont activées. · Paramètres de notification https://app.weldsuite.org/settings/notifications
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3550,6 +7076,62 @@ Checked: Every week
 Open alert https://app.weldsuite.org/weldpanel/alerts?alert=pnal_3
 
 You get this because you are a recipient of this WeldPanel alert.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.alert' / 'change' / 'es' > matches the text snapshot 1`] = `
+"Alerta: Weekly visitors
+
+Alerta de WeldPanel · Docs
+
+Weekly visitors está activa
+
+Pageviews fue 12.400 durante semana del 9 de noviembre de 2026: un 25 % o más por encima del periodo anterior.
+
+Métrica: Pageviews
+
+Valor: 12.400
+
+Límite: 9600
+
+Período: semana del 9 de noviembre de 2026
+
+Condición: un 25 % o más por encima del periodo anterior
+
+Comprobado: Cada semana
+
+Abrir alerta https://app.weldsuite.org/weldpanel/alerts?alert=pnal_3
+
+Recibes este correo porque eres destinatario de esta alerta de WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.alert' / 'change' / 'fr' > matches the text snapshot 1`] = `
+"Alerte : Weekly visitors
+
+Alerte WeldPanel · Docs
+
+Weekly visitors est déclenchée
+
+Pageviews valait 12 400 sur semaine du 9 novembre 2026 : en hausse de 25 % ou plus par rapport à la période précédente.
+
+Indicateur: Pageviews
+
+Valeur: 12 400
+
+Seuil: 9 600
+
+Période: semaine du 9 novembre 2026
+
+Condition: en hausse de 25 % ou plus par rapport à la période précédente
+
+Vérifiée: Toutes les semaines
+
+Ouvrir l’alerte https://app.weldsuite.org/weldpanel/alerts?alert=pnal_3
+
+Vous recevez ce message car vous êtes destinataire de cette alerte WeldPanel.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3610,6 +7192,62 @@ You get this because you are a recipient of this WeldPanel alert.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.alert' / 'fired' / 'es' > matches the text snapshot 1`] = `
+"Alerta: Signups dropped
+
+Alerta de WeldPanel · Shop
+
+Signups dropped está activa
+
+Signed up fue 42 durante 16 de noviembre de 2026: por debajo de 100.
+
+Métrica: Signed up
+
+Valor: 42
+
+Límite: 100
+
+Período: 16 de noviembre de 2026
+
+Condición: por debajo de 100
+
+Comprobado: Cada día
+
+Abrir alerta https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
+
+Recibes este correo porque eres destinatario de esta alerta de WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.alert' / 'fired' / 'fr' > matches the text snapshot 1`] = `
+"Alerte : Signups dropped
+
+Alerte WeldPanel · Shop
+
+Signups dropped est déclenchée
+
+Signed up valait 42 sur 16 novembre 2026 : en dessous de 100.
+
+Indicateur: Signed up
+
+Valeur: 42
+
+Seuil: 100
+
+Période: 16 novembre 2026
+
+Condition: en dessous de 100
+
+Vérifiée: Tous les jours
+
+Ouvrir l’alerte https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
+
+Vous recevez ce message car vous êtes destinataire de cette alerte WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.alert' / 'fired' / 'nl' > matches the text snapshot 1`] = `
 "Melding: Signups dropped
 
@@ -3666,6 +7304,62 @@ You get this because you are a recipient of this WeldPanel alert.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.alert' / 'resolved' / 'es' > matches the text snapshot 1`] = `
+"Resuelta: Checkout errors
+
+Alerta de WeldPanel · Shop
+
+Checkout errors ha vuelto a la normalidad
+
+$exception fue 3 durante 16 de noviembre de 2026 10:00, ya no fuera del rango esperado (sensibilidad media).
+
+Métrica: $exception
+
+Valor: 3
+
+Límite: 18,5
+
+Período: 16 de noviembre de 2026 10:00
+
+Condición: fuera del rango esperado (sensibilidad media)
+
+Comprobado: Cada hora
+
+Abrir alerta https://app.weldsuite.org/weldpanel/alerts?alert=pnal_2
+
+Recibes este correo porque eres destinatario de esta alerta de WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.alert' / 'resolved' / 'fr' > matches the text snapshot 1`] = `
+"Résolue : Checkout errors
+
+Alerte WeldPanel · Shop
+
+Checkout errors est revenue à la normale
+
+$exception valait 3 sur 16 novembre 2026 10:00, et n’est plus en dehors de la plage attendue (sensibilité moyenne).
+
+Indicateur: $exception
+
+Valeur: 3
+
+Seuil: 18,5
+
+Période: 16 novembre 2026 10:00
+
+Condition: en dehors de la plage attendue (sensibilité moyenne)
+
+Vérifiée: Toutes les heures
+
+Ouvrir l’alerte https://app.weldsuite.org/weldpanel/alerts?alert=pnal_2
+
+Vous recevez ce message car vous êtes destinataire de cette alerte WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.alert' / 'resolved' / 'nl' > matches the text snapshot 1`] = `
 "Opgelost: Checkout errors
 
@@ -3716,6 +7410,50 @@ You get this because you are a recipient of this WeldPanel alert.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.alert' / 'test' / 'es' > matches the text snapshot 1`] = `
+"Prueba: Signups dropped
+
+Alerta de WeldPanel · Shop
+
+Mensaje de prueba de Signups dropped
+
+Esto es una prueba. Cuando la alerta se active, su mensaje llegará aquí como este.
+
+Métrica: Signed up
+
+Condición: por encima de 1000
+
+Comprobado: Cada día
+
+Abrir alerta https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
+
+Recibes este correo porque eres destinatario de esta alerta de WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.alert' / 'test' / 'fr' > matches the text snapshot 1`] = `
+"Test : Signups dropped
+
+Alerte WeldPanel · Shop
+
+Message de test pour Signups dropped
+
+Ceci est un test. Lorsque l’alerte se déclenchera, son message arrivera ici comme celui-ci.
+
+Indicateur: Signed up
+
+Condition: au-dessus de 1 000
+
+Vérifiée: Tous les jours
+
+Ouvrir l’alerte https://app.weldsuite.org/weldpanel/alerts?alert=pnal_1
+
+Vous recevez ce message car vous êtes destinataire de cette alerte WeldPanel.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.alert' / 'test' / 'nl' > matches the text snapshot 1`] = `
 "Test: Signups dropped
 
@@ -3756,6 +7494,42 @@ You get this because you set up this export.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.export-failing' / 'default' / 'es' > matches the text snapshot 1`] = `
+"La exportación Events to S3 de WeldPanel está fallando
+
+Exportación de WeldPanel · Shop
+
+La exportación Events to S3 está fallando
+
+Los últimos 3 intentos de escribir en acme-analytics/weldpanel han fallado. WeldPanel sigue intentándolo; no se omite nada, así que la exportación se pondrá al día en cuanto el destino vuelva a aceptar archivos.
+
+Último error: AccessDenied: Access Denied
+
+Abrir exportaciones https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
+
+Recibes este correo porque configuraste esta exportación.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.export-failing' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"L’export WeldPanel Events to S3 échoue
+
+Export WeldPanel · Shop
+
+L’export Events to S3 échoue
+
+Les 3 dernières tentatives d’écriture dans acme-analytics/weldpanel ont échoué. WeldPanel continue d’essayer ; rien n’est ignoré, l’export rattrapera donc son retard dès que la destination acceptera de nouveau les fichiers.
+
+Dernière erreur: AccessDenied: Access Denied
+
+Ouvrir les exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
+
+Vous recevez ce message car vous avez configuré cet export.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.export-failing' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "WeldPanel-export Events to S3 mislukt
 
@@ -3786,6 +7560,38 @@ The last 3 attempts to write to warehouse-raw failed. WeldPanel keeps trying; no
 Open exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
 
 You get this because you set up this export.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.export-failing' / 'noError' / 'es' > matches the text snapshot 1`] = `
+"La exportación Daily people de WeldPanel está fallando
+
+Exportación de WeldPanel · App
+
+La exportación Daily people está fallando
+
+Los últimos 3 intentos de escribir en warehouse-raw han fallado. WeldPanel sigue intentándolo; no se omite nada, así que la exportación se pondrá al día en cuanto el destino vuelva a aceptar archivos.
+
+Abrir exportaciones https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
+
+Recibes este correo porque configuraste esta exportación.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.export-failing' / 'noError' / 'fr' > matches the text snapshot 1`] = `
+"L’export WeldPanel Daily people échoue
+
+Export WeldPanel · App
+
+L’export Daily people échoue
+
+Les 3 dernières tentatives d’écriture dans warehouse-raw ont échoué. WeldPanel continue d’essayer ; rien n’est ignoré, l’export rattrapera donc son retard dès que la destination acceptera de nouveau les fichiers.
+
+Ouvrir les exports https://app.weldsuite.org/settings/apps/weldpanel?tab=exports
+
+Vous recevez ce message car vous avez configuré cet export.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3844,6 +7650,90 @@ Open the report in WeldPanel to see it.
 Open in WeldPanel https://app.weldsuite.org/weldpanel/dashboards/pnd_1
 
 You get this because you are a recipient of the scheduled report Weekly product health.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.report-digest' / 'dashboard' / 'es' > matches the text snapshot 1`] = `
+"Weekly product health: Product health
+
+Informe programado de WeldPanel · App
+
+Product health
+
+Las cifras más recientes de este panel.
+
+Signups https://app.weldsuite.org/weldpanel/insights?report=pnr_2
+
+Signed up: 312 · nuevo
+
+Checkout funnel https://app.weldsuite.org/weldpanel/funnels?report=pnr_3
+
+Conversion: 23,1 %
+
+Viewed cart — 1200
+
+Paid — 277
+
+Retention
+
+No se pudo ejecutar este informe.
+
+Paths
+
+No hay datos en este periodo.
+
+Web vitals https://app.weldsuite.org/weldpanel/insights?report=pnr_4
+
+Abre el informe en WeldPanel para verlo.
+
+2 informes más en el panel.
+
+Abrir en WeldPanel https://app.weldsuite.org/weldpanel/dashboards/pnd_1
+
+Recibes este correo porque eres destinatario del informe programado Weekly product health.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.report-digest' / 'dashboard' / 'fr' > matches the text snapshot 1`] = `
+"Weekly product health : Product health
+
+Rapport planifié WeldPanel · App
+
+Product health
+
+Les derniers chiffres de ce tableau de bord.
+
+Signups https://app.weldsuite.org/weldpanel/insights?report=pnr_2
+
+Signed up: 312 · nouveau
+
+Checkout funnel https://app.weldsuite.org/weldpanel/funnels?report=pnr_3
+
+Conversion: 23,1 %
+
+Viewed cart — 1 200
+
+Paid — 277
+
+Retention
+
+Ce rapport n’a pas pu être exécuté.
+
+Paths
+
+Aucune donnée sur cette période.
+
+Web vitals https://app.weldsuite.org/weldpanel/insights?report=pnr_4
+
+Ouvrez le rapport dans WeldPanel pour le consulter.
+
+2 autres rapports sur le tableau de bord.
+
+Ouvrir dans WeldPanel https://app.weldsuite.org/weldpanel/dashboards/pnd_1
+
+Vous recevez ce message car vous êtes destinataire du rapport planifié Weekly product health.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -3920,6 +7810,66 @@ You get this because you are a recipient of the scheduled report Monday traffic.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.report-digest' / 'report' / 'es' > matches the text snapshot 1`] = `
+"Monday traffic: Website overview
+
+Informe programado de WeldPanel · Shop
+
+Website overview
+
+Las cifras más recientes de este informe.
+
+Visitors: 12.840 · +17%
+
+Pageviews: 40.112 · sin cambios
+
+Bounce rate: 41,2 % · -4,3 %
+
+Top pages
+
+/ — 9120
+
+/pricing — 3310
+
+/blog/launch — 1204
+
+Abrir en WeldPanel https://app.weldsuite.org/weldpanel?report=pnr_1
+
+Recibes este correo porque eres destinatario del informe programado Monday traffic.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.report-digest' / 'report' / 'fr' > matches the text snapshot 1`] = `
+"Monday traffic : Website overview
+
+Rapport planifié WeldPanel · Shop
+
+Website overview
+
+Les derniers chiffres de ce rapport.
+
+Visitors: 12 840 · +17%
+
+Pageviews: 40 112 · aucun changement
+
+Bounce rate: 41,2 % · -4,3 %
+
+Top pages
+
+/ — 9 120
+
+/pricing — 3 310
+
+/blog/launch — 1 204
+
+Ouvrir dans WeldPanel https://app.weldsuite.org/weldpanel?report=pnr_1
+
+Vous recevez ce message car vous êtes destinataire du rapport planifié Monday traffic.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.report-digest' / 'report' / 'nl' > matches the text snapshot 1`] = `
 "Monday traffic: Website overview
 
@@ -3972,6 +7922,50 @@ You get this because you are an owner of the workspace.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.usage' / 'eventsBlocked' / 'es' > matches the text snapshot 1`] = `
+"WeldPanel está descartando eventos de Acme Staffing
+
+Uso de WeldPanel
+
+Se están descartando los nuevos eventos
+
+Tu monedero de créditos no puede cubrir el siguiente bloque de uso y los eventos superan la cuota en más de un 10 %, así que se descartarán los nuevos eventos y grabaciones hasta el mes que viene, una recarga o una mejora de plan. Los eventos descartados no se pueden recuperar.
+
+Eventos: 55.000 de 50.000
+
+Grabaciones: 640 de 500
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver uso https://app.weldsuite.org/settings/apps/weldpanel
+
+Recibes este correo porque eres propietario del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'eventsBlocked' / 'fr' > matches the text snapshot 1`] = `
+"WeldPanel abandonne des événements pour Acme Staffing
+
+Utilisation de WeldPanel
+
+Les nouveaux événements sont abandonnés
+
+Votre portefeuille de crédits ne peut pas couvrir le prochain bloc d’utilisation et les événements dépassent le quota de plus de 10 %, les nouveaux événements et enregistrements sont donc abandonnés jusqu’au mois prochain, à une recharge ou à un changement d’offre. Les événements abandonnés ne peuvent pas être récupérés.
+
+Événements: 55 000 sur 50 000
+
+Enregistrements: 640 sur 500
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir l’utilisation https://app.weldsuite.org/settings/apps/weldpanel
+
+Vous recevez ce message car vous êtes propriétaire de l’espace de travail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.usage' / 'eventsBlocked' / 'nl' > matches the text snapshot 1`] = `
 "WeldPanel laat events vallen voor Acme Staffing
 
@@ -4012,6 +8006,50 @@ The count starts again on Tuesday, December 1, 2026.
 View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing ha usado su límite de WeldPanel de este mes
+
+Uso de WeldPanel
+
+Has agotado tu cuota mensual
+
+El uso por encima de la cuota se cobra ahora de tu monedero de créditos por bloques, así que el seguimiento sigue funcionando.
+
+Eventos: 50.200 de 50.000
+
+Grabaciones: 310 de 500
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver uso https://app.weldsuite.org/settings/apps/weldpanel
+
+Recibes este correo porque eres propietario del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing a utilisé son quota WeldPanel pour ce mois-ci
+
+Utilisation de WeldPanel
+
+Vous avez utilisé tout votre quota mensuel
+
+L’utilisation au-delà du quota est désormais facturée sur votre portefeuille de crédits par blocs, le suivi continue donc de fonctionner.
+
+Événements: 50 200 sur 50 000
+
+Enregistrements: 310 sur 500
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir l’utilisation https://app.weldsuite.org/settings/apps/weldpanel
+
+Vous recevez ce message car vous êtes propriétaire de l’espace de travail.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4060,6 +8098,50 @@ You get this because you are an owner of the workspace.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'panel.usage' / 'near' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing ha usado el 80 % de su límite de WeldPanel
+
+Uso de WeldPanel
+
+Has usado el 80 % de tu cuota mensual
+
+El uso por encima de la cuota se cobra de tu monedero de créditos por bloques, así que el seguimiento sigue funcionando.
+
+Eventos: 40.000 de 50.000
+
+Grabaciones: 120 de 500
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver uso https://app.weldsuite.org/settings/apps/weldpanel
+
+Recibes este correo porque eres propietario del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'near' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing a utilisé 80 % de son quota WeldPanel
+
+Utilisation de WeldPanel
+
+Vous avez utilisé 80 % de votre quota mensuel
+
+L’utilisation au-delà du quota est facturée sur votre portefeuille de crédits par blocs, le suivi continue donc de fonctionner.
+
+Événements: 40 000 sur 50 000
+
+Enregistrements: 120 sur 500
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir l’utilisation https://app.weldsuite.org/settings/apps/weldpanel
+
+Vous recevez ce message car vous êtes propriétaire de l’espace de travail.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'panel.usage' / 'near' / 'nl' > matches the text snapshot 1`] = `
 "Acme Staffing heeft 80% van de WeldPanel-bundel gebruikt
 
@@ -4100,6 +8182,50 @@ The count starts again on Tuesday, December 1, 2026.
 View usage https://app.weldsuite.org/settings/apps/weldpanel
 
 You get this because you are an owner of the workspace.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'replayBlocked' / 'es' > matches the text snapshot 1`] = `
+"WeldPanel ha dejado de grabar sesiones de Acme Staffing
+
+Uso de WeldPanel
+
+Se han detenido las nuevas grabaciones
+
+Tu monedero de créditos no puede cubrir el siguiente bloque de uso, así que no se harán nuevas grabaciones. Los eventos se siguen contabilizando. Recarga tus créditos o mejora tu plan para continuar.
+
+Eventos: 52.000 de 50.000
+
+Grabaciones: 640 de 500
+
+El recuento vuelve a empezar el martes, 1 de diciembre de 2026.
+
+Ver uso https://app.weldsuite.org/settings/apps/weldpanel
+
+Recibes este correo porque eres propietario del espacio de trabajo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'panel.usage' / 'replayBlocked' / 'fr' > matches the text snapshot 1`] = `
+"WeldPanel a arrêté d’enregistrer les sessions pour Acme Staffing
+
+Utilisation de WeldPanel
+
+Les nouveaux enregistrements sont arrêtés
+
+Votre portefeuille de crédits ne peut pas couvrir le prochain bloc d’utilisation, aucun nouvel enregistrement n’est donc effectué. Les événements sont toujours comptabilisés. Rechargez vos crédits ou changez d’offre pour continuer.
+
+Événements: 52 000 sur 50 000
+
+Enregistrements: 640 sur 500
+
+Le décompte repart le mardi 1 décembre 2026.
+
+Voir l’utilisation https://app.weldsuite.org/settings/apps/weldpanel
+
+Vous recevez ce message car vous êtes propriétaire de l’espace de travail.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4148,6 +8274,58 @@ Read-only from: November 30, 2026
 Pay invoice https://invoice.stripe.com/i/acct_1/test_abc
 
 If you have already paid, no action is needed: the status updates when the payment arrives.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'partner.dunning' / 'finalWarning' / 'es' > matches the text snapshot 1`] = `
+"Último aviso: tus espacios de trabajo pasarán a solo lectura el 30 de noviembre de 2026
+
+Último aviso
+
+Andes Cloud SAS
+
+Tu extracto de WeldSuite de septiembre de 2026 (1842,50 US$) sigue sin pagarse. El 30 de noviembre de 2026, todos los espacios de trabajo que gestionas pasarán a ser de solo lectura: los miembros podrán seguir iniciando sesión, ver y exportar sus datos, pero no podrán cambiar nada.
+
+Extracto: septiembre de 2026
+
+Importe: 1842,50 US$
+
+Fecha de vencimiento: 31 de octubre de 2026
+
+Vencido: 23 días
+
+Solo lectura desde: 30 de noviembre de 2026
+
+Pagar factura https://invoice.stripe.com/i/acct_1/test_abc
+
+Si ya has pagado, no tienes que hacer nada: el estado se actualizará cuando llegue el pago.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'partner.dunning' / 'finalWarning' / 'fr' > matches the text snapshot 1`] = `
+"Dernier avertissement : vos espaces de travail passent en lecture seule le 30 novembre 2026
+
+Dernier avertissement
+
+Andes Cloud SAS
+
+Votre relevé WeldSuite de septembre 2026 (1 842,50 $US) est toujours impayé. Le 30 novembre 2026, tous les espaces de travail que vous gérez passeront en lecture seule : les membres pourront toujours se connecter, consulter et exporter leurs données, mais ne pourront plus rien modifier.
+
+Relevé: septembre 2026
+
+Montant: 1 842,50 $US
+
+Date d’échéance: 31 octobre 2026
+
+En retard: 23 jours
+
+Lecture seule à partir du: 30 novembre 2026
+
+Payer la facture https://invoice.stripe.com/i/acct_1/test_abc
+
+Si vous avez déjà payé, aucune action n’est nécessaire : le statut sera mis à jour à la réception du paiement.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4202,6 +8380,54 @@ If you have already paid, no action is needed: the status updates when the payme
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'partner.dunning' / 'pastDue' / 'es' > matches the text snapshot 1`] = `
+"Pago vencido: extracto de WeldSuite de septiembre de 2026
+
+Pago vencido
+
+Andes Cloud SAS
+
+Tu extracto de WeldSuite de septiembre de 2026 (1842,50 US$) venció el 31 de octubre de 2026. Si sigue sin pagarse, los espacios de trabajo que gestionas pasarán a ser de solo lectura el 30 de noviembre de 2026.
+
+Extracto: septiembre de 2026
+
+Importe: 1842,50 US$
+
+Fecha de vencimiento: 31 de octubre de 2026
+
+Vencido: 14 días
+
+Pagar factura https://invoice.stripe.com/i/acct_1/test_abc
+
+Si ya has pagado, no tienes que hacer nada: el estado se actualizará cuando llegue el pago.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'partner.dunning' / 'pastDue' / 'fr' > matches the text snapshot 1`] = `
+"Paiement en retard : relevé WeldSuite de septembre 2026
+
+Paiement en retard
+
+Andes Cloud SAS
+
+Votre relevé WeldSuite de septembre 2026 (1 842,50 $US) était à régler le 31 octobre 2026. S’il reste impayé, les espaces de travail que vous gérez passeront en lecture seule le 30 novembre 2026.
+
+Relevé: septembre 2026
+
+Montant: 1 842,50 $US
+
+Date d’échéance: 31 octobre 2026
+
+En retard: 14 jours
+
+Payer la facture https://invoice.stripe.com/i/acct_1/test_abc
+
+Si vous avez déjà payé, aucune action n’est nécessaire : le statut sera mis à jour à la réception du paiement.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'partner.dunning' / 'pastDue' / 'nl' > matches the text snapshot 1`] = `
 "Betaling te laat: WeldSuite-afrekening over september 2026
 
@@ -4252,6 +8478,58 @@ If you have already paid, no action is needed: the status updates when the payme
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'partner.dunning' / 'suspendedNoInvoiceLink' / 'es' > matches the text snapshot 1`] = `
+"Tus espacios de trabajo son de solo lectura: extracto de WeldSuite de septiembre de 2026 sin pagar
+
+Espacios de trabajo de solo lectura
+
+Andes Cloud SAS
+
+Tu extracto de WeldSuite de septiembre de 2026 (1842,50 US$) lleva 30 días vencido, así que todos los espacios de trabajo que gestionas son ahora de solo lectura. Los miembros pueden seguir iniciando sesión, ver y exportar sus datos. No se elimina nada, y al pagar el extracto la restricción se levanta automáticamente.
+
+Extracto: septiembre de 2026
+
+Importe: 1842,50 US$
+
+Fecha de vencimiento: 31 de octubre de 2026
+
+Vencido: 30 días
+
+Solo lectura desde: 30 de noviembre de 2026
+
+Abrir el portal de socios https://partner.weldsuite.org/statements
+
+Si ya has pagado, no tienes que hacer nada: el estado se actualizará cuando llegue el pago.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'partner.dunning' / 'suspendedNoInvoiceLink' / 'fr' > matches the text snapshot 1`] = `
+"Vos espaces de travail sont en lecture seule : relevé WeldSuite de septembre 2026 impayé
+
+Espaces de travail en lecture seule
+
+Andes Cloud SAS
+
+Votre relevé WeldSuite de septembre 2026 (1 842,50 $US) est en retard de 30 jours, tous les espaces de travail que vous gérez sont donc désormais en lecture seule. Les membres peuvent toujours se connecter, consulter et exporter leurs données. Rien n’est supprimé, et le paiement du relevé lève automatiquement la restriction.
+
+Relevé: septembre 2026
+
+Montant: 1 842,50 $US
+
+Date d’échéance: 31 octobre 2026
+
+En retard: 30 jours
+
+Lecture seule à partir du: 30 novembre 2026
+
+Ouvrir le portail partenaire https://partner.weldsuite.org/statements
+
+Si vous avez déjà payé, aucune action n’est nécessaire : le statut sera mis à jour à la réception du paiement.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'partner.dunning' / 'suspendedNoInvoiceLink' / 'nl' > matches the text snapshot 1`] = `
 "Je workspaces zijn alleen-lezen: WeldSuite-afrekening over september 2026 onbetaald
 
@@ -4296,6 +8574,42 @@ This invitation was sent to ana@andes.example.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'partner.invitation' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Te han invitado al portal de socios de Andes Cloud SAS
+
+Invitación al portal de socios
+
+Andes Cloud SAS
+
+Te han añadido a Andes Cloud SAS en el portal de socios de WeldSuite como Propietario. Inicia sesión con esta dirección de correo electrónico para gestionar espacios de trabajo, licencias y extractos.
+
+Abrir el portal de socios https://partner.weldsuite.org
+
+O abre este enlace: https://partner.weldsuite.org
+
+Esta invitación se ha enviado a ana@andes.example.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'partner.invitation' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Vous êtes invité(e) sur le portail partenaire Andes Cloud SAS
+
+Invitation au portail partenaire
+
+Andes Cloud SAS
+
+Vous avez été ajouté(e) à Andes Cloud SAS sur le portail partenaire WeldSuite en tant que Propriétaire. Connectez-vous avec cette adresse e-mail pour gérer les espaces de travail, les licences et les relevés.
+
+Ouvrir le portail partenaire https://partner.weldsuite.org
+
+Ou ouvrez ce lien : https://partner.weldsuite.org
+
+Cette invitation a été envoyée à ana@andes.example.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'partner.invitation' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je bent uitgenodigd voor het partnerportaal van Andes Cloud SAS
 
@@ -4332,6 +8646,46 @@ The code expires in 15 minutes.
 If you didn't try to sign in, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'portal.sign-in' / 'code' / 'es' > matches the text snapshot 1`] = `
+"Tu código de acceso a Acme employee portal: 482913
+
+Acme Staffing
+
+Tu código de acceso
+
+Acme employee portal
+
+Introduce este código para iniciar sesión:
+
+482913
+
+El código caduca en 15 minutos.
+
+Si no has intentado iniciar sesión, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'portal.sign-in' / 'code' / 'fr' > matches the text snapshot 1`] = `
+"Votre code de connexion à Acme employee portal : 482913
+
+Acme Staffing
+
+Votre code de connexion
+
+Acme employee portal
+
+Saisissez ce code pour vous connecter :
+
+482913
+
+Le code expire dans 15 minutes.
+
+Si vous n'avez pas essayé de vous connecter, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'code' / 'nl' > matches the text snapshot 1`] = `
@@ -4376,6 +8730,54 @@ The link and code expire in 15 minutes.
 If you didn't try to sign in, you can ignore this email.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'portal.sign-in' / 'linkAndCode' / 'es' > matches the text snapshot 1`] = `
+"Iniciar sesión en Acme order portal
+
+Acme Wholesale
+
+Iniciar sesión
+
+Acme order portal
+
+Iniciar sesión https://portal.weldsuite.org/acme/auth/callback?token=abc
+
+O abre este enlace: https://portal.weldsuite.org/acme/auth/callback?token=abc
+
+O introduce este código:
+
+771204
+
+El enlace y el código caducan en 15 minutos.
+
+Si no has intentado iniciar sesión, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'portal.sign-in' / 'linkAndCode' / 'fr' > matches the text snapshot 1`] = `
+"Se connecter à Acme order portal
+
+Acme Wholesale
+
+Connexion
+
+Acme order portal
+
+Se connecter https://portal.weldsuite.org/acme/auth/callback?token=abc
+
+Ou ouvrez ce lien : https://portal.weldsuite.org/acme/auth/callback?token=abc
+
+Ou saisissez ce code :
+
+771204
+
+Le lien et le code expirent dans 15 minutes.
+
+Si vous n'avez pas essayé de vous connecter, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'portal.sign-in' / 'linkAndCode' / 'nl' > matches the text snapshot 1`] = `
@@ -4424,6 +8826,50 @@ Sending stays subject to the terms you accepted: business addresses only, your i
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'reach.access-approved' / 'default' / 'es' > matches the text snapshot 1`] = `
+"WeldReach está listo para Acme Studio
+
+Acceso aprobado
+
+WeldReach está listo
+
+Hola, Lisa:
+
+Hemos aprobado Acme Studio para WeldReach. Ábrelo para añadir los datos del remitente, un método de pago para los buzones y tu primer dominio.
+
+Para empezar, puedes conectar hasta 3 dominios y 10 buzones, y enviar hasta 300 correos al día. Pídenos más si los necesitas.
+
+Abrir WeldReach https://app.weldsuite.org/weldreach
+
+O abre este enlace: https://app.weldsuite.org/weldreach
+
+El envío sigue sujeto a los términos que aceptaste: solo direcciones profesionales, tu identidad y una opción de baja en cada correo, y las bajas se respetan para siempre. WeldSuite puede pausar los envíos si las quejas o los rebotes aumentan demasiado.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-approved' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"WeldReach est prêt pour Acme Studio
+
+Accès approuvé
+
+WeldReach est prêt
+
+Bonjour Lisa,
+
+Nous avons approuvé Acme Studio pour WeldReach. Ouvrez-le pour ajouter vos informations d'expéditeur, un mode de paiement pour les boîtes de réception et votre premier domaine.
+
+Pour commencer, vous pouvez connecter jusqu'à 3 domaines et 10 boîtes de réception, et envoyer jusqu'à 300 e-mails par jour. Contactez-nous si vous en avez besoin de plus.
+
+Ouvrir WeldReach https://app.weldsuite.org/weldreach
+
+Ou ouvrez ce lien : https://app.weldsuite.org/weldreach
+
+L'envoi reste soumis aux conditions que vous avez acceptées : adresses professionnelles uniquement, votre identité et un lien de désinscription dans chaque e-mail, et désinscriptions respectées définitivement. WeldSuite peut suspendre l'envoi si les plaintes ou les rebonds deviennent trop nombreux.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'reach.access-approved' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "WeldReach is klaar voor Acme Studio
 
@@ -4462,6 +8908,46 @@ Open WeldReach https://app.weldsuite.org/weldreach
 Or open this link: https://app.weldsuite.org/weldreach
 
 Sending stays subject to the terms you accepted: business addresses only, your identity and an opt-out in every email, and opt-outs honoured for good. WeldSuite can pause sending if complaints or bounces get high.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-approved' / 'noNameNoLimits' / 'es' > matches the text snapshot 1`] = `
+"WeldReach está listo para Acme Studio
+
+Acceso aprobado
+
+WeldReach está listo
+
+Hola:
+
+Hemos aprobado Acme Studio para WeldReach. Ábrelo para añadir los datos del remitente, un método de pago para los buzones y tu primer dominio.
+
+Abrir WeldReach https://app.weldsuite.org/weldreach
+
+O abre este enlace: https://app.weldsuite.org/weldreach
+
+El envío sigue sujeto a los términos que aceptaste: solo direcciones profesionales, tu identidad y una opción de baja en cada correo, y las bajas se respetan para siempre. WeldSuite puede pausar los envíos si las quejas o los rebotes aumentan demasiado.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-approved' / 'noNameNoLimits' / 'fr' > matches the text snapshot 1`] = `
+"WeldReach est prêt pour Acme Studio
+
+Accès approuvé
+
+WeldReach est prêt
+
+Bonjour,
+
+Nous avons approuvé Acme Studio pour WeldReach. Ouvrez-le pour ajouter vos informations d'expéditeur, un mode de paiement pour les boîtes de réception et votre premier domaine.
+
+Ouvrir WeldReach https://app.weldsuite.org/weldreach
+
+Ou ouvrez ce lien : https://app.weldsuite.org/weldreach
+
+L'envoi reste soumis aux conditions que vous avez acceptées : adresses professionnelles uniquement, votre identité et un lien de désinscription dans chaque e-mail, et désinscriptions respectées définitivement. WeldSuite peut suspendre l'envoi si les plaintes ou les rebonds deviennent trop nombreux.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4509,6 +8995,52 @@ Open the app store https://app.weldsuite.org/appstore/weldreach
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'reach.access-rejected' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu solicitud de acceso a WeldReach para Acme Studio
+
+Solicitud de acceso
+
+No hemos podido aprobar tu solicitud
+
+Hola, Lisa:
+
+Hemos revisado la solicitud de acceso a WeldReach para Acme Studio y por ahora no hemos podido aprobarla.
+
+Motivo
+
+We could not verify that the contact lists come from your own customers.
+Please describe where they come from and ask again.
+
+Si tu situación cambia, puedes volver a solicitar el acceso desde la tienda de aplicaciones. Si tienes dudas, ponte en contacto con el soporte de WeldSuite.
+
+Abrir la tienda de aplicaciones https://app.weldsuite.org/appstore/weldreach
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-rejected' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre demande d'accès à WeldReach pour Acme Studio
+
+Demande d'accès
+
+Nous n'avons pas pu approuver votre demande
+
+Bonjour Lisa,
+
+Nous avons examiné la demande d'accès à WeldReach pour Acme Studio et n'avons pas pu l'approuver pour le moment.
+
+Motif
+
+We could not verify that the contact lists come from your own customers.
+Please describe where they come from and ask again.
+
+Si votre situation change, vous pouvez demander à nouveau l'accès depuis la boutique d'applications. Pour toute question, contactez le support WeldSuite.
+
+Ouvrir la boutique d'applications https://app.weldsuite.org/appstore/weldreach
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'reach.access-rejected' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je toegangsaanvraag voor WeldReach van Acme Studio
 
@@ -4548,6 +9080,46 @@ Reason
 Outreach to consumers is not supported.
 
 If your situation changes, you can request access again from the app store. For questions, contact WeldSuite support.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-rejected' / 'noNameNoLink' / 'es' > matches the text snapshot 1`] = `
+"Tu solicitud de acceso a WeldReach para Acme Studio
+
+Solicitud de acceso
+
+No hemos podido aprobar tu solicitud
+
+Hola:
+
+Hemos revisado la solicitud de acceso a WeldReach para Acme Studio y por ahora no hemos podido aprobarla.
+
+Motivo
+
+Outreach to consumers is not supported.
+
+Si tu situación cambia, puedes volver a solicitar el acceso desde la tienda de aplicaciones. Si tienes dudas, ponte en contacto con el soporte de WeldSuite.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'reach.access-rejected' / 'noNameNoLink' / 'fr' > matches the text snapshot 1`] = `
+"Votre demande d'accès à WeldReach pour Acme Studio
+
+Demande d'accès
+
+Nous n'avons pas pu approuver votre demande
+
+Bonjour,
+
+Nous avons examiné la demande d'accès à WeldReach pour Acme Studio et n'avons pas pu l'approuver pour le moment.
+
+Motif
+
+Outreach to consumers is not supported.
+
+Si votre situation change, vous pouvez demander à nouveau l'accès depuis la boutique d'applications. Pour toute question, contactez le support WeldSuite.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4592,6 +9164,46 @@ If you didn't open a signing link just now, you can ignore this email.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.code' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Tu código para abrir "Service agreement 2027": 482913
+
+Acme Staffing
+
+Tu código para abrir el documento
+
+Service agreement 2027
+
+Introduce este código en la página de firma:
+
+482913
+
+El código caduca en 10 minutos.
+
+Si no acabas de abrir un enlace de firma, puedes ignorar este correo.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.code' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Votre code pour ouvrir "Service agreement 2027" : 482913
+
+Acme Staffing
+
+Votre code pour ouvrir le document
+
+Service agreement 2027
+
+Saisissez ce code sur la page de signature :
+
+482913
+
+Le code expire dans 10 minutes.
+
+Si vous n'avez pas ouvert de lien de signature à l'instant, vous pouvez ignorer cet e-mail.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.code' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Je code om "Service agreement 2027" te openen: 482913
 
@@ -4634,6 +9246,50 @@ Keep this email or the PDF as your copy of the signed document.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.completed' / 'attachedForSigner' / 'es' > matches the text snapshot 1`] = `
+""Service agreement 2027" está firmado
+
+Acme Staffing
+
+Todos han firmado
+
+Service agreement 2027
+
+El documento firmado va adjunto, junto con un certificado de finalización que registra quién firmó y cuándo.
+
+Firmado por: Ann de Vries, Bob Smith
+
+Descargar PDF firmado https://sign.weldsuite.org/r/abc123
+
+O abre este enlace: https://sign.weldsuite.org/r/abc123
+
+Conserva este correo o el PDF como tu copia del documento firmado.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.completed' / 'attachedForSigner' / 'fr' > matches the text snapshot 1`] = `
+""Service agreement 2027" est signé
+
+Acme Staffing
+
+Tout le monde a signé
+
+Service agreement 2027
+
+Le document signé est joint, avec un certificat d'achèvement qui indique qui a signé et quand.
+
+Signé par: Ann de Vries, Bob Smith
+
+Télécharger le PDF signé https://sign.weldsuite.org/r/abc123
+
+Ou ouvrez ce lien : https://sign.weldsuite.org/r/abc123
+
+Conservez cet e-mail ou le PDF comme exemplaire du document signé.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.completed' / 'attachedForSigner' / 'nl' > matches the text snapshot 1`] = `
 ""Service agreement 2027" is ondertekend
 
@@ -4670,6 +9326,42 @@ Signed by: Ann de Vries, Bob Smith
 Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
 Keep this email or the PDF as your copy of the signed document.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.completed' / 'forSender' / 'es' > matches the text snapshot 1`] = `
+""Service agreement 2027" está firmado
+
+Todos han firmado
+
+Service agreement 2027
+
+El documento firmado va adjunto, junto con un certificado de finalización que registra quién firmó y cuándo.
+
+Firmado por: Ann de Vries, Bob Smith
+
+Abrir la solicitud https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+Conserva este correo o el PDF como tu copia del documento firmado.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.completed' / 'forSender' / 'fr' > matches the text snapshot 1`] = `
+""Service agreement 2027" est signé
+
+Tout le monde a signé
+
+Service agreement 2027
+
+Le document signé est joint, avec un certificat d'achèvement qui indique qui a signé et quand.
+
+Signé par: Ann de Vries, Bob Smith
+
+Ouvrir la demande https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+Conservez cet e-mail ou le PDF comme exemplaire du document signé.
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4714,6 +9406,50 @@ Keep this email or the PDF as your copy of the signed document.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.completed' / 'linkOnly' / 'es' > matches the text snapshot 1`] = `
+""Large contract" está firmado
+
+Acme Staffing
+
+Todos han firmado
+
+Large contract
+
+Descarga el documento firmado con su certificado de finalización:
+
+Firmado por: Ann de Vries
+
+Descargar PDF firmado https://sign.weldsuite.org/r/def456
+
+O abre este enlace: https://sign.weldsuite.org/r/def456
+
+Conserva este correo o el PDF como tu copia del documento firmado.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.completed' / 'linkOnly' / 'fr' > matches the text snapshot 1`] = `
+""Large contract" est signé
+
+Acme Staffing
+
+Tout le monde a signé
+
+Large contract
+
+Téléchargez le document signé avec son certificat d'achèvement :
+
+Signé par: Ann de Vries
+
+Télécharger le PDF signé https://sign.weldsuite.org/r/def456
+
+Ou ouvrez ce lien : https://sign.weldsuite.org/r/def456
+
+Conservez cet e-mail ou le PDF comme exemplaire du document signé.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.completed' / 'linkOnly' / 'nl' > matches the text snapshot 1`] = `
 ""Large contract" is ondertekend
 
@@ -4754,6 +9490,42 @@ Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.declined' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Bob Smith ha rechazado firmar "Service agreement 2027"
+
+Bob Smith ha rechazado firmar
+
+Service agreement 2027
+
+Su motivo
+
+The notice period in clause 4 is not what we agreed.
+
+La solicitud está cerrada; nadie más puede firmarla. Puedes enviar una nueva solicitud cuando lo hayas resuelto.
+
+Abrir la solicitud https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.declined' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Bob Smith a refusé de signer "Service agreement 2027"
+
+Bob Smith a refusé de signer
+
+Service agreement 2027
+
+Son motif
+
+The notice period in clause 4 is not what we agreed.
+
+La demande est clôturée ; personne d'autre ne peut la signer. Vous pourrez envoyer une nouvelle demande une fois le problème réglé.
+
+Ouvrir la demande https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.declined' / 'default' / 'nl' > matches the text snapshot 1`] = `
 "Bob Smith heeft geweigerd "Service agreement 2027" te ondertekenen
 
@@ -4784,6 +9556,38 @@ Not everyone signed before the expiry date, so the request is closed and its lin
 Not signed by: Bob Smith
 
 Open the request https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.expired' / 'default' / 'es' > matches the text snapshot 1`] = `
+""Service agreement 2027" ha caducado antes de que todos firmaran
+
+Tu solicitud de firma ha caducado
+
+Service agreement 2027
+
+No todos firmaron antes de la fecha de caducidad, así que la solicitud está cerrada y sus enlaces han dejado de funcionar. Envía una nueva solicitud si aún necesitas las firmas.
+
+Sin firmar por: Bob Smith
+
+Abrir la solicitud https://app.weldsuite.org/w/acme/weldsign/sgn_1
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.expired' / 'default' / 'fr' > matches the text snapshot 1`] = `
+""Service agreement 2027" a expiré avant que tout le monde ait signé
+
+Votre demande de signature a expiré
+
+Service agreement 2027
+
+Tout le monde n'a pas signé avant la date d'expiration : la demande est donc clôturée et ses liens ne fonctionnent plus. Envoyez une nouvelle demande si vous avez encore besoin des signatures.
+
+Non signé par: Bob Smith
+
+Ouvrir la demande https://app.weldsuite.org/w/acme/weldsign/sgn_1
 
 WeldSuite https://www.weldsuite.eu"
 `;
@@ -4822,6 +9626,42 @@ The link in this email is personal. Do not forward it: anyone with it can open a
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.request' / 'plain' / 'es' > matches the text snapshot 1`] = `
+"Acme Staffing te ha enviado "NDA" para que lo firmes
+
+Acme Staffing
+
+Acme Staffing te ha enviado un documento para firmar
+
+NDA
+
+Revisar y firmar https://sign.weldsuite.org/r/def456
+
+O abre este enlace: https://sign.weldsuite.org/r/def456
+
+El enlace de este correo es personal. No lo reenvíes: cualquiera que lo tenga puede abrir y firmar el documento como si fueras tú.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.request' / 'plain' / 'fr' > matches the text snapshot 1`] = `
+"Acme Staffing vous a envoyé "NDA" à signer
+
+Acme Staffing
+
+Acme Staffing vous a envoyé un document à signer
+
+NDA
+
+Consulter et signer https://sign.weldsuite.org/r/def456
+
+Ou ouvrez ce lien : https://sign.weldsuite.org/r/def456
+
+Le lien de cet e-mail est personnel. Ne le transférez pas : toute personne qui le possède peut ouvrir et signer le document à votre place.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.request' / 'plain' / 'nl' > matches the text snapshot 1`] = `
 "Acme Staffing heeft je "NDA" gestuurd om te ondertekenen
 
@@ -4858,6 +9698,46 @@ Sign before Monday, November 23, 2026. After that the link stops working.
 The link in this email is personal. Do not forward it: anyone with it can open and sign the document as you.
 
 Sent via WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.request' / 'reminder' / 'es' > matches the text snapshot 1`] = `
+"Recordatorio: Gert van den Berg está esperando que firmes "Service agreement 2027"
+
+Acme Staffing
+
+Recordatorio: Gert van den Berg está esperando tu firma
+
+Service agreement 2027
+
+Revisar y firmar https://sign.weldsuite.org/r/ghi789
+
+O abre este enlace: https://sign.weldsuite.org/r/ghi789
+
+Firma antes del lunes, 23 de noviembre de 2026. Después, el enlace dejará de funcionar.
+
+El enlace de este correo es personal. No lo reenvíes: cualquiera que lo tenga puede abrir y firmar el documento como si fueras tú.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.request' / 'reminder' / 'fr' > matches the text snapshot 1`] = `
+"Rappel : Gert van den Berg attend votre signature pour "Service agreement 2027"
+
+Acme Staffing
+
+Rappel : Gert van den Berg attend votre signature
+
+Service agreement 2027
+
+Consulter et signer https://sign.weldsuite.org/r/ghi789
+
+Ou ouvrez ce lien : https://sign.weldsuite.org/r/ghi789
+
+Signez avant le lundi 23 novembre 2026. Passé ce délai, le lien ne fonctionnera plus.
+
+Le lien de cet e-mail est personnel. Ne le transférez pas : toute personne qui le possède peut ouvrir et signer le document à votre place.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
 `;
 
 exports[`'sign.request' / 'reminder' / 'nl' > matches the text snapshot 1`] = `
@@ -4905,6 +9785,56 @@ The link in this email is personal. Do not forward it: anyone with it can open a
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.request' / 'withMessage' / 'es' > matches the text snapshot 1`] = `
+"Gert van den Berg te ha enviado "Service agreement 2027" para que lo firmes
+
+Acme Staffing
+
+Gert van den Berg te ha enviado un documento para firmar
+
+Service agreement 2027
+
+Mensaje de Gert van den Berg
+
+Hi Ann,
+Here is the agreement we discussed. Let me know if anything is unclear.
+
+Revisar y firmar https://sign.weldsuite.org/r/abc123
+
+O abre este enlace: https://sign.weldsuite.org/r/abc123
+
+Firma antes del lunes, 23 de noviembre de 2026. Después, el enlace dejará de funcionar.
+
+El enlace de este correo es personal. No lo reenvíes: cualquiera que lo tenga puede abrir y firmar el documento como si fueras tú.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.request' / 'withMessage' / 'fr' > matches the text snapshot 1`] = `
+"Gert van den Berg vous a envoyé "Service agreement 2027" à signer
+
+Acme Staffing
+
+Gert van den Berg vous a envoyé un document à signer
+
+Service agreement 2027
+
+Message de Gert van den Berg
+
+Hi Ann,
+Here is the agreement we discussed. Let me know if anything is unclear.
+
+Consulter et signer https://sign.weldsuite.org/r/abc123
+
+Ou ouvrez ce lien : https://sign.weldsuite.org/r/abc123
+
+Signez avant le lundi 23 novembre 2026. Passé ce délai, le lien ne fonctionnera plus.
+
+Le lien de cet e-mail est personnel. Ne le transférez pas : toute personne qui le possède peut ouvrir et signer le document à votre place.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.request' / 'withMessage' / 'nl' > matches the text snapshot 1`] = `
 "Gert van den Berg heeft je "Service agreement 2027" gestuurd om te ondertekenen
 
@@ -4948,6 +9878,42 @@ You do not need to sign it any more, and the signing link has stopped working.
 Sent via WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'sign.voided' / 'default' / 'es' > matches the text snapshot 1`] = `
+""Service agreement 2027" se ha cancelado
+
+Acme Staffing
+
+Gert van den Berg ha cancelado esta solicitud de firma
+
+Service agreement 2027
+
+Su motivo
+
+We sent the wrong version. A corrected agreement follows today.
+
+Ya no necesitas firmarlo, y el enlace de firma ha dejado de funcionar.
+
+Enviado a través de WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'sign.voided' / 'default' / 'fr' > matches the text snapshot 1`] = `
+""Service agreement 2027" a été annulé
+
+Acme Staffing
+
+Gert van den Berg a annulé cette demande de signature
+
+Service agreement 2027
+
+Son motif
+
+We sent the wrong version. A corrected agreement follows today.
+
+Vous n'avez plus besoin de le signer, et le lien de signature ne fonctionne plus.
+
+Envoyé via WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'sign.voided' / 'default' / 'nl' > matches the text snapshot 1`] = `
 ""Service agreement 2027" is ingetrokken
 
@@ -4988,6 +9954,50 @@ You're receiving this because email notifications are on. · Notification settin
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'task.assigned' / 'full' / 'es' > matches the text snapshot 1`] = `
+"Tom Jansen te ha asignado: Prepare Q4 budget review
+
+Tom Jansen te ha asignado una tarea.
+
+Prepare Q4 budget review
+
+Proyecto: Finance
+
+Prioridad: Alta
+
+Vencimiento: viernes, 16 de octubre de 2026
+
+Collect the numbers from each team lead and draft the summary.
+
+Ver tarea https://app.weldsuite.org/weldflow/tasks/123
+
+Recibes este correo porque tienes activadas las notificaciones por correo. · Configuración de notificaciones https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'task.assigned' / 'full' / 'fr' > matches the text snapshot 1`] = `
+"Tom Jansen vous a assigné : Prepare Q4 budget review
+
+Tom Jansen vous a assigné une tâche.
+
+Prepare Q4 budget review
+
+Projet: Finance
+
+Priorité: Haute
+
+Échéance: vendredi 16 octobre 2026
+
+Collect the numbers from each team lead and draft the summary.
+
+Voir la tâche https://app.weldsuite.org/weldflow/tasks/123
+
+Vous recevez ce message car les notifications par e-mail sont activées. · Paramètres de notification https://app.weldsuite.org/settings/notifications
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'task.assigned' / 'full' / 'nl' > matches the text snapshot 1`] = `
 "Tom Jansen heeft je toegewezen: Prepare Q4 budget review
 
@@ -5024,6 +10034,34 @@ You're receiving this because email notifications are on.
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'task.assigned' / 'minimal' / 'es' > matches the text snapshot 1`] = `
+"Tom Jansen te ha asignado: Call the supplier
+
+Tom Jansen te ha asignado una tarea.
+
+Call the supplier
+
+Ver tarea https://app.weldsuite.org/weldflow/tasks/124
+
+Recibes este correo porque tienes activadas las notificaciones por correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'task.assigned' / 'minimal' / 'fr' > matches the text snapshot 1`] = `
+"Tom Jansen vous a assigné : Call the supplier
+
+Tom Jansen vous a assigné une tâche.
+
+Call the supplier
+
+Voir la tâche https://app.weldsuite.org/weldflow/tasks/124
+
+Vous recevez ce message car les notifications par e-mail sont activées.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'task.assigned' / 'minimal' / 'nl' > matches the text snapshot 1`] = `
 "Tom Jansen heeft je toegewezen: Call the supplier
 
@@ -5052,6 +10090,42 @@ Accept invitation https://accounts.weldsuite.org/accept?ticket=abc
 Or open this link: https://accounts.weldsuite.org/accept?ticket=abc
 
 This invitation was sent to tom@example.com. If you didn't expect it, you can ignore this email.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.invitation' / 'default' / 'es' > matches the text snapshot 1`] = `
+"Sanne de Vries te ha invitado a Acme Studio en WeldSuite
+
+Sanne de Vries te ha invitado a unirte a
+
+Acme Studio
+
+Te han invitado a Acme Studio en WeldSuite con el rol de Member. Acepta la invitación para empezar.
+
+Aceptar invitación https://accounts.weldsuite.org/accept?ticket=abc
+
+O abre este enlace: https://accounts.weldsuite.org/accept?ticket=abc
+
+Esta invitación se ha enviado a tom@example.com. Si no la esperabas, puedes ignorar este correo.
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'workspace.invitation' / 'default' / 'fr' > matches the text snapshot 1`] = `
+"Sanne de Vries vous a invité à rejoindre Acme Studio sur WeldSuite
+
+Sanne de Vries vous a invité à rejoindre
+
+Acme Studio
+
+Vous avez été invité à rejoindre Acme Studio sur WeldSuite en tant que Member. Acceptez l’invitation pour commencer.
+
+Accepter l’invitation https://accounts.weldsuite.org/accept?ticket=abc
+
+Ou ouvrez ce lien : https://accounts.weldsuite.org/accept?ticket=abc
+
+Cette invitation a été envoyée à tom@example.com. Si vous ne l’attendiez pas, vous pouvez ignorer cet e-mail.
 
 WeldSuite https://www.weldsuite.eu"
 `;

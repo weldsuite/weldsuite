@@ -71,7 +71,7 @@ pub(crate) fn separators(locale: EmailLocale) -> (&'static str, &'static str) {
     weldsuite_i18n::format::separators(locale.locale())
 }
 
-/// A `email-format.*` text (`email-format.when.joiner`); English when the
+/// A `email-format.*` text (`email-format.when.pattern`); English when the
 /// language lacks it.
 pub(crate) fn format_text(locale: EmailLocale, key: &str) -> &'static str {
     lookup(locale.locale(), &format!("email-format.{key}")).unwrap_or_default()

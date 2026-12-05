@@ -50,7 +50,12 @@ settings, which weldsuite.env adds.
 {{- define "weldsuite.envBase" -}}
 - name: PORT
   value: "8080"
-{{- /* What /version reports: the chart release and the image it installs. */}}
+{{- /* What /version reports: the chart release and the image it installs.
+The release is also what `weldsuite migrate` checks and records
+(install.release) and what /health and /config.json call the version. It is
+the chart's version: a release chart's appVersion is the same X.Y.Z, while a
+main build's chart is X.Y.Z-main.N (which EU production's watch reads from
+/version) with the image tag sha-<commit> as appVersion. */}}
 - name: WELDSUITE_RELEASE
   value: {{ .Chart.Version | quote }}
 - name: WELDSUITE_BUILD

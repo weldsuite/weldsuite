@@ -93,11 +93,13 @@ fn answers(value: &Value) -> Vec<forms::QuestionAnswer> {
     reason = "one arm per exported template, each building its props"
 )]
 fn render(case: &Case) -> RenderedEmail {
-    let locale = if case.locale == "nl" {
-        EmailLocale::from_tag("nl")
-    } else {
-        EmailLocale::EN
-    };
+    let locale = EmailLocale::from_tag(&case.locale);
+    assert_eq!(
+        locale.as_str(),
+        case.locale,
+        "no Rust email catalog for {}: run `pnpm rust:emails`",
+        case.locale
+    );
     let brand = brand(&case.brand);
     let p = &case.props;
     let opt = |key: &str| p[key].as_str().map(str::to_owned);

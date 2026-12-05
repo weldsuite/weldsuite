@@ -2,6 +2,8 @@
   "default": "en",
   "locales": [
     "en",
+    "es",
+    "fr",
     "nl"
   ]
 }

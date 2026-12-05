@@ -1,7 +1,7 @@
 /**
  * Every system email, by id. Adding a template: create the file under
  * `templates/<area>/`, register it here, and add its strings to
- * `@weldsuite/i18n/locales/{en,nl}/emails.ts`. The snapshot test and the
+ * `@weldsuite/i18n/locales/{en,nl,es,fr}/emails.ts`. The snapshot test and the
  * preview server pick it up from this registry.
  */
 

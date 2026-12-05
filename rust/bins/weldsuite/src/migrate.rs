@@ -22,7 +22,13 @@
 //!
 //! Configuration: `DATABASE_URL_MASTER` (or the TypeScript runner's
 //! `MASTER_DATABASE_URL`), `DATABASE_ENCRYPTION_KEY` and `DATABASE_ENCRYPTION_KEY_V2` to open tenant
-//! URLs, `LOG_FORMAT`, `RUST_LOG`.
+//! URLs, `LOG_FORMAT`, `RUST_LOG`, and the release the chart installs
+//! (`WELDSUITE_RELEASE`, `crate::release`).
+//!
+//! The install's state (`crate::install_state`): before it changes anything
+//! it refuses a release more than two minor versions ahead of the one the
+//! install runs (`--allow-skip` overrides it); after a successful run that
+//! included the master database, it records the install's id and the release.
 
 use std::process::ExitCode;
 
@@ -34,7 +40,8 @@ use weldsuite_migrations::{
 };
 
 use crate::config::LogFormat;
-use crate::telemetry;
+use crate::install_state::{self, Entry};
+use crate::{release, telemetry};
 
 pub(crate) const USAGE: &str = "\
 usage: weldsuite migrate [options]
@@ -54,6 +61,8 @@ options:
   --apply-skipped      after migrating, also apply journal migrations Drizzle
                        skipped because they were merged with an older timestamp
   --concurrency <n>    tenant databases migrated at once (default 1)
+  --allow-skip         install a release more than two minor versions ahead
+                       of the one this install runs (refused otherwise)
   --verbose            show Postgres notices
   --redact             hide workspace names, ids and database hosts
                        (the default when CI or GITHUB_ACTIONS is set)
@@ -64,9 +73,15 @@ A workspace whose database is being moved (workspace_database_moves, status
 queued ... switching or cancelling) is skipped, not failed: its old database is
 locked on purpose, and the next run migrates it wherever it lives by then.
 
+The release being installed (WELDSUITE_RELEASE, set by the Helm chart) is
+checked against the one the install runs first, and recorded with the
+install's id in the master database's system_settings (install.*) after a
+successful run that included the master database.
+
 Exit status: 0 when every database is at the journal level or only has gaps
 (reported as warnings), 1 when any database failed, 2 for bad arguments,
-78 when DATABASE_URL_MASTER is missing.";
+3 when the release is too far ahead (--allow-skip), 78 when
+DATABASE_URL_MASTER is missing.";
 
 // Command-line switches, one bool each.
 #[allow(clippy::struct_excessive_bools)]
@@ -79,6 +94,7 @@ struct Options {
     check_journal: bool,
     apply_skipped: bool,
     concurrency: usize,
+    allow_skip: bool,
     verbose: bool,
     redact: bool,
 }
@@ -100,6 +116,7 @@ fn parse(args: &[String], redact_by_default: bool) -> Result<Parsed, String> {
         check_journal: false,
         apply_skipped: false,
         concurrency: 1,
+        allow_skip: false,
         verbose: false,
         redact: redact_by_default,
     };
@@ -128,6 +145,7 @@ fn parse(args: &[String], redact_by_default: bool) -> Result<Parsed, String> {
                     .filter(|n: &usize| *n >= 1)
                     .ok_or("--concurrency needs a whole number of at least 1")?;
             }
+            "--allow-skip" => options.allow_skip = true,
             "--verbose" => options.verbose = true,
             "--redact" => options.redact = true,
             "--show-workspaces" => show_workspaces = true,
@@ -195,13 +213,22 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let succeeded = runtime.block_on(migrate(&options, &master_url, &keyring));
+    let outcome = runtime.block_on(migrate(&options, &master_url, &keyring));
     telemetry.shutdown();
-    if succeeded {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+    match outcome {
+        Outcome::Migrated => ExitCode::SUCCESS,
+        Outcome::Failed => ExitCode::FAILURE,
+        Outcome::Refused => ExitCode::from(3),
     }
+}
+
+/// How a run ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    Migrated,
+    Failed,
+    /// The upgrade check refused the release: nothing changed.
+    Refused,
 }
 
 /// What the report shows of workspaces and errors.
@@ -230,7 +257,7 @@ impl Report {
 
 const RULE: &str = "===========================================";
 
-async fn migrate(options: &Options, master_url: &str, keyring: &Keyring) -> bool {
+async fn migrate(options: &Options, master_url: &str, keyring: &Keyring) -> Outcome {
     let report = Report {
         redact: options.redact,
     };
@@ -261,13 +288,84 @@ async fn migrate(options: &Options, master_url: &str, keyring: &Keyring) -> bool
         println!("Output: REDACTED (workspace details hidden, use --show-workspaces to reveal)\n");
     }
 
+    if !options.check_journal
+        && let Err(outcome) = upgrade_check(options, master_url, &report).await
+    {
+        return outcome;
+    }
     if options.master && !migrate_single(options, master_url, Folder::Master, &report).await {
-        return false;
+        return Outcome::Failed;
     }
-    if options.tenants {
-        return migrate_all_tenants(options, master_url, keyring, &report).await;
+    if options.tenants && !migrate_all_tenants(options, master_url, keyring, &report).await {
+        return Outcome::Failed;
     }
-    true
+    if options.master && options.only.is_none() && !options.dry_run && !options.check_journal {
+        record_install(master_url, &report).await;
+    }
+    Outcome::Migrated
+}
+
+/// The release about to be installed against the one the install runs
+/// (`install_state::judge`), before anything changes. A build without a
+/// release reads nothing.
+async fn upgrade_check(
+    options: &Options,
+    master_url: &str,
+    report: &Report,
+) -> Result<(), Outcome> {
+    let next = release::release();
+    let recorded = if next.is_some() {
+        let state = match weldsuite_db::master_pool(master_url, 1) {
+            Ok(pool) => install_state::read(&pool).await.map_err(|e| e.to_string()),
+            Err(error) => Err(error.to_string()),
+        };
+        match state {
+            Ok(state) => state.and_then(|state| state.release),
+            Err(error) => {
+                println!(
+                    "Upgrade check: FAILED\n  Error:  cannot read the install's state: {}\n",
+                    report.clean(&error)
+                );
+                return Err(Outcome::Failed);
+            }
+        }
+    } else {
+        None
+    };
+    let verdict = install_state::judge(recorded.as_deref(), next);
+    println!("Upgrade check: {}\n", install_state::describe(&verdict));
+    if verdict.refused() {
+        if !options.allow_skip {
+            println!("Nothing was migrated.\n");
+            return Err(Outcome::Refused);
+        }
+        println!("  --allow-skip: going ahead anyway.\n");
+    }
+    Ok(())
+}
+
+/// After a successful run: the install's id, and the release with its
+/// history entry. A failure here is reported, but the migrations stand.
+async fn record_install(master_url: &str, report: &Report) {
+    let entry = release::release().map(|release| Entry {
+        release: release.to_owned(),
+        build: release::build().map(str::to_owned),
+        commit: release::commit().map(str::to_owned),
+        at: crate::server::iso_timestamp(),
+    });
+    let recorded = match weldsuite_db::master_pool(master_url, 1) {
+        Ok(pool) => install_state::record(&pool, entry)
+            .await
+            .map_err(|e| e.to_string()),
+        Err(error) => Err(error.to_string()),
+    };
+    match recorded {
+        Ok(state) => println!("Install: {}\n", install_state::doctor_detail(Some(&state))),
+        Err(error) => println!(
+            "Install: NOT RECORDED (the migrations themselves succeeded)\n  Error:  {}\n",
+            report.clean(&error)
+        ),
+    }
 }
 
 async fn connect(url: &str) -> Result<PgConnection, String> {
@@ -612,6 +710,13 @@ mod tests {
             options(&["--workspace", "ws_2"], false).only.as_deref(),
             Some("ws_2")
         );
+    }
+
+    #[test]
+    fn skipping_releases_takes_a_flag() {
+        assert!(!options(&[], false).allow_skip);
+        let parsed = options(&["--allow-skip", "--master"], false);
+        assert!(parsed.allow_skip && parsed.master && !parsed.tenants);
     }
 
     #[test]

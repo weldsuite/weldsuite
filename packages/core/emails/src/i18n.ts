@@ -1,6 +1,8 @@
 import { Fragment, createElement, type ReactNode } from 'react';
 import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
+import { emails as es } from '@weldsuite/i18n/locales/es/emails';
+import { emails as fr } from '@weldsuite/i18n/locales/fr/emails';
 
 export type EmailStrings = typeof en;
 
@@ -16,6 +18,8 @@ export type EmailStrings = typeof en;
 export const EMAIL_REGISTRY = {
   en: { strings: en, intl: 'en-US' },
   nl: { strings: nl as EmailStrings, intl: 'nl-NL' },
+  es: { strings: es as EmailStrings, intl: 'es-ES' },
+  fr: { strings: fr as EmailStrings, intl: 'fr-FR' },
 } as const satisfies Record<string, { strings: EmailStrings; intl: string }>;
 
 export type EmailLocale = keyof typeof EMAIL_REGISTRY;
@@ -38,7 +42,7 @@ export function decimalSeparator(locale: EmailLocale): string {
 /**
  * The locale to write to a recipient in, from the most specific preference that
  * is set: the recipient's own language, then the workspace's, then English.
- * Unsupported languages (es, fr, …) fall through to the next candidate.
+ * Unsupported languages (de, pt, …) fall through to the next candidate.
  */
 export function resolveEmailLocale(
   ...candidates: Array<string | null | undefined>

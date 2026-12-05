@@ -1,18 +1,15 @@
 export const welddrive = {
   title: 'WeldDrive',
   description: 'Almacena, organiza y accede a todos tus archivos en un solo lugar',
-
   notInstalled: {
     title: 'WeldDrive no está instalado',
     description: 'Instala WeldDrive para almacenar, organizar y acceder a archivos.',
     install: 'Instalar WeldDrive',
     goHome: 'Ir al inicio',
   },
-
   layout: {
     appNotInstalled: 'Aplicación no instalada',
   },
-
   document: {
     versionHistory: 'Historial de versiones',
     saveVersion: 'Guardar versión',
@@ -26,23 +23,19 @@ export const welddrive = {
     noVersions: 'Aún no hay versiones',
     selectVersion: 'Selecciona una versión para previsualizar',
   },
-
   common: {
     folder: 'Carpeta',
     file: 'Archivo',
     previous: 'Anterior',
     next: 'Siguiente',
   },
-
   header: {
     drive: 'WeldDrive',
     searchPlaceholder: 'Buscar archivos, documentos...',
   },
-
   sidebar: {
     folders: 'Carpetas',
   },
-
   toolbar: {
     back: 'Atrás',
     sort: 'Ordenar',
@@ -59,7 +52,6 @@ export const welddrive = {
     name: 'Nombre',
     size: 'Tamaño',
   },
-
   page: {
     loading: 'Cargando...',
     listView: 'Vista de lista',
@@ -76,7 +68,6 @@ export const welddrive = {
     openFullScreen: 'Abrir en pantalla completa',
     untitledDocument: 'Documento sin título',
     emptyTrash: 'Vaciar papelera',
-
     columns: {
       name: 'Nombre',
       type: 'Tipo',
@@ -85,7 +76,6 @@ export const welddrive = {
       modified: 'Modificado',
       deletesIn: 'Se elimina en',
     },
-
     filters: {
       type: 'Tipo',
       source: 'Origen',
@@ -97,7 +87,7 @@ export const welddrive = {
         images: 'Imágenes',
         videos: 'Vídeos',
         audio: 'Audio',
-        pdfs: 'PDFs',
+        pdfs: 'PDF',
         documents: 'Documentos',
         richDocuments: 'Documentos enriquecidos',
         spreadsheets: 'Hojas de cálculo',
@@ -134,7 +124,6 @@ export const welddrive = {
         huge: 'Muy grande (> 100 MB)',
       },
     },
-
     emptyState: {
       noFilesYet: 'Aún no hay archivos',
       noFilesDescription: 'Sube archivos o arrástralos aquí para comenzar',
@@ -150,24 +139,23 @@ export const welddrive = {
       nothingShared: 'Aún no se ha compartido nada contigo',
       nothingSharedDescription: 'Los archivos y carpetas que tus compañeros compartan contigo aparecerán aquí.',
     },
-
+    clearSelection: 'Borrar selección',
     gridSections: {
       folders: 'Carpetas',
       files: 'Archivos',
     },
-
     dragAndDrop: {
       dropFilesToUpload: 'Suelta los archivos para subirlos',
       dropFilesDescription: 'Los archivos se subirán a {destination}',
       myDrive: 'Mi Drive',
       currentFolder: 'la carpeta actual',
     },
-
     actions: {
       openInNewTab: 'Abrir en nueva pestaña',
       openInWeldSheets: 'Abrir en WeldSheets',
       openInWeldDocs: 'Abrir en WeldDocs',
       openInWeldBoard: 'Abrir en WeldBoard',
+      openInWeldSlides: 'Abrir en WeldSlides',
       download: 'Descargar',
       details: 'Detalles',
       addToStarred: 'Añadir a destacados',
@@ -184,7 +172,6 @@ export const welddrive = {
       star: 'Destacar',
       share: 'Compartir',
     },
-
     selection: {
       selected: '{count} seleccionado(s)',
       rename: 'Renombrar',
@@ -195,16 +182,13 @@ export const welddrive = {
       delete: 'Eliminar',
       share: 'Compartir',
     },
-
     trash: {
       confirmEmptyTitle: '¿Estás seguro de que quieres eliminar permanentemente todos los elementos de la papelera? Esta acción no se puede deshacer.',
       deletingSoon: 'Eliminando pronto',
       deletesIn: 'Se elimina en {days}d',
     },
-
     searchPlaceholder: 'Buscar archivos...',
   },
-
   createFolder: {
     title: 'Nueva Carpeta',
     folderName: 'Nombre de carpeta',
@@ -214,7 +198,6 @@ export const welddrive = {
     creating: 'Creando...',
     failed: 'No se pudo crear la carpeta. Inténtalo de nuevo.',
   },
-
   moveToFolder: {
     title: 'Mover "{fileName}"',
     selectDestination: 'Selecciona una carpeta de destino',
@@ -224,7 +207,49 @@ export const welddrive = {
     cancel: 'Cancelar',
     moveHere: 'Mover aquí',
   },
-
+  picker: {
+    files: {
+      searchPlaceholder: 'Buscar en WeldDrive',
+      loading: 'Cargando archivos…',
+      loadFailed: 'No se pudieron cargar los archivos.',
+      empty: 'No se encontraron archivos',
+      emptyHint: 'Sube uno o busca en otra carpeta',
+      emptySearchHint: 'Prueba con otro nombre',
+      limited: 'Se muestran los primeros {count} archivos. Busca para encontrar otros.',
+      selected: '{count} seleccionados',
+      selectedOf: '{count} de {max} seleccionados',
+      tabs: {
+        recent: 'Recientes',
+        myDrive: 'Mi unidad',
+        shared: 'Compartidos conmigo',
+        upload: 'Subir',
+      },
+      groups: {
+        today: 'Hoy',
+        yesterday: 'Ayer',
+        thisWeek: 'Antes esta semana',
+        thisMonth: 'Antes este mes',
+        thisYear: 'Antes este año',
+        older: 'Más antiguos',
+      },
+      columns: {
+        name: 'Nombre',
+        modified: 'Última modificación',
+        size: 'Tamaño',
+      },
+      upload: {
+        drop: 'Arrastra los archivos aquí',
+        hint: 'O elígelos desde tu ordenador',
+        browse: 'Examinar',
+      },
+    },
+    folders: {
+      loading: 'Cargando carpetas…',
+      loadFailed: 'No se pudieron cargar las carpetas.',
+      empty: 'Aún no hay carpetas. Crea una primero en WeldDrive.',
+      viewOnly: 'Solo lectura',
+    },
+  },
   fileDetail: {
     you: 'Tú',
     timeAgo: {
@@ -271,7 +296,6 @@ export const welddrive = {
       share: 'Compartir',
     },
   },
-
   filePreview: {
     tooltips: {
       close: 'Cerrar',
@@ -310,16 +334,13 @@ export const welddrive = {
     },
     textTruncated: 'Solo se muestra el principio de este archivo. Descárgalo para verlo entero.',
   },
-
   folderActions: {
     copyNameSuffix: '{name} (copia)',
   },
-
   folderTree: {
     folders: 'Carpetas',
     myDrive: 'Mi Drive',
   },
-
   share: {
     title: 'Compartir "{name}"',
     descriptionFile: 'Añade compañeros y elige qué pueden hacer con este archivo.',
@@ -353,8 +374,14 @@ export const welddrive = {
       workspace_view: 'Cualquiera con acceso a WeldDrive puede abrirlo. Solo el propietario y los editores pueden cambiarlo.',
       restricted: 'Solo el propietario y las personas añadidas aquí pueden abrirlo.',
     },
+    moduleAccessHints: {
+      workspace_edit: 'Todos los del espacio de trabajo pueden abrirlo y modificarlo.',
+      workspace_view: 'Todos los del espacio de trabajo pueden abrirlo. Solo el propietario y los editores pueden modificarlo.',
+      restricted: 'Solo el propietario y las personas añadidas aquí pueden abrirlo.',
+    },
     restrictedByFolder: 'Una carpeta superior limita quién puede abrirlo, independientemente de lo que se configure aquí.',
     adminNote: 'Los propietarios y administradores del espacio de trabajo pueden abrir todo en WeldDrive.',
+    moduleAdminNote: 'Los propietarios y administradores del espacio de trabajo pueden abrirlo todo.',
     viewOnlyNote: 'Puedes verlo, pero no cambiar quién tiene acceso.',
     moduleFile: 'Este archivo pertenece a un registro de otro módulo, que decide quién puede abrirlo. Aún puedes copiar su enlace.',
     restrictedBadge: 'Restringido',
@@ -362,7 +389,6 @@ export const welddrive = {
     copyLink: 'Copiar enlace',
     done: 'Listo',
   },
-
   rename: {
     nameLabel: 'Nombre',
     invalidCharacters: 'Un nombre no puede contener {chars}',
@@ -372,7 +398,6 @@ export const welddrive = {
     cancel: 'Cancelar',
     rename: 'Cambiar nombre',
   },
-
   toasts: {
     noSavedContent: 'Este documento aún no tiene contenido guardado. Ábrelo, haz un cambio y vuelve a intentarlo.',
     failedToDownloadFile: 'No se pudo descargar el archivo',
@@ -432,8 +457,9 @@ export const welddrive = {
     itemsRestored: '{count} elementos restaurados',
     itemPermanentlyDeleted: '1 elemento eliminado definitivamente',
     itemsPermanentlyDeleted: '{count} elementos eliminados definitivamente',
+    otherModuleItemKept: '1 elemento pertenece a otro módulo y no se movió a la papelera. Elimínalo allí.',
+    otherModuleItemsKept: '{count} elementos pertenecen a otros módulos y no se movieron a la papelera. Elimínalos allí.',
   },
-
   confirmDialog: {
     moveToTrash: {
       title: 'Mover a la papelera',

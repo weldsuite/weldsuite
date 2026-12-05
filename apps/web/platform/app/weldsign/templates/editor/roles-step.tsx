@@ -353,7 +353,7 @@ function AddRoleForm({ templateId, roles }: Readonly<{ templateId: string; roles
     if (!name) return void toast.error(tr.roleNameRequired);
     if (roleNameTaken(roles, name)) return void toast.error(format(tr.duplicateName, { name }));
     add.mutate(
-      { roleName: name, role, locale: language === 'nl' ? 'nl' : 'en' },
+      { roleName: name, role, locale: SIGN_LOCALES.find((l) => l === language) ?? 'en' },
       { onSuccess: () => setRoleName(''), onError: (err) => toast.error(apiErrorMessage(err)) },
     );
   };
