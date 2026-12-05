@@ -127,6 +127,7 @@ fn session(user: Option<&str>, scopes: &[&str]) -> ApiSession {
         user_id: user.map(str::to_owned),
         scopes: scopes.iter().map(|scope| (*scope).to_owned()).collect(),
         tier: "enterprise".to_owned(),
+        requests_per_minute: None,
         clerk_org_id: None,
         licensed_apps: None,
         read_only: false,

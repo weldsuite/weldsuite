@@ -389,6 +389,7 @@ mod tests {
             user_id: None,
             scopes: scopes.iter().map(|scope| (*scope).to_owned()).collect(),
             tier: "enterprise".to_owned(),
+            requests_per_minute: None,
             clerk_org_id: None,
             licensed_apps: None,
             read_only: false,

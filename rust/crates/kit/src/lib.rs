@@ -10,6 +10,7 @@
 //! prints the number `1.0` as `1`, `serde_json` as `1.0`. Use integer types
 //! for values the TypeScript side emits as whole numbers.
 
+pub mod client_ip;
 pub mod cors;
 pub mod cursor;
 pub mod id;

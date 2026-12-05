@@ -47,14 +47,16 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use http::{HeaderValue, StatusCode, header};
-use sea_orm::{ColumnTrait, EntityTrait, JoinType, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use weldsuite_auth::SessionVerifier;
+use weldsuite_core_domain::api_rate_limit::{count_workspace_request, plan_rate};
 use weldsuite_db::TenantPermissionQueries;
 use weldsuite_db::{SoleWorkspace, Tenant, WorkspaceError, WorkspaceSelector, orm};
+use weldsuite_external_api::tier_from_plan;
 use weldsuite_permissions::resolve_effective_permissions;
 use weldsuite_ports::{HttpRequest, OutboundHttp};
-use weldsuite_schema::master::{plans, workspaces};
+use weldsuite_schema::master::workspaces;
 
 use crate::picker::{self, WorkspaceChoice};
 use crate::{McpSession, McpState};
@@ -68,7 +70,6 @@ const ZITADEL_ROLES_SCOPE: &str = "urn:zitadel:iam:org:projects:roles";
 const PROTECTED_RESOURCE_PATH: &str = "/.well-known/oauth-protected-resource";
 const AUTHORIZATION_SERVER_PATH: &str = "/.well-known/oauth-authorization-server";
 const OPENID_CONFIGURATION_PATH: &str = "/.well-known/openid-configuration";
-const RATE_WINDOW_SECONDS: u64 = 60;
 /// The endpoint (`lib.rs`'s router); `/mcp/w/<workspace>` names a workspace.
 pub const MCP_PATH: &str = "/mcp";
 /// What follows [`MCP_PATH`] when the URL names a workspace.
@@ -516,14 +517,15 @@ pub async fn authenticate(
             resolved.role
         ));
     }
-    let (name, tier) = workspace_name_and_tier(&state, &tenant).await;
+    let name = workspace_name(&state, &tenant).await;
+    let plan = plan_rate(&state.master, state.cache.as_ref(), &tenant.workspace_id).await;
     let session = McpSession {
         token_id: context.session_id.clone(),
         user_id: context.user_id.clone(),
         clerk_org_id: org,
         workspace_id: tenant.workspace_id.clone(),
         workspace_name: name,
-        tier,
+        tier: tier_from_plan(plan.slug.as_deref()).to_owned(),
         database_url: None,
         permissions: resolved.permissions,
         permission_denies: resolved.denies,
@@ -535,7 +537,8 @@ pub async fn authenticate(
             .read_only_reason()
             .map(|reason| reason.as_str().to_owned()),
     };
-    if let Some(refused) = rate_limit(&state, &session).await {
+    if let Some(refused) = rate_limit(&state, &session.workspace_id, plan.requests_per_minute).await
+    {
         return refused;
     }
     request.extensions_mut().insert(tenant);
@@ -543,66 +546,29 @@ pub async fn authenticate(
     next.run(request).await
 }
 
-/// The workspace's name and plan tier (`getTierFromPlan`).
-async fn workspace_name_and_tier(state: &McpState, tenant: &Tenant) -> (String, String) {
-    let row: Option<(String, Option<String>)> = workspaces::Entity::find()
+/// The workspace's name.
+async fn workspace_name(state: &McpState, tenant: &Tenant) -> String {
+    workspaces::Entity::find()
         .select_only()
         .column(workspaces::Column::Name)
-        .column(plans::Column::Slug)
-        .join(
-            JoinType::LeftJoin,
-            workspaces::Entity::belongs_to(plans::Entity)
-                .from(workspaces::Column::PlanId)
-                .to(plans::Column::Id)
-                .into(),
-        )
         .filter(workspaces::Column::Id.eq(&tenant.workspace_id))
-        .into_tuple()
+        .into_tuple::<String>()
         .one(&orm(&state.master))
         .await
-        .unwrap_or_default();
-    let (name, slug) = row.unwrap_or_default();
-    let tier = match slug.as_deref() {
-        Some(tier @ ("free" | "business" | "scale" | "enterprise")) => tier.to_owned(),
-        _ => "free".to_owned(),
-    };
-    (name, tier)
+        .ok()
+        .flatten()
+        .unwrap_or_default()
 }
 
-/// `RATE_LIMITS`: the table names `starter` and `professional`, so
-/// `business` and `scale` get `free`'s 60.
-fn tier_limit(tier: &str) -> i64 {
-    match tier {
-        "starter" => 300,
-        "professional" => 1000,
-        "enterprise" => 5000,
-        _ => 60,
-    }
-}
-
-async fn rate_limit(state: &McpState, session: &McpSession) -> Option<Response> {
-    let cache = state.cache.as_ref()?;
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    let window = now.as_secs() / RATE_WINDOW_SECONDS;
-    let key = format!("mcp:rl:{}:{window}", session.workspace_id);
-    let count = match cache
-        .increment_boxed(&key, 1, Some(Duration::from_secs(RATE_WINDOW_SECONDS * 2)))
+/// The workspace's requests a minute, from its plan, counted with its API
+/// keys' requests on the same counter
+/// (`weldsuite_core_domain::api_rate_limit`). The refusal is a JSON-RPC error
+/// with the rate limit headers.
+async fn rate_limit(state: &McpState, workspace_id: &str, limit: Option<i64>) -> Option<Response> {
+    let verdict = count_workspace_request(state.cache.as_ref(), workspace_id, limit)
         .await
-    {
-        Ok(count) => count,
-        Err(error) => {
-            tracing::warn!(%error, "mcp: rate limit counter unavailable");
-            return None;
-        }
-    };
-    let limit = tier_limit(&session.tier);
-    if count <= limit {
-        return None;
-    }
-    let reset = (window + 1) * RATE_WINDOW_SECONDS;
-    let retry_after = reset.saturating_sub(now.as_secs()).max(1);
+        .filter(|verdict| !verdict.allowed)?;
+    let retry_after = verdict.retry_after;
     let mut response = (
         StatusCode::TOO_MANY_REQUESTS,
         [(header::CONTENT_TYPE, "application/json")],
@@ -618,11 +584,7 @@ async fn rate_limit(state: &McpState, session: &McpSession) -> Option<Response> 
         .to_string(),
     )
         .into_response();
-    let headers = response.headers_mut();
-    headers.insert("x-ratelimit-limit", HeaderValue::from(limit));
-    headers.insert("x-ratelimit-remaining", HeaderValue::from_static("0"));
-    headers.insert("x-ratelimit-reset", HeaderValue::from(reset));
-    headers.insert(header::RETRY_AFTER, HeaderValue::from(retry_after));
+    verdict.apply(response.headers_mut());
     Some(response)
 }
 
@@ -761,11 +723,6 @@ pub fn well_known_router(auth: Arc<McpAuth>) -> Router {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn tier_limits() {
-        assert_eq!(tier_limit("business"), 60);
-    }
 
     #[test]
     fn oidc_scopes_follow_the_org_claim() {
