@@ -66,6 +66,14 @@ impl DumpError {
         Self::Refused(message.into())
     }
 
+    /// The same error with `note` after it.
+    pub(crate) fn with_note(self, note: &str) -> Self {
+        match self {
+            Self::Refused(message) => Self::Refused(format!("{message}; {note}")),
+            Self::Failed(message) => Self::Failed(format!("{message}; {note}")),
+        }
+    }
+
     /// The same error with `what` in front.
     pub(crate) fn about(self, what: &str) -> Self {
         match self {
@@ -99,6 +107,11 @@ pub trait LevelProvisioner: Send + Sync {
         workspace_id: &'a str,
         journal: &'static Journal,
     ) -> BoxFuture<'a, Result<DatabaseUrl, ProvisionError>>;
+
+    /// Drop the workspace's database and clear its placement, as the
+    /// provisioner's teardown does; nothing placed counts as done. A failed
+    /// import takes back what it made with it.
+    fn teardown<'a>(&'a self, workspace_id: &'a str) -> BoxFuture<'a, Result<(), ProvisionError>>;
 }
 
 /// Who runs a command, for the rows it records (`--as`, else the command's

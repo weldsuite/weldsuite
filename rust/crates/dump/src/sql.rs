@@ -208,6 +208,46 @@ pub(crate) async fn materialized_views(
     .await
 }
 
+/// The primary key columns of a `public` table, in key order; empty when it
+/// has none.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "a catalog read: the columns a table's rows are found by"
+)]
+pub(crate) async fn primary_key(
+    conn: &mut PgConnection,
+    table: &str,
+) -> Result<Vec<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "select a.attname::text
+           from pg_index i
+           join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any(i.indkey)
+          where i.indrelid = $1::regclass and i.indisprimary
+          order by array_position(i.indkey::int2[], a.attnum)",
+    )
+    .bind(qualified(table))
+    .fetch_all(&mut *conn)
+    .await
+}
+
+/// Whether `schema.__drizzle_migrations` exists: a database nothing has
+/// migrated yet has no such table.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "a catalog read: whether the migrations bookkeeping table exists"
+)]
+pub(crate) async fn has_migrations_table(
+    conn: &mut PgConnection,
+    schema: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "select to_regclass(format('%I.__drizzle_migrations', $1::text)) is not null",
+    )
+    .bind(schema)
+    .fetch_one(&mut *conn)
+    .await
+}
+
 /// One statement without parameters or rows (DDL, `SET`, `TRUNCATE`).
 pub(crate) async fn execute(conn: &mut PgConnection, statement: &str) -> Result<u64, sqlx::Error> {
     sqlx::raw_sql(AssertSqlSafe(statement))

@@ -9,6 +9,11 @@
 //! and CloudNativePG shard. A tenant database is named after its workspace
 //! (`ws_<id>`), so the first install's copy is dropped before the second
 //! makes its own.
+//!
+//! The tests take turns ([`TURNS`]): a new tenant database is migrated in one
+//! transaction that holds about 8,700 locks, and two at once overflow the
+//! lock table of a Postgres with default settings (`max_locks_per_transaction`
+//! 64, `max_connections` 100), as CI's is.
 
 #![allow(
     clippy::disallowed_methods,
@@ -38,6 +43,9 @@ use weldsuite_ports::{
 };
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
+
+/// One test at a time on the scratch server (see the module's comment).
+static TURNS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 fn unique(label: &str) -> String {
     format!(
@@ -74,7 +82,7 @@ impl Levels {
         }
     }
 
-    async fn teardown(&self, workspace_id: &str) {
+    async fn drop_tenant(&self, workspace_id: &str) {
         self.provisioner(None)
             .teardown(workspace_id)
             .await
@@ -94,6 +102,15 @@ impl LevelProvisioner for Levels {
                 .provision(&ProvisionRequest::new(workspace_id))
                 .await?
                 .database_url)
+        })
+    }
+
+    fn teardown<'a>(&'a self, workspace_id: &'a str) -> BoxFuture<'a, Result<(), ProvisionError>> {
+        Box::pin(async move {
+            self.provisioner(None)
+                .teardown(workspace_id)
+                .await
+                .map(drop)
         })
     }
 }
@@ -127,7 +144,8 @@ impl Server {
         })
     }
 
-    async fn install(&mut self, label: &str) -> Install {
+    /// An empty database on the server, dropped by [`Server::clean_up`].
+    async fn database(&mut self, label: &str) -> String {
         let name = unique(label);
         let mut admin = self.options.connect().await.expect("admin");
         sqlx::raw_sql(AssertSqlSafe(format!("create database {name}")))
@@ -136,6 +154,11 @@ impl Server {
             .expect("create database");
         admin.close().await.expect("close");
         self.databases.push(name.clone());
+        name
+    }
+
+    async fn install(&mut self, label: &str) -> Install {
+        let name = self.database(label).await;
         let mut conn = self
             .options
             .clone()
@@ -305,6 +328,7 @@ async fn backs_up_an_install_and_restores_it_into_an_empty_one() {
     let Some(mut server) = Server::from_env() else {
         return;
     };
+    let _turn = TURNS.lock().await;
     let a = server.install("dump_a_").await;
     let b = server.install("dump_b_").await;
     let workspace = unique("ws_dump");
@@ -352,7 +376,7 @@ async fn backs_up_an_install_and_restores_it_into_an_empty_one() {
         Some(4)
     );
 
-    a.levels.teardown(&workspace).await;
+    a.levels.drop_tenant(&workspace).await;
 
     // Another release, or an install that isn't empty, is refused.
     match check(&b.master, &dump, Some("1.1.0")).await {
@@ -435,7 +459,80 @@ async fn backs_up_an_install_and_restores_it_into_an_empty_one() {
     assert_eq!(title.as_deref(), Some("line one\nline two\tafter a tab"));
     restored_tenant.close().await;
 
-    b.levels.teardown(&workspace).await;
+    b.levels.drop_tenant(&workspace).await;
+    server.clean_up(vec![a, b]).await;
+}
+
+/// A workspace placed on a database nothing has migrated yet, as the kind
+/// smoke test seeds before an upgrade's migrate Job runs: the backup takes it
+/// at the start of the journal, and a restore makes its database again and
+/// migrates it to this release.
+#[tokio::test(flavor = "multi_thread")]
+async fn backs_up_a_workspace_whose_database_was_never_migrated() {
+    let Some(mut server) = Server::from_env() else {
+        return;
+    };
+    let _turn = TURNS.lock().await;
+    let a = server.install("dump_na_").await;
+    let b = server.install("dump_nb_").await;
+    let workspace = unique("ws_new");
+    let empty = server.database("dump_empty_").await;
+    let (base, _) = server
+        .admin_url
+        .rsplit_once('/')
+        .expect("the url names a database");
+    run(
+        &a.master,
+        &format!(
+            "insert into workspaces (id, clerk_org_id, name, slug, neon_project_id, database_url)
+               values ('{workspace}', 'org_{workspace}', 'New', '{workspace}', 'test:empty',
+                       '{base}/{empty}')"
+        ),
+    )
+    .await;
+
+    let target = server.folder("weldsuite-backup-new-");
+    let report = backup(
+        &a.master,
+        &keyring(),
+        &target,
+        &backup_options(),
+        Some("1.0.0"),
+    )
+    .await
+    .expect("backup");
+    assert!(report.ok(), "{report:#?}");
+    assert_eq!(report.release, None, "a database is behind this build");
+    let dump = target.child(&report.id).expect("dump");
+    let manifest = read_manifest(&dump).await.expect("manifest");
+    let tenant = &manifest.tenant(&workspace).expect("the tenant").database;
+    assert_eq!(tenant.tag, None);
+    assert!(tenant.tables.is_empty(), "{:?}", tenant.tables);
+
+    let options = RestoreOptions {
+        concurrency: 1,
+        actor: actor(),
+        release: None,
+    };
+    let restored = restore(&b.master, &b.levels, &dump, &options)
+        .await
+        .expect("restore");
+    assert!(restored.ok(), "{restored:#?}");
+    assert_eq!(restored.tenants.len(), 1);
+    assert_eq!(
+        restored.tenants[0].migrations_after.len(),
+        Journal::embedded(Folder::Tenant).migrations().len(),
+        "migrated from the start"
+    );
+    let status: String = scalar(
+        &b.master,
+        "select provisioning_status from workspaces where id = $1",
+        &workspace,
+    )
+    .await;
+    assert_eq!(status, "ready");
+
+    b.levels.drop_tenant(&workspace).await;
     server.clean_up(vec![a, b]).await;
 }
 
@@ -460,6 +557,7 @@ async fn exports_a_workspace_and_imports_it_into_another_install() {
     let Some(mut server) = Server::from_env() else {
         return;
     };
+    let _turn = TURNS.lock().await;
     let a = server.install("dump_ea_").await;
     let b = server.install("dump_eb_").await;
     let workspace = unique("ws_move");
@@ -559,7 +657,7 @@ async fn exports_a_workspace_and_imports_it_into_another_install() {
         "its own override, not the other workspace's"
     );
 
-    a.levels.teardown(&workspace).await;
+    a.levels.drop_tenant(&workspace).await;
 
     let identity = MemoryIdentity::new();
     let (b_files, b_buckets) = bucket();
@@ -569,6 +667,47 @@ async fn exports_a_workspace_and_imports_it_into_another_install() {
         app_url: Some("https://app.example.test/".to_owned()),
         actor: actor(),
     };
+
+    // A damaged file fails the import after its database is loaded: it is
+    // taken back out (database, master rows, move), nothing is written to
+    // the bucket, nobody is invited, and it can run again.
+    let damaged = &dumped.files.as_ref().expect("files").objects[1];
+    let damaged_path = format!("files/{}/{}", damaged.bucket, damaged.key);
+    let original = dump
+        .get(&damaged_path)
+        .await
+        .expect("read")
+        .expect("in the dump");
+    dump.put(&damaged_path, b"tampered".to_vec())
+        .await
+        .expect("damage it");
+    match import(
+        &b.master,
+        &b.levels,
+        Some(&identity as &dyn Identity),
+        &b_buckets,
+        &dump,
+        &import_options,
+    )
+    .await
+    {
+        Err(DumpError::Refused(message)) => {
+            assert!(message.contains("nothing of it was left here"), "{message}");
+        }
+        other => panic!("a damaged file: {other:?}"),
+    }
+    let left: i64 = scalar(
+        &b.master,
+        "select (select count(*) from workspaces where id = $1)
+              + (select count(*) from feature_flag_overrides where workspace_id = $1)
+              + (select count(*) from workspace_database_moves where workspace_id = $1)",
+        &workspace,
+    )
+    .await;
+    assert_eq!(left, 0, "no master rows left");
+    assert!(b_files.keys().is_empty(), "no file written");
+    dump.put(&damaged_path, original).await.expect("repair it");
+
     let imported = import(
         &b.master,
         &b.levels,
@@ -666,6 +805,6 @@ async fn exports_a_workspace_and_imports_it_into_another_install() {
     );
     assert!(tenant_differs.is_empty(), "{tenant_differs:#?}");
 
-    b.levels.teardown(&workspace).await;
+    b.levels.drop_tenant(&workspace).await;
     server.clean_up(vec![a, b]).await;
 }

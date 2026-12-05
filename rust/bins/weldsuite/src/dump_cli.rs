@@ -12,7 +12,7 @@ use serde_json::json;
 use weldsuite_adapters_oss::{CnpgOptions, CnpgProvisioner, S3FileStore, S3Options};
 use weldsuite_db::{PgPool, master_pool, orm};
 use weldsuite_dump::backup::{BackupOptions, BackupReport, backup, read_manifest};
-use weldsuite_dump::manifest::{MANIFEST, WrittenBy};
+use weldsuite_dump::manifest::{Kind, MANIFEST, WrittenBy};
 use weldsuite_dump::restore::{RestoreOptions, RestoreReport, check, restore};
 use weldsuite_dump::workspace::{
     Buckets, DEFAULT_SETTLE, ExportOptions, ExportReport, ImportOptions, ImportReport, export,
@@ -63,6 +63,10 @@ shards (TENANT_SHARDS), loaded and migrated; one that fails is left failed.
   --dump <id>        which dump in it (default: the newest)
   --check            check only; writes nothing
   --yes              restore
+  --concurrency <n>  tenant databases made and loaded at once (default 1).
+                     Each holds thousands of locks in one transaction: more
+                     than 1 needs room in the server's lock table
+                     (max_locks_per_transaction x max_connections)
   --as <who>         recorded as who restored (default weldsuite restore)
 
 Run it with the server's DATABASE_ENCRYPTION_KEY(_V2) and WELDPASS_ROOT_KEY:
@@ -255,19 +259,26 @@ fn buckets(config: &Config) -> Result<Buckets, DumpError> {
 }
 
 /// The dump a `--from` (and `--dump`) names: the folder itself if it holds
-/// a manifest, else the named dump in it, else its newest.
-async fn dump_folder(from: &Store, dump: Option<&str>) -> Result<Store, DumpError> {
+/// a manifest, else the named dump in it, else its newest of `kind` (one
+/// target may hold backups and workspace exports both).
+async fn dump_folder(from: &Store, dump: Option<&str>, kind: Kind) -> Result<Store, DumpError> {
     if let Some(dump) = dump {
         return from.child(dump);
     }
     if from.get(MANIFEST).await?.is_some() {
         return Ok(from.clone());
     }
-    let dumps = from.dumps().await?;
-    let newest = dumps
-        .last()
-        .ok_or_else(|| DumpError::Refused(format!("{} holds no finished dump", from.describe())))?;
-    from.child(newest)
+    let newest = from.newest(kind).await?.ok_or_else(|| {
+        DumpError::Refused(format!(
+            "{} holds no finished {}",
+            from.describe(),
+            match kind {
+                Kind::Backup => "backup",
+                Kind::Workspace => "workspace export",
+            }
+        ))
+    })?;
+    from.child(&newest)
 }
 
 fn written_by() -> WrittenBy {
@@ -320,6 +331,15 @@ impl LevelProvisioner for Levels {
                     .await?
                     .database_url,
             )
+        })
+    }
+
+    fn teardown<'a>(&'a self, workspace_id: &'a str) -> BoxFuture<'a, Result<(), ProvisionError>> {
+        Box::pin(async move {
+            CnpgProvisioner::new(self.master.clone(), self.options.clone())?
+                .teardown(workspace_id)
+                .await
+                .map(drop)
         })
     }
 }
@@ -517,8 +537,10 @@ pub(crate) fn restore_command(args: &[String]) -> ExitCode {
         }
         Err(problem) => return usage_error(&problem, RESTORE_USAGE),
     };
-    let concurrency = match flags.number("--concurrency", 2, 1..=32) {
-        Ok(n) => usize::try_from(n).unwrap_or(2),
+    // One at a time by default: a new tenant database is migrated, then
+    // loaded, in transactions of thousands of locks each (RESTORE_USAGE).
+    let concurrency = match flags.number("--concurrency", 1, 1..=32) {
+        Ok(n) => usize::try_from(n).unwrap_or(1),
         Err(problem) => return usage_error(&problem, RESTORE_USAGE),
     };
     let check_only = flags.switch("--check");
@@ -542,7 +564,7 @@ pub(crate) fn restore_command(args: &[String]) -> ExitCode {
         .or_else(|| env("WELDSUITE_ACTOR"))
         .unwrap_or_else(|| "weldsuite restore".to_owned());
     with_install(async |config: &Config, master: &PgPool| {
-        let store = dump_folder(&from.store(config)?, flags.value("--dump")).await?;
+        let store = dump_folder(&from.store(config)?, flags.value("--dump"), Kind::Backup).await?;
         let release = env("WELDSUITE_RELEASE");
         if check_only {
             let checked = check(master, &store, release.as_deref()).await?;
@@ -766,7 +788,8 @@ fn import_command(flags: &Flags, actor: &str, reason: &str) -> ExitCode {
     };
     with_install(async |config: &Config, master: &PgPool| {
         let actor = staff_actor(master, actor).await?;
-        let store = dump_folder(&from.store(config)?, flags.value("--dump")).await?;
+        let store =
+            dump_folder(&from.store(config)?, flags.value("--dump"), Kind::Workspace).await?;
         let reference = read_manifest(&store)
             .await?
             .workspace

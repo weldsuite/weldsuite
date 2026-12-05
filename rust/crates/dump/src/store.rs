@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use weldsuite_ports::{DynFileStore, PutOptions};
 
+use crate::manifest::{Kind, dump_time};
 use crate::{DumpError, DumpResult};
 
 /// A place to write a dump to or read one from.
@@ -149,7 +150,7 @@ impl Store {
     }
 
     /// The dumps directly in this folder that have a manifest: their names,
-    /// sorted (oldest first, as their ids sort by time).
+    /// oldest first by the time their ids end with ([`dump_time`]).
     pub async fn dumps(&self) -> DumpResult<Vec<String>> {
         let mut names = match self {
             Self::Local(root) => {
@@ -197,9 +198,20 @@ impl Store {
                     .collect()
             }
         };
-        names.sort();
+        names.sort_by(|a, b| dump_time(a).cmp(&dump_time(b)).then_with(|| a.cmp(b)));
         names.dedup();
         Ok(names)
+    }
+
+    /// The newest dump of `kind` directly in this folder, by the time its id
+    /// ends with: one target may hold backups and workspace exports both.
+    pub async fn newest(&self, kind: Kind) -> DumpResult<Option<String>> {
+        Ok(self
+            .dumps()
+            .await?
+            .into_iter()
+            .rev()
+            .find(|name| name.starts_with(kind.prefix())))
     }
 }
 
@@ -249,6 +261,53 @@ mod tests {
             .await
             .expect("written");
         assert_eq!(store.dumps().await.expect("listed"), ["backup-1"]);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    /// Backups and workspace exports in one folder: listed by time, and the
+    /// newest of each kind is the newest by time, not the last name.
+    #[tokio::test]
+    async fn the_newest_dump_is_the_newest_of_its_kind() {
+        let root = std::env::temp_dir().join(format!(
+            "weldsuite-dump-newest-{}",
+            weldsuite_kit::generate_id("t")
+        ));
+        let store = Store::local(&root);
+        assert_eq!(store.newest(Kind::Backup).await.expect("listed"), None);
+        for name in [
+            "workspace-ws_zzz-20261201T000000Z",
+            "backup-20261205T000000Z",
+            "backup-20261203T000000Z",
+            "workspace-ws_aaa-20261206T000000Z",
+        ] {
+            store
+                .child(name)
+                .expect("a name")
+                .put(crate::manifest::MANIFEST, b"{}".to_vec())
+                .await
+                .expect("written");
+        }
+        assert_eq!(
+            store.dumps().await.expect("listed"),
+            [
+                "workspace-ws_zzz-20261201T000000Z",
+                "backup-20261203T000000Z",
+                "backup-20261205T000000Z",
+                "workspace-ws_aaa-20261206T000000Z",
+            ]
+        );
+        assert_eq!(
+            store.newest(Kind::Backup).await.expect("listed").as_deref(),
+            Some("backup-20261205T000000Z")
+        );
+        assert_eq!(
+            store
+                .newest(Kind::Workspace)
+                .await
+                .expect("listed")
+                .as_deref(),
+            Some("workspace-ws_aaa-20261206T000000Z")
+        );
         let _ = std::fs::remove_dir_all(root);
     }
 }

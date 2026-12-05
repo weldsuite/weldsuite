@@ -532,17 +532,31 @@ impl Level {
     }
 }
 
-/// Read where the database `conn` is in stands in `folder`'s journal.
+/// Read where the database `conn` is in stands in `folder`'s journal. A
+/// database without the bookkeeping table (nothing has migrated it yet, as a
+/// workspace placed on an empty database before the upgrade's migrate runs)
+/// is at the start of the journal.
 pub(crate) async fn level(conn: &mut PgConnection, folder: Folder) -> DumpResult<Level> {
     let journal = Journal::embedded(folder);
-    let matched = check_journal(conn, journal)
-        .await
-        .map_err(|error| DumpError::failed("reading the migrations it has", error))?;
     let tags: Vec<&str> = journal
         .migrations()
         .iter()
         .map(weldsuite_migrations::Migration::tag)
         .collect();
+    let migrated = sql::has_migrations_table(conn, folder.schema())
+        .await
+        .map_err(|error| DumpError::failed("reading the migrations it has", error))?;
+    if !migrated {
+        return Ok(Level {
+            tag: None,
+            gaps: Vec::new(),
+            behind: tags.len(),
+            unknown: 0,
+        });
+    }
+    let matched = check_journal(conn, journal)
+        .await
+        .map_err(|error| DumpError::failed("reading the migrations it has", error))?;
     let newest = tags.iter().rposition(|tag| matched.applied.contains(*tag));
     let (tag, gaps, behind) = match newest {
         Some(index) => (

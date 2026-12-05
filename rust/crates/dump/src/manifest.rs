@@ -46,6 +46,16 @@ pub enum Kind {
     Workspace,
 }
 
+impl Kind {
+    /// What the ids of its dumps start with ([`dump_id`]).
+    pub fn prefix(self) -> &'static str {
+        match self {
+            Self::Backup => "backup-",
+            Self::Workspace => "workspace-",
+        }
+    }
+}
+
 /// The binary that wrote the dump.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -271,6 +281,17 @@ pub fn dump_id(what: &str, at: time::OffsetDateTime) -> String {
     )
 }
 
+/// The UTC time a dump's id ends with (`YYYYMMDDTHHMMSSZ`, [`dump_id`]),
+/// when it has one: dumps sort by it, not by their whole names (a workspace
+/// export's id holds the workspace's).
+pub fn dump_time(id: &str) -> Option<&str> {
+    let (_, at) = id.rsplit_once('-')?;
+    let bytes = at.as_bytes();
+    let digits = |range: std::ops::Range<usize>| bytes[range].iter().all(u8::is_ascii_digit);
+    (bytes.len() == 16 && bytes[8] == b'T' && bytes[15] == b'Z' && digits(0..8) && digits(9..15))
+        .then_some(at)
+}
+
 /// `created_at`: RFC 3339 in UTC.
 pub fn timestamp(at: time::OffsetDateTime) -> String {
     at.to_offset(time::UtcOffset::UTC)
@@ -287,6 +308,17 @@ mod tests {
         let at = time::macros::datetime!(2026-12-05 09:08:07 UTC);
         assert_eq!(dump_id("backup", at), "backup-20261205T090807Z");
         assert_eq!(timestamp(at), "2026-12-05T09:08:07Z");
+        assert_eq!(
+            dump_time("backup-20261205T090807Z"),
+            Some("20261205T090807Z")
+        );
+        assert_eq!(
+            dump_time("workspace-ws_a1-20261205T090807Z"),
+            Some("20261205T090807Z")
+        );
+        assert_eq!(dump_time("backup-1"), None);
+        assert_eq!(dump_time("backup-20261205X090807Z"), None);
+        assert_eq!(dump_time("notes"), None);
     }
 
     #[test]

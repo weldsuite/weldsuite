@@ -953,7 +953,12 @@ folder.
   and `install.*` settings; each workspace's database is made again on
   `TENANT_SHARDS` at the backup's level for it, loaded, migrated to this
   release and marked ready. A workspace that fails, or whose database the
-  backup lacks, is left `failed` with the reason.
+  backup lacks, is left `failed` with the reason. One database at a time by
+  default: a new tenant database is migrated in one transaction holding
+  about 8,700 locks, so `--concurrency <n>` above 1 needs room in the lock
+  table (`max_locks_per_transaction` × `max_connections`; the bundled
+  Postgres's 300 connections fit two). A database nothing has migrated yet
+  is backed up at the start of the journal and migrated from there.
 - `weldsuite workspace export <workspace> --to <target> --as <staff> --reason
   <text>`: one workspace (id, slug or organization id). It is soft-locked
   (read-only) first and the export waits `--settle` seconds (default 300,

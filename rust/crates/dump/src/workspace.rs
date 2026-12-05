@@ -511,47 +511,66 @@ pub async fn import(
         new_org: org.as_deref(),
         plan_id,
     };
+    let undo = Undo {
+        master,
+        provisioner,
+        identity,
+        store,
+        tables: &dumped_master.tables,
+        rewrite: &rewrite,
+        created_org,
+    };
     if let Err(error) = load_master_rows(master, store, &dumped_master.tables, &rewrite).await {
-        if created_org
-            && let (Some(identity), Some(org)) = (identity, org.as_deref())
-            && let Err(cleanup) = identity.delete_organization(org).await
-        {
-            warnings.push(format!(
-                "the new organization {org} could not be removed: {cleanup}"
-            ));
-        }
-        return Err(error);
+        return Err(error.with_note(&undo.organization().await));
     }
 
-    let move_id = moves::start(
-        master,
-        &Start {
-            workspace_id: &info.id,
-            kind: "import",
-            status: "copying",
-            actor: &options.actor.0,
-            reason: "weldsuite workspace import",
-        },
-    )
-    .await?;
+    // From here a failure takes the import back out (its database, its
+    // master rows, the files it wrote, the organization it made), so it can
+    // run again.
+    let mut move_id = None;
+    let mut written = Vec::new();
     let finished = async {
+        let id = moves::start(
+            master,
+            &Start {
+                workspace_id: &info.id,
+                kind: "import",
+                status: "copying",
+                actor: &options.actor.0,
+                reason: "weldsuite workspace import",
+            },
+        )
+        .await?;
+        move_id = Some(id.clone());
         let (restored, url) = crate::restore::load_tenant(provisioner, store, tenant).await?;
-        let (invited, not_invited) =
-            invite(identity, org.as_deref(), &url, options, &mut warnings).await?;
-        let files = import_files(buckets, store, manifest.files.as_ref(), &mut warnings).await?;
+        let files = import_files(
+            buckets,
+            store,
+            manifest.files.as_ref(),
+            &mut written,
+            &mut warnings,
+        )
+        .await?;
         moves::set_provisioning(master, &info.id, "ready", None).await?;
-        Ok::<_, DumpError>((restored, invited, not_invited, files))
+        Ok::<_, DumpError>((id, restored, url, files))
     }
     .await;
-    let (restored, invited, not_invited, files) = match finished {
+    let (move_id, restored, url, files) = match finished {
         Ok(done) => done,
-        Err(error) => {
-            let message = error.to_string();
-            moves::fail(master, &move_id, &message).await;
-            let _ = moves::set_provisioning(master, &info.id, "failed", Some(&message)).await;
-            return Err(error);
-        }
+        Err(error) => return Err(undo.run(move_id.as_deref(), &written, error).await),
     };
+    // Last, once everything is in: an invitation is never sent for a
+    // workspace that isn't here, and a failure to invite fails nothing.
+    let (invited, not_invited) =
+        match invite(identity, org.as_deref(), &url, options, &mut warnings).await {
+            Ok(done) => done,
+            Err(error) => {
+                warnings.push(format!(
+                    "Members were not all invited ({error}): invite them from Settings → Members."
+                ));
+                (Vec::new(), Vec::new())
+            }
+        };
     moves::finish(
         master,
         &move_id,
@@ -576,6 +595,80 @@ pub async fn import(
         warnings,
         seconds: started.elapsed().as_secs_f64(),
     })
+}
+
+/// What a failed import takes back out.
+struct Undo<'a> {
+    master: &'a PgPool,
+    provisioner: &'a dyn LevelProvisioner,
+    identity: Option<&'a dyn Identity>,
+    store: &'a Store,
+    tables: &'a [Table],
+    rewrite: &'a Rewrite<'a>,
+    /// The import made the organization (rather than finding the old one).
+    created_org: bool,
+}
+
+impl Undo<'_> {
+    /// Remove the organization the import made, if it made one. Returns
+    /// what to add to the import's error.
+    async fn organization(&self) -> String {
+        let made = match (self.created_org, self.identity, self.rewrite.new_org) {
+            (true, Some(identity), Some(org)) => Some((identity, org)),
+            _ => None,
+        };
+        match made {
+            Some((identity, org)) => match identity.delete_organization(org).await {
+                Ok(()) => "nothing of it was left here: run it again".to_owned(),
+                Err(error) => format!(
+                    "the new organization {org} could not be removed ({error}): delete it at the \
+                     identity provider before running it again"
+                ),
+            },
+            None => "nothing of it was left here: run it again".to_owned(),
+        }
+    }
+
+    /// Take the import back out after `error`: the files it `written`, its
+    /// database, its master rows and move, its organization. When that
+    /// fails, the workspace is left `failed` with the reason. Returns
+    /// `error` saying which.
+    async fn run(
+        &self,
+        move_id: Option<&str>,
+        written: &[(Arc<dyn DynFileStore>, String)],
+        error: DumpError,
+    ) -> DumpError {
+        let id = self.rewrite.workspace_id;
+        let removed = async {
+            for (bucket, key) in written {
+                bucket.delete_boxed(key).await.map_err(|error| {
+                    DumpError::failed(&format!("deleting the file {key}"), error)
+                })?;
+            }
+            self.provisioner
+                .teardown(id)
+                .await
+                .map_err(|error| DumpError::failed("dropping its database", error))?;
+            delete_master_rows(self.master, self.store, self.tables, self.rewrite).await
+        }
+        .await;
+        match removed {
+            Ok(()) => error.with_note(&self.organization().await),
+            Err(undo) => {
+                tracing::error!(workspace = %id, %undo, "workspace import: taking it back out failed");
+                let message = error.to_string();
+                if let Some(move_id) = move_id {
+                    moves::fail(self.master, move_id, &message).await;
+                }
+                let _ = moves::set_provisioning(self.master, id, "failed", Some(&message)).await;
+                error.with_note(&format!(
+                    "taking it back out failed too ({undo}): the workspace is left failed here; \
+                     delete it before running the import again"
+                ))
+            }
+        }
+    }
 }
 
 /// The workspace, its tenant database and its master rows, from a
@@ -788,26 +881,7 @@ async fn load_master_rows(
             continue;
         };
         let shared = matches!(entry.rule, Rule::Shared(_));
-        let stage = sql::ident(&format!("stage_{}", table.name));
-        let failed = |what: &str| {
-            let what = format!("{}: {what}", table.name);
-            move |error: sqlx::Error| DumpError::failed(&what, error)
-        };
-        sql::execute(
-            &mut tx,
-            &format!(
-                "CREATE TEMP TABLE {stage} (LIKE {} INCLUDING DEFAULTS) ON COMMIT DROP",
-                sql::qualified(&table.name)
-            ),
-        )
-        .await
-        .map_err(failed("staging"))?;
-        copy::load_table(&mut tx, store, &format!("pg_temp.{stage}"), table).await?;
-        for statement in rewrites(&table.name, &table.columns, &stage, rewrite) {
-            sql::execute(&mut tx, &statement)
-                .await
-                .map_err(failed("rewriting"))?;
-        }
+        let stage = stage_table(&mut tx, store, table, rewrite).await?;
         let columns = sql::column_list(&table.columns);
         let conflict = if shared {
             " ON CONFLICT DO NOTHING"
@@ -817,7 +891,7 @@ async fn load_master_rows(
         sql::execute(
             &mut tx,
             &format!(
-                "INSERT INTO {} ({columns}) SELECT {columns} FROM pg_temp.{stage}{conflict}",
+                "INSERT INTO {} ({columns}) SELECT {columns} FROM {stage}{conflict}",
                 sql::qualified(&table.name)
             ),
         )
@@ -844,6 +918,107 @@ async fn load_master_rows(
     tx.commit()
         .await
         .map_err(|error| DumpError::failed("committing the master rows", error))
+}
+
+/// `table`'s rows from the dump in a temp table (dropped at commit),
+/// rewritten as the import adds them. Returns the temp table, qualified.
+async fn stage_table(
+    tx: &mut PgConnection,
+    store: &Store,
+    table: &Table,
+    rewrite: &Rewrite<'_>,
+) -> DumpResult<String> {
+    let stage = sql::ident(&format!("stage_{}", table.name));
+    let failed = |what: &str| {
+        let what = format!("{}: {what}", table.name);
+        move |error: sqlx::Error| DumpError::failed(&what, error)
+    };
+    sql::execute(
+        tx,
+        &format!(
+            "CREATE TEMP TABLE {stage} (LIKE {} INCLUDING DEFAULTS) ON COMMIT DROP",
+            sql::qualified(&table.name)
+        ),
+    )
+    .await
+    .map_err(failed("staging"))?;
+    copy::load_table(tx, store, &format!("pg_temp.{stage}"), table).await?;
+    for statement in rewrites(&table.name, &table.columns, &stage, rewrite) {
+        sql::execute(tx, &statement)
+            .await
+            .map_err(failed("rewriting"))?;
+    }
+    Ok(format!("pg_temp.{stage}"))
+}
+
+/// The master rows [`load_master_rows`] added, deleted again in one
+/// transaction: each table staged and rewritten as it was loaded, its rows
+/// found by primary key, children first; then the workspace's move rows.
+/// Shared rows stay (the install may have had them before).
+async fn delete_master_rows(
+    master: &PgPool,
+    store: &Store,
+    tables: &[Table],
+    rewrite: &Rewrite<'_>,
+) -> DumpResult<()> {
+    let mut conn = master
+        .acquire()
+        .await
+        .map_err(|error| DumpError::failed("connecting to the master database", error))?;
+    let mut tx = sqlx::Connection::begin(&mut *conn)
+        .await
+        .map_err(|error| DumpError::failed("starting to remove the import", error))?;
+    copy::set_session(&mut tx).await?;
+    weldsuite_schema::master::workspace_database_moves::Entity::delete_many()
+        .filter(
+            weldsuite_schema::master::workspace_database_moves::Column::WorkspaceId
+                .eq(rewrite.workspace_id),
+        )
+        .exec(&OrmConn::new(&mut tx))
+        .await
+        .map_err(|error| DumpError::failed("removing its database moves", error))?;
+    let by_name: BTreeMap<&str, &Table> = tables
+        .iter()
+        .map(|table| (table.name.as_str(), table))
+        .collect();
+    for entry in MASTER.iter().rev() {
+        let Some(table) = by_name.get(entry.name) else {
+            continue;
+        };
+        if matches!(entry.rule, Rule::Shared(_)) {
+            continue;
+        }
+        let stage = stage_table(&mut tx, store, table, rewrite).await?;
+        let key = sql::primary_key(&mut tx, &table.name)
+            .await
+            .map_err(|error| DumpError::failed(&format!("{}: its key", table.name), error))?;
+        if key.is_empty() {
+            return Err(DumpError::Failed(format!(
+                "{}: no primary key to find the imported rows by",
+                table.name
+            )));
+        }
+        let side = |alias: &str| {
+            key.iter()
+                .map(|column| format!("{alias}.{}", sql::ident(column)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        sql::execute(
+            &mut tx,
+            &format!(
+                "DELETE FROM {} AS t USING {stage} AS s WHERE ({}) = ({})",
+                sql::qualified(&table.name),
+                side("t"),
+                side("s")
+            ),
+        )
+        .await
+        .map_err(|error| DumpError::failed(&format!("{}: removing its rows", table.name), error))?;
+    }
+    tx.commit()
+        .await
+        .map_err(|error| DumpError::failed("committing the removal", error))
 }
 
 /// The `UPDATE`s a staged table gets before its rows are added.
@@ -976,11 +1151,29 @@ async fn invite_members(
     Ok((invited, not_invited))
 }
 
-/// The export's files back under their keys. Returns how many.
+/// An object's bytes from the dump, checked against its size and checksum.
+async fn checked_file(store: &Store, object: &FileObject) -> DumpResult<Vec<u8>> {
+    let path = format!("files/{}/{}", object.bucket, object.key);
+    let bytes = store
+        .get(&path)
+        .await?
+        .ok_or_else(|| DumpError::refused(format!("{path} is missing from the dump")))?;
+    if bytes.len() as u64 != object.size || hex::encode(Sha256::digest(&bytes)) != object.sha256 {
+        return Err(DumpError::refused(format!(
+            "{path} does not match its checksum: the dump is damaged"
+        )));
+    }
+    Ok(bytes)
+}
+
+/// The export's files back under their keys, every one checked before any
+/// is written; each key written goes into `written` (a failed import
+/// deletes them again). Returns how many.
 async fn import_files(
     buckets: &Buckets,
     store: &Store,
     files: Option<&Files>,
+    written: &mut Vec<(Arc<dyn DynFileStore>, String)>,
     warnings: &mut Vec<String>,
 ) -> DumpResult<usize> {
     let Some(files) = files.filter(|files| !files.objects.is_empty()) else {
@@ -993,20 +1186,13 @@ async fn import_files(
         ));
         return Ok(0);
     };
+    for object in &files.objects {
+        checked_file(store, object).await?;
+    }
     let mut put = 0;
     let mut public_in_private = 0;
     for object in &files.objects {
-        let path = format!("files/{}/{}", object.bucket, object.key);
-        let bytes = store
-            .get(&path)
-            .await?
-            .ok_or_else(|| DumpError::refused(format!("{path} is missing from the dump")))?;
-        if bytes.len() as u64 != object.size || hex::encode(Sha256::digest(&bytes)) != object.sha256
-        {
-            return Err(DumpError::refused(format!(
-                "{path} does not match its checksum: the dump is damaged"
-            )));
-        }
+        let bytes = checked_file(store, object).await?;
         let target = match (object.bucket.as_str(), buckets.public.as_ref()) {
             ("public", Some(public)) => public,
             ("public", None) => {
@@ -1025,6 +1211,7 @@ async fn import_files(
             .put_boxed(&object.key, bytes, &options)
             .await
             .map_err(|error| DumpError::failed(&format!("writing {}", object.key), error))?;
+        written.push((Arc::clone(target), object.key.clone()));
         put += 1;
     }
     if public_in_private > 0 {
