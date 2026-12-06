@@ -11348,6 +11348,7 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
+ "weldsuite-kit",
  "weldsuite-ports",
 ]
 
