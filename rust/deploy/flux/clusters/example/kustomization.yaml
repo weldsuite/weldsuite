@@ -16,3 +16,6 @@ resources:
   # - offsite-copy.yaml
   # Opt-in: NetworkPolicy enforced beside Flannel (network-policy.yaml).
   # - network-policy.yaml
+  # Opt-in: phone calls through the carrier on LiveKit SIP (telephony.yaml
+  # says what it needs first).
+  # - telephony.yaml

@@ -31,10 +31,21 @@
 //! have: starting, changing and stopping one answer 503 `ai_unavailable`,
 //! and its state reads as stored (`desk_phone_translation`).
 //!
+//! Calls from a number the workspace holds at the carrier (provider `didww`,
+//! ADR CALL-011) run on the media server instead: each call is a `LiveKit` room
+//! (`livekit_calls`: `POST /api/calls` creates it and the browser's token,
+//! `POST /api/calls/:id/dial` has the server dial the number into it over the
+//! carrier trunk, `POST /api/calls/:id/hangup` closes it). Answers, ends and
+//! durations come only from the media server's webhook
+//! (`/public/webhooks/livekit-call`, `livekit_webhook`), and minutes are
+//! charged per destination from the rate card (`credits`). `staff_numbers` is
+//! what `weldsuite admin phone-numbers` uses to attach such a number.
+//!
 //! Paths, bodies, status codes, messages and entity events are the
 //! TypeScript worker's; its tests run against this crate in the `call`
 //! conformance suites (`rust/conformance/suites.json`).
 
+mod call_rooms;
 mod calls;
 mod credits;
 mod crm;
@@ -55,6 +66,8 @@ mod desk_routing;
 mod intelligence;
 mod internal;
 mod js;
+mod livekit_calls;
+mod livekit_webhook;
 mod numbers;
 mod porting;
 mod registry;
@@ -63,6 +76,7 @@ mod sip_trunk_number;
 mod sip_trunk_routes;
 mod sip_trunks;
 mod sip_verification_limits;
+pub mod staff_numbers;
 mod telephony;
 mod telnyx;
 mod telnyx_connections;
@@ -80,7 +94,7 @@ use http::HeaderMap;
 use http::header::CONTENT_TYPE;
 use http::request::Parts;
 use serde_json::{Map, Value};
-use weldsuite_auth::AuthContext;
+use weldsuite_auth::{AuthContext, SessionClaims};
 use weldsuite_catalogs::entity_events::EventName;
 use weldsuite_catalogs::permission_keys::{
     ACTIVITIES_CREATE, ACTIVITIES_DELETE, ACTIVITIES_READ, ACTIVITIES_UPDATE, CONVERSATIONS_READ,
@@ -98,6 +112,8 @@ use weldsuite_ports::{
 };
 
 use crate::desk_phone_ring::Phone;
+pub use crate::livekit_webhook::LiveKitKeys;
+pub use weldsuite_ports::call_rooms::CallMedia;
 
 /// A workspace's tenant database, by its Clerk org id
 /// (`getTenantDbForWorkspace`), for the routes that find the workspace
@@ -134,6 +150,13 @@ pub struct CallState {
     /// pick is the local balanced one (as the worker without the binding).
     pub assignment:
         Option<std::sync::Arc<weldsuite_desk_domain::assignment_router::AssignmentRouter>>,
+    /// The media server phone calls run on, with its carrier trunk
+    /// (`LIVEKIT_*`, `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`); without it a call from a
+    /// carrier number answers 503.
+    pub media: Option<CallMedia>,
+    /// The media server's webhook key pair; without it
+    /// `/public/webhooks/livekit-call` answers 503.
+    pub livekit_keys: Option<LiveKitKeys>,
 }
 
 impl std::fmt::Debug for CallState {
@@ -144,6 +167,7 @@ impl std::fmt::Debug for CallState {
             .field("http", &self.http.is_some())
             .field("storage", &self.storage.is_some())
             .field("realtime", &self.realtime.is_some())
+            .field("media", &self.media)
             .finish_non_exhaustive()
     }
 }
@@ -195,6 +219,14 @@ where
         )
         .route("/{id}", get(calls::detail).route_layer(activities_read()))
         .route("/{id}", put(calls::update).route_layer(activities_update()))
+        .route(
+            "/{id}/dial",
+            post(livekit_calls::dial).route_layer(activities_update()),
+        )
+        .route(
+            "/{id}/hangup",
+            post(livekit_calls::hangup).route_layer(activities_update()),
+        )
         .route(
             "/{id}",
             delete(calls::remove).route_layer(activities_delete()),
@@ -511,6 +543,10 @@ where
         )
         .route("/public/webhooks/telnyx/tools/{tool}", post(webhook::tool))
         .route(
+            "/public/webhooks/livekit-call",
+            post(livekit_webhook::receive),
+        )
+        .route(
             desk_phone_audio::RINGBACK_PATH,
             get(desk_phone_audio::ringback),
         )
@@ -531,6 +567,8 @@ pub(crate) fn env_value(env: Option<&RequestEnv>, name: &str) -> Option<String> 
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
     pub(crate) user_id: String,
+    /// The signed-in member's name (the session token's `name`), when it has one.
+    pub(crate) display_name: Option<String>,
     /// `c.get('orgId')`: the session's organization.
     pub(crate) org_id: Option<String>,
     /// `c.get('workspaceId')`: `workspaces.id`.
@@ -663,6 +701,12 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
             Ok(Self {
                 db: tenant.db.clone(),
                 user_id: auth.user_id.clone(),
+                display_name: extensions
+                    .get::<SessionClaims>()
+                    .and_then(|claims| claims.0.get("name"))
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .filter(|name| !name.trim().is_empty()),
                 org_id: auth.org_id.clone(),
                 workspace_id: tenant.workspace_id.clone(),
                 clerk_org_id: tenant.clerk_org_id.clone(),

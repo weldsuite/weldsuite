@@ -77,7 +77,10 @@ pub fn verify_livekit_webhook(
     if claims.sha256.as_deref() != Some(hash.as_str()) {
         return Err(WebhookRejected::BodyMismatch);
     }
-    match serde_json::from_slice::<Value>(body) {
+    // The kit's body parser into an untyped JSON tree (no typed or
+    // polymorphic deserialization), only once the signature covers the body;
+    // the handlers check every field they read.
+    match weldsuite_kit::validation::json_body(Some("application/json"), body) {
         Ok(event @ Value::Object(_)) => Ok(event),
         _ => Err(WebhookRejected::BadBody),
     }

@@ -18,6 +18,7 @@ vi.mock('sonner', () => ({ toast }));
 const call = vi.hoisted(() => ({
   startCall: vi.fn(),
   voipConfigured: false,
+  phoneNumbers: [] as { phoneNumber: string; provider?: string }[],
   isVoipReady: true,
   voipConnection: 'ready' as string,
   initializeVoip: vi.fn(),
@@ -38,6 +39,7 @@ beforeEach(() => {
   call.startCall.mockReset();
   call.startCall.mockResolvedValue({ success: true });
   call.voipConfigured = false;
+  call.phoneNumbers = [];
   call.isVoipReady = true;
   call.voipConnection = 'ready';
   call.initializeVoip.mockReset();
@@ -62,6 +64,84 @@ describe('usePlaceCall', () => {
       expect.objectContaining({ direction: 'outbound', toNumber: '+31612345678', deskConversationId: 'dconv_1' }),
     );
     expect(call.startCall).toHaveBeenCalledWith(expect.objectContaining({ callId: 'call_1', toNumber: '+31612345678' }));
+  });
+
+  it('leaves the carrier to the server: the create request names no provider', async () => {
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    const body = client.post.mock.calls[0][1] as Record<string, unknown>;
+    expect('provider' in body).toBe(false);
+  });
+
+  it('hands the LiveKit media of the create response to the call', async () => {
+    const media = { engine: 'livekit', url: 'wss://lk.example', room: 'call_1', token: 'jwt' };
+    client.post.mockResolvedValue({ data: { id: 'call_1', media } });
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(call.startCall).toHaveBeenCalledWith(expect.objectContaining({ callId: 'call_1', media }));
+  });
+
+  it('needs no softphone token for a call that came back with media', async () => {
+    call.voipConfigured = true;
+    call.isVoipReady = false;
+    call.voipConnection = 'idle';
+    call.phoneNumbers = [{ phoneNumber: dialParams.fromNumber, provider: 'didww' }];
+    client.post.mockResolvedValue({
+      data: { id: 'call_1', media: { engine: 'livekit', url: 'wss://lk.example', room: 'call_1', token: 'jwt' } },
+    });
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(fetchVoiceToken).not.toHaveBeenCalled();
+    expect(call.initializeVoip).not.toHaveBeenCalled();
+    expect(call.startCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the softphone sign-in for a number the caller says is on LiveKit', async () => {
+    call.voipConfigured = true;
+    call.isVoipReady = false;
+    call.voipConnection = 'idle';
+    client.post.mockResolvedValue({
+      data: { id: 'call_1', media: { engine: 'livekit', url: 'wss://lk.example', room: 'call_1', token: 'jwt' } },
+    });
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial({ ...dialParams, fromProvider: 'didww' });
+    });
+    expect(fetchVoiceToken).not.toHaveBeenCalled();
+    expect(call.startCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the softphone when a LiveKit number comes back without media', async () => {
+    call.voipConfigured = true;
+    call.isVoipReady = false;
+    call.voipConnection = 'idle';
+    const { result } = renderHook(() => usePlaceCall());
+    await act(async () => {
+      await result.current.dial({ ...dialParams, fromProvider: 'didww' });
+    });
+    expect(call.initializeVoip).toHaveBeenCalledWith('shared-token');
+    expect(call.startCall).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why a destination is refused and when calling is not set up for the number', async () => {
+    const { result } = renderHook(() => usePlaceCall());
+    client.post.mockRejectedValueOnce(Object.assign(new Error('Unprocessable'), { status: 422 }));
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(toast.error).toHaveBeenLastCalledWith('sweep.weldcrm.globalCallPanel.destinationNotAllowed');
+    client.post.mockRejectedValueOnce(Object.assign(new Error('Unavailable'), { status: 503 }));
+    await act(async () => {
+      await result.current.dial(dialParams);
+    });
+    expect(toast.error).toHaveBeenLastCalledWith('sweep.weldcrm.globalCallPanel.telephonyNotConfigured');
+    expect(call.startCall).not.toHaveBeenCalled();
   });
 
   it('leaves the field out for a call that is not about a conversation', async () => {

@@ -15,6 +15,11 @@ admin_cidrs = ["203.0.113.10/32"]
 # worker_type   = "cpx32"
 # postgres_type = "ccx23"
 
+# Phone calls (README.md, "Telephony: LiveKit SIP and DIDWW"): the carrier's
+# SIP and media networks, from its own documentation, open LiveKit SIP's
+# ports on the LiveKit nodes to them. Leave it out for no phone calls.
+# sip_carrier_source_cidrs = ["192.0.2.0/24", "2001:db8::/32"]
+
 # The MTA's mail nodes (README.md, "Mail"): one per pool to start, each with
 # its own primary IPv4 and reverse DNS mail<n>-<pool>.<domain>. Leave it out
 # for none. Request the outbound port 25 unblock from Hetzner first.

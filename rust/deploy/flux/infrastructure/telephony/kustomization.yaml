@@ -1,0 +1,19 @@
+# LiveKit SIP, the call engine of WeldCall's phone calls (rust/deploy/hetzner/
+# README.md, "Telephony: LiveKit SIP and DIDWW"), OPT-IN
+# (clusters/example/telephony.yaml). It turns a call to or from the carrier
+# (DIDWW) into a participant in a LiveKit room, so it runs beside LiveKit on
+# the same nodes and talks to it through the same Valkey.
+#
+#   livekit-sip.yaml  the SIP service on the host network of each LiveKit
+#                     node, and its disruption budget
+#
+# After the secrets layer, whose telephony component writes its Secret
+# (livekit-sip-env), and the video layer (LiveKit itself); the namespace is
+# in ../controllers. Nothing here is substituted.
+#
+# Not here yet: SIP over TLS (5061) and call recording (LiveKit Egress); the
+# README says why.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - livekit-sip.yaml

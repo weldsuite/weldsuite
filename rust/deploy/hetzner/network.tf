@@ -10,6 +10,14 @@ locals {
     var.control_plane_locations, var.worker_locations, var.postgres_locations,
     flatten([for pool in values(var.mail_pools) : pool.locations]),
   ))
+
+  # LiveKit SIP's ports on the LiveKit nodes (the livekit firewall below).
+  sip_rules = [
+    { description = "SIP signalling over UDP (the carrier)", protocol = "udp", port = "5060" },
+    { description = "SIP signalling over TCP (the carrier)", protocol = "tcp", port = "5060" },
+    { description = "SIP signalling over TLS (the carrier)", protocol = "tcp", port = "5061" },
+    { description = "Call audio, RTP (the carrier's media servers)", protocol = "udp", port = "10000-20000" },
+  ]
 }
 
 resource "hcloud_network" "cluster" {
@@ -71,7 +79,9 @@ resource "hcloud_firewall" "nodes" {
 # not through a load balancer. The ports match its values/livekit.yaml.
 # TURN over TLS needs nothing here: clients reach it on 443 through the
 # ingress load balancer and Traefik. LiveKit's HTTP port (7880) and its
-# plain TURN port behind Traefik (5349) stay closed on the public side.
+# plain TURN port behind Traefik (5349) stay closed on the public side, as
+# does LiveKit SIP's health port (7885). LiveKit SIP's own ports open to the
+# carrier only (below).
 resource "hcloud_firewall" "livekit" {
   name   = "${var.cluster_name}-livekit"
   labels = local.labels
@@ -98,6 +108,24 @@ resource "hcloud_firewall" "livekit" {
     protocol    = "udp"
     port        = "3478"
     source_ips  = ["0.0.0.0/0", "::/0"]
+  }
+
+  # LiveKit SIP (rust/deploy/flux/infrastructure/telephony, opt-in) on the
+  # same nodes: the carrier's signalling and call audio, from its networks
+  # only (sip_carrier_source_cidrs; none, no rules). Even outbound calls need
+  # them: the carrier's media servers send audio from addresses of their own,
+  # and its in-call requests (a hang-up) can come after the firewall has
+  # forgotten the call. The ports match livekit-sip.yaml there; 5061 waits
+  # for SIP over TLS.
+  dynamic "rule" {
+    for_each = length(var.sip_carrier_source_cidrs) > 0 ? local.sip_rules : []
+    content {
+      description = rule.value.description
+      direction   = "in"
+      protocol    = rule.value.protocol
+      port        = rule.value.port
+      source_ips  = var.sip_carrier_source_cidrs
+    }
   }
 
   lifecycle {

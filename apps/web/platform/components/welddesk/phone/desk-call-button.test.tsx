@@ -26,6 +26,7 @@ vi.mock('@/components/weldcrm/calls/call-dialing', () => ({
   usePlaceCall: () => ({ isDialing: dialing.isDialing, dial }),
   useEnsureVoipReady: () => ensureReady,
   formatPhoneDisplay: (n: string) => n,
+  isLiveKitNumber: (provider: string | undefined) => provider === 'didww',
 }));
 
 const numbers = vi.hoisted(() => ({ data: undefined as undefined | { data: object[] } }));
@@ -116,6 +117,21 @@ describe('DeskCallButton', () => {
   it('does not look up a contact when the conversation already has the number', () => {
     render(<DeskCallButton conversation={conversation({ contactId: 'con_1' })} />);
     expect(person.enabled.every((enabled) => !enabled)).toBe(true);
+  });
+
+  it('places a call from a LiveKit number without signing the softphone in', async () => {
+    ensureReady.mockResolvedValue(false);
+    numbers.data = {
+      data: [{ phoneNumber: '+31200000003', status: 'active', allowOutbound: true, isDefault: true, provider: 'didww' }],
+    };
+    render(<DeskCallButton conversation={conversation()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('desk-inbox-call'));
+    });
+    expect(ensureReady).not.toHaveBeenCalled();
+    expect(dial).toHaveBeenCalledWith(
+      expect.objectContaining({ fromNumber: '+31200000003', fromProvider: 'didww', deskConversationId: 'dconv_1' }),
+    );
   });
 
   it('does not call, and says so, when the softphone cannot be signed in', async () => {
