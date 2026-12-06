@@ -44,7 +44,7 @@ use crate::plans::{CURRENCY, Plan};
 use crate::settle::{self, go_past_due};
 use crate::store::{ChargeMeta, ChargeRow, Purpose, status_of};
 use crate::workspace::Workspace;
-use crate::{BillingError, BillingResult, BillingState, Language, credits, seats, wallet};
+use crate::{BillingError, BillingResult, BillingState, Language, credits, seats, usage, wallet};
 
 /// At most this many anchors per run; the rest wait for the next hour.
 const BATCH: usize = 200;
@@ -64,6 +64,8 @@ pub struct RenewalReport {
     pub invoices_mailed: usize,
     /// Wallet alerts emailed: the plan's credits, or all credits, used up.
     pub wallet_alerts: usize,
+    /// Usage meter warnings emailed: 80% or 100% of a monthly allowance.
+    pub usage_warnings: usize,
     /// Auto top-ups charged, and those that failed (now off).
     pub auto_top_ups: usize,
     pub auto_top_ups_failed: usize,
@@ -83,6 +85,7 @@ impl RenewalReport {
             "invoicesIssued": self.invoices_issued,
             "invoicesMailed": self.invoices_mailed,
             "walletAlerts": self.wallet_alerts,
+            "usageWarnings": self.usage_warnings,
             "autoTopUps": self.auto_top_ups,
             "autoTopUpsFailed": self.auto_top_ups_failed,
             "failed": self.failed,
@@ -139,6 +142,10 @@ pub async fn run_renewals(state: &BillingState, now: OffsetDateTime) -> RenewalR
     }
     if let Err(error) = wallet::send_alerts(state, &mut report).await {
         tracing::error!(?error, "billing-renewals: wallet alerts not sent");
+        report.failed += 1;
+    }
+    if let Err(error) = usage::send_warnings(state, now, &mut report).await {
+        tracing::error!(?error, "billing-renewals: usage warnings not sent");
         report.failed += 1;
     }
     // Before the invoices below, so one whose email nobody takes now waits

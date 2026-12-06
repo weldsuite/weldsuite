@@ -97,13 +97,6 @@ const moneybird = entry({
   auth: { kind: 'oauth2', fields: [] },
   syncs: [{ settingKey: 'contacts', syncName: 'mb-contacts', model: 'm', internalEntity: 'contacts' }],
 });
-const stripe = entry({
-  provider: 'stripe',
-  label: 'Stripe',
-  category: 'accounting',
-  auth: { kind: 'oauth2', fields: [] },
-  syncs: [{ settingKey: 'invoices', syncName: 'stripe-invoices', model: 'm', internalEntity: 'invoices' }],
-});
 
 function renderDialog(connector: ConnectorCatalogEntry | null) {
   const onOpenChange = vi.fn();
@@ -317,77 +310,6 @@ describe('ConnectDialog for Moneybird', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: tc.connect })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: tc.connect }));
     expect(mocks.authorize.mutate.mock.calls[0][0].entityId).toBe('ent_a');
-  });
-});
-
-describe('ConnectDialog for Stripe', () => {
-  beforeEach(() => {
-    mocks.entities = [{ id: 'ent_a', name: 'Alpha BV', isDefault: true }];
-  });
-
-  it('asks for an import start date and connects with Stripe', async () => {
-    renderDialog(stripe);
-    const date = screen.getByLabelText(tc.settings.importStartDateLabel);
-    expect(date).toHaveValue(`${new Date().getFullYear()}-01-01`);
-    fireEvent.change(date, { target: { value: '2025-03-01' } });
-    const button = screen.getByRole('button', { name: tc.connectWithStripe });
-    await waitFor(() => expect(button).toBeEnabled());
-    fireEvent.click(button);
-    expect(mocks.authorize.mutate.mock.calls[0][0]).toEqual({
-      provider: 'stripe',
-      enabledSyncs: ['invoices'],
-      entityId: 'ent_a',
-      importStartDate: '2025-03-01',
-      returnUrl: '/w/acme/settings/integrations/woocommerce',
-    });
-  });
-
-  it('will not connect without a start date', () => {
-    renderDialog(stripe);
-    fireEvent.change(screen.getByLabelText(tc.settings.importStartDateLabel), { target: { value: '' } });
-    expect(screen.getByRole('button', { name: tc.connectWithStripe })).toBeDisabled();
-  });
-
-  it('connects with an API key from the collapsible section', async () => {
-    const { onOpenChange } = renderDialog(stripe);
-    fireEvent.click(screen.getByRole('button', { name: tc.settings.stripeApiKeyToggle }));
-    const connectKey = await screen.findByRole('button', { name: tc.settings.stripeApiKeyConnect });
-    expect(connectKey).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(tc.settings.stripeApiKeyLabel), { target: { value: ' rk_test_1 ' } });
-    await waitFor(() => expect(connectKey).toBeEnabled());
-    fireEvent.click(connectKey);
-    expect(mocks.connect.mutate.mock.calls[0][0]).toEqual({
-      provider: 'stripe',
-      credentials: { apiKey: 'rk_test_1' },
-      enabledSyncs: ['invoices'],
-      entityId: 'ent_a',
-      settings: { importStartDate: `${new Date().getFullYear()}-01-01` },
-    });
-    const options = optionsOf(mocks.connect.mutate);
-    options.onSuccess(undefined);
-    expect(mocks.toast.success).toHaveBeenCalledWith(tc.connected);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    options.onError(new Error('rejected'));
-    expect(mocks.toast.error).toHaveBeenCalledWith('rejected');
-    options.onError(0);
-    expect(mocks.toast.error).toHaveBeenLastCalledWith(tc.connectFailed);
-  });
-
-  it('keeps the API key button off while the key is blank', async () => {
-    renderDialog(stripe);
-    fireEvent.click(screen.getByRole('button', { name: tc.settings.stripeApiKeyToggle }));
-    const connectKey = await screen.findByRole('button', { name: tc.settings.stripeApiKeyConnect });
-    fireEvent.change(screen.getByLabelText(tc.settings.stripeApiKeyLabel), { target: { value: '   ' } });
-    expect(connectKey).toBeDisabled();
-    expect(mocks.connect.mutate).not.toHaveBeenCalled();
-  });
-
-  it('forgets the typed key when the dialog closes', async () => {
-    const { onOpenChange } = renderDialog(stripe);
-    fireEvent.click(screen.getByRole('button', { name: tc.settings.stripeApiKeyToggle }));
-    fireEvent.change(await screen.findByLabelText(tc.settings.stripeApiKeyLabel), { target: { value: 'rk' } });
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
 

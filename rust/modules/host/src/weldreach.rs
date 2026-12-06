@@ -275,8 +275,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn mailpool_records() {
-        assert!(is_managed_record("acme.com", "MX", "@", "mx.mailpool.io"));
+    fn managed_records() {
+        assert!(is_managed_record("acme.com", "MX", "@", "mx.example.com"));
         assert!(is_managed_record(
             "acme.com",
             "TXT",

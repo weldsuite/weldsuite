@@ -12,7 +12,7 @@
  * and chat layout and therefore drifted visually from every other panel.
  *
  * Tabs: Details · DNS · Nameservers · Settings · History. The DNS tab is the
- * real thing — create / edit / delete records against Cloudflare via
+ * real thing — create / edit / delete records at the DNS host via
  * `/api/dns-records` (see `domain-dns-tab.tsx`).
  */
 
@@ -83,6 +83,7 @@ import { getDomainTabs, type DomainTab } from './domain-tabs';
 import { useDeleteDomain } from './use-domain-data';
 import { usePreviewHelpDocsUiState } from '@/app/preview/help-docs/preview-help-docs-context';
 import { UsedByWeldReachBadge } from '@/app/weldhost/components/used-by-weldreach-badge';
+import { isManagedDnsZone } from '@/app/weldhost/lib/dns-zone';
 import { hostErrorMessage } from '@/app/weldhost/lib/weldreach';
 
 /** Wide enough for a scannable DNS table (type · name · value · ttl). */
@@ -673,9 +674,9 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const zoneQuery = useDnsZones(id);
   const zone = zoneQuery.data?.data ?? null;
-  const isCloudflareZone = !!zone && zone.provider === 'cloudflare';
-  // Only poll Cloudflare for domains that actually have a CF zone.
-  useRefreshZoneStatus(id, isCloudflareZone);
+  const zoneIsManageable = isManagedDnsZone(zone);
+  // Only poll the DNS host for domains that actually have a zone there.
+  useRefreshZoneStatus(id, zoneIsManageable);
 
   const recordsQuery = useDnsRecords(id, !!zone);
   const records = useMemo(() => recordsQuery.data?.data?.records ?? [], [recordsQuery.data]);
@@ -686,11 +687,10 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
   const canUpdateDomain = useCan('weldhost:domains:update');
   const canDeleteDomain = useCan('weldhost:domains:delete');
 
-  // Writing needs a Cloudflare-backed zone (the API proxies every mutation to
-  // CF, so a domain still pending verification has nothing to write to) AND
+  // Writing needs a zone at the DNS host (the API proxies every mutation to
+  // it, so a domain still pending verification has nothing to write to) AND
   // the matching permission. The two are tracked apart so the read-only note
   // can say which one is missing instead of a generic "read only".
-  const zoneIsManageable = isCloudflareZone && !!zone?.externalZoneId;
   const dnsReadOnlyReason = zoneIsManageable ? td.dnsReadOnly : td.noDnsRecordsNoZone;
 
   const deleteDomain = useDeleteDomain();
@@ -727,7 +727,7 @@ export function DomainPanel(props: Readonly<ObjectPanelComponentProps>) {
 
   const fullDomain = domain ? domain.fullDomain || `${domain.name}.${domain.tld}` : '';
 
-  // Prefer the registry's nameservers; fall back to the ones Cloudflare
+  // Prefer the registry's nameservers; fall back to the ones the DNS host
   // assigned to the zone (external domains only get the latter until the
   // customer repoints them at their registrar).
   const nameservers = useMemo<string[]>(() => {

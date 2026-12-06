@@ -4,7 +4,7 @@
 //! and `/:connectionId/sync`), which the conformance suite cannot reach:
 //! provider events rolling up into the connection's status (scoped to some
 //! accounts, soft statuses never hiding a harder one, stale events ignored),
-//! a `sync_available` event running a sync against Plaid (answered by a fake
+//! a `sync_available` event running a sync against Ponto (answered by a fake
 //! outbound client), the sync lock, and a deleted connection.
 //!
 //! Runs when `WELDSUITE_TEST_TENANT_URL` is set; otherwise it returns early.
@@ -26,35 +26,51 @@ use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
 };
 
-/// Plaid's sandbox, as far as a sync reads it; every call is kept.
+const PONTO_API: &str = "https://api.ibanity.com/ponto-connect";
+
+/// Ponto's API, as far as a sync reads it; every path is kept.
 #[derive(Default)]
-struct FakePlaid {
+struct FakePonto {
     calls: Mutex<Vec<String>>,
 }
 
-impl DynOutboundHttp for FakePlaid {
+impl DynOutboundHttp for FakePonto {
     fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, PortError>> {
         Box::pin(async move {
             let path = request
                 .url
-                .trim_start_matches("https://sandbox.plaid.com")
+                .trim_start_matches(PONTO_API)
+                .split('?')
+                .next()
+                .unwrap_or_default()
                 .to_owned();
             self.calls.lock().expect("calls").push(path.clone());
             let body = match path.as_str() {
-                "/transactions/sync" => json!({
-                    "added": [{
-                        "transaction_id": "tx_rent", "account_id": "chk", "amount": 1200,
-                        "date": "2026-10-01", "name": "Rent October", "iso_currency_code": "USD",
+                "/accounts/chk/transactions" => json!({
+                    "data": [{
+                        "type": "transaction", "id": "tx_rent",
+                        "attributes": {
+                            "amount": -1200, "currency": "USD", "executionDate": "2026-10-01",
+                            "remittanceInformation": "Rent October", "counterpartName": "Landlord",
+                        },
                     }],
-                    "modified": [], "removed": [], "next_cursor": "cur-1", "has_more": false,
+                    "links": {},
                 }),
-                "/accounts/get" => json!({
-                    "item": { "item_id": "item_feeds" },
-                    "accounts": [{ "account_id": "chk", "type": "depository", "balances": { "current": 800, "iso_currency_code": "USD" } }],
+                "/accounts/chk" => json!({
+                    "data": {
+                        "type": "account", "id": "chk",
+                        "attributes": { "currency": "USD", "currentBalance": 800 },
+                        "meta": { "synchronizedAt": "2026-10-09T06:00:00Z" },
+                    },
                 }),
-                _ => json!({ "error_code": "NOT_FOUND" }),
+                _ => json!({ "errors": [{ "code": "resourceNotFound" }] }),
             };
-            Ok(HttpResponse::new(200, body.to_string().into_bytes()))
+            let status = if body.get("errors").is_some() {
+                404
+            } else {
+                200
+            };
+            Ok(HttpResponse::new(status, body.to_string().into_bytes()))
         })
     }
 }
@@ -85,10 +101,10 @@ async fn bank_feeds_on_the_real_schema() {
         return;
     };
     let db = master_pool(&tenant_url, 2).expect("tenant pool");
-    let plaid = Arc::new(FakePlaid::default());
+    let ponto = Arc::new(FakePonto::default());
     let config = FeedConfig::from_env(|name| match name {
-        "PLAID_CLIENT_ID" => Some("cid".to_owned()),
-        "PLAID_SECRET" => Some("secret".to_owned()),
+        "PONTO_CLIENT_ID" => Some("cid".to_owned()),
+        "PONTO_CLIENT_SECRET" => Some("secret".to_owned()),
         _ => None,
     });
     let ctx = FeedContext {
@@ -99,8 +115,8 @@ async fn bank_feeds_on_the_real_schema() {
         },
         master: None,
         config,
-        http: Some(OutboundHttp(Arc::clone(&plaid) as Arc<dyn DynOutboundHttp>)),
-        ponto_http: None,
+        http: None,
+        ponto_http: Some(OutboundHttp(Arc::clone(&ponto) as Arc<dyn DynOutboundHttp>)),
         clerk_org_id: "org_feeds".to_owned(),
         auto_reconcile: true,
     };
@@ -124,7 +140,11 @@ async fn bank_feeds_on_the_real_schema() {
     let connection = generate_id("bkc");
     let provider_connection = generate_id("item");
     let credentials = ctx
-        .seal(&json!({ "accessToken": "access-feeds" }))
+        .seal(&json!({
+            "accessToken": "access-feeds",
+            "refreshToken": "refresh-feeds",
+            "expiresAt": "2999-01-01T00:00:00.000Z",
+        }))
         .expect("sealed");
     let feed_accounts = json!([
         { "providerAccountId": "chk", "name": "Checking", "type": "depository", "currency": "USD", "fingerprint": "f1", "status": "active" },
@@ -132,7 +152,7 @@ async fn bank_feeds_on_the_real_schema() {
     ]);
     sqlx::query(
         "insert into bank_connections (id, entity_id, provider, provider_connection_id, status, credentials_encrypted, metadata) \
-         values ($1, $2, 'plaid', $3, 'active', $4, $5)",
+         values ($1, $2, 'ponto', $3, 'active', $4, $5)",
     )
     .bind(&connection)
     .bind(&entity)
@@ -145,7 +165,7 @@ async fn bank_feeds_on_the_real_schema() {
     let bank = generate_id("ba");
     sqlx::query(
         "insert into bank_accounts (id, entity_id, name, currency, ledger_account_id, feed_connection_id, feed_provider, \
-         feed_account_id, feed_status) values ($1, $2, 'Operating', 'USD', $3, $4, 'plaid', 'chk', 'active')",
+         feed_account_id, feed_status) values ($1, $2, 'Operating', 'USD', $3, $4, 'ponto', 'chk', 'active')",
     )
     .bind(&bank)
     .bind(&entity)
@@ -205,7 +225,7 @@ async fn bank_feeds_on_the_real_schema() {
     assert_eq!(soft.status, "reauth_required");
     assert!(!soft.changed);
 
-    // A held lock: the sync is skipped, nothing is asked of Plaid.
+    // A held lock: the sync is skipped, nothing is asked of Ponto.
     sqlx::query(
         "update bank_connections set metadata = metadata || jsonb_build_object('syncLockUntil', (now() + interval '1 minute')::text) \
          where id = $1",
@@ -218,7 +238,7 @@ async fn bank_feeds_on_the_real_schema() {
         .await
         .expect("sync");
     assert_eq!(locked.skipped, Some("in_progress"));
-    assert!(plaid.calls.lock().expect("calls").is_empty());
+    assert!(ponto.calls.lock().expect("calls").is_empty());
     sqlx::query("update bank_connections set metadata = metadata - 'syncLockUntil' where id = $1")
         .bind(&connection)
         .execute(&db)
@@ -235,8 +255,11 @@ async fn bank_feeds_on_the_real_schema() {
     assert_eq!((outcome.added, outcome.pending), (1, 0));
     assert_eq!(delivered.to_json()["synced"], true);
     assert_eq!(
-        *plaid.calls.lock().expect("calls"),
-        vec!["/transactions/sync".to_owned(), "/accounts/get".to_owned()]
+        *ponto.calls.lock().expect("calls"),
+        vec![
+            "/accounts/chk".to_owned(),
+            "/accounts/chk/transactions".to_owned()
+        ]
     );
     let (status, metadata, _) = status_of(&db, &connection).await;
     assert_eq!(status, "active");

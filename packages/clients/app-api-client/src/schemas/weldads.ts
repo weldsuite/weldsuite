@@ -1,12 +1,11 @@
 import { z } from 'zod';
 
 // ============================================================================
-// WeldAds (ads-api): Meta ad connections, ad accounts and ad campaigns.
+// WeldAds: ad platform connections, ad accounts and ad campaigns.
 //
 // The response shapes of /api/ad-connections, /api/ad-accounts and
 // /api/ad-campaigns, matching the interfaces of the platform's
-// `hooks/queries/use-weldads-queries.ts`. The conformance suite validates
-// both backends' answers against them. Zod 4.
+// `hooks/queries/use-weldads-queries.ts`. Zod 4.
 // ============================================================================
 
 const timestamp = z.string();
@@ -37,7 +36,7 @@ export const adAccountSchema = z.object({
   isSelected: z.boolean(),
 });
 
-/** Last-30-day insights Meta reported for a campaign. */
+/** Last-30-day insights the ad platform reported for a campaign. */
 export const adCampaignMetricsSchema = z.object({
   spend: z.string().optional(),
   impressions: z.string().optional(),
@@ -53,7 +52,7 @@ export const adCampaignMetricsSchema = z.object({
 export const adCampaignSchema = z.object({
   id: z.string(),
   adAccountId: z.string(),
-  /** Null until the campaign is pushed to the ad platform. */
+  /** Null for a campaign created in WeldSuite. */
   platformCampaignId: z.string().nullable(),
   name: z.string(),
   status: z.string().nullable().optional(),
@@ -74,30 +73,7 @@ export const adCampaignRowSchema = adCampaignSchema.extend({
   platformAccountId: z.string().optional(),
 });
 
-/** `POST /api/ad-connections/facebook/authorize`. */
-export const adOAuthStartSchema = z.object({
-  authorizeUrl: z.string(),
-  state: z.string(),
-});
-
-/** `POST /api/ad-connections/facebook/callback`. */
-export const adConnectionRefSchema = z.object({
-  id: z.string(),
-  platform: z.enum(['facebook', 'google']),
-  status: z.enum(['active', 'error', 'pending_reauth']),
-});
-
-/** `POST /api/ad-connections/:id/sync`. */
-export const adSyncResultSchema = z.object({
-  syncedCampaigns: z.number(),
-  writtenCampaigns: z.number(),
-  pushed: z.number(),
-  failed: z.number(),
-  pulled: z.number(),
-});
-
 export type AdPlatformConnection = z.infer<typeof adPlatformConnectionSchema>;
 export type AdAccount = z.infer<typeof adAccountSchema>;
 export type AdCampaign = z.infer<typeof adCampaignSchema>;
 export type AdCampaignRow = z.infer<typeof adCampaignRowSchema>;
-export type AdSyncResult = z.infer<typeof adSyncResultSchema>;

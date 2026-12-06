@@ -1,8 +1,8 @@
 /**
  * DNS record schemas (Zod 4).
  *
- * Powers `/api/dns-records/*` on `app-api`. Cloudflare is the source of
- * truth — every mutation re-syncs from CF so the response always carries
+ * Powers `/api/dns-records/*` on `app-api`. The DNS host is the source of
+ * truth — every mutation re-syncs from the DNS host so the response always carries
  * the freshly-reconciled record list.
  */
 
@@ -85,8 +85,8 @@ export interface DnsRecord {
   comment: string | null;
   metadata: Record<string, unknown> | null;
   /**
-   * 'weldreach' for the mail records Mailpool writes into a domain connected to
-   * WeldReach (apex MX, apex SPF, DKIM, DMARC): read-only, update and delete
+   * 'weldreach' for the mail records of a domain connected to WeldReach
+   * (apex MX, apex SPF, DKIM, DMARC): read-only, update and delete
    * answer 409 DNS_RECORD_MANAGED_BY_WELDREACH. `null` for every other record.
    */
   managedBy?: 'weldreach' | null;

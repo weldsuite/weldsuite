@@ -1,7 +1,7 @@
 //! WeldHost: host-api's routes (`apps/workers/host-api`): domains (search,
 //! availability, checkout, registration polling, external domains and their
 //! ownership check, registrar toggles, sync, auth codes), DNS zones, DNS
-//! records (Cloudflare is their source of truth), domain transfers and
+//! records (the DNS host is their source of truth), domain transfers and
 //! email forwards under `/api`, and Realtime Register's process webhook at
 //! `/public/webhooks/realtime-register`.
 //!
@@ -10,11 +10,10 @@
 //!
 //! - registration, transfers and registrar state: Realtime Register's REST
 //!   API and its ADAC availability checker ([`registrar`]);
-//! - DNS hosting, behind [`dns_host::DnsHost`]: Cloudflare's zones and DNS
-//!   records API as on Global ([`cloudflare`]), or Hetzner's Cloud DNS with
-//!   `WELDHOST_DNS_PROVIDER=hetzner` ([`hetzner`], ADR HOST-008), where
-//!   `WELDHOST_NAMESERVERS` names the branded nameservers customers use; the
-//!   legacy Cloudflare Registrar only for `registrar = 'cloudflare'` rows;
+//! - DNS hosting, behind [`dns_host::DnsHost`]: Hetzner's Cloud DNS
+//!   ([`hetzner`], ADR HOST-008), where `WELDHOST_NAMESERVERS` names the
+//!   branded nameservers customers use; the legacy Cloudflare Registrar
+//!   ([`cloudflare`]) only for `registrar = 'cloudflare'` rows;
 //! - DNS lookups (ownership TXT records, the record scan): DNS over HTTPS
 //!   ([`doh`]).
 //!
@@ -86,7 +85,8 @@ pub struct HostState {
     /// The master database: TLD pricing and the auto-renew due index. A
     /// request's `MasterDb` (conformance) wins.
     pub master: Option<PgPool>,
-    /// Realtime Register, Cloudflare and DNS over HTTPS. A request's
+    /// Realtime Register, Hetzner, the legacy Cloudflare Registrar and DNS over
+    /// HTTPS. A request's
     /// `OutboundHttp` (conformance) wins.
     pub http: Option<OutboundHttp>,
     /// A workspace's tenant database, for the webhook. A request's `Tenant`
@@ -200,65 +200,29 @@ pub(crate) fn env_value(env: Option<&RequestEnv>, name: &str) -> Option<String> 
     .filter(|value| !value.is_empty())
 }
 
-/// A DNS host WeldHost keeps customer zones at (`dns_zones.provider`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum DnsProvider {
-    /// Global's, and the default.
-    Cloudflare,
-    /// Hetzner's Cloud DNS (`WELDHOST_DNS_PROVIDER=hetzner`).
-    Hetzner,
-}
+/// The DNS host WeldHost keeps customer zones at (`dns_zones.provider`).
+pub(crate) const DNS_PROVIDER: &str = "hetzner";
 
-impl DnsProvider {
-    /// The `dns_zones.provider` value.
-    pub(crate) fn as_str(self) -> &'static str {
-        match self {
-            Self::Cloudflare => "cloudflare",
-            Self::Hetzner => "hetzner",
-        }
-    }
+/// The DNS host's name in messages.
+pub(crate) const DNS_PROVIDER_LABEL: &str = "Hetzner";
 
-    /// The provider's name in messages.
-    pub(crate) fn label(self) -> &'static str {
-        match self {
-            Self::Cloudflare => "Cloudflare",
-            Self::Hetzner => "Hetzner",
-        }
-    }
+/// `dns_zones.provider` of the zones the former Cloudflare DNS host made
+/// (ADR OPS-029). WeldHost no longer manages them, but they still answer for
+/// their domains: such a domain stays verified, and its zone row is never taken
+/// over by a Hetzner zone.
+pub(crate) const FORMER_DNS_PROVIDER: &str = "cloudflare";
 
-    /// The error code of a refusal the provider answered.
-    pub(crate) fn error_code(self) -> &'static str {
-        match self {
-            Self::Cloudflare => "CLOUDFLARE_ERROR",
-            Self::Hetzner => "HETZNER_DNS_ERROR",
-        }
-    }
-}
-
-/// Whether the workspace's zones and records may go to `provider` (ADR
-/// OPS-026): Cloudflare is outside the EU, so on the EU edition only once
-/// the workspace has switched it on; `Err` is the 403 to answer. Hetzner is
-/// an EU company and needs no switch.
-#[allow(clippy::result_large_err)] // the refusal is answered as it is
-pub(crate) async fn dns_allowed(db: &PgPool, provider: DnsProvider) -> Result<(), Response> {
-    match provider {
-        DnsProvider::Cloudflare => {
-            weldsuite_outside_eu::require(db, weldsuite_outside_eu::ServiceId::Cloudflare)
-                .await
-                .map_err(|error| error.to_api_error().into_response())
-        }
-        DnsProvider::Hetzner => Ok(()),
-    }
-}
+/// The error code of a refusal the DNS host answered.
+pub(crate) const DNS_ERROR_CODE: &str = "HETZNER_DNS_ERROR";
 
 /// The DNS host of one zone row.
 pub(crate) enum ZoneDns {
     /// A zone WeldHost doesn't manage: no external id, or a provider this
     /// install doesn't keep zones at.
     Unmanaged,
-    /// Its provider's credentials aren't configured.
-    Unconfigured(DnsProvider),
-    Ready(DnsProvider, dns_host::Dns),
+    /// The DNS host's credentials aren't configured.
+    Unconfigured,
+    Ready(dns_host::Dns),
 }
 
 /// The third parties a request reaches, configured from its env.
@@ -267,15 +231,12 @@ pub(crate) struct Providers {
     pub(crate) http: OutboundHttp,
     /// `getRealtimeRegistrar(c.env)`.
     pub(crate) rtr: Option<registrar::RealtimeRegistrar>,
-    /// `CLOUDFLARE_API_TOKEN`.
+    /// `CLOUDFLARE_API_TOKEN`: the legacy registrar's.
     pub(crate) cf_token: Option<String>,
     /// `CLOUDFLARE_ACCOUNT_ID ?? CF_ACCOUNT_ID`.
     pub(crate) cf_account: Option<String>,
     /// The platform contact handles (`REALTIME_REGISTER_CONTACT_*`).
     pub(crate) contacts: registrar::ContactEnv,
-    /// `WELDHOST_DNS_PROVIDER`: where new zones are made. Cloudflare unless
-    /// it is `hetzner`.
-    pub(crate) dns_provider: DnsProvider,
     /// `HETZNER_DNS_API_TOKEN`: a read and write token of the Hetzner project
     /// that holds the customer zones (and nothing else).
     pub(crate) hetzner_token: Option<String>,
@@ -293,10 +254,6 @@ impl Providers {
     pub(crate) fn new(env: Option<&RequestEnv>, http: Option<OutboundHttp>) -> Self {
         let http = http.unwrap_or_else(|| OutboundHttp(Arc::new(Unreachable)));
         let value = |name: &str| env_value(env, name);
-        let dns_provider = match value("WELDHOST_DNS_PROVIDER").as_deref().map(str::trim) {
-            Some(provider) if provider.eq_ignore_ascii_case("hetzner") => DnsProvider::Hetzner,
-            _ => DnsProvider::Cloudflare,
-        };
         Self {
             rtr: registrar::RealtimeRegistrar::from_env(&value, http.clone()),
             cf_token: value("CLOUDFLARE_API_TOKEN"),
@@ -306,7 +263,6 @@ impl Providers {
                 tech: value("REALTIME_REGISTER_CONTACT_TECH"),
                 billing: value("REALTIME_REGISTER_CONTACT_BILLING"),
             },
-            dns_provider,
             hetzner_token: value("HETZNER_DNS_API_TOKEN"),
             nameservers: value("WELDHOST_NAMESERVERS")
                 .map(|list| nameserver_list(&list))
@@ -316,38 +272,26 @@ impl Providers {
         }
     }
 
-    /// The DNS host (Cloudflare) with the configured token.
-    pub(crate) fn dns(&self, token: &str) -> dns_host::Dns {
-        Arc::new(cloudflare::CloudflareDns::new(self.http.clone(), token))
-    }
-
-    /// Whether the install's DNS host has its credentials.
+    /// Whether the DNS host has its credentials.
     pub(crate) fn configured(&self) -> bool {
-        match self.dns_provider {
-            DnsProvider::Cloudflare => self.cf_token.is_some(),
-            DnsProvider::Hetzner => self.hetzner_token.is_some(),
-        }
+        self.hetzner_token.is_some()
     }
 
-    /// A provider's DNS host, `None` without its credentials.
-    fn host(&self, provider: DnsProvider) -> Option<dns_host::Dns> {
-        match provider {
-            DnsProvider::Cloudflare => self.cf_token.as_deref().map(|token| self.dns(token)),
-            DnsProvider::Hetzner => self.hetzner_token.as_deref().map(|token| {
-                Arc::new(hetzner::HetznerDns::new(
-                    self.http.clone(),
-                    token,
-                    &self.nameservers,
-                    self.workspace.as_deref(),
-                )) as dns_host::Dns
-            }),
-        }
+    /// The DNS host, `None` without its credentials.
+    fn host(&self) -> Option<dns_host::Dns> {
+        self.hetzner_token.as_deref().map(|token| {
+            Arc::new(hetzner::HetznerDns::new(
+                self.http.clone(),
+                token,
+                &self.nameservers,
+                self.workspace.as_deref(),
+            )) as dns_host::Dns
+        })
     }
 
-    /// The DNS host of a zone row (`provider`, `externalZoneId`). Cloudflare
-    /// zones are WeldHost's on every install, as on Global; Hetzner zones
-    /// only where new zones go to Hetzner, so anywhere else a `hetzner` row
-    /// (the column's default) stays a record kept by hand.
+    /// The DNS host of a zone row (`provider`, `externalZoneId`): only
+    /// Hetzner zones with an external id are WeldHost's; any other row stays a
+    /// record kept by hand.
     pub(crate) fn zone_dns(&self, zone: Option<&Value>) -> ZoneDns {
         let Some(zone) = zone else {
             return ZoneDns::Unmanaged;
@@ -356,29 +300,19 @@ impl Providers {
             .get("externalZoneId")
             .and_then(Value::as_str)
             .is_some_and(|e| !e.is_empty());
-        let provider = match zone.get("provider").and_then(Value::as_str) {
-            Some("cloudflare") => DnsProvider::Cloudflare,
-            Some("hetzner") if self.dns_provider == DnsProvider::Hetzner => DnsProvider::Hetzner,
-            _ => return ZoneDns::Unmanaged,
-        };
-        if !external {
+        if zone.get("provider").and_then(Value::as_str) != Some(DNS_PROVIDER) || !external {
             return ZoneDns::Unmanaged;
         }
-        match self.host(provider) {
-            Some(dns) => ZoneDns::Ready(provider, dns),
-            None => ZoneDns::Unconfigured(provider),
+        match self.host() {
+            Some(dns) => ZoneDns::Ready(dns),
+            None => ZoneDns::Unconfigured,
         }
     }
 
-    /// Where a new zone is made: the provider, its host and the account to
-    /// make it in, `None` without the credentials.
-    pub(crate) fn new_zone_host(&self) -> Option<(DnsProvider, dns_host::Dns, String)> {
-        let account = match self.dns_provider {
-            DnsProvider::Cloudflare => self.cf_account.clone()?,
-            DnsProvider::Hetzner => String::new(),
-        };
-        let dns = self.host(self.dns_provider)?;
-        Some((self.dns_provider, dns, account))
+    /// Where a new zone is made: the DNS host, `None` without the
+    /// credentials.
+    pub(crate) fn new_zone_host(&self) -> Option<dns_host::Dns> {
+        self.host()
     }
 
     /// `getCloudflareRegistrar(c.env)`: the legacy registrar, for

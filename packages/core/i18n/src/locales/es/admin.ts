@@ -1138,7 +1138,7 @@ export const admin = {
       allowConsumer: 'Permitir destinatarios de correo gratuito',
       allowConsumerHint: 'gmail.com, outlook.com y similares. Desactivado limita el espacio de trabajo a direcciones de empresa.',
       forceAllow: 'Dominios permitidos pese a tener correo o un sitio web',
-      forceAllowHint: 'Uno por línea. Se pueden conectar aunque tengan registros MX o un sitio web; Mailpool reemplaza entonces sus registros de correo.',
+      forceAllowHint: 'Uno por línea. Se pueden conectar aunque tengan registros MX o un sitio web, que entonces pierden sus registros de correo.',
       save: 'Guardar límites',
       reset: 'Restablecer',
     },

@@ -119,8 +119,8 @@ fn zone_data(id: &str, row: &Value) -> Value {
 }
 
 /// `isUsedByWeldReach(db, domainId)`: a domain connected to WeldReach
-/// carries Mailpool's mail records; a tenant without the WeldReach tables
-/// has none.
+/// carries its mailboxes' mail records; a tenant without the WeldReach
+/// tables has none.
 async fn used_by_weldreach(caller: &Caller, domain_id: &str) -> bool {
     reach_domains::Entity::find()
         .filter(reach_domains::Column::HostDomainId.eq(domain_id))

@@ -25,12 +25,10 @@ export const sweep = {
       chooseFiles: 'Elegir archivos',
       uploading: 'Subiendo…',
       orPasteUrl: 'O pega la URL de una imagen',
-      noAccountsHint: 'Conecta primero una cuenta para elegir dónde se publica.',
+      noAccountsHint: 'Este espacio de trabajo no tiene cuentas sociales en las que publicar.',
     },
     socialAccounts: {
-      syncAll: 'Sincronizar todo',
       lastSynced: 'Última sincronización {date}',
-      selectPlatform: 'Seleccionar plataforma',
     },
     socialAnalytics: {
       platform: 'Platform',

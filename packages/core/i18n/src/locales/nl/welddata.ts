@@ -114,7 +114,6 @@ export const welddata = {
     useTemplatePlaceholder: 'Kies een kant-en-klare prompt…',
     webSearch: 'Zoek op het web',
     webSearchHint: 'Laat de AI live informatie opzoeken voordat hij antwoordt. Gebruikt extra credits per zoekopdracht.',
-    provider: 'Aanbieder',
     emailFinderHint: 'Zoekt een geverifieerd werk-e-mailadres op basis van de naam en het bedrijfsdomein van de lead.',
     phoneFinderTitle: 'Telefoonnummer zoeken via website',
     phoneFinderHint:

@@ -57,7 +57,7 @@ export function BillingSection() {
             <InfoBanner variant="warning" title={t('reach.settings.billing.pausedTitle')}>
               <p>{t('reach.settings.billing.pausedDescription')}</p>
               <Button size="sm" className="mt-2" onClick={() => void navigate({ to: '/settings/plans' })}>
-                {t('reach.mailboxes.create.seePlans')}
+                {t('reach.settings.billing.seePlans')}
               </Button>
             </InfoBanner>
           )}

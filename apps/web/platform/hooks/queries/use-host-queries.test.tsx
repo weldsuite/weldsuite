@@ -36,7 +36,7 @@ describe('useRefreshZoneStatus', () => {
       data: {
         zoneStatus: 'active',
         domainStatus: 'active',
-        cloudflareStatus: 'active',
+        providerStatus: 'active',
       },
     });
 
@@ -67,14 +67,14 @@ describe('useRefreshZoneStatus', () => {
         data: {
           zoneStatus: 'pending',
           domainStatus: 'pending',
-          cloudflareStatus: 'pending',
+          providerStatus: 'pending',
         },
       })
       .mockResolvedValueOnce({
         data: {
           zoneStatus: 'active',
           domainStatus: 'active',
-          cloudflareStatus: 'active',
+          providerStatus: 'active',
         },
       });
 
@@ -122,7 +122,7 @@ describe('useRefreshZoneStatus', () => {
 
 describe('zoneStatusRefetchInterval', () => {
   const answer = (zoneStatus: RefreshZoneStatusResponse['data']['zoneStatus']): RefreshZoneStatusResponse => ({
-    data: { zoneStatus, domainStatus: 'pending', cloudflareStatus: zoneStatus },
+    data: { zoneStatus, domainStatus: 'pending', providerStatus: zoneStatus },
   });
 
   it('polls a zone that waits for its delegation, and stops once it is settled', () => {

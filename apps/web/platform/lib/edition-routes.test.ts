@@ -233,7 +233,6 @@ describe('route availability', () => {
       '/settings/integrations/woocommerce',
       '/settings/integrations/shopify',
       '/settings/integrations/moneybird',
-      '/settings/integrations/stripe',
       '/settings/integrations/picqer',
       '/settings/integrations/odoo',
       // Slack and Google Calendar show their workflow connection everywhere.
@@ -250,6 +249,7 @@ describe('route availability', () => {
       '/settings/integrations/salesforce',
       '/settings/integrations/attio',
       '/settings/integrations/crm-sync',
+      '/settings/integrations/stripe',
     ];
     setRuntimeConfig({ backend: 'rust', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
     for (const path of core) {

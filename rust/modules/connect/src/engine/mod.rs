@@ -44,6 +44,7 @@ use sea_orm::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
+use weldsuite_core_domain::meters::{self, Meter, MeterContext};
 use weldsuite_db::{PgPool, orm, utc_now, utc_timestamp};
 use weldsuite_events::{EntityEventPublisher, iso_timestamp};
 use weldsuite_ports::{
@@ -380,6 +381,26 @@ async fn start_execution_row(
     Ok(started > 0)
 }
 
+/// Why a run is skipped when the plan's allowance of workflow runs is used.
+pub const USAGE_LIMIT_REASON: &str = "Monthly allowance of workflow runs reached";
+
+/// Whether the plan's `workflow_runs` meter takes this run; counted once
+/// per run (`run_key`, the job's key). Without the master database the run
+/// is allowed, uncounted.
+async fn run_allowed(deps: &EngineDeps, params: &ExecuteWorkflowParams, run_key: &str) -> bool {
+    let Some(master) = deps.master.as_ref() else {
+        return true;
+    };
+    let decision = meters::record_use_by_ref(
+        MeterContext::new(master, None),
+        &params.workspace_id,
+        Meter::WorkflowRuns,
+        &format!("workflow_runs:workflow:{run_key}"),
+    )
+    .await;
+    !decision.is_refused()
+}
+
 /// How a run ended, for the caller (tests).
 #[derive(Debug, Clone, PartialEq)]
 pub enum RunEnd {
@@ -421,6 +442,29 @@ pub async fn run_workflow(
     }
 
     let instance_id = ctx.key().to_owned();
+    // `check-limits`: a run counts on the plan's monthly allowance of
+    // workflow runs (the meter engine, ADR BILL-017); a test run never does,
+    // and without the master database there is nothing to count on.
+    // Refused, the run is skipped.
+    if params.is_test != Some(true) && deps.master.is_some() {
+        let allowed: bool = step(ctx, "check-limits", StepRetry::default(), || async {
+            Ok(run_allowed(deps, params, &instance_id).await)
+        })
+        .await?;
+        if !allowed {
+            let reason = USAGE_LIMIT_REASON.to_owned();
+            if let Some(execution_id) = &params.execution_id {
+                step(
+                    ctx,
+                    "cancel-skipped-execution",
+                    StepRetry::default(),
+                    || cancel_queued_row(&db, execution_id, &reason),
+                )
+                .await?;
+            }
+            return Ok(RunEnd::Skipped(reason));
+        }
+    }
     let execution_id: Option<String> =
         step(ctx, "create-execution", StepRetry::default(), || async {
             let id = params

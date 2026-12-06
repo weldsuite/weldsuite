@@ -11,9 +11,7 @@ import type { ClientApi, DataResponse, ListResponse } from '../types';
 import { buildQueryString } from '../types';
 import type {
   AddReachCampaignProspectsInput,
-  ConnectReachDomainInput,
   CreateReachCampaignInput,
-  CreateReachMailboxInput,
   ImportReachProspectsInput,
   ReachAccessSummary,
   ReachAddProspectsReport,
@@ -25,7 +23,6 @@ import type {
   ReachCampaignStatus,
   ReachCampaignStepStats,
   ReachDomain,
-  ReachDomainCandidate,
   ReachEnrollment,
   ReachEnrollmentStatus,
   ReachImportReport,
@@ -86,21 +83,12 @@ export function createReachApi(api: ClientApi) {
       return api.post(`${base}/billing/setup`, input);
     },
 
-    // ── Domains (WeldHost domains connected to Mailpool) ───────────────
+    // ── Domains (WeldHost domains connected to WeldReach) ──────────────
     listDomains(): Promise<ListResponse<ReachDomain>> {
       return api.get(`${base}/domains`);
     },
-    domainCandidates(): Promise<ListResponse<ReachDomainCandidate>> {
-      return api.get(`${base}/domains/candidates`);
-    },
-    connectDomain(input: ConnectReachDomainInput): Promise<DataResponse<ReachDomain>> {
-      return api.post(`${base}/domains`, input);
-    },
     getDomain(id: string): Promise<DataResponse<ReachDomain>> {
       return api.get(`${base}/domains/${id}`);
-    },
-    refreshDomainDns(id: string): Promise<DataResponse<ReachDomain>> {
-      return api.post(`${base}/domains/${id}/refresh-dns`, {});
     },
     /** 409 while the domain still has mailboxes. */
     disconnectDomain(id: string): Promise<void> {
@@ -110,9 +98,6 @@ export function createReachApi(api: ClientApi) {
     // ── Mailboxes ──────────────────────────────────────────────────────
     listMailboxes(params: { domainId?: string; status?: ReachMailboxStatus } = {}): Promise<ListResponse<ReachMailbox>> {
       return api.get(`${base}/mailboxes${buildQueryString(params)}`);
-    },
-    createMailbox(input: CreateReachMailboxInput): Promise<DataResponse<ReachMailbox>> {
-      return api.post(`${base}/mailboxes`, input);
     },
     getMailbox(id: string): Promise<DataResponse<ReachMailbox>> {
       return api.get(`${base}/mailboxes/${id}`);

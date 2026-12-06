@@ -215,22 +215,6 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
     href: '/settings/integrations/picqer',
   },
   {
-    id: 'stripe',
-    name: 'Stripe',
-    descriptionKey: 'stripe',
-    category: 'Accounting',
-    icon: (
-      <img
-        src="https://icons.duckduckgo.com/ip3/stripe.com.ico"
-        alt="Stripe"
-        className="h-6 w-6 rounded-[4px]"
-        loading="lazy"
-      />
-    ),
-    configurable: true,
-    href: '/settings/integrations/stripe',
-  },
-  {
     id: 'odoo',
     name: 'Odoo',
     descriptionKey: 'odoo',
@@ -261,7 +245,7 @@ const integrationDefinitions: (Omit<Integration, 'connected' | 'description'> & 
 
 /** Connectors the backend may leave out of its catalog on this edition (Odoo runs only on the Kubernetes editions). */
 const EDITION_CONNECTORS = new Set(['odoo'])
-const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'moneybird', 'stripe', 'picqer', 'odoo'])
+const CONNECTOR_IDS = new Set(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'])
 
 const CATEGORY_ORDER = ['CRM', 'E-Commerce', 'Warehouse', 'Accounting', 'ERP', 'Communication', 'Productivity', 'Support', 'Calendar', 'AI', 'Developer Tools']
 

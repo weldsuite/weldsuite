@@ -85,7 +85,6 @@ fn server(panel: &FakePanel) -> McpState {
         files: None,
         realtime: None,
         assignment: None,
-        http: None,
         mail: MailBindings::default(),
         panel: Some(Router::new().fallback(answer).with_state(panel.clone())),
         collab: None,

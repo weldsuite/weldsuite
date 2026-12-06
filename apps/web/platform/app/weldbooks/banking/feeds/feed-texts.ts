@@ -12,7 +12,7 @@ export function useFeedTexts() {
   const { t, language, format, plural } = useI18n();
   const texts = t.weldbooksUs.bankFeeds;
 
-  /** "Plaid", "Enable Banking"; an unknown provider id shows as it is. */
+  /** "Ponto", "Enable Banking"; an unknown provider id shows as it is. */
   const providerName = useCallback(
     (id: string): string => (texts.providers as Record<string, string>)[id] ?? id,
     [texts],

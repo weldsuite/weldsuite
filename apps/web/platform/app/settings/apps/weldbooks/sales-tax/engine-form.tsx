@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, type UseFormReturn } from 'react-hook-form';
 import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@weldsuite/ui/components/alert';
@@ -20,7 +20,7 @@ import {
 import { useUpdateSalesTaxSettings } from '@/hooks/queries/use-weldbooks-sales-tax-setup-queries';
 import { SALES_TAX_ENGINES, type SalesTaxEngineId, type SalesTaxSettings } from '@/lib/api/domains/weldbooks-sales-tax-setup';
 import { Field } from '@/app/weldbooks/sales-tax/setup/field';
-import { useSetupTexts } from '@/app/weldbooks/sales-tax/setup/setup-texts';
+import { useSetupTexts, type SetupTexts } from '@/app/weldbooks/sales-tax/setup/setup-texts';
 import {
   buildEnginePayload,
   hasStoredCredentialsFor,
@@ -35,6 +35,200 @@ import {
 export interface EngineFormProps {
   settings: SalesTaxSettings;
   canUpdate: boolean;
+}
+
+type EngineTexts = SetupTexts['engine'];
+type EngineFormApi = UseFormReturn<EngineFormValues>;
+
+/** An error's own message, else the fallback. */
+function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+interface EngineChoiceProps {
+  te: EngineTexts;
+  engine: SalesTaxEngineId;
+  current: SalesTaxEngineId;
+  canUpdate: boolean;
+  onChoose: (next: SalesTaxEngineId) => void;
+}
+
+/** One card per engine; the saved one carries a "current" badge. */
+function EngineChoice({ te, engine, current, canUpdate, onChoose }: Readonly<EngineChoiceProps>) {
+  return (
+    <RadioGroup
+      value={engine}
+      onValueChange={(value) => onChoose(value as SalesTaxEngineId)}
+      disabled={!canUpdate}
+      className="grid gap-3 md:grid-cols-3"
+      aria-label={te.title}
+    >
+      {SALES_TAX_ENGINES.map((id) => (
+        <Label
+          key={id}
+          htmlFor={`engine-${id}`}
+          className="flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+        >
+          <RadioGroupItem value={id} id={`engine-${id}`} className="mt-0.5" />
+          <span className="space-y-1">
+            <span className="flex flex-wrap items-center gap-2 font-medium">
+              {te.options[id].name}
+              {current === id ? <Badge variant="success">{te.current}</Badge> : null}
+            </span>
+            <span className="block text-xs text-muted-foreground">{te.options[id].description}</span>
+          </span>
+        </Label>
+      ))}
+    </RadioGroup>
+  );
+}
+
+interface AvalaraFieldsProps {
+  te: EngineTexts;
+  form: EngineFormApi;
+  canUpdate: boolean;
+  companyCodeError: string | undefined;
+}
+
+/** Avalara's company code and environment. */
+function AvalaraFields({ te, form, canUpdate, companyCodeError }: Readonly<AvalaraFieldsProps>) {
+  return (
+    <div className="space-y-4">
+      <h3 className="text-sm font-medium">{te.avalara.title}</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label={te.avalara.companyCode}
+          htmlFor="engine-company-code"
+          help={te.avalara.companyCodeHelp}
+          error={companyCodeError}
+        >
+          <Input
+            id="engine-company-code"
+            autoComplete="off"
+            disabled={!canUpdate}
+            {...form.register('companyCode')}
+            aria-invalid={companyCodeError ? true : undefined}
+          />
+        </Field>
+        <Field label={te.avalara.environment} htmlFor="engine-environment">
+          <Controller
+            control={form.control}
+            name="environment"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange} disabled={!canUpdate}>
+                <SelectTrigger id="engine-environment" aria-label={te.avalara.environment}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sandbox">{te.avalara.sandbox}</SelectItem>
+                  <SelectItem value="production">{te.avalara.production}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+interface StoredCredentialsProps {
+  te: EngineTexts;
+  canUpdate: boolean;
+  onReplace: () => void;
+  onRemove: () => void;
+}
+
+/** Stored credentials show as stored, never as their value, with replace and remove. */
+function StoredCredentials({ te, canUpdate, onReplace, onRemove }: Readonly<StoredCredentialsProps>) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 p-3" data-testid="credentials-stored">
+      <div className="flex items-start gap-3">
+        <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium">{te.credentials.stored}</p>
+          <p className="text-xs text-muted-foreground">{te.credentials.storedHelp}</p>
+        </div>
+      </div>
+      {canUpdate ? (
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onReplace}>
+            <KeyRound className="mr-1 h-3.5 w-3.5" aria-hidden />
+            {te.credentials.replace}
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={onRemove}>
+            {te.credentials.remove}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+interface SecretFieldsProps {
+  te: EngineTexts;
+  form: EngineFormApi;
+  canUpdate: boolean;
+  stored: boolean;
+  accountIdError: string | undefined;
+  licenseKeyError: string | undefined;
+  onKeep: () => void;
+}
+
+/** The account id and license key, typed in; with stored ones, "keep" goes back to them. */
+function SecretFields({ te, form, canUpdate, stored, accountIdError, licenseKeyError, onKeep }: Readonly<SecretFieldsProps>) {
+  return (
+    <div className="space-y-4">
+      {stored ? null : <p className="text-sm text-muted-foreground">{te.credentials.notStored}</p>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={te.avalara.accountId} htmlFor="engine-account-id" error={accountIdError}>
+          <Input
+            id="engine-account-id"
+            autoComplete="off"
+            spellCheck={false}
+            disabled={!canUpdate}
+            {...form.register('accountId')}
+            aria-invalid={accountIdError ? true : undefined}
+          />
+        </Field>
+        <Field label={te.avalara.licenseKey} htmlFor="engine-license-key" error={licenseKeyError}>
+          <Input
+            id="engine-license-key"
+            type="password"
+            autoComplete="new-password"
+            spellCheck={false}
+            disabled={!canUpdate}
+            {...form.register('licenseKey')}
+            aria-invalid={licenseKeyError ? true : undefined}
+          />
+        </Field>
+      </div>
+      <p className="text-xs text-muted-foreground">{te.credentials.encrypted}</p>
+      {stored ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onKeep}>
+          {te.credentials.keep}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+interface SaveButtonProps {
+  te: EngineTexts;
+  pending: boolean;
+  disabled: boolean;
+  onSave: () => void;
+}
+
+function SaveButton({ te, pending, disabled, onSave }: Readonly<SaveButtonProps>) {
+  return (
+    <div className="flex justify-end">
+      <Button type="button" onClick={onSave} disabled={disabled}>
+        {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+        {pending ? te.saving : te.save}
+      </Button>
+    </div>
+  );
 }
 
 /**
@@ -56,8 +250,6 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
 
   const engine = values.engine;
   const stored = hasStoredCredentialsFor(settings, engine);
-  // Stored credentials show as stored; typing new ones needs "Replace" first.
-  const showSecretFields = engine !== 'manual' && (!stored || replacing);
   const dirty = isDirty(values, settings);
 
   // The saved settings changed (saved here or elsewhere): start from them again, with empty secret fields.
@@ -69,19 +261,28 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
   }, [settings.engine, settings.hasCredentials, settings.config.companyCode, settings.config.environment]);
 
   const problemText: Record<EngineProblem, string> = {
-    apiKey: t.validation.apiKey,
     accountId: t.validation.accountId,
     licenseKey: t.validation.licenseKey,
     bothCredentials: t.validation.bothCredentials,
     companyCode: t.validation.companyCode,
   };
-  const has = (problem: EngineProblem) => problems.includes(problem);
+  /** The text of the first of these problems the last save attempt found. */
+  const errorFor = (...wanted: EngineProblem[]): string | undefined => {
+    const found = wanted.find((problem) => problems.includes(problem));
+    return found && problemText[found];
+  };
 
   const choose = (next: SalesTaxEngineId) => {
     form.reset({ ...withoutSecrets(values), engine: next });
     setReplacing(false);
     setProblems([]);
     save.reset();
+  };
+
+  const keepStored = () => {
+    form.reset(withoutSecrets(values));
+    setReplacing(false);
+    setProblems([]);
   };
 
   const submit = async () => {
@@ -106,11 +307,31 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
       form.reset(settingsToForm(saved));
       setReplacing(false);
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : te.saveError);
+      toast.error(errorMessage(err, te.saveError));
     } finally {
       setRemoveOpen(false);
     }
   };
+
+  // Stored credentials show as stored; typing new ones needs "Replace" first.
+  const credentials = stored && !replacing ? (
+    <StoredCredentials
+      te={te}
+      canUpdate={canUpdate}
+      onReplace={() => setReplacing(true)}
+      onRemove={() => setRemoveOpen(true)}
+    />
+  ) : (
+    <SecretFields
+      te={te}
+      form={form}
+      canUpdate={canUpdate}
+      stored={stored}
+      accountIdError={errorFor('accountId', 'bothCredentials')}
+      licenseKeyError={errorFor('licenseKey')}
+      onKeep={keepStored}
+    />
+  );
 
   return (
     <Card>
@@ -119,195 +340,28 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
         <CardDescription>{te.subtitle}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <RadioGroup
-          value={engine}
-          onValueChange={(value) => choose(value as SalesTaxEngineId)}
-          disabled={!canUpdate}
-          className="grid gap-3 md:grid-cols-3"
-          aria-label={te.title}
-        >
-          {SALES_TAX_ENGINES.map((id) => (
-            <Label
-              key={id}
-              htmlFor={`engine-${id}`}
-              className="flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
-            >
-              <RadioGroupItem value={id} id={`engine-${id}`} className="mt-0.5" />
-              <span className="space-y-1">
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {te.options[id].name}
-                  {settings.engine === id ? <Badge variant="success">{te.current}</Badge> : null}
-                </span>
-                <span className="block text-xs text-muted-foreground">{te.options[id].description}</span>
-              </span>
-            </Label>
-          ))}
-        </RadioGroup>
+        <EngineChoice te={te} engine={engine} current={settings.engine} canUpdate={canUpdate} onChoose={choose} />
 
         {engine === 'manual' ? (
           <Alert role="note" data-testid="manual-warning">
             <AlertTitle>{te.manualWarning.title}</AlertTitle>
             <AlertDescription>{te.manualWarning.description}</AlertDescription>
           </Alert>
-        ) : null}
-
-        {engine === 'stripe_tax' ? (
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">{te.stripe.title}</h3>
-            <p className="text-sm text-muted-foreground">{te.stripe.note}</p>
-          </div>
-        ) : null}
-
-        {engine === 'avalara' ? (
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">{te.avalara.title}</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label={te.avalara.companyCode}
-                htmlFor="engine-company-code"
-                help={te.avalara.companyCodeHelp}
-                error={has('companyCode') ? problemText.companyCode : undefined}
-              >
-                <Input
-                  id="engine-company-code"
-                  autoComplete="off"
-                  disabled={!canUpdate}
-                  {...form.register('companyCode')}
-                  aria-invalid={has('companyCode') || undefined}
-                />
-              </Field>
-              <Field label={te.avalara.environment} htmlFor="engine-environment">
-                <Controller
-                  control={form.control}
-                  name="environment"
-                  render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange} disabled={!canUpdate}>
-                      <SelectTrigger id="engine-environment" aria-label={te.avalara.environment}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="sandbox">{te.avalara.sandbox}</SelectItem>
-                        <SelectItem value="production">{te.avalara.production}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </Field>
-            </div>
-          </div>
-        ) : null}
-
-        {engine !== 'manual' ? (
-          <div className="space-y-3">
-            {stored && !replacing ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 p-3" data-testid="credentials-stored">
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden />
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium">{te.credentials.stored}</p>
-                    <p className="text-xs text-muted-foreground">{te.credentials.storedHelp}</p>
-                  </div>
-                </div>
-                {canUpdate ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={() => setReplacing(true)}>
-                      <KeyRound className="mr-1 h-3.5 w-3.5" aria-hidden />
-                      {te.credentials.replace}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setRemoveOpen(true)}>
-                      {te.credentials.remove}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {showSecretFields ? (
-              <div className="space-y-4">
-                {!stored ? <p className="text-sm text-muted-foreground">{te.credentials.notStored}</p> : null}
-                {engine === 'stripe_tax' ? (
-                  <Field
-                    label={te.stripe.apiKey}
-                    htmlFor="engine-api-key"
-                    help={te.stripe.apiKeyHelp}
-                    error={has('apiKey') ? problemText.apiKey : undefined}
-                  >
-                    <Input
-                      id="engine-api-key"
-                      type="password"
-                      autoComplete="new-password"
-                      spellCheck={false}
-                      disabled={!canUpdate}
-                      {...form.register('apiKey')}
-                      aria-invalid={has('apiKey') || undefined}
-                    />
-                  </Field>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label={te.avalara.accountId}
-                      htmlFor="engine-account-id"
-                      error={has('accountId') ? problemText.accountId : has('bothCredentials') ? problemText.bothCredentials : undefined}
-                    >
-                      <Input
-                        id="engine-account-id"
-                        autoComplete="off"
-                        spellCheck={false}
-                        disabled={!canUpdate}
-                        {...form.register('accountId')}
-                        aria-invalid={has('accountId') || has('bothCredentials') || undefined}
-                      />
-                    </Field>
-                    <Field
-                      label={te.avalara.licenseKey}
-                      htmlFor="engine-license-key"
-                      error={has('licenseKey') ? problemText.licenseKey : undefined}
-                    >
-                      <Input
-                        id="engine-license-key"
-                        type="password"
-                        autoComplete="new-password"
-                        spellCheck={false}
-                        disabled={!canUpdate}
-                        {...form.register('licenseKey')}
-                        aria-invalid={has('licenseKey') || undefined}
-                      />
-                    </Field>
-                  </div>
-                )}
-                <p className="text-xs text-muted-foreground">{te.credentials.encrypted}</p>
-                {stored ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      form.reset(withoutSecrets(values));
-                      setReplacing(false);
-                      setProblems([]);
-                    }}
-                  >
-                    {te.credentials.keep}
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+        ) : (
+          <>
+            <AvalaraFields te={te} form={form} canUpdate={canUpdate} companyCodeError={errorFor('companyCode')} />
+            <div className="space-y-3">{credentials}</div>
+          </>
+        )}
 
         {save.isError ? (
           <Alert variant="destructive">
-            <AlertDescription>{save.error instanceof Error && save.error.message ? save.error.message : te.saveError}</AlertDescription>
+            <AlertDescription>{errorMessage(save.error, te.saveError)}</AlertDescription>
           </Alert>
         ) : null}
 
         {canUpdate ? (
-          <div className="flex justify-end">
-            <Button type="button" onClick={() => void submit()} disabled={save.isPending || !dirty}>
-              {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
-              {save.isPending ? te.saving : te.save}
-            </Button>
-          </div>
+          <SaveButton te={te} pending={save.isPending} disabled={save.isPending || !dirty} onSave={() => void submit()} />
         ) : null}
       </CardContent>
 

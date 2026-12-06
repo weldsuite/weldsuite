@@ -1,8 +1,7 @@
-import { Loader2, BarChart2, RefreshCw } from 'lucide-react';
+import { Loader2, BarChart2 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@weldsuite/ui/components/card';
-import { Button } from '@weldsuite/ui/components/button';
 import {
   Table,
   TableBody,
@@ -11,11 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@weldsuite/ui/components/table';
-import {
-  useSocialAnalyticsOverview,
-  useSocialPosts,
-  useSyncSocialPostMetrics,
-} from '@/hooks/queries/use-social-queries';
+import { useSocialAnalyticsOverview, useSocialPosts } from '@/hooks/queries/use-social-queries';
 import type { SocialPost } from '@weldsuite/app-api-client/domains/social';
 
 export function AnalyticsClient() {
@@ -24,7 +19,6 @@ export function AnalyticsClient() {
   const { data: overviewData, isLoading: overviewLoading } = useSocialAnalyticsOverview();
   // Only published posts have metrics; a draft would sit here with every number 0.
   const { data: postsData, isLoading: postsLoading } = useSocialPosts({ status: 'published', limit: 20 });
-  const syncMetrics = useSyncSocialPostMetrics();
 
   const overview = overviewData?.data;
   const posts = postsData?.data || [];
@@ -93,7 +87,7 @@ export function AnalyticsClient() {
         </Card>
       )}
 
-      {/* Posts with sync */}
+      {/* Published posts */}
       <Card>
         <CardHeader>
           <CardTitle>{t.social.analytics.topPosts}</CardTitle>
@@ -115,15 +109,6 @@ export function AnalyticsClient() {
               {posts.map((post: SocialPost) => (
                 <div key={post.id} className="flex items-center justify-between gap-3 py-2 border-b last:border-0">
                   <p className="text-sm line-clamp-1 flex-1">{post.content || '—'}</p>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => syncMetrics.mutate(post.id)}
-                    disabled={syncMetrics.isPending}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5 mr-1" />
-                    {t.social.analytics.syncMetrics}
-                  </Button>
                 </div>
               ))}
             </div>

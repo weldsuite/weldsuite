@@ -34,8 +34,8 @@ use crate::weldreach::{
     domain_name_for_zone, duplicates_record, is_managed_record, mark_records, record_managed,
 };
 use crate::{
-    Caller, DnsProvider, HostState, Providers, ZoneDns, dns_allowed, internal, json_response,
-    validate, validate_query,
+    Caller, DNS_ERROR_CODE, DNS_PROVIDER, DNS_PROVIDER_LABEL, HostState, Providers, ZoneDns,
+    internal, json_response, validate, validate_query,
 };
 
 const TYPES: [&str; 10] = [
@@ -82,32 +82,26 @@ where
         .route("/{id}/lock", post(lock).route_layer(need("dns:update")))
 }
 
-fn unconfigured(provider: DnsProvider) -> Response {
+fn unconfigured() -> Response {
     ApiError::internal()
         .with_message(format!(
-            "{} integration is not configured.",
-            provider.label()
+            "{DNS_PROVIDER_LABEL} integration is not configured."
         ))
         .into_response()
 }
 
-/// `This domain does not have a Cloudflare zone yet.`, with the install's
-/// provider.
-fn no_zone_yet(providers: &Providers) -> Response {
+/// The 400 for a domain that has no zone at the DNS host yet.
+fn no_zone_yet() -> Response {
     ApiError::bad_request(format!(
-        "This domain does not have a {} zone yet.",
-        providers.dns_provider.label()
+        "This domain does not have a {DNS_PROVIDER_LABEL} zone yet."
     ))
     .into_response()
 }
 
-/// `This zone is not managed by Cloudflare.`, with the install's provider.
-fn not_managed(providers: &Providers) -> Response {
-    ApiError::bad_request(format!(
-        "This zone is not managed by {}.",
-        providers.dns_provider.label()
-    ))
-    .into_response()
+/// The 400 for a zone the DNS host doesn't keep.
+fn not_managed() -> Response {
+    ApiError::bad_request(format!("This zone is not managed by {DNS_PROVIDER_LABEL}."))
+        .into_response()
 }
 
 /// A statement outside the route's `try`: the app's 500.
@@ -118,41 +112,36 @@ fn app_error(error: &DbErr) -> Response {
 
 // ── Zones and readiness ─────────────────────────────────────────────────────
 
-/// `resolveCloudflareReady*`, for the zone's provider.
+/// Whether a zone can be reached at the DNS host.
 enum Ready {
     NotFound,
-    NoCfZone,
-    Misconfigured(DnsProvider),
-    /// The zone's host is outside the EU and the workspace hasn't switched
-    /// it on (ADR OPS-026): the 403 to answer.
-    OutsideEu(Response),
+    NoZone,
+    Misconfigured,
     Ok {
         domain: Value,
         zone_id: String,
         external: String,
-        provider: DnsProvider,
         dns: Dns,
     },
 }
 
 fn readiness(domain: Value, zone: Option<&Value>, providers: &Providers) -> Ready {
     match providers.zone_dns(zone) {
-        ZoneDns::Unmanaged => Ready::NoCfZone,
-        ZoneDns::Unconfigured(provider) => Ready::Misconfigured(provider),
-        ZoneDns::Ready(provider, dns) => {
+        ZoneDns::Unmanaged => Ready::NoZone,
+        ZoneDns::Unconfigured => Ready::Misconfigured,
+        ZoneDns::Ready(dns) => {
             let zone = zone.unwrap_or(&Value::Null);
             Ready::Ok {
                 domain,
                 zone_id: text(zone, "id").unwrap_or_default().to_owned(),
                 external: text(zone, "externalZoneId").unwrap_or_default().to_owned(),
-                provider,
                 dns,
             }
         }
     }
 }
 
-/// `resolveCloudflareReady(db, domainId, token)`.
+/// The domain's zone, ready to call.
 async fn ready_by_domain(
     db: &PgPool,
     domain_id: &str,
@@ -162,20 +151,10 @@ async fn ready_by_domain(
         return Ok(Ready::NotFound);
     };
     let zone = live_zone_of_domain(db, domain_id).await?;
-    Ok(allowed(db, readiness(domain, zone.as_ref(), providers)).await)
+    Ok(readiness(domain, zone.as_ref(), providers))
 }
 
-/// [`Ready::Ok`] only when its DNS host may be called for the workspace.
-async fn allowed(db: &PgPool, ready: Ready) -> Ready {
-    if let Ready::Ok { provider, .. } = &ready
-        && let Err(refusal) = dns_allowed(db, *provider).await
-    {
-        return Ready::OutsideEu(refusal);
-    }
-    ready
-}
-
-/// `resolveCloudflareReadyByZone(db, zoneId, token)`.
+/// The zone, ready to call.
 async fn ready_by_zone(db: &PgPool, zone_id: &str, providers: &Providers) -> Result<Ready, DbErr> {
     let Some(zone) = live_zone(db, zone_id).await? else {
         return Ok(Ready::NotFound);
@@ -183,7 +162,7 @@ async fn ready_by_zone(db: &PgPool, zone_id: &str, providers: &Providers) -> Res
     let Some(domain) = live_domain(db, text(&zone, "domainId").unwrap_or_default()).await? else {
         return Ok(Ready::NotFound);
     };
-    Ok(allowed(db, readiness(domain, Some(&zone), providers)).await)
+    Ok(readiness(domain, Some(&zone), providers))
 }
 
 /// `listDnsRecordsByZone`: the local records, synced first when the zone
@@ -200,11 +179,8 @@ async fn list_by_zone(
     let summary = |zone: &Value| json!({ "id": zone["id"], "syncedAt": zone["syncedAt"], "syncError": zone["syncError"] });
     let mut synced = summary(&zone);
     let providers = caller.providers(state);
-    // Listing never calls a host the workspace hasn't switched on (ADR
-    // OPS-026): the local records are answered as they are.
-    if let ZoneDns::Ready(provider, dns) = providers.zone_dns(Some(&zone))
+    if let ZoneDns::Ready(dns) = providers.zone_dns(Some(&zone))
         && (records.is_empty() || zone["syncedAt"].is_null())
-        && dns_allowed(&caller.db, provider).await.is_ok()
     {
         let external = text(&zone, "externalZoneId").unwrap_or_default();
         records = sync_zone(&caller.db, &dns, zone_id, Some(external))
@@ -296,35 +272,33 @@ async fn sync(
 ) -> Response {
     let providers = caller.providers(&state);
     let result: Result<Response, DbErr> = async {
-        let (zone_id, external, provider, dns) =
-            match ready_by_zone(&caller.db, &zone_id, &providers).await? {
-                Ready::NotFound => {
-                    return Ok(ApiError::not_found("DNS zone", Some(&zone_id)).into_response());
-                }
-                Ready::NoCfZone => return Ok(not_managed(&providers)),
-                Ready::Misconfigured(provider) => return Ok(unconfigured(provider)),
-                Ready::OutsideEu(refusal) => return Ok(refusal),
-                Ready::Ok {
-                    zone_id,
-                    external,
-                    provider,
-                    dns,
-                    ..
-                } => (zone_id, external, provider, dns),
-            };
+        let (zone_id, external, dns) = match ready_by_zone(&caller.db, &zone_id, &providers).await?
+        {
+            Ready::NotFound => {
+                return Ok(ApiError::not_found("DNS zone", Some(&zone_id)).into_response());
+            }
+            Ready::NoZone => return Ok(not_managed()),
+            Ready::Misconfigured => return Ok(unconfigured()),
+            Ready::Ok {
+                zone_id,
+                external,
+                dns,
+                ..
+            } => (zone_id, external, dns),
+        };
         let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
         if !sync.ok {
             let message = sync
                 .error
                 .clone()
-                .unwrap_or_else(|| format!("{} sync failed", provider.label()));
+                .unwrap_or_else(|| format!("{DNS_PROVIDER_LABEL} sync failed"));
             let data = sync_body(&caller.db, sync).await?;
             return Ok(json_response(
                 StatusCode::BAD_GATEWAY,
                 json!({
                     "success": false,
                     "data": data,
-                    "error": { "code": provider.error_code(), "message": message },
+                    "error": { "code": DNS_ERROR_CODE, "message": message },
                 }),
             ));
         }
@@ -346,7 +320,7 @@ fn importable(domain: &str, record: &Value) -> bool {
         return false;
     }
     let value = field("value").to_lowercase();
-    ![".ns.cloudflare.com", ".ns.hetzner.com", ".ns.hetzner.de"]
+    ![".ns.hetzner.com", ".ns.hetzner.de"]
         .iter()
         .any(|host| value.ends_with(host))
 }
@@ -371,10 +345,9 @@ async fn scan(
     };
     let providers = caller.providers(&state);
     let provider = zone.as_ref().and_then(|z| text(z, "provider"));
-    if provider != Some("cloudflare") && provider != Some(providers.dns_provider.as_str()) {
+    if provider != Some(DNS_PROVIDER) {
         return ApiError::bad_request(format!(
-            "This domain does not have a {} zone yet. Complete verification first.",
-            providers.dns_provider.label()
+            "This domain does not have a {DNS_PROVIDER_LABEL} zone yet. Complete verification first."
         ))
         .into_response();
     }
@@ -498,7 +471,7 @@ async fn import(
     };
     let providers = caller.providers(&state);
     if !providers.configured() {
-        return unconfigured(providers.dns_provider);
+        return unconfigured();
     }
     let result: Result<Response, DbErr> = async {
         let (domain, zone_id, external, dns) =
@@ -506,9 +479,8 @@ async fn import(
                 Ready::NotFound => {
                     return Ok(ApiError::not_found("Domain", Some(&domain_id)).into_response());
                 }
-                Ready::NoCfZone => return Ok(no_zone_yet(&providers)),
-                Ready::Misconfigured(provider) => return Ok(unconfigured(provider)),
-                Ready::OutsideEu(refusal) => return Ok(refusal),
+                Ready::NoZone => return Ok(no_zone_yet()),
+                Ready::Misconfigured => return Ok(unconfigured()),
                 Ready::Ok {
                     domain,
                     zone_id,
@@ -549,19 +521,14 @@ async fn import(
 }
 
 /// The 422 of a provider refusal, with the re-synced records.
-async fn provider_refused(
-    db: &PgPool,
-    provider: DnsProvider,
-    sync: SyncResult,
-    message: &str,
-) -> Result<Response, DbErr> {
+async fn provider_refused(db: &PgPool, sync: SyncResult, message: &str) -> Result<Response, DbErr> {
     let records = mark_records(db, sync.records).await?;
     Ok(json_response(
         StatusCode::UNPROCESSABLE_ENTITY,
         json!({
             "success": false,
             "data": { "records": records },
-            "error": { "code": provider.error_code(), "message": message },
+            "error": { "code": DNS_ERROR_CODE, "message": message },
         }),
     ))
 }
@@ -579,21 +546,19 @@ async fn create(
     };
     let providers = caller.providers(&state);
     let result: Result<Response, DbErr> = async {
-        let (zone_id, external, provider, dns) =
+        let (zone_id, external, dns) =
             match ready_by_domain(&caller.db, &domain_id, &providers).await? {
                 Ready::NotFound => {
                     return Ok(ApiError::not_found("Domain", Some(&domain_id)).into_response());
                 }
-                Ready::NoCfZone => return Ok(no_zone_yet(&providers)),
-                Ready::Misconfigured(provider) => return Ok(unconfigured(provider)),
-                Ready::OutsideEu(refusal) => return Ok(refusal),
+                Ready::NoZone => return Ok(no_zone_yet()),
+                Ready::Misconfigured => return Ok(unconfigured()),
                 Ready::Ok {
                     zone_id,
                     external,
-                    provider,
                     dns,
                     ..
-                } => (zone_id, external, provider, dns),
+                } => (zone_id, external, dns),
             };
         if let Some(reach) = domain_name_for_zone(&caller.db, &zone_id).await?
             && duplicates_record(&reach, &input.kind, &input.name, &input.content)
@@ -609,7 +574,7 @@ async fn create(
         };
         let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
         if let Some(message) = refused {
-            return provider_refused(&caller.db, provider, sync, &message).await;
+            return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(
             &state,
@@ -661,7 +626,6 @@ struct Guarded {
     record: Value,
     zone: Value,
     external: String,
-    provider: DnsProvider,
     dns: Dns,
 }
 
@@ -679,14 +643,11 @@ async fn guard(
             ApiError::not_found("DNS record", Some(id)).into_response()
         ));
     };
-    let (provider, dns) = match providers.zone_dns(Some(&zone)) {
-        ZoneDns::Unmanaged => return Ok(Err(not_managed(providers))),
-        ZoneDns::Unconfigured(provider) => return Ok(Err(unconfigured(provider))),
-        ZoneDns::Ready(provider, dns) => (provider, dns),
+    let dns = match providers.zone_dns(Some(&zone)) {
+        ZoneDns::Unmanaged => return Ok(Err(not_managed())),
+        ZoneDns::Unconfigured => return Ok(Err(unconfigured())),
+        ZoneDns::Ready(dns) => dns,
     };
-    if let Err(refusal) = dns_allowed(db, provider).await {
-        return Ok(Err(refusal));
-    }
     let external = text(&zone, "externalZoneId").unwrap_or_default().to_owned();
     let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
     if let Some(reach) = domain_name_for_zone(db, &zone_id).await? {
@@ -706,7 +667,6 @@ async fn guard(
         record,
         zone,
         external,
-        provider,
         dns,
     }))
 }
@@ -724,14 +684,13 @@ async fn update(
     };
     let providers = caller.providers(&state);
     if !providers.configured() {
-        return unconfigured(providers.dns_provider);
+        return unconfigured();
     }
     let result: Result<Response, DbErr> = async {
         let Guarded {
             record,
             zone,
             external,
-            provider,
             dns,
         } = match guard(&caller.db, &providers, &id, Some(&input)).await? {
             Ok(found) => found,
@@ -739,8 +698,7 @@ async fn update(
         };
         let Some(record_external) = text(&record, "externalRecordId").filter(|e| !e.is_empty()) else {
             return Ok(ApiError::bad_request(format!(
-                "Record has no {} id — run a sync first.",
-                provider.label()
+                "Record has no {DNS_PROVIDER_LABEL} id — run a sync first."
             ))
             .into_response());
         };
@@ -754,7 +712,7 @@ async fn update(
         let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
         let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
         if let Some(message) = refused {
-            return provider_refused(&caller.db, provider, sync, &message).await;
+            return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(
             &state,
@@ -776,14 +734,13 @@ async fn remove(
 ) -> Response {
     let providers = caller.providers(&state);
     if !providers.configured() {
-        return unconfigured(providers.dns_provider);
+        return unconfigured();
     }
     let result: Result<Response, DbErr> = async {
         let Guarded {
             record,
             zone,
             external,
-            provider,
             dns,
         } = match guard(&caller.db, &providers, &id, None).await? {
             Ok(found) => found,
@@ -799,7 +756,7 @@ async fn remove(
         let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
         let sync = sync_zone(&caller.db, &dns, &zone_id, Some(&external)).await?;
         if let Some(message) = refused {
-            return provider_refused(&caller.db, provider, sync, &message).await;
+            return provider_refused(&caller.db, sync, &message).await;
         }
         caller.publish(
             &state,

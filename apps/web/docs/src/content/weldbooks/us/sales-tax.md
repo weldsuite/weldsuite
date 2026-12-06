@@ -1,11 +1,11 @@
 ---
 title: Sales tax
-description: Register in a state, choose a sales tax engine (manual, Stripe Tax or Avalara), set up rates and zones, and charge the right sales tax on invoices and bills in WeldBooks.
+description: Register in a state, choose a sales tax engine (manual or Avalara), set up rates and zones, and charge the right sales tax on invoices and bills in WeldBooks.
 screenshots_todo:
   - file: weldbooks-us-register-state.png
     shows: Sales tax agencies → Register in a state, Registration step, with the state "at a glance" panel
   - file: weldbooks-us-tax-engine.png
-    shows: Tax engine screen with Manual, Stripe Tax and Avalara AvaTax options and the manual-engine warning
+    shows: Tax engine screen with Manual and Avalara AvaTax options and the manual-engine warning
   - file: weldbooks-us-zones.png
     shows: An agency's Zones tab with an origin zone and a zone of ZIP ranges, with combined rates
   - file: weldbooks-us-invoice-sales-tax.png
@@ -63,26 +63,17 @@ The **Tax engine** screen (the button on **Sales tax agencies**) decides how Wel
 | Engine | How it works | Good for |
 | --- | --- | --- |
 | **Manual** | You enter the rates, zones and rules yourself. No extra cost. | A business that collects in one or two states |
-| **Stripe Tax** | Stripe calculates the rate for every US address on your own Stripe account. Stripe bills you per calculation. | Sellers in many states |
-| **Avalara AvaTax** | Avalara calculates the rate for every US address. Includes an address check. | Businesses that already have an Avalara account |
+| **Avalara AvaTax** | Avalara calculates the rate for every US address. Includes an address check. | Sellers in many states |
 
 {% callout type="warning" title="With the manual engine the rates are your responsibility" %}
-WeldBooks uses exactly the jurisdictions, rates, zones and rules you enter, and keeping them current is up to you. Rates change often, and an outdated or missing rate means you charge the wrong tax. If you sell into many states, use Stripe Tax or Avalara.
+WeldBooks uses exactly the jurisdictions, rates, zones and rules you enter, and keeping them current is up to you. Rates change often, and an outdated or missing rate means you charge the wrong tax. If you sell into many states, use Avalara.
 {% /callout %}
-
-### Stripe Tax
-
-1. In your Stripe dashboard, create a restricted API key with read and write access to Tax.
-2. Choose **Stripe Tax**, paste the key under **Stripe API key** and click **Save engine settings**.
-3. Click **Check registrations**. Stripe Tax only calculates in states where you have a registration in Stripe, so the check lists states registered in WeldBooks but missing in Stripe (Stripe won't calculate there) and the other way round (click **Create agency** to add them here).
-
-Stripe Tax calculates sales tax only. To accrue [use tax](#use-tax-on-bills) with Stripe Tax, also enter that state's jurisdictions and rates as you would for the manual engine.
 
 ### Avalara AvaTax
 
 1. Choose **Avalara AvaTax** and enter your **Account ID**, **License key** and **Company code**.
 2. Choose **Sandbox (testing)** or **Production** and save.
-3. Run **Check registrations** as above. Use **Address check** to see how Avalara reads an address before an invoice depends on it.
+3. Click **Check registrations**. It lists states registered in WeldBooks but missing in Avalara, and the other way round (click **Create agency** to add them here). Use **Address check** to see how Avalara reads an address before an invoice depends on it.
 
 Credentials are encrypted before they are stored and are never shown again. Enter new ones to replace them, or click **Remove credentials** to forget them and switch back to the manual engine.
 
@@ -169,7 +160,7 @@ Under **Sales tax** on the invoice you can also:
 
 If the panel shows **Check the sales tax**, read the note. Common ones: you are not registered in the ship-to state, the ZIP code matches no zone, the customer's exemption certificate expired, or no rates are set up for the address.
 
-With Stripe Tax or Avalara, WeldBooks records the finalized invoice with the provider. If that fails, the invoice detail shows it and offers **Retry tax commit**.
+With Avalara, WeldBooks records the finalized invoice with the provider. If that fails, the invoice detail shows it and offers **Retry tax commit**.
 
 Customers who don't pay sales tax are handled with [exemption certificates](/weldbooks/us/exemption-certificates).
 

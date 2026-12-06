@@ -51,7 +51,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete (window as unknown as { Plaid?: unknown }).Plaid;
   window.history.pushState({}, '', '/');
 });
 
@@ -219,39 +218,5 @@ describe('BankFeedsCallbackPage', () => {
 
     expect(await screen.findByText(/could not complete the request/)).toBeInTheDocument();
     expect(screen.getByText('Reported: Ponto invalid_grant')).toBeInTheDocument();
-  });
-
-  it('re-opens Plaid Link after an OAuth bank returns, then completes with the public token', async () => {
-    const handler = { open: vi.fn(), exit: vi.fn(), destroy: vi.fn() };
-    const create = vi.fn(() => handler);
-    (window as unknown as { Plaid: unknown }).Plaid = { create };
-    savePendingLink({
-      provider: 'plaid',
-      kind: 'plaid_link',
-      mode: 'create',
-      redirectUrl: REDIRECT_URL,
-      returnTo: '/weldbooks/banking',
-      linkToken: 'link-oauth-token',
-    });
-    arriveAt('?oauth_state_id=oauth-1');
-
-    renderWithProviders(<BankFeedsCallbackPage />);
-
-    await waitFor(() => expect(handler.open).toHaveBeenCalled());
-    const options = (create.mock.calls[0] as unknown as [
-      { token: string; receivedRedirectUri: string; onSuccess: (token: string, metadata: unknown) => void },
-    ])[0];
-    expect(options.token).toBe('link-oauth-token');
-    expect(options.receivedRedirectUri).toBe(window.location.href);
-    expect(options.receivedRedirectUri).toContain('oauth_state_id=oauth-1');
-
-    options.onSuccess('public-oauth', { institution: { institution_id: 'ins_9', name: 'Chase' } });
-
-    await waitFor(() => expect(api.post).toHaveBeenCalled());
-    expect(api.post).toHaveBeenCalledWith('/bank-connections/complete', {
-      provider: 'plaid',
-      payload: { publicToken: 'public-oauth', institution: { institutionId: 'ins_9', name: 'Chase' } },
-      connectionId: undefined,
-    });
   });
 });

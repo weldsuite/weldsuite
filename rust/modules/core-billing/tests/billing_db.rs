@@ -30,8 +30,8 @@ use weldsuite_core_billing::renewals::run_renewals;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InboxCharge, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language,
-    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, WalletMail, WalletMailKind,
-    charge_inbox_added, inbox_line, quote_top_up, settle_payment,
+    Line, LineKind, MovedAccount, Settled, TopUpRequest, Treatment, UsageMail, WalletMail,
+    WalletMailKind, charge_inbox_added, inbox_line, quote_top_up, settle_payment,
 };
 use weldsuite_ports::{
     BoxFuture, DynOutboundHttp, HttpRequest, HttpResponse, OutboundHttp, PortError,
@@ -225,6 +225,7 @@ struct RecordingMailer {
     dunning: Mutex<Vec<BillingMail>>,
     invoices: Mutex<Vec<InvoiceMail>>,
     wallet: Mutex<Vec<WalletMail>>,
+    usage: Mutex<Vec<UsageMail>>,
     refuse: AtomicBool,
 }
 
@@ -257,6 +258,11 @@ impl BillingMailer for RecordingMailer {
 
     fn send_wallet<'a>(&'a self, mail: &'a WalletMail) -> BoxFuture<'a, Result<(), String>> {
         self.wallet.lock().expect("lock").push(mail.clone());
+        Box::pin(std::future::ready(Ok(())))
+    }
+
+    fn send_usage<'a>(&'a self, mail: &'a UsageMail) -> BoxFuture<'a, Result<(), String>> {
+        self.usage.lock().expect("lock").push(mail.clone());
         Box::pin(std::future::ready(Ok(())))
     }
 }
@@ -297,6 +303,7 @@ async fn clear(master: &PgPool, workspace_id: &str) {
         "delete from billing_accounts where workspace_id = $1",
         "delete from credit_transactions where workspace_id = $1",
         "delete from workspace_credits where workspace_id = $1",
+        "delete from usage_meters where workspace_id = $1",
         "delete from user_workspaces where workspace_id = $1",
         "delete from workspace_app_access where workspace_id = $1",
         "delete from workspaces where id = $1",
@@ -312,7 +319,8 @@ async fn seed_plans(master: &PgPool) {
         "insert into plans (id, name, slug, price_monthly, price_yearly, currency, included_users,
              max_users, monthly_credits, sort_order, is_active)
          values ($1, 'Business', 'billingdb-business', 25, 264, 'EUR', 0, null, 100, 2, true)
-         on conflict (id) do update set price_monthly = 25, price_yearly = 264, monthly_credits = 100",
+         on conflict (id) do update set price_monthly = 25, price_yearly = 264, monthly_credits = 100,
+             features = null",
         &[PLAN],
     )
     .await;
@@ -1002,6 +1010,115 @@ async fn wallet_of(master: &PgPool) -> Value {
 }
 
 /// The last wallet email sent.
+fn last_usage_mail(mailer: &RecordingMailer) -> UsageMail {
+    mailer
+        .usage
+        .lock()
+        .expect("lock")
+        .last()
+        .cloned()
+        .expect("a usage email")
+}
+
+/// The usage meters' warnings (ADR BILL-017): one email per meter and month
+/// at 80% and one at 100%, none for a month that has ended.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_usage_meter_warns_its_owners_once_a_month() {
+    let Some((master, tenant)) = databases().await else {
+        eprintln!("skipped: WELDSUITE_TEST_MASTER_URL / WELDSUITE_TEST_TENANT_URL unset");
+        return;
+    };
+    let _serial = serial().await;
+    reset(&master, &tenant).await;
+    seed(&master, &tenant).await;
+    let mollie = Arc::new(FakeMollie::default());
+    let issuer = Arc::new(CountingIssuer::default());
+    let inboxes = Arc::new(FakeInboxes::default());
+    let mailer = Arc::new(RecordingMailer::default());
+    let state = state(&master, &tenant, &mollie, &issuer, &inboxes, &mailer);
+    exec(
+        &master,
+        r#"update plans set features = '{"limits": {"pastAllowance": "spend",
+             "meters": {"emails": {"perWorkspace": 100, "block": 100, "tokensPerBlock": 10}}}}'::jsonb
+         where id = $1"#,
+        &[PLAN],
+    )
+    .await;
+    exec(
+        &master,
+        "update workspaces set plan_id = $2 where id = $1",
+        &[WS, PLAN],
+    )
+    .await;
+    exec(
+        &master,
+        "insert into usage_meters (workspace_id, meter, period, used, warn_80_due_at)
+         values ($1, 'emails', '2027-03', 85, '2027-03-10T08:00:00Z'),
+                ($1, 'emails', '2027-02', 90, '2027-02-27T08:00:00Z')",
+        &[WS],
+    )
+    .await;
+    let t1 = datetime!(2027-03-10 09:00:00 UTC);
+
+    // 80% of this month's emails: one email, in the billing details'
+    // language. February's stamp is dropped: that month started again.
+    let report = run_renewals(&state, t1).await;
+    assert_eq!(report.usage_warnings, 1, "{report:?}");
+    let mail = last_usage_mail(&mailer);
+    assert_eq!(mail.meter, "emails");
+    assert!(!mail.full && !mail.stops, "{mail:?}");
+    assert_eq!((mail.used.as_str(), mail.allowance.as_str()), ("85", "100"));
+    assert_eq!(mail.recipients, ["billing@billingdb.test"]);
+    assert_eq!(mail.language, Language::parse(Some("nl")));
+    assert_eq!(mail.resets_on, "1 april 2027");
+    assert_eq!(
+        run_renewals(&state, t1).await.usage_warnings,
+        0,
+        "sent once"
+    );
+    let stamped: i64 = sqlx::query_scalar(
+        "select count(*) from usage_meters where workspace_id = $1
+           and (warn_80_due_at is not null or warn_100_due_at is not null)",
+    )
+    .bind(WS)
+    .fetch_one(&master)
+    .await
+    .expect("count");
+    assert_eq!(stamped, 0, "every stamp claimed, February's too");
+
+    // The allowance used up: the 100% email, which marks both as sent.
+    exec(
+        &master,
+        "update usage_meters set used = 100, warn_100_due_at = '2027-03-11T08:00:00Z'
+         where workspace_id = $1 and period = '2027-03'",
+        &[WS],
+    )
+    .await;
+    let t2 = datetime!(2027-03-11 09:00:00 UTC);
+    assert_eq!(run_renewals(&state, t2).await.usage_warnings, 1);
+    let mail = last_usage_mail(&mailer);
+    assert!(mail.full, "{mail:?}");
+    assert_eq!(mail.used, "100");
+    let warned: (bool, bool) = sqlx::query_as(
+        "select warned_80_at is not null, warned_100_at is not null from usage_meters
+         where workspace_id = $1 and period = '2027-03'",
+    )
+    .bind(WS)
+    .fetch_one(&master)
+    .await
+    .expect("the row");
+    assert_eq!(warned, (true, true));
+    assert_eq!(mailer.usage.lock().expect("lock").len(), 2);
+
+    exec(
+        &master,
+        "update plans set features = null where id = $1",
+        &[PLAN],
+    )
+    .await;
+    reset(&master, &tenant).await;
+}
+
 fn last_wallet_mail(mailer: &RecordingMailer) -> WalletMail {
     mailer
         .wallet

@@ -426,7 +426,6 @@ import { Route as SettingsIntegrationsSlackIndexRouteImport } from './routes/set
 import { Route as SettingsLegalEntitiesIdIndexRouteImport } from './routes/settings/legal-entities/$id/index'
 import { Route as SettingsRolesRoleIdIndexRouteImport } from './routes/settings/roles/$roleId/index'
 import { Route as SettingsTeamMemberIdIndexRouteImport } from './routes/settings/team/$memberId/index'
-import { Route as WeldadsConnectCallbackIndexRouteImport } from './routes/weldads/connect/callback/index'
 import { Route as WeldbooksAccountsIdIndexRouteImport } from './routes/weldbooks/accounts/$id/index'
 import { Route as WeldbooksAccountsAddIndexRouteImport } from './routes/weldbooks/accounts/add/index'
 import { Route as WeldbooksAccountsTaxLinesIndexRouteImport } from './routes/weldbooks/accounts/tax-lines/index'
@@ -2879,12 +2878,6 @@ const SettingsTeamMemberIdIndexRoute =
     path: '/team/$memberId/',
     getParentRoute: () => SettingsRouteRoute,
   } as any)
-const WeldadsConnectCallbackIndexRoute =
-  WeldadsConnectCallbackIndexRouteImport.update({
-    id: '/connect/callback/',
-    path: '/connect/callback/',
-    getParentRoute: () => WeldadsRouteRoute,
-  } as any)
 const WeldbooksAccountsIdIndexRoute =
   WeldbooksAccountsIdIndexRouteImport.update({
     id: '/accounts/$id/',
@@ -4830,7 +4823,6 @@ export interface FileRoutesByFullPath {
   '/settings/legal-entities/$id/': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId/': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId/': typeof SettingsTeamMemberIdIndexRoute
-  '/weldads/connect/callback/': typeof WeldadsConnectCallbackIndexRoute
   '/weldbooks/accounts/$id/': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add/': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines/': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -5444,7 +5436,6 @@ export interface FileRoutesByTo {
   '/settings/legal-entities/$id': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId': typeof SettingsTeamMemberIdIndexRoute
-  '/weldads/connect/callback': typeof WeldadsConnectCallbackIndexRoute
   '/weldbooks/accounts/$id': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -6120,7 +6111,6 @@ export interface FileRoutesById {
   '/settings/legal-entities/$id/': typeof SettingsLegalEntitiesIdIndexRoute
   '/settings/roles/$roleId/': typeof SettingsRolesRoleIdIndexRoute
   '/settings/team/$memberId/': typeof SettingsTeamMemberIdIndexRoute
-  '/weldads/connect/callback/': typeof WeldadsConnectCallbackIndexRoute
   '/weldbooks/accounts/$id/': typeof WeldbooksAccountsIdIndexRoute
   '/weldbooks/accounts/add/': typeof WeldbooksAccountsAddIndexRoute
   '/weldbooks/accounts/tax-lines/': typeof WeldbooksAccountsTaxLinesIndexRoute
@@ -6798,7 +6788,6 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id/'
     | '/settings/roles/$roleId/'
     | '/settings/team/$memberId/'
-    | '/weldads/connect/callback/'
     | '/weldbooks/accounts/$id/'
     | '/weldbooks/accounts/add/'
     | '/weldbooks/accounts/tax-lines/'
@@ -7412,7 +7401,6 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id'
     | '/settings/roles/$roleId'
     | '/settings/team/$memberId'
-    | '/weldads/connect/callback'
     | '/weldbooks/accounts/$id'
     | '/weldbooks/accounts/add'
     | '/weldbooks/accounts/tax-lines'
@@ -8087,7 +8075,6 @@ export interface FileRouteTypes {
     | '/settings/legal-entities/$id/'
     | '/settings/roles/$roleId/'
     | '/settings/team/$memberId/'
-    | '/weldads/connect/callback/'
     | '/weldbooks/accounts/$id/'
     | '/weldbooks/accounts/add/'
     | '/weldbooks/accounts/tax-lines/'
@@ -11324,13 +11311,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsTeamMemberIdIndexRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
-    '/weldads/connect/callback/': {
-      id: '/weldads/connect/callback/'
-      path: '/connect/callback'
-      fullPath: '/weldads/connect/callback/'
-      preLoaderRoute: typeof WeldadsConnectCallbackIndexRouteImport
-      parentRoute: typeof WeldadsRouteRoute
-    }
     '/weldbooks/accounts/$id/': {
       id: '/weldbooks/accounts/$id/'
       path: '/accounts/$id'
@@ -13441,14 +13421,12 @@ interface WeldadsRouteRouteChildren {
   WeldadsIndexRoute: typeof WeldadsIndexRoute
   WeldadsAccountsIndexRoute: typeof WeldadsAccountsIndexRoute
   WeldadsCampaignsIndexRoute: typeof WeldadsCampaignsIndexRoute
-  WeldadsConnectCallbackIndexRoute: typeof WeldadsConnectCallbackIndexRoute
 }
 
 const WeldadsRouteRouteChildren: WeldadsRouteRouteChildren = {
   WeldadsIndexRoute: WeldadsIndexRoute,
   WeldadsAccountsIndexRoute: WeldadsAccountsIndexRoute,
   WeldadsCampaignsIndexRoute: WeldadsCampaignsIndexRoute,
-  WeldadsConnectCallbackIndexRoute: WeldadsConnectCallbackIndexRoute,
 }
 
 const WeldadsRouteRouteWithChildren = WeldadsRouteRoute._addFileChildren(

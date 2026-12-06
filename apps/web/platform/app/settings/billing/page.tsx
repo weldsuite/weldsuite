@@ -60,6 +60,7 @@ import { ManageSeatsAction } from '@/components/billing/manage-seats';
 import { hasRunningPlan } from '@/components/settings/plan-pricing';
 import { useInvoiceLinkClick } from '@/hooks/use-invoice-document';
 import { CreditsWalletSettings } from './credits-wallet-settings';
+import { UsageMetersSection } from './usage-meters-section';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -644,6 +645,13 @@ function DirectBillingSettings() {
 
         </div>
       </div>
+
+      {/* This month's use of each metered feature (ADR BILL-017) */}
+      <UsageMetersSection
+        meters={planLimits?.meters}
+        period={planLimits?.usagePeriod}
+        allowances={planLimits?.allowances}
+      />
 
       {/* Auto top-up: only where plans are billed through Mollie */}
       <AutoTopUpSettings

@@ -11,12 +11,6 @@ import { z } from 'zod';
 export const outsideEuServiceIdSchema = z.enum([
   'telnyx',
   'cloudflare',
-  'mailpool',
-  'postpeer',
-  'meta',
-  'plaid',
-  'stripe',
-  'prospeo',
   'google',
   'microsoft',
   'slack',

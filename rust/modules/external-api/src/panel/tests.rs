@@ -102,7 +102,6 @@ fn state(panel: Option<Router>) -> ExternalApiState {
         files: None,
         realtime: None,
         assignment: None,
-        http: None,
         mail: MailBindings::default(),
         panel,
         collab: None,

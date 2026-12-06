@@ -50,7 +50,7 @@ import { addIsFilter } from '../payment-runs/test-utils';
 
 const TWO_PROVIDERS = {
   country: 'US',
-  providers: [makeProvider('plaid', 'plaid_link'), makeProvider('stripe_fc', 'stripe_fc')],
+  providers: [makeProvider('ponto', 'redirect'), makeProvider('enable_banking', 'redirect')],
 };
 
 function routes(options: { accounts?: unknown[]; providers?: unknown } = {}) {

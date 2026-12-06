@@ -51,7 +51,7 @@ import type { OutsideEuServices } from '@weldsuite/app-api-client/schemas/outsid
 import { setRuntimeConfig } from '@/lib/runtime-config';
 import { IntegrationsSection } from './integrations-section';
 
-const CONNECTORS = ['WooCommerce', 'Shopify', 'Moneybird', 'Picqer', 'Stripe'];
+const CONNECTORS = ['WooCommerce', 'Shopify', 'Moneybird', 'Picqer'];
 const WORKFLOW_PROVIDERS = ['Gmail', 'Google Sheets'];
 const ALL = ['Attio', 'Salesforce', 'HubSpot', 'Discord', 'Slack', 'MCP Servers', 'Google Calendar', 'GitHub', ...CONNECTORS, 'Odoo', ...WORKFLOW_PROVIDERS];
 
@@ -82,7 +82,7 @@ describe('IntegrationsSection', () => {
 
   it('adds Odoo where the connector catalog offers it', () => {
     setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect'], unavailableFeatures: ['integration-sync'] });
-    connectorCatalog.providers = ['woocommerce', 'shopify', 'moneybird', 'stripe', 'picqer', 'odoo'];
+    connectorCatalog.providers = ['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'];
     render(<IntegrationsSection />);
     expect(shown()).toContain('Odoo');
   });

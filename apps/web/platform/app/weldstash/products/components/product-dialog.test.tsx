@@ -170,7 +170,7 @@ describe('ProductDialog · sales tax', () => {
     expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ name: 'Cloud hosting', taxClass: 'SW054000' });
   });
 
-  it('refuses a custom code that is no Stripe or Avalara code, and saves once it is fixed', async () => {
+  it('refuses a custom code that is no Avalara code, and saves once it is fixed', async () => {
     const user = userEvent.setup();
     open();
     await user.type(screen.getByLabelText('Name'), 'Gadget');
@@ -179,15 +179,15 @@ describe('ProductDialog · sales tax', () => {
     await user.type(screen.getByLabelText('Provider tax code'), 'reduced');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter a Stripe code/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter an Avalara code/);
     expect(mutations.create).not.toHaveBeenCalled();
 
     await user.clear(screen.getByLabelText('Provider tax code'));
-    await user.type(screen.getByLabelText('Provider tax code'), 'txcd_20030000');
+    await user.type(screen.getByLabelText('Provider tax code'), 'SW054000');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     await waitFor(() => expect(mutations.create).toHaveBeenCalledTimes(1));
-    expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ taxClass: 'txcd_20030000' });
+    expect(mutations.create.mock.calls[0]?.[0]).toMatchObject({ taxClass: 'SW054000' });
   });
 
   it('prefills an existing product and sends no tax fields when they are not changed', async () => {

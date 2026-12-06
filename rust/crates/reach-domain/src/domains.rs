@@ -15,7 +15,6 @@ pub fn to_dto(row: &Value, mailbox_count: i64) -> Value {
         "id": field(row, "id"),
         "hostDomainId": field(row, "hostDomainId"),
         "name": field(row, "name"),
-        "mailpoolDomainId": field(row, "mailpoolDomainId"),
         "status": field(row, "status"),
         "dnsStatus": field(row, "dnsStatus"),
         "dmarcPolicy": field(row, "dmarcPolicy"),

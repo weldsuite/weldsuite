@@ -5,9 +5,9 @@
 //! reports and returns.
 //!
 //! - [`engine`]: `createSalesTaxEngine`: the [`manual`] engine (rates, zones
-//!   and rules the user keeps), [`stripe`] (Stripe Tax) and [`avalara`]
-//!   (Avalara `AvaTax`), the provider engines calling out through the
-//!   `OutboundHttp` port ([`provider`]).
+//!   and rules the user keeps) and [`avalara`] (Avalara `AvaTax`), the
+//!   provider engine calling out through the `OutboundHttp` port
+//!   ([`provider`]).
 //! - [`load`]: the entity's engine, registrations and manual data from the
 //!   tenant database; a customer's exemption certificates.
 //! - [`sourcing`], [`zones`], [`exemptions`], [`rounding`], [`dates`],
@@ -33,7 +33,6 @@ pub mod provider;
 pub mod rounding;
 pub mod route_helpers;
 pub mod sourcing;
-pub mod stripe;
 pub mod tax_codes;
 pub mod to_tax_lines;
 pub mod types;

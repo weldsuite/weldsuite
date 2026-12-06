@@ -1,8 +1,8 @@
 /**
  * DNS tab of the domain object panel — full record management.
  *
- * Cloudflare is the source of truth: every mutation goes through
- * `/api/dns-records/*`, which proxies to CF and re-syncs the local table
+ * The DNS host is the source of truth: every mutation goes through
+ * `/api/dns-records/*`, which proxies to it and re-syncs the local table
  * before responding. That means the list you see here is always the
  * reconciled server state, never an optimistic guess.
  *
@@ -11,8 +11,8 @@
  * and their edit/delete buttons are disabled — the server enforces the same
  * rule with a 423, so this is an affordance, not the guard.
  *
- * The mail records Mailpool writes for a domain connected to WeldReach arrive
- * with `managedBy: 'weldreach'`. They render read-only the same way (badge,
+ * The mail records of a domain connected to WeldReach arrive with
+ * `managedBy: 'weldreach'`. They render read-only the same way (badge,
  * disabled edit/delete); the server answers 409 if one is changed anyway.
  *
  * Layout is a compact table (column header + dense rows) so many records
@@ -60,13 +60,13 @@ import { hostErrorMessage, isManagedByWeldReach } from '@/app/weldhost/lib/weldr
 /**
  * Types the panel offers for creation. PTR and SOA are accepted by the API
  * but are registry-managed — offering them here would only produce
- * Cloudflare errors.
+ * DNS host errors.
  */
 const DNS_RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SRV', 'CAA'] as const;
 
 type PanelRecordType = (typeof DNS_RECORD_TYPES)[number];
 
-/** Only these carry a meaningful priority in the Cloudflare API. */
+/** Only these carry a meaningful priority at the DNS host. */
 const PRIORITY_TYPES = new Set<PanelRecordType>(['MX', 'SRV']);
 
 const DEFAULT_TTL = 3600;
@@ -325,7 +325,7 @@ interface DomainDnsTabProps {
   records: HostDnsRecord[];
   isLoading: boolean;
   /**
-   * True when the domain has a Cloudflare-backed zone to write to. Separate
+   * True when the domain has a zone at the DNS host to write to. Separate
    * from the permission flags because the two produce different empty-state
    * copy: "no zone yet" vs "you can't edit this".
    */

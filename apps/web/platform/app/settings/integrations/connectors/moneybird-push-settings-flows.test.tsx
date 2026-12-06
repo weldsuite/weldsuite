@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { ConnectorConnection, MoneybirdPushSettings } from '@/hooks/queries/use-connector-queries';
@@ -40,12 +40,8 @@ vi.mock('@weldsuite/ui/components/select', () => ({
 }));
 
 type PushStatusData = {
-  enabled: boolean;
   pushedInvoices: number;
-  pendingInvoices: number;
   failedInvoices: number;
-  pushedPayouts: number;
-  pendingPayouts: number;
   lastRun: {
     status: string;
     startedAt: string;
@@ -66,9 +62,6 @@ const { toast, update, trigger, options } = vi.hoisted(() => ({
   },
 }));
 vi.mock('sonner', () => ({ toast }));
-vi.mock('@/lib/router', () => ({
-  Link: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
-}));
 vi.mock('@/hooks/queries/use-connector-queries', () => ({
   useMoneybirdPushOptions: () => ({
     data: options.data === undefined ? undefined : { data: options.data },
@@ -80,21 +73,17 @@ vi.mock('@/hooks/queries/use-connector-queries', () => ({
   useTriggerMoneybirdPush: () => trigger,
 }));
 
-import { setRuntimeConfig } from '@/lib/runtime-config';
 import { MoneybirdPushSettingsPanel } from './moneybird-push-settings';
 
 const tc = en.settings.integrations.connectors;
 const tp = tc.moneybirdPush;
 
+const NO_OVERRIDES = { reverseCharge: null, outsideEu: null, exempt: null, noTax: null };
+
 const SETTINGS: MoneybirdPushSettings = {
-  enabled: true,
-  sourceConnectionIds: [],
   revenueLedgerAccountId: 'la_revenue',
-  financialAccountId: null,
-  feeLedgerAccountId: null,
-  payoutLedgerAccountId: null,
-  taxRateOverrides: { reverseCharge: null, outsideEu: null, exempt: null, noTax: null },
-  startDate: null,
+  expenseLedgerAccountId: null,
+  taxRateOverrides: NO_OVERRIDES,
 };
 
 const LEDGER_ACCOUNTS = [
@@ -105,28 +94,17 @@ const LEDGER_ACCOUNTS = [
   { id: 'la_other_b', name: 'Cash', accountType: 'asset', accountId: '1000' },
 ];
 
-function loadedOptions(overrides: Record<string, unknown> = {}): unknown {
+function loadedOptions(): unknown {
   return {
     ledgerAccounts: LEDGER_ACCOUNTS,
-    financialAccounts: [{ id: 'fa_1', name: 'Stripe balance' }],
     taxRates: [{ id: 'tr_21', name: 'BTW 21%', percentage: 21 }],
-    stripeConnections: [
-      { id: 'cc_stripe_1', displayName: 'Main Stripe', externalAccountId: 'acct_1' },
-      { id: 'cc_stripe_2', displayName: null, externalAccountId: 'acct_2' },
-      { id: 'cc_stripe_3', displayName: null, externalAccountId: null },
-    ],
-    ...overrides,
   };
 }
 
 function idleStatus(overrides: Partial<PushStatusData> = {}): PushStatusData {
   return {
-    enabled: false,
     pushedInvoices: 0,
-    pendingInvoices: 0,
     failedInvoices: 0,
-    pushedPayouts: 0,
-    pendingPayouts: 0,
     lastRun: null,
     ...overrides,
   };
@@ -142,6 +120,11 @@ function connection(settings: Partial<MoneybirdPushSettings> = {}, overrides: Pa
     settings: { moneybirdPush: { ...SETTINGS, ...settings } },
     ...overrides,
   } as ConnectorConnection;
+}
+
+/** A connection that sends its contacts to Moneybird. */
+function sendingConnection(): ConnectorConnection {
+  return connection({}, { objectSyncDirections: { contacts: 'bidirectional' } });
 }
 
 function selectById(id: string): HTMLElement {
@@ -168,7 +151,6 @@ describe('MoneybirdPushSettingsPanel setup', () => {
     update.isPending = false;
     trigger.isPending = false;
   });
-  afterEach(() => setRuntimeConfig(null));
 
   it('shows a spinner instead of the pickers while the options load', () => {
     options.loading = true;
@@ -186,67 +168,41 @@ describe('MoneybirdPushSettingsPanel setup', () => {
     expect(within(selectById('mb-push-revenue-ledger')).queryAllByRole('option')).toHaveLength(0);
   });
 
-  it('points to the Stripe settings when no Stripe account is connected', () => {
-    options.data = loadedOptions({ stripeConnections: [] });
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    expect(screen.getByText(tp.noStripeConnections)).toBeTruthy();
-    expect(screen.getByRole('link', { name: tp.connectStripeLink }).getAttribute('href')).toBe('/settings/integrations/stripe');
-  });
-
-  it('lets the person choose which Stripe accounts to send from', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ sourceConnectionIds: ['cc_stripe_1'] })} canManage />);
-    const first = screen.getByRole('checkbox', { name: 'Main Stripe' });
-    expect(first.getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('checkbox', { name: 'acct_2' })).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: 'cc_stripe_3' })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'acct_2' }));
-    fireEvent.click(first);
-    expect(save()).toMatchObject({ sourceConnectionIds: ['cc_stripe_2'] });
-  });
-
   it('puts revenue accounts first in the ledger pickers, each group by name', () => {
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    const names = within(selectById('mb-push-revenue-ledger')).getAllByRole('option').map((option) => option.textContent);
-    expect(names).toEqual(['Consulting', 'Services', 'Bank fees', 'Cash', 'Equipment']);
+    for (const id of ['mb-push-revenue-ledger', 'mb-push-expense-ledger']) {
+      const names = within(selectById(id)).getAllByRole('option').map((option) => option.textContent);
+      expect(names).toEqual(['Consulting', 'Services', 'Bank fees', 'Cash', 'Equipment']);
+    }
   });
 
-  it('saves the revenue ledger and the start date', () => {
+  it('explains which ledgers the two-way sync uses', () => {
+    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
+    expect(screen.getByText(tp.twoWayLedgerHint)).toBeTruthy();
+  });
+
+  it('saves the revenue and expense ledgers', () => {
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
     choose(selectById('mb-push-revenue-ledger'), 'Services');
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
-    expect(save()).toMatchObject({ revenueLedgerAccountId: 'la_sales_b', startDate: '2026-02-01' });
-  });
-
-  it('clears the start date when the field is emptied', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ startDate: '2026-02-01' })} canManage />);
-    const input = screen.getByLabelText(tp.startDateLabel) as HTMLInputElement;
-    expect(input.value).toBe('2026-02-01');
-    fireEvent.change(input, { target: { value: '' } });
-    expect(save()).toMatchObject({ startDate: null });
-  });
-
-  it('offers the fee and payout ledgers once a payout account is chosen', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    expect(screen.queryByLabelText(tp.feeLedgerLabel)).toBeNull();
-    expect(screen.queryByText(tp.payoutLedgerLabel)).toBeNull();
-
-    choose(selectById('mb-push-financial-account'), 'Stripe balance');
-    choose(selectById('mb-push-fee-ledger'), 'Bank fees');
-    choose(selectById('mb-push-payout-ledger'), 'Cash');
-    expect(save()).toMatchObject({
-      financialAccountId: 'fa_1',
-      feeLedgerAccountId: 'la_cost',
-      payoutLedgerAccountId: 'la_other_b',
+    choose(selectById('mb-push-expense-ledger'), 'Bank fees');
+    expect(save()).toEqual({
+      revenueLedgerAccountId: 'la_sales_b',
+      expenseLedgerAccountId: 'la_cost',
+      taxRateOverrides: NO_OVERRIDES,
     });
   });
 
-  it('drops the payout account again when "none" is chosen', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ financialAccountId: 'fa_1' })} canManage />);
-    expect(selectById('mb-push-fee-ledger')).toBeTruthy();
-    choose(selectById('mb-push-financial-account'), tp.financialAccountNone);
-    expect(screen.queryByText(tp.payoutLedgerLabel)).toBeNull();
-    expect(save()).toMatchObject({ financialAccountId: null });
+  it('sends only the ledgers and tax rate overrides, whatever else the saved settings hold', () => {
+    const saved = { enabled: true, sourceConnectionIds: ['cc_1'], startDate: '2026-01-01' };
+    render(
+      <MoneybirdPushSettingsPanel connection={connection(saved as unknown as Partial<MoneybirdPushSettings>)} canManage />,
+    );
+    choose(selectById('mb-push-revenue-ledger'), 'Consulting');
+    expect(save()).toEqual({
+      revenueLedgerAccountId: 'la_sales_a',
+      expenseLedgerAccountId: null,
+      taxRateOverrides: NO_OVERRIDES,
+    });
   });
 
   it('picks a tax rate for each special case, or goes back to automatic', () => {
@@ -263,32 +219,9 @@ describe('MoneybirdPushSettingsPanel setup', () => {
     });
   });
 
-  it('refuses to save an enabled push without a revenue ledger', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ revenueLedgerAccountId: null })} canManage />);
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
-    fireEvent.click(screen.getByRole('button', { name: tp.save }));
-    expect(toast.error).toHaveBeenCalledWith(tp.revenueLedgerRequired);
-    expect(update.mutate).not.toHaveBeenCalled();
-  });
-
-  it('saves a disabled push without a revenue ledger', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ enabled: false, revenueLedgerAccountId: null })} canManage />);
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
-    expect(save()).toMatchObject({ enabled: false });
-  });
-
-  it('turns the push on from the switch', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection({ enabled: false })} canManage />);
-    const toggle = screen.getByRole('switch', { name: tp.enableLabel });
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
-    expect(save()).toMatchObject({ enabled: true });
-  });
-
   it('confirms a saved change and reports a failed one', () => {
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
+    choose(selectById('mb-push-revenue-ledger'), 'Services');
     save();
     const callbacks = update.mutate.mock.calls[0]![1] as { onSuccess: () => void; onError: () => void };
     act(() => callbacks.onSuccess());
@@ -301,7 +234,7 @@ describe('MoneybirdPushSettingsPanel setup', () => {
   it('keeps Save off until something changes, and while a save runs', () => {
     const { rerender } = render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
     expect((screen.getByRole('button', { name: tp.save }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
+    choose(selectById('mb-push-expense-ledger'), 'Bank fees');
     expect((screen.getByRole('button', { name: tp.save }) as HTMLButtonElement).disabled).toBe(false);
 
     update.isPending = true;
@@ -311,31 +244,32 @@ describe('MoneybirdPushSettingsPanel setup', () => {
 
   it('starts again from the saved settings when the connection changes', () => {
     const { rerender } = render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    fireEvent.change(screen.getByLabelText(tp.startDateLabel), { target: { value: '2026-02-01' } });
-    rerender(<MoneybirdPushSettingsPanel connection={connection({ startDate: '2025-12-01' }, { id: 'cc_other' })} canManage />);
-    expect((screen.getByLabelText(tp.startDateLabel) as HTMLInputElement).value).toBe('2025-12-01');
+    choose(selectById('mb-push-revenue-ledger'), 'Services');
+    rerender(
+      <MoneybirdPushSettingsPanel connection={connection({ revenueLedgerAccountId: 'la_sales_a' }, { id: 'cc_other' })} canManage />,
+    );
+    expect(selectById('mb-push-revenue-ledger').dataset.value).toBe('la_sales_a');
     expect((screen.getByRole('button', { name: tp.save }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('uses empty settings for a connection that has never saved any', () => {
     render(<MoneybirdPushSettingsPanel connection={{ ...connection(), settings: {} } as ConnectorConnection} canManage />);
-    expect(screen.getByRole('switch', { name: tp.enableLabel }).getAttribute('aria-checked')).toBe('false');
     expect(selectById('mb-push-revenue-ledger').dataset.value).toBe('');
+    expect(selectById('mb-push-expense-ledger').dataset.value).toBe('');
+    choose(selectById('mb-push-revenue-ledger'), 'Services');
+    expect(save()).toEqual({
+      revenueLedgerAccountId: 'la_sales_b',
+      expenseLedgerAccountId: null,
+      taxRateOverrides: NO_OVERRIDES,
+    });
   });
 
   it('is read-only for someone who cannot manage the connection', () => {
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage={false} />);
+    render(<MoneybirdPushSettingsPanel connection={sendingConnection()} canManage={false} />);
     expect(screen.queryByRole('button', { name: tp.save })).toBeNull();
-    expect((screen.getByRole('switch', { name: tp.enableLabel }) as HTMLButtonElement).disabled).toBe(true);
     expect(selectById('mb-push-revenue-ledger').dataset.disabled).toBe('true');
+    expect(selectById('mb-push-expense-ledger').dataset.disabled).toBe('true');
     expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it('chooses the expense, fee and payout ledgers on an edition with the two-way sync', () => {
-    setRuntimeConfig({ backend: 'rust', edition: 'eu', modules: ['core', 'connect', 'books'], unavailableFeatures: [] });
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
-    choose(selectById('mb-push-expense-ledger'), 'Bank fees');
-    expect(save()).toMatchObject({ expenseLedgerAccountId: 'la_cost' });
   });
 });
 
@@ -349,21 +283,17 @@ describe('MoneybirdPushSettingsPanel push status', () => {
     trigger.isPending = false;
   });
 
-  it('shows the counts and that nothing has run yet', () => {
-    options.status = idleStatus({ pushedInvoices: 4, pendingInvoices: 2, pushedPayouts: 7, pendingPayouts: 1 });
+  it('shows the count and that nothing has run yet', () => {
+    options.status = idleStatus({ pushedInvoices: 4 });
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
     expect(screen.getByText('4 invoices pushed')).toBeTruthy();
-    expect(screen.getByText('2 invoices pending')).toBeTruthy();
-    expect(screen.getByText('7 payouts pushed')).toBeTruthy();
-    expect(screen.getByText('1 payouts pending')).toBeTruthy();
     expect(screen.getByText(tp.neverRun)).toBeTruthy();
   });
 
-  it('shows zero counts before the status has loaded', () => {
+  it('shows a zero count before the status has loaded', () => {
     options.status = undefined;
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
     expect(screen.getByText('0 invoices pushed')).toBeTruthy();
-    expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows the last run with its status, time and error', () => {
@@ -408,9 +338,8 @@ describe('MoneybirdPushSettingsPanel push status', () => {
     expect(screen.queryByText(/Sixth is hidden/)).toBeNull();
   });
 
-  it('sends now when the push is on, and confirms or reports the result', () => {
-    options.status = idleStatus({ enabled: true });
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
+  it('sends now when an object sends to Moneybird, and confirms or reports the result', () => {
+    render(<MoneybirdPushSettingsPanel connection={sendingConnection()} canManage />);
     fireEvent.click(screen.getByRole('button', { name: tp.sendNow }));
     expect(trigger.mutate).toHaveBeenCalledWith('cc_mb', expect.anything());
     const callbacks = trigger.mutate.mock.calls[0]![1] as { onSuccess: () => void; onError: () => void };
@@ -420,16 +349,35 @@ describe('MoneybirdPushSettingsPanel push status', () => {
     expect(toast.error).toHaveBeenCalledWith(tp.pushFailed);
   });
 
-  it('keeps Send now off while a push is running', () => {
-    options.status = idleStatus({ enabled: true, lastRun: { status: 'running', startedAt: '2026-11-20T10:00:00.000Z' } });
+  it('sends now when the connection as a whole sends', () => {
+    render(<MoneybirdPushSettingsPanel connection={connection({}, { direction: 'outbound' })} canManage />);
+    expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('keeps Send now off while every object only imports', () => {
     render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
     expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('keeps Send now off when the object set to send is switched off', () => {
+    render(
+      <MoneybirdPushSettingsPanel
+        connection={connection({}, { enabledSyncs: [], objectSyncDirections: { contacts: 'outbound' } })}
+        canManage
+      />,
+    );
+    expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('keeps Send now off while a push is running', () => {
+    options.status = idleStatus({ lastRun: { status: 'running', startedAt: '2026-11-20T10:00:00.000Z' } });
+    render(<MoneybirdPushSettingsPanel connection={sendingConnection()} canManage />);
+    expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('keeps Send now off while the request to push is being sent', () => {
-    options.status = idleStatus({ enabled: true });
     trigger.isPending = true;
-    render(<MoneybirdPushSettingsPanel connection={connection()} canManage />);
+    render(<MoneybirdPushSettingsPanel connection={sendingConnection()} canManage />);
     expect((screen.getByRole('button', { name: tp.sendNow }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

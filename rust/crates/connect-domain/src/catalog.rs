@@ -45,10 +45,6 @@ pub fn default_field_mappings(entity_type: &str, provider: Option<&str>) -> Vec<
             .cloned()
             .unwrap_or_default();
     }
-    // Stripe's mapper owns every field.
-    if provider == Some("stripe") {
-        return Vec::new();
-    }
     catalog()["defaultFieldMappings"][entity_type]
         .as_array()
         .cloned()
@@ -118,10 +114,6 @@ mod tests {
         assert!(providers.contains(&"woocommerce"));
         assert!(providers.contains(&"picqer"));
         assert_ne!(default_field_mappings("product", None).len(), 0);
-        assert_eq!(
-            default_field_mappings("product", Some("stripe")).first(),
-            None
-        );
         assert_eq!(default_field_mappings("product", Some("picqer")).len(), 7);
         assert_eq!(default_field_mappings("nothing", None).first(), None);
     }

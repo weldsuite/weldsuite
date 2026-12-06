@@ -4,11 +4,9 @@ import {
   WELD_TAX_CODES,
   WELD_TAX_CODE_INFO,
   isAvalaraTaxCode,
-  isStripeTaxCode,
   isWeldTaxCode,
   normalizeWeldTaxCode,
   toAvalaraTaxCode,
-  toStripeTaxCode,
 } from './tax-codes';
 import { SalesTaxEngineError } from '../../sales-tax/types';
 
@@ -36,46 +34,6 @@ describe('WeldBooks tax codes', () => {
     expect(normalizeWeldTaxCode('standard')).toBe(DEFAULT_WELD_TAX_CODE);
     expect(normalizeWeldTaxCode(null)).toBe('general');
     expect(normalizeWeldTaxCode(undefined)).toBe('general');
-  });
-});
-
-describe('Stripe Tax codes', () => {
-  it('maps every WeldBooks code to a txcd code, for both uses', () => {
-    for (const code of WELD_TAX_CODES) {
-      for (const use of ['business', 'personal'] as const) {
-        const mapped = toStripeTaxCode(code, use);
-        expect(isStripeTaxCode(mapped), `${code} ${use} -> ${mapped}`).toBe(true);
-      }
-    }
-  });
-
-  it('uses the published codes', () => {
-    expect(toStripeTaxCode('general')).toBe('txcd_99999999');
-    expect(toStripeTaxCode('services')).toBe('txcd_20030000');
-    expect(toStripeTaxCode('professional_services')).toBe('txcd_20060000');
-    expect(toStripeTaxCode('shipping')).toBe('txcd_92010001');
-    expect(toStripeTaxCode('handling')).toBe('txcd_92010004');
-    expect(toStripeTaxCode('clothing')).toBe('txcd_30011000');
-    expect(toStripeTaxCode('prescription_drugs')).toBe('txcd_32020001');
-    expect(toStripeTaxCode('food_grocery')).toBe('txcd_40040000');
-    expect(toStripeTaxCode('prepared_food')).toBe('txcd_40060003');
-    expect(toStripeTaxCode('non_taxable')).toBe('txcd_00000000');
-    expect(toStripeTaxCode('digital_goods')).toBe('txcd_10000000');
-  });
-
-  it('splits SaaS by business or personal use', () => {
-    expect(toStripeTaxCode('saas', 'business')).toBe('txcd_10103001');
-    expect(toStripeTaxCode('saas', 'personal')).toBe('txcd_10103000');
-    expect(toStripeTaxCode('saas')).toBe('txcd_10103001');
-  });
-
-  it('passes a Stripe code through, treats blank as general, and refuses to guess anything else', () => {
-    expect(toStripeTaxCode('txcd_10302000')).toBe('txcd_10302000');
-    expect(toStripeTaxCode('')).toBe('txcd_99999999');
-    expect(toStripeTaxCode('  ')).toBe('txcd_99999999');
-    expect(() => toStripeTaxCode('grocery')).toThrow(SalesTaxEngineError);
-    expect(() => toStripeTaxCode('P0000000')).toThrow(/No Stripe tax code is mapped/);
-    expect(() => toStripeTaxCode('txcd_123')).toThrow(SalesTaxEngineError);
   });
 });
 
@@ -115,9 +73,7 @@ describe('Avalara tax codes', () => {
     expect(() => toAvalaraTaxCode('ABC')).toThrow(SalesTaxEngineError);
   });
 
-  it('keeps provider code shapes apart', () => {
-    expect(isStripeTaxCode('PC040100')).toBe(false);
-    expect(isAvalaraTaxCode('txcd_99999999')).toBe(false);
+  it('keeps Avalara codes apart from WeldBooks codes', () => {
     expect(isAvalaraTaxCode('general')).toBe(false);
     expect(isAvalaraTaxCode('NT')).toBe(true);
     expect(isAvalaraTaxCode('PA0010000')).toBe(true);
@@ -126,7 +82,7 @@ describe('Avalara tax codes', () => {
   it('is deterministic: the same inputs give the same code', () => {
     for (const code of WELD_TAX_CODES) {
       expect(toAvalaraTaxCode(code, 'business')).toBe(toAvalaraTaxCode(code, 'business'));
-      expect(toStripeTaxCode(code, 'personal')).toBe(toStripeTaxCode(code, 'personal'));
+      expect(toAvalaraTaxCode(code, 'personal')).toBe(toAvalaraTaxCode(code, 'personal'));
     }
   });
 });

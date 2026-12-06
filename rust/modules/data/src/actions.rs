@@ -1,7 +1,7 @@
 //! The enrichment actions an enrichment column runs per lead, by its type
 //! (`packages/domains/data/src/enrichment/actions`): `ai` (the column's
 //! prompt on `weldsuite_ai`, feature `data`; without AI the worker's stub),
-//! `email_finder` (Findymail or Prospeo, through the [`OutboundHttp`] port)
+//! `email_finder` (Findymail, through the [`OutboundHttp`] port)
 //! and `phone_finder` (the number a company lists on its own website, read
 //! through [`WebPages`]).
 
@@ -40,7 +40,6 @@ impl ActionResult {
 #[derive(Debug, Clone, Default)]
 pub struct ActionKeys {
     pub findymail_api_key: Option<String>,
-    pub prospeo_api_key: Option<String>,
 }
 
 /// What an action runs with.
@@ -56,9 +55,6 @@ pub(crate) struct ActionContext<'a> {
     pub(crate) siblings: &'a HashMap<String, String>,
     /// The model the `ai` action calls; `None` with AI off.
     pub(crate) ai: Option<&'a AiModel>,
-    /// The workspace's tenant database: its outside-EU switches (ADR
-    /// OPS-026). `None` checks nothing.
-    pub(crate) tenant: Option<&'a weldsuite_db::PgPool>,
 }
 
 /// The model of a run's `ai` cells: the install's AI and who the run is
@@ -287,17 +283,8 @@ fn slice_utf16(text: &str, end: usize) -> String {
     String::from_utf16_lossy(&units)
 }
 
-/// One email-finder call: `(url, headers, body)` → the cell.
-async fn find_email(
-    ctx: &ActionContext<'_>,
-    provider: &str,
-    request: HttpRequest,
-) -> Result<ActionResult, String> {
-    let label = if provider == "prospeo" {
-        "Prospeo"
-    } else {
-        "Findymail"
-    };
+/// One Findymail call → the cell.
+async fn find_email(ctx: &ActionContext<'_>, request: HttpRequest) -> Result<ActionResult, String> {
     let response = ctx
         .http
         .send(request)
@@ -305,7 +292,7 @@ async fn find_email(
         .map_err(|error| error.to_string())?;
     if !response.ok() {
         return Err(format!(
-            "{label} HTTP {}: {}",
+            "Findymail HTTP {}: {}",
             response.status,
             slice_utf16(&response.text(), 200)
         ));
@@ -320,17 +307,13 @@ async fn find_email(
     let email = extract_email(&payload, &raw);
     Ok(ActionResult::of(
         email.clone().unwrap_or_default(),
-        json!({ "provider": provider, "found": email.is_some() }),
+        json!({ "provider": "findymail", "found": email.is_some() }),
     ))
 }
 
 /// The `email_finder` action: the lead's work email from their name and
-/// company domain.
+/// company domain, found by Findymail.
 async fn email_finder(ctx: &ActionContext<'_>) -> Result<ActionResult, String> {
-    let provider = ctx
-        .config_value("provider")
-        .and_then(Value::as_str)
-        .unwrap_or("findymail");
     let name = js_trim(ctx.lead_text("name").unwrap_or_default()).to_owned();
     let domain = clean_domain(ctx.lead_text("domain"));
     if name.is_empty() {
@@ -338,31 +321,6 @@ async fn email_finder(ctx: &ActionContext<'_>) -> Result<ActionResult, String> {
     }
     if domain.is_empty() {
         return Err("No company domain on this lead to find an email against".to_owned());
-    }
-    if provider == "prospeo" {
-        let Some(key) = ctx
-            .keys
-            .prospeo_api_key
-            .as_deref()
-            .filter(|k| !k.is_empty())
-        else {
-            return Err("Prospeo is not configured (missing PROSPEO_API_KEY)".to_owned());
-        };
-        // Prospeo is outside the EU (ADR OPS-026): on the EU edition the
-        // cell shows why instead, until the workspace switches it on.
-        if let Some(db) = ctx.tenant
-            && let Err(error) =
-                weldsuite_outside_eu::require(db, weldsuite_outside_eu::ServiceId::Prospeo).await
-        {
-            return Err(error.to_string());
-        }
-        let request = HttpRequest::json(
-            "POST",
-            "https://api.prospeo.io/email-finder",
-            &json!({ "full_name": name, "company": domain }),
-        )
-        .header("X-KEY", key);
-        return find_email(ctx, "prospeo", request).await;
     }
     let Some(key) = ctx
         .keys
@@ -379,7 +337,7 @@ async fn email_finder(ctx: &ActionContext<'_>) -> Result<ActionResult, String> {
     )
     .header("Authorization", format!("Bearer {key}"))
     .header("Accept", "application/json");
-    find_email(ctx, "findymail", request).await
+    find_email(ctx, request).await
 }
 
 // ── phone finder ────────────────────────────────────────────────────────────
@@ -844,7 +802,6 @@ mod tests {
             lead: &lead,
             siblings: &siblings,
             ai,
-            tenant: None,
         };
         run_action("ai", &ctx).await
     }

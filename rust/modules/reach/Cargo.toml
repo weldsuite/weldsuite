@@ -1,6 +1,6 @@
 [package]
 name = "weldsuite-reach"
-description = "WeldReach (cold-email outreach): reach-api's /api/reach and the Mailpool webhook at /public/reach, the send sweep, the warmup sweep and the Mailpool slot reconciliation"
+description = "WeldReach (cold-email outreach): reach-api's /api/reach, the send sweep and the warmup sweep"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,7 +17,6 @@ weldsuite-db = { workspace = true }
 weldsuite-events = { workspace = true }
 weldsuite-kit = { workspace = true }
 weldsuite-mail-inbound = { workspace = true }
-weldsuite-outside-eu = { workspace = true }
 weldsuite-permissions = { workspace = true }
 weldsuite-pipeline = { workspace = true }
 weldsuite-ports = { workspace = true }
@@ -28,7 +27,6 @@ getrandom = { workspace = true }
 hex = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true }
-hmac = { workspace = true }
 lettre = { workspace = true }
 http = { workspace = true }
 jiff = { workspace = true }

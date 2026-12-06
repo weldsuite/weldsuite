@@ -1,5 +1,5 @@
 //! WeldForms email (`services/mail.ts`): invitations and reminders, the
-//! receipt, the daily digest, the quota notices. All system mail through
+//! receipt, the daily digest. All system mail through
 //! `weldsuite-emails` from WeldSuite's address, branded as the workspace.
 //!
 //! Mail that carries the sender's own words to any address (invitations,
@@ -128,15 +128,6 @@ pub(crate) fn results_url(env: &Env, clerk_org_id: &str, form_id: &str, query: &
         &origin(env, "PLATFORM_URL", "https://app.weldsuite.eu"),
         clerk_org_id,
         &format!("/weldforms/{form_id}/results?{query}"),
-    )
-}
-
-/// `plansUrl(env, clerkOrgId)`.
-pub(crate) fn plans_url(env: &Env, clerk_org_id: &str) -> String {
-    workspace_app_url(
-        &origin(env, "PLATFORM_URL", "https://app.weldsuite.eu"),
-        clerk_org_id,
-        "/settings/billing",
     )
 }
 
@@ -407,43 +398,6 @@ pub(crate) async fn send_digest_mail(
             false
         }
     })
-}
-
-/// `sendQuotaMail(ctx, to, props)`.
-pub(crate) async fn send_quota_mail(
-    ctx: &Ctx,
-    to: &MemberRecipient,
-    workspace_name: &str,
-    percent: u8,
-    used: i64,
-    limit: i64,
-    resets_at: &str,
-) -> bool {
-    let Some(transport) = transport(ctx) else {
-        return false;
-    };
-    let weldforms = EmailBrand::weldsuite("WeldForms");
-    let rendered = weldsuite_emails::forms::quota(
-        EmailLocale::resolve([None]),
-        &weldforms,
-        workspace_name,
-        percent,
-        used,
-        limit,
-        resets_at,
-        &plans_url(ctx.env(), &ctx.clerk_org_id),
-    );
-    let outcome = match rendered {
-        Ok(rendered) => deliver(transport, rendered, weldforms, &to.email, None, None).await,
-        Err(error) => Err(error.to_string()),
-    };
-    match outcome {
-        Ok(()) => true,
-        Err(error) => {
-            tracing::error!(error, "[forms-api/mail] quota mail failed");
-            false
-        }
-    }
 }
 
 /// The response notification's email (`forms.response`) as the

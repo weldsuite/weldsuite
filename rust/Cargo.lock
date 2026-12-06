@@ -8747,36 +8747,12 @@ dependencies = [
  "sqlx",
  "time",
  "tracing",
- "uuid",
- "weldsuite-ads-domain",
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
- "weldsuite-ports",
- "weldsuite-schema",
-]
-
-[[package]]
-name = "weldsuite-ads-domain"
-version = "0.0.0"
-dependencies = [
- "form_urlencoded",
- "sea-orm",
- "serde_json",
- "sqlx",
- "time",
- "tokio",
- "tracing",
- "weldsuite-core-domain",
- "weldsuite-db",
- "weldsuite-events",
- "weldsuite-kit",
- "weldsuite-outside-eu",
- "weldsuite-ports",
  "weldsuite-schema",
 ]
 
@@ -8949,7 +8925,6 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-legal-entities",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -8993,7 +8968,6 @@ dependencies = [
  "weldsuite-i18n",
  "weldsuite-kit",
  "weldsuite-legal-entities",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-ports",
@@ -9384,6 +9358,7 @@ dependencies = [
  "weldsuite-catalogs",
  "weldsuite-chat-domain",
  "weldsuite-connect-domain",
+ "weldsuite-core-domain",
  "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-desk-domain",
@@ -9562,7 +9537,6 @@ dependencies = [
  "tower",
  "tracing",
  "url",
- "weldsuite-ads-domain",
  "weldsuite-auth",
  "weldsuite-catalogs",
  "weldsuite-connect-domain",
@@ -9793,7 +9767,6 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
@@ -10052,7 +10025,6 @@ dependencies = [
  "weldsuite-ports",
  "weldsuite-record-access",
  "weldsuite-schema",
- "weldsuite-social-domain",
  "weldsuite-zod",
 ]
 
@@ -10480,6 +10452,7 @@ dependencies = [
  "url",
  "uuid",
  "weldsuite-catalogs",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-emails",
  "weldsuite-kit",
@@ -10917,7 +10890,6 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hex",
- "hmac",
  "http",
  "jiff 0.2.38",
  "lettre",
@@ -10938,7 +10910,6 @@ dependencies = [
  "weldsuite-events",
  "weldsuite-kit",
  "weldsuite-mail-inbound",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
  "weldsuite-pipeline",
  "weldsuite-ports",
@@ -11202,7 +11173,6 @@ dependencies = [
  "http",
  "sea-orm",
  "serde_json",
- "sqlx",
  "time",
  "tracing",
  "weldsuite-auth",
@@ -11211,30 +11181,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
- "weldsuite-outside-eu",
  "weldsuite-permissions",
- "weldsuite-ports",
- "weldsuite-schema",
- "weldsuite-social-domain",
-]
-
-[[package]]
-name = "weldsuite-social-domain"
-version = "0.0.0"
-dependencies = [
- "aws-lc-rs",
- "form_urlencoded",
- "hex",
- "sea-orm",
- "serde_json",
- "sqlx",
- "time",
- "tracing",
- "weldsuite-core-domain",
- "weldsuite-db",
- "weldsuite-events",
- "weldsuite-kit",
- "weldsuite-ports",
  "weldsuite-schema",
 ]
 

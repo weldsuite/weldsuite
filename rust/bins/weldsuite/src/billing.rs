@@ -23,12 +23,13 @@ use time::OffsetDateTime;
 use weldsuite_core_billing::{
     AddonSource, BillingError, BillingMail, BillingMailKind, BillingMailer, BillingSettings,
     BillingState, InvoiceIssuer, InvoiceMail, IssueRequest, IssuedInvoice, Language, Line,
-    LineKind, TopUpRequest, Treatment, WEBHOOK_PATH, WalletMail, WalletMailKind,
+    LineKind, TopUpRequest, Treatment, UsageMail, WEBHOOK_PATH, WalletMail, WalletMailKind,
 };
 use weldsuite_core_platform::{TopUpBilling, TopUpPrice, TopUpQuote};
 use weldsuite_db::{Keyring, OrmConn, PgPool, Workspaces, orm, orm_error};
 use weldsuite_emails::billing::{
-    Dunning, DunningKind, Invoice, InvoiceVat, Wallet, WalletKind, dunning, invoice, wallet,
+    Dunning, DunningKind, Invoice, InvoiceVat, Usage, Wallet, WalletKind, dunning, invoice, usage,
+    usage_meter_name, wallet,
 };
 use weldsuite_emails::{EmailBrand, EmailLocale, RenderedEmail, SystemEmail, send_system_email};
 use weldsuite_kit::{ApiError, generate_id};
@@ -501,6 +502,10 @@ impl BillingMailer for SystemMailer {
     fn send_wallet<'a>(&'a self, message: &'a WalletMail) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(self.send_wallet_mail(message))
     }
+
+    fn send_usage<'a>(&'a self, message: &'a UsageMail) -> BoxFuture<'a, Result<(), String>> {
+        Box::pin(self.send_usage_mail(message))
+    }
 }
 
 impl SystemMailer {
@@ -529,6 +534,38 @@ impl SystemMailer {
                     workspace = %message.workspace_id,
                     kind = message.kind.as_str(),
                     "billing: wallet email refused for some billing owners"
+                );
+            }
+            Ok(())
+        } else {
+            Err(failures.join("; "))
+        }
+    }
+
+    /// A usage meter's 80% or 100% warning (ADR BILL-017): sent when one
+    /// billing owner took it.
+    async fn send_usage_mail(&self, message: &UsageMail) -> Result<(), String> {
+        let locale = email_locale(message.language);
+        let props = Usage {
+            full: message.full,
+            stops: message.stops,
+            workspace_name: message.workspace_name.clone(),
+            meter: usage_meter_name(locale, &message.meter),
+            used: message.used.clone(),
+            allowance: message.allowance.clone(),
+            resets_on: message.resets_on.clone(),
+            url: message.billing_url.clone(),
+        };
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let rendered = usage(locale, &brand, &props).map_err(|error| error.to_string())?;
+        let failures = self.each(&message.recipients, &rendered, &brand).await;
+        if failures.len() < message.recipients.len() {
+            if !failures.is_empty() {
+                tracing::warn!(
+                    failures = failures.join("; "),
+                    workspace = %message.workspace_id,
+                    kind = message.kind(),
+                    "billing: usage email refused for some billing owners"
                 );
             }
             Ok(())

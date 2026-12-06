@@ -837,12 +837,7 @@ fn read_config(issues: &mut Issues, body: &Map<String, Value>, presence: Presenc
             }
             "email_finder" => {
                 let provider = issues
-                    .choice(
-                        fields,
-                        "provider",
-                        Presence::Optional,
-                        &["findymail", "prospeo"],
-                    )
+                    .choice(fields, "provider", Presence::Optional, &["findymail"])
                     .into_option()
                     .unwrap_or_else(|| "findymail".to_owned());
                 config.insert("provider".into(), json!(provider));

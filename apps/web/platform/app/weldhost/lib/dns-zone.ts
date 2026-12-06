@@ -1,21 +1,13 @@
 /**
- * Which DNS zones WeldHost manages (records editable, delegation polled).
- * Cloudflare zones on every deployment, as on Global. Hetzner zones on the
- * Kubernetes editions, which keep customer zones in Hetzner's Cloud DNS
- * behind branded nameservers (`WELDHOST_DNS_PROVIDER=hetzner`, ADR HOST-008).
- * On Global a `hetzner` row is a zone record kept by hand (the column's
- * default), and host-api answers it as unmanaged.
+ * Which DNS zones WeldHost manages (records editable, delegation polled):
+ * Hetzner zones, which WeldHost keeps in Hetzner's Cloud DNS behind branded
+ * nameservers (ADR HOST-008). Any other row is a zone record kept by hand, and
+ * host-api answers it as unmanaged.
  */
 
-import { offeredModules } from '@/lib/edition';
-
-/** Whether WeldHost manages zones of this provider on this deployment. */
-export function isManagedDnsProvider(
-  provider: string | null | undefined,
-  kubernetes: boolean = offeredModules() !== null,
-): boolean {
-  if (provider === 'cloudflare') return true;
-  return provider === 'hetzner' && kubernetes;
+/** Whether WeldHost manages zones of this provider. */
+export function isManagedDnsProvider(provider: string | null | undefined): boolean {
+  return provider === 'hetzner';
 }
 
 /**
@@ -25,7 +17,6 @@ export function isManagedDnsProvider(
  */
 export function isManagedDnsZone(
   zone: { provider?: string | null; externalZoneId?: string | null } | null | undefined,
-  kubernetes: boolean = offeredModules() !== null,
 ): boolean {
-  return isManagedDnsProvider(zone?.provider, kubernetes) && !!zone?.externalZoneId;
+  return isManagedDnsProvider(zone?.provider) && !!zone?.externalZoneId;
 }

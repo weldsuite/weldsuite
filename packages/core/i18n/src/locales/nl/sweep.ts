@@ -27,12 +27,10 @@ export const sweep = {
       "chooseFiles": "Bestanden kiezen",
       "uploading": "Uploaden…",
       "orPasteUrl": "Of plak een afbeeldings-URL",
-      "noAccountsHint": "Koppel eerst een account om te kiezen waar dit gepost wordt."
+      "noAccountsHint": "Deze workspace heeft geen social accounts om naar te posten."
     },
     "socialAccounts": {
-      "syncAll": "Alles synchroniseren",
-      "lastSynced": "Laatst gesynchroniseerd {date}",
-      "selectPlatform": "Selecteer platform"
+      "lastSynced": "Laatst gesynchroniseerd {date}"
     },
     "socialAnalytics": {
       "platform": "Platform",

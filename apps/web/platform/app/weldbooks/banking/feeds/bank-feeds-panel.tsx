@@ -1,6 +1,5 @@
 /**
- * Bank feeds for the banking pages (Plaid, Stripe Financial Connections,
- * Ponto, Enable Banking).
+ * Bank feeds for the banking pages (Ponto, Enable Banking).
  *
  * - Without `bankAccountId`: the connections overview, with Connect bank.
  * - With `bankAccountId`: the feed status of that one bank account (connected

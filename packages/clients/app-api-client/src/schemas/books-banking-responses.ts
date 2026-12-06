@@ -305,7 +305,7 @@ export const bankFeedProvidersSchema = z.object({
   providers: z.array(
     z.object({
       id: z.string(),
-      kind: z.enum(['plaid_link', 'stripe_fc', 'redirect']),
+      kind: z.literal('redirect'),
       requiresInstitution: z.boolean(),
       capabilities: bankFeedCapabilitiesSchema,
     }),
@@ -320,11 +320,9 @@ export const bankFeedInstitutionSchema = z
 /** `POST /api/bank-connections/link-session`: what the client launcher needs. */
 export const bankFeedLinkSessionSchema = z
   .object({
-    kind: z.enum(['plaid_link', 'stripe_fc', 'redirect']),
+    kind: z.literal('redirect'),
     provider: z.string(),
     historyDays: z.number(),
-    token: z.string().optional(),
-    clientSecret: z.string().optional(),
     url: z.string().optional(),
   })
   .passthrough();

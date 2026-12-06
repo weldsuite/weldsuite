@@ -42,9 +42,9 @@ describe('initialTaxState', () => {
   });
 
   it('shows a provider code as a custom code', () => {
-    expect(initialTaxState({ taxable: true, taxClass: 'txcd_20030000' })).toMatchObject({
+    expect(initialTaxState({ taxable: true, taxClass: 'PC040100' })).toMatchObject({
       choice: TAX_CODE_CUSTOM,
-      custom: 'txcd_20030000',
+      custom: 'PC040100',
     });
     expect(initialTaxState({ taxable: false, taxClass: 'SW054000' })).toMatchObject({
       taxable: false,
@@ -60,16 +60,15 @@ describe('initialTaxState', () => {
 });
 
 describe('provider codes', () => {
-  it('normalises case: txcd_ lower, Avalara upper', () => {
-    expect(normalizeProviderTaxCode('  TXCD_20030000 ')).toBe('txcd_20030000');
+  it('normalises Avalara codes to upper case', () => {
     expect(normalizeProviderTaxCode('sw054000')).toBe('SW054000');
   });
 
-  it.each(['txcd_20030000', 'P0000000', 'SW054000', 'FR020100', 'S0000000'])('accepts %s', (code) => {
+  it.each(['P0000000', 'SW054000', 'FR020100', 'S0000000'])('accepts %s', (code) => {
     expect(isProviderTaxCode(code)).toBe(true);
   });
 
-  it.each(['', 'saas', 'txcd_123', 'txcd_2003000a', 'p0000000', 'ABC123456', 'P00000000', 'P12345'])(
+  it.each(['', 'saas', 'txcd_20030000', 'p0000000', 'ABC123456', 'P00000000', 'P12345'])(
     'rejects %j',
     (code) => {
       expect(isProviderTaxCode(code)).toBe(false);
@@ -87,7 +86,7 @@ describe('taxClassOf and hasInvalidCustomCode', () => {
   it('flags only a custom choice with a bad code', () => {
     expect(hasInvalidCustomCode(state({ choice: TAX_CODE_CUSTOM, custom: '' }))).toBe(true);
     expect(hasInvalidCustomCode(state({ choice: TAX_CODE_CUSTOM, custom: 'nonsense' }))).toBe(true);
-    expect(hasInvalidCustomCode(state({ choice: TAX_CODE_CUSTOM, custom: 'txcd_20030000' }))).toBe(false);
+    expect(hasInvalidCustomCode(state({ choice: TAX_CODE_CUSTOM, custom: 'SW054000' }))).toBe(false);
     expect(hasInvalidCustomCode(state({ choice: 'saas', custom: 'nonsense' }))).toBe(false);
   });
 });

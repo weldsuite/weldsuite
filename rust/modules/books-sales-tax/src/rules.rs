@@ -23,9 +23,7 @@ use weldsuite_books_domain::sales_tax::route_helpers::{
     check_date_order, optional_sales_tax_entity, page_params, ranges_overlap, require_agency,
     require_sales_tax_entity,
 };
-use weldsuite_books_domain::sales_tax::tax_codes::{
-    is_avalara_tax_code, is_stripe_tax_code, is_weld_tax_code,
-};
+use weldsuite_books_domain::sales_tax::tax_codes::{is_avalara_tax_code, is_weld_tax_code};
 use weldsuite_books_domain::tables::SALES_TAX_TAXABILITY_RULES as T;
 use weldsuite_catalogs::entity_events::{
     SALES_TAX_RULE_CREATED, SALES_TAX_RULE_DELETED, SALES_TAX_RULE_UPDATED,
@@ -91,7 +89,7 @@ struct RuleBody {
 }
 
 fn known_code(code: &str) -> bool {
-    is_weld_tax_code(code) || is_stripe_tax_code(code) || is_avalara_tax_code(code)
+    is_weld_tax_code(code) || is_avalara_tax_code(code)
 }
 
 fn read_body(issues: &mut Issues, body: &Map<String, Value>, update: bool) -> RuleBody {

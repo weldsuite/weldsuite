@@ -5,7 +5,7 @@
 //! | Prefix | What | TypeScript |
 //! |---|---|---|
 //! | `/api/integrations` | CRM sync (Attio, `HubSpot`), Google Calendar, MCP servers | `routes/integrations` |
-//! | `/api/connectors` | Store and accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Stripe) | `routes/connectors` |
+//! | `/api/connectors` | Store and accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Odoo) | `routes/connectors` |
 //! | `/api/external-webhooks` | Outbound webhooks | `routes/external-webhooks` |
 //! | `/api/github-connections` | The workspace's GitHub App installation | `routes/github-connections` |
 //! | `/api/workflow-integrations` | The workflow steps' provider connections (Slack, Google, GitHub, …) | `routes/workflow-integrations` |
@@ -91,9 +91,8 @@ pub struct IntegrationsState {
     /// (`WebhookHttp`, which refuses private addresses unless allowed). A
     /// request's `OutboundHttp` (conformance) wins.
     pub webhooks: Option<Arc<dyn weldsuite_subscribers::DeliveryAttempts>>,
-    /// The `STORAGE` bucket: Moneybird attachments and Stripe invoice PDFs
-    /// the connector sync copies. A request's `StorageBuckets`
-    /// (conformance) wins.
+    /// The `STORAGE` bucket: Moneybird attachments the connector sync
+    /// copies. A request's `StorageBuckets` (conformance) wins.
     pub storage: Option<Arc<dyn weldsuite_ports::DynFileStore>>,
 }
 
@@ -133,8 +132,6 @@ pub const ENV_NAMES: &[&str] = &[
     "HUBSPOT_CLIENT_SECRET",
     "GOOGLE_CALENDAR_CLIENT_ID",
     "GOOGLE_CALENDAR_CLIENT_SECRET",
-    "STRIPE_SECRET_KEY",
-    "STRIPE_CONNECT_CLIENT_ID",
     "MONEYBIRD_CLIENT_ID",
     "MONEYBIRD_CLIENT_SECRET",
     "CONNECTOR_WEBHOOK_BASE_URL",

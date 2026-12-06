@@ -65,7 +65,7 @@ Each template shows whether it is ready to use or how many fields you still need
 
 ## Connected apps
 
-Workflows use the apps your workspace connects in **Settings** → **Integrations**: Slack, Gmail, Google Sheets, Google Calendar and GitHub for app steps, and the connectors (Shopify, WooCommerce, Moneybird, Stripe, Picqer, Odoo) that import data into WeldSuite. Connections belong to the workspace, not to WeldConnect. See [Integrations](/settings/integrations) and [App steps](/weldconnect/connect-apps).
+Workflows use the apps your workspace connects in **Settings** → **Integrations**: Slack, Gmail, Google Sheets, Google Calendar and GitHub for app steps, and the connectors (Shopify, WooCommerce, Moneybird, Picqer, Odoo) that import data into WeldSuite. Connections belong to the workspace, not to WeldConnect. See [Integrations](/settings/integrations) and [App steps](/weldconnect/connect-apps).
 
 ---
 

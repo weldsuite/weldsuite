@@ -584,7 +584,6 @@ export const apiErrors: Record<string, string> = {
   "Failed to share folder": "Échec du partage du dossier",
   "Failed to sign off the baseline": "Échec de la validation de la référence de base",
   "Failed to snooze message": "Échec de la mise en attente du message",
-  "Failed to start account connection": "Échec du démarrage de la connexion du compte",
   "Failed to start call": "Échec du démarrage de l'appel",
   "Failed to start import: {0}": "Échec du démarrage de l'import : {0}",
   "Failed to start instant meeting": "Échec du démarrage de la réunion instantanée",

@@ -111,7 +111,7 @@ The **Reports** tab has four reports for any date range:
 - **Liability**: per agency, what you collected and accrued, what is filed and paid, and what is still owed, compared with the agency's payable account. **Show jurisdictions** splits it further.
 - **Sales summary**: gross, taxable, exempt, non-taxable and marketplace sales with the tax charged, grouped by ship-to state, customer or jurisdiction, plus exempt sales by reason.
 - **Exceptions**: documents whose sales tax needs a second look, such as a sale with no ship-to state, tax charged in a state where you are not registered, a taxable sale without tax, or tax set by hand.
-- **Provider reconciliation**: with Stripe Tax or Avalara, the tax the provider calculated for each invoice against your books.
+- **Provider reconciliation**: with Avalara, the tax the provider calculated for each invoice against your books.
 
 ---
 
