@@ -38,7 +38,7 @@
 BEGIN;
 
 -- 0) What is there now, for the record.
-SELECT slug, name, features -> 'limits' -> 'meters' AS meters, is_active, deleted_at
+SELECT slug, name, features -> 'limits' AS limits, is_active, deleted_at
   FROM plans ORDER BY sort_order ASC;
 
 -- 1) The meters per plan, merged over what a row already has.
@@ -47,24 +47,21 @@ UPDATE plans AS p SET
                  coalesce(p.features, '{}'::jsonb),
                  '{limits}',
                  coalesce(p.features -> 'limits', '{}'::jsonb)
-                   || jsonb_build_object(
-                        'meters',
-                        coalesce(p.features -> 'limits' -> 'meters', '{}'::jsonb) || (v.limits -> 'meters')
-                      )
+                   || jsonb_build_object('meters', coalesce(p.features #> '{limits,meters}', '{}'::jsonb) || v.meters)
                ),
   updated_at = now()
 FROM (VALUES
-  ('free',       '{"meters": {"emails": {"perSeat": 1000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 0, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 3, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 500, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 100, "block": 100, "tokensPerBlock": 10}}}'::jsonb),
-  ('starter',    '{"meters": {"emails": {"perSeat": 2000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 5000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 10, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 1000, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 5000, "block": 100, "tokensPerBlock": 10}}}'::jsonb),
-  ('business',   '{"meters": {"emails": {"perSeat": 3000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 25000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 20, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 3000, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 25000, "block": 100, "tokensPerBlock": 10}}}'::jsonb),
-  ('enterprise', '{"meters": {"emails": {"perSeat": 10000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 250000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 100, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 20000, "block": 100, "tokensPerBlock": 20}, "form_responses": null}}'::jsonb)
-) AS v(slug, limits)
+  ('free',       '{"emails": {"perSeat": 1000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 0, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 3, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 500, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 100, "block": 100, "tokensPerBlock": 10}}'::jsonb),
+  ('starter',    '{"emails": {"perSeat": 2000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 5000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 10, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 1000, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 5000, "block": 100, "tokensPerBlock": 10}}'::jsonb),
+  ('business',   '{"emails": {"perSeat": 3000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 25000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 20, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 3000, "block": 100, "tokensPerBlock": 20}, "form_responses": {"perWorkspace": 25000, "block": 100, "tokensPerBlock": 10}}'::jsonb),
+  ('enterprise', '{"emails": {"perSeat": 10000, "block": 1000, "tokensPerBlock": 100}, "campaign_emails": {"perWorkspace": 250000, "block": 1000, "tokensPerBlock": 100}, "sign_requests": {"perSeat": 100, "block": 1, "tokensPerBlock": 50}, "workflow_runs": {"perSeat": 20000, "block": 100, "tokensPerBlock": 20}, "form_responses": null}'::jsonb)
+) AS v(slug, meters)
 WHERE p.slug = v.slug
   AND p.deleted_at IS NULL;
 
 -- 2) Verify before COMMIT: read-only. Expect the four EU rows with five
 --    meters each; a slug this master doesn't have is simply not touched.
-SELECT slug, name, features -> 'limits' -> 'meters' AS meters
+SELECT slug, name, features #> '{limits,meters}' AS meters
   FROM plans WHERE deleted_at IS NULL ORDER BY sort_order;
 
 COMMIT;
