@@ -289,6 +289,11 @@ function summarizeMergeIssue(config: Bag): string {
   return text(config.issue);
 }
 
+/** `merge.update_finding`: the finding it acts on. */
+function summarizeMergeFinding(config: Bag): string {
+  return text(config.findingId);
+}
+
 function summarizePrompt(config: Bag): string {
   return clip(text(config.prompt));
 }
@@ -340,6 +345,7 @@ const CONFIG_SUMMARIZERS = new Map<string, ConfigSummarizer>([
   ['create_task', summarizeTitle],
   ['merge.create_issue', summarizeTitle],
   ['merge.update_issue', summarizeMergeIssue],
+  ['merge.update_finding', summarizeMergeFinding],
   ['merge.comment_on_issue', summarizeMergeIssue],
   ['create_conversation', summarizeTitle],
   ['parse_alert', summarizeParseAlert],

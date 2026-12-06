@@ -10,7 +10,7 @@
 use sea_orm::EntityTrait;
 use serde_json::{Value, json};
 use weldsuite_db::orm;
-use weldsuite_schema::tenant::merge_repositories;
+use weldsuite_schema::tenant::{merge_findings, merge_repositories};
 
 use crate::chat::post::post_card_to_channels;
 use crate::chat::subscriptions::{EventScope, channels_for};
@@ -222,6 +222,92 @@ pub(crate) async fn after_release_shipped(
         &json!({ "kind": "release_shipped", "releaseId": text(release, "id") }),
     )
     .await;
+    Ok(())
+}
+
+/// Most findings one scan posts as their own card; the rest are counted.
+const MAX_FINDING_CARDS: usize = 5;
+
+/// Whether a newly opened finding is worth a post: critical or high, or
+/// known to be exploited.
+pub(crate) fn worth_posting(finding: &merge_findings::Model) -> bool {
+    finding.known_exploited || matches!(finding.severity.as_str(), "critical" | "high")
+}
+
+/// What a finding's card says. Never a secret value or a snippet: the
+/// title, the severity and where it is.
+pub(crate) fn finding_line(full_name: &str, finding: &merge_findings::Model) -> String {
+    let what = match (&finding.package_name, &finding.file_path) {
+        (Some(package), _) => format!(" in {package}"),
+        (None, Some(path)) => format!(" in {path}"),
+        (None, None) => String::new(),
+    };
+    let exploited = if finding.known_exploited {
+        ", actively exploited"
+    } else {
+        ""
+    };
+    format!(
+        "{} vulnerability{what} ({full_name}{exploited}): {}",
+        capitalised(&finding.severity),
+        finding.title
+    )
+}
+
+fn capitalised(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
+}
+
+/// `vulnerability_found`: new critical or high findings on the default
+/// branch, and known-exploited ones whatever their severity, to the channels
+/// subscribed for the repository's team or the repository itself.
+pub(crate) async fn after_vulnerability_found(
+    ctx: &HookContext,
+    repository: &Row,
+    findings: &[merge_findings::Model],
+) -> Result<(), MergeError> {
+    let worth: Vec<&merge_findings::Model> = findings.iter().filter(|f| worth_posting(f)).collect();
+    if worth.is_empty() {
+        return Ok(());
+    }
+    let scope = EventScope {
+        team_id: some_text(repository, "teamId"),
+        repository_id: some_text(repository, "id"),
+    };
+    let channels = channels_for(&ctx.db, "vulnerability_found", &scope).await?;
+    if channels.is_empty() {
+        return Ok(());
+    }
+    let full_name = text(repository, "fullName");
+    for finding in worth.iter().take(MAX_FINDING_CARDS) {
+        post_card_to_channels(
+            ctx,
+            &channels,
+            &finding_line(full_name, finding),
+            &json!({
+                "kind": "vulnerability_found",
+                "findingId": finding.id,
+                "repositoryId": finding.repository_id,
+            }),
+        )
+        .await;
+    }
+    if worth.len() > MAX_FINDING_CARDS {
+        let more = worth.len() - MAX_FINDING_CARDS;
+        post_card_to_channels(
+            ctx,
+            &channels,
+            &format!("{full_name}: and {more} more new vulnerabilities"),
+            &json!({
+                "kind": "vulnerability_found",
+                "repositoryId": text(repository, "id"),
+            }),
+        )
+        .await;
+    }
     Ok(())
 }
 

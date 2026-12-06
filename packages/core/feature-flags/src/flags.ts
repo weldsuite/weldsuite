@@ -32,6 +32,11 @@ export const FLAGS = {
   // Needs the PKIoverheid certificate binding on hr-api; until then filings
   // are generated and downloaded, not sent.
   'weldhr-payroll-digipoort': { type: 'boolean', default: false },
+  // WeldMerge security scanning (weldsuite-documentation/plans/weldmerge-security-scanning.md):
+  // the Security screens, the policy, and /api/merge/security/*. Off on
+  // production until the scanner node pool runs there; scans are metered in
+  // shadow mode meanwhile.
+  'weldmerge-security': { type: 'boolean', default: false },
   // WeldReach global kill switch (weldsuite-documentation/plans/weldreach.md). On by default;
   // turning it off in Flagship stops every outreach SMTP send across all
   // workspaces within a minute. Campaigns keep their state and resume when

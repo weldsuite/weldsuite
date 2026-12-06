@@ -8,7 +8,7 @@ doc-valid-idents = [
   "WeldAds", "WeldSocial", "WeldPanel", "WeldMerge", "PostPeer", "WeldCall", "WebRTC",
   "CloudNativePG", "WebCrypto", "PostgreSQL", "OpenAPI", "MinIO", "RustFS", "SigV4", "DataFusion",
   "RustSec", "SeaORM", "SeaQuery", "PgBouncer", "WinAnsi", "XObject", "PostNL", "PAdES", "CAdES",
-  "MaxMind", "GeoIP2", "GeoLite2", "..",
+  "MaxMind", "GeoIP2", "GeoLite2", "CycloneDX", "IaC", "..",
 ]
 
 # Queries go through the SeaORM entities (ADR DATA-019, plan phase 4):

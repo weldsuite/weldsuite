@@ -274,7 +274,9 @@ pub mod merge_chat_subscriptions;
 pub mod merge_comments;
 pub mod merge_connections;
 pub mod merge_cycles;
+pub mod merge_dependencies;
 pub mod merge_external_issues;
+pub mod merge_findings;
 pub mod merge_inbox_states;
 pub mod merge_issue_pull_requests;
 pub mod merge_issues;
@@ -285,6 +287,8 @@ pub mod merge_record_links;
 pub mod merge_release_pull_requests;
 pub mod merge_releases;
 pub mod merge_repositories;
+pub mod merge_scans;
+pub mod merge_security_settings;
 pub mod merge_teams;
 pub mod milestones;
 pub mod notification_preferences;
@@ -866,6 +870,10 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         ),
         crate::snapshot::table::<merge_releases::Entity>(&merge_releases::DDL),
         crate::snapshot::table::<merge_repositories::Entity>(&merge_repositories::DDL),
+        crate::snapshot::table::<merge_scans::Entity>(&merge_scans::DDL),
+        crate::snapshot::table::<merge_security_settings::Entity>(&merge_security_settings::DDL),
+        crate::snapshot::table::<merge_dependencies::Entity>(&merge_dependencies::DDL),
+        crate::snapshot::table::<merge_findings::Entity>(&merge_findings::DDL),
         crate::snapshot::table::<merge_teams::Entity>(&merge_teams::DDL),
         crate::snapshot::table::<milestones::Entity>(&milestones::DDL),
         crate::snapshot::table::<notification_preferences::Entity>(&notification_preferences::DDL),
@@ -1602,6 +1610,12 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         }
         "merge_releases" => json(Box::pin(merge_releases::Entity::find().all(db)).await?),
         "merge_repositories" => json(Box::pin(merge_repositories::Entity::find().all(db)).await?),
+        "merge_scans" => json(Box::pin(merge_scans::Entity::find().all(db)).await?),
+        "merge_security_settings" => {
+            json(Box::pin(merge_security_settings::Entity::find().all(db)).await?)
+        }
+        "merge_dependencies" => json(Box::pin(merge_dependencies::Entity::find().all(db)).await?),
+        "merge_findings" => json(Box::pin(merge_findings::Entity::find().all(db)).await?),
         "merge_teams" => json(Box::pin(merge_teams::Entity::find().all(db)).await?),
         "milestones" => json(Box::pin(milestones::Entity::find().all(db)).await?),
         "notification_preferences" => {

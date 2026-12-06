@@ -26,7 +26,7 @@ use crate::credentials::StoredCredentials;
 use crate::github::MirrorFields;
 use crate::github_client::encode_uri_component as encode;
 
-const API_VERSION: &str = "api-version=7.1";
+pub(super) const API_VERSION: &str = "api-version=7.1";
 const PAGE: usize = 100;
 const PAGES: usize = 3;
 const BACKFILL_DAYS: f64 = 30.0;
@@ -34,7 +34,7 @@ const BACKFILL_CAP: usize = 300;
 
 /// `azureOrganizationBase(ctx)`: a connection without one has not chosen
 /// its organisation yet (a 409).
-fn organization_base(ctx: &AdapterContext) -> Result<String, MergeError> {
+pub(super) fn organization_base_of(ctx: &AdapterContext) -> Result<String, MergeError> {
     let host = ctx.host().map(|h| h.trim().to_owned()).unwrap_or_default();
     if host.is_empty() {
         return Err(MergeError::ProviderCredentials(
@@ -44,15 +44,15 @@ fn organization_base(ctx: &AdapterContext) -> Result<String, MergeError> {
     Ok(trim_trailing_slashes(&host).to_owned())
 }
 
-fn client(ctx: &AdapterContext) -> Result<ApiClient<'_>, MergeError> {
+pub(super) fn client(ctx: &AdapterContext) -> Result<ApiClient<'_>, MergeError> {
     Ok(ApiClient {
         ctx,
         provider: "azure_devops",
-        base: organization_base(ctx)?,
+        base: organization_base_of(ctx)?,
     })
 }
 
-fn project_of(repository: &RepositoryRef) -> String {
+pub(super) fn project_of(repository: &RepositoryRef) -> String {
     repository.external_project.clone().unwrap_or_else(|| {
         repository
             .full_name
@@ -64,7 +64,7 @@ fn project_of(repository: &RepositoryRef) -> String {
 }
 
 /// `/{project}/_apis/git/repositories/{id}`.
-fn repo_path(repository: &RepositoryRef) -> String {
+pub(super) fn repo_path(repository: &RepositoryRef) -> String {
     format!(
         "/{}/_apis/git/repositories/{}",
         encode(&project_of(repository)),
@@ -299,6 +299,25 @@ fn organization_url(payload: &Map<String, Value>) -> String {
     format!("{}/{org}", url.origin().ascii_serialization())
 }
 
+/// A `git.push` delivery: one event per updated branch.
+fn push_events(resource: &Map<String, Value>) -> Vec<WebhookEvent> {
+    let Some(repository) = id_string(obj(resource.get("repository")).and_then(|r| r.get("id")))
+    else {
+        return Vec::new();
+    };
+    arr(resource.get("refUpdates"))
+        .iter()
+        .filter_map(|update| {
+            super::shared::push_event(
+                &repository,
+                &str_of(update.get("name"))?,
+                str_of(update.get("oldObjectId")).as_deref(),
+                &str_of(update.get("newObjectId"))?,
+            )
+        })
+        .collect()
+}
+
 /// `parseAzureWebhook(headers, body)`.
 pub(crate) fn parse_webhook(body: &Value) -> Vec<WebhookEvent> {
     let Some(payload) = body.as_object() else {
@@ -310,6 +329,9 @@ pub(crate) fn parse_webhook(body: &Value) -> Vec<WebhookEvent> {
     ) else {
         return Vec::new();
     };
+    if event_type == "git.push" {
+        return push_events(resource);
+    }
     if !matches!(
         event_type.as_str(),
         "git.pullrequest.created" | "git.pullrequest.updated" | "git.pullrequest.merged"
@@ -334,9 +356,11 @@ pub(crate) fn parse_webhook(body: &Value) -> Vec<WebhookEvent> {
     let pull_request = map_pull_request(&raw, &organization_url(payload), &updated);
     let head_sha = pull_request.head_sha.as_str().map(str::to_owned);
     let open = pull_request.state == "open";
+    let fork = resource.get("forkSource").is_some_and(|f| !f.is_null());
     let mut events = vec![WebhookEvent::PullRequest {
         repository: repository.clone(),
         pull_request: Box::new(pull_request),
+        fork,
     }];
     if !arr(resource.get("reviewers")).is_empty() {
         // Deliveries arrive out of order and the decision is written without
@@ -476,7 +500,7 @@ pub(crate) async fn list_pull_requests_for_backfill(
         let rows = pull_requests_for(&api, repository, &criteria, BACKFILL_CAP - out.len()).await?;
         out.extend(rows);
     }
-    let organization = organization_base(ctx)?;
+    let organization = organization_base_of(ctx)?;
     let updated = weldsuite_kit::validation::js_iso_from_millis(now).unwrap_or_default();
     Ok(out
         .iter()
@@ -495,7 +519,7 @@ pub(crate) async fn get_pull_request(
             repo_path(repository)
         ))
         .await?;
-    let organization = organization_base(ctx)?;
+    let organization = organization_base_of(ctx)?;
     let updated = crate::now();
     Ok(pr.map(|pr| map_pull_request(&pr, &organization, &updated)))
 }
@@ -597,6 +621,87 @@ async fn delete_subscription(api: &ApiClient<'_>, id: &str) -> Result<(), MergeE
     }
 }
 
+/// The subscription security scanning adds (`webhook_id` then holds a fourth
+/// id).
+pub(crate) const PUSH_EVENT: &str = "git.push";
+
+/// One service-hook subscription for `event_type`; its id.
+async fn create_subscription(
+    api: &ApiClient<'_>,
+    project_id: &str,
+    repository: &RepositoryRef,
+    target: &WebhookTarget,
+    event_type: &str,
+) -> Result<String, MergeError> {
+    let created = api
+        .send(
+            "POST",
+            &format!("/_apis/hooks/subscriptions?{API_VERSION}"),
+            Some(json!({
+                "publisherId": "tfs",
+                "eventType": event_type,
+                "resourceVersion": "1.0",
+                "consumerId": "webHooks",
+                "consumerActionId": "httpRequest",
+                "publisherInputs": { "projectId": project_id, "repository": repository.external_id },
+                "consumerInputs": {
+                    "url": target.url,
+                    "basicAuthUsername": HOOK_USER,
+                    "basicAuthPassword": target.secret,
+                },
+            })),
+        )
+        .await?;
+    Ok(crate::github::js_string(
+        created.as_ref().and_then(|c| c.get("id")),
+    ))
+}
+
+/// The repository's project id, read from the repository.
+async fn project_id_of(
+    api: &ApiClient<'_>,
+    repository: &RepositoryRef,
+) -> Result<String, MergeError> {
+    let repo = api
+        .get(&format!(
+            "/_apis/git/repositories/{}?{API_VERSION}",
+            encode(&repository.external_id)
+        ))
+        .await?;
+    repo.as_ref()
+        .and_then(|r| r.get("project"))
+        .and_then(|p| p.get("id"))
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| {
+            MergeError::provider_api(
+                "azure_devops",
+                404,
+                "The Azure DevOps repository was not found",
+            )
+        })
+}
+
+/// Adds the `git.push` subscription to a registered repository (security
+/// scanning turned on): answers the `webhook_id` to store, the existing ids
+/// with the new one appended. A `webhook_id` that already holds four ids is
+/// answered as it is.
+pub(crate) async fn ensure_push_subscription(
+    ctx: &AdapterContext,
+    repository: &RepositoryRef,
+    target: &WebhookTarget,
+    webhook_id: &str,
+) -> Result<String, MergeError> {
+    if webhook_id.split(',').filter(|id| !id.is_empty()).count() > HOOK_EVENTS.len() {
+        return Ok(webhook_id.to_owned());
+    }
+    let api = client(ctx)?;
+    let project_id = project_id_of(&api, repository).await?;
+    let id = create_subscription(&api, &project_id, repository, target, PUSH_EVENT).await?;
+    Ok(format!("{webhook_id},{id}"))
+}
+
 /// `registerAzureWebhook(ctx, repository, target)`: one subscription per
 /// pull request event; the hook id is the three ids joined by commas.
 pub(crate) async fn register_webhook(
@@ -626,30 +731,13 @@ pub(crate) async fn register_webhook(
         ));
     };
     let mut ids: Vec<String> = Vec::new();
-    for event_type in HOOK_EVENTS {
-        let created = api
-            .send(
-                "POST",
-                &format!("/_apis/hooks/subscriptions?{API_VERSION}"),
-                Some(json!({
-                    "publisherId": "tfs",
-                    "eventType": event_type,
-                    "resourceVersion": "1.0",
-                    "consumerId": "webHooks",
-                    "consumerActionId": "httpRequest",
-                    "publisherInputs": { "projectId": project_id, "repository": repository.external_id },
-                    "consumerInputs": {
-                        "url": target.url,
-                        "basicAuthUsername": HOOK_USER,
-                        "basicAuthPassword": target.secret,
-                    },
-                })),
-            )
-            .await;
-        match created {
-            Ok(created) => ids.push(crate::github::js_string(
-                created.as_ref().and_then(|c| c.get("id")),
-            )),
+    let mut event_types = HOOK_EVENTS.to_vec();
+    if repository.security_scan {
+        event_types.push(PUSH_EVENT);
+    }
+    for event_type in event_types {
+        match create_subscription(&api, &project_id, repository, target, event_type).await {
+            Ok(id) => ids.push(id),
             Err(error) => {
                 // Leave nothing half-registered.
                 for id in &ids {

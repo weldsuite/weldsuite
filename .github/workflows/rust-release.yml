@@ -25,6 +25,7 @@ name: Rust release
 #       ghcr.io/weldsuite/weldsuite-collab-rooms:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-haraka:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sandbox:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-scanner:X.Y.Z
 #     and signs each again with this workflow's identity, so a signature by
 #       https://github.com/weldsuite/weldsuite/.github/workflows/rust-release.yml@refs/heads/main
 #     means "released". The build's SBOM attestations and GitHub build
@@ -89,7 +90,7 @@ env:
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
     weldsuite-pay-portal weldsuite-present-portal weldsuite-docs weldsuite-admin
-    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox
+    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner
   PLATFORMS: linux/amd64 linux/arm64
   # How long each channel's release gets fixes, in months.
   STABLE_MONTHS: '1'

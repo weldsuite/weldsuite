@@ -676,7 +676,19 @@ async fn validate_gitlab_token(
         .outbound(state)
         .ok_or_else(|| MergeError::Unexpected("fetch failed".to_owned()))?;
     match gitlab::current_user(&http, normalized.as_deref(), token).await {
-        Ok(user) => Ok(Ok((normalized, user))),
+        Ok(user) => {
+            // A token that can only read can't register the hook or post the
+            // check and comment: say so now, not at the first scan.
+            if let Some(scopes) = gitlab::token_scopes(&http, normalized.as_deref(), token).await?
+                && !gitlab::scopes_allow_scanning(&scopes)
+            {
+                return Ok(Err(
+                    "The GitLab token needs the api scope (read_api alone cannot register webhooks or post comments)"
+                        .to_owned(),
+                ));
+            }
+            Ok(Ok((normalized, user)))
+        }
         Err(MergeError::ProviderApi {
             status: 401 | 403,
             message,

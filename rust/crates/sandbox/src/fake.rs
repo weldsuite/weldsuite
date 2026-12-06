@@ -108,6 +108,12 @@ impl FakePods {
 
     /// Adds a sandbox pod created at `created`.
     pub fn insert(&self, name: &str, phase: &str, created: OffsetDateTime) {
+        self.insert_named(name, phase, created, crate::kube::NAME);
+    }
+
+    /// Adds a pod whose `app.kubernetes.io/name` is `app`, created at
+    /// `created` (a scanner pod: [`crate::scanner::NAME`]).
+    pub fn insert_named(&self, name: &str, phase: &str, created: OffsetDateTime, app: &str) {
         let at = created
             .format(&time::format_description::well_known::Rfc3339)
             .unwrap_or_default();
@@ -116,7 +122,7 @@ impl FakePods {
                 "name": name,
                 "creationTimestamp": at,
                 "labels": {
-                    crate::kube::LABEL_NAME: crate::kube::NAME,
+                    crate::kube::LABEL_NAME: app,
                     crate::kube::LABEL_MANAGED_BY: crate::kube::MANAGER,
                 },
             },

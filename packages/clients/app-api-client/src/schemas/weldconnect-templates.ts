@@ -156,6 +156,7 @@ export type BuiltInTemplateKey =
   | 'aiLeadTriage'
   | 'welcomeEmail'
   | 'weldmergeReleaseShipped'
+  | 'weldmergeKnownExploited'
   | 'alertToTicket'
   | 'formResponseToChat';
 
@@ -567,6 +568,55 @@ export const BUILT_IN_WORKFLOW_TEMPLATES: readonly BuiltInTemplateDefinition[] =
             id: 'step_email',
             type: 'send_email',
             name: at(steps, 'email'),
+            config: {
+              to: '',
+              subject: fillPlaceholders(at(text, 'subject'), values),
+              body: fillPlaceholders(at(text, 'body'), values),
+              isHtml: true,
+            },
+          },
+        ]),
+      };
+    },
+  },
+  {
+    // WeldMerge security: a finding that is known to be exploited in the wild goes to a WeldChat channel and, by email,
+    // to the repository's team. The team's address is the one setup field (the trigger record carries no addresses).
+    id: 'builtin_merge_known_exploited',
+    key: 'weldmergeKnownExploited',
+    category: 'development',
+    icon: 'ShieldCheck',
+    setup: [
+      { stepId: 'step_announce', field: 'channelId' },
+      { stepId: 'step_email', field: 'to' },
+    ],
+    build: ({ steps, text }) => {
+      const values = {
+        title: '{{trigger.record.title}}',
+        severity: '{{trigger.record.severity}}',
+        package: '{{trigger.record.packageName}}',
+      };
+      return {
+        triggers: [entityTrigger('merge_finding', 'created')],
+        steps: ordered([
+          {
+            id: 'step_check',
+            type: 'condition',
+            name: at(steps, 'check'),
+            config: { field: '{{trigger.record.knownExploited}}', operator: 'eq', value: 'true' },
+          },
+          {
+            id: 'step_announce',
+            type: 'post_chat_message',
+            name: at(steps, 'announce'),
+            parentBranchId: 'step_check_if',
+            config: { channelId: '', message: fillPlaceholders(at(text, 'message'), values) },
+          },
+          {
+            id: 'step_email',
+            type: 'send_email',
+            name: at(steps, 'email'),
+            parentBranchId: 'step_check_if',
             config: {
               to: '',
               subject: fillPlaceholders(at(text, 'subject'), values),

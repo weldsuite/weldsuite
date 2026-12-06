@@ -9,10 +9,17 @@
 //! worker's tests stub them by method and URL, and conformance compares them).
 
 pub(crate) mod azure_devops;
+pub(crate) mod azure_security;
 pub(crate) mod bitbucket;
+pub(crate) mod bitbucket_git;
+pub(crate) mod bitbucket_security;
 pub(crate) mod github;
+pub(crate) mod github_security;
 pub(crate) mod gitlab;
+pub(crate) mod gitlab_security;
 pub(crate) mod http;
+#[cfg(test)]
+mod security_tests;
 pub(crate) mod shared;
 
 use serde_json::{Map, Value};
@@ -101,8 +108,10 @@ pub(crate) struct RepositoryRef {
     pub(crate) full_name: String,
     /// Bitbucket workspace slug, Azure DevOps project, GitLab namespace path.
     pub(crate) external_project: Option<String>,
-    #[allow(dead_code)]
     pub(crate) default_branch: Option<String>,
+    /// Security scanning is on for the repository (new webhook
+    /// registrations then include push events).
+    pub(crate) security_scan: bool,
 }
 
 impl RepositoryRef {
@@ -113,6 +122,7 @@ impl RepositoryRef {
             full_name: text(repository, "fullName").to_owned(),
             external_project: opt_text(repository, "externalProject"),
             default_branch: opt_text(repository, "defaultBranch"),
+            security_scan: repository.get("securityScan") == Some(&Value::Bool(true)),
         }
     }
 }
@@ -169,6 +179,17 @@ pub(crate) enum WebhookEvent {
     PullRequest {
         repository: String,
         pull_request: Box<MirrorFields>,
+        /// The head is in another repository (a fork, or a deleted one).
+        fork: bool,
+    },
+    /// A push to a branch (`git_ref` is `refs/heads/<branch>`); `before` is
+    /// `None` for a new branch. Branch deletions and tags are left out by
+    /// the parsers.
+    Push {
+        repository: String,
+        git_ref: String,
+        before: Option<String>,
+        after: String,
     },
     /// `decision` `None`: the provider only says "something changed".
     Review {
@@ -203,6 +224,7 @@ impl WebhookEvent {
             Self::PullRequest { repository, .. }
             | Self::Review { repository, .. }
             | Self::Checks { repository, .. }
+            | Self::Push { repository, .. }
             | Self::Issue { repository, .. }
             | Self::IssueComment { repository, .. }
             | Self::RepositoryRemoved { repository } => repository,

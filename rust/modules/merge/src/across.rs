@@ -45,6 +45,10 @@ use crate::issues::{
     issue_detail, list_issues, read_issue_input, read_list_query, team_key_of, update_issue,
 };
 use crate::mappers::comment_dto;
+use crate::security::across_tools::{
+    get_finding, list_findings, read_finding_ref, read_list_input, update_finding,
+};
+use crate::security::across_triage::{TriageInput, read_triage_input as read_update_input};
 use crate::{Answer, MergeError, MergeState, Overrides, PendingEvent, validate};
 
 /// The app a member's permissions are checked in.
@@ -55,14 +59,15 @@ const MERGE_APP: &str = "weldmerge";
 const AGENT_ORIGIN_KEY: &str = "triggeredByAgentId";
 
 /// `MERGE_WORKFLOW_ACTIONS`.
-const WORKFLOW_ACTIONS: [&str; 3] = [
+const WORKFLOW_ACTIONS: [&str; 4] = [
     "merge.create_issue",
     "merge.update_issue",
     "merge.comment_on_issue",
+    "merge.update_finding",
 ];
 
 /// `MERGE_AGENT_TOOLS`.
-const AGENT_TOOLS: [&str; 8] = [
+const AGENT_TOOLS: [&str; 11] = [
     "merge_list_issues",
     "merge_get_issue",
     "merge_create_issue",
@@ -71,6 +76,9 @@ const AGENT_TOOLS: [&str; 8] = [
     "merge_list_pull_requests",
     "merge_get_pull_request",
     "merge_open_draft_pull_request",
+    "merge_list_findings",
+    "merge_get_finding",
+    "merge_update_finding",
 ];
 
 /// Who an internal call acts as (`Actor`).
@@ -91,7 +99,21 @@ struct Scope {
     overrides: Overrides,
 }
 
+/// What an agent or workflow sees when `weldmerge-security` is off for the
+/// workspace (the routes answer 404).
+const SECURITY_OFF: &str = "Security scanning is not available in this workspace";
+
 impl Scope {
+    /// Whether the `weldmerge-security` flag is on for the workspace: the
+    /// finding tools and action stay behind it like the routes. An install
+    /// without the security services has no findings to show.
+    async fn security_on(&self) -> bool {
+        match &self.state.security {
+            Some(security) => security.flag_on(&self.workspace_id).await,
+            None => false,
+        }
+    }
+
     fn hook_context(&self, actor: &Actor) -> HookContext {
         HookContext {
             db: self.db.clone(),
@@ -360,6 +382,24 @@ async fn comment_on_issue_as(
     }))
 }
 
+/// `updateFindingAs(c, actor, input)`: a triage as the member, publishing
+/// `merge_finding` as them; the finding as it is now, or why not.
+async fn update_finding_as(
+    scope: &Scope,
+    actor: &Actor,
+    input: &TriageInput,
+) -> Result<Result<Value, String>, MergeError> {
+    Ok(
+        match update_finding(&scope.db, input, &actor.user_id).await? {
+            Ok((finding, events)) => {
+                scope.publish(actor, events).await;
+                Ok(finding)
+            }
+            Err(message) => Err(message),
+        },
+    )
+}
+
 async fn dto(db: &PgPool, issue: &Row) -> Result<Value, DbErr> {
     Ok(hydrate_issues(db, std::slice::from_ref(issue))
         .await?
@@ -555,6 +595,25 @@ async fn run_action(
                 },
             )
         }
+        "merge.update_finding" => {
+            if !scope.security_on().await {
+                return Ok(action_refused(SECURITY_OFF.to_owned()));
+            }
+            let parsed = match parse(&input, read_update_input) {
+                Ok(parsed) => parsed,
+                Err(error) => return Ok(action_refused(error)),
+            };
+            Ok(match update_finding_as(scope, actor, &parsed).await? {
+                Ok(finding) => {
+                    let mut out = action_result(true, None, None, None, None);
+                    if let Some(fields) = out.as_object_mut() {
+                        fields.insert("findingId".to_owned(), finding["id"].clone());
+                    }
+                    out
+                }
+                Err(error) => action_refused(error),
+            })
+        }
         _ => {
             let parsed = match parse(&input, |issues, fields| {
                 (
@@ -590,6 +649,7 @@ fn action_permission(action: &str) -> (&'static str, &'static str) {
     match action {
         "merge.create_issue" => ("merge_issues:create", "create issues"),
         "merge.update_issue" => ("merge_issues:update", "change issues"),
+        "merge.update_finding" => ("merge_security:triage", "triage security findings"),
         _ => ("merge_issues:update", "comment on issues"),
     }
 }
@@ -791,6 +851,10 @@ fn tool_permissions(tool: &str) -> &'static [(&'static str, &'static str)] {
         "merge_list_pull_requests" | "merge_get_pull_request" => {
             &[("merge_pull_requests:read", "read pull requests")]
         }
+        "merge_list_findings" | "merge_get_finding" => {
+            &[("merge_security:read", "read security findings")]
+        }
+        "merge_update_finding" => &[("merge_security:triage", "triage security findings")],
         _ => &[
             ("merge_pull_requests:review", "open pull requests"),
             ("merge_connections:read", "use connected repositories"),
@@ -947,6 +1011,38 @@ async fn run_tool(
                     None => tool_refused(format!("Pull request {id} was not found")),
                 },
             )
+        }
+        "merge_list_findings" | "merge_get_finding" | "merge_update_finding"
+            if !scope.security_on().await =>
+        {
+            Ok(tool_refused(SECURITY_OFF.to_owned()))
+        }
+        "merge_list_findings" => {
+            let query = match parse(input, read_list_input) {
+                Ok(query) => query,
+                Err(error) => return Ok(tool_refused(error)),
+            };
+            Ok(tool_ok(list_findings(db, &query).await?))
+        }
+        "merge_get_finding" => {
+            let id = match parse(input, read_finding_ref) {
+                Ok(id) => id,
+                Err(error) => return Ok(tool_refused(error)),
+            };
+            Ok(match get_finding(db, &id).await? {
+                Some(finding) => tool_ok(finding),
+                None => tool_refused(format!("Finding {id} was not found")),
+            })
+        }
+        "merge_update_finding" => {
+            let parsed = match parse(input, read_update_input) {
+                Ok(parsed) => parsed,
+                Err(error) => return Ok(tool_refused(error)),
+            };
+            Ok(match update_finding_as(scope, actor, &parsed).await? {
+                Ok(finding) => tool_ok(finding),
+                Err(error) => tool_refused(error),
+            })
         }
         _ => crate::draft_pull_request::tool(scope_parts(scope), input).await,
     }

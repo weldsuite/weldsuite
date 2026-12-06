@@ -280,6 +280,10 @@ pub(crate) struct Config {
     /// `SANDBOX_*` and `SEARXNG_URL` (`weldsuite_sandbox::config`): WeldAgent's
     /// sandbox pods and web search; `None` without `SANDBOX_ENABLED=true`.
     pub(crate) sandbox: Option<weldsuite_sandbox::SandboxConfig>,
+    /// `MERGE_SCANNER_*`, `MERGE_VULNDB_*`, `MERGE_SECRET_FINGERPRINT_KEY`,
+    /// `MERGE_SECURITY_MAX_*` and `MERGE_SCAN_MAX_*`: WeldMerge's security
+    /// scanning (`crate::merge_security`).
+    pub(crate) merge_security: crate::merge_security::MergeSecurityConfig,
 }
 
 /// Where feature flag values come from (`FEATURE_FLAGS`).
@@ -841,6 +845,8 @@ impl Config {
         edition.ai = ai.describe();
         let sandbox = weldsuite_sandbox::SandboxConfig::from_lookup(&lookup, &mut problems);
         edition.sandbox = sandbox.is_some();
+        let merge_security =
+            crate::merge_security::MergeSecurityConfig::from_lookup(&lookup, &mut problems);
         // Only WeldID manages SSO connections on Kubernetes (ADR SEC-019).
         edition.sso_connections = infra.weldid.is_some();
 
@@ -929,6 +935,7 @@ impl Config {
             trusted_proxies: usize::try_from(trusted_proxies.max(1)).unwrap_or(usize::MAX),
             ai,
             sandbox,
+            merge_security,
         })
     }
 }

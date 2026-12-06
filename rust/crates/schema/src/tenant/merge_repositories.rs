@@ -60,6 +60,13 @@ pub struct Model {
     #[sea_orm(column_type = "Text")]
     #[serde(rename = "webhookSecret")]
     pub webhook_secret: Option<String>,
+    #[serde(rename = "securityScan")]
+    pub security_scan: bool,
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "securityLastScanId")]
+    pub security_last_scan_id: Option<String>,
+    #[serde(rename = "securityScannedAt", with = "crate::js::timestamptz::option")]
+    pub security_scanned_at: Option<TimeDateTimeWithTimeZone>,
     #[sea_orm(column_type = "String(StringLen::N(255))")]
     #[serde(rename = "createdByUserId")]
     pub created_by_user_id: String,
@@ -100,6 +107,14 @@ pub const DDL: Table = Table {
             name: "pr_sync",
             sql_type: None,
             default: Some(DdlDefault::Bool(true)),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "security_scan",
+            sql_type: None,
+            default: Some(DdlDefault::Bool(false)),
             generated: None,
             default_fn: false,
             on_update: false,

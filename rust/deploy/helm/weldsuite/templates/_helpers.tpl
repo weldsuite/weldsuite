@@ -428,6 +428,7 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ .Values.config.aadWrites | toString | quote }}
 {{- include "weldsuite.aiEnv" . }}
 {{- include "weldsuite.sandboxEnv" . }}
+{{- include "weldsuite.scannerEnv" . }}
 {{- include "weldsuite.publicUrlEnv" . }}
 {{- with .Values.config.extraEnv }}
 {{- toYaml . | nindent 0 }}
@@ -597,6 +598,69 @@ from the Secret (generated with secret.generate).
 - name: SEARXNG_URL
   value: {{ printf "http://%s.%s.svc:8080" (include "weldsuite.searxng.fullname" $) $.Release.Namespace | quote }}
 {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- /*
+WeldMerge security scanning (ADRs MERGE-007 and MERGE-008) as the
+MERGE_SCANNER_* settings (weldsuite_sandbox::scanner_config) and
+MERGE_VULNDB_URL. MERGE_SCANNER_TOKEN_SECRET, MERGE_SECRET_FINGERPRINT_KEY and
+MERGE_VULNDB_TOKEN come from the Secret (generated with secret.generate).
+*/}}
+{{- define "weldsuite.scannerEnv" -}}
+{{- with .Values.scanner }}
+{{- if .enabled }}
+- name: MERGE_SCANNER_IMAGE
+  value: {{ include "weldsuite.scanner.image" $ | quote }}
+- name: MERGE_SCANNER_NAMESPACE
+  value: {{ .namespace | quote }}
+{{- with .imagePullSecret }}
+- name: MERGE_SCANNER_IMAGE_PULL_SECRET
+  value: {{ . | quote }}
+{{- end }}
+- name: MERGE_SCANNER_RUNTIME_CLASS
+  value: {{ .runtimeClass.name | default "none" | quote }}
+- name: MERGE_SCANNER_CPU
+  value: {{ .resources.cpu | toString | quote }}
+- name: MERGE_SCANNER_CPU_REQUEST
+  value: {{ .resources.cpuRequest | toString | quote }}
+- name: MERGE_SCANNER_MEMORY
+  value: {{ .resources.memory | toString | quote }}
+- name: MERGE_SCANNER_DISK
+  value: {{ .resources.disk | toString | quote }}
+- name: MERGE_SCANNER_IDLE_TIMEOUT_SECONDS
+  value: {{ .idleTimeoutSeconds | toString | quote }}
+- name: MERGE_SCANNER_MAX_LIFETIME_SECONDS
+  value: {{ .maxLifetimeSeconds | toString | quote }}
+- name: MERGE_SCANNER_START_TIMEOUT_SECONDS
+  value: {{ .startTimeoutSeconds | toString | quote }}
+- name: MERGE_SCANNER_MAX_PER_WORKSPACE
+  value: {{ .maxPerWorkspace | toString | quote }}
+- name: MERGE_SCANNER_MAX_TOTAL
+  value: {{ .maxTotal | toString | quote }}
+{{- with .egressProbes }}
+- name: MERGE_SCANNER_EGRESS_PROBES
+  value: {{ join "," . | quote }}
+{{- end }}
+{{- with .nodeSelector }}
+- name: MERGE_SCANNER_NODE_SELECTOR
+  value: {{ toJson . | quote }}
+{{- end }}
+{{- with .tolerations }}
+- name: MERGE_SCANNER_TOLERATIONS
+  value: {{ toJson . | quote }}
+{{- end }}
+- name: MERGE_SCANNER_REQUIRE_ISOLATION
+  value: {{ .requireIsolation | toString | quote }}
+- name: MERGE_SCAN_MAX_ARCHIVE_BYTES
+  value: {{ .limits.maxArchiveBytes | toString | quote }}
+- name: MERGE_SCAN_MAX_EXTRACTED_BYTES
+  value: {{ .limits.maxExtractedBytes | toString | quote }}
+- name: MERGE_SCAN_MAX_FILES
+  value: {{ .limits.maxFiles | toString | quote }}
+- name: MERGE_VULNDB_URL
+  value: {{ printf "http://%s.%s.svc:8080" (include "weldsuite.vulndb.fullname" $) $.Release.Namespace | quote }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -868,6 +932,27 @@ app.kubernetes.io/part-of: weldsuite
 {{- /* The sandbox pods' image; the admission policy admits only it. */}}
 {{- define "weldsuite.sandbox.image" -}}
 {{- printf "%s:%s" .Values.sandbox.image.repository (.Values.sandbox.image.tag | default .Chart.AppVersion) }}
+{{- end }}
+
+{{- /*
+The scanner pods' image, pinned by digest: the scanner namespace's admission
+policy admits exactly this reference.
+*/}}
+{{- define "weldsuite.scanner.image" -}}
+{{- if not .Values.scanner.image.digest }}
+{{- fail "scanner.image.digest is required with scanner.enabled: the scanner namespace admits its pods by image digest" }}
+{{- end }}
+{{- printf "%s:%s@%s" .Values.scanner.image.repository (.Values.scanner.image.tag | default .Chart.AppVersion) .Values.scanner.image.digest }}
+{{- end }}
+
+{{- define "weldsuite.vulndb.fullname" -}}
+{{- printf "%s-vulndb" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.vulndb.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: vulndb
 {{- end }}
 
 {{- define "weldsuite.searxng.fullname" -}}
@@ -1236,6 +1321,10 @@ Called with (list $ "valkey").
 {{- /* Only with the renderer: the server tells the platform a renderer exists when it has this key. */}}
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}
+{{- end }}
+{{- /* WeldMerge security scanning: the scanner pods' token key, the secret fingerprint key and merge-vulndb's bearer token. */}}
+{{- if .Values.scanner.enabled }}
+{{- $keys = concat $keys (list "MERGE_SCANNER_TOKEN_SECRET" "MERGE_SECRET_FINGERPRINT_KEY" "MERGE_VULNDB_TOKEN") }}
 {{- end }}
 {{- toJson $keys }}
 {{- end }}

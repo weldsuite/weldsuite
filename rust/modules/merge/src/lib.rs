@@ -20,6 +20,7 @@
 
 // The services mirror the worker's one for one, so some read long.
 #![allow(clippy::too_many_lines)]
+#![cfg_attr(test, allow(clippy::assert_is_empty))]
 
 pub mod automation;
 pub mod github;
@@ -61,6 +62,9 @@ mod releases;
 mod repositories;
 mod review;
 mod schemas;
+/// Security scanning (ADRs MERGE-007 to MERGE-010), behind the
+/// `weldmerge-security` flag.
+pub mod security;
 mod teams;
 mod webhooks;
 
@@ -131,6 +135,10 @@ pub struct MergeState {
     /// The install's AI (ADR AI-012), for a release's notes; `None` with AI
     /// off. A request's `Ai` (conformance) wins.
     pub ai: Option<weldsuite_ai::Ai>,
+    /// Security scanning's jobs, scanner pods, `merge-vulndb`, SBOM storage
+    /// and secret-fingerprint key. `None`: scanning isn't configured on this
+    /// install (its reads still answer).
+    pub security: Option<security::SecurityServices>,
 }
 
 impl std::fmt::Debug for MergeState {
@@ -140,6 +148,7 @@ impl std::fmt::Debug for MergeState {
             .field("tenants", &self.tenants.is_some())
             .field("master", &self.master.is_some())
             .field("cache", &self.cache.is_some())
+            .field("security", &self.security.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -457,6 +466,8 @@ where
                 .delete(issue_sync::routes::remove_external)
                 .route_layer(issues_update()),
         )
+        // Security scanning, behind its flag.
+        .merge(security::router(gate))
         .with_state(state)
 }
 

@@ -7,6 +7,7 @@
  */
 
 import { z } from 'zod';
+import { mergeFindingSchema, updateMergeFindingSchema } from './weldmerge-security';
 import {
   MERGE_ISSUE_STATUSES,
   MERGE_RECORD_TYPES,
@@ -93,6 +94,10 @@ export const mergeReleaseDetailDtoSchema = mergeReleaseDtoSchema.extend({
   pullRequests: z.array(mergePullRequestSummarySchema),
   issues: z.array(mergeIssueDtoSchema),
   tickets: z.array(mergeReleaseTicketSchema),
+  /** Open critical and high findings of the repository; null when it isn't scanned or the flag is off. */
+  security: z
+    .object({ critical: z.number(), high: z.number(), findings: z.array(mergeFindingSchema) })
+    .nullish(),
 });
 export type MergeReleaseDetailDto = z.infer<typeof mergeReleaseDetailDtoSchema>;
 
@@ -181,6 +186,8 @@ export const MERGE_CHAT_EVENTS = [
   'issue_done',
   'release_shipped',
   'daily_digest',
+  /** A new critical or high finding on the default branch (known-exploited always). */
+  'vulnerability_found',
 ] as const;
 export type MergeChatEvent = (typeof MERGE_CHAT_EVENTS)[number];
 
@@ -233,6 +240,7 @@ export const MERGE_CHAT_CARD_KINDS = [
   'issue_done',
   'release_shipped',
   'daily_digest',
+  'vulnerability_found',
   'shared_issue',
   'shared_pull_request',
 ] as const;
@@ -243,6 +251,9 @@ export const mergeChatCardMetadataSchema = z.object({
   pullRequestId: z.string().optional(),
   issueId: z.string().optional(),
   releaseId: z.string().optional(),
+  /** `vulnerability_found`: the finding the card opens, and its repository. */
+  findingId: z.string().optional(),
+  repositoryId: z.string().optional(),
   /** The inbox item the card's *Snooze* acts on. */
   itemKey: z.string().optional(),
 });
@@ -255,7 +266,12 @@ export const MERGE_CHAT_AUTHOR = 'app:weldmerge';
 // Internal: WeldConnect actions and WeldAgent tools (service-binding envelopes)
 // ---------------------------------------------------------------------------
 
-export const MERGE_WORKFLOW_ACTIONS = ['merge.create_issue', 'merge.update_issue', 'merge.comment_on_issue'] as const;
+export const MERGE_WORKFLOW_ACTIONS = [
+  'merge.create_issue',
+  'merge.update_issue',
+  'merge.comment_on_issue',
+  'merge.update_finding',
+] as const;
 export type MergeWorkflowAction = (typeof MERGE_WORKFLOW_ACTIONS)[number];
 
 /** Per action: the inputs a workflow node resolves. `issue` is an id or a key (`PLAT-209`). */
@@ -263,6 +279,8 @@ export const mergeWorkflowActionInputSchemas = {
   'merge.create_issue': createMergeIssueSchema,
   'merge.update_issue': z.object({ issue: z.string().min(1) }).and(updateMergeIssueSchema),
   'merge.comment_on_issue': z.object({ issue: z.string().min(1) }).and(createMergeCommentSchema),
+  /** Dismiss (with a resolution) or reopen a security finding. */
+  'merge.update_finding': z.object({ findingId: z.string().min(1) }).and(updateMergeFindingSchema),
 } as const;
 
 /**
@@ -298,6 +316,9 @@ export const MERGE_AGENT_TOOLS = [
   'merge_list_pull_requests',
   'merge_get_pull_request',
   'merge_open_draft_pull_request',
+  'merge_list_findings',
+  'merge_get_finding',
+  'merge_update_finding',
 ] as const;
 export type MergeAgentTool = (typeof MERGE_AGENT_TOOLS)[number];
 

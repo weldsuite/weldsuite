@@ -117,6 +117,10 @@ export const navigation = [
     links: [{ title: 'Overview', href: '/social' }],
   },
   {
+    title: 'WeldMerge',
+    links: [{ title: 'Security scanning', href: '/weldmerge/security' }],
+  },
+  {
     title: 'WeldReach',
     links: [{ title: 'Overview', href: '/weldreach' }],
   },

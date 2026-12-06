@@ -72,6 +72,7 @@ weldsuite-mail-inbound = { workspace = true }
 weldsuite-mta = { workspace = true }
 weldsuite-meet = { workspace = true }
 weldsuite-merge = { workspace = true }
+weldsuite-merge-scan = { workspace = true }
 weldsuite-forms = { workspace = true }
 weldsuite-dump = { workspace = true }
 weldsuite-global-import = { workspace = true }
@@ -110,8 +111,8 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 url = { workspace = true }
 sqlx = { workspace = true }
-time = { workspace = true }
-tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+time = { workspace = true, features = ["parsing"] }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "time"] }
 tokio-util = { workspace = true }
 tokio-tungstenite = { workspace = true, features = ["connect", "handshake"] }
 tower = { workspace = true, features = ["util"] }

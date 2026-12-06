@@ -17,6 +17,8 @@ export const featureFlagsResponseSchema = z.object({
   'weldhr-payroll': z.boolean(),
   /** Sending the Dutch loonaangifte over Digipoort. */
   'weldhr-payroll-digipoort': z.boolean(),
+  /** WeldMerge security scanning (weldsuite-documentation/plans/weldmerge-security-scanning.md). */
+  'weldmerge-security': z.boolean(),
   /** The team's chat visuals gallery (/agents/visuals). */
   'chat-visuals-gallery': z.boolean(),
 });

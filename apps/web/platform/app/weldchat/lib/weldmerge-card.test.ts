@@ -33,10 +33,12 @@ describe('cardSubject', () => {
     expect(cardSubject({ kind: 'checks_failed', pullRequestId: 'mpr_1' })).toEqual({ type: 'pull_request', id: 'mpr_1' });
     expect(cardSubject({ kind: 'release_shipped', releaseId: 'mrl_1' })).toEqual({ type: 'release', id: 'mrl_1' });
     expect(cardSubject({ kind: 'daily_digest' })).toEqual({ type: 'digest' });
+    expect(cardSubject({ kind: 'vulnerability_found', findingId: 'mfd_1', repositoryId: 'mrp_1' })).toEqual({ type: 'finding', id: 'mfd_1' });
   });
 
   it('has no subject when the id its kind needs is missing', () => {
     expect(cardSubject({ kind: 'issue_created' })).toBeNull();
+    expect(cardSubject({ kind: 'vulnerability_found' })).toBeNull();
     expect(cardSubject({ kind: 'review_requested' })).toBeNull();
   });
 });

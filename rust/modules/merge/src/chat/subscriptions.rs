@@ -47,7 +47,7 @@ use crate::{
 pub(crate) const DIGEST_KIND: &str = "merge_digest";
 
 /// `MERGE_CHAT_EVENTS`.
-pub(crate) const CHAT_EVENTS: [&str; 7] = [
+pub(crate) const CHAT_EVENTS: [&str; 8] = [
     "review_requested",
     "checks_failed",
     "pull_request_merged",
@@ -55,6 +55,7 @@ pub(crate) const CHAT_EVENTS: [&str; 7] = [
     "issue_done",
     "release_shipped",
     "daily_digest",
+    "vulnerability_found",
 ];
 
 /// `SUBSCRIPTION_CHANGE_FIELDS`.

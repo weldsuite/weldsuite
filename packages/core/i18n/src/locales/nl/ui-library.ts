@@ -354,6 +354,7 @@ export const uiLibrary: typeof en = {
         issueId: 'Issue-ID',
         issueKey: 'Issuesleutel',
         commentId: 'Reactie-ID',
+        findingId: 'Bevinding-ID',
         conversationId: 'Gesprek-ID',
         conversationNumber: 'Gespreksnummer',
         state: 'Staat',

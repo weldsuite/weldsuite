@@ -6,7 +6,9 @@
 use std::sync::{Mutex, PoisonError};
 
 use serde_json::Value;
-use weldsuite_connect_domain::github_app::{AppCredentials, installation_token};
+use weldsuite_connect_domain::github_app::{
+    AppCredentials, installation_token, scoped_installation_token,
+};
 use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 use crate::MergeError;
@@ -41,6 +43,33 @@ impl GithubClient {
         }
     }
 
+    /// The installation's token, minted on first use and kept for this
+    /// client's later calls.
+    async fn token(&self) -> Result<String, MergeError> {
+        let (credentials, http) = self.app()?;
+        let token = if let Some(token) = self.token.get() {
+            token
+        } else {
+            let installation = self.installation()?;
+            let minted = installation_token(http, credentials, installation, self.cache)
+                .await
+                .map_err(MergeError::Unexpected)?;
+            self.token.set(minted.clone());
+            minted
+        };
+        Ok(token)
+    }
+
+    /// `Number(installationId)`: not a number fails the mint.
+    fn installation(&self) -> Result<i64, MergeError> {
+        self.installation_id.trim().parse::<i64>().map_err(|_| {
+            MergeError::Unexpected(format!(
+                "Invalid GitHub installation id: {}",
+                self.installation_id
+            ))
+        })
+    }
+
     /// Sends one call with the installation's token (minted on first use):
     /// a JSON body when given. The answer as it came.
     pub(crate) async fn send(
@@ -49,42 +78,83 @@ impl GithubClient {
         path: &str,
         body: Option<&Value>,
     ) -> Result<weldsuite_ports::HttpResponse, MergeError> {
-        let Some(credentials) = &self.credentials else {
-            return Err(MergeError::GithubNotConfigured);
+        self.send_accepting(method, path, body, "application/vnd.github+json")
+            .await
+    }
+
+    /// [`Self::send`] asking for another media type (`application/vnd.github.diff`).
+    pub(crate) async fn send_accepting(
+        &self,
+        method: &str,
+        path: &str,
+        body: Option<&Value>,
+        accept: &str,
+    ) -> Result<weldsuite_ports::HttpResponse, MergeError> {
+        let token = self.token().await?;
+        let (_, http) = self.app()?;
+        http.send(api_request(method, path, body, accept, &token))
+            .await
+            .map_err(|error| MergeError::Unexpected(error.to_string()))
+    }
+
+    /// A token for one repository with the given permissions (an hour),
+    /// minted for this call and never cached or shared with the client's own
+    /// token. `repository_id` is GitHub's numeric repository id.
+    pub(crate) async fn scoped_token(
+        &self,
+        repository_id: i64,
+        permissions: &Value,
+    ) -> Result<String, MergeError> {
+        let (credentials, http) = self.app()?;
+        scoped_installation_token(
+            http,
+            credentials,
+            self.installation()?,
+            &[repository_id],
+            permissions,
+            "WeldSuite-WeldMerge",
+        )
+        .await
+        .map(|scoped| scoped.token)
+        .map_err(MergeError::Unexpected)
+    }
+
+    /// Streams a GET with `token` (the client's own installation token
+    /// when `None`), following the redirect to the archive host (the HTTP
+    /// client drops the `Authorization` header across hosts).
+    pub(crate) async fn stream(
+        &self,
+        path: &str,
+        accept: &str,
+        token: Option<&str>,
+    ) -> Result<weldsuite_ports::HttpStreamResponse, MergeError> {
+        let token = match token {
+            Some(token) => token.to_owned(),
+            None => self.token().await?,
         };
+        let (_, http) = self.app()?;
+        http.send_streaming(api_request("GET", path, None, accept, &token))
+            .await
+            .map_err(|error| MergeError::Unexpected(error.to_string()))
+    }
+
+    /// The installation's numeric id.
+    pub(crate) fn installation_number(&self) -> Result<i64, MergeError> {
+        self.installation()
+    }
+
+    /// The App's credentials and HTTP client, for the calls that act as the
+    /// App itself (its JWT).
+    pub(crate) fn app(&self) -> Result<(&AppCredentials, &OutboundHttp), MergeError> {
+        let credentials = self
+            .credentials
+            .as_ref()
+            .ok_or(MergeError::GithubNotConfigured)?;
         let http = self
             .http
             .as_ref()
             .ok_or_else(|| MergeError::Unexpected("fetch failed".to_owned()))?;
-        let token = if let Some(token) = self.token.get() {
-            token
-        } else {
-            // `Number(installationId)`: not a number fails the mint.
-            let installation = self.installation_id.trim().parse::<i64>().map_err(|_| {
-                MergeError::Unexpected(format!(
-                    "Invalid GitHub installation id: {}",
-                    self.installation_id
-                ))
-            })?;
-            let minted = installation_token(http, credentials, installation, self.cache)
-                .await
-                .map_err(MergeError::Unexpected)?;
-            self.token.set(minted.clone());
-            minted
-        };
-        let request = match body {
-            Some(body) => HttpRequest::json(method, format!("{GITHUB_API}{path}"), body),
-            None => HttpRequest::empty(method, format!("{GITHUB_API}{path}")),
-        };
-        http.send(
-            request
-                .header("Authorization", format!("Bearer {token}"))
-                .header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", "WeldSuite-WeldMerge"),
-        )
-        .await
-        .map_err(|error| MergeError::Unexpected(error.to_string()))
+        Ok((credentials, http))
     }
 
     /// `client.get(path)`: the parsed JSON body, or `None` on a 404.
@@ -100,6 +170,30 @@ impl GithubClient {
             .map(Some)
             .map_err(|error| MergeError::Unexpected(error.to_string()))
     }
+}
+
+/// One GitHub REST call with a bearer token.
+fn api_request(
+    method: &str,
+    path: &str,
+    body: Option<&Value>,
+    accept: &str,
+    token: &str,
+) -> HttpRequest {
+    let url = if path.starts_with("https://") {
+        path.to_owned()
+    } else {
+        format!("{GITHUB_API}{path}")
+    };
+    let request = match body {
+        Some(body) => HttpRequest::json(method, url, body),
+        None => HttpRequest::empty(method, url),
+    };
+    request
+        .header("Authorization", format!("Bearer {token}"))
+        .header("Accept", accept)
+        .header("X-GitHub-Api-Version", "2022-11-28")
+        .header("User-Agent", "WeldSuite-WeldMerge")
 }
 
 /// The token a client minted, kept for its later calls.

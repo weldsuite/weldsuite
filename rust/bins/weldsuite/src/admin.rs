@@ -115,6 +115,12 @@ without writing.
   workspaces unsuspend <workspace> [--cancel-deletion] --reason <text>
         migrates its database to this release first; a workspace scheduled
         for deletion needs --cancel-deletion, which cancels the deletion
+  merge-vulndb status [--json]
+  merge-vulndb import <file>
+        WeldMerge security scanning's vulnerability mirror: its snapshot and
+        sources, or an air-gapped bundle streamed in (MERGE_VULNDB_URL,
+        MERGE_VULNDB_TOKEN; no database, no --as; weldsuite admin
+        merge-vulndb --help)
   import-global check|master|tenants|files|verify [options]
         the move from Global (ADR OPS-025): weldsuite admin import-global
         --help lists the steps and the settings they read
@@ -413,7 +419,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, weldpass, flags, apps or                  workspaces"
+                "name an area: access, staff, billing, outside-eu, weldpass, flags, apps, workspaces or                  merge-vulndb"
                     .to_owned(),
             );
         }
@@ -451,6 +457,10 @@ fn env(name: &str) -> Option<String> {
 pub(crate) fn run(args: &[String]) -> ExitCode {
     if args.first().map(String::as_str) == Some("import-global") {
         return crate::admin_import_global::run(&args[1..]);
+    }
+    // The vulnerability mirror holds no customer data and needs no database.
+    if args.first().map(String::as_str) == Some("merge-vulndb") {
+        return crate::admin_merge_vulndb::run(&args[1..]);
     }
     let options = match parse(args, env("WELDSUITE_ACTOR")) {
         Ok(Parsed::Run(options)) => options,

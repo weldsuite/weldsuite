@@ -26,6 +26,7 @@
 
 mod notes;
 mod publish;
+pub(crate) mod security;
 
 use std::collections::HashMap;
 
@@ -59,6 +60,7 @@ use crate::teams::find_team;
 use crate::{
     Answer, Caller, MergeState, PendingEvent, Refusal, page, publish, validate, validate_query,
 };
+use security::FlagsExt;
 
 pub(crate) use notes::generate_notes;
 pub(crate) use publish::publish_release;
@@ -331,7 +333,7 @@ async fn desk_tickets_of(db: &PgPool, issues: &[Value]) -> Result<Vec<Value>, Db
 
 /// `detailOf(c, row)`: `getReleaseDetail(db, row)`, with a desk ticket's
 /// subject only for a caller with `tickets:read` (`withVisibleTitles`).
-async fn release_detail(caller: &Caller, row: &Row) -> Result<Value, DbErr> {
+async fn release_detail(caller: &Caller, flags: &FlagsExt, row: &Row) -> Result<Value, DbErr> {
     let db = &caller.db;
     let base = one_release_dto(db, row).await?;
     let mut contents = release_contents(db, text(row, "id")).await?;
@@ -360,6 +362,10 @@ async fn release_detail(caller: &Caller, row: &Row) -> Result<Value, DbErr> {
     );
     detail.insert("issues".to_owned(), Value::Array(contents.issues));
     detail.insert("tickets".to_owned(), Value::Array(contents.tickets));
+    detail.insert(
+        "security".to_owned(),
+        security::section(caller, flags.as_ref().map(|f| &f.0), row).await?,
+    );
     Ok(Value::Object(detail))
 }
 
@@ -451,11 +457,11 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Answer {
 }
 
 /// `GET /releases/:id`.
-pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Answer {
+pub(crate) async fn detail(caller: Caller, flags: FlagsExt, Path(id): Path<String>) -> Answer {
     let Some(release) = find_release(&caller.db, &id).await? else {
         return Err(Refusal::not_found("Release", Some(&id)));
     };
-    Ok(Data(release_detail(&caller, &release).await?).into_response())
+    Ok(Data(release_detail(&caller, &flags, &release).await?).into_response())
 }
 
 // ── POST / ──────────────────────────────────────────────────────────────────
@@ -469,6 +475,7 @@ fn trimmed_or_null(field: Field<String>) -> Option<String> {
 pub(crate) async fn create(
     State(state): State<MergeState>,
     caller: Caller,
+    flags: FlagsExt,
     headers: HeaderMap,
     body: Bytes,
 ) -> Answer {
@@ -550,7 +557,7 @@ pub(crate) async fn create(
         &caller.events,
         vec![release_event(&release, "created", &[], None)],
     );
-    Ok(Created(release_detail(&caller, &release).await?).into_response())
+    Ok(Created(release_detail(&caller, &flags, &release).await?).into_response())
 }
 
 // ── PATCH /:id and DELETE /:id ──────────────────────────────────────────────
@@ -568,6 +575,7 @@ fn patch_text(field: &Field<String>) -> (bool, Option<String>) {
 pub(crate) async fn update(
     State(state): State<MergeState>,
     caller: Caller,
+    flags: FlagsExt,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
@@ -649,7 +657,7 @@ pub(crate) async fn update(
         &caller.events,
         vec![release_event(&release, "updated", &[], changes)],
     );
-    Ok(Data(release_detail(&caller, &release).await?).into_response())
+    Ok(Data(release_detail(&caller, &flags, &release).await?).into_response())
 }
 
 /// `DELETE /releases/:id`: soft delete.
@@ -832,6 +840,7 @@ async fn merged_since(db: &PgPool, release: &Row) -> Result<Vec<Row>, DbErr> {
 pub(crate) async fn refresh(
     State(state): State<MergeState>,
     caller: Caller,
+    flags: FlagsExt,
     Path(id): Path<String>,
 ) -> Answer {
     let db = &caller.db;
@@ -922,7 +931,7 @@ pub(crate) async fn refresh(
             None,
         )],
     );
-    Ok(Data(release_detail(&caller, &updated).await?).into_response())
+    Ok(Data(release_detail(&caller, &flags, &updated).await?).into_response())
 }
 
 // ── POST /:id/ship ──────────────────────────────────────────────────────────
@@ -932,6 +941,7 @@ pub(crate) async fn refresh(
 pub(crate) async fn ship(
     State(state): State<MergeState>,
     caller: Caller,
+    flags: FlagsExt,
     Path(id): Path<String>,
 ) -> Answer {
     let db = &caller.db;
@@ -973,7 +983,7 @@ pub(crate) async fn ship(
         )],
     );
     crate::hooks::after_release_shipped(&caller.hook_context(&state), &shipped, &data).await;
-    Ok(Data(release_detail(&caller, &shipped).await?).into_response())
+    Ok(Data(release_detail(&caller, &flags, &shipped).await?).into_response())
 }
 
 #[cfg(test)]

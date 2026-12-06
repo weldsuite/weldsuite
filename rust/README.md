@@ -1235,7 +1235,10 @@ scheduled runs, started on Restate; skipped without `RESTATE_INGRESS_URL`) and
 books is not served), `connector-catchup` every 15 minutes and `moneybird-push`
 every 5 (WeldConnect's connectors; nothing while connect is not served), and
 `merge-digest-sweep` hourly (WeldMerge's daily WeldChat digests over the `merge_digest`
-due index; nothing while merge is not served), `mail-outbound-ledgers` every 5
+due index; nothing while merge is not served), `merge-security-sweep` hourly at :20
+(WeldMerge security scanning's rematches and rescans over the `merge_security` due
+index; nothing while merge is not served or scanning is not configured),
+`mail-outbound-ledgers` every 5
 minutes (WeldMail's outbound ledgers' alarms; skipped without `VALKEY_URL`),
 `panel-usage` every 5 minutes (WeldPanel's events and recordings the collector
 counted in Valkey, settled into `panel_usage_monthly` with the overage charged
@@ -1702,6 +1705,44 @@ the install's own cluster: `crates/sandbox` (`weldsuite-sandbox`), the image
   `SANDBOX_REQUIRE_ISOLATION`, the secret `SANDBOX_TOKEN_SECRET`, and
   `SEARXNG_URL` (chart `searxng`). Without `SANDBOX_ENABLED` the grants aren't
   offered and `/config.json` lists `agent-sandbox` as unavailable.
+
+## WeldMerge security scanning
+
+SBOMs, dependency vulnerabilities, secrets and code findings for connected
+repositories (ADRs MERGE-007 and MERGE-008; the module's side is
+`modules/merge/src/security`, the protocol `crates/merge-scan`, the scanner
+binary `bins/weldsuite-scanner`). Off until configured: a scan then fails with
+`scanner_unavailable`.
+
+- **Scanner pods** (`crates/sandbox/src/scanner.rs`, `scanner_config.rs`): one
+  per scan in the `weldsuite-scanner` namespace, the sandbox's isolation
+  (gVisor, no service-account token, read-only root, uid 1000) plus no egress
+  at all. The server (`bins/weldsuite/src/merge_security.rs`) uploads the
+  snapshot (streamed: `DynOutboundHttp::send_body_stream`), starts the scan
+  and polls; pods are counted by label (`MERGE_SCANNER_MAX_PER_WORKSPACE`,
+  `_MAX_TOTAL`, a full pool answers busy). The isolation probe (`/v1/probe`)
+  must find nothing reachable, else no pod is used, unless
+  `MERGE_SCANNER_REQUIRE_ISOLATION=false`. `weldsuite cron sandbox-cleanup`
+  sweeps leftover scanner pods too.
+- **Configuration** (chart `scanner`): `MERGE_SCANNER_IMAGE` (switches it on),
+  `_NAMESPACE`, `_IMAGE_PULL_SECRET`, `_RUNTIME_CLASS`, `_CPU` / `_CPU_REQUEST` /
+  `_MEMORY` / `_DISK`, `_IDLE_TIMEOUT_SECONDS`, `_MAX_LIFETIME_SECONDS`,
+  `_START_TIMEOUT_SECONDS`, `_MAX_PER_WORKSPACE`, `_MAX_TOTAL`, `_EGRESS_PROBES`,
+  `_NODE_SELECTOR`, `_TOLERATIONS`, `_REQUIRE_ISOLATION`, `_KUBE_*`;
+  `MERGE_SCAN_MAX_ARCHIVE_BYTES` / `_EXTRACTED_BYTES` / `_FILES`;
+  `MERGE_VULNDB_URL`; the secrets `MERGE_SCANNER_TOKEN_SECRET` (falls back to
+  `SANDBOX_TOKEN_SECRET`), `MERGE_SECRET_FINGERPRINT_KEY` (secret findings are
+  kept as keyed fingerprints; at least 32 characters) and `MERGE_VULNDB_TOKEN`;
+  `MERGE_SECURITY_MAX_REPOSITORIES` and `_MAX_SCANS_PER_HOUR`.
+- **merge-vulndb**: a Deployment of the scanner image (`vulndb serve`, 5Gi
+  volume) mirroring OSV, EPSS, KEV and EUVD hourly; the only part with
+  internet egress. `weldsuite admin merge-vulndb status` shows the snapshot,
+  `import <file>` loads an air-gapped bundle (`MERGE_VULNDB_REFRESH=false`).
+- **Jobs**: `merge.scan` and `merge.rematch` run on Restate (in `serve`), or in
+  the cron process without it; `weldsuite cron merge-security-sweep` starts the
+  due ones. `weldsuite doctor` checks the settings, the Role, the isolation
+  (unless `--no-sandbox-probe`), merge-vulndb and the snapshot's age (warns
+  after 24 hours).
 
 ## Plan billing
 

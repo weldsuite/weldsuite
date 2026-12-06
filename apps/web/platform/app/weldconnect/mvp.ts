@@ -33,6 +33,7 @@ export const WELDCONNECT_ACTION_TYPES = [
   // WeldMerge: create / update / comment on an issue, as the workflow's owner.
   'merge.create_issue',
   'merge.update_issue',
+  'merge.update_finding',
   'merge.comment_on_issue',
   // WeldDesk inbox: open (or add to) a conversation, deduplicated by external id.
   'create_conversation',

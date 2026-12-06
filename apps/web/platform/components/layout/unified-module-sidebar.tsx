@@ -25,6 +25,7 @@ import { useWeldknowSidebarItems } from '@/app/weldknow/hooks/use-weldknow-sideb
 import { useWeldbooksSidebarItems } from '@/app/weldbooks/hooks/use-weldbooks-sidebar-items';
 import { useWeldhrSidebarItems } from '@/app/weldhr/hooks/use-weldhr-sidebar-items';
 import { useWelddeskSidebarItems } from '@/app/welddesk/hooks/use-welddesk-sidebar-items';
+import { useWeldmergeSidebarItems } from '@/app/weldmerge/hooks/use-weldmerge-sidebar-items';
 import { useSettingsSidebarItems } from '@/app/settings/hooks/use-settings-sidebar-items';
 import { isRouteOffered } from '@/lib/edition-routes';
 import { resolveAppCode } from '@/lib/apps/app-registry';
@@ -130,6 +131,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   const hrEntity = useSyncHrLegalEntity(moduleKey === 'weldhr');
   const weldhrItems = useWeldhrSidebarItems(moduleKey === 'weldhr');
   const welddeskItems = useWelddeskSidebarItems(moduleKey === 'welddesk');
+  const weldmergeItems = useWeldmergeSidebarItems(moduleKey === 'weldmerge');
   const settingsItems = useSettingsSidebarItems(moduleKey === 'settings');
 
   const config =
@@ -188,6 +190,10 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       menuItems = hrEntity.hasEntities
         ? [{ group: '', items: [], customContent: <WeldhrEntitySwitcher />, sticky: true }, ...weldhrItems.adjust(staticItems)]
         : weldhrItems.adjust(staticItems);
+      break;
+    case 'weldmerge':
+      // Security follows the weldmerge-security flag.
+      menuItems = weldmergeItems.adjust(staticItems);
       break;
     case 'weldpanel':
       // Project switcher on top: every analytics screen reads the chosen project.

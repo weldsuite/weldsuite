@@ -1,5 +1,6 @@
 //! `engine/actions/merge.ts`: `merge.create_issue`, `merge.update_issue`,
-//! `merge.comment_on_issue`.
+//! `merge.comment_on_issue`, and `merge.update_finding` (a security
+//! finding's triage).
 //!
 //! Like the CRM and WeldFlow actions these never write the tenant tables
 //! directly: they hand the inputs to WeldMerge's workflow-action intake
@@ -69,20 +70,29 @@ fn answer(action: &str, result: &Value) -> ActionResult {
     Ok(output(result))
 }
 
-/// The step's result: the issue (and comment) WeldMerge answered, and where
-/// the issue opens.
+/// The step's result: the issue (and comment) or the finding WeldMerge
+/// answered, and where it opens.
 fn output(result: &Value) -> Value {
     let field = |key: &str| result.get(key).cloned().unwrap_or(Value::Null);
-    let url = match result.get("issueKey") {
-        Some(Value::String(key)) if !key.is_empty() => json!(format!("/weldmerge/issues/{key}")),
+    let url = match (result.get("issueKey"), result.get("findingId")) {
+        (Some(Value::String(key)), _) if !key.is_empty() => {
+            json!(format!("/weldmerge/issues/{key}"))
+        }
+        (_, Some(Value::String(id))) if !id.is_empty() => {
+            json!(format!("/weldmerge/security/findings/{id}"))
+        }
         _ => Value::Null,
     };
-    json!({
+    let mut out = json!({
         "issueId": field("issueId"),
         "issueKey": field("issueKey"),
         "commentId": field("commentId"),
         "url": url,
-    })
+    });
+    if let (Some(fields), Some(id)) = (out.as_object_mut(), result.get("findingId")) {
+        fields.insert("findingId".to_owned(), id.clone());
+    }
+    out
 }
 
 #[cfg(test)]
@@ -117,6 +127,17 @@ mod tests {
             )
             .unwrap()["commentId"],
             json!("mcm_1")
+        );
+    }
+
+    #[test]
+    fn a_triaged_finding_links_its_page() {
+        assert_eq!(
+            output(
+                &json!({ "ok": true, "issueId": null, "issueKey": null, "commentId": null, "findingId": "mfd_1", "error": null })
+            ),
+            json!({ "issueId": null, "issueKey": null, "commentId": null, "findingId": "mfd_1",
+                    "url": "/weldmerge/security/findings/mfd_1" })
         );
     }
 
