@@ -494,7 +494,10 @@ mod tests {
         else {
             panic!("a pool that is not allowed is an error");
         };
-        assert!(message.contains("not allowed in the marketing pool"), "{message}");
+        assert!(
+            message.contains("not allowed in the marketing pool"),
+            "{message}"
+        );
         // No request for a name that is not a pool.
         let fake = FakeMta::answering(vec![]);
         assert!(

@@ -316,7 +316,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "desk-report-sweep" => Box::pin(desk_report_sweep(config)).await,
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
-            "bound-send-sweep" => bound_send_sweep(config).await,
+            "bound-send-sweep" => Box::pin(bound_send_sweep(config)).await,
             "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
@@ -1948,15 +1948,14 @@ async fn bound_send_sweep(config: Config) -> Result<(), Box<dyn std::error::Erro
     let Some(url) = &config.infra.nats_url else {
         return Err("BOUND_SEND_QUEUE=nats needs NATS_URL".into());
     };
-    let bus = weldsuite_adapters_oss::JetStreamEventBus::connect(
-        &weldsuite_adapters_oss::NatsOptions {
+    let bus =
+        weldsuite_adapters_oss::JetStreamEventBus::connect(&weldsuite_adapters_oss::NatsOptions {
             url: url.clone(),
             user: config.infra.nats_user.clone(),
             token: config.infra.nats_token.clone(),
             name: Some("weldsuite-cron".to_owned()),
-        },
-    )
-    .await?;
+        })
+        .await?;
     bus.ensure_stream(crate::bound::send_stream_config(1))
         .await?;
     let result =

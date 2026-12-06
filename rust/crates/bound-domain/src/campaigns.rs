@@ -18,7 +18,7 @@ use sea_orm::{
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use weldsuite_db::{PgPool, orm};
-use weldsuite_kit::generate_id;
+use weldsuite_kit::{ApiError, generate_id};
 use weldsuite_schema::tenant::{bound_campaigns, bound_settings, bound_templates, bound_topics};
 
 use crate::document::{Document, validate};
@@ -30,19 +30,18 @@ pub const MAX_DOCUMENT_BYTES: usize = 512 * 1024;
 /// At most this many lists in an audience.
 pub const MAX_LISTS: usize = 200;
 
-/// Why a draft could not be created or changed. The messages are the API's
-/// (English at the call site); the caller picks the status.
+/// Why a draft could not be created or changed. A refusal is the API's
+/// answer as it is, written here in English so `pnpm rust:i18n` lists its
+/// message for translation.
 #[derive(Debug)]
 pub enum DraftError {
-    /// 400 `BAD_REQUEST` with this message.
-    BadRequest(&'static str),
+    /// A 400 or 409 with its message.
+    Refused(ApiError),
     /// 400 `VALIDATION_ERROR` "The document is not valid", the issues (path
     /// and message) as details.
     InvalidDocument(Value),
     /// 404: no live campaign with that id.
     NotFound,
-    /// 409 `CONFLICT` with this message.
-    Conflict(&'static str),
     Db(DbErr),
 }
 
@@ -59,14 +58,14 @@ pub const INVALID_DOCUMENT: &str = "The document is not valid";
 /// document and the JSON that is stored.
 ///
 /// # Errors
-/// [`DraftError::BadRequest`] for a document over [`MAX_DOCUMENT_BYTES`],
+/// [`DraftError::Refused`] (400) for a document over [`MAX_DOCUMENT_BYTES`],
 /// [`DraftError::InvalidDocument`] with the issues otherwise.
 pub fn prepare_document(value: &Value) -> Result<(Document, Value), DraftError> {
     let size = serde_json::to_vec(value).map_or(usize::MAX, |bytes| bytes.len());
     if size > MAX_DOCUMENT_BYTES {
-        return Err(DraftError::BadRequest(
+        return Err(DraftError::Refused(ApiError::bad_request(
             "The document is too large (at most 512 KB)",
-        ));
+        )));
     }
     let mut document: Document = serde_json::from_value(value.clone()).map_err(|error| {
         DraftError::InvalidDocument(json!([{ "path": "document", "message": error.to_string() }]))
@@ -84,27 +83,29 @@ pub fn prepare_document(value: &Value) -> Result<(Document, Value), DraftError> 
 /// A template's document, for a campaign that starts from it.
 ///
 /// # Errors
-/// [`DraftError::BadRequest`] when the template does not exist.
+/// [`DraftError::Refused`] (400) when the template does not exist.
 pub async fn template_document(db: &PgPool, id: &str) -> Result<Value, DraftError> {
     bound_templates::Entity::find_by_id(id)
         .filter(bound_templates::Column::DeletedAt.is_null())
         .one(&orm(db))
         .await?
         .map(|row| row.document)
-        .ok_or(DraftError::BadRequest("The template does not exist"))
+        .ok_or_else(|| DraftError::Refused(ApiError::bad_request("The template does not exist")))
 }
 
 /// The topic must exist and not be archived.
 ///
 /// # Errors
-/// [`DraftError::BadRequest`] when it does not.
+/// [`DraftError::Refused`] (400) when it does not.
 pub async fn check_topic(db: &PgPool, id: &str) -> Result<(), DraftError> {
     let found = bound_topics::Entity::find_by_id(id)
         .filter(bound_topics::Column::ArchivedAt.is_null())
         .count(&orm(db))
         .await?;
     if found == 0 {
-        return Err(DraftError::BadRequest("The topic does not exist"));
+        return Err(DraftError::Refused(ApiError::bad_request(
+            "The topic does not exist",
+        )));
     }
     Ok(())
 }
@@ -279,25 +280,31 @@ impl DraftFields {
     }
 }
 
-/// Why a campaign in `status` can't take a change that touches the content
-/// (or anything at all), as the message of the 409.
+/// The 409 for a campaign in `status` that can't take a change that touches
+/// the content (or anything at all).
 #[must_use]
-pub fn patch_refusal(status: &str, touches_content: bool) -> Option<&'static str> {
+pub fn patch_refusal(status: &str, touches_content: bool) -> Option<ApiError> {
     match status {
-        "paused" if touches_content => {
-            Some("A paused campaign's subject and content can't be changed")
-        }
+        "paused" if touches_content => Some(ApiError::conflict(
+            "A paused campaign's subject and content can't be changed",
+        )),
         "draft" | "paused" => None,
-        _ => Some("A campaign can only be changed while it is a draft or paused"),
+        _ => Some(ApiError::conflict(
+            "A campaign can only be changed while it is a draft or paused",
+        )),
     }
 }
 
-/// Why a campaign in `status` can't be deleted.
+/// The 409 for a campaign in `status` that can't be deleted.
 #[must_use]
-pub fn delete_refusal(status: &str) -> Option<&'static str> {
+pub fn delete_refusal(status: &str) -> Option<ApiError> {
     match status {
-        "sending" | "paused" => Some("A campaign that is sending or paused can't be deleted"),
-        "scheduled" => Some("Unschedule the campaign before deleting it"),
+        "sending" | "paused" => Some(ApiError::conflict(
+            "A campaign that is sending or paused can't be deleted",
+        )),
+        "scheduled" => Some(ApiError::conflict(
+            "Unschedule the campaign before deleting it",
+        )),
         _ => None,
     }
 }
@@ -340,7 +347,7 @@ fn apply(row: &mut bound_campaigns::Model, fields: DraftFields) {
 /// else the template's copy.
 ///
 /// # Errors
-/// [`DraftError::BadRequest`] for a topic or template that does not exist,
+/// [`DraftError::Refused`] for a topic or template that does not exist,
 /// [`DraftError::InvalidDocument`] for a document that fails validation.
 pub async fn create_draft(
     db: &PgPool,
@@ -398,8 +405,8 @@ pub struct Updated {
 /// when we looked, so a schedule or pause in between wins.
 ///
 /// # Errors
-/// [`DraftError::NotFound`], [`DraftError::Conflict`] for a status that takes
-/// no change or a campaign that changed meanwhile, [`DraftError::BadRequest`]
+/// [`DraftError::NotFound`], [`DraftError::Refused`] (409) for a status that
+/// takes no change or a campaign that changed meanwhile, [`DraftError::Refused`]
 /// and [`DraftError::InvalidDocument`] as for [`create_draft`].
 pub async fn update_draft(
     db: &PgPool,
@@ -409,8 +416,8 @@ pub async fn update_draft(
 ) -> Result<Updated, DraftError> {
     use bound_campaigns::Column as C;
     let current = find_live(db, id).await?.ok_or(DraftError::NotFound)?;
-    if let Some(message) = patch_refusal(&current.status, fields.touches_content()) {
-        return Err(DraftError::Conflict(message));
+    if let Some(refusal) = patch_refusal(&current.status, fields.touches_content()) {
+        return Err(DraftError::Refused(refusal));
     }
     if fields.is_empty() {
         return Ok(Updated {
@@ -473,9 +480,9 @@ pub async fn update_draft(
         .exec(&orm(db))
         .await?;
     if result.rows_affected == 0 {
-        return Err(DraftError::Conflict(
+        return Err(DraftError::Refused(ApiError::conflict(
             "The campaign changed while you were editing it",
-        ));
+        )));
     }
     let row = find_live(db, id).await?.ok_or(DraftError::NotFound)?;
     Ok(Updated { row, changed: true })
@@ -576,7 +583,10 @@ mod tests {
         campaign.text_content = Some("hi".to_owned());
         let item = campaign_json(&campaign, false, Locale::EN);
         assert!(item.get("html").is_none() && item.get("textContent").is_none());
-        assert_eq!(campaign_json(&campaign, true, Locale::EN)["html"], "<p>hi</p>");
+        assert_eq!(
+            campaign_json(&campaign, true, Locale::EN)["html"],
+            "<p>hi</p>"
+        );
         assert_eq!(item["name"], "Spring");
         assert_eq!(item["status"], "draft");
         assert!(item["pauseReason"].is_null());
@@ -624,7 +634,7 @@ mod tests {
         let big = json!({ "version": 1, "blocks": [], "pad": "x".repeat(MAX_DOCUMENT_BYTES) });
         assert!(matches!(
             prepare_document(&big),
-            Err(DraftError::BadRequest(_))
+            Err(DraftError::Refused(_))
         ));
     }
 }

@@ -313,8 +313,7 @@ pub trait TaggedDeliveryEvents: Send + Sync {
     /// `Err` is an infrastructure failure (a database that cannot be
     /// reached): the whole batch is retried. An event that does not belong to
     /// anything (a send that is gone) is not an error: skip it.
-    fn handle<'a>(&'a self, events: &'a [ParsedSendingEvent])
-    -> BoxFuture<'a, Result<(), String>>;
+    fn handle<'a>(&'a self, events: &'a [ParsedSendingEvent]) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// What applying events needs.

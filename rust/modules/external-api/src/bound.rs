@@ -71,9 +71,7 @@ use weldsuite_zod::{Hook, Parsed};
 use crate::ExternalApiState;
 use crate::crud::{Answer, Caller, Fail, created, list_query, ok};
 use crate::list::Page;
-use crate::session::{
-    bad_request, conflict, forbidden, not_found, not_found_resource,
-};
+use crate::session::{bad_request, conflict, forbidden, not_found, not_found_resource};
 use crate::simple::scoped;
 use crate::zod::{self, Keys, N, S, Z};
 
@@ -123,7 +121,10 @@ const SUBSCRIBE: Z = Z::Obj(
 /// `POST /bound/contacts/{email}/unsubscribe`.
 const UNSUBSCRIBE: Z = Z::Obj(
     &[
-        ("topicId", Z::Opt(&Z::Str(&[S::Min(1, None), S::Max(30, None)]))),
+        (
+            "topicId",
+            Z::Opt(&Z::Str(&[S::Min(1, None), S::Max(30, None)])),
+        ),
         ("reason", Z::Opt(&Z::Str(&[S::Trim, S::Max(255, None)]))),
     ],
     Keys::Strip,
@@ -239,10 +240,7 @@ const SCHEDULE: Z = Z::Obj(
 /// WeldBound's routes under `/v1/bound`.
 pub(crate) fn routes(router: Router<ExternalApiState>) -> Router<ExternalApiState> {
     router
-        .route(
-            "/bound/topics",
-            scoped(get(topics), "bound_settings:read"),
-        )
+        .route("/bound/topics", scoped(get(topics), "bound_settings:read"))
         .route(
             "/bound/contacts",
             scoped(post(subscribe), "bound_contacts:write"),
@@ -401,12 +399,7 @@ async fn contact_json(
 
 /// `POST /bound/contacts`: subscribe an address to topics. Double opt-in
 /// unless the caller says otherwise; `consentText` is how the person agreed.
-async fn subscribe(
-    State(state): St,
-    caller: Caller,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Answer {
+async fn subscribe(State(state): St, caller: Caller, headers: HeaderMap, body: Bytes) -> Answer {
     let parsed = zod::json(&SUBSCRIBE, &headers, &body)?;
     let email = parsed.text("email").unwrap_or_default().to_owned();
     let topic_ids: Vec<String> = parsed
@@ -583,11 +576,13 @@ async fn campaigns(caller: Caller, RawQuery(raw): RawQuery, headers: HeaderMap) 
             return Err(bad_request("Invalid cursor").into());
         };
         filter = filter.add(
-            Condition::any().add(Column::CreatedAt.lt(after.created_at)).add(
-                Condition::all()
-                    .add(Column::CreatedAt.eq(after.created_at))
-                    .add(Column::Id.lt(after.id)),
-            ),
+            Condition::any()
+                .add(Column::CreatedAt.lt(after.created_at))
+                .add(
+                    Condition::all()
+                        .add(Column::CreatedAt.eq(after.created_at))
+                        .add(Column::Id.lt(after.id)),
+                ),
         );
     }
     let rows = bound_campaigns::Entity::find()
@@ -624,14 +619,15 @@ fn locale_of(headers: &HeaderMap) -> Locale {
 /// A draft's refusal as the public API answers it.
 fn refuse_draft(error: DraftError, id: &str) -> Fail {
     match error {
-        DraftError::BadRequest(message) => bad_request(message).into(),
-        DraftError::InvalidDocument(details) => {
-            ApiError::new(StatusCode::BAD_REQUEST, "VALIDATION_ERROR", INVALID_DOCUMENT)
-                .with_details(details)
-                .into()
-        }
+        DraftError::Refused(error) => error.into(),
+        DraftError::InvalidDocument(details) => ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "VALIDATION_ERROR",
+            INVALID_DOCUMENT,
+        )
+        .with_details(details)
+        .into(),
         DraftError::NotFound => not_found("Campaign", id).into(),
-        DraftError::Conflict(message) => conflict(message).into(),
         DraftError::Db(error) => error.into(),
     }
 }
@@ -642,9 +638,10 @@ fn refuse_draft(error: DraftError, id: &str) -> Fail {
 fn refuse_schedule(error: StateError, id: &str, locale: Locale) -> Fail {
     match error {
         StateError::NotFound => not_found("Campaign", id).into(),
-        StateError::Wrong(status) => {
-            conflict(format!("The campaign is {status}: this is not possible now")).into()
-        }
+        StateError::Wrong(status) => conflict(format!(
+            "The campaign is {status}: this is not possible now"
+        ))
+        .into(),
         StateError::ChecksFailed(report) => ApiError::new(
             StatusCode::UNPROCESSABLE_ENTITY,
             "CHECKS_FAILED",
@@ -757,9 +754,14 @@ async fn update_campaign(
     body: Bytes,
 ) -> Answer {
     let parsed = zod::json(&UPDATE_CAMPAIGN, &headers, &body)?;
-    let updated = update_draft(&caller.db, caller.session.actor(), &id, draft_fields(&parsed))
-        .await
-        .map_err(|error| refuse_draft(error, &id))?;
+    let updated = update_draft(
+        &caller.db,
+        caller.session.actor(),
+        &id,
+        draft_fields(&parsed),
+    )
+    .await
+    .map_err(|error| refuse_draft(error, &id))?;
     if updated.changed {
         caller.publish(
             &state.events,
@@ -981,10 +983,17 @@ mod tests {
 
     #[test]
     fn subscribe_needs_an_address_and_a_consent_text() {
-        let valid = serde_json::json!({ "email": "Ada@Example.com ", "consentText": "Ticked the box" });
+        let valid =
+            serde_json::json!({ "email": "Ada@Example.com ", "consentText": "Ticked the box" });
         let parsed = zod::parse(&SUBSCRIBE, &valid).expect("valid");
         assert_eq!(parsed.text("email"), Some("ada@example.com"));
-        assert!(zod::parse(&SUBSCRIBE, &serde_json::json!({ "email": "ada@example.com" })).is_err());
+        assert!(
+            zod::parse(
+                &SUBSCRIBE,
+                &serde_json::json!({ "email": "ada@example.com" })
+            )
+            .is_err()
+        );
         assert!(
             zod::parse(
                 &SUBSCRIBE,
@@ -1061,9 +1070,15 @@ mod tests {
         .unwrap();
         let fields = draft_fields(&parsed);
         assert_eq!(fields.name.as_deref(), Some("Spring"));
-        assert_eq!(fields.subject.as_deref(), Some("Hello {{contact.firstName}}"));
+        assert_eq!(
+            fields.subject.as_deref(),
+            Some("Hello {{contact.firstName}}")
+        );
         assert_eq!(fields.preheader, Some(None));
-        assert_eq!(fields.from_email, Some(Some("hello@example.com".to_owned())));
+        assert_eq!(
+            fields.from_email,
+            Some(Some("hello@example.com".to_owned()))
+        );
         assert_eq!(fields.reply_to, None);
         assert_eq!(fields.topic_id, Some(Some("btpc_1".to_owned())));
         assert_eq!(
@@ -1118,8 +1133,11 @@ mod tests {
         .unwrap();
         assert_eq!(at.unix_timestamp(), 1_798_102_800);
         assert!(
-            scheduled_at(&json_headers, &Bytes::from_static(br#"{"scheduledAt":null}"#))
-                .is_ok_and(|at| at.is_none())
+            scheduled_at(
+                &json_headers,
+                &Bytes::from_static(br#"{"scheduledAt":null}"#)
+            )
+            .is_ok_and(|at| at.is_none())
         );
         for bad in [
             r#"{"scheduledAt":"tomorrow"}"#,
@@ -1181,7 +1199,9 @@ mod tests {
     fn a_drafts_refusals_keep_their_statuses() {
         let status = |error| refuse_draft(error, "bcmp_1").0.status();
         assert_eq!(
-            status(DraftError::BadRequest("The topic does not exist")),
+            status(DraftError::Refused(ApiError::bad_request(
+                "The topic does not exist"
+            ))),
             StatusCode::BAD_REQUEST
         );
         assert_eq!(
@@ -1190,7 +1210,9 @@ mod tests {
         );
         assert_eq!(status(DraftError::NotFound), StatusCode::NOT_FOUND);
         assert_eq!(
-            status(DraftError::Conflict("A campaign can only be changed while it is a draft or paused")),
+            status(DraftError::Refused(ApiError::conflict(
+                "A campaign can only be changed while it is a draft or paused"
+            ))),
             StatusCode::CONFLICT
         );
     }

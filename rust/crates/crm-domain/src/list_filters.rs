@@ -331,7 +331,10 @@ fn parse(subject: Subject, value: &Value) -> Result<FilterRules, Vec<String>> {
         ]);
     };
     let mut errors = Vec::new();
-    for key in root.keys().filter(|k| !matches!(k.as_str(), "match" | "rules")) {
+    for key in root
+        .keys()
+        .filter(|k| !matches!(k.as_str(), "match" | "rules"))
+    {
         errors.push(format!("unknown key \"{key}\""));
     }
     let mode = match root.get("match") {
@@ -456,9 +459,7 @@ fn parse_operand(kind: Kind, op: Op, value: Option<&Value>) -> Result<Operand, S
             let items = value
                 .and_then(Value::as_array)
                 .filter(|a| !a.is_empty() && a.len() <= MAX_VALUES)
-                .ok_or_else(|| {
-                    format!("value must be a list of 1 to {MAX_VALUES} values")
-                })?;
+                .ok_or_else(|| format!("value must be a list of 1 to {MAX_VALUES} values"))?;
             let mut out = Vec::with_capacity(items.len());
             for item in items {
                 out.push(typed_scalar(kind, item)?);
@@ -480,7 +481,8 @@ fn parse_operand(kind: Kind, op: Op, value: Option<&Value>) -> Result<Operand, S
 
 /// A scalar of the type the field takes.
 fn typed_scalar(kind: Kind, value: &Value) -> Result<Scalar, String> {
-    let scalar = scalar(value).ok_or_else(|| "value must be a string, number or bool".to_owned())?;
+    let scalar =
+        scalar(value).ok_or_else(|| "value must be a string, number or bool".to_owned())?;
     match (kind, &scalar) {
         (Kind::Bool, Scalar::Bool(_)) | (Kind::Custom, _) => Ok(scalar),
         (Kind::Bool, _) => Err("value must be true or false".to_owned()),
@@ -605,9 +607,7 @@ fn rule_condition(subject: Subject, rule: &Rule) -> Condition {
                     links.and_where(person_companies::Column::CompanyId.eq(id.as_str()));
                 }
                 (Op::In, Operand::Many(items)) => {
-                    links.and_where(
-                        person_companies::Column::CompanyId.is_in(texts(items)),
-                    );
+                    links.and_where(person_companies::Column::CompanyId.is_in(texts(items)));
                 }
                 _ => {}
             }
@@ -639,9 +639,10 @@ fn rule_condition(subject: Subject, rule: &Rule) -> Condition {
         Target::Custom(field_id) => {
             let (entity_type, id) = match subject {
                 Subject::Person => ("person", Expr::col((people::Entity, people::Column::Id))),
-                Subject::Company => {
-                    ("company", Expr::col((companies::Entity, companies::Column::Id)))
-                }
+                Subject::Company => (
+                    "company",
+                    Expr::col((companies::Entity, companies::Column::Id)),
+                ),
             };
             let value = Query::select()
                 .expr(Expr::val(1))
@@ -703,15 +704,14 @@ fn not_blank(expr: &Expr) -> Condition {
 
 fn text_positive(expr: &Expr, op: Op, operand: &Operand) -> Condition {
     match (op, operand) {
-        (Op::Eq, Operand::One(Scalar::Text(text))) => Condition::all().add(
-            lower(expr.clone()).eq(lower(Expr::val(text.as_str()))),
-        ),
+        (Op::Eq, Operand::One(Scalar::Text(text))) => {
+            Condition::all().add(lower(expr.clone()).eq(lower(Expr::val(text.as_str()))))
+        }
         (Op::Contains, Operand::One(Scalar::Text(text))) => {
             Condition::all().add(PgExpr::ilike(expr.clone(), contains_pattern(text)))
         }
-        (Op::In, Operand::Many(items)) => Condition::all().add(
-            lower(expr.clone()).is_in(texts(items).iter().map(|t| t.to_lowercase())),
-        ),
+        (Op::In, Operand::Many(items)) => Condition::all()
+            .add(lower(expr.clone()).is_in(texts(items).iter().map(|t| t.to_lowercase()))),
         (Op::NotEmpty, _) => not_blank(expr),
         _ => never(),
     }
@@ -740,10 +740,7 @@ fn date_positive(expr: &Expr, op: Op, operand: &Operand) -> Condition {
 }
 
 fn json_has(expr: Expr, text: &str) -> Expr {
-    PgExpr::contains(
-        expr,
-        Expr::val(json!([text]).to_string()).cast_as("jsonb"),
-    )
+    PgExpr::contains(expr, Expr::val(json!([text]).to_string()).cast_as("jsonb"))
 }
 
 fn tags_positive(expr: &Expr, op: Op, operand: &Operand) -> Condition {
@@ -1038,7 +1035,8 @@ mod tests {
             "rules": [{ "field": "status", "op": "neq", "value": "inactive" }]
         }));
         assert!(
-            sql.as_str().contains("NOT (\"people\".\"status\" IS NOT NULL AND"),
+            sql.as_str()
+                .contains("NOT (\"people\".\"status\" IS NOT NULL AND"),
             "{sql}"
         );
     }
@@ -1081,7 +1079,11 @@ mod tests {
                 { "field": "custom:cf_abc", "op": "not_empty" },
             ]
         }));
-        assert!(sql.as_str().contains("EXISTS(SELECT 1 FROM \"custom_field_values\""), "{sql}");
+        assert!(
+            sql.as_str()
+                .contains("EXISTS(SELECT 1 FROM \"custom_field_values\""),
+            "{sql}"
+        );
         assert!(sql.as_str().contains("\"entity_type\" = 'person'"), "{sql}");
         assert!(sql.as_str().contains("\"field_id\" = 'cf_abc'"), "{sql}");
         assert!(sql.as_str().contains("\"value_number\" > 10"), "{sql}");
@@ -1124,12 +1126,17 @@ mod tests {
             .from(companies::Entity)
             .cond_where(company_condition(&rules))
             .to_string(PostgresQueryBuilder);
-        assert!(company_sql.as_str().contains("\"archived_at\" IS NULL"), "{company_sql}");
+        assert!(
+            company_sql.as_str().contains("\"archived_at\" IS NULL"),
+            "{company_sql}"
+        );
         // Person fields are not company fields.
-        assert!(validate_company_rules(&json!({
-            "rules": [{ "field": "email", "op": "empty" }]
-        }))
-        .is_err());
+        assert!(
+            validate_company_rules(&json!({
+                "rules": [{ "field": "email", "op": "empty" }]
+            }))
+            .is_err()
+        );
     }
 
     #[test]

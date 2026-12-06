@@ -336,7 +336,10 @@ async fn check_pools_and_sender_domains(submission: SocketAddr) {
         "x",
     )
     .await;
-    assert_eq!(refused[3], 550, "unregistered sender domain, marketing pool");
+    assert_eq!(
+        refused[3], 550,
+        "unregistered sender domain, marketing pool"
+    );
 }
 
 /// Step 5: the marketing pool. A message with `X-WeldSuite-Tag` is delivered
@@ -409,10 +412,11 @@ async fn check_marketing_tag(submission: SocketAddr, store: &Store, received: &R
 
     // Every recipient is final now: housekeeping drops every stored body.
     store.housekeep().await.expect("housekeep");
-    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM mta_messages WHERE octet_length(body) > 0")
-        .fetch_one(store.pool())
-        .await
-        .expect("bodies");
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM mta_messages WHERE octet_length(body) > 0")
+            .fetch_one(store.pool())
+            .await
+            .expect("bodies");
     assert_eq!(left, 0);
 }
 
@@ -526,10 +530,9 @@ async fn submits_delivers_bounces_and_takes_late_bounces() {
         .await
         .expect("register");
     // The same key now serves the marketing pool too.
-    let (both, created) =
-        crate::domains::register(&store, &keys, "acme.eu", &["marketing".into()])
-            .await
-            .expect("extend");
+    let (both, created) = crate::domains::register(&store, &keys, "acme.eu", &["marketing".into()])
+        .await
+        .expect("extend");
     assert!(!created);
     assert_eq!(both.pools, ["customer", "marketing"]);
     assert_eq!(both.public_key, domain.public_key, "one key for both pools");
@@ -630,7 +633,10 @@ async fn registering_for_a_second_pool_extends_the_key() {
 
     let (open, _) = register("open.eu", &[]).await;
     let (still, _) = register("open.eu", &["marketing"]).await;
-    assert_eq!(open.pools, still.pools, "a pool-less domain allows every pool");
+    assert_eq!(
+        open.pools, still.pools,
+        "a pool-less domain allows every pool"
+    );
 
     store.pool().close().await;
     scratch.drop_it().await;

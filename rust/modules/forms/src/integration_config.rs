@@ -407,7 +407,11 @@ impl BoundSubscribeConfig {
             "firstNameFieldId",
             self.first_name_field_id.as_ref(),
         );
-        put_some(&mut out, "lastNameFieldId", self.last_name_field_id.as_ref());
+        put_some(
+            &mut out,
+            "lastNameFieldId",
+            self.last_name_field_id.as_ref(),
+        );
         put(&mut out, "consentFieldId", self.consent_field_id.as_str());
         put(&mut out, "consentText", self.consent_text.as_str());
         Value::Object(out)
@@ -548,7 +552,8 @@ mod tests {
             output,
             json!({ "topicIds": ["btop_1"], "emailFieldId": "b_email", "consentFieldId": "b_ok", "consentText": "Yes, send me the newsletter" })
         );
-        let issues = parse_config("bound", &json!({ "topicIds": [], "consentText": "" })).unwrap_err();
+        let issues =
+            parse_config("bound", &json!({ "topicIds": [], "consentText": "" })).unwrap_err();
         assert_eq!(
             issues,
             vec![

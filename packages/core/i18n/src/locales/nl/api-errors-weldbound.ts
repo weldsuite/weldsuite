@@ -1,7 +1,10 @@
 // WeldBound's API error messages (rust/modules/bound, rust/crates/bound-domain), merged with the
 // other api-errors*.ts by scripts/rust-i18n.ts.
 export const apiErrors: Record<string, string> = {
+  "A campaign can only be changed while it is a draft or paused": "Een campagne kan alleen worden gewijzigd als het een concept is of gepauzeerd is",
+  "A campaign that is sending or paused can't be deleted": "Een campagne die wordt verzonden of gepauzeerd is, kan niet worden verwijderd",
   "A merge tag in the message could not be filled in": "Een samenvoegveld in het bericht kon niet worden ingevuld",
+  "A paused campaign's subject and content can't be changed": "De onderwerpregel en inhoud van een gepauzeerde campagne kunnen niet worden gewijzigd",
   "An erased contact stays on the suppression list": "Een gewist contact blijft op de blokkeerlijst",
   "Choose an image to upload": "Kies een afbeelding om te uploaden",
   "Choose existing topics that are not archived": "Kies bestaande onderwerpen die niet gearchiveerd zijn",
@@ -46,6 +49,7 @@ export const apiErrors: Record<string, string> = {
   "Topic": "Onderwerp",
   "Unknown or archived topic": "Onbekend of gearchiveerd onderwerp",
   "Unknown starter template": "Onbekende startsjabloon",
+  "Unschedule the campaign before deleting it": "Haal de campagne uit de planning voordat je hem verwijdert",
   "Upload a PNG, JPEG, GIF or WebP image": "Upload een PNG-, JPEG-, GIF- of WebP-afbeelding",
   "Verify the domain's DNS records in WeldMail before enabling it for campaigns": "Verifieer de DNS-records van het domein in WeldMail voordat je het inschakelt voor campagnes",
   "WeldBound is not available on this server": "WeldBound is niet beschikbaar op deze server",

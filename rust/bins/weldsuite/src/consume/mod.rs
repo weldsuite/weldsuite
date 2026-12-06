@@ -99,8 +99,9 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig,
-    PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
+    BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
+    MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
+    REACH_WARMUP_SEND,
 };
 pub(crate) use config::{ConsumeConfig, MailInboundConfig};
 
@@ -1165,7 +1166,8 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             flags: flag_source(&config, &master),
             config: weldsuite_bound::BoundConfig::from_env(),
         };
-        let handler: Arc<dyn BatchHandler> = Arc::new(crate::bound::BoundSendSubscriber::new(engine));
+        let handler: Arc<dyn BatchHandler> =
+            Arc::new(crate::bound::BoundSendSubscriber::new(engine));
         Some((crate::bound::send_spec(), handler))
     } else {
         None

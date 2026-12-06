@@ -195,7 +195,7 @@ fn required_fields(kind: &str, c: &Map<String, Value>) -> Vec<&'static str> {
             }
         }
         "update_contact" => missing(c, &["contactId"]),
-        "create_lead" => missing(c, &["email"]),
+        "create_lead" | "bound.unsubscribe" => missing(c, &["email"]),
         "create_deal" => missing(c, &["name", "customerId"]),
         "move_deal_stage" => missing(c, &["dealId", "stageId"]),
         "log_activity" => missing(c, &["subject"]),
@@ -204,7 +204,6 @@ fn required_fields(kind: &str, c: &Map<String, Value>) -> Vec<&'static str> {
         "merge.update_issue" => missing(c, &["issue"]),
         "merge.comment_on_issue" => missing(c, &["issue", "body"]),
         "bound.subscribe" => missing(c, &["email", "consentNote"]),
-        "bound.unsubscribe" => missing(c, &["email"]),
         "merge.update_finding" => {
             let mut out = missing(c, &["findingId", "status"]);
             if c.get("status").and_then(Value::as_str) == Some("dismissed")

@@ -1180,7 +1180,10 @@ mod tests {
             .await
             .expect("claim");
         assert_eq!(claimed.len(), 2);
-        let bob = claimed.iter().find(|c| c.message_id == tagged).expect("bob");
+        let bob = claimed
+            .iter()
+            .find(|c| c.message_id == tagged)
+            .expect("bob");
         let eve = claimed.iter().find(|c| c.message_id == plain).expect("eve");
         assert_eq!(bob.tag.as_deref(), Some(tag));
         assert_eq!(eve.tag, None);
@@ -1191,18 +1194,33 @@ mod tests {
             response: "451 try later".into(),
             delay: Duration::ZERO,
         };
-        assert!(store.finish(bob, "w", "a@acme.eu", &deferred).await.expect("defer"));
+        assert!(
+            store
+                .finish(bob, "w", "a@acme.eu", &deferred)
+                .await
+                .expect("defer")
+        );
         let delivered = Outcome::Delivered {
             response: "250 ok".into(),
         };
-        assert!(store.finish(eve, "w", "a@acme.eu", &delivered).await.expect("eve"));
+        assert!(
+            store
+                .finish(eve, "w", "a@acme.eu", &delivered)
+                .await
+                .expect("eve")
+        );
         let again = store
             .claim(&pools, "w", 10, Duration::from_secs(60))
             .await
             .expect("claim again")
             .remove(0);
         assert_eq!(again.tag.as_deref(), Some(tag));
-        assert!(store.finish(&again, "w", "a@acme.eu", &delivered).await.expect("bob"));
+        assert!(
+            store
+                .finish(&again, "w", "a@acme.eu", &delivered)
+                .await
+                .expect("bob")
+        );
 
         let events: Vec<(String, String, Option<String>)> = sqlx::query_as(
             "SELECT event->>'type', event->'payload'->>'recipient', event->'payload'->>'tag'
@@ -1211,17 +1229,32 @@ mod tests {
         .fetch_all(store.pool())
         .await
         .expect("outbox");
-        let bob_events: Vec<_> = events.iter().filter(|e| e.1 == "bob@example.test").collect();
+        let bob_events: Vec<_> = events
+            .iter()
+            .filter(|e| e.1 == "bob@example.test")
+            .collect();
         assert_eq!(bob_events.len(), 2, "deferred and delivered");
         assert!(bob_events.iter().all(|e| e.2.as_deref() == Some(tag)));
-        let eve_events: Vec<_> = events.iter().filter(|e| e.1 == "eve@example.test").collect();
+        let eve_events: Vec<_> = events
+            .iter()
+            .filter(|e| e.1 == "eve@example.test")
+            .collect();
         assert_eq!(eve_events.len(), 1);
         assert_eq!(eve_events[0].2, None, "no header, no tag");
 
         // The return path keeps the tag: a late bounce and a complaint.
-        let info = store.recipient(&again.id).await.expect("info").expect("row");
+        let info = store
+            .recipient(&again.id)
+            .await
+            .expect("info")
+            .expect("row");
         assert_eq!(info.tag.as_deref(), Some(tag));
-        assert!(store.late_bounce(&info, true, "550 gone").await.expect("late"));
+        assert!(
+            store
+                .late_bounce(&info, true, "550 gone")
+                .await
+                .expect("late")
+        );
         let late: Option<String> = sqlx::query_scalar(
             "SELECT event->'payload'->>'tag' FROM mta_outbox ORDER BY id DESC LIMIT 1",
         )
@@ -1234,7 +1267,13 @@ mod tests {
         // the stored bodies; a message that still has a queued recipient
         // keeps its body.
         let waiting = store
-            .enqueue("marketing", "a@acme.eu", "a@acme.eu", body, &["zed@example.test".into()])
+            .enqueue(
+                "marketing",
+                "a@acme.eu",
+                "a@acme.eu",
+                body,
+                &["zed@example.test".into()],
+            )
             .await
             .expect("waiting");
         store.housekeep().await.expect("housekeep");

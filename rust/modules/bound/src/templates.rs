@@ -93,7 +93,7 @@ where
 /// takes no change.
 pub(crate) fn refuse_draft(error: DraftError, id: &str) -> Refusal {
     match error {
-        DraftError::BadRequest(message) => ApiError::bad_request(message).into(),
+        DraftError::Refused(error) => error.into(),
         DraftError::InvalidDocument(details) => ApiError::new(
             StatusCode::BAD_REQUEST,
             "VALIDATION_ERROR",
@@ -102,7 +102,6 @@ pub(crate) fn refuse_draft(error: DraftError, id: &str) -> Refusal {
         .with_details(details)
         .into(),
         DraftError::NotFound => Refusal::not_found("Campaign", id),
-        DraftError::Conflict(message) => ApiError::conflict(message).into(),
         DraftError::Db(error) => Refusal::Database(error),
     }
 }

@@ -35,6 +35,7 @@ pub(crate) enum BoundCommand {
         workspace: String,
         tier: Option<Tier>,
         /// `Some(None)` removes the override.
+        #[allow(clippy::option_option)] // left alone vs cleared
         daily_limit: Option<Option<i32>>,
         note: Option<String>,
     },
@@ -108,13 +109,6 @@ impl BoundCommand {
             None => Err("bound needs an action: show, policy or resume".to_owned()),
         }
     }
-}
-
-fn env(name: &str) -> Option<String> {
-    std::env::var(name)
-        .ok()
-        .map(|value| value.trim().to_owned())
-        .filter(|value| !value.is_empty())
 }
 
 fn pretty(value: &Value) -> String {

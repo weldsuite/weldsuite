@@ -19,9 +19,7 @@ use sea_orm::sea_query::Func;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
 use weldsuite_bound_domain::config::BoundConfig;
-use weldsuite_bound_domain::consent::{
-    self, Actor, Evidence, Source, subscription_event_data,
-};
+use weldsuite_bound_domain::consent::{self, Actor, Evidence, Source, subscription_event_data};
 use weldsuite_bound_domain::email::normalize_email;
 use weldsuite_bound_domain::signup::{SignupError, SignupInput, signup};
 use weldsuite_catalogs::entity_events::{
@@ -29,9 +27,7 @@ use weldsuite_catalogs::entity_events::{
 };
 use weldsuite_db::{TenantPermissionQueries, orm};
 use weldsuite_events::{EntityEvent, EventContext, EventSource, EventType};
-use weldsuite_permissions::{
-    AppCheckMode, check_app_permission, resolve_effective_permissions,
-};
+use weldsuite_permissions::{AppCheckMode, check_app_permission, resolve_effective_permissions};
 use weldsuite_schema::tenant::{bound_subscriptions, workspace_installed_apps};
 
 use super::records::{is_email_address, optional_text, workflow_actor};
@@ -58,10 +54,7 @@ async fn authorize(
 ) -> Result<Owner, ActionError> {
     let actor = workflow_actor(ctx)?;
     let user_id = actor["ownerUserId"].as_str().unwrap_or_default().to_owned();
-    let workspace_id = actor["workspaceId"]
-        .as_str()
-        .unwrap_or_default()
-        .to_owned();
+    let workspace_id = actor["workspaceId"].as_str().unwrap_or_default().to_owned();
     let installed: Option<String> = workspace_installed_apps::Entity::find()
         .select_only()
         .column(workspace_installed_apps::Column::Id)
@@ -150,7 +143,12 @@ pub(super) async fn subscribe(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) 
     let note = optional_text(inputs.get("consentNote")).ok_or_else(|| {
         ActionError::fatal("Describe how this person gave consent (the consent note)")
     })?;
-    let owner = authorize(ctx, "bound_contacts:create", "subscribe contacts to WeldBound").await?;
+    let owner = authorize(
+        ctx,
+        "bound_contacts:create",
+        "subscribe contacts to WeldBound",
+    )
+    .await?;
     let topic_ids: Vec<String> = optional_text(inputs.get("topicId")).into_iter().collect();
     let first_name = optional_text(inputs.get("firstName"));
     let last_name = optional_text(inputs.get("lastName"));
@@ -196,7 +194,12 @@ pub(super) async fn subscribe(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) 
 /// an error.
 pub(super) async fn unsubscribe(inputs: &Map<String, Value>, ctx: &ActionCtx<'_>) -> ActionResult {
     let email = email_input(inputs)?;
-    let owner = authorize(ctx, "bound_contacts:update", "unsubscribe contacts in WeldBound").await?;
+    let owner = authorize(
+        ctx,
+        "bound_contacts:update",
+        "unsubscribe contacts in WeldBound",
+    )
+    .await?;
     let topic_id = optional_text(inputs.get("topicId"));
     let normalized = normalize_email(&email);
     let people: Vec<String> = bound_subscriptions::Entity::find()

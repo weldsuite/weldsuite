@@ -33,10 +33,10 @@ use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, genera
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::{bound_campaigns, bound_events, bound_links, bound_sends};
 
+use crate::sending::locale_of;
 use crate::templates::{
     PageParams, after_cursor, encode_cursor, nullable, page_params, refuse_draft,
 };
-use crate::sending::locale_of;
 use crate::{BoundState, Caller, Refusal, answer, validate, validate_query};
 
 /// The statuses a campaign moves through.
@@ -378,8 +378,8 @@ async fn delete_inner(state: &BoundState, caller: &Caller, id: &str) -> Result<R
     use bound_campaigns::Column as C;
     caller.writable()?;
     let current = live_campaign(&caller.db, id).await?;
-    if let Some(message) = delete_refusal(&current.status) {
-        return Err(ApiError::conflict(message).into());
+    if let Some(refusal) = delete_refusal(&current.status) {
+        return Err(refusal.into());
     }
     let now = OffsetDateTime::now_utc();
     let result = bound_campaigns::Entity::update_many()

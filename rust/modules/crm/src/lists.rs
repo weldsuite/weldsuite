@@ -145,7 +145,10 @@ async fn member_counts(
 /// A smart list's rules for its `kind`; `None` while it has none or they no
 /// longer validate (it then has no members).
 fn smart_rules(list: &lists::Model) -> Option<list_filters::FilterRules> {
-    let raw = list.filter_rules.as_ref().filter(|rules| !rules.is_null())?;
+    let raw = list
+        .filter_rules
+        .as_ref()
+        .filter(|rules| !rules.is_null())?;
     list_filters::validate_for_kind(&list.kind, raw).ok()
 }
 
@@ -498,10 +501,7 @@ async fn kind_of(caller: &Caller, id: &str) -> Result<Option<String>, DbErr> {
 /// shape of [`members_of`] (`memberId` is the record's id, `addedAt` its
 /// creation time: a smart list has no member rows). At most
 /// [`SMART_MEMBERS_LIMIT`].
-async fn smart_members(
-    db: &DatabaseConnection,
-    list: &lists::Model,
-) -> Result<Vec<Value>, DbErr> {
+async fn smart_members(db: &DatabaseConnection, list: &lists::Model) -> Result<Vec<Value>, DbErr> {
     let Some(rules) = smart_rules(list) else {
         return Ok(Vec::new());
     };

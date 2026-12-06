@@ -163,7 +163,9 @@ async fn bound_body(
         &config.email_field_id,
     );
     if email.is_empty() {
-        return Ok(skipped("The response has no email address in the chosen question"));
+        return Ok(skipped(
+            "The response has no email address in the chosen question",
+        ));
     }
     let consent_text = config.consent_text.trim().to_owned();
     if consent_text.is_empty() {
@@ -197,7 +199,9 @@ async fn bound_body(
         Err(SignupError::Db(error)) => return Err(StepFail::Error(error.to_string())),
     };
     if result.suppressed {
-        return Ok(skipped("This address unsubscribed before and is not subscribed again"));
+        return Ok(skipped(
+            "This address unsubscribed before and is not subscribed again",
+        ));
     }
     let Some(first) = result
         .subscribed

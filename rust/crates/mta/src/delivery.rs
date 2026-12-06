@@ -510,17 +510,16 @@ impl Delivery {
         let from_domain = domain_of(&message.header_from).unwrap_or_default();
         // A sender that sets its own Feedback-ID (WeldBound: campaign and
         // workspace for Gmail's Postmaster Tools) keeps it: one header only.
-        let mut bytes = if message::header_value(message::split(&message.body).0, "Feedback-ID")
-            .is_some()
-        {
-            message.body.clone()
-        } else {
-            message::prepend_header(
-                &message.body,
-                "Feedback-ID",
-                &format!("{}:{}:weldsuite", message.pool, from_domain),
-            )
-        };
+        let mut bytes =
+            if message::header_value(message::split(&message.body).0, "Feedback-ID").is_some() {
+                message.body.clone()
+            } else {
+                message::prepend_header(
+                    &message.body,
+                    "Feedback-ID",
+                    &format!("{}:{}:weldsuite", message.pool, from_domain),
+                )
+            };
         match self.signers.for_domain(&from_domain, &message.pool).await {
             Ok(Some(signer)) => {
                 let now = time::OffsetDateTime::now_utc().unix_timestamp();

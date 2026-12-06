@@ -213,7 +213,9 @@ async fn dry_run(
             if !consent_ticked(answers, &config.consent_field_id) {
                 return Ok(Dry::Answer(answer(
                     true,
-                    format!("{prefix} the consent box was not ticked, so nobody would be subscribed."),
+                    format!(
+                        "{prefix} the consent box was not ticked, so nobody would be subscribed."
+                    ),
                 )));
             }
             Ok(Dry::Answer(answer(
