@@ -28,6 +28,52 @@ import {
 } from './new-number/registration-flow';
 import { useDocumentProgress } from './new-number/use-document-progress';
 
+/** DIDWW's reasons for rejecting the registration, and its comment. */
+function RejectionBanner({ phone }: Readonly<{ phone: VoipPhoneNumber }>) {
+  const t = getTranslations('settings').phoneNumbers.status;
+  const reasons = phone.verificationRejectReasons ?? [];
+  const comment = phone.verificationRejectComment;
+  if (reasons.length === 0 && !comment) return null;
+  return (
+    <InfoBanner variant="danger" title={t.rejected}>
+      {reasons.length > 0 ? (
+        <>
+          <p className="font-medium">{t.rejectReasons}</p>
+          <ul className="list-disc pl-4">
+            {reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {comment ? (
+        <p className="mt-1">
+          <span className="font-medium">{t.rejectComment}: </span>
+          {comment}
+        </p>
+      ) : null}
+    </InfoBanner>
+  );
+}
+
+/** The service description some requirements ask for with the submission. */
+function ServiceDescriptionField({ value, onChange }: Readonly<{ value: string; onChange: (value: string) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber.confirm;
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="resubmit-service-description">{t.serviceDescriptionLabel}</Label>
+      <Textarea
+        id="resubmit-service-description"
+        rows={3}
+        maxLength={500}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">{t.serviceDescriptionHint}</p>
+    </div>
+  );
+}
+
 interface ResubmitBodyProps {
   phone: VoipPhoneNumber;
   onDone: () => void;
@@ -77,14 +123,16 @@ function ResubmitBody({ phone, onDone }: Readonly<ResubmitBodyProps>) {
 
   const submit = () => {
     if (!selection.identityId || !selection.addressId) return;
+    const description = serviceDescription.trim();
+    const onetimeDocumentId = documents.progress?.onetime?.id;
     resubmit.mutate(
       {
         id: phone.id,
         input: {
           identityId: selection.identityId,
           addressId: selection.addressId,
-          ...(serviceDescription.trim() ? { serviceDescription: serviceDescription.trim() } : {}),
-          ...(documents.progress?.onetime ? { onetimeDocumentId: documents.progress.onetime.id } : {}),
+          ...(description ? { serviceDescription: description } : {}),
+          ...(onetimeDocumentId ? { onetimeDocumentId } : {}),
         },
       },
       {
@@ -109,30 +157,9 @@ function ResubmitBody({ phone, onDone }: Readonly<ResubmitBodyProps>) {
   if (isLoading) return <InlineSpinner />;
   if (isError || !requirement) return <ErrorBanner error={t.resubmit.loadFailed} />;
 
-  const reasons = phone.verificationRejectReasons ?? [];
-
   return (
     <div className="@container space-y-5">
-      {reasons.length > 0 || phone.verificationRejectComment ? (
-        <InfoBanner variant="danger" title={t.status.rejected}>
-          {reasons.length > 0 ? (
-            <>
-              <p className="font-medium">{t.status.rejectReasons}</p>
-              <ul className="list-disc pl-4">
-                {reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          {phone.verificationRejectComment ? (
-            <p className="mt-1">
-              <span className="font-medium">{t.status.rejectComment}: </span>
-              {phone.verificationRejectComment}
-            </p>
-          ) : null}
-        </InfoBanner>
-      ) : null}
+      <RejectionBanner phone={phone} />
 
       <StepIndicator
         steps={steps.map((id) => ({ id, label: stepLabels[id] ?? id }))}
@@ -162,17 +189,7 @@ function ResubmitBody({ phone, onDone }: Readonly<ResubmitBodyProps>) {
       </div>
 
       {isLast && needsDescription ? (
-        <div className="space-y-2">
-          <Label htmlFor="resubmit-service-description">{tn.confirm.serviceDescriptionLabel}</Label>
-          <Textarea
-            id="resubmit-service-description"
-            rows={3}
-            maxLength={500}
-            value={serviceDescription}
-            onChange={(e) => setServiceDescription(e.target.value)}
-          />
-          <p className="text-xs text-muted-foreground">{tn.confirm.serviceDescriptionHint}</p>
-        </div>
+        <ServiceDescriptionField value={serviceDescription} onChange={setServiceDescription} />
       ) : null}
 
       <DialogFooter className="gap-2 sm:justify-between">
@@ -181,14 +198,8 @@ function ResubmitBody({ phone, onDone }: Readonly<ResubmitBodyProps>) {
         </Button>
         {isLast ? (
           <Button type="button" disabled={!canSend || resubmit.isPending} onClick={submit}>
-            {resubmit.isPending ? (
-              <>
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
-                {t.resubmit.submitting}
-              </>
-            ) : (
-              t.resubmit.submit
-            )}
+            {resubmit.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+            {resubmit.isPending ? t.resubmit.submitting : t.resubmit.submit}
           </Button>
         ) : (
           <Button

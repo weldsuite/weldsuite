@@ -17,6 +17,17 @@ interface CityPickerProps {
   invalid?: boolean;
 }
 
+/** A city as the picker shows it: with its area when the carrier names one. */
+function cityLabel(city: CoverageCity): string {
+  return city.areaName ? `${city.name} (${city.areaName})` : city.name;
+}
+
+/** What the empty list says: type more, searching, or nothing found. */
+function searchPrompt(query: string, isFetching: boolean, t: { cityTypeMore: string; searching: string; cityNoResults: string }) {
+  if (query.trim().length < 2) return t.cityTypeMore;
+  return isFetching ? t.searching : t.cityNoResults;
+}
+
 /** A city of the carrier's coverage, searched by name as the person types. */
 export function CityPicker({ country, value, onChange, label, hint, invalid }: Readonly<CityPickerProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber.search;
@@ -25,7 +36,7 @@ export function CityPicker({ country, value, onChange, label, hint, invalid }: R
   const hintId = useId();
   const { data: cities = [], isFetching } = useCoverageCities(country, query, open);
 
-  const prompt = query.trim().length < 2 ? t.cityTypeMore : isFetching ? t.searching : t.cityNoResults;
+  const prompt = searchPrompt(query, isFetching, t);
 
   return (
     <div className="space-y-2">
@@ -41,7 +52,7 @@ export function CityPicker({ country, value, onChange, label, hint, invalid }: R
             aria-describedby={hint ? hintId : undefined}
             className="w-full justify-between font-normal"
           >
-            {value ? (value.areaName ? `${value.name} (${value.areaName})` : value.name) : t.cityPlaceholder}
+            {value ? cityLabel(value) : t.cityPlaceholder}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
         </PopoverTrigger>

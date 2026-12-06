@@ -60,7 +60,6 @@ function UploadSlot({
   const remove = useDeleteRegistrationDocument();
   const [typeId, setTypeId] = useState(proofTypes?.[0]?.id ?? '');
   const [error, setError] = useState<string | null>(null);
-  const typeLabelId = useId();
 
   const documentTypeId = template ? template.templateId : typeId;
   const documentTypeName = template ? template.name : proofTypes?.find((type) => type.id === typeId)?.name;
@@ -87,78 +86,21 @@ function UploadSlot({
     <section className="space-y-3 rounded-md border border-border p-4" aria-label={title}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium">{title}</h3>
-        {quantity !== undefined ? (
+        {quantity === undefined ? null : (
           <span className="text-xs text-muted-foreground" aria-live="polite">
             {fillTemplate(t.uploadedOf, { done: String(Math.min(have, quantity)), total: String(quantity) })}
           </span>
-        ) : null}
+        )}
       </div>
 
-      {template ? (
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">{t.templateHint}</p>
-          {template.url ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={template.url} target="_blank" rel="noopener noreferrer">
-                <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                {t.downloadTemplate}: {template.name}
-              </a>
-            </Button>
-          ) : (
-            <p className="font-medium">{template.name}</p>
-          )}
-        </div>
-      ) : proofTypes && proofTypes.length > 0 ? (
-        <div className="space-y-2">
-          <Label id={typeLabelId}>{t.proofType}</Label>
-          {proofTypes.length > 1 ? (
-            <Select value={typeId} onValueChange={setTypeId}>
-              <SelectTrigger aria-labelledby={typeLabelId}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {proofTypes.map((type) => (
-                  <SelectItem key={type.id} value={type.id}>
-                    {type.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <p className="text-sm">{proofTypes[0]?.name}</p>
-          )}
-          <p className="text-xs text-muted-foreground">
-            {fillTemplate(t.accepted, { types: proofTypes.map((p) => p.name).join(', ') })}
-          </p>
-        </div>
+      {template ? <TemplateInfo template={template} /> : null}
+      {!template && proofTypes && proofTypes.length > 0 ? (
+        <ProofTypePicker proofTypes={proofTypes} typeId={typeId} onTypeChange={setTypeId} />
       ) : null}
 
-      {documents.length > 0 ? (
-        <ul className="space-y-1">
-          {documents.map((doc) => (
-            <li key={doc.id} className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 text-sm">
-              <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">{doc.fileName}</span>
-              {doc.documentTypeName ? (
-                <span className="hidden text-xs text-muted-foreground @md:inline">{doc.documentTypeName}</span>
-              ) : null}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                disabled={remove.isPending || busy}
-                onClick={() => onRemove(doc.id)}
-                aria-label={`${t.remove}: ${doc.fileName}`}
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <DocumentList documents={documents} disabled={remove.isPending || busy} onRemove={onRemove} />
 
-      {!full ? (
+      {full ? null : (
         <Dropzone
           accept={ACCEPTED_DOCUMENT_TYPES}
           maxSize={MAX_DOCUMENT_BYTES}
@@ -175,25 +117,122 @@ function UploadSlot({
             if (file) void onFile(file);
           }}
         >
-          {busy && upload.isPending ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              {t.uploading}
-            </div>
-          ) : (
-            <>
-              <DropzoneEmptyState />
-              <DropzoneContent />
-            </>
-          )}
+          <DropzoneBody uploading={busy && upload.isPending} />
         </Dropzone>
-      ) : null}
+      )}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** A supporting document's form: a link to download it, or its name when the carrier gives no link. */
+function TemplateInfo({ template }: Readonly<{ template: SupportingDocumentTemplate }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber.documents;
+  return (
+    <div className="space-y-1 text-sm">
+      <p className="text-muted-foreground">{t.templateHint}</p>
+      {template.url ? (
+        <Button asChild variant="outline" size="sm">
+          <a href={template.url} target="_blank" rel="noopener noreferrer">
+            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t.downloadTemplate}: {template.name}
+          </a>
+        </Button>
+      ) : (
+        <p className="font-medium">{template.name}</p>
+      )}
+    </div>
+  );
+}
+
+/** The proof types a slot accepts: a choice when there are several. */
+function ProofTypePicker({
+  proofTypes,
+  typeId,
+  onTypeChange,
+}: Readonly<{ proofTypes: readonly ProofType[]; typeId: string; onTypeChange: (id: string) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber.documents;
+  const typeLabelId = useId();
+  return (
+    <div className="space-y-2">
+      <Label id={typeLabelId}>{t.proofType}</Label>
+      {proofTypes.length > 1 ? (
+        <Select value={typeId} onValueChange={onTypeChange}>
+          <SelectTrigger aria-labelledby={typeLabelId}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {proofTypes.map((type) => (
+              <SelectItem key={type.id} value={type.id}>
+                {type.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
+        <p className="text-sm">{proofTypes[0]?.name}</p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        {fillTemplate(t.accepted, { types: proofTypes.map((p) => p.name).join(', ') })}
+      </p>
+    </div>
+  );
+}
+
+/** The files uploaded to a slot, each with a remove button. */
+function DocumentList({
+  documents,
+  disabled,
+  onRemove,
+}: Readonly<{ documents: readonly RegistrationDocument[]; disabled: boolean; onRemove: (id: string) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber.documents;
+  if (documents.length === 0) return null;
+  return (
+    <ul className="space-y-1">
+      {documents.map((doc) => (
+        <li key={doc.id} className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 text-sm">
+          <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{doc.fileName}</span>
+          {doc.documentTypeName ? (
+            <span className="hidden text-xs text-muted-foreground @md:inline">{doc.documentTypeName}</span>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={disabled}
+            onClick={() => onRemove(doc.id)}
+            aria-label={`${t.remove}: ${doc.fileName}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Inside the drop zone: progress while a file is encrypted and sent, else the drop prompt. */
+function DropzoneBody({ uploading }: Readonly<{ uploading: boolean }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber.documents;
+  if (!uploading) {
+    return (
+      <>
+        <DropzoneEmptyState />
+        <DropzoneContent />
+      </>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      {t.uploading}
+    </div>
   );
 }
 

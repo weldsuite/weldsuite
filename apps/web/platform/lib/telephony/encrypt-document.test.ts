@@ -24,7 +24,7 @@ async function toPem(publicKey: CryptoKey): Promise<string> {
 async function decrypt(encrypted: Uint8Array<ArrayBuffer>, privateKey: CryptoKey, keyIndex: number, keyCount: number) {
   const block = encrypted.slice(keyIndex * RSA_BYTES, (keyIndex + 1) * RSA_BYTES);
   const credentials = new Uint8Array(await subtle.decrypt({ name: 'RSA-OAEP' }, privateKey, block));
-  expect(credentials.length).toBe(48);
+  expect(credentials).toHaveLength(48);
   const aesKey = await subtle.importKey('raw', credentials.slice(0, 32), { name: 'AES-CBC' }, false, ['decrypt']);
   const ciphertext = encrypted.slice(keyCount * RSA_BYTES);
   return new Uint8Array(await subtle.decrypt({ name: 'AES-CBC', iv: credentials.slice(32, 48) }, aesKey, ciphertext));
@@ -48,7 +48,7 @@ describe('encryptForDidww', () => {
     const pem = await toPem(pair.publicKey);
     const encrypted = await encryptForDidww(new Uint8Array(20), [pem, pem]);
     // Two 256-byte RSA blocks, then 20 bytes padded up to the next multiple of 16: 32.
-    expect(encrypted.length).toBe(2 * RSA_BYTES + 32);
+    expect(encrypted).toHaveLength(2 * RSA_BYTES + 32);
   });
 
   it('uses a fresh key and IV every time', async () => {

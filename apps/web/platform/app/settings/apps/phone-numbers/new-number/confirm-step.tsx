@@ -64,8 +64,6 @@ export function ConfirmStep({
   onPay,
 }: Readonly<ConfirmStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
-  const locale = getLocale();
-  const number = (n: number) => new Intl.NumberFormat(locale).format(n);
 
   const schema = useMemo(
     () =>
@@ -86,10 +84,10 @@ export function ConfirmStep({
     return () => subscription.unsubscribe();
   }, [form, onValuesChange]);
 
-  const shortfall = boughtTokens !== null ? Math.max(0, group.firstChargeTokens - boughtTokens) : 0;
+  const shortfall = boughtTokens === null ? 0 : Math.max(0, group.firstChargeTokens - boughtTokens);
   const lacking = insufficient !== null || shortfall > 0;
   const rows: Array<[string, string]> = [
-    [t.confirm.numberRow, picked ? toE164(picked.number) : group.areaName ? fillTemplate(t.search.anyNumber, { area: group.areaName }) : t.search.anyNumberNoArea],
+    [t.confirm.numberRow, numberRowText(picked, group, t)],
     [t.confirm.countryRow, localizedCountryName(country)],
     [t.confirm.typeRow, numberTypeText(numberType, t)],
     [t.confirm.monthlyRow, tokensText(group.monthlyPriceTokens, t)],
@@ -111,26 +109,7 @@ export function ConfirmStep({
       </dl>
 
       {lacking ? (
-        <InfoBanner
-          variant="warning"
-          title={t.confirm.insufficientTitle}
-          action={
-            canTopUp ? (
-              <Button type="button" size="sm" variant="outline" onClick={onTopUp}>
-                {t.confirm.topUp}
-              </Button>
-            ) : undefined
-          }
-        >
-          {insufficient?.required !== undefined && insufficient.currentBalance !== undefined
-            ? fillTemplate(t.confirm.insufficientDetail, {
-                required: tokensText(insufficient.required, t),
-                balance: tokensText(insufficient.currentBalance, t),
-              })
-            : t.confirm.insufficient}{' '}
-          {shortfall > 0 ? fillTemplate(t.confirm.notEnough, { shortfall: number(shortfall) }) : null}
-          {!canTopUp ? ` ${t.confirm.topUpDenied}` : null}
-        </InfoBanner>
+        <InsufficientBanner insufficient={insufficient} shortfall={shortfall} canTopUp={canTopUp} onTopUp={onTopUp} />
       ) : null}
 
       <Form {...form}>
@@ -170,17 +149,74 @@ export function ConfirmStep({
           </p>
 
           <Button type="submit" disabled={isPaying || !canPay}>
-            {isPaying ? (
-              <>
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
-                {t.confirm.paying}
-              </>
-            ) : (
-              fillTemplate(t.confirm.pay, { price: tokensText(group.firstChargeTokens, t) })
-            )}
+            <PayLabel isPaying={isPaying} firstChargeTokens={group.firstChargeTokens} />
           </Button>
         </form>
       </Form>
     </div>
+  );
+}
+
+type NewNumberText = ReturnType<typeof getTranslations<'settings'>>['phoneNumbers']['newNumber'];
+
+/** The number row: the picked number, else any number of the group's area. */
+function numberRowText(picked: AvailableDid | null, group: NumberGroup, t: NewNumberText): string {
+  if (picked) return toE164(picked.number);
+  return group.areaName ? fillTemplate(t.search.anyNumber, { area: group.areaName }) : t.search.anyNumberNoArea;
+}
+
+/** Why the tokens fall short: the server's figures when it sent them, else the plain notice. */
+function insufficientText(insufficient: InsufficientTokensDetails | null, t: NewNumberText): string {
+  if (insufficient?.required === undefined || insufficient.currentBalance === undefined) return t.confirm.insufficient;
+  return fillTemplate(t.confirm.insufficientDetail, {
+    required: tokensText(insufficient.required, t),
+    balance: tokensText(insufficient.currentBalance, t),
+  });
+}
+
+/** Not enough bought tokens: how many are missing, and a top-up when the person may buy them. */
+function InsufficientBanner({
+  insufficient,
+  shortfall,
+  canTopUp,
+  onTopUp,
+}: Readonly<{
+  insufficient: InsufficientTokensDetails | null;
+  shortfall: number;
+  canTopUp: boolean;
+  onTopUp: () => void;
+}>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  const locale = getLocale();
+  return (
+    <InfoBanner
+      variant="warning"
+      title={t.confirm.insufficientTitle}
+      action={
+        canTopUp ? (
+          <Button type="button" size="sm" variant="outline" onClick={onTopUp}>
+            {t.confirm.topUp}
+          </Button>
+        ) : undefined
+      }
+    >
+      {insufficientText(insufficient, t)}{' '}
+      {shortfall > 0
+        ? fillTemplate(t.confirm.notEnough, { shortfall: new Intl.NumberFormat(locale).format(shortfall) })
+        : null}
+      {canTopUp ? null : ` ${t.confirm.topUpDenied}`}
+    </InfoBanner>
+  );
+}
+
+/** The pay button's label: the price, or a spinner while paying. */
+function PayLabel({ isPaying, firstChargeTokens }: Readonly<{ isPaying: boolean; firstChargeTokens: number }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  if (!isPaying) return <>{fillTemplate(t.confirm.pay, { price: tokensText(firstChargeTokens, t) })}</>;
+  return (
+    <>
+      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+      {t.confirm.paying}
+    </>
   );
 }

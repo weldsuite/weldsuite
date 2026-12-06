@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { creditBalanceSchema } from '@weldsuite/app-api-client/schemas/credits';
 import type {
   AvailableDid,
+  BuyNumberInput,
   CoverageCity,
   InsufficientTokensDetails,
   NumberGroup,
@@ -59,6 +60,41 @@ const EMPTY_SELECTION: RegistrationSelection = { identityId: null, identityType:
 function returnedFromCheckout(): boolean {
   const params = new URLSearchParams(window.location.search);
   return params.has('credits') || params.has('checkout');
+}
+
+/** What the buy endpoint gets: the group, the held number if one was picked, the registration and the confirm step's values. */
+function purchaseInput(args: {
+  group: NumberGroup;
+  country: string;
+  picked: AvailableDid | null;
+  reservationId: string | undefined;
+  selection: RegistrationSelection;
+  onetimeDocumentId: string | undefined;
+  values: ConfirmValues;
+}): BuyNumberInput {
+  const { group, country, picked, reservationId, selection, onetimeDocumentId, values } = args;
+  const serviceDescription = values.serviceDescription.trim();
+  const displayName = values.displayName.trim();
+  return {
+    groupId: group.id,
+    skuId: group.skuId,
+    countryCode: country,
+    numberType: group.numberType,
+    ...(picked ? { availableNumberId: picked.id, number: picked.number } : {}),
+    ...(reservationId ? { reservationId } : {}),
+    ...(selection.identityId ? { identityId: selection.identityId } : {}),
+    ...(selection.addressId ? { addressId: selection.addressId } : {}),
+    ...(serviceDescription ? { serviceDescription } : {}),
+    ...(onetimeDocumentId ? { onetimeDocumentId } : {}),
+    ...(displayName ? { displayName } : {}),
+  };
+}
+
+/** The toast after ordering: active at once, waiting for the carrier's verification, or still being ordered. */
+function orderedMessage(status: string, t: { orderedActive: string; orderedPending: string; orderedOrdering: string }) {
+  if (status === 'active') return t.orderedActive;
+  if (status === 'pending') return t.orderedPending;
+  return t.orderedOrdering;
 }
 
 interface NewNumberClientProps {
@@ -276,59 +312,63 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     }
   };
 
+  /** The reservation to buy with: a held number is released after a while, so hold it again if it lapsed during the steps. */
+  const currentReservationId = async (): Promise<string | undefined> => {
+    if (!picked || !reservation || new Date(reservation.expiresAt).getTime() > Date.now()) {
+      return reservation?.reservationId;
+    }
+    const held = await reserveMutation.mutateAsync(picked.id);
+    setReservation(held);
+    return held.reservationId;
+  };
+
+  const handleBuyError = (error: unknown) => {
+    const short = parseInsufficientTokens(error);
+    if (short) {
+      setInsufficient(short);
+      return;
+    }
+    const incomplete = parseRegistrationIncomplete(error);
+    if (incomplete) {
+      // The server's own check disagrees: show what it found next to the steps and go to the check.
+      setProblems(incomplete);
+      setCheck({ ok: false, problems: incomplete });
+      setStep('check');
+      toast.error(t.confirm.incomplete);
+      return;
+    }
+    if (isNumberTaken(error)) {
+      // Someone else got the number first: pick again.
+      setPicked(null);
+      setReservation(null);
+      setStep('number');
+      toast.error(t.confirm.numberTaken);
+      return;
+    }
+    toast.error(t.confirm.buyFailed);
+  };
+
   const handlePay = async (values: ConfirmValues) => {
     if (!group) return;
     setInsufficient(null);
     try {
-      let reservationId = reservation?.reservationId;
-      // A held number is released after a while: hold it again if it lapsed during the steps.
-      if (picked && reservation && new Date(reservation.expiresAt).getTime() <= Date.now()) {
-        const held = await reserveMutation.mutateAsync(picked.id);
-        setReservation(held);
-        reservationId = held.reservationId;
-      }
-      const bought = await buyMutation.mutateAsync({
-        groupId: group.id,
-        skuId: group.skuId,
-        countryCode: country,
-        numberType: group.numberType,
-        ...(picked ? { availableNumberId: picked.id, number: picked.number } : {}),
-        ...(reservationId ? { reservationId } : {}),
-        ...(selection.identityId ? { identityId: selection.identityId } : {}),
-        ...(selection.addressId ? { addressId: selection.addressId } : {}),
-        ...(values.serviceDescription.trim() ? { serviceDescription: values.serviceDescription.trim() } : {}),
-        ...(documents.progress?.onetime ? { onetimeDocumentId: documents.progress.onetime.id } : {}),
-        ...(values.displayName.trim() ? { displayName: values.displayName.trim() } : {}),
-      });
+      const reservationId = await currentReservationId();
+      const bought = await buyMutation.mutateAsync(
+        purchaseInput({
+          group,
+          country,
+          picked,
+          reservationId,
+          selection,
+          onetimeDocumentId: documents.progress?.onetime?.id,
+          values,
+        }),
+      );
       clearDraft();
-      if (bought.status === 'active') toast.success(t.confirm.orderedActive);
-      else if (bought.status === 'pending') toast.success(t.confirm.orderedPending);
-      else toast.success(t.confirm.orderedOrdering);
+      toast.success(orderedMessage(bought.status, t.confirm));
       router.push('/settings/apps/phone-numbers');
     } catch (error) {
-      const short = parseInsufficientTokens(error);
-      if (short) {
-        setInsufficient(short);
-        return;
-      }
-      const incomplete = parseRegistrationIncomplete(error);
-      if (incomplete) {
-        // The server's own check disagrees: show what it found next to the steps and go to the check.
-        setProblems(incomplete);
-        setCheck({ ok: false, problems: incomplete });
-        setStep('check');
-        toast.error(t.confirm.incomplete);
-        return;
-      }
-      if (isNumberTaken(error)) {
-        // Someone else got the number first: pick again.
-        setPicked(null);
-        setReservation(null);
-        setStep('number');
-        toast.error(t.confirm.numberTaken);
-        return;
-      }
-      toast.error(t.confirm.buyFailed);
+      handleBuyError(error);
     }
   };
 
@@ -381,7 +421,10 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
           />
         ) : null;
       default:
-        return requirement ? (
+        if (!requirement) {
+          return requirementQuery.isError ? <ErrorBanner error={t.search.searchFailed} /> : <InlineSpinner />;
+        }
+        return (
           <RegistrationStepBody
             step={step}
             requirement={requirement}
@@ -398,10 +441,6 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
             problems={problems}
             onFix={goTo}
           />
-        ) : requirementQuery.isError ? (
-          <ErrorBanner error={t.search.searchFailed} />
-        ) : (
-          <InlineSpinner />
         );
     }
   })();

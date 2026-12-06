@@ -87,14 +87,8 @@ function GroupCard({ group, selected, onSelect, t }: Readonly<GroupCardProps>) {
           <p className="text-xs text-muted-foreground">{numberTypeText(group.numberType, t)}</p>
         </div>
         <Button type="button" size="sm" variant={selected ? 'default' : 'outline'} aria-pressed={selected} onClick={onSelect}>
-          {selected ? (
-            <>
-              <Check className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-              {t.search.selectedGroup}
-            </>
-          ) : (
-            t.search.selectGroup
-          )}
+          {selected ? <Check className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> : null}
+          {selected ? t.search.selectedGroup : t.search.selectGroup}
         </Button>
       </div>
 
@@ -126,6 +120,159 @@ function GroupCard({ group, selected, onSelect, t }: Readonly<GroupCardProps>) {
         <p className="text-xs text-muted-foreground">
           <span className="font-medium">{t.search.restrictionLabel}: </span>
           {group.restrictionMessage}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The country, searched by name or dialling prefix. */
+function CountryPicker({ country, onCountryChange }: Readonly<{ country: string; onCountryChange: (country: string) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  const st = useTranslations();
+  const [open, setOpen] = useState(false);
+  const selected = COUNTRIES.find((c) => c.code === country);
+  return (
+    <div className="space-y-2">
+      <Label>{t.search.countryLabel}</Label>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full justify-between font-normal"
+          >
+            {selected ? `${selected.name} (${selected.prefix})` : t.search.selectCountry}
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+          <Command>
+            <CommandInput placeholder={st('sweep.settings.newNumber.searchCountryPlaceholder')} />
+            <CommandList>
+              <CommandEmpty>{st('sweep.settings.newNumber.noCountryFound')}</CommandEmpty>
+              <CommandGroup>
+                {COUNTRIES.map((c) => (
+                  <CommandItem
+                    key={c.code}
+                    value={`${c.name} ${c.prefix}`}
+                    onSelect={() => {
+                      onCountryChange(c.code);
+                      setOpen(false);
+                    }}
+                  >
+                    {c.name} ({c.prefix})
+                    <Check className={cn('ml-auto h-4 w-4', country === c.code ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+/** The groups the search found, each with its price and what it needs. */
+function GroupList({
+  groups,
+  selectedGroup,
+  onSelectGroup,
+}: Readonly<{ groups: readonly NumberGroup[]; selectedGroup: NumberGroup | null; onSelectGroup: (group: NumberGroup) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  if (groups.length === 0) return <EmptyText>{t.search.noGroups}</EmptyText>;
+  return (
+    <section className="space-y-3" aria-label={t.search.groupsTitle}>
+      <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
+      <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
+        {groups.map((group) => (
+          <GroupCard
+            key={group.id}
+            group={group}
+            selected={selectedGroup?.id === group.id}
+            onSelect={() => onSelectGroup(group)}
+            t={t}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** A specific number of the group, held with a reservation once picked. */
+function NumberPicker({
+  numbers,
+  picked,
+  onPick,
+  isReserving,
+  reserveFailed,
+  reservation,
+}: Readonly<{
+  numbers: readonly AvailableDid[];
+  picked: AvailableDid | null;
+  onPick: (number: AvailableDid) => void;
+  isReserving: boolean;
+  reserveFailed: boolean;
+  reservation: NumberReservation | null;
+}>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-semibold">{t.search.pickNumber}</legend>
+      <p className="text-xs text-muted-foreground">{t.search.pickNumberHint}</p>
+      <RadioGroup
+        value={picked?.id ?? ''}
+        onValueChange={(id) => {
+          const next = numbers.find((n) => n.id === id);
+          if (next) onPick(next);
+        }}
+        className="gap-2"
+      >
+        {numbers.map((number) => (
+          <label
+            key={number.id}
+            className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2.5 font-mono text-sm has-[:checked]:border-primary"
+          >
+            <RadioGroupItem value={number.id} disabled={isReserving} />
+            {toE164(number.number)}
+          </label>
+        ))}
+      </RadioGroup>
+      {isReserving ? (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          {t.search.searching}
+        </p>
+      ) : null}
+      {reservation && picked ? (
+        <p className="text-xs text-muted-foreground" role="status">
+          {fillTemplate(t.search.heldUntil, {
+            time: new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(reservation.expiresAt)),
+          })}
+        </p>
+      ) : null}
+      {reserveFailed ? <ErrorBanner error={t.search.reserveFailed} /> : null}
+    </fieldset>
+  );
+}
+
+/** The city a local number is searched in, with the error when the search was tried without one. */
+function CityField({
+  country,
+  city,
+  missing,
+  onCityChange,
+}: Readonly<{ country: string; city: CoverageCity | null; missing: boolean; onCityChange: (city: CoverageCity | null) => void }>) {
+  const t = getTranslations('settings').phoneNumbers.newNumber;
+  return (
+    <div className="space-y-1">
+      <CityPicker country={country} value={city} onChange={onCityChange} hint={t.search.cityHint} invalid={missing} />
+      {missing ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t.search.cityNeeded}
         </p>
       ) : null}
     </div>
@@ -173,10 +320,7 @@ export function NumberStep({
   reservation,
 }: Readonly<NumberStepProps>) {
   const t = getTranslations('settings').phoneNumbers.newNumber;
-  const st = useTranslations();
-  const [countryOpen, setCountryOpen] = useState(false);
   const [cityMissing, setCityMissing] = useState(false);
-  const selectedCountry = COUNTRIES.find((c) => c.code === country);
   const types = numberTypesForCountry(country);
   const askCity = needsCity(numberType);
 
@@ -192,51 +336,13 @@ export function NumberStep({
 
   const groupNumbers = selectedGroup ? (result?.numbers ?? []).filter((n) => n.groupId === selectedGroup.id) : [];
   const canPick = Boolean(result?.canPickNumber) && groupNumbers.length > 0;
+  const SearchIcon = isSearching ? Loader2 : Search;
 
   return (
     <div className="space-y-5">
       <form onSubmit={submit} noValidate className="@container space-y-4" aria-label={t.search.searchButton}>
         <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
-          <div className="space-y-2">
-            <Label>{t.search.countryLabel}</Label>
-            <Popover open={countryOpen} onOpenChange={setCountryOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  role="combobox"
-                  aria-expanded={countryOpen}
-                  className="w-full justify-between font-normal"
-                >
-                  {selectedCountry ? `${selectedCountry.name} (${selectedCountry.prefix})` : t.search.selectCountry}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <Command>
-                  <CommandInput placeholder={st('sweep.settings.newNumber.searchCountryPlaceholder')} />
-                  <CommandList>
-                    <CommandEmpty>{st('sweep.settings.newNumber.noCountryFound')}</CommandEmpty>
-                    <CommandGroup>
-                      {COUNTRIES.map((c) => (
-                        <CommandItem
-                          key={c.code}
-                          value={`${c.name} ${c.prefix}`}
-                          onSelect={() => {
-                            onCountryChange(c.code);
-                            setCountryOpen(false);
-                          }}
-                        >
-                          {c.name} ({c.prefix})
-                          <Check className={cn('ml-auto h-4 w-4', country === c.code ? 'opacity-100' : 'opacity-0')} aria-hidden="true" />
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </div>
+          <CountryPicker country={country} onCountryChange={onCountryChange} />
 
           <div className="space-y-2">
             <Label id="number-type-label">{t.search.numberTypeLabel}</Label>
@@ -256,98 +362,36 @@ export function NumberStep({
         </div>
 
         {askCity ? (
-          <div className="space-y-1">
-            <CityPicker
-              country={country}
-              value={city}
-              onChange={(next) => {
-                onCityChange(next);
-                setCityMissing(false);
-              }}
-              hint={t.search.cityHint}
-              invalid={cityMissing}
-            />
-            {cityMissing ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t.search.cityNeeded}
-              </p>
-            ) : null}
-          </div>
+          <CityField
+            country={country}
+            city={city}
+            missing={cityMissing}
+            onCityChange={(next) => {
+              onCityChange(next);
+              setCityMissing(false);
+            }}
+          />
         ) : null}
 
         <Button type="submit" disabled={isSearching}>
-          {isSearching ? (
-            <>
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
-              {t.search.searching}
-            </>
-          ) : (
-            <>
-              <Search className="mr-1.5 h-4 w-4" aria-hidden="true" />
-              {t.search.searchButton}
-            </>
-          )}
+          <SearchIcon className={cn('mr-1.5 h-4 w-4', isSearching && 'animate-spin')} aria-hidden="true" />
+          {isSearching ? t.search.searching : t.search.searchButton}
         </Button>
       </form>
 
       {searchFailed ? <ErrorBanner error={t.search.searchFailed} /> : null}
 
-      {result && result.groups.length === 0 ? <EmptyText>{t.search.noGroups}</EmptyText> : null}
-
-      {result && result.groups.length > 0 ? (
-        <section className="space-y-3" aria-label={t.search.groupsTitle}>
-          <h2 className="text-sm font-semibold">{t.search.groupsTitle}</h2>
-          <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
-            {result.groups.map((group) => (
-              <GroupCard
-                key={group.id}
-                group={group}
-                selected={selectedGroup?.id === group.id}
-                onSelect={() => onSelectGroup(group)}
-                t={t}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {result ? <GroupList groups={result.groups} selectedGroup={selectedGroup} onSelectGroup={onSelectGroup} /> : null}
 
       {selectedGroup && canPick ? (
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold">{t.search.pickNumber}</legend>
-          <p className="text-xs text-muted-foreground">{t.search.pickNumberHint}</p>
-          <RadioGroup
-            value={picked?.id ?? ''}
-            onValueChange={(id) => {
-              const next = groupNumbers.find((n) => n.id === id);
-              if (next) onPick(next);
-            }}
-            className="gap-2"
-          >
-            {groupNumbers.map((number) => (
-              <label
-                key={number.id}
-                className="flex cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2.5 font-mono text-sm has-[:checked]:border-primary"
-              >
-                <RadioGroupItem value={number.id} disabled={isReserving} />
-                {toE164(number.number)}
-              </label>
-            ))}
-          </RadioGroup>
-          {isReserving ? (
-            <p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              {t.search.searching}
-            </p>
-          ) : null}
-          {reservation && picked ? (
-            <p className="text-xs text-muted-foreground" role="status">
-              {fillTemplate(t.search.heldUntil, {
-                time: new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(reservation.expiresAt)),
-              })}
-            </p>
-          ) : null}
-          {reserveFailed ? <ErrorBanner error={t.search.reserveFailed} /> : null}
-        </fieldset>
+        <NumberPicker
+          numbers={groupNumbers}
+          picked={picked}
+          onPick={onPick}
+          isReserving={isReserving}
+          reserveFailed={reserveFailed}
+          reservation={reservation}
+        />
       ) : null}
 
       {selectedGroup && !canPick ? (

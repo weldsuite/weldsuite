@@ -321,15 +321,20 @@ export function buildSteps(
   identityType: RegistrationIdentityType | null,
 ): PurchaseStep[] {
   if (!group || group.registration === 'none') return ['number', 'confirm'];
-  const documents =
-    requirement && identityType
-      ? needsDocuments(requirement, identityType)
-      : requirement
-        ? allowedIdentityTypes(requirement).some((t) => needsDocuments(requirement, t))
-        : group.registration === 'documents';
-  return documents
+  return stepsNeedDocuments(group, requirement, identityType)
     ? ['number', 'identity', 'address', 'documents', 'check', 'confirm']
     : ['number', 'identity', 'address', 'check', 'confirm'];
+}
+
+/** Whether the purchase has a documents step: the identity type's needs, else any allowed type's, else the group's level. */
+function stepsNeedDocuments(
+  group: Pick<NumberGroup, 'registration'>,
+  requirement: RegistrationRequirement | null,
+  identityType: RegistrationIdentityType | null,
+): boolean {
+  if (!requirement) return group.registration === 'documents';
+  if (identityType) return needsDocuments(requirement, identityType);
+  return allowedIdentityTypes(requirement).some((t) => needsDocuments(requirement, t));
 }
 
 /** The step after `step` (or `step` itself at the end). */
@@ -372,7 +377,9 @@ export function problemsByStep(
   const grouped: Partial<Record<PurchaseStep, RegistrationProblem[]>> = {};
   for (const problem of problems) {
     const step = problemStep(problem);
-    (grouped[step] ??= []).push(problem);
+    const list = grouped[step] ?? [];
+    list.push(problem);
+    grouped[step] = list;
   }
   return grouped;
 }
