@@ -2,7 +2,8 @@
  * The password manager's links: the list lives at `/weldpass`, vaults at
  * `/weldpass/vaults[/{vaultId}]` and the health report at `/weldpass/health`.
  * Each page's breadcrumbs, row clicks and buttons must point there, not at the
- * old `/weldpass/passwords/…` paths.
+ * old `/weldpass/passwords/…` paths, and a row opens its item on the page it
+ * was clicked on.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -98,7 +99,13 @@ vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
 }));
 
 vi.mock('./components/import-dialog', () => ({ ImportDialog: () => null }));
-vi.mock('./components/item-detail-dialog', () => ({ ItemDetailDialog: () => null }));
+vi.mock('./components/item-detail-dialog', () => ({
+  ItemDetailDialog: ({ item, onClose }: { item: { id: string }; onClose: () => void }) => (
+    <button type="button" data-testid="item-detail" onClick={onClose}>
+      {item.id}
+    </button>
+  ),
+}));
 vi.mock('./components/item-form-dialog', () => ({ ItemFormDialog: () => null }));
 vi.mock('./components/move-item-dialog', () => ({ MoveItemDialog: () => null }));
 vi.mock('./components/create-vault-dialog', () => ({ CreateVaultDialog: () => null }));
@@ -178,7 +185,7 @@ describe('the vaults page (/weldpass/vaults)', () => {
 });
 
 describe('the health report (/weldpass/health)', () => {
-  it('opens an item on the password list', () => {
+  it('opens an item on the report itself, not on the password list', () => {
     render(<WeldPassPasswordHealthPage />);
     expect(lastTrail()).toEqual([
       ['weldpass.passwords.title', '/weldpass'],
@@ -188,7 +195,28 @@ describe('the health report (/weldpass/health)', () => {
       '/weldpass',
     );
 
+    expect(screen.queryByTestId('item-detail')).toBeNull();
     fireEvent.click(screen.getByText('open pit_1'));
-    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass', search: { item: 'pit_1' } });
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/weldpass/health',
+      search: { item: 'pit_1' },
+      replace: false,
+    });
+  });
+
+  it('shows the opened item and closes it back to the report', () => {
+    search = { item: 'pit_1' };
+    render(<WeldPassPasswordHealthPage />);
+
+    fireEvent.click(screen.getByTestId('item-detail'));
+    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass/health', search: {}, replace: true });
+  });
+
+  it('drops an ?item= the caller cannot see', () => {
+    search = { item: 'pit_gone' };
+    render(<WeldPassPasswordHealthPage />);
+
+    expect(screen.queryByTestId('item-detail')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass/health', search: {}, replace: true });
   });
 });
