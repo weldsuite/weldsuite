@@ -28,6 +28,9 @@ infrastructure/
                 enforced, a policy per namespace that keeps pods off the metadata service, and the
                 metadata guard, a rule on every node for a pod's first second, before kube-router
                 knows it (clusters/example/network-policy.yaml; ../hetzner/README.md, "Agent sandbox")
+  telephony/    OPT-IN: LiveKit SIP beside LiveKit on its nodes, WeldCall's phone calls through the
+                carrier (DIDWW) (clusters/example/telephony.yaml; ../hetzner/README.md, "Telephony:
+                LiveKit SIP and DIDWW")
   weldid/       OPT-IN: WeldID, WeldSuite's own OIDC provider replacing Zitadel (ADR SEC-019), with its
                 namespace (namespace/), CNPG cluster, backups, alerts; README.md there says how to turn it
                 on and switch to it (clusters/example/weldid.yaml, weldid-switch.yaml)
@@ -39,7 +42,7 @@ apps/marketing/ the marketing site (WeldSuite's test cluster only, so far: its i
                 pulled with the marketing/ghcr token)
 secrets/        the secrets layer: the ClusterSecretStore (the cluster's secret store) and an
                 ExternalSecret for every Secret the layers read, no values; mta/, marketing/,
-                monitoring/, logging/, offsite-copy/, registry/: components a cluster adds; weldid/: WeldID's, its
+                monitoring/, logging/, offsite-copy/, telephony/, registry/: components a cluster adds; weldid/: WeldID's, its
                 own layer; store.example.yaml: every value the store holds
 scripts/        seed-secrets.mjs: fills a cluster's secret store (--import: from a SOPS file),
                 --check: the secrets layer against store.example.yaml;
@@ -68,8 +71,9 @@ Order: `sources` → `controllers` → `secrets` → `configs` (with a cluster's
 own `configs-extra` next to it) → `services` → `apps`, and `video` after
 `services`, beside `apps`; `monitoring` after `secrets`, then
 `monitoring-config` and `logging` after it. The opt-in `network-policy` comes
-after `controllers`, and `offsite-copy` after `secrets` (with the secrets
-layer's `offsite-copy` component). A cluster that turns WeldID on adds
+after `controllers`, `offsite-copy` after `secrets` (with the secrets
+layer's `offsite-copy` component), and `telephony` after `secrets` and
+`video` (with the secrets layer's `telephony` component). A cluster that turns WeldID on adds
 `weldid-namespace` → `weldid-secrets` → `weldid` (after `services` and `monitoring`), and to
 sign in with it `weldid-switch` (`../hetzner/README.md`, "WeldID instead of Zitadel"). Each
 HelmRelease's values are in a `values/` file

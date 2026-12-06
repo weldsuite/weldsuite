@@ -89,6 +89,15 @@ config:
       apiUrl: ""
       # How long a join token can be used to connect (default 600).
       tokenTtlSeconds: ""
+  # WeldCall's phone calls on LiveKit SIP, beside the LiveKit above (not part
+  # of the chart; rust/deploy/hetzner/README.md, "Telephony: LiveKit SIP and
+  # DIDWW"). The server places calls through it with the same key pair, and
+  # follows them on LiveKit's webhook at /public/webhooks/livekit-call.
+  telephony:
+    # The LiveKit outbound SIP trunk that dials out through the carrier
+    # (ST_…), made once with `lk sip outbound create`
+    # (LIVEKIT_SIP_OUTBOUND_TRUNK_ID). Empty: no outbound phone calls.
+    sipOutboundTrunkId: ""
   # Who signs people in (ADR SEC-012): an OIDC provider (WeldID, Zitadel, or
   # the customer's own); oidc.issuer and oidc.audience are required. OIDC is
   # the only provider since Clerk sign-in was removed with the Global edition.
