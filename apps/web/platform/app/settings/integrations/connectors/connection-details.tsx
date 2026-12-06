@@ -518,6 +518,17 @@ function EntityField({ tc, activeEntities, currentEntityId, canManage, onChange 
   );
 }
 
+interface MoneybirdPushSettingsProps {
+  connection: ConnectorConnection;
+  canManage: boolean;
+  twoWay: boolean;
+}
+
+/** What WeldBooks sends to Moneybird: only where the two-way sync is on. */
+function MoneybirdPushSettings({ connection, canManage, twoWay }: Readonly<MoneybirdPushSettingsProps>) {
+  return twoWay ? <MoneybirdPushSettingsPanel connection={connection} canManage={canManage} /> : null;
+}
+
 /** Accounting connectors import into a WeldBooks entity. */
 const ENTITY_PROVIDERS = new Set(['moneybird']);
 
@@ -728,7 +739,7 @@ export function ConnectionDetails({ connectionId, onOpenChange, onDisconnect, ca
                   />
                 ) : null}
 
-                {moneybirdTwoWay ? <MoneybirdPushSettingsPanel connection={connection} canManage={canManage} /> : null}
+                <MoneybirdPushSettings connection={connection} canManage={canManage} twoWay={moneybirdTwoWay} />
 
                 <div className="mb-4 space-y-1.5">
                   <Label htmlFor="connection-direction">{tc.settings.directionLabel}</Label>
