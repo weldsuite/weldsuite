@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use weldsuite_merge_scan::results::{
     MAX_FINDINGS, MAX_RESULTS_BYTES, PodResults, PodStatus, SecretSource, Stats, Step,
+    ValidatedResults,
 };
 use weldsuite_merge_scan::{Kind, ScanMode, ScanRequest};
 
@@ -404,14 +405,23 @@ pub(crate) fn validate(args: &[String]) -> ExitCode {
     });
     match outcome {
         Ok(valid) => {
+            // Counts only, never a hit's content.
+            let ValidatedResults {
+                status,
+                secrets: leaked,
+                code,
+                config,
+                sbom,
+                rejected,
+                ..
+            } = valid;
+            let components = sbom.map_or(0, |s| s.components.len());
             println!(
-                "valid: status {}, {} secrets, {} code, {} config, {} components, {} rejected",
-                valid.status.as_str(),
-                valid.secrets.len(),
-                valid.code.len(),
-                valid.config.len(),
-                valid.sbom.as_ref().map_or(0, |s| s.components.len()),
-                valid.rejected,
+                "valid: status {}, {} secrets, {} code, {} config, {components} components, {rejected} rejected",
+                status.as_str(),
+                leaked.len(),
+                code.len(),
+                config.len(),
             );
             ExitCode::SUCCESS
         }
