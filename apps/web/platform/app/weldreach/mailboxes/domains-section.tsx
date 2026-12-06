@@ -42,7 +42,7 @@ export function DomainsSection() {
         </div>
       )}
       {domains.isError && <ErrorState onRetry={() => void domains.refetch()} />}
-      {domains.data && domains.data.length === 0 && <EmptyState icon={Globe} title={t('reach.mailboxes.domains.empty')} />}
+      {domains.data?.length === 0 && <EmptyState icon={Globe} title={t('reach.mailboxes.domains.empty')} />}
       {domains.data && domains.data.length > 0 && (
         <div className="overflow-x-auto">
           <Table>
