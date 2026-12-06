@@ -24,6 +24,9 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
+use weldsuite_ports::call_rooms::{
+    CallParticipant, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+};
 use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomParticipant, VideoError,
 };
@@ -119,7 +122,16 @@ struct Claims<'a> {
     metadata: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     attributes: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sip: Option<SipGrant>,
     video: VideoGrant<'a>,
+}
+
+/// The `sip` grant of a `LiveKit` access token: `call` lets the holder dial
+/// out (`CreateSIPParticipant`).
+#[derive(Serialize)]
+struct SipGrant {
+    call: bool,
 }
 
 /// A Twirp error answer.
@@ -127,6 +139,9 @@ struct TwirpError {
     status: u16,
     code: String,
     message: String,
+    /// The SIP status the call ended with (`meta.sip_status_code`,
+    /// `meta.sip_status`), when the server says.
+    sip_status: Option<String>,
 }
 
 impl TwirpError {
@@ -135,14 +150,35 @@ impl TwirpError {
     }
 
     fn into_video(self, what: &str) -> VideoError {
+        let sip = self
+            .sip_status
+            .map(|status| format!(" (SIP {status})"))
+            .unwrap_or_default();
         VideoError::new(
             Some(self.status),
             format!(
-                "Failed to {what}: {} {}:{}",
+                "Failed to {what}: {} {}:{}{sip}",
                 self.status, self.code, self.message
             ),
         )
     }
+}
+
+/// The SIP status in a Twirp error's `meta`, as `<code> <text>`.
+fn sip_status_of(answer: &Value) -> Option<String> {
+    let meta = &answer["meta"];
+    let code = meta["sip_status_code"].as_str().filter(|c| !c.is_empty());
+    let text = meta["sip_status"].as_str().filter(|t| !t.is_empty());
+    match (code, text) {
+        (Some(code), Some(text)) => Some(format!("{code} {text}")),
+        (Some(only), None) | (None, Some(only)) => Some(only.to_owned()),
+        (None, None) => None,
+    }
+}
+
+/// A protobuf `Duration` as protobuf JSON writes it.
+fn duration_json(seconds: u32) -> String {
+    format!("{seconds}s")
 }
 
 impl LiveKit {
@@ -160,7 +196,7 @@ impl LiveKit {
     }
 
     /// A short-lived server token for one room's administration.
-    fn admin_token(&self, room: Option<&str>) -> Result<String, VideoError> {
+    fn admin_token(&self, room: Option<&str>, sip_call: bool) -> Result<String, VideoError> {
         let now = OffsetDateTime::now_utc().unix_timestamp();
         self.sign(&Claims {
             iss: &self.config.api_key,
@@ -171,6 +207,7 @@ impl LiveKit {
             name: None,
             metadata: None,
             attributes: None,
+            sip: sip_call.then_some(SipGrant { call: true }),
             video: VideoGrant {
                 room,
                 room_create: true,
@@ -188,14 +225,31 @@ impl LiveKit {
         room: Option<&str>,
         body: &Value,
     ) -> Result<Value, TwirpError> {
-        let token = self.admin_token(room).map_err(|error| TwirpError {
-            status: 0,
-            code: "internal".to_owned(),
-            message: error.message,
-        })?;
+        self.twirp_service("RoomService", method, room, false, body)
+            .await
+    }
+
+    /// One call of a `livekit.<service>` Twirp service; `sip_call` adds the
+    /// `sip.call` grant that `SIP/CreateSIPParticipant` needs.
+    async fn twirp_service(
+        &self,
+        service: &str,
+        method: &str,
+        room: Option<&str>,
+        sip_call: bool,
+        body: &Value,
+    ) -> Result<Value, TwirpError> {
+        let token = self
+            .admin_token(room, sip_call)
+            .map_err(|error| TwirpError {
+                status: 0,
+                code: "internal".to_owned(),
+                message: error.message,
+                sip_status: None,
+            })?;
         let request = HttpRequest::json(
             "POST",
-            format!("{}/twirp/livekit.RoomService/{method}", self.config.api_url),
+            format!("{}/twirp/livekit.{service}/{method}", self.config.api_url),
             body,
         )
         .header("authorization", format!("Bearer {token}"));
@@ -203,6 +257,7 @@ impl LiveKit {
             status: 0,
             code: "unavailable".to_owned(),
             message: error.to_string(),
+            sip_status: None,
         })?;
         let answer = response.json();
         if response.ok() {
@@ -214,6 +269,7 @@ impl LiveKit {
             message: answer["msg"]
                 .as_str()
                 .map_or_else(|| response.text(), str::to_owned),
+            sip_status: sip_status_of(&answer),
         })
     }
 
@@ -379,6 +435,7 @@ impl DynVideoRooms for LiveKit {
                 name: Some(&participant.name),
                 metadata: Some(metadata.to_string()),
                 attributes: Some(attributes),
+                sip: None,
                 video: VideoGrant {
                     room: Some(room_id),
                     room_join: true,
@@ -470,6 +527,109 @@ impl DynVideoRooms for LiveKit {
                 Err(error) => Err(error.into_video("delete LiveKit room")),
             }
         })
+    }
+}
+
+/// A call room: phone calls run as `LiveKit` rooms, the browser and the
+/// dialled number as its two participants (`weldsuite_ports::call_rooms`).
+impl DynCallRooms for LiveKit {
+    fn create_call_room<'a>(
+        &'a self,
+        room: &'a NewCallRoom,
+    ) -> BoxFuture<'a, Result<(), VideoError>> {
+        Box::pin(async move {
+            let mut body = json!({
+                "name": room.name,
+                "empty_timeout": room.empty_timeout_secs,
+                "departure_timeout": room.departure_timeout_secs,
+                "max_participants": room.max_participants,
+            });
+            if let Some(metadata) = &room.metadata {
+                body["metadata"] = Value::from(metadata.as_str());
+            }
+            self.twirp("CreateRoom", None, &body)
+                .await
+                .map(|_| ())
+                .map_err(|error| error.into_video("create LiveKit call room"))
+        })
+    }
+
+    fn join_token<'a>(
+        &'a self,
+        room: &'a str,
+        participant: &'a CallParticipant,
+    ) -> BoxFuture<'a, Result<JoinToken, VideoError>> {
+        Box::pin(async move {
+            let now = OffsetDateTime::now_utc().unix_timestamp();
+            let ttl = i64::try_from(self.config.token_ttl.as_secs()).unwrap_or(600);
+            let token = self.sign(&Claims {
+                iss: &self.config.api_key,
+                sub: &participant.identity,
+                nbf: now,
+                exp: now + ttl,
+                jti: Some(&participant.identity),
+                name: Some(&participant.name),
+                metadata: None,
+                attributes: None,
+                sip: None,
+                video: VideoGrant {
+                    room: Some(room),
+                    room_join: true,
+                    can_publish: Some(true),
+                    can_subscribe: Some(true),
+                    // DTMF digits travel as data messages.
+                    can_publish_data: Some(true),
+                    ..VideoGrant::default()
+                },
+            })?;
+            Ok(JoinToken {
+                participant_id: participant.identity.clone(),
+                token,
+            })
+        })
+    }
+
+    fn dial<'a>(&'a self, dial: &'a SipDial) -> BoxFuture<'a, Result<SipParticipant, VideoError>> {
+        Box::pin(async move {
+            let mut body = json!({
+                "sip_trunk_id": dial.trunk_id,
+                "sip_call_to": dial.to,
+                "sip_number": dial.from,
+                "room_name": dial.room,
+                "participant_identity": dial.identity,
+                "participant_name": dial.name,
+                "participant_attributes": dial.attributes,
+                "ringing_timeout": duration_json(dial.ringing_timeout_secs),
+                "max_call_duration": duration_json(dial.max_duration_secs),
+            });
+            if dial.dialtone {
+                // Ringback into the room while the number rings. The newer
+                // servers name it `play_ringtone`; an unknown field is ignored.
+                body["dialtone"] = Value::from("SIP_DIALTONE_AUTO");
+                body["play_ringtone"] = Value::from(true);
+            }
+            let answer = self
+                .twirp_service("SIP", "CreateSIPParticipant", Some(&dial.room), true, &body)
+                .await
+                .map_err(|error| error.into_video("dial a phone number through LiveKit SIP"))?;
+            let text = |snake: &str, camel: &str| {
+                answer[snake]
+                    .as_str()
+                    .or_else(|| answer[camel].as_str())
+                    .unwrap_or_default()
+                    .to_owned()
+            };
+            Ok(SipParticipant {
+                participant_id: text("participant_id", "participantId"),
+                identity: text("participant_identity", "participantIdentity"),
+                room: text("room_name", "roomName"),
+                sip_call_id: text("sip_call_id", "sipCallId"),
+            })
+        })
+    }
+
+    fn delete_room<'a>(&'a self, room: &'a str) -> BoxFuture<'a, Result<(), VideoError>> {
+        DynVideoRooms::end_room(self, room)
     }
 }
 
@@ -701,6 +861,181 @@ mod tests {
             .await
             .expect_err("unknown");
         assert_eq!(error.status, Some(503));
+    }
+
+    fn body_of(request: &HttpRequest) -> Value {
+        serde_json::from_slice(request.body.as_deref().expect("body")).expect("json")
+    }
+
+    fn bearer_of(request: &HttpRequest) -> String {
+        request
+            .headers
+            .iter()
+            .find(|(name, _)| name == "authorization")
+            .map(|(_, value)| value.trim_start_matches("Bearer ").to_owned())
+            .expect("authorization")
+    }
+
+    #[tokio::test]
+    async fn creates_a_call_room() {
+        let fake = Fake::new(|_| answer(200, &json!({ "name": "call-ws_1-vcall_1" })));
+        let lk = livekit(&fake);
+        lk.create_call_room(&NewCallRoom {
+            name: "call-ws_1-vcall_1".to_owned(),
+            metadata: Some("{\"callId\":\"vcall_1\"}".to_owned()),
+            empty_timeout_secs: 120,
+            departure_timeout_secs: 10,
+            max_participants: 2,
+        })
+        .await
+        .expect("created");
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.RoomService/CreateRoom"
+        );
+        assert_eq!(
+            body_of(&sent[0]),
+            json!({
+                "name": "call-ws_1-vcall_1",
+                "empty_timeout": 120,
+                "departure_timeout": 10,
+                "max_participants": 2,
+                "metadata": "{\"callId\":\"vcall_1\"}",
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn mints_a_call_token_for_one_room() {
+        let fake = Fake::new(|_| answer(200, &json!({})));
+        let lk = livekit(&fake);
+        let joined = lk
+            .join_token(
+                "call-ws_1-vcall_1",
+                &CallParticipant {
+                    identity: "member-user_1~ab".to_owned(),
+                    name: "Ann".to_owned(),
+                },
+            )
+            .await
+            .expect("a token");
+        assert_eq!(fake.requests().len(), 0);
+        assert_eq!(joined.participant_id, "member-user_1~ab");
+        let claims = decode(&joined.token);
+        assert_eq!(claims["sub"], "member-user_1~ab");
+        assert_eq!(claims["name"], "Ann");
+        assert!(claims.get("sip").is_none());
+        assert_eq!(
+            claims["video"],
+            json!({ "room": "call-ws_1-vcall_1", "roomJoin": true, "canPublish": true, "canSubscribe": true, "canPublishData": true })
+        );
+    }
+
+    #[tokio::test]
+    async fn dials_a_number_into_a_room_over_the_sip_service() {
+        let fake = Fake::new(|_| {
+            answer(
+                200,
+                &json!({
+                    "participant_id": "PA_x",
+                    "participant_identity": "sip-vcall_1",
+                    "room_name": "call-ws_1-vcall_1",
+                    "sip_call_id": "SCL_y",
+                }),
+            )
+        });
+        let lk = livekit(&fake);
+        let dial = SipDial {
+            trunk_id: "ST_trunk".to_owned(),
+            to: "+31612345678".to_owned(),
+            from: "+31201234567".to_owned(),
+            room: "call-ws_1-vcall_1".to_owned(),
+            identity: "sip-vcall_1".to_owned(),
+            name: "+31612345678".to_owned(),
+            attributes: [("weldsuite.callId".to_owned(), "vcall_1".to_owned())].into(),
+            ringing_timeout_secs: 45,
+            max_duration_secs: 14_400,
+            dialtone: true,
+        };
+        let placed = lk.dial(&dial).await.expect("placed");
+        assert_eq!(
+            placed,
+            SipParticipant {
+                participant_id: "PA_x".to_owned(),
+                identity: "sip-vcall_1".to_owned(),
+                room: "call-ws_1-vcall_1".to_owned(),
+                sip_call_id: "SCL_y".to_owned(),
+            }
+        );
+        let sent = fake.requests();
+        assert_eq!(
+            sent[0].url,
+            "https://lk.example.com/twirp/livekit.SIP/CreateSIPParticipant"
+        );
+        let body = body_of(&sent[0]);
+        assert_eq!(body["sip_trunk_id"], "ST_trunk");
+        assert_eq!(body["sip_call_to"], "+31612345678");
+        assert_eq!(body["sip_number"], "+31201234567");
+        assert_eq!(body["room_name"], "call-ws_1-vcall_1");
+        assert_eq!(body["participant_identity"], "sip-vcall_1");
+        assert_eq!(
+            body["participant_attributes"],
+            json!({ "weldsuite.callId": "vcall_1" })
+        );
+        assert_eq!(body["ringing_timeout"], "45s");
+        assert_eq!(body["max_call_duration"], "14400s");
+        assert_eq!(body["dialtone"], "SIP_DIALTONE_AUTO");
+        assert!(body.get("wait_until_answered").is_none());
+        let claims = decode(&bearer_of(&sent[0]));
+        assert_eq!(claims["sip"], json!({ "call": true }));
+    }
+
+    #[tokio::test]
+    async fn a_refused_dial_names_the_sip_status() {
+        let fake = Fake::new(|_| {
+            answer(
+                500,
+                &json!({
+                    "code": "unknown",
+                    "msg": "call failed",
+                    "meta": { "sip_status_code": "486", "sip_status": "Busy Here" },
+                }),
+            )
+        });
+        let error = livekit(&fake)
+            .dial(&SipDial {
+                trunk_id: "ST".to_owned(),
+                to: "+31612345678".to_owned(),
+                from: "+31201234567".to_owned(),
+                room: "r".to_owned(),
+                identity: "sip-r".to_owned(),
+                name: "x".to_owned(),
+                attributes: std::collections::BTreeMap::new(),
+                ringing_timeout_secs: 45,
+                max_duration_secs: 60,
+                dialtone: false,
+            })
+            .await
+            .expect_err("refused");
+        assert_eq!(error.status, Some(500));
+        assert!(error.message.contains("SIP 486 Busy Here"), "{error}");
+        assert!(body_of(&fake.requests()[0]).get("dialtone").is_none());
+    }
+
+    #[tokio::test]
+    async fn deleting_a_call_room_tolerates_a_missing_one() {
+        let fake = Fake::new(|_| {
+            answer(
+                404,
+                &json!({ "code": "not_found", "msg": "room not found" }),
+            )
+        });
+        livekit(&fake)
+            .delete_room("call-ws_1-vcall_1")
+            .await
+            .expect("closed");
+        assert!(fake.requests()[0].url.ends_with("/DeleteRoom"));
     }
 
     #[test]

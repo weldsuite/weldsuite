@@ -603,4 +603,13 @@ export const apiErrors: Record<string, string> = {
   "{0}() needs a string property, '{1}' is {2}": "{0}() heeft een stringeigenschap nodig, '{1}' is {2}",
   "{0}: expected \"weldsuite\" or \"own\"": "{0}: \"weldsuite\" of \"own\" verwacht",
   "{0}: unknown AI provider": "{0}: onbekende AI-provider",
+  "This destination is not available": "Deze bestemming is niet beschikbaar",
+  "Enter the number to call in international format, for example +31201234567": "Voer het nummer in internationaal formaat in, bijvoorbeeld +31201234567",
+  "Phone calls are not set up on this server": "Bellen is niet ingesteld op deze server",
+  "This number cannot be used for outgoing calls": "Dit nummer kan niet voor uitgaande gesprekken worden gebruikt",
+  "The call could not be placed. Try again.": "Het gesprek kon niet worden opgezet. Probeer het opnieuw.",
+  "The call could not be ended. Try again.": "Het gesprek kon niet worden beëindigd. Probeer het opnieuw.",
+  "This call cannot be dialled": "Dit gesprek kan niet worden gebeld",
+  "This call cannot be ended from here": "Dit gesprek kan hier niet worden beëindigd",
+  "Failed to dial call": "Gesprek bellen mislukt",
 };

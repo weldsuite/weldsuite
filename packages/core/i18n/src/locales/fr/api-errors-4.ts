@@ -603,4 +603,13 @@ export const apiErrors: Record<string, string> = {
   "{0}() needs a string property, '{1}' is {2}": "{0}() nécessite une propriété de type chaîne, '{1}' est {2}",
   "{0}: expected \"weldsuite\" or \"own\"": "{0} : \"weldsuite\" ou \"own\" attendu",
   "{0}: unknown AI provider": "{0} : fournisseur d'IA inconnu",
+  "This destination is not available": "Cette destination n'est pas disponible",
+  "Enter the number to call in international format, for example +31201234567": "Saisissez le numéro à appeler au format international, par exemple +31201234567",
+  "Phone calls are not set up on this server": "Les appels téléphoniques ne sont pas configurés sur ce serveur",
+  "This number cannot be used for outgoing calls": "Ce numéro ne peut pas être utilisé pour les appels sortants",
+  "The call could not be placed. Try again.": "L'appel n'a pas pu être passé. Réessayez.",
+  "The call could not be ended. Try again.": "L'appel n'a pas pu être terminé. Réessayez.",
+  "This call cannot be dialled": "Cet appel ne peut pas être composé",
+  "This call cannot be ended from here": "Cet appel ne peut pas être terminé d'ici",
+  "Failed to dial call": "Échec de la composition de l'appel",
 };

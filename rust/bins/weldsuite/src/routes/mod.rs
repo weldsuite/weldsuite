@@ -1157,8 +1157,9 @@ fn call_public(state: &AppState) -> Router<AppState> {
 }
 
 /// WeldCall's handle on the app: events, the master database, Telnyx over the
-/// shared HTTP client, the `STORAGE` bucket, realtime and the workspaces'
-/// tenant databases.
+/// shared HTTP client, the `STORAGE` bucket, realtime, the workspaces'
+/// tenant databases and the media server phone calls run on (`LIVEKIT_*`,
+/// `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`).
 fn call_state(state: &AppState) -> weldsuite_call::CallState {
     let workspaces = Arc::clone(&state.workspaces);
     let tenants: weldsuite_call::TenantDatabases = Arc::new(move |reference: String| {
@@ -1180,6 +1181,25 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
         tenants: Some(tenants),
         cache: state.infra.cache.clone(),
         assignment: Some(desk_assignment_router()),
+        media: weldsuite_video_rooms::call_media(
+            |name| std::env::var(name).ok(),
+            shared_outbound()
+                .unwrap_or_else(|| weldsuite_ports::OutboundHttp(Arc::new(NoOutbound))),
+        ),
+        livekit_keys: match (
+            std::env::var("LIVEKIT_API_KEY")
+                .ok()
+                .filter(|key| !key.is_empty()),
+            std::env::var("LIVEKIT_API_SECRET")
+                .ok()
+                .filter(|secret| !secret.is_empty()),
+        ) {
+            (Some(api_key), Some(api_secret)) => Some(weldsuite_call::LiveKitKeys {
+                api_key,
+                api_secret,
+            }),
+            _ => None,
+        },
     }
 }
 

@@ -471,6 +471,7 @@
       "/api/internal/telephony",
       "/api/porting",
       "/api/telephony",
+      "/public/webhooks/livekit-call",
       "/public/webhooks/telnyx"
     ],
     "rust": true,
