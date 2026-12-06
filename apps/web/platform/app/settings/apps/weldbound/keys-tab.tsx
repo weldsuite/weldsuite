@@ -207,11 +207,18 @@ interface KeyValues {
 
 const ORIGIN_PATTERN = /^https?:\/\/[^\s/?#]+$/i;
 
+/** `text` without the slashes it ends in (a loop: a `/\/+$/` regex backtracks on long runs). */
+function trimTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '/') end--;
+  return text.slice(0, end);
+}
+
 /** One allowed website per line, trailing slashes dropped. */
 function parseOrigins(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.trim().replace(/\/+$/, ''))
+    .map((line) => trimTrailingSlashes(line.trim()))
     .filter(Boolean);
 }
 

@@ -20,6 +20,7 @@ import {
 } from '@/hooks/queries/use-bound-queries';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import { useReachFormat } from '@/lib/reach/format';
+import { boundErrorMessage } from '../../lib/format';
 import { stepForCheck, type WizardStep } from './form';
 import { SettingsLink } from './settings-link';
 
@@ -35,6 +36,51 @@ interface ReviewStepProps {
 }
 
 const MIN_LEAD_MS = 60_000;
+
+/** Where a failing check gets fixed: its wizard step, or Settings. */
+function FixLink({ checkKey, goToStep }: Readonly<{ checkKey: string; goToStep: (step: WizardStep) => void }>) {
+  const t = useTranslations();
+  const step = stepForCheck(checkKey);
+  if (!step) {
+    return <SettingsLink className="text-sm font-medium underline underline-offset-2">{t('weldbound.campaigns.review.fixInSettings')}</SettingsLink>;
+  }
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={() => goToStep(step)}>
+      {t('weldbound.campaigns.review.fix')}
+    </Button>
+  );
+}
+
+/** The checks before sending, each with where to fix it when it fails. */
+function ChecksList({ checks, goToStep }: Readonly<{ checks: ReturnType<typeof useBoundCampaignChecks>; goToStep: (step: WizardStep) => void }>) {
+  const t = useTranslations();
+  if (checks.isLoading) return <Skeleton className="h-32 w-full" />;
+  if (checks.isError || !checks.data) {
+    return <ErrorState message={t('weldbound.campaigns.review.checksFailed')} onRetry={() => void checks.refetch()} />;
+  }
+  return (
+    <>
+      <InfoBanner variant={checks.data.ok ? 'success' : 'danger'}>
+        {checks.data.ok ? t('weldbound.campaigns.review.allOk') : t('weldbound.campaigns.review.someFailed')}
+      </InfoBanner>
+      <ul className="divide-y rounded-lg border">
+        {checks.data.checks.map((check) => (
+          <li key={check.key} className="flex items-start gap-3 p-3">
+            {check.ok ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-green-600" aria-hidden /> : <XCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">{t(`weldbound.campaigns.review.checks.${check.key}`)}</p>
+              <p className="text-sm text-muted-foreground">
+                <span className="sr-only">{check.ok ? t('weldbound.campaigns.review.passed') : t('weldbound.campaigns.review.failed')}: </span>
+                {check.message}
+              </p>
+            </div>
+            {!check.ok && <FixLink checkKey={check.key} goToStep={goToStep} />}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /** The last look before sending: the checks, a test send to team members, and sending now or at a chosen time. */
 export function ReviewStep({ campaign, dirty, onSave, goToStep, canSend, canTest, onScheduled }: Readonly<ReviewStepProps>) {
@@ -71,7 +117,7 @@ export function ReviewStep({ campaign, dirty, onSave, goToStep, canSend, canTest
       await sendTest.mutateAsync({ id: campaign.id, input: { emails: testEmails } });
       toast.success(t('weldbound.campaigns.review.testSent', { count: testEmails.length }));
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t('weldbound.campaigns.review.testFailed'));
+      toast.error(boundErrorMessage(error, t('weldbound.campaigns.review.testFailed')));
     }
   };
 
@@ -83,7 +129,7 @@ export function ReviewStep({ campaign, dirty, onSave, goToStep, canSend, canTest
       onScheduled(mode === 'now');
     } catch (error) {
       setConfirming(false);
-      toast.error(error instanceof Error && error.message ? error.message : t('weldbound.campaigns.review.scheduleFailed'));
+      toast.error(boundErrorMessage(error, t('weldbound.campaigns.review.scheduleFailed')));
       void checks.refetch();
     }
   };
@@ -113,42 +159,7 @@ export function ReviewStep({ campaign, dirty, onSave, goToStep, canSend, canTest
             {t('weldbound.campaigns.review.recheck')}
           </Button>
         </div>
-        {checks.isLoading ? (
-          <Skeleton className="h-32 w-full" />
-        ) : checks.isError || !checks.data ? (
-          <ErrorState message={t('weldbound.campaigns.review.checksFailed')} onRetry={() => void checks.refetch()} />
-        ) : (
-          <>
-            <InfoBanner variant={checks.data.ok ? 'success' : 'danger'}>
-              {checks.data.ok ? t('weldbound.campaigns.review.allOk') : t('weldbound.campaigns.review.someFailed')}
-            </InfoBanner>
-            <ul className="divide-y rounded-lg border">
-              {checks.data.checks.map((check) => {
-                const step = stepForCheck(check.key);
-                return (
-                  <li key={check.key} className="flex items-start gap-3 p-3">
-                    {check.ok ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-green-600" aria-hidden /> : <XCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{t(`weldbound.campaigns.review.checks.${check.key}`)}</p>
-                      <p className="text-sm text-muted-foreground">
-                        <span className="sr-only">{check.ok ? t('weldbound.campaigns.review.passed') : t('weldbound.campaigns.review.failed')}: </span>
-                        {check.message}
-                      </p>
-                    </div>
-                    {!check.ok &&
-                      (step ? (
-                        <Button type="button" variant="outline" size="sm" onClick={() => goToStep(step)}>
-                          {t('weldbound.campaigns.review.fix')}
-                        </Button>
-                      ) : (
-                        <SettingsLink className="text-sm font-medium underline underline-offset-2">{t('weldbound.campaigns.review.fixInSettings')}</SettingsLink>
-                      ))}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
+        <ChecksList checks={checks} goToStep={goToStep} />
       </section>
 
       {canTest && (

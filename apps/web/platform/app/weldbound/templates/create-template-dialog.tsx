@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@weldsuite/ui/components/radio-group
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
 import { useBoundStarterTemplates, useCreateBoundTemplate } from '@/hooks/queries/use-bound-queries';
 import { emptyDocument } from '../editor/document-ops';
+import { boundErrorMessage } from '../lib/format';
 
 const BLANK = '__blank__';
 
@@ -17,6 +18,31 @@ interface CreateTemplateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (templateId: string) => void;
+}
+
+/** Blank or one of the starters, as radio buttons once the starters have loaded. */
+function StarterChoices({
+  starters,
+  choice,
+  onChoice,
+}: Readonly<{ starters: ReturnType<typeof useBoundStarterTemplates>; choice: string; onChoice: (choice: string) => void }>) {
+  const t = useTranslations();
+  if (starters.isLoading) return <Skeleton className="h-16 w-full" />;
+  if (starters.isError) return <ErrorState message={t('weldbound.templates.create.startersFailed')} onRetry={() => void starters.refetch()} />;
+  const options = [{ key: BLANK, name: t('weldbound.templates.create.blank'), description: t('weldbound.templates.create.blankDescription') }, ...(starters.data ?? [])];
+  return (
+    <RadioGroup value={choice} onValueChange={onChoice} className="max-h-64 gap-2 overflow-y-auto">
+      {options.map((option) => (
+        <label key={option.key} htmlFor={`weldbound-starter-${option.key}`} className="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+          <RadioGroupItem id={`weldbound-starter-${option.key}`} value={option.key} className="mt-0.5" />
+          <span className="min-w-0">
+            <span className="block text-sm font-medium">{option.name}</span>
+            {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
+          </span>
+        </label>
+      ))}
+    </RadioGroup>
+  );
 }
 
 /** A new template: a name, and either a blank document or one of the starters shipped with WeldBound. */
@@ -37,7 +63,7 @@ export function CreateTemplateDialog({ open, onOpenChange, onCreated }: Readonly
       setChoice(BLANK);
       onCreated(res.data.id);
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t('weldbound.templates.createFailed'));
+      toast.error(boundErrorMessage(error, t('weldbound.templates.createFailed')));
     }
   };
 
@@ -61,23 +87,7 @@ export function CreateTemplateDialog({ open, onOpenChange, onCreated }: Readonly
           </div>
           <fieldset className="space-y-2">
             <legend className="mb-1.5 text-sm font-medium">{t('weldbound.templates.create.startFrom')}</legend>
-            {starters.isLoading ? (
-              <Skeleton className="h-16 w-full" />
-            ) : starters.isError ? (
-              <ErrorState message={t('weldbound.templates.create.startersFailed')} onRetry={() => void starters.refetch()} />
-            ) : (
-              <RadioGroup value={choice} onValueChange={setChoice} className="max-h-64 gap-2 overflow-y-auto">
-                {[{ key: BLANK, name: t('weldbound.templates.create.blank'), description: t('weldbound.templates.create.blankDescription') }, ...(starters.data ?? [])].map((option) => (
-                  <label key={option.key} htmlFor={`weldbound-starter-${option.key}`} className="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                    <RadioGroupItem id={`weldbound-starter-${option.key}`} value={option.key} className="mt-0.5" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{option.name}</span>
-                      {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
-                    </span>
-                  </label>
-                ))}
-              </RadioGroup>
-            )}
+            <StarterChoices starters={starters} choice={choice} onChoice={setChoice} />
           </fieldset>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={create.isPending}>

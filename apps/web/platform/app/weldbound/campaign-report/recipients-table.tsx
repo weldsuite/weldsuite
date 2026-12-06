@@ -1,8 +1,8 @@
 /** The campaign's recipients: one row per send with its status and engagement; filter by status, search by address, load more. */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
-import { BOUND_SEND_STATUSES, type BoundSendStatus } from '@weldsuite/app-api-client/schemas/bound';
+import { BOUND_SEND_STATUSES, type BoundSend, type BoundSendStatus } from '@weldsuite/app-api-client/schemas/bound';
 import { Button } from '@weldsuite/ui/components/button';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
@@ -28,7 +28,6 @@ const TONES: Record<BoundSendStatus, SoftTone> = {
 
 export function RecipientsTable({ campaignId }: Readonly<{ campaignId: string }>) {
   const t = useTranslations();
-  const format = useReachFormat();
   const [status, setStatus] = useState<BoundSendStatus | undefined>();
   const [searchText, setSearchText] = useState('');
   const [search, setSearch] = useState('');
@@ -40,6 +39,12 @@ export function RecipientsTable({ campaignId }: Readonly<{ campaignId: string }>
 
   const query = useBoundRecipients(campaignId, { status, search: search || undefined });
   const rows = useMemo(() => query.data?.pages.flatMap((page) => page.data) ?? [], [query.data]);
+
+  let body: ReactNode;
+  if (query.isLoading) body = <Skeleton className="h-40 w-full" />;
+  else if (query.isError) body = <ErrorState message={t('weldbound.report.recipients.failed')} onRetry={() => void query.refetch()} />;
+  else if (rows.length > 0) body = <RecipientRows rows={rows} />;
+  else body = <EmptyText>{status || search ? t('weldbound.report.recipients.noResults') : t('weldbound.report.recipients.empty')}</EmptyText>;
 
   return (
     <section aria-labelledby="weldbound-recipients-title" className="space-y-3">
@@ -58,41 +63,7 @@ export function RecipientsTable({ campaignId }: Readonly<{ campaignId: string }>
           />
         </div>
       </div>
-      {query.isLoading ? (
-        <Skeleton className="h-40 w-full" />
-      ) : query.isError ? (
-        <ErrorState message={t('weldbound.report.recipients.failed')} onRetry={() => void query.refetch()} />
-      ) : rows.length === 0 ? (
-        <EmptyText>{status || search ? t('weldbound.report.recipients.noResults') : t('weldbound.report.recipients.empty')}</EmptyText>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('weldbound.report.recipients.email')}</TableHead>
-                <TableHead>{t('weldbound.report.recipients.status')}</TableHead>
-                <TableHead className="hidden md:table-cell">{t('weldbound.report.recipients.deliveredAt')}</TableHead>
-                <TableHead className="text-right">{t('weldbound.report.recipients.opens')}</TableHead>
-                <TableHead className="text-right">{t('weldbound.report.recipients.clicks')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((send) => (
-                <TableRow key={send.id}>
-                  <TableCell className="max-w-64 truncate font-medium">{send.email}</TableCell>
-                  <TableCell>
-                    <SoftBadge tone={TONES[send.status]}>{t(`weldbound.report.sendStatus.${send.status}`)}</SoftBadge>
-                    {(send.skipReason || send.error) && <span className="ml-2 text-xs text-muted-foreground">{send.skipReason ?? send.error}</span>}
-                  </TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">{send.deliveredAt ? format.dateTime(send.deliveredAt) : '—'}</TableCell>
-                  <TableCell className="text-right tabular-nums">{format.number(send.openCount)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{format.number(send.clickCount)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      {body}
       {query.hasNextPage && (
         <div className="flex justify-center">
           <Button type="button" variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
@@ -101,5 +72,39 @@ export function RecipientsTable({ campaignId }: Readonly<{ campaignId: string }>
         </div>
       )}
     </section>
+  );
+}
+
+function RecipientRows({ rows }: Readonly<{ rows: BoundSend[] }>) {
+  const t = useTranslations();
+  const format = useReachFormat();
+  return (
+    <div className="overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('weldbound.report.recipients.email')}</TableHead>
+            <TableHead>{t('weldbound.report.recipients.status')}</TableHead>
+            <TableHead className="hidden md:table-cell">{t('weldbound.report.recipients.deliveredAt')}</TableHead>
+            <TableHead className="text-right">{t('weldbound.report.recipients.opens')}</TableHead>
+            <TableHead className="text-right">{t('weldbound.report.recipients.clicks')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((send) => (
+            <TableRow key={send.id}>
+              <TableCell className="max-w-64 truncate font-medium">{send.email}</TableCell>
+              <TableCell>
+                <SoftBadge tone={TONES[send.status]}>{t(`weldbound.report.sendStatus.${send.status}`)}</SoftBadge>
+                {(send.skipReason || send.error) && <span className="ml-2 text-xs text-muted-foreground">{send.skipReason ?? send.error}</span>}
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground md:table-cell">{send.deliveredAt ? format.dateTime(send.deliveredAt) : '—'}</TableCell>
+              <TableCell className="text-right tabular-nums">{format.number(send.openCount)}</TableCell>
+              <TableCell className="text-right tabular-nums">{format.number(send.clickCount)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

@@ -35,6 +35,71 @@ export function detectDelimiter(text: string): CsvDelimiter {
   return best;
 }
 
+/** Walks CSV text one character at a time, building rows of cells. */
+class CsvReader {
+  private readonly rows: string[][] = [];
+  private row: string[] = [];
+  private cell = '';
+  private inQuotes = false;
+  private cellStarted = false;
+
+  constructor(private readonly delimiter: CsvDelimiter) {}
+
+  /** Reads `ch`, with `next` the character after it (`''` at the end); returns how many characters it used. */
+  read(ch: string, next: string): number {
+    return this.inQuotes ? this.readQuoted(ch, next) : this.readPlain(ch, next);
+  }
+
+  /** The rows, once the whole text is read. A final line without a line break counts. */
+  finish(): string[][] {
+    if (this.cellStarted || this.cell !== '' || this.row.length > 0) this.endRow();
+    return this.rows;
+  }
+
+  private readQuoted(ch: string, next: string): number {
+    if (ch !== '"') {
+      this.cell += ch;
+      return 1;
+    }
+    if (next === '"') {
+      this.cell += '"';
+      return 2;
+    }
+    this.inQuotes = false;
+    return 1;
+  }
+
+  private readPlain(ch: string, next: string): number {
+    if (ch === '"' && !this.cellStarted) {
+      this.inQuotes = true;
+      this.cellStarted = true;
+    } else if (ch === this.delimiter) {
+      this.endCell();
+    } else if (ch === '\n') {
+      this.endRow();
+    } else if (ch === '\r') {
+      this.endRow();
+      return next === '\n' ? 2 : 1;
+    } else {
+      this.cell += ch;
+      this.cellStarted = true;
+    }
+    return 1;
+  }
+
+  private endCell() {
+    this.row.push(this.cell);
+    this.cell = '';
+    this.cellStarted = false;
+  }
+
+  private endRow() {
+    this.endCell();
+    if (!(this.row.length === 1 && this.row[0] === '')) this.rows.push(this.row);
+    this.row = [];
+  }
+}
+
 /**
  * Parses CSV text into rows of cells. A leading byte order mark is dropped,
  * completely empty lines are skipped, and a final line without a line break
@@ -42,53 +107,9 @@ export function detectDelimiter(text: string): CsvDelimiter {
  */
 export function parseCsv(input: string, delimiter: CsvDelimiter = detectDelimiter(input)): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let inQuotes = false;
-  let cellStarted = false;
-
-  const endCell = () => {
-    row.push(cell);
-    cell = '';
-    cellStarted = false;
-  };
-  const endRow = () => {
-    endCell();
-    if (!(row.length === 1 && row[0] === '')) rows.push(row);
-    row = [];
-  };
-
-  for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i += 1;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        cell += ch;
-      }
-    } else if (ch === '"' && !cellStarted) {
-      inQuotes = true;
-      cellStarted = true;
-    } else if (ch === delimiter) {
-      endCell();
-    } else if (ch === '\n') {
-      endRow();
-    } else if (ch === '\r') {
-      if (text[i + 1] === '\n') i += 1;
-      endRow();
-    } else {
-      cell += ch;
-      cellStarted = true;
-    }
-  }
-  if (cellStarted || cell !== '' || row.length > 0) endRow();
-  return rows;
+  const reader = new CsvReader(delimiter);
+  for (let i = 0; i < text.length; ) i += reader.read(text.charAt(i), text.charAt(i + 1));
+  return reader.finish();
 }
 
 /** Column indexes per field; `null` = not imported. */

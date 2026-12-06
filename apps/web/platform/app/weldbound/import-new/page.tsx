@@ -45,7 +45,7 @@ interface ConsentValues {
   topicIds: string[];
   listId: string;
   attestation: string;
-  collectedAt?: Date | undefined;
+  collectedAt?: Date;
 }
 
 type Phase =

@@ -75,6 +75,31 @@ export function responseHeaders(incoming) {
   return headers
 }
 
+/**
+ * Where a proxied request goes: the backend's origin, the fixed prefix, then
+ * the rest of the reader's path and query. The reader's part comes after the
+ * prefix, so it can never name another host (a path starting `//` would, with
+ * `new URL(path, base)`). `null` when the path is not proxied or the backend's
+ * URL is unusable.
+ *
+ * @param {URL} url the normalized request URL
+ * @param {string} backend the backend's base URL
+ * @returns {URL | null}
+ */
+export function backendTarget(url, backend) {
+  if (!isProxiedPath(url.pathname)) return null
+  let origin
+  try {
+    origin = new URL(backend).origin
+  } catch {
+    return null
+  }
+  if (origin === 'null') return null
+  const rest = url.pathname.slice(PROXY_PREFIX.length)
+  const target = new URL(`${origin}/public/bound/${rest}${url.search}`)
+  return target.origin === origin ? target : null
+}
+
 function failed(res, status, code, message) {
   if (res.headersSent) return res.destroy()
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
@@ -91,13 +116,8 @@ function failed(res, status, code, message) {
  * @param {string | null} backend the backend's base URL
  */
 export function proxyToBackend(req, res, url, backend) {
-  if (!backend) return failed(res, 503, 'UNAVAILABLE', 'The backend is not configured')
-  let target
-  try {
-    target = new URL(`${url.pathname}${url.search}`, backend)
-  } catch {
-    return failed(res, 503, 'UNAVAILABLE', 'The backend is not configured')
-  }
+  const target = backend ? backendTarget(url, backend) : null
+  if (!target) return failed(res, 503, 'UNAVAILABLE', 'The backend is not configured')
   const send = target.protocol === 'https:' ? httpsRequest : httpRequest
   const upstream = send(target, {
     method: req.method,

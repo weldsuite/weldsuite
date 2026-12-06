@@ -76,7 +76,8 @@ export function unsubscribeReason(choice: unknown, details: unknown): string | u
   const picked = isUnsubscribeReason(choice) ? choice : null
   const text = typeof details === 'string' ? details.replace(/\s+/g, ' ').trim() : ''
   if (!picked && !text) return undefined
-  const reason = picked ? (text ? `${picked}: ${text}` : picked) : `other: ${text}`
+  let reason: string = picked ?? `other: ${text}`
+  if (picked && text) reason = `${picked}: ${text}`
   return [...reason].slice(0, REASON_MAX).join('')
 }
 

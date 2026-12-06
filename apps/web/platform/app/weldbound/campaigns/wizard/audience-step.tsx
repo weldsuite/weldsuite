@@ -22,7 +22,6 @@ interface StepProps {
 /** Who gets the campaign: the campaign's name, the topic it is about, CRM lists to narrow it down or leave out, and a live count. */
 export function AudienceStep({ form, onChange, disabled }: Readonly<StepProps>) {
   const t = useTranslations();
-  const format = useReachFormat();
   const topics = useBoundTopics();
   const lists = useLists('person');
 
@@ -101,22 +100,25 @@ export function AudienceStep({ form, onChange, disabled }: Readonly<StepProps>) 
           {t('weldbound.campaigns.audience.countTitle')}
         </h2>
         <div role="status" aria-live="polite">
-          {!form.topicId ? (
-            <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.audience.countNoTopic')}</p>
-          ) : count.isLoading ? (
-            <Skeleton className="h-9 w-24" />
-          ) : count.isError ? (
-            <ErrorState message={t('weldbound.campaigns.audience.countFailed')} onRetry={() => void count.refetch()} />
-          ) : (
-            <>
-              <p className="text-3xl font-bold tabular-nums">{format.number(count.data?.count ?? 0)}</p>
-              <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.audience.countLabel')}</p>
-              {count.data?.count === 0 && <InfoBanner variant="warning" className="mt-3">{t('weldbound.campaigns.audience.countZero')}</InfoBanner>}
-            </>
-          )}
+          {form.topicId ? <AudienceCount count={count} /> : <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.audience.countNoTopic')}</p>}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">{t('weldbound.campaigns.audience.countNote')}</p>
       </aside>
     </div>
+  );
+}
+
+/** How many contacts the chosen topic and lists reach right now. */
+function AudienceCount({ count }: Readonly<{ count: ReturnType<typeof useBoundAudienceCount> }>) {
+  const t = useTranslations();
+  const format = useReachFormat();
+  if (count.isLoading) return <Skeleton className="h-9 w-24" />;
+  if (count.isError) return <ErrorState message={t('weldbound.campaigns.audience.countFailed')} onRetry={() => void count.refetch()} />;
+  return (
+    <>
+      <p className="text-3xl font-bold tabular-nums">{format.number(count.data?.count ?? 0)}</p>
+      <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.audience.countLabel')}</p>
+      {count.data?.count === 0 && <InfoBanner variant="warning" className="mt-3">{t('weldbound.campaigns.audience.countZero')}</InfoBanner>}
+    </>
   );
 }

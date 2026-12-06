@@ -7,10 +7,11 @@
  * actions that status allows.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import type { BoundCampaign } from '@weldsuite/app-api-client/schemas/bound';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -28,6 +29,7 @@ import {
 } from '@/hooks/queries/use-bound-queries';
 import { useParams, useRouter, useSearchParams } from '@/lib/router';
 import { UnsavedChangesGuard } from '../editor/unsaved-guard';
+import { boundErrorMessage } from '../lib/format';
 import { campaignEditability, CampaignStatusBadge } from '../campaigns/status-badge';
 import { AudienceStep } from '../campaigns/wizard/audience-step';
 import { ContentStep } from '../campaigns/wizard/content-step';
@@ -48,6 +50,12 @@ const STEPS: readonly WizardStep[] = ['audience', 'content', 'settings', 'review
 
 function isStep(value: string | null): value is WizardStep {
   return STEPS.some((step) => step === value);
+}
+
+/** The campaign's editor page, opened at `step` when one is given. */
+function campaignPath(id: string, step?: WizardStep): string {
+  const query = step ? `?step=${step}` : '';
+  return `/weldbound/campaigns/${id}${query}`;
 }
 
 export default function WeldBoundCampaignEditorPage() {
@@ -125,14 +133,14 @@ export default function WeldBoundCampaignEditorPage() {
         const res = await create.mutateAsync(toCreateInput(form));
         flushSync(() => setLeaving(true));
         toast.success(t('weldbound.campaigns.created'));
-        router.replace(`/weldbound/campaigns/${res.data.id}${nextStep ? `?step=${nextStep}` : ''}`);
+        router.replace(campaignPath(res.data.id, nextStep));
       } else if (campaign) {
         await update.mutateAsync({ id: campaign.id, input: toUpdateInput(form, campaign.status) });
         toast.success(t('weldbound.campaigns.saved'));
       }
       return true;
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t('weldbound.campaigns.saveFailed'));
+      toast.error(boundErrorMessage(error, t('weldbound.campaigns.saveFailed')));
       return false;
     } finally {
       savingRef.current = false;
@@ -173,53 +181,23 @@ export default function WeldBoundCampaignEditorPage() {
           {dirty && <span className="text-sm text-muted-foreground">{t('weldbound.editor.unsavedBadge')}</span>}
         </div>
 
-        {campaign && campaign.status !== 'draft' && <StatusPanel campaign={campaign} canSend={canSend} />}
-        {!canEdit && <InfoBanner variant="neutral">{t('weldbound.campaigns.readOnlyPermission')}</InfoBanner>}
-        {canEdit && campaign && campaign.status === 'paused' && <InfoBanner variant="info">{t('weldbound.campaigns.pausedEditNote')}</InfoBanner>}
-        {canEdit && campaign && !editability.settings && <InfoBanner variant="info">{t('weldbound.campaigns.lockedNote')}</InfoBanner>}
+        <EditorNotices campaign={campaign} canEdit={canEdit} canSend={canSend} settingsEditable={editability.settings} />
 
-        <nav aria-label={t('weldbound.campaigns.steps.label')}>
-          <ol className="flex flex-wrap gap-2">
-            {STEPS.map((item, index) => (
-              <li key={item}>
-                <button
-                  type="button"
-                  aria-current={item === step ? 'step' : undefined}
-                  onClick={() => void goTo(item)}
-                  className={cn(
-                    'flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                    item === step ? 'border-primary bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                  )}
-                >
-                  <span className={cn('flex size-5 items-center justify-center rounded-full text-xs', item === step ? 'bg-primary text-primary-foreground' : 'bg-muted')} aria-hidden>
-                    {index + 1}
-                  </span>
-                  {t(`weldbound.campaigns.steps.${item}`)}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <StepNav step={step} onSelect={(item) => void goTo(item)} />
 
         {step === 'audience' && <AudienceStep form={form} onChange={patch} disabled={!settingsEditable} />}
         {step === 'content' && <ContentStep form={form} onChange={patch} editable={contentEditable} />}
         {step === 'settings' && <SettingsStep form={form} onChange={patch} disabled={!settingsEditable} />}
-        {step === 'review' &&
-          (campaign && campaign.status === 'draft' ? (
-            <ReviewStep
-              campaign={campaign}
-              dirty={dirty}
-              onSave={() => save()}
-              goToStep={(next) => void goTo(next)}
-              canSend={canSend}
-              canTest={canUpdate}
-              onScheduled={(sendNow) => {
-                if (sendNow) router.push(`/weldbound/campaigns/${campaign.id}/report`);
-              }}
-            />
-          ) : (
-            <InfoBanner variant="neutral">{campaign ? t('weldbound.campaigns.review.notDraft', { status: t(`weldbound.campaigns.status.${campaign.status}`) }) : t('weldbound.campaigns.review.saveFirstNew')}</InfoBanner>
-          ))}
+        {step === 'review' && (
+          <ReviewSection
+            campaign={campaign}
+            dirty={dirty}
+            onSave={() => save()}
+            goToStep={(next) => void goTo(next)}
+            canSend={canSend}
+            canTest={canUpdate}
+          />
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
@@ -243,5 +221,89 @@ export default function WeldBoundCampaignEditorPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The status panel of a campaign past draft, and why its form is (partly) read-only. */
+function EditorNotices({
+  campaign,
+  canEdit,
+  canSend,
+  settingsEditable,
+}: Readonly<{ campaign: BoundCampaign | undefined; canEdit: boolean; canSend: boolean; settingsEditable: boolean }>) {
+  const t = useTranslations();
+  if (!canEdit) {
+    return (
+      <>
+        {campaign && campaign.status !== 'draft' && <StatusPanel campaign={campaign} canSend={canSend} />}
+        <InfoBanner variant="neutral">{t('weldbound.campaigns.readOnlyPermission')}</InfoBanner>
+      </>
+    );
+  }
+  if (!campaign) return null;
+  return (
+    <>
+      {campaign.status !== 'draft' && <StatusPanel campaign={campaign} canSend={canSend} />}
+      {campaign.status === 'paused' && <InfoBanner variant="info">{t('weldbound.campaigns.pausedEditNote')}</InfoBanner>}
+      {!settingsEditable && <InfoBanner variant="info">{t('weldbound.campaigns.lockedNote')}</InfoBanner>}
+    </>
+  );
+}
+
+/** The four steps, each a button that saves first when it leads to Review. */
+function StepNav({ step, onSelect }: Readonly<{ step: WizardStep; onSelect: (step: WizardStep) => void }>) {
+  const t = useTranslations();
+  return (
+    <nav aria-label={t('weldbound.campaigns.steps.label')}>
+      <ol className="flex flex-wrap gap-2">
+        {STEPS.map((item, index) => {
+          const current = item === step;
+          return (
+            <li key={item}>
+              <button
+                type="button"
+                aria-current={current ? 'step' : undefined}
+                onClick={() => onSelect(item)}
+                className={cn(
+                  'flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                  current ? 'border-primary bg-primary/10 text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                )}
+              >
+                <span className={cn('flex size-5 items-center justify-center rounded-full text-xs', current ? 'bg-primary text-primary-foreground' : 'bg-muted')} aria-hidden>
+                  {index + 1}
+                </span>
+                {t(`weldbound.campaigns.steps.${item}`)}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/** Review: the checks and the send controls for a saved draft, otherwise why there are none. */
+function ReviewSection({
+  campaign,
+  ...props
+}: Readonly<Omit<ComponentProps<typeof ReviewStep>, 'campaign' | 'onScheduled'> & { campaign: BoundCampaign | undefined }>) {
+  const t = useTranslations();
+  const router = useRouter();
+  if (!campaign) return <InfoBanner variant="neutral">{t('weldbound.campaigns.review.saveFirstNew')}</InfoBanner>;
+  if (campaign.status !== 'draft') {
+    return (
+      <InfoBanner variant="neutral">
+        {t('weldbound.campaigns.review.notDraft', { status: t(`weldbound.campaigns.status.${campaign.status}`) })}
+      </InfoBanner>
+    );
+  }
+  return (
+    <ReviewStep
+      {...props}
+      campaign={campaign}
+      onScheduled={(sendNow) => {
+        if (sendNow) router.push(`/weldbound/campaigns/${campaign.id}/report`);
+      }}
+    />
   );
 }

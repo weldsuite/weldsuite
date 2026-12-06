@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { FileText, LayoutTemplate, Sparkles } from 'lucide-react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type { BoundDocument } from '@weldsuite/app-api-client/schemas/bound';
@@ -65,61 +65,97 @@ interface Start {
   templateId: string | null;
 }
 
+interface StartOption {
+  key: string;
+  name: string;
+  description: string | null;
+  start: Start;
+}
+
+/** One group of starting points: a heading and a card per option. */
+function StartGroup({ title, icon, options, onPick }: Readonly<{ title: string; icon: ReactNode; options: StartOption[]; onPick: (start: Start) => void }>) {
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {options.map((option) => (
+          <li key={option.key}>
+            <button type="button" onClick={() => onPick(option.start)} className="flex h-full w-full items-start gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="mt-0.5 text-muted-foreground" aria-hidden>{icon}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{option.name}</span>
+                {option.description && <span className="line-clamp-2 text-xs text-muted-foreground">{option.description}</span>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A group whose options load: a skeleton meanwhile, the error with a retry, nothing when there are none. */
+function LoadedStartGroup({
+  query,
+  failed,
+  options,
+  ...group
+}: Readonly<{
+  query: { isLoading: boolean; isError: boolean; refetch: () => unknown };
+  failed: string;
+  options: StartOption[] | undefined;
+  title: string;
+  icon: ReactNode;
+  onPick: (start: Start) => void;
+}>) {
+  if (query.isLoading) return <Skeleton className="h-16 w-full" />;
+  if (query.isError) return <ErrorState message={failed} onRetry={() => void query.refetch()} />;
+  if (!options?.length) return null;
+  return <StartGroup {...group} options={options} />;
+}
+
 /** Where the content starts: blank, a starter shipped with WeldBound or one of the workspace's templates. */
 function StartPicker({ onPick }: Readonly<{ onPick: (start: Start) => void }>) {
   const t = useTranslations();
   const starters = useBoundStarterTemplates();
   const templates = useBoundTemplates();
 
-  const group = (title: string, children: React.ReactNode) => (
-    <section className="space-y-2">
-      <h3 className="text-sm font-medium">{title}</h3>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</ul>
-    </section>
-  );
-  const card = (key: string, icon: React.ReactNode, name: string, description: string | null, start: Start) => (
-    <li key={key}>
-      <button type="button" onClick={() => onPick(start)} className="flex h-full w-full items-start gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="mt-0.5 text-muted-foreground" aria-hidden>{icon}</span>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-medium">{name}</span>
-          {description && <span className="line-clamp-2 text-xs text-muted-foreground">{description}</span>}
-        </span>
-      </button>
-    </li>
-  );
+  const blank: StartOption = {
+    key: 'blank',
+    name: t('weldbound.campaigns.content.blank'),
+    description: t('weldbound.campaigns.content.blankDescription'),
+    start: { document: emptyDocument(), templateId: null },
+  };
 
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.content.startHint')}</p>
-      {group(
-        t('weldbound.campaigns.content.blankGroup'),
-        card('blank', <FileText className="size-5" />, t('weldbound.campaigns.content.blank'), t('weldbound.campaigns.content.blankDescription'), { document: emptyDocument(), templateId: null }),
-      )}
-      {starters.isLoading ? (
-        <Skeleton className="h-16 w-full" />
-      ) : starters.isError ? (
-        <ErrorState message={t('weldbound.campaigns.content.startersFailed')} onRetry={() => void starters.refetch()} />
-      ) : (
-        (starters.data?.length ?? 0) > 0 &&
-        group(
-          t('weldbound.campaigns.content.startersGroup'),
-          starters.data?.map((starter) => card(starter.key, <Sparkles className="size-5" />, starter.name, starter.description, { document: starter.document, templateId: null })),
-        )
-      )}
-      {templates.isLoading ? (
-        <Skeleton className="h-16 w-full" />
-      ) : templates.isError ? (
-        <ErrorState message={t('weldbound.campaigns.content.templatesFailed')} onRetry={() => void templates.refetch()} />
-      ) : (
-        (templates.data?.length ?? 0) > 0 &&
-        group(
-          t('weldbound.campaigns.content.templatesGroup'),
-          templates.data?.map((template) => card(template.id, <LayoutTemplate className="size-5" />, template.name, template.description, { document: template.document, templateId: template.id })),
-        )
-      )}
+      <StartGroup title={t('weldbound.campaigns.content.blankGroup')} icon={<FileText className="size-5" />} options={[blank]} onPick={onPick} />
+      <LoadedStartGroup
+        query={starters}
+        failed={t('weldbound.campaigns.content.startersFailed')}
+        title={t('weldbound.campaigns.content.startersGroup')}
+        icon={<Sparkles className="size-5" />}
+        options={starters.data?.map((starter) => ({ key: starter.key, name: starter.name, description: starter.description, start: { document: starter.document, templateId: null } }))}
+        onPick={onPick}
+      />
+      <LoadedStartGroup
+        query={templates}
+        failed={t('weldbound.campaigns.content.templatesFailed')}
+        title={t('weldbound.campaigns.content.templatesGroup')}
+        icon={<LayoutTemplate className="size-5" />}
+        options={templates.data?.map((template) => ({ key: template.id, name: template.name, description: template.description, start: { document: template.document, templateId: template.id } }))}
+        onPick={onPick}
+      />
     </div>
   );
+}
+
+/** A campaign without content yet: where it can start, or a note when it can't be edited. */
+function NoContent({ editable, onPick }: Readonly<{ editable: boolean; onPick: (start: Start) => void }>) {
+  const t = useTranslations();
+  if (editable) return <StartPicker onPick={onPick} />;
+  return <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.content.noContent')}</p>;
 }
 
 /** Subject, preheader and the content: start from a template, a starter or blank, then edit the campaign's own copy with the block editor. */
@@ -140,11 +176,7 @@ export function ContentStep({ form, onChange, editable }: Readonly<StepProps>) {
       </div>
 
       {form.document === null ? (
-        editable ? (
-          <StartPicker onPick={pick} />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t('weldbound.campaigns.content.noContent')}</p>
-        )
+        <NoContent editable={editable} onPick={pick} />
       ) : (
         <div className="space-y-3">
           {editable && (

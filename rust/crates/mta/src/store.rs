@@ -1142,43 +1142,58 @@ mod tests {
         out
     }
 
+    const BODY: &[u8] = b"From: a@acme.eu\r\nSubject: x\r\n\r\nx\r\n";
+
+    /// One message to `recipient` in the marketing pool, tagged when `tag` is given.
+    async fn enqueue_to(store: &Store, recipient: &str, tag: Option<&str>) -> String {
+        store
+            .enqueue_tagged(
+                "marketing",
+                "a@acme.eu",
+                "a@acme.eu",
+                BODY,
+                &[recipient.to_owned()],
+                tag,
+            )
+            .await
+            .expect("enqueue")
+    }
+
+    async fn claim_marketing(store: &Store) -> Vec<Claimed> {
+        store
+            .claim(&["marketing".to_owned()], "w", 10, Duration::from_secs(60))
+            .await
+            .expect("claim")
+    }
+
+    async fn finish_as(store: &Store, claimed: &Claimed, outcome: &Outcome) {
+        assert!(
+            store
+                .finish(claimed, "w", "a@acme.eu", outcome)
+                .await
+                .expect("finish")
+        );
+    }
+
+    fn delivered() -> Outcome {
+        Outcome::Delivered {
+            response: "250 ok".into(),
+        }
+    }
+
     #[tokio::test]
-    async fn the_tag_rides_on_every_event_and_bodies_go_when_final() {
+    async fn the_tag_rides_on_every_event() {
         let Some(scratch) = Scratch::create().await else {
             eprintln!("WELDSUITE_TEST_DATABASE_URL not set: skipped");
             return;
         };
         let store = Store::connect(&scratch.url, 4).expect("store");
         store.migrate().await.expect("migrate");
-        let pools = vec!["marketing".to_owned()];
-        let body = b"From: a@acme.eu\r\nSubject: x\r\n\r\nx\r\n";
         let tag = "bound.ws_1.bsnd_1";
-        let tagged = store
-            .enqueue_tagged(
-                "marketing",
-                "a@acme.eu",
-                "a@acme.eu",
-                body,
-                &["bob@example.test".into()],
-                Some(tag),
-            )
-            .await
-            .expect("tagged");
-        let plain = store
-            .enqueue(
-                "marketing",
-                "a@acme.eu",
-                "a@acme.eu",
-                body,
-                &["eve@example.test".into()],
-            )
-            .await
-            .expect("plain");
+        let tagged = enqueue_to(&store, "bob@example.test", Some(tag)).await;
+        let plain = enqueue_to(&store, "eve@example.test", None).await;
 
-        let claimed = store
-            .claim(&pools, "w", 10, Duration::from_secs(60))
-            .await
-            .expect("claim");
+        let claimed = claim_marketing(&store).await;
         assert_eq!(claimed.len(), 2);
         let bob = claimed
             .iter()
@@ -1194,33 +1209,11 @@ mod tests {
             response: "451 try later".into(),
             delay: Duration::ZERO,
         };
-        assert!(
-            store
-                .finish(bob, "w", "a@acme.eu", &deferred)
-                .await
-                .expect("defer")
-        );
-        let delivered = Outcome::Delivered {
-            response: "250 ok".into(),
-        };
-        assert!(
-            store
-                .finish(eve, "w", "a@acme.eu", &delivered)
-                .await
-                .expect("eve")
-        );
-        let again = store
-            .claim(&pools, "w", 10, Duration::from_secs(60))
-            .await
-            .expect("claim again")
-            .remove(0);
+        finish_as(&store, bob, &deferred).await;
+        finish_as(&store, eve, &delivered()).await;
+        let again = claim_marketing(&store).await.remove(0);
         assert_eq!(again.tag.as_deref(), Some(tag));
-        assert!(
-            store
-                .finish(&again, "w", "a@acme.eu", &delivered)
-                .await
-                .expect("bob")
-        );
+        finish_as(&store, &again, &delivered()).await;
 
         let events: Vec<(String, String, Option<String>)> = sqlx::query_as(
             "SELECT event->>'type', event->'payload'->>'recipient', event->'payload'->>'tag'
@@ -1242,7 +1235,7 @@ mod tests {
         assert_eq!(eve_events.len(), 1);
         assert_eq!(eve_events[0].2, None, "no header, no tag");
 
-        // The return path keeps the tag: a late bounce and a complaint.
+        // The return path keeps the tag: a late bounce.
         let info = store
             .recipient(&again.id)
             .await
@@ -1263,30 +1256,38 @@ mod tests {
         .expect("late event");
         assert_eq!(late.as_deref(), Some(tag));
 
-        // Body retention: both recipients are final, so housekeeping drops
-        // the stored bodies; a message that still has a queued recipient
-        // keeps its body.
-        let waiting = store
-            .enqueue(
-                "marketing",
-                "a@acme.eu",
-                "a@acme.eu",
-                body,
-                &["zed@example.test".into()],
-            )
-            .await
-            .expect("waiting");
+        drop(store);
+        scratch.drop_it().await;
+    }
+
+    #[tokio::test]
+    async fn final_messages_lose_their_bodies() {
+        let Some(scratch) = Scratch::create().await else {
+            eprintln!("WELDSUITE_TEST_DATABASE_URL not set: skipped");
+            return;
+        };
+        let store = Store::connect(&scratch.url, 4).expect("store");
+        store.migrate().await.expect("migrate");
+
+        // A delivered message is final; one with a recipient still queued
+        // is not, and keeps its body through housekeeping.
+        let done = enqueue_to(&store, "bob@example.test", None).await;
+        let claimed = claim_marketing(&store).await;
+        finish_as(&store, &claimed[0], &delivered()).await;
+        let waiting = enqueue_to(&store, "zed@example.test", None).await;
+
         store.housekeep().await.expect("housekeep");
         let sizes: Vec<(String, i32)> =
             sqlx::query_as("SELECT id, octet_length(body) FROM mta_messages")
                 .fetch_all(store.pool())
                 .await
                 .expect("sizes");
-        assert_eq!(sizes.len(), 3);
+        assert_eq!(sizes.len(), 2);
         for (id, size) in sizes {
             if id == waiting {
                 assert!(size > 0, "a queued message keeps its body");
             } else {
+                assert_eq!(id, done);
                 assert_eq!(size, 0, "a final message loses its body");
             }
         }

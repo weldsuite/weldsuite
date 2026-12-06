@@ -78,7 +78,8 @@ let idCounter = 0;
 /** A block id: short, unique within a session, valid for the schema (1 to 64 characters). */
 export function newBlockId(): string {
   idCounter += 1;
-  return `b${Date.now().toString(36)}${idCounter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const [random = 0] = crypto.getRandomValues(new Uint32Array(1));
+  return `b${Date.now().toString(36)}${idCounter.toString(36)}${random.toString(36)}`;
 }
 
 export function isNestedType(type: BoundBlockType): type is BoundNestedBlock['type'] {

@@ -80,13 +80,21 @@ export function DomainsTab() {
   );
 }
 
+const CHECK_TONES = { ok: 'success', pending: 'warning', missing: 'danger' } as const;
+
+function checkState(ok: boolean, pending: boolean | undefined): keyof typeof CHECK_TONES {
+  if (ok) return 'ok';
+  return pending ? 'pending' : 'missing';
+}
+
 function CheckBadge({ ok, label, pending }: Readonly<{ ok: boolean; label: string; pending?: boolean }>) {
   const { t } = useI18n();
   const td = t.weldbound.settings.domains;
   const Icon = ok ? CheckCircle2 : XCircle;
-  const status = ok ? td.ok : pending ? td.pending : td.missing;
+  const state = checkState(ok, pending);
+  const status = td[state];
   return (
-    <SoftBadge tone={ok ? 'success' : pending ? 'warning' : 'danger'}>
+    <SoftBadge tone={CHECK_TONES[state]}>
       <Icon className="mr-1 h-3 w-3" aria-hidden />
       {label}
       <span className="sr-only">: {status}</span>

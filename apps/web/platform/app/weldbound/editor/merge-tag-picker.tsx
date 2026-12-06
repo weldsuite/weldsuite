@@ -32,6 +32,12 @@ interface MergeTagPickerProps {
 }
 
 /** A menu of the merge tags WeldBound knows; picking one hands its tag to `onPick`. */
+/** The button's size: `size`, or its square icon variant when the button shows only the icon. */
+function buttonSize(size: 'xs' | 'sm', iconOnly: boolean): 'xs' | 'sm' | 'icon-xs' | 'icon-sm' {
+  if (!iconOnly) return size;
+  return size === 'xs' ? 'icon-xs' : 'icon-sm';
+}
+
 export function MergeTagPicker({ onPick, exclude = [], disabled, size = 'sm', iconOnly = false, className }: Readonly<MergeTagPickerProps>) {
   const t = useTranslations();
   const groups = [
@@ -48,7 +54,7 @@ export function MergeTagPicker({ onPick, exclude = [], disabled, size = 'sm', ic
         <Button
           type="button"
           variant="outline"
-          size={iconOnly ? (size === 'xs' ? 'icon-xs' : 'icon-sm') : size}
+          size={buttonSize(size, iconOnly)}
           disabled={disabled}
           className={className}
           aria-label={iconOnly ? t('weldbound.editor.mergeTags.insert') : undefined}

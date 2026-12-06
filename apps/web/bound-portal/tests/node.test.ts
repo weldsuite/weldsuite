@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forwardHeaders, isProxiedPath, responseHeaders } from '../node/proxy.mjs'
+import { backendTarget, forwardHeaders, isProxiedPath, responseHeaders } from '../node/proxy.mjs'
 import { contentSecurityPolicy, newNonce } from '../node/security.mjs'
 
 describe('content security policy', () => {
@@ -26,6 +26,16 @@ describe('proxy', () => {
     expect(isProxiedPath('/public/bound')).toBe(false)
     expect(isProxiedPath('/public/weldbooks/documents/x')).toBe(false)
     expect(isProxiedPath('/unsubscribe/x')).toBe(false)
+  })
+
+  it('sends a proxied request to the backend and no other host', () => {
+    const backend = 'http://weldsuite-api:8080/ignored/path'
+    const target = (path: string) => backendTarget(new URL(path, 'https://links.example.eu'), backend)?.href ?? null
+    expect(target('/public/bound/c/ws.x.y?u=1')).toBe('http://weldsuite-api:8080/public/bound/c/ws.x.y?u=1')
+    expect(target('/public/bound//evil.example/x')).toBe('http://weldsuite-api:8080/public/bound//evil.example/x')
+    expect(backendTarget(new URL('https://links.example.eu//evil.example/public/bound/x'), backend)).toBeNull()
+    expect(target('/unsubscribe/x')).toBeNull()
+    expect(backendTarget(new URL('https://links.example.eu/public/bound/x'), 'not a url')).toBeNull()
   })
 
   it("keeps the ingress's X-Forwarded-For and drops hop-by-hop headers", () => {

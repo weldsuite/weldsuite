@@ -996,7 +996,7 @@ export const APP_CATALOG_SEED: SeedAppEntry[] = [
       { title: 'Set up', description: 'Add your sender, postal address and a sending domain in Settings, then create your topics.' },
       { title: 'Add contacts', description: 'Collect signups with a form, or import a CSV with proof of consent.' },
       { title: 'Write and send', description: 'Build the email, pick a topic, check the pre-send list and schedule it.' },
-      { title: 'Follow up', description: 'Read the report and see each contact's history in WeldCRM.' },
+      { title: 'Follow up', description: "Read the report and see each contact's history in WeldCRM." },
     ],
     sortOrder: 166,
     version: '1.0.0',

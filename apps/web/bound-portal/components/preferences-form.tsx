@@ -21,6 +21,13 @@ export interface PreferencesFormProps {
   error?: FailureReason
 }
 
+/** What the page says after a save; nothing when the post changed nothing it can report. */
+function savedMessage(t: PortalStrings, page: RecipientPage, saved: PreferencesFormProps['saved']): string {
+  if (saved === 'all' && allUnsubscribed(page)) return t.preferences.unsubscribedAll
+  if (saved === 'topics') return t.preferences.saved
+  return ''
+}
+
 /**
  * The email preferences: one switch per topic, saved together (never on
  * change). Every topic's id goes with the post (`topic`), the switched-on ones
@@ -30,7 +37,7 @@ export function PreferencesForm({ t, token, page, saved, error }: PreferencesFor
   const { pending, onSubmit } = useSubmitOnce()
   const errorRef = useFocusOnMount<HTMLParagraphElement>(error !== undefined)
   const values = { workspace: page.workspace.name, email: page.email }
-  const savedText = saved === 'all' && allUnsubscribed(page) ? t.preferences.unsubscribedAll : saved === 'topics' ? t.preferences.saved : ''
+  const savedText = savedMessage(t, page, saved)
   const savedRef = useFocusOnMount<HTMLParagraphElement>(savedText !== '')
 
   return (
