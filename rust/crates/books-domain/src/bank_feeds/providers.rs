@@ -1,7 +1,6 @@
-//! The bank-feed providers (`@weldsuite/bank-feeds`): Plaid, Stripe
-//! Financial Connections, Ponto and Enable Banking, as outbound calls
-//! through the `OutboundHttp` port. Each turns its aggregator's shapes into
-//! the provider-neutral model: amounts in signed minor units (money in
+//! The bank-feed providers (`@weldsuite/bank-feeds`): Ponto and Enable
+//! Banking, as outbound calls through the `OutboundHttp` port. Each turns
+//! its aggregator's shapes into the provider-neutral model: amounts in signed minor units (money in
 //! positive), calendar dates, pending flagged, one connection status.
 //!
 //! Webhook verification and parsing live with integration-webhook-worker;
@@ -14,8 +13,8 @@ use serde_json::{Map, Value, json};
 use weldsuite_ports::{HttpRequest, OutboundHttp};
 
 use super::normalize::{
-    account_fingerprint, connection_status, decimal_to_minor, iban_fingerprint, normalize_date,
-    persistent_account_fingerprint, re_pull_window, sha256_hex,
+    account_fingerprint, decimal_to_minor, iban_fingerprint, normalize_date, re_pull_window,
+    sha256_hex,
 };
 use super::ponto_signature::{PontoSignature, sign_request};
 use super::{
@@ -214,22 +213,6 @@ fn string_list(value: Option<&Value>) -> Vec<String> {
 // ── Configuration (`factory.ts`) ────────────────────────────────────────────
 
 #[derive(Debug, Clone)]
-pub struct PlaidConfig {
-    pub client_id: String,
-    pub secret: String,
-    pub production: bool,
-    pub webhook_url: Option<String>,
-    pub redirect_uri: Option<String>,
-    pub country_codes: Option<Vec<String>>,
-}
-
-#[derive(Debug, Clone)]
-pub struct StripeConfig {
-    pub secret_key: String,
-    pub api_version: Option<String>,
-}
-
-#[derive(Debug, Clone)]
 pub struct PontoConfig {
     pub client_id: String,
     pub client_secret: String,
@@ -251,8 +234,6 @@ pub struct EnableBankingConfig {
 /// `BankFeedConfig`: the providers this server has credentials for.
 #[derive(Debug, Clone, Default)]
 pub struct FeedConfig {
-    pub plaid: Option<PlaidConfig>,
-    pub stripe: Option<StripeConfig>,
     pub ponto: Option<PontoConfig>,
     /// `PONTO_APPLICATION_ID`: the Ponto application's id in Isabel's
     /// developer portal, which its webhook signatures name. Set, Ponto's
@@ -268,37 +249,11 @@ impl FeedConfig {
     /// `bankFeedConfigFromEnv(env)`, reading each variable through `get`.
     pub fn from_env(get: impl Fn(&str) -> Option<String>) -> Self {
         let filled = |name: &str| get(name).filter(|v| !v.is_empty());
-        let webhook_base = get("BANK_FEED_WEBHOOK_URL").map(|v| v.trim_end_matches('/').to_owned());
         let mut config = Self {
             routing: get("BANK_FEED_PROVIDERS"),
             ponto_application_id: filled("PONTO_APPLICATION_ID"),
             ..Self::default()
         };
-        if let (Some(client_id), Some(secret)) = (filled("PLAID_CLIENT_ID"), filled("PLAID_SECRET"))
-        {
-            config.plaid = Some(PlaidConfig {
-                client_id,
-                secret,
-                production: get("PLAID_ENV").as_deref() == Some("production"),
-                webhook_url: webhook_base
-                    .as_ref()
-                    .filter(|b| !b.is_empty())
-                    .map(|b| format!("{b}/plaid")),
-                redirect_uri: filled("PLAID_REDIRECT_URI"),
-                country_codes: filled("PLAID_COUNTRY_CODES").map(|codes| {
-                    codes
-                        .split(',')
-                        .map(|c| crate::jurisdictions::js_trim(c).to_uppercase())
-                        .collect()
-                }),
-            });
-        }
-        if let Some(secret_key) = filled("STRIPE_FC_SECRET_KEY") {
-            config.stripe = Some(StripeConfig {
-                secret_key,
-                api_version: filled("STRIPE_FC_API_VERSION"),
-            });
-        }
         if let (Some(client_id), Some(client_secret)) =
             (filled("PONTO_CLIENT_ID"), filled("PONTO_CLIENT_SECRET"))
         {
@@ -333,12 +288,6 @@ impl FeedConfig {
     /// `configuredProviderIds(config)`.
     fn configured(&self) -> Vec<&'static str> {
         let mut ids = Vec::new();
-        if self.plaid.is_some() {
-            ids.push("plaid");
-        }
-        if self.stripe.is_some() {
-            ids.push("stripe_fc");
-        }
         if self.ponto.is_some() {
             ids.push("ponto");
         }
@@ -360,7 +309,7 @@ impl FeedConfig {
                 order.extend(routing.get("*").cloned().unwrap_or_default());
                 order
             }
-            None => ["plaid", "stripe_fc", "ponto", "enable_banking"]
+            None => ["ponto", "enable_banking"]
                 .iter()
                 .map(|s| (*s).to_owned())
                 .collect(),
@@ -375,7 +324,7 @@ impl FeedConfig {
             let Some(known) = configured.iter().find(|c| **c == id) else {
                 continue;
             };
-            if regions(known, self).contains(&code) {
+            if regions(known).contains(&code) {
                 out.push(*known);
             }
         }
@@ -383,7 +332,7 @@ impl FeedConfig {
     }
 }
 
-/// `normalizeProviderId`: `stripe-fc` → `stripe_fc`.
+/// `normalizeProviderId`: `enable-banking` → `enable_banking`.
 pub fn normalize_provider_id(id: &str) -> String {
     crate::jurisdictions::js_trim(id)
         .to_lowercase()
@@ -421,14 +370,8 @@ const EU_ENABLE: &[&str] = &[
     "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "GB",
 ];
 
-fn regions(id: &str, config: &FeedConfig) -> Vec<String> {
+fn regions(id: &str) -> Vec<String> {
     match id {
-        "plaid" => config
-            .plaid
-            .as_ref()
-            .and_then(|p| p.country_codes.clone())
-            .unwrap_or_else(|| vec!["US".to_owned()]),
-        "stripe_fc" => vec!["US".to_owned()],
         "ponto" => EU_PONTO.iter().map(|s| (*s).to_owned()).collect(),
         _ => EU_ENABLE.iter().map(|s| (*s).to_owned()).collect(),
     }
@@ -436,16 +379,8 @@ fn regions(id: &str, config: &FeedConfig) -> Vec<String> {
 
 /// `ProviderCapabilities` of a provider.
 pub fn capabilities(id: &str, config: &FeedConfig) -> Value {
-    let regions = regions(id, config);
+    let regions = regions(id);
     match id {
-        "plaid" => json!({
-            "regions": regions, "changeCursor": true, "webhooks": true, "pendingTransactions": true,
-            "maxHistoryDays": 730, "onDemandRefresh": true, "accountTypes": ["depository", "credit", "loan"],
-        }),
-        "stripe_fc" => json!({
-            "regions": regions, "changeCursor": true, "webhooks": true, "pendingTransactions": true,
-            "maxHistoryDays": 180, "onDemandRefresh": true, "accountTypes": ["depository", "credit", "loan"],
-        }),
         // Webhooks with an application id, which their signatures name.
         "ponto" => json!({
             "regions": regions, "changeCursor": false, "webhooks": config.ponto_application_id.is_some(), "pendingTransactions": false,
@@ -500,8 +435,6 @@ impl<'a> Provider<'a> {
     ) -> Result<Self, FeedError> {
         let normalized = normalize_provider_id(id);
         let (known, configured): (&'static str, bool) = match normalized.as_str() {
-            "plaid" => ("plaid", config.plaid.is_some()),
-            "stripe_fc" => ("stripe_fc", config.stripe.is_some()),
             "ponto" => ("ponto", config.ponto.is_some()),
             "enable_banking" => ("enable_banking", config.enable_banking.is_some()),
             _ => {
@@ -565,8 +498,6 @@ impl<'a> Provider<'a> {
 
     pub async fn create_link_session(&self, input: &LinkInput) -> Result<Value, FeedError> {
         match self.id {
-            "plaid" => self.plaid_link(input).await,
-            "stripe_fc" => self.stripe_link(input).await,
             "ponto" => Ok(self.ponto_link(input)),
             _ => self.eb_link(input).await,
         }
@@ -577,8 +508,6 @@ impl<'a> Provider<'a> {
         payload: &Value,
     ) -> Result<(FeedConnection, Vec<FeedAccount>), FeedError> {
         match self.id {
-            "plaid" => self.plaid_complete(payload).await,
-            "stripe_fc" => self.stripe_complete(payload).await,
             "ponto" => self.ponto_complete(payload).await,
             _ => self.eb_complete(payload).await,
         }
@@ -590,8 +519,6 @@ impl<'a> Provider<'a> {
         cursor: &Value,
     ) -> Result<SyncResult, FeedError> {
         match self.id {
-            "plaid" => self.plaid_sync(stored, cursor).await,
-            "stripe_fc" => self.stripe_sync(stored, cursor).await,
             "ponto" => self.ponto_sync(stored, cursor).await,
             _ => self.eb_sync(stored, cursor).await,
         }
@@ -602,8 +529,6 @@ impl<'a> Provider<'a> {
         stored: &StoredConnection,
     ) -> Result<Vec<FeedBalance>, FeedError> {
         match self.id {
-            "plaid" => self.plaid_balances(stored).await,
-            "stripe_fc" => self.stripe_balances(stored).await,
             "ponto" => self.ponto_balances(stored).await,
             _ => self.eb_balances(stored).await,
         }
@@ -618,14 +543,6 @@ impl<'a> Provider<'a> {
         customer_ip: Option<&str>,
     ) -> Result<(), FeedError> {
         match self.id {
-            "plaid" => self
-                .plaid(
-                    "/transactions/refresh",
-                    json!({ "access_token": plaid_token(Some(stored))? }),
-                )
-                .await
-                .map(|_| ()),
-            "stripe_fc" => self.stripe_refresh(stored).await,
             "ponto" => self.ponto_refresh(stored, customer_ip).await,
             _ => Ok(()),
         }
@@ -633,22 +550,6 @@ impl<'a> Provider<'a> {
 
     pub async fn disconnect(&self, stored: &StoredConnection) -> Result<(), FeedError> {
         match self.id {
-            "plaid" => match plaid_token(Some(stored)) {
-                Ok(token) => match self
-                    .plaid("/item/remove", json!({ "access_token": token }))
-                    .await
-                {
-                    Ok(_) => Ok(()),
-                    Err(e)
-                        if e.kind == "revoked" || e.code.as_deref() == Some("ITEM_NOT_FOUND") =>
-                    {
-                        Ok(())
-                    }
-                    Err(e) => Err(e),
-                },
-                Err(e) => Err(e),
-            },
-            "stripe_fc" => self.stripe_disconnect(stored).await,
             "ponto" => self.ponto_disconnect(stored).await,
             _ => self.eb_disconnect(stored).await,
         }
@@ -676,1022 +577,6 @@ impl<'a> Provider<'a> {
                 }))
             })
             .collect())
-    }
-}
-
-// ── Plaid ───────────────────────────────────────────────────────────────────
-
-fn plaid_token(connection: Option<&StoredConnection>) -> Result<String, FeedError> {
-    connection
-        .and_then(|c| st(c.credentials.get("accessToken")))
-        .ok_or_else(|| FeedError::new("plaid", "permanent", "Plaid connection has no access token"))
-}
-
-fn map_plaid_error(status: u16, body: &Map<String, Value>) -> Option<FeedError> {
-    let code = st(body.get("error_code"))?;
-    let message = format!(
-        "Plaid {code}{}",
-        st(body.get("error_message"))
-            .map(|m| format!(": {m}"))
-            .unwrap_or_default()
-    );
-    let kind = match code.as_str() {
-        "ITEM_LOGIN_REQUIRED"
-        | "ITEM_LOCKED"
-        | "INVALID_CREDENTIALS"
-        | "INVALID_MFA"
-        | "ITEM_NO_VERIFICATION" => "reauth_required",
-        "TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION" => "mutation_during_pagination",
-        "ITEM_NOT_FOUND" | "ACCESS_NOT_GRANTED" | "USER_PERMISSION_REVOKED" => "revoked",
-        "RATE_LIMIT_EXCEEDED" | "TRANSACTIONS_LIMIT" => "rate_limit",
-        "INVALID_API_KEYS"
-        | "INVALID_CLIENT_ID"
-        | "INVALID_SECRET"
-        | "UNAUTHORIZED_ENVIRONMENT" => "auth",
-        "PRODUCT_NOT_READY"
-        | "INTERNAL_SERVER_ERROR"
-        | "PLANNED_MAINTENANCE"
-        | "INSTITUTION_DOWN"
-        | "INSTITUTION_NOT_RESPONDING" => "transient",
-        _ => return None,
-    };
-    Some(FeedError {
-        status: Some(status),
-        code: Some(code),
-        ..FeedError::new("plaid", kind, message)
-    })
-}
-
-fn plaid_subtype(value: Option<&Value>) -> Option<String> {
-    st(value).map(|raw| {
-        let lower = crate::jurisdictions::js_trim(&raw).to_lowercase();
-        let mut out = String::new();
-        let mut gap = false;
-        for c in lower.chars() {
-            if crate::jurisdictions::is_js_space(c) || c == '-' {
-                gap = true;
-            } else {
-                if gap {
-                    out.push('_');
-                }
-                gap = false;
-                out.push(c);
-            }
-        }
-        if gap {
-            out.push('_');
-        }
-        out
-    })
-}
-
-fn plaid_type(value: Option<&Value>) -> Option<&'static str> {
-    match st(value).as_deref() {
-        Some("depository") => Some("depository"),
-        Some("credit") => Some("credit"),
-        Some("loan") => Some("loan"),
-        _ => None,
-    }
-}
-
-fn plaid_currency(balances: &Map<String, Value>) -> String {
-    st(balances.get("iso_currency_code"))
-        .or_else(|| st(balances.get("unofficial_currency_code")))
-        .unwrap_or_else(|| "USD".to_owned())
-}
-
-fn plaid_balance(
-    account: &Map<String, Value>,
-    kind: &str,
-    currency: &str,
-    as_of: &str,
-) -> Option<FeedBalance> {
-    let balances = rec(account.get("balances"));
-    let current = num(balances.get("current"))?;
-    let account_id = st(account.get("account_id"))?;
-    let minor = decimal_to_minor(current, currency).ok()?;
-    Some(FeedBalance {
-        account_id,
-        current: if matches!(kind, "credit" | "loan") {
-            if minor == 0 { 0 } else { -minor }
-        } else {
-            minor
-        },
-        currency: currency.to_owned(),
-        as_of: as_of.to_owned(),
-    })
-}
-
-fn plaid_transaction(raw: &Map<String, Value>) -> Option<FeedTransaction> {
-    let id = st(raw.get("transaction_id"))?;
-    let account_id = st(raw.get("account_id"))?;
-    let amount = num(raw.get("amount"))?;
-    let date = st(raw.get("date")).filter(|d| !d.is_empty())?;
-    let currency = st(raw.get("iso_currency_code"))
-        .or_else(|| st(raw.get("unofficial_currency_code")))
-        .unwrap_or_else(|| "USD".to_owned());
-    let category = rec(raw.get("personal_finance_category"));
-    let minor = decimal_to_minor(amount, &currency).ok()?;
-    Some(FeedTransaction {
-        provider_transaction_id: id,
-        pending_transaction_id: st(raw.get("pending_transaction_id")),
-        account_id,
-        date: normalize_date(&Value::String(date)).ok()?,
-        amount_minor: if minor == 0 { 0 } else { -minor },
-        currency,
-        description: st(raw.get("name"))
-            .or_else(|| st(raw.get("original_description")))
-            .unwrap_or_default(),
-        merchant_name: st(raw.get("merchant_name")),
-        check_number: st(raw.get("check_number")),
-        category: st(category.get("primary"))
-            .filter(|p| !p.is_empty())
-            .map(|primary| {
-                json!({
-                    "source": "plaid",
-                    "primary": primary,
-                    "detailed": st(category.get("detailed")),
-                    "confidence": st(category.get("confidence_level")),
-                })
-            }),
-        pending: raw.get("pending") == Some(&Value::Bool(true)),
-        raw: Value::Object(raw.clone()),
-    })
-}
-
-impl Provider<'_> {
-    fn plaid_config(&self) -> &PlaidConfig {
-        self.config.plaid.as_ref().expect("plaid is configured")
-    }
-
-    fn plaid_base(&self) -> &'static str {
-        if self.plaid_config().production {
-            "https://production.plaid.com"
-        } else {
-            "https://sandbox.plaid.com"
-        }
-    }
-
-    fn plaid_countries(&self) -> Value {
-        json!(
-            self.plaid_config()
-                .country_codes
-                .clone()
-                .unwrap_or_else(|| vec!["US".to_owned()])
-        )
-    }
-
-    async fn plaid(&self, path: &str, body: Value) -> Result<Map<String, Value>, FeedError> {
-        let config = self.plaid_config();
-        let mut full = Map::new();
-        full.insert("client_id".to_owned(), json!(config.client_id));
-        full.insert("secret".to_owned(), json!(config.secret));
-        if let Value::Object(body) = body {
-            full.extend(body);
-        }
-        request_json(
-            self.http,
-            "plaid",
-            None,
-            &format!("{}{path}", self.plaid_base()),
-            Vec::new(),
-            Body::Json(Value::Object(full)),
-            Some(map_plaid_error),
-        )
-        .await
-    }
-
-    async fn plaid_link(&self, input: &LinkInput) -> Result<Value, FeedError> {
-        let config = self.plaid_config();
-        let mut body = Map::new();
-        body.insert("client_name".to_owned(), json!("WeldSuite"));
-        body.insert("language".to_owned(), json!("en"));
-        body.insert("country_codes".to_owned(), self.plaid_countries());
-        body.insert(
-            "user".to_owned(),
-            json!({ "client_user_id": input.workspace_id }),
-        );
-        if let Some(webhook) = &config.webhook_url {
-            body.insert("webhook".to_owned(), json!(webhook));
-        }
-        if let Some(redirect) = &config.redirect_uri {
-            body.insert("redirect_uri".to_owned(), json!(redirect));
-        }
-        if input.mode == "create" {
-            body.insert("products".to_owned(), json!(["transactions"]));
-            body.insert(
-                "transactions".to_owned(),
-                json!({ "days_requested": input.history_days.clamp(30, 730) }),
-            );
-            body.insert(
-                "account_filters".to_owned(),
-                json!({ "depository": { "account_subtypes": ["all"] }, "credit": { "account_subtypes": ["all"] } }),
-            );
-        } else {
-            body.insert(
-                "access_token".to_owned(),
-                json!(plaid_token(input.connection.as_ref())?),
-            );
-            if input.mode == "add_accounts" {
-                body.insert(
-                    "update".to_owned(),
-                    json!({ "account_selection_enabled": true }),
-                );
-            }
-        }
-        let response = self
-            .plaid("/link/token/create", Value::Object(body))
-            .await?;
-        let Some(token) = st(response.get("link_token")).filter(|t| !t.is_empty()) else {
-            return Err(FeedError::new(
-                "plaid",
-                "permanent",
-                "Plaid returned no link token",
-            ));
-        };
-        Ok(
-            json!({ "kind": "plaid_link", "token": token, "expiresAt": st(response.get("expiration")) }),
-        )
-    }
-
-    async fn plaid_institution_name(&self, institution_id: Option<&str>) -> Option<String> {
-        let id = institution_id?;
-        let response = self
-            .plaid(
-                "/institutions/get_by_id",
-                json!({ "institution_id": id, "country_codes": self.plaid_countries() }),
-            )
-            .await
-            .ok()?;
-        st(rec(response.get("institution")).get("name"))
-    }
-
-    fn plaid_accounts(
-        response: &Map<String, Value>,
-        institution: &(Option<String>, Option<String>),
-    ) -> Vec<FeedAccount> {
-        let as_of = now_iso();
-        let mut out = Vec::new();
-        for raw in arr(response.get("accounts")) {
-            let raw = rec(Some(&raw));
-            let (Some(id), Some(kind)) = (st(raw.get("account_id")), plaid_type(raw.get("type")))
-            else {
-                continue;
-            };
-            let subtype = plaid_subtype(raw.get("subtype"));
-            let mask = st(raw.get("mask"));
-            let balances = rec(raw.get("balances"));
-            let currency = plaid_currency(&balances);
-            let fingerprint = match st(raw.get("persistent_account_id")).filter(|p| !p.is_empty()) {
-                Some(persistent) => persistent_account_fingerprint(&persistent),
-                None => account_fingerprint(
-                    institution.0.as_deref().or(institution.1.as_deref()),
-                    mask.as_deref(),
-                    subtype.as_deref(),
-                ),
-            };
-            out.push(FeedAccount {
-                provider_account_id: id,
-                name: st(raw.get("name"))
-                    .or_else(|| st(raw.get("official_name")))
-                    .unwrap_or_else(|| "Account".to_owned()),
-                mask,
-                iban: None,
-                kind: kind.to_owned(),
-                subtype,
-                currency: currency.clone(),
-                institution_id: institution.0.clone(),
-                institution_name: institution.1.clone(),
-                fingerprint,
-                status: None,
-                balance: plaid_balance(&raw, kind, &currency, &as_of),
-            });
-        }
-        out
-    }
-
-    async fn plaid_complete(
-        &self,
-        payload: &Value,
-    ) -> Result<(FeedConnection, Vec<FeedAccount>), FeedError> {
-        let input = rec(Some(payload));
-        let stored = input
-            .get("connection")
-            .and_then(StoredConnection::from_value);
-        let (access_token, mut item_id, cursor) =
-            match st(input.get("publicToken")).filter(|t| !t.is_empty()) {
-                Some(public_token) => {
-                    let exchanged = self
-                        .plaid(
-                            "/item/public_token/exchange",
-                            json!({ "public_token": public_token }),
-                        )
-                        .await?;
-                    let token = st(exchanged.get("access_token")).unwrap_or_default();
-                    let item = st(exchanged.get("item_id"));
-                    if token.is_empty() || item.as_deref().is_none_or(str::is_empty) {
-                        return Err(FeedError::new(
-                            "plaid",
-                            "permanent",
-                            "Plaid token exchange returned no item",
-                        ));
-                    }
-                    (token, item, Value::Null)
-                }
-                None => (
-                    plaid_token(stored.as_ref())?,
-                    stored.as_ref().map(|c| c.provider_connection_id.clone()),
-                    stored.as_ref().map_or(Value::Null, |c| c.cursor.clone()),
-                ),
-            };
-        let fetched = self
-            .plaid("/accounts/get", json!({ "access_token": access_token }))
-            .await?;
-        let item = rec(fetched.get("item"));
-        item_id = item_id
-            .filter(|i| !i.is_empty())
-            .or_else(|| st(item.get("item_id")));
-        let Some(item_id) = item_id.filter(|i| !i.is_empty()) else {
-            return Err(FeedError::new(
-                "plaid",
-                "permanent",
-                "Plaid returned no item id",
-            ));
-        };
-        let institution = rec(input.get("institution"));
-        let institution_id = match institution.get("institutionId") {
-            Some(v) if !v.is_null() => st(Some(v)),
-            _ => st(item.get("institution_id")),
-        };
-        let institution_name = match institution.get("name") {
-            Some(v) if !v.is_null() => st(Some(v)),
-            _ => match st(item.get("institution_name")) {
-                Some(name) => Some(name),
-                None => self.plaid_institution_name(institution_id.as_deref()).await,
-            },
-        };
-        let accounts = Self::plaid_accounts(
-            &fetched,
-            &(institution_id.clone(), institution_name.clone()),
-        );
-        let login_required =
-            st(rec(item.get("error")).get("error_code")).as_deref() == Some("ITEM_LOGIN_REQUIRED");
-        Ok((
-            FeedConnection {
-                provider: "plaid".to_owned(),
-                provider_connection_id: item_id,
-                index_keys: None,
-                institution_id,
-                institution_name,
-                status: if login_required {
-                    "reauth_required"
-                } else {
-                    "active"
-                }
-                .to_owned(),
-                credentials: json!({ "accessToken": access_token }),
-                cursor,
-                consent_expires_at: st(item.get("consent_expiration_time")),
-                metadata: None,
-            },
-            accounts,
-        ))
-    }
-
-    async fn plaid_sync(
-        &self,
-        stored: &StoredConnection,
-        cursor: &Value,
-    ) -> Result<SyncResult, FeedError> {
-        let token = plaid_token(Some(stored))?;
-        let current = cursor.as_str().filter(|c| !c.is_empty());
-        let mut body = Map::new();
-        body.insert("access_token".to_owned(), json!(token));
-        if let Some(current) = current {
-            body.insert("cursor".to_owned(), json!(current));
-        }
-        body.insert("count".to_owned(), json!(500));
-        body.insert(
-            "options".to_owned(),
-            json!({ "include_personal_finance_category": true }),
-        );
-        let response = match self.plaid("/transactions/sync", Value::Object(body)).await {
-            Ok(response) => response,
-            Err(e) if e.code.as_deref() == Some("PRODUCT_NOT_READY") => {
-                return Ok(SyncResult {
-                    next_cursor: cursor.clone(),
-                    ..SyncResult::default()
-                });
-            }
-            Err(e) => return Err(e),
-        };
-        let mut upserts = Vec::new();
-        for raw in arr(response.get("added"))
-            .into_iter()
-            .chain(arr(response.get("modified")))
-        {
-            if let Some(tx) = plaid_transaction(&rec(Some(&raw))) {
-                upserts.push(tx);
-            }
-        }
-        let removals = arr(response.get("removed"))
-            .iter()
-            .filter_map(|r| st(rec(Some(r)).get("transaction_id")))
-            .collect();
-        let next = st(response.get("next_cursor")).filter(|c| !c.is_empty());
-        Ok(SyncResult {
-            upserts,
-            removals,
-            next_cursor: next.map_or_else(|| cursor.clone(), Value::String),
-            has_more: response.get("has_more") == Some(&Value::Bool(true)),
-            ..SyncResult::default()
-        })
-    }
-
-    async fn plaid_balances(
-        &self,
-        stored: &StoredConnection,
-    ) -> Result<Vec<FeedBalance>, FeedError> {
-        let response = self
-            .plaid(
-                "/accounts/get",
-                json!({ "access_token": plaid_token(Some(stored))? }),
-            )
-            .await?;
-        let as_of = now_iso();
-        Ok(arr(response.get("accounts"))
-            .iter()
-            .filter_map(|raw| {
-                let account = rec(Some(raw));
-                let kind = plaid_type(account.get("type"))?;
-                let currency = plaid_currency(&rec(account.get("balances")));
-                plaid_balance(&account, kind, &currency, &as_of)
-            })
-            .collect())
-    }
-}
-
-// ── Stripe Financial Connections ────────────────────────────────────────────
-
-fn map_stripe_error(status: u16, body: &Map<String, Value>) -> Option<FeedError> {
-    let error = rec(body.get("error"));
-    let code = st(error.get("code"));
-    let message = format!(
-        "Stripe{}{}",
-        code.as_ref().map(|c| format!(" {c}")).unwrap_or_default(),
-        st(error.get("message"))
-            .map(|m| format!(": {m}"))
-            .unwrap_or_default()
-    );
-    let kind = match code.as_deref() {
-        Some("financial_connections_account_inactive") => "reauth_required",
-        Some("financial_connections_account_refresh_too_soon" | "rate_limit") => "rate_limit",
-        _ => return None,
-    };
-    Some(FeedError {
-        status: Some(status),
-        code,
-        ..FeedError::new("stripe_fc", kind, message)
-    })
-}
-
-fn stripe_status(raw: &Map<String, Value>) -> &'static str {
-    match st(raw.get("status")).as_deref() {
-        Some("disconnected") => "disconnected",
-        Some("inactive") => "reauth_required",
-        _ => "active",
-    }
-}
-
-fn stripe_balance(raw: &Map<String, Value>) -> Option<FeedBalance> {
-    let account_id = st(raw.get("id"))?;
-    let balance = rec(raw.get("balance"));
-    let current = rec(balance.get("current"));
-    let (currency_key, minor) = current.iter().next()?;
-    let minor = num(Some(minor))?;
-    let credit = st(raw.get("category")).as_deref() == Some("credit");
-    #[allow(clippy::cast_possible_truncation)]
-    let minor = minor as i64;
-    let as_of = num(balance.get("as_of"));
-    Some(FeedBalance {
-        account_id,
-        current: if credit {
-            if minor == 0 { 0 } else { -minor }
-        } else {
-            minor
-        },
-        currency: currency_key.to_uppercase(),
-        as_of: as_of
-            .and_then(|s| {
-                #[allow(clippy::cast_possible_truncation)]
-                iso_from_millis((s * 1000.0) as i64)
-            })
-            .unwrap_or_else(now_iso),
-    })
-}
-
-fn stripe_account(raw: &Map<String, Value>) -> Option<FeedAccount> {
-    let id = st(raw.get("id"))?;
-    let subtype = st(raw.get("subcategory"));
-    let kind = match st(raw.get("category")).as_deref() {
-        Some("cash") => "depository",
-        Some("credit") if matches!(subtype.as_deref(), Some("mortgage" | "line_of_credit")) => {
-            "loan"
-        }
-        Some("credit") => "credit",
-        _ => return None,
-    };
-    let institution_name = st(raw.get("institution_name"));
-    let institution_id = institution_name
-        .as_deref()
-        .map(|n| super::normalize::slug(Some(n)));
-    let mask = st(raw.get("last4"));
-    let balance = stripe_balance(raw);
-    Some(FeedAccount {
-        provider_account_id: id,
-        name: st(raw.get("display_name"))
-            .or_else(|| institution_name.clone())
-            .unwrap_or_else(|| "Account".to_owned()),
-        fingerprint: account_fingerprint(
-            institution_id.as_deref(),
-            mask.as_deref(),
-            subtype.as_deref(),
-        ),
-        mask,
-        iban: None,
-        kind: kind.to_owned(),
-        subtype,
-        currency: balance
-            .as_ref()
-            .map_or_else(|| "USD".to_owned(), |b| b.currency.clone()),
-        institution_id,
-        institution_name,
-        status: Some(stripe_status(raw).to_owned()),
-        balance,
-    })
-}
-
-enum StripeLine {
-    Tx(Box<FeedTransaction>),
-    Removed(String),
-    Skip,
-}
-
-fn stripe_transaction(raw: &Map<String, Value>) -> StripeLine {
-    let Some(id) = st(raw.get("id")) else {
-        return StripeLine::Skip;
-    };
-    let status = st(raw.get("status"));
-    if status.as_deref() == Some("void") {
-        return StripeLine::Removed(id);
-    }
-    let transitions = rec(raw.get("status_transitions"));
-    let when = num(transitions.get("posted_at")).or_else(|| num(raw.get("transacted_at")));
-    let (Some(account_id), Some(amount), Some(when)) =
-        (st(raw.get("account")), num(raw.get("amount")), when)
-    else {
-        return StripeLine::Skip;
-    };
-    let Ok(date) = normalize_date(&json!(when)) else {
-        return StripeLine::Skip;
-    };
-    #[allow(clippy::cast_possible_truncation)]
-    let amount_minor = amount.trunc() as i64;
-    StripeLine::Tx(Box::new(FeedTransaction {
-        provider_transaction_id: id,
-        pending_transaction_id: None,
-        account_id,
-        date,
-        amount_minor,
-        currency: st(raw.get("currency"))
-            .unwrap_or_else(|| "usd".to_owned())
-            .to_uppercase(),
-        description: st(raw.get("description")).unwrap_or_default(),
-        merchant_name: None,
-        check_number: None,
-        category: None,
-        pending: status.as_deref() == Some("pending"),
-        raw: Value::Object(raw.clone()),
-    }))
-}
-
-impl Provider<'_> {
-    async fn stripe(
-        &self,
-        method: &str,
-        path: &str,
-        params: Vec<(String, String)>,
-        extra: Vec<(String, String)>,
-    ) -> Result<Map<String, Value>, FeedError> {
-        let config = self.config.stripe.as_ref().expect("stripe is configured");
-        let auth =
-            weldsuite_kit::cursor::btoa(&format!("{}:", config.secret_key)).unwrap_or_default();
-        let mut headers = vec![
-            pair("Authorization", format!("Basic {auth}")),
-            pair(
-                "Stripe-Version",
-                config
-                    .api_version
-                    .clone()
-                    .unwrap_or_else(|| "2025-11-17.clover".to_owned()),
-            ),
-        ];
-        headers.extend(extra);
-        let get = method == "GET";
-        let url = format!(
-            "https://api.stripe.com{path}{}",
-            if get {
-                query_string(&params)
-            } else {
-                String::new()
-            }
-        );
-        request_json(
-            self.http,
-            "stripe_fc",
-            Some(method),
-            &url,
-            headers,
-            if get { Body::None } else { Body::Form(params) },
-            Some(map_stripe_error),
-        )
-        .await
-    }
-
-    async fn stripe_holder(
-        &self,
-        workspace_id: &str,
-        known: Option<String>,
-    ) -> Result<String, FeedError> {
-        if let Some(known) = known.filter(|k| !k.is_empty()) {
-            return Ok(known);
-        }
-        let found = self
-            .stripe(
-                "GET",
-                "/v1/customers/search",
-                vec![
-                    pair(
-                        "query",
-                        format!(
-                            "metadata['weldsuite_workspace']:'{}'",
-                            workspace_id.replace('\'', "")
-                        ),
-                    ),
-                    pair("limit", "1"),
-                ],
-                Vec::new(),
-            )
-            .await?;
-        if let Some(existing) =
-            st(rec(arr(found.get("data")).first()).get("id")).filter(|i| !i.is_empty())
-        {
-            return Ok(existing);
-        }
-        let created = self
-            .stripe(
-                "POST",
-                "/v1/customers",
-                vec![
-                    pair("description", format!("WeldSuite workspace {workspace_id}")),
-                    pair("metadata[weldsuite_workspace]", workspace_id),
-                ],
-                vec![pair(
-                    "Idempotency-Key",
-                    format!("weldsuite-bank-feeds-customer-{workspace_id}"),
-                )],
-            )
-            .await?;
-        st(created.get("id"))
-            .filter(|i| !i.is_empty())
-            .ok_or_else(|| {
-                FeedError::new("stripe_fc", "permanent", "Stripe returned no customer id")
-            })
-    }
-
-    async fn stripe_link(&self, input: &LinkInput) -> Result<Value, FeedError> {
-        let known = input
-            .connection
-            .as_ref()
-            .and_then(|c| st(c.credentials.get("accountHolderId")));
-        let customer = self.stripe_holder(&input.workspace_id, known).await?;
-        let session = self
-            .stripe(
-                "POST",
-                "/v1/financial_connections/sessions",
-                vec![
-                    pair("account_holder[type]", "customer"),
-                    pair("account_holder[customer]", customer),
-                    pair("permissions[0]", "transactions"),
-                    pair("permissions[1]", "balances"),
-                    pair("prefetch[0]", "transactions"),
-                    pair("prefetch[1]", "balances"),
-                    pair("filters[countries][0]", "US"),
-                    pair("return_url", input.redirect_url.clone()),
-                ],
-                Vec::new(),
-            )
-            .await?;
-        let Some(secret) = st(session.get("client_secret")).filter(|s| !s.is_empty()) else {
-            return Err(FeedError::new(
-                "stripe_fc",
-                "permanent",
-                "Stripe returned no client secret",
-            ));
-        };
-        let mut out = Map::new();
-        out.insert("kind".to_owned(), json!("stripe_fc"));
-        out.insert("clientSecret".to_owned(), json!(secret));
-        if let Some(id) = st(session.get("id")).filter(|i| !i.is_empty()) {
-            out.insert("sessionId".to_owned(), json!(id));
-        }
-        Ok(Value::Object(out))
-    }
-
-    #[allow(clippy::too_many_lines)] // the worker's steps, in its order
-    async fn stripe_complete(
-        &self,
-        payload: &Value,
-    ) -> Result<(FeedConnection, Vec<FeedAccount>), FeedError> {
-        let input = rec(Some(payload));
-        let Some(session_id) = st(input.get("sessionId")).filter(|s| !s.is_empty()) else {
-            return Err(FeedError::new(
-                "stripe_fc",
-                "permanent",
-                "Stripe Financial Connections session id missing",
-            ));
-        };
-        let session = self
-            .stripe(
-                "GET",
-                &format!("/v1/financial_connections/sessions/{}", encode(&session_id)),
-                Vec::new(),
-                Vec::new(),
-            )
-            .await?;
-        let first = rec(session.get("accounts"));
-        let mut raw_accounts: Vec<Map<String, Value>> = arr(first.get("data"))
-            .iter()
-            .map(|a| rec(Some(a)))
-            .collect();
-        if first.get("has_more") == Some(&Value::Bool(true)) {
-            let mut after = raw_accounts.last().and_then(|a| st(a.get("id")));
-            for _ in 0..200 {
-                let Some(start) = after.clone().filter(|s| !s.is_empty()) else {
-                    break;
-                };
-                let next = self
-                    .stripe(
-                        "GET",
-                        "/v1/financial_connections/accounts",
-                        vec![
-                            pair("session", session_id.clone()),
-                            pair("limit", "100"),
-                            pair("starting_after", start),
-                        ],
-                        Vec::new(),
-                    )
-                    .await?;
-                let data: Vec<Map<String, Value>> =
-                    arr(next.get("data")).iter().map(|a| rec(Some(a))).collect();
-                after = data.last().and_then(|a| st(a.get("id")));
-                raw_accounts.extend(data);
-                if next.get("has_more") != Some(&Value::Bool(true)) {
-                    break;
-                }
-            }
-        }
-        let mut accounts = Vec::new();
-        for raw in &raw_accounts {
-            let Some(mapped) = stripe_account(raw) else {
-                continue;
-            };
-            let permissions: Vec<Option<String>> = arr(raw.get("permissions"))
-                .iter()
-                .map(|v| st(Some(v)))
-                .collect();
-            let subscribed: Vec<Option<String>> = arr(raw.get("subscriptions"))
-                .iter()
-                .map(|v| st(Some(v)))
-                .collect();
-            let transactions = Some("transactions".to_owned());
-            if permissions.contains(&transactions) && !subscribed.contains(&transactions) {
-                let _ = self
-                    .stripe(
-                        "POST",
-                        &format!(
-                            "/v1/financial_connections/accounts/{}/subscribe",
-                            encode(&mapped.provider_account_id)
-                        ),
-                        vec![pair("features[0]", "transactions")],
-                        Vec::new(),
-                    )
-                    .await;
-            }
-            accounts.push(mapped);
-        }
-        let existing = input
-            .get("connection")
-            .and_then(StoredConnection::from_value);
-        let mut account_ids: Vec<String> = existing
-            .as_ref()
-            .map(|c| string_list(c.metadata.get("accountIds")))
-            .unwrap_or_default();
-        for account in &accounts {
-            if !account_ids.contains(&account.provider_account_id) {
-                account_ids.push(account.provider_account_id.clone());
-            }
-        }
-        let customer = st(rec(session.get("account_holder")).get("customer")).or_else(|| {
-            existing
-                .as_ref()
-                .and_then(|c| st(c.credentials.get("accountHolderId")))
-        });
-        let statuses: Vec<String> = accounts
-            .iter()
-            .map(|a| a.status.clone().unwrap_or_else(|| "active".to_owned()))
-            .collect();
-        Ok((
-            FeedConnection {
-                provider: "stripe_fc".to_owned(),
-                provider_connection_id: existing
-                    .as_ref()
-                    .map_or(session_id, |c| c.provider_connection_id.clone()),
-                index_keys: Some(account_ids.clone()),
-                institution_id: accounts.first().and_then(|a| a.institution_id.clone()),
-                institution_name: accounts.first().and_then(|a| a.institution_name.clone()),
-                status: connection_status(&statuses).to_owned(),
-                credentials: json!({ "accountHolderId": customer }),
-                cursor: existing.as_ref().map_or(Value::Null, |c| c.cursor.clone()),
-                consent_expires_at: None,
-                metadata: Some(json!({ "accountIds": account_ids })),
-            },
-            accounts,
-        ))
-    }
-
-    fn stripe_account_ids(stored: &StoredConnection) -> Vec<String> {
-        stored
-            .account_ids
-            .clone()
-            .unwrap_or_else(|| string_list(stored.metadata.get("accountIds")))
-    }
-
-    async fn stripe_sync(
-        &self,
-        stored: &StoredConnection,
-        cursor: &Value,
-    ) -> Result<SyncResult, FeedError> {
-        let previous: Map<String, Value> = rec(rec(Some(cursor)).get("refreshIds"))
-            .into_iter()
-            .filter_map(|(k, v)| st(Some(&v)).map(|s| (k, Value::String(s))))
-            .collect();
-        let mut next = previous.clone();
-        let mut upserts = Vec::new();
-        let mut removals = Vec::new();
-        let mut statuses = Map::new();
-        for account_id in Self::stripe_account_ids(stored) {
-            let path = format!("/v1/financial_connections/accounts/{}", encode(&account_id));
-            let account = match self.stripe("GET", &path, Vec::new(), Vec::new()).await {
-                Ok(account) => account,
-                Err(e) if e.kind == "reauth_required" || e.kind == "revoked" => {
-                    statuses.insert(
-                        account_id.clone(),
-                        json!(if e.kind == "revoked" {
-                            "disconnected"
-                        } else {
-                            "reauth_required"
-                        }),
-                    );
-                    continue;
-                }
-                Err(e) => return Err(e),
-            };
-            let status = stripe_status(&account);
-            statuses.insert(account_id.clone(), json!(status));
-            if status != "active" {
-                continue;
-            }
-            let refresh = rec(account.get("transaction_refresh"));
-            let refresh_id = st(refresh.get("id"));
-            let refresh_status = st(refresh.get("status"));
-            let Some(refresh_id) = refresh_id.filter(|r| !r.is_empty()) else {
-                continue;
-            };
-            if refresh_status.as_deref() == Some("pending") {
-                continue;
-            }
-            let last = previous.get(&account_id).and_then(Value::as_str);
-            if refresh_status.as_deref() == Some("succeeded") && last == Some(refresh_id.as_str()) {
-                continue;
-            }
-            let mut after: Option<String> = None;
-            for _ in 0..200 {
-                let mut params = vec![pair("account", account_id.clone()), pair("limit", "100")];
-                if let Some(start) = &after {
-                    params.push(pair("starting_after", start.clone()));
-                }
-                if let Some(last) = last {
-                    params.push(pair("transaction_refresh[after]", last));
-                }
-                let response = self
-                    .stripe(
-                        "GET",
-                        "/v1/financial_connections/transactions",
-                        params,
-                        Vec::new(),
-                    )
-                    .await?;
-                let data: Vec<Map<String, Value>> = arr(response.get("data"))
-                    .iter()
-                    .map(|d| rec(Some(d)))
-                    .collect();
-                for raw in &data {
-                    match stripe_transaction(raw) {
-                        StripeLine::Tx(tx) => upserts.push(*tx),
-                        StripeLine::Removed(id) => removals.push(id),
-                        StripeLine::Skip => {}
-                    }
-                }
-                if response.get("has_more") != Some(&Value::Bool(true)) || data.is_empty() {
-                    break;
-                }
-                after = data.last().and_then(|d| st(d.get("id")));
-                if after.as_deref().is_none_or(str::is_empty) {
-                    break;
-                }
-            }
-            if refresh_status.as_deref() == Some("succeeded") {
-                next.insert(account_id.clone(), json!(refresh_id));
-            }
-        }
-        Ok(SyncResult {
-            upserts,
-            removals,
-            next_cursor: json!({ "refreshIds": next }),
-            has_more: false,
-            account_statuses: Some(statuses),
-            credentials: None,
-            consent_expires_at: None,
-        })
-    }
-
-    async fn stripe_balances(
-        &self,
-        stored: &StoredConnection,
-    ) -> Result<Vec<FeedBalance>, FeedError> {
-        let mut out = Vec::new();
-        for id in Self::stripe_account_ids(stored) {
-            let path = format!("/v1/financial_connections/accounts/{}", encode(&id));
-            match self.stripe("GET", &path, Vec::new(), Vec::new()).await {
-                Ok(account) => {
-                    if let Some(balance) = stripe_balance(&account) {
-                        out.push(balance);
-                    }
-                }
-                Err(e) if e.kind == "reauth_required" || e.kind == "revoked" => {}
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(out)
-    }
-
-    async fn stripe_refresh(&self, stored: &StoredConnection) -> Result<(), FeedError> {
-        for id in Self::stripe_account_ids(stored) {
-            let path = format!("/v1/financial_connections/accounts/{}/refresh", encode(&id));
-            match self
-                .stripe(
-                    "POST",
-                    &path,
-                    vec![
-                        pair("features[0]", "transactions"),
-                        pair("features[1]", "balance"),
-                    ],
-                    Vec::new(),
-                )
-                .await
-            {
-                Ok(_) => {}
-                Err(e) if e.kind != "auth" && e.kind != "transient" => {}
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(())
-    }
-
-    async fn stripe_disconnect(&self, stored: &StoredConnection) -> Result<(), FeedError> {
-        for id in Self::stripe_account_ids(stored) {
-            let path = format!(
-                "/v1/financial_connections/accounts/{}/disconnect",
-                encode(&id)
-            );
-            match self.stripe("POST", &path, Vec::new(), Vec::new()).await {
-                Ok(_) => {}
-                Err(e) if matches!(e.kind, "permanent" | "reauth_required" | "revoked") => {}
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(())
     }
 }
 

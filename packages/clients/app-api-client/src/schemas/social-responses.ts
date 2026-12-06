@@ -107,30 +107,6 @@ export const socialTeamMemberSchema = z.object({
   updatedAt: timestamp,
 });
 
-/** `POST /api/social-accounts/connect`. */
-export const socialConnectResultSchema = z.object({
-  url: z.string(),
-  profileId: z.string(),
-  appId: z.string().optional(),
-});
-
-/** `POST /api/social-accounts/sync`. */
-export const socialSyncResultSchema = z.object({
-  synced: z.number(),
-  accountIds: z.array(z.string()),
-});
-
-/** `POST /api/social-posts/:id/publish|schedule|reschedule`. */
-export const socialPublishResultSchema = z.object({
-  postId: z.string(),
-  postpeerPostId: z.string(),
-  status: z.enum(['published', 'scheduled', 'failed']),
-  platformContent: z.array(socialPlatformContentSchema),
-});
-
-/** `POST /api/social-posts/:id/cancel`. */
-export const socialCancelResultSchema = z.object({ id: z.string(), status: z.string() });
-
 /** `POST /api/social-approvals`. */
 export const socialApprovalCreatedSchema = z.object({ id: z.string(), postId: z.string() });
 
@@ -139,9 +115,6 @@ export const socialApprovalApprovedSchema = z.object({
   approvalId: z.string(),
   postId: z.string(),
   status: z.literal('approved'),
-  scheduled: z.boolean(),
-  scheduleError: z.string().nullable(),
-  publishResult: socialPublishResultSchema.nullable(),
 });
 
 /** `POST /api/social-approvals/:id/reject`. */
@@ -183,9 +156,6 @@ export const socialSearchResultSchema = z.object({
   url: z.string(),
 });
 
-/** `POST /api/social-analytics/:postId/sync`. */
-export const socialAnalyticsSyncSchema = z.object({ snapshots: z.number() });
-
 /** `GET /api/social-settings`. */
 export const socialSettingsSchema = z
   .object({
@@ -202,10 +172,3 @@ export const socialTimezoneSchema = z.string();
 
 /** `PUT /api/social-settings`. */
 export const socialSettingsSavedSchema = z.object({ message: z.string() });
-
-/** `POST /public/social/postpeer/webhook`: no envelope. */
-export const postpeerWebhookAckSchema = z.object({
-  ok: z.literal(true),
-  ignored: z.enum(['no_post_id', 'unknown_post']).optional(),
-  reconciled: z.boolean().optional(),
-});

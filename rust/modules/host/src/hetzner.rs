@@ -1,6 +1,5 @@
 //! Hetzner's Cloud DNS (`api.hetzner.cloud/v1`, zones and record sets) as the
-//! [`DnsHost`] of a Kubernetes install that keeps customer zones at Hetzner
-//! (`WELDHOST_DNS_PROVIDER=hetzner`, ADR HOST-008).
+//! [`DnsHost`] that keeps customer zones at Hetzner (ADR HOST-008).
 //!
 //! - **Zones are addressed by name.** The API takes a zone's id or its name
 //!   everywhere, so `dns_zones.external_zone_id` holds the zone's name. A
@@ -17,9 +16,8 @@
 //!   update and delete resolve against the live set. The apex NS set and the
 //!   SOA are the platform's and are not listed.
 //! - **Values as the routes give them.** Names arrive and leave as full
-//!   domain names (as Cloudflare's), contents in the forms
-//!   [`crate::cloudflare`] uses (TXT unquoted, MX without its priority, SRV
-//!   and CAA in zone-file form); Hetzner wants zone-file values, so host
+//!   domain names, contents in the forms the routes use (TXT unquoted, MX
+//!   without its priority, SRV and CAA in zone-file form); Hetzner wants zone-file values, so host
 //!   names get their final dot and TXT is quoted in 255-byte strings.
 //! - **Writes are actions.** Each write answers with an action; the call
 //!   waits a few seconds for it, so the re-sync that follows sees the change
@@ -38,19 +36,44 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
-use std::sync::Mutex;
+use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
+use regex::Regex;
 use serde_json::{Map, Value, json};
 use weldsuite_ports::{BoxFuture, HttpRequest, HttpResponse, OutboundHttp};
 
-use crate::cloudflare::{is_quoted_txt, unwrap_txt};
 use crate::dns_host::{Created, DnsHost, DnsRecord, RecordInput, Zone, ZoneError, ZoneErrorKind};
 use crate::js::{as_text, encode_uri_path, js_trim, number_json, number_of};
 
 const API: &str = "https://api.hetzner.cloud/v1";
 
-/// The record types the routes can edit, as [`crate::cloudflare`] lists them.
+static QUOTED_TXT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"^("(?:[^"\\]|\\.)*")(?:\s+"(?:[^"\\]|\\.)*")*$"#)
+        .expect("the TXT pattern compiles")
+});
+static TXT_CHUNK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#""((?:[^"\\]|\\.)*)""#).expect("the chunk pattern compiles"));
+
+/// Whether TXT content is already zone-file strings (`"…" "…"`).
+fn is_quoted_txt(content: &str) -> bool {
+    QUOTED_TXT.is_match(content)
+}
+
+/// TXT content as users type it: the strings of a zone-file value joined,
+/// anything else as it is.
+fn unwrap_txt(content: &str) -> String {
+    let trimmed = js_trim(content);
+    if !QUOTED_TXT.is_match(trimmed) {
+        return content.to_owned();
+    }
+    TXT_CHUNK
+        .captures_iter(trimmed)
+        .map(|c| c[1].replace("\\\"", "\"").replace("\\\\", "\\"))
+        .collect()
+}
+
+/// The record types the routes can edit.
 const EDITABLE: [&str; 8] = ["A", "AAAA", "CNAME", "MX", "TXT", "CAA", "SRV", "NS"];
 
 /// The waits between looks at a running action: five seconds in all, and
@@ -109,20 +132,13 @@ fn to_zone_error(error: &ApiError) -> ZoneError {
             )
         }
     };
-    ZoneError {
-        kind,
-        message,
-        codes: Vec::new(),
-        status: error.status,
-    }
+    ZoneError { kind, message }
 }
 
 fn unknown(message: impl Into<String>) -> ZoneError {
     ZoneError {
         kind: ZoneErrorKind::Unknown,
         message: message.into(),
-        codes: Vec::new(),
-        status: None,
     }
 }
 
@@ -216,7 +232,7 @@ fn hetzner_value(record: &RecordInput, zone: &str) -> String {
     match record.kind.as_str() {
         "CNAME" | "NS" | "PTR" => absolute(content, zone),
         "MX" => {
-            // The priority comes apart (`priority`), as Cloudflare's does; a
+            // The priority comes apart (`priority`); a
             // value typed as `10 mail.example.com` keeps its own.
             let (priority, host) = match parts.as_slice() {
                 [first, host] if record.priority.is_none() && number_of(first).is_some() => {
@@ -259,9 +275,8 @@ fn hetzner_value(record: &RecordInput, zone: &str) -> String {
     }
 }
 
-/// The TTL Hetzner gets: Cloudflare's 1 (automatic) is the zone's default
-/// (`null`), nothing is an hour as on Cloudflare, and less than a minute is
-/// a minute (Hetzner's least).
+/// The TTL Hetzner gets: 1 (automatic) is the zone's default (`null`),
+/// nothing is an hour, and less than a minute is a minute (Hetzner's least).
 fn hetzner_ttl(ttl: Option<f64>) -> Value {
     match ttl {
         None => json!(3600),
@@ -474,8 +489,6 @@ impl HetznerDns {
                 Err(ZoneError {
                     kind: ZoneErrorKind::Unknown,
                     message: "This DNS zone belongs to another workspace.".to_owned(),
-                    codes: Vec::new(),
-                    status: Some(403),
                 })
             }
         }
@@ -505,8 +518,6 @@ impl HetznerDns {
                 return Err(ZoneError {
                     kind: ZoneErrorKind::Unknown,
                     message: "This DNS zone no longer exists at Hetzner.".to_owned(),
-                    codes: Vec::new(),
-                    status: Some(404),
                 });
             }
             Err(error) => return Err(to_zone_error(&error)),
@@ -753,11 +764,7 @@ fn answer(response: &HttpResponse) -> Result<Value, ApiError> {
 }
 
 impl DnsHost for HetznerDns {
-    fn create_zone<'a>(
-        &'a self,
-        _account: &'a str,
-        domain: &'a str,
-    ) -> BoxFuture<'a, Result<Zone, ZoneError>> {
+    fn create_zone<'a>(&'a self, domain: &'a str) -> BoxFuture<'a, Result<Zone, ZoneError>> {
         Box::pin(async move {
             let name = bare(domain);
             let Some(workspace) = self.workspace.as_deref() else {
@@ -823,7 +830,7 @@ impl DnsHost for HetznerDns {
             let servers = &zone["authoritative_nameservers"];
             let assigned = names(servers.get("assigned"));
             let delegated = names(servers.get("delegated"));
-            // Cloudflare's words, which the routes map: `active` once the
+            // The words the routes map: `active` once the
             // registry points at WeldHost, `pending` before.
             let status = if zone["status"].as_str() == Some("error") {
                 "error"
@@ -1306,7 +1313,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn lists_records_as_cloudflare_shapes_them() {
+    async fn lists_records_in_the_routes_shapes() {
         let (dns, _) = dns(
             vec![
                 own_zone(),
@@ -1409,7 +1416,7 @@ mod tests {
             ],
             &["ns1.weldhost.com", "ns2.weldhost.com", "ns3.weldhost.com"],
         );
-        let zone = dns.create_zone("", "Example.com").await.expect("created");
+        let zone = dns.create_zone("Example.com").await.expect("created");
         assert_eq!(zone.id, "example.com");
         assert_eq!(
             zone.nameservers,
@@ -1444,7 +1451,7 @@ mod tests {
             ],
             &["ns1.weldhost.com"],
         );
-        let error = dns.create_zone("", "example.com").await.expect_err("fails");
+        let error = dns.create_zone("example.com").await.expect_err("fails");
         assert_eq!(error.message, "bad NS");
         let calls = sent(&stub);
         assert_eq!(calls.last().map(|c| c.0.as_str()), Some("DELETE"));
@@ -1465,7 +1472,7 @@ mod tests {
             )],
             &[],
         );
-        let zone = dns.create_zone("", "example.com").await.expect("created");
+        let zone = dns.create_zone("example.com").await.expect("created");
         assert_eq!(
             zone.nameservers,
             ["hydrogen.ns.hetzner.com", "helium.ns.hetzner.de"]
@@ -1475,7 +1482,7 @@ mod tests {
     #[tokio::test]
     async fn no_zone_is_made_without_a_workspace() {
         let (dns, stub) = dns_as(vec![], &[], None);
-        assert!(dns.create_zone("", "example.com").await.is_err());
+        assert!(dns.create_zone("example.com").await.is_err());
         assert_eq!(sent(&stub), Vec::new());
     }
 
@@ -1490,10 +1497,7 @@ mod tests {
             )],
             &[],
         );
-        let error = dns
-            .create_zone("", "example.com")
-            .await
-            .expect_err("refused");
+        let error = dns.create_zone("example.com").await.expect_err("refused");
         assert_eq!(error.kind, ZoneErrorKind::InAnotherAccount);
     }
 

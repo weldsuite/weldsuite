@@ -77,9 +77,9 @@ export const weldstash = {
     taxCodeCustom: 'Código propio del proveedor…',
     taxCodeDisabledHint: 'No se usa mientras el producto no esté sujeto a impuestos.',
     taxCodeCustomLabel: 'Código fiscal del proveedor',
-    taxCodeCustomPlaceholder: 'txcd_20030000 o SW054000',
-    taxCodeCustomHint: 'Un código de Stripe Tax (txcd_ y 8 dígitos) o un código de Avalara (como SW054000).',
-    taxCodeCustomInvalid: 'Introduce un código de Stripe (txcd_ y 8 dígitos) o de Avalara (1 o 2 letras y 6 o 7 dígitos).',
+    taxCodeCustomPlaceholder: 'SW054000',
+    taxCodeCustomHint: 'Un código de Avalara (como SW054000).',
+    taxCodeCustomInvalid: 'Introduce un código de Avalara (1 o 2 letras y 6 o 7 dígitos).',
     taxCodes: {
       general: 'Bienes generales',
       saas: 'Software como servicio',

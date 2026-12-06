@@ -21,7 +21,6 @@ export const social = {
       editPost: 'Bericht Bewerken',
       deletePost: 'Bericht Verwijderen',
       schedulePost: 'Bericht Plannen',
-      publishNow: 'Nu Publiceren',
       saveDraft: 'Opslaan als Concept',
       submitForApproval: 'Indienen voor Goedkeuring',
       content: 'Inhoud',
@@ -37,18 +36,6 @@ export const social = {
       published: 'Gepubliceerd',
       failed: 'Mislukt',
 
-      cancelConfirm: {
-        title: 'Deze planning annuleren?',
-        description:
-          'Het bericht wordt niet op het geplande tijdstip verstuurd. Het blijft bewaard als concept, dus je kunt het later opnieuw inplannen. Credits die bij het inplannen zijn afgeschreven worden terugbetaald.',
-        alternatives: 'Wil je het alleen aanpassen? Herplan of bewerk het bericht dan.',
-        reschedule: 'Liever herplannen',
-        edit: 'Liever bewerken',
-        confirm: 'Planning annuleren',
-        keep: 'Gepland houden',
-        failed:
-          'De planning kon niet worden geannuleerd; het bericht staat nog steeds klaar om te publiceren. Probeer het opnieuw.',
-      },
 
       statuses: {
         draft: 'Concept',
@@ -131,17 +118,13 @@ export const social = {
       platformComparison: 'Platformvergelijking',
       dateRange: 'Datumbereik',
       exportReport: 'Rapport Exporteren',
-      syncMetrics: 'Statistieken synchroniseren',
     },
 
     accounts: {
       title: 'Accounts',
       connectedAccounts: 'Verbonden Accounts',
-      connectAccount: 'Account Verbinden',
       disconnectAccount: 'Account Ontkoppelen',
-      reconnectAccount: 'Account Opnieuw Verbinden',
       accountSettings: 'Account Instellingen',
-      selectPlatform: 'Selecteer platform om te verbinden',
       selectAccounts: 'Selecteer accounts',
       searchAccounts: 'Zoek accounts…',
       noAccountsFound: 'Geen accounts gevonden',
@@ -224,7 +207,6 @@ export const social = {
       approvalWorkflow: 'Goedkeuringsworkflow',
       defaultTimezone: 'Standaard Tijdzone',
       requireApproval: 'Goedkeuring vereisen voor berichten',
-      autoPublish: 'Goedgekeurde berichten automatisch publiceren',
     },
 
     actions: {
@@ -245,20 +227,15 @@ export const social = {
       campaignDeleted: 'Campagne verwijderd',
       campaignDeleteFailed: 'De campagne kon niet worden verwijderd',
       postScheduled: 'Bericht succesvol gepland',
-      postPublished: 'Bericht succesvol gepubliceerd',
       postDeleted: 'Bericht succesvol verwijderd',
-      accountConnected: 'Account succesvol verbonden',
       accountDisconnected: 'Account succesvol ontkoppeld',
       approvalSubmitted: 'Ingediend voor goedkeuring',
       postApproved: 'Bericht goedgekeurd',
       postRejected: 'Bericht afgewezen',
       invalidScheduleTime: 'Deze planningstijd kon niet worden gelezen — controleer de datum en tijdzone',
-      instagramNeedsMedia:
-        'Instagram staat geen berichten met alleen tekst toe. Voeg een afbeelding of video toe, of verwijder {accounts}.',
       draftSaveFailed: 'Het concept kon niet worden opgeslagen',
       scheduleFailed: 'Het bericht kon niet worden gepland',
       approvalFailed: 'Het bericht kon niet ter goedkeuring worden ingediend',
-      publishFailed: 'Het bericht kon niet worden gepubliceerd',
       deleteFailed: 'Het bericht kon niet worden verwijderd',
       uploadFailed: '{name} kon niet worden geüpload',
       mediaAddFailed: 'De afbeelding kon niet worden toegevoegd',
@@ -267,9 +244,6 @@ export const social = {
       teamMemberSaveFailed: 'Het teamlid kon niet worden opgeslagen',
       settingsSaved: 'Instellingen opgeslagen',
       settingsSaveFailed: 'De instellingen konden niet worden opgeslagen',
-      accountConnectFailed: 'Het account kon niet worden verbonden',
-      accountsSynced: 'Accounts gesynchroniseerd',
-      accountsSyncFailed: 'De accounts konden niet worden gesynchroniseerd',
       deleteDraftTitle: 'Dit concept verwijderen?',
       deleteDraftDescription: 'Het concept wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.',
       revisionRequested: 'Aanpassing gevraagd',

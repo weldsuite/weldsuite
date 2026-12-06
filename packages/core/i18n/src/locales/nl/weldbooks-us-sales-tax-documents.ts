@@ -20,7 +20,6 @@ export const weldbooksUsSalesTaxDocuments = {
 
   engines: {
     manual: 'Handmatige tarieven',
-    stripe_tax: 'Stripe Tax',
     avalara: 'Avalara AvaTax',
   },
 

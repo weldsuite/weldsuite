@@ -7,7 +7,7 @@
     "rows": [
       {
         "id": "a",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_a",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_a",
@@ -17,7 +17,7 @@
       },
       {
         "id": "b",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_b",
         "clerk_org_id": "org_2",
         "connection_id": "bkc_b",
@@ -66,14 +66,14 @@
     ]
   },
   {
-    "name": "syncs a connection once for its several index rows (Stripe FC), at the shortest interval",
+    "name": "syncs a connection once for its several index rows (Ponto), at the shortest interval",
     "now": "2026-10-08T12:00:00.000Z",
     "limit": 25,
     "binding": true,
     "rows": [
       {
         "id": "fa",
-        "provider": "stripe_fc",
+        "provider": "ponto",
         "provider_connection_id": "fca_1",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_fc",
@@ -83,7 +83,7 @@
       },
       {
         "id": "fb",
-        "provider": "stripe_fc",
+        "provider": "ponto",
         "provider_connection_id": "fca_2",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_fc",
@@ -133,7 +133,7 @@
     "rows": [
       {
         "id": "future",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_future",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_future",
@@ -143,7 +143,7 @@
       },
       {
         "id": "off",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_off",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_off",
@@ -153,7 +153,7 @@
       },
       {
         "id": "unscheduled",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_unscheduled",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_unscheduled",
@@ -163,7 +163,7 @@
       },
       {
         "id": "early",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_early",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_early",
@@ -233,7 +233,7 @@
     "rows": [
       {
         "id": "gone",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_gone",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_gone",
@@ -243,7 +243,7 @@
       },
       {
         "id": "inactive",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_inactive",
         "clerk_org_id": "org_2",
         "connection_id": "bkc_inactive",
@@ -319,7 +319,7 @@
     "rows": [
       {
         "id": "down",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_down",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_down",
@@ -329,7 +329,7 @@
       },
       {
         "id": "threw",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_threw",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_threw",
@@ -339,7 +339,7 @@
       },
       {
         "id": "limited",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_limited",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_limited",
@@ -349,7 +349,7 @@
       },
       {
         "id": "broken",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_broken",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_broken",
@@ -359,7 +359,7 @@
       },
       {
         "id": "busy",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_busy",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_busy",
@@ -387,7 +387,7 @@
           "data": {
             "connectionId": "bkc_limited",
             "status": "error",
-            "error": "plaid responded 429",
+            "error": "ponto responded 429",
             "retryable": true
           }
         }
@@ -480,7 +480,7 @@
         "is_active": true,
         "next_sync_at": "2026-10-08T13:00:00.000Z",
         "last_triggered_at": "2026-10-08T12:00:00.000Z",
-        "last_error": "plaid responded 429"
+        "last_error": "ponto responded 429"
       },
       {
         "id": "threw",
@@ -499,7 +499,7 @@
     "rows": [
       {
         "id": "one",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_one",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_one",
@@ -509,7 +509,7 @@
       },
       {
         "id": "two",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_two",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_two",
@@ -519,7 +519,7 @@
       },
       {
         "id": "three",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_three",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_three",
@@ -582,7 +582,7 @@
     "rows": [
       {
         "id": "a",
-        "provider": "plaid",
+        "provider": "ponto",
         "provider_connection_id": "item_a",
         "clerk_org_id": "org_1",
         "connection_id": "bkc_a",

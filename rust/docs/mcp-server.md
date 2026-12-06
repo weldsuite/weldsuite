@@ -91,7 +91,7 @@ paths.
   send-due marks), `FLAGSHIP` (WeldReach's kill switch, the mailbox store
   mode), `MAILBOX_STORE`/`MAIL_INDEX` DOs and `MAIL_STORAGE` R2 (WeldMail's
   object store, unused while the mode is `postgres`), `HELPDESK_WORKFLOW`
-  (WeldDesk assignment), PostPeer's key (publishing social posts).
+  (WeldDesk assignment).
 
 ## The Rust shape
 

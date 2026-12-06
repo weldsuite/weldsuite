@@ -49,7 +49,7 @@ function record(over: Partial<HostDnsRecord> & Pick<HostDnsRecord, 'id' | 'type'
 }
 
 const records: HostDnsRecord[] = [
-  record({ id: 'r_mx', type: 'MX', name: 'getacme.com', value: 'mx.mailpool.io', priority: 10, managedBy: 'weldreach' }),
+  record({ id: 'r_mx', type: 'MX', name: 'getacme.com', value: 'mx.example.com', priority: 10, managedBy: 'weldreach' }),
   record({ id: 'r_spf', type: 'TXT', name: 'getacme.com', value: 'v=spf1 -all', managedBy: 'weldreach' }),
   record({ id: 'r_www', type: 'A', name: 'www.getacme.com', value: '203.0.113.7', managedBy: null }),
   record({
@@ -133,12 +133,12 @@ describe('DomainDnsTab: 409 from host-api', () => {
   });
 
   it('keeps the server message for any other failure', async () => {
-    mutations.remove.mockRejectedValue(new ApiError('Cloudflare said no', 422, { error: { code: 'CLOUDFLARE_ERROR' } }));
+    mutations.remove.mockRejectedValue(new ApiError('The DNS host said no', 422, { error: { code: 'HETZNER_DNS_ERROR' } }));
     renderTab();
 
     fireEvent.click(rowButton(td.deleteRecordAriaLabel.replace('{type}', 'A').replace('{name}', 'www.getacme.com')));
     fireEvent.click(await screen.findByRole('button', { name: td.deleteAction }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Cloudflare said no'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('The DNS host said no'));
   });
 });

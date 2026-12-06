@@ -69,7 +69,6 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
   }, [settings.engine, settings.hasCredentials, settings.config.companyCode, settings.config.environment]);
 
   const problemText: Record<EngineProblem, string> = {
-    apiKey: t.validation.apiKey,
     accountId: t.validation.accountId,
     licenseKey: t.validation.licenseKey,
     bothCredentials: t.validation.bothCredentials,
@@ -151,13 +150,6 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
           </Alert>
         ) : null}
 
-        {engine === 'stripe_tax' ? (
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium">{te.stripe.title}</h3>
-            <p className="text-sm text-muted-foreground">{te.stripe.note}</p>
-          </div>
-        ) : null}
-
         {engine === 'avalara' ? (
           <div className="space-y-4">
             <h3 className="text-sm font-medium">{te.avalara.title}</h3>
@@ -225,56 +217,37 @@ export function EngineForm({ settings, canUpdate }: Readonly<EngineFormProps>) {
             {showSecretFields ? (
               <div className="space-y-4">
                 {!stored ? <p className="text-sm text-muted-foreground">{te.credentials.notStored}</p> : null}
-                {engine === 'stripe_tax' ? (
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Field
-                    label={te.stripe.apiKey}
-                    htmlFor="engine-api-key"
-                    help={te.stripe.apiKeyHelp}
-                    error={has('apiKey') ? problemText.apiKey : undefined}
+                    label={te.avalara.accountId}
+                    htmlFor="engine-account-id"
+                    error={has('accountId') ? problemText.accountId : has('bothCredentials') ? problemText.bothCredentials : undefined}
                   >
                     <Input
-                      id="engine-api-key"
+                      id="engine-account-id"
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={!canUpdate}
+                      {...form.register('accountId')}
+                      aria-invalid={has('accountId') || has('bothCredentials') || undefined}
+                    />
+                  </Field>
+                  <Field
+                    label={te.avalara.licenseKey}
+                    htmlFor="engine-license-key"
+                    error={has('licenseKey') ? problemText.licenseKey : undefined}
+                  >
+                    <Input
+                      id="engine-license-key"
                       type="password"
                       autoComplete="new-password"
                       spellCheck={false}
                       disabled={!canUpdate}
-                      {...form.register('apiKey')}
-                      aria-invalid={has('apiKey') || undefined}
+                      {...form.register('licenseKey')}
+                      aria-invalid={has('licenseKey') || undefined}
                     />
                   </Field>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label={te.avalara.accountId}
-                      htmlFor="engine-account-id"
-                      error={has('accountId') ? problemText.accountId : has('bothCredentials') ? problemText.bothCredentials : undefined}
-                    >
-                      <Input
-                        id="engine-account-id"
-                        autoComplete="off"
-                        spellCheck={false}
-                        disabled={!canUpdate}
-                        {...form.register('accountId')}
-                        aria-invalid={has('accountId') || has('bothCredentials') || undefined}
-                      />
-                    </Field>
-                    <Field
-                      label={te.avalara.licenseKey}
-                      htmlFor="engine-license-key"
-                      error={has('licenseKey') ? problemText.licenseKey : undefined}
-                    >
-                      <Input
-                        id="engine-license-key"
-                        type="password"
-                        autoComplete="new-password"
-                        spellCheck={false}
-                        disabled={!canUpdate}
-                        {...form.register('licenseKey')}
-                        aria-invalid={has('licenseKey') || undefined}
-                      />
-                    </Field>
-                  </div>
-                )}
+                </div>
                 <p className="text-xs text-muted-foreground">{te.credentials.encrypted}</p>
                 {stored ? (
                   <Button

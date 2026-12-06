@@ -696,13 +696,12 @@ export const weldbooksUsSalesTaxCenter = {
       description: 'The tax your provider calculated for each invoice, against the tax ledger.',
       engine: 'Engine',
       engines: {
-        stripe_tax: 'Stripe Tax',
         avalara: 'Avalara AvaTax',
         manual: 'Manual',
       },
       notApplicableTitle: 'No provider to reconcile',
       notApplicableDescription:
-        'This entity calculates tax with the manual engine. Switch to Stripe Tax or Avalara in the sales tax settings to reconcile with a provider.',
+        'This entity calculates tax with the manual engine. Switch to Avalara in the sales tax settings to reconcile with a provider.',
       note: 'The provider side is what WeldBooks recorded when it committed each document: its engine reference, commit time and tax. Differences inside the provider account are not visible here.',
       showAll: 'Show every document',
       byMonth: 'By month',
@@ -724,7 +723,6 @@ export const weldbooksUsSalesTaxCenter = {
       statuses: {
         ok: 'Matches',
         missing_commit: 'Not committed',
-        not_committed: 'Not recorded',
         commit_failed: 'Commit failed',
         ledger_mismatch: 'Ledger differs',
         no_ledger: 'No ledger rows',

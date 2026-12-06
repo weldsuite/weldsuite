@@ -703,7 +703,7 @@ export interface MissingCertificates {
   totals: { documents: number; exemptSales: number; pastDeadline: number };
 }
 
-export type ReconciliationStatus = 'ok' | 'missing_commit' | 'not_committed' | 'commit_failed' | 'ledger_mismatch' | 'no_ledger';
+export type ReconciliationStatus = 'ok' | 'missing_commit' | 'commit_failed' | 'ledger_mismatch' | 'no_ledger';
 
 export interface ReconciliationDocument {
   documentType: string;

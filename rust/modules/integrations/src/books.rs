@@ -35,7 +35,7 @@ pub struct InProcessBooks {
     pub keyring: Keyring,
     /// The master database, for `bank_feed_connection_index`.
     pub master: Option<PgPool>,
-    /// The bank-feed provider settings (`PLAID_*`, …) by name.
+    /// The bank-feed provider settings (`PONTO_*`, …) by name.
     pub env: Arc<std::collections::HashMap<String, String>>,
     pub http: Option<OutboundHttp>,
     pub ponto_http: Option<OutboundHttp>,
@@ -234,7 +234,6 @@ fn describe(error: &ServiceError) -> String {
         ServiceError::Service(code, message) => format!("{code}: {message}"),
         ServiceError::Database(error) => error.to_string(),
         ServiceError::Other(message) => message.clone(),
-        ServiceError::OutsideEu(error) => error.to_string(),
     }
 }
 

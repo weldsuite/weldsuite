@@ -1,6 +1,6 @@
 //! WeldConnect's store and accounting connectors on the integration
 //! workers (`index.ts`'s `/webhooks/connectors/:connectionId`,
-//! `stripe-connect.ts`, integration-sync-worker's `connector-catchup.ts`):
+//! integration-sync-worker's `connector-catchup.ts`):
 //!
 //! - `POST /webhooks/connectors/:connectionId`: a provider's webhook
 //!   (`WooCommerce`, Shopify, Moneybird, Picqer), handed with its signature
@@ -12,9 +12,6 @@
 //!   URL as it registers, before the secret that would verify the call
 //!   exists. `GET` answers 200 for a known connection, for a provider that
 //!   checks with one;
-//! - `POST /webhooks/stripe-connect`: the Stripe platform's Connect webhook,
-//!   verified with `STRIPE_CONNECT_WEBHOOK_SECRET` and handed, marked as
-//!   verified, to every connection of the event's account (`stripeacct:`);
 //! - [`run_connector_catchup_sweep`] (`weldsuite cron connector-catchup`):
 //!   the workspaces whose connector catch-up is due (the master
 //!   `workspace_due_index`, kind `connector_catchup`, where Global keeps the
@@ -37,10 +34,7 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use weldsuite_connect_domain::catchup::{self, Backoff};
 use weldsuite_connect_domain::sync::SyncEnv;
-use weldsuite_connect_domain::webhooks::{
-    STRIPE_CONNECT_VERIFIED_HEADER, connection_kv_key, registration_kv_key, stripe_account_kv_key,
-    verify,
-};
+use weldsuite_connect_domain::webhooks::{connection_kv_key, registration_kv_key};
 use weldsuite_db::due_index::{SweepResult, run_sweep};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::master::workspaces;
@@ -50,14 +44,13 @@ use crate::crm::due::WorkspaceOpener;
 use crate::{IntegrationsState, PublicCtx};
 
 /// The headers a connector webhook keeps on its way to connect-api.
-const FORWARDED_HEADERS: [&str; 8] = [
+const FORWARDED_HEADERS: [&str; 7] = [
     "x-wc-webhook-topic",
     "x-wc-webhook-signature",
     "x-shopify-topic",
     "x-shopify-hmac-sha256",
     "moneybird-signature",
     "x-picqer-signature",
-    "stripe-signature",
     "idempotency-key",
 ];
 
@@ -70,7 +63,6 @@ where
             "/webhooks/connectors/{connection_id}",
             post(connector_webhook).get(connector_webhook_check),
         )
-        .route("/webhooks/stripe-connect", post(stripe_connect))
         .with_state(state)
 }
 
@@ -222,118 +214,6 @@ async fn connector_webhook(
     }
 }
 
-/// `handleStripeConnectWebhook(env, rawBody, signature)`.
-async fn stripe_connect(
-    State(state): State<IntegrationsState>,
-    ctx: PublicCtx,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    let Some(secret) = ctx
-        .env(&state, "STRIPE_CONNECT_WEBHOOK_SECRET")
-        .filter(|s| !s.is_empty())
-    else {
-        tracing::error!("[Webhook/stripe-connect] STRIPE_CONNECT_WEBHOOK_SECRET is not set");
-        return answer(
-            StatusCode::SERVICE_UNAVAILABLE,
-            json!({ "error": "Stripe Connect webhook not configured" }),
-        );
-    };
-    let raw = String::from_utf8_lossy(&body).into_owned();
-    if !verify(
-        "stripe",
-        &secret,
-        &raw,
-        headers
-            .get("stripe-signature")
-            .and_then(|v| v.to_str().ok()),
-    ) {
-        return answer(
-            StatusCode::UNAUTHORIZED,
-            json!({ "error": "Invalid signature" }),
-        );
-    }
-    let Ok(event) = serde_json::from_str::<Value>(&raw) else {
-        return answer(StatusCode::BAD_REQUEST, json!({ "error": "Invalid JSON" }));
-    };
-    // Events on the platform account itself (billing, WeldApps) aren't ours.
-    let Some(account) = event.get("account").and_then(Value::as_str) else {
-        return answer(
-            StatusCode::OK,
-            json!({ "received": true, "ignored": "platform event" }),
-        );
-    };
-    let targets = match ctx.cache(&state) {
-        Some(cache) => match cache.get_boxed(&stripe_account_kv_key(account)).await {
-            Ok(Some(raw)) if !raw.is_empty() => serde_json::from_str::<Value>(&raw)
-                .ok()
-                .and_then(|v| v.as_array().cloned())
-                .unwrap_or_default(),
-            Ok(_) => Vec::new(),
-            Err(error) => return on_error(&ctx, &state, &error.to_string()),
-        },
-        None => Vec::new(),
-    };
-    if targets.is_empty() {
-        return answer(
-            StatusCode::OK,
-            json!({ "received": true, "ignored": "unknown account" }),
-        );
-    }
-    let Some(connect) = ctx.connect_internal(&state) else {
-        tracing::error!("[Webhook/stripe-connect] CONNECT_INTERNAL / APP_API binding missing");
-        return answer(
-            StatusCode::SERVICE_UNAVAILABLE,
-            json!({ "error": "Connector ingest unavailable" }),
-        );
-    };
-    let mut failed = 0u32;
-    for target in &targets {
-        let text = |key: &str| match target.get(key) {
-            Some(Value::String(text)) => text.clone(),
-            Some(Value::Null) | None => "undefined".to_owned(),
-            Some(other) => other.to_string(),
-        };
-        let connection_id = text("connectionId");
-        let call = ConnectCall {
-            method: "POST".to_owned(),
-            path: format!("/api/integrations/connections/{connection_id}/connector-event"),
-            headers: vec![
-                ("Content-Type".to_owned(), "application/json".to_owned()),
-                ("X-Internal-Workspace-Id".to_owned(), text("workspaceId")),
-                (
-                    STRIPE_CONNECT_VERIFIED_HEADER.to_owned(),
-                    "verified".to_owned(),
-                ),
-            ],
-            body: Some(raw.clone()),
-        };
-        match connect.fetch(call).await {
-            Ok(response) if response.status >= 500 => failed += 1,
-            Ok(_) => {}
-            Err(error) => {
-                failed += 1;
-                tracing::error!(
-                    "[Webhook/stripe-connect] forward to {connection_id} failed: {error}"
-                );
-            }
-        }
-    }
-    // A 5xx makes Stripe retry; ingest is idempotent, so re-delivering to the
-    // others is harmless.
-    if failed > 0 {
-        answer(
-            StatusCode::BAD_GATEWAY,
-            json!({ "error": "Ingest failed", "failed": failed }),
-        )
-    } else {
-        answer(
-            StatusCode::OK,
-            json!({ "received": true, "delivered": targets.len() }),
-        )
-    }
-}
-
 // ── the connector catch-up ──────────────────────────────────────────────────
 
 /// What a catch-up tick did (`runConnectorCatchupSweep`'s counts).
@@ -358,17 +238,14 @@ impl CatchupCounts {
 }
 
 /// What the catch-up's probe reads: the keyring for the stored
-/// credentials, the Stripe platform key (`STRIPE_SECRET_KEY`, OAuth Stripe
-/// connections) and third-party HTTP.
+/// credentials and third-party HTTP.
 pub fn probe_env(
     keyring: weldsuite_db::Keyring,
-    stripe_secret_key: Option<String>,
     http: Option<weldsuite_ports::OutboundHttp>,
     events: weldsuite_events::EntityEventPublisher,
 ) -> SyncEnv {
     SyncEnv {
         keyring,
-        stripe_secret_key: stripe_secret_key.filter(|key| !key.is_empty()),
         storage: None,
         http,
         events,
@@ -454,7 +331,7 @@ pub async fn catch_up_workspace(
         };
         let at = if due_at <= now {
             let interval = now + interval_ms;
-            // ADR OPS-026: a store outside the EU (Stripe, Shopify) the
+            // ADR OPS-026: a store outside the EU (Shopify) the
             // workspace hasn't switched on is not probed; it stays scheduled.
             let switched_off =
                 match weldsuite_outside_eu::ServiceId::for_integration(&connection.provider) {
@@ -520,8 +397,8 @@ fn millis(at: OffsetDateTime) -> i64 {
 }
 
 /// `runConnectorCatchupSweep`: every workspace whose connector catch-up is
-/// due (50 a tick). `env` reads the credentials (keyring, Stripe platform
-/// key) and calls the providers.
+/// due (50 a tick). `env` reads the credentials (keyring) and calls the
+/// providers.
 pub async fn run_connector_catchup_sweep(
     master: &PgPool,
     open: &WorkspaceOpener,

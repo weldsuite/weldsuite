@@ -1243,7 +1243,7 @@ export const admin = {
       allowConsumerHint: 'gmail.com, outlook.com en dergelijke. Uit houdt de werkruimte bij zakelijke adressen.',
       forceAllow: 'Domeinen die zijn toegestaan ondanks bestaande mail of een website',
       forceAllowHint:
-        'Eén per regel. Deze kunnen worden gekoppeld ook al hebben ze MX-records of een website; Mailpool vervangt dan hun mailrecords.',
+        'Eén per regel. Deze kunnen worden gekoppeld ook al hebben ze MX-records of een website, die dan hun mailrecords kwijtraken.',
       save: 'Limieten opslaan',
       reset: 'Terugzetten',
     },

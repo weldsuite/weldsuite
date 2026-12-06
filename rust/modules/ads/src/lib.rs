@@ -1,13 +1,7 @@
-//! WeldAds: ads-api's routes (`apps/workers/ads-api`): Meta ad connections
-//! (`/api/ad-connections`, the OAuth start and callback, a sync, the
-//! disconnect), the ad accounts they reach (`/api/ad-accounts`) and the
-//! campaigns on them (`/api/ad-campaigns`). The Meta client, the campaign
-//! sync and the master sync index are `weldsuite-ads-domain`'s, shared with
-//! connect-api's integration endpoints.
-//!
-//! Paths, bodies, status codes, messages and entity events are the
-//! TypeScript worker's; its tests run against this crate in the `ads`
-//! conformance suite (`rust/conformance/suites.json`).
+//! WeldAds: the workspace's ad platform connections (`/api/ad-connections`,
+//! listed and disconnected), the ad accounts they hold (`/api/ad-accounts`)
+//! and the campaigns on them (`/api/ad-campaigns`), created and edited in
+//! WeldSuite.
 
 mod accounts;
 mod campaigns;
@@ -32,42 +26,21 @@ use weldsuite_catalogs::permission_keys::{
     AD_ACCOUNTS_READ, AD_ACCOUNTS_UPDATE, AD_CAMPAIGNS_CREATE, AD_CAMPAIGNS_READ,
     AD_CAMPAIGNS_UPDATE,
 };
-use weldsuite_db::{Keyring, MasterDb, PgPool, Tenant};
+use weldsuite_db::{PgPool, Tenant};
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
+use weldsuite_kit::ApiError;
 use weldsuite_kit::validation::{Issues, json_body};
-use weldsuite_kit::{ApiError, RequestEnv};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
-use weldsuite_ports::{DynCache, OutboundHttp, RequestCache};
 
 /// What the WeldAds handlers share.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct AdsState {
     pub events: EntityEventPublisher,
-    /// The workspace cache (`WORKSPACE_CACHE`), where the OAuth start keeps
-    /// its state for ten minutes. A request's `RequestCache` (conformance)
-    /// wins.
-    pub cache: Option<Arc<dyn DynCache>>,
-    /// The master database (`ad_sync_index`). A request's `MasterDb`
-    /// (conformance) wins.
-    pub master: Option<PgPool>,
-    /// Meta's API. A request's `OutboundHttp` (conformance) wins.
-    pub http: Option<OutboundHttp>,
 }
 
-impl std::fmt::Debug for AdsState {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("AdsState")
-            .field("events", &self.events)
-            .field("cache", &self.cache.is_some())
-            .field("master", &self.master.is_some())
-            .field("http", &self.http.is_some())
-            .finish()
-    }
-}
-
-/// ads-api's routes, relative to `/api`, to merge behind the session,
+/// The WeldAds routes, relative to `/api`, to merge behind the session,
 /// tenant database, licence and flag layers. Each route carries its
-/// `requirePermission` from `gate`.
+/// permission from `gate`.
 pub fn router<S, Q>(state: AdsState, gate: &Arc<PermissionGate<Q>>) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -106,38 +79,16 @@ where
             get(connections::list).route_layer(accounts_read()),
         )
         .route(
-            "/ad-connections/facebook/authorize",
-            post(connections::authorize).route_layer(accounts_update()),
-        )
-        .route(
-            "/ad-connections/facebook/callback",
-            post(connections::callback).route_layer(accounts_update()),
-        )
-        .route(
-            "/ad-connections/{id}/sync",
-            post(connections::sync).route_layer(accounts_update()),
-        )
-        .route(
             "/ad-connections/{id}",
             delete(connections::remove).route_layer(accounts_update()),
         )
         .with_state(state)
 }
 
-/// Who is asking, in which workspace, with what the request brings.
+/// Who is asking, in which workspace.
 pub(crate) struct Caller {
     pub(crate) db: PgPool,
-    pub(crate) user_id: String,
-    /// `c.get('orgId')`: the session's organization, if any.
-    pub(crate) org_id: Option<String>,
-    /// `workspaces.id`, what `getWorkspaceForOrg` resolves the org to.
-    pub(crate) workspace_id: String,
     pub(crate) events: EventContext,
-    /// The test's env (conformance); the process's otherwise.
-    env: Option<RequestEnv>,
-    cache: Option<Arc<dyn DynCache>>,
-    master: Option<PgPool>,
-    http: Option<OutboundHttp>,
 }
 
 impl Caller {
@@ -150,49 +101,6 @@ impl Caller {
         data: &Value,
     ) {
         publish_entity_event(&state.events, &self.events, event, entity_id, data);
-    }
-
-    fn conformance(&self) -> bool {
-        self.env.is_some()
-    }
-
-    /// `c.env.<name>`: the test's (conformance), else the process's.
-    pub(crate) fn env(&self, name: &str) -> Option<String> {
-        match &self.env {
-            Some(env) => env.get(name).map(str::to_owned),
-            None => std::env::var(name).ok(),
-        }
-        .filter(|value| !value.is_empty())
-    }
-
-    /// The field-encryption keyring (`DATABASE_ENCRYPTION_KEY[_V2]`).
-    pub(crate) fn keyring(&self) -> Keyring {
-        Keyring {
-            v1: self.env("DATABASE_ENCRYPTION_KEY"),
-            v2: self.env("DATABASE_ENCRYPTION_KEY_V2"),
-        }
-    }
-
-    /// `c.env.WORKSPACE_CACHE`: the test's KV (conformance), else the state's.
-    pub(crate) fn cache(&self, state: &AdsState) -> Option<Arc<dyn DynCache>> {
-        if self.conformance() {
-            return self.cache.clone();
-        }
-        state.cache.clone()
-    }
-
-    /// `getMasterDb(c.env)`: the test's (conformance), else the state's.
-    pub(crate) fn master(&self, state: &AdsState) -> Option<PgPool> {
-        if self.conformance() {
-            return self.master.clone();
-        }
-        state.master.clone()
-    }
-
-    /// The HTTP client Meta is called with: the request's (conformance),
-    /// else the state's.
-    pub(crate) fn http(&self, state: &AdsState) -> Option<OutboundHttp> {
-        self.http.clone().or_else(|| state.http.clone())
     }
 }
 
@@ -211,16 +119,7 @@ impl<S: Send + Sync> FromRequestParts<S> for Caller {
         {
             Ok(Self {
                 db: tenant.db.clone(),
-                user_id: auth.user_id.clone(),
-                org_id: auth.org_id.clone(),
-                workspace_id: tenant.workspace_id.clone(),
                 events: EventContext::for_request(auth, tenant),
-                env: extensions.get::<RequestEnv>().cloned(),
-                cache: extensions
-                    .get::<RequestCache>()
-                    .map(|cache| Arc::clone(&cache.0)),
-                master: extensions.get::<MasterDb>().map(|master| master.0.clone()),
-                http: extensions.get::<OutboundHttp>().cloned(),
             })
         } else {
             tracing::error!("ads: a route without the session or tenant layer");

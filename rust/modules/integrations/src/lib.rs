@@ -11,17 +11,16 @@
 //! answers them in process.
 //!
 //! What is here:
-//! - `POST /webhooks/bank-feeds/:provider` (Plaid, Stripe Financial
-//!   Connections; Ponto and Enable Banking have no webhooks) and the bank
+//! - `POST /webhooks/bank-feeds/:provider` (Ponto; Enable Banking has no
+//!   webhooks) and the bank
 //!   feed due sweep ([`bank_feeds`], [`bank_feed_due`]), with WeldBooks'
 //!   internal bank-connection routes in process ([`books`]).
 //! - The CRM sync ([`crm`]): the `integrations.crm-sync` job, the Attio,
 //!   `HubSpot` and Google Calendar webhooks, and the CRM due sweep, with
 //!   WeldConnect's internal routes over [`connect_internal`].
-//! - Meta's ad webhook and the ad metrics sweep ([`meta_ads`]).
 //! - WeldConnect's store and accounting connectors ([`connectors`]): their
-//!   webhooks and Stripe Connect's, the connector catch-up sweep and the
-//!   Moneybird push backlog, over [`connect_internal`].
+//!   webhooks, the connector catch-up sweep and the Moneybird push backlog,
+//!   over [`connect_internal`].
 //! - WeldConnect's integration triggers: the Slack, Twilio and GitHub
 //!   receivers ([`workflow_events`]) and the Google and Airtable polls
 //!   ([`workflow_polls`]), dispatching to `EXECUTE_WORKFLOW`.
@@ -45,7 +44,6 @@ pub mod crm;
 pub mod github;
 pub mod merge_internal;
 pub mod merge_webhook;
-pub mod meta_ads;
 pub mod workflow_events;
 pub mod workflow_polls;
 
@@ -73,18 +71,17 @@ pub struct IntegrationsState {
     /// The master database (`bank_feed_connection_index`). None in
     /// conformance builds, where the request's `MasterDb` is the test's.
     pub master: Option<PgPool>,
-    /// The workspace cache (`WORKSPACE_CACHE`): Plaid's verification keys.
+    /// The workspace cache (`WORKSPACE_CACHE`): Ponto's verification keys.
     /// Without one they are kept in this process.
     pub cache: Option<Arc<dyn DynCache>>,
-    /// Third-party HTTP (Plaid's verification keys).
+    /// Third-party HTTP.
     pub http: Option<OutboundHttp>,
     /// Ponto's mTLS client (`PONTO_MTLS_CERT`/`_KEY`): Ibanity's webhooks
     /// API serves the verification keys to the application's certificate.
     /// None: through [`Self::http`].
     pub ponto_http: Option<OutboundHttp>,
-    /// The workers' settings by their binding name (`PLAID_*`,
-    /// `STRIPE_FC_WEBHOOK_SECRET`, …), from the process environment. A
-    /// request's `RequestEnv` (conformance) wins.
+    /// The workers' settings by their binding name (`PONTO_*`, …), from the
+    /// process environment. A request's `RequestEnv` (conformance) wins.
     pub env: Arc<HashMap<String, String>>,
     /// `BOOKS_INTERNAL`: WeldBooks' internal bank-connection routes. None
     /// while books is not served, as the worker without the binding.
@@ -120,12 +117,9 @@ impl std::fmt::Debug for IntegrationsState {
 /// prefix ending in `_`.
 pub const ENV_NAMES: &[&str] = &[
     "ENVIRONMENT",
-    "PLAID_",
-    "STRIPE_FC_",
     "PONTO_",
     "ENABLE_BANKING_",
     "BANK_FEED_PROVIDERS",
-    "BANK_FEED_WEBHOOK_URL",
     "DATABASE_ENCRYPTION_KEY",
     "DATABASE_ENCRYPTION_KEY_V2",
     "GITHUB_WEBHOOK_SECRET",
@@ -134,13 +128,9 @@ pub const ENV_NAMES: &[&str] = &[
     "ATTIO_CLIENT_",
     "HUBSPOT_CLIENT_",
     "GOOGLE_CALENDAR_CLIENT_",
-    "FACEBOOK_APP_SECRET",
-    "FACEBOOK_WEBHOOK_VERIFY_TOKEN",
     "SLACK_SIGNING_SECRET",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
-    "STRIPE_CONNECT_WEBHOOK_SECRET",
-    "STRIPE_SECRET_KEY",
 ];
 
 /// [`ENV_NAMES`] from the process environment.
@@ -166,7 +156,6 @@ where
     bank_feeds::router(state.clone())
         .merge(github::webhook::router(state.clone()))
         .merge(crm::webhooks::router(state.clone()))
-        .merge(meta_ads::router(state.clone()))
         .merge(connectors::router(state.clone()))
         .merge(merge_webhook::router(state.clone()))
         .merge(workflow_events::router(state))

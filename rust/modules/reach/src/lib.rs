@@ -1,15 +1,14 @@
 //! WeldReach (cold-email outreach): reach-api's routes
 //! (`apps/workers/reach-api`): `/api/reach/*` (access, settings, billing,
 //! domains, mailboxes, prospects, lists, campaigns, suppressions, overview,
-//! the reply inbox) behind the `weldreach` app-access gate, and Mailpool's
-//! webhook at `/public/reach/webhooks/mailpool`.
+//! the reply inbox) behind the `weldreach` app-access gate.
 //!
 //! The campaign, prospect and inbox logic is `weldsuite-reach-domain`'s,
-//! which external-api and mcp-server share on Global. Mailpool (mailbox
-//! provisioning) is a third-party API reached through the outbound HTTP
-//! port. Billing is Global's billing-worker (Stripe); these editions have
-//! none, so billing is off and mailboxes are provisioned unbilled, unless
-//! plans are billed through Mollie, which bills inboxes with the plan (see
+//! which external-api and mcp-server share on Global. There is no mailbox
+//! provider: the domains and mailboxes routes list, read, update and delete
+//! the workspace's existing rows. Billing is Global's billing-worker
+//! (Stripe); these editions have none, so billing is off, unless plans are
+//! billed through Mollie, which bills inboxes with the plan (see
 //! `billing.rs`).
 //!
 //! Paths, bodies, status codes, messages and entity events are the
@@ -35,21 +34,18 @@ mod account;
 mod billing;
 mod campaigns;
 mod crm;
-mod dnscheck;
 mod domains;
 mod effects;
 pub mod inbound;
 mod inbox;
 mod lists;
 mod mailboxes;
-mod mailpool;
 mod prospects;
 pub mod send;
 mod smtp;
 mod suppressions;
 pub mod warmup;
 pub mod warmup_network;
-mod webhook;
 
 use std::sync::Arc;
 
@@ -80,11 +76,6 @@ pub use mailboxes::live_inbox_count;
 pub use smtp::LettreSmtp;
 pub use weldsuite_reach_domain;
 
-/// A workspace's tenant database by its Clerk org id (the webhook's
-/// `openTenantDb`).
-pub type TenantDatabases =
-    Arc<dyn Fn(String) -> BoxFuture<'static, Result<PgPool, String>> + Send + Sync>;
-
 /// The SMTP transport a request uses: the test's double in conformance
 /// builds (a request extension), the app's otherwise.
 #[derive(Clone)]
@@ -103,7 +94,7 @@ pub struct ReachState {
     /// The master database (app access, routes, the warmup pool, the due
     /// index). A request's `MasterDb` (conformance) wins.
     pub master: Option<PgPool>,
-    /// Mailpool and DNS-over-HTTPS. A request's `OutboundHttp` (conformance) wins.
+    /// Billing-worker. A request's `OutboundHttp` (conformance) wins.
     pub http: Option<OutboundHttp>,
     /// `STORAGE` (raw inbound replies). A request's buckets win.
     pub files: Option<FileStores>,
@@ -114,8 +105,6 @@ pub struct ReachState {
     /// The `weldreach` app-access gate (none in conformance builds, where the
     /// test hands the access in).
     pub access_gate: Option<Arc<AppAccessGate>>,
-    /// The webhook's tenant lookup. A request's `Tenant` (conformance) wins.
-    pub tenants: Option<TenantDatabases>,
     /// Inboxes on the plan's Mollie charge (ADR BILL-014); none where billing
     /// is off or Global's.
     pub inbox_billing: Option<Arc<dyn InboxBilling>>,
@@ -154,15 +143,6 @@ where
             reach_access,
         ))
         .with_state(state)
-}
-
-/// Mailpool's webhook at its full path (`/public/reach/webhooks/mailpool`),
-/// served ahead of the session: the signature is its credential.
-pub fn public_router<S>(state: ReachState) -> Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
-    webhook::router(state)
 }
 
 /// `appAccessGate('weldreach')`: the master read (cached a minute), unless

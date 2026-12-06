@@ -57,7 +57,7 @@ fn data_field(data: &Value, key: &str) -> Value {
     or_value(data.get(key), Value::Null)
 }
 
-/// `mapCloudflareRecord`: `None` for the types the zones client can't edit.
+/// The local row of a DNS host record: `None` for the types the client can't edit.
 fn map_record(r: &DnsRecord) -> Option<Mapped> {
     let kind = r.editable_type.clone()?;
     Some(Mapped {
@@ -184,7 +184,7 @@ async fn reconcile(
     Ok("unchanged")
 }
 
-/// `syncZoneRecordsFromCloudflare(db, apiToken, zone)`.
+/// Reconciles the zone's local records with the DNS host's.
 #[allow(clippy::too_many_lines)] // list, reconcile, prune, locks
 pub(crate) async fn sync_zone(
     db: &PgPool,
@@ -194,7 +194,7 @@ pub(crate) async fn sync_zone(
 ) -> Result<SyncResult, DbErr> {
     let Some(external) = external_zone_id.filter(|id| !id.is_empty()) else {
         return Ok(SyncResult {
-            error: Some("Zone has no Cloudflare zone id".to_owned()),
+            error: Some("Zone has no DNS host zone id".to_owned()),
             ..SyncResult::default()
         });
     };

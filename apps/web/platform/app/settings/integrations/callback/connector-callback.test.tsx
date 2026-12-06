@@ -88,13 +88,6 @@ describe('ConnectorCallback', () => {
     expect(screen.getByText(tc.callbackConnectingHint)).toBeInTheDocument();
   });
 
-  it('shows the Stripe progress for a Stripe state', () => {
-    render(<ConnectorCallback code="c" state="stripe_s" error={undefined} />);
-    expect(mocks.callback.mutate.mock.calls[0][0].provider).toBe('stripe');
-    expect(screen.getByText(tc.callbackConnectingStripe)).toBeInTheDocument();
-    expect(screen.getByText(tc.callbackConnectingHintStripe)).toBeInTheDocument();
-  });
-
   it('exchanges the code only once', () => {
     const { rerender } = render(<ConnectorCallback code="c" state="mb_s" error={undefined} />);
     rerender(<ConnectorCallback code="c" state="mb_s" error={undefined} />);
@@ -111,7 +104,7 @@ describe('ConnectorCallback', () => {
     render(<ConnectorCallback code="c" state="mb_s" error={undefined} />);
     act(() => {
       callbackOptions().onSuccess({
-        data: { needsPicker: false, returnUrl: 'http://localhost:3000/settings/integrations/stripe?x=1' },
+        data: { needsPicker: false, returnUrl: 'http://localhost:3000/settings/integrations/moneybird?x=1' },
       });
     });
     expect(screen.getByText(tc.connected)).toBeInTheDocument();
@@ -119,7 +112,7 @@ describe('ConnectorCallback', () => {
     act(() => {
       vi.advanceTimersByTime(1200);
     });
-    expect(assign).toHaveBeenCalledWith('/settings/integrations/stripe?x=1');
+    expect(assign).toHaveBeenCalledWith('/settings/integrations/moneybird?x=1');
   });
 
   it('returns to the integrations list when no return URL came back', () => {

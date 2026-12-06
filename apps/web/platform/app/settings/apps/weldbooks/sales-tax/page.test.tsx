@@ -71,7 +71,7 @@ describe('SalesTaxEngineSettingsPage', () => {
 
     const warning = await screen.findByTestId('manual-warning');
     expect(warning).toHaveTextContent('the rates are your responsibility');
-    expect(warning).toHaveTextContent('If you sell in many states, use Stripe Tax or Avalara');
+    expect(warning).toHaveTextContent('If you sell in many states, use Avalara');
   });
 
   it('shows the address check and the registration check for Avalara', async () => {
@@ -84,7 +84,7 @@ describe('SalesTaxEngineSettingsPage', () => {
 
   it('is read-only for a member who cannot update', async () => {
     permissions.allowed = new Set(['taxes:read']);
-    api.get.mockResolvedValue({ data: makeSettings({ engine: 'stripe_tax', hasCredentials: true }) });
+    api.get.mockResolvedValue({ data: makeSettings({ engine: 'avalara', hasCredentials: true, config: { companyCode: 'WELD', environment: 'sandbox' } }) });
     renderWithProviders(<SalesTaxEngineSettingsPage />);
 
     await screen.findByTestId('credentials-stored');

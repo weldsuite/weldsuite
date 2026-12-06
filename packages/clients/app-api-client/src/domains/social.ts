@@ -1,8 +1,8 @@
 /**
  * App-API WeldSocial domain client.
  *
- * One cohesive surface over the `/api/social-*` route groups: accounts, posts
- * (with PostPeer publish/schedule actions), campaigns, media, analytics,
+ * One cohesive surface over the `/api/social-*` route groups: accounts, posts,
+ * campaigns, media, analytics,
  * approvals, team members, and settings. Consumed by the platform SPA and the
  * mobile apps. Supersedes the legacy `apps/web/platform/lib/api/domains/social.ts`.
  */
@@ -144,13 +144,6 @@ export interface SocialSettings {
   [key: string]: unknown;
 }
 
-export interface PublishResult {
-  postId: string;
-  postpeerPostId: string;
-  status: 'published' | 'scheduled' | 'failed';
-  platformContent: SocialPlatformContent[];
-}
-
 type Q = Record<string, unknown>;
 
 export function createSocialApi(api: ClientApi) {
@@ -165,17 +158,6 @@ export function createSocialApi(api: ClientApi) {
       },
       remove(id: string): Promise<void> {
         return api.delete<void>(`/social-accounts/${id}`);
-      },
-      /** Start the PostPeer hosted OAuth flow; returns a URL to open. */
-      connect(platform: SocialPlatform, redirectUri?: string): Promise<DataResponse<{ url: string; profileId: string }>> {
-        return api.post<DataResponse<{ url: string; profileId: string }>>('/social-accounts/connect', {
-          platform,
-          redirectUri,
-        });
-      },
-      /** Import PostPeer-connected channels into socialAccounts. */
-      sync(): Promise<DataResponse<{ synced: number; accountIds: string[] }>> {
-        return api.post<DataResponse<{ synced: number; accountIds: string[] }>>('/social-accounts/sync', {});
       },
     },
 
@@ -195,20 +177,6 @@ export function createSocialApi(api: ClientApi) {
       },
       remove(id: string): Promise<void> {
         return api.delete<void>(`/social-posts/${id}`);
-      },
-      /** Publish immediately via PostPeer. */
-      publish(id: string): Promise<DataResponse<PublishResult>> {
-        return api.post<DataResponse<PublishResult>>(`/social-posts/${id}/publish`, {});
-      },
-      /** Schedule for a future time via PostPeer. */
-      schedule(id: string, scheduledAt: string, timezone?: string): Promise<DataResponse<PublishResult>> {
-        return api.post<DataResponse<PublishResult>>(`/social-posts/${id}/schedule`, { scheduledAt, timezone });
-      },
-      reschedule(id: string, scheduledAt: string, timezone?: string): Promise<DataResponse<PublishResult>> {
-        return api.post<DataResponse<PublishResult>>(`/social-posts/${id}/reschedule`, { scheduledAt, timezone });
-      },
-      cancel(id: string): Promise<DataResponse<{ id: string; status: string }>> {
-        return api.post<DataResponse<{ id: string; status: string }>>(`/social-posts/${id}/cancel`, {});
       },
     },
 
@@ -264,19 +232,11 @@ export function createSocialApi(api: ClientApi) {
       update(id: string, data: Partial<SocialApproval> & Q): Promise<DataResponse<{ id: string }>> {
         return api.patch<DataResponse<{ id: string }>>(`/social-approvals/${id}`, data);
       },
-      /** Approve + auto-schedule when the post has scheduledAt. */
+      /** Approve: marks the approval and the post approved. */
       approve(
         id: string,
         data: { decisionNotes?: string } = {},
-      ): Promise<
-        DataResponse<{
-          approvalId: string;
-          postId: string;
-          status: string;
-          scheduled: boolean;
-          scheduleError: string | null;
-        }>
-      > {
+      ): Promise<DataResponse<{ approvalId: string; postId: string; status: string }>> {
         return api.post(`/social-approvals/${id}/approve`, data);
       },
       /** Reject or request revision (pass revision: true). Bounces the post to draft. */
@@ -322,9 +282,6 @@ export function createSocialApi(api: ClientApi) {
       },
       search(q: string): Promise<DataResponse<Array<{ type: string; id: string; title: string; url: string }>>> {
         return api.get(`/social-analytics/search${buildQueryString({ q })}`);
-      },
-      sync(postId: string): Promise<DataResponse<{ snapshots: number }>> {
-        return api.post<DataResponse<{ snapshots: number }>>(`/social-analytics/${postId}/sync`, {});
       },
     },
 

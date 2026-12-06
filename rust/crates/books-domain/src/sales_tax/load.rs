@@ -327,8 +327,9 @@ pub async fn load_sales_tax_context(
     };
     let requested = engine.unwrap_or_else(|| "manual".to_owned());
     let engine_id: &'static str = match requested.as_str() {
-        "manual" => "manual",
-        "stripe_tax" => "stripe_tax",
+        // `stripe_tax` is no longer an engine: an entity that still names it
+        // calculates on the manual engine.
+        "manual" | "stripe_tax" => "manual",
         "avalara" => "avalara",
         other => {
             return Err(not_configured(format!("Unknown sales tax engine \"{other}\"")).into());
@@ -336,47 +337,36 @@ pub async fn load_sales_tax_context(
     };
     let agencies = load_agencies(db, entity_id).await?;
     let registrations = agencies.iter().map(to_registration).collect();
-    let config = match engine_id {
-        "manual" => EngineConfig::Manual(Some(load_manual_data(db, entity_id).await?)),
-        "stripe_tax" => {
-            let creds = read_credentials(credentials.as_deref(), opts.keyring, "Stripe Tax")?;
-            let Some(api_key) = credential(&creds, "apiKey") else {
-                return Err(not_configured("The Stripe Tax engine needs an API key").into());
-            };
-            EngineConfig::StripeTax(Some(api_key))
-        }
-        _ => {
-            let creds = read_credentials(credentials.as_deref(), opts.keyring, "Avalara")?;
-            let account_id = credential(&creds, "accountId");
-            let license_key = credential(&creds, "licenseKey");
-            let settings = config.unwrap_or(Value::Null);
-            let company_code = settings
-                .get("companyCode")
-                .and_then(Value::as_str)
-                .map(|s| js_trim(s).to_owned())
-                .filter(|s| !s.is_empty());
-            let (Some(account_id), Some(license_key)) = (account_id, license_key) else {
-                return Err(not_configured(
-                    "The Avalara engine needs an account id and a license key",
-                )
-                .into());
-            };
-            let Some(company_code) = company_code else {
-                return Err(not_configured("The Avalara engine needs a company code").into());
-            };
-            EngineConfig::Avalara(Some(AvalaraConfig {
-                account_id,
-                license_key,
-                company_code,
-                environment: if settings.get("environment").and_then(Value::as_str)
-                    == Some("sandbox")
-                {
-                    "sandbox".into()
-                } else {
-                    "production".into()
-                },
-            }))
-        }
+    let config = if engine_id == "manual" {
+        EngineConfig::Manual(Some(load_manual_data(db, entity_id).await?))
+    } else {
+        let creds = read_credentials(credentials.as_deref(), opts.keyring, "Avalara")?;
+        let account_id = credential(&creds, "accountId");
+        let license_key = credential(&creds, "licenseKey");
+        let settings = config.unwrap_or(Value::Null);
+        let company_code = settings
+            .get("companyCode")
+            .and_then(Value::as_str)
+            .map(|s| js_trim(s).to_owned())
+            .filter(|s| !s.is_empty());
+        let (Some(account_id), Some(license_key)) = (account_id, license_key) else {
+            return Err(
+                not_configured("The Avalara engine needs an account id and a license key").into(),
+            );
+        };
+        let Some(company_code) = company_code else {
+            return Err(not_configured("The Avalara engine needs a company code").into());
+        };
+        EngineConfig::Avalara(Some(AvalaraConfig {
+            account_id,
+            license_key,
+            company_code,
+            environment: if settings.get("environment").and_then(Value::as_str) == Some("sandbox") {
+                "sandbox".into()
+            } else {
+                "production".into()
+            },
+        }))
     };
     Ok(LoadedContext {
         engine: create_engine(config, opts.http.cloned())?,

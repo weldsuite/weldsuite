@@ -6,7 +6,7 @@ use serde_json::{Map, Value, json};
 use weldsuite_ports::OutboundHttp;
 
 use crate::clients::{ConnectorError, Picqer, Shopify, Woo, as_text};
-use crate::stripe::{ListPage, WebhookCreated};
+use crate::provider::{ListPage, WebhookCreated};
 
 const PICQER_DEFAULT_LIMIT: u64 = 100;
 const SHOPIFY_DEFAULT_LIMIT: u32 = 100;

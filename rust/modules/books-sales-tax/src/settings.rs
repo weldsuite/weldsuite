@@ -80,7 +80,7 @@ where
         .with_state(state)
 }
 
-const ENGINES: [&str; 3] = ["manual", "stripe_tax", "avalara"];
+const ENGINES: [&str; 2] = ["manual", "avalara"];
 
 /// `salesTaxRuntimeFromEnv(c.env)`.
 pub(crate) fn runtime(caller: &Caller, state: &BooksState) -> Runtime {
@@ -171,7 +171,6 @@ async fn settings_payload(caller: &Caller, entity: &Value) -> Result<Value, Refu
         "hasCredentials": has_credentials,
         "engineOptions": [
             { "id": "manual", "credentialFields": [], "configFields": [] },
-            { "id": "stripe_tax", "credentialFields": ["apiKey"], "configFields": [] },
             { "id": "avalara", "credentialFields": ["accountId", "licenseKey"], "configFields": ["companyCode", "environment"] },
         ],
         "agencies": agencies,
@@ -299,12 +298,6 @@ async fn update_settings(caller: &Caller, state: &BooksState, data: SettingsBody
                     .and_then(Value::as_str)
                     .filter(|v| !v.is_empty())
             };
-            if data.engine == "stripe_tax" && get("apiKey").is_none() {
-                return Err(refuse(
-                    "Stripe Tax needs an API key (a restricted key with Tax read and write access)",
-                    400,
-                ));
-            }
             if data.engine == "avalara"
                 && (get("accountId").is_none() || get("licenseKey").is_none())
             {
@@ -319,17 +312,13 @@ async fn update_settings(caller: &Caller, state: &BooksState, data: SettingsBody
                     "Encryption is not configured, so engine credentials can not be stored",
                 ));
             }
-            let sealed = if data.engine == "stripe_tax" {
-                json!({ "apiKey": creds.get("apiKey") })
-            } else {
-                let mut out = Map::new();
-                for key in ["accountId", "licenseKey"] {
-                    if let Some(v) = creds.get(key) {
-                        out.insert(key.to_owned(), v.clone());
-                    }
+            let mut sealed = Map::new();
+            for key in ["accountId", "licenseKey"] {
+                if let Some(v) = creds.get(key) {
+                    sealed.insert(key.to_owned(), v.clone());
                 }
-                Value::Object(out)
-            };
+            }
+            let sealed = Value::Object(sealed);
             blob = Some(
                 weldsuite_db::encrypt_field(&sealed.to_string(), &keyring)
                     .map_err(|e| Refusal::Internal(e.to_string()))?,
@@ -344,14 +333,7 @@ async fn update_settings(caller: &Caller, state: &BooksState, data: SettingsBody
             && credentials_engine.is_none_or(|e| e.is_empty() || e == data.engine);
         if !stored {
             return Err(refuse(
-                format!(
-                    "Enter the {} credentials to use this engine",
-                    if data.engine == "stripe_tax" {
-                        "Stripe Tax"
-                    } else {
-                        "Avalara"
-                    }
-                ),
+                "Enter the Avalara credentials to use this engine",
                 400,
             ));
         }
@@ -448,7 +430,7 @@ async fn check_registrations(caller: &Caller, state: &BooksState) -> Reply {
     .map_err(load_failed)?;
     let Some(listed) = ctx.engine.list_registrations().await else {
         return Err(refuse(
-            "The manual engine has no provider registrations to check. Choose Stripe Tax or Avalara first.",
+            "The manual engine has no provider registrations to check. Choose Avalara first.",
             400,
         ));
     };
@@ -911,7 +893,7 @@ async fn check_address(caller: &Caller, state: &BooksState, address: &Value) -> 
         weldsuite_books_domain::sales_tax::Engine::Avalara(_)
     ) {
         return Err(refuse(
-            "Address validation needs a provider engine that offers it (Avalara). The manual engine and Stripe Tax do not validate addresses.",
+            "Address validation needs a provider engine that offers it (Avalara). The manual engine does not validate addresses.",
             400,
         ));
     }

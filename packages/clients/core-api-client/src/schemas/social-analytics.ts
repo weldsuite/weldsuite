@@ -2,8 +2,7 @@ import { z } from 'zod';
 
 /**
  * Social analytics snapshot schema (used by external-api + MCP). Analytics are
- * append-only metric snapshots; creation is normally driven by the publishing
- * service syncing from PostPeer, but the external surface allows manual writes.
+ * append-only metric snapshots, written through the external surface.
  */
 export const createSocialAnalyticsSchema = z.object({
   postId: z.string(),

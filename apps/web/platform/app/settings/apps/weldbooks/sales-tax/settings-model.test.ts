@@ -32,7 +32,6 @@ describe('settingsToForm', () => {
     const values = settingsToForm(settings({ engine: 'avalara', hasCredentials: true, config: { companyCode: 'WELD', environment: 'sandbox' } }));
     expect(values).toEqual({
       engine: 'avalara',
-      apiKey: '',
       accountId: '',
       licenseKey: '',
       companyCode: 'WELD',
@@ -41,8 +40,7 @@ describe('settingsToForm', () => {
   });
 
   it('wipes secrets that were typed', () => {
-    expect(withoutSecrets(form({ engine: 'avalara', apiKey: 'sk', accountId: 'a', licenseKey: 'b', companyCode: 'W' }))).toMatchObject({
-      apiKey: '',
+    expect(withoutSecrets(form({ engine: 'avalara', accountId: 'a', licenseKey: 'b', companyCode: 'W' }))).toMatchObject({
       accountId: '',
       licenseKey: '',
       companyCode: 'W',
@@ -53,35 +51,16 @@ describe('settingsToForm', () => {
 
 describe('stored credentials', () => {
   it('belong to the engine they were saved for', () => {
-    const saved = settings({ engine: 'stripe_tax', hasCredentials: true });
-    expect(hasStoredCredentialsFor(saved, 'stripe_tax')).toBe(true);
-    expect(hasStoredCredentialsFor(saved, 'avalara')).toBe(false);
+    const saved = settings({ engine: 'avalara', hasCredentials: true });
+    expect(hasStoredCredentialsFor(saved, 'avalara')).toBe(true);
     expect(hasStoredCredentialsFor(saved, 'manual')).toBe(false);
-    expect(hasStoredCredentialsFor(settings({ engine: 'stripe_tax', hasCredentials: false }), 'stripe_tax')).toBe(false);
+    expect(hasStoredCredentialsFor(settings({ engine: 'avalara', hasCredentials: false }), 'avalara')).toBe(false);
   });
 });
 
 describe('buildEnginePayload', () => {
   it('sends just the engine for manual', () => {
-    expect(buildEnginePayload(form({ engine: 'manual', apiKey: 'left over' }), false)).toEqual({ input: { engine: 'manual' }, problems: [] });
-  });
-
-  it('needs the API key for Stripe Tax when none is stored', () => {
-    expect(buildEnginePayload(form({ engine: 'stripe_tax' }), false)).toEqual({ input: null, problems: ['apiKey'] });
-    expect(buildEnginePayload(form({ engine: 'stripe_tax', apiKey: '   ' }), false).problems).toEqual(['apiKey']);
-  });
-
-  it('sends a typed Stripe key, trimmed', () => {
-    expect(buildEnginePayload(form({ engine: 'stripe_tax', apiKey: ' rk_live_123456 ' }), false)).toEqual({
-      input: { engine: 'stripe_tax', credentials: { apiKey: 'rk_live_123456' } },
-      problems: [],
-    });
-  });
-
-  it('keeps the stored Stripe key when none is typed: no credentials in the payload', () => {
-    const result = buildEnginePayload(form({ engine: 'stripe_tax' }), true);
-    expect(result).toEqual({ input: { engine: 'stripe_tax' }, problems: [] });
-    expect(result.input).not.toHaveProperty('credentials');
+    expect(buildEnginePayload(form({ engine: 'manual', accountId: 'left over' }), false)).toEqual({ input: { engine: 'manual' }, problems: [] });
   });
 
   it('needs the company code and both credentials for Avalara when none are stored', () => {

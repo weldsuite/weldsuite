@@ -82,9 +82,6 @@
 //!   `BILLING_PROVIDER=mollie`.
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
-//! - `reach-slot-reconciliation` (daily, 03:15 UTC): gives back Mailpool
-//!   slots no active mailbox needs (`cron/slot-reconciliation.ts`; master
-//!   database only).
 //! - `reach-warmup-dispatch` (every minute), `reach-warmup-plan` (every 30
 //!   minutes), `reach-warmup-daily` (02:30 UTC): the WeldReach warmup
 //!   network (`apps/workers/reach-warmup-worker`; master database only,
@@ -236,13 +233,11 @@ const JOBS: &[&str] = &[
     "asset-import-sweep",
     "reach-send-sweep",
     "reach-warmup-sweep",
-    "reach-slot-reconciliation",
     "reach-warmup-dispatch",
     "reach-warmup-plan",
     "reach-warmup-daily",
     "bank-feed-due",
     "crm-due",
-    "ad-sync",
     "workflow-polls",
     "workflow-schedules",
     "connector-catchup",
@@ -314,13 +309,12 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "desk-report-sweep" => Box::pin(desk_report_sweep(config)).await,
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
-            "reach-warmup-sweep" | "reach-slot-reconciliation" => reach_warmup(config, job).await,
+            "reach-warmup-sweep" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
             }
             "bank-feed-due" => bank_feed_due(config).await,
             "crm-due" => crm_due(config).await,
-            "ad-sync" => ad_sync(config).await,
             "connector-catchup" | "moneybird-push" => connectors(config, job).await,
             "workflow-polls" => workflow_polls(config).await,
             "merge-digest-sweep" => merge_digest_sweep(config).await,
@@ -2081,7 +2075,7 @@ async fn reach_warmup_network(config: Config, job: &str) -> Result<(), Box<dyn s
     Ok(())
 }
 
-/// `reach-warmup-sweep` and `reach-slot-reconciliation`.
+/// `reach-warmup-sweep`.
 async fn reach_warmup(config: Config, job: &str) -> Result<(), Box<dyn std::error::Error>> {
     let master =
         weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
@@ -2093,22 +2087,14 @@ async fn reach_warmup(config: Config, job: &str) -> Result<(), Box<dyn std::erro
     let tracker = weldsuite_events::TaskTracker::new();
     let infra =
         crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    let engine = crate::reach::warmup_engine(
-        master,
-        &workspaces,
-        config.keyring.clone(),
-        infra.events.clone(),
-    )?;
-    let result = if job == "reach-warmup-sweep" {
-        let result =
-            weldsuite_reach::warmup::run_warmup_sweep(&engine, time::OffsetDateTime::now_utc())
-                .await;
-        serde_json::json!({ "due": result.due, "processed": result.processed, "failed": result.failed })
-    } else {
-        weldsuite_reach::warmup::run_slot_reconciliation(&engine)
-            .await?
-            .unwrap_or(serde_json::Value::Null)
-    };
+    let engine = crate::reach::warmup_engine(master, &workspaces, infra.events.clone());
+    let swept =
+        weldsuite_reach::warmup::run_warmup_sweep(&engine, time::OffsetDateTime::now_utc()).await;
+    let result = serde_json::json!({
+        "due": swept.due,
+        "processed": swept.processed,
+        "failed": swept.failed,
+    });
     println!("{}", serde_json::json!({ "job": job, "result": result }));
     tracker.close();
     if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
@@ -2233,52 +2219,6 @@ async fn workflow_polls(config: Config) -> Result<(), Box<dyn std::error::Error>
             "result": { "due": result.due, "processed": result.processed, "failed": result.failed, "dispatched": dispatched },
         })
     );
-    Ok(())
-}
-
-/// `ad-sync`: WeldAds connections whose metrics sync is due (the master
-/// `ad_sync_index`), synced through the internal integration route in this
-/// process (integration-sync-worker's `runAdSyncSweep`). Nothing while
-/// core is not served.
-async fn ad_sync(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    let master =
-        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
-    let workspaces = Arc::new(Workspaces::new(
-        master.clone(),
-        config.keyring.clone(),
-        config.workspaces.clone(),
-    ));
-    let tracker = weldsuite_events::TaskTracker::new();
-    let infra =
-        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
-    let jobs = Arc::clone(&infra.jobs);
-    let integrations =
-        crate::routes::cron_core_integrations_state(&infra, &workspaces, &config.environment);
-    let Some(binding) = crate::routes::integrations::cron_connect_internal(integrations, jobs)
-    else {
-        println!(
-            "{}",
-            serde_json::json!({ "job": "ad-sync", "skipped": "core is not served" })
-        );
-        return Ok(());
-    };
-    let result = weldsuite_integrations::meta_ads::run_ad_sync_sweep(
-        &master,
-        binding.as_ref(),
-        time::OffsetDateTime::now_utc(),
-    )
-    .await?;
-    println!(
-        "{}",
-        serde_json::json!({ "job": "ad-sync", "result": { "due": result.due, "triggered": result.triggered } })
-    );
-    tracker.close();
-    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
-        .await
-        .is_err()
-    {
-        tracing::warn!("stopped with publishes still in flight");
-    }
     Ok(())
 }
 
@@ -2420,7 +2360,6 @@ async fn connectors(config: Config, job: &str) -> Result<(), Box<dyn std::error:
         // the store URLs members typed.
         let env = weldsuite_integrations::connectors::probe_env(
             config.keyring.clone(),
-            std::env::var("STRIPE_SECRET_KEY").ok(),
             crate::routes::connect_http(),
             infra.events.clone(),
         );

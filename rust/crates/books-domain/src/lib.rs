@@ -21,8 +21,7 @@
 //!   invoices, bills, payments and deposits, and to the entity's
 //!   [`reconciliation_rules`]; [`bank_categorize`]: a line posted straight to
 //!   an account; [`bank_feeds`]: bank connections
-//!   through an aggregator (Plaid, Stripe Financial Connections, Ponto,
-//!   Enable Banking) and their sync.
+//!   through an aggregator (Ponto, Enable Banking) and their sync.
 //! - [`contacts`]: the contact person of a company contact, the name and email
 //!   a document keeps of its contact.
 //! - [`vendor_tax`]: W-9 facts, the sealed TIN and ACH details of a vendor, the

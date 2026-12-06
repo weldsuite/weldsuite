@@ -6,7 +6,7 @@
 export const NOW = '2026-01-15T12:00:00.000Z'
 export const WORKSPACE_ID = 'ws_video_preview'
 
-export const NAMESERVERS = ['ada.ns.cloudflare.com', 'ken.ns.cloudflare.com']
+export const NAMESERVERS = ['ns1.weldhost.com', 'ns2.weldhost.com']
 
 /** Full `Domain` (detail endpoint; the list endpoint accepts the same shape). */
 export function domain(id, name, tld, overrides = {}) {
@@ -57,8 +57,8 @@ export function zoneFor(dom, overrides = {}) {
     domainId: dom.id,
     name: dom.fullDomain,
     status: 'active',
-    provider: 'cloudflare',
-    externalZoneId: `cf_${dom.id}`,
+    provider: 'hetzner',
+    externalZoneId: dom.fullDomain,
     externalNameservers: NAMESERVERS,
     syncedAt: NOW,
     syncError: null,

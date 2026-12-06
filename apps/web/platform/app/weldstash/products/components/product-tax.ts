@@ -3,9 +3,9 @@
  * (`products.taxable`, `products.tax_class`) and how the form edits it.
  *
  * `taxClass` is a WeldBooks tax code (`general`, `saas`, ...) or, for a product
- * the short list does not describe, a Stripe Tax code (`txcd_20030000`) or an
- * Avalara code (`SW054000`). stash-api accepts the same three shapes and
- * refuses anything else, so the custom input is checked here first.
+ * the short list does not describe, an Avalara code (`SW054000`). stash-api
+ * accepts the same two shapes and refuses anything else, so the custom
+ * input is checked here first.
  *
  * Older products may hold a word that is no tax code at all (`standard`). The
  * form shows those as the default and leaves them alone until the person
@@ -42,17 +42,15 @@ export interface ProductTaxPayload {
   taxClass?: string | null;
 }
 
-const STRIPE_CODE = /^txcd_\d{8}$/;
 const AVALARA_CODE = /^[A-Z]{1,2}\d{6,7}$/;
 
-/** `txcd_` codes are lower case, Avalara codes upper case; a person typing either should not have to care. */
+/** Avalara codes are upper case; a person typing them in lower case should not have to care. */
 export function normalizeProviderTaxCode(input: string): string {
-  const trimmed = input.trim();
-  return trimmed.toLowerCase().startsWith('txcd_') ? trimmed.toLowerCase() : trimmed.toUpperCase();
+  return input.trim().toUpperCase();
 }
 
 export function isProviderTaxCode(value: string): boolean {
-  return STRIPE_CODE.test(value) || AVALARA_CODE.test(value);
+  return AVALARA_CODE.test(value);
 }
 
 export function storedProductTax(
@@ -80,7 +78,7 @@ export function taxClassOf(state: ProductTaxState): string | null {
   return state.choice;
 }
 
-/** A custom code that is empty or no Stripe / Avalara code. */
+/** A custom code that is empty or no Avalara code. */
 export function hasInvalidCustomCode(state: ProductTaxState): boolean {
   return state.choice === TAX_CODE_CUSTOM && !isProviderTaxCode(normalizeProviderTaxCode(state.custom));
 }

@@ -47,7 +47,7 @@ function routes(options: { connections?: unknown; providers?: unknown; pending?:
       return { data: options.connections ?? [] };
     }
     if (path.startsWith('/bank-connections/providers')) {
-      return { data: options.providers ?? { country: 'US', providers: [makeProvider('plaid', 'plaid_link')] } };
+      return { data: options.providers ?? { country: 'US', providers: [makeProvider('ponto', 'redirect')] } };
     }
     if (path.startsWith('/bank-connections/bkc_1/pending')) return { data: options.pending ?? [] };
     if (path.startsWith('/bank-accounts')) return { data: [makeBankAccount()] };
@@ -136,7 +136,7 @@ describe('BankFeedsPanel for one bank account', () => {
     const panel = await screen.findByRole('region', { name: 'Bank feed' });
     expect(within(panel).getByText('Connected through First Platypus Bank')).toBeInTheDocument();
     expect(within(panel).getByText('Connected')).toBeInTheDocument();
-    expect(within(panel).getByText(/Plaid · Last synced 3 minutes ago/)).toBeInTheDocument();
+    expect(within(panel).getByText(/Ponto · Last synced 3 minutes ago/)).toBeInTheDocument();
     expect(await within(panel).findByRole('button', { name: '2 pending transactions' })).toBeEnabled();
     expect(api.get).toHaveBeenCalledWith('/bank-connections/bkc_1/pending?bankAccountId=ba_1');
 

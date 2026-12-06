@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn every_catalog_connector_is_caught_up_every_six_hours() {
-        for provider in ["woocommerce", "shopify", "picqer", "moneybird", "stripe"] {
+        for provider in ["woocommerce", "shopify", "picqer", "moneybird"] {
             assert_eq!(interval_minutes(provider), 360, "{provider}");
         }
         assert_eq!(interval_minutes("unknown"), 15);

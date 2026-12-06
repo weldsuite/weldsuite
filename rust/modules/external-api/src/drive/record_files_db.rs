@@ -161,7 +161,6 @@ fn app(db: &PgPool) -> Router {
         files: None,
         realtime: None,
         assignment: None,
-        http: None,
         mail: MailBindings::default(),
         panel: None,
         collab: None,

@@ -1,10 +1,9 @@
 //! Connecting a store or accounting account (`connectors/auth.ts`,
-//! `connectors/stripe-auth.ts`, `@weldsuite/connectors` `woocommerce/auth.ts`):
-//! WooCommerce's application authentication (the shop posts API keys to our
-//! callback, the `user_id` an HMAC-signed state), Moneybird's OAuth with its
-//! administration picker, and Stripe Connect OAuth. What a finished
-//! connection starts in the background (webhooks, the event, the first sync)
-//! runs on the event tracker.
+//! `@weldsuite/connectors` `woocommerce/auth.ts`): WooCommerce's application
+//! authentication (the shop posts API keys to our callback, the `user_id` an
+//! HMAC-signed state) and Moneybird's OAuth with its administration picker.
+//! What a finished connection starts in the background (webhooks, the event,
+//! the first sync) runs on the event tracker.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -26,18 +25,16 @@ use crate::connections::{
     update_connection_settings, upsert_connection,
 };
 use crate::moneybird::{self, Administration, Moneybird};
-use crate::stripe::{self, Stripe};
 use crate::sync::{SyncArgs, SyncEnv, Trigger, sync_connection};
 use crate::webhooks::{
-    EnsureWebhooks, ensure_connection_webhooks, generate_webhook_secret,
-    put_stripe_account_mapping, put_webhook_mapping, register_connection_webhooks,
+    EnsureWebhooks, ensure_connection_webhooks, generate_webhook_secret, put_webhook_mapping,
+    register_connection_webhooks,
 };
 
 pub const WOOCOMMERCE_APP_NAME: &str = "WeldSuite";
 pub const WOOCOMMERCE_AUTH_CALLBACK_PATH: &str = "/webhooks/woocommerce/auth";
 const WOOCOMMERCE_AUTH_STATE_TTL_SECONDS: i64 = 15 * 60;
 const MONEYBIRD_STATE_PREFIX: &str = "mb_oauth_state:";
-const STRIPE_STATE_PREFIX: &str = "stripe_oauth_state:";
 
 /// What the connect flows read (`ConnectorAuthEnv`).
 #[derive(Clone)]
@@ -51,7 +48,6 @@ pub struct AuthEnv {
     pub environment: Option<String>,
     pub moneybird_client_id: Option<String>,
     pub moneybird_client_secret: Option<String>,
-    pub stripe_connect_client_id: Option<String>,
     /// `connectorWebhookBaseUrl(env)`.
     pub webhook_base_url: String,
 }
@@ -583,8 +579,8 @@ fn moneybird_app(env: &AuthEnv) -> Result<(String, String), Refused> {
     }
 }
 
-/// The OAuth state stored for Moneybird and Stripe, in the TypeScript
-/// payload's key order.
+/// The OAuth state stored for Moneybird, in the TypeScript payload's key
+/// order.
 fn oauth_state_json(pairs: &[(&str, Value)]) -> String {
     let parts: Vec<String> = pairs
         .iter()
@@ -910,205 +906,6 @@ pub async fn select_moneybird_administration(
     Ok(json!({ "connection": sanitize_connection(&latest, entity) }))
 }
 
-// ── Stripe ──────────────────────────────────────────────────────────────────
-
-fn stripe_platform(env: &AuthEnv) -> Result<(String, String), Refused> {
-    match (
-        AuthEnv::trimmed(env.stripe_connect_client_id.as_ref()),
-        AuthEnv::trimmed(env.sync.stripe_secret_key.as_ref()),
-    ) {
-        (Some(id), Some(key)) => Ok((id, key)),
-        _ => Err(refused(
-            "Stripe connect is not configured (missing STRIPE_CONNECT_CLIENT_ID / STRIPE_SECRET_KEY)",
-            400,
-        )),
-    }
-}
-
-/// `startStripeOAuth(...)`.
-#[allow(clippy::too_many_arguments)] // `startStripeOAuth`'s arguments
-pub async fn start_stripe_oauth(
-    env: &AuthEnv,
-    clerk_org_id: &str,
-    user_id: &str,
-    enabled_syncs: &[String],
-    display_name: Option<&str>,
-    return_url: &str,
-    entity_id: Option<&str>,
-    import_start_date: Option<&str>,
-) -> Result<Value, AuthError> {
-    if !is_allowed_return_url(return_url, env.public_app_url.as_deref()) {
-        return Err(refused("Return URL is not a WeldSuite page", 400).into());
-    }
-    let (client_id, _) = stripe_platform(env)?;
-    let state = format!("{}{}", stripe::OAUTH_STATE_PREFIX, uuid::Uuid::new_v4());
-    let mut pairs = vec![
-        ("clerkOrgId", json!(clerk_org_id)),
-        ("userId", json!(user_id)),
-        ("enabledSyncs", json!(strings(enabled_syncs))),
-    ];
-    if let Some(name) = display_name {
-        pairs.push(("displayName", json!(name)));
-    }
-    pairs.push(("returnUrl", json!(return_url)));
-    pairs.push(("entityId", json!(entity_id)));
-    pairs.push(("importStartDate", json!(import_start_date)));
-    cache_put(
-        env.cache.as_ref(),
-        &format!("{STRIPE_STATE_PREFIX}{state}"),
-        &oauth_state_json(&pairs),
-        stripe::AUTH_STATE_TTL_SECONDS,
-    )
-    .await
-    .map_err(AuthError::Other)?;
-    Ok(json!({
-        "authorizeUrl": stripe::authorize_url(&client_id, &stripe::redirect_uri(&env.public_app_url()), &state),
-    }))
-}
-
-/// `finishStripeConnection(...)`: the KV mapping now, the event and the
-/// first sync in the background.
-pub async fn finish_stripe(
-    db: &PgPool,
-    env: &AuthEnv,
-    row: &Value,
-    clerk_org_id: &str,
-    workspace_id: &str,
-    user_id: &str,
-    oauth_account_id: Option<&str>,
-) {
-    let id = row["id"].as_str().unwrap_or_default().to_owned();
-    if let Some(cache) = env.cache.as_ref() {
-        let written = match oauth_account_id {
-            Some(account) => put_stripe_account_mapping(cache, account, workspace_id, &id).await,
-            None => put_webhook_mapping(cache, &id, workspace_id, "stripe").await,
-        };
-        if let Err(error) = written {
-            tracing::warn!(%error, "[connectors/stripe-auth] KV/D1 index failed");
-        }
-    }
-    let db = db.clone();
-    let sync = env.sync.clone();
-    let row = row.clone();
-    let (clerk, user) = (clerk_org_id.to_owned(), user_id.to_owned());
-    env.sync.events.tracker().spawn(async move {
-        publish_connected(&sync, &clerk, &user, &row).await;
-        initial_sync(&db, &sync, &id, &user, &clerk).await;
-    });
-}
-
-/// `completeStripeOAuth({ code, state })`.
-pub async fn complete_stripe_oauth<F, Fut>(
-    env: &AuthEnv,
-    code: &str,
-    state: &str,
-    tenant_for: F,
-) -> Result<Value, AuthError>
-where
-    F: FnOnce(String) -> Fut,
-    Fut: Future<Output = Result<TenantRef, String>>,
-{
-    let raw = take_state(env.cache.as_ref(), &format!("{STRIPE_STATE_PREFIX}{state}")).await;
-    let Some(saved) = raw.and_then(|r| serde_json::from_str::<Value>(&r).ok()) else {
-        return Err(refused("Unknown or expired Stripe authorisation", 400).into());
-    };
-    let (_, secret_key) = stripe_platform(env)?;
-    let http = env.sync.http.as_ref();
-    let tokens = stripe::exchange_code(http, &secret_key, code)
-        .await
-        .map_err(|error| refused(error.message, 400))?;
-    let account = tokens.stripe_user_id;
-    let mut creds = Map::new();
-    creds.insert("stripeUserId".to_owned(), json!(account));
-    creds.insert("platformSecretKey".to_owned(), json!(secret_key));
-    let tested = Stripe::from_credentials(&creds, None)
-        .test(http)
-        .await
-        .map_err(|message| refused(message, 400))?;
-    let clerk = saved["clerkOrgId"].as_str().unwrap_or_default().to_owned();
-    let user = saved["userId"].as_str().unwrap_or_default().to_owned();
-    let enabled: Vec<String> = saved["enabledSyncs"]
-        .as_array()
-        .map(|l| {
-            l.iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default();
-    let entity = saved["entityId"]
-        .as_str()
-        .filter(|e| !e.is_empty())
-        .map(str::to_owned);
-    let tenant = tenant_for(clerk.clone()).await.map_err(AuthError::Other)?;
-    let credentials = credential_map(&[
-        ("stripeUserId", Some(&account)),
-        ("entityId", entity.as_deref()),
-    ]);
-    let label = saved["displayName"]
-        .as_str()
-        .map(weldsuite_kit::validation::js_trim)
-        .filter(|l| !l.is_empty())
-        .map_or_else(
-            || {
-                format!(
-                    "Stripe ({})",
-                    tested
-                        .account_name
-                        .clone()
-                        .unwrap_or_else(|| account.clone())
-                )
-            },
-            str::to_owned,
-        );
-    let encrypted =
-        encrypt_credentials(&credentials, &env.sync.keyring).map_err(AuthError::Other)?;
-    let row = upsert_connection(
-        &tenant.db,
-        &NewConnection {
-            provider: "stripe",
-            display_name: &label,
-            user_id: &user,
-            credentials: &encrypted,
-            enabled_syncs: &enabled,
-            external_account_id: Some(&account),
-            webhook_secret: None,
-        },
-    )
-    .await?;
-    let id = row["id"].as_str().unwrap_or_default().to_owned();
-    if let Some(start) = saved["importStartDate"].as_str().filter(|s| !s.is_empty()) {
-        let mut settings = row["settings"].as_object().cloned().unwrap_or_default();
-        settings.insert("importStartDate".to_owned(), json!(start));
-        update_connection_settings(
-            &tenant.db,
-            &id,
-            &SettingsUpdate {
-                settings: Some(Value::Object(settings)),
-                ..SettingsUpdate::default()
-            },
-        )
-        .await?;
-    }
-    let fresh = get_connection(&tenant.db, &id).await?.unwrap_or(row);
-    finish_stripe(
-        &tenant.db,
-        env,
-        &fresh,
-        &clerk,
-        &tenant.workspace_id,
-        &user,
-        Some(&account),
-    )
-    .await;
-    Ok(json!({
-        "connection": sanitize_connection(&fresh, entity.as_deref()),
-        "administrations": [],
-        "needsPicker": false,
-        "returnUrl": saved["returnUrl"],
-    }))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1168,9 +965,9 @@ mod tests {
             "https://app.weldsuite.org/settings/billing",
             None
         ));
-        // Every connector's Settings page, Stripe's and Odoo's too (ADR INT-014).
+        // Every connector's Settings page, Odoo's too (ADR INT-014).
         assert!(is_allowed_return_url(
-            "https://app.weldsuite.org/w/acme/settings/integrations/stripe",
+            "https://app.weldsuite.org/w/acme/settings/integrations/picqer",
             None
         ));
         assert!(is_allowed_return_url(
@@ -1178,7 +975,7 @@ mod tests {
             None
         ));
         assert!(!is_allowed_return_url(
-            "https://app.weldsuite.org/settings/integrationsx/stripe",
+            "https://app.weldsuite.org/settings/integrationsx/odoo",
             None
         ));
         assert!(!is_allowed_return_url(

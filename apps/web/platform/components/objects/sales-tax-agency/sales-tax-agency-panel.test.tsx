@@ -230,10 +230,10 @@ describe('SalesTaxAgencyPanel', () => {
   });
 
   it('says plainly when the engine is not the manual one, and links to its settings', async () => {
-    serve({ settings: makeSettings({ engine: 'stripe_tax', hasCredentials: true }) });
+    serve({ settings: makeSettings({ engine: 'avalara', hasCredentials: true }) });
     renderPanel();
 
-    expect(await screen.findByText('Your tax engine is Stripe Tax')).toBeInTheDocument();
+    expect(await screen.findByText('Your tax engine is Avalara AvaTax')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: ta.notManual.link })).toHaveAttribute('href', '/settings/apps/weldbooks');
   });
 

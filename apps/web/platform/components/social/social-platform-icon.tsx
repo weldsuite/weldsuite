@@ -10,8 +10,8 @@ import { cn } from '@/lib/utils';
  * than retraced, so they match each brand's real logo.
  *
  * Keys are the `social_platform` enum values, NOT display names — note
- * `twitter` maps to the X logo, because that is the enum the API, PostPeer and
- * the database all use.
+ * `twitter` maps to the X logo, because that is the enum the API and the
+ * database use.
  *
  * Regenerate a path by taking the `d` attribute from
  * https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/<slug>.svg

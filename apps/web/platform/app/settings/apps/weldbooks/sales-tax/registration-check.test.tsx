@@ -18,7 +18,6 @@ import { makeSettings, renderWithProviders } from '@/app/weldbooks/sales-tax/set
 
 const tr = en.weldbooksUs.salesTax.setup.engine.registrations;
 const ta = en.weldbooksUs.salesTax.setup.engine.address;
-const stripe = makeSettings({ engine: 'stripe_tax', hasCredentials: true });
 const avalara = makeSettings({ engine: 'avalara', hasCredentials: true, config: { companyCode: 'WELD', environment: 'sandbox' } });
 
 beforeEach(() => {
@@ -33,7 +32,7 @@ describe('RegistrationCheck', () => {
   });
 
   it('does not offer the check to a member who cannot update', () => {
-    renderWithProviders(<RegistrationCheck settings={stripe} canRun={false} />);
+    renderWithProviders(<RegistrationCheck settings={avalara} canRun={false} />);
     expect(screen.queryByRole('button', { name: tr.run })).not.toBeInTheDocument();
   });
 
@@ -41,22 +40,22 @@ describe('RegistrationCheck', () => {
     const user = userEvent.setup();
     api.post.mockResolvedValue({
       data: {
-        engine: 'stripe_tax',
+        engine: 'avalara',
         matched: [{ agencyId: 'sta_tx', stateCode: 'TX', name: 'Texas Comptroller', providerRef: 'taxreg_tx' }],
         missingInProvider: [{ agencyId: 'sta_wa', stateCode: 'WA', name: 'Washington DOR' }],
         missingInWeldBooks: [{ stateCode: 'CA', providerRef: 'taxreg_ca' }],
         inSync: false,
       },
     });
-    renderWithProviders(<RegistrationCheck settings={stripe} canRun />);
+    renderWithProviders(<RegistrationCheck settings={avalara} canRun />);
 
     await user.click(screen.getByRole('button', { name: tr.run }));
 
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/sales-tax/registration-check'));
     const result = await screen.findByTestId('registration-result');
-    expect(result).toHaveTextContent('Your agencies and the registrations at Stripe Tax differ.');
+    expect(result).toHaveTextContent('Your agencies and the registrations at Avalara AvaTax differ.');
 
-    const missingHere = within(screen.getByRole('region', { name: 'Registered at Stripe Tax, missing here' }));
+    const missingHere = within(screen.getByRole('region', { name: 'Registered at Avalara AvaTax, missing here' }));
     expect(missingHere.getByText(/California \(CA\)/)).toBeInTheDocument();
     expect(missingHere.getByText('taxreg_ca')).toBeInTheDocument();
     expect(missingHere.getByRole('link', { name: tr.createAgency })).toHaveAttribute(
@@ -64,10 +63,10 @@ describe('RegistrationCheck', () => {
       '/weldbooks/sales-tax/agencies/new?state=CA',
     );
 
-    const missingThere = within(screen.getByRole('region', { name: 'Registered here, missing at Stripe Tax' }));
+    const missingThere = within(screen.getByRole('region', { name: 'Registered here, missing at Avalara AvaTax' }));
     expect(missingThere.getByText(/Washington \(WA\)/)).toBeInTheDocument();
     expect(missingThere.getByRole('link', { name: tr.openAgency })).toHaveAttribute('href', '/weldbooks/sales-tax/agencies/sta_wa');
-    expect(screen.getByText('Stripe Tax will not calculate tax for these states. Add the registration there.')).toBeInTheDocument();
+    expect(screen.getByText('Avalara AvaTax will not calculate tax for these states. Add the registration there.')).toBeInTheDocument();
 
     const matched = within(screen.getByRole('region', { name: tr.matched }));
     expect(matched.getByText('taxreg_tx')).toBeInTheDocument();
@@ -93,16 +92,16 @@ describe('RegistrationCheck', () => {
 
   it('shows the server sentence when the check fails', async () => {
     const user = userEvent.setup();
-    api.post.mockRejectedValue(new Error('Stripe rejected the API key'));
-    renderWithProviders(<RegistrationCheck settings={stripe} canRun />);
+    api.post.mockRejectedValue(new Error('Avalara rejected the license key'));
+    renderWithProviders(<RegistrationCheck settings={avalara} canRun />);
     await user.click(screen.getByRole('button', { name: tr.run }));
-    expect(await screen.findByText('Stripe rejected the API key')).toBeInTheDocument();
+    expect(await screen.findByText('Avalara rejected the license key')).toBeInTheDocument();
   });
 });
 
 describe('AddressCheck', () => {
   it('is only for Avalara', () => {
-    renderWithProviders(<AddressCheck settings={stripe} />);
+    renderWithProviders(<AddressCheck settings={makeSettings()} />);
     expect(screen.getByText(ta.unavailable)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: ta.validate })).not.toBeInTheDocument();
   });

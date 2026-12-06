@@ -2,14 +2,14 @@
  * The sales tax engine contract (weldsuite-documentation/plans/weldbooks-us.md §3).
  *
  * One interface for every engine: the manual engine (rates the user keeps)
- * and provider engines (Stripe Tax, Avalara AvaTax) that call a rate API.
+ * and a provider engine (Avalara AvaTax) that calls a rate API.
  * books-api calls it for invoices, credit memos and bills. Amounts are in the
  * document currency, rates are percentages (6.25 = 6.25%).
  */
 
 import type { PostalAddress } from '@weldsuite/db/schema';
 
-export type SalesTaxEngineId = 'manual' | 'stripe_tax' | 'avalara';
+export type SalesTaxEngineId = 'manual' | 'avalara';
 
 /** WeldBooks product tax codes; mapped to each provider's codes in `jurisdictions/us/tax-codes.ts`. */
 export type WeldTaxCode =
@@ -268,8 +268,6 @@ export interface ManualEngineData {
 export interface SalesTaxEngineConfig {
   engine: SalesTaxEngineId;
   manual?: ManualEngineData;
-  /** Restricted key of the customer's own Stripe account. */
-  stripeTax?: { apiKey: string };
   avalara?: {
     accountId: string;
     licenseKey: string;

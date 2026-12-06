@@ -1,8 +1,8 @@
 //! WeldReach's background engine as the binary runs it: the send queue's
 //! stream and consumer settings, the [`SendEngine`] that `weldsuite consume`
 //! (`reach-send`) and `weldsuite cron reach-send-sweep` (inline, without
-//! NATS) share, the [`WarmupEngine`] of the warmup and slot crons, and the
-//! warmup network ([`WarmupNetwork`]: its queues' stream and consumer
+//! NATS) share, the [`WarmupEngine`] of the warmup sweep, and the warmup
+//! network ([`WarmupNetwork`]: its queues' stream and consumer
 //! settings, and the network on lettre and async-imap).
 
 use std::sync::Arc;
@@ -168,15 +168,12 @@ pub(crate) fn send_engine(
     }
 }
 
-/// The warmup crons' engine: the app's databases, Mailpool over HTTPS
-/// (`MAILPOOL_API_KEY`, `MAILPOOL_API_URL`) and the warmup pool's key
-/// (`WELDREACH_WARMUP_KEY`), from the process environment.
+/// The warmup sweep's engine on the app's databases and the given events.
 pub(crate) fn warmup_engine(
     master: PgPool,
     workspaces: &Arc<Workspaces>,
-    keyring: Keyring,
     events: EntityEventPublisher,
-) -> Result<WarmupEngine, weldsuite_ports::PortError> {
+) -> WarmupEngine {
     let workspaces = Arc::clone(workspaces);
     let tenants: WarmupTenants = Arc::new(move |reference: String| {
         let workspaces = Arc::clone(&workspaces);
@@ -192,16 +189,9 @@ pub(crate) fn warmup_engine(
             })
         })
     });
-    let env = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
-    let http = weldsuite_adapters_oss::ReqwestOutbound::new(Duration::from_secs(30))?;
-    Ok(WarmupEngine {
+    WarmupEngine {
         master,
         tenants,
-        keyring,
-        warmup_key: env("WELDREACH_WARMUP_KEY"),
-        mailpool_key: env("MAILPOOL_API_KEY"),
-        mailpool_url: env("MAILPOOL_API_URL"),
-        http: weldsuite_ports::OutboundHttp(Arc::new(http)),
         events,
-    })
+    }
 }

@@ -26,7 +26,7 @@ use http::HeaderMap;
 use sea_orm::sea_query::Order;
 use sea_orm::{ColumnTrait, Condition};
 use serde_json::{Map, Value, json};
-use weldsuite_books_domain::sales_tax::tax_codes::{is_stripe_tax_code, is_weld_tax_code};
+use weldsuite_books_domain::sales_tax::tax_codes::is_weld_tax_code;
 use weldsuite_catalogs::entity_events::{PRODUCT_CREATED, PRODUCT_DELETED, PRODUCT_UPDATED};
 use weldsuite_catalogs::permission_keys::{
     PRODUCTS_CREATE, PRODUCTS_DELETE, PRODUCTS_READ, PRODUCTS_UPDATE,
@@ -93,15 +93,14 @@ fn is_product_avalara_code(value: &str) -> bool {
         && bytes[letters..].iter().all(u8::is_ascii_digit)
 }
 
-/// `isAcceptedProductTaxClass(value)`: a WeldBooks tax code, a Stripe Tax
-/// code or an Avalara product code
+/// `isAcceptedProductTaxClass(value)`: a WeldBooks tax code or an Avalara
+/// product code
 /// ([`weldsuite_books_domain::sales_tax::tax_codes`]).
 fn is_accepted_product_tax_class(value: &str) -> bool {
-    is_weld_tax_code(value) || is_stripe_tax_code(value) || is_product_avalara_code(value)
+    is_weld_tax_code(value) || is_product_avalara_code(value)
 }
 
-const TAX_CLASS_MESSAGE: &str =
-    "Unknown tax code: use a WeldBooks code, a Stripe txcd_ code or an Avalara code";
+const TAX_CLASS_MESSAGE: &str = "Unknown tax code: use a WeldBooks code or an Avalara code";
 
 /// `createProductBodySchema` (`updateProductBodySchema`, its `.partial()`,
 /// for the PATCH): the body as Zod passes it on (passthrough), with
@@ -429,10 +428,9 @@ mod tests {
     #[test]
     fn recognises_product_tax_classes() {
         assert!(is_accepted_product_tax_class("saas"));
-        assert!(is_accepted_product_tax_class("txcd_20030000"));
         assert!(is_accepted_product_tax_class("P0000000"));
         assert!(is_accepted_product_tax_class("SW054000"));
-        assert!(!is_accepted_product_tax_class("txcd_123"));
+        assert!(!is_accepted_product_tax_class("txcd_20030000"));
         assert!(!is_accepted_product_tax_class("luxury"));
         assert!(!is_accepted_product_tax_class("ABC123456"));
     }

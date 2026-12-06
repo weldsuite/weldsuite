@@ -1,7 +1,7 @@
 /**
  * WeldBooks US sales tax setup client: agencies (registrations), the manual
  * engine's jurisdictions with dated rates, tax zones and taxability rules, the
- * engine settings (manual, Stripe Tax, Avalara with the customer's own
+ * engine settings (manual, Avalara with the customer's own
  * credentials, the registration check, address validation) and exemption
  * certificates. Talks to books-api through the same `weldbooksApi` transport
  * as `accountingApi`; shapes mirror
@@ -70,7 +70,7 @@ export type JurisdictionLevel = (typeof JURISDICTION_LEVELS)[number];
 export const TAX_USES = ['any', 'business', 'personal'] as const;
 export type RuleUse = (typeof TAX_USES)[number];
 
-export const SALES_TAX_ENGINES = ['manual', 'stripe_tax', 'avalara'] as const;
+export const SALES_TAX_ENGINES = ['manual', 'avalara'] as const;
 export type SalesTaxEngineId = (typeof SALES_TAX_ENGINES)[number];
 
 export const CERTIFICATE_REASONS = ['resale', 'nonprofit', 'government', 'manufacturing', 'agricultural', 'other'] as const;
@@ -296,7 +296,7 @@ export type UpdateRuleInput = Partial<Omit<CreateRuleInput, 'agencyId'>>;
 
 export interface SalesTaxEngineOption {
   id: SalesTaxEngineId;
-  credentialFields: ReadonlyArray<'apiKey' | 'accountId' | 'licenseKey'>;
+  credentialFields: ReadonlyArray<'accountId' | 'licenseKey'>;
   configFields: ReadonlyArray<'companyCode' | 'environment'>;
 }
 
@@ -324,8 +324,8 @@ export interface SalesTaxSettings {
   registeredStates: string[];
 }
 
-/** Stripe Tax takes `{ apiKey }`, Avalara `{ accountId, licenseKey }`; null removes the stored ones. */
-export type EngineCredentials = { apiKey: string } | { accountId: string; licenseKey: string };
+/** Avalara takes `{ accountId, licenseKey }`; null removes the stored ones. */
+export type EngineCredentials = { accountId: string; licenseKey: string };
 
 export interface UpdateSettingsInput {
   engine: SalesTaxEngineId;

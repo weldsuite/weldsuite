@@ -65,9 +65,7 @@ export default function ReachOverviewPage() {
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="space-y-1">
                 <h2 className="text-base font-semibold">{t('reach.overview.setupCard.title')}</h2>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  {t('reach.overview.setupCard.description', warmupCopyParams())}
-                </p>
+                <p className="max-w-2xl text-sm text-muted-foreground">{t('reach.overview.setupCard.description')}</p>
               </div>
             </div>
             <Button asChild>
@@ -162,9 +160,7 @@ export default function ReachOverviewPage() {
           )}
           {can('reach_mailboxes:read') && (
             <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link href="/weldreach/mailboxes">
-                {mailboxTotal === 0 ? t('reach.overview.health.addFirst') : t('reach.overview.health.manage')}
-              </Link>
+              <Link href="/weldreach/mailboxes">{t('reach.overview.health.manage')}</Link>
             </Button>
           )}
         </SectionCard>

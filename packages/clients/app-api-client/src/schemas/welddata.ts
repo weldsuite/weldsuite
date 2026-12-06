@@ -273,7 +273,7 @@ export interface ConvertLeadResult {
 // ---------------------------------------------------------------------------
 // Enrichment columns (Clay-style) — pluggable action registry.
 //
-// Adding a provider (prospeo, hunter, …) is localized:
+// Adding a provider is localized:
 //   1. add a `<provider>ColumnConfigSchema` and append it to `columnConfigSchema`
 //   2. add metadata to `ENRICHMENT_ACTIONS`
 //   3. add a runtime handler (apps/web/platform/trigger/welddata/actions/) + a UI form
@@ -284,7 +284,7 @@ export const ENRICHMENT_ACTION_TYPES = ['ai', 'email_finder', 'phone_finder'] as
 export type EnrichmentActionType = (typeof ENRICHMENT_ACTION_TYPES)[number];
 
 /** Email-finder providers (data APIs that resolve a work email from name + domain). */
-export const EMAIL_FINDER_PROVIDERS = ['findymail', 'prospeo'] as const;
+export const EMAIL_FINDER_PROVIDERS = ['findymail'] as const;
 export type EmailFinderProvider = (typeof EMAIL_FINDER_PROVIDERS)[number];
 
 /** Phone-finder sources. `website` extracts a publicly-listed number from the

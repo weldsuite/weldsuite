@@ -27,7 +27,7 @@ use crate::weldreach::{changes_zone_routing, domain_in_use, is_domain_used};
 use crate::{Caller, HostState, internal, validate, validate_query};
 
 const STATUSES: [&str; 4] = ["active", "pending", "disabled", "error"];
-const PROVIDERS: [&str; 4] = ["hetzner", "cloudflare", "route53", "custom"];
+const PROVIDERS: [&str; 3] = ["hetzner", "route53", "custom"];
 
 pub(crate) fn routes<Q>(gate: &Arc<PermissionGate<Q>>) -> Router<HostState>
 where

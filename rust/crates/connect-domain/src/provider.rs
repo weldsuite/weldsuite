@@ -1,7 +1,6 @@
 //! Every connector's client behind one type (`createConnectorProviderClient`
 //! / `createConnectorClient`, the `ConnectorProviderClient` interface):
-//! WooCommerce, Shopify and Picqer ([`StoreClient`]), Moneybird, Stripe and
-//! Odoo.
+//! WooCommerce, Shopify and Picqer ([`StoreClient`]), Moneybird and Odoo.
 
 use serde_json::{Map, Value};
 use weldsuite_ports::OutboundHttp;
@@ -9,14 +8,45 @@ use weldsuite_ports::OutboundHttp;
 use crate::clients::{ConnectorError, Kind, StoreClient, product_write_client};
 use crate::moneybird::Moneybird;
 use crate::odoo::Odoo;
-use crate::stripe::Stripe;
-pub use crate::stripe::{ListPage, Tested, WebhookCreated};
+
+/// A connector list page (`ConnectorListPage`).
+#[derive(Debug, Clone, Default)]
+pub struct ListPage {
+    pub items: Vec<Value>,
+    pub done: bool,
+    pub next_cursor: Option<String>,
+}
+
+impl ListPage {
+    pub fn empty() -> Self {
+        Self {
+            items: Vec::new(),
+            done: true,
+            next_cursor: None,
+        }
+    }
+}
+
+/// A webhook a provider created (`ConnectorWebhookCreated`).
+#[derive(Debug, Clone)]
+pub struct WebhookCreated {
+    pub id: String,
+    pub topic: String,
+    pub delivery_url: String,
+    pub secret: Option<String>,
+}
+
+/// What `client.test()` answered.
+#[derive(Debug, Clone)]
+pub struct Tested {
+    pub store_url: String,
+    pub account_name: Option<String>,
+}
 
 /// `ConnectorProviderClient`.
 pub enum ProviderClient {
     Store(StoreClient),
     Moneybird(Moneybird),
-    Stripe(Stripe),
     /// Odoo syncs through its own runner ([`crate::odoo`]); this client
     /// connects, tests and probes.
     Odoo(Odoo),
@@ -31,10 +61,6 @@ impl ProviderClient {
     ) -> Result<Self, ConnectorError> {
         match provider {
             "moneybird" => Ok(Self::Moneybird(Moneybird::from_credentials(
-                credentials,
-                fallback,
-            ))),
-            "stripe" => Ok(Self::Stripe(Stripe::from_credentials(
                 credentials,
                 fallback,
             ))),
@@ -55,7 +81,6 @@ impl ProviderClient {
         match self {
             Self::Store(store) => store.store_url(),
             Self::Moneybird(client) => client.store_url(),
-            Self::Stripe(client) => client.store_url(),
             Self::Odoo(client) => client.store_url(),
         }
     }
@@ -68,7 +93,6 @@ impl ProviderClient {
                 account_name: None,
             }),
             Self::Moneybird(client) => client.test(http).await,
-            Self::Stripe(client) => client.test(http).await,
             Self::Odoo(client) => client.test(http).await,
         }
     }
@@ -107,35 +131,8 @@ impl ProviderClient {
                     .list_sync(http, sync_name, page, cursor, limit, modified_after)
                     .await
             }
-            Self::Stripe(client) => {
-                client
-                    .list_sync(http, sync_name, cursor, modified_after)
-                    .await
-            }
             // Never paged by the generic runner (`crate::odoo` runs its syncs).
             Self::Odoo(_) => Ok(ListPage::empty()),
-        }
-    }
-
-    /// `client.hydrateWebhookRecords?.(sync, record)`: `None` for a client
-    /// without one (only Stripe re-reads its webhook payloads).
-    pub async fn hydrate_webhook_records(
-        &self,
-        http: Option<&OutboundHttp>,
-        sync: &Value,
-        record: &Value,
-    ) -> Option<Result<Vec<Value>, ConnectorError>> {
-        match self {
-            Self::Stripe(client) => Some(
-                client
-                    .hydrate_webhook_records(
-                        http,
-                        sync["syncName"].as_str().unwrap_or_default(),
-                        record,
-                    )
-                    .await,
-            ),
-            _ => None,
         }
     }
 
@@ -153,7 +150,6 @@ impl ProviderClient {
             }
             Self::Store(StoreClient::Picqer(c)) => c.has_updates_since(http, resource, since).await,
             Self::Moneybird(c) => c.has_updates_since(http, resource, since).await,
-            Self::Stripe(c) => c.has_updates_since(http, resource, since).await,
             Self::Odoo(c) => crate::odoo::sync::has_updates_since(c, http, resource, since).await,
         }
     }
@@ -170,7 +166,6 @@ impl ProviderClient {
             Self::Store(StoreClient::Picqer(c)) => c.count_resource(http, resource).await,
             #[allow(clippy::cast_precision_loss)]
             Self::Moneybird(c) => c.count_resource(http, resource).await.map(|n| n as f64),
-            Self::Stripe(_) => Ok(0.0),
             Self::Odoo(c) => crate::odoo::sync::count_resource(c, http, resource).await,
         }
     }
@@ -196,7 +191,6 @@ impl ProviderClient {
                     .await
             }
             Self::Moneybird(c) => c.register_webhooks(http, delivery_url, topics).await,
-            Self::Stripe(c) => c.register_webhooks(http, delivery_url, topics).await,
             // A poll connector: Odoo has no webhooks to register.
             Self::Odoo(_) => Ok(Vec::new()),
         }
@@ -213,7 +207,6 @@ impl ProviderClient {
             Self::Store(StoreClient::Shopify(c)) => c.delete_webhook(http, id).await,
             Self::Store(StoreClient::Picqer(c)) => c.delete_webhook(http, id).await,
             Self::Moneybird(c) => c.delete_webhook(http, id).await,
-            Self::Stripe(c) => c.delete_webhook(http, id).await,
             Self::Odoo(_) => Ok(()),
         }
     }
@@ -242,6 +235,6 @@ mod tests {
     #[test]
     fn futures_are_send() {
         let creds = Map::new();
-        assert_send(test_connector_credentials("stripe", &creds, None));
+        assert_send(test_connector_credentials("moneybird", &creds, None));
     }
 }

@@ -1,8 +1,7 @@
 //! The prepaid credits wallet (`@weldsuite/credits`): the master database's
 //! `workspace_credits` row and its `credit_transactions` ledger, scoped by
-//! `workspaces.id`. Social publishing, calls, meetings, WeldMerge and AI
-//! (`weldsuite-ai`'s billing) meter against it; the writes moved here from
-//! `weldsuite-social-domain`, which still re-exports them.
+//! `workspaces.id`. Calls, meetings, WeldMerge and AI (`weldsuite-ai`'s
+//! billing) meter against it.
 //!
 //! Without an interactive transaction (neon-http has none) the TypeScript
 //! code orders its statements so the ledger stays right: dedupe on the

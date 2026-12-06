@@ -20,7 +20,7 @@ vi.mock('sonner', () => ({ toast }));
 vi.mock('@/contexts/workspace-context', () => ({ useWorkspaceId: () => 'ws_test' }));
 vi.mock('@/lib/api/weldbooks-client', () => ({ weldbooksApi: { get: async () => [] } }));
 vi.mock('./connector-field-mapping-editor', () => ({ ConnectorFieldMappingEditor: () => null }));
-vi.mock('./moneybird-push-settings', () => ({ MoneybirdPushSettingsPanel: () => null }));
+vi.mock('./moneybird-push-settings', () => ({ MoneybirdPushSettingsPanel: () => <div data-testid="moneybird-push" /> }));
 vi.mock('@/hooks/queries/use-connector-queries', () => ({
   useConnectorConnection: () => ({ data: { data: state.connection }, isLoading: false }),
   useConnectorSyncRuns: () => ({ data: { data: [] } }),
@@ -134,5 +134,22 @@ describe('ConnectionDetails for Moneybird', () => {
     onEu();
     renderSettings(moneybird({ objectSyncDirections: { bankTransactions: 'outbound' } }));
     expect(screen.queryByText(tc.moneybirdLive.twoWayTitle)).toBeNull();
+  });
+
+  it('shows the push to Moneybird settings where the two-way sync exists', () => {
+    onEu();
+    renderSettings(moneybird());
+    expect(screen.getByTestId('moneybird-push')).toBeTruthy();
+  });
+
+  it('leaves the push to Moneybird settings out where the two-way sync does not exist', () => {
+    setRuntimeConfig({
+      backend: 'rust',
+      edition: 'eu',
+      modules: ['core', 'connect', 'books'],
+      unavailableFeatures: ['moneybirdTwoWay'],
+    });
+    renderSettings(moneybird());
+    expect(screen.queryByTestId('moneybird-push')).toBeNull();
   });
 });

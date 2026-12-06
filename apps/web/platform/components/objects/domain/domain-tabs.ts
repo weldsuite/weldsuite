@@ -9,7 +9,7 @@ import type { ObjectPanelTabDescriptor } from '@/components/object-panel';
  * endpoint:
  *
  *   overview     → `/api/domains/:id`                  (the registry record)
- *   dns          → `/api/dns-records/by-domain/:id`    (full CRUD via Cloudflare)
+ *   dns          → `/api/dns-records/by-domain/:id`    (full CRUD at the DNS host)
  *   nameservers  → domain.nameservers + `/api/dns-zones/by-domain/:id`
  *   settings     → `/api/domains/:id/auto-renew`
  *   history      → `/api/audit-logs?entityType=domain`

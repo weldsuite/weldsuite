@@ -14,7 +14,7 @@ import {
   type FeedBankAccount,
 } from './feed-utils';
 import { describeSyncOutcome } from './sync-outcome';
-import { PLAID_CAPABILITIES, STRIPE_CAPABILITIES, makeAccount, makeBankAccount, makeConnection } from './test-support';
+import { ENABLE_BANKING_CAPABILITIES, PONTO_CAPABILITIES, makeAccount, makeBankAccount, makeConnection } from './test-support';
 import type { BankFeedSyncOutcome } from '@/lib/api/domains/weldbooks-bank-feeds';
 import { en } from '@weldsuite/i18n/locales/en';
 import { interpolate } from '@weldsuite/i18n/provider';
@@ -90,10 +90,10 @@ describe('defaultBankAccountType', () => {
 });
 
 describe('historyDaysOf', () => {
-  it('tells Stripe Financial Connections (180) from Plaid (730)', () => {
-    expect(historyDaysOf({ capabilities: PLAID_CAPABILITIES, historyDays: 730 })).toBe(730);
-    expect(historyDaysOf({ capabilities: STRIPE_CAPABILITIES, historyDays: 180 })).toBe(180);
-    expect(historyDaysOf({ capabilities: STRIPE_CAPABILITIES, historyDays: 730 })).toBe(180);
+  it('caps the history at what the provider reaches', () => {
+    expect(historyDaysOf({ capabilities: ENABLE_BANKING_CAPABILITIES, historyDays: 730 })).toBe(730);
+    expect(historyDaysOf({ capabilities: PONTO_CAPABILITIES, historyDays: 540 })).toBe(540);
+    expect(historyDaysOf({ capabilities: PONTO_CAPABILITIES, historyDays: 730 })).toBe(540);
     expect(historyDaysOf({ capabilities: null, historyDays: 365 })).toBe(365);
     expect(historyDaysOf({ capabilities: null, historyDays: null })).toBeNull();
   });

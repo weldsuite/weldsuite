@@ -160,7 +160,6 @@ export const reach = {
     invalidEmail: 'Vul een geldig e-mailadres in.',
     invalidUrl: 'Vul een geldig webadres in.',
     invalid: 'Deze waarde is niet geldig.',
-    localPart: 'Gebruik alleen letters, cijfers, punten, streepjes en underscores.',
   },
 
   shell: {
@@ -188,8 +187,7 @@ export const reach = {
     description: 'Hoe je outreach ervoor staat.',
     setupCard: {
       title: 'WeldReach instellen',
-      description:
-        'Voeg je afzendergegevens, een betaalmethode, een domein en je eerste mailbox toe. Nieuwe mailboxen warmen minstens {days} dagen op en hebben {rate}% inboxplaatsing nodig voordat ze campagnes versturen.',
+      description: 'Voeg je afzendergegevens toe. Ze staan onderaan elke e-mail die je verstuurt.',
       cta: 'Instellen starten',
     },
     tiles: {
@@ -224,7 +222,6 @@ export const reach = {
       error: 'Heeft aandacht nodig',
       empty: 'Nog geen mailboxen.',
       manage: 'Mailboxen beheren',
-      addFirst: 'Mailbox toevoegen',
       inboxPlacement: 'Inboxplaatsing',
       inboxPlacementHint:
         'Gemiddeld aandeel opwarm-e-mails dat in de inbox is aangekomen in de afgelopen 3 dagen, voor mailboxen die opwarmen of klaar zijn om te versturen. Mailboxen hebben {rate}% nodig om mee te doen met campagnes.',
@@ -233,18 +230,14 @@ export const reach = {
 
   setup: {
     title: 'WeldReach instellen',
-    description: 'Vijf korte stappen. Mailboxen warmen minstens {days} dagen op nadat je ze hebt gemaakt, dus begin op tijd.',
+    description: 'Voeg je afzendergegevens toe. Daarna kun je prospects voorbereiden en je eerste campagne schrijven.',
     stepOf: 'Stap {current} van {total}',
     steps: {
       identity: 'Afzender',
-      payment: 'Betaling',
-      domains: 'Domeinen',
-      mailboxes: 'Mailboxen',
       done: 'Afronden',
     },
     back: 'Terug',
     next: 'Doorgaan',
-    skip: 'Nu overslaan',
     identity: {
       title: 'Wie verstuurt de e-mails?',
       description:
@@ -258,62 +251,12 @@ export const reach = {
       optOutHint: 'Wordt aan elke e-mail toegevoegd. Wie "stop" antwoordt, komt op je onderdrukkingslijst.',
       defaultOptOut: 'Wil je liever niets meer van mij horen? Antwoord "stop" en ik mail je niet meer.',
     },
-    payment: {
-      title: 'Betaalmethode',
-      description:
-        'Mailboxen kosten {price} per mailbox per maand en worden op je betaalmethode afgerekend zodra je er een maakt. Voeg nu een kaart toe, dan is een mailbox maken één klik.',
-      priceLabel: 'Prijs',
-      priceValue: '{price} per mailbox per maand',
-      priceNote: 'Dezelfde prijs voor Google- en gedeelde mailboxen. Domeinen worden door WeldHost gefactureerd.',
-      onFile: 'Er staat een betaalmethode klaar.',
-      missing: 'Nog geen betaalmethode.',
-      descriptionWithPlan:
-        'Een mailbox kost {price} per maand excl. btw en komt bij de maandelijkse afschrijving van je abonnement. Voeg je er halverwege de maand een toe, dan betaal je voor de rest van die maand.',
-      paidPlanRequired: 'Mailboxen worden met je abonnement afgerekend. Neem eerst een betaald abonnement.',
-      add: 'Betaalmethode toevoegen',
-      redirecting: 'We brengen je naar onze betaalprovider…',
-      added: 'Betaalmethode toegevoegd.',
-      setupFailed: 'We konden de betaalpagina niet openen. Probeer het opnieuw.',
-    },
-    domains: {
-      title: 'Koppel een domein',
-      description:
-        'Mailboxen staan op domeinen die je in WeldHost hebt. Gebruik een domein dat lijkt op het jouwe, alleen voor outreach, bijvoorbeeld getacme.com, en nooit je hoofddomein: raakt een outreachdomein gemarkeerd, dan blijft je gewone e-mail veilig.',
-      buy: 'Domein kopen in WeldHost',
-      bring: 'Bestaand domein meenemen',
-      bringHint: 'Verhuis het naar WeldHost of wijs de nameservers naar WeldHost, en koppel het daarna hier.',
-      refresh: 'Lijst vernieuwen',
-      candidatesTitle: 'Je WeldHost-domeinen',
-      candidatesEmpty: 'Je hebt nog geen WeldHost-domeinen. Koop of verhuis er een met de knoppen hierboven en vernieuw dan deze lijst.',
-      connect: 'Koppelen',
-      connecting: 'Koppelen…',
-      connected: 'Domein gekoppeld.',
-      connectedList: 'Gekoppelde domeinen',
-      noneConnected: 'Koppel minstens één domein om mailboxen te maken.',
-      limitHint: '{used} van {limit} domeinen gekoppeld.',
-    },
-    mailboxes: {
-      title: 'Maak je mailboxen',
-      description:
-        'Elke mailbox verstuurt vanaf een eigen adres en met een eigen naam. Maak er een paar: hoe meer mailboxen, hoe meer je veilig kunt versturen. Verspreid ze over meerdere domeinen: het opwarmen begint zodra de mailboxen minstens {domains} domeinen beslaan. Elke mailbox kost {price} per maand.',
-      descriptionUnbilled:
-        'Elke mailbox verstuurt vanaf een eigen adres en met een eigen naam. Maak er een paar: hoe meer mailboxen, hoe meer je veilig kunt versturen. Verspreid ze over meerdere domeinen: het opwarmen begint zodra de mailboxen minstens {domains} domeinen beslaan.',
-      noDomains: 'Koppel eerst een domein in de vorige stap.',
-      created: 'Mailbox gemaakt. Hij begint nu met opwarmen.',
-      createdList: 'Je mailboxen',
-      none: 'Nog geen mailboxen.',
-      another: 'Nog een mailbox toevoegen',
-      needPayment: 'Voeg eerst in stap 2 een betaalmethode toe.',
-    },
     done: {
       title: 'Alles staat klaar',
       description:
-        'Je mailboxen warmen op. Na minstens {days} dagen en {rate}% inboxplaatsing kunnen ze meedoen met campagnes, en je kunt alvast prospects voorbereiden en je eerste campagne schrijven.',
+        'Je afzendergegevens zijn opgeslagen. Je kunt nu prospects voorbereiden en je eerste campagne schrijven.',
       finish: 'Naar het overzicht',
       finishing: 'Afronden…',
-      summaryMailboxes: '{count} mailboxen gemaakt',
-      summaryDomains: '{count} domeinen gekoppeld',
-      noMailboxesWarning: 'Je hebt nog geen mailbox gemaakt. Je kunt nu afronden en er later een toevoegen onder "Mailboxen & domeinen".',
     },
   },
 
@@ -323,9 +266,7 @@ export const reach = {
     domains: {
       title: 'Domeinen',
       description: 'WeldHost-domeinen die aan WeldReach zijn gekoppeld. Mailboxen staan op deze domeinen.',
-      connect: 'Domein koppelen',
       empty: 'Nog geen domeinen gekoppeld.',
-      emptyHint: 'Koppel een WeldHost-domein om mailboxen te kunnen maken.',
       columns: {
         domain: 'Domein',
         status: 'Status',
@@ -343,46 +284,20 @@ export const reach = {
         unknown: 'Nog niet gecontroleerd',
         checkedAt: 'Gecontroleerd {time}',
       },
-      refreshDns: 'DNS opnieuw controleren',
-      refreshed: 'DNS gecontroleerd.',
       disconnect: 'Ontkoppelen',
       disconnectTitle: '{domain} ontkoppelen?',
       disconnectDescription:
-        'Het domein blijft in WeldHost staan. Alleen de mailboxrecords die WeldReach toevoegde worden verwijderd, en het domein kan niet meer voor outreach worden gebruikt tot je het opnieuw koppelt.',
+        'Het domein en zijn DNS-records blijven in WeldHost staan. WeldReach gebruikt het domein niet meer voor outreach.',
       disconnected: 'Domein ontkoppeld.',
       hasMailboxes: 'Verwijder eerst de mailboxen van dit domein.',
       lastError: 'Laatste fout: {error}',
-      limitHint: '{used} van {limit} domeinen gekoppeld.',
-    },
-    connectDialog: {
-      title: 'Domein koppelen',
-      description:
-        'Kies een van je WeldHost-domeinen. Gebruik voor outreach een domein dat lijkt op het jouwe, nooit je hoofddomein.',
-      empty: 'Je hebt nog geen WeldHost-domeinen.',
-      buy: 'Domein kopen in WeldHost',
-      bring: 'Bestaand domein meenemen',
-      connect: 'Koppelen',
-      connected: 'Domein gekoppeld.',
-      search: 'Zoek domeinen',
-    },
-    reasons: {
-      already_connected: 'Al aan WeldReach gekoppeld.',
-      not_active: 'Nog niet actief in WeldHost. Wacht tot de registratie of verhuizing klaar is.',
-      not_on_cloudflare: 'WeldHost beheert de DNS van dit domein nog niet. Wijs eerst de nameservers naar WeldHost.',
-      has_mx:
-        'Dit domein ontvangt al e-mail (het heeft MX-records). Koppelen zou dat kapotmaken. Gebruik een apart domein voor outreach.',
-      has_website:
-        'Dit domein heeft een website. Koppelen zou de DNS-records wijzigen. Gebruik een apart domein voor outreach.',
-      limit_reached: 'Je werkruimte heeft de domeinlimiet bereikt. Neem contact op met support om die te verhogen.',
     },
     list: {
       title: 'Mailboxen',
       description:
         'Elke mailbox verstuurt vanaf een eigen adres. Een nieuwe mailbox warmt minstens {days} dagen op en heeft {rate}% inboxplaatsing nodig voordat hij campagnes verstuurt.',
-      create: 'Nieuwe mailbox',
       empty: 'Nog geen mailboxen.',
-      emptyHint: 'Maak een mailbox op een van je gekoppelde domeinen.',
-      emptyNoDomain: 'Koppel eerst een domein en maak daarna je eerste mailbox.',
+      noProvider: 'Er is geen mailboxprovider beschikbaar, dus er kunnen geen mailboxen worden gemaakt.',
       columns: {
         mailbox: 'Mailbox',
         type: 'Type',
@@ -395,13 +310,11 @@ export const reach = {
       warmupProgress: 'Dag {day} van {total}',
       sentToday: '{sent} van {cap}',
       sentTodayHint: 'Vandaag verstuurd, van de {cap} die vandaag mogen (loopt op naar {max} per dag)',
-      limitHint: '{used} van {limit} mailboxen gemaakt.',
       pausedReason: 'Gepauzeerd: {reason}',
       errorReason: 'Fout: {error}',
     },
     // Opwarmcijfers per mailbox (het eigen opwarmnetwerk van WeldSuite).
     warmup: {
-      info: 'Het opwarmen loopt door naast je campagnes. Het opwarmnetwerk van WeldSuite wisselt automatisch gegenereerde e-mails uit tussen je mailboxen en andere WeldReach-mailboxen, opent ze en haalt ze uit de spam, zodat je mailboxen een goede verzendreputatie houden.',
       none: 'Geen opwarming voor deze mailbox',
       inboxPlacement: 'Inboxplaatsing',
       inboxPlacementHint:
@@ -424,70 +337,15 @@ export const reach = {
         login_error: 'We kunnen niet inloggen op deze mailbox, dus het opwarmen staat stil.',
       },
     },
-    create: {
-      title: 'Nieuwe mailbox',
-      description:
-        'De mailbox wordt aangemaakt bij onze mailprovider en begint meteen met opwarmen. Hij warmt minstens {days} dagen op en heeft {rate}% inboxplaatsing nodig voordat hij campagnes verstuurt.',
-      domain: 'Domein',
-      domainPlaceholder: 'Kies een domein',
-      localPart: 'Adres',
-      localPartPlaceholder: 'anna',
-      firstName: 'Voornaam',
-      lastName: 'Achternaam',
-      type: 'Type mailbox',
-      types: {
-        google: {
-          label: 'Google-mailbox',
-          description: 'Een echte Google Workspace-mailbox. Beste reputatie bij ontvangers op Gmail en Google Workspace.',
-        },
-        shared: {
-          label: 'Gedeelde mailbox',
-          description: 'Draait op gedeelde mailservers. Werkt goed voor de meeste zakelijke outreach.',
-        },
-      },
-      signature: 'Handtekening',
-      signaturePlaceholder: 'Anna de Vries\nAcme B.V.',
-      signatureHint: 'Wordt onder elke e-mail van deze mailbox gezet.',
-      price: '{price} per maand, afgerekend op je betaalmethode. De facturering stopt zodra je de mailbox verwijdert.',
-      priceWithPlan:
-        '{price} per maand excl. btw, bij de maandelijkse afschrijving van je abonnement. Halverwege de maand toegevoegd betaal je de rest van de maand; verwijderd, dan telt de volgende afschrijving er een minder.',
-      submit: 'Mailbox maken',
-      submitting: 'Maken…',
-      created: 'Mailbox gemaakt. Hij begint nu met opwarmen.',
-      paymentRequiredTitle: 'Voeg eerst een betaalmethode toe',
-      paymentRequiredDescription:
-        'Mailboxen worden op je betaalmethode afgerekend. Voeg er een toe en maak daarna je mailbox.',
-      addPayment: 'Betaalmethode toevoegen',
-      paidPlanRequiredTitle: 'Neem eerst een betaald abonnement',
-      paidPlanRequiredDescription: 'Mailboxen worden met je abonnement afgerekend. Kies een abonnement en maak daarna je mailbox aan.',
-      seePlans: 'Abonnementen bekijken',
-      noDomains: 'Koppel eerst een domein.',
-    },
-    edit: {
-      title: 'Mailbox bewerken',
-      firstName: 'Voornaam',
-      lastName: 'Achternaam',
-      signature: 'Handtekening',
-      dailyCap: 'Dagelijkse verzendlimiet',
-      dailyCapHint:
-        'Hooguit {max} per dag. Nieuwe mailboxen lopen vanzelf op (vandaag: {ramp}), dus een hogere limiet geldt pas als ze zijn opgewarmd.',
-      save: 'Wijzigingen opslaan',
-      saved: 'Mailbox bijgewerkt.',
-    },
     actions: {
-      edit: 'Bewerken',
-      pause: 'Pauzeren',
-      resume: 'Hervatten',
       delete: 'Verwijderen',
-      paused: 'Mailbox gepauzeerd.',
-      resumed: 'Mailbox hervat.',
     },
     delete: {
       title: '{email} verwijderen?',
       description:
         'De mailbox wordt verwijderd en de facturering ervoor stopt. Campagnes die hem gebruiken gaan verder met hun andere mailboxen. Dit kan niet ongedaan worden gemaakt.',
       confirm: 'Mailbox verwijderen',
-      deleted: 'Mailbox wordt verwijderd.',
+      deleted: 'Mailbox verwijderd.',
     },
   },
 
@@ -584,6 +442,7 @@ export const reach = {
       onFile: 'Aanwezig',
       notOnFile: 'Nog geen',
       update: 'Betaalmethode bijwerken',
+      seePlans: 'Abonnementen bekijken',
       add: 'Betaalmethode toevoegen',
       redirecting: 'We brengen je naar onze betaalprovider…',
       setupFailed: 'We konden de betaalpagina niet openen. Probeer het opnieuw.',

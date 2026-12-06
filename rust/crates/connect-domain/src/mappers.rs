@@ -1,5 +1,5 @@
 //! Provider record → WeldSuite entity mappers (`connectors/mappers.ts`,
-//! `stripe-mappers.ts`, `field-mapper.ts`). Pure: no database, no fetch.
+//! `field-mapper.ts`). Pure: no database, no fetch.
 //!
 //! `values` are the Drizzle properties an ingest writes. A JavaScript `Date`
 //! is its ISO string; an invalid one ([`INVALID_DATE`]) makes the write
@@ -306,8 +306,8 @@ pub enum Mapped {
     BankTransaction {
         external_id: String,
         financial_account_external_id: Option<String>,
-        /// Stripe lines: the invoice a charge paid. Moneybird mutations: the
-        /// sales invoice their first `SalesInvoice` payment settles.
+        /// Moneybird mutations: the sales invoice their first `SalesInvoice`
+        /// payment settles.
         invoice_external_id: Option<String>,
         /// Moneybird mutations: the purchase invoice or receipt their first
         /// `Document` payment settles.
@@ -1691,9 +1691,9 @@ pub enum BankLedger {
     /// A bank account: what WeldBooks gives a new one (the template's bank
     /// account while no bank account sits on it, else one of its own).
     Bank,
-    /// Money held apart from the bank (a Stripe balance, Moneybird's own
-    /// Betaalrekening and Online Betaalmethoden): always a ledger account of
-    /// its own, so it never takes the main bank's.
+    /// Money held apart from the bank (Moneybird's own Betaalrekening and
+    /// Online Betaalmethoden): always a ledger account of its own, so it
+    /// never takes the main bank's.
     Own,
 }
 
@@ -1705,7 +1705,6 @@ pub enum BankLedger {
 /// liability WeldBooks wants typed as a card) waits for a person to choose.
 pub fn bank_ledger_for(provider: &str, record: &Value) -> Option<BankLedger> {
     match provider {
-        "stripe" => Some(BankLedger::Own),
         "moneybird" => match record.get("type").and_then(Value::as_str) {
             Some("BankAccount") if record.get("moneybird_account") == Some(&Value::Bool(true)) => {
                 Some(BankLedger::Own)
@@ -2263,9 +2262,6 @@ fn map_wms(entity: &str, record: &Value, external_id: &str) -> Option<Mapped> {
 /// `mapConnectorRecord(entity, record, provider)`.
 pub fn map_connector_record(entity: &str, record: &Value, provider: &str) -> Option<Mapped> {
     let external_id = external_id_of(record)?;
-    if provider == "stripe" {
-        return crate::stripe_mappers::map_stripe_record(entity, record, &external_id);
-    }
     match entity {
         "product" => map_product(record, &external_id),
         "order" => map_order(record, &external_id, provider),
@@ -2814,10 +2810,6 @@ mod tests {
             assert_eq!(moneybird(json!({ "type": kind })), None, "{kind}");
         }
         assert_eq!(moneybird(json!({})), None);
-        assert_eq!(
-            bank_ledger_for("stripe", &json!({ "currency": "eur" })),
-            Some(BankLedger::Own)
-        );
         assert_eq!(
             bank_ledger_for("woocommerce", &json!({ "type": "BankAccount" })),
             None

@@ -29,16 +29,6 @@ export interface ConnectSelection {
 /** A bank list this long is searched, not scrolled. */
 const MAX_VISIBLE_INSTITUTIONS = 100;
 
-/**
- * The privacy notice each provider publishes for the people whose banks it
- * connects, where there is one to link. Plaid asks apps to link its End User
- * Privacy Policy before Link opens.
- */
-const PROVIDER_PRIVACY_URLS: Record<string, string> = {
-  plaid: 'https://plaid.com/legal/#end-user-privacy-policy',
-  stripe_fc: 'https://stripe.com/privacy',
-};
-
 function PolicyLink({ href, children }: Readonly<{ href: string; children: string }>) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
@@ -52,17 +42,14 @@ export function ConnectConsent({ providerId }: Readonly<{ providerId: string }>)
   const { t, providerName } = useFeedTexts();
   const consent = t.connect.consent;
   const provider = providerName(providerId);
-  const providerUrl = PROVIDER_PRIVACY_URLS[providerId];
-  const providerPolicy = (consent.providerPolicies as Record<string, string>)[providerId];
 
   return (
     <p className="text-xs text-muted-foreground">
       <Trans
-        template={providerUrl && providerPolicy ? consent.withProviderPolicy : consent.withoutProviderPolicy}
+        template={consent.agreement}
         values={{
           provider,
           weldsuitePolicy: <PolicyLink href={PRIVACY_POLICY_URL}>{consent.weldsuitePolicy}</PolicyLink>,
-          providerPolicy: providerUrl && providerPolicy ? <PolicyLink href={providerUrl}>{providerPolicy}</PolicyLink> : null,
         }}
       />
     </p>
@@ -72,8 +59,7 @@ export function ConnectConsent({ providerId }: Readonly<{ providerId: string }>)
 /**
  * First step of every new link: which provider to connect with, for providers
  * that need the bank chosen up front (Enable Banking) which bank, and what the
- * user agrees to by continuing. Plaid and Stripe pick the bank in their own
- * window.
+ * user agrees to by continuing.
  */
 export function ConnectBankDialog({
   open,

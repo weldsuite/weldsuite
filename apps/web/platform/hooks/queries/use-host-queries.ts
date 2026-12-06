@@ -214,7 +214,7 @@ export interface RefreshZoneStatusResponse {
   data: {
     zoneStatus: 'active' | 'pending' | 'error';
     domainStatus: string;
-    cloudflareStatus: string | null;
+    providerStatus: string | null;
     nameservers?: string[];
   };
 }

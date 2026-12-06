@@ -43,7 +43,6 @@ export const CORE_INTEGRATION_PAGES: readonly string[] = [
   'woocommerce',
   'shopify',
   'moneybird',
-  'stripe',
   'picqer',
   'odoo',
   // Providers workflow steps use; Slack and Google Calendar share their page.
