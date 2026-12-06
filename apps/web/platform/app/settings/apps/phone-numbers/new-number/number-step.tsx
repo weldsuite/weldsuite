@@ -21,7 +21,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { fillTemplate } from '@weldsuite/ui/lib/ui-text';
 import { cn } from '@weldsuite/ui/lib/utils';
 import { getLocale, getTranslations } from '@/lib/i18n';
-import { plural } from '@weldsuite/i18n/plural';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { needsCity, numberTypesForCountry, toE164 } from '@/lib/telephony/registration';
 import { CityPicker } from './city-picker';
@@ -40,13 +39,12 @@ export function numberTypeText(type: PhoneNumberType, t: Strings): string {
   return t.search.types[TYPE_LABEL_KEY[type]];
 }
 
-/** Tokens, with the unit in the right number ("1 token", "250 tokens"). */
+/** Tokens, with the unit in the right number and the count grouped ("1 token", "1,250 tokens"). */
 export function tokensText(count: number, t: Strings): string {
   const locale = getLocale();
-  return plural(count, { one: t.tokensOne, other: t.tokensOther }, locale).replace(
-    '{count}',
-    new Intl.NumberFormat(locale).format(count),
-  );
+  // Not `plural()`: it fills in {count} unformatted, so the grouping would never show.
+  const template = new Intl.PluralRules(locale).select(count) === 'one' ? t.tokensOne : t.tokensOther;
+  return template.replace('{count}', new Intl.NumberFormat(locale).format(count));
 }
 
 function needsText(group: NumberGroup, t: Strings): string {

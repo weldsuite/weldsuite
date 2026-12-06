@@ -1,0 +1,324 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type {
+  AvailableDid,
+  CoverageCity,
+  NumberGroup,
+  NumberSearchResult,
+} from '@weldsuite/app-api-client/schemas/phone-number-registration';
+import { en } from '@weldsuite/i18n/locales/en';
+
+const AMSTERDAM: CoverageCity = { id: 'c1', name: 'Amsterdam', areaId: 'a1', areaName: 'Amsterdam' };
+
+vi.mock('@/lib/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/i18n')>()),
+  getLocale: () => 'en',
+}));
+vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('./city-picker', () => ({
+  CityPicker: ({
+    value,
+    onChange,
+    invalid,
+    hint,
+  }: {
+    value: CoverageCity | null;
+    onChange: (city: CoverageCity) => void;
+    invalid?: boolean;
+    hint?: string;
+  }) => (
+    <div>
+      <p>{hint}</p>
+      <button
+        type="button"
+        data-invalid={invalid || undefined}
+        onClick={() => onChange({ id: 'c1', name: 'Amsterdam', areaId: 'a1', areaName: 'Amsterdam' })}
+      >
+        {value ? `city:${value.name}` : 'pick city'}
+      </button>
+    </div>
+  ),
+}));
+
+import { NumberStep, numberTypeText, tokensText, type NumberStepProps } from './number-step';
+
+const t = en.settings.phoneNumbers.newNumber;
+
+function group(overrides: Partial<NumberGroup> = {}): NumberGroup {
+  return {
+    id: 'g1',
+    skuId: 's1',
+    numberType: 'local',
+    areaName: 'Amsterdam',
+    prefix: '20',
+    features: ['voice'],
+    monthlyPriceTokens: 250,
+    firstChargeTokens: 1,
+    registration: 'details',
+    requirementId: 'r1',
+    restrictionMessage: null,
+    ...overrides,
+  };
+}
+
+const NUMBERS: AvailableDid[] = [
+  { id: 'n1', number: '31201111111', groupId: 'g1' },
+  { id: 'n2', number: '31202222222', groupId: 'g1' },
+  { id: 'n3', number: '31303333333', groupId: 'g2' },
+];
+
+function props(overrides: Partial<NumberStepProps> = {}): NumberStepProps {
+  return {
+    country: 'NL',
+    onCountryChange: vi.fn(),
+    numberType: 'national',
+    onNumberTypeChange: vi.fn(),
+    city: null,
+    onCityChange: vi.fn(),
+    onSearch: vi.fn(),
+    isSearching: false,
+    searchFailed: false,
+    result: null,
+    selectedGroup: null,
+    onSelectGroup: vi.fn(),
+    picked: null,
+    onPick: vi.fn(),
+    isReserving: false,
+    reserveFailed: false,
+    reservation: null,
+    ...overrides,
+  };
+}
+
+beforeAll(() => {
+  // Radix Select and Popover need these, and jsdom has none of them.
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
+describe('number step helpers', () => {
+  it('names every number type', () => {
+    expect(numberTypeText('local', t)).toBe('Local');
+    expect(numberTypeText('national', t)).toBe('National');
+    expect(numberTypeText('mobile', t)).toBe('Mobile');
+    expect(numberTypeText('toll_free', t)).toBe('Toll-free');
+  });
+
+  it('writes tokens with the unit in the right number', () => {
+    expect(tokensText(1, t)).toBe('1 token');
+    expect(tokensText(250, t)).toBe('250 tokens');
+  });
+
+  it('groups the digits of a large count', () => {
+    expect(tokensText(1250, t)).toBe('1,250 tokens');
+  });
+});
+
+describe('NumberStep', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('searches when the search button is pressed', async () => {
+    const p = props();
+    render(<NumberStep {...p} />);
+    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+    expect(p.onSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the picked country and lets another one be chosen', async () => {
+    const p = props();
+    render(<NumberStep {...p} />);
+    const trigger = screen.getByText(/Netherlands \(\+31\)/);
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole('option', { name: /Germany/ }));
+    expect(p.onCountryChange).toHaveBeenCalledWith('DE');
+  });
+
+  it('asks to select a country when the code is unknown', () => {
+    render(<NumberStep {...props({ country: 'ZZ' })} />);
+    expect(screen.getByText(t.search.selectCountry)).toBeInTheDocument();
+  });
+
+  it('changes the number type from the select', async () => {
+    const p = props();
+    render(<NumberStep {...p} />);
+    await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Mobile' }));
+    expect(p.onNumberTypeChange).toHaveBeenCalledWith('mobile');
+  });
+
+  it('offers toll-free numbers only where the regulator allows them', async () => {
+    const { unmount } = render(<NumberStep {...props({ country: 'NL' })} />);
+    await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+    expect(await screen.findByRole('option', { name: 'Mobile' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Toll-free' })).not.toBeInTheDocument();
+    unmount();
+
+    render(<NumberStep {...props({ country: 'GB' })} />);
+    await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+    expect(await screen.findByRole('option', { name: 'Toll-free' })).toBeInTheDocument();
+  });
+
+  it('does not ask for a city for a national number', () => {
+    render(<NumberStep {...props({ numberType: 'national' })} />);
+    expect(screen.queryByText('pick city')).not.toBeInTheDocument();
+  });
+
+  it('refuses to search a local number without a city and says why', async () => {
+    const p = props({ numberType: 'local' });
+    render(<NumberStep {...p} />);
+    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+    expect(p.onSearch).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(t.search.cityNeeded);
+  });
+
+  it('clears the city error once a city is chosen, and then searches', async () => {
+    const p = props({ numberType: 'local' });
+    const { rerender } = render(<NumberStep {...p} />);
+    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'pick city' }));
+    expect(p.onCityChange).toHaveBeenCalledWith(AMSTERDAM);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    rerender(<NumberStep {...p} city={AMSTERDAM} />);
+    await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+    expect(p.onSearch).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(t.search.cityHint)).toBeInTheDocument();
+  });
+
+  it('disables the search while it runs and says so', () => {
+    render(<NumberStep {...props({ isSearching: true })} />);
+    expect(screen.getByRole('button', { name: t.search.searching })).toBeDisabled();
+  });
+
+  it('shows an error when the search failed', () => {
+    render(<NumberStep {...props({ searchFailed: true })} />);
+    expect(screen.getByText(t.search.searchFailed)).toBeInTheDocument();
+  });
+
+  it('says so when no group of this type is available', () => {
+    render(<NumberStep {...props({ result: { groups: [], numbers: [], canPickNumber: false } })} />);
+    expect(screen.getByText(t.search.noGroups)).toBeInTheDocument();
+  });
+
+  it('lists each group with its prices, what it needs and the carrier note', async () => {
+    const result: NumberSearchResult = {
+      groups: [
+        group({ features: ['voice', 'emergency'], restrictionMessage: 'Business only' }),
+        group({ id: 'g2', areaName: null, prefix: '+30', registration: 'none', numberType: 'mobile' }),
+        group({ id: 'g3', areaName: 'Rotterdam', prefix: null, registration: 'documents', monthlyPriceTokens: 1 }),
+      ],
+      numbers: [],
+      canPickNumber: false,
+    };
+    const p = props({ result });
+    render(<NumberStep {...p} />);
+
+    const list = screen.getByRole('region', { name: t.search.groupsTitle });
+    expect(within(list).getByRole('heading', { name: 'Amsterdam (+20)' })).toBeInTheDocument();
+    expect(within(list).getByRole('heading', { name: `${t.search.anyArea} (+30)` })).toBeInTheDocument();
+    expect(within(list).getByRole('heading', { name: 'Rotterdam' })).toBeInTheDocument();
+    expect(within(list).getByText(t.search.needsDetails)).toBeInTheDocument();
+    expect(within(list).getByText(t.search.needsNothing)).toBeInTheDocument();
+    expect(within(list).getByText(t.search.needsDocuments)).toBeInTheDocument();
+    expect(within(list).getByText(t.search.emergencyAvailable)).toBeInTheDocument();
+    expect(within(list).getByText('Business only')).toBeInTheDocument();
+
+    const selectButtons = within(list).getAllByRole('button', { name: t.search.selectGroup });
+    await userEvent.click(selectButtons[1]!);
+    expect(p.onSelectGroup).toHaveBeenCalledWith(result.groups[1]);
+  });
+
+  it('marks the selected group and tells an any-number group what the person gets', () => {
+    const selected = group();
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: [], canPickNumber: false },
+          selectedGroup: selected,
+        })}
+      />,
+    );
+    expect(screen.getByRole('button', { name: t.search.selectedGroup })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('You get a number in Amsterdam.')).toBeInTheDocument();
+  });
+
+  it('tells an any-number group without an area what the person gets', () => {
+    const selected = group({ areaName: null });
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: [], canPickNumber: false },
+          selectedGroup: selected,
+        })}
+      />,
+    );
+    expect(screen.getByText(t.search.anyNumberNoArea)).toBeInTheDocument();
+  });
+
+  it('lets a number of the selected group be picked, and only that group', async () => {
+    const selected = group();
+    const p = props({
+      result: { groups: [selected], numbers: NUMBERS, canPickNumber: true },
+      selectedGroup: selected,
+    });
+    render(<NumberStep {...p} />);
+
+    expect(screen.getByText(t.search.pickNumber)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByText('+31303333333')).not.toBeInTheDocument();
+    expect(screen.queryByText('You get a number in Amsterdam.')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: '+31202222222' }));
+    expect(p.onPick).toHaveBeenCalledWith(NUMBERS[1]);
+  });
+
+  it('shows how long the picked number is held', () => {
+    const selected = group();
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: NUMBERS, canPickNumber: true },
+          selectedGroup: selected,
+          picked: NUMBERS[0]!,
+          reservation: { reservationId: 'res1', expiresAt: '2099-01-01T12:00:00Z' },
+        })}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: '+31201111111' })).toBeChecked();
+    expect(screen.getByText(/^Held for you until /)).toBeInTheDocument();
+  });
+
+  it('disables the numbers while one is being held', () => {
+    const selected = group();
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: NUMBERS, canPickNumber: true },
+          selectedGroup: selected,
+          isReserving: true,
+        })}
+      />,
+    );
+    expect(screen.getAllByRole('radio')[0]).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent(t.search.searching);
+  });
+
+  it('shows an error when the number could not be held', () => {
+    const selected = group();
+    render(
+      <NumberStep
+        {...props({
+          result: { groups: [selected], numbers: NUMBERS, canPickNumber: true },
+          selectedGroup: selected,
+          reserveFailed: true,
+        })}
+      />,
+    );
+    expect(screen.getByText(t.search.reserveFailed)).toBeInTheDocument();
+  });
+});

@@ -79,7 +79,7 @@ import {
   supportsEmergencyRegistration,
 } from '@/lib/telephony/number-status';
 import { isApiError } from '@weldsuite/api-client';
-import { plural } from '@weldsuite/i18n/plural';
+import { tokensText } from './new-number/number-step';
 import { isFeatureAvailable } from '@/lib/edition';
 import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 
@@ -334,12 +334,7 @@ function buildPhoneNumberColumns(
     cell: ({ row }) => {
       const phone = row.original;
       if (phone.monthlyPriceTokens == null) return <span className="text-sm text-muted-foreground">{'—'}</span>;
-      const locale = getLocale();
-      const tokens = plural(
-        phone.monthlyPriceTokens,
-        { one: tp.newNumber.tokensOne, other: tp.newNumber.tokensOther },
-        locale,
-      ).replace('{count}', new Intl.NumberFormat(locale).format(phone.monthlyPriceTokens));
+      const tokens = tokensText(phone.monthlyPriceTokens, tp.newNumber);
       return (
         <div className="text-sm leading-tight">
           <div>{fillTemplate(tp.status.perMonth, { price: tokens })}</div>
@@ -347,7 +342,7 @@ function buildPhoneNumberColumns(
             <div className="text-xs text-muted-foreground">
               {/* `paidUntil` is midnight UTC on the 1st the next month is charged, so read it in UTC. */}
               {fillTemplate(tp.status.nextCharge, {
-                date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+                date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(
                   new Date(phone.paidUntil),
                 ),
               })}

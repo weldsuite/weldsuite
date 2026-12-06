@@ -1,0 +1,965 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ApiError } from '@weldsuite/api-client';
+import type {
+  CoverageCity,
+  NumberGroup,
+  NumberSearchResult,
+  RegistrationCheck,
+  RegistrationRequirement,
+} from '@weldsuite/app-api-client/schemas/phone-number-registration';
+import { en } from '@weldsuite/i18n/locales/en';
+
+const mocks = vi.hoisted(() => ({
+  can: vi.fn(),
+  push: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+  toastInfo: vi.fn(),
+  search: vi.fn(),
+  reserve: vi.fn(),
+  reserveAsync: vi.fn(),
+  buyAsync: vi.fn(),
+  buyCreditsAsync: vi.fn(),
+  state: {
+    searchPending: false,
+    reservePending: false,
+    buyPending: false,
+    requirement: null as unknown,
+    requirementError: false,
+    requirementId: null as string | null,
+    balance: undefined as unknown,
+    workspaceCountry: undefined as string | undefined,
+    docsComplete: true,
+    onetimeId: undefined as string | undefined,
+  },
+}));
+
+vi.mock('sonner', () => ({
+  toast: { success: mocks.toastSuccess, error: mocks.toastError, info: mocks.toastInfo },
+}));
+vi.mock('@/lib/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/i18n')>()),
+  getLocale: () => 'en',
+}));
+vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/i18n/provider', async () => {
+  const { en: english } = await import('@weldsuite/i18n/locales/en');
+  const { interpolate } = await import('@weldsuite/i18n/provider');
+  return { useI18n: () => ({ t: english, language: 'en', format: interpolate }) };
+});
+vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: mocks.can }) }));
+vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('@/hooks/queries/use-settings-queries', () => ({
+  useWorkspaceSettings: () => ({ data: { data: { country: mocks.state.workspaceCountry } } }),
+}));
+vi.mock('@/hooks/queries/use-billing-queries', () => ({
+  useCreditsBalance: () => ({ data: mocks.state.balance }),
+  useBuyCredits: () => ({ mutateAsync: mocks.buyCreditsAsync, isPending: false }),
+}));
+vi.mock('@/app/settings/billing/credit-checkout-return', () => ({ useCreditCheckoutReturn: () => undefined }));
+vi.mock('@/app/settings/billing/buy-credits-dialog', () => ({
+  BuyCreditsDialog: ({ open, onBuy }: { open: boolean; onBuy: (amount: number) => void }) =>
+    open ? (
+      <div role="dialog" aria-label="top-up">
+        <button type="button" onClick={() => onBuy(5000)}>
+          buy 5000
+        </button>
+      </div>
+    ) : null,
+}));
+vi.mock('@/hooks/queries/use-phone-number-registration-queries', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/queries/use-phone-number-registration-queries')>()),
+  useSearchNumbers: () => ({ mutate: mocks.search, isPending: mocks.state.searchPending }),
+  useReserveNumber: () => ({
+    mutate: mocks.reserve,
+    mutateAsync: mocks.reserveAsync,
+    isPending: mocks.state.reservePending,
+  }),
+  useBuyNumber: () => ({ mutateAsync: mocks.buyAsync, isPending: mocks.state.buyPending }),
+  useRegistrationRequirement: (id: string | null) => {
+    mocks.state.requirementId = id;
+    return { data: id ? mocks.state.requirement : undefined, isError: mocks.state.requirementError };
+  },
+}));
+vi.mock('./use-document-progress', () => ({
+  useDocumentProgress: () => ({
+    complete: mocks.state.docsComplete,
+    progress: mocks.state.onetimeId ? { onetime: { id: mocks.state.onetimeId } } : null,
+  }),
+}));
+vi.mock('./city-picker', () => ({
+  CityPicker: ({ value, onChange }: { value: CoverageCity | null; onChange: (city: CoverageCity) => void }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ id: 'c1', name: 'Amsterdam', areaId: 'a1', areaName: 'Amsterdam' })}
+    >
+      {value ? `city:${value.name}` : 'pick city'}
+    </button>
+  ),
+}));
+vi.mock('./registration-flow', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./registration-flow')>()),
+  RegistrationStepBody: (p: {
+    step: string;
+    selection: { identityId: string | null; identityType: 'personal' | 'business' | null; addressId: string | null };
+    onSelectionChange: (s: {
+      identityId: string | null;
+      identityType: 'personal' | 'business' | null;
+      addressId: string | null;
+    }) => void;
+    check: RegistrationCheck | null;
+    onCheckChange: (c: RegistrationCheck | null) => void;
+    problems: readonly { message: string }[];
+    onFix: (step: 'identity') => void;
+    areaName: string | null;
+  }) => (
+    <div>
+      <p>{`body:${p.step}`}</p>
+      <p>{`area:${p.areaName ?? ''}`}</p>
+      <p>{`problems:${p.problems.map((x) => x.message).join('|')}`}</p>
+      <p>{`check:${p.check === null ? 'none' : String(p.check.ok)}`}</p>
+      <button
+        type="button"
+        onClick={() => p.onSelectionChange({ identityId: 'vrid1', identityType: 'personal', addressId: null })}
+      >
+        choose identity
+      </button>
+      <button
+        type="button"
+        onClick={() => p.onSelectionChange({ identityId: 'vrid2', identityType: 'personal', addressId: null })}
+      >
+        choose other identity
+      </button>
+      <button type="button" onClick={() => p.onSelectionChange({ ...p.selection, addressId: 'vrad1' })}>
+        choose address
+      </button>
+      <button type="button" onClick={() => p.onCheckChange({ ok: true })}>
+        pass check
+      </button>
+      <button
+        type="button"
+        onClick={() => p.onCheckChange({ ok: false, problems: [{ field: 'first_name', message: 'First name missing' }] })}
+      >
+        fail check
+      </button>
+      <button type="button" onClick={() => p.onFix('identity')}>
+        fix identity
+      </button>
+    </div>
+  ),
+}));
+
+import { NewNumberClient } from './new-number-client';
+import { loadDraft, saveDraft, type PurchaseDraft } from './purchase-draft';
+
+const t = en.settings.phoneNumbers.newNumber;
+const DRAFT_KEY = 'phone-number-purchase-draft';
+const FUTURE = '2099-01-01T12:00:00Z';
+const PAST = '2020-01-01T12:00:00Z';
+
+function group(overrides: Partial<NumberGroup> = {}): NumberGroup {
+  return {
+    id: 'g1',
+    skuId: 'sku1',
+    numberType: 'national',
+    areaName: 'Amsterdam',
+    prefix: '20',
+    features: ['voice'],
+    monthlyPriceTokens: 250,
+    firstChargeTokens: 120,
+    registration: 'none',
+    requirementId: null,
+    restrictionMessage: null,
+    ...overrides,
+  };
+}
+
+const DETAILS_GROUP = group({ id: 'g2', registration: 'details', requirementId: 'req1' });
+
+function requirement(overrides: Partial<RegistrationRequirement> = {}): RegistrationRequirement {
+  return {
+    id: 'req1',
+    numberType: 'national',
+    identityType: 'any',
+    personalAreaLevel: 'country',
+    businessAreaLevel: 'country',
+    addressAreaLevel: 'country',
+    personalMandatoryFields: [],
+    businessMandatoryFields: [],
+    personalProofQty: 0,
+    businessProofQty: 0,
+    addressProofQty: 0,
+    personalProofTypes: [],
+    businessProofTypes: [],
+    addressProofTypes: [],
+    personalSupportingDocument: null,
+    businessSupportingDocument: null,
+    personalOnetimeDocument: null,
+    businessOnetimeDocument: null,
+    serviceDescriptionRequired: false,
+    restrictionMessage: null,
+    countryCode: 'NL',
+    ...overrides,
+  };
+}
+
+const SEARCH_WITH_NUMBERS: NumberSearchResult = {
+  groups: [group()],
+  numbers: [
+    { id: 'n1', number: '31201111111', groupId: 'g1' },
+    { id: 'n2', number: '31202222222', groupId: 'g1' },
+  ],
+  canPickNumber: true,
+};
+
+function draft(overrides: Partial<PurchaseDraft> = {}): PurchaseDraft {
+  return {
+    country: 'NL',
+    numberType: 'national',
+    city: null,
+    group: group(),
+    picked: { id: 'n1', number: '31201111111', groupId: 'g1' },
+    reservation: { reservationId: 'res1', expiresAt: FUTURE },
+    identityId: null,
+    identityType: null,
+    addressId: null,
+    onetimeDocumentId: null,
+    serviceDescription: '',
+    displayName: '',
+    step: 'confirm',
+    ...overrides,
+  };
+}
+
+/** Back from a top-up's checkout with a saved purchase. */
+function arriveWithDraft(saved: PurchaseDraft) {
+  saveDraft(saved);
+  window.history.replaceState({}, '', '/settings/apps/phone-numbers/new-number?credits=success');
+}
+
+function apiError(status: number, body: unknown) {
+  return new ApiError('failed', status, body);
+}
+
+function renderClient(isConfigured = true) {
+  return render(<NewNumberClient isConfigured={isConfigured} />);
+}
+
+/** The search step reached with a national search that found `result`. */
+async function searchFor(result: NumberSearchResult) {
+  mocks.search.mockImplementation((_input: unknown, options: { onSuccess: (r: NumberSearchResult) => void }) =>
+    options.onSuccess(result),
+  );
+  await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+}
+
+async function chooseNationalType() {
+  await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+  await userEvent.click(await screen.findByRole('option', { name: 'National' }));
+}
+
+const PAY = /^Pay .* and order$/;
+
+beforeAll(() => {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.scrollIntoView ??= () => {};
+});
+
+describe('NewNumberClient', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.can.mockReturnValue(true);
+    Object.assign(mocks.state, {
+      searchPending: false,
+      reservePending: false,
+      buyPending: false,
+      requirement: null,
+      requirementError: false,
+      requirementId: null,
+      balance: { data: { boughtTokens: 1000 } },
+      workspaceCountry: 'NL',
+      docsComplete: true,
+      onetimeId: undefined,
+    });
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/settings/apps/phone-numbers/new-number');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  describe('the page', () => {
+    it('shows the heading and goes back to the numbers list', async () => {
+      renderClient();
+      expect(screen.getByRole('heading', { name: t.title })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.backToNumbers }));
+      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers');
+    });
+
+    it('warns when the phone service is not configured', () => {
+      renderClient(false);
+      expect(screen.getByText(t.notConfigured)).toBeInTheDocument();
+    });
+
+    it('does not warn when the phone service is configured', () => {
+      renderClient(true);
+      expect(screen.queryByText(t.notConfigured)).not.toBeInTheDocument();
+    });
+
+    it('starts on the number step with the workspace country, and Back is disabled', () => {
+      renderClient();
+      expect(screen.getByText(/Netherlands \(\+31\)/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: t.nav.back })).toBeDisabled();
+    });
+
+    it('falls back to the United States when the workspace has no country', () => {
+      mocks.state.workspaceCountry = undefined;
+      renderClient();
+      expect(screen.getByText(/United States \(\+1\)/)).toBeInTheDocument();
+    });
+
+    it('tells a person without telephony:manage that they cannot buy, and disables Continue', () => {
+      mocks.can.mockImplementation((permission: string) => permission !== 'telephony:manage');
+      renderClient();
+      expect(screen.getByText(t.nav.noPermission)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: t.nav.continue })).toBeDisabled();
+    });
+
+    it('shows no permission note to a person who may manage numbers', () => {
+      renderClient();
+      expect(screen.queryByText(t.nav.noPermission)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('searching', () => {
+    it('asks for a city before searching a local number', async () => {
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+      expect(mocks.search).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert')).toHaveTextContent(t.search.cityNeeded);
+    });
+
+    it('searches a local number in the chosen city', async () => {
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: 'pick city' }));
+      await searchFor({ groups: [group({ numberType: 'local' })], numbers: [], canPickNumber: false });
+      expect(mocks.search).toHaveBeenCalledWith(
+        { country: 'NL', numberType: 'local', cityId: 'c1' },
+        expect.any(Object),
+      );
+      expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
+    });
+
+    it('searches a national number without a city', async () => {
+      renderClient();
+      await chooseNationalType();
+      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
+      expect(mocks.search).toHaveBeenCalledWith({ country: 'NL', numberType: 'national' }, expect.any(Object));
+    });
+
+    it('shows an error when the search fails', async () => {
+      renderClient();
+      await chooseNationalType();
+      mocks.search.mockImplementation((_input: unknown, options: { onError: () => void }) => options.onError());
+      await userEvent.click(screen.getByRole('button', { name: t.search.searchButton }));
+      expect(await screen.findByText(t.search.searchFailed)).toBeInTheDocument();
+    });
+
+    it('disables the search button while searching', () => {
+      mocks.state.searchPending = true;
+      renderClient();
+      expect(screen.getByRole('button', { name: t.search.searching })).toBeDisabled();
+    });
+
+    it('drops the results when another country is chosen', async () => {
+      renderClient();
+      await chooseNationalType();
+      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
+      expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByText(/Netherlands \(\+31\)/));
+      await userEvent.click(await screen.findByRole('option', { name: /Germany/ }));
+      expect(screen.queryByText(t.search.groupsTitle)).not.toBeInTheDocument();
+      expect(screen.getByText(/Germany \(\+49\)/)).toBeInTheDocument();
+    });
+
+    it('falls back to a local number when the new country lacks the chosen type', async () => {
+      mocks.state.workspaceCountry = 'GB';
+      renderClient();
+      await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+      await userEvent.click(await screen.findByRole('option', { name: 'Toll-free' }));
+      expect(screen.queryByText('pick city')).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByText(/United Kingdom \(\+44\)/));
+      await userEvent.click(await screen.findByRole('option', { name: /Netherlands/ }));
+      // Toll-free numbers are not sold in the Netherlands: back to a local number, which needs a city.
+      expect(await screen.findByText('pick city')).toBeInTheDocument();
+    });
+
+    it('drops the results when another number type is chosen', async () => {
+      renderClient();
+      await chooseNationalType();
+      await searchFor({ groups: [group()], numbers: [], canPickNumber: false });
+      expect(await screen.findByText(t.search.groupsTitle)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('combobox', { name: t.search.numberTypeLabel }));
+      await userEvent.click(await screen.findByRole('option', { name: 'Mobile' }));
+      expect(screen.queryByText(t.search.groupsTitle)).not.toBeInTheDocument();
+      // A mobile number has no city, so the picker is gone too.
+      expect(screen.queryByText('pick city')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('choosing a group and a number', () => {
+    async function reachGroups(result: NumberSearchResult) {
+      renderClient();
+      await chooseNationalType();
+      await searchFor(result);
+      await screen.findByText(t.search.groupsTitle);
+    }
+
+    it('blocks Continue until a group is chosen and says why', async () => {
+      await reachGroups(SEARCH_WITH_NUMBERS);
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
+      expect(screen.getByRole('heading', { name: 'Amsterdam (+20)' })).toBeInTheDocument();
+    });
+
+    it('also blocks Continue until a number of the group is picked', async () => {
+      await reachGroups(SEARCH_WITH_NUMBERS);
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
+    });
+
+    it('holds a picked number, then moves on to the confirm step', async () => {
+      mocks.reserve.mockImplementation(
+        (_id: string, options: { onSuccess: (r: { reservationId: string; expiresAt: string }) => void }) =>
+          options.onSuccess({ reservationId: 'res9', expiresAt: FUTURE }),
+      );
+      await reachGroups(SEARCH_WITH_NUMBERS);
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      await userEvent.click(screen.getByRole('radio', { name: '+31202222222' }));
+      expect(mocks.reserve).toHaveBeenCalledWith('n2', expect.any(Object));
+      expect(await screen.findByText(/^Held for you until /)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+      expect(screen.getByText('+31202222222')).toBeInTheDocument();
+      // The last step has no Continue, and Back returns to the number step.
+      expect(screen.queryByRole('button', { name: t.nav.continue })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.back }));
+      expect(screen.getByText(t.search.groupsTitle)).toBeInTheDocument();
+    });
+
+    it('shows an error and keeps Continue blocked when the number cannot be held', async () => {
+      mocks.reserve.mockImplementation((_id: string, options: { onError: () => void }) => options.onError());
+      await reachGroups(SEARCH_WITH_NUMBERS);
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      await userEvent.click(screen.getByRole('radio', { name: '+31201111111' }));
+      expect(await screen.findByText(t.search.reserveFailed)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText(t.nav.incomplete)).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: t.confirm.title })).not.toBeInTheDocument();
+    });
+
+    it('goes straight on when the group gives any number of its area', async () => {
+      await reachGroups({ groups: [group()], numbers: [], canPickNumber: false });
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      expect(screen.getByText('You get a number in Amsterdam.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    });
+
+    it('keeps the choice when the same group is selected again, and clears the number for another group', async () => {
+      mocks.reserve.mockImplementation(
+        (_id: string, options: { onSuccess: (r: { reservationId: string; expiresAt: string }) => void }) =>
+          options.onSuccess({ reservationId: 'res9', expiresAt: FUTURE }),
+      );
+      const result: NumberSearchResult = {
+        groups: [group(), group({ id: 'g3', areaName: 'Utrecht', prefix: '30' })],
+        numbers: [
+          { id: 'n1', number: '31201111111', groupId: 'g1' },
+          { id: 'n5', number: '31305555555', groupId: 'g3' },
+        ],
+        canPickNumber: true,
+      };
+      await reachGroups(result);
+      await userEvent.click(screen.getAllByRole('button', { name: t.search.selectGroup })[0]!);
+      await userEvent.click(screen.getByRole('radio', { name: '+31201111111' }));
+      expect(await screen.findByText(/^Held for you until /)).toBeInTheDocument();
+
+      // Selecting the chosen group again changes nothing.
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectedGroup }));
+      expect(screen.getByText(/^Held for you until /)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+      expect(screen.queryByText(/^Held for you until /)).not.toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: '+31305555555' })).toBeInTheDocument();
+    });
+  });
+
+  describe('the registration steps', () => {
+    async function reachRegistration() {
+      mocks.state.requirement = requirement();
+      renderClient();
+      await chooseNationalType();
+      await searchFor({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
+      await screen.findByText(t.search.groupsTitle);
+      await userEvent.click(screen.getByRole('button', { name: t.search.selectGroup }));
+    }
+
+    it('waits for the requirement before moving past the number step', async () => {
+      mocks.state.requirement = null;
+      renderClient();
+      await chooseNationalType();
+      await searchFor({ groups: [DETAILS_GROUP], numbers: [], canPickNumber: false });
+      await userEvent.click(await screen.findByRole('button', { name: t.search.selectGroup }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
+    });
+
+    it('leads through identity, address and the check to the payment', async () => {
+      await reachRegistration();
+      expect(screen.getByText(t.steps.identity)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:identity')).toBeInTheDocument();
+      expect(screen.getByText('area:Amsterdam')).toBeInTheDocument();
+
+      // No identity yet: Continue is blocked.
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
+
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:address')).toBeInTheDocument();
+      // The block message goes away on the new step.
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'choose address' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:check')).toBeInTheDocument();
+
+      // The check has to pass first.
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:check')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'pass check' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    });
+
+    it('shows the problems of a failed check next to the step, and clears them when it passes', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose address' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'fail check' }));
+      expect(screen.getByText('problems:First name missing')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'pass check' }));
+      expect(screen.getByText('problems:')).toBeInTheDocument();
+    });
+
+    it('goes back to the step a problem belongs to and runs the check again afterwards', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose address' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'pass check' }));
+      expect(screen.getByText('check:true')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'fix identity' }));
+      expect(screen.getByText('body:identity')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      // Arriving at the check again starts it over.
+      expect(screen.getByText('body:check')).toBeInTheDocument();
+      expect(screen.getByText('check:none')).toBeInTheDocument();
+    });
+
+    it('voids a passed check when another identity is chosen', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose address' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'pass check' }));
+
+      // Pick another identity on the check step (the stub offers it everywhere).
+      await userEvent.click(screen.getByRole('button', { name: 'choose other identity' }));
+      expect(screen.getByText('check:none')).toBeInTheDocument();
+    });
+
+    it('moves back one step', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:identity')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.back }));
+      expect(screen.getByText(t.search.groupsTitle)).toBeInTheDocument();
+    });
+
+    it('shows an error when the requirement cannot be loaded', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      mocks.state.requirement = null;
+      mocks.state.requirementError = true;
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      expect(await screen.findByText(t.search.searchFailed)).toBeInTheDocument();
+    });
+
+    it('shows a spinner while the requirement loads', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      mocks.state.requirement = null;
+      mocks.state.requirementError = false;
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      expect(screen.queryByText('body:identity')).not.toBeInTheDocument();
+    });
+
+    it('keeps the identity when another group has the same requirement, and starts over for another one', async () => {
+      mocks.state.requirement = requirement();
+      renderClient();
+      await chooseNationalType();
+      await searchFor({
+        groups: [
+          DETAILS_GROUP,
+          { ...DETAILS_GROUP, id: 'g4', areaName: 'Utrecht' },
+          { ...DETAILS_GROUP, id: 'g5', areaName: 'Rotterdam', requirementId: 'req2' },
+        ],
+        numbers: [],
+        canPickNumber: false,
+      });
+      await screen.findByText(t.search.groupsTitle);
+      const selectButtons = () => screen.getAllByRole('button', { name: t.search.selectGroup });
+      await userEvent.click(selectButtons()[0]!);
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: 'choose identity' }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.back }));
+
+      // Same requirement: the identity stays.
+      await userEvent.click(selectButtons()[0]!);
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:address')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.back }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.back }));
+
+      // Another requirement: it starts over.
+      await userEvent.click(selectButtons()[1]!);
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      expect(screen.getByText('body:identity')).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(t.nav.incomplete);
+    });
+
+    it('goes to a step by its name in the progress list', async () => {
+      await reachRegistration();
+      await userEvent.click(screen.getByRole('button', { name: t.nav.continue }));
+      const progress = screen.getByRole('navigation', { name: t.steps.label });
+      await userEvent.click(within(progress).getByRole('button', { name: new RegExp(t.steps.number) }));
+      expect(screen.getByText(t.search.groupsTitle)).toBeInTheDocument();
+    });
+  });
+
+  describe('paying', () => {
+    beforeEach(() => {
+      mocks.buyAsync.mockResolvedValue({ status: 'active' });
+    });
+
+    it.each([
+      ['active', t.confirm.orderedActive],
+      ['pending', t.confirm.orderedPending],
+      ['ordering', t.confirm.orderedOrdering],
+    ])('tells the customer when the order comes back %s, and returns to the list', async (status, message) => {
+      mocks.buyAsync.mockResolvedValue({ status });
+      arriveWithDraft(draft({ serviceDescription: '  Support line  ', displayName: ' Sales ' }));
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+
+      await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith(message));
+      expect(mocks.push).toHaveBeenCalledWith('/settings/apps/phone-numbers');
+      expect(mocks.buyAsync).toHaveBeenCalledWith({
+        groupId: 'g1',
+        skuId: 'sku1',
+        countryCode: 'NL',
+        numberType: 'national',
+        availableNumberId: 'n1',
+        number: '31201111111',
+        reservationId: 'res1',
+        serviceDescription: 'Support line',
+        displayName: 'Sales',
+      });
+      expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it('orders any number of the group without a number or reservation', async () => {
+      arriveWithDraft(draft({ picked: null, reservation: null }));
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.buyAsync).toHaveBeenCalledTimes(1));
+      expect(mocks.buyAsync).toHaveBeenCalledWith({
+        groupId: 'g1',
+        skuId: 'sku1',
+        countryCode: 'NL',
+        numberType: 'national',
+      });
+      expect(mocks.reserveAsync).not.toHaveBeenCalled();
+    });
+
+    it('sends the registration and the order document with the purchase', async () => {
+      mocks.state.requirement = requirement({ serviceDescriptionRequired: true });
+      mocks.state.onetimeId = 'vrdoc1';
+      arriveWithDraft(
+        draft({
+          group: DETAILS_GROUP,
+          identityId: 'vrid1',
+          identityType: 'personal',
+          addressId: 'vrad1',
+          serviceDescription: 'Support line',
+        }),
+      );
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.buyAsync).toHaveBeenCalledTimes(1));
+      expect(mocks.buyAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          groupId: 'g2',
+          identityId: 'vrid1',
+          addressId: 'vrad1',
+          onetimeDocumentId: 'vrdoc1',
+          serviceDescription: 'Support line',
+        }),
+      );
+    });
+
+    it('holds a lapsed number again before buying with the new reservation', async () => {
+      mocks.reserveAsync.mockResolvedValue({ reservationId: 'res2', expiresAt: FUTURE });
+      arriveWithDraft(draft({ reservation: { reservationId: 'res1', expiresAt: PAST } }));
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.buyAsync).toHaveBeenCalledTimes(1));
+      expect(mocks.reserveAsync).toHaveBeenCalledWith('n1');
+      expect(mocks.buyAsync).toHaveBeenCalledWith(expect.objectContaining({ reservationId: 'res2' }));
+    });
+
+    it('does not hold the number again while its reservation is still good', async () => {
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.buyAsync).toHaveBeenCalledTimes(1));
+      expect(mocks.reserveAsync).not.toHaveBeenCalled();
+    });
+
+    it('says the order failed when a lapsed number cannot be held again', async () => {
+      mocks.reserveAsync.mockRejectedValue(new Error('gone'));
+      arriveWithDraft(draft({ reservation: { reservationId: 'res1', expiresAt: PAST } }));
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.buyFailed));
+      expect(mocks.buyAsync).not.toHaveBeenCalled();
+    });
+
+    it('shows the insufficient-tokens banner with the figures when the purchase is refused for tokens', async () => {
+      mocks.buyAsync.mockRejectedValue(
+        apiError(402, { error: { code: 'INSUFFICIENT_CREDITS', details: { required: 1200, currentBalance: 300 } } }),
+      );
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      expect(await screen.findByText(t.confirm.insufficientTitle)).toBeInTheDocument();
+      expect(screen.getByText('You need 1,200 tokens and have 300 tokens.', { exact: false })).toBeInTheDocument();
+      expect(mocks.push).not.toHaveBeenCalled();
+    });
+
+    it('shows the plain insufficient-tokens notice when the refusal carries no figures', async () => {
+      mocks.buyAsync.mockRejectedValue(apiError(402, { error: { code: 'INSUFFICIENT_CREDITS' } }));
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      expect(await screen.findByText(t.confirm.insufficient, { exact: false })).toBeInTheDocument();
+    });
+
+    it('goes back to the check with the problems when the registration is incomplete', async () => {
+      mocks.state.requirement = requirement();
+      mocks.buyAsync.mockRejectedValue(
+        apiError(422, {
+          error: {
+            code: 'REGISTRATION_INCOMPLETE',
+            details: { problems: [{ field: 'first_name', message: 'First name missing' }] },
+          },
+        }),
+      );
+      arriveWithDraft(
+        draft({ group: DETAILS_GROUP, identityId: 'vrid1', identityType: 'personal', addressId: 'vrad1' }),
+      );
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+
+      expect(await screen.findByText('body:check')).toBeInTheDocument();
+      expect(screen.getByText('problems:First name missing')).toBeInTheDocument();
+      expect(screen.getByText('check:false')).toBeInTheDocument();
+      expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.incomplete);
+    });
+
+    it('goes back to the number step when the number was taken in the meantime', async () => {
+      mocks.buyAsync.mockRejectedValue(apiError(409, { error: { code: 'CONFLICT' } }));
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.numberTaken));
+      expect(screen.getByRole('button', { name: t.search.searchButton })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: t.confirm.title })).not.toBeInTheDocument();
+    });
+
+    it('shows a general error for any other failure and stays on the confirm step', async () => {
+      mocks.buyAsync.mockRejectedValue(new Error('boom'));
+      arriveWithDraft(draft());
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: PAY }));
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(t.confirm.buyFailed));
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+    });
+
+    it('shows the ordering state while the purchase runs', () => {
+      mocks.state.buyPending = true;
+      arriveWithDraft(draft());
+      renderClient();
+      expect(screen.getByRole('button', { name: t.confirm.paying })).toBeDisabled();
+    });
+
+    it('does not let a person without telephony:manage pay', () => {
+      mocks.can.mockImplementation((permission: string) => permission !== 'telephony:manage');
+      arriveWithDraft(draft());
+      renderClient();
+      expect(screen.getByRole('button', { name: PAY })).toBeDisabled();
+    });
+  });
+
+  describe('topping up tokens', () => {
+    function stubLocation() {
+      const location = {
+        href: 'http://localhost/settings/apps/phone-numbers/new-number?credits=success',
+        search: '?credits=success',
+        pathname: '/settings/apps/phone-numbers/new-number',
+      };
+      vi.stubGlobal('location', location);
+      return location;
+    }
+
+    beforeEach(() => {
+      mocks.state.balance = { data: { boughtTokens: 10 } };
+    });
+
+    it('saves the purchase and goes to the checkout', async () => {
+      mocks.buyCreditsAsync.mockResolvedValue({ url: 'https://pay.example/checkout' });
+      saveDraft(draft({ serviceDescription: 'Support line', displayName: 'Sales' }));
+      const location = stubLocation();
+      renderClient();
+
+      await userEvent.click(screen.getByRole('button', { name: t.confirm.topUp }));
+      await userEvent.click(screen.getByRole('button', { name: 'buy 5000' }));
+
+      await waitFor(() => expect(location.href).toBe('https://pay.example/checkout'));
+      expect(mocks.buyCreditsAsync).toHaveBeenCalledWith({
+        amount: 5000,
+        returnPath: '/settings/apps/phone-numbers/new-number',
+      });
+      const stored = loadDraft();
+      expect(stored?.step).toBe('confirm');
+      expect(stored?.group.id).toBe('g1');
+      expect(stored?.picked?.id).toBe('n1');
+      expect(stored?.serviceDescription).toBe('Support line');
+      expect(stored?.displayName).toBe('Sales');
+    });
+
+    it('says so when no checkout address came back', async () => {
+      mocks.buyCreditsAsync.mockResolvedValue({ url: '' });
+      saveDraft(draft());
+      stubLocation();
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: t.confirm.topUp }));
+      await userEvent.click(screen.getByRole('button', { name: 'buy 5000' }));
+      await waitFor(() =>
+        expect(mocks.toastError).toHaveBeenCalledWith(en.settings.billing.creditsWallet.purchaseFailed),
+      );
+    });
+
+    it('says so when the checkout could not be started', async () => {
+      mocks.buyCreditsAsync.mockRejectedValue(new Error('down'));
+      saveDraft(draft());
+      stubLocation();
+      renderClient();
+      await userEvent.click(screen.getByRole('button', { name: t.confirm.topUp }));
+      await userEvent.click(screen.getByRole('button', { name: 'buy 5000' }));
+      await waitFor(() =>
+        expect(mocks.toastError).toHaveBeenCalledWith(en.settings.billing.creditsWallet.purchaseFailed),
+      );
+    });
+
+    it('offers no top-up to a person without billing:manage', () => {
+      mocks.can.mockImplementation((permission: string) => permission !== 'billing:manage');
+      saveDraft(draft());
+      stubLocation();
+      renderClient();
+      expect(screen.getByText(t.confirm.insufficientTitle)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: t.confirm.topUp })).not.toBeInTheDocument();
+      expect(screen.getByText(t.confirm.topUpDenied, { exact: false })).toBeInTheDocument();
+    });
+
+    it('treats an unreadable balance as unknown', () => {
+      mocks.state.balance = { data: 'not a balance' };
+      saveDraft(draft());
+      stubLocation();
+      renderClient();
+      expect(screen.queryByText(t.confirm.balanceRow)).not.toBeInTheDocument();
+      expect(screen.queryByText(t.confirm.insufficientTitle)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('coming back from a checkout', () => {
+    it('restores the saved purchase once and says so', () => {
+      arriveWithDraft(draft({ displayName: 'Sales' }));
+      renderClient();
+      expect(mocks.toastInfo).toHaveBeenCalledWith(t.restored);
+      expect(screen.getByRole('heading', { name: t.confirm.title })).toBeInTheDocument();
+      expect(screen.getByText('+31201111111')).toBeInTheDocument();
+      expect(screen.getByLabelText(t.confirm.displayNameLabel)).toHaveValue('Sales');
+      expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
+    });
+
+    it('also restores it when the checkout is named by its id', () => {
+      saveDraft(draft());
+      window.history.replaceState({}, '', '/settings/apps/phone-numbers/new-number?checkout=ctp_1');
+      renderClient();
+      expect(mocks.toastInfo).toHaveBeenCalledWith(t.restored);
+    });
+
+    it('ignores a saved purchase when the person did not come back from a checkout', () => {
+      saveDraft(draft());
+      renderClient();
+      expect(mocks.toastInfo).not.toHaveBeenCalled();
+      expect(screen.queryByRole('heading', { name: t.confirm.title })).not.toBeInTheDocument();
+      expect(sessionStorage.getItem(DRAFT_KEY)).not.toBeNull();
+    });
+
+    it('starts fresh when returning from a checkout without a saved purchase', () => {
+      window.history.replaceState({}, '', '/settings/apps/phone-numbers/new-number?credits=cancelled');
+      renderClient();
+      expect(mocks.toastInfo).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: t.search.searchButton })).toBeInTheDocument();
+    });
+  });
+});
