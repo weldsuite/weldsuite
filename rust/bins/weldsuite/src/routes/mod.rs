@@ -174,6 +174,7 @@ pub(crate) fn api(state: &AppState) -> Router<AppState> {
     let router = call(router, state);
     let router = meet(router, state);
     let router = reach(router, state);
+    let router = bound(router, state);
     let router = data(router, state);
     let router = calendar(router, state);
     let router = chat(router, state);
@@ -1180,6 +1181,42 @@ fn call_state(state: &AppState) -> weldsuite_call::CallState {
     }
 }
 
+/// WeldBound (`weldsuite-bound`): email marketing at `/api/bound/*`.
+fn bound(router: Router<AppState>, state: &AppState) -> Router<AppState> {
+    if !mounts("bound") {
+        return router;
+    }
+    router.nest(
+        "/bound",
+        weldsuite_bound::router(bound_state(state), &state.permissions),
+    )
+}
+
+/// WeldBound's link-domain routes (`/public/bound/*`), ahead of the
+/// session: a signed token or a publishable key is the credential.
+fn bound_public(state: &AppState) -> Router<AppState> {
+    if !mounts("bound") {
+        return Router::new();
+    }
+    weldsuite_bound::public_router(bound_state(state))
+}
+
+/// WeldBound's handle on the app. The link domain, its signing key and the
+/// `marketing` pool's submission URL are the Helm chart's
+/// `BOUND_LINK_DOMAIN`, `BOUND_LINK_KEY` and `MAIL_MARKETING_SMTP_URL`;
+/// without them the module serves everything but sending.
+pub(crate) fn bound_state(state: &AppState) -> weldsuite_bound::BoundState {
+    weldsuite_bound::BoundState {
+        events: state.infra.events.clone(),
+        master: Some(state.workspaces.master().clone()),
+        workspaces: Some(Arc::clone(&state.workspaces)),
+        files: file_stores(state),
+        cache: state.infra.cache.clone(),
+        trusted_proxies: state.trusted_proxies,
+        env: weldsuite_bound::BoundConfig::from_env(),
+    }
+}
+
 /// WeldReach (`weldsuite-reach`): reach-api's `/api/reach/*`, behind the
 /// `weldreach` app-access gate.
 fn reach(router: Router<AppState>, state: &AppState) -> Router<AppState> {
@@ -2147,6 +2184,7 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
         .merge(meet_public(state))
         .merge(chat_public(state))
         .merge(reach_public(state))
+        .merge(bound_public(state))
         .merge(books::public(state))
         .merge(commerce_public(state))
         .merge(host::public(state))
@@ -3111,7 +3149,13 @@ pub(crate) fn external_api(state: &AppState) -> Router {
         weldsuite_external_api::router::<()>(external.clone(), &mounts),
         state,
     );
+    // Innermost, after `authenticate` has set the workspace: the routes that
+    // read a feature flag (WeldBound's sending switch) get the workspace's.
     let api = api
+        .layer(axum::middleware::from_fn_with_state(
+            Arc::clone(&state.flags),
+            weldsuite_pipeline::feature_flags,
+        ))
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),
             weldsuite_external_api::rate_limit,

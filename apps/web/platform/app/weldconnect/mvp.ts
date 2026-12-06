@@ -34,6 +34,9 @@ export const WELDCONNECT_ACTION_TYPES = [
   'merge.create_issue',
   'merge.update_issue',
   'merge.comment_on_issue',
+  // WeldBound: subscribe or unsubscribe an address, as the workflow's owner.
+  'bound.subscribe',
+  'bound.unsubscribe',
   // WeldDesk inbox: open (or add to) a conversation, deduplicated by external id.
   'create_conversation',
   'parse_alert',

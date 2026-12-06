@@ -9,6 +9,12 @@
 //! does the MX. Calls go through the [`OutboundHttp`] port with the bearer
 //! `MTA_API_SECRET`.
 //!
+//! One key serves several pools. `WeldBound` asks for the same domain in the
+//! [`MARKETING_POOL`] with [`MtaDomainApi::ensure_domain_for_pool`]: the
+//! MTA keeps the key and adds the pool to the ones that may sign with it, so
+//! the DKIM record the customer published for `customer` mail already
+//! covers marketing mail.
+//!
 //! [`RelayDomains`]: crate::domains::RelayDomains
 
 use serde::Deserialize;
@@ -19,6 +25,28 @@ use crate::domains::{DomainError, RelayDomainApi, encode};
 
 /// The pool the server registers customer domains for.
 pub const CUSTOMER_POOL: &str = "customer";
+
+/// The pool of `WeldBound`'s campaign mail: its own mail nodes, addresses and
+/// submission user (`marketing`, `MTA_SUBMISSION_PASSWORD_MARKETING`), so
+/// bulk mail never delays `system` or `customer` mail.
+pub const MARKETING_POOL: &str = "marketing";
+
+/// A domain's key at the MTA, and the pools that may sign with it
+/// ([`MtaDomainApi::ensure_domain_for_pool`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MtaDomainKey {
+    /// The domain as the MTA spells it (trimmed, lower case, no final dot).
+    pub domain: String,
+    /// The DKIM selector (`ws<yyyymm>`, the month the key was made).
+    pub selector: String,
+    /// The TXT value of `<selector>._domainkey.<domain>`.
+    pub dkim_value: String,
+    /// The pools allowed to sign with the key; empty means every pool.
+    pub pools: Vec<String>,
+    /// `true` when this call made the key, `false` when the domain was known
+    /// (a pool may have been added all the same).
+    pub created: bool,
+}
 
 /// The MTA's domain API (`MTA_API_URL`, `MTA_API_SECRET`).
 pub struct MtaDomainApi {
@@ -47,6 +75,8 @@ struct MtaDomain {
     public_key: Option<String>,
     #[serde(default)]
     dkim: Option<MtaDkim>,
+    #[serde(default)]
+    pools: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -102,6 +132,76 @@ impl MtaDomainApi {
             .unwrap_or_default())
     }
 
+    /// Registers `domain` for `pool` and returns its key: `POST /v1/domains`
+    /// `{ domain, pools: [pool] }`. Idempotent. A domain the MTA does not know
+    /// gets a new key; a known one keeps its key and has `pool` added to its
+    /// pools, so `ensure_domain_for_pool(d, "customer")` and then
+    /// `ensure_domain_for_pool(d, "marketing")` leave one key allowed for both.
+    ///
+    /// The MTA verifies nothing (the caller checks DNS) and refuses to widen
+    /// a domain it holds for `system`; in that case, and when the MTA is too
+    /// old to add pools, the answer lacks `pool` and this fails instead of
+    /// reporting a pool that would refuse the first submission.
+    ///
+    /// # Errors
+    ///
+    /// [`DomainError::Provider`] for a pool name that is not
+    /// `[a-z0-9_]+`, an MTA that cannot be reached or refuses, or an answer
+    /// that does not allow `pool`.
+    pub async fn ensure_domain_for_pool(
+        &self,
+        domain: &str,
+        pool: &str,
+    ) -> Result<MtaDomainKey, DomainError> {
+        let pool = pool.trim().to_ascii_lowercase();
+        if pool.is_empty()
+            || !pool
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        {
+            return Err(DomainError::Provider(format!(
+                "MTA API register: {pool:?} is not a pool name"
+            )));
+        }
+        let (key, created) = self.register(domain, std::slice::from_ref(&pool)).await?;
+        if !key.pools.is_empty() && !key.pools.contains(&pool) {
+            return Err(DomainError::Provider(format!(
+                "MTA API register: {} is not allowed in the {pool} pool (it allows {})",
+                key.domain,
+                key.pools.join(", ")
+            )));
+        }
+        Ok(MtaDomainKey { created, ..key })
+    }
+
+    /// `POST /v1/domains`: the domain's key and whether the call made it.
+    async fn register(
+        &self,
+        domain: &str,
+        pools: &[String],
+    ) -> Result<(MtaDomainKey, bool), DomainError> {
+        let what = "register";
+        let domain = normalise(domain);
+        let body = json!({ "domain": domain, "pools": pools });
+        let request = HttpRequest::json("POST", format!("{}/v1/domains", self.base_url), &body);
+        let response = self.send(request, what).await?;
+        if !(200..300).contains(&response.status) {
+            return Err(refusal(what, &response));
+        }
+        let created = response.status == 201;
+        let (selector, dkim_value, pools) = dkim_of(what, &response.body)?;
+        Ok((
+            MtaDomainKey {
+                domain,
+                selector,
+                dkim_value,
+                pools,
+                created,
+            },
+            created,
+        ))
+    }
+
     fn domain_url(&self, domain: &str) -> String {
         format!("{}/v1/domains/{}", self.base_url, encode(domain))
     }
@@ -145,8 +245,8 @@ fn refusal(what: &str, response: &HttpResponse) -> DomainError {
     })
 }
 
-/// The DKIM selector and TXT value of an MTA `Domain`.
-fn dkim_of(what: &str, body: &[u8]) -> Result<(String, String), DomainError> {
+/// The DKIM selector, TXT value and pools of an MTA `Domain`.
+fn dkim_of(what: &str, body: &[u8]) -> Result<(String, String, Vec<String>), DomainError> {
     let domain: MtaDomain = serde_json::from_slice(body)
         .map_err(|error| DomainError::Provider(format!("MTA API {what}: not a Domain: {error}")))?;
     let value = match (domain.dkim, domain.public_key) {
@@ -158,7 +258,7 @@ fn dkim_of(what: &str, body: &[u8]) -> Result<(String, String), DomainError> {
             )));
         }
     };
-    Ok((domain.selector, value))
+    Ok((domain.selector, value, domain.pools))
 }
 
 impl RelayDomainApi for MtaDomainApi {
@@ -173,14 +273,8 @@ impl RelayDomainApi for MtaDomainApi {
         domain: &'a str,
     ) -> BoxFuture<'a, Result<(String, String), DomainError>> {
         Box::pin(async move {
-            let what = "register";
-            let body = json!({ "domain": normalise(domain), "pools": self.pools });
-            let request = HttpRequest::json("POST", format!("{}/v1/domains", self.base_url), &body);
-            let response = self.send(request, what).await?;
-            if !(200..300).contains(&response.status) {
-                return Err(refusal(what, &response));
-            }
-            dkim_of(what, &response.body)
+            let (key, _) = self.register(domain, &self.pools).await?;
+            Ok((key.selector, key.dkim_value))
         })
     }
 
@@ -333,6 +427,93 @@ mod tests {
         let body: Value =
             serde_json::from_slice(request.body.as_deref().unwrap_or_default()).expect("json");
         assert_eq!(body, json!({ "domain": "acme.eu", "pools": ["customer"] }));
+    }
+
+    #[tokio::test]
+    async fn one_key_for_two_pools() {
+        let both = json!({
+            "domain": "acme.eu", "selector": "ws202611", "publicKey": "MIIBIjANBg",
+            "dkim": { "name": "ws202611._domainkey.acme.eu", "type": "TXT",
+                      "value": "v=DKIM1; k=rsa; p=MIIBIjANBg" },
+            "pools": ["customer", "marketing"],
+        });
+        // The domain is registered for customer already; marketing is added.
+        let fake = FakeMta::answering(vec![(200, both.clone()), (200, both.clone())]);
+        let client = api(&fake);
+        let key = client
+            .ensure_domain_for_pool(" Acme.EU ", MARKETING_POOL)
+            .await
+            .expect("marketing");
+        assert_eq!(key.domain, "acme.eu");
+        assert_eq!(key.selector, "ws202611");
+        assert_eq!(key.dkim_value, "v=DKIM1; k=rsa; p=MIIBIjANBg");
+        assert_eq!(key.pools, ["customer", "marketing"]);
+        assert!(!key.created);
+        // The customer pool through the same call; both are one key.
+        let again = client
+            .ensure_domain_for_pool("acme.eu", CUSTOMER_POOL)
+            .await
+            .expect("customer");
+        assert_eq!(again.selector, key.selector);
+        let requests = fake.requests();
+        let sent: Vec<Value> = requests
+            .iter()
+            .map(|r| serde_json::from_slice(r.body.as_deref().unwrap_or_default()).expect("json"))
+            .collect();
+        assert_eq!(
+            sent[0],
+            json!({ "domain": "acme.eu", "pools": ["marketing"] })
+        );
+        assert_eq!(
+            sent[1],
+            json!({ "domain": "acme.eu", "pools": ["customer"] })
+        );
+        assert_eq!(requests[0].method, "POST");
+        assert_eq!(header(&requests[0], "authorization"), Some("Bearer s3cret"));
+
+        // A new domain: created, and the pool is the one asked for.
+        let mut fresh = both.clone();
+        fresh["pools"] = json!(["marketing"]);
+        let fake = FakeMta::answering(vec![(201, fresh)]);
+        let key = api(&fake)
+            .ensure_domain_for_pool("acme.eu", MARKETING_POOL)
+            .await
+            .expect("new");
+        assert!(key.created);
+        assert_eq!(key.pools, ["marketing"]);
+    }
+
+    #[tokio::test]
+    async fn a_pool_the_mta_did_not_add_is_an_error() {
+        // An MTA that does not add pools (or a system-only domain) answers
+        // with the old list: marketing would be refused at submission.
+        let fake = FakeMta::answering(vec![(200, domain())]);
+        let Err(DomainError::Provider(message)) = api(&fake)
+            .ensure_domain_for_pool("acme.eu", MARKETING_POOL)
+            .await
+        else {
+            panic!("a pool that is not allowed is an error");
+        };
+        assert!(message.contains("not allowed in the marketing pool"), "{message}");
+        // No request for a name that is not a pool.
+        let fake = FakeMta::answering(vec![]);
+        assert!(
+            api(&fake)
+                .ensure_domain_for_pool("acme.eu", "Bad Pool!")
+                .await
+                .is_err()
+        );
+        assert_eq!(fake.requests().len(), 0);
+        // A domain with no pool list allows every pool.
+        let mut open = domain();
+        open["pools"] = json!([]);
+        let fake = FakeMta::answering(vec![(200, open)]);
+        assert!(
+            api(&fake)
+                .ensure_domain_for_pool("acme.eu", MARKETING_POOL)
+                .await
+                .is_ok()
+        );
     }
 
     #[tokio::test]

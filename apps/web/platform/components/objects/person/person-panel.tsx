@@ -115,6 +115,7 @@ import {
 import { LinkCompanyPopover } from './link-company-popover';
 import { PersonChat } from './person-chat';
 import { WebsiteActivityCard } from './website-activity-card';
+import { CrmMarketingCard } from '@/app/weldbound/components/crm-marketing-card';
 import { type PersonTab } from './person-tabs';
 import { usePersonTabList } from './use-person-tab-list';
 import { CrmFinanceTab } from '@/components/objects/_shared/crm-finance-tab';
@@ -489,6 +490,7 @@ function PersonDetailsTab({
       />
 
       <WebsiteActivityCard email={person.email} />
+      <CrmMarketingCard personId={person.id} />
     </div>
   );
 }

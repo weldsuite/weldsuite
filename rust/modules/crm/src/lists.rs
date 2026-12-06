@@ -1,6 +1,9 @@
 //! `/api/lists` (`routes/lists/index.ts`): company and person lists
 //! (`lists`, `list_members`). A list's `kind` is fixed at create time and
-//! decides which identity table its members are.
+//! decides which identity table its members are. A smart list (`type =
+//! smart`) has no member rows: its members are the people (or companies) its
+//! `filterRules` select, evaluated by `weldsuite_crm_domain::list_filters`
+//! (which documents the rules' shape).
 
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
@@ -15,6 +18,7 @@ use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events::{
     CUSTOMER_LIST_CREATED, CUSTOMER_LIST_DELETED, CUSTOMER_LIST_UPDATED,
 };
+use weldsuite_crm_domain::list_filters::{self, company_condition, people_condition};
 use weldsuite_crm_domain::tables::LISTS;
 use weldsuite_db::record::JsonTable;
 use weldsuite_db::{orm, utc_now};
@@ -138,6 +142,70 @@ async fn member_counts(
     Ok(rows.into_iter().collect())
 }
 
+/// A smart list's rules for its `kind`; `None` while it has none or they no
+/// longer validate (it then has no members).
+fn smart_rules(list: &lists::Model) -> Option<list_filters::FilterRules> {
+    let raw = list.filter_rules.as_ref().filter(|rules| !rules.is_null())?;
+    list_filters::validate_for_kind(&list.kind, raw).ok()
+}
+
+/// How many people (or companies) a smart list's rules select.
+async fn smart_count(db: &DatabaseConnection, list: &lists::Model) -> Result<i64, DbErr> {
+    let Some(rules) = smart_rules(list) else {
+        return Ok(0);
+    };
+    let total = if list.kind == "company" {
+        companies::Entity::find()
+            .filter(company_condition(&rules))
+            .count(db)
+            .await?
+    } else {
+        people::Entity::find()
+            .filter(people_condition(&rules))
+            .count(db)
+            .await?
+    };
+    Ok(i64::try_from(total).unwrap_or(i64::MAX))
+}
+
+/// Member counts for these lists: the member rows of static lists, the rules'
+/// matches for smart ones.
+async fn counts_for(
+    caller: &Caller,
+    ids: &[String],
+) -> Result<std::collections::HashMap<String, i64>, DbErr> {
+    let mut counts = member_counts(caller, ids).await?;
+    if ids.is_empty() {
+        return Ok(counts);
+    }
+    let db = orm(&caller.db);
+    let smart = lists::Entity::find()
+        .filter(lists::Column::Id.is_in(ids.iter().map(String::as_str)))
+        .filter(lists::Column::Type.eq("smart"))
+        .filter(lists::Column::DeletedAt.is_null())
+        .all(&db)
+        .await?;
+    for list in smart {
+        let total = smart_count(&db, &list).await?;
+        counts.insert(list.id, total);
+    }
+    Ok(counts)
+}
+
+/// The refusal for rules that fail validation, `None` when they pass (or
+/// are null).
+fn rules_refusal(kind: &str, rules: &Value) -> Option<Response> {
+    if rules.is_null() {
+        return None;
+    }
+    let errors = list_filters::validate_for_kind(kind, rules).err()?;
+    Some(
+        ApiError::bad_request("Invalid filter rules")
+            .with_details(list_filters::error_details(&errors))
+            .into_response(),
+    )
+}
+
 /// The list's columns the list route returns (`select({ id, name, kind,
 /// type, color, icon, description, linkedListId, createdAt, updatedAt })`).
 const LIST_KEYS: [&str; 10] = [
@@ -245,7 +313,7 @@ async fn run_list(caller: &Caller, q: ListQuery) -> Answer {
         .iter()
         .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
         .collect();
-    let counts = member_counts(caller, &ids).await?;
+    let counts = counts_for(caller, &ids).await?;
     let data = data
         .into_iter()
         .map(|mut row| {
@@ -273,7 +341,7 @@ pub(crate) async fn detail(caller: Caller, Path(id): Path<String>) -> Response {
         let Some(mut row) = live(&caller, &id).await? else {
             return Ok(ApiError::not_found("List", Some(&id)).into_response());
         };
-        let counts = member_counts(&caller, std::slice::from_ref(&id)).await?;
+        let counts = counts_for(&caller, std::slice::from_ref(&id)).await?;
         if let Value::Object(fields) = &mut row {
             fields.insert(
                 "memberCount".into(),
@@ -299,6 +367,13 @@ pub(crate) async fn create(
         Err(refusal) => return refusal.respond(LOG, "Invalid request body"),
     };
     let result = async {
+        if let (Some(rules), Some(kind)) = (
+            data.get("filterRules"),
+            data.get("kind").and_then(Value::as_str),
+        ) && let Some(refusal) = rules_refusal(kind, rules)
+        {
+            return Ok(refusal);
+        }
         let id = generate_id("list");
         let now = now();
         let mut values = Map::new();
@@ -350,6 +425,13 @@ pub(crate) async fn update(
         let Some(existing) = live(&caller, &id).await? else {
             return Ok(ApiError::not_found("List", Some(&id)).into_response());
         };
+        if let (Some(rules), Some(kind)) = (
+            data.get("filterRules"),
+            existing.get("kind").and_then(Value::as_str),
+        ) && let Some(refusal) = rules_refusal(kind, rules)
+        {
+            return Ok(refusal);
+        }
         let mut update = Map::new();
         update.insert("updatedAt".into(), json!(now()));
         for (key, value) in &data {
@@ -412,6 +494,51 @@ async fn kind_of(caller: &Caller, id: &str) -> Result<Option<String>, DbErr> {
         .await
 }
 
+/// The people or companies a smart list's rules select, newest first, in the
+/// shape of [`members_of`] (`memberId` is the record's id, `addedAt` its
+/// creation time: a smart list has no member rows). At most
+/// [`SMART_MEMBERS_LIMIT`].
+async fn smart_members(
+    db: &DatabaseConnection,
+    list: &lists::Model,
+) -> Result<Vec<Value>, DbErr> {
+    let Some(rules) = smart_rules(list) else {
+        return Ok(Vec::new());
+    };
+    let entities = if list.kind == "company" {
+        let rows = companies::Entity::find()
+            .filter(company_condition(&rules))
+            .order_by_desc(companies::Column::CreatedAt)
+            .limit(SMART_MEMBERS_LIMIT)
+            .all(db)
+            .await?;
+        rows.into_iter()
+            .map(|row| json(serde_json::to_value(row)))
+            .collect::<Result<Vec<_>, DbErr>>()?
+    } else {
+        let rows = people::Entity::find()
+            .filter(people_condition(&rules))
+            .order_by_desc(people::Column::CreatedAt)
+            .limit(SMART_MEMBERS_LIMIT)
+            .all(db)
+            .await?;
+        rows.into_iter()
+            .map(|row| json(serde_json::to_value(row)))
+            .collect::<Result<Vec<_>, DbErr>>()?
+    };
+    Ok(entities
+        .into_iter()
+        .map(|entity| {
+            let id = entity.get("id").cloned().unwrap_or(Value::Null);
+            let added = entity.get("createdAt").cloned().unwrap_or(Value::Null);
+            json!({ "memberId": id, "entityId": id, "addedAt": added, "entity": entity })
+        })
+        .collect())
+}
+
+/// Most records a smart list's member route returns.
+const SMART_MEMBERS_LIMIT: u64 = 5000;
+
 /// The list's members joined to their records in `E` (`companies` or
 /// `people`, by `id`), newest first: `{ memberId, entityId, addedAt,
 /// entity }`.
@@ -472,11 +599,17 @@ async fn live_ids<E: EntityTrait>(
 
 pub(crate) async fn members(caller: Caller, Path(id): Path<String>) -> Response {
     let result = async {
-        let Some(kind) = kind_of(&caller, &id).await? else {
+        let Some(list) = lists::Entity::find_by_id(id.clone())
+            .filter(lists::Column::DeletedAt.is_null())
+            .one(&orm(&caller.db))
+            .await?
+        else {
             return Ok(ApiError::not_found("List", Some(&id)).into_response());
         };
         let db = orm(&caller.db);
-        let rows = if kind == "company" {
+        let rows = if list.type_ == "smart" {
+            smart_members(&db, &list).await?
+        } else if list.kind == "company" {
             members_of::<companies::Entity>(
                 &db,
                 &id,

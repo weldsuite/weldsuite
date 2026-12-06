@@ -24,6 +24,7 @@
 #   docker build -f rust/Dockerfile --target forms-portal -t weldsuite-forms-portal:dev .
 #   docker build -f rust/Dockerfile --target pay-portal -t weldsuite-pay-portal:dev .
 #   docker build -f rust/Dockerfile --target present-portal -t weldsuite-present-portal:dev .
+#   docker build -f rust/Dockerfile --target bound-portal -t weldsuite-bound-portal:dev .
 #   docker build -f rust/Dockerfile --target docs -t weldsuite-docs:dev .
 #   docker build -f rust/Dockerfile --target storefront -t weldsuite-storefront:dev .
 #   docker build -f rust/Dockerfile --target admin -t weldsuite-admin:dev .
@@ -35,7 +36,8 @@ ARG NODE_VERSION=22
 # ── The frontends' dependencies ─────────────────────────────────────────────
 # The manifests alone first, so the install stays cached until a dependency
 # changes. Only the platform's, the portals', the admin console's, the
-# storefront renderer's, the pay portal's and the helpdesk widget's (`--filter <app>...`).
+# storefront renderer's, the pay portal's, WeldBound's portal and the helpdesk
+# widget's (`--filter <app>...`).
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim AS web-deps
 ENV CI=true \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
@@ -44,11 +46,11 @@ RUN corepack enable
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY patches patches
-COPY --parents apps/web/platform/package.json apps/web/sign-portal/package.json apps/web/forms-portal/package.json apps/web/admin/package.json apps/web/storefront/package.json apps/web/pay-portal/package.json apps/web/present-portal/package.json apps/web/helpdesk-widget/package.json packages/*/*/package.json ./
+COPY --parents apps/web/platform/package.json apps/web/sign-portal/package.json apps/web/forms-portal/package.json apps/web/admin/package.json apps/web/storefront/package.json apps/web/pay-portal/package.json apps/web/present-portal/package.json apps/web/bound-portal/package.json apps/web/helpdesk-widget/package.json packages/*/*/package.json ./
 RUN --mount=type=cache,id=weldsuite-pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store \
       --filter platform... --filter sign-portal... --filter forms-portal... --filter admin... \
-      --filter storefront... --filter pay-portal... --filter present-portal... --filter helpdesk-widget... --filter @weldsuite/panel-sdk
+      --filter storefront... --filter pay-portal... --filter present-portal... --filter bound-portal... --filter helpdesk-widget... --filter @weldsuite/panel-sdk
 COPY packages packages
 
 # ── The platform SPA, built for Kubernetes ──────────────────────────────────
@@ -256,6 +258,33 @@ LABEL org.opencontainers.image.title="weldsuite-pay-portal" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /app
 COPY --from=pay-portal-build /portal /app
+ENV NODE_ENV=production \
+    PORT=3000
+USER nonroot:nonroot
+EXPOSE 3000
+CMD ["node/server.mjs"]
+
+# ── WeldBound's portal (the link domain's recipient pages), TanStack Start's Node build ──
+FROM web-deps AS bound-portal-build
+COPY apps/web/bound-portal apps/web/bound-portal
+RUN set -eux; \
+    cd apps/web/bound-portal; \
+    pnpm build:node; \
+    echo '{"type":"module"}' > dist/package.json; \
+    mkdir /portal; \
+    mv dist node /portal/
+
+# Node, the build and nothing else (every dependency is bundled). Configured
+# by BOUND_PORTAL_BACKEND_URL (the Helm chart sets it); it passes
+# /public/bound/* on to that server. The link's token is the only credential:
+# no secret.
+FROM gcr.io/distroless/nodejs22-debian12:nonroot AS bound-portal
+LABEL org.opencontainers.image.title="weldsuite-bound-portal" \
+      org.opencontainers.image.description="WeldBound's unsubscribe, preferences and confirmation pages for the Kubernetes editions" \
+      org.opencontainers.image.source="https://github.com/weldsuite/weldsuite" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+WORKDIR /app
+COPY --from=bound-portal-build /portal /app
 ENV NODE_ENV=production \
     PORT=3000
 USER nonroot:nonroot

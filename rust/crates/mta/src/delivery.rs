@@ -508,11 +508,19 @@ impl Delivery {
             return Arc::clone(bytes);
         }
         let from_domain = domain_of(&message.header_from).unwrap_or_default();
-        let mut bytes = message::prepend_header(
-            &message.body,
-            "Feedback-ID",
-            &format!("{}:{}:weldsuite", message.pool, from_domain),
-        );
+        // A sender that sets its own Feedback-ID (WeldBound: campaign and
+        // workspace for Gmail's Postmaster Tools) keeps it: one header only.
+        let mut bytes = if message::header_value(message::split(&message.body).0, "Feedback-ID")
+            .is_some()
+        {
+            message.body.clone()
+        } else {
+            message::prepend_header(
+                &message.body,
+                "Feedback-ID",
+                &format!("{}:{}:weldsuite", message.pool, from_domain),
+            )
+        };
         match self.signers.for_domain(&from_domain, &message.pool).await {
             Ok(Some(signer)) => {
                 let now = time::OffsetDateTime::now_utc().unix_timestamp();
@@ -878,6 +886,7 @@ mod tests {
             domain: domain.into(),
             attempts: 0,
             age_seconds: 0.0,
+            tag: None,
         };
         let groups = group_by_domain(vec![
             claimed("1", "a.eu"),

@@ -45,7 +45,7 @@ export type FormResponseStatus = (typeof FORM_RESPONSE_STATUSES)[number];
 export const FORM_INVITATION_STATUSES = ['sent', 'opened', 'started', 'completed', 'revoked'] as const;
 export type FormInvitationStatus = (typeof FORM_INVITATION_STATUSES)[number];
 
-export const FORM_INTEGRATION_KINDS = ['crm', 'desk', 'flow'] as const;
+export const FORM_INTEGRATION_KINDS = ['crm', 'desk', 'flow', 'bound'] as const;
 export type FormIntegrationKind = (typeof FORM_INTEGRATION_KINDS)[number];
 
 export const FORM_ACTION_STATUSES = ['pending', 'done', 'failed', 'skipped'] as const;
@@ -701,10 +701,28 @@ export const flowIntegrationConfigSchema = z.object({
 });
 export type FlowIntegrationConfig = z.infer<typeof flowIntegrationConfigSchema>;
 
+/**
+ * WeldBound: subscribe the respondent to the topics when they tick the consent
+ * question (double opt-in, source `form`). The consent text is kept as the proof.
+ */
+export const boundIntegrationConfigSchema = z.object({
+  topicIds: z.array(z.string().max(30)).min(1).max(20),
+  /** The email or contact-info field that holds the address. */
+  emailFieldId: z.string().max(30),
+  firstNameFieldId: z.string().max(30).optional(),
+  lastNameFieldId: z.string().max(30).optional(),
+  /** The optional yes/no or legal question that is the consent box. */
+  consentFieldId: z.string().max(30),
+  /** The wording the respondent agrees to. */
+  consentText: z.string().min(1).max(1000),
+});
+export type BoundIntegrationConfig = z.infer<typeof boundIntegrationConfigSchema>;
+
 export const formIntegrationInputSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('crm'), enabled: z.boolean().default(true), config: crmIntegrationConfigSchema }),
   z.object({ kind: z.literal('desk'), enabled: z.boolean().default(true), config: deskIntegrationConfigSchema }),
   z.object({ kind: z.literal('flow'), enabled: z.boolean().default(true), config: flowIntegrationConfigSchema }),
+  z.object({ kind: z.literal('bound'), enabled: z.boolean().default(true), config: boundIntegrationConfigSchema }),
 ]);
 export type FormIntegrationInput = z.infer<typeof formIntegrationInputSchema>;
 

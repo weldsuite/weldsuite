@@ -100,6 +100,12 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
     { labelKey: 'taskProject', isMissing: (c) => isBlank(c.projectId) },
     { labelKey: 'title', isMissing: (c) => isBlank(c.title) },
   ],
+  // WeldBound: the address (and, to subscribe, how consent was given).
+  'bound.subscribe': [
+    { labelKey: 'boundEmail', isMissing: (c) => isBlank(c.email) },
+    { labelKey: 'boundConsentNote', isMissing: (c) => isBlank(c.consentNote) },
+  ],
+  'bound.unsubscribe': [{ labelKey: 'boundEmail', isMissing: (c) => isBlank(c.email) }],
   // WeldMerge issues: the team (create) or the issue key / id (update, comment) plus what is written.
   'merge.create_issue': [
     { labelKey: 'mergeTeam', isMissing: (c) => isBlank(c.teamId) },

@@ -57,10 +57,36 @@ the MTA's own Secret (one namespace).
 {{- default (include "weldsuite.mta.inboundTlsSecret" .) .Values.mta.submission.tls.existingSecret }}
 {{- end }}
 
+{{/*
+The pools, as JSON: mta.pools, and WeldBound's marketing pool with
+mta.marketingPool.enabled (unless mta.pools lists it already).
+*/}}
+{{- define "weldsuite.mta.pools" -}}
+{{- $pools := .Values.mta.pools | default list -}}
+{{- with .Values.mta.marketingPool -}}
+{{- if .enabled -}}
+{{- $listed := false -}}
+{{- range $pools -}}
+{{- if eq .name "marketing" -}}
+{{- $listed = true -}}
+{{- end -}}
+{{- end -}}
+{{- if not $listed -}}
+{{- $pool := dict "name" "marketing" -}}
+{{- with .hostname -}}
+{{- $_ := set $pool "hostname" . -}}
+{{- end -}}
+{{- $pools = append $pools $pool -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- toJson $pools -}}
+{{- end }}
+
 {{/* The pools' names, comma separated (pools are a list of maps). */}}
 {{- define "weldsuite.mta.poolNames" -}}
 {{- $names := list -}}
-{{- range .Values.mta.pools -}}
+{{- range (include "weldsuite.mta.pools" . | fromJsonArray) -}}
 {{- $names = append $names .name -}}
 {{- end -}}
 {{- join "," $names -}}
@@ -68,12 +94,16 @@ the MTA's own Secret (one namespace).
 
 {{/* Fail early on a configuration the MTA would refuse at start. */}}
 {{- define "weldsuite.mta.check" -}}
+{{- $pools := include "weldsuite.mta.pools" . | fromJsonArray }}
 {{- with .Values.mta }}
 {{- if not .pools }}
 {{- fail "mta.enabled needs mta.pools: at least one pool (system, customer)" }}
 {{- end }}
+{{- if and (.marketingPool).enabled (has "marketing" (.warmupSoftPools | default list)) }}
+{{- fail "mta.warmupSoftPools: marketing mail never goes over the warm-up's cap; leave marketing out" }}
+{{- end }}
 {{- $seen := dict }}
-{{- range .pools }}
+{{- range $pools }}
 {{- if not (regexMatch "^[a-z][a-z0-9]{0,15}$" (.name | default "")) }}
 {{- fail (printf "mta.pools: %q is not a pool name (lowercase letters and digits, as OpenTofu's mail_pools)" (.name | default "")) }}
 {{- end }}
@@ -96,7 +126,7 @@ the MTA's own Secret (one namespace).
 {{- end }}
 {{- if and (not .Values.secret.existingSecret) (not .Values.mta.existingSecret) }}
 {{- $keys := list "MTA_DATABASE_URL" "MTA_KEY" "MTA_API_SECRET" }}
-{{- range .Values.mta.pools }}
+{{- range $pools }}
 {{- $keys = append $keys (printf "MTA_SUBMISSION_PASSWORD_%s" (upper .name)) }}
 {{- end }}
 {{- range $keys }}
@@ -110,8 +140,9 @@ the MTA's own Secret (one namespace).
 {{/*
 What the containers that send mail get with mta.enabled and mta.wireServer
 (the server, consume and the cron jobs): the MTA's API for the mail domain
-routes, and SMTP_URL (system mail, pool system) and MAIL_SMTP_URL (customer
-mail, pool customer) on the submission Service. Each password is declared
+routes, and SMTP_URL (system mail, pool system), MAIL_SMTP_URL (customer
+mail, pool customer) and MAIL_MARKETING_SMTP_URL (WeldBound's campaigns, pool
+marketing, with mta.marketingPool.enabled) on the submission Service. Each password is declared
 before the URL that expands it ($(VAR) only sees variables listed earlier).
 A URL a chart-made Secret already holds (secret.values) is left to it; with
 an existing Secret, turn wireServer off to keep its SMTP_URL and
@@ -137,7 +168,7 @@ MAIL_SMTP_URL.
 - name: MAIL_SPF_INCLUDE
   value: {{ . | quote }}
 {{- end }}
-{{- range $pool, $url := dict "system" "SMTP_URL" "customer" "MAIL_SMTP_URL" }}
+{{- range $pool, $url := dict "system" "SMTP_URL" "customer" "MAIL_SMTP_URL" "marketing" "MAIL_MARKETING_SMTP_URL" }}
 {{- include "weldsuite.mta.poolSmtpEnv" (dict "root" $ "pool" $pool "url" $url) }}
 {{- end }}
 {{- end }}

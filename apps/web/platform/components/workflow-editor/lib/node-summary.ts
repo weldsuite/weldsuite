@@ -262,6 +262,11 @@ function summarizeContact(config: Bag): string {
   return name || text(config.email);
 }
 
+/** `bound.subscribe` and `bound.unsubscribe`: the address they act on. */
+function summarizeEmail(config: Bag): string {
+  return text(config.email);
+}
+
 function summarizeSubject(config: Bag): string {
   return text(config.subject);
 }
@@ -338,6 +343,8 @@ const CONFIG_SUMMARIZERS = new Map<string, ConfigSummarizer>([
   ['log_activity', summarizeSubject],
   ['post_chat_message', summarizePostChatMessage],
   ['create_task', summarizeTitle],
+  ['bound.subscribe', summarizeEmail],
+  ['bound.unsubscribe', summarizeEmail],
   ['merge.create_issue', summarizeTitle],
   ['merge.update_issue', summarizeMergeIssue],
   ['merge.comment_on_issue', summarizeMergeIssue],

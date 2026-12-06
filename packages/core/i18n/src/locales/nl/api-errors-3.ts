@@ -60,7 +60,6 @@ export const apiErrors: Record<string, string> = {
   'Failed to update calendar': 'Agenda bijwerken mislukt',
   'Failed to update calendar event': 'Agenda-afspraak bijwerken mislukt',
   'Failed to update call': 'Gesprek bijwerken mislukt',
-  'Failed to update campaign': 'Campagne bijwerken mislukt',
   'Failed to update change request': 'Wijzigingsverzoek bijwerken mislukt',
   'Failed to update channel': 'Kanaal bijwerken mislukt',
   'Failed to update channel member': 'Kanaallid bijwerken mislukt',

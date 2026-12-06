@@ -16,6 +16,7 @@ interface Query {
 
 let search: Record<string, unknown> = {};
 let canEdit = true;
+let installedApps: Array<{ appCode: string }> = [];
 let query: Query;
 const navigate = vi.fn();
 const refetch = vi.fn();
@@ -47,6 +48,9 @@ vi.mock('@/hooks/queries/use-weldforms-results-queries', () => ({
   useFormIntegrations: () => query,
 }));
 
+vi.mock('@/hooks/use-installed-apps', () => ({ useInstalledApps: () => ({ data: installedApps, isLoading: false }) }));
+
+vi.mock('./bound-card', () => ({ BoundCard: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>bound card</button> }));
 vi.mock('./crm-card', () => ({ CrmCard: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>crm card</button> }));
 vi.mock('./desk-card', () => ({ DeskCard: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>desk card</button> }));
 vi.mock('./flow-card', () => ({ FlowCard: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>flow card</button> }));
@@ -60,6 +64,7 @@ describe('Forms integrations tab', () => {
     cleanup();
     search = {};
     canEdit = true;
+    installedApps = [];
     query = { isLoading: false, error: null, data: [], refetch };
     navigate.mockClear();
     refetch.mockClear();
@@ -77,6 +82,29 @@ describe('Forms integrations tab', () => {
     // CRM has a logo path, the others fall back to an icon.
     expect(document.querySelector('img[src="/logos/crm.svg"]')).toBeTruthy();
     expect(screen.getAllByTestId('fallback-icon').length).toBeGreaterThan(0);
+  });
+
+  it('offers WeldBound only where the app is installed', () => {
+    const { unmount } = render(<IntegrationsTabPage />);
+    expect(screen.queryByText(ti.bound.title)).toBeNull();
+    unmount();
+    installedApps = [{ appCode: 'weldbound' }];
+    render(<IntegrationsTabPage />);
+    expect(screen.getByText(ti.bound.title)).toBeTruthy();
+  });
+
+  it('does not open WeldBound where the app is not installed', () => {
+    search = { app: 'bound' };
+    render(<IntegrationsTabPage />);
+    expect(screen.queryByText('bound card')).toBeNull();
+    expect(screen.getByText(ti.crm.title)).toBeTruthy();
+  });
+
+  it('opens the WeldBound detail view when it is installed', () => {
+    search = { app: 'bound' };
+    installedApps = [{ appCode: 'weldbound' }];
+    render(<IntegrationsTabPage />);
+    expect(screen.getByText('bound card')).toBeTruthy();
   });
 
   it('shows a status badge for configured integrations only', () => {

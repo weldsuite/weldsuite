@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import { forwardHeaders, isProxiedPath, responseHeaders } from '../node/proxy.mjs'
+import { contentSecurityPolicy, newNonce } from '../node/security.mjs'
+
+describe('content security policy', () => {
+  it('nonces are fresh', () => {
+    const a: string = newNonce()
+    expect(a).not.toBe(newNonce())
+    expect(a).toMatch(/^[A-Za-z0-9+/=]{22,}$/)
+  })
+  it('allows only nonced scripts and styles, nothing inline', () => {
+    const csp: string = contentSecurityPolicy('N0NCE')
+    expect(csp).toContain("script-src 'nonce-N0NCE' 'strict-dynamic'")
+    expect(csp).toContain("style-src 'self' 'nonce-N0NCE'")
+    expect(csp).not.toContain('unsafe-inline')
+    expect(csp).not.toContain('unsafe-eval')
+    expect(csp).toContain("default-src 'none'")
+    expect(csp).toContain("form-action 'self'")
+    expect(csp).toContain("frame-ancestors 'none'")
+  })
+})
+
+describe('proxy', () => {
+  it('passes only /public/bound/ on', () => {
+    expect(isProxiedPath('/public/bound/c/ws.x.y')).toBe(true)
+    expect(isProxiedPath('/public/bound')).toBe(false)
+    expect(isProxiedPath('/public/weldbooks/documents/x')).toBe(false)
+    expect(isProxiedPath('/unsubscribe/x')).toBe(false)
+  })
+
+  it("keeps the ingress's X-Forwarded-For and drops hop-by-hop headers", () => {
+    const headers = forwardHeaders(
+      {
+        host: 'links.example.eu',
+        connection: 'keep-alive, x-private',
+        'keep-alive': 'timeout=5',
+        'x-private': 'drop me',
+        'transfer-encoding': 'chunked',
+        'x-forwarded-for': '203.0.113.9',
+        'x-forwarded-proto': 'https',
+        'user-agent': 'Mail/1.0',
+      },
+      { host: 'weldsuite:8789', remoteAddress: '10.0.0.2', proto: 'http', originalHost: 'links.example.eu' },
+    )
+    expect(headers).toEqual({
+      host: 'weldsuite:8789',
+      'x-forwarded-for': '203.0.113.9',
+      'x-forwarded-proto': 'https',
+      'x-forwarded-host': 'links.example.eu',
+      'user-agent': 'Mail/1.0',
+    })
+  })
+
+  it("names the socket's address when nothing is in front", () => {
+    const headers = forwardHeaders({ host: 'localhost:3034' }, { host: 'localhost:8080', remoteAddress: '127.0.0.1', proto: 'http' })
+    expect(headers['x-forwarded-for']).toBe('127.0.0.1')
+    expect(headers['x-forwarded-proto']).toBe('http')
+  })
+
+  it("gives the backend's answer back without hop-by-hop headers", () => {
+    expect(responseHeaders({ location: 'https://x.test', connection: 'close', 'content-type': 'image/gif' })).toEqual({
+      location: 'https://x.test',
+      'content-type': 'image/gif',
+    })
+  })
+})

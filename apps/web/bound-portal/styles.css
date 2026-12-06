@@ -1,0 +1,89 @@
+@import "@weldsuite/ui/globals.css";
+
+/* Tailwind finds class names by scanning this folder, minus what .gitignore
+   lists. The image build (rust/Dockerfile) has no .gitignore, so the server
+   build would also scan the client build's output in dist/, make different
+   CSS, and link a stylesheet under a hash the client never wrote. */
+@source not "./dist";
+
+/* The system's own font: a recipient page loads no font file. */
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Radios in the workspace's colour (--primary is the brand colour when it has one, lib/brand.ts). */
+input[type="radio"] {
+  accent-color: var(--primary);
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  flex: none;
+}
+
+/* A switch: <input type="checkbox" switch role="switch">. Only Safari draws the
+   `switch` attribute natively, so every browser gets the same drawn track and
+   thumb (appearance: none), with role="switch" for assistive technology. It
+   stays a checkbox: keyboard, label and form submission are native. */
+input[type="checkbox"][role="switch"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  margin: 0;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  /* Off: a grey with 3:1 against the page (WCAG 1.4.11). */
+  background-color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+input[type="checkbox"][role="switch"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: translate 150ms ease;
+}
+input[type="checkbox"][role="switch"]:checked {
+  background-color: var(--primary);
+}
+input[type="checkbox"][role="switch"]:checked::before {
+  translate: 1.25rem 0;
+}
+
+/* A focus ring that reads on any brand colour. */
+input[type="radio"]:focus-visible,
+input[type="checkbox"][role="switch"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"][role="switch"] {
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+  input[type="checkbox"][role="switch"]::before {
+    background: CanvasText;
+    box-shadow: none;
+  }
+  input[type="checkbox"][role="switch"]:checked {
+    background-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"][role="switch"],
+  input[type="checkbox"][role="switch"]::before {
+    transition: none;
+  }
+}

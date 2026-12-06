@@ -77,6 +77,7 @@ const APP_SETTINGS_ITEMS = [
   { appCode: 'weldmerge', title: 'WeldMerge', href: '/settings/apps/weldmerge' },
   { appCode: 'weldpass', title: 'WeldPass', href: '/settings/apps/weldpass' },
   { appCode: 'weldpanel', title: 'WeldPanel', href: '/settings/apps/weldpanel' },
+  { appCode: 'weldbound', title: 'WeldBound', href: '/settings/apps/weldbound' },
   { appCode: 'weldreach', title: 'WeldReach', href: '/settings/apps/weldreach' },
   { appCode: 'weldslides', title: 'WeldSlides', href: '/settings/apps/weldslides' },
   { appCode: 'social', title: 'WeldSocial', href: '/settings/apps/social' },

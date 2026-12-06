@@ -11,6 +11,10 @@
     "default": false,
     "type": "boolean"
   },
+  "weldbound-sending": {
+    "default": true,
+    "type": "boolean"
+  },
   "weldflow-move-task": {
     "default": false,
     "type": "boolean"

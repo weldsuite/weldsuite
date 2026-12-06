@@ -12,6 +12,7 @@ publish.workspace = true
 weldsuite-i18n = { workspace = true }
 weldsuite-ai = { workspace = true }
 weldsuite-auth = { workspace = true }
+weldsuite-bound-domain = { workspace = true }
 weldsuite-calendar-domain = { workspace = true }
 weldsuite-catalogs = { workspace = true }
 weldsuite-chat-domain = { workspace = true }

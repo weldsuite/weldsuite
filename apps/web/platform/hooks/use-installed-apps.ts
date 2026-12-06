@@ -33,6 +33,7 @@ const APP_NAMES: Record<string, string> = {
   weldads: 'WeldAds',
   weldpass: 'WeldPass',
   weldreach: 'WeldReach',
+  weldbound: 'WeldBound',
   weldsheets: 'WeldSheets',
   weldsign: 'WeldSign',
   weldpanel: 'WeldPanel',

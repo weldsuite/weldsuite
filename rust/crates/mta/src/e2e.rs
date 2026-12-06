@@ -260,7 +260,8 @@ fn config(database_url: &str, ports: &Ports, resolver: SocketAddr) -> Config {
         ("MTA_API_SECRET", "api-secret"),
         ("MTA_SUBMISSION_PASSWORD_SYSTEM", "sys-pw"),
         ("MTA_SUBMISSION_PASSWORD_CUSTOMER", "cust-pw"),
-        ("MTA_POOLS", "system,customer"),
+        ("MTA_SUBMISSION_PASSWORD_MARKETING", "mkt-pw"),
+        ("MTA_POOLS", "system,customer,marketing"),
         ("MTA_HOSTNAME", "mail1-customer.eu.test"),
         ("MTA_SOURCE_IP", "127.0.0.1"),
         ("MTA_BOUNCE_DOMAIN", "bounces.eu.test"),
@@ -316,6 +317,103 @@ async fn check_pools_and_sender_domains(submission: SocketAddr) {
     )
     .await;
     assert_eq!(refused[3], 550, "acme.eu is for the customer pool only");
+    let refused = submit(
+        submission,
+        "marketing",
+        "wrong",
+        "anna@acme.eu",
+        &["bob@example.test"],
+        "x",
+    )
+    .await;
+    assert_eq!(refused[2], 535, "the marketing pool has its own password");
+    let refused = submit(
+        submission,
+        "marketing",
+        "mkt-pw",
+        "anna@other.eu",
+        &["bob@example.test"],
+        "x",
+    )
+    .await;
+    assert_eq!(refused[3], 550, "unregistered sender domain, marketing pool");
+}
+
+/// Step 5: the marketing pool. A message with `X-WeldSuite-Tag` is delivered
+/// without the header, its events carry the tag, and the body of a final
+/// recipient is dropped.
+async fn check_marketing_tag(submission: SocketAddr, store: &Store, received: &Received) {
+    let message = |tag: &str| {
+        format!(
+            "From: Anna <anna@acme.eu>\r\nTo: carol@example.test\r\nSubject: News\r\nX-WeldSuite-Tag: {tag}\r\nFeedback-ID: bcmp_1:ws_1:marketing:weldsuite\r\n\r\nHi Carol\r\n"
+        )
+    };
+    let refused = submit(
+        submission,
+        "marketing",
+        "mkt-pw",
+        "anna@acme.eu",
+        &["carol@example.test"],
+        &message("not valid!"),
+    )
+    .await;
+    assert_eq!(refused.last(), Some(&550), "{refused:?}");
+
+    let accepted = submit(
+        submission,
+        "marketing",
+        "mkt-pw",
+        "anna@acme.eu",
+        &["carol@example.test"],
+        &message("bound.ws_1.bsnd_1"),
+    )
+    .await;
+    assert_eq!(accepted.last(), Some(&250), "{accepted:?}");
+    wait_for(|| async {
+        store.stats().await.expect("stats")["pools"]["marketing"]["delivered"] == 1
+    })
+    .await;
+
+    let data = received
+        .lock()
+        .expect("lock")
+        .iter()
+        .find(|(_, to, _)| to == "carol@example.test")
+        .map(|(_, _, data)| String::from_utf8_lossy(data).into_owned())
+        .expect("carol's copy");
+    assert!(!data.to_ascii_lowercase().contains("x-weldsuite-tag"));
+    assert_eq!(data.matches("Feedback-ID:").count(), 1, "the sender's own");
+    assert!(data.contains("Feedback-ID: bcmp_1:ws_1:marketing:weldsuite"));
+
+    let stored: Vec<Option<String>> =
+        sqlx::query_scalar("SELECT tag FROM mta_recipients WHERE address = 'carol@example.test'")
+            .fetch_all(store.pool())
+            .await
+            .expect("tags");
+    assert_eq!(stored, [Some("bound.ws_1.bsnd_1".to_owned())]);
+    let in_body: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM mta_messages WHERE encode(body, 'escape') ILIKE '%x-weldsuite-tag%'",
+    )
+    .fetch_one(store.pool())
+    .await
+    .expect("body");
+    assert_eq!(in_body, 0, "the header is not stored");
+    let tags: Vec<Option<String>> = sqlx::query_scalar(
+        "SELECT event->'payload'->>'tag' FROM mta_outbox
+          WHERE event->'payload'->>'recipient' = 'carol@example.test' ORDER BY id",
+    )
+    .fetch_all(store.pool())
+    .await
+    .expect("event tags");
+    assert_eq!(tags, [Some("bound.ws_1.bsnd_1".to_owned())]);
+
+    // Every recipient is final now: housekeeping drops every stored body.
+    store.housekeep().await.expect("housekeep");
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM mta_messages WHERE octet_length(body) > 0")
+        .fetch_one(store.pool())
+        .await
+        .expect("bodies");
+    assert_eq!(left, 0);
 }
 
 /// Step 2: bob is delivered (VERP return path, DKIM that verifies), nobody
@@ -427,6 +525,14 @@ async fn submits_delivers_bounces_and_takes_late_bounces() {
     let (domain, _) = crate::domains::register(&store, &keys, "acme.eu", &["customer".into()])
         .await
         .expect("register");
+    // The same key now serves the marketing pool too.
+    let (both, created) =
+        crate::domains::register(&store, &keys, "acme.eu", &["marketing".into()])
+            .await
+            .expect("extend");
+    assert!(!created);
+    assert_eq!(both.pools, ["customer", "marketing"]);
+    assert_eq!(both.public_key, domain.public_key, "one key for both pools");
 
     let shutdown = CancellationToken::new();
     let mta = tokio::spawn(crate::run::run(config, shutdown.clone()));
@@ -477,8 +583,55 @@ async fn submits_delivers_bounces_and_takes_late_bounces() {
             .expect("suppressed")
     );
 
+    // 5. The marketing pool: the tag, and the body kept only while queued.
+    check_marketing_tag(submission, &store, &received).await;
+
     shutdown.cancel();
     let _ = tokio::time::timeout(Duration::from_secs(60), mta).await;
+    store.pool().close().await;
+    scratch.drop_it().await;
+}
+
+/// Registering a domain for a second pool adds the pool to its key, once;
+/// the operator's own (`system`) domain and a pool-less one are not widened.
+#[tokio::test]
+async fn registering_for_a_second_pool_extends_the_key() {
+    let Some(scratch) = Scratch::create().await else {
+        eprintln!("WELDSUITE_TEST_DATABASE_URL not set: skipped");
+        return;
+    };
+    let keys = crate::crypto::Keys::from_base64(KEY_B64).expect("keys");
+    let store = Store::connect(&scratch.url, 4).expect("store");
+    store.migrate().await.expect("migrate");
+    let register = |domain: &'static str, pools: &'static [&'static str]| {
+        let (store, keys) = (store.clone(), keys.clone());
+        async move {
+            let pools: Vec<String> = pools.iter().map(|p| (*p).to_owned()).collect();
+            crate::domains::register(&store, &keys, domain, &pools)
+                .await
+                .expect("register")
+        }
+    };
+
+    let (first, created) = register("acme.eu", &["customer"]).await;
+    assert!(created);
+    assert_eq!(first.pools, ["customer"]);
+    let (second, created) = register("Acme.EU", &["marketing"]).await;
+    assert!(!created);
+    assert_eq!(second.pools, ["customer", "marketing"]);
+    assert_eq!(second.selector, first.selector);
+    assert_eq!(second.public_key, first.public_key);
+    let (third, _) = register("acme.eu", &["marketing", "customer"]).await;
+    assert_eq!(third.pools, ["customer", "marketing"], "no duplicates");
+
+    let (own, _) = register("weld.eu", &["system"]).await;
+    let (still, _) = register("weld.eu", &["customer"]).await;
+    assert_eq!(own.pools, still.pools, "the system domain stays system's");
+
+    let (open, _) = register("open.eu", &[]).await;
+    let (still, _) = register("open.eu", &["marketing"]).await;
+    assert_eq!(open.pools, still.pools, "a pool-less domain allows every pool");
+
     store.pool().close().await;
     scratch.drop_it().await;
 }

@@ -36,7 +36,6 @@ import {
   Globe,
   Users,
   Server,
-  Megaphone,
   Headphones,
   Warehouse,
   BookOpen,
@@ -3580,18 +3579,6 @@ export function InboxClient({
               >
                 <Server className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
                 <span className="text-sm font-medium text-gray-900 dark:text-foreground">WeldHost</span>
-              </Button>
-              
-              {/* Campaign */}
-              <Button variant="ghost" 
-                onClick={() => {
-                  setSelectedApp({ name: 'Campaign', icon: Megaphone });
-                  setShowAppDetailModal(true);
-                }}
-                className="flex flex-col items-start justify-center p-2.5 h-[74px] rounded-lg border border-gray-200 dark:border-border hover:bg-gray-50 dark:hover:bg-accent/50 transition-colors"
-              >
-                <Megaphone className="h-5 w-5 text-gray-700 dark:text-muted-foreground mb-1.5" />
-                <span className="text-sm font-medium text-gray-900 dark:text-foreground">{t.mail.sweep.campaign}</span>
               </Button>
               
               {/* Desk */}

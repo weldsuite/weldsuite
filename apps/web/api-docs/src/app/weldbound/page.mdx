@@ -1,0 +1,90 @@
+# WeldBound
+
+WeldBound is WeldSuite's email marketing app: newsletters and campaigns to people who opted in. Through the API an integration can list the topics people subscribe to, subscribe and unsubscribe an address, read campaigns and their results, write drafts and, with a scope given on purpose, schedule one. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+---
+
+## What the API does and does not do
+
+- **Subscribing is consent.** `POST /v1/bound/contacts` records who subscribed, when, from where and the text they agreed to, in the same proof log the app uses. By default the person gets a confirmation email and is subscribed once they click it ([double opt-in](/bound-contacts#subscribe-a-contact)). Never add people who did not agree, such as a purchased or scraped list.
+- **Sending is never a side effect of a broad key.** `bound_campaigns:write` creates and changes drafts, which reach nobody. [Scheduling](/bound-campaigns#schedule-a-campaign) needs `bound_campaigns:send`, which neither `*` nor `bound_campaigns:*` grants, runs the same checks as the app, and a member's key can only schedule if that member may send. The MCP server writes drafts but has no tool that schedules or sends.
+- **Unsubscribes are final.** An address that unsubscribed is not subscribed again by `POST /v1/bound/contacts`; only the person can do that, from a form or the preference page.
+
+---
+
+## Scopes
+
+| Scope | Gives |
+|-------|-------|
+| `bound_settings:read` | Topics |
+| `bound_contacts:read` | An address's subscriptions |
+| `bound_contacts:write` | Subscribe and unsubscribe an address |
+| `bound_campaigns:read` | Campaigns and their reports |
+| `bound_campaigns:write` | Create and change drafts |
+| `bound_campaigns:send` | Schedule a draft (named-only: not granted by `*` or `bound_campaigns:*`) |
+
+A key made for a member can do no more than that member can do in the app. See [Authentication](/authentication).
+
+---
+
+## List topics {{ tag: 'GET', label: '/v1/bound/topics' }}
+
+<Row>
+  <Col>
+
+    The topics people can subscribe to, the default topic first. Archived topics are left out. Requires `bound_settings:read`.
+
+    ### Properties
+
+    <Properties>
+      <Property name="id" type="string">Unique identifier (e.g. `btop_abc123`).</Property>
+      <Property name="name" type="string">The name people see.</Property>
+      <Property name="description" type="string">What the topic is about, or `null`.</Property>
+      <Property name="isDefault" type="boolean">Whether a subscribe call without `topicIds` goes to this topic.</Property>
+      <Property name="visible" type="boolean">Whether the topic is listed on the preference page. A hidden topic can still be subscribed to by id.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/bound/topics">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/topics \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "btop_abc123",
+          "name": "Newsletter",
+          "description": "Our monthly update",
+          "isDefault": true,
+          "visible": true
+        },
+        {
+          "id": "btop_def456",
+          "name": "Product news",
+          "description": null,
+          "isDefault": false,
+          "visible": true
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Next
+
+- [Contacts](/bound-contacts): subscribe, read and unsubscribe an address.
+- [Campaigns](/bound-campaigns): list campaigns and read their reports.

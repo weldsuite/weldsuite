@@ -40,6 +40,7 @@ const POST_REFACTOR_APPS: Record<string, string[]> = {
   social: ['posts', 'campaigns', 'analytics', 'accounts'],
   weldpass: ['secrets', 'passwords'],
   weldreach: ['reach_campaigns', 'reach_prospects', 'reach_inbox', 'reach_mailboxes', 'reach_settings'],
+  weldbound: ['bound_campaigns', 'bound_templates', 'bound_contacts', 'bound_send', 'bound_settings'],
   weldsheets: ['sheets'],
   weldsign: ['sign_envelopes', 'sign_templates'],
   weldpanel: ['panel_projects', 'panel_reports', 'panel_recordings', 'panel_people'],

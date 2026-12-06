@@ -70,7 +70,7 @@ A required scope is satisfied if the key holds any of the following:
     `<resource>:*` grants every action on that resource, e.g. `people:*` covers `people:read` and `people:write`.
   </Property>
   <Property name="Global wildcard" type="*">
-    The reserved `*` scope grants access to every endpoint. Use with caution. The exceptions are the scopes that send email to people outside your workspace, `mail_messages:send` and `reach_inbox:reply`: they are only granted by name, never by `*` or `<resource>:*`.
+    The reserved `*` scope grants access to every endpoint. Use with caution. The exceptions are the scopes that send email to people outside your workspace, `mail_messages:send`, `reach_inbox:reply` and `bound_campaigns:send`: they are only granted by name, never by `*` or `<resource>:*`.
   </Property>
 </Properties>
 
@@ -166,6 +166,13 @@ WeldReach is available on request only: until WeldSuite approves the workspace, 
 - `reach_inbox:read`, read-only; threads and the unread count
 - `reach_inbox:reply`, named only: `*` and `reach_inbox:*` do not grant it. See [Reply to a thread](/reach-threads#reply-to-a-thread)
 - `reach_mailboxes:read`, read-only; mailboxes and domains
+
+### WeldBound
+
+- `bound_settings:read`, read-only; topics
+- `bound_contacts:read` · `bound_contacts:write`, subscribe and unsubscribe an address and read its subscriptions
+- `bound_campaigns:read` · `bound_campaigns:write`, read campaigns and their reports; create and change drafts
+- `bound_campaigns:send`, named only: `*` and `bound_campaigns:*` do not grant it. Schedules a campaign to its subscribers. See [Schedule a campaign](/bound-campaigns#schedule-a-campaign)
 
 ### WeldPanel
 

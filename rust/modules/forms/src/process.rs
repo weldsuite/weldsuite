@@ -166,7 +166,7 @@ pub enum StepResult {
 pub enum StepKind {
     /// Once per response (notifications, the receipt email).
     Always,
-    /// Once per enabled integration of this kind (`crm`, `desk`, `flow`).
+    /// Once per enabled integration of this kind (`crm`, `desk`, `flow`, `bound`).
     Integration(&'static str),
 }
 
@@ -582,7 +582,7 @@ mod tests {
         assert_eq!(base36(1_700_000_000_000), "loyw3v28");
         assert_eq!(
             process_steps().iter().map(|s| s.name()).collect::<Vec<_>>(),
-            ["crm", "desk", "flow", "notify", "receipt", "quota"]
+            ["crm", "desk", "flow", "bound", "notify", "receipt", "quota"]
         );
         let params = ProcessResponseParams {
             clerk_org_id: "org".to_owned(),

@@ -60,7 +60,6 @@ export const apiErrors: Record<string, string> = {
   "Failed to update calendar": "No se ha podido actualizar el calendario",
   "Failed to update calendar event": "No se ha podido actualizar el evento del calendario",
   "Failed to update call": "No se ha podido actualizar la llamada",
-  "Failed to update campaign": "No se ha podido actualizar la campaña",
   "Failed to update change request": "No se ha podido actualizar la solicitud de cambio",
   "Failed to update channel": "No se ha podido actualizar el canal",
   "Failed to update channel member": "No se ha podido actualizar el miembro del canal",

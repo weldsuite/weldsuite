@@ -18761,6 +18761,499 @@
      "taskSupport": "forbidden"
     }
    }
+  },
+  {
+   "name": "bound_list_topics",
+   "scope": "bound_settings:read",
+   "method": "GET",
+   "path": "/v1/bound/topics",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "bound_list_topics",
+    "title": "Bound list topics",
+    "description": "List the topics people can subscribe to in WeldBound, the workspace's email marketing app (the default topic first). Use it to find the topic ids for bound_subscribe_contact.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound list topics",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_list_campaigns",
+   "scope": "bound_campaigns:read",
+   "method": "GET",
+   "path": "/v1/bound/campaigns",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "bound_list_campaigns",
+    "title": "Bound list campaigns",
+    "description": "List WeldBound email campaigns, newest first, with their status and delivery counters. WeldBound campaigns are sent from the app by a person; no tool here schedules or sends one.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "draft",
+        "scheduled",
+        "sending",
+        "paused",
+        "sent",
+        "cancelled",
+        "failed"
+       ],
+       "description": "draft, scheduled, sending, paused, sent, cancelled or failed"
+      },
+      "cursor": {
+       "type": "string",
+       "description": "Pagination cursor from a previous response"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "description": "Page size (1-200, default 50)"
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound list campaigns",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_get_campaign_report",
+   "scope": "bound_campaigns:read",
+   "method": "GET",
+   "path": "/v1/bound/campaigns/:id/report",
+   "pathParams": [
+    [
+     "id",
+     "campaignId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "bound_get_campaign_report",
+    "title": "Bound get campaign report",
+    "description": "A WeldBound campaign's results: delivery counters and rates (delivery, bounce, open, click, unsubscribe, complaint), clicks per link, the busiest recipient domains and opens and clicks per hour.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "campaignId": {
+       "type": "string",
+       "description": "The WeldBound campaign, the id from bound_list_campaigns"
+      }
+     },
+     "required": [
+      "campaignId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound get campaign report",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_subscribe_contact",
+   "scope": "bound_contacts:write",
+   "method": "POST",
+   "path": "/v1/bound/contacts",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "bound_subscribe_contact",
+    "title": "Bound subscribe contact",
+    "description": "Subscribe one email address to WeldBound topics (the default topic when none is given). Only for people who agreed to receive marketing email: consentText must say how they agreed, for example \"Ticked the newsletter box on the pricing page on 2026-12-01\", and is kept as proof. By default the person gets a confirmation email and is subscribed once they click it (double opt-in). An address that was erased or blocked is not subscribed. Never use this to add a purchased or scraped list.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "email": {
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 320,
+       "description": "The email address"
+      },
+      "firstName": {
+       "type": "string",
+       "maxLength": 100,
+       "description": "First name"
+      },
+      "lastName": {
+       "type": "string",
+       "maxLength": 100,
+       "description": "Last name"
+      },
+      "topicIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 30
+       },
+       "maxItems": 50,
+       "description": "Topic ids from bound_list_topics; empty means the default topic"
+      },
+      "doubleOptIn": {
+       "type": "boolean",
+       "description": "Send a confirmation email first (default true)"
+      },
+      "consentText": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2000,
+       "description": "How and when the person agreed to receive marketing email"
+      }
+     },
+     "required": [
+      "email",
+      "consentText"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound subscribe contact",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_unsubscribe_contact",
+   "scope": "bound_contacts:write",
+   "method": "POST",
+   "path": "/v1/bound/contacts/:email/unsubscribe",
+   "pathParams": [
+    [
+     "email",
+     "email"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "bound_unsubscribe_contact",
+    "title": "Bound unsubscribe contact",
+    "description": "Unsubscribe an email address from one WeldBound topic, or from every topic when topicId is left out. They get no more marketing email from it. Only when the person asked or the user says so.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "email": {
+       "type": "string",
+       "description": "The email address"
+      },
+      "topicId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "The topic to leave; omit to leave every topic"
+      },
+      "reason": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Why, if known"
+      }
+     },
+     "required": [
+      "email"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound unsubscribe contact",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_create_campaign_draft",
+   "scope": "bound_campaigns:write",
+   "method": "POST",
+   "path": "/v1/bound/campaigns",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "bound_create_campaign_draft",
+    "title": "Bound create campaign draft",
+    "description": "Create a WeldBound email campaign as a draft. A draft reaches nobody: a person reviews it in WeldBound and schedules or sends it; no tool here does. Give a name, and the content as a document or a templateId. Use bound_list_topics for the topic id.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255,
+       "description": "Campaign name (internal, not shown to recipients)"
+      },
+      "subject": {
+       "type": "string",
+       "maxLength": 998,
+       "description": "The subject line; may use merge tags such as {{contact.firstName}}"
+      },
+      "preheader": {
+       "type": "string",
+       "maxLength": 500,
+       "description": "The preview text shown after the subject in the inbox"
+      },
+      "fromName": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Sender name; omit to use the workspace default"
+      },
+      "fromEmail": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Sender address on a verified WeldBound domain; omit to use the workspace default"
+      },
+      "replyTo": {
+       "type": "string",
+       "maxLength": 255,
+       "description": "Reply-to address"
+      },
+      "topicId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "The topic the campaign is for (from bound_list_topics); omit for the default topic"
+      },
+      "audience": {
+       "type": "object",
+       "properties": {
+        "listIds": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "maxItems": 200,
+         "description": "Lists to send to; empty means everyone subscribed to the topic"
+        },
+        "excludeListIds": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "maxItems": 200,
+         "description": "Lists to leave out"
+        }
+       },
+       "additionalProperties": false,
+       "description": "Who receives it, besides the topic subscription"
+      },
+      "templateId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "Start from this WeldBound template (its content is copied); ignored when document is given"
+      },
+      "document": {
+       "type": "object",
+       "additionalProperties": {},
+       "description": "The email content as a WeldBound block document ({ version, blocks })"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound create campaign draft",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": false,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "bound_update_campaign_draft",
+   "scope": "bound_campaigns:write",
+   "method": "PATCH",
+   "path": "/v1/bound/campaigns/:id",
+   "pathParams": [
+    [
+     "id",
+     "campaignId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "bound_update_campaign_draft",
+    "title": "Bound update campaign draft",
+    "description": "Change a WeldBound campaign that is still a draft (a paused one keeps its subject and content). Only the fields you send change; null clears a nullable one. It does not schedule or send: a person does that in WeldBound.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "campaignId": {
+       "type": "string",
+       "description": "The WeldBound campaign, the id from bound_list_campaigns"
+      },
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255,
+       "description": "New campaign name"
+      },
+      "subject": {
+       "type": "string",
+       "maxLength": 998,
+       "description": "The subject line; may use merge tags such as {{contact.firstName}}"
+      },
+      "preheader": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 500,
+       "description": "The preview text shown after the subject in the inbox"
+      },
+      "fromName": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 255,
+       "description": "Sender name; omit to use the workspace default"
+      },
+      "fromEmail": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 255,
+       "description": "Sender address on a verified WeldBound domain; omit to use the workspace default"
+      },
+      "replyTo": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 255,
+       "description": "Reply-to address"
+      },
+      "topicId": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "The topic the campaign is for (from bound_list_topics); omit for the default topic"
+      },
+      "audience": {
+       "type": "object",
+       "properties": {
+        "listIds": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "maxItems": 200,
+         "description": "Lists to send to; empty means everyone subscribed to the topic"
+        },
+        "excludeListIds": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "maxItems": 200,
+         "description": "Lists to leave out"
+        }
+       },
+       "additionalProperties": false,
+       "description": "Who receives it, besides the topic subscription"
+      },
+      "templateId": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1,
+       "maxLength": 30,
+       "description": "Start from this WeldBound template (its content is copied); ignored when document is given"
+      },
+      "document": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "additionalProperties": {},
+       "description": "The email content as a WeldBound block document; null clears it"
+      }
+     },
+     "required": [
+      "campaignId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Bound update campaign draft",
+     "readOnlyHint": false,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
   }
  ],
  "apiRoutes": [
@@ -22439,6 +22932,34 @@
   [
    "PATCH",
    "/v1/presentations/:id"
+  ],
+  [
+   "GET",
+   "/v1/bound/topics"
+  ],
+  [
+   "GET",
+   "/v1/bound/campaigns"
+  ],
+  [
+   "GET",
+   "/v1/bound/campaigns/:id/report"
+  ],
+  [
+   "POST",
+   "/v1/bound/contacts"
+  ],
+  [
+   "POST",
+   "/v1/bound/contacts/:email/unsubscribe"
+  ],
+  [
+   "POST",
+   "/v1/bound/campaigns"
+  ],
+  [
+   "PATCH",
+   "/v1/bound/campaigns/:id"
   ]
  ]
 }

@@ -170,6 +170,7 @@ async fn first_contact_suppressions_and_correspondents() {
     .await
     .expect("sent copy");
     let event = ParsedSendingEvent {
+        tag: None,
         kind: DeliveryEventType::HardBounce,
         sender: "in@acme.obt.test".to_owned(),
         recipient: "gone@obt.test".to_owned(),
@@ -189,6 +190,7 @@ async fn first_contact_suppressions_and_correspondents() {
     assert_eq!(status.as_deref(), Some("bounced"));
     // A weaker status does not replace it.
     let delivered = ParsedSendingEvent {
+        tag: None,
         kind: DeliveryEventType::Delivered,
         ..event
     };

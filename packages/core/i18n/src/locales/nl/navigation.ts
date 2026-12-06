@@ -110,6 +110,11 @@ export const navigation = {
       performance: 'Prestaties',
       panelGroups: 'Groepen',
       panelData: 'Data',
+      contacts: 'Contacten',
+      imports: 'Imports',
+      templates: 'Sjablonen',
+      report: 'Rapport',
+      new: 'Nieuw',
     },
     moduleSidebar: {
       groups: {
@@ -228,6 +233,13 @@ export const navigation = {
       },
       weldslides: {
         presentations: 'Presentaties',
+      },
+      weldbound: {
+        overview: 'Overzicht',
+        campaigns: 'Campagnes',
+        contacts: 'Contacten',
+        imports: 'Imports',
+        templates: 'Sjablonen',
       },
       welddocs: {
         documents: 'Documenten',

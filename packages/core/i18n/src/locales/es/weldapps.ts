@@ -91,6 +91,12 @@ export const weldapps = {
     'reach_inbox:read': 'Leer las respuestas a tus campañas de WeldReach',
     'reach_inbox:reply': 'Responder a las respuestas de WeldReach desde tus buzones de prospección',
     'reach_mailboxes:read': 'Ver tus buzones y dominios de WeldReach',
+    'bound_contacts:read': 'Ver quién está suscrito a tus temas de WeldBound',
+    'bound_contacts:write': 'Suscribir y dar de baja a personas en WeldBound',
+    'bound_campaigns:read': 'Leer tus campañas de WeldBound y sus resultados',
+    'bound_campaigns:write': 'Crear y editar borradores de campañas de WeldBound',
+    'bound_campaigns:send': 'Programar campañas de WeldBound para tus suscriptores',
+    'bound_settings:read': 'Ver tus temas de WeldBound',
     'panel:read': 'Leer tus analíticas de WeldPanel: informes, paneles y personas rastreadas',
   },
   manage: {

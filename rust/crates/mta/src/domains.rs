@@ -1,6 +1,7 @@
 //! Sending domains: a DKIM key per domain, sealed at rest, and the pools
 //! allowed to sign with it. The server registers a customer's domain through
-//! the API (`pools: ["customer"]`); operators register the system domain with
+//! the API (`pools: ["customer"]`; `WeldBound` adds `"marketing"` to the same
+//! domain, one key for both); operators register the system domain with
 //! `weldsuite mta domains add <domain> --pool system`.
 //!
 //! A domain that is a subdomain of a registered one (`mail.acme.eu` under
@@ -101,6 +102,13 @@ fn selector() -> String {
 }
 
 /// Registers `domain` (idempotent): `(view, created)`.
+///
+/// A domain that is known already keeps its key. Asking for a pool it does
+/// not allow yet **adds** that pool (`created` stays `false`), so one key
+/// serves `customer` and `marketing`. Two cases are never widened: a domain
+/// with no pool list (it allows every pool) and one that allows `system`
+/// (the operator's own domain; a workspace asking for it gets the view back
+/// and is still refused at submission).
 pub async fn register(
     store: &Store,
     keys: &Keys,
@@ -111,18 +119,27 @@ pub async fn register(
     if !valid_domain(&domain) {
         return Err(DomainError::Invalid(format!("not a domain: {domain}")));
     }
+    let pools: Vec<String> = pools
+        .iter()
+        .map(|p| p.trim().to_ascii_lowercase())
+        .filter(|p| !p.is_empty())
+        .collect();
     if let Some(row) = store.domain(&domain).await? {
+        let missing = missing_pools(&row.pools, &pools);
+        if missing.is_empty() {
+            return Ok((DomainView::from(&row), false));
+        }
+        store.add_domain_pools(&domain, &missing).await?;
+        let row = store
+            .domain(&domain)
+            .await?
+            .ok_or_else(|| DomainError::Invalid("domain vanished".into()))?;
         return Ok((DomainView::from(&row), false));
     }
     let (private, public) = dkim::generate_rsa().map_err(|e| DomainError::Key(e.to_string()))?;
     let sealed = keys
         .seal(&domain, &private)
         .map_err(|e| DomainError::Key(e.to_string()))?;
-    let pools: Vec<String> = pools
-        .iter()
-        .map(|p| p.trim().to_ascii_lowercase())
-        .filter(|p| !p.is_empty())
-        .collect();
     let created = store
         .insert_domain(&domain, &selector(), &sealed, &public, &pools)
         .await?;
@@ -131,6 +148,22 @@ pub async fn register(
         .await?
         .ok_or_else(|| DomainError::Invalid("domain vanished".into()))?;
     Ok((DomainView::from(&row), created))
+}
+
+/// The `wanted` pools a domain with the `allowed` list does not allow yet
+/// (none for an `allowed` list that is empty, which allows every pool, or
+/// that holds `system`).
+fn missing_pools(allowed: &[String], wanted: &[String]) -> Vec<String> {
+    if allowed.is_empty() || allowed.iter().any(|p| p == "system") {
+        return Vec::new();
+    }
+    let mut missing: Vec<String> = Vec::new();
+    for pool in wanted {
+        if !allowed.contains(pool) && !missing.contains(pool) {
+            missing.push(pool.clone());
+        }
+    }
+    missing
 }
 
 /// The domains to try for a From domain: itself, then each parent with at
@@ -239,5 +272,34 @@ mod tests {
         assert_eq!(candidates("acme.eu"), vec!["acme.eu"]);
         assert!(selector().starts_with("ws20"));
         assert_eq!(selector().len(), 8);
+    }
+
+    #[test]
+    fn widens_the_pools_of_a_domain_except_system_and_open_ones() {
+        let list = |pools: &[&str]| pools.iter().map(|p| (*p).to_owned()).collect::<Vec<_>>();
+        assert_eq!(
+            missing_pools(&list(&["customer"]), &list(&["marketing", "customer"])),
+            list(&["marketing"])
+        );
+        assert_eq!(
+            missing_pools(&list(&["customer"]), &list(&["customer"])),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            missing_pools(&list(&["customer"]), &[]),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            missing_pools(&[], &list(&["marketing"])),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            missing_pools(&list(&["system"]), &list(&["customer"])),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            missing_pools(&list(&["customer"]), &list(&["marketing", "marketing"])),
+            list(&["marketing"])
+        );
     }
 }

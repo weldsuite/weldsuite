@@ -5,6 +5,8 @@ description: Cold email outreach from dedicated mailboxes, with replies in one i
 
 WeldReach sends cold email sequences from dedicated outreach mailboxes, stops a sequence as soon as someone replies, and collects every reply in one inbox. {% .lead %}
 
+For newsletters and campaigns to people who signed up, use [WeldBound](/weldbound) instead.
+
 WeldReach is available on request. A workspace owner or admin asks for access from the app store, and WeldSuite reviews each request by hand.
 
 ---

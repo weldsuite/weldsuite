@@ -3241,6 +3241,7 @@ export const settings = {
         calendar: 'WeldCalendar',
         weldmail: 'WeldMail',
         weldreach: 'WeldReach',
+        weldbound: 'WeldBound',
         chat: 'WeldChat',
         host: 'WeldHost',
         automation: 'WeldConnect',
@@ -3420,6 +3421,18 @@ export const settings = {
         reachMailboxes: {
           name: 'Mailboxes',
           description: 'Sending mailboxes and domains, warmup status (no credentials)',
+        },
+        boundContacts: {
+          name: 'Subscribers',
+          description: 'Subscribers, their topics and their consent',
+        },
+        boundCampaigns: {
+          name: 'Email campaigns',
+          description: 'Campaign drafts and reports; Send schedules a campaign',
+        },
+        boundSettings: {
+          name: 'Topics',
+          description: 'The topics people can subscribe to',
         },
         channels: {
           name: 'Channels',

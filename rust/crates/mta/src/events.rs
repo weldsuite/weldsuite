@@ -23,8 +23,10 @@ pub enum Kind {
 }
 
 /// The event JSON. `detail` is the SMTP response (or the complaint type for
-/// a complaint).
-pub fn event(kind: Kind, sender: &str, recipient: &str, detail: &str) -> Value {
+/// a complaint). `tag` is the submission's `X-WeldSuite-Tag`, when it had
+/// one: it is written as `payload.tag` on every kind of event, and left out
+/// otherwise.
+pub fn event(kind: Kind, sender: &str, recipient: &str, detail: &str, tag: Option<&str>) -> Value {
     let name = match kind {
         Kind::Delivered => "delivered",
         Kind::Deferred => "deferred",
@@ -35,6 +37,9 @@ pub fn event(kind: Kind, sender: &str, recipient: &str, detail: &str) -> Value {
         "sender": sender.to_lowercase(),
         "recipient": recipient.to_lowercase(),
     });
+    if let Some(tag) = tag {
+        payload["tag"] = json!(tag);
+    }
     match kind {
         Kind::Complained => {
             payload["complaint"] =
@@ -124,8 +129,10 @@ mod tests {
             "Anna@Acme.eu",
             "bob@example.com",
             "550 5.1.1 unknown",
+            None,
         );
         assert_eq!(bounce["type"], "cf.email.sending.message.bounced");
+        assert!(bounce["payload"].get("tag").is_none());
         assert_eq!(bounce["payload"]["sender"], "anna@acme.eu");
         assert_eq!(bounce["payload"]["bounce"]["type"], "hard");
         assert_eq!(
@@ -137,15 +144,29 @@ mod tests {
                 .as_str()
                 .is_some_and(|t| t.ends_with('Z') && t.len() == 24)
         );
-        let complaint = event(Kind::Complained, "a@b.eu", "c@d.eu", "");
+        let complaint = event(Kind::Complained, "a@b.eu", "c@d.eu", "", None);
         assert_eq!(complaint["payload"]["complaint"]["type"], "abuse");
         assert_eq!(
-            event(Kind::SoftBounce, "a@b.eu", "c@d.eu", "x")["payload"]["bounce"]["type"],
+            event(Kind::SoftBounce, "a@b.eu", "c@d.eu", "x", None)["payload"]["bounce"]["type"],
             "soft"
         );
         assert_eq!(
-            event(Kind::Delivered, "a@b.eu", "c@d.eu", "250 ok")["type"],
+            event(Kind::Delivered, "a@b.eu", "c@d.eu", "250 ok", None)["type"],
             "cf.email.sending.message.delivered"
         );
+    }
+
+    #[test]
+    fn a_tag_rides_on_every_kind_of_event() {
+        for kind in [
+            Kind::Delivered,
+            Kind::Deferred,
+            Kind::HardBounce,
+            Kind::SoftBounce,
+            Kind::Complained,
+        ] {
+            let tagged = event(kind, "a@b.eu", "c@d.eu", "x", Some("bound.ws_1.bsnd_1"));
+            assert_eq!(tagged["payload"]["tag"], "bound.ws_1.bsnd_1", "{kind:?}");
+        }
     }
 }

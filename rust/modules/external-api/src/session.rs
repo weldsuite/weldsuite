@@ -115,7 +115,11 @@ impl ApiSession {
 
 /// Scopes a key holds only when granted by name: neither `*` nor
 /// `<namespace>:*` covers them (ADR API-011).
-pub(crate) const NAMED_ONLY_SCOPES: [&str; 2] = ["mail_messages:send", "reach_inbox:reply"];
+pub(crate) const NAMED_ONLY_SCOPES: [&str; 3] = [
+    "mail_messages:send",
+    "reach_inbox:reply",
+    "bound_campaigns:send",
+];
 
 /// `hasScope(scopes, required)`: the scope itself, `*` (except a named-only
 /// scope) or `<namespace>:*`.
@@ -287,7 +291,28 @@ mod tests {
         assert!(!has_scope(&["*"], "mail_messages:send"));
         assert!(!has_scope(&["mail_messages:*"], "mail_messages:send"));
         assert!(has_scope(&["mail_messages:send"], "mail_messages:send"));
+        assert!(!has_scope(&["*"], "reach_inbox:reply"));
+        assert!(has_scope(&["reach_inbox:reply"], "reach_inbox:reply"));
         assert!(!has_scope::<&str>(&[], "people:read"));
+    }
+
+    /// ADR BOUND-008: scheduling a campaign is granted by name only.
+    #[test]
+    fn scheduling_a_bound_campaign_is_named_only() {
+        let send = "bound_campaigns:send";
+        assert!(!has_scope(&["*"], send));
+        assert!(!has_scope(&["bound_campaigns:*"], send));
+        assert!(!has_scope(
+            &["bound_campaigns:write", "bound_campaigns:read"],
+            send
+        ));
+        assert!(has_scope(&[send], send));
+        assert!(has_scope(&["*", send], send));
+        // The drafts and the reads stay with the broad grants.
+        assert!(has_scope(&["*"], "bound_campaigns:write"));
+        assert!(has_scope(&["bound_campaigns:*"], "bound_campaigns:write"));
+        assert!(has_scope(&["bound_campaigns:*"], "bound_campaigns:read"));
+        assert!(NAMED_ONLY_SCOPES.contains(&send));
     }
 
     #[test]

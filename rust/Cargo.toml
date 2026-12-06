@@ -32,6 +32,8 @@ weldsuite-books-banking = { path = "modules/books-banking" }
 weldsuite-books-purchases = { path = "modules/books-purchases" }
 weldsuite-apps-domain = { path = "crates/apps-domain" }
 weldsuite-books-domain = { path = "crates/books-domain" }
+weldsuite-bound = { path = "modules/bound" }
+weldsuite-bound-domain = { path = "crates/bound-domain" }
 weldsuite-books-sales = { path = "modules/books-sales" }
 weldsuite-books-reports = { path = "modules/books-reports" }
 weldsuite-books-sales-tax = { path = "modules/books-sales-tax" }
@@ -138,6 +140,7 @@ iceberg-datafusion = "=0.11.0"
 iceberg-storage-opendal = { version = "=0.11.0", default-features = false, features = ["opendal-fs", "opendal-s3"] }
 parquet = { version = "=58.4.2", default-features = false, features = ["arrow", "async", "zstd"] }
 async-trait = "0.1.92"
+ammonia = "4.2.6"
 async-imap = { version = "0.12.0", default-features = false, features = ["runtime-tokio"] }
 async-nats = { version = "0.51.0", default-features = false }
 aws-lc-rs = "1.19.0"
@@ -160,6 +163,7 @@ http = "1.5.0"
 icu_collator = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
 http-body-util = "0.1.5"
 minijinja = { version = "3.0.4", default-features = false, features = ["builtins", "multi_template", "std_collections"] }
+mrml = { version = "7.0.0", default-features = false, features = ["parse", "render"] }
 opentelemetry = { version = "0.33.1", default-features = false, features = ["trace"] }
 opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace"] }
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }

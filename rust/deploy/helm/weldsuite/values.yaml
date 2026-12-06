@@ -677,6 +677,7 @@ secret:
   # SANDBOX_TOKEN_SECRET (WeldAgent's sandbox pods' tokens),
   # BILLING_PAY_LINK_KEY, PRESENT_TOKEN_SECRET, FORMS_PORTAL_SECRET,
   # FORMS_SESSION_SECRET, ALTCHA_HMAC_KEY,
+  # BOUND_LINK_KEY (only with boundPortal.enabled: WeldBound's link tokens),
   # STOREFRONT_RENDERER_SECRET (only with storefront.enabled, so the server
   # doesn't report a renderer it hasn't got), and the
   # bundled dependencies' credentials (bundle below). Every pod reads it before
@@ -1214,6 +1215,46 @@ presentPortal:
             pathType: Prefix
     tls: []
 
+# WeldBound's recipient pages (apps/web/bound-portal): a Node container
+# (ghcr.io/weldsuite/weldsuite-bound-portal, `--target bound-portal` of
+# rust/Dockerfile) on the install's link domain, the host every campaign's
+# links point at: unsubscribe (/unsubscribe/<token>), the email preferences
+# (/preferences/<token>) and the double opt-in confirmation
+# (/confirm/<token>). It passes /public/bound/* (clicks, opens, RFC 8058
+# one-click unsubscribe, the web view, images, signups) on to this server.
+# The server gets the host as BOUND_LINK_DOMAIN and signs the links with
+# BOUND_LINK_KEY (the Secret's; secret.generate makes one): without both,
+# WeldBound refuses to send. The link's token is the only credential: the
+# portal itself has nothing in the Secret.
+boundPortal:
+  enabled: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-bound-portal
+    # Defaults to the chart's appVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  # Where the portal calls the server; defaults to the server's Service.
+  backendUrl: ""
+  # The link domain (links.example.org), required when enabled: the portal's
+  # Ingress host and the server's BOUND_LINK_DOMAIN. Give it a host apart
+  # from the platform's: mail clients and blocklists judge it with every
+  # campaign, and it should not drag the platform's own hosts along.
+  host: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    # Its host is boundPortal.host, every path to the portal. A tls entry's
+    # hosts default to it: [{ secretName: weldsuite-bound-tls }].
+    tls: []
+
 # The help site (apps/web/docs): the Markdoc guides with their screenshots and
 # videos, a Node container (ghcr.io/weldsuite/weldsuite-docs, `--target docs`
 # of rust/Dockerfile) released with the server's image. It calls nothing and
@@ -1491,7 +1532,9 @@ consume:
   # webhooks, realtime, moneybird-sync: WeldBooks changes on to Moneybird,
   # ADR INT-013, and reach-send: WeldReach's sends, which the
   # reach-send-sweep cron then queues on NATS; and reach-warmup-send and
-  # reach-warmup-engage, which reach-warmup-dispatch queues). search-index needs
+  # reach-warmup-engage, which reach-warmup-dispatch queues; and bound-send:
+  # WeldBound's campaign sends, which the bound-send-sweep cron queues).
+  # search-index needs
   # config.ai with an embedding model, or `embeddings` below.
   subscribers: []
   # With config.nats.ensureStreams: create or update the hub and the
@@ -1716,6 +1759,19 @@ mta:
   pools:
     - name: system
     - name: customer
+  # WeldBound's pool for marketing mail (campaigns and double opt-in mails),
+  # on mail nodes and IPv4 addresses of its own, so a campaign's reputation
+  # never touches the platform's mail or what people write. On, it adds the
+  # pool `marketing` (a DaemonSet for the nodes labelled
+  # weldsuite.org/mail-pool=marketing, OpenTofu's mail_pools), needs
+  # MTA_SUBMISSION_PASSWORD_MARKETING in the MTA's Secret (and clientSecret),
+  # and gives the server, consume and the cron jobs MAIL_MARKETING_SMTP_URL
+  # (with wireServer). Off, WeldBound cannot send. Never list it in
+  # warmupSoftPools: marketing mail waits for the warm-up's cap.
+  marketingPool:
+    enabled: false
+    # The EHLO name, for a pool of one node (as a pool's hostname).
+    hostname: ""
   # The Secret holding the MTA_* keys. Empty: the release's (secret.existingSecret,
   # or the chart's). Another Secret keeps the MTA's database URL and key out
   # of the server's environment; the server then reads only MTA_API_SECRET
@@ -1851,6 +1907,8 @@ networkPolicy:
   payPortalFrom: []
   # Who may call the present portal (the ingress controller); empty allows any peer.
   presentPortalFrom: []
+  # Who may call the bound portal (the ingress controller); empty allows any peer.
+  boundPortalFrom: []
   # Who may call the help site (the ingress controller); empty allows any peer.
   docsFrom: []
   # Who may call the admin console (the ingress controller); empty allows any
@@ -1900,6 +1958,14 @@ cron:
     # due). With consume.enabled it publishes each one on NATS for the
     # reach-send subscriber; otherwise it runs their sends itself.
     reach-send-sweep:
+      enabled: true
+      schedule: "* * * * *"
+      activeDeadlineSeconds: 290
+    # WeldBound: the campaign send sweep over the due index (workspaces with
+    # a campaign due). With consume.enabled it publishes each one on NATS for
+    # the bound-send subscriber (BOUND_SEND_QUEUE=nats); otherwise it runs
+    # their sends itself.
+    bound-send-sweep:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 290

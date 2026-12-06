@@ -34,6 +34,7 @@ mod app_storage;
 mod audit_logs;
 mod auth;
 mod books;
+mod bound;
 mod calendar;
 mod chat;
 mod connect;
@@ -273,6 +274,11 @@ where
     };
     let router = if mounts("panel") {
         panel::routes(router)
+    } else {
+        router
+    };
+    let router = if mounts("bound") {
+        bound::routes(router)
     } else {
         router
     };

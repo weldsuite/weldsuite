@@ -70,6 +70,12 @@
 //!   With `REACH_SEND_QUEUE=nats` it publishes each due workspace on NATS
 //!   for the `reach-send` subscriber of `weldsuite consume`; otherwise it
 //!   runs each workspace's send tick itself.
+//! - `bound-send-sweep` (every minute): WeldBound's send sweep over the
+//!   due index (kind `bound_send`; ADR BOUND-003). It publishes each due
+//!   workspace on NATS (`BOUND_SEND_QUEUE=nats`) for the `bound-send`
+//!   subscriber of `weldsuite consume`; otherwise it runs each workspace's
+//!   send tick itself. A tick submits that workspace's campaigns to the
+//!   MTA's `marketing` pool.
 //! - `billing-renewals` (hourly, at :05): plan billing on Mollie (ADR BILL-014):
 //!   the anchors that came, scheduled changes, past-due reminders and ends,
 //!   comps that ran out, and invoices the issuer couldn't take yet
@@ -230,6 +236,7 @@ const JOBS: &[&str] = &[
     "desk-report-sweep",
     "asset-import-sweep",
     "reach-send-sweep",
+    "bound-send-sweep",
     "reach-warmup-sweep",
     "reach-slot-reconciliation",
     "reach-warmup-dispatch",
@@ -308,6 +315,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "desk-report-sweep" => Box::pin(desk_report_sweep(config)).await,
             "asset-import-sweep" => Box::pin(asset_import_sweep(config)).await,
             "reach-send-sweep" => reach_send_sweep(config).await,
+            "bound-send-sweep" => bound_send_sweep(config).await,
             "reach-warmup-sweep" | "reach-slot-reconciliation" => reach_warmup(config, job).await,
             "reach-warmup-dispatch" | "reach-warmup-plan" | "reach-warmup-daily" => {
                 reach_warmup_network(config, job).await
@@ -1809,6 +1817,83 @@ async fn desk_report_sweep(config: Config) -> Result<(), Box<dyn std::error::Err
         .is_err()
     {
         tracing::warn!("stopped with work still in flight");
+    }
+    Ok(())
+}
+
+/// `bound-send-sweep`: the workspaces with campaigns due. With
+/// `BOUND_SEND_QUEUE=nats` it publishes each one for the consume role's
+/// `bound-send` subscriber; unset, it runs their send ticks itself.
+async fn bound_send_sweep(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    match std::env::var("BOUND_SEND_QUEUE").ok().as_deref() {
+        Some("nats") => {}
+        None | Some("") => return bound_send_inline(&config, master).await,
+        Some(other) => {
+            return Err(format!("BOUND_SEND_QUEUE must be nats or unset, not {other}").into());
+        }
+    }
+    let Some(url) = &config.infra.nats_url else {
+        return Err("BOUND_SEND_QUEUE=nats needs NATS_URL".into());
+    };
+    let bus = weldsuite_adapters_oss::JetStreamEventBus::connect(
+        &weldsuite_adapters_oss::NatsOptions {
+            url: url.clone(),
+            user: config.infra.nats_user.clone(),
+            token: config.infra.nats_token.clone(),
+            name: Some("weldsuite-cron".to_owned()),
+        },
+    )
+    .await?;
+    bus.ensure_stream(crate::bound::send_stream_config(1))
+        .await?;
+    let result =
+        crate::bound::run_bound_send_sweep(&master, &bus, time::OffsetDateTime::now_utc()).await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "bound-send-sweep", "queue": "nats", "result": {
+            "due": result.due, "processed": result.processed, "failed": result.failed,
+        } })
+    );
+    Ok(())
+}
+
+/// `bound-send-sweep` without the queue: each due workspace's send tick in
+/// this process.
+async fn bound_send_inline(
+    config: &Config,
+    master: weldsuite_db::PgPool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let workspaces = Arc::new(Workspaces::new(
+        master.clone(),
+        config.keyring.clone(),
+        config.workspaces.clone(),
+    ));
+    let tracker = weldsuite_events::TaskTracker::new();
+    let infra =
+        crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+    let engine = crate::bound::SendEngine {
+        master,
+        workspaces,
+        events: infra.events.clone(),
+        flags: Arc::clone(&infra.flags),
+        config: weldsuite_bound::BoundConfig::from_env(),
+    };
+    let result =
+        crate::bound::run_bound_send_inline(&engine, time::OffsetDateTime::now_utc()).await;
+    println!(
+        "{}",
+        serde_json::json!({ "job": "bound-send-sweep", "queue": "inline", "result": {
+            "due": result.due, "processed": result.processed, "failed": result.failed,
+        } })
+    );
+    tracker.close();
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("stopped with publishes still in flight");
     }
     Ok(())
 }

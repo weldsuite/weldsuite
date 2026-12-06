@@ -97,7 +97,6 @@
   "helpcenter_settings",
   "mail_account",
   "mail_attachment",
-  "mail_campaign",
   "mail_domain",
   "mail_dmarc_source",
   "mail_draft",
@@ -341,5 +340,13 @@
   "presentation_version",
   "presentation_show",
   "presentation_poll_response",
-  "presentation_settings"
+  "presentation_settings",
+  "bound_campaign",
+  "bound_subscription",
+  "bound_topic",
+  "bound_template",
+  "bound_import",
+  "bound_settings",
+  "bound_suppression",
+  "bound_publishable_key"
 ]

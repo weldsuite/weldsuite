@@ -268,12 +268,6 @@ export interface MailRuleEventData {
   isActive?: boolean | null;
 }
 
-export interface MailCampaignEventData {
-  id: string;
-  name: string;
-  status?: string | null;
-}
-
 export interface MailDomainEventData {
   id: string;
   domainName: string;
@@ -921,6 +915,63 @@ export interface WelddataColumnEventData {
   count?: number | null;
 }
 
+// ===========================================================================
+// WeldBound (email marketing to people who opted in)
+// ===========================================================================
+
+/** A campaign (`bound_campaigns`). `deleted` only carries `id`. */
+export interface BoundCampaignEventData {
+  id: string;
+  name?: string | null;
+  /** draft, scheduled, sending, paused, sent, cancelled or failed. */
+  status?: string | null;
+  topicId?: string | null;
+  subject?: string | null;
+  scheduledAt?: string | null;
+  /** `paused`: the reason, set when the automatic pause stopped it. */
+  pauseReason?: string | null;
+  recipientsTotal?: number | null;
+}
+
+/**
+ * A person's subscription to one topic (`bound_subscriptions`). Never the
+ * consent IP address or user agent.
+ */
+export interface BoundSubscriptionEventData {
+  id: string;
+  personId: string;
+  topicId: string;
+  email?: string | null;
+  status: 'pending' | 'subscribed' | 'unsubscribed' | 'cleaned' | 'complained';
+  /** form, api, import, checkout, manual, preference_centre or connect. */
+  source?: string | null;
+}
+
+/** A subscription topic (`bound_topics`). `deleted` archives it. */
+export interface BoundTopicEventData {
+  id: string;
+  name?: string | null;
+  isDefault?: boolean | null;
+}
+
+export interface BoundTemplateEventData {
+  id: string;
+  name?: string | null;
+}
+
+/** A finished contact import (`bound_imports`) and its counts. */
+export interface BoundImportEventData {
+  id: string;
+  fileName: string;
+  status: 'completed' | 'failed';
+  topicIds: string[];
+  totalRows: number;
+  createdCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  errorCount: number;
+}
+
 // ---------------------------------------------------------------------------
 // Entity → payload map
 // ---------------------------------------------------------------------------
@@ -956,7 +1007,6 @@ export interface EntityEventData {
   email: MailMessageEventData;
   mail_account: MailAccountEventData;
   mail_attachment: MailAttachmentEventData;
-  mail_campaign: MailCampaignEventData;
   mail_domain: MailDomainEventData;
   mail_dmarc_source: MailDmarcSourceEventData;
   mail_draft: MailDraftEventData;
@@ -1063,6 +1113,13 @@ export interface EntityEventData {
   welddata_list: WelddataListEventData;
   welddata_lead: WelddataLeadEventData;
   welddata_column: WelddataColumnEventData;
+
+  // WeldBound
+  bound_campaign: BoundCampaignEventData;
+  bound_subscription: BoundSubscriptionEventData;
+  bound_topic: BoundTopicEventData;
+  bound_template: BoundTemplateEventData;
+  bound_import: BoundImportEventData;
 }
 
 /**

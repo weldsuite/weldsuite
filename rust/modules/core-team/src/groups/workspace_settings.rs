@@ -682,6 +682,7 @@ const RESERVED_SLUGS: &[&str] = &[
     "weldads",
     "weldboard",
     "weldbooks",
+    "weldbound",
     "weldcalendar",
     "weldcall",
     "weldchat",

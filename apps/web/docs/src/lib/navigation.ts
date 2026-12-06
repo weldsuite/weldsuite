@@ -38,6 +38,19 @@ export const navigation = [
     ],
   },
   {
+    title: 'WeldBound',
+    links: [
+      { title: 'Overview', href: '/weldbound' },
+      { title: 'Set up WeldBound', href: '/weldbound/get-started' },
+      { title: 'Contacts and consent', href: '/weldbound/contacts-and-consent' },
+      { title: 'Import contacts', href: '/weldbound/import-contacts' },
+      { title: 'Templates and the editor', href: '/weldbound/templates-and-editor' },
+      { title: 'Send a campaign', href: '/weldbound/campaigns' },
+      { title: 'Campaign reports', href: '/weldbound/campaign-reports' },
+      { title: 'Signup forms and preferences', href: '/weldbound/signup-forms' },
+    ],
+  },
+  {
     title: 'WeldFlow',
     links: [
       { title: 'Overview', href: '/weldflow' },
