@@ -522,9 +522,6 @@ export type UpdateMergeSecuritySettingsInput = z.input<typeof updateMergeSecurit
 // Repository fields
 // ---------------------------------------------------------------------------
 
-/** `POST /repositories/:id/scans` answers with the queued scan. */
-export type StartMergeScanResult = MergeScan;
-
 /** Error codes the security routes answer with (`error.code`). */
 export const MERGE_SECURITY_ERROR_CODES = [
   'SCAN_RATE_LIMITED',

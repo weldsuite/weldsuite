@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { FieldGrid } from '@weldsuite/ui/components/field-grid';
+import { FieldGrid, type FieldGridField } from '@weldsuite/ui/components/field-grid';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { DetailHeader, DetailPage } from '@weldsuite/ui/components/page-layout';
@@ -239,40 +239,65 @@ function CodeSection({ finding }: Readonly<{ finding: MergeFindingDetail }>) {
   );
 }
 
+type SecurityLabels = ReturnType<typeof useI18n>['t']['weldmerge']['security'];
+
+/** The advisory's scores: CVSS, EPSS and, for a dependency, whether it is known exploited. */
+function scoreFields(finding: MergeFindingDetail, ts: SecurityLabels): FieldGridField[] {
+  const td = ts.detail;
+  const fields: FieldGridField[] = [];
+  if (finding.cvssScore != null) {
+    const score = String(finding.cvssScore);
+    fields.push({ label: td.cvss, value: finding.cvssVector ? `${score} (${finding.cvssVector})` : score });
+  }
+  if (finding.epss != null && finding.epssPercentile != null) {
+    fields.push({
+      label: td.epss,
+      value: fill(td.epssValue, { percent: percent(finding.epss), percentile: percent(finding.epssPercentile) }),
+    });
+  }
+  if (finding.kind === 'dependency') {
+    fields.push({ label: td.kev, value: finding.knownExploited ? td.kevValue : td.notKev });
+  }
+  return fields;
+}
+
+/** The package a finding is about: name, installed and fixed versions, scope. */
+function packageFields(finding: MergeFindingDetail, ts: SecurityLabels): FieldGridField[] {
+  const td = ts.detail;
+  const fields: FieldGridField[] = [];
+  if (finding.packageName) fields.push({ label: td.package, value: finding.packageName });
+  if (finding.installedVersion) fields.push({ label: td.installedVersion, value: finding.installedVersion });
+  if (finding.kind === 'dependency') {
+    const fixed = finding.fixedVersions.length > 0 ? finding.fixedVersions.join(', ') : td.noFix;
+    fields.push({ label: td.fixedVersion, value: fixed });
+  }
+  if (finding.dependencyScope) {
+    const scope = ts.scope[finding.dependencyScope as keyof typeof ts.scope] ?? finding.dependencyScope;
+    fields.push({ label: td.scope, value: scope });
+  }
+  return fields;
+}
+
 function Properties({ finding }: Readonly<{ finding: MergeFindingDetail }>) {
   const { t } = useI18n();
   const td = t.weldmerge.security.detail;
   const ts = t.weldmerge.security;
-  const isDependency = finding.kind === 'dependency';
+  const cwe = finding.details.cwe ?? [];
+  const owasp = finding.details.owasp ?? [];
 
-  const fields = [
-    { label: isDependency ? td.advisory : td.rule, value: <span className="break-all font-mono text-xs">{finding.ruleId}</span> },
+  const fields: FieldGridField[] = [
+    {
+      label: finding.kind === 'dependency' ? td.advisory : td.rule,
+      value: <span className="break-all font-mono text-xs">{finding.ruleId}</span>,
+    },
     ...(finding.aliases.length > 0
       ? [{ label: td.aliases, value: <span className="break-all font-mono text-xs">{finding.aliases.join(', ')}</span> }]
       : []),
     { label: ts.findings.columns.severity, value: ts.severity[finding.severity] },
-    ...(finding.cvssScore != null
-      ? [{ label: td.cvss, value: finding.cvssVector ? `${finding.cvssScore} (${finding.cvssVector})` : String(finding.cvssScore) }]
-      : []),
-    ...(finding.epss != null && finding.epssPercentile != null
-      ? [{ label: td.epss, value: fill(td.epssValue, { percent: percent(finding.epss), percentile: percent(finding.epssPercentile) }) }]
-      : []),
-    ...(isDependency ? [{ label: td.kev, value: finding.knownExploited ? td.kevValue : td.notKev }] : []),
-    ...(finding.packageName ? [{ label: td.package, value: finding.packageName }] : []),
-    ...(finding.installedVersion ? [{ label: td.installedVersion, value: finding.installedVersion }] : []),
-    ...(isDependency
-      ? [
-          {
-            label: td.fixedVersion,
-            value: finding.fixedVersions.length > 0 ? finding.fixedVersions.join(', ') : td.noFix,
-          },
-        ]
-      : []),
-    ...(finding.dependencyScope
-      ? [{ label: td.scope, value: ts.scope[finding.dependencyScope as keyof typeof ts.scope] ?? finding.dependencyScope }]
-      : []),
-    ...(finding.details.cwe && finding.details.cwe.length > 0 ? [{ label: td.cwe, value: finding.details.cwe.join(', ') }] : []),
-    ...(finding.details.owasp && finding.details.owasp.length > 0 ? [{ label: td.owasp, value: finding.details.owasp.join(', ') }] : []),
+    ...scoreFields(finding, ts),
+    ...packageFields(finding, ts),
+    ...(cwe.length > 0 ? [{ label: td.cwe, value: cwe.join(', ') }] : []),
+    ...(owasp.length > 0 ? [{ label: td.owasp, value: owasp.join(', ') }] : []),
   ];
 
   return (

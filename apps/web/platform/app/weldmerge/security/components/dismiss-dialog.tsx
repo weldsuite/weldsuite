@@ -26,7 +26,7 @@ export interface DismissValues {
 interface FormValues {
   resolution: string;
   note: string;
-  until?: Date | undefined;
+  until?: Date;
 }
 
 /** Midnight at the end of the picked day, in UTC, so the finding stays dismissed through that day. */

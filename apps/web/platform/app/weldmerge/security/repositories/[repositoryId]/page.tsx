@@ -65,7 +65,8 @@ function Dependencies() {
     const merged: Record<string, string | undefined> = { ecosystem, scope, direct: direct ? 'true' : undefined, q, ...patch };
     for (const [key, value] of Object.entries(merged)) if (value) next.set(key, value);
     const query = next.toString();
-    router.replace(`/weldmerge/security/repositories/${repositoryId}${query ? `?${query}` : ''}`);
+    const path = `/weldmerge/security/repositories/${repositoryId}`;
+    router.replace(query ? `${path}?${query}` : path);
   };
 
   const [text, setText] = useState(q ?? '');
