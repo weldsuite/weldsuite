@@ -475,6 +475,9 @@ pub mod views;
 pub mod voip_calls;
 pub mod voip_phone_numbers;
 pub mod voip_porting_orders;
+pub mod voip_registration_addresses;
+pub mod voip_registration_documents;
+pub mod voip_registration_identities;
 pub mod voip_sip_trunks;
 pub mod w9_requests;
 pub mod wallet_transactions;
@@ -1079,6 +1082,9 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<voip_calls::Entity>(&voip_calls::DDL),
         crate::snapshot::table::<voip_phone_numbers::Entity>(&voip_phone_numbers::DDL),
         crate::snapshot::table::<voip_porting_orders::Entity>(&voip_porting_orders::DDL),
+        crate::snapshot::table::<voip_registration_addresses::Entity>(&voip_registration_addresses::DDL),
+        crate::snapshot::table::<voip_registration_documents::Entity>(&voip_registration_documents::DDL),
+        crate::snapshot::table::<voip_registration_identities::Entity>(&voip_registration_identities::DDL),
         crate::snapshot::table::<voip_sip_trunks::Entity>(&voip_sip_trunks::DDL),
         crate::snapshot::table::<w9_requests::Entity>(&w9_requests::DDL),
         crate::snapshot::table::<wallet_transactions::Entity>(&wallet_transactions::DDL),
@@ -1887,6 +1893,15 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "voip_calls" => json(Box::pin(voip_calls::Entity::find().all(db)).await?),
         "voip_phone_numbers" => json(Box::pin(voip_phone_numbers::Entity::find().all(db)).await?),
         "voip_porting_orders" => json(Box::pin(voip_porting_orders::Entity::find().all(db)).await?),
+        "voip_registration_addresses" => {
+            json(Box::pin(voip_registration_addresses::Entity::find().all(db)).await?)
+        }
+        "voip_registration_documents" => {
+            json(Box::pin(voip_registration_documents::Entity::find().all(db)).await?)
+        }
+        "voip_registration_identities" => {
+            json(Box::pin(voip_registration_identities::Entity::find().all(db)).await?)
+        }
         "voip_sip_trunks" => json(Box::pin(voip_sip_trunks::Entity::find().all(db)).await?),
         "w9_requests" => json(Box::pin(w9_requests::Entity::find().all(db)).await?),
         "wallet_transactions" => json(Box::pin(wallet_transactions::Entity::find().all(db)).await?),

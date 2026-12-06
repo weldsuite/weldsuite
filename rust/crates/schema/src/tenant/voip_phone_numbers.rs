@@ -72,6 +72,58 @@ pub struct Model {
     pub caller_id_verified_at: Option<TimeDateTime>,
     #[serde(rename = "deletedAt", with = "crate::js::timestamp::option")]
     pub deleted_at: Option<TimeDateTime>,
+    /// The carrier's order that bought the number (DIDWW `orders`).
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "providerOrderId")]
+    pub provider_order_id: Option<String>,
+    /// The carrier's registration requirement for the number's group
+    /// (DIDWW `address_requirements`), when the number needs registering.
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "providerRequirementId")]
+    pub provider_requirement_id: Option<String>,
+    /// `voip_registration_identities.id` the number is registered to.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "registrationIdentityId")]
+    pub registration_identity_id: Option<String>,
+    /// `voip_registration_addresses.id` the number is registered at.
+    #[sea_orm(column_type = "String(StringLen::N(30))")]
+    #[serde(rename = "registrationAddressId")]
+    pub registration_address_id: Option<String>,
+    /// The carrier's latest verification of that registration (DIDWW
+    /// `address_verifications`).
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "verificationId")]
+    pub verification_id: Option<String>,
+    /// `pending`, `approved` or `rejected`; empty when none is needed.
+    #[sea_orm(column_type = "String(StringLen::N(20))")]
+    #[serde(rename = "verificationStatus")]
+    pub verification_status: Option<String>,
+    /// The carrier's reasons for a rejection (a JSON array of strings).
+    #[sea_orm(column_type = "JsonBinary")]
+    #[serde(rename = "verificationRejectReasons")]
+    pub verification_reject_reasons: Option<Json>,
+    #[sea_orm(column_type = "Text")]
+    #[serde(rename = "verificationRejectComment")]
+    pub verification_reject_comment: Option<String>,
+    #[serde(
+        rename = "verificationSubmittedAt",
+        with = "crate::js::timestamp::option"
+    )]
+    pub verification_submitted_at: Option<TimeDateTime>,
+    /// The carrier's emergency calling service the number is on (DIDWW
+    /// `emergency_calling_services`).
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "emergencyServiceId")]
+    pub emergency_service_id: Option<String>,
+    /// The carrier's latest emergency verification (DIDWW
+    /// `emergency_verifications`).
+    #[sea_orm(column_type = "String(StringLen::N(64))")]
+    #[serde(rename = "emergencyVerificationId")]
+    pub emergency_verification_id: Option<String>,
+    /// `pending`, `approved` or `rejected`; empty when not registered.
+    #[sea_orm(column_type = "String(StringLen::N(20))")]
+    #[serde(rename = "emergencyStatus")]
+    pub emergency_status: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
