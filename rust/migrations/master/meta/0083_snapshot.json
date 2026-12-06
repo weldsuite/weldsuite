@@ -1,6 +1,6 @@
 {
-  "id": "57f58604-5bac-4336-bf0c-74d7d7a94109",
-  "prevId": "77e19aef-bdab-41b9-ae44-6a801c4df258",
+  "id": "602c94c0-c64d-450f-9667-26b639adfae0",
+  "prevId": "c6057ccc-80db-43f7-9453-23d2234910d0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -7724,6 +7724,48 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "country_code": {
+          "name": "country_code",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "number_type": {
+          "name": "number_type",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_price_tokens": {
+          "name": "monthly_price_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paid_until": {
+          "name": "paid_until",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paused_at": {
+          "name": "paused_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "renewal_reminded_at": {
+          "name": "renewal_reminded_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -7753,6 +7795,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "phone_number_registry_paid_until_idx": {
+          "name": "phone_number_registry_paid_until_idx",
+          "columns": [
+            {
+              "expression": "paid_until",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"phone_number_registry\".\"monthly_price_tokens\" IS NOT NULL",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -9638,6 +9696,122 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.usage_meters": {
+      "name": "usage_meters",
+      "schema": "",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meter": {
+          "name": "meter",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period": {
+          "name": "period",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used": {
+          "name": "used",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "blocks_charged": {
+          "name": "blocks_charged",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "tokens_charged": {
+          "name": "tokens_charged",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "warn_80_due_at": {
+          "name": "warn_80_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warn_100_due_at": {
+          "name": "warn_100_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warned_80_at": {
+          "name": "warned_80_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warned_100_at": {
+          "name": "warned_100_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "usage_meters_warning_due_idx": {
+          "name": "usage_meters_warning_due_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"usage_meters\".\"warn_80_due_at\" IS NOT NULL OR \"usage_meters\".\"warn_100_due_at\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "usage_meters_workspace_id_meter_period_pk": {
+          "name": "usage_meters_workspace_id_meter_period_pk",
+          "columns": [
+            "workspace_id",
+            "meter",
+            "period"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.user_app_dev_sessions": {
       "name": "user_app_dev_sessions",
       "schema": "",
@@ -11394,6 +11568,65 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "plan_tokens": {
+          "name": "plan_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "ai_millitokens": {
+          "name": "ai_millitokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "auto_top_up_enabled": {
+          "name": "auto_top_up_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "auto_top_up_threshold": {
+          "name": "auto_top_up_threshold",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1000
+        },
+        "auto_top_up_amount": {
+          "name": "auto_top_up_amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5000
+        },
+        "auto_top_up_at": {
+          "name": "auto_top_up_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auto_top_up_failed_at": {
+          "name": "auto_top_up_failed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan_tokens_alert_due_at": {
+          "name": "plan_tokens_alert_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "empty_alert_due_at": {
+          "name": "empty_alert_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
