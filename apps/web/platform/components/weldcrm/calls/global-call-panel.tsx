@@ -43,6 +43,7 @@ import {
   MAX_PHONE_DIGITS,
   formatPhoneDisplay,
   getStatusText,
+  isLiveKitNumber,
   isWeldCallDialerPath,
   pickDefaultNumber,
   sanitizePhoneInput,
@@ -343,7 +344,7 @@ function ActiveCallView({
       )}
 
       {/* Live translation: only on an answered inbound WeldDesk call */}
-      {callState.direction === 'inbound' && callState.inbound?.callId && isConnected && (
+      {callState.direction === 'inbound' && callState.inbound?.callId && isConnected && isFeatureAvailable('desk-call-translation') && (
         <DeskCallTranslation callId={callState.inbound.callId} />
       )}
 
@@ -719,8 +720,10 @@ export function GlobalCallPanel() {
   const [mounted, setMounted] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
 
+  // A number that runs on LiveKit needs no Telnyx softphone: skip its sign-in and its warnings.
+  const needsSoftphone = !isLiveKitNumber(phoneNumbers.find((p) => p.phoneNumber === fromNumber)?.provider);
   const { isInitializing, initError, resetInitialization } = useVoipInitialization({
-    enabled: isDialerOpen,
+    enabled: isDialerOpen && needsSoftphone,
     voipConfigured,
     isVoipReady,
     connection: voipConnection,
@@ -876,7 +879,7 @@ export function GlobalCallPanel() {
         isInitializing={isInitializing}
         isDialing={isDialing}
         voipConfigured={voipConfigured}
-        isVoipReady={isVoipReady}
+        isVoipReady={isVoipReady || !needsSoftphone}
         onFromNumberChange={setFromNumber}
         onToNumberChange={setToNumber}
         onEnableRecordingChange={setEnableRecording}

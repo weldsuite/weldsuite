@@ -63,6 +63,7 @@
     "framer-motion": "^12.24.8",
     "input-otp": "^1.4.2",
     "jotai": "^2.12.5",
+    "livekit-client": "2.23.0",
     "lucide-react": "^0.544.0",
     "mammoth": "^1.9.0",
     "mixpanel-browser": "^2.56.0",

@@ -14,6 +14,26 @@ const nullableText = z.string().nullable();
 /** `{ id }`: what the create and update routes answer. */
 export const callIdRefSchema = z.object({ id: z.string() });
 
+/**
+ * Where a call's audio runs, when the browser takes part in it: a LiveKit room
+ * the browser joins with `token` (WeldCall on DIDWW numbers). Absent for a call
+ * the browser's Telnyx client carries.
+ */
+export const callMediaSchema = z.object({
+  engine: z.literal('livekit'),
+  /** The LiveKit server's client URL. */
+  url: z.string(),
+  room: z.string(),
+  /** A join token for that one room. */
+  token: z.string(),
+});
+
+/** `POST /api/calls`: the new call's id, and its `media` when the call runs on LiveKit. */
+export const callCreatedSchema = z.object({
+  id: z.string(),
+  media: callMediaSchema.optional(),
+});
+
 /** `{ success: true }`. */
 export const callSuccessSchema = z.object({ success: z.literal(true) });
 

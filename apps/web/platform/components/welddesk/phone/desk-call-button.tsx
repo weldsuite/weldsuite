@@ -7,7 +7,7 @@ import { useCall } from '@/contexts/call-context';
 import type { DeskConversation } from '@/hooks/queries/use-desk-queries';
 import { useVoipPhoneNumbers } from '@/hooks/queries/use-voip-calls-queries';
 import { usePerson } from '@/components/objects/person/use-person-data';
-import { formatPhoneDisplay, useEnsureVoipReady, usePlaceCall } from '@/components/weldcrm/calls/call-dialing';
+import { formatPhoneDisplay, isLiveKitNumber, useEnsureVoipReady, usePlaceCall } from '@/components/weldcrm/calls/call-dialing';
 import { callableNumber, callerFromTimeline, pickOutboundNumber } from './desk-call-number';
 import type { DeskMessage } from '@/hooks/queries/use-desk-queries';
 
@@ -46,11 +46,13 @@ function CallButton({
   if (!toNumber || !fromNumber) return null;
 
   const place = async () => {
-    if (!(await ensureReady())) {
+    // A number that runs on LiveKit has no softphone to sign in.
+    const fromProvider = numbers?.data?.find((n) => n.phoneNumber === fromNumber)?.provider;
+    if (!isLiveKitNumber(fromProvider) && !(await ensureReady())) {
       toast.error(t.notConnected);
       return;
     }
-    await dial({ toNumber, fromNumber, enableRecording: true, deskConversationId: conversation.id });
+    await dial({ toNumber, fromNumber, fromProvider, enableRecording: true, deskConversationId: conversation.id });
   };
 
   const busy = isDialing || Boolean(callState);
