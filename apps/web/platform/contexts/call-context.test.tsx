@@ -54,6 +54,7 @@ class FakeTelnyxClient {
 const clients: FakeTelnyxClient[] = [];
 
 vi.mock('@telnyx/webrtc', () => ({ TelnyxRTC: FakeTelnyxClient }));
+vi.mock('@/lib/api/app-api-browser-client', () => ({ appApi: { post: vi.fn() } }));
 
 import { CallProvider, useCall } from './call-context';
 

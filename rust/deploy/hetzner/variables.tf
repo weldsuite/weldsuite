@@ -141,6 +141,21 @@ variable "livekit_control_planes" {
   }
 }
 
+# Phone calls on LiveKit SIP (the telephony layer, opt-in) beside LiveKit:
+# the carrier's networks its SIP and call audio ports open to, on the LiveKit
+# nodes (the livekit firewall, network.tf). DIDWW publishes its SIP and media
+# addresses; take them from its documentation, not from memory.
+variable "sip_carrier_source_cidrs" {
+  description = "The carrier's SIP signalling and media networks (DIDWW publishes them), IPv4 or IPv6 CIDRs: LiveKit SIP's ports on the LiveKit nodes (UDP/TCP 5060, TCP 5061, UDP 10000-20000) open to these only. Empty: no SIP rules, so no phone calls. Customers' own phone systems come later and will need the signalling port open more widely."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for cidr in var.sip_carrier_source_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "sip_carrier_source_cidrs: CIDRs, such as 203.0.113.0/24 or 2001:db8::/32."
+  }
+}
+
 # The MTA's IP pools (weldsuite-documentation/plans/eu-mail-service.md): `system` for the
 # platform's own mail, `customer` for what people write. Each pool is its own
 # servers, each with a primary IPv4 that outlives the server and its reverse

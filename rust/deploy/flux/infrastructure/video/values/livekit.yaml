@@ -94,9 +94,14 @@ livekit:
     udp_port: 3478
     tls_port: 5349
     external_tls: true
-  # Presence and the end of a session (/api/webhooks/livekit), signed with
-  # the key pair the weldsuite server holds too.
+  # Signed with the key pair the weldsuite server holds too. LiveKit sends
+  # every room's events to each URL: WeldMeet's presence and the end of a
+  # session (/api/webhooks/livekit), and WeldCall's phone calls on LiveKit SIP
+  # (/public/webhooks/livekit-call, ../../telephony). Each receiver ignores
+  # the rooms that aren't its own, so the second costs a cluster without
+  # telephony nothing.
   webhook:
     api_key: weldsuite
     urls:
       - http://weldsuite.weldsuite.svc/api/webhooks/livekit
+      - http://weldsuite.weldsuite.svc/public/webhooks/livekit-call

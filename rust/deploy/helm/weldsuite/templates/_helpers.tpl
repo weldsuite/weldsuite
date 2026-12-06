@@ -118,6 +118,10 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: "realtimekit"
 {{- end }}
 {{- end }}
+{{- with (.Values.config.telephony | default dict).sipOutboundTrunkId }}
+- name: LIVEKIT_SIP_OUTBOUND_TRUNK_ID
+  value: {{ . | toString | quote }}
+{{- end }}
 {{- with .Values.config.auth }}
 {{- if and .provider (ne .provider "oidc") }}
 {{- fail "config.auth.provider: sign-in is OIDC only (Clerk sign-in was removed with the Global edition); drop the key" }}

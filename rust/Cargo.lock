@@ -9463,6 +9463,7 @@ dependencies = [
  "weldsuite-permissions",
  "weldsuite-ports",
  "weldsuite-schema",
+ "weldsuite-video-rooms",
 ]
 
 [[package]]
@@ -11554,6 +11555,7 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
+ "weldsuite-kit",
  "weldsuite-ports",
 ]
 

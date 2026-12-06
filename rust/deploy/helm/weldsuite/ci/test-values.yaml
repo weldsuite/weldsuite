@@ -44,6 +44,9 @@ config:
   mobile:
     minVersions:
       weldpass: "2.0.0"
+  # Phone calls through a LiveKit outbound SIP trunk.
+  telephony:
+    sipOutboundTrunkId: ST_example
   sign:
     portalUrl: https://sign.example.org
   identity:

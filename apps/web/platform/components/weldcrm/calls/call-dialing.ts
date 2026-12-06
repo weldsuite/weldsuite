@@ -6,6 +6,8 @@ import { useTranslations } from '@weldsuite/i18n/client';
 import { useCall, type VoipConnectionState, type VoipCredential } from '@/contexts/call-context';
 import { useFetchVoiceToken } from '@/hooks/queries';
 import { useAppApiClient } from '@/lib/api/use-app-api';
+import type { callCreatedSchema } from '@weldsuite/app-api-client/schemas/call-responses';
+import type { z } from 'zod';
 
 // Dialing logic shared by the floating call panel and the WeldCall page dialer.
 
@@ -14,6 +16,18 @@ export type CallStateValue = NonNullable<CallContextValue['callState']>;
 export type PhoneNumberOption = CallContextValue['phoneNumbers'][number];
 export type TranslateFn = ReturnType<typeof useTranslations>;
 type GetClientFn = ReturnType<typeof useAppApiClient>['getClient'];
+
+/** What `POST /api/calls` answers: the new call's id, and `media` when the call runs on LiveKit. */
+type CallCreated = z.infer<typeof callCreatedSchema>;
+
+/**
+ * Whether a phone number's carrier is DIDWW: its calls run on LiveKit, with no
+ * Telnyx softphone involved. The server decides per call (the create response
+ * carries `media`); this only spares the Telnyx sign-in for such numbers.
+ */
+export function isLiveKitNumber(provider: string | undefined): boolean {
+  return provider === 'didww';
+}
 
 export const DIAL_PAD_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
@@ -105,9 +119,17 @@ export function sanitizePhoneInput(val: string): string | null {
 
 function callRecordErrorMessage(err: unknown, t: TranslateFn): string {
   const message = err instanceof Error ? err.message : '';
-  return message.toLowerCase().includes('insufficient credits')
-    ? t('sweep.weldcrm.globalCallPanel.notEnoughCredits')
-    : t('sweep.weldcrm.globalCallPanel.failedToCreateCallRecord');
+  if (message.toLowerCase().includes('insufficient credits')) {
+    return t('sweep.weldcrm.globalCallPanel.notEnoughCredits');
+  }
+  switch ((err as { status?: number } | null)?.status) {
+    case 422:
+      return t('sweep.weldcrm.globalCallPanel.destinationNotAllowed');
+    case 503:
+      return t('sweep.weldcrm.globalCallPanel.telephonyNotConfigured');
+    default:
+      return t('sweep.weldcrm.globalCallPanel.failedToCreateCallRecord');
+  }
 }
 
 interface PlaceCallParams {
@@ -119,6 +141,12 @@ interface PlaceCallParams {
   workspaceId: string | undefined;
   getClient: GetClientFn;
   startCall: CallContextValue['startCall'];
+  /**
+   * Signs the Telnyx softphone in. Asked for only when the create response has
+   * no `media` and nothing signed it in before (a number that was expected to
+   * run on LiveKit, but the server put on Telnyx).
+   */
+  ensureTelnyxReady?: () => Promise<boolean>;
   t: TranslateFn;
 }
 
@@ -130,6 +158,7 @@ async function placeCall({
   workspaceId,
   getClient,
   startCall,
+  ensureTelnyxReady,
   t,
 }: PlaceCallParams): Promise<void> {
   const formattedTo = formatDestinationNumber(toNumber, fromNumber);
@@ -138,22 +167,29 @@ async function placeCall({
   // app-api pre-flights the prepaid credit balance here — an exhausted
   // wallet returns 402 INSUFFICIENT_CREDITS before any telephony spend.
   const client = await getClient();
-  const initResult = await client.post<{ data?: { id: string } }>('/calls', {
+  // The server picks the carrier from the caller id; a call on LiveKit answers with `media`.
+  const initResult = await client.post<{ data?: CallCreated }>('/calls', {
     direction: 'outbound',
     fromNumber,
     toNumber: formattedTo,
     isRecorded: enableRecording,
-    provider: 'telnyx',
     ...(deskConversationId ? { deskConversationId } : {}),
-  }).then(r => ({ success: !!r.data?.id, callId: r.data?.id, error: undefined as string | undefined }))
+  }).then(r => ({ success: !!r.data?.id, callId: r.data?.id, media: r.data?.media, error: undefined as string | undefined }))
     .catch((err) => ({
       success: false,
       callId: undefined,
+      media: undefined,
       error: callRecordErrorMessage(err, t),
     }));
 
   if (!initResult.success || !initResult.callId) {
     toast.error(initResult.error || t('sweep.weldcrm.globalCallPanel.failedToCreateCallRecord'));
+    return;
+  }
+
+  // A call on Telnyx needs the softphone, signed in before it starts.
+  if (!initResult.media && ensureTelnyxReady && !(await ensureTelnyxReady())) {
+    toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
     return;
   }
 
@@ -164,6 +200,7 @@ async function placeCall({
     isRecording: enableRecording,
     workspaceId,
     callId: initResult.callId,
+    ...(initResult.media ? { media: initResult.media } : {}),
   });
 
   // On success keep the number for reference during the call
@@ -200,7 +237,7 @@ export function useEnsureVoipReady(): () => Promise<boolean> {
 /** Creates the call record and starts the call; `isDialing` covers both steps. */
 export function usePlaceCall() {
   const t = useTranslations();
-  const { startCall, voipConfigured } = useCall();
+  const { startCall, voipConfigured, phoneNumbers } = useCall();
   const ensureReady = useEnsureVoipReady();
   const { getClient } = useAppApiClient();
   const { organization } = useOrganization();
@@ -211,6 +248,8 @@ export function usePlaceCall() {
     fromNumber: string;
     enableRecording: boolean;
     deskConversationId?: string;
+    /** The caller id's carrier, when the caller knows it (the context's number list may not be loaded). */
+    fromProvider?: string;
   }) => {
     if (!params.toNumber || !params.fromNumber) {
       toast.error(t('sweep.weldcrm.globalCallPanel.enterPhoneNumber'));
@@ -221,12 +260,22 @@ export function usePlaceCall() {
 
     try {
       // Where telephony is configured a call is real or it is not made: sign in
-      // first, before a call record (and its credit check) is created.
-      if (voipConfigured && !(await ensureReady())) {
+      // first, before a call record (and its credit check) is created. A number
+      // that runs on LiveKit has no softphone to sign in.
+      const { fromProvider, ...callParams } = params;
+      const onLiveKit = isLiveKitNumber(fromProvider ?? phoneNumbers.find((p) => p.phoneNumber === params.fromNumber)?.provider);
+      if (voipConfigured && !onLiveKit && !(await ensureReady())) {
         toast.error(t('sweep.weldcrm.globalCallPanel.initializationFailed'));
         return;
       }
-      await placeCall({ ...params, workspaceId: organization?.id, getClient, startCall, t });
+      await placeCall({
+        ...callParams,
+        workspaceId: organization?.id,
+        getClient,
+        startCall,
+        ensureTelnyxReady: voipConfigured && onLiveKit ? ensureReady : undefined,
+        t,
+      });
     } catch (error) {
       console.error('[GlobalCallPanel] Call error:', error);
       const errorMessage = error instanceof Error ? error.message : t('sweep.weldcrm.globalCallPanel.failedToStartCall');

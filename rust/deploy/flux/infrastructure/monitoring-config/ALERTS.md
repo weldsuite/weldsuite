@@ -146,8 +146,11 @@ poolers) has had fewer ready replicas than it wants for 10 minutes.
 ### WorkloadDegraded
 
 The same, for the supporting namespaces (CloudNativePG's operator,
-cert-manager, monitoring, logging, the marketing site, LiveKit), after 15
-minutes. Not an outage by itself; fix in the day.
+cert-manager, monitoring, logging, the marketing site, LiveKit and LiveKit
+SIP), after 15 minutes. Not an outage by itself; fix in the day. LiveKit's
+and LiveKit SIP's fire during a rollout too, while a stopping pod finishes
+its calls (up to five hours): first check whether one is under way
+(`kubectl -n livekit get pods`, a pod `Terminating`).
 
 ### ContainerOOMKilled
 

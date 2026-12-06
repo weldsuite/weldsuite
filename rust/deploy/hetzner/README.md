@@ -54,6 +54,7 @@ servers later; only this OpenTofu module is replaced by Talos on bare metal.
 | weldsuite help site (off) | this repository | `help.<domain>`, 2 replicas (Node): the help guides (`apps/web/docs`). On with `DOCS_ENABLED` once `help.` resolves |
 | weldsuite storefront renderer (off) | this repository | WeldCommerce's online stores: the server's storefront edge takes every shop host (`*.<shop domain>`, merchants' own domains CNAMEd to `shops.<domain>`) and proxies builder shops to the renderer, 2 replicas (Node; ADR COM-015), reached only by the edge. On once the shop domain is picked (`STOREFRONT_ENABLED`, "DNS" below) |
 | LiveKit | chart 1.9.0 (livekit-server v1.13.10) | WeldMeet and WeldChat calls: one pod on each of two general workers, host network; `livekit.<domain>` and TURN at `turn.<domain>` ("Video" below) |
+| LiveKit SIP (opt-in) | v1.25.0 | WeldCall's phone calls through the carrier (DIDWW): one pod beside LiveKit on each LiveKit node, host network (`telephony` layer; "Telephony: LiveKit SIP and DIDWW" below) |
 | weldsuite MTA | this repository (`weldsuite mta`) | Outgoing mail from the mail nodes' own addresses, pools `system` and `customer`, and `marketing` (WeldBound, on its own nodes) once enabled; bounce MX at `bounces.<domain>` ("Mail" below) |
 | kube-prometheus-stack | chart 92.3.1 | Prometheus (30 days), Alertmanager, Grafana at `grafana.<domain>` ("Monitoring, alerts and logs" below) |
 | Blackbox exporter | chart 11.20.2 | Probes the public hosts through the load balancer |
@@ -167,7 +168,9 @@ nodes, the general workers, the two Postgres nodes (tainted
 Kubernetes and Talos APIs, one for HTTP(S) to Traefik with the PROXY
 protocol. The first `livekit_worker_count` workers (or the
 `livekit_control_planes`) also get the `node.weldsuite.org/livekit` label and
-a second firewall with LiveKit's media ports (UDP 7882, TCP 7881, UDP 3478). With `mail_pools`, the mail nodes
+a second firewall with LiveKit's media ports (UDP 7882, TCP 7881, UDP 3478),
+and with `sip_carrier_source_cidrs` LiveKit SIP's ports for the carrier
+("Telephony" below). With `mail_pools`, the mail nodes
 come too, each with its own primary IPv4, reverse DNS and the mail firewall
 (TCP 25), and with `mx_node_port` the ingress load balancer also listens on
 25 ("Mail" below). Talos boots from the machine config in the server's user
@@ -789,7 +792,7 @@ Cloudflare RealtimeKit (rust/README.md, "WeldMeet on LiveKit").
   | Media | UDP 7882 on the node's public address; TCP 7881 when a network blocks UDP |
   | TURN over UDP (also the clients' STUN) | UDP 3478 on the node's public address |
   | TURN over TLS (networks that only allow 443) | `turn.<domain>:443` → load balancer → Traefik, which ends TLS → `livekit-turn:5349` |
-  | Webhooks | LiveKit → `http://weldsuite.weldsuite.svc/api/webhooks/livekit` |
+  | Webhooks | LiveKit → `http://weldsuite.weldsuite.svc/api/webhooks/livekit` (WeldMeet) and `/public/webhooks/livekit-call` (phone calls, "Telephony" below); each ignores the other's rooms |
 
 - **The address LiveKit advertises** is the node's first IPv4, which on
   Hetzner Cloud is its public address (`use_external_ip: false`, so LiveKit
@@ -829,6 +832,176 @@ Cloudflare RealtimeKit (rust/README.md, "WeldMeet on LiveKit").
 - **Not on LiveKit yet:** recording and transcripts. Recording would be
   LiveKit Egress, at about 4 CPUs per concurrent recording, so it doesn't
   belong on these shared nodes.
+
+## Telephony: LiveKit SIP and DIDWW
+
+WeldCall's phone calls are moving off Telnyx: DIDWW (Ireland) is the
+carrier, and LiveKit SIP the call engine, which turns each call into a
+participant in a LiveKit room. This part is the infrastructure and outbound
+calls; inbound calls on DIDWW numbers come in a later phase. All of it is
+opt-in: a cluster gets nothing but LiveKit's second webhook URL until its
+own repository (for WeldSuite's clusters, the deploy repository) turns it on.
+
+- **What runs.** The `telephony` layer (`flux/infrastructure/telephony`):
+  `livekit-sip` (`livekit/sip` v1.25.0), a Deployment of two pods in the
+  `livekit` namespace, one on each LiveKit node, on the host network beside
+  livekit-server. It reaches LiveKit's API at `ws://livekit.livekit.svc:7880`
+  and finds rooms and calls through LiveKit's Valkey database (1). Its config
+  is in the Deployment (`SIP_CONFIG_BODY`); the API key's secret and
+  Valkey's password come from `livekit-sip-env`, which the secrets layer's
+  `telephony` component writes from values the store already holds (no new
+  ones). The server places calls with the same key pair and follows them on
+  LiveKit's webhook at `/public/webhooks/livekit-call`
+  (`flux/infrastructure/video/values/livekit.yaml`).
+- **Rollouts take hours**, as LiveKit's: a stopping pod keeps its calls for up
+  to five hours, a rollout replaces one node's pod at a time, the
+  PodDisruptionBudget keeps one up, and node drains wait for the calls. So
+  Flux doesn't wait for the layer (`wait: false`); `WorkloadDegraded` warns
+  when a pod stays down.
+- **What comes in where**, on each LiveKit node's public address:
+
+  | Traffic | Port | Open to |
+  |---|---|---|
+  | SIP signalling | UDP and TCP 5060 | `sip_carrier_source_cidrs` |
+  | SIP over TLS (not served yet, below) | TCP 5061 | `sip_carrier_source_cidrs` |
+  | Call audio (RTP), one port per call | UDP 10000-20000 | `sip_carrier_source_cidrs` |
+  | Health (readiness) | TCP 7885 | the private network only |
+
+  The address LiveKit SIP puts in SIP and SDP is the node's first IPv4, its
+  public address, as for LiveKit (no STUN lookup). Until an inbound trunk
+  exists it drops INVITEs without an answer (`hide_inbound_port`).
+- **Not in it yet:**
+  - **SIP over TLS and SRTP.** LiveKit SIP needs a certificate for a name
+    that points at the LiveKit nodes (`sip.<domain>`), and the cluster's
+    issuer only does HTTP-01 through the ingress load balancer, which that
+    name wouldn't point at. It needs a DNS-01 issuer: a `Certificate` for
+    `sip.<domain>` mounted into the pod, and a `tls` section (`port: 5061`,
+    `certs: [{cert_file, key_file}]`) in its config. Until then, signalling
+    goes over TCP and audio is plain RTP, both only to and from the carrier's
+    networks.
+  - **Call recording** (LiveKit Egress) comes with recordings, in a later
+    phase (4): about 4 CPUs per concurrent recording is too much to run with
+    nothing to record.
+  - **Stable addresses.** The LiveKit nodes' public addresses are the
+    servers' own: a replaced node comes back with a new one, and DIDWW's
+    trunks (below) must be changed with it. Primary IPs that outlive the
+    server, as the mail nodes have (`mail.tf`), would fix that.
+  - **The single-VM installer** (`rust/deploy/install/install.sh`) runs
+    LiveKit but not LiveKit SIP.
+
+### Turning it on
+
+Test cluster first.
+
+1. **The firewall.** Set `sip_carrier_source_cidrs` in the cluster's tfvars
+   to DIDWW's SIP signalling and media networks for the points of presence
+   its trunks use (Amsterdam, Frankfurt), from DIDWW's own documentation
+   ("Outbound SIP information" and its inbound counterpart), never from
+   memory. The media networks matter for outbound calls too: DIDWW's media
+   servers send audio from addresses of their own. DIDWW's network
+   (`46.19.208.0/21`, `2a01:ad00::/32`) is where its API callbacks come from,
+   which reach the server through the load balancer like any webhook; its
+   SIP and media servers may be in it, but list what DIDWW documents. Then
+   `tofu plan`, where only the `livekit` firewall should change (its SIP
+   rules), and `tofu apply`. `tofu output livekit_ipv4` prints the LiveKit
+   nodes' public addresses, which DIDWW needs below.
+2. **The Secret.** Add `telephony` to the secrets layer's `components` in
+   the cluster's `layers.yaml`. Check: `kubectl -n livekit get externalsecret
+   livekit-sip-env` is `Ready`.
+3. **The layer.** Add the `telephony` Kustomization to the cluster, as
+   `flux/clusters/example/telephony.yaml` (in the deploy repository with
+   `sourceRef` GitRepository `weldsuite`, as its other base layers). A
+   cluster with more than two LiveKit nodes raises the Deployment's
+   `replicas` in its `patches`. Check:
+
+   ```bash
+   kubectl -n livekit get pods -l app.kubernetes.io/name=livekit-sip -o wide
+   kubectl -n livekit logs deploy/livekit-sip | grep "signaling listening"
+   ```
+
+   One pod per LiveKit node, ready, and `external` is that node's public
+   IPv4 (`tofu output livekit_ipv4`), not a `10.10.x.x` address.
+4. **DIDWW's outbound trunk** (`voice_out_trunk`; Voice → Outbound Trunks in
+   DIDWW's panel): authentication "Credentials & IP-Based", allowed SIP IPs
+   the LiveKit nodes' addresses (each `/32`), the numbers that may be the
+   caller ID under CLI settings, a capacity and 24-hour limit if wanted, and
+   media encryption off (until TLS and SRTP above). Its Credentials (the key
+   icon) give the username, the password and the SIP hosts the trunk may
+   use: take the one nearest the cluster (Frankfurt). Keep the username and
+   password in the password manager; the only other place they go is
+   LiveKit's trunk.
+5. **LiveKit's outbound trunk**, once, with the `lk` CLI as the key pair the
+   cluster holds (the store's `weldsuite/livekit` `API_SECRET`):
+
+   ```bash
+   export LIVEKIT_URL=https://livekit.<domain> LIVEKIT_API_KEY=weldsuite
+   read -rs LIVEKIT_API_SECRET; export LIVEKIT_API_SECRET
+   cat > didww-outbound.json <<'EOF'
+   {
+     "trunk": {
+       "name": "DIDWW outbound",
+       "address": "<DIDWW's SIP host from step 4: a host name only, no sip:, port or ;transport>",
+       "transport": "SIP_TRANSPORT_TCP",
+       "numbers": ["*"]
+     }
+   }
+   EOF
+   read -r DIDWW_USER; read -rs DIDWW_PASS
+   lk sip outbound create didww-outbound.json --auth-user "$DIDWW_USER" --auth-pass "$DIDWW_PASS"
+   ```
+
+   It prints the trunk's id (`ST_…`); `lk sip outbound list` shows it again.
+   `numbers: ["*"]` lets the server pass any caller ID; DIDWW's CLI settings
+   decide which it accepts. LiveKit keeps the trunk, credentials included,
+   in its Valkey database.
+6. **The server.** Put the id in the cluster's `config.telephony.sipOutboundTrunkId`
+   (the chart's `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`): a patch on the `weldsuite`
+   HelmRelease in the `apps` layer's `patches` in `layers.yaml`, since the
+   trunk is the cluster's own (not in `flux/apps/eu/values/weldsuite.yaml`,
+   which every EU cluster reads):
+
+   ```yaml
+       - target:
+           kind: HelmRelease
+           name: weldsuite
+         patch: |-
+           apiVersion: helm.toolkit.fluxcd.io/v2
+           kind: HelmRelease
+           metadata:
+             name: weldsuite
+             namespace: weldsuite
+           spec:
+             values:
+               config:
+                 telephony:
+                   sipOutboundTrunkId: ST_…
+   ```
+
+   `spec.values` wins over the values ConfigMaps.
+7. **A test call**, before WeldCall places any: dial a phone you hold into a
+   room with `lk`, answer, talk both ways, hang up.
+
+   ```bash
+   cat > sip-test.json <<'EOF'
+   {
+     "sip_trunk_id": "ST_…",
+     "sip_call_to": "+31…",
+     "room_name": "sip-test",
+     "participant_identity": "sip-test",
+     "wait_until_answered": true
+   }
+   EOF
+   lk sip participant create sip-test.json
+   kubectl -n livekit logs deploy/livekit-sip -f   # meanwhile
+   ```
+
+   Then the same from WeldCall, and check the call in DIDWW's call records.
+   What goes wrong: 401, 403 or 407 is DIDWW refusing the credentials or the
+   source address (step 4's allowed IPs); 484 a number not in E.164 (`+` and
+   the country code); a call that connects with no audio, or audio one way,
+   is the RTP range not open to DIDWW's media networks (step 1) or the wrong
+   `external` address (step 3); 500 "No suitable media" is SRTP on one side
+   only. DIDWW speaks PCMA and PCMU only.
 
 ## AI (Mistral)
 

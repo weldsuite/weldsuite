@@ -1488,6 +1488,9 @@ importers:
       jotai:
         specifier: ^2.12.5
         version: 2.16.1(@babel/core@7.29.7)(@babel/template@7.29.7)(@types/react@19.2.7)(react@19.2.3)
+      livekit-client:
+        specifier: 2.23.0
+        version: 2.23.0(@types/dom-mediacapture-record@1.0.22)
       lucide-react:
         specifier: ^0.544.0
         version: 0.544.0(react@19.2.3)
