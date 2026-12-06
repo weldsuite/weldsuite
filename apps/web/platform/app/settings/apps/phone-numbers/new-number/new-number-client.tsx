@@ -122,8 +122,9 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
   const { data: balanceData } = useCreditsBalance();
   useCreditCheckoutReturn(i18n.settings.billing.creditsWallet);
 
-  // A purchase saved before a top-up is picked up once, after coming back from its checkout.
-  const [restored] = useState<PurchaseDraft | null>(() => (returnedFromCheckout() ? loadDraft() : null));
+  // A purchase saved before a top-up is picked up once, after coming back from its checkout. Only the
+  // start values below and the notice on arrival read it, so a recomputed value would change nothing.
+  const restored = useMemo<PurchaseDraft | null>(() => (returnedFromCheckout() ? loadDraft() : null), []);
   const [chosenCountry, setCountry] = useState<string | null>(restored?.country ?? null);
   const country = chosenCountry ?? defaultSearchCountry(workspaceSettings?.data?.country);
   const [numberType, setNumberType] = useState<PhoneNumberType>(restored?.numberType ?? 'local');
@@ -445,7 +446,7 @@ export function NewNumberClient({ isConfigured }: Readonly<NewNumberClientProps>
     }
   })();
 
-  const isLast = step === steps[steps.length - 1];
+  const isLast = step === steps.at(-1);
 
   return (
     <div className="@container mx-auto w-full max-w-3xl space-y-6">

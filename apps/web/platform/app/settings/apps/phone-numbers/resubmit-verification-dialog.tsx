@@ -112,7 +112,7 @@ function ResubmitBody({ phone, onDone }: Readonly<ResubmitBodyProps>) {
   const documents = useDocumentProgress(requirement ?? null, selection.identityType, selection.identityId, selection.addressId);
 
   const stepLabels = tn.steps as Record<string, string>;
-  const isLast = step === steps[steps.length - 1];
+  const isLast = step === steps.at(-1);
   const needsDescription = requirement?.serviceDescriptionRequired ?? false;
   const canSend = check?.ok === true && (!needsDescription || serviceDescription.trim() !== '');
 

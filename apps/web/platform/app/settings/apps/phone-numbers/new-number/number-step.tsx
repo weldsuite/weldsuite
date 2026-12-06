@@ -240,17 +240,17 @@ function NumberPicker({
         ))}
       </RadioGroup>
       {isReserving ? (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+        <output className="flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           {t.search.searching}
-        </p>
+        </output>
       ) : null}
       {reservation && picked ? (
-        <p className="text-xs text-muted-foreground" role="status">
+        <output className="block text-xs text-muted-foreground">
           {fillTemplate(t.search.heldUntil, {
             time: new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(new Date(reservation.expiresAt)),
           })}
-        </p>
+        </output>
       ) : null}
       {reserveFailed ? <ErrorBanner error={t.search.reserveFailed} /> : null}
     </fieldset>

@@ -289,9 +289,11 @@ export const phoneNumberRegistrationFieldsSchema = z.object({
 export type PhoneNumberRegistrationFields = z.infer<typeof phoneNumberRegistrationFieldsSchema>;
 
 /** `POST .../buy`, `.../verification`, `.../emergency`: the number, whose status is `ordering`, `pending` or `active`. */
-export const bookedNumberSchema = z
-  .object({ id: z.string(), status: z.string(), ...phoneNumberRegistrationFieldsSchema.shape })
-  .passthrough();
+export const bookedNumberSchema = z.looseObject({
+  id: z.string(),
+  status: z.string(),
+  ...phoneNumberRegistrationFieldsSchema.shape,
+});
 export const bookedNumberResponseSchema = z.object({ number: bookedNumberSchema });
 export type BookedNumber = z.infer<typeof bookedNumberSchema>;
 

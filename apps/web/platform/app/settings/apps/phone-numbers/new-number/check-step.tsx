@@ -51,10 +51,10 @@ export function CheckStep({ requirementId, identityId, addressId, result, onResu
       </div>
 
       {check.isPending ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+        <output className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           {t.check.running}
-        </div>
+        </output>
       ) : null}
       {check.isError ? <ErrorBanner error={t.check.failed} /> : null}
 

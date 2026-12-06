@@ -179,8 +179,8 @@ export function toIdentityInput(
   fixedCountry: string | null,
 ): RegistrationIdentityInput {
   const clean = (key: IdentityFieldKey): string | undefined => {
-    const value = values[key]?.trim();
-    return value ? value : undefined;
+    // An empty field is left out, like a missing one.
+    return values[key]?.trim() || undefined;
   };
   const country = clean('countryCode')?.toUpperCase() ?? fixedCountry ?? undefined;
   return {

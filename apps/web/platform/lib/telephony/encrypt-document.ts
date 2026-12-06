@@ -37,10 +37,8 @@ export function pemToDer(pem: string): Uint8Array<ArrayBuffer> {
     .split(/\r?\n/)
     .filter((line) => line.trim() !== '' && !line.startsWith('-----'))
     .join('');
-  const binary = atob(body);
-  const der = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) der[i] = binary.charCodeAt(i);
-  return der;
+  // atob gives one character per byte, so every code point is below 256.
+  return Uint8Array.from(atob(body), (char) => char.codePointAt(0) ?? 0);
 }
 
 function randomBytes(length: number): Uint8Array<ArrayBuffer> {
@@ -68,11 +66,13 @@ export async function encryptForDidww(
   credentials.set(aesKeyBytes, 0);
   credentials.set(iv, AES_KEY_BYTES);
 
-  const blocks: Uint8Array<ArrayBuffer>[] = [];
-  for (const pem of publicKeyPems) {
-    const publicKey = await importPublicKey(pem);
-    blocks.push(new Uint8Array(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, credentials)));
-  }
+  // One block per key, in the order of the keys.
+  const blocks = await Promise.all(
+    publicKeyPems.map(async (pem) => {
+      const publicKey = await importPublicKey(pem);
+      return new Uint8Array(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, credentials));
+    }),
+  );
 
   const total = blocks.reduce((sum, block) => sum + block.length, 0) + ciphertext.length;
   const out = new Uint8Array(total);

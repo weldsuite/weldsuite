@@ -230,7 +230,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [callState, setCallState] = useState<CallState | null>(null);
   const [callStreams, setCallStreams] = useState<CallStreams>(NO_STREAMS);
-  const [phoneNumbers, setCallableNumbers] = useState<DialerPhoneNumber[]>([]);
+  const [callableNumbers, setCallableNumbers] = useState<DialerPhoneNumber[]>([]);
   // The dialer offers only numbers that can call: not one still being ordered
   // or verified, and not one paused for an unpaid month.
   const setPhoneNumbers = useCallback(
@@ -934,7 +934,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
       sendDigits,
       isMinimized,
       setIsMinimized,
-      phoneNumbers,
+      phoneNumbers: callableNumbers,
       setPhoneNumbers,
       voipConfigured,
       setVoipConfigured,
@@ -954,7 +954,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     }),
     [
       isDialerOpen, setIsDialerOpen, callState, callStreams, startCall, endCall, dismissCall, toggleMute,
-      toggleHold, sendDigits, isMinimized, setIsMinimized, phoneNumbers, setPhoneNumbers,
+      toggleHold, sendDigits, isMinimized, setIsMinimized, callableNumbers, setPhoneNumbers,
       voipConfigured, setVoipConfigured, voiceToken, setVoiceToken, initializeVoip, resetVoip,
       isVoipReady, voipCredential, voipConnection, waitForVoipReady, incomingCall, acceptIncomingCall,
       declineIncomingCall, initialDialerNumber, setInitialDialerNumber,
