@@ -1,5 +1,12 @@
 
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useEffect, useMemo } from 'react';
+import { appApi } from '@/lib/api/app-api-browser-client';
+import { joinLiveKitCall, type LiveKitCallMedia, type LiveKitCallSession } from './livekit-call-session';
+
+// Outbound WeldCall calls run on one of two engines, chosen per call by the
+// create-call response: LiveKit (`media.engine`, ./livekit-call-session.ts) or
+// the browser's Telnyx client (a response without `media`). Inbound WeldDesk
+// calls still ring the Telnyx client.
 
 // Telnyx WebRTC types (dynamically imported)
 /** The call a notification carries: the SDK's call object, of which only the parts read here are typed. */
@@ -57,6 +64,9 @@ interface CallStreams {
 }
 
 const NO_STREAMS: CallStreams = { local: null, remote: null };
+
+/** The phone numbers the dialer offers; `provider` says which carrier (and so which engine) a number uses. */
+type DialerPhoneNumber = { id: string; phoneNumber: string; formattedNumber?: string; displayName?: string; isDefault?: boolean; provider?: string };
 
 type CallStatus = 'idle' | 'dialing' | 'ringing' | 'connecting' | 'connected' | 'ended' | 'failed';
 
@@ -123,6 +133,8 @@ interface CallContextType {
     customerName?: string;
     callId?: string;
     workspaceId?: string;
+    /** From the create-call response: where the call's audio runs, when it is on LiveKit. */
+    media?: LiveKitCallMedia;
   }) => Promise<{ success: boolean; error?: string }>;
   endCall: () => void;
   dismissCall: () => void;
@@ -131,8 +143,8 @@ interface CallContextType {
   sendDigits: (digits: string) => void;
   isMinimized: boolean;
   setIsMinimized: (minimized: boolean) => void;
-  phoneNumbers: { id: string; phoneNumber: string; formattedNumber?: string; displayName?: string; isDefault?: boolean }[];
-  setPhoneNumbers: (numbers: { id: string; phoneNumber: string; formattedNumber?: string; displayName?: string; isDefault?: boolean }[]) => void;
+  phoneNumbers: DialerPhoneNumber[];
+  setPhoneNumbers: (numbers: DialerPhoneNumber[]) => void;
   voipConfigured: boolean;
   setVoipConfigured: (configured: boolean) => void;
   voiceToken: string | null;
@@ -159,6 +171,27 @@ interface CallContextType {
 }
 
 const CallContext = createContext<CallContextType | null>(null);
+
+/** One outbound call on LiveKit, from the moment its microphone check passed. */
+interface LiveKitCallAttempt {
+  /** The WeldCall call row (and its room). */
+  callId: string;
+  /** The person ended the call before it was fully set up. */
+  cancelled: boolean;
+  /** The joined room; null until the browser is in it. */
+  session: LiveKitCallSession | null;
+}
+
+/** Ends a LiveKit call: the server deletes the room (the phone leg ends), then this browser leaves it. */
+async function hangUpLiveKitCall(attempt: LiveKitCallAttempt): Promise<void> {
+  try {
+    await appApi.post(`/calls/${encodeURIComponent(attempt.callId)}/hangup`);
+  } catch (error) {
+    // Idempotent on the server; if it failed, leaving the room is what remains to do.
+    console.error('[LiveKit] Hangup request failed:', error);
+  }
+  await attempt.session?.disconnect();
+}
 
 /** Whether a getUserMedia failure is a refused permission (as opposed to no or a busy microphone). */
 function isMicrophoneDenied(error: Error): boolean {
@@ -187,7 +220,7 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [callState, setCallState] = useState<CallState | null>(null);
   const [callStreams, setCallStreams] = useState<CallStreams>(NO_STREAMS);
-  const [phoneNumbers, setPhoneNumbers] = useState<{ id: string; phoneNumber: string; formattedNumber?: string; displayName?: string; isDefault?: boolean }[]>([]);
+  const [phoneNumbers, setPhoneNumbers] = useState<DialerPhoneNumber[]>([]);
   const [voipConfigured, setVoipConfigured] = useState(false);
   const [voiceToken, setVoiceToken] = useState<string | null>(null);
   const [isVoipReady, setIsVoipReady] = useState(false);
@@ -199,7 +232,10 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   const telnyxClient = useRef<TelnyxClient | null>(null);
   const activeCall = useRef<TelnyxCall | null>(null);
   const incomingRef = useRef<TelnyxCall | null>(null);
+  // The LiveKit call in progress: set when it starts, cleared when it ends. `session` exists once the room is joined.
+  const liveKitCall = useRef<LiveKitCallAttempt | null>(null);
   const isMutedRef = useRef(false);
+  const onHoldRef = useRef(false);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   // Refs mirror the connection so callbacks that outlive a render read the live value.
   const connectionRef = useRef<VoipConnectionState>('idle');
@@ -262,6 +298,12 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   // Cleanup Telnyx client on unmount
   useEffect(() => {
     return () => {
+      const attempt = liveKitCall.current;
+      if (attempt) {
+        liveKitCall.current = null;
+        attempt.cancelled = true;
+        void hangUpLiveKitCall(attempt);
+      }
       generationRef.current += 1;
       if (telnyxClient.current) {
         telnyxClient.current.disconnect();
@@ -477,6 +519,127 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     telnyxClient.current?.on('telnyx.notification', handleNotification);
   }, []);
 
+  /** The LiveKit call is over (the phone party left, or the connection dropped): show it ended. */
+  const finishLiveKitCall = useCallback((attempt: LiveKitCallAttempt) => {
+    if (liveKitCall.current !== attempt) return;
+    liveKitCall.current = null;
+    if (durationInterval.current) {
+      clearInterval(durationInterval.current);
+      durationInterval.current = null;
+    }
+    setCallState(prev => prev ? { ...prev, status: 'ended' } : null);
+    setCallStreams(NO_STREAMS);
+    setTimeout(() => {
+      setCallState(null);
+      setIsMinimized(false);
+    }, 2000);
+  }, []);
+
+  /**
+   * An outbound call on LiveKit: join the call's room with the microphone,
+   * then ask the server to dial the number into it. The server measures the
+   * call itself; nothing about its status or duration is sent back.
+   */
+  const startLiveKitCall = useCallback(async (params: {
+    toNumber: string;
+    fromNumber: string;
+    isRecording?: boolean;
+    contactName?: string;
+    customerName?: string;
+    callId?: string;
+    workspaceId?: string;
+  }, media: LiveKitCallMedia): Promise<{ success: boolean; error?: string }> => {
+    const callId = params.callId;
+    if (!callId) return { success: false };
+    const attempt: LiveKitCallAttempt = { callId, cancelled: false, session: null };
+
+    // Check microphone access first; a call row whose call never starts is released.
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(track => track.stop());
+    } catch (e) {
+      const error = e as Error;
+      console.error('[LiveKit] Microphone access failed:', error.name, error.message);
+      void hangUpLiveKitCall(attempt);
+      return { success: false, error: getMicrophoneErrorMessage(error) };
+    }
+
+    liveKitCall.current = attempt;
+    isMutedRef.current = false;
+    onHoldRef.current = false;
+    setCallStreams(NO_STREAMS);
+    setCallState({
+      id: callId,
+      status: 'connecting',
+      direction: 'outbound',
+      toNumber: params.toNumber,
+      fromNumber: params.fromNumber,
+      startedAt: new Date(),
+      duration: 0,
+      isRecording: params.isRecording ?? true,
+      isMuted: false,
+      isOnHold: false,
+      contactName: params.contactName,
+      customerName: params.customerName,
+      providerCallId: callId,
+      workspaceId: params.workspaceId,
+    });
+    setIsMinimized(true);
+
+    const fail = async (error: unknown) => {
+      console.error('[LiveKit] Failed to start call:', error);
+      if (liveKitCall.current === attempt) liveKitCall.current = null;
+      await hangUpLiveKitCall(attempt);
+      setCallState(prev => prev ? { ...prev, status: 'failed' } : null);
+      setCallStreams(NO_STREAMS);
+      setTimeout(() => {
+        setCallState(null);
+        setIsMinimized(false);
+      }, 5000);
+      return { success: false };
+    };
+
+    try {
+      attempt.session = await joinLiveKitCall(media, remoteAudioRef.current, {
+        onStatus: (status) => {
+          if (liveKitCall.current !== attempt) return;
+          setCallState(prev => {
+            if (!prev) return null;
+            if (status === 'connected') {
+              return { ...prev, status: 'connected', connectedAt: prev.connectedAt ?? new Date() };
+            }
+            return prev.status === 'connected' ? prev : { ...prev, status: 'ringing' };
+          });
+        },
+        onStreams: (streams) => {
+          if (liveKitCall.current !== attempt) return;
+          setCallStreams(prev => prev.local === streams.local && prev.remote === streams.remote ? prev : streams);
+        },
+        onEnded: () => finishLiveKitCall(attempt),
+      });
+    } catch (error) {
+      if (attempt.cancelled) return { success: true };
+      return fail(error);
+    }
+    // The person ended the call while the room was being joined.
+    if (attempt.cancelled) {
+      await attempt.session.disconnect();
+      return { success: true };
+    }
+
+    // The microphone is published: now the server may dial the number into the room.
+    setCallState(prev => prev?.status === 'connecting' ? { ...prev, status: 'dialing' } : prev);
+    try {
+      await appApi.post(`/calls/${encodeURIComponent(callId)}/dial`);
+    } catch (error) {
+      // 409: the number was already dialed (a repeated request); the call goes on.
+      if ((error as { status?: number } | null)?.status !== 409) {
+        return attempt.cancelled ? { success: true } : fail(error);
+      }
+    }
+    return { success: true };
+  }, [finishLiveKitCall]);
+
   const startCall = useCallback(async (params: {
     toNumber: string;
     fromNumber: string;
@@ -485,7 +648,10 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     customerName?: string;
     callId?: string;
     workspaceId?: string;
+    media?: LiveKitCallMedia;
   }): Promise<{ success: boolean; error?: string }> => {
+    if (params.media) return startLiveKitCall(params, params.media);
+
     // The simulated call below is for environments without telephony. Where it is
     // configured, a client that is not ready is a failure, never a pretend call;
     // no error text, so the caller shows its own translated message.
@@ -572,12 +738,20 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
     }, 4000);
 
     return { success: true };
-  }, [trackCall]);
+  }, [trackCall, startLiveKitCall]);
 
   const endCall = useCallback(() => {
     if (durationInterval.current) {
       clearInterval(durationInterval.current);
       durationInterval.current = null;
+    }
+
+    // A LiveKit call: the server ends the phone leg, then this browser leaves the room.
+    const attempt = liveKitCall.current;
+    if (attempt) {
+      liveKitCall.current = null;
+      attempt.cancelled = true;
+      void hangUpLiveKitCall(attempt);
     }
 
     // Hangup Telnyx call if active
@@ -601,6 +775,16 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, []);
 
   const toggleMute = useCallback(() => {
+    const session = liveKitCall.current?.session;
+    if (session) {
+      isMutedRef.current = !isMutedRef.current;
+      const muted = isMutedRef.current;
+      void session.setMicrophoneEnabled(!muted && !onHoldRef.current).catch((error: unknown) => {
+        console.error('[LiveKit] Could not change the microphone:', error);
+      });
+      setCallState(prev => prev ? { ...prev, isMuted: muted } : null);
+      return;
+    }
     if (activeCall.current) {
       if (isMutedRef.current) {
         activeCall.current.unmuteAudio();
@@ -617,7 +801,16 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   const toggleHold = useCallback(() => {
     const newHoldState = !(callState?.isOnHold ?? false);
-    if (activeCall.current) {
+    const session = liveKitCall.current?.session;
+    if (session) {
+      // LiveKit has no hold: the phone party hears silence (microphone off) and
+      // this device plays none of their audio, until the call is resumed.
+      onHoldRef.current = newHoldState;
+      session.setSpeakerMuted(newHoldState);
+      void session.setMicrophoneEnabled(!newHoldState && !isMutedRef.current).catch((error: unknown) => {
+        console.error('[LiveKit] Could not change the microphone:', error);
+      });
+    } else if (activeCall.current) {
       if (newHoldState) {
         activeCall.current.hold();
       } else {
@@ -628,6 +821,20 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   }, [callState?.isOnHold]);
 
   const sendDigits = useCallback((digits: string) => {
+    const session = liveKitCall.current?.session;
+    if (session) {
+      // One digit at a time, in order: each waits for the one before it.
+      void [...digits].reduce<Promise<void>>(
+        (previous, digit) =>
+          previous.then(() =>
+            session.sendDigit(digit).catch((error: unknown) => {
+              console.error('[LiveKit] Could not send a digit:', error);
+            }),
+          ),
+        Promise.resolve(),
+      );
+      return;
+    }
     if (activeCall.current) {
       activeCall.current.dtmf(digits);
     }

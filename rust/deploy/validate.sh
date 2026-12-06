@@ -130,6 +130,7 @@ for dir in \
   flux/infrastructure/logging \
   flux/infrastructure/offsite-copy \
   flux/infrastructure/network-policy \
+  flux/infrastructure/telephony \
   flux/infrastructure/weldid/namespace \
   flux/infrastructure/weldid \
   flux/apps/eu \
@@ -142,7 +143,8 @@ done
 # out (so step 3 doesn't build them).
 echo "-- opt-in layers (flux/clusters/example)"
 kc flux/clusters/example/weldid.yaml flux/clusters/example/weldid-switch.yaml \
-  flux/clusters/example/offsite-copy.yaml flux/clusters/example/network-policy.yaml
+  flux/clusters/example/offsite-copy.yaml flux/clusters/example/network-policy.yaml \
+  flux/clusters/example/telephony.yaml
 # The secrets layer, and each component a cluster can add to it. Its one
 # setting is SECRET_STORE_URL, which a cluster still on SOPS leaves empty (an
 # empty server fails the schema), so the example cluster's settings; a
@@ -354,6 +356,7 @@ echo "== Images (the layers' own manifests)"
 images=(
   "docker.io/rclone/rclone:1.75.2 flux/infrastructure/offsite-copy/cronjob.yaml"
   "docker.io/cloudnativelabs/kube-router:v2.11.2 flux/infrastructure/network-policy/kube-router.yaml flux/infrastructure/network-policy/metadata-guard.yaml"
+  "docker.io/livekit/sip:v1.25.0 flux/infrastructure/telephony/livekit-sip.yaml"
   "ghcr.io/alex1989hu/kubelet-serving-cert-approver:0.12.1 flux/infrastructure/controllers/kubelet-serving-cert-approver.yaml"
   "ghcr.io/cloudnative-pg/postgresql:17.8-standard-trixie flux/infrastructure/configs/base/postgres.yaml flux/infrastructure/weldid/database.yaml"
 )

@@ -25,6 +25,7 @@ use weldsuite_schema::tenant::{desk_conversations, voip_calls, voip_phone_number
 
 use crate::credits::{self, VOIP_CALL_PER_MINUTE};
 use crate::desk_phone_messages::post_phone_message;
+use crate::livekit_calls::{self, PROVIDER, Route};
 use crate::{CallState, Caller, internal, js, validate};
 
 /// `Date#toISOString()` of a `timestamp` column, as Drizzle reads it.
@@ -512,26 +513,54 @@ pub(crate) async fn create(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let data = match validate(&headers, &body, read_new_call) {
+    let mut data = match validate(&headers, &body, read_new_call) {
         Ok(data) => data,
         Err(response) => return *response,
     };
+    // A number held at the carrier runs on the media server; the rest as before.
+    let route = match livekit_calls::route(
+        &caller,
+        &state,
+        &data.direction,
+        &data.from_number,
+        &data.to_number,
+    )
+    .await
+    {
+        Ok(route) => route,
+        Err(response) => return *response,
+    };
+    // A minute at the destination's rate on the media server, the flat rate otherwise.
+    let required = match &route {
+        Route::LiveKit(plan) => credits::cost_of(plan.rate, 60),
+        Route::Telnyx => VOIP_CALL_PER_MINUTE,
+    };
     if data.direction == "outbound"
+        && required > 0
         && let Some((master, workspace)) = metering(&caller, &state).await
     {
-        match credits::check(&master, &workspace, VOIP_CALL_PER_MINUTE).await {
+        match credits::check(&master, &workspace, required).await {
             Ok((true, _)) => {}
             Ok((false, balance)) => {
                 #[allow(clippy::cast_precision_loss)]
                 return ApiError::insufficient_credits(Some(CreditShortfall {
                     current_balance: Some(balance as f64),
-                    required: Some(VOIP_CALL_PER_MINUTE as f64),
-                    shortfall: Some((VOIP_CALL_PER_MINUTE - balance) as f64),
+                    required: Some(required as f64),
+                    shortfall: Some((required - balance) as f64),
                 }))
                 .into_response();
             }
             Err(error) => return internal(&error, "Internal server error"),
         }
+    }
+    if let Route::LiveKit(plan) = &route {
+        data.provider = Some(PROVIDER.to_owned());
+        data.from_number.clone_from(&plan.from);
+        data.to_number.clone_from(&plan.to);
+    } else if data.provider.as_deref() == Some(PROVIDER) {
+        // Only a carrier number of the workspace makes a call of the media
+        // server's: a client cannot ask for the provider (and its dialling).
+        data.provider = None;
     }
     // Click-to-call: the conversation the call is placed from must exist.
     if let Some(conversation) = data.desk_conversation_id.as_deref() {
@@ -580,7 +609,10 @@ pub(crate) async fn create(
                 )
                 .await;
             }
-            Created(json!({ "id": id })).into_response()
+            match &route {
+                Route::LiveKit(plan) => livekit_calls::open_room(&caller, &state, &id, plan).await,
+                Route::Telnyx => Created(json!({ "id": id })).into_response(),
+            }
         }
         Err(error) => internal(&error, "Failed to create call"),
     }
@@ -600,6 +632,20 @@ struct CallChanges {
     opportunity_id: Change<String>,
     notes: Option<String>,
     echo: Map<String, Value>,
+}
+
+impl CallChanges {
+    /// Forget what the browser said about the line: status, answered and
+    /// ended times, duration.
+    fn drop_line_state(&mut self) {
+        self.status = None;
+        self.answered_at = None;
+        self.ended_at = None;
+        self.duration = None;
+        for key in ["status", "answeredAt", "endedAt", "duration"] {
+            self.echo.remove(key);
+        }
+    }
 }
 
 fn read_changes(
@@ -669,12 +715,13 @@ fn date_change(change: &Change<String>) -> Result<Change<String>, ()> {
 }
 
 /// A call as an update reads it: `(status, duration, endedAt,
-/// creditTransactionId, direction)`.
+/// creditTransactionId, direction, provider)`.
 type ExistingCall = (
     String,
     Option<i32>,
     Option<PrimitiveDateTime>,
     Option<String>,
+    String,
     String,
 );
 
@@ -761,7 +808,7 @@ pub(crate) async fn update(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let changes = match validate(&headers, &body, read_changes) {
+    let mut changes = match validate(&headers, &body, read_changes) {
         Ok(changes) => changes,
         Err(response) => return *response,
     };
@@ -773,6 +820,7 @@ pub(crate) async fn update(
             voip_calls::Column::EndedAt,
             voip_calls::Column::CreditTransactionId,
             voip_calls::Column::Direction,
+            voip_calls::Column::Provider,
         ])
         .filter(voip_calls::Column::Id.eq(&id))
         .limit(1)
@@ -783,9 +831,17 @@ pub(crate) async fn update(
         Ok(row) => row,
         Err(error) => return internal(&error, "Failed to update call"),
     };
-    let Some((status, duration, ended_at_before, transaction, direction)) = existing else {
+    let Some((status, duration, ended_at_before, transaction, direction, provider)) = existing
+    else {
         return ApiError::not_found("Call", Some(&id)).into_response();
     };
+    if provider == PROVIDER {
+        // What happened on the line is the media server's to say (its
+        // webhook): the browser's status, times and duration are ignored,
+        // and its minutes are never settled from here. Notes and CRM links
+        // are the member's.
+        changes.drop_line_state();
+    }
     let (Ok(answered_at), Ok(ended_at)) = (
         date_change(&changes.answered_at),
         date_change(&changes.ended_at),
@@ -797,7 +853,8 @@ pub(crate) async fn update(
         || matches!(&changes.status, Some(Some(s)) if s == "completed")
         || ended_at_before.is_some();
     let mut settlement: Option<(i64, String)> = None;
-    if call_ended
+    if provider != PROVIDER
+        && call_ended
         && duration_secs > 0
         && transaction.as_deref().is_none_or(str::is_empty)
         && let Some((master, workspace)) = metering(&caller, &state).await

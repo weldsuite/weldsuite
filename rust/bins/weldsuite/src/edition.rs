@@ -122,6 +122,11 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // (`weldsuite_integrations::connectors`) and the `connector-catchup` and
     // `moneybird-push` cron jobs run here, so their pages stay.
     "integration-sync",
+    // WeldCall's live call translation (`/api/desk/phone/calls/:id/translation`)
+    // ran on `@weldsuite/ai`; starting, changing and stopping one answer 503.
+    // It comes back with the call engine's media pipeline (phase 7 of
+    // `weldsuite-documentation/plans/telephony-didww-livekit.md`).
+    "desk-call-translation",
 ];
 
 /// The AI features (ADR AI-012): served on the install's AI provider

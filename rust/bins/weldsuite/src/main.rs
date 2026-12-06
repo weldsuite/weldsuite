@@ -10,6 +10,7 @@ mod admin_billing;
 mod admin_import_global;
 mod admin_merge_vulndb;
 mod admin_outside_eu;
+mod admin_phone_numbers;
 mod admin_platform;
 mod admin_weldpass;
 mod ai;

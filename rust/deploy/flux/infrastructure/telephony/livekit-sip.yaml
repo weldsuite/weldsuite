@@ -1,0 +1,173 @@
+# LiveKit SIP on the nodes OpenTofu labels node.weldsuite.org/livekit, one
+# pod per node beside livekit-server (../video/values/livekit.yaml), on the
+# host network: the carrier sends signalling and call audio to the node's
+# own public address (Hetzner's load balancers don't carry UDP). The ports
+# below match the livekit firewall's SIP rules in hetzner/network.tf, which
+# open them to sip_carrier_source_cidrs only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livekit-sip
+  namespace: livekit
+  labels:
+    app.kubernetes.io/name: livekit-sip
+spec:
+  # One per LiveKit node, as livekit-server: the host ports keep two pods off
+  # one node. A cluster with more LiveKit nodes raises it in this layer's
+  # patches.
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livekit-sip
+  # The new pod can't start beside the old one (same host ports), so a
+  # rollout replaces one node's pod at a time, and the other node takes new
+  # calls meanwhile.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: livekit-sip
+    spec:
+      hostNetwork: true
+      # Cluster names (livekit.livekit.svc, valkey.weldsuite.svc) from the
+      # host network.
+      dnsPolicy: ClusterFirstWithHostNet
+      # As livekit-server's (../video/release.yaml): the livekit Services
+      # would put LIVEKIT_* variables in its environment, the prefix this
+      # service reads its own settings from.
+      enableServiceLinks: false
+      # It never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      nodeSelector:
+        node.weldsuite.org/livekit: "true"
+      # On SIGTERM it stops taking new calls from LiveKit and keeps the ones
+      # it has until they end; this is how long they get (five hours, as
+      # livekit-server's). Node drains for Talos upgrades wait for it too:
+      # do them at night.
+      terminationGracePeriodSeconds: 18000
+      # The namespace allows the host network; the container itself gets
+      # nothing else (all its ports are above 1024).
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: livekit-sip
+          image: docker.io/livekit/sip:v1.25.0
+          env:
+            # The key pair livekit-server and the weldsuite server hold (the
+            # key's name is public, as in the webhook config; the secret is
+            # in livekit-sip-env, secrets/telephony).
+            - name: LIVEKIT_API_KEY
+              value: weldsuite
+            - name: LIVEKIT_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: livekit-sip-env
+                  key: LIVEKIT_API_SECRET
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: livekit-sip-env
+                  key: REDIS_PASSWORD
+            # The service's config.yaml (it reads SIP_CONFIG_BODY before its
+            # config file). The kubelet puts Valkey's password in when the
+            # container starts ($(REDIS_PASSWORD), the variable above), so it
+            # is in neither this file nor the pod spec. The store's is hex
+            # (seed-secrets.mjs), which the single quotes take as it is.
+            - name: SIP_CONFIG_BODY
+              value: |
+                # LiveKit's API and rooms, inside the cluster.
+                ws_url: ws://livekit.livekit.svc:7880
+                # livekit-server's Valkey and database: the two find each
+                # other's calls and rooms through it.
+                redis:
+                  address: valkey.weldsuite.svc:6379
+                  username: default
+                  password: '$(REDIS_PASSWORD)'
+                  db: 1
+                # Signalling over UDP and TCP. TLS (5061) needs a certificate
+                # for a name that points at these nodes, which the HTTP-01
+                # issuer can't get (README, "Telephony"): not yet.
+                sip_port: 5060
+                # Call audio (RTP), one port per call.
+                rtp_port: 10000-20000
+                # The address it puts in SIP and SDP is the node's first
+                # IPv4, which on Hetzner Cloud is its public address, as for
+                # livekit-server: no STUN lookup at Google's servers.
+                use_external_ip: false
+                # Readiness (below). Beside livekit-server's 7880-7882 on the
+                # same host network; the firewall keeps it off the public side.
+                health_port: 7885
+                # Until a trunk takes inbound calls, every INVITE that comes
+                # in is refused: drop those without an answer, so the port
+                # doesn't show up to scanners.
+                hide_inbound_port: true
+                logging:
+                  level: info
+          ports:
+            - name: sip-udp
+              containerPort: 5060
+              protocol: UDP
+            - name: sip-tcp
+              containerPort: 5060
+              protocol: TCP
+            - name: health
+              containerPort: 7885
+              protocol: TCP
+          # Ready while it takes calls: the health port answers 200, and 429
+          # or 503 while the node's CPU is near full or it is stopping.
+          # Alive while that port is open, which it stays while a stopping pod
+          # finishes its calls, so a busy node never gets its calls cut.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          # It shares these nodes with livekit-server and the weldsuite
+          # server. A request keeps it its share; no CPU limit, because
+          # throttling breaks up call audio. Sized for the first calls:
+          # each call it transcodes costs CPU, so watch it as calls grow.
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # The root filesystem is read-only; scratch space, should it need any.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+# One node's pod at a time, so a node drain never takes both.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: livekit-sip
+  namespace: livekit
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: livekit-sip

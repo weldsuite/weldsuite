@@ -3735,6 +3735,8 @@ export const sweep = {
       enterPhoneNumber: 'Introduce un número de teléfono al que llamar',
       notEnoughCredits: 'No hay créditos suficientes para iniciar una llamada. Recarga tu saldo en Configuración → Facturación.',
       failedToCreateCallRecord: 'No se pudo crear el registro de la llamada',
+      destinationNotAllowed: 'No se puede llamar a este número desde tu espacio de trabajo',
+      telephonyNotConfigured: 'Las llamadas aún no están configuradas para este número. Pregunta a tu administrador.',
       failedToStartCall: 'No se pudo iniciar la llamada',
       endCallFirst: 'Finaliza primero la llamada',
       statusDialing: 'Marcando...',

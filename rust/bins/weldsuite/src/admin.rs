@@ -82,6 +82,13 @@ without writing.
         switches services on; --via move records an integration the
         workspace had connected on Global before it moved
   outside-eu off <workspace> --service <id>[,<id>…] --reason <text>
+  phone-numbers list --workspace <workspace>
+        the workspace's numbers, with the carrier's DID id
+  phone-numbers add --workspace <workspace> --number <E.164> [--did-id <id>]
+        [--name <text>] [--default] --reason <text>
+        attaches a carrier number (DIDWW) the install holds to the workspace,
+        for calls on the media server; refused when another workspace has it
+  phone-numbers remove --workspace <workspace> --number <E.164> --reason <text>
   weldpass status [<workspace>]
         how many WeldPass vault keys each root-key version wraps, per
         workspace (all of them without <workspace>)
@@ -179,6 +186,8 @@ enum Command {
     Billing(crate::admin_billing::BillingCommand),
     /// `outside-eu …` (`crate::admin_outside_eu`).
     OutsideEu(crate::admin_outside_eu::OutsideEuCommand),
+    /// `phone-numbers …` (`crate::admin_phone_numbers`).
+    PhoneNumbers(crate::admin_phone_numbers::PhoneNumbersCommand),
     /// `weldpass …` (`crate::admin_weldpass`).
     Weldpass(crate::admin_weldpass::WeldpassCommand),
     /// `flags …`, `apps …` and `workspaces …` (`crate::admin_platform`).
@@ -221,6 +230,7 @@ impl Options {
         match &self.command {
             Command::Billing(billing) => billing.writes(),
             Command::OutsideEu(outside_eu) => outside_eu.writes(),
+            Command::PhoneNumbers(numbers) => numbers.writes(),
             Command::Weldpass(weldpass) => weldpass.writes(),
             Command::Platform(platform) => platform.writes(),
             command => !matches!(
@@ -259,6 +269,8 @@ const VALUE_FLAGS: &[&str] = &[
     "--via",
     "--workspace",
     "--limit",
+    "--number",
+    "--did-id",
 ];
 
 /// The words after `admin`: positionals and flags (`--flag value` or
@@ -283,7 +295,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
             "--dry-run" => dry_run = true,
             "--json" => json = true,
             // A switch; kept with the flags, so a command without it refuses it.
-            "--cancel-deletion" if inline.is_none() => {
+            "--cancel-deletion" | "--default" if inline.is_none() => {
                 if !flags.iter().any(|(f, _)| f == name) {
                     flags.push((name.to_owned(), String::new()));
                 }
@@ -397,6 +409,13 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
                 &mut take,
             )?)
         }
+        (Some("phone-numbers"), action) => {
+            Command::PhoneNumbers(crate::admin_phone_numbers::PhoneNumbersCommand::parse(
+                action,
+                words.get(2).map(String::as_str),
+                &mut take,
+            )?)
+        }
         (Some("weldpass"), action) => {
             Command::Weldpass(crate::admin_weldpass::WeldpassCommand::parse(
                 action,
@@ -419,7 +438,7 @@ fn parse(args: &[String], actor_env: Option<String>) -> Result<Parsed, String> {
         (Some(area), _) => return Err(format!("unknown area {area}")),
         (None, _) => {
             return Err(
-                "name an area: access, staff, billing, outside-eu, weldpass, flags, apps, workspaces or                  merge-vulndb"
+                "name an area: access, staff, billing, outside-eu, phone-numbers, weldpass, flags, apps, workspaces or                  merge-vulndb"
                     .to_owned(),
             );
         }
@@ -578,6 +597,17 @@ async fn execute(options: &Options, master_url: &str) -> StaffResult<String> {
             crate::admin_outside_eu::execute(
                 &master,
                 outside_eu,
+                options.actor.as_deref(),
+                &options.reason,
+                options.dry_run,
+                options.json,
+            )
+            .await
+        }
+        Command::PhoneNumbers(numbers) => {
+            crate::admin_phone_numbers::execute(
+                &master,
+                numbers,
                 options.actor.as_deref(),
                 &options.reason,
                 options.dry_run,

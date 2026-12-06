@@ -143,6 +143,8 @@ export const EDITION_FEATURES = [
   'agent-sandbox',
   /** WeldDesk's inbox translation (`/api/desk/conversations/:id/translate*`, Workers AI). */
   'desk-ai',
+  /** WeldDesk's live call translation (`/api/desk/phone/calls/:id/translation`): offered once the call engine can fork the call's audio. */
+  'desk-call-translation',
   /** WeldForms' AI: generate a form, suggest questions, summarise answers (`/api/forms/ai/*`, `@weldsuite/ai`). */
   'forms-ai',
   /**

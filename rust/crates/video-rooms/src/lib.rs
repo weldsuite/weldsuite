@@ -18,6 +18,7 @@
 //! | `LIVEKIT_API_URL` | the server API, when it is not `LIVEKIT_URL` with `https://` |
 //! | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | the API key pair |
 //! | `LIVEKIT_TOKEN_TTL_SECONDS` | how long a join token can be used to connect (default 600) |
+//! | `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` | the `LiveKit` outbound trunk to the carrier phone calls dial through ([`call_media`]) |
 //! | `CF_ACCOUNT_ID`, `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_SECRET` | `RealtimeKit` |
 //!
 //! [`configured`] says whether the chosen provider has what it needs; the
@@ -38,6 +39,9 @@ pub use realtimekit::{
     RealtimeKitConfig, member_preset,
 };
 use weldsuite_ports::OutboundHttp;
+pub use weldsuite_ports::call_rooms::{
+    CallMedia, CallParticipant, DynCallRooms, NewCallRoom, SipDial, SipParticipant,
+};
 pub use weldsuite_ports::video_rooms::{
     DynVideoRooms, JoinToken, NewParticipant, RoomOptions, RoomParticipant, UnconfiguredVideoRooms,
     VideoError, VideoRoomsProvider, WebhookRegistration, WebhookUpserted,
@@ -59,6 +63,28 @@ pub fn from_env(
                 .to_owned(),
         )),
     }
+}
+
+/// The media server phone calls run on (ADR CALL-005): `LiveKit` with its key
+/// pair and `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, the outbound trunk to the carrier
+/// that ops created with `lk sip outbound create`. `None` unless both are
+/// there: without the trunk no number can be dialled. Phone calls use `LiveKit`
+/// whatever `VIDEO_PROVIDER` picks for meetings; `LIVEKIT_URL` is what browsers
+/// connect to.
+pub fn call_media(get: impl Fn(&str) -> Option<String>, http: OutboundHttp) -> Option<CallMedia> {
+    let value = |name: &str| {
+        get(name)
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+    };
+    let trunk_id = value("LIVEKIT_SIP_OUTBOUND_TRUNK_ID")?;
+    let client_url = value("LIVEKIT_URL")?.trim_end_matches('/').to_owned();
+    let config = LiveKitConfig::from_env(&get)?;
+    Some(CallMedia {
+        rooms: Arc::new(LiveKit::new(config, http)),
+        client_url,
+        trunk_id,
+    })
 }
 
 /// Whether the environment picks `LiveKit` (see the table above).
@@ -249,6 +275,25 @@ mod tests {
             body: body.to_string().into_bytes(),
             ..HttpResponse::default()
         }
+    }
+
+    #[test]
+    fn call_media_needs_livekit_and_the_trunk() {
+        let fake = Fake::new(|_| json(200, &serde_json::json!({})));
+        let env = |trunk: bool| {
+            move |name: &str| match name {
+                "LIVEKIT_URL" => Some("wss://lk.example.com/".to_owned()),
+                "LIVEKIT_API_KEY" => Some("k".to_owned()),
+                "LIVEKIT_API_SECRET" => Some("s".to_owned()),
+                "LIVEKIT_SIP_OUTBOUND_TRUNK_ID" if trunk => Some(" ST_1 ".to_owned()),
+                _ => None,
+            }
+        };
+        let media = call_media(env(true), OutboundHttp(fake.clone())).expect("configured");
+        assert_eq!(media.client_url, "wss://lk.example.com");
+        assert_eq!(media.trunk_id, "ST_1");
+        assert!(call_media(env(false), OutboundHttp(fake.clone())).is_none());
+        assert!(call_media(|_| None, OutboundHttp(fake)).is_none());
     }
 
     #[test]

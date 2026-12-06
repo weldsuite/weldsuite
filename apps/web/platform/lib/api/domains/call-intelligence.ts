@@ -19,7 +19,7 @@
 // Types
 // ============================================================================
 
-type VoipProvider = 'telnyx' | 'sip_trunk';
+type VoipProvider = 'telnyx' | 'didww' | 'sip_trunk';
 
 export interface VoipCall {
   id: string;

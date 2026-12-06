@@ -35,6 +35,7 @@ use std::fmt;
 use std::pin::Pin;
 
 pub mod cache;
+pub mod call_rooms;
 pub mod collab;
 pub mod consume;
 pub mod database;

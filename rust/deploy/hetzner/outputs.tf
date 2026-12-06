@@ -49,6 +49,15 @@ output "nodes" {
   }
 }
 
+# Where phone calls come in and go out (README.md, "Telephony: LiveKit SIP
+# and DIDWW"): LiveKit SIP runs on the LiveKit nodes' host network. These are
+# the servers' own addresses, so a replaced node comes back with a new one,
+# and the carrier's trunks must follow.
+output "livekit_ipv4" {
+  description = "The LiveKit nodes' public IPv4 addresses: the carrier's inbound trunk sends calls to them, and its outbound trunk's allowed IPs are these."
+  value       = sort([for key, node in local.nodes : hcloud_server.node[key].ipv4_address if node.livekit])
+}
+
 # The mail nodes (mail.tf) and what DNS needs of them (README.md, "Mail"):
 # an A record for each name (its PTR is already set), the names as the
 # bounce domain's MX, and the addresses in _spf.<domain>.
