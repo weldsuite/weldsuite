@@ -88,56 +88,75 @@ pub fn verify(
 
 #[cfg(test)]
 mod tests {
+    use serde_json::Value;
+
     use super::*;
 
     /// DIDWW's documented example (callbacks-details).
-    const URL: &str = "https://mycompany.com/didww_callbacks?opaque=123";
-    const SECRET: &str = "szrdgh6547umt7tht7xbqhj6g9gdbyp7";
-    const SIGNATURE: &str = "30f66e9d72eb5e193051fd02952f70d8e934b4ff";
+    struct Example {
+        url: String,
+        secret: String,
+        fields: Vec<(String, String)>,
+        signature: String,
+    }
 
-    fn fields() -> Vec<(String, String)> {
-        [
-            ("type", "orders"),
-            ("status", "completed"),
-            ("id", "bf2cee72-6caa-4ae2-917e-bea01945691e"),
-        ]
-        .into_iter()
-        .map(|(k, v)| (k.to_owned(), v.to_owned()))
-        .collect()
+    fn example() -> Example {
+        let v: Value =
+            serde_json::from_str(include_str!("../tests/fixtures/callback-example.json"))
+                .expect("fixture parses");
+        let text = |value: &Value| value.as_str().expect("a string").to_owned();
+        Example {
+            url: text(&v["url"]),
+            secret: text(&v["secret"]),
+            fields: v["fields"]
+                .as_array()
+                .expect("fields")
+                .iter()
+                .map(|pair| (text(&pair[0]), text(&pair[1])))
+                .collect(),
+            signature: text(&v["signature"]),
+        }
     }
 
     #[test]
     fn signs_the_documented_example() {
+        let e = example();
         assert_eq!(
-            signed_data(URL, &fields()).as_deref(),
+            signed_data(&e.url, &e.fields).as_deref(),
             Some(
                 "https://mycompany.com:443/didww_callbacks?opaque=123idbf2cee72-6caa-4ae2-917e-bea01945691estatuscompletedtypeorders"
             )
         );
         assert_eq!(
-            signature(SECRET, URL, &fields()).as_deref(),
-            Some(SIGNATURE)
+            signature(&e.secret, &e.url, &e.fields).as_deref(),
+            Some(e.signature.as_str())
         );
     }
 
     #[test]
     fn verifies_the_documented_example_and_nothing_else() {
-        assert!(verify(SECRET, URL, &fields(), SIGNATURE));
-        assert!(verify(SECRET, URL, &fields(), &format!(" {SIGNATURE}\n")));
-        assert!(!verify("another secret", URL, &fields(), SIGNATURE));
-        assert!(!verify(SECRET, URL, &fields(), ""));
-        assert!(!verify(SECRET, URL, &fields(), "not hex"));
-        assert!(!verify(SECRET, URL, &fields(), &SIGNATURE[..38]));
-        let mut changed = fields();
+        let Example {
+            url,
+            secret,
+            fields,
+            signature,
+        } = example();
+        assert!(verify(&secret, &url, &fields, &signature));
+        assert!(verify(&secret, &url, &fields, &format!(" {signature}\n")));
+        assert!(!verify(&format!("{secret}x"), &url, &fields, &signature));
+        assert!(!verify(&secret, &url, &fields, ""));
+        assert!(!verify(&secret, &url, &fields, "not hex"));
+        assert!(!verify(&secret, &url, &fields, &signature[..38]));
+        let mut changed = fields.clone();
         changed[1].1 = "canceled".to_owned();
-        assert!(!verify(SECRET, URL, &changed, SIGNATURE));
+        assert!(!verify(&secret, &url, &changed, &signature));
         assert!(!verify(
-            SECRET,
+            &secret,
             "https://elsewhere.example/hook",
-            &fields(),
-            SIGNATURE
+            &fields,
+            &signature
         ));
-        assert!(!verify(SECRET, "not a url", &fields(), SIGNATURE));
+        assert!(!verify(&secret, "not a url", &fields, &signature));
     }
 
     #[test]
