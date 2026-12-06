@@ -1,6 +1,6 @@
 //! The sales tax engine contract (`sales-tax/types.ts`): one request and one
 //! result for every engine, the manual engine (rates the user keeps) and the
-//! provider engines (Stripe Tax, Avalara `AvaTax`). Amounts are in the
+//! the provider engine (Avalara `AvaTax`). Amounts are in the
 //! document currency, rates are percentages (6.25 = 6.25%). Addresses are
 //! `PostalAddress` objects as JSON (`normalizePostalAddress`'s shape).
 
@@ -238,7 +238,7 @@ pub struct LineResult {
 /// `SalesTaxResult`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SalesTaxResult {
-    /// `manual` | `stripe_tax` | `avalara`.
+    /// `manual` | `avalara`.
     pub engine: String,
     pub engine_ref: Option<String>,
     /// `toISOString()`.

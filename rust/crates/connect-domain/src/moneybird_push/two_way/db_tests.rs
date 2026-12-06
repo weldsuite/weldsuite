@@ -71,7 +71,6 @@ async fn import(
         entity_id: None,
         force_deleted,
         moneybird_files: None,
-        stripe_files: None,
         skip_financial_account_ids: &[],
     })
     .await

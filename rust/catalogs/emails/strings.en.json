@@ -151,6 +151,36 @@
     "vatReverse": "Reverse charge",
     "workspace": "Workspace"
   },
+  "billingUsage": {
+    "button": "View usage",
+    "full": {
+      "heading": "Monthly allowance used",
+      "preview": "All {allowance} {meter} of this month are used.",
+      "spends": "{workspace} has used all {allowance} {meter} its plan includes this month. Until the allowance starts again on {date}, further use costs credits, and it stops when the credits run out.",
+      "stops": "{workspace} has used all {allowance} {meter} its plan includes this month, so this use stops until the allowance starts again on {date}. Upgrade the plan to continue before then.",
+      "subject": "\"{workspace}\" has used all its {meter} this month"
+    },
+    "kicker": "Usage",
+    "meters": {
+      "campaign_emails": "campaign emails",
+      "emails": "emails",
+      "form_responses": "form responses",
+      "sign_requests": "signature requests",
+      "workflow_runs": "workflow runs"
+    },
+    "near": {
+      "heading": "Monthly allowance almost used",
+      "preview": "{used} of {allowance} {meter} used this month.",
+      "spends": "{workspace} has used {used} of the {allowance} {meter} its plan includes this month. Past the allowance, further use costs credits until it starts again on {date}.",
+      "stops": "{workspace} has used {used} of the {allowance} {meter} its plan includes this month. Once the allowance is used up, this use stops until it starts again on {date}, unless you upgrade the plan.",
+      "subject": "\"{workspace}\" has used 80% of its {meter} this month"
+    },
+    "note": "You get this email because you manage billing for the workspace.",
+    "resetsOn": "Allowance starts again on",
+    "used": "Used this month",
+    "usedOf": "{used} of {allowance} {meter}",
+    "workspace": "Workspace"
+  },
   "billingWallet": {
     "autoTopUpFailed": {
       "body": "We couldn’t charge the automatic top-up of {credits} credits for {workspace} to its payment method, so auto top-up is now off.",

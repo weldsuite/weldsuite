@@ -99,7 +99,6 @@ export const weldbooksUsSalesTaxSetup = {
     zipInvalid: 'Corrigeer de ZIP-codes: {problems}',
     priority: 'Prioriteit is een geheel getal van 0 tot 10.000.',
     invoice: 'Kies de factuur waarop dit certificaat van toepassing is.',
-    apiKey: 'Vul de API-sleutel in.',
     accountId: 'Vul het account-ID in.',
     licenseKey: 'Vul de licentiesleutel in.',
     companyCode: 'Vul de bedrijfscode in.',
@@ -491,7 +490,7 @@ export const weldbooksUsSalesTaxSetup = {
     manualWarning: {
       title: 'Bij de handmatige motor zijn de tarieven jouw verantwoordelijkheid',
       description:
-        'WeldBooks gebruikt de rechtsgebieden, tarieven, zones en regels die jij invoert, en het correct houden ervan is aan jou. Het past bij een bedrijf dat in één of twee staten int. Verkoop je in veel staten, gebruik dan Stripe Tax of Avalara: die zoeken het tarief voor elk adres op.',
+        'WeldBooks gebruikt de rechtsgebieden, tarieven, zones en regels die jij invoert, en het correct houden ervan is aan jou. Het past bij een bedrijf dat in één of twee staten int. Verkoop je in veel staten, gebruik dan Avalara: die zoeken het tarief voor elk adres op.',
     },
     current: 'In gebruik',
     options: {
@@ -499,20 +498,10 @@ export const weldbooksUsSalesTaxSetup = {
         name: 'Handmatig',
         description: 'Je beheert de tarieven, zones en regels zelf. Geen extra kosten.',
       },
-      stripe_tax: {
-        name: 'Stripe Tax',
-        description: 'Tarieven voor elk Amerikaans adres, berekend door Stripe op je eigen Stripe-account. Stripe brengt je kosten in rekening per berekening.',
-      },
       avalara: {
         name: 'Avalara AvaTax',
         description: 'Voor bedrijven die al een Avalara-account hebben. Tarieven voor elk Amerikaans adres en een optionele route naar aangifte.',
       },
-    },
-    stripe: {
-      title: 'Gegevens van Stripe Tax',
-      apiKey: 'Stripe API-sleutel',
-      apiKeyHelp: 'Maak in je Stripe-dashboard een beperkte sleutel met lees- en schrijfrechten voor Tax.',
-      note: 'Stripe Tax berekent alleen belasting in staten waar je in Stripe een registratie hebt. Gebruik de registratiecontrole hieronder om ze met je instanties te vergelijken.',
     },
     avalara: {
       title: 'Gegevens van Avalara',
@@ -546,7 +535,7 @@ export const weldbooksUsSalesTaxSetup = {
     registrations: {
       title: 'Registratiecontrole',
       description: 'Vergelijk de registraties bij {engine} met je instanties. {engine} berekent alleen belasting in staten waar het een registratie heeft.',
-      manual: 'De handmatige motor heeft geen registraties om te vergelijken. Kies eerst Stripe Tax of Avalara en sla op.',
+      manual: 'De handmatige motor heeft geen registraties om te vergelijken. Kies eerst Avalara en sla op.',
       run: 'Registraties controleren',
       running: 'Controleren…',
       inSync: 'Je instanties en de registraties bij {engine} komen overeen.',

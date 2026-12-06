@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { planAllowancesSchema, planLimitsSchema } from './plan-limits';
+import { planAllowancesSchema, planLimitsSchema, planMeterUsageSchema, usageLimitReachedSchema } from './plan-limits';
 
 describe('planLimitsSchema', () => {
   it('accepts every limits object the EU pricing script writes', () => {
@@ -12,6 +12,23 @@ describe('planLimitsSchema', () => {
     const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as unknown);
     expect(rows).toHaveLength(4);
     for (const row of rows) expect(planLimitsSchema.strict().safeParse(row).error).toBeUndefined();
+  });
+
+  it('accepts every meters object the EU meters script writes', () => {
+    const script = readFileSync(new URL('../../../../../scripts/pricing/2026-12-eu-meters.sql', import.meta.url), 'utf8');
+    const rows = [...script.matchAll(/'(\{[^']+\})'::jsonb/g)].map((match) => JSON.parse(match[1] ?? '') as unknown);
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      const parsed = planLimitsSchema.strict().safeParse(row);
+      expect(parsed.error).toBeUndefined();
+      expect(Object.keys(parsed.data?.meters ?? {}).sort()).toEqual([
+        'campaign_emails',
+        'emails',
+        'form_responses',
+        'sign_requests',
+        'workflow_runs',
+      ]);
+    }
   });
 
   it('takes meters per seat or per workspace, and null as unlimited', () => {
@@ -56,5 +73,32 @@ describe('planAllowancesSchema', () => {
       counts: [{ count: 'dns_zones', limit: 10 }],
     };
     expect(planAllowancesSchema.safeParse(answer).success).toBe(true);
+  });
+});
+
+describe('planMeterUsageSchema', () => {
+  it('accepts a meter row of GET /api/billing/limits, with null as unlimited', () => {
+    const limited = { meter: 'sign_requests', used: 12, allowance: 10, blocksCharged: 2, tokensCharged: 100, mode: 'enforce' };
+    const unlimited = { ...limited, allowance: null, blocksCharged: 0, tokensCharged: 0, mode: 'shadow' };
+    expect(planMeterUsageSchema.safeParse(limited).success).toBe(true);
+    expect(planMeterUsageSchema.safeParse(unlimited).success).toBe(true);
+    expect(planMeterUsageSchema.safeParse({ ...limited, mode: 'live' }).success).toBe(false);
+  });
+});
+
+describe('usageLimitReachedSchema', () => {
+  it('reads the details of a 402 USAGE_LIMIT_REACHED', () => {
+    const details = {
+      meter: 'form_responses',
+      used: 100,
+      allowance: 100,
+      reason: 'plan_stops',
+      period: '2026-12',
+      resetsAt: '2027-01-01T00:00:00.000Z',
+      topUp: false,
+      upgrade: true,
+    };
+    expect(usageLimitReachedSchema.parse(details).upgrade).toBe(true);
+    expect(usageLimitReachedSchema.safeParse({ ...details, reason: 'overdraft' }).success).toBe(false);
   });
 });

@@ -99,7 +99,6 @@ export const weldbooksUsSalesTaxSetup = {
     zipInvalid: 'Fix the ZIP codes: {problems}',
     priority: 'Priority is a whole number from 0 to 10,000.',
     invoice: 'Choose the invoice this certificate covers.',
-    apiKey: 'Enter the API key.',
     accountId: 'Enter the account ID.',
     licenseKey: 'Enter the license key.',
     companyCode: 'Enter the company code.',
@@ -491,7 +490,7 @@ export const weldbooksUsSalesTaxSetup = {
     manualWarning: {
       title: 'With the manual engine the rates are your responsibility',
       description:
-        'WeldBooks uses the jurisdictions, rates, zones and rules you enter, and keeping them correct is up to you. It suits a business that collects in one or two states. If you sell in many states, use Stripe Tax or Avalara, which look up the rate for every address.',
+        'WeldBooks uses the jurisdictions, rates, zones and rules you enter, and keeping them correct is up to you. It suits a business that collects in one or two states. If you sell in many states, use Avalara, which look up the rate for every address.',
     },
     current: 'In use',
     options: {
@@ -499,20 +498,10 @@ export const weldbooksUsSalesTaxSetup = {
         name: 'Manual',
         description: 'You keep the rates, zones and rules yourself. No extra cost.',
       },
-      stripe_tax: {
-        name: 'Stripe Tax',
-        description: 'Rates for every US address, calculated by Stripe on your own Stripe account. Stripe bills you per calculation.',
-      },
       avalara: {
         name: 'Avalara AvaTax',
         description: 'For businesses that already have an Avalara account. Rates for every US address, and an optional route to filing.',
       },
-    },
-    stripe: {
-      title: 'Stripe Tax credentials',
-      apiKey: 'Stripe API key',
-      apiKeyHelp: 'Create a restricted key in your Stripe dashboard with read and write access to Tax.',
-      note: 'Stripe Tax only calculates in states where you have a registration in Stripe. Use the registration check below to compare them with your agencies.',
     },
     avalara: {
       title: 'Avalara credentials',
@@ -546,7 +535,7 @@ export const weldbooksUsSalesTaxSetup = {
     registrations: {
       title: 'Registration check',
       description: 'Compare the registrations at {engine} with your agencies. {engine} calculates tax only in states where it has a registration.',
-      manual: 'The manual engine has no registrations to compare. Choose Stripe Tax or Avalara and save first.',
+      manual: 'The manual engine has no registrations to compare. Choose Avalara and save first.',
       run: 'Check registrations',
       running: 'Checking…',
       inSync: 'Your agencies and the registrations at {engine} match.',

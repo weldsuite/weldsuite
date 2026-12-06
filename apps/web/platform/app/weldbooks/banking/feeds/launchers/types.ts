@@ -36,26 +36,18 @@ export type Launcher = (session: BankFeedLinkSession, context: LaunchContext) =>
 export type LauncherKind = BankFeedLinkKind;
 
 export type LaunchErrorCode =
-  /** The provider's script did not load (offline, blocked). */
-  | 'script_failed'
   /** The link session came back without what the launcher needs. */
   | 'incomplete_session'
   /** The redirect URL is not https. */
-  | 'insecure_url'
-  /** No Stripe publishable key in this build. */
-  | 'stripe_not_configured'
-  /** The provider's own window reported an error. */
-  | 'provider_error';
+  | 'insecure_url';
+
 
 export class BankFeedLaunchError extends Error {
   readonly code: LaunchErrorCode;
-  /** The provider's own wording; shown next to our message, never instead of it. */
-  readonly detail: string | null;
 
-  constructor(code: LaunchErrorCode, detail?: string | null) {
-    super(`Bank feed launch failed: ${code}${detail ? ` (${detail})` : ''}`);
+  constructor(code: LaunchErrorCode) {
+    super(`Bank feed launch failed: ${code}`);
     this.name = 'BankFeedLaunchError';
     this.code = code;
-    this.detail = detail ?? null;
   }
 }

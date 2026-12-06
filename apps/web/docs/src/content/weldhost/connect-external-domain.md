@@ -33,7 +33,7 @@ WeldHost scans public DNS for the domain and lists the records it found. Keep th
 
 ## Point nameservers to WeldHost
 
-After the import step, WeldHost shows two **nameservers** (for example `ada.ns.cloudflare.com` and `ken.ns.cloudflare.com`). Update the nameservers at your registrar to exactly those values.
+After the import step, WeldHost shows two **nameservers** (for example `ns1.weldhost.com` and `ns2.weldhost.com`). Update the nameservers at your registrar to exactly those values.
 
 1. Log in to your registrar (where you bought the domain).
 2. Find **Nameservers** or **DNS** settings for the domain.

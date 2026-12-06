@@ -22,7 +22,7 @@ export interface RegistrationCheckProps {
 }
 
 /**
- * Compares the registrations at the provider (Stripe Tax or Avalara) with the
+ * Compares the registrations at the provider (Avalara) with the
  * agencies registered here. The provider only calculates tax in states where it
  * has a registration, so a state missing on either side means a wrong invoice.
  */

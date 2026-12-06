@@ -18,7 +18,7 @@ vi.mock('sonner', () => ({ toast }));
 
 import { AccountMappingDialog } from './account-mapping-dialog';
 import {
-  STRIPE_CAPABILITIES,
+  ENABLE_BANKING_CAPABILITIES,
   installPointerPolyfills,
   makeAccount,
   makeBankAccount,
@@ -106,19 +106,19 @@ describe('AccountMappingDialog', () => {
     expect(screen.queryByRole('group', { name: 'Already linked' })).not.toBeInTheDocument();
   });
 
-  it('explains how far back the provider reaches: 730 days for Plaid, 180 for Stripe', async () => {
-    const plaid = renderWithProviders(<AccountMappingDialog open onOpenChange={vi.fn()} connection={connection} />);
-    expect(await screen.findByText(/Plaid provides up to 730 days/)).toBeInTheDocument();
-    plaid.unmount();
+  it('explains how far back the provider reaches: 540 days for Ponto, 730 for Enable Banking', async () => {
+    const ponto = renderWithProviders(<AccountMappingDialog open onOpenChange={vi.fn()} connection={connection} />);
+    expect(await screen.findByText(/Ponto provides up to 540 days/)).toBeInTheDocument();
+    ponto.unmount();
 
     renderWithProviders(
       <AccountMappingDialog
         open
         onOpenChange={vi.fn()}
-        connection={{ ...connection, provider: 'stripe_fc', capabilities: STRIPE_CAPABILITIES, historyDays: 180 }}
+        connection={{ ...connection, provider: 'enable_banking', capabilities: ENABLE_BANKING_CAPABILITIES, historyDays: 730 }}
       />,
     );
-    expect(await screen.findByText(/Stripe provides up to 180 days/)).toBeInTheDocument();
+    expect(await screen.findByText(/Enable Banking provides up to 730 days/)).toBeInTheDocument();
   });
 
   it('builds the mappings payload from link, create and skip, with start dates', async () => {

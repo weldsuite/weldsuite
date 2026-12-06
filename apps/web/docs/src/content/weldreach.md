@@ -28,14 +28,17 @@ WeldReach is available on request. A workspace owner or admin asks for access fr
 
 ## Set up
 
-The setup guide walks through four steps.
+The setup guide asks for your **sender details**: your company name and address, and the opt-out line added to every email.
 
-1. **Sender details** — your company name and address, and the opt-out line added to every email.
-2. **Payment method** — inboxes cost $8 per inbox per month, billed to the card you add.
-3. **Domains** — buy a domain in WeldHost, or bring an existing one into WeldHost, then connect it to WeldReach. The mail records (MX, SPF, DKIM, DMARC) are set up for you. A domain that already receives email or hosts a website cannot be connected, because its mail records would change.
-4. **Mailboxes** — create one or more mailboxes per domain, each with its own sender name and signature.
+---
 
-New mailboxes warm up for about two weeks before they can send in a campaign. After that they start at a low daily volume and build up gradually.
+## Mailboxes and domains
+
+**Mailboxes & domains** lists the domains and mailboxes your campaigns send from, with the DNS checks of each domain and the warmup progress of each mailbox.
+
+No mailbox provider is available at the moment, so WeldReach cannot create mailboxes or connect domains. You can delete a mailbox, which stops its billing, and disconnect a domain once it has no mailboxes. A disconnected domain and its DNS records stay in WeldHost.
+
+Mailboxes warm up for about two weeks before they can send in a campaign. After that they start at a low daily volume and build up gradually.
 
 ---
 

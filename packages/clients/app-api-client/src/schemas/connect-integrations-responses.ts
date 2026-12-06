@@ -234,22 +234,6 @@ export const integrationEntityMappingSchema = z
   })
   .passthrough();
 
-/** WeldAds' sync result, and a skipped Meta event. */
-export const adSyncResultSchema = z
-  .object({
-    syncedCampaigns: z.number(),
-    writtenCampaigns: z.number(),
-    pushed: z.number(),
-    failed: z.number(),
-    pulled: z.number(),
-  })
-  .strict();
-
-export const adEventResultSchema = z.union([
-  adSyncResultSchema,
-  z.object({ skipped: z.literal(true), reason: z.string() }).strict(),
-]);
-
 // ── /api/connectors ─────────────────────────────────────────────────────────
 
 const connectorSyncSchema = z
@@ -341,17 +325,6 @@ export const moneybirdPushOptionsSchema = z
     ledgerAccounts: z.array(
       z.object({ id: z.string(), name: z.string(), accountType: z.string().nullable(), accountId: z.string().nullable() }).strict(),
     ),
-    financialAccounts: z.array(
-      z
-        .object({
-          id: z.string(),
-          name: z.string(),
-          type: z.string().nullable(),
-          identifier: z.string().nullable(),
-          currency: z.string().nullable(),
-        })
-        .strict(),
-    ),
     taxRates: z.array(
       z
         .object({
@@ -363,21 +336,14 @@ export const moneybirdPushOptionsSchema = z
         })
         .strict(),
     ),
-    stripeConnections: z.array(
-      z.object({ id: z.string(), displayName: z.string().nullable(), externalAccountId: z.string().nullable() }).strict(),
-    ),
   })
   .strict();
 
 /** `GET /api/connectors/connections/:id/moneybird/push-status`. */
 export const moneybirdPushStatusSchema = z
   .object({
-    enabled: z.boolean(),
     pushedInvoices: z.number(),
-    pendingInvoices: z.number(),
     failedInvoices: z.number(),
-    pushedPayouts: z.number(),
-    pendingPayouts: z.number(),
     lastRun: z
       .object({
         status: z.string(),

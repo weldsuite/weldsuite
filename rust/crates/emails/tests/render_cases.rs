@@ -400,6 +400,20 @@ fn render(case: &Case) -> RenderedEmail {
                 url: s(p, "url"),
             },
         ),
+        "billing.usage" => billing::usage(
+            locale,
+            &brand,
+            &billing::Usage {
+                full: p["full"].as_bool().unwrap_or_default(),
+                stops: p["stops"].as_bool().unwrap_or_default(),
+                workspace_name: s(p, "workspaceName"),
+                meter: s(p, "meter"),
+                used: s(p, "used"),
+                allowance: s(p, "allowance"),
+                resets_on: s(p, "resetsOn"),
+                url: s(p, "url"),
+            },
+        ),
         "billing.invoice" => billing::invoice(
             locale,
             &brand,

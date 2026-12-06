@@ -402,17 +402,15 @@ config:
   # Secret.
   sign:
     portalUrl: ""
-  # WeldHost: where customer DNS zones live (ADR HOST-008). `hetzner` keeps
-  # them in Hetzner's Cloud DNS, with HETZNER_DNS_API_TOKEN in the Secret (a
-  # read and write token of a Hetzner project that holds nothing else: the
-  # token reaches every resource of its project). Empty: Cloudflare, as on
-  # Global (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the Secret).
+  # WeldHost: customer DNS zones live in Hetzner's Cloud DNS (ADR HOST-008),
+  # with HETZNER_DNS_API_TOKEN in the Secret (a read and write token of a
+  # Hetzner project that holds nothing else: the token reaches every resource
+  # of its project).
   # nameservers are the branded names customers point their domains at
   # (e.g. ns1.weldhost.com, ns2.weldhost.com, ns3.weldhost.com), one per
   # Hetzner nameserver, made glue for its addresses at their own domain's
   # registrar (deploy/hetzner README, "WeldHost DNS"). Empty: Hetzner's names.
   host:
-    dnsProvider: ""
     nameservers: []
   # WeldForms: the respondent page's origin; form and invitation links are
   # <portalUrl>/f/<publicId> (empty: the first host of formsPortal.ingress when
@@ -471,6 +469,13 @@ config:
     # done; live grants included tokens per seat, expires the plan tokens
     # left at each grant and gives an unpaid plan its tokens each month.
     walletRules: shadow
+    # METERS_ENFORCE (ADR BILL-017): the usage meters (workflow runs, signature
+    # requests, emails, form responses) that charge and refuse past a plan's
+    # monthly allowance. Empty or false: every meter only counts (shadow), and
+    # WeldForms keeps stopping a plan that stops; true: all of them; or a
+    # comma-separated list of meter keys (emails,sign_requests). Load the
+    # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
+    metersEnforce: ""
   # The identity provider's management API (Zitadel, ADR SEC-012):
   # onboarding creates a workspace's organization through it, the team
   # routes change members, and the identity-sync cron reads its changes.
@@ -651,9 +656,8 @@ config:
 #   AI_KEYS_ENCRYPTION_KEY       64 hex characters (`openssl rand -hex 32`): seals the API keys
 #                                workspaces bring (required with an ownKey opt-in; generated with
 #                                secret.generate). Losing it loses every stored own key, nothing else
-#   HETZNER_DNS_API_TOKEN        WeldHost's customer DNS zones at Hetzner (config.host.dnsProvider
-#                                hetzner): a read and write Cloud API token of a Hetzner project
-#                                that holds only those zones
+#   HETZNER_DNS_API_TOKEN        WeldHost's customer DNS zones at Hetzner (a read and write
+#                                Cloud API token of a Hetzner project that holds only those zones)
 #   MOLLIE_API_KEY               Mollie's live_… (or test_…) API key: buying credits
 #                                (config.credits.mollie; optional, unset: no top-up) and
 #                                plan billing (config.billing, required with it)
@@ -1932,19 +1936,12 @@ cron:
       enabled: true
       schedule: "* * * * *"
       activeDeadlineSeconds: 290
-    # WeldReach: warmup progress of the mailboxes (provisioning, warming,
-    # active, the daily cap ramp, lapsed domains), for the workspaces the due
-    # index lists. Needs MAILPOOL_API_KEY for mailboxes still provisioning.
+    # WeldReach: warmup progress of the mailboxes (warming, active, the daily
+    # cap ramp, lapsed domains), for the workspaces the due index lists.
     reach-warmup-sweep:
       enabled: true
       schedule: "15 * * * *"
       activeDeadlineSeconds: 3000
-    # WeldReach: gives back Mailpool slots no active mailbox needs (master
-    # database only). Does nothing without MAILPOOL_API_KEY.
-    reach-slot-reconciliation:
-      enabled: true
-      schedule: "15 3 * * *"
-      activeDeadlineSeconds: 600
     # WeldReach's warmup network (master database only; kill switch
     # weldreach-warmup; needs WELDREACH_WARMUP_KEY). The dispatch hands due
     # warmup mail to the reach-warmup-send / -engage subscribers on NATS with
@@ -2134,15 +2131,8 @@ cron:
       enabled: true
       schedule: "*/15 * * * *"
       activeDeadlineSeconds: 840
-    # WeldAds: connections whose metrics sync is due (the master
-    # ad_sync_index), synced through WeldConnect's internal route
-    # (integration-sync-worker's ad sweep). Needs INTERNAL_API_SECRET.
-    ad-sync:
-      enabled: true
-      schedule: "*/15 * * * *"
-      activeDeadlineSeconds: 840
     # WeldConnect's store and accounting connectors (WooCommerce, Shopify,
-    # Picqer, Moneybird, Stripe) whose catch-up is due (the master
+    # Picqer, Moneybird, Odoo) whose catch-up is due (the master
     # workspace_due_index, kind connector_catchup): each probed for changes
     # and caught up through WeldConnect's internal route when there are any
     # (integration-sync-worker's connector catch-up). Needs INTERNAL_API_SECRET.

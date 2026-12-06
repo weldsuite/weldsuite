@@ -190,12 +190,12 @@ describe('Overview page', () => {
     expect(screen.queryByText('Inbox placement')).not.toBeInTheDocument();
   });
 
-  it('asks to add a first mailbox when there are none', async () => {
+  it('says there are no mailboxes and links to the mailboxes page', async () => {
     api.reach.overview.mockResolvedValue({ data: { ...overview, mailboxes: { active: 0, warming: 0, paused: 0, error: 0 } } });
     renderPage();
 
     expect(await screen.findByText('No mailboxes yet.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Add a mailbox' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage mailboxes' })).toHaveAttribute('href', '/weldreach/mailboxes');
   });
 
   it('says so instead of drawing an empty chart', async () => {

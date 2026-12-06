@@ -243,6 +243,10 @@ pub const TABLES: &[Table] = &[
     stays("telephony_service_rates", PRICE_LIST),
     moves("telnyx_porting_order_index", ORG),
     stays(
+        "usage_meters",
+        "Global had no meter engine (ADR BILL-017 came after the move)",
+    ),
+    stays(
         "user_app_dev_sessions",
         "`weld app dev` sessions: the developer starts one again",
     ),

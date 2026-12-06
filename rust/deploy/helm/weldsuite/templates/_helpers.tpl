@@ -370,19 +370,19 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 - name: WALLET_RULES
   value: {{ . | quote }}
 {{- end }}
+{{- with .metersEnforce }}
+{{- if not (regexMatch "^(true|false|[a-z_]+(,[a-z_]+)*)$" (toString .)) }}
+{{- fail "config.billing.metersEnforce must be true, false or a comma-separated list of meter keys" }}
+{{- end }}
+- name: METERS_ENFORCE
+  value: {{ . | toString | quote }}
+{{- end }}
 {{- end }}
 {{- with include "weldsuite.portalUrl" (dict "url" .Values.config.sign.portalUrl "portal" .Values.signPortal) }}
 - name: SIGN_PORTAL_URL
   value: {{ . | quote }}
 {{- end }}
 {{- with .Values.config.host }}
-{{- with .dnsProvider }}
-{{- if not (has . (list "cloudflare" "hetzner")) }}
-{{- fail (printf "config.host.dnsProvider must be cloudflare or hetzner, not %q" .) }}
-{{- end }}
-- name: WELDHOST_DNS_PROVIDER
-  value: {{ . | quote }}
-{{- end }}
 {{- with .nameservers }}
 - name: WELDHOST_NAMESERVERS
   value: {{ join "," . | quote }}

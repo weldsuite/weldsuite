@@ -13,7 +13,7 @@ import type { BankAccount } from '@/lib/api/domains/weldbooks';
 export const FEEDS_PATH = '/weldbooks/banking/feeds';
 export const FEEDS_CALLBACK_PATH = '/weldbooks/banking/feeds/callback';
 
-/** The URL banks send the browser back to: Plaid OAuth, Ponto and Enable Banking redirects. */
+/** The URL banks send the browser back to: Ponto and Enable Banking redirects. */
 export function bankFeedRedirectUrl(origin: string): string {
   return `${origin}${FEEDS_CALLBACK_PATH}`;
 }

@@ -699,13 +699,12 @@ export const weldbooksUsSalesTaxCenter = {
       description: 'De belasting die je provider voor elke factuur berekende, naast het belastinggrootboek.',
       engine: 'Engine',
       engines: {
-        stripe_tax: 'Stripe Tax',
         avalara: 'Avalara AvaTax',
         manual: 'Handmatig',
       },
       notApplicableTitle: 'Geen provider om mee af te stemmen',
       notApplicableDescription:
-        'Deze entiteit berekent belasting met de handmatige engine. Schakel in de sales tax-instellingen over naar Stripe Tax of Avalara om met een provider af te stemmen.',
+        'Deze entiteit berekent belasting met de handmatige engine. Schakel in de sales tax-instellingen over naar Avalara om met een provider af te stemmen.',
       note: 'De kant van de provider is wat WeldBooks vastlegde bij het vastleggen van elk document: de engine-referentie, het tijdstip en de belasting. Verschillen binnen het account van de provider zijn hier niet zichtbaar.',
       showAll: 'Alle documenten tonen',
       byMonth: 'Per maand',
@@ -727,7 +726,6 @@ export const weldbooksUsSalesTaxCenter = {
       statuses: {
         ok: 'Komt overeen',
         missing_commit: 'Niet vastgelegd',
-        not_committed: 'Niet geregistreerd',
         commit_failed: 'Vastleggen mislukt',
         ledger_mismatch: 'Grootboek wijkt af',
         no_ledger: 'Geen grootboekregels',

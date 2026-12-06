@@ -5,7 +5,7 @@
  * (`@weldsuite/app-api-client/schemas/reach`), whose default messages are
  * English. `zodResolver(schema, { error })` swaps in the UI language
  * without changing the schema; a message written into a schema check
- * (for example the mailbox address pattern) wins over the map, so forms
+ * (for example the time-of-day pattern) wins over the map, so forms
  * that use one translate it themselves.
  */
 

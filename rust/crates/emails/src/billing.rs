@@ -3,7 +3,8 @@
 //! period, the plan ending on Free and the notice before the renewal of a
 //! plan without a payment method ([`dunning`]), the invoice of a
 //! paid charge ([`invoice`]), and the credit wallet's alerts and failed
-//! auto top-ups (ADR BILL-018, [`wallet`]). Each function takes the template's props, picks
+//! auto top-ups (ADR BILL-018, [`wallet`]), and the usage meters' 80% and 100%
+//! warnings (ADR BILL-017, [`usage`]). Each function takes the template's props, picks
 //! the variant its React component would render and fills it in.
 
 use std::collections::BTreeMap;
@@ -128,6 +129,69 @@ pub fn wallet(
         values.insert(key.to_owned(), Value::from(value));
     }
     render("billing.wallet", locale, brand, flags, values)
+}
+
+/// `BillingUsageEmailProps`: a usage meter at 80% or 100% of what the plan
+/// includes this month (ADR BILL-017). Sent to the workspace's billing owners.
+#[derive(Debug, Clone, Default)]
+pub struct Usage {
+    /// The allowance is used up; otherwise 80% of it is.
+    pub full: bool,
+    /// The plan stops at the allowance; otherwise use past it costs credits.
+    pub stops: bool,
+    pub workspace_name: String,
+    /// The meter's name, mid-sentence: [`usage_meter_name`].
+    pub meter: String,
+    /// Used this month, formatted.
+    pub used: String,
+    /// What the plan includes this month, formatted.
+    pub allowance: String,
+    /// When the allowance starts again, formatted.
+    pub resets_on: String,
+    /// The billing page, where the usage is listed.
+    pub url: String,
+}
+
+/// `billing.usage`.
+pub fn usage(
+    locale: EmailLocale,
+    brand: &EmailBrand,
+    props: &Usage,
+) -> Result<RenderedEmail, EmailError> {
+    let flags: Vec<&str> = [("full", props.full), ("stops", props.stops)]
+        .into_iter()
+        .filter_map(|(flag, on)| on.then_some(flag))
+        .collect();
+    let mut values = BTreeMap::new();
+    for (key, value) in [
+        ("workspace_name", props.workspace_name.as_str()),
+        ("meter", props.meter.as_str()),
+        ("used", props.used.as_str()),
+        ("allowance", props.allowance.as_str()),
+        ("resets_on", props.resets_on.as_str()),
+        ("url", props.url.as_str()),
+    ] {
+        values.insert(key.to_owned(), Value::from(value));
+    }
+    render("billing.usage", locale, brand, &flags, values)
+}
+
+/// A meter's name in `locale`, mid-sentence (`emails`, `workflowuitvoeringen`):
+/// `billingUsage.meters.<meter>`, English when the language lacks it, else the
+/// key itself.
+#[must_use]
+pub fn usage_meter_name(locale: EmailLocale, meter: &str) -> String {
+    let name = |locale: EmailLocale| {
+        crate::strings(locale)
+            .get("billingUsage")
+            .and_then(|usage| usage.get("meters"))
+            .and_then(|meters| meters.get(meter))
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned)
+    };
+    name(locale)
+        .or_else(|| name(EmailLocale::EN))
+        .unwrap_or_else(|| meter.replace('_', " "))
 }
 
 /// `BillingInvoiceVat`: how the VAT on the invoice was applied.
@@ -374,5 +438,73 @@ mod tests {
         let outside =
             invoice(EmailLocale::EN, &brand, &props(InvoiceVat::Outside)).expect("renders");
         assert!(outside.text.contains("outside the EU"), "{}", outside.text);
+    }
+
+    #[test]
+    fn the_usage_warning_renders_every_variant() {
+        let brand = EmailBrand::weldsuite("WeldSuite");
+        let props = |full, stops, locale| Usage {
+            full,
+            stops,
+            workspace_name: "Acme <Studio>".to_owned(),
+            meter: usage_meter_name(locale, "workflow_runs"),
+            used: "800".to_owned(),
+            allowance: "1.000".to_owned(),
+            resets_on: "1 januari 2027".to_owned(),
+            url: "https://app.weldsuite.eu/settings/billing".to_owned(),
+        };
+        for locale in ["en", "nl", "es", "fr"].map(EmailLocale::from_tag) {
+            for (full, stops) in [(false, false), (false, true), (true, false), (true, true)] {
+                let email = usage(locale, &brand, &props(full, stops, locale)).expect("renders");
+                assert!(email.subject.contains("Acme <Studio>"), "{}", email.subject);
+                assert!(email.html.contains("Acme &lt;Studio&gt;"), "escaped");
+                assert!(email.text.contains("1.000"), "{}", email.text);
+                assert!(email.text.contains("1 januari 2027"), "{}", email.text);
+                assert!(!email.html.contains("⟦"), "no sentinel left");
+            }
+        }
+        let near = usage(
+            EmailLocale::EN,
+            &brand,
+            &props(false, false, EmailLocale::EN),
+        )
+        .expect("renders");
+        assert!(
+            near.subject.contains("80% of its workflow runs"),
+            "{}",
+            near.subject
+        );
+        assert!(near.text.contains("costs credits"), "{}", near.text);
+        let stopped =
+            usage(EmailLocale::EN, &brand, &props(true, true, EmailLocale::EN)).expect("renders");
+        assert!(
+            stopped.text.contains("Upgrade the plan"),
+            "{}",
+            stopped.text
+        );
+        let nl = usage(
+            EmailLocale::from_tag("nl"),
+            &brand,
+            &props(true, false, EmailLocale::from_tag("nl")),
+        )
+        .expect("renders");
+        assert!(
+            nl.subject.contains("workflowuitvoeringen"),
+            "{}",
+            nl.subject
+        );
+    }
+
+    #[test]
+    fn a_meter_without_a_name_falls_back_to_its_key() {
+        assert_eq!(
+            usage_meter_name(EmailLocale::EN, "sign_requests"),
+            "signature requests"
+        );
+        assert_eq!(
+            usage_meter_name(EmailLocale::from_tag("fr"), "emails"),
+            "e-mails"
+        );
+        assert_eq!(usage_meter_name(EmailLocale::EN, "new_meter"), "new meter");
     }
 }

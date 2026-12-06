@@ -12,8 +12,8 @@
 //! concurrent one, finds the key taken and changes nothing.
 //!
 //! The wallet's other writes (consumption, refunds) are
-//! `weldsuite_social_domain::credits`, moving to `weldsuite-core-domain`; this
-//! grant moves next to them once that wallet takes a typed grant.
+//! `weldsuite_core_domain::credits`; this grant moves next to them once that
+//! wallet takes a typed grant.
 
 use std::str::FromStr;
 

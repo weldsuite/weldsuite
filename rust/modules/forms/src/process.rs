@@ -582,7 +582,7 @@ mod tests {
         assert_eq!(base36(1_700_000_000_000), "loyw3v28");
         assert_eq!(
             process_steps().iter().map(|s| s.name()).collect::<Vec<_>>(),
-            ["crm", "desk", "flow", "notify", "receipt", "quota"]
+            ["crm", "desk", "flow", "notify", "receipt"]
         );
         let params = ProcessResponseParams {
             clerk_org_id: "org".to_owned(),

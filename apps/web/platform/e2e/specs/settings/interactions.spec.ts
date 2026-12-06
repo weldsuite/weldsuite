@@ -52,7 +52,6 @@ const integrations = [
   'salesforce',
   'shopify',
   'slack',
-  'stripe',
   'woocommerce',
 ];
 

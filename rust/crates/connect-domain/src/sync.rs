@@ -24,8 +24,7 @@ use weldsuite_schema::tenant::{connector_connections as connections, connector_s
 use crate::catalog::{get_connector, syncs};
 use crate::clients::{ConnectorError, Kind, decrypt_credentials};
 use crate::ingest::{
-    IngestArgs, IngestResult, MONEYBIRD_ATTACHMENT_DOWNLOAD_BUDGET, MoneybirdFiles,
-    STRIPE_PDF_DOWNLOAD_BUDGET, StripeFiles, ingest_records,
+    IngestArgs, IngestResult, MONEYBIRD_ATTACHMENT_DOWNLOAD_BUDGET, MoneybirdFiles, ingest_records,
 };
 use crate::mappers::modified_at_of;
 use crate::provider::ProviderClient;
@@ -45,9 +44,7 @@ pub struct DueIndex {
 #[derive(Clone)]
 pub struct SyncEnv {
     pub keyring: Keyring,
-    /// `STRIPE_SECRET_KEY`: OAuth Stripe connections read with it.
-    pub stripe_secret_key: Option<String>,
-    /// `STORAGE`: where Moneybird attachments and Stripe PDFs are copied.
+    /// `STORAGE`: where Moneybird attachments are copied.
     pub storage: Option<Arc<dyn DynFileStore>>,
     pub http: Option<OutboundHttp>,
     pub events: EntityEventPublisher,
@@ -94,50 +91,10 @@ fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
     row.get(key).and_then(Value::as_str)
 }
 
-/// `withRuntimeCredentials(connection, credentials, env)`: Stripe rebuilt
-/// from an allow-list, with the platform key only for the OAuth account the
-/// connection was made for.
-pub fn with_runtime_credentials(
-    connection: &Value,
-    credentials: Map<String, Value>,
-    stripe_secret_key: Option<&str>,
-) -> Map<String, Value> {
-    if text(connection, "provider") != Some("stripe") {
-        return credentials;
-    }
-    let trim = |v: Option<&Value>| {
-        v.and_then(Value::as_str)
-            .map(|s| weldsuite_kit::validation::js_trim(s).to_owned())
-            .filter(|s| !s.is_empty())
-    };
-    let mut runtime = Map::new();
-    if let Some(entity) = credentials.get("entityId").filter(|v| crate::js::truthy(v)) {
-        runtime.insert("entityId".to_owned(), entity.clone());
-    }
-    let start = connection
-        .get("settings")
-        .and_then(|s| s.get("importStartDate"));
-    if let Some(start) = trim(start) {
-        runtime.insert("importStartDate".to_owned(), json!(start));
-    }
-    if let Some(key) = trim(credentials.get("apiKey")) {
-        runtime.insert("apiKey".to_owned(), json!(key));
-        return runtime;
-    }
-    let account = trim(credentials.get("stripeUserId"));
-    let platform = stripe_secret_key
-        .map(|k| weldsuite_kit::validation::js_trim(k).to_owned())
-        .filter(|k| !k.is_empty());
-    if let (Some(account), Some(platform)) = (account, platform)
-        && Some(account.as_str()) == text(connection, "external_account_id")
-    {
-        runtime.insert("stripeUserId".to_owned(), json!(account));
-        runtime.insert("platformSecretKey".to_owned(), json!(platform));
-    }
-    runtime
-}
-
-/// `skippedFinancialAccountIds(connection)`.
+/// The Moneybird financial account WeldSuite's former Stripe push wrote
+/// statements to (`settings.moneybirdPush.financialAccountId` of a Moneybird
+/// connection): its lines are already in WeldBooks, so the import skips its
+/// bank account and transactions. Empty for any other connection.
 pub fn skipped_financial_account_ids(connection: &Value) -> Vec<String> {
     if text(connection, "provider") != Some("moneybird") {
         return Vec::new();
@@ -152,16 +109,12 @@ pub fn skipped_financial_account_ids(connection: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The decrypted credentials plus the runtime ones, and the client.
+/// The decrypted credentials and the client.
 pub fn client_for(
     connection: &Value,
     env: &SyncEnv,
 ) -> Result<(Map<String, Value>, ProviderClient), ConnectorError> {
-    let credentials = with_runtime_credentials(
-        connection,
-        decrypt_credentials(connection.get("credentials"), &env.keyring),
-        env.stripe_secret_key.as_deref(),
-    );
+    let credentials = decrypt_credentials(connection.get("credentials"), &env.keyring);
     let client = ProviderClient::new(
         text(connection, "provider").unwrap_or_default(),
         &credentials,
@@ -467,7 +420,6 @@ struct Pull<'a> {
     client: &'a ProviderClient,
     entity_id: Option<String>,
     moneybird_files: Option<&'a MoneybirdFiles>,
-    stripe_files: Option<&'a StripeFiles>,
     skip_accounts: &'a [String],
 }
 
@@ -517,7 +469,6 @@ async fn pull_pages(
             entity_id: pull.entity_id.as_deref(),
             force_deleted: false,
             moneybird_files: pull.moneybird_files,
-            stripe_files: pull.stripe_files,
             skip_financial_account_ids: pull.skip_accounts,
         })
         .await?;
@@ -729,37 +680,47 @@ async fn run_syncs(args: &SyncArgs<'_>) -> Result<Vec<String>, SyncError> {
         }),
         _ => None,
     };
-    let stripe_files = match (&client, &args.env.storage) {
-        (ProviderClient::Stripe(stripe), Some(storage)) => Some(StripeFiles {
-            client: stripe.clone(),
-            storage: Arc::clone(storage),
-            workspace_id: args.workspace_id.to_owned(),
-            budget: Arc::new(AtomicI64::new(STRIPE_PDF_DOWNLOAD_BUDGET)),
-        }),
-        _ => None,
-    };
     let skip = skipped_financial_account_ids(args.connection);
     let pull = Pull {
         args,
         client: &client,
         entity_id,
         moneybird_files: moneybird_files.as_ref(),
-        stripe_files: stripe_files.as_ref(),
         skip_accounts: &skip,
     };
     for sync in &to_run {
         run_single_sync(&pull, sync).await?;
     }
-    if provider == "stripe" {
-        crate::moneybird_push::push_after_stripe_ingest(
-            args.db,
-            args.env,
-            text(args.connection, "id").unwrap_or_default(),
-        )
-        .await;
-    }
     Ok(to_run
         .iter()
         .filter_map(|s| s["syncName"].as_str().map(str::to_owned))
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::skipped_financial_account_ids;
+
+    #[test]
+    fn only_a_moneybird_connection_skips_the_former_push_account() {
+        let moneybird = json!({
+            "provider": "moneybird",
+            "settings": { "moneybirdPush": { "financialAccountId": "fa_1" } },
+        });
+        assert_eq!(
+            skipped_financial_account_ids(&moneybird),
+            vec!["fa_1".to_owned()]
+        );
+        let mut empty = moneybird.clone();
+        empty["settings"]["moneybirdPush"]["financialAccountId"] = json!("");
+        assert_eq!(skipped_financial_account_ids(&empty), Vec::<String>::new());
+        let mut unset = moneybird.clone();
+        unset["settings"] = json!({ "moneybirdPush": null });
+        assert_eq!(skipped_financial_account_ids(&unset), Vec::<String>::new());
+        let mut other = moneybird;
+        other["provider"] = json!("picqer");
+        assert_eq!(skipped_financial_account_ids(&other), Vec::<String>::new());
+    }
 }

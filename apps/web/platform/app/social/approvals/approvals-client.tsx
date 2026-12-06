@@ -37,17 +37,8 @@ export function ApprovalsClient() {
 
   const handleApprove = async (id: string) => {
     try {
-      const res = await approveApproval.mutateAsync({ id, decisionNotes: notes[id] });
-      const scheduled = res.data?.scheduled;
-      const scheduleError = res.data?.scheduleError;
-      if (scheduled) {
-        toast.success(t.social.messages.postScheduled);
-      } else if (scheduleError) {
-        toast.success(t.social.messages.postApproved);
-        toast.error(scheduleError);
-      } else {
-        toast.success(t.social.messages.postApproved);
-      }
+      await approveApproval.mutateAsync({ id, decisionNotes: notes[id] });
+      toast.success(t.social.messages.postApproved);
     } catch {
       // ignore — mutation surfaces via toast elsewhere if wired
     }

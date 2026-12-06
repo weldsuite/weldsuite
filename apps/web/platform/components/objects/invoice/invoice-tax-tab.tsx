@@ -41,7 +41,7 @@ function SalesTaxSection({
     normalizeAccountingAddress(invoice.shippingAddress)?.state ??
     normalizeAccountingAddress(invoice.billingAddress)?.state ??
     null;
-  const providerEngine = invoice.taxEngine === 'stripe_tax' || invoice.taxEngine === 'avalara';
+  const providerEngine = invoice.taxEngine === 'avalara';
   const engineLabel = invoice.taxEngine
     ? ((td.engines as Record<string, string>)[invoice.taxEngine] ?? invoice.taxEngine)
     : null;

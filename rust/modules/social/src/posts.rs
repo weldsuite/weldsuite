@@ -1,26 +1,14 @@
-//! `/api/social-posts`: posts (CRUD), and publishing them through PostPeer:
-//! publish now, schedule, reschedule, cancel (back to a draft), and a
-//! delete that stops the delivery first.
+//! `/api/social-posts`: the planned posts (CRUD).
 
 use std::sync::Arc;
 
 use axum::Router;
-use axum::body::Bytes;
-use axum::extract::{Path, State};
-use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, post};
-use http::HeaderMap;
 use sea_orm::{ColumnTrait, Condition};
 use serde_json::{Map, Value, json};
 use weldsuite_catalogs::entity_events as ev;
-use weldsuite_catalogs::permission_keys as perm;
-use weldsuite_kit::validation::{Format, Issues, Presence, Text};
-use weldsuite_kit::{ApiError, CreditShortfall, Data, NoContent};
+use weldsuite_kit::validation::{Issues, Presence};
 use weldsuite_permissions::{PermissionGate, PermissionQueries};
 use weldsuite_schema::tenant::social_posts;
-use weldsuite_social_domain::publishing::{
-    PublishError, PublishOptions, cancel_delivery_before_delete, cancel_post, publish_post,
-};
 
 use crate::crud::{
     self, Crud, Filter, Partial, Standard, event, field, or_default, update_or_existing,
@@ -28,7 +16,7 @@ use crate::crud::{
 };
 use crate::js::js_date_iso;
 use crate::objects::{OPT, POSTS, messages, string, strings};
-use crate::{Caller, SocialState, now, tables, validate};
+use crate::{Caller, SocialState, now, tables};
 
 const POST_TYPES: [&str; 6] = ["post", "story", "reel", "thread", "carousel", "poll"];
 
@@ -154,267 +142,12 @@ static POSTS_CRUD: Crud = Crud {
 pub(crate) fn routes<Q: PermissionQueries + 'static>(
     gate: &Arc<PermissionGate<Q>>,
 ) -> Router<SocialState> {
-    let update = || gate.require([perm::POSTS_UPDATE]);
     crud::routes(
         &POSTS_CRUD,
         gate,
         Standard {
             create: true,
-            remove: false,
+            remove: true,
         },
     )
-    .route("/{id}/publish", post(publish).route_layer(update()))
-    .route("/{id}/schedule", post(schedule).route_layer(update()))
-    .route("/{id}/reschedule", post(reschedule).route_layer(update()))
-    .route("/{id}/cancel", post(cancel).route_layer(update()))
-    .route(
-        "/{id}",
-        delete(remove).route_layer(gate.require([perm::POSTS_DELETE])),
-    )
-}
-
-/// The answer a publish failure gets (`error.badRequest`, `conflict`,
-/// `insufficientCredits`, else a 500 with the error's message).
-fn publish_refused(error: PublishError, fallback: &str) -> Response {
-    match error {
-        PublishError::NotConfigured => {
-            ApiError::bad_request("Social publishing is not configured").into_response()
-        }
-        PublishError::Conflict(message) => ApiError::conflict(message).into_response(),
-        PublishError::InsufficientCredits {
-            current_balance,
-            required,
-        } => {
-            #[allow(clippy::cast_precision_loss)]
-            let shortfall = CreditShortfall {
-                current_balance: Some(current_balance as f64),
-                required: Some(required as f64),
-                shortfall: Some((required - current_balance) as f64),
-            };
-            ApiError::insufficient_credits(Some(shortfall)).into_response()
-        }
-        other => {
-            tracing::error!(error = %other, "[social-api/social-posts] {fallback}");
-            // `error.internal(c, err.message)`.
-            ApiError::internal()
-                .with_message(other.to_string())
-                .into_response()
-        }
-    }
-}
-
-/// `POST /api/social-posts/:id/publish`.
-async fn publish(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(id): Path<String>,
-) -> Response {
-    let context = match caller.postpeer(&state).await {
-        Ok(context) => context,
-        Err(response) => return *response,
-    };
-    let options = PublishOptions {
-        now: true,
-        scheduled_at: None,
-        timezone: None,
-    };
-    match publish_post(
-        &caller.db,
-        &context,
-        caller.clerk_org_id.as_deref(),
-        &id,
-        &options,
-    )
-    .await
-    {
-        Ok(result) => {
-            let action = if result.status == "failed" {
-                ev::SOCIAL_POST_FAILED
-            } else {
-                ev::SOCIAL_POST_PUBLISHED
-            };
-            let data = event(&[
-                ("id", Some(json!(id))),
-                ("status", Some(json!(result.status))),
-                ("postpeerPostId", result.postpeer_post_id.clone()),
-            ]);
-            caller.publish(&state, action, &id, &data);
-            Data(result.to_json()).into_response()
-        }
-        Err(error) => publish_refused(error, "Failed to publish post"),
-    }
-}
-
-/// `{ scheduledAt: z.string().datetime({ offset: true }), timezone? }`.
-fn schedule_input(
-    headers: &HeaderMap,
-    body: &Bytes,
-) -> Result<(String, Option<String>), Box<Response>> {
-    let read = validate(headers, body, |issues, fields| {
-        let at = issues.text_with(
-            fields,
-            "scheduledAt",
-            Presence::Required,
-            Text {
-                format: Some(Format::DatetimeOffset),
-                ..Text::default()
-            },
-        );
-        let timezone = issues.text(fields, "timezone", Presence::Optional, None, None);
-        (at.into_option(), timezone.into_option())
-    })?;
-    match read {
-        (Some(at), timezone) => Ok((at, timezone)),
-        _ => Err(Box::new(ApiError::internal().into_response())),
-    }
-}
-
-async fn schedule_post(
-    state: &SocialState,
-    caller: &Caller,
-    id: &str,
-    headers: &HeaderMap,
-    body: &Bytes,
-    fallback: &str,
-) -> Response {
-    let (scheduled_at, timezone) = match schedule_input(headers, body) {
-        Ok(input) => input,
-        Err(response) => return *response,
-    };
-    let context = match caller.postpeer(state).await {
-        Ok(context) => context,
-        Err(response) => return *response,
-    };
-    let options = PublishOptions {
-        now: false,
-        scheduled_at: Some(scheduled_at.clone()),
-        timezone,
-    };
-    match publish_post(
-        &caller.db,
-        &context,
-        caller.clerk_org_id.as_deref(),
-        id,
-        &options,
-    )
-    .await
-    {
-        Ok(result) => {
-            let data = event(&[
-                ("id", Some(json!(id))),
-                ("status", Some(json!(result.status))),
-                ("scheduledAt", Some(json!(scheduled_at))),
-                ("postpeerPostId", result.postpeer_post_id.clone()),
-            ]);
-            caller.publish(state, ev::SOCIAL_POST_SCHEDULED, id, &data);
-            Data(result.to_json()).into_response()
-        }
-        Err(error) => publish_refused(error, fallback),
-    }
-}
-
-/// `POST /api/social-posts/:id/schedule { scheduledAt, timezone? }`.
-async fn schedule(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(id): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    schedule_post(
-        &state,
-        &caller,
-        &id,
-        &headers,
-        &body,
-        "Failed to schedule post",
-    )
-    .await
-}
-
-/// `POST /api/social-posts/:id/reschedule { scheduledAt, timezone? }`.
-async fn reschedule(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(id): Path<String>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> Response {
-    schedule_post(
-        &state,
-        &caller,
-        &id,
-        &headers,
-        &body,
-        "Failed to reschedule post",
-    )
-    .await
-}
-
-/// `POST /api/social-posts/:id/cancel`: give up the slot; the post stays,
-/// as a draft.
-async fn cancel(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(id): Path<String>,
-) -> Response {
-    let (context, off) = caller.postpeer_if_on(&state).await;
-    match cancel_post(&caller.db, &context, caller.clerk_org_id.as_deref(), &id).await {
-        Ok(false) => ApiError::not_found("Social post", Some(&id)).into_response(),
-        Ok(true) => {
-            caller.publish(
-                &state,
-                ev::SOCIAL_POST_CANCELLED,
-                &id,
-                &json!({ "id": id, "status": "draft" }),
-            );
-            Data(json!({ "id": id, "status": "draft" })).into_response()
-        }
-        Err(PublishError::Conflict(message)) => ApiError::conflict(message).into_response(),
-        // A scheduled post's PostPeer delivery, with PostPeer switched off.
-        Err(PublishError::CancelUpstream(_)) if off.is_some() => off
-            .map_or_else(ApiError::internal, |error| error.to_api_error())
-            .into_response(),
-        Err(PublishError::CancelUpstream(message)) => upstream(&message),
-        Err(error) => crate::internal(&error, "Failed to cancel post"),
-    }
-}
-
-/// `error.badGateway(c, message)`.
-fn upstream(message: &str) -> Response {
-    ApiError::bad_gateway()
-        .with_message(message)
-        .into_response()
-}
-
-/// `DELETE /api/social-posts/:id`: stop the PostPeer delivery, then delete.
-async fn remove(
-    State(state): State<SocialState>,
-    caller: Caller,
-    Path(id): Path<String>,
-) -> Response {
-    let table = &tables::SOCIAL_POSTS;
-    match table.find_live(&caller.db, &id).await {
-        Ok(Some(_)) => {}
-        Ok(None) => return ApiError::not_found("Social post", Some(&id)).into_response(),
-        Err(error) => return crate::internal(&error, "Failed to delete social post"),
-    }
-    let (ctx, off) = caller.postpeer_if_on(&state).await;
-    if let Err(error) =
-        cancel_delivery_before_delete(&caller.db, &ctx, caller.clerk_org_id.as_deref(), &id).await
-    {
-        if let PublishError::CancelUpstream(message) = &error {
-            // A scheduled post's PostPeer delivery, with PostPeer switched off.
-            if let Some(off) = off {
-                return off.to_api_error().into_response();
-            }
-            return upstream(message);
-        }
-        return crate::internal(&error, "Failed to delete social post");
-    }
-    if let Err(error) = crud::soft_delete(&caller.db, table, &id).await {
-        return crate::internal(&error, "Failed to delete social post");
-    }
-    caller.publish(&state, ev::SOCIAL_POST_DELETED, &id, &json!({ "id": id }));
-    NoContent.into_response()
 }

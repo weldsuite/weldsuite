@@ -30,7 +30,7 @@ function BrandLogo({ slug, alt }: Readonly<{ slug: string; alt: string }>) {
 }
 
 /** The connectors in the connector catalog (`/api/connectors/catalog`), each with its Settings page. */
-export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'moneybird', 'stripe', 'picqer', 'odoo'] as const;
+export const CONNECTOR_PROVIDERS = ['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'] as const;
 export type ConnectorProvider = (typeof CONNECTOR_PROVIDERS)[number];
 
 export function isConnectorProvider(value: string): value is ConnectorProvider {
@@ -41,7 +41,6 @@ const PROVIDER_CATEGORY = {
   woocommerce: 'ecommerce',
   shopify: 'ecommerce',
   moneybird: 'accounting',
-  stripe: 'accounting',
   picqer: 'warehouse',
   odoo: 'erp',
 } as const satisfies Record<ConnectorProvider, string>;
@@ -53,7 +52,6 @@ const PROVIDER_DOCS_HREF: Record<ConnectorProvider, string> = {
     'https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/generate-app-access-tokens-admin',
   picqer: 'https://picqer.com/en/api',
   moneybird: 'https://developer.moneybird.com/authentication/',
-  stripe: 'https://docs.stripe.com/connect/oauth-reference',
   odoo: 'https://www.odoo.com/documentation/latest/developer/reference/external_api.html',
 };
 
@@ -62,7 +60,6 @@ const PROVIDER_WEBSITE_HREF: Record<ConnectorProvider, string> = {
   shopify: 'https://www.shopify.com',
   picqer: 'https://picqer.com',
   moneybird: 'https://www.moneybird.com',
-  stripe: 'https://stripe.com',
   odoo: 'https://www.odoo.com',
 };
 
@@ -70,7 +67,7 @@ function ProviderIcon({ provider, alt }: Readonly<{ provider: ConnectorProvider;
   if (provider === 'odoo') {
     return <Factory className="h-7 w-7 text-muted-foreground" aria-label={alt} />;
   }
-  if (provider === 'moneybird' || provider === 'picqer' || provider === 'stripe') {
+  if (provider === 'moneybird' || provider === 'picqer') {
     return (
       <img
         src={`https://icons.duckduckgo.com/ip3/${provider}.com.ico`}

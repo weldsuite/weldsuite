@@ -30,8 +30,8 @@ pub(crate) fn public(state: &AppState) -> Router<AppState> {
 
 /// WeldHost's handle on the app: events, the cache (Realtime Register process
 /// mappings), the master database (TLD pricing, the due index), outbound HTTP
-/// (Realtime Register, Cloudflare, DNS over HTTPS) and the workspaces' tenant
-/// databases.
+/// (Realtime Register, Hetzner, the legacy Cloudflare Registrar, DNS over
+/// HTTPS) and the workspaces' tenant databases.
 fn host_state(state: &AppState) -> weldsuite_host::HostState {
     static HTTP: OnceLock<Option<weldsuite_ports::OutboundHttp>> = OnceLock::new();
     let workspaces = Arc::clone(&state.workspaces);

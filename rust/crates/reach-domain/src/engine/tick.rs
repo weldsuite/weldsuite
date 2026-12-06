@@ -197,6 +197,8 @@ async fn load_state(
         mailboxes::Entity::find()
             .filter(mailboxes::Column::DeletedAt.is_null())
             .filter(mailboxes::Column::Status.ne("deleted"))
+            // Mailboxes provisioned at Mailpool are not used.
+            .filter(mailboxes::Column::MailpoolMailboxId.is_null())
             .all(&conn)
             .await?
             .into_iter()

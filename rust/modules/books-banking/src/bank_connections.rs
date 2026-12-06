@@ -1,6 +1,6 @@
 //! `/api/bank-connections` (`routes/bank-connections/index.ts`): link a bank
-//! through an aggregator (Plaid, Stripe Financial Connections, Ponto, Enable
-//! Banking), map its accounts to bank accounts, sync, disconnect. The work is
+//! through an aggregator (Ponto, Enable Banking), map its accounts to bank
+//! accounts, sync, disconnect. The work is
 //! `weldsuite_books_domain::bank_feeds`; the providers are called through
 //! the outbound HTTP port.
 //!
@@ -132,7 +132,6 @@ fn failure(error: ServiceError) -> Refusal {
         },
         ServiceError::Database(error) => Refusal::Database(error),
         ServiceError::Other(message) => Refusal::Internal(message),
-        ServiceError::OutsideEu(error) => error.to_api_error().into(),
     }
 }
 
@@ -186,14 +185,9 @@ async fn providers(caller: Caller, State(state): State<BooksState>) -> Response 
             .enabled(&country)
             .into_iter()
             .map(|id| {
-                let kind = match id {
-                    "plaid" => "plaid_link",
-                    "stripe_fc" => "stripe_fc",
-                    _ => "redirect",
-                };
                 json!({
                     "id": id,
-                    "kind": kind,
+                    "kind": "redirect",
                     "requiresInstitution": id == "enable_banking",
                     "capabilities": capabilities(id, &config),
                 })
@@ -321,7 +315,6 @@ async fn link_session(
                 provider_id: input.provider,
                 mode: input.mode,
                 connection_id: input.connection_id,
-                // Plaid's `client_user_id` and Stripe's account holder are keyed by it.
                 workspace_id: caller.clerk_org_id.clone().unwrap_or_default(),
                 redirect_url: input.redirect_url,
                 institution: input.institution,
@@ -555,18 +548,9 @@ async fn sync(
             .is_ok_and(|b| b.get("refresh") == Some(&Value::Bool(true)));
         let entity_id = resolve_entity_id(&caller).await?;
         let ctx = feed_context(&caller, &state);
-        let row = require_connection(&ctx.db, &id, entity_id.as_deref())
+        require_connection(&ctx.db, &id, entity_id.as_deref())
             .await
             .map_err(failure)?;
-        // "Sync now" on a provider outside the EU the workspace hasn't
-        // switched on is a 403 (ADR OPS-026); the sweeps skip it instead.
-        ctx.outside_eu(
-            row.get("provider")
-                .and_then(Value::as_str)
-                .unwrap_or_default(),
-        )
-        .await
-        .map_err(|error| failure(error.into()))?;
         let options = SyncOptions {
             refresh,
             // The member's address: Ponto synchronizes only with the customer present.

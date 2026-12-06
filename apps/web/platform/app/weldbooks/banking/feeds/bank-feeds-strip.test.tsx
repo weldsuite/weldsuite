@@ -38,7 +38,7 @@ function routes(options: { connections?: unknown; providers?: unknown } = {}) {
       return { data: options.connections ?? [] };
     }
     if (path.startsWith('/bank-connections/providers')) {
-      return { data: options.providers ?? { country: 'US', providers: [makeProvider('plaid', 'plaid_link')] } };
+      return { data: options.providers ?? { country: 'US', providers: [makeProvider('ponto', 'redirect')] } };
     }
     return { data: [] };
   });

@@ -9,7 +9,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { refreshAfterDelete } from '@/lib/refresh-after-delete';
-import type { SocialPlatform } from '@weldsuite/app-api-client/domains/social';
 
 // =============================================================================
 // Query keys
@@ -97,52 +96,6 @@ export function useDeleteSocialPost() {
   });
 }
 
-export function usePublishSocialPost() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => social.posts.publish(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.posts() });
-    },
-  });
-}
-
-export function useScheduleSocialPost() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, scheduledAt, timezone }: { id: string; scheduledAt: string; timezone?: string }) =>
-      social.posts.schedule(id, scheduledAt, timezone),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.posts() });
-    },
-  });
-}
-
-export function useRescheduleSocialPost() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, scheduledAt, timezone }: { id: string; scheduledAt: string; timezone?: string }) =>
-      social.posts.reschedule(id, scheduledAt, timezone),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.posts() });
-    },
-  });
-}
-
-export function useCancelSocialPost() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => social.posts.cancel(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.posts() });
-    },
-  });
-}
-
 // =============================================================================
 // Accounts
 // =============================================================================
@@ -155,34 +108,11 @@ export function useSocialAccounts() {
   });
 }
 
-export function useConnectSocialAccount() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ platform, redirectUri }: { platform: SocialPlatform; redirectUri?: string }) =>
-      social.accounts.connect(platform, redirectUri),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.accounts() });
-    },
-  });
-}
-
 export function useDisconnectSocialAccount() {
   const { social } = useAppApi();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => social.accounts.remove(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.accounts() });
-    },
-  });
-}
-
-export function useSyncSocialAccounts() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => social.accounts.sync(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: socialKeys.accounts() });
     },
@@ -404,20 +334,5 @@ export function useSocialTimezones() {
   return useQuery({
     queryKey: socialKeys.timezones(),
     queryFn: () => social.settings.timezones(),
-  });
-}
-
-// =============================================================================
-// Analytics sync
-// =============================================================================
-
-export function useSyncSocialPostMetrics() {
-  const { social } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (postId: string) => social.analytics.sync(postId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: socialKeys.posts() });
-    },
   });
 }

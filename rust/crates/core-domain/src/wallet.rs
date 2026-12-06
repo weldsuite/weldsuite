@@ -572,7 +572,10 @@ pub async fn expire_plan_tokens(
 }
 
 /// Active members of a workspace (`user_workspaces`).
-async fn active_members(db: &impl ConnectionTrait, workspace_id: &str) -> Result<i64, DbErr> {
+pub(crate) async fn active_members(
+    db: &impl ConnectionTrait,
+    workspace_id: &str,
+) -> Result<i64, DbErr> {
     let count = user_workspaces::Entity::find()
         .filter(user_workspaces::Column::WorkspaceId.eq(workspace_id))
         .filter(user_workspaces::Column::Status.eq(MembershipStatus::ACTIVE))

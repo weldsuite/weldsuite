@@ -27,6 +27,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use weldsuite_core_domain::meters::{self, Meter, MeterContext, MeterDecision, MeterUse};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_ports::{BoxFuture, DynCache};
 use weldsuite_schema::master::{mail_account_registry, workspaces};
@@ -214,6 +215,19 @@ pub struct OutboundReservation {
     pub mode: ReservationMode,
     /// Shadow mode: what enforcement would have refused.
     pub shadow_denial: Option<DenialDetails>,
+    /// The recipients counted on the plan's `emails` meter, given back
+    /// when the send doesn't go out.
+    pub metered: Option<MeteredEmails>,
+}
+
+/// Recipients counted on the workspace's `emails` meter (the meter engine,
+/// ADR BILL-017) for one send.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MeteredEmails {
+    pub workspace_id: String,
+    /// The use's idempotency key: one per check.
+    pub key: String,
+    pub quantity: i64,
 }
 
 /// `OutboundDeniedError`: the send must not go out.
@@ -502,7 +516,88 @@ fn backstop(guard: &OutboundGuard, key: &str) -> Result<(), OutboundDenied> {
 
 /// `checkOutbound(env, db, input)`: check a send and reserve its recipients.
 /// `db` is the tenant database (`None` for personal accounts).
+///
+/// A workspace's user-written mail also counts its recipients on the plan's
+/// monthly `emails` meter (the meter engine, ADR BILL-017); WeldSuite's own
+/// address (`system_sender`) never does. Past the allowance with nothing to
+/// pay for more, the send is refused with `USAGE_LIMIT_REACHED` (402).
 pub async fn check_outbound(
+    guard: &OutboundGuard,
+    db: Option<&PgPool>,
+    input: &CheckOutboundInput,
+) -> Result<OutboundReservation, OutboundDenied> {
+    let mut reservation = check_and_reserve(guard, db, input).await?;
+    // Boxed: the meter engine's future is deep, and inlined into every
+    // sender's it overflows the compiler's layout depth limit.
+    if let Err(denied) = Box::pin(meter_emails(guard, input, &mut reservation)).await {
+        release_outbound(guard, &reservation).await;
+        return Err(denied);
+    }
+    Ok(reservation)
+}
+
+/// Counts a workspace send's recipients on the `emails` meter.
+async fn meter_emails(
+    guard: &OutboundGuard,
+    input: &CheckOutboundInput,
+    reservation: &mut OutboundReservation,
+) -> Result<(), OutboundDenied> {
+    let (false, Some(master), Some((_, LedgerSubject::Workspace { workspace_id, .. }))) = (
+        input.system_sender,
+        guard.master.as_ref(),
+        reservation.ledger.as_ref(),
+    ) else {
+        return Ok(());
+    };
+    let quantity = i64::try_from(reservation.recipients.len()).unwrap_or(i64::MAX);
+    let metered = MeteredEmails {
+        workspace_id: workspace_id.clone(),
+        key: format!("emails:{}", uuid::Uuid::new_v4()),
+        quantity,
+    };
+    let decision = meters::record_use(
+        MeterContext::new(master, guard.cache.as_ref()),
+        metered.as_use(),
+    )
+    .await;
+    match decision {
+        MeterDecision::LimitReached(reached) => {
+            Err(OutboundDenied::new(DenialDetails::usage_limit(&reached)))
+        }
+        decision => {
+            if decision.counted() {
+                reservation.metered = Some(metered);
+            }
+            Ok(())
+        }
+    }
+}
+
+impl MeteredEmails {
+    fn as_use(&self) -> MeterUse<'_> {
+        MeterUse {
+            workspace_id: &self.workspace_id,
+            meter: Meter::Emails,
+            quantity: self.quantity,
+            idempotency_key: &self.key,
+        }
+    }
+}
+
+/// Gives back `quantity` of a send's counted recipients.
+async fn give_back_emails(guard: &OutboundGuard, metered: &MeteredEmails, quantity: i64) {
+    let Some(master) = guard.master.as_ref() else {
+        return;
+    };
+    if quantity <= 0 {
+        return;
+    }
+    let mut item = metered.as_use();
+    item.quantity = quantity.min(metered.quantity);
+    meters::give_back(MeterContext::new(master, guard.cache.as_ref()), item).await;
+}
+
+async fn check_and_reserve(
     guard: &OutboundGuard,
     db: Option<&PgPool>,
     input: &CheckOutboundInput,
@@ -538,6 +633,7 @@ pub async fn check_outbound(
         first_contact,
         mode: ReservationMode::Unavailable,
         shadow_denial: None,
+        metered: None,
     };
     let (Some(subject), Some(ledger), Some(key)) = (subject, guard.ledger.as_ref(), ledger_key)
     else {
@@ -699,6 +795,11 @@ pub async fn commit_outbound(
         }
     };
     let ((), ()) = join(ledger_commit, correspondents).await;
+    // A partial send: the recipients it didn't reach don't count.
+    if let (Some(metered), Some(_)) = (&reservation.metered, sent_recipients) {
+        let unsent = metered.quantity - i64::try_from(sent.len()).unwrap_or(i64::MAX);
+        give_back_emails(guard, metered, unsent).await;
+    }
 }
 
 /// Both futures, side by side (`Promise.all`).
@@ -725,6 +826,9 @@ async fn join<A: Future<Output = ()>, B: Future<Output = ()>>(a: A, b: B) -> (()
 /// `releaseOutbound(env, reservation)`: give back a reservation whose send
 /// never went out. Never fails.
 pub async fn release_outbound(guard: &OutboundGuard, reservation: &OutboundReservation) {
+    if let Some(metered) = &reservation.metered {
+        give_back_emails(guard, metered, metered.quantity).await;
+    }
     let (Some((key, _)), Some(id), Some(ledger)) = (
         reservation.ledger.as_ref(),
         reservation.reservation_id.as_deref(),

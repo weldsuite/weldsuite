@@ -2,7 +2,6 @@ import { z } from 'zod';
 import {
   appAccessStatusSchema,
   reachCampaignStatusSchema,
-  reachDomainIneligibleReasonSchema,
   reachDomainStatusSchema,
   reachEnrollmentStatusSchema,
   reachInboundKindSchema,
@@ -75,7 +74,6 @@ export const reachDomainSchema = z.object({
   id: z.string(),
   hostDomainId: z.string(),
   name: z.string(),
-  mailpoolDomainId: z.string().nullable(),
   status: reachDomainStatusSchema,
   dnsStatus: reachDnsStatusSchema.nullable(),
   dmarcPolicy: z.string().nullable(),
@@ -83,14 +81,6 @@ export const reachDomainSchema = z.object({
   lastError: z.string().nullable(),
   mailboxCount: z.number(),
   createdAt: timestamp,
-});
-
-export const reachDomainCandidateSchema = z.object({
-  hostDomainId: z.string(),
-  name: z.string(),
-  hostStatus: z.string(),
-  eligible: z.boolean(),
-  reason: reachDomainIneligibleReasonSchema.nullable(),
 });
 
 export const reachMailboxSchema = z.object({
@@ -331,11 +321,4 @@ export const reachUnreadCountSchema = z.object({ count: z.number() });
 export const reachAddToCrmResultSchema = z.object({
   personId: z.string(),
   opportunityId: z.string().nullable(),
-});
-
-export const reachMailpoolWebhookOutcomeSchema = z.object({
-  data: z.union([
-    z.object({ handled: z.literal(true), changed: z.boolean() }),
-    z.object({ handled: z.literal(false), reason: z.string() }),
-  ]),
 });

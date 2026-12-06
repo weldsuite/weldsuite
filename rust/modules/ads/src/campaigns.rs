@@ -1,5 +1,5 @@
-//! `/api/ad-campaigns`: campaigns on the synced ad accounts, created and
-//! edited locally and marked for the next push to Meta.
+//! `/api/ad-campaigns`: campaigns on the selected ad accounts, created and
+//! edited in WeldSuite.
 
 use axum::body::Bytes;
 use axum::extract::{Path, RawQuery, State};
@@ -107,7 +107,7 @@ pub(crate) async fn list(caller: Caller, RawQuery(query): RawQuery) -> Response 
     }
 }
 
-/// A listed campaign with its account's name and Meta id.
+/// A listed campaign with its account's name and platform id.
 #[derive(FromQueryResult)]
 struct CampaignRow {
     id: String,
@@ -525,7 +525,7 @@ impl WriteError {
     }
 }
 
-/// `loadWritableAccount`: a live account chosen for sync; its currency.
+/// `loadWritableAccount`: a live, selected account; its currency.
 async fn writable_account(caller: &Caller, id: &str) -> Result<Option<String>, WriteError> {
     let account: Option<(Option<String>, bool)> = ad_accounts::Entity::find()
         .select_only()
@@ -542,12 +542,12 @@ async fn writable_account(caller: &Caller, id: &str) -> Result<Option<String>, W
         return Err(WriteError::Message("Ad account not found"));
     };
     if !is_selected {
-        return Err(WriteError::Message("Ad account is not selected for sync"));
+        return Err(WriteError::Message("Ad account is not selected"));
     }
     Ok(currency)
 }
 
-/// `POST /api/ad-campaigns`: a local campaign, pending its first push.
+/// `POST /api/ad-campaigns`: a local campaign.
 pub(crate) async fn create(
     State(state): State<AdsState>,
     caller: Caller,
@@ -589,7 +589,7 @@ async fn create_campaign(caller: &Caller, input: &CampaignInput) -> Result<Value
         daily_budget: Set(budget_int(input.daily_budget)?),
         lifetime_budget: Set(budget_int(input.lifetime_budget)?),
         currency: Set(currency),
-        sync_status: Set(AdCampaignSyncStatus::PendingPush),
+        sync_status: Set(AdCampaignSyncStatus::Local),
         sync_error: Set(None),
         created_at: Set(now),
         updated_at: Set(now),
@@ -612,7 +612,8 @@ fn budget_int(budget: Option<i64>) -> Result<Option<i32>, WriteError> {
         .transpose()
 }
 
-/// `PATCH /api/ad-campaigns/:id`: the fields given, then pending a push.
+/// `PATCH /api/ad-campaigns/:id`: the fields given; the campaign is local
+/// from then on.
 pub(crate) async fn update(
     State(state): State<AdsState>,
     caller: Caller,
@@ -685,7 +686,7 @@ async fn update_campaign(
     let rows = update
         .col_expr(
             ad_campaigns::Column::SyncStatus,
-            ad_campaigns::Column::SyncStatus.save_as(Expr::val(AdCampaignSyncStatus::PendingPush)),
+            ad_campaigns::Column::SyncStatus.save_as(Expr::val(AdCampaignSyncStatus::Local)),
         )
         .col_expr(
             ad_campaigns::Column::SyncError,

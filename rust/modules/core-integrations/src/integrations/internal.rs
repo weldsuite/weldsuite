@@ -14,19 +14,16 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{RawQuery, State};
+use axum::extract::State;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use http::{HeaderMap, Method};
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, Condition, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
-use weldsuite_ads_domain::campaigns::SyncScope;
-use weldsuite_ads_domain::sync::{SyncTarget, decrypt_access_token, sync_selected_accounts};
 use weldsuite_db::{PgPool, Tenant, orm};
 use weldsuite_kit::ApiError;
 use weldsuite_kit::Data;
 use weldsuite_schema::master::workspaces;
-use weldsuite_schema::tenant::{ad_accounts, ad_platform_connections};
 
 use super::{WatchRenewal, action_response, renew_google_calendar_watch, trigger_connection_sync};
 use crate::runs::RequestCrmSyncRuns;
@@ -45,11 +42,6 @@ where
             "/api/integrations/connections/{id}/renew-watch",
             post(renew_watch),
         )
-        .route(
-            "/api/integrations/ad-connections/{id}/sync",
-            post(ad_connection_sync),
-        )
-        .route("/api/integrations/ad-events", post(ad_events))
         .route(
             "/api/integrations/connections/{id}/catch-up",
             post(connector_catch_up),
@@ -80,11 +72,7 @@ fn serves(path: &str) -> bool {
     matches!(
         segments.as_slice(),
         ["connections", id, "sync" | "renew-watch" | "catch-up" | "connector-event"] if !id.is_empty()
-    ) || matches!(segments.as_slice(), ["ad-connections", id, "sync"] if !id.is_empty())
-        || matches!(
-            segments.as_slice(),
-            ["ad-events" | "woocommerce-auth" | "moneybird-push"]
-        )
+    ) || matches!(segments.as_slice(), ["woocommerce-auth" | "moneybird-push"])
 }
 
 /// A request the internal router answers: a POST to one of its paths with
@@ -356,7 +344,7 @@ async fn connector_event(
         Ok(None) => return ApiError::not_found("Connection", Some(&id)).into_response(),
         Err(error) => return internal_error(&error, "Failed to ingest connector webhook"),
     };
-    // A store outside the EU (Stripe, Shopify) the workspace has switched off
+    // A store outside the EU (Shopify) the workspace has switched off
     // is not followed up (ADR OPS-026): the delivery is acknowledged, so the
     // store doesn't retry it, and skipped.
     if let Some(service) = weldsuite_outside_eu::ServiceId::for_integration(
@@ -467,9 +455,7 @@ async fn moneybird_push(
     // The cron's sweep stores the workspace's next pass from the answer, so
     // the pass itself schedules nothing (no workspace on the due index).
     let env = crate::connector_sync::sync_env(&internal.overrides, &state);
-    match weldsuite_connect_domain::moneybird_push::push_all(&internal.db, &env, "schedule", None)
-        .await
-    {
+    match weldsuite_connect_domain::moneybird_push::push_all(&internal.db, &env, "schedule").await {
         Ok(remaining) => Data(json!({ "remaining": remaining })).into_response(),
         Err(error) => internal_error(&error, "Failed to push to Moneybird"),
     }
@@ -504,179 +490,6 @@ async fn renew_watch(
     action_response(result, &id, false, "Failed to renew watch channel")
 }
 
-fn keyring(overrides: &Overrides, state: &IntegrationsState) -> weldsuite_db::Keyring {
-    let key = |name: &str| overrides.env(state, name).filter(|v| !v.is_empty());
-    weldsuite_db::Keyring {
-        v1: key("DATABASE_ENCRYPTION_KEY"),
-        v2: key("DATABASE_ENCRYPTION_KEY_V2"),
-    }
-}
-
-async fn ad_connection_sync(
-    State(state): State<IntegrationsState>,
-    uri: http::Uri,
-    RawQuery(query): RawQuery,
-    headers: HeaderMap,
-    extensions: http::Extensions,
-) -> Response {
-    let id = id_of(&uri);
-    let internal = match resolve(&state, &headers, &extensions).await {
-        Ok(internal) => internal,
-        Err(response) => return response,
-    };
-    let scope = match crate::js::query_param(query.as_deref(), "scope").as_deref() {
-        Some("push") => SyncScope::Push,
-        Some("pull" | "metrics") => SyncScope::Pull,
-        _ => SyncScope::Full,
-    };
-    let tokens = match oauth_tokens(&internal.db, &id).await {
-        Ok(row) => row,
-        Err(error) => return internal_error(&error, "Failed to sync ad connection"),
-    };
-    let Some(tokens) = tokens else {
-        return ApiError::not_found("Ad connection", Some(&id)).into_response();
-    };
-    let encrypted = tokens
-        .as_ref()
-        .and_then(|tokens| tokens.get("accessToken"))
-        .and_then(Value::as_str);
-    let access_token = match decrypt_access_token(encrypted, &keyring(&internal.overrides, &state))
-    {
-        Ok(Some(token)) => token,
-        Ok(None) => {
-            return ApiError::bad_request("Connection has no valid access token").into_response();
-        }
-        Err(error) => return internal_error(&error, "Failed to decrypt the access token"),
-    };
-    let workspace_id = match internal.workspace_id(&state).await {
-        Ok(id) => id,
-        Err(response) => return response,
-    };
-    let http = http_of(&internal.overrides, &state);
-    let master = internal.overrides.master(&state);
-    let target = SyncTarget {
-        db: &internal.db,
-        master: master.as_ref(),
-        http: &http,
-    };
-    match sync_selected_accounts(target, &id, &access_token, &workspace_id, scope, None, None).await
-    {
-        Ok(result) => Data(result.to_json()).into_response(),
-        Err(error) => internal_error(&error, "Failed to sync ad connection"),
-    }
-}
-
-/// The live ad connection `id`'s `oauth_tokens`: `None` without the
-/// connection, `Some(None)` when it has none.
-async fn oauth_tokens(db: &PgPool, id: &str) -> Result<Option<Option<Value>>, DbErr> {
-    ad_platform_connections::Entity::find()
-        .select_only()
-        .column(ad_platform_connections::Column::OauthTokens)
-        .filter(ad_platform_connections::Column::Id.eq(id))
-        .filter(ad_platform_connections::Column::DeletedAt.is_null())
-        .limit(1)
-        .into_tuple()
-        .one(&orm(db))
-        .await
-}
-
-/// `adEventSchema`: `(platformAccountId, platformCampaignId)`, or `None`.
-fn ad_event(body: &Value) -> Option<(String, Option<String>)> {
-    let fields = body.as_object()?;
-    let account = fields
-        .get("platformAccountId")
-        .and_then(Value::as_str)
-        .filter(|a| !a.is_empty())?;
-    let campaign = match fields.get("platformCampaignId") {
-        None => None,
-        Some(Value::String(campaign)) => Some(campaign.clone()),
-        Some(_) => return None,
-    };
-    match fields.get("objectType") {
-        None => {}
-        Some(Value::String(kind))
-            if ["campaign", "adset", "ad", "unknown"].contains(&kind.as_str()) => {}
-        Some(_) => return None,
-    }
-    Some((account.to_owned(), campaign))
-}
-
-async fn ad_events(
-    State(state): State<IntegrationsState>,
-    headers: HeaderMap,
-    extensions: http::Extensions,
-    body: Bytes,
-) -> Response {
-    let internal = match resolve(&state, &headers, &extensions).await {
-        Ok(internal) => internal,
-        Err(response) => return response,
-    };
-    let parsed = serde_json::from_slice::<Value>(&body).unwrap_or(Value::Null);
-    let Some((account_id, campaign_id)) = ad_event(&parsed) else {
-        return ApiError::bad_request("Invalid ad event payload").into_response();
-    };
-    let result: Result<Response, Response> = async {
-        let fail =
-            |error: &dyn std::fmt::Display| internal_error(error, "Failed to ingest ad event");
-        let account: Option<String> = ad_accounts::Entity::find()
-            .select_only()
-            .column(ad_accounts::Column::ConnectionId)
-            .filter(ad_accounts::Column::PlatformAccountId.eq(&account_id))
-            .filter(ad_accounts::Column::IsSelected.eq(true))
-            .filter(ad_accounts::Column::DeletedAt.is_null())
-            .limit(1)
-            .into_tuple()
-            .one(&orm(&internal.db))
-            .await
-            .map_err(|e| fail(&e))?;
-        let Some(connection_id) = account else {
-            return Ok(
-                Data(json!({ "skipped": true, "reason": "account_not_selected" })).into_response(),
-            );
-        };
-        let tokens = oauth_tokens(&internal.db, &connection_id)
-            .await
-            .map_err(|e| fail(&e))?
-            .flatten();
-        let encrypted = tokens
-            .as_ref()
-            .and_then(|tokens| tokens.get("accessToken"))
-            .filter(|t| crate::js::truthy(t))
-            .and_then(Value::as_str);
-        let Some(encrypted) = encrypted else {
-            return Ok(Data(json!({ "skipped": true, "reason": "missing_token" })).into_response());
-        };
-        let Some(access_token) =
-            decrypt_access_token(Some(encrypted), &keyring(&internal.overrides, &state))
-                .map_err(|e| fail(&e))?
-        else {
-            return Ok(Data(json!({ "skipped": true, "reason": "invalid_token" })).into_response());
-        };
-        let workspace_id = internal.workspace_id(&state).await?;
-        let http = http_of(&internal.overrides, &state);
-        let master = internal.overrides.master(&state);
-        let target = SyncTarget {
-            db: &internal.db,
-            master: master.as_ref(),
-            http: &http,
-        };
-        let synced = sync_selected_accounts(
-            target,
-            &connection_id,
-            &access_token,
-            &workspace_id,
-            SyncScope::Pull,
-            Some(&account_id),
-            campaign_id.as_deref(),
-        )
-        .await
-        .map_err(|e| fail(&e))?;
-        Ok(Data(synced.to_json()).into_response())
-    }
-    .await;
-    result.unwrap_or_else(|response| response)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -700,12 +513,7 @@ mod tests {
         ));
         assert!(is_internal_call(
             &post,
-            "/api/integrations/ad-events",
-            &secret
-        ));
-        assert!(is_internal_call(
-            &post,
-            "/api/integrations/ad-connections/a/sync",
+            "/api/integrations/moneybird-push",
             &secret
         ));
         assert!(!is_internal_call(
@@ -715,7 +523,7 @@ mod tests {
         ));
         assert!(!is_internal_call(
             &Method::GET,
-            "/api/integrations/ad-events",
+            "/api/integrations/moneybird-push",
             &secret
         ));
         assert!(!is_internal_call(
@@ -743,13 +551,5 @@ mod tests {
         assert!(!secret_matches(Some("abc"), Some("abd")));
         assert!(!secret_matches(Some(""), Some("")));
         assert!(!secret_matches(None, Some("abc")));
-    }
-
-    #[test]
-    fn ad_event_payloads() {
-        assert!(ad_event(&json!({ "platformAccountId": "act_1" })).is_some());
-        assert!(ad_event(&json!({ "platformAccountId": "" })).is_none());
-        assert!(ad_event(&json!({ "platformAccountId": "a", "objectType": "page" })).is_none());
-        assert!(ad_event(&Value::Null).is_none());
     }
 }

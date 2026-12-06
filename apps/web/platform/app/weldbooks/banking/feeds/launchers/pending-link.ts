@@ -1,10 +1,9 @@
 /**
  * The link a redirect flow left behind. Redirect providers (Ponto, Enable
- * Banking) and Plaid's OAuth banks take the browser away and bring it back to
- * the callback route, which finds out here which provider and connection the
- * return belongs to. Kept in sessionStorage: it belongs to this tab and goes
- * away with it. Never holds an access token; the Plaid link token is the
- * short-lived, single-use token Plaid asks to be re-opened with.
+ * Banking) take the browser away and bring it back to the callback route,
+ * which finds out here which provider and connection the return belongs to.
+ * Kept in sessionStorage: it belongs to this tab and goes away with it. Never
+ * holds an access token.
  */
 import type { BankFeedLinkKind, BankFeedLinkMode } from '@/lib/api/domains/weldbooks-bank-feeds';
 
@@ -25,8 +24,6 @@ export interface PendingLink {
   defaultBankAccountId?: string;
   /** The `state` the bank will echo back, when the authorization URL carried one. */
   state?: string;
-  /** Plaid: re-open Link with this token after an OAuth bank returns. */
-  linkToken?: string;
   startedAt: number;
 }
 

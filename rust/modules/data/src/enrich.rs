@@ -89,7 +89,7 @@ const CONCURRENCY: usize = 5;
 /// The `data.welddata-enrich` job.
 pub struct WelddataEnrichJob {
     pub tenants: TenantDatabases,
-    /// Findymail and Prospeo.
+    /// Findymail.
     pub http: OutboundHttp,
     /// Company websites, for the phone finder.
     pub pages: Arc<dyn WebPages>,
@@ -301,7 +301,6 @@ impl WelddataEnrichJob {
             lead: &lead,
             siblings: &siblings,
             ai,
-            tenant: Some(db),
         };
         let ActionResult {
             value,

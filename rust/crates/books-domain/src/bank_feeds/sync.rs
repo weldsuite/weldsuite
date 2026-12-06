@@ -37,7 +37,6 @@ use crate::tables::BANK_TRANSACTIONS;
 
 const ID_CHUNK: usize = 400;
 const MAX_PAGES: usize = 200;
-const MAX_RESTARTS: usize = 3;
 
 fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
     row.get(key).and_then(Value::as_str)
@@ -48,9 +47,7 @@ fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
 pub struct SyncOutcome {
     pub connection_id: String,
     pub status: String,
-    /// `not_found`, `not_active`, `in_progress` or `no_mapped_accounts`;
-    /// `outside_eu` when the provider is outside the EU and the workspace
-    /// hasn't switched it on (ADR OPS-026).
+    /// `not_found`, `not_active`, `in_progress` or `no_mapped_accounts`.
     pub skipped: Option<&'static str>,
     pub added: usize,
     pub updated: usize,
@@ -814,18 +811,6 @@ pub async fn sync_connection_with(
             });
         }
     };
-    // ADR OPS-026: a provider outside the EU is called only for a
-    // workspace that switched it on; the sweeps and webhooks skip the rest.
-    if let Some(service) = super::outside_eu_service(provider.id)
-        && !weldsuite_outside_eu::allowed(
-            &ctx.db,
-            service,
-            &format!("bank feed sync {connection_id}"),
-        )
-        .await
-    {
-        return Ok(SyncOutcome::skipped(connection_id, &status, "outside_eu"));
-    }
     let (timestamp, at) = now_both();
     let id = text(&row, "id").unwrap_or_default().to_owned();
     if !acquire_lock(&ctx.db, &id, &timestamp).await? {
@@ -939,25 +924,13 @@ async fn run_sync(
         touched_accounts: Vec::new(),
     };
 
-    let start_cursor = row.get("syncCursor").cloned().unwrap_or(Value::Null);
-    let mut cursor = start_cursor.clone();
+    let mut cursor = row.get("syncCursor").cloned().unwrap_or(Value::Null);
     let mut account_statuses: Map<String, Value> = Map::new();
     // The consent end the provider reports on this read, when it reports one.
     let mut consent_reported: Option<String> = None;
-    let mut restarts = 0;
     let mut page = 0;
     while page < MAX_PAGES {
-        let result = match provider.sync_transactions(&stored, &cursor).await {
-            Ok(result) => result,
-            // Plaid: data changed between pages. Every write is idempotent, so start over.
-            Err(error) if error.kind == "mutation_during_pagination" && restarts < MAX_RESTARTS => {
-                restarts += 1;
-                cursor = start_cursor.clone();
-                page = 0;
-                continue;
-            }
-            Err(error) => return Err(error.into()),
-        };
+        let result = provider.sync_transactions(&stored, &cursor).await?;
         apply_page(db, &mut run, outcome, &result).await?;
         if let Some(statuses) = &result.account_statuses {
             for (key, value) in statuses {
@@ -1253,7 +1226,7 @@ async fn record_failure(
     let mut retryable = false;
     match error.kind {
         "reauth_required" | "revoked" => error.kind.clone_into(&mut status),
-        "rate_limit" | "transient" | "mutation_during_pagination" => retryable = true,
+        "rate_limit" | "transient" => retryable = true,
         _ => "error".clone_into(&mut status),
     }
     let message = slice_utf16(&error.message, 500);

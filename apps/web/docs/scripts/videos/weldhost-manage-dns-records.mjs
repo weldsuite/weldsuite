@@ -43,7 +43,7 @@ function mockRoutes(page, env) {
     [/^GET \/api\/domains\/[^/]+$/, ({ url }) => ({ data: DOMAINS.find((d) => url.pathname.endsWith(d.id)) ?? MAIN })],
     [
       /^POST \/api\/domains\/[^/]+\/refresh-zone-status$/,
-      () => ({ data: { zoneStatus: 'active', domainStatus: 'active', cloudflareStatus: 'active' } }),
+      () => ({ data: { zoneStatus: 'active', domainStatus: 'active', providerStatus: 'active' } }),
     ],
     ['GET /api/dns-zones/by-domain/dom_example', () => ({ data: { ...ZONE, recordCount: records.length } })],
     ['GET /api/dns-records/by-domain/dom_example', () => ({ data: { records, zone: zoneMeta() } })],

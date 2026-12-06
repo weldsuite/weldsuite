@@ -582,7 +582,6 @@ export const apiErrors: Record<string, string> = {
   "Failed to share folder": "Map delen mislukt",
   "Failed to sign off the baseline": "Akkoord geven op de baseline mislukt",
   "Failed to snooze message": "Bericht uitstellen mislukt",
-  "Failed to start account connection": "Accountkoppeling starten mislukt",
   "Failed to start call": "Oproep starten mislukt",
   "Failed to start import: {0}": "Import starten mislukt: {0}",
   "Failed to start instant meeting": "Directe vergadering starten mislukt",

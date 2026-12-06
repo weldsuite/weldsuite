@@ -3,9 +3,9 @@
 //! whose `next_sync_at` has passed (and are active) get a sync over
 //! `BOOKS_INTERNAL`, one connection at a time.
 //!
-//! The polling path for providers without webhooks (Ponto, Enable Banking)
-//! and the daily safety net for the ones with them (Plaid, Stripe FC). The
-//! index holds ids only, so a quiet tick opens no tenant database. WeldBooks
+//! The polling path for providers without webhooks (Ponto without an
+//! application id, Enable Banking) and the daily safety net for the ones
+//! with them (Ponto). The index holds ids only, so a quiet tick opens no tenant database. WeldBooks
 //! owns the sync and deactivates the index row itself when a connection needs
 //! the user; the sweep only moves the schedule.
 
@@ -172,7 +172,7 @@ pub async fn run_bank_feed_due_sweep(
         tracing::warn!("[BankFeedDue] BOOKS_INTERNAL binding not configured, skipping");
         return Ok(result);
     };
-    // Stripe FC indexes one row per account, so group the rows of one connection.
+    // A connection can have several index rows, so group them by connection.
     let rows = list_due(master, now, limit * 4).await?;
     result.due = rows.len();
     let mut groups: Vec<(String, Vec<DueRow>)> = Vec::new();

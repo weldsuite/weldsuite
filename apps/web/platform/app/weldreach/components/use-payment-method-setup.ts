@@ -16,14 +16,12 @@ import { useWorkspaceUrl } from '@/hooks/use-workspace-url';
 /** WeldReach's settings page, in workspace Settings (Settings → Apps → WeldReach). */
 export const REACH_SETTINGS_PATH = '/settings/apps/weldreach';
 
-type ReturnPath = '/weldreach/setup' | '/weldreach/mailboxes' | typeof REACH_SETTINGS_PATH;
-
 /** The search of a page Stripe returns to: `?billing=done` once the payment method is added. */
 export const validateReachSettingsSearch = (search: Record<string, unknown>): { billing?: string } => ({
   billing: typeof search.billing === 'string' ? search.billing : undefined,
 });
 
-export function usePaymentMethodSetup(returnPath: ReturnPath, extraQuery: Record<string, string> = {}) {
+export function usePaymentMethodSetup(returnPath: typeof REACH_SETTINGS_PATH) {
   const t = useTranslations();
   const setup = useReachBillingSetup();
   const workspaceUrl = useWorkspaceUrl();
@@ -32,7 +30,7 @@ export function usePaymentMethodSetup(returnPath: ReturnPath, extraQuery: Record
   const start = async () => {
     const urlWith = (params: Record<string, string>) => {
       const url = new URL(workspaceUrl(returnPath));
-      for (const [key, value] of Object.entries({ ...extraQuery, ...params })) url.searchParams.set(key, value);
+      for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
       return url.toString();
     };
     try {
@@ -61,7 +59,7 @@ export function useBillingReturn() {
     void qc.invalidateQueries({ queryKey: reachKeys.billing() });
     // Stripe confirms the card with a webhook; ask again once it has had time to arrive.
     window.setTimeout(() => void qc.invalidateQueries({ queryKey: reachKeys.billing() }), 3000);
-    toast.success(t('reach.setup.payment.added'));
+    toast.success(t('reach.settings.billing.added'));
     void navigate({
       to: '.',
       search: ((previous: Record<string, unknown>) => ({ ...previous, billing: undefined })) as never,

@@ -1246,7 +1246,7 @@ export const admin = {
       allowConsumerHint: 'gmail.com, outlook.com and the like. Off keeps the workspace to business addresses.',
       forceAllow: 'Domains allowed despite existing mail or a website',
       forceAllowHint:
-        'One per line. These can be connected even though they have MX records or a website; Mailpool then replaces their mail records.',
+        'One per line. These can be connected even though they have MX records or a website, which then lose their mail records.',
       save: 'Save limits',
       reset: 'Reset',
     },

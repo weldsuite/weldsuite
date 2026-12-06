@@ -17,7 +17,7 @@ pub(crate) fn encode_uri_component(value: &str) -> String {
     })
 }
 
-/// The Cloudflare SDK's `encodeURIPath`: everything but RFC 3986 `pchar`.
+/// `encodeURIPath`: everything but RFC 3986 `pchar`.
 pub(crate) fn encode_uri_path(value: &str) -> String {
     encode(value, |byte| {
         byte.is_ascii_alphanumeric()

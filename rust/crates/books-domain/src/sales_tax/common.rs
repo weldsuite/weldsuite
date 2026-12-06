@@ -232,7 +232,7 @@ fn hash36(value: &str) -> String {
 }
 
 /// `jurisdictionCodeFor(stateCode, level, name, discriminator)`: a stable
-/// code for engines that don't send one (Stripe), at most 30 characters.
+/// code for engines that don't send one, at most 30 characters.
 pub fn jurisdiction_code_for(
     state_code: &str,
     level: &str,

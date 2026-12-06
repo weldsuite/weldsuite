@@ -117,9 +117,10 @@ afterEach(() => vi.clearAllMocks());
 
 describe('connector providers', () => {
   it('recognises the providers that have a Settings page, and nothing else', () => {
-    expect(isConnectorProvider('stripe')).toBe(true);
+    expect(isConnectorProvider('picqer')).toBe(true);
     expect(isConnectorProvider('odoo')).toBe(true);
     expect(isConnectorProvider('slack')).toBe(false);
+    expect(isConnectorProvider('stripe')).toBe(false);
   });
 });
 
@@ -150,17 +151,17 @@ describe('EcommerceConnectorSettingsPage', () => {
   });
 
   it('shows the empty state of a provider without connections and offers to connect', () => {
-    mocks.catalog.data = { data: [entry('stripe')] };
-    renderPage('stripe');
-    expect(screen.getByRole('region', { name: en.settings.integrations.stripe.title })).toHaveAttribute('data-connected', 'false');
+    mocks.catalog.data = { data: [entry('picqer')] };
+    renderPage('picqer');
+    expect(screen.getByRole('region', { name: en.settings.integrations.picqer.title })).toHaveAttribute('data-connected', 'false');
     expect(screen.getByText(tc.noStores)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: tc.connect }));
-    expect(screen.getByRole('dialog', { name: 'connect' })).toHaveTextContent('stripe');
+    expect(screen.getByRole('dialog', { name: 'connect' })).toHaveTextContent('picqer');
     fireEvent.click(screen.getByText('close-connect'));
     expect(screen.queryByRole('dialog', { name: 'connect' })).not.toBeInTheDocument();
   });
 
-  it.each(['woocommerce', 'shopify', 'moneybird', 'stripe', 'picqer', 'odoo'] as const)(
+  it.each(['woocommerce', 'shopify', 'moneybird', 'picqer', 'odoo'] as const)(
     'renders the %s page with its category',
     (provider) => {
       mocks.catalog.data = { data: [entry(provider)] };

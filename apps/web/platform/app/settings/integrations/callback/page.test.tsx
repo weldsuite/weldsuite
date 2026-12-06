@@ -37,12 +37,12 @@ describe('Settings → Integrations OAuth callback', () => {
 
   it('finishes a connector when the flow was a connector', () => {
     markOAuthFlow({ kind: 'connector' });
-    render(<IntegrationsCallbackPage code="c1" state="stripe_s1" error={undefined} />);
-    expect(calls.connector).toEqual([{ provider: 'stripe', code: 'c1', state: 'stripe_s1' }]);
+    render(<IntegrationsCallbackPage code="c1" state="mb_s1" error={undefined} />);
+    expect(calls.connector).toEqual([{ provider: 'moneybird', code: 'c1', state: 'mb_s1' }]);
     expect(calls.workflow).toEqual([]);
   });
 
-  it('treats an unrecorded flow as Moneybird or Stripe, whose state says which', () => {
+  it('treats an unrecorded flow as a Moneybird connect', () => {
     render(<IntegrationsCallbackPage code="c1" state="mb_s1" error={undefined} />);
     expect(calls.connector).toEqual([{ provider: 'moneybird', code: 'c1', state: 'mb_s1' }]);
   });

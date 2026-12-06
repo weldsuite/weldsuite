@@ -114,7 +114,6 @@ export const welddata = {
     useTemplatePlaceholder: 'Pick a pre-built prompt…',
     webSearch: 'Search the web',
     webSearchHint: 'Let the AI look up live information before answering. Uses extra credits per search.',
-    provider: 'Provider',
     emailFinderHint: "Looks up a verified work email from the lead's name and company domain.",
     phoneFinderTitle: 'Find phone number from website',
     phoneFinderHint:

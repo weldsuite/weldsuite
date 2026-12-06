@@ -1,12 +1,11 @@
 //! Telling members about responses (`services/notify.ts`,
-//! `services/digest.ts`, `services/quota-notice.ts`): instant subscribers get
+//! `services/digest.ts`): instant subscribers get
 //! a platform notification, with the `forms.response` email when they are
 //! away (the notifications crate's gate, EVT-008); daily subscribers get the
-//! digest around 08:00 UTC; owners and admins get the quota notices at 80 %
-//! and 100 % of the month's responses.
+//! digest around 08:00 UTC. The plan's allowance warnings come from billing
+//! (the meter engine, ADR BILL-017).
 
 use std::collections::{HashMap, HashSet};
-use std::time::Duration;
 
 use sea_orm::sea_query::Expr;
 use sea_orm::{
@@ -26,17 +25,14 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::common::{
-    Ctx, Env, FormsResult, day_of, epoch_ms, instant, js_slice, month_of, opt_text, parse_ms,
-    rows_json, text,
+    Ctx, Env, FormsResult, day_of, epoch_ms, instant, js_slice, opt_text, parse_ms, rows_json, text,
 };
 use crate::creator_access::load_creator_access;
 use crate::engine::FormDefinition;
 use crate::mail::{
-    MemberRecipient, results_url, send_digest_mail, send_quota_mail,
-    send_response_notification_mail, workspace_name,
+    MemberRecipient, results_url, send_digest_mail, send_response_notification_mail,
 };
 use crate::response_text::{answer_pairs, has_sensitive_fields};
-use crate::usage::load_usage;
 
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 /// The due-index kind of the daily digest.
@@ -374,93 +370,6 @@ pub(crate) async fn send_due_digests(ctx: &Ctx, now: i64) -> FormsResult<i64> {
     Ok(sent)
 }
 
-// ---------------------------------------------------------------------------
-// Quota notices
-// ---------------------------------------------------------------------------
-
-const QUOTA_THRESHOLDS: [u8; 2] = [80, 100];
-
-/// `quotaNoticeKey(workspaceId, month, percent)`.
-fn quota_notice_key(workspace_id: &str, month: &str, percent: u8) -> String {
-    format!("forms:quota-notice:{workspace_id}:{month}:{percent}")
-}
-
-/// `adminsOf(ctx)`: active owners and admins with an address.
-async fn admins_of(db: &PgPool) -> FormsResult<Vec<MemberRecipient>> {
-    let rows: Vec<(String, Option<String>)> = workspace_members::Entity::find()
-        .select_only()
-        .columns([
-            workspace_members::Column::UserId,
-            workspace_members::Column::Email,
-        ])
-        .filter(workspace_members::Column::Role.is_in(["OWNER", "ADMIN"]))
-        .filter(workspace_members::Column::DeletedAt.is_null())
-        .into_tuple()
-        .all(&orm(db))
-        .await?;
-    Ok(rows
-        .into_iter()
-        .filter_map(|(user_id, email)| {
-            email
-                .filter(|e| !e.is_empty())
-                .map(|email| MemberRecipient { user_id, email })
-        })
-        .collect())
-}
-
-/// `sendQuotaNotices(ctx, now)`: the notice of the highest threshold reached
-/// that was not sent yet this month; the lower one it skipped is marked too.
-pub(crate) async fn send_quota_notices(ctx: &Ctx) -> FormsResult<Option<u8>> {
-    let now = ctx.now_ms();
-    let usage = load_usage(ctx, now).await?;
-    let Some(limit) = usage.limit.filter(|limit| *limit > 0) else {
-        return Ok(None);
-    };
-    let month = month_of(now);
-    let mut unsent = Vec::new();
-    for threshold in QUOTA_THRESHOLDS {
-        if usage.used * 100 >= limit * i64::from(threshold)
-            && ctx
-                .svc
-                .cache
-                .get_boxed(&quota_notice_key(&ctx.workspace_id, &month, threshold))
-                .await?
-                .is_none()
-        {
-            unsent.push(threshold);
-        }
-    }
-    let Some(&percent) = unsent.last() else {
-        return Ok(None);
-    };
-    for threshold in &unsent {
-        ctx.svc
-            .cache
-            .put_boxed(
-                &quota_notice_key(&ctx.workspace_id, &month, *threshold),
-                "1",
-                Some(Duration::from_hours(40 * 24)),
-            )
-            .await?;
-    }
-    let name = workspace_name(ctx)
-        .await?
-        .unwrap_or_else(|| "WeldSuite".to_owned());
-    for admin in admins_of(&ctx.db).await? {
-        send_quota_mail(
-            ctx,
-            &admin,
-            &name,
-            percent,
-            usage.used,
-            limit,
-            &usage.period_end,
-        )
-        .await;
-    }
-    Ok(Some(percent))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -472,9 +381,5 @@ mod tests {
         assert_eq!(iso(next_digest_at(morning)), "2026-11-10T08:00:00.000Z");
         let eight = parse_ms("2026-11-10T08:00:00.000Z").unwrap_or_default();
         assert_eq!(iso(next_digest_at(eight)), "2026-11-11T08:00:00.000Z");
-        assert_eq!(
-            quota_notice_key("ws", "2026-11", 80),
-            "forms:quota-notice:ws:2026-11:80"
-        );
     }
 }

@@ -148,7 +148,7 @@ export const hostVerifyOwnershipSchema = hostDomainSchema.extend({
 export const hostRefreshZoneStatusSchema = z.object({
   zoneStatus: z.string(),
   domainStatus: z.string(),
-  cloudflareStatus: z.string().nullable(),
+  providerStatus: z.string().nullable(),
   nameservers: z.array(z.string()).optional(),
 });
 

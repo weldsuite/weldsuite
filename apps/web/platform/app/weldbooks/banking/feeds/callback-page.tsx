@@ -1,9 +1,8 @@
 /**
  * Where a bank sends the browser back to: Ponto and Enable Banking after the
- * bank sign-in (`code` and `state` in the URL), Plaid after an OAuth bank
- * (`oauth_state_id`, Link is re-opened to finish). The link that was started
- * is found in sessionStorage; this page completes it with the same payload the
- * in-page launchers produce, then shows the account mapping.
+ * bank sign-in (`code` and `state` in the URL). The link that was started is
+ * found in sessionStorage; this page completes it with the payload built from
+ * the return, then shows the account mapping.
  */
 import { useEffect, useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
@@ -18,7 +17,7 @@ import { AccountMappingDialog } from './account-mapping-dialog';
 import { describeFeedError, type FeedErrorMessage } from './describe-error';
 import { FEEDS_PATH } from './feed-utils';
 import { useFeedTexts } from './feed-texts';
-import { clearPendingLink, readPendingLink, resumePlaidOAuth, safeReturnPath } from './launchers';
+import { clearPendingLink, readPendingLink, safeReturnPath } from './launchers';
 import { useBankLinkOutcome } from './use-bank-feed-connect';
 
 type CallbackState =
@@ -64,19 +63,7 @@ export default function BankFeedsCallbackPage() {
       const params = new URLSearchParams(window.location.search);
       try {
         let payload: BankFeedCompletePayload;
-        if (pending.kind === 'plaid_link') {
-          if (!params.get('oauth_state_id') || !pending.linkToken) {
-            return failed(t.callback.errors.missingOAuthState, target);
-          }
-          const resumed = await resumePlaidOAuth({
-            linkToken: pending.linkToken,
-            mode: pending.mode,
-            receivedRedirectUri: window.location.href,
-          });
-          // The user closed Link: nothing was linked.
-          if (resumed.status !== 'completed') return { kind: 'leave', returnTo: target };
-          payload = resumed.payload;
-        } else if (pending.kind === 'redirect') {
+        if (pending.kind === 'redirect') {
           const parsed = redirectPayload(pending, params, t, format);
           if ('error' in parsed) return failed(parsed.error, target);
           payload = parsed.payload;

@@ -151,6 +151,36 @@
     "vatReverse": "Autoliquidation",
     "workspace": "Espace de travail"
   },
+  "billingUsage": {
+    "button": "Voir l'utilisation",
+    "full": {
+      "heading": "Quota mensuel atteint",
+      "preview": "Le quota de {allowance} {meter} de ce mois-ci est atteint.",
+      "spends": "{workspace} a atteint son quota mensuel de {allowance} {meter}. Jusqu'à ce qu'il reparte le {date}, l'utilisation supplémentaire coûte des crédits et s'arrête quand ils sont épuisés.",
+      "stops": "{workspace} a atteint son quota mensuel de {allowance} {meter} : cette utilisation s'arrête donc jusqu'à ce qu'il reparte le {date}. Passez à l'offre supérieure pour continuer avant.",
+      "subject": "\"{workspace}\" a atteint son quota mensuel de {meter}"
+    },
+    "kicker": "Utilisation",
+    "meters": {
+      "campaign_emails": "e-mails de campagne",
+      "emails": "e-mails",
+      "form_responses": "réponses aux formulaires",
+      "sign_requests": "demandes de signature",
+      "workflow_runs": "exécutions de workflows"
+    },
+    "near": {
+      "heading": "Quota mensuel presque atteint",
+      "preview": "Utilisation ce mois-ci : {used} sur {allowance} {meter}.",
+      "spends": "{workspace} a utilisé {used} de son quota mensuel de {allowance} {meter}. Au-delà du quota, l'utilisation supplémentaire coûte des crédits jusqu'à ce qu'il reparte le {date}.",
+      "stops": "{workspace} a utilisé {used} de son quota mensuel de {allowance} {meter}. Une fois le quota atteint, cette utilisation s'arrête jusqu'à ce qu'il reparte le {date}, sauf si vous passez à l'offre supérieure.",
+      "subject": "\"{workspace}\" a utilisé 80 % de son quota mensuel de {meter}"
+    },
+    "note": "Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.",
+    "resetsOn": "Le quota repart le",
+    "used": "Utilisé ce mois-ci",
+    "usedOf": "{used} sur {allowance} {meter}",
+    "workspace": "Espace de travail"
+  },
   "billingWallet": {
     "autoTopUpFailed": {
       "body": "Nous n'avons pas pu prélever la recharge automatique de {credits} crédits pour {workspace} sur son mode de paiement : la recharge automatique est donc désactivée.",

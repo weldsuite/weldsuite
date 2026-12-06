@@ -66,7 +66,6 @@ async fn ingest(db: &PgPool, connection_id: &str, records: Vec<Value>) -> Ingest
         entity_id: None,
         force_deleted: false,
         moneybird_files: None,
-        stripe_files: None,
         skip_financial_account_ids: &[],
     })
     .await
@@ -668,7 +667,6 @@ async fn ingest_bank_accounts(
         entity_id: Some(entity_id),
         force_deleted: false,
         moneybird_files: None,
-        stripe_files: None,
         skip_financial_account_ids: &[],
     })
     .await
@@ -803,26 +801,4 @@ async fn imported_moneybird_bank_accounts_get_a_ledger_account() {
     assert_eq!(ledger.unwrap()["code"], json!("1100"));
     let (_, ledger) = bank_ledger(&db, &connection_id, &format!("{sfx}3")).await;
     assert!(ledger.is_none(), "{ledger:?}");
-}
-
-#[tokio::test]
-async fn a_stripe_balance_gets_a_ledger_account_of_its_own() {
-    let Some(db) = tenant().await else { return };
-    let sfx = suffix();
-    let connection_id = format!("ccn_stba_{sfx}");
-    let entity_id = format!("ent_stba_{sfx}");
-    nl_book(&db, &entity_id).await;
-    let result = ingest_bank_accounts(
-        &db,
-        "stripe",
-        &connection_id,
-        &entity_id,
-        vec![json!({ "id": format!("bal_{sfx}"), "currency": "eur", "available": 1000, "pending": 0 })],
-    )
-    .await;
-    assert_eq!((result.created, result.failed), (1, 0));
-    let (_, ledger) = bank_ledger(&db, &connection_id, &format!("bal_{sfx}")).await;
-    let ledger = ledger.expect("the Stripe balance is linked");
-    assert_eq!(ledger["code"], json!("1201"));
-    assert_eq!(ledger["name"], json!("Stripe balance (EUR)"));
 }

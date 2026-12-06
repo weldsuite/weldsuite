@@ -38,7 +38,11 @@ function visibleText(): string {
   return `${document.body.textContent ?? ''} ${values.join(' ')}`;
 }
 
-const stripeStored = makeSettings({ engine: 'stripe_tax', hasCredentials: true });
+const avalaraStored = makeSettings({
+  engine: 'avalara',
+  hasCredentials: true,
+  config: { companyCode: 'WELD', environment: 'production' },
+});
 
 beforeAll(installPointerPolyfills);
 
@@ -51,35 +55,40 @@ beforeEach(() => {
 
 describe('EngineForm: stored credentials', () => {
   it('shows that credentials are stored and never their value, with no field to read from', async () => {
-    await renderForm(stripeStored);
+    await renderForm(avalaraStored);
 
     expect(screen.getByTestId('credentials-stored')).toHaveTextContent(te.credentials.stored);
     expect(screen.getByText(te.credentials.storedHelp)).toBeInTheDocument();
-    expect(screen.queryByLabelText(te.stripe.apiKey)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(te.avalara.licenseKey)).not.toBeInTheDocument();
     for (const input of document.querySelectorAll('input[type="password"]')) expect(input).toHaveValue('');
     expect(document.querySelectorAll('input[type="password"]')).toHaveLength(0);
   });
 
-  it('starts the replacement field empty, and clears it after the key is saved', async () => {
+  it('starts the replacement field empty, and clears it after the credentials are saved', async () => {
     const user = userEvent.setup();
-    await renderForm(stripeStored);
-    api.put.mockResolvedValue({ data: stripeStored });
+    await renderForm(avalaraStored);
+    api.put.mockResolvedValue({ data: avalaraStored });
 
     await user.click(screen.getByRole('button', { name: te.credentials.replace }));
-    const input = screen.getByLabelText(te.stripe.apiKey);
+    const input = screen.getByLabelText(te.avalara.licenseKey);
     expect(input).toHaveValue('');
     expect(input).toHaveAttribute('type', 'password');
     expect(input).toHaveAttribute('autocomplete', 'new-password');
 
+    await user.type(screen.getByLabelText(te.avalara.accountId), '1100012345');
     await user.type(input, SECRET);
     await user.click(screen.getByRole('button', { name: te.save }));
 
     await waitFor(() => expect(api.put).toHaveBeenCalledTimes(1));
-    expect(api.put).toHaveBeenCalledWith('/sales-tax/settings', { engine: 'stripe_tax', credentials: { apiKey: SECRET } });
+    expect(api.put).toHaveBeenCalledWith('/sales-tax/settings', {
+      engine: 'avalara',
+      config: { companyCode: 'WELD', environment: 'production' },
+      credentials: { accountId: '1100012345', licenseKey: SECRET },
+    });
 
     // Back to "stored": the key is gone from the page, the field included.
     expect(await screen.findByTestId('credentials-stored')).toBeInTheDocument();
-    expect(screen.queryByLabelText(te.stripe.apiKey)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(te.avalara.licenseKey)).not.toBeInTheDocument();
     expect(visibleText()).not.toContain(SECRET);
     expect(toast.success).toHaveBeenCalledWith(te.saved);
   });
@@ -105,7 +114,7 @@ describe('EngineForm: stored credentials', () => {
 
   it('removes the stored credentials by switching back to manual', async () => {
     const user = userEvent.setup();
-    await renderForm(stripeStored);
+    await renderForm(avalaraStored);
     api.put.mockResolvedValue({ data: makeSettings() });
 
     await user.click(screen.getByRole('button', { name: te.credentials.remove }));
@@ -120,7 +129,7 @@ describe('EngineForm: stored credentials', () => {
   });
 
   it('does not offer replace or remove to a member who cannot update', async () => {
-    await renderForm(stripeStored, false);
+    await renderForm(avalaraStored, false);
     expect(screen.getByTestId('credentials-stored')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: te.credentials.replace })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: te.credentials.remove })).not.toBeInTheDocument();
@@ -133,33 +142,23 @@ describe('EngineForm: choosing an engine', () => {
     await renderForm(makeSettings());
     const warning = screen.getByTestId('manual-warning');
     expect(warning).toHaveTextContent(te.manualWarning.title);
-    expect(warning).toHaveTextContent('If you sell in many states, use Stripe Tax or Avalara');
+    expect(warning).toHaveTextContent('If you sell in many states, use Avalara');
   });
 
-  it('asks for the Stripe key when none is stored and does not call the API without it', async () => {
+  it('asks for the Avalara credentials when none are stored and does not call the API without them', async () => {
     const user = userEvent.setup();
     await renderForm(makeSettings());
 
-    await user.click(screen.getByRole('radio', { name: /Stripe Tax/ }));
+    await user.click(screen.getByRole('radio', { name: /Avalara/ }));
     expect(screen.queryByTestId('manual-warning')).not.toBeInTheDocument();
     expect(screen.getByText(te.credentials.notStored)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: te.save }));
-
-    expect(await screen.findByText(en.weldbooksUs.salesTax.setup.validation.apiKey)).toBeInTheDocument();
-    expect(api.put).not.toHaveBeenCalled();
-  });
-
-  it('shows empty Avalara fields for an engine whose credentials are not stored, even if another engine has some', async () => {
-    const user = userEvent.setup();
-    await renderForm(stripeStored);
-
-    await user.click(screen.getByRole('radio', { name: /Avalara/ }));
-
-    expect(screen.queryByTestId('credentials-stored')).not.toBeInTheDocument();
     expect(screen.getByLabelText(te.avalara.accountId)).toHaveValue('');
     expect(screen.getByLabelText(te.avalara.licenseKey)).toHaveValue('');
     expect(screen.getByLabelText(te.avalara.licenseKey)).toHaveAttribute('type', 'password');
-    expect(screen.getByLabelText(te.avalara.companyCode)).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: te.save }));
+
+    expect(await screen.findByText(en.weldbooksUs.salesTax.setup.validation.accountId)).toBeInTheDocument();
+    expect(api.put).not.toHaveBeenCalled();
   });
 
   it('sends the Avalara account, license key, company code and environment together', async () => {
@@ -202,7 +201,7 @@ describe('EngineForm: choosing an engine', () => {
 
   it('keeps the save button off until something changed', async () => {
     const user = userEvent.setup();
-    await renderForm(stripeStored);
+    await renderForm(avalaraStored);
     expect(screen.getByRole('button', { name: te.save })).toBeDisabled();
     await user.click(screen.getByRole('radio', { name: /Manual/ }));
     expect(screen.getByRole('button', { name: te.save })).toBeEnabled();
@@ -213,11 +212,13 @@ describe('EngineForm: choosing an engine', () => {
     await renderForm(makeSettings());
     api.put.mockRejectedValue(new Error('Encryption is not configured, so engine credentials can not be stored'));
 
-    await user.click(screen.getByRole('radio', { name: /Stripe Tax/ }));
-    await user.type(screen.getByLabelText(te.stripe.apiKey), SECRET);
+    await user.click(screen.getByRole('radio', { name: /Avalara/ }));
+    await user.type(screen.getByLabelText(te.avalara.accountId), '1100012345');
+    await user.type(screen.getByLabelText(te.avalara.licenseKey), SECRET);
+    await user.type(screen.getByLabelText(te.avalara.companyCode), 'WELD');
     await user.click(screen.getByRole('button', { name: te.save }));
 
     expect(await screen.findByText(/Encryption is not configured/)).toBeInTheDocument();
-    expect(screen.getByLabelText(te.stripe.apiKey)).toHaveValue(SECRET);
+    expect(screen.getByLabelText(te.avalara.licenseKey)).toHaveValue(SECRET);
   });
 });

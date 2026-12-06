@@ -1528,6 +1528,390 @@ Of open deze link: https://app.weldsuite.eu/settings/billing
 WeldSuite https://www.weldsuite.eu"
 `;
 
+exports[`'billing.usage' / 'fullSpends' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" has used all its workflow runs this month
+
+Usage
+
+Monthly allowance used
+
+Acme Studio has used all 3,000 workflow runs its plan includes this month. Until the allowance starts again on 1 January 2027, further use costs credits, and it stops when the credits run out.
+
+Workspace: Acme Studio
+
+Used this month: 3,000 of 3,000 workflow runs
+
+Allowance starts again on: 1 January 2027
+
+You get this email because you manage billing for the workspace.
+
+View usage https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullSpends' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" ha agotado su asignación mensual de workflow runs
+
+Uso
+
+Asignación mensual agotada
+
+Acme Studio ha agotado su asignación mensual de 3,000 workflow runs. Hasta que se reinicie el 1 January 2027, el uso adicional cuesta créditos y se detiene cuando se agoten.
+
+Espacio de trabajo: Acme Studio
+
+Usado este mes: 3,000 de 3,000 workflow runs
+
+La asignación se reinicia el: 1 January 2027
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver el uso https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullSpends' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" a atteint son quota mensuel de workflow runs
+
+Utilisation
+
+Quota mensuel atteint
+
+Acme Studio a atteint son quota mensuel de 3,000 workflow runs. Jusqu'à ce qu'il reparte le 1 January 2027, l'utilisation supplémentaire coûte des crédits et s'arrête quand ils sont épuisés.
+
+Espace de travail: Acme Studio
+
+Utilisé ce mois-ci: 3,000 sur 3,000 workflow runs
+
+Le quota repart le: 1 January 2027
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir l'utilisation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullSpends' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" heeft de maandbundel workflow runs opgebruikt
+
+Gebruik
+
+Maandbundel op
+
+Acme Studio heeft alle 3,000 workflow runs in het abonnement van deze maand gebruikt. Tot de bundel op 1 January 2027 opnieuw begint, kost meer gebruik credits; zijn die op, dan stopt het.
+
+Werkruimte: Acme Studio
+
+Gebruikt deze maand: 3,000 van 3,000 workflow runs
+
+Bundel begint opnieuw op: 1 January 2027
+
+Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Gebruik bekijken https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullStops' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" has used all its signature requests this month
+
+Usage
+
+Monthly allowance used
+
+Acme Studio has used all 3 signature requests its plan includes this month, so this use stops until the allowance starts again on 1 January 2027. Upgrade the plan to continue before then.
+
+Workspace: Acme Studio
+
+Used this month: 3 of 3 signature requests
+
+Allowance starts again on: 1 January 2027
+
+You get this email because you manage billing for the workspace.
+
+View usage https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullStops' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" ha agotado su asignación mensual de signature requests
+
+Uso
+
+Asignación mensual agotada
+
+Acme Studio ha agotado su asignación mensual de 3 signature requests, así que este uso se detiene hasta que se reinicie el 1 January 2027. Mejora el plan para seguir antes.
+
+Espacio de trabajo: Acme Studio
+
+Usado este mes: 3 de 3 signature requests
+
+La asignación se reinicia el: 1 January 2027
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver el uso https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullStops' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" a atteint son quota mensuel de signature requests
+
+Utilisation
+
+Quota mensuel atteint
+
+Acme Studio a atteint son quota mensuel de 3 signature requests : cette utilisation s'arrête donc jusqu'à ce qu'il reparte le 1 January 2027. Passez à l'offre supérieure pour continuer avant.
+
+Espace de travail: Acme Studio
+
+Utilisé ce mois-ci: 3 sur 3 signature requests
+
+Le quota repart le: 1 January 2027
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir l'utilisation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'fullStops' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" heeft de maandbundel signature requests opgebruikt
+
+Gebruik
+
+Maandbundel op
+
+Acme Studio heeft alle 3 signature requests in het abonnement van deze maand gebruikt, dus dit gebruik stopt tot de bundel op 1 January 2027 opnieuw begint. Upgrade het abonnement om eerder verder te gaan.
+
+Werkruimte: Acme Studio
+
+Gebruikt deze maand: 3 van 3 signature requests
+
+Bundel begint opnieuw op: 1 January 2027
+
+Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Gebruik bekijken https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearSpends' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" has used 80% of its emails this month
+
+Usage
+
+Monthly allowance almost used
+
+Acme Studio has used 8,000 of the 10,000 emails its plan includes this month. Past the allowance, further use costs credits until it starts again on 1 January 2027.
+
+Workspace: Acme Studio
+
+Used this month: 8,000 of 10,000 emails
+
+Allowance starts again on: 1 January 2027
+
+You get this email because you manage billing for the workspace.
+
+View usage https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearSpends' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" ha usado el 80 % de su asignación mensual de emails
+
+Uso
+
+Asignación mensual casi agotada
+
+Acme Studio ha usado 8,000 de su asignación mensual de 10,000 emails. Por encima de la asignación, el uso adicional cuesta créditos hasta que se reinicie el 1 January 2027.
+
+Espacio de trabajo: Acme Studio
+
+Usado este mes: 8,000 de 10,000 emails
+
+La asignación se reinicia el: 1 January 2027
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver el uso https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearSpends' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" a utilisé 80 % de son quota mensuel de emails
+
+Utilisation
+
+Quota mensuel presque atteint
+
+Acme Studio a utilisé 8,000 de son quota mensuel de 10,000 emails. Au-delà du quota, l'utilisation supplémentaire coûte des crédits jusqu'à ce qu'il reparte le 1 January 2027.
+
+Espace de travail: Acme Studio
+
+Utilisé ce mois-ci: 8,000 sur 10,000 emails
+
+Le quota repart le: 1 January 2027
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir l'utilisation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearSpends' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" heeft 80% van de maandbundel emails gebruikt
+
+Gebruik
+
+Maandbundel bijna op
+
+Acme Studio heeft deze maand 8,000 van de 10,000 emails in het abonnement gebruikt. Boven de bundel kost meer gebruik credits, tot de bundel op 1 January 2027 opnieuw begint.
+
+Werkruimte: Acme Studio
+
+Gebruikt deze maand: 8,000 van 10,000 emails
+
+Bundel begint opnieuw op: 1 January 2027
+
+Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Gebruik bekijken https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearStops' / 'en' > matches the text snapshot 1`] = `
+""Acme Studio" has used 80% of its form responses this month
+
+Usage
+
+Monthly allowance almost used
+
+Acme Studio has used 80 of the 100 form responses its plan includes this month. Once the allowance is used up, this use stops until it starts again on 1 January 2027, unless you upgrade the plan.
+
+Workspace: Acme Studio
+
+Used this month: 80 of 100 form responses
+
+Allowance starts again on: 1 January 2027
+
+You get this email because you manage billing for the workspace.
+
+View usage https://app.weldsuite.eu/settings/billing
+
+Or open this link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearStops' / 'es' > matches the text snapshot 1`] = `
+""Acme Studio" ha usado el 80 % de su asignación mensual de form responses
+
+Uso
+
+Asignación mensual casi agotada
+
+Acme Studio ha usado 80 de su asignación mensual de 100 form responses. Cuando se agote, este uso se detiene hasta que se reinicie el 1 January 2027, salvo que mejores el plan.
+
+Espacio de trabajo: Acme Studio
+
+Usado este mes: 80 de 100 form responses
+
+La asignación se reinicia el: 1 January 2027
+
+Recibes este correo porque gestionas la facturación del espacio de trabajo.
+
+Ver el uso https://app.weldsuite.eu/settings/billing
+
+O abre este enlace: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearStops' / 'fr' > matches the text snapshot 1`] = `
+""Acme Studio" a utilisé 80 % de son quota mensuel de form responses
+
+Utilisation
+
+Quota mensuel presque atteint
+
+Acme Studio a utilisé 80 de son quota mensuel de 100 form responses. Une fois le quota atteint, cette utilisation s'arrête jusqu'à ce qu'il reparte le 1 January 2027, sauf si vous passez à l'offre supérieure.
+
+Espace de travail: Acme Studio
+
+Utilisé ce mois-ci: 80 sur 100 form responses
+
+Le quota repart le: 1 January 2027
+
+Vous recevez cet e-mail parce que vous gérez la facturation de l'espace de travail.
+
+Voir l'utilisation https://app.weldsuite.eu/settings/billing
+
+Ou ouvrez ce lien : https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
+exports[`'billing.usage' / 'nearStops' / 'nl' > matches the text snapshot 1`] = `
+""Acme Studio" heeft 80% van de maandbundel form responses gebruikt
+
+Gebruik
+
+Maandbundel bijna op
+
+Acme Studio heeft deze maand 80 van de 100 form responses in het abonnement gebruikt. Is de bundel op, dan stopt dit gebruik tot de bundel op 1 January 2027 opnieuw begint, tenzij je het abonnement upgradet.
+
+Werkruimte: Acme Studio
+
+Gebruikt deze maand: 80 van 100 form responses
+
+Bundel begint opnieuw op: 1 January 2027
+
+Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.
+
+Gebruik bekijken https://app.weldsuite.eu/settings/billing
+
+Of open deze link: https://app.weldsuite.eu/settings/billing
+
+WeldSuite https://www.weldsuite.eu"
+`;
+
 exports[`'billing.wallet' / 'autoTopUpFailed' / 'en' > matches the text snapshot 1`] = `
 "Auto top-up failed for "Acme Studio"
 

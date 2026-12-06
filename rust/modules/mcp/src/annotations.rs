@@ -70,8 +70,6 @@ mod tests {
     fn overrides(name: &str) -> Value {
         match name {
             "add_conversation_message"
-            | "publish_social_post"
-            | "schedule_social_post"
             | "launch_reach_campaign"
             | "resume_reach_campaign"
             | "create_article"
@@ -80,7 +78,6 @@ mod tests {
             | "update_file"
             | "create_webhook"
             | "update_webhook" => json!({ "openWorldHint": true }),
-            "cancel_social_post" => json!({ "destructiveHint": true, "openWorldHint": true }),
             "set_reach_campaign_steps"
             | "set_reach_campaign_mailboxes"
             | "update_knowledge_page"
@@ -209,9 +206,6 @@ mod tests {
     #[test]
     fn keeps_the_hand_set_overrides() {
         for name in [
-            "publish_social_post",
-            "schedule_social_post",
-            "cancel_social_post",
             "launch_reach_campaign",
             "add_conversation_message",
             "create_article",
@@ -227,7 +221,6 @@ mod tests {
         for name in [
             "set_reach_campaign_steps",
             "remove_reach_prospect_list_members",
-            "cancel_social_post",
             "update_knowledge_page",
             "update_knowledge_space",
         ] {

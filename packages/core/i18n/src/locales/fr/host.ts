@@ -592,8 +592,6 @@ export const host = {
     updated: 'Mis à jour',
     zone: 'Zone',
     provider: 'Fournisseur',
-    sandboxDns: 'DNS simulé',
-    sandboxDnsHint: "Environnement de test : cette zone DNS est simulée. Les enregistrements sont enregistrés, mais rien n'est résolu publiquement et les e-mails de ce domaine ne sont pas remis.",
     autoRenew: 'Renouvellement automatique',
     ssl: 'SSL',
     emailForwarding: "Redirection d'e-mails",

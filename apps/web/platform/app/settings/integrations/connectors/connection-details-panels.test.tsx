@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { en } from '@weldsuite/i18n/locales/en';
 import type {
@@ -482,7 +482,6 @@ describe('ConnectionDetails settings tab', () => {
   ])('shows only the shared sync settings for %s', (provider, label) => {
     renderDetails(connectionOf({ provider, label, displayName: label }), true, tc.settings.title);
     expect(screen.queryByText(tc.settings.entityLabel)).toBeNull();
-    expect(screen.queryByText(tc.settings.importStartDateLabel)).toBeNull();
     expect(screen.queryByTestId('moneybird-push')).toBeNull();
     expect(screen.getByText(tc.settings.directionLabel)).toBeTruthy();
     expect(screen.getByTestId('field-mappings').textContent).toBe('cc_1');
@@ -581,14 +580,13 @@ describe('ConnectionDetails settings tab', () => {
     expect(selectById('connection-direction').dataset.value).toBe('inbound');
   });
 
-  describe('for Stripe', () => {
-    const stripe = (overrides: Partial<ConnectorConnection> = {}) =>
+  describe('the WeldBooks entity for Moneybird', () => {
+    const moneybird = (overrides: Partial<ConnectorConnection> = {}) =>
       connectionOf({
-        provider: 'stripe',
-        label: 'Stripe',
-        displayName: 'Stripe',
+        provider: 'moneybird',
+        label: 'Moneybird',
+        displayName: 'Moneybird',
         entityId: 'ent_1',
-        settings: { importStartDate: '2026-01-01' },
         ...overrides,
       });
 
@@ -600,7 +598,7 @@ describe('ConnectionDetails settings tab', () => {
           { id: 'ent_3', name: 'Old Co', isActive: false },
         ],
       };
-      renderDetails(stripe(), true, tc.settings.title);
+      renderDetails(moneybird(), true, tc.settings.title);
       expect(await screen.findByRole('option', { name: 'Weld BV' })).toBeTruthy();
       expect(screen.getByRole('option', { name: 'Weld UK' })).toBeTruthy();
       expect(screen.queryByRole('option', { name: 'Old Co' })).toBeNull();
@@ -613,13 +611,13 @@ describe('ConnectionDetails settings tab', () => {
 
     it('reads an entity list that comes back as a bare array', async () => {
       state.accountingEntities = [{ id: 'ent_1', name: 'Weld BV' }];
-      renderDetails(stripe(), true, tc.settings.title);
+      renderDetails(moneybird(), true, tc.settings.title);
       expect(await screen.findByRole('option', { name: 'Weld BV' })).toBeTruthy();
     });
 
     it('says to create an entity first when the workspace has none', async () => {
       state.accountingEntities = { data: [] };
-      renderDetails(stripe({ entityId: null }), true, tc.settings.title);
+      renderDetails(moneybird({ entityId: null }), true, tc.settings.title);
       expect(await screen.findAllByText(tc.settings.entityMissing)).toHaveLength(1);
       fireEvent.click(switchOf(tc.settings.orders));
       fireEvent.click(screen.getByRole('button', { name: tc.settings.save }));
@@ -629,35 +627,12 @@ describe('ConnectionDetails settings tab', () => {
 
     it('refuses to save until an entity is chosen', async () => {
       state.accountingEntities = { data: [{ id: 'ent_1', name: 'Weld BV' }] };
-      renderDetails(stripe({ entityId: null }), true, tc.settings.title);
+      renderDetails(moneybird({ entityId: null }), true, tc.settings.title);
       await screen.findByRole('option', { name: 'Weld BV' });
       fireEvent.click(switchOf(tc.settings.orders));
       fireEvent.click(screen.getByRole('button', { name: tc.settings.save }));
       expect(toast.error).toHaveBeenCalledWith(tc.settings.entityRequired);
       expect(state.update.mutate).not.toHaveBeenCalled();
-    });
-
-    it('saves a new import start date, and refuses an empty one', async () => {
-      state.accountingEntities = { data: [{ id: 'ent_1', name: 'Weld BV' }] };
-      renderDetails(stripe(), true, tc.settings.title);
-      await screen.findByRole('option', { name: 'Weld BV' });
-      const input = screen.getByLabelText(tc.settings.importStartDateLabel) as HTMLInputElement;
-      expect(input.value).toBe('2026-01-01');
-
-      fireEvent.change(input, { target: { value: '' } });
-      fireEvent.click(screen.getByRole('button', { name: tc.settings.save }));
-      expect(toast.error).toHaveBeenCalledWith(tc.settings.importStartDateRequired);
-      expect(state.update.mutate).not.toHaveBeenCalled();
-
-      fireEvent.change(input, { target: { value: '2026-03-01' } });
-      fireEvent.click(screen.getByRole('button', { name: tc.settings.save }));
-      await waitFor(() => expect(state.update.mutate).toHaveBeenCalledTimes(1));
-      expect(sentToUpdate()).toEqual({ connectionId: 'cc_1', settings: { importStartDate: '2026-03-01' } });
-    });
-
-    it('does not ask for the import start date on other connectors', () => {
-      renderDetails(connectionOf(), true, tc.settings.title);
-      expect(screen.queryByLabelText(tc.settings.importStartDateLabel)).toBeNull();
     });
   });
 

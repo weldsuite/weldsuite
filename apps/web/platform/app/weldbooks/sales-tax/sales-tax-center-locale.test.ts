@@ -48,7 +48,7 @@ describe('weldbooksUs.salesTax.center locale', () => {
       'certificates.expiring.forms.mtc_uniform',
     ]);
     // Words that are the same in Dutch.
-    const sameWords = new Set(['Nexus', 'Details', 'Document', 'Open', 'Status', 'Marketplace', 'Info', 'Engine', 'Sales Tax Center', 'Stripe Tax']);
+    const sameWords = new Set(['Nexus', 'Details', 'Document', 'Open', 'Status', 'Marketplace', 'Info', 'Engine', 'Sales Tax Center']);
     const copies = [...english].filter(([path, text]) => dutch.get(path) === text && !sameInBoth.has(path) && !sameWords.has(text));
     expect(copies.map(([path]) => path)).toEqual([]);
   });
