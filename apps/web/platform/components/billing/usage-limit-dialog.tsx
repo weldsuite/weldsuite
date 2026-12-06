@@ -6,10 +6,11 @@
  * (`upgrade`) or more credits (`topUp`). Only people who can manage billing
  * get the buttons; the rest are told to ask a workspace owner.
  *
- * Mounted once, at the root.
+ * Mounted once, at the root, where it listens to every API client's refusals
+ * (`onUsageLimitReached` in `@weldsuite/api-client`).
  */
 
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useAtomValue, getDefaultStore } from 'jotai';
 import { toast } from 'sonner';
 import { Button } from '@weldsuite/ui/components/button';
@@ -22,8 +23,9 @@ import {
   DialogTitle,
 } from '@weldsuite/ui/components/dialog';
 import { usePermissions } from '@weldsuite/permissions/react';
+import { onUsageLimitReached } from '@weldsuite/api-client/usage-limit';
 import type { UsageLimitReached } from '@weldsuite/app-api-client/schemas/plan-limits';
-import { dismissUsageLimit, usageLimitAtom } from '@/lib/api/usage-limit';
+import { dismissUsageLimit, showUsageLimit, usageLimitAtom } from '@/lib/api/usage-limit';
 import { billingProvider, isFeatureAvailable } from '@/lib/edition';
 import { useRouter } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
@@ -38,6 +40,7 @@ const BuyCreditsDialog = lazy(() =>
 );
 
 export function UsageLimitDialogHost() {
+  useEffect(() => onUsageLimitReached(showUsageLimit), []);
   const details = useAtomValue(usageLimitAtom, { store: getDefaultStore() });
   if (!details) return null;
   return <UsageLimitDialog details={details} onClose={dismissUsageLimit} />;

@@ -107,7 +107,6 @@ import { createMeetingSessionsApi } from '@weldsuite/app-api-client/domains/meet
 import { createWeldmeetRecordingsApi } from '@weldsuite/app-api-client/domains/weldmeet-recordings';
 import { getAppApiUrl } from '@/lib/api/public-env';
 import { confirmStepUp } from '@/lib/api/step-up';
-import { reportUsageLimit } from '@/lib/api/usage-limit';
 import { hrLegalEntityHeaders } from '@/lib/api/legal-entity-scope';
 import { usePreviewMode } from '@/contexts/preview-mode-context';
 import { withWeldPanelSampleData } from '@/lib/dev/weldpanel-sample';
@@ -135,7 +134,6 @@ function useClientGetter(getExtraHeaders?: () => Record<string, string>) {
         baseUrl: getAppApiUrl,
         getExtraHeaders,
         onStepUp: confirmStepUp,
-        onUsageLimit: reportUsageLimit,
       });
     }
     return clientRef.current;

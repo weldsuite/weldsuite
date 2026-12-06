@@ -19,7 +19,6 @@
 import { createClientApi } from '@weldsuite/api-client/client';
 import { getAppApiUrl } from '@/lib/api/public-env';
 import { confirmStepUp } from '@/lib/api/step-up';
-import { reportUsageLimit } from '@/lib/api/usage-limit';
 import { getAuthToken } from '@/lib/auth';
 
 let browserTokenGetter: (() => Promise<string | null>) | null = null;
@@ -49,5 +48,4 @@ export const appApi = createClientApi({
   getToken: getBrowserAccessToken,
   baseUrl: getAppApiUrl,
   onStepUp: confirmStepUp,
-  onUsageLimit: reportUsageLimit,
 });
