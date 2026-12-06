@@ -206,6 +206,12 @@ pub(crate) const DNS_PROVIDER: &str = "hetzner";
 /// The DNS host's name in messages.
 pub(crate) const DNS_PROVIDER_LABEL: &str = "Hetzner";
 
+/// `dns_zones.provider` of the zones the former Cloudflare DNS host made
+/// (ADR OPS-029). WeldHost no longer manages them, but they still answer for
+/// their domains: such a domain stays verified, and its zone row is never taken
+/// over by a Hetzner zone.
+pub(crate) const FORMER_DNS_PROVIDER: &str = "cloudflare";
+
 /// The error code of a refusal the DNS host answered.
 pub(crate) const DNS_ERROR_CODE: &str = "HETZNER_DNS_ERROR";
 

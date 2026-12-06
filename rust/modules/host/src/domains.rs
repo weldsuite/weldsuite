@@ -52,8 +52,8 @@ use crate::rows::{
 };
 use crate::weldreach::{changes_nameservers, connected_domain_ids, domain_in_use, is_domain_used};
 use crate::{
-    Caller, DNS_PROVIDER, DNS_PROVIDER_LABEL, HostState, Providers, ZoneDns, error_response,
-    internal, json_response, now, validate, validate_query,
+    Caller, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, HostState, Providers, ZoneDns,
+    error_response, internal, json_response, now, validate, validate_query,
 };
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
@@ -1080,8 +1080,19 @@ fn verification_record(full_domain: &str, token: &str) -> Value {
     })
 }
 
+/// Whether a zone row shows the domain's ownership was verified: a zone
+/// WeldHost hosts (a Hetzner zone with an external id), or one the former
+/// Cloudflare DNS host made when the domain was verified there. Any other row
+/// is a zone kept by hand.
+fn ownership_verified(zone: &Value) -> bool {
+    let provider = text(zone, "provider");
+    let hosted = provider == Some(DNS_PROVIDER)
+        && text(zone, "externalZoneId").is_some_and(|e| !e.is_empty());
+    hosted || provider == Some(FORMER_DNS_PROVIDER)
+}
+
 /// `pendingVerificationRecord`: the TXT record an external domain still has to
-/// publish, or null once it is verified (it has a zone at the DNS host) or is not an
+/// publish, or null once it is verified ([`ownership_verified`]) or is not an
 /// external domain at all.
 fn pending_verification_record(domain: &Value, zone: Option<&Value>) -> Value {
     if !is_external_registrar(text(domain, "registrar")) {
@@ -1090,11 +1101,8 @@ fn pending_verification_record(domain: &Value, zone: Option<&Value>) -> Value {
     let Some(token) = text(domain, "nameserverVerificationToken").filter(|t| !t.is_empty()) else {
         return Value::Null;
     };
-    let verified = zone.is_some_and(|z| {
-        text(z, "provider") == Some(DNS_PROVIDER)
-            && text(z, "externalZoneId").is_some_and(|e| !e.is_empty())
-            && z.get("deletedAt").is_none_or(Value::is_null)
-    });
+    let verified = zone
+        .is_some_and(|z| ownership_verified(z) && z.get("deletedAt").is_none_or(Value::is_null));
     if verified {
         return Value::Null;
     }
@@ -2050,14 +2058,13 @@ async fn verify_ownership(
         let Some(domain) = live_domain(&caller.db, &id).await? else {
             return Ok(ApiError::not_found("Domain", Some(&id)).into_response());
         };
-        // A zone row WeldHost doesn't host (no external id, or another
-        // provider's) is kept by hand: the zone made below takes it over
-        // instead of answering it as made.
+        // A verified domain's zone (WeldHost's, or the former Cloudflare DNS
+        // host's) is answered as made: a Cloudflare zone is left where it is,
+        // with the domain's nameservers. Any other row is a zone kept by hand,
+        // which the zone made below takes over.
         let mut take_over: Option<String> = None;
         if let Some(zone) = live_zone_of_domain(&caller.db, &id).await? {
-            let hosted = text(&zone, "provider") == Some(DNS_PROVIDER)
-                && text(&zone, "externalZoneId").is_some_and(|e| !e.is_empty());
-            if hosted {
+            if ownership_verified(&zone) {
                 let nameservers = [zone.get("externalNameservers"), domain.get("nameservers")]
                     .into_iter()
                     .flatten()
@@ -2707,6 +2714,37 @@ async fn complete_registration(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_former_cloudflare_zone_keeps_its_domain_verified() {
+        let domain = json!({
+            "registrar": "external",
+            "nameserverVerificationToken": "tok",
+            "fullDomain": "example.com",
+        });
+        let hetzner = json!({ "provider": "hetzner", "externalZoneId": "z1" });
+        let cloudflare = json!({ "provider": "cloudflare", "externalZoneId": "cf_1" });
+        let by_hand = json!({ "provider": "hetzner", "externalZoneId": null });
+        assert!(ownership_verified(&hetzner));
+        assert!(ownership_verified(&cloudflare));
+        assert!(!ownership_verified(&by_hand));
+        assert!(pending_verification_record(&domain, Some(&hetzner)).is_null());
+        assert!(pending_verification_record(&domain, Some(&cloudflare)).is_null());
+        assert_eq!(
+            pending_verification_record(&domain, Some(&by_hand))["type"],
+            "TXT"
+        );
+        assert_eq!(
+            pending_verification_record(&domain, None)["value"],
+            "weldhost-verify=tok"
+        );
+        let deleted = json!({
+            "provider": "cloudflare",
+            "externalZoneId": "cf_1",
+            "deletedAt": "2026-12-01T00:00:00Z",
+        });
+        assert!(!pending_verification_record(&domain, Some(&deleted)).is_null());
+    }
 
     #[test]
     fn markup_and_prices() {
