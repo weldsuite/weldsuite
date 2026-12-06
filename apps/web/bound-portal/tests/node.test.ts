@@ -38,6 +38,19 @@ describe('proxy', () => {
     expect(backendTarget(new URL('https://links.example.eu/public/bound/x'), 'not a url')).toBeNull()
   })
 
+  it('keeps each path segment one segment, inside the prefix', () => {
+    const backend = 'http://weldsuite-api:8080'
+    const target = (path: string) => backendTarget(new URL(path, 'https://links.example.eu'), backend)?.href ?? null
+    // An encoded slash, query mark or space stays encoded: still one segment.
+    expect(target('/public/bound/a/x%2Fy%3Fz%20w')).toBe('http://weldsuite-api:8080/public/bound/a/x%2Fy%3Fz%20w')
+    // Dot segments, however written, never climb out of /public/bound/.
+    expect(target('/public/bound/%2e%2e/api/x')).toBeNull()
+    expect(target('/public/bound/%252e%252e/x')).toBe('http://weldsuite-api:8080/public/bound/%252e%252e/x')
+    // Broken percent-encoding goes no further.
+    expect(target('/public/bound/c/x%ZZ')).toBeNull()
+    expect(target('/public/bound/subscribe?')).toBe('http://weldsuite-api:8080/public/bound/subscribe')
+  })
+
   it("keeps the ingress's X-Forwarded-For and drops hop-by-hop headers", () => {
     const headers = forwardHeaders(
       {

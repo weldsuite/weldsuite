@@ -76,11 +76,35 @@ export function responseHeaders(incoming) {
 }
 
 /**
- * Where a proxied request goes: the backend's origin, the fixed prefix, then
- * the rest of the reader's path and query. The reader's part comes after the
- * prefix, so it can never name another host (a path starting `//` would, with
- * `new URL(path, base)`). `null` when the path is not proxied or the backend's
- * URL is unusable.
+ * The reader's path below the prefix, one segment at a time: decoded, refused
+ * when it is `.` or `..`, and encoded again with `encodeURIComponent`. No
+ * segment can then carry a `/`, `?` or `#`, or climb out of the prefix.
+ * `null` when a segment is not valid percent-encoding.
+ *
+ * @param {string} pathname a proxied (normalized) path
+ * @returns {string | null}
+ */
+function encodedRest(pathname) {
+  const segments = []
+  for (const raw of pathname.slice(PROXY_PREFIX.length).split('/')) {
+    let segment
+    try {
+      segment = decodeURIComponent(raw)
+    } catch {
+      return null
+    }
+    if (segment === '.' || segment === '..') return null
+    segments.push(encodeURIComponent(segment))
+  }
+  return segments.join('/')
+}
+
+/**
+ * Where a proxied request goes: the backend's origin, the fixed prefix, the
+ * reader's path segments (encoded again) and the query. The reader's part
+ * comes after the prefix and can't name another host (a path starting `//`
+ * would, with `new URL(path, base)`) or leave `/public/bound/`. `null` when
+ * the path is not proxied or not valid, or the backend's URL is unusable.
  *
  * @param {URL} url the normalized request URL
  * @param {string} backend the backend's base URL
@@ -95,9 +119,11 @@ export function backendTarget(url, backend) {
     return null
   }
   if (origin === 'null') return null
-  const rest = url.pathname.slice(PROXY_PREFIX.length)
-  const target = new URL(`${origin}/public/bound/${rest}${url.search}`)
-  return target.origin === origin ? target : null
+  const rest = encodedRest(url.pathname)
+  if (rest === null) return null
+  const query = url.search ? `?${url.search.slice(1)}` : ''
+  const target = new URL(`${origin}${PROXY_PREFIX}${rest}${query}`)
+  return target.origin === origin && isProxiedPath(target.pathname) ? target : null
 }
 
 function failed(res, status, code, message) {
