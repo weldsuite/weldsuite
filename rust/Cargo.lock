@@ -9494,6 +9494,7 @@ dependencies = [
 name = "weldsuite-core-domain"
 version = "0.0.0"
 dependencies = [
+ "http",
  "sea-orm",
  "serde",
  "serde_json",
@@ -9504,6 +9505,7 @@ dependencies = [
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",
+ "weldsuite-ports",
  "weldsuite-schema",
 ]
 
@@ -10538,6 +10540,7 @@ dependencies = [
  "tower",
  "tracing",
  "weldsuite-auth",
+ "weldsuite-core-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-external-api",

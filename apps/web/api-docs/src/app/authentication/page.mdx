@@ -183,16 +183,20 @@ For performance, key validation is cached for about 5 minutes after first use, s
 
 ## Rate limits
 
-Requests are rate-limited per workspace, by plan tier:
+Requests are rate-limited per workspace, by plan:
 
 | Plan | Limit |
 |------|-------|
 | Free | 60 requests / minute |
-| Business | 300 requests / minute |
-| Scale | 1,000 requests / minute |
+| Starter | 300 requests / minute |
+| Business | 1,000 requests / minute |
 | Enterprise | 5,000 requests / minute |
 
-Every response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. Exceeding the limit returns `429` with `code: "RATE_LIMITED"` and a `Retry-After` header.
+The limit is shared: requests made with the workspace's API keys, its app tokens and its MCP server connections all count toward the same minute.
+
+On a plan with a limit, every response includes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (when the current minute ends, in Unix seconds). Exceeding the limit returns `429` with `code: "RATE_LIMITED"` and a `Retry-After` header.
+
+`POST /v1/oauth/token` has its own limits, before any workspace is known: 30 requests a minute per IP address, and 10 failed attempts (a wrong `client_secret`) a minute per `client_id` from one IP address. Successful requests don't count against the `client_id`. Past a limit, the endpoint answers `429` with `error: "rate_limited"` and a `Retry-After` header. A token is valid for an hour, so a backend only needs a new one about once an hour.
 
 ---
 

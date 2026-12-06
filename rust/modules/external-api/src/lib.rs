@@ -10,8 +10,9 @@
 //! [`authenticate`] (a `wsk_` key or a `wsat_` app token → [`ApiSession`] and
 //! the tenant database), [`licence_gate`] (a partner-managed workspace's
 //! licence, a read-only workspace's writes) and [`rate_limit`] (per
-//! workspace and plan tier, on the cache's counters). Routes then check
-//! their scope (`requireScope`).
+//! workspace, from its plan, on the cache's counters; see
+//! `weldsuite_core_domain::api_rate_limit`). Routes then check their scope
+//! (`requireScope`).
 //!
 //! The object groups are mounted only where their module is served
 //! (`mounts`): a group of a module not ported to Rust is not on Kubernetes.
@@ -83,7 +84,7 @@ use weldsuite_events::EntityEventPublisher;
 use weldsuite_kit::ApiError;
 use weldsuite_ports::DynCache;
 
-pub use auth::{authenticate, insert_session};
+pub use auth::{authenticate, insert_session, tier_from_plan};
 pub use gates::{licence_gate, module_for_external_path, rate_limit};
 pub use owner::route_permission;
 pub use session::{ApiSession, KeyType, MemberScopeRule, MemberScopes, has_scope};
@@ -96,7 +97,7 @@ pub struct ExternalApiState {
     pub master: PgPool,
     /// Every workspace's tenant database.
     pub workspaces: Arc<Workspaces>,
-    /// The registry, app-token and tier caches, and the rate limit counters
+    /// The registry, app-token and plan caches, and the rate limit counters
     /// (`API_CACHE` and the rate limit bindings on Global).
     pub cache: Option<Arc<dyn DynCache>>,
     /// The settings the worker reads from `env`.
@@ -168,11 +169,14 @@ pub(crate) fn master_db_of(state: &ExternalApiState, caller: &crud::Caller) -> P
 }
 
 /// The settings [`ExternalApiState::env`] holds (`R2_PUBLIC_URL`: contact
-/// avatars, for the recipients a send records).
-pub const ENV_KEYS: [&str; 3] = [
+/// avatars, for the recipients a send records; `TRUSTED_PROXIES`: where the
+/// caller's address sits in `X-Forwarded-For`, for `/v1/oauth/token`'s
+/// limit).
+pub const ENV_KEYS: [&str; 4] = [
     "ENVIRONMENT",
     "WELDSUITE_APP_PUBLISHER_WORKSPACE_IDS",
     "R2_PUBLIC_URL",
+    "TRUSTED_PROXIES",
 ];
 
 impl ExternalApiState {

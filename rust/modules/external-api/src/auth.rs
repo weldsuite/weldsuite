@@ -34,14 +34,13 @@ use sea_orm::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use weldsuite_auth::AuthContext;
+use weldsuite_core_domain::api_rate_limit::{PlanRate, plan_rate};
 use weldsuite_db::pg_errors::{MovedDatabaseFailure, classify_moved_database_error};
 use weldsuite_db::{ReadOnlyReason, Tenant, TenantPermissionQueries, orm};
 use weldsuite_kit::ApiError;
 use weldsuite_permissions::{Grants, resolve_effective_permissions};
 use weldsuite_ports::DynCache;
-use weldsuite_schema::master::{
-    api_key_registry, plans, user_app_installs, user_app_tokens, user_apps, workspaces,
-};
+use weldsuite_schema::master::{api_key_registry, user_app_installs, user_app_tokens, user_apps};
 use weldsuite_schema::tenant::{api_keys, workspace_api_keys, workspace_members};
 
 use crate::ExternalApiState;
@@ -150,9 +149,12 @@ pub(crate) fn sha256_hex(input: &str) -> String {
     hex::encode(Sha256::digest(input.as_bytes()))
 }
 
-/// `getTierFromPlan`: the plan slug when it is a tier, else `free`.
-pub(crate) fn tier_from_plan(slug: Option<&str>) -> &'static str {
+/// `getTierFromPlan`: the plan slug when it is a tier, else `free`. The
+/// session shows it; the rate limit reads the plan itself
+/// ([`plan_rate`]).
+pub fn tier_from_plan(slug: Option<&str>) -> &'static str {
     match slug {
+        Some("starter") => "starter",
         Some("business") => "business",
         Some("scale") => "scale",
         Some("enterprise") => "enterprise",
@@ -273,9 +275,9 @@ async fn remember<T: Serialize>(
     }
 }
 
-/// The workspace's tenant database and plan tier, or `None` when it cannot be
-/// resolved.
-async fn workspace(state: &ExternalApiState, workspace_id: &str) -> Option<(Tenant, &'static str)> {
+/// The workspace's tenant database and what its plan allows, or `None` when
+/// it cannot be resolved.
+async fn workspace(state: &ExternalApiState, workspace_id: &str) -> Option<(Tenant, PlanRate)> {
     let tenant = match state.workspaces.tenant(workspace_id).await {
         Ok(tenant) => tenant,
         Err(error) => {
@@ -283,36 +285,14 @@ async fn workspace(state: &ExternalApiState, workspace_id: &str) -> Option<(Tena
             return None;
         }
     };
-    let cache_key = format!("extapi:tier:{workspace_id}");
-    let slug = if let Some(slug) = cached::<Option<String>>(state.cache.as_ref(), &cache_key).await
-    {
-        slug
-    } else {
-        let slug: Option<String> = workspaces::Entity::find_by_id(workspace_id.to_owned())
-            .join(
-                JoinType::LeftJoin,
-                workspaces::Entity::belongs_to(plans::Entity)
-                    .from(workspaces::Column::PlanId)
-                    .to(plans::Column::Id)
-                    .into(),
-            )
-            .select_only()
-            .column(plans::Column::Slug)
-            .into_tuple::<Option<String>>()
-            .one(&orm(&state.master))
-            .await
-            .ok()
-            .flatten()
-            .flatten();
-        remember(state.cache.as_ref(), &cache_key, &slug, KEY_CACHE_TTL).await;
-        slug
-    };
-    Some((tenant, tier_from_plan(slug.as_deref())))
+    let rate = plan_rate(&state.master, state.cache.as_ref(), workspace_id).await;
+    Some((tenant, rate))
 }
 
-/// The session fields that come from the workspace.
-fn restricted(session: &mut ApiSession, tenant: &Tenant, tier: &str) {
-    tier.clone_into(&mut session.tier);
+/// The session fields that come from the workspace and its plan.
+fn restricted(session: &mut ApiSession, tenant: &Tenant, rate: &PlanRate) {
+    tier_from_plan(rate.slug.as_deref()).clone_into(&mut session.tier);
+    session.requests_per_minute = rate.requests_per_minute;
     session.clerk_org_id.clone_from(&tenant.clerk_org_id);
     session.licensed_apps = tenant.licensed_apps().map(<[String]>::to_vec);
     session.read_only = tenant.restrictions.read_only;
@@ -361,7 +341,7 @@ async fn validate_api_key(
         remember(state.cache.as_ref(), &cache_key, &entry, KEY_CACHE_TTL).await;
         entry
     };
-    let (tenant, tier) = workspace(state, &entry.workspace_id)
+    let (tenant, rate) = workspace(state, &entry.workspace_id)
         .await
         .ok_or(Refusal::Invalid)?;
     // A database move is copying the tenant database: nothing may be
@@ -404,6 +384,7 @@ async fn validate_api_key(
         user_id,
         scopes,
         tier: String::new(),
+        requests_per_minute: None,
         clerk_org_id: None,
         licensed_apps: None,
         read_only: false,
@@ -416,7 +397,7 @@ async fn validate_api_key(
     if session.key_type == KeyType::Personal {
         session.member = Some(owner_rule(&tenant, &session).await?);
     }
-    restricted(&mut session, &tenant, tier);
+    restricted(&mut session, &tenant, &rate);
     Ok((session, tenant))
 }
 
@@ -569,7 +550,7 @@ async fn validate_app_token(
         .await;
         entry
     };
-    let (tenant, tier) = workspace(state, &entry.workspace_id)
+    let (tenant, rate) = workspace(state, &entry.workspace_id)
         .await
         .ok_or(Refusal::Invalid)?;
     let master = orm(&state.master);
@@ -594,6 +575,7 @@ async fn validate_app_token(
         user_id: None,
         scopes: entry.scopes,
         tier: String::new(),
+        requests_per_minute: None,
         clerk_org_id: None,
         licensed_apps: None,
         read_only: false,
@@ -603,7 +585,7 @@ async fn validate_app_token(
         install_id: Some(entry.install_id),
         member: None,
     };
-    restricted(&mut session, &tenant, tier);
+    restricted(&mut session, &tenant, &rate);
     Ok((session, tenant))
 }
 
@@ -871,6 +853,7 @@ mod tests {
             sha256_hex("abc"),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
+        assert_eq!(tier_from_plan(Some("starter")), "starter");
         assert_eq!(tier_from_plan(Some("scale")), "scale");
         assert_eq!(tier_from_plan(Some("pro")), "free");
         assert_eq!(tier_from_plan(None), "free");
