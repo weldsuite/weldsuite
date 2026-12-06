@@ -38,9 +38,11 @@ pub(crate) fn parse_room(name: &str) -> Option<(&str, &str)> {
     (is_id(workspace) && is_id(call)).then_some((workspace, call))
 }
 
-/// The identity of the member's browser: `member-{user id}~{nonce}`.
-pub(crate) fn member_identity(user_id: &str, nonce: &str) -> String {
-    format!("{MEMBER_PREFIX}{user_id}~{nonce}")
+/// The identity of the member's browser: `member-{user id}~{tab}`, where
+/// `tab` is a random suffix that tells two tabs of one member apart (an
+/// identifier, not a cryptographic value).
+pub(crate) fn member_identity(user_id: &str, tab: &str) -> String {
+    format!("{MEMBER_PREFIX}{user_id}~{tab}")
 }
 
 /// Whether `identity` is a member's browser.
