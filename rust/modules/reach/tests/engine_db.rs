@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use weldsuite_db::Keyring;
 use weldsuite_events::{EntityEventPublisher, TaskTracker};
-use weldsuite_ports::{BoxFuture, DefaultFlags, OutboundHttp};
+use weldsuite_ports::{BoxFuture, DefaultFlags};
 use weldsuite_reach::send::{
     ReachSendMessage, SendEngine, SendOutcome, SendTenant, process_send_message,
 };
@@ -135,7 +135,7 @@ fn sealed(email: &str) -> String {
     credentials::seal(
         &keyring(),
         &credentials::MailServerCredentials {
-            host: "smtp.mailpool.test".to_owned(),
+            host: "smtp.getacme.test".to_owned(),
             port: 465,
             tls: true,
             username: email.to_owned(),
@@ -258,6 +258,35 @@ async fn the_send_consumer_step_and_the_warmup_pass() {
         Some("2026-10-14T10:00")
     );
 
+    // A mailbox provisioned at Mailpool is not sent through.
+    exec(
+        &tenant,
+        "update reach_mailboxes set mailpool_mailbox_id = 'mp_e1' where id = 'rmbx_e1'",
+        &[],
+    )
+    .await;
+    exec(
+        &tenant,
+        "update reach_enrollments set next_send_at = '2026-10-12T09:00:00Z' where id = 'renr_e1'",
+        &[],
+    )
+    .await;
+    exec(&master, "update workspace_due_index set next_due_at = '2026-10-12T09:00:00Z' where workspace_id = $1", &[WS]).await;
+    let outcome = process_send_message(&engine, &message, &clock)
+        .await
+        .expect("processed");
+    let SendOutcome::Ticked(tick) = outcome else {
+        panic!("expected a tick, got {outcome:?}");
+    };
+    assert_eq!(tick.sent, 0);
+    assert_eq!(smtp.0.lock().expect("calls").len(), 1);
+    exec(
+        &tenant,
+        "update reach_mailboxes set mailpool_mailbox_id = null where id = 'rmbx_e1'",
+        &[],
+    )
+    .await;
+
     // The warmup pass: a warming mailbox the pool has warmed graduates.
     exec(&tenant, "update reach_mailboxes set status = 'warming', warmup_day = 13, ramp_current = 2 where id = 'rmbx_e1'", &[]).await;
     exec(&tenant, "insert into reach_domains (id, host_domain_id, name, status) values ('rdom_e1', 'dom_e1', 'getacme.com', 'active')", &[]).await;
@@ -286,11 +315,6 @@ async fn the_send_consumer_step_and_the_warmup_pass() {
                 })
             })
         }),
-        keyring: keyring(),
-        warmup_key: None,
-        mailpool_key: None,
-        mailpool_url: None,
-        http: OutboundHttp(Arc::new(NoHttp)),
         events: EntityEventPublisher::new(None, TaskTracker::new()),
     };
     let result = run_warmup_sweep(&warmup, now).await;
@@ -311,17 +335,4 @@ async fn the_send_consumer_step_and_the_warmup_pass() {
         Some("2026-10-13T00:00")
     );
     reset(&master, &tenant).await;
-}
-
-struct NoHttp;
-
-impl weldsuite_ports::DynOutboundHttp for NoHttp {
-    fn send(
-        &self,
-        _request: weldsuite_ports::HttpRequest,
-    ) -> BoxFuture<'_, Result<weldsuite_ports::HttpResponse, weldsuite_ports::PortError>> {
-        Box::pin(std::future::ready(Err(
-            weldsuite_ports::PortError::backend("no HTTP"),
-        )))
-    }
 }

@@ -22,7 +22,6 @@ weldsuite-adapters-oss = { path = "crates/adapters-oss" }
 weldsuite-ai = { path = "crates/ai" }
 weldsuite-ads = { path = "modules/ads" }
 weldsuite-agent = { path = "modules/agent" }
-weldsuite-ads-domain = { path = "crates/ads-domain" }
 weldsuite-auth = { path = "crates/auth" }
 weldsuite-call = { path = "modules/call" }
 weldsuite-calendar = { path = "modules/calendar" }
@@ -108,7 +107,6 @@ weldsuite-sign = { path = "modules/sign" }
 weldsuite-trust-services = { path = "crates/trust-services" }
 weldsuite-social = { path = "modules/social" }
 weldsuite-staff-domain = { path = "crates/staff-domain" }
-weldsuite-social-domain = { path = "crates/social-domain" }
 weldsuite-stash = { path = "modules/stash" }
 weldsuite-notifications = { path = "crates/notifications" }
 weldsuite-subscribers = { path = "crates/subscribers" }

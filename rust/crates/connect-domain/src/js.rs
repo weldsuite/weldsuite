@@ -107,11 +107,6 @@ pub fn finite(value: Option<&Value>) -> Option<f64> {
     value.and_then(Value::as_f64).filter(|n| n.is_finite())
 }
 
-/// `new Date(seconds * 1000).toISOString()` for a finite number, else null.
-pub fn iso_from_unix(value: Option<&Value>) -> Option<String> {
-    finite(value).and_then(|s| weldsuite_kit::validation::js_iso_from_millis(s * 1000.0))
-}
-
 /// `Date.now()`.
 pub fn now_ms() -> f64 {
     #[allow(clippy::cast_precision_loss)]

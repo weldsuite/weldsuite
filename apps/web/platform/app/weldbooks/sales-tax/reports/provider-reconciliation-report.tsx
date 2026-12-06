@@ -25,7 +25,6 @@ import { InfoBanner } from '@weldsuite/ui/components/info-banner';
 
 const STATUS_VARIANT: Record<ReconciliationStatus, 'success' | 'secondary' | 'destructive' | 'warning'> = {
   ok: 'success',
-  not_committed: 'secondary',
   missing_commit: 'destructive',
   commit_failed: 'destructive',
   ledger_mismatch: 'destructive',

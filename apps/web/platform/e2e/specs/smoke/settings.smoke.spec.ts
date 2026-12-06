@@ -47,7 +47,6 @@ const routes: SmokeRoute[] = [
   { path: '/settings/integrations/salesforce' },
   { path: '/settings/integrations/shopify' },
   { path: '/settings/integrations/slack' },
-  { path: '/settings/integrations/stripe' },
   { path: '/settings/integrations/woocommerce' },
   { path: '/settings/notifications' },
   { path: '/settings/object-templates' },

@@ -43,7 +43,6 @@ pub fn connector(provider: &str) -> Option<Connector> {
         "woocommerce" => ("WooCommerce", "ecommerce", Some("woocommerce_product")),
         "shopify" => ("Shopify", "ecommerce", Some("shopify_product")),
         "moneybird" => ("Moneybird", "accounting", Some("moneybird_product")),
-        "stripe" => ("Stripe", "accounting", None),
         "picqer" => ("Picqer", "wms", Some("picqer_product")),
         _ => return None,
     };
@@ -1119,8 +1118,8 @@ pub fn product_write_client(
                     .to_owned(),
             }))
         }
-        // Moneybird and Stripe build their own clients, which push no products.
-        "moneybird" | "stripe" => Err(ConnectorError::new(
+        // Moneybird builds its own client, which pushes no products.
+        "moneybird" => Err(ConnectorError::new(
             format!("Provider '{provider}' does not support pushing catalog products"),
             400,
             Kind::Permanent,

@@ -969,8 +969,6 @@ export const weldbooksUs = {
       providersLoadError: 'No se pudieron cargar las opciones de conexión bancaria disponibles.',
     },
     providers: {
-      plaid: 'Plaid',
-      stripe_fc: 'Stripe',
       ponto: 'Ponto',
       enable_banking: 'Enable Banking',
       teller: 'Teller',
@@ -1099,13 +1097,8 @@ export const weldbooksUs = {
       accountsAdded: 'Cuentas actualizadas para {bank}.',
       syncStarted: 'Primera sincronización iniciada. Las nuevas transacciones aparecen en un momento.',
       consent: {
-        withProviderPolicy: 'Al continuar, aceptas que WeldSuite y {provider} accedan a los datos de tu cuenta bancaria y de tus transacciones para llevar tu contabilidad, como se describe en la {weldsuitePolicy} y en la {providerPolicy}.',
-        withoutProviderPolicy: 'Al continuar, aceptas que WeldSuite y {provider} accedan a los datos de tu cuenta bancaria y de tus transacciones para llevar tu contabilidad, como se describe en la {weldsuitePolicy}.',
+        agreement: 'Al continuar, aceptas que WeldSuite y {provider} accedan a los datos de tu cuenta bancaria y de tus transacciones para llevar tu contabilidad, como se describe en la {weldsuitePolicy}.',
         weldsuitePolicy: 'Política de privacidad de WeldSuite',
-        providerPolicies: {
-          plaid: 'Política de privacidad para usuarios finales de Plaid',
-          stripe_fc: 'Política de privacidad de Stripe',
-        },
       },
       extra: {
         title: '¿Añadir una conexión bancaria de pago?',
@@ -1181,7 +1174,6 @@ export const weldbooksUs = {
         missingCode: 'Tu banco no devolvió un código de autorización.',
         deniedWithReason: 'Tu banco no aprobó la conexión: {reason}',
         stateMismatch: 'La respuesta de tu banco no coincide con la conexión que iniciaste. Empieza de nuevo desde Feeds bancarios.',
-        missingOAuthState: 'Tu banco no volvió a la conexión que iniciaste. Empieza de nuevo desde Feeds bancarios.',
       },
     },
     account: {
@@ -1220,11 +1212,8 @@ export const weldbooksUs = {
       providerFailed: 'El proveedor de datos bancarios no pudo completar la solicitud. Inténtalo de nuevo en unos minutos.',
       unavailable: 'Este proveedor de feeds bancarios aún no está configurado. Contacta con soporte si sigue ocurriendo.',
       badRequest: 'El proveedor del feed bancario no aceptó la solicitud.',
-      scriptFailed: 'No se pudo cargar la ventana de conexión bancaria. Comprueba tu conexión o tu bloqueador de anuncios e inténtalo de nuevo.',
       incompleteSession: 'No se pudo iniciar la conexión bancaria. Inténtalo de nuevo.',
       insecureUrl: 'El banco envió un enlace que no es seguro, así que se detuvo la conexión.',
-      stripeNotConfigured: 'Las conexiones bancarias de Stripe no están configuradas en este entorno.',
-      providerWindow: 'La ventana de conexión bancaria notificó un problema.',
       detail: 'Notificado: {detail}',
       limitReached: 'Todas las conexiones bancarias que incluye tu plan están en uso.',
       billingAdminRequired: 'Solo los administradores del espacio de trabajo pueden añadir una conexión bancaria que se factura aparte de tu plan. Pide a un administrador que conecte este banco.',
@@ -1914,12 +1903,11 @@ export const weldbooksUs = {
           description: 'El impuesto que calculó tu proveedor para cada factura, frente al libro de impuestos.',
           engine: 'Motor',
           engines: {
-            stripe_tax: 'Stripe Tax',
             avalara: 'Avalara AvaTax',
             manual: 'Manual',
           },
           notApplicableTitle: 'No hay proveedor que conciliar',
-          notApplicableDescription: 'Esta entidad calcula el impuesto con el motor manual. Cambia a Stripe Tax o Avalara en la configuración del impuesto sobre las ventas para conciliar con un proveedor.',
+          notApplicableDescription: 'Esta entidad calcula el impuesto con el motor manual. Cambia a Avalara en la configuración del impuesto sobre las ventas para conciliar con un proveedor.',
           note: 'El lado del proveedor es lo que WeldBooks registró al confirmar cada documento: su referencia del motor, la hora de confirmación y el impuesto. Las diferencias dentro de la cuenta del proveedor no se ven aquí.',
           showAll: 'Mostrar todos los documentos',
           byMonth: 'Por mes',
@@ -1941,7 +1929,6 @@ export const weldbooksUs = {
           statuses: {
             ok: 'Coincide',
             missing_commit: 'Sin confirmar',
-            not_committed: 'Sin registrar',
             commit_failed: 'Falló la confirmación',
             ledger_mismatch: 'El libro difiere',
             no_ledger: 'Sin filas en el libro',
@@ -2166,7 +2153,6 @@ export const weldbooksUs = {
       },
       engines: {
         manual: 'Tipos manuales',
-        stripe_tax: 'Stripe Tax',
         avalara: 'Avalara AvaTax',
       },
       levels: {
@@ -2508,7 +2494,6 @@ export const weldbooksUs = {
         zipInvalid: 'Corrige los códigos postales: {problems}',
         priority: 'La prioridad es un número entero de 0 a 10.000.',
         invoice: 'Elige la factura que cubre este certificado.',
-        apiKey: 'Introduce la clave de API.',
         accountId: 'Introduce el ID de cuenta.',
         licenseKey: 'Introduce la clave de licencia.',
         companyCode: 'Introduce el código de empresa.',
@@ -2895,7 +2880,7 @@ export const weldbooksUs = {
         loadError: 'No se pudo cargar la configuración del motor.',
         manualWarning: {
           title: 'Con el motor manual, los tipos son responsabilidad tuya',
-          description: 'WeldBooks usa las jurisdicciones, los tipos, las zonas y las reglas que introduces, y mantenerlos correctos depende de ti. Conviene a una empresa que cobra en uno o dos estados. Si vendes en muchos estados, usa Stripe Tax o Avalara, que buscan el tipo para cada dirección.',
+          description: 'WeldBooks usa las jurisdicciones, los tipos, las zonas y las reglas que introduces, y mantenerlos correctos depende de ti. Conviene a una empresa que cobra en uno o dos estados. Si vendes en muchos estados, usa Avalara, que buscan el tipo para cada dirección.',
         },
         current: 'En uso',
         options: {
@@ -2903,20 +2888,10 @@ export const weldbooksUs = {
             name: 'Manual',
             description: 'Tú mantienes los tipos, las zonas y las reglas. Sin coste adicional.',
           },
-          stripe_tax: {
-            name: 'Stripe Tax',
-            description: 'Tipos para cualquier dirección de EE. UU., calculados por Stripe en tu propia cuenta de Stripe. Stripe te factura por cada cálculo.',
-          },
           avalara: {
             name: 'Avalara AvaTax',
             description: 'Para empresas que ya tienen una cuenta de Avalara. Tipos para cualquier dirección de EE. UU. y una vía opcional para presentar declaraciones.',
           },
-        },
-        stripe: {
-          title: 'Credenciales de Stripe Tax',
-          apiKey: 'Clave de API de Stripe',
-          apiKeyHelp: 'Crea una clave restringida en tu panel de Stripe con acceso de lectura y escritura a Tax.',
-          note: 'Stripe Tax solo calcula en los estados donde tienes un registro en Stripe. Usa la comprobación de registros de abajo para compararlos con tus agencias.',
         },
         avalara: {
           title: 'Credenciales de Avalara',
@@ -2950,7 +2925,7 @@ export const weldbooksUs = {
         registrations: {
           title: 'Comprobación de registros',
           description: 'Compara los registros en {engine} con tus agencias. {engine} calcula impuestos solo en los estados donde tiene un registro.',
-          manual: 'El motor manual no tiene registros que comparar. Elige Stripe Tax o Avalara y guarda primero.',
+          manual: 'El motor manual no tiene registros que comparar. Elige Avalara y guarda primero.',
           run: 'Comprobar registros',
           running: 'Comprobando…',
           inSync: 'Tus agencias y los registros en {engine} coinciden.',

@@ -17,7 +17,7 @@ use crate::clients::{
     slice500, with_retries,
 };
 use crate::js::{date_parse, string};
-use crate::stripe::{ListPage, Tested, WebhookCreated};
+use crate::provider::{ListPage, Tested, WebhookCreated};
 
 pub const AUTHORIZE_URL: &str = "https://moneybird.com/oauth/authorize";
 pub const TOKEN_URL: &str = "https://moneybird.com/oauth/token";
@@ -1343,68 +1343,6 @@ impl Moneybird {
                 Ok(response)
             }
         })
-        .await
-        .map(|_| ())
-    }
-
-    /// `createFinancialStatement(...)`: lines as an index-keyed hash.
-    pub async fn create_financial_statement(
-        &self,
-        http: Option<&OutboundHttp>,
-        financial_account_id: &str,
-        reference: &str,
-        official_date: Option<&str>,
-        mutations: &[Value],
-    ) -> Result<Value, ConnectorError> {
-        let mut attributes = Map::new();
-        for (index, mutation) in mutations.iter().enumerate() {
-            attributes.insert((index + 1).to_string(), mutation.clone());
-        }
-        let mut statement = Map::new();
-        statement.insert(
-            "financial_account_id".to_owned(),
-            json!(financial_account_id),
-        );
-        statement.insert("reference".to_owned(), json!(reference));
-        if let Some(date) = official_date.filter(|d| !d.is_empty()) {
-            statement.insert("official_date".to_owned(), json!(date));
-        }
-        statement.insert(
-            "financial_mutations_attributes".to_owned(),
-            Value::Object(attributes),
-        );
-        self.post(
-            http,
-            "POST",
-            "financial_statements",
-            &json!({ "financial_statement": statement }),
-        )
-        .await
-    }
-
-    /// `linkFinancialMutation(id, booking)`.
-    pub async fn link_financial_mutation(
-        &self,
-        http: Option<&OutboundHttp>,
-        id: &str,
-        booking_type: &str,
-        booking_id: &str,
-        price_base: &str,
-        description: Option<&str>,
-    ) -> Result<(), ConnectorError> {
-        let mut body = Map::new();
-        body.insert("booking_type".to_owned(), json!(booking_type));
-        body.insert("booking_id".to_owned(), json!(booking_id));
-        body.insert("price_base".to_owned(), json!(price_base));
-        if let Some(description) = description.filter(|d| !d.is_empty()) {
-            body.insert("description".to_owned(), json!(description));
-        }
-        self.post(
-            http,
-            "PATCH",
-            &format!("financial_mutations/{id}/link_booking"),
-            &Value::Object(body),
-        )
         .await
         .map(|_| ())
     }

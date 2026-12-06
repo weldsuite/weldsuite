@@ -1,25 +1,18 @@
-//! reach-api's hourly and daily crons (`cron/warmup-sweep.ts`,
-//! `services/warmup.ts`, `cron/slot-reconciliation.ts`, `services/slots.ts`)
-//! as `weldsuite cron reach-warmup-sweep` and
-//! `weldsuite cron reach-slot-reconciliation`.
+//! reach-api's hourly cron (`cron/warmup-sweep.ts`, `services/warmup.ts`)
+//! as `weldsuite cron reach-warmup-sweep`.
 //!
 //! The warmup sweep visits only the workspaces the master due index lists
-//! (kind `reach_warmup`, which a mailbox create marks): it reads how far the
-//! warmup network has warmed each mailbox (the master pool) and moves it
-//! along (`provisioning` -> `warming` -> `active` through the health gate),
-//! ramps an active mailbox's daily cap, takes a mailbox out of use when the
-//! network cannot log in to it or its placement drops, and pauses mailboxes
-//! whose WeldHost domain lapsed. Each visit stores when the workspace next
-//! needs one.
-//!
-//! The slot reconciliation reads only the master database: it gives back
-//! Mailpool slots beyond what the active mailboxes need and logs drift.
+//! (kind `reach_warmup`): it reads how far the warmup network has warmed
+//! each mailbox (the master pool) and moves it along (`warming` -> `active`
+//! through the health gate), ramps an active mailbox's daily cap, takes a
+//! mailbox out of use when the network cannot log in to it or its placement
+//! drops, and pauses mailboxes whose WeldHost domain lapsed. Each visit
+//! stores when the workspace next needs one.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sea_orm::sea_query::{Asterisk, Expr, Func};
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use time::OffsetDateTime;
@@ -27,21 +20,17 @@ use weldsuite_catalogs::entity_events::{
     EventName, REACH_MAILBOX_SUSPENDED, REACH_MAILBOX_UPDATED,
 };
 use weldsuite_db::due_index::{self, SweepResult};
-use weldsuite_db::{Keyring, orm};
+use weldsuite_db::orm;
 use weldsuite_events::{EntityEvent, EntityEventPublisher, EventContext, EventSource};
-use weldsuite_ports::OutboundHttp;
 use weldsuite_reach_domain::access::{utc_day_start, utc_tomorrow};
-use weldsuite_reach_domain::credentials::{open, seal};
 use weldsuite_reach_domain::mailboxes::{has_login_error, without_credentials};
 use weldsuite_reach_domain::schemas::{WELDREACH_APP_CODE, sending};
 use weldsuite_reach_domain::warmup::gate;
 use weldsuite_reach_domain::warmup_pool::{self, PoolView};
-use weldsuite_reach_domain::{ReachError, ReachResult, epoch_ms, int, iso, parse_iso, text};
-use weldsuite_schema::master::reach_routes;
+use weldsuite_reach_domain::{ReachResult, epoch_ms, int, iso, parse_iso, text};
 use weldsuite_schema::tenant::{domains as host_domains, reach_domains, reach_mailboxes};
 
-use crate::mailboxes::{PoolDeps, patch_mailbox, register_in_pool};
-use crate::mailpool::{Mailpool, imap_credentials_of, smtp_credentials_of};
+use crate::mailboxes::patch_mailbox;
 use crate::{db_error, row_json};
 
 /// The due-index kind.
@@ -69,37 +58,18 @@ pub type WarmupTenants = Arc<
         + Sync,
 >;
 
-/// What the crons need.
+/// What the cron needs.
 pub struct WarmupEngine {
     pub master: PgPool,
     pub tenants: WarmupTenants,
-    pub keyring: Keyring,
-    /// `WELDREACH_WARMUP_KEY`: seals logins for the pool.
-    pub warmup_key: Option<String>,
-    /// `MAILPOOL_API_KEY` and `MAILPOOL_API_URL`, over this client.
-    pub mailpool_key: Option<String>,
-    pub mailpool_url: Option<String>,
-    pub http: OutboundHttp,
     pub events: EntityEventPublisher,
-}
-
-impl WarmupEngine {
-    fn mailpool(&self) -> Option<Mailpool> {
-        Mailpool::new(
-            self.mailpool_key.clone(),
-            self.mailpool_url.clone(),
-            self.http.clone(),
-        )
-    }
 }
 
 /// One workspace's pass (`WorkspaceWarmupDeps`).
 struct Pass<'a> {
     engine: &'a WarmupEngine,
     db: &'a PgPool,
-    mailpool: Option<&'a Mailpool>,
     clerk_org_id: String,
-    workspace_id: String,
     now: OffsetDateTime,
     domains: HashMap<String, Value>,
     hosts: HashMap<String, Value>,
@@ -108,22 +78,13 @@ struct Pass<'a> {
 
 /// `runWarmupSweep(env, deps)`.
 pub async fn run_warmup_sweep(engine: &WarmupEngine, now: OffsetDateTime) -> SweepResult {
-    let mailpool = engine.mailpool();
-    if mailpool.is_none() {
-        tracing::warn!(
-            "[ReachWarmupSweep] MAILPOOL_API_KEY is not set; mailboxes still provisioning wait"
-        );
-    }
     let result = due_index::run_sweep(
         &engine.master,
         WARMUP_DUE_KIND,
         now,
         MAX_WORKSPACES_PER_RUN,
         Some(RETRY_AFTER),
-        |workspace, at| {
-            let mailpool = mailpool.as_ref();
-            async move { visit(engine, mailpool, &workspace, at).await }
-        },
+        |workspace, at| async move { visit(engine, &workspace, at).await },
     )
     .await;
     if result.due > 0 || result.failed > 0 {
@@ -139,7 +100,6 @@ pub async fn run_warmup_sweep(engine: &WarmupEngine, now: OffsetDateTime) -> Swe
 
 async fn visit(
     engine: &WarmupEngine,
-    mailpool: Option<&Mailpool>,
     workspace: &str,
     at: OffsetDateTime,
 ) -> Result<Option<OffsetDateTime>, String> {
@@ -154,19 +114,7 @@ async fn visit(
         return Ok(None);
     }
     let tenant = (engine.tenants)(workspace.to_owned()).await?;
-    // Mailpool is outside the EU (ADR OPS-026): its mailboxes neither warm
-    // up nor provision for a workspace that has it switched off; looked at
-    // again tomorrow.
-    if !weldsuite_outside_eu::allowed(
-        &tenant.db,
-        weldsuite_outside_eu::ServiceId::Mailpool,
-        &format!("reach warmup {workspace}"),
-    )
-    .await
-    {
-        return Ok(Some(utc_tomorrow(at)));
-    }
-    process_workspace(engine, mailpool, &tenant, at)
+    process_workspace(engine, &tenant, at)
         .await
         .map_err(|e| e.message)
 }
@@ -174,20 +122,15 @@ async fn visit(
 /// `processWorkspaceWarmup(deps)`: when the workspace next needs a visit.
 async fn process_workspace(
     engine: &WarmupEngine,
-    mailpool: Option<&Mailpool>,
     tenant: &WarmupTenant,
     now: OffsetDateTime,
 ) -> ReachResult<Option<OffsetDateTime>> {
     let db = &tenant.db;
     let mailboxes = reach_mailboxes::Entity::find()
         .filter(reach_mailboxes::Column::DeletedAt.is_null())
-        .filter(reach_mailboxes::Column::Status.is_in([
-            "provisioning",
-            "warming",
-            "active",
-            "paused",
-            "error",
-        ]))
+        .filter(reach_mailboxes::Column::Status.is_in(["warming", "active", "paused", "error"]))
+        // Mailboxes provisioned at Mailpool are not used.
+        .filter(reach_mailboxes::Column::MailpoolMailboxId.is_null())
         .all(&orm(db))
         .await
         .map_err(db_error)?;
@@ -239,9 +182,7 @@ async fn process_workspace(
     let pass = Pass {
         engine,
         db,
-        mailpool,
         clerk_org_id,
-        workspace_id: tenant.workspace_id.clone(),
         now,
         domains: domains
             .into_iter()
@@ -315,7 +256,6 @@ async fn advance_mailbox(pass: &Pass<'_>, mailbox: &Value) -> ReachResult<Value>
         return advance_paused(pass, mailbox, pool, unusable).await;
     }
     match status {
-        "provisioning" => advance_provisioning(pass, mailbox).await,
         "warming" | "active" => advance_from_pool(pass, mailbox, pool).await,
         _ => Ok(mailbox.clone()),
     }
@@ -541,71 +481,6 @@ async fn advance_from_pool(
     save(pass, mailbox, patch, REACH_MAILBOX_UPDATED).await
 }
 
-async fn advance_provisioning(pass: &Pass<'_>, mailbox: &Value) -> ReachResult<Value> {
-    let (Some(mailpool_id), Some(mailpool)) = (text(mailbox, "mailpoolMailboxId"), pass.mailpool)
-    else {
-        return Ok(mailbox.clone());
-    };
-    let remote = mailpool
-        .get_mailbox(mailpool_id)
-        .await
-        .map_err(|e| ReachError::unexpected(&format!("{e:?}")))?;
-    match text(&remote, "status") {
-        Some("inactive") => {
-            let message = remote
-                .pointer("/error/message")
-                .and_then(Value::as_str)
-                .unwrap_or("The mailbox provider disabled this mailbox.");
-            save(
-                pass,
-                mailbox,
-                json!({ "status": "error", "lastError": message }),
-                REACH_MAILBOX_UPDATED,
-            )
-            .await
-        }
-        Some("active") => begin_warming(pass, mailbox, &remote).await,
-        _ => Ok(mailbox.clone()),
-    }
-}
-
-/// `beginWarming(deps, mailbox, remote)`: store the logins, register the
-/// mailbox in the pool and move it to `warming`. Without usable logins it
-/// stays `provisioning` for the next pass.
-async fn begin_warming(pass: &Pass<'_>, mailbox: &Value, remote: &Value) -> ReachResult<Value> {
-    let keyring = &pass.engine.keyring;
-    let smtp =
-        smtp_credentials_of(remote).or_else(|| open(keyring, text(mailbox, "smtpCredentials")));
-    let imap =
-        imap_credentials_of(remote).or_else(|| open(keyring, text(mailbox, "imapCredentials")));
-    let (Some(smtp), Some(imap)) = (smtp, imap) else {
-        return Ok(mailbox.clone());
-    };
-    let deps = PoolDeps {
-        db: pass.db,
-        master: &pass.engine.master,
-        warmup_key: pass.engine.warmup_key.clone(),
-        clerk_org_id: &pass.clerk_org_id,
-        workspace_id: &pass.workspace_id,
-    };
-    register_in_pool(&deps, mailbox, smtp.clone(), imap.clone(), None).await?;
-    let mut patch = json!({
-        "status": "warming",
-        "warmupStartedAt": text(mailbox, "warmupStartedAt").map_or_else(|| iso(pass.now), str::to_owned),
-        "warmupStatus": "waiting",
-        "pausedReason": null,
-        "lastError": null,
-    });
-    let sealed = |c| seal(keyring, c).map_err(|e| ReachError::unexpected(&e));
-    if text(mailbox, "smtpCredentials").is_none() {
-        patch["smtpCredentials"] = json!(sealed(&smtp)?);
-    }
-    if text(mailbox, "imapCredentials").is_none() {
-        patch["imapCredentials"] = json!(sealed(&imap)?);
-    }
-    save(pass, mailbox, patch, REACH_MAILBOX_UPDATED).await
-}
-
 /// `nextVisit(mailboxes, ctx, now)`.
 fn next_visit(mailboxes: &[Value], pass: &Pass<'_>) -> Option<OffsetDateTime> {
     let tomorrow = utc_tomorrow(pass.now);
@@ -618,14 +493,14 @@ fn next_visit(mailboxes: &[Value], pass: &Pass<'_>) -> Option<OffsetDateTime> {
     for m in mailboxes {
         let status = text(m, "status").unwrap_or_default();
         let reason = text(m, "pausedReason");
-        let progressing = matches!(status, "provisioning" | "warming")
+        let progressing = status == "warming"
             || (status == "active" && int(m, "rampCurrent") < int(m, "dailyCap"))
             || (status == "paused" && matches!(reason, Some(DOMAIN_INACTIVE | LOW_INBOX_RATE)))
             || (status == "error" && reason == Some(LOGIN_FAILED));
         if progressing {
             consider(tomorrow);
         }
-        if matches!(status, "active" | "warming" | "provisioning") {
+        if matches!(status, "active" | "warming") {
             let expires = pass
                 .domains
                 .get(text(m, "domainId").unwrap_or_default())
@@ -642,179 +517,9 @@ fn next_visit(mailboxes: &[Value], pass: &Pass<'_>) -> Option<OffsetDateTime> {
     next
 }
 
-// ---------------------------------------------------------------------------
-// Mailpool slots
-// ---------------------------------------------------------------------------
-
-/// Slots beyond what is in use that the reconciliation leaves alone.
-pub const SLOT_SURPLUS_TOLERANCE: i64 = 2;
-const SLOT_TYPES: [&str; 4] = ["google", "shared", "private", "outlook"];
-/// What a mailbox costs WeldSuite per month at Mailpool, by type.
-const MAILPOOL_COST_CENTS: [(&str, i64); 2] = [("shared", 300), ("google", 400)];
-const INBOX_PRICE_CENTS: i64 = 800;
-
-/// `SlotAdjustment`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SlotAdjustment {
-    pub kind: String,
-    pub need: i64,
-    pub slots: i64,
-    pub used_at_mailpool: Option<i64>,
-    pub surplus: i64,
-    pub decrease_by: i64,
-    pub drift: bool,
-}
-
-/// `computeSlotAdjustments(need, mailpool)`: per type Mailpool reports
-/// slots for, give back a surplus above the tolerance; a shortage is drift.
-#[allow(clippy::implicit_hasher, reason = "the counts come from one query")]
-pub fn compute_slot_adjustments(
-    need: &HashMap<String, i64>,
-    mailboxes: &Value,
-    slots: &Value,
-) -> Vec<SlotAdjustment> {
-    let Some(slots) = slots.as_object() else {
-        return Vec::new();
-    };
-    slots
-        .iter()
-        .filter(|(kind, _)| SLOT_TYPES.contains(&kind.as_str()))
-        .filter_map(|(kind, count)| {
-            let slots = count
-                .as_i64()
-                .or_else(|| count.as_f64().map(|f| f as i64))?;
-            let wanted = need.get(kind).copied().unwrap_or(0);
-            let surplus = slots - wanted;
-            let used = mailboxes.get(kind).and_then(Value::as_i64);
-            Some(SlotAdjustment {
-                kind: kind.clone(),
-                need: wanted,
-                slots,
-                used_at_mailpool: used,
-                surplus,
-                decrease_by: if surplus > SLOT_SURPLUS_TOLERANCE {
-                    surplus
-                } else {
-                    0
-                },
-                drift: surplus < 0 || used.is_some_and(|u| u != wanted),
-            })
-        })
-        .collect()
-}
-
-/// `runSlotReconciliation(env)`: the report, or `None` without Mailpool.
-pub async fn run_slot_reconciliation(engine: &WarmupEngine) -> Result<Option<Value>, String> {
-    let Some(mailpool) = engine.mailpool() else {
-        tracing::warn!("[ReachSlots] MAILPOOL_API_KEY is not set; skipping");
-        return Ok(None);
-    };
-    let rows: Vec<(String, i64)> = reach_routes::Entity::find()
-        .select_only()
-        .column(reach_routes::Column::MailboxType)
-        .column_as(Expr::from(Func::count(Expr::col(Asterisk))), "count")
-        .filter(reach_routes::Column::Kind.eq("mailpool_mailbox"))
-        .filter(reach_routes::Column::Status.eq("active"))
-        .filter(reach_routes::Column::MailboxType.is_not_null())
-        .group_by(reach_routes::Column::MailboxType)
-        .into_tuple()
-        .all(&orm(&engine.master))
-        .await
-        .map_err(|e| e.to_string())?;
-    let need: HashMap<String, i64> = rows.into_iter().collect();
-    let (mailboxes, slots) = mailpool.get_slots().await.map_err(|e| format!("{e:?}"))?;
-    let adjustments = compute_slot_adjustments(&need, &mailboxes, &slots);
-    let mut decreased = Map::new();
-    let mut failed = Vec::new();
-    for a in &adjustments {
-        if a.drift {
-            tracing::warn!(kind = a.kind, need = a.need, slots = a.slots, used_at_mailpool = ?a.used_at_mailpool, "[ReachSlots] drift");
-        }
-        if a.decrease_by <= 0 {
-            continue;
-        }
-        match mailpool.decrease_slots(&a.kind, a.decrease_by).await {
-            Ok(()) => {
-                decreased.insert(a.kind.clone(), json!(a.decrease_by));
-                tracing::info!(
-                    kind = a.kind,
-                    by = a.decrease_by,
-                    need = a.need,
-                    had = a.slots,
-                    "[ReachSlots] gave back slots"
-                );
-            }
-            Err(error) => {
-                failed.push(a.kind.clone());
-                tracing::error!(
-                    ?error,
-                    kind = a.kind,
-                    by = a.decrease_by,
-                    "[ReachSlots] could not decrease slots"
-                );
-            }
-        }
-    }
-    let cost: i64 = need
-        .iter()
-        .map(|(kind, n)| {
-            n * MAILPOOL_COST_CENTS
-                .iter()
-                .find(|(k, _)| k == kind)
-                .map_or(0, |(_, c)| *c)
-        })
-        .sum();
-    let total: i64 = need.values().sum();
-    let revenue = total * INBOX_PRICE_CENTS;
-    tracing::info!(
-        mailboxes = total,
-        mailpool_cost_cents = cost,
-        revenue_cents = revenue,
-        "[ReachSlots]"
-    );
-    Ok(Some(json!({
-        "need": need,
-        "adjustments": adjustments.iter().map(|a| json!({
-            "type": a.kind, "need": a.need, "slots": a.slots, "usedAtMailpool": a.used_at_mailpool,
-            "surplus": a.surplus, "decreaseBy": a.decrease_by, "drift": a.drift,
-        })).collect::<Vec<_>>(),
-        "decreased": decreased,
-        "failed": failed,
-        "monthlyCostCents": cost,
-        "monthlyRevenueCents": revenue,
-    })))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn slot_adjustments() {
-        let need = HashMap::from([("google".to_owned(), 3), ("shared".to_owned(), 1)]);
-        let adjustments = compute_slot_adjustments(
-            &need,
-            &json!({ "google": 3, "private": 1 }),
-            &json!({ "google": 7, "private": 1, "outlook": 0, "weird": 9 }),
-        );
-        let google = adjustments
-            .iter()
-            .find(|a| a.kind == "google")
-            .expect("google");
-        assert_eq!(
-            (google.surplus, google.decrease_by, google.drift),
-            (4, 4, false)
-        );
-        let private = adjustments
-            .iter()
-            .find(|a| a.kind == "private")
-            .expect("private");
-        assert_eq!(
-            (private.surplus, private.decrease_by, private.drift),
-            (1, 0, true)
-        );
-        assert!(adjustments.iter().all(|a| a.kind != "weird"));
-    }
 
     #[test]
     fn ramps_once_a_day_up_to_the_cap() {

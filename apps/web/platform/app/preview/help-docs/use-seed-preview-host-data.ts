@@ -39,7 +39,7 @@ export function useSeedPreviewHostData(records: HostDnsRecord[]) {
       data: {
         zoneStatus: 'active',
         domainStatus: 'active',
-        cloudflareStatus: 'active',
+        providerStatus: 'active',
       },
     });
   }, [queryClient, records, domainId]);

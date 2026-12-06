@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Loader2, Edit, Trash2, Zap, FileText, ImageIcon, Film } from 'lucide-react';
+import { Loader2, Edit, Trash2, FileText, ImageIcon, Film } from 'lucide-react';
 import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
@@ -12,7 +12,6 @@ import {
   useSocialAccounts,
   useSocialMedia,
   useDeleteSocialPost,
-  usePublishSocialPost,
 } from '@/hooks/queries/use-social-queries';
 import { ComposerDialog } from '@/app/social/components/composer-dialog';
 import { SocialPlatformIcon } from '@/components/social/social-platform-icon';
@@ -116,7 +115,6 @@ export function DraftsClient() {
   const { data: accountsData } = useSocialAccounts();
   const { data: mediaData } = useSocialMedia();
   const deletePost = useDeleteSocialPost();
-  const publishPost = usePublishSocialPost();
 
   const posts = (data?.data || []) as DraftPost[];
   const accountsById = useMemo(() => {
@@ -147,13 +145,6 @@ export function DraftsClient() {
   const openCreate = () => {
     setEditPost(null);
     setComposeOpen(true);
-  };
-
-  const publish = (id: string) => {
-    publishPost.mutate(id, {
-      onSuccess: () => toast.success(t.social.messages.postPublished),
-      onError: (err) => toastError(t.social.messages.publishFailed, err),
-    });
   };
 
   const confirmDelete = async () => {
@@ -240,20 +231,6 @@ export function DraftsClient() {
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>{t.social.posts.editPost}</TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                aria-label={t.social.posts.publishNow}
-                                onClick={() => publish(post.id)}
-                                disabled={publishPost.isPending}
-                              >
-                                <Zap className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t.social.posts.publishNow}</TooltipContent>
                           </Tooltip>
                           <Tooltip>
                             <TooltipTrigger asChild>

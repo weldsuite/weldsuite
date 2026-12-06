@@ -13,7 +13,7 @@
 //! Not listed, on purpose:
 //!
 //! - **EU companies**: Ponto, Enable Banking, Moneybird, Mollie, Mistral,
-//!   Realtime Register, Picqer, Odoo. Lemlist (Paris; its data is stored in
+//!   Realtime Register, Hetzner, Picqer, Odoo. Lemlist (Paris; its data is stored in
 //!   France, at OVH, and not exported outside the EEA, per its help centre)
 //!   and Findymail (Lyon, hosted in the EU).
 //! - **AI providers** (Anthropic, `OpenAI`): their own opt-in in
@@ -29,13 +29,6 @@ use serde::{Deserialize, Serialize};
 pub enum ServiceId {
     Telnyx,
     Cloudflare,
-    Mailpool,
-    #[serde(rename = "postpeer")]
-    PostPeer,
-    Meta,
-    Plaid,
-    Stripe,
-    Prospeo,
     Google,
     Microsoft,
     Slack,
@@ -119,84 +112,16 @@ pub const SERVICES: &[Service] = &[
     },
     Service {
         id: ServiceId::Cloudflare,
-        name: "Cloudflare DNS",
+        name: "Cloudflare Registrar",
         company: "Cloudflare, Inc.",
         country: "US",
-        data: "Domain names and their DNS records",
-        account: Account::Weldsuite,
-        uses: &[
-            used("host", "host-dns", "WeldHost DNS zones and records"),
-            used("reach", "reach-domains", "WeldReach sending domains"),
-        ],
-    },
-    Service {
-        id: ServiceId::Mailpool,
-        name: "Mailpool",
-        company: "Mailpool (mailboxes on Google Workspace and Microsoft 365)",
-        country: "US",
-        data: "Sending domains, mailbox names and the cold email sent and received through them",
-        account: Account::Weldsuite,
-        uses: &[used("reach", "reach-mailboxes", "WeldReach mailboxes")],
-    },
-    Service {
-        id: ServiceId::PostPeer,
-        name: "PostPeer",
-        company: "PostPeer",
-        country: "IL",
-        data: "Social posts and their media, scheduled times and the connected social accounts",
+        data: "Names of the domains registered there, and their auto-renew and transfer-lock settings",
         account: Account::Weldsuite,
         uses: &[used(
-            "social",
-            "social-publishing",
-            "WeldSocial publishing and connected accounts",
+            "host",
+            "host-registrar",
+            "WeldHost domains registered at Cloudflare Registrar",
         )],
-    },
-    Service {
-        id: ServiceId::Meta,
-        name: "Meta",
-        company: "Meta Platforms, Inc.",
-        country: "US",
-        data: "Ad accounts, campaigns, ads, budgets and their results",
-        account: Account::Weldsuite,
-        uses: &[used(
-            "ads",
-            "ads-meta",
-            "WeldAds: Meta (Facebook and Instagram) ads",
-        )],
-    },
-    Service {
-        id: ServiceId::Plaid,
-        name: "Plaid",
-        company: "Plaid Inc.",
-        country: "US",
-        data: "Bank accounts, balances and transactions",
-        account: Account::Weldsuite,
-        uses: &[used("books", "books-bank-feeds", "WeldBooks bank feeds")],
-    },
-    Service {
-        id: ServiceId::Stripe,
-        name: "Stripe",
-        company: "Stripe, Inc.",
-        country: "US",
-        data: "Bank accounts and transactions (Financial Connections); customers, invoices and payments of a connected Stripe account",
-        account: Account::Weldsuite,
-        uses: &[
-            used(
-                "books",
-                "books-bank-feeds",
-                "WeldBooks bank feeds (Financial Connections)",
-            ),
-            used("connect", "connect-stripe", "The Stripe connector"),
-        ],
-    },
-    Service {
-        id: ServiceId::Prospeo,
-        name: "Prospeo",
-        company: "Prospeo",
-        country: "CA",
-        data: "Names and company domains of the people whose email address is looked up",
-        account: Account::Weldsuite,
-        uses: &[used("data", "data-email-finder", "WeldData's email finder")],
     },
     Service {
         id: ServiceId::Google,
@@ -390,12 +315,6 @@ impl ServiceId {
         match self {
             Self::Telnyx => "telnyx",
             Self::Cloudflare => "cloudflare",
-            Self::Mailpool => "mailpool",
-            Self::PostPeer => "postpeer",
-            Self::Meta => "meta",
-            Self::Plaid => "plaid",
-            Self::Stripe => "stripe",
-            Self::Prospeo => "prospeo",
             Self::Google => "google",
             Self::Microsoft => "microsoft",
             Self::Slack => "slack",
@@ -429,22 +348,14 @@ impl ServiceId {
 
     /// The service behind an integration, connector, channel or provider
     /// code as the routes and tables name it (`gmail`, `google_calendar`,
-    /// `azure_devops`, `stripe`, …). `None`: not outside the EU (Moneybird,
+    /// `azure_devops`, `shopify`, …). `None`: not outside the EU (Moneybird,
     /// Picqer, Odoo, `WooCommerce`, Ponto, Enable Banking, Lemlist, Findymail,
     /// …) or unknown.
     pub fn for_integration(code: &str) -> Option<Self> {
         let code = code.trim().to_ascii_lowercase().replace('-', "_");
         Some(match code.as_str() {
             "telnyx" | "phone" | "sms" => Self::Telnyx,
-            "cloudflare" | "cloudflare_dns" => Self::Cloudflare,
-            "mailpool" => Self::Mailpool,
-            "postpeer" => Self::PostPeer,
-            "meta" | "meta_ads" | "facebook" | "facebook_ads" | "instagram" => Self::Meta,
-            "plaid" => Self::Plaid,
-            "stripe" | "stripe_connect" | "stripe_fc" | "stripe_financial_connections" => {
-                Self::Stripe
-            }
-            "prospeo" => Self::Prospeo,
+            "cloudflare" | "cloudflare_registrar" => Self::Cloudflare,
             "google" | "gmail" | "google_sheets" | "google_calendar" | "google_drive" => {
                 Self::Google
             }
@@ -478,17 +389,7 @@ impl std::fmt::Display for ServiceId {
 pub const INTEGRATION_CODES: &[&str] = &[
     "telnyx",
     "cloudflare",
-    "mailpool",
-    "postpeer",
-    "meta",
-    "meta_ads",
-    "facebook",
-    "instagram",
-    "plaid",
-    "stripe",
-    "stripe_connect",
-    "stripe_financial_connections",
-    "prospeo",
+    "cloudflare_registrar",
     "google",
     "gmail",
     "google_sheets",
@@ -573,6 +474,7 @@ mod tests {
             "lemlist",
             "findymail",
             "mollie",
+            "hetzner",
         ] {
             assert_eq!(ServiceId::for_integration(eu), None, "{eu}");
         }

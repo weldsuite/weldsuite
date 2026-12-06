@@ -3,8 +3,6 @@ import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import {
   ENRICHMENT_ACTIONS,
-  EMAIL_FINDER_PROVIDERS,
-  type EmailFinderProvider,
   type EnrichmentActionType,
   type WelddataColumn,
 } from '@weldsuite/app-api-client/schemas/welddata';
@@ -41,15 +39,14 @@ const NON_AI_ENRICHMENT_ACTIONS = ENRICHMENT_ACTIONS.filter((a) => a.type !== 'a
 
 interface ColumnConfigInput {
   actionType: EnrichmentActionType;
-  provider: EmailFinderProvider;
   prompt: string;
   model: string;
   webSearch: boolean;
 }
 
-function buildColumnConfig({ actionType, provider, prompt, model, webSearch }: ColumnConfigInput) {
+function buildColumnConfig({ actionType, prompt, model, webSearch }: ColumnConfigInput) {
   if (actionType === 'email_finder') {
-    return { type: 'email_finder' as const, provider };
+    return { type: 'email_finder' as const, provider: 'findymail' as const };
   }
   if (actionType === 'phone_finder') {
     return {
@@ -86,7 +83,6 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
   const [prompt, setPrompt] = useState('');
   const [model, setModel] = useState<string>('__default');
   const [webSearch, setWebSearch] = useState(false);
-  const [provider, setProvider] = useState<EmailFinderProvider>('findymail');
 
   // Hydrate when opening / switching target column.
   useEffect(() => {
@@ -98,8 +94,6 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
         setPrompt(column.config.prompt ?? '');
         setModel(column.config.model ?? '__default');
         setWebSearch(!!column.config.webSearch);
-      } else if (column.config.type === 'email_finder') {
-        setProvider(column.config.provider);
       } else if (column.config.type === 'phone_finder') {
         setWebSearch(!!column.config.webSearchFallback);
       }
@@ -109,7 +103,6 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
       setPrompt('');
       setModel('__default');
       setWebSearch(false);
-      setProvider('findymail');
     }
   }, [open, column]);
 
@@ -120,7 +113,7 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
 
   async function handleSave() {
     if (!canSave) return;
-    const config = buildColumnConfig({ actionType, provider, prompt, model, webSearch });
+    const config = buildColumnConfig({ actionType, prompt, model, webSearch });
     try {
       if (column) {
         await updateColumn.mutateAsync({ id: column.id, listId, data: { name: name.trim(), config } });
@@ -197,22 +190,7 @@ export function AddColumnDialog({ open, onOpenChange, listId, column }: Readonly
           )}
 
           {actionType === 'email_finder' && (
-            <div className="space-y-1.5">
-              <Label>{t('welddata.enrich.provider')}</Label>
-              <Select value={provider} onValueChange={(v) => setProvider(v as EmailFinderProvider)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {EMAIL_FINDER_PROVIDERS.map((p) => (
-                    <SelectItem key={p} value={p} className="capitalize">
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">{t('welddata.enrich.emailFinderHint')}</p>
-            </div>
+            <p className="text-xs text-muted-foreground">{t('welddata.enrich.emailFinderHint')}</p>
           )}
 
           {actionType === 'phone_finder' && (

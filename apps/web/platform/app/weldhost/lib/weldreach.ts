@@ -1,7 +1,7 @@
 /**
  * WeldReach (cold email) uses WeldHost domains. While a domain is connected to
- * it, host-api marks the domain (`usedByWeldReach`), marks the mail records
- * Mailpool writes (`managedBy: 'weldreach'`, read-only) and answers a delete, an
+ * it, host-api marks the domain (`usedByWeldReach`), marks its mail records
+ * (`managedBy: 'weldreach'`, read-only) and answers a delete, an
  * auth code, a nameserver change or a record edit with a 409 and one of the
  * codes below. See apps/workers/host-api/src/lib/weldreach.ts.
  */
@@ -17,7 +17,7 @@ export interface WeldReachErrorTranslations {
   recordManagedError: string;
 }
 
-/** True for a DNS record Mailpool manages on a domain connected to WeldReach. */
+/** True for a mail record of a domain connected to WeldReach. */
 export function isManagedByWeldReach(record: { managedBy?: string | null }): boolean {
   return record.managedBy === 'weldreach';
 }

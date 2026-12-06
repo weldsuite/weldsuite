@@ -5,11 +5,9 @@ import { Button } from '@weldsuite/ui/components/button';
 import { Switch } from '@/components/ui/switch';
 import { getTranslations } from '@/lib/i18n';
 import {
-  useWeldAdsAuthorizeFacebook,
   useWeldAdsAccounts,
   useWeldAdsConnections,
   useUpdateWeldAdsAccount,
-  useSyncWeldAdsConnection,
   useDeleteWeldAdsConnection,
 } from '@/hooks/queries/use-weldads-queries';
 
@@ -17,9 +15,7 @@ export default function WeldAdsAccountsPage() {
   const t = getTranslations('weldads').module;
   const connections = useWeldAdsConnections();
   const accounts = useWeldAdsAccounts(connections.data?.[0]?.id);
-  const authorize = useWeldAdsAuthorizeFacebook();
   const updateAccount = useUpdateWeldAdsAccount();
-  const syncConnection = useSyncWeldAdsConnection();
   const deleteConnection = useDeleteWeldAdsConnection();
   const [busyAccountId, setBusyAccountId] = useState<string | null>(null);
 
@@ -37,36 +33,15 @@ export default function WeldAdsAccountsPage() {
           <h1 className="text-2xl font-semibold">{t.accountsTitle}</h1>
           <p className="text-muted-foreground">{t.accountsDescription}</p>
         </div>
-        <div className="flex gap-2">
-          {connection ? (
-            <>
-              <Button
-                variant="outline"
-                disabled={syncConnection.isPending}
-                onClick={() => syncConnection.mutate({ connectionId: connection.id })}
-              >
-                {syncConnection.isPending ? t.refreshing : t.refresh}
-              </Button>
-              <Button
-                variant="destructive"
-                disabled={deleteConnection.isPending}
-                onClick={() => deleteConnection.mutate(connection.id)}
-              >
-                {t.disconnect}
-              </Button>
-            </>
-          ) : (
-            <Button
-              disabled={authorize.isPending}
-              onClick={async () => {
-                const result = await authorize.mutateAsync();
-                window.location.href = result.authorizeUrl;
-              }}
-            >
-              {authorize.isPending ? t.connecting : t.connectFacebook}
-            </Button>
-          )}
-        </div>
+        {connection && (
+          <Button
+            variant="destructive"
+            disabled={deleteConnection.isPending}
+            onClick={() => deleteConnection.mutate(connection.id)}
+          >
+            {t.disconnect}
+          </Button>
+        )}
       </div>
 
       {!connection && <p className="text-muted-foreground">{t.noConnection}</p>}

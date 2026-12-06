@@ -129,7 +129,7 @@ export const exemptionCertificateSchema = z
 export const salesTaxSettingsSchema = z
   .object({
     entityId: z.string(),
-    engine: z.enum(['manual', 'stripe_tax', 'avalara']),
+    engine: z.enum(['manual', 'avalara']),
     config: z.object({ companyCode: nullableString, environment: z.string() }),
     hasCredentials: z.boolean(),
     engineOptions: z.array(z.object({ id: z.string(), credentialFields: z.array(z.string()), configFields: z.array(z.string()) })),

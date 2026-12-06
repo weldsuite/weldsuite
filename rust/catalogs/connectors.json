@@ -171,45 +171,6 @@
     },
     {
       "auth": {
-        "fields": [],
-        "kind": "oauth2",
-        "scopes": [
-          "read_write"
-        ]
-      },
-      "category": "accounting",
-      "contactExternalEntityType": "stripe_customer",
-      "delivery": "hybrid",
-      "description": "Import paid Stripe invoices, payments, fees, and payouts into WeldBooks. Pair it with Moneybird to send them on to your bookkeeping.",
-      "icon": "credit-card",
-      "label": "Stripe",
-      "provider": "stripe",
-      "syncs": [
-        {
-          "externalEntityType": "stripe_invoice",
-          "internalEntity": "invoice",
-          "model": "StripeInvoice",
-          "settingKey": "invoices",
-          "syncName": "stripe-invoices"
-        },
-        {
-          "externalEntityType": "stripe_balance",
-          "internalEntity": "bank_account",
-          "model": "StripeBalance",
-          "settingKey": "bankAccounts",
-          "syncName": "stripe-balances"
-        },
-        {
-          "externalEntityType": "stripe_balance_transaction",
-          "internalEntity": "bank_transaction",
-          "model": "StripeBalanceTransaction",
-          "settingKey": "bankTransactions",
-          "syncName": "stripe-balance-transactions"
-        }
-      ]
-    },
-    {
-      "auth": {
         "fields": [
           {
             "key": "subdomain",

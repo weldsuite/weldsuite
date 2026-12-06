@@ -21,7 +21,6 @@ export const social = {
       editPost: 'Edit Post',
       deletePost: 'Delete Post',
       schedulePost: 'Schedule Post',
-      publishNow: 'Publish Now',
       saveDraft: 'Save as Draft',
       submitForApproval: 'Submit for Approval',
       content: 'Content',
@@ -37,18 +36,6 @@ export const social = {
       published: 'Published',
       failed: 'Failed',
 
-      cancelConfirm: {
-        title: 'Cancel this schedule?',
-        description:
-          'The post will not go out at the scheduled time. It is kept as a draft, so you can schedule it again whenever you want. Any credits charged when it was scheduled are refunded.',
-        alternatives: 'If you only want to change it, reschedule or edit it instead.',
-        reschedule: 'Reschedule instead',
-        edit: 'Edit instead',
-        confirm: 'Cancel schedule',
-        keep: 'Keep scheduled',
-        failed:
-          'The post could not be unscheduled and is still set to publish. Please try again.',
-      },
 
       statuses: {
         draft: 'Draft',
@@ -131,17 +118,13 @@ export const social = {
       platformComparison: 'Platform Comparison',
       dateRange: 'Date Range',
       exportReport: 'Export Report',
-      syncMetrics: 'Sync metrics',
     },
 
     accounts: {
       title: 'Accounts',
       connectedAccounts: 'Connected Accounts',
-      connectAccount: 'Connect Account',
       disconnectAccount: 'Disconnect Account',
-      reconnectAccount: 'Reconnect Account',
       accountSettings: 'Account Settings',
-      selectPlatform: 'Select platform to connect',
       selectAccounts: 'Select accounts',
       searchAccounts: 'Search accounts…',
       noAccountsFound: 'No accounts found',
@@ -224,7 +207,6 @@ export const social = {
       approvalWorkflow: 'Approval Workflow',
       defaultTimezone: 'Default Timezone',
       requireApproval: 'Require approval for posts',
-      autoPublish: 'Auto-publish approved posts',
     },
 
     actions: {
@@ -245,20 +227,15 @@ export const social = {
       campaignDeleted: 'Campaign deleted',
       campaignDeleteFailed: 'The campaign could not be deleted',
       postScheduled: 'Post scheduled successfully',
-      postPublished: 'Post published successfully',
       postDeleted: 'Post deleted successfully',
-      accountConnected: 'Account connected successfully',
       accountDisconnected: 'Account disconnected successfully',
       approvalSubmitted: 'Submitted for approval',
       postApproved: 'Post approved',
       postRejected: 'Post rejected',
       invalidScheduleTime: 'That schedule time could not be read — check the date and timezone',
-      instagramNeedsMedia:
-        'Instagram does not allow text-only posts. Add an image or video, or remove {accounts}.',
       draftSaveFailed: 'The draft could not be saved',
       scheduleFailed: 'The post could not be scheduled',
       approvalFailed: 'The post could not be submitted for approval',
-      publishFailed: 'The post could not be published',
       deleteFailed: 'The post could not be deleted',
       uploadFailed: '{name} could not be uploaded',
       mediaAddFailed: 'The image could not be added',
@@ -267,9 +244,6 @@ export const social = {
       teamMemberSaveFailed: 'The team member could not be saved',
       settingsSaved: 'Settings saved',
       settingsSaveFailed: 'The settings could not be saved',
-      accountConnectFailed: 'The account could not be connected',
-      accountsSynced: 'Accounts synced',
-      accountsSyncFailed: 'The accounts could not be synced',
       deleteDraftTitle: 'Delete this draft?',
       deleteDraftDescription: 'The draft is removed for good. This cannot be undone.',
       revisionRequested: 'Revision requested',

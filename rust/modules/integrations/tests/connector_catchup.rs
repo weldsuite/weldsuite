@@ -130,7 +130,6 @@ async fn the_catch_up_probes_what_is_due_and_says_when_next() {
     let picqer = Arc::new(Picqer::default());
     let env = probe_env(
         weldsuite_db::Keyring { v1: None, v2: None },
-        None,
         Some(OutboundHttp(Arc::clone(&picqer) as Arc<dyn DynOutboundHttp>)),
         weldsuite_events::EntityEventPublisher::new(None, weldsuite_events::TaskTracker::new()),
     );

@@ -21,12 +21,11 @@
 //! - [`install_state`], [`github_user`]: the App's install redirect, its
 //!   single-use signed state and the proof that the installer can reach the
 //!   installation it names (`github/install-state`, `github/user-installations`);
-//! - [`stripe`], [`moneybird`], [`lists`], [`provider`]: the provider
-//!   clients' reads, behind one [`provider::ProviderClient`];
-//! - [`sync`], [`ingest`], [`mappers`], [`stripe_mappers`], [`tables`]:
-//!   the sync engine (`connectors/sync.ts`, `ingest.ts`, the mappers);
-//! - [`auth`]: WooCommerce's app authorisation and the Moneybird and Stripe
-//!   OAuth flows;
+//! - [`moneybird`], [`lists`], [`provider`]: the provider clients'
+//!   reads, behind one [`provider::ProviderClient`];
+//! - [`sync`], [`ingest`], [`mappers`], [`tables`]: the sync engine
+//!   (`connectors/sync.ts`, `ingest.ts`, the mappers);
+//! - [`auth`]: WooCommerce's app authorisation and the Moneybird OAuth flow;
 //! - [`webhooks`]: provider webhook registration and ingest;
 //! - [`moneybird_push`]: the WeldBooks to Moneybird push;
 //! - [`catchup`]: the connector catch-up's due times and probe;
@@ -67,8 +66,6 @@ pub mod moneybird_webhooks;
 pub mod oauth_callback;
 pub mod odoo;
 pub mod provider;
-pub mod stripe;
-pub mod stripe_mappers;
 pub mod sync;
 pub mod tables;
 pub mod webhooks;

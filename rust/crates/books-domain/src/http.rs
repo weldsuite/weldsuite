@@ -65,7 +65,7 @@ pub struct BooksState {
     /// provider credentials (`encryptField`).
     pub keyring: Keyring,
     /// The worker's other settings by their binding name (`DIGIPOORT_MODE`,
-    /// `PLAID_ENV`, `BANK_FEED_PROVIDERS`, provider keys, …), from the
+    /// `BANK_FEED_PROVIDERS`, provider keys, …), from the
     /// process environment. A request's `RequestEnv` (conformance) wins.
     pub env: Arc<HashMap<String, String>>,
     /// The live ECB rates, kept an hour (`accounting-currency`'s module cache).

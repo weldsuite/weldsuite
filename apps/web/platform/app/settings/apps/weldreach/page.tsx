@@ -172,8 +172,8 @@ function SettingsForm({ settings }: Readonly<{ settings: ReachSettings }>) {
         )}
       </div>
 
-      {/* EU edition: mailboxes come from Mailpool and domains run on Cloudflare's DNS, outside the EU (ADR OPS-026). */}
-      <OutsideEuNotice services={['mailpool', 'cloudflare']} />
+      {/* EU edition: domains run on Cloudflare's DNS, outside the EU (ADR OPS-026). */}
+      <OutsideEuNotice services={['cloudflare']} />
 
       <Form {...form}>
         <form onSubmit={save} className="space-y-10" noValidate>

@@ -43,7 +43,7 @@ use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
 use crate::clients::{
     Attempt, ConnectorError, Kind, classify, parse_retry_after, send, slice500, with_retries,
 };
-use crate::stripe::Tested;
+use crate::provider::Tested;
 
 const USER_AGENT: &str = "WeldSuite Odoo Connector (weldsuite.com)";
 /// Appended to an authentication failure on an Odoo Online host.

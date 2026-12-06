@@ -95,7 +95,6 @@ export const welddata = {
     useTemplatePlaceholder: 'Elige un prompt predefinido…',
     webSearch: 'Buscar en la web',
     webSearchHint: 'Permite a la IA consultar información actualizada antes de responder. Usa créditos adicionales por búsqueda.',
-    provider: 'Proveedor',
     emailFinderHint: 'Busca un correo de trabajo verificado a partir del nombre del lead y el dominio de la empresa.',
     phoneFinderTitle: 'Buscar teléfono en el sitio web',
     phoneFinderHint: 'Lee el propio sitio web de la empresa (a partir de su dominio) y extrae un número de teléfono comercial publicado. Gratis, y solo devuelve un número que el sitio realmente muestra — nunca una suposición. El lead necesita un dominio.',

@@ -52,8 +52,8 @@ use crate::rows::{
 };
 use crate::weldreach::{changes_nameservers, connected_domain_ids, domain_in_use, is_domain_used};
 use crate::{
-    Caller, DnsProvider, HostState, Providers, ZoneDns, dns_allowed, error_response, internal,
-    json_response, now, validate, validate_query,
+    Caller, DNS_PROVIDER, DNS_PROVIDER_LABEL, FORMER_DNS_PROVIDER, HostState, Providers, ZoneDns,
+    error_response, internal, json_response, now, validate, validate_query,
 };
 
 const STATUSES: [&str; 5] = ["active", "pending", "expired", "suspended", "cancelled"];
@@ -185,14 +185,6 @@ fn status_is(status: HostDomainStatus) -> Condition {
 /// A validated `status` as the column's enum.
 fn domain_status(status: &str) -> Result<HostDomainStatus, DbErr> {
     HostDomainStatus::try_from_value(&status.to_owned())
-}
-
-/// The `dns_zones.provider` of a DNS host.
-fn zone_provider(provider: DnsProvider) -> HostDnsProvider {
-    match provider {
-        DnsProvider::Cloudflare => HostDnsProvider::Cloudflare,
-        DnsProvider::Hetzner => HostDnsProvider::Hetzner,
-    }
 }
 
 // ── Errors ──────────────────────────────────────────────────────────────────
@@ -1088,8 +1080,19 @@ fn verification_record(full_domain: &str, token: &str) -> Value {
     })
 }
 
+/// Whether a zone row shows the domain's ownership was verified: a zone
+/// WeldHost hosts (a Hetzner zone with an external id), or one the former
+/// Cloudflare DNS host made when the domain was verified there. Any other row
+/// is a zone kept by hand.
+fn ownership_verified(zone: &Value) -> bool {
+    let provider = text(zone, "provider");
+    let hosted = provider == Some(DNS_PROVIDER)
+        && text(zone, "externalZoneId").is_some_and(|e| !e.is_empty());
+    hosted || provider == Some(FORMER_DNS_PROVIDER)
+}
+
 /// `pendingVerificationRecord`: the TXT record an external domain still has to
-/// publish, or null once it is verified (it has a Cloudflare zone) or is not an
+/// publish, or null once it is verified ([`ownership_verified`]) or is not an
 /// external domain at all.
 fn pending_verification_record(domain: &Value, zone: Option<&Value>) -> Value {
     if !is_external_registrar(text(domain, "registrar")) {
@@ -1098,9 +1101,8 @@ fn pending_verification_record(domain: &Value, zone: Option<&Value>) -> Value {
     let Some(token) = text(domain, "nameserverVerificationToken").filter(|t| !t.is_empty()) else {
         return Value::Null;
     };
-    let verified = zone.is_some_and(|z| {
-        text(z, "provider") == Some("cloudflare") && z.get("deletedAt").is_none_or(Value::is_null)
-    });
+    let verified = zone
+        .is_some_and(|z| ownership_verified(z) && z.get("deletedAt").is_none_or(Value::is_null));
     if verified {
         return Value::Null;
     }
@@ -2056,16 +2058,13 @@ async fn verify_ownership(
         let Some(domain) = live_domain(&caller.db, &id).await? else {
             return Ok(ApiError::not_found("Domain", Some(&id)).into_response());
         };
-        // On a Hetzner install a `hetzner` row without an external id is a
-        // zone kept by hand (the column's default provider): the zone made
-        // below takes it over instead of answering it as made.
+        // A verified domain's zone (WeldHost's, or the former Cloudflare DNS
+        // host's) is answered as made: a Cloudflare zone is left where it is,
+        // with the domain's nameservers. Any other row is a zone kept by hand,
+        // which the zone made below takes over.
         let mut take_over: Option<String> = None;
         if let Some(zone) = live_zone_of_domain(&caller.db, &id).await? {
-            let provider = text(&zone, "provider");
-            let on_hetzner =
-                providers.dns_provider == DnsProvider::Hetzner && provider == Some("hetzner");
-            let hosted = text(&zone, "externalZoneId").is_some_and(|e| !e.is_empty());
-            if provider == Some("cloudflare") || (on_hetzner && hosted) {
+            if ownership_verified(&zone) {
                 let nameservers = [zone.get("externalNameservers"), domain.get("nameservers")]
                     .into_iter()
                     .flatten()
@@ -2077,9 +2076,7 @@ async fn verify_ownership(
                 body["dnsZone"] = zone;
                 return Ok(Data(body).into_response());
             }
-            if on_hetzner {
-                take_over = text(&zone, "id").map(str::to_owned);
-            }
+            take_over = text(&zone, "id").map(str::to_owned);
         }
         let Some(token) = text(&domain, "nameserverVerificationToken").filter(|t| !t.is_empty()) else {
             return Ok(ApiError::bad_request(
@@ -2119,19 +2116,13 @@ async fn verify_ownership(
                 }),
             ));
         }
-        let Some((provider, dns, account)) = providers.new_zone_host() else {
+        let Some(dns) = providers.new_zone_host() else {
             return Ok(ApiError::internal()
-                .with_message(format!(
-                    "{} integration is not configured.",
-                    providers.dns_provider.label()
-                ))
+                .with_message(format!("{DNS_PROVIDER_LABEL} integration is not configured."))
                 .into_response());
         };
-        if let Err(refusal) = dns_allowed(&caller.db, provider).await {
-            return Ok(refusal);
-        }
-        let label = provider.label();
-        let zone = match dns.create_zone(&account, &full).await {
+        let label = DNS_PROVIDER_LABEL;
+        let zone = match dns.create_zone(&full).await {
             Ok(zone) => zone,
             Err(error) => {
                 return Ok(match error.kind {
@@ -2141,10 +2132,7 @@ async fn verify_ownership(
                             "success": false,
                             "error": {
                                 "code": "DOMAIN_IN_ANOTHER_CF_ACCOUNT",
-                                "message": match provider {
-                                    DnsProvider::Cloudflare => "This domain is already registered on another Cloudflare account. Remove it there before adding it to WeldHost.",
-                                    DnsProvider::Hetzner => "This domain already has a DNS zone at Hetzner, in another account or another workspace. Remove it there before adding it to WeldHost.",
-                                },
+                                "message": "This domain already has a DNS zone at Hetzner, in another account or another workspace. Remove it there before adding it to WeldHost.",
                             },
                         }),
                     ),
@@ -2167,7 +2155,7 @@ async fn verify_ownership(
             &id,
             &full,
             &zone,
-            zone_provider(provider),
+            HostDnsProvider::Hetzner,
             &zone_row_id,
             take_over.is_some(),
         )
@@ -2275,33 +2263,28 @@ async fn refresh_zone_status(
             return Ok(ApiError::not_found("Domain", Some(&id)).into_response());
         };
         let zone_dns = providers.zone_dns(zone.as_ref());
-        let (zone, provider, dns) = match (zone, zone_dns) {
-            (Some(zone), ZoneDns::Ready(provider, dns)) => (zone, provider, dns),
-            (_, ZoneDns::Unconfigured(provider)) => {
+        let (zone, dns) = match (zone, zone_dns) {
+            (Some(zone), ZoneDns::Ready(dns)) => (zone, dns),
+            (_, ZoneDns::Unconfigured) => {
                 return Ok(ApiError::internal()
                     .with_message(format!(
-                        "{} integration is not configured.",
-                        provider.label()
+                        "{DNS_PROVIDER_LABEL} integration is not configured."
                     ))
                     .into_response());
             }
             _ => {
                 return Ok(ApiError::bad_request(format!(
-                    "This domain does not have a {} zone yet.",
-                    providers.dns_provider.label()
+                    "This domain does not have a {DNS_PROVIDER_LABEL} zone yet."
                 ))
                 .into_response());
             }
         };
-        if let Err(refusal) = dns_allowed(&caller.db, provider).await {
-            return Ok(refusal);
-        }
-        let label = provider.label();
+        let label = DNS_PROVIDER_LABEL;
         let external = text(&zone, "externalZoneId").unwrap_or_default().to_owned();
         let zone_id = text(&zone, "id").unwrap_or_default().to_owned();
         let domain_status = text(&domain, "status").unwrap_or_default().to_owned();
-        let cf_zone = match dns.get_zone(&external).await {
-            Ok(cf_zone) => cf_zone,
+        let host_zone = match dns.get_zone(&external).await {
+            Ok(host_zone) => host_zone,
             Err(error) => {
                 tracing::error!(%error, "[domains.service] get {label} zone failed");
                 return Ok(error_response(
@@ -2311,7 +2294,7 @@ async fn refresh_zone_status(
                 ));
             }
         };
-        let Some(cf_zone) = cf_zone else {
+        let Some(host_zone) = host_zone else {
             let at = utc_now();
             let row = dns_zones::ActiveModel {
                 status: Set(HostDnsZoneStatus::Error),
@@ -2324,11 +2307,11 @@ async fn refresh_zone_status(
             return Ok(Data(json!({
                 "zoneStatus": "error",
                 "domainStatus": domain_status,
-                "cloudflareStatus": null,
+                "providerStatus": null,
             }))
             .into_response());
         };
-        let (next, next_status) = match cf_zone.status.as_str() {
+        let (next, next_status) = match host_zone.status.as_str() {
             "active" => ("active", HostDnsZoneStatus::Active),
             "pending" | "initializing" => ("pending", HostDnsZoneStatus::Pending),
             _ => ("error", HostDnsZoneStatus::Error),
@@ -2337,10 +2320,10 @@ async fn refresh_zone_status(
             let at = utc_now();
             let row = dns_zones::ActiveModel {
                 status: Set(next_status),
-                external_nameservers: Set(Some(json!(cf_zone.nameservers))),
+                external_nameservers: Set(Some(json!(host_zone.nameservers))),
                 synced_at: Set(Some(at)),
                 sync_error: Set(
-                    (next == "error").then(|| format!("{label} status: {}", cf_zone.status))
+                    (next == "error").then(|| format!("{label} status: {}", host_zone.status))
                 ),
                 updated_at: Set(at),
                 ..Default::default()
@@ -2356,7 +2339,7 @@ async fn refresh_zone_status(
             domains::Entity::update_many()
                 .set(domains::ActiveModel {
                     status: Set(HostDomainStatus::Active),
-                    nameservers: Set(Some(json!(cf_zone.nameservers))),
+                    nameservers: Set(Some(json!(host_zone.nameservers))),
                     updated_at: Set(utc_now()),
                     ..Default::default()
                 })
@@ -2367,8 +2350,8 @@ async fn refresh_zone_status(
         Ok(Data(json!({
             "zoneStatus": next,
             "domainStatus": status,
-            "cloudflareStatus": cf_zone.status,
-            "nameservers": cf_zone.nameservers,
+            "providerStatus": host_zone.status,
+            "nameservers": host_zone.nameservers,
         }))
         .into_response())
     }
@@ -2731,6 +2714,37 @@ async fn complete_registration(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_former_cloudflare_zone_keeps_its_domain_verified() {
+        let domain = json!({
+            "registrar": "external",
+            "nameserverVerificationToken": "tok",
+            "fullDomain": "example.com",
+        });
+        let hetzner = json!({ "provider": "hetzner", "externalZoneId": "z1" });
+        let cloudflare = json!({ "provider": "cloudflare", "externalZoneId": "cf_1" });
+        let by_hand = json!({ "provider": "hetzner", "externalZoneId": null });
+        assert!(ownership_verified(&hetzner));
+        assert!(ownership_verified(&cloudflare));
+        assert!(!ownership_verified(&by_hand));
+        assert!(pending_verification_record(&domain, Some(&hetzner)).is_null());
+        assert!(pending_verification_record(&domain, Some(&cloudflare)).is_null());
+        assert_eq!(
+            pending_verification_record(&domain, Some(&by_hand))["type"],
+            "TXT"
+        );
+        assert_eq!(
+            pending_verification_record(&domain, None)["value"],
+            "weldhost-verify=tok"
+        );
+        let deleted = json!({
+            "provider": "cloudflare",
+            "externalZoneId": "cf_1",
+            "deletedAt": "2026-12-01T00:00:00Z",
+        });
+        assert!(!pending_verification_record(&domain, Some(&deleted)).is_null());
+    }
 
     #[test]
     fn markup_and_prices() {

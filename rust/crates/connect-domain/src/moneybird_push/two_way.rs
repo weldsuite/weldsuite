@@ -1036,8 +1036,8 @@ struct MappedRow {
     internal_id: String,
 }
 
-/// Synced records without a baseline yet (imported before two-way, or
-/// mapped by the Stripe push): (Moneybird id, WeldBooks id).
+/// Synced records without a baseline yet (imported before two-way):
+/// (Moneybird id, WeldBooks id).
 async fn unbaselined(
     db: &PgPool,
     connection_id: &str,
@@ -1264,9 +1264,10 @@ struct NewPaymentRow {
 
 /// WeldBooks payments made after `since`, allocated to (or on) a document
 /// Moneybird has: `payments p left join payment_allocations a` (live
-/// allocations), joined to the document's mapping `d`. Not a Stripe
-/// invoice's (its payments travel with the Stripe push), and not sent to
-/// that document yet, claimed, or failed and waiting for its retry.
+/// allocations), joined to the document's mapping `d`. Not one of an
+/// invoice the former Stripe connector imported (its payments reached
+/// Moneybird with it, [`STRIPE_INVOICE_TYPE`]), and not sent to that
+/// document yet, claimed, or failed and waiting for its retry.
 async fn new_payments(
     db: &PgPool,
     connection_id: &str,
@@ -1676,7 +1677,7 @@ pub(super) async fn run(pass: &mut Pass<'_>, force: bool) -> Step<()> {
                     new_invoice_ids(pass.db, &pass.connection_id, &since, force, MAX_PER_OBJECT)
                         .await?;
                 for id in ids {
-                    super::push_invoice(pass, &id, force, super::InvoiceSource::WeldBooks).await?;
+                    super::push_invoice(pass, &id, force).await?;
                 }
             }
         }
@@ -2955,7 +2956,7 @@ mod tests {
         all["direction"] = json!("bidirectional");
         assert_eq!(outbound_objects(&all), OBJECTS.to_vec());
         let mut other = all.clone();
-        other["provider"] = json!("stripe");
+        other["provider"] = json!("shopify");
         assert_eq!(outbound_objects(&other), Vec::<&str>::new());
     }
 

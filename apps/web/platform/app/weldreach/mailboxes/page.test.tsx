@@ -4,36 +4,20 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from '@weldsuite/i18n/provider';
 import { ApiError } from '@weldsuite/api-client';
-import {
-  WELDREACH_DEFAULT_LIMITS,
-  type ReachDomain,
-  type ReachMailbox,
-} from '@weldsuite/app-api-client/schemas/reach';
+import type { ReachDomain, ReachMailbox } from '@weldsuite/app-api-client/schemas/reach';
 
 const api = vi.hoisted(() => ({
   reach: {
-    access: vi.fn(),
     listDomains: vi.fn(),
     listMailboxes: vi.fn(),
-    domainCandidates: vi.fn(),
-    refreshDomainDns: vi.fn(),
     disconnectDomain: vi.fn(),
-    pauseMailbox: vi.fn(),
-    resumeMailbox: vi.fn(),
     deleteMailbox: vi.fn(),
-    createMailbox: vi.fn(),
-    updateMailbox: vi.fn(),
-    connectDomain: vi.fn(),
   },
 }));
 const permissions = vi.hoisted(() => ({ can: vi.fn() }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => api }));
 vi.mock('@weldsuite/permissions/react', () => ({ usePermissions: () => ({ can: permissions.can, isOwner: false }) }));
 vi.mock('@/contexts/breadcrumb-context', () => ({ useBreadcrumbs: vi.fn() }));
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn(), useSearch: () => ({}) }));
-vi.mock('@/lib/router', () => ({
-  Link: ({ href, children }: { href: string; children?: React.ReactNode }) => <a href={href}>{children}</a>,
-}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -46,7 +30,6 @@ function domain(overrides: Partial<ReachDomain> = {}): ReachDomain {
     id: 'rdm_1',
     hostDomainId: 'dom_1',
     name: 'getacme.com',
-    mailpoolDomainId: 'mp_1',
     status: 'active',
     dnsStatus: { spf: true, dkim: true, dmarc: false, mx: true, checkedAt: NOW.toISOString() },
     dmarcPolicy: null,
@@ -115,14 +98,6 @@ beforeEach(() => {
   toast.error.mockReset();
   permissions.can.mockReset();
   permissions.can.mockReturnValue(true);
-  api.reach.access.mockResolvedValue({
-    data: {
-      status: 'approved',
-      limits: { ...WELDREACH_DEFAULT_LIMITS, maxMailboxes: 10, maxDomains: 3 },
-      usage: { domains: 1, mailboxes: 2, sendsToday: 12 },
-      sendingEnabled: true,
-    },
-  });
   api.reach.listDomains.mockResolvedValue(list([domain()]));
   api.reach.listMailboxes.mockResolvedValue(
     list([
@@ -143,7 +118,6 @@ beforeEach(() => {
       }),
     ]),
   );
-  api.reach.domainCandidates.mockResolvedValue(list([]));
 });
 
 afterEach(cleanup);
@@ -162,7 +136,6 @@ describe('Mailboxes & domains page', () => {
     expect(screen.getByText('12 of 20')).toBeInTheDocument();
     expect(screen.getByText('Ready')).toBeInTheDocument();
     expect(screen.getByText('Warming up')).toBeInTheDocument();
-    expect(screen.getByText('1 of 3 domains connected.', { exact: false })).toBeInTheDocument();
   });
 
   it('shows warmup figures per mailbox: day, inbox placement, emails sent and spam rescues', async () => {
@@ -187,14 +160,6 @@ describe('Mailboxes & domains page', () => {
     expect(row.getByText('Inbox placement').nextElementSibling).toHaveTextContent('94%');
     expect(row.queryByText(/Day d+ of 14/)).not.toBeInTheDocument();
     expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
-  });
-
-  it('explains once that warmup runs alongside campaigns and exchanges generated emails with other mailboxes', async () => {
-    renderPage();
-
-    await screen.findByText('anna@getacme.com');
-    expect(screen.getAllByText(/Warmup keeps running alongside your campaigns/)).toHaveLength(1);
-    expect(screen.getByText(/exchanges automatically generated emails between your mailboxes and other WeldReach mailboxes/)).toBeInTheDocument();
   });
 
   it('describes what a new mailbox needs without naming the mail provider', async () => {
@@ -256,16 +221,14 @@ describe('Mailboxes & domains page', () => {
     expect(within(deleting as HTMLElement).queryByText('Inbox placement')).not.toBeInTheDocument();
   });
 
-  it('shows empty states with a way forward', async () => {
+  it('says that no mailbox provider is available when there are no mailboxes', async () => {
     api.reach.listDomains.mockResolvedValue(list([]));
     api.reach.listMailboxes.mockResolvedValue(list([]));
     renderPage();
 
     expect(await screen.findByText('No domains connected yet.')).toBeInTheDocument();
     expect(await screen.findByText('No mailboxes yet.')).toBeInTheDocument();
-    expect(screen.getByText('Connect a domain first, then create your first mailbox.')).toBeInTheDocument();
-    // Nothing to create a mailbox on yet.
-    expect(screen.getByRole('button', { name: 'New mailbox' })).toBeDisabled();
+    expect(screen.getByText('No mailbox provider is available, so mailboxes cannot be created.')).toBeInTheDocument();
   });
 
   it('offers a retry when loading fails', async () => {
@@ -275,27 +238,22 @@ describe('Mailboxes & domains page', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
-  it('hides every write action from someone who can only read', async () => {
+  it('hides delete and disconnect from someone who can only read', async () => {
     permissions.can.mockImplementation((key: string) => key.endsWith(':read'));
     renderPage();
 
     await screen.findByText('anna@getacme.com');
-    expect(screen.queryByRole('button', { name: 'New mailbox' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Connect domain' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Open menu' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Disconnect' })).not.toBeInTheDocument();
   });
 
-  it('pauses an active mailbox and resumes a paused one', async () => {
-    api.reach.pauseMailbox.mockResolvedValue({ data: mailbox({ status: 'paused' }) });
-    const user = userEvent.setup();
+  it('offers no way to create, connect, edit, pause or resume', async () => {
     renderPage();
 
     await screen.findByText('anna@getacme.com');
-    await user.click(screen.getAllByRole('button', { name: 'Open menu' })[1]);
-    await user.click(await screen.findByRole('menuitem', { name: 'Pause' }));
-
-    await waitFor(() => expect(api.reach.pauseMailbox).toHaveBeenCalledWith('rmb_1'));
-    expect(toast.success).toHaveBeenCalledWith('Mailbox paused.');
+    for (const name of ['New mailbox', 'Connect domain', 'Edit', 'Pause', 'Resume', 'Check DNS again']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
   });
 
   it('deletes a mailbox only after confirming that billing stops', async () => {
@@ -304,8 +262,7 @@ describe('Mailboxes & domains page', () => {
     renderPage();
 
     await screen.findByText('anna@getacme.com');
-    await user.click(screen.getAllByRole('button', { name: 'Open menu' })[1]);
-    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Delete anna@getacme.com?')).toBeInTheDocument();
@@ -317,13 +274,10 @@ describe('Mailboxes & domains page', () => {
   });
 
   it('does not let a domain with mailboxes be disconnected', async () => {
-    const user = userEvent.setup();
     renderPage();
 
     await screen.findByText('getacme.com', { selector: 'p' });
-    await user.click(screen.getAllByRole('button', { name: 'Open menu' })[0]);
-    const item = await screen.findByRole('menuitem', { name: 'Disconnect' });
-    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Disconnect' })).toBeDisabled();
   });
 
   it('explains a 409 DOMAIN_HAS_MAILBOXES from the server', async () => {
@@ -335,8 +289,7 @@ describe('Mailboxes & domains page', () => {
     renderPage();
 
     await screen.findByText('getacme.com', { selector: 'p' });
-    await user.click(screen.getAllByRole('button', { name: 'Open menu' })[0]);
-    await user.click(await screen.findByRole('menuitem', { name: 'Disconnect' }));
+    await user.click(screen.getByRole('button', { name: 'Disconnect' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Disconnect' }));
 

@@ -1,5 +1,5 @@
 //! `/api/connectors` (`routes/connectors/index.ts`): the store and
-//! accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Stripe)
+//! accounting connectors (WooCommerce, Shopify, Picqer, Moneybird, Odoo)
 //! on `weldsuite_connect_domain`: the catalog, the connections and their
 //! runs, imported records and field mappings, the credential test, the
 //! Picqer push ([`crate::picqer_push`]), pause/resume, connecting and the
@@ -456,21 +456,13 @@ async fn moneybird_options(
         Err(response) => return response,
     };
     let http = caller.overrides.http(&state);
-    match moneybird_push::options(&caller.db, http.as_ref(), &row, &keyring(&caller, &state)).await
-    {
+    match moneybird_push::options(http.as_ref(), &row, &keyring(&caller, &state)).await {
         Ok(options) => Data(options).into_response(),
-        Err(moneybird_push::OptionsError::Connector(error)) if error.kind == Kind::Auth => {
+        Err(error) if error.kind == Kind::Auth => {
             ApiError::bad_request("Moneybird rejected the connection — reconnect it")
                 .into_response()
         }
-        Err(moneybird_push::OptionsError::Connector(error)) => {
-            ApiError::bad_request(error.message).into_response()
-        }
-        Err(moneybird_push::OptionsError::Database(error)) => {
-            tracing::error!(%error, "[connect-api/moneybird-push] options failed");
-            ApiError::bad_request(weldsuite_connect_domain::sync::db_error_text(&error))
-                .into_response()
-        }
+        Err(error) => ApiError::bad_request(error.message).into_response(),
     }
 }
 

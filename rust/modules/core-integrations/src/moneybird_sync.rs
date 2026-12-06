@@ -5,16 +5,16 @@
 //!
 //! An event only rings the bell. Imports and crons (`source: system`) are
 //! skipped; for anything else the producing workspace is opened and every
-//! Moneybird connection that sends an object (or the Stripe push) gets one
-//! push pass, which reads what changed from the database. Events of one
-//! workspace in a batch share one pass.
+//! Moneybird connection that sends an object gets one push pass, which
+//! reads what changed from the database. Events of one workspace in a batch
+//! share one pass.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use serde_json::Value;
 use weldsuite_connect_domain::moneybird_push::{
-    connections_by_provider, push_to_moneybird, schedule_backlog, settings_of, two_way,
+    connections_by_provider, push_to_moneybird, schedule_backlog, two_way,
 };
 use weldsuite_connect_domain::sync::{DueIndex, SyncEnv};
 use weldsuite_db::{Keyring, PgPool};
@@ -60,28 +60,21 @@ fn rings(event: &HubEvent) -> bool {
 
 /// Whether a connection sends anything to Moneybird.
 fn sends(connection: &Value) -> bool {
-    let stripe_push = settings_of(connection)
-        .and_then(|s| s.get("enabled").cloned())
-        .is_some_and(|enabled| weldsuite_connect_domain::js::truthy(&enabled));
-    stripe_push || !two_way::outbound_objects(connection).is_empty()
+    !two_way::outbound_objects(connection).is_empty()
 }
 
 impl MoneybirdSyncSubscriber {
-    /// `stripe_secret_key`: `STRIPE_SECRET_KEY`, which OAuth Stripe
-    /// connections read with (a pass may import a conflict's other side).
     pub fn new(
         tenants: Arc<dyn Tenants>,
         keyring: Keyring,
         http: Option<OutboundHttp>,
         events: EntityEventPublisher,
-        stripe_secret_key: Option<String>,
         master: Option<PgPool>,
     ) -> Self {
         Self {
             tenants,
             env: SyncEnv {
                 keyring,
-                stripe_secret_key,
                 storage: None,
                 http,
                 events,
@@ -191,9 +184,6 @@ mod tests {
         });
         assert!(!sends(&connection));
         connection["object_sync_directions"] = json!({ "contacts": "bidirectional" });
-        assert!(sends(&connection));
-        connection["object_sync_directions"] = Value::Null;
-        connection["settings"] = json!({ "moneybirdPush": { "enabled": true } });
         assert!(sends(&connection));
     }
 }

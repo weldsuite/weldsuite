@@ -29,8 +29,6 @@ import {
   useSocialSettings,
   useCreateSocialPost,
   useUpdateSocialPost,
-  usePublishSocialPost,
-  useScheduleSocialPost,
   useCreateSocialMedia,
   useCreateSocialApproval,
 } from '@/hooks/queries/use-social-queries';
@@ -43,7 +41,6 @@ import {
   zonedWallClockToInstant,
   TIMEZONES,
 } from '@/lib/timezones';
-import { accountsBlockedByMissingMedia } from '../lib/platform-constraints';
 import { isMediaUrl, toastError } from '../lib/feedback';
 
 interface SocialPost {
@@ -91,8 +88,6 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
 
   const createPost = useCreateSocialPost();
   const updatePost = useUpdateSocialPost();
-  const publishPost = usePublishSocialPost();
-  const schedulePost = useScheduleSocialPost();
   const createMedia = useCreateSocialMedia();
   const createApproval = useCreateSocialApproval();
   const { uploadFile, isUploading } = useFileUpload({
@@ -183,30 +178,6 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
     setShowUrlField(false);
   }, [editPost, defaultAccountIds, open]);
 
-  // Instagram rejects text-only posts at the platform level, and the failure
-  // only surfaces AFTER submission as a 500 carrying PostPeer's own message
-  // ("Instagram posts require at least one image or video"), by which point the
-  // post row exists and the publish slot has been claimed. Catch it here so the
-  // user sees which channel is the problem, and the remedy, before publishing.
-  //
-  // Only publish/schedule are gated — saving a draft stays allowed, since media
-  // can be attached later and a draft never reaches Instagram.
-  const blockedAccounts = useMemo(
-    () => accountsBlockedByMissingMedia(accounts, selectedAccountIds, selectedMediaIds),
-    [accounts, selectedAccountIds, selectedMediaIds],
-  );
-
-  const mediaRequiredWarning =
-    blockedAccounts.length > 0
-      ? format(t.social.messages.instagramNeedsMedia, {
-          accounts: blockedAccounts
-            .map((account: SocialAccount) =>
-              account.username ? `@${account.username}` : account.name,
-            )
-            .join(', '),
-        })
-      : null;
-
   const toggleAccount = (id: string, checked: boolean) => {
     setSelectedAccountIds((prev) => {
       if (!checked) return prev.filter((v) => v !== id);
@@ -243,34 +214,24 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
 
   const handleSchedule = async () => {
     if (!scheduledAt) return;
-    // Belt and braces alongside the disabled button: the guard must not depend
-    // on the button's disabled state staying in sync with this condition.
-    if (mediaRequiredWarning) {
-      toast.error(mediaRequiredWarning);
-      return;
-    }
     // The input is a bare wall clock; it means what it says in the SELECTED
     // zone, not the browser's. `new Date(scheduledAt)` would silently apply the
-    // viewer's own offset and publish at the wrong moment.
+    // viewer's own offset and plan the post for the wrong moment.
     const instant = zonedWallClockToInstant(scheduledAt, effectiveTimezone);
     if (!instant) {
       toast.error(t.social.messages.invalidScheduleTime);
       return;
     }
+    const payload = {
+      ...buildPostData('scheduled'),
+      scheduledAt: instant.toISOString(),
+      timezone: effectiveTimezone,
+    };
     try {
-      let postId = editPost?.id;
-      if (!postId) {
-        const res = await createPost.mutateAsync(buildPostData('draft'));
-        postId = res.data?.id;
+      if (editPost) {
+        await updatePost.mutateAsync({ id: editPost.id, ...payload });
       } else {
-        await updatePost.mutateAsync({ id: postId, ...buildPostData('scheduled') });
-      }
-      if (postId) {
-        await schedulePost.mutateAsync({
-          id: postId,
-          scheduledAt: instant.toISOString(),
-          timezone: effectiveTimezone,
-        });
+        await createPost.mutateAsync(payload);
       }
       toast.success(t.social.messages.postScheduled);
       onOpenChange(false);
@@ -281,13 +242,9 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
 
   const approvalRequired = Boolean(settingsData?.data?.defaultApprovalRequired);
 
-  /** Save with intended schedule + open an approval request. Approve later auto-schedules. */
+  /** Save with the planned time + open an approval request. */
   const handleSubmitForApproval = async () => {
     if (!scheduledAt) return;
-    if (mediaRequiredWarning) {
-      toast.error(mediaRequiredWarning);
-      return;
-    }
     const instant = zonedWallClockToInstant(scheduledAt, effectiveTimezone);
     if (!instant) {
       toast.error(t.social.messages.invalidScheduleTime);
@@ -317,29 +274,6 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
       onOpenChange(false);
     } catch (err) {
       toastError(t.social.messages.approvalFailed, err);
-    }
-  };
-
-  const handlePublishNow = async () => {
-    if (mediaRequiredWarning) {
-      toast.error(mediaRequiredWarning);
-      return;
-    }
-    try {
-      let postId = editPost?.id;
-      if (!postId) {
-        const res = await createPost.mutateAsync(buildPostData('draft'));
-        postId = res.data?.id;
-      } else {
-        await updatePost.mutateAsync({ id: postId, ...buildPostData('draft') });
-      }
-      if (postId) {
-        await publishPost.mutateAsync(postId);
-      }
-      toast.success(t.social.messages.postPublished);
-      onOpenChange(false);
-    } catch (err) {
-      toastError(t.social.messages.publishFailed, err);
     }
   };
 
@@ -403,8 +337,6 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
   const isLoading =
     createPost.isPending ||
     updatePost.isPending ||
-    publishPost.isPending ||
-    schedulePost.isPending ||
     createApproval.isPending ||
     createMedia.isPending ||
     isUploading;
@@ -560,14 +492,6 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
             )}
           </div>
 
-          {/* Sits directly under both remedies — the media picker and the
-              add-by-URL field — so the fix is the next thing in reach. */}
-          {mediaRequiredWarning && (
-            <p role="alert" className="text-sm text-amber-600 dark:text-amber-500">
-              {mediaRequiredWarning}
-            </p>
-          )}
-
           {/* Schedule toggle */}
           <div className="flex items-center gap-2">
             <Checkbox
@@ -626,8 +550,7 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
                 isLoading ||
                 !content ||
                 !scheduledAt ||
-                selectedAccountIds.length === 0 ||
-                !!mediaRequiredWarning
+                selectedAccountIds.length === 0
               }
             >
               {t.social.posts.submitForApproval}
@@ -641,21 +564,12 @@ export function ComposerDialog({ open, onOpenChange, editPost, defaultAccountIds
                 isLoading ||
                 !content ||
                 !scheduledAt ||
-                selectedAccountIds.length === 0 ||
-                !!mediaRequiredWarning
+                selectedAccountIds.length === 0
               }
             >
               {t.social.actions.schedule}
             </Button>
           )}
-          <Button
-            onClick={() => void handlePublishNow()}
-            disabled={
-              isLoading || !content || selectedAccountIds.length === 0 || !!mediaRequiredWarning
-            }
-          >
-            {t.social.posts.publishNow}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

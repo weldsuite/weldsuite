@@ -1,7 +1,7 @@
 import { createFileRoute, useSearch } from '@tanstack/react-router';
 import IntegrationsCallbackPage from '@/app/settings/integrations/callback/page';
 
-// The return URL Moneybird and Stripe were registered with before connectors
+// The return URL Moneybird was registered with before connectors
 // moved to Settings → Integrations; Global's backend still sends it.
 // `weldconnect_` keeps it out of WeldConnect's layout, so it works without
 // WeldConnect installed. Remove it once Global is retired.

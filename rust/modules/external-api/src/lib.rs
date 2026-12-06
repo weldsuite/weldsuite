@@ -111,8 +111,6 @@ pub struct ExternalApiState {
     /// WeldDesk's `AssignmentRouter` (`HELPDESK_WORKFLOW`); `None` picks in
     /// the request, as the worker does without the binding.
     pub assignment: Option<Arc<weldsuite_desk_domain::assignment_router::AssignmentRouter>>,
-    /// Outbound HTTP (PostPeer, for social publishing).
-    pub http: Option<weldsuite_ports::OutboundHttp>,
     /// WeldMail's sending: customer mail and the outbound guard's ledgers,
     /// and the MX lookups' DNS-over-HTTPS client.
     pub mail: MailBindings,

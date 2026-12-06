@@ -38,16 +38,10 @@ export function describeFeedError(
 
   if (err instanceof BankFeedLaunchError) {
     switch (err.code) {
-      case 'script_failed':
-        return withDetail(texts.scriptFailed, null);
       case 'incomplete_session':
         return withDetail(texts.incompleteSession, null);
       case 'insecure_url':
         return withDetail(texts.insecureUrl, null);
-      case 'stripe_not_configured':
-        return withDetail(texts.stripeNotConfigured, null);
-      case 'provider_error':
-        return withDetail(texts.providerWindow, err.detail);
     }
   }
 

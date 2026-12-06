@@ -44,10 +44,10 @@ The options depend on your entity's country and on what WeldSuite has enabled th
 
 | Provider | Where | History on first connection |
 | --- | --- | --- |
-| Plaid | United States | Up to 730 days (about two years) |
-| Stripe | United States | Up to 180 days |
 | Ponto | Belgium, the Netherlands and other EU countries | Up to 540 days; bank access is renewed every 180 days |
 | Enable Banking | Most European countries, including the UK | Depends on the bank, up to 730 days; access is renewed every 180 days |
+
+No bank feed covers US banks at the moment, so a US entity imports [statement files](#import-a-statement-file) instead.
 
 History further back than the provider offers has to come from a [statement import](#import-a-statement-file). Bank feeds and statement imports work side by side.
 

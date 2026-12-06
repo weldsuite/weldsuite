@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@weldsuite/ui/components/button';
-import { Switch } from '@weldsuite/ui/components/switch';
 import { Label } from '@weldsuite/ui/components/label';
-import { Checkbox } from '@weldsuite/ui/components/checkbox';
-import { Input } from '@weldsuite/ui/components/input';
 import { Badge } from '@weldsuite/ui/components/badge';
 import {
   Select,
@@ -15,8 +12,6 @@ import {
 } from '@weldsuite/ui/components/select';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n/provider';
-import { Link } from '@/lib/router';
-import { isFeatureAvailable } from '@/lib/edition';
 import {
   useMoneybirdPushOptions,
   useMoneybirdPushStatus,
@@ -41,19 +36,25 @@ function sendsToMoneybird(connection: ConnectorConnection): boolean {
   });
 }
 
-const NONE_VALUE = '__none__';
 const AUTOMATIC_VALUE = '__automatic__';
 
-const EMPTY_SETTINGS: MoneybirdPushSettings = {
-  enabled: false,
-  sourceConnectionIds: [],
-  revenueLedgerAccountId: null,
-  financialAccountId: null,
-  feeLedgerAccountId: null,
-  payoutLedgerAccountId: null,
-  taxRateOverrides: { reverseCharge: null, outsideEu: null, exempt: null, noTax: null },
-  startDate: null,
+const NO_TAX_RATE_OVERRIDES: MoneybirdPushTaxRateOverrides = {
+  reverseCharge: null,
+  outsideEu: null,
+  exempt: null,
+  noTax: null,
 };
+
+type PushDraft = Required<MoneybirdPushSettings>;
+
+/** The saved settings, reduced to the fields the settings PATCH takes. */
+function draftFrom(saved: MoneybirdPushSettings | null | undefined): PushDraft {
+  return {
+    revenueLedgerAccountId: saved?.revenueLedgerAccountId ?? null,
+    expenseLedgerAccountId: saved?.expenseLedgerAccountId ?? null,
+    taxRateOverrides: { ...NO_TAX_RATE_OVERRIDES, ...saved?.taxRateOverrides },
+  };
+}
 
 const RUN_STATUS_CLASSES: Record<string, string> = {
   success: 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300 border-green-200 dark:border-green-800',
@@ -123,7 +124,7 @@ interface PushStatusPanelProps {
   onSendNow: () => void;
   sending: boolean;
   canManage: boolean;
-  /** Something is set to send to Moneybird, so Send now makes sense without the Stripe push. */
+  /** Something is set to send to Moneybird, so Send now has work to do. */
   sendEnabled: boolean;
 }
 
@@ -150,18 +151,15 @@ function PushStatusPanel({
           size="sm"
           variant="outline"
           onClick={onSendNow}
-          disabled={!(status?.enabled || sendEnabled) || sending || running || !canManage}
+          disabled={!sendEnabled || sending || running || !canManage}
         >
           {sending || running ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
           {tp.sendNow}
         </Button>
       </div>
-      <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
-        <p>{format(tp.pushedInvoices, { count: status?.pushedInvoices ?? 0 })}</p>
-        <p>{format(tp.pendingInvoices, { count: status?.pendingInvoices ?? 0 })}</p>
-        <p>{format(tp.pushedPayouts, { count: status?.pushedPayouts ?? 0 })}</p>
-        <p>{format(tp.pendingPayouts, { count: status?.pendingPayouts ?? 0 })}</p>
-      </div>
+      <p className="text-muted-foreground text-xs">
+        {format(tp.pushedInvoices, { count: status?.pushedInvoices ?? 0 })}
+      </p>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-muted-foreground">{tp.lastRunLabel}:</span>
         {lastRun ? (
@@ -201,47 +199,6 @@ function PushStatusPanel({
   );
 }
 
-interface SourceConnectionsFieldProps {
-  tp: MoneybirdPushTranslations;
-  connections: Array<{ id: string; displayName: string | null; externalAccountId: string | null }>;
-  selected: string[];
-  disabled: boolean;
-  onToggle: (id: string, checked: boolean) => void;
-}
-
-function SourceConnectionsField({ tp, connections, selected, disabled, onToggle }: Readonly<SourceConnectionsFieldProps>) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-sm font-medium">{tp.sourceConnectionsLabel}</p>
-      <p className="text-muted-foreground text-xs">{tp.sourceConnectionsHint}</p>
-      {connections.length === 0 ? (
-        <div className="rounded-md border border-dashed p-3 text-xs">
-          <p className="text-muted-foreground">{tp.noStripeConnections}</p>
-          <p className="text-muted-foreground mt-1">
-            {tp.noStripeConnectionsHint}{' '}
-            <Link href="/settings/integrations/stripe" className="text-primary underline">
-              {tp.connectStripeLink}
-            </Link>
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {connections.map((conn) => (
-            <label key={conn.id} className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={selected.includes(conn.id)}
-                disabled={disabled}
-                onCheckedChange={(checked) => onToggle(conn.id, checked === true)}
-              />
-              {conn.displayName || conn.externalAccountId || conn.id}
-            </label>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 interface MoneybirdPushSettingsPanelProps {
   connection: ConnectorConnection;
   canManage: boolean;
@@ -252,15 +209,15 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
   const tc = t.settings.integrations.connectors;
   const tp = tc.moneybirdPush;
 
-  const twoWay = isFeatureAvailable('moneybirdTwoWay');
-  const [draft, setDraft] = useState<MoneybirdPushSettings>(connection.settings?.moneybirdPush ?? EMPTY_SETTINGS);
+  const saved = connection.settings?.moneybirdPush;
+  const [draft, setDraft] = useState(() => draftFrom(saved));
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
-    setDraft(connection.settings?.moneybirdPush ?? EMPTY_SETTINGS);
+    setDraft(draftFrom(saved));
     setDirty(false);
     // Only reset the draft when the underlying connection/settings change, not on every keystroke.
-  }, [connection.id, connection.settings?.moneybirdPush]);
+  }, [connection.id, saved]);
 
   const { data: optionsData, isLoading: optionsLoading, isError: optionsError } = useMoneybirdPushOptions(
     connection.id,
@@ -271,7 +228,7 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
   const update = useUpdateConnector();
   const triggerPush = useTriggerMoneybirdPush();
 
-  const applyPatch = (patch: Partial<MoneybirdPushSettings>) => {
+  const applyPatch = (patch: Partial<PushDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
     setDirty(true);
   };
@@ -281,26 +238,9 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
     setDirty(true);
   };
 
-  const toggleSourceConnection = (id: string, checked: boolean) => {
-    setDraft((prev) => {
-      const without = prev.sourceConnectionIds.filter((item) => item !== id);
-      return { ...prev, sourceConnectionIds: checked ? [...without, id] : without };
-    });
-    setDirty(true);
-  };
-
   const handleSave = () => {
-    if (draft.enabled && !draft.revenueLedgerAccountId) {
-      toast.error(tp.revenueLedgerRequired);
-      return;
-    }
-    // Global's route does not know the expense ledger, so it is only sent where two-way exists.
-    const { expenseLedgerAccountId, ...withoutExpense } = draft;
-    const payload: MoneybirdPushSettings = twoWay
-      ? { ...withoutExpense, expenseLedgerAccountId: expenseLedgerAccountId ?? null }
-      : withoutExpense;
     update.mutate(
-      { connectionId: connection.id, settings: { moneybirdPush: payload } },
+      { connectionId: connection.id, settings: { moneybirdPush: draft } },
       {
         onSuccess: () => {
           toast.success(tp.saved);
@@ -330,17 +270,9 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
 
   return (
     <div className="mb-6 space-y-4 rounded-lg border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium">{tp.title}</p>
-          <p className="text-muted-foreground text-xs">{tp.description}</p>
-        </div>
-        <Switch
-          checked={draft.enabled}
-          disabled={!canManage}
-          aria-label={tp.enableLabel}
-          onCheckedChange={(checked) => applyPatch({ enabled: checked })}
-        />
+      <div>
+        <p className="text-sm font-medium">{tp.title}</p>
+        <p className="text-muted-foreground text-xs">{tp.description}</p>
       </div>
 
       {optionsError ? <p className="text-destructive text-xs">{tp.optionsFailed}</p> : null}
@@ -351,14 +283,6 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
         </div>
       ) : (
         <>
-          <SourceConnectionsField
-            tp={tp}
-            connections={options?.stripeConnections ?? []}
-            selected={draft.sourceConnectionIds}
-            disabled={!canManage}
-            onToggle={toggleSourceConnection}
-          />
-
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="mb-push-revenue-ledger">{tp.revenueLedgerLabel}</Label>
@@ -367,7 +291,7 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
                 disabled={!canManage}
                 onValueChange={(value) => applyPatch({ revenueLedgerAccountId: value || null })}
               >
-                <SelectTrigger id="mb-push-revenue-ledger">
+                <SelectTrigger id="mb-push-revenue-ledger" aria-describedby="mb-push-two-way-ledger-hint">
                   <SelectValue placeholder={tp.revenueLedgerPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
@@ -380,41 +304,18 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
               </Select>
             </div>
 
-            {twoWay ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="mb-push-expense-ledger">{tp.expenseLedgerLabel}</Label>
-                <Select
-                  value={draft.expenseLedgerAccountId ?? ''}
-                  disabled={!canManage}
-                  onValueChange={(value) => applyPatch({ expenseLedgerAccountId: value || null })}
-                >
-                  <SelectTrigger id="mb-push-expense-ledger" aria-describedby="mb-push-two-way-ledger-hint">
-                    <SelectValue placeholder={tp.expenseLedgerPlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ledgerAccounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>
-                        {account.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ) : null}
-
             <div className="space-y-1.5">
-              <Label htmlFor="mb-push-financial-account">{tp.financialAccountLabel}</Label>
+              <Label htmlFor="mb-push-expense-ledger">{tp.expenseLedgerLabel}</Label>
               <Select
-                value={draft.financialAccountId ?? NONE_VALUE}
+                value={draft.expenseLedgerAccountId ?? ''}
                 disabled={!canManage}
-                onValueChange={(value) => applyPatch({ financialAccountId: value === NONE_VALUE ? null : value })}
+                onValueChange={(value) => applyPatch({ expenseLedgerAccountId: value || null })}
               >
-                <SelectTrigger id="mb-push-financial-account">
-                  <SelectValue placeholder={tp.financialAccountPlaceholder} />
+                <SelectTrigger id="mb-push-expense-ledger" aria-describedby="mb-push-two-way-ledger-hint">
+                  <SelectValue placeholder={tp.expenseLedgerPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE_VALUE}>{tp.financialAccountNone}</SelectItem>
-                  {(options?.financialAccounts ?? []).map((account) => (
+                  {ledgerAccounts.map((account) => (
                     <SelectItem key={account.id} value={account.id}>
                       {account.name}
                     </SelectItem>
@@ -422,58 +323,11 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
                 </SelectContent>
               </Select>
             </div>
-
-            {draft.financialAccountId ? (
-              <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="mb-push-fee-ledger">{tp.feeLedgerLabel}</Label>
-                  <Select
-                    value={draft.feeLedgerAccountId ?? ''}
-                    disabled={!canManage}
-                    onValueChange={(value) => applyPatch({ feeLedgerAccountId: value || null })}
-                  >
-                    <SelectTrigger id="mb-push-fee-ledger">
-                      <SelectValue placeholder={tp.feeLedgerPlaceholder} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ledgerAccounts.map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="mb-push-payout-ledger">{tp.payoutLedgerLabel}</Label>
-                  <Select
-                    value={draft.payoutLedgerAccountId ?? ''}
-                    disabled={!canManage}
-                    onValueChange={(value) => applyPatch({ payoutLedgerAccountId: value || null })}
-                  >
-                    <SelectTrigger id="mb-push-payout-ledger">
-                      <SelectValue placeholder={tp.payoutLedgerPlaceholder} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ledgerAccounts.map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {account.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
-            ) : null}
           </div>
 
-          {twoWay ? (
-            <p id="mb-push-two-way-ledger-hint" className="text-muted-foreground text-[11px]">
-              {tp.twoWayLedgerHint}
-            </p>
-          ) : null}
-          <p className="text-muted-foreground text-[11px]">{tp.setupHint}</p>
+          <p id="mb-push-two-way-ledger-hint" className="text-muted-foreground text-[11px]">
+            {tp.twoWayLedgerHint}
+          </p>
 
           <div>
             <p className="text-sm font-medium">{tp.taxOverridesTitle}</p>
@@ -514,18 +368,6 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="mb-push-start-date">{tp.startDateLabel}</Label>
-            <p className="text-muted-foreground text-xs">{tp.startDateDescription}</p>
-            <Input
-              id="mb-push-start-date"
-              type="date"
-              disabled={!canManage}
-              value={draft.startDate ?? ''}
-              onChange={(event) => applyPatch({ startDate: event.target.value || null })}
-            />
-          </div>
-
           {canManage ? (
             <Button size="sm" onClick={handleSave} disabled={update.isPending || !dirty}>
               {update.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
@@ -544,7 +386,7 @@ export function MoneybirdPushSettingsPanel({ connection, canManage }: Readonly<M
         onSendNow={handleSendNow}
         sending={triggerPush.isPending}
         canManage={canManage}
-        sendEnabled={twoWay && sendsToMoneybird(connection)}
+        sendEnabled={sendsToMoneybird(connection)}
       />
     </div>
   );

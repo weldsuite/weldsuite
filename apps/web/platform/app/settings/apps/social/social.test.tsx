@@ -27,8 +27,6 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: locale }) };
 });
 vi.mock('@weldsuite/i18n/client', () => ({ useTranslations: () => (key: string) => key }));
-// The EU edition's PostPeer notice reads its own query (covered in settings/outside-eu).
-vi.mock('@/components/outside-eu/outside-eu-notice', () => ({ OutsideEuNotice: () => null }));
 vi.mock('@/hooks/queries/use-social-queries', () => ({
   useSocialSettings: () => m.settings,
   useSocialTimezones: () => m.timezones,
@@ -102,7 +100,7 @@ describe('WeldSocial general settings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.settings = {
-      data: { data: { defaultTimezone: 'Europe/Amsterdam', defaultApprovalRequired: true, autoScheduleEnabled: false, hashtagSuggestions: true, linkShortening: false } },
+      data: { data: { defaultTimezone: 'Europe/Amsterdam', defaultApprovalRequired: true, hashtagSuggestions: true, linkShortening: false } },
       isLoading: false,
     };
     m.timezones = { data: { data: ['Europe/Amsterdam', 'America/New_York'] } };
@@ -118,7 +116,6 @@ describe('WeldSocial general settings', () => {
   it('loads the saved defaults into the form', async () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
-    expect(screen.getByLabelText(ts.settings.autoPublish).getAttribute('aria-checked')).toBe('false');
     expect(screen.getByLabelText('sweep.miscA.socialSettings.hashtagSuggestions').getAttribute('aria-checked')).toBe('true');
     expect((screen.getByLabelText('select') as HTMLSelectElement).value).toBe('Europe/Amsterdam');
   });
@@ -127,14 +124,12 @@ describe('WeldSocial general settings', () => {
     render(<SocialGeneralSettings />);
     await waitFor(() => expect(screen.getByLabelText(ts.settings.requireApproval).getAttribute('aria-checked')).toBe('true'));
     fireEvent.change(screen.getByLabelText('select'), { target: { value: 'America/New_York' } });
-    await userEvent.click(screen.getByLabelText(ts.settings.autoPublish));
     await userEvent.click(screen.getByLabelText('sweep.miscA.socialSettings.linkShortening'));
     await userEvent.click(screen.getByRole('button', { name: ts.actions.save }));
     await waitFor(() =>
       expect(m.updateSettings).toHaveBeenCalledWith({
         defaultTimezone: 'America/New_York',
         defaultApprovalRequired: true,
-        autoScheduleEnabled: true,
         hashtagSuggestions: true,
         linkShortening: true,
       }),

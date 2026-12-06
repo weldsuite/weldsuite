@@ -83,7 +83,6 @@ async fn reload(db: &PgPool, id: &str) -> Value {
 fn env(fake: &Arc<FakeOdoo>) -> SyncEnv {
     SyncEnv {
         keyring: Keyring::default(),
-        stripe_secret_key: None,
         storage: None,
         http: Some(fake.http()),
         events: EntityEventPublisher::new(None, TaskTracker::new()),

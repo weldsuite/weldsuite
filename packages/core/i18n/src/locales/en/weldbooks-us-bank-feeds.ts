@@ -21,8 +21,6 @@ export const weldbooksUsBankFeeds = {
   },
 
   providers: {
-    plaid: 'Plaid',
-    stripe_fc: 'Stripe',
     ponto: 'Ponto',
     enable_banking: 'Enable Banking',
     teller: 'Teller',
@@ -166,17 +164,11 @@ export const weldbooksUsBankFeeds = {
     reconnected: '{bank} reconnected.',
     accountsAdded: 'Accounts updated for {bank}.',
     syncStarted: 'First sync started. New transactions show up in a moment.',
-    /** Shown before the provider's window opens: what the user agrees to. */
+    /** Shown before the link starts: what the user agrees to. */
     consent: {
-      withProviderPolicy:
-        'By continuing, you agree that WeldSuite and {provider} access your bank account and transaction data to keep your books, as described in the {weldsuitePolicy} and the {providerPolicy}.',
-      withoutProviderPolicy:
+      agreement:
         'By continuing, you agree that WeldSuite and {provider} access your bank account and transaction data to keep your books, as described in the {weldsuitePolicy}.',
       weldsuitePolicy: 'WeldSuite Privacy Policy',
-      providerPolicies: {
-        plaid: 'Plaid End User Privacy Policy',
-        stripe_fc: 'Stripe Privacy Policy',
-      },
     },
     /** Confirming a connection above the ones the plan includes. */
     extra: {
@@ -259,7 +251,6 @@ export const weldbooksUsBankFeeds = {
       missingCode: 'Your bank did not return an authorization code.',
       deniedWithReason: 'Your bank did not approve the connection: {reason}',
       stateMismatch: 'The response from your bank does not match the connection you started. Start again from Bank feeds.',
-      missingOAuthState: 'Your bank did not return to the connection you started. Start again from Bank feeds.',
     },
   },
 
@@ -305,11 +296,8 @@ export const weldbooksUsBankFeeds = {
     providerFailed: 'The bank data provider could not complete the request. Try again in a few minutes.',
     unavailable: 'This bank feed provider is not set up yet. Contact support if this keeps happening.',
     badRequest: 'The bank feed provider did not accept the request.',
-    scriptFailed: 'The bank connection window could not be loaded. Check your connection or ad blocker and try again.',
     incompleteSession: 'The bank connection could not be started. Try again.',
     insecureUrl: 'The bank sent a link that is not secure, so the connection was stopped.',
-    stripeNotConfigured: 'Stripe bank connections are not set up in this environment.',
-    providerWindow: 'The bank connection window reported a problem.',
     detail: 'Reported: {detail}',
     limitReached: 'The bank connections your plan includes are all in use.',
     billingAdminRequired:

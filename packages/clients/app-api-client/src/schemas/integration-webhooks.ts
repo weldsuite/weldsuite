@@ -29,20 +29,6 @@ export const hubspotWebhookAckSchema = z.object({
   processed: z.number().int().nonnegative(),
 });
 
-/** `POST /webhooks/meta/ads`: each change of the delivery, handed to connect-api or not. */
-export const metaAdsWebhookAckSchema = z.object({
-  data: z.object({
-    processed: z.number().int().nonnegative(),
-    responses: z.array(
-      z.union([
-        z.object({ platformAccountId: z.string(), status: z.number().int() }),
-        z.object({ skipped: z.literal(true), platformAccountId: z.string() }),
-        z.object({ error: z.string(), platformAccountId: z.string() }),
-      ]),
-    ),
-  }),
-});
-
 /**
  * `POST /webhooks/connectors/:connectionId`: a store's or accounting
  * connector's webhook, relayed from connect-api's `connector-event` route.
@@ -50,12 +36,6 @@ export const metaAdsWebhookAckSchema = z.object({
 export const connectorWebhookRelaySchema = z.object({
   data: z.object({ message: z.string() }),
 });
-
-/** `POST /webhooks/stripe-connect`: the event delivered to each connection of its account, or ignored. */
-export const stripeConnectWebhookAckSchema = z.union([
-  z.object({ received: z.literal(true), delivered: z.number().int().positive() }),
-  z.object({ received: z.literal(true), ignored: z.enum(['platform event', 'unknown account']) }),
-]);
 
 /** `POST /integration-webhook/slack`: Slack's URL verification handshake (events are answered with an empty 200). */
 export const slackWebhookAckSchema = z.object({ challenge: z.string() });

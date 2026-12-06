@@ -354,13 +354,6 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
   value: {{ . | quote }}
 {{- end }}
 {{- with .Values.config.host }}
-{{- with .dnsProvider }}
-{{- if not (has . (list "cloudflare" "hetzner")) }}
-{{- fail (printf "config.host.dnsProvider must be cloudflare or hetzner, not %q" .) }}
-{{- end }}
-- name: WELDHOST_DNS_PROVIDER
-  value: {{ . | quote }}
-{{- end }}
 {{- with .nameservers }}
 - name: WELDHOST_NAMESERVERS
   value: {{ join "," . | quote }}

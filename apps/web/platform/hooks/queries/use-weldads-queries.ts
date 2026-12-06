@@ -98,34 +98,6 @@ export function useWeldAdsCampaigns(params?: { limit?: number; adAccountId?: str
   });
 }
 
-export function useWeldAdsAuthorizeFacebook() {
-  const { getClient } = useAppApiClient();
-  return useMutation({
-    mutationFn: async () => {
-      const client = await getClient();
-      const res = await client.post<DataResponse<{ authorizeUrl: string; state: string }>>(
-        '/ad-connections/facebook/authorize',
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useCompleteWeldAdsFacebookOAuth() {
-  const { getClient } = useAppApiClient();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: { code: string; state: string }) => {
-      const client = await getClient();
-      const res = await client.post<DataResponse<{ id: string }>>('/ad-connections/facebook/callback', input);
-      return res.data;
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: weldadsKeys.all });
-    },
-  });
-}
-
 export function useUpdateWeldAdsAccount() {
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
@@ -136,24 +108,6 @@ export function useUpdateWeldAdsAccount() {
         isSelected: input.isSelected,
       });
       return res.data;
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: weldadsKeys.all });
-    },
-  });
-}
-
-export function useSyncWeldAdsConnection() {
-  const { getClient } = useAppApiClient();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: { connectionId: string; scope?: 'full' | 'push' | 'pull' | 'metrics' }) => {
-      const client = await getClient();
-      const scope = input.scope === 'metrics' ? 'pull' : input.scope;
-      const qs = scope ? buildQueryString({ scope }) : '';
-      return client.post<DataResponse<{ syncedCampaigns: number; writtenCampaigns: number; pushed: number; failed: number; pulled: number }>>(
-        `/ad-connections/${input.connectionId}/sync${qs}`,
-      );
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: weldadsKeys.all });

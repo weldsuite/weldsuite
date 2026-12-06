@@ -3,7 +3,7 @@ title: Integrations
 description: Connect WeldSuite to the other apps you use, from store and accounting connectors to the apps your workflows post to.
 screenshots_todo:
   - file: settings-integrations-page.png
-    shows: Settings → Integrations with the category list on the left and cards for Moneybird, Stripe, Slack, Gmail and Google Sheets, at least one showing Connected
+    shows: Settings → Integrations with the category list on the left and cards for Moneybird, Slack, Gmail and Google Sheets, at least one showing Connected
 ---
 
 **Settings** → **Integrations** is where you connect WeldSuite to other apps. Connections belong to the workspace, and they work whichever WeldSuite apps you have installed. {% .lead %}
@@ -23,7 +23,7 @@ Which apps you see depends on your edition. Apps that need a service your editio
 | Category | Apps | What the connection does |
 | --- | --- | --- |
 | **E-Commerce** | WooCommerce, Shopify | Imports products, orders and customers. Updates arrive over webhooks. |
-| **Accounting** | Moneybird, Stripe | Imports into WeldBooks. See [Connectors](#connectors). |
+| **Accounting** | Moneybird | Imports into WeldBooks. See [Connectors](#connectors). |
 | **Warehouse** | Picqer | Syncs products, stock, orders, pick lists and purchases both ways. |
 | **ERP** | Odoo | Feeds WeldStash replenishment and sends reorders back as requests for quotation. |
 | **Communication**, **Productivity**, **Calendar** | Slack, Gmail, Google Sheets, Google Calendar | Lets workflow steps use the app. See [App steps](/weldconnect/connect-apps). |
@@ -38,7 +38,7 @@ Which apps you see depends on your edition. Apps that need a service your editio
 
 How you connect depends on the app:
 
-- **Sign in at the app**: Moneybird, Stripe, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
+- **Sign in at the app**: Moneybird, WooCommerce, Slack, Gmail, Google Sheets and Google Calendar. Click **Connect**, sign in at the app and allow the access it asks for. You come back to the app's page in **Settings** → **Integrations**.
 - **Paste a key**: Shopify, Picqer and Odoo. Click **Connect** and paste the values from your account at the app, for example Shopify's custom app credentials or Picqer's subdomain and API key. WeldSuite stores them encrypted and never shows them again.
 - **GitHub** uses the WeldSuite GitHub App. Install it from the **GitHub** page first.
 
@@ -61,14 +61,13 @@ On the **GitHub** page, once the GitHub App is installed, click **Use in workflo
 
 ## Connectors
 
-Connectors import live data from Shopify, WooCommerce, Moneybird, Stripe, Picqer and Odoo. After the first import, the app pushes changes over webhooks, and a periodic catch-up fills any gaps.
+Connectors import live data from Shopify, WooCommerce, Moneybird, Picqer and Odoo. After the first import, the app pushes changes over webhooks, and a periodic catch-up fills any gaps.
 
 - **Shopify and WooCommerce**: products, orders and customers.
-- **Moneybird**: contacts, sales invoices, products and purchase invoices into WeldBooks. Moneybird stays the book of record: imported invoices and bills do not post to the WeldSuite ledger. It can also receive your Stripe sales; see [Send Stripe sales to Moneybird](/weldconnect/stripe-to-moneybird).
+- **Moneybird**: contacts, sales invoices, products and purchase invoices into WeldBooks. Moneybird stays the book of record: imported invoices and bills do not post to the WeldSuite ledger.
   - **Live updates**: changes you make in Moneybird show up in WeldSuite within seconds. The connection's **Settings** tab shows whether live updates are **On** or **Off**. If they are off, click **Turn on live updates**; WeldSuite also sets them up again on its own within a few hours.
   - **Sending to Moneybird**: for contacts, products, sales invoices and bills you can set the direction per object to **Two-way** or **One-way (out to store)**. Only records you make in WeldBooks after switching an object on are created in Moneybird; your existing history is not copied. Records that came from Moneybird are updated in place when you change them in WeldBooks. Invoices made in WeldBooks go to Moneybird once they are sent, as external sales invoices that keep the WeldBooks number (Moneybird does not email them), and bills go once they are approved. Moneybird does not allow sent invoices to be edited, so a sent invoice can only be credited in Moneybird. Choose the revenue ledger (invoices and products) and the expense ledger (bills) in the push settings.
   - **Bank accounts and bank transactions** always come from Moneybird: bank data arrives through the bank feed there, so these two objects cannot be sent. When you reconcile a bank line in WeldBooks, Moneybird receives it as the payment's bank link.
-- **Stripe**: finalized invoices, payments, fees and payouts into WeldBooks.
 - **Picqer**: products, stock, warehouses, orders, pick lists and purchases, both ways.
 - **Odoo**: products, suppliers, stock, purchase orders and sales history for WeldStash replenishment.
 
@@ -89,4 +88,3 @@ On the EU edition, cards for apps that keep your data outside the EU are labelle
 ## Next steps
 
 - [App steps: Slack, Google and GitHub](/weldconnect/connect-apps)
-- [Send Stripe sales to Moneybird](/weldconnect/stripe-to-moneybird)

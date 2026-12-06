@@ -1,6 +1,6 @@
 //! WeldReach's inbound path (`email/handler.ts`, `services/inbound.ts`,
-//! `lib/inbound/*`): the replies, automatic replies and bounces Mailpool
-//! forwards from each mailbox to `reply+<token>@REACH_INBOUND_DOMAIN`.
+//! `lib/inbound/*`): the replies, automatic replies and bounces a mailbox
+//! forwards to `reply+<token>@REACH_INBOUND_DOMAIN`.
 //!
 //! - [`parse`]: the message (postal-mime's port), Message-IDs, the token.
 //! - [`rules`], [`bounce`]: auto-replies, the opt-out rule, the kind, and

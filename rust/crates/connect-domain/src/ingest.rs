@@ -46,7 +46,6 @@ use crate::mappers::{
     map_with_field_mappings,
 };
 use crate::moneybird::{AttachmentKind, Moneybird};
-use crate::stripe::Stripe;
 use crate::tables;
 
 const MAX_ERROR_SAMPLES: usize = 5;
@@ -56,7 +55,6 @@ const MAX_ERROR_MESSAGE_LENGTH: usize = 200;
 /// cap. What a run leaves is fetched by the next one
 /// ([`moneybird_attachment_backlog`]).
 pub const MONEYBIRD_ATTACHMENT_DOWNLOAD_BUDGET: i64 = 250;
-pub const STRIPE_PDF_DOWNLOAD_BUDGET: i64 = 30;
 
 /// `IngestCounts` + `errorSamples`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -106,14 +104,6 @@ pub struct MoneybirdFiles {
     pub budget: Arc<AtomicI64>,
 }
 
-/// Stripe invoice PDF copies (`StripeInvoicePdfContext`).
-pub struct StripeFiles {
-    pub client: Stripe,
-    pub storage: Arc<dyn DynFileStore>,
-    pub workspace_id: String,
-    pub budget: Arc<AtomicI64>,
-}
-
 /// `IngestArgs`.
 pub struct IngestArgs<'a> {
     pub db: &'a PgPool,
@@ -132,7 +122,8 @@ pub struct IngestArgs<'a> {
     pub entity_id: Option<&'a str>,
     pub force_deleted: bool,
     pub moneybird_files: Option<&'a MoneybirdFiles>,
-    pub stripe_files: Option<&'a StripeFiles>,
+    /// Moneybird financial accounts whose bank account and transactions are
+    /// skipped (`crate::sync::skipped_financial_account_ids`).
     pub skip_financial_account_ids: &'a [String],
 }
 
@@ -1805,57 +1796,6 @@ async fn sync_moneybird_attachments(
     Some(keys)
 }
 
-/// `storeStripeInvoicePdf(ctx, invoice)`.
-async fn store_stripe_pdf(
-    files: &StripeFiles,
-    http: Option<&OutboundHttp>,
-    invoice: &Value,
-) -> Option<Vec<String>> {
-    let (Some(id), Some(url)) = (
-        invoice.get("id").and_then(Value::as_str),
-        invoice.get("invoice_pdf").and_then(Value::as_str),
-    ) else {
-        return Some(Vec::new());
-    };
-    if !take_budget(&files.budget) {
-        return None;
-    }
-    let Ok(Some((bytes, content_type))) = files.client.download_invoice_pdf(http, url).await else {
-        return Some(Vec::new());
-    };
-    let account = files.client.account_id.as_deref().unwrap_or("account");
-    let key = format!(
-        "workspaces/{}/connectors/stripe/{account}/stripe_invoice/{id}/invoice.pdf",
-        files.workspace_id
-    );
-    if put(&files.storage, &key, bytes, &content_type).await {
-        Some(vec![key])
-    } else {
-        Some(Vec::new())
-    }
-}
-
-async fn attachments_unset(db: &PgPool, invoice: bool, id: &str) -> Result<bool, DbErr> {
-    let keys: Option<Option<Value>> = if invoice {
-        invoices::Entity::find()
-            .select_only()
-            .column(invoices::Column::AttachmentKeys)
-            .filter(invoices::Column::Id.eq(id))
-            .into_tuple()
-            .one(&orm(db))
-            .await?
-    } else {
-        bills::Entity::find()
-            .select_only()
-            .column(bills::Column::AttachmentKeys)
-            .filter(bills::Column::Id.eq(id))
-            .into_tuple()
-            .one(&orm(db))
-            .await?
-    };
-    Ok(keys.flatten().is_none_or(|k| k.is_null()))
-}
-
 /// The stored `attachment_keys` of an invoice or bill (`None`: never set).
 async fn stored_attachment_keys(
     db: &PgPool,
@@ -2112,14 +2052,6 @@ async fn ingest_document(
     {
         set_attachment_keys(args.db, invoice, &outcome.internal_id, &keys).await?;
     }
-    if invoice
-        && let Some(files) = args.stripe_files
-        && args.provider == "stripe"
-        && (changed || attachments_unset(args.db, true, &outcome.internal_id).await?)
-        && let Some(keys) = store_stripe_pdf(files, args.http, record).await
-    {
-        set_attachment_keys(args.db, true, &outcome.internal_id, &keys).await?;
-    }
     tally(result, outcome.action);
     Ok(())
 }
@@ -2329,31 +2261,19 @@ async fn resolve_bank_account_id(
     let currency = pick_currency(txn_values).unwrap_or_else(|| "EUR".to_owned());
     let mut values = Map::new();
     values.insert("entityId".to_owned(), json!(entity_id));
-    if args.provider == "stripe" {
-        values.insert(
-            "name".to_owned(),
-            json!(format!("Stripe balance ({currency})")),
-        );
-        values.insert("bankName".to_owned(), json!("Stripe"));
-        values.insert("currency".to_owned(), json!(currency));
-        values.insert("isActive".to_owned(), json!(true));
-        values.insert("autoReconcile".to_owned(), json!(false));
-        values.insert("metadata".to_owned(), json!({ "stripeBalance": true }));
-    } else {
-        values.insert(
-            "name".to_owned(),
-            json!(format!(
-                "{} account {financial_account}",
-                provider_label(args.provider)
-            )),
-        );
-        values.insert("currency".to_owned(), json!(currency));
-        values.insert("isActive".to_owned(), json!(false));
-        values.insert(
-            "metadata".to_owned(),
-            json!({ "stubFromMutation": true, "moneybirdFinancialAccountId": financial_account }),
-        );
-    }
+    values.insert(
+        "name".to_owned(),
+        json!(format!(
+            "{} account {financial_account}",
+            provider_label(args.provider)
+        )),
+    );
+    values.insert("currency".to_owned(), json!(currency));
+    values.insert("isActive".to_owned(), json!(false));
+    values.insert(
+        "metadata".to_owned(),
+        json!({ "stubFromMutation": true, "moneybirdFinancialAccountId": financial_account }),
+    );
     let stub = upsert_by_mapping(
         args.db,
         args.connection_id,
@@ -2369,11 +2289,7 @@ async fn resolve_bank_account_id(
         &format!("stub:{financial_account}"),
     )
     .await?;
-    // A Moneybird stub's kind is unknown until its account syncs, which
-    // links it then.
-    if args.provider == "stripe" {
-        link_bank_ledger(args, &stub.internal_id, BankLedger::Own).await;
-    }
+    // A stub's kind is unknown until its account syncs, which links it then.
     Ok(stub.internal_id)
 }
 
@@ -2566,31 +2482,28 @@ async fn ingest_bank_record(
         return Ok(());
     }
     let mapped = map_with_field_mappings(args.internal_entity(), record, args.provider, mappings);
-    let (account_external, mapped) = match mapped {
-        Some(m @ Mapped::BankAccount { .. }) => (Some(m.external_id().to_owned()), m),
-        Some(m @ Mapped::BankTransaction { .. }) => {
-            let Mapped::BankTransaction {
-                financial_account_external_id,
-                ..
-            } = &m
-            else {
-                unreachable!()
-            };
-            (financial_account_external_id.clone(), m)
-        }
-        _ => {
-            result.failed += 1;
-            push_sample(
-                result,
-                external_id,
-                format!(
-                    "Could not map {} bank record (missing required fields)",
-                    provider_label(args.provider)
-                ),
-            );
-            return Ok(());
-        }
+    let Some(mapped @ (Mapped::BankAccount { .. } | Mapped::BankTransaction { .. })) = mapped
+    else {
+        result.failed += 1;
+        push_sample(
+            result,
+            external_id,
+            format!(
+                "Could not map {} bank record (missing required fields)",
+                provider_label(args.provider)
+            ),
+        );
+        return Ok(());
     };
+    let account_external = match &mapped {
+        Mapped::BankTransaction {
+            financial_account_external_id,
+            ..
+        } => financial_account_external_id.clone(),
+        _ => Some(mapped.external_id().to_owned()),
+    };
+    // The financial account WeldSuite's former Stripe push wrote statements
+    // to: its lines are already in WeldBooks.
     if account_external
         .as_ref()
         .is_some_and(|a| !a.is_empty() && args.skip_financial_account_ids.contains(a))
@@ -2646,18 +2559,6 @@ async fn ingest_bank_record(
                 resolve_bank_account_id(args, entity_id, account_type, &values, &financial_account)
                     .await?;
             let mut values = values;
-            if args.provider == "stripe"
-                && let Some(invoice) = invoice_external_id.as_deref().filter(|i| !i.is_empty())
-            {
-                let invoice_type = sync_external_type("stripe", "invoice", "stripe_invoice");
-                if let Some(found) =
-                    find_mapping(args.db, args.connection_id, &invoice_type, invoice).await?
-                {
-                    values.insert("status".to_owned(), json!("reconciled"));
-                    values.insert("reconciliationType".to_owned(), json!("auto"));
-                    values.insert("reconciledInvoiceId".to_owned(), json!(found.internal_id));
-                }
-            }
             if args.provider == "moneybird" {
                 link_moneybird_payment(
                     args,

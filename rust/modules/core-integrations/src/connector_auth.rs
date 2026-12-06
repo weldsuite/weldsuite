@@ -1,6 +1,6 @@
 //! `/api/connectors` routes that make, change and remove a connection
 //! (`routes/connectors/index.ts`, `settings.ts`): connect with credentials,
-//! authorise through WooCommerce / Moneybird / Stripe, the OAuth callback and
+//! authorise through WooCommerce / Moneybird, the OAuth callback and
 //! Moneybird's administration picker, PATCH and DELETE of a connection. The
 //! flows are `weldsuite_connect_domain::auth`; webhooks are registered and
 //! removed through `weldsuite_connect_domain::webhooks`.
@@ -15,8 +15,8 @@ use weldsuite_catalogs::entity_events::{
     CONNECTOR_CONNECTION_CONNECTED, CONNECTOR_CONNECTION_DISCONNECTED, CONNECTOR_CONNECTION_UPDATED,
 };
 use weldsuite_connect_domain::auth::{
-    AuthEnv, AuthError, TenantRef, complete_moneybird_oauth, complete_stripe_oauth,
-    select_moneybird_administration, start_moneybird_oauth, start_stripe_oauth, start_woo_app_auth,
+    AuthEnv, AuthError, TenantRef, complete_moneybird_oauth, select_moneybird_administration,
+    start_moneybird_oauth, start_woo_app_auth,
 };
 use weldsuite_connect_domain::catalog::{get_connector, normalize_enabled_syncs};
 use weldsuite_connect_domain::clients::decrypt_credentials;
@@ -29,9 +29,8 @@ use weldsuite_connect_domain::moneybird_push::two_way;
 use weldsuite_connect_domain::provider::test_connector_credentials;
 use weldsuite_connect_domain::sync::Trigger;
 use weldsuite_connect_domain::webhooks::{
-    EnsureWebhooks, delete_stripe_account_mapping, delete_webhook_mapping,
-    ensure_connection_webhooks, generate_webhook_secret, put_webhook_mapping,
-    register_connection_webhooks, stripe_account_kv_key, unregister_connection_webhooks,
+    EnsureWebhooks, delete_webhook_mapping, ensure_connection_webhooks, generate_webhook_secret,
+    put_webhook_mapping, register_connection_webhooks, unregister_connection_webhooks,
     webhook_base_url,
 };
 use weldsuite_db::orm;
@@ -55,7 +54,6 @@ pub(crate) fn auth_env(overrides: &Overrides, state: &IntegrationsState) -> Auth
         environment: env("ENVIRONMENT"),
         moneybird_client_id: env("MONEYBIRD_CLIENT_ID"),
         moneybird_client_secret: env("MONEYBIRD_CLIENT_SECRET"),
-        stripe_connect_client_id: env("STRIPE_CONNECT_CLIENT_ID"),
         webhook_base_url: webhook_base_url(
             env("CONNECTOR_WEBHOOK_BASE_URL").as_deref(),
             env("ENVIRONMENT").as_deref(),
@@ -63,7 +61,7 @@ pub(crate) fn auth_env(overrides: &Overrides, state: &IntegrationsState) -> Auth
     }
 }
 
-/// ADR OPS-026: a store outside the EU (Stripe, Shopify) is connected and
+/// ADR OPS-026: a store outside the EU (Shopify) is connected and
 /// called only once the workspace has switched it on; `Err` is the 403.
 /// Moneybird, Picqer, Odoo and `WooCommerce` pass.
 #[allow(clippy::result_large_err)] // the refusal is answered as it is
@@ -236,12 +234,11 @@ fn strict_keys(issues: &mut Issues, body: &Map<String, Value>, known: &[&str]) {
 }
 
 /// `connectorSettingsSchema` at `settings`: the settings with their
-/// defaults, and the refinement issues (pushed by the caller after the
-/// body's other checks, as `safeParseAsync` settles them).
+/// defaults. `moneybirdPush` is how the two-way sync books what it sends
+/// to Moneybird (ADR INT-013).
 pub(crate) fn read_settings(
     issues: &mut Issues,
     body: &Map<String, Value>,
-    refinements: &mut Vec<Value>,
 ) -> Option<Map<String, Value>> {
     issues
         .nested(body, "settings", Presence::Optional, |issues, settings| {
@@ -263,72 +260,37 @@ pub(crate) fn read_settings(
                 }
                 weldsuite_kit::validation::Field::Absent => {}
             }
-            let push = issues.nested(settings, "moneybirdPush", Presence::Nullish, |issues, push| {
-                let before = issues.count();
-                let mut out = Map::new();
-                let enabled = issues.boolean(push, "enabled", Presence::Required).into_option();
-                out.insert("enabled".to_owned(), json!(enabled));
-                let sources = issues
-                    .list(push, "sourceConnectionIds", Presence::Optional, None, Some(20), |issues, item| {
-                        issues.item_text(item, Text::length(Some(1), Some(30)))
-                    })
-                    .into_option()
-                    .unwrap_or_default();
-                out.insert("sourceConnectionIds".to_owned(), json!(sources));
-                for key in [
-                    "revenueLedgerAccountId",
-                    "financialAccountId",
-                    "feeLedgerAccountId",
-                    "payoutLedgerAccountId",
-                ] {
-                    let id = moneybird_id(issues, push, key);
-                    out.insert(key.to_owned(), id);
-                }
-                // The two-way sync's bills ledger (ADR INT-013), kept only
-                // when sent so the Stripe push's settings read as before.
-                if push.get("expenseLedgerAccountId").is_some() {
-                    let id = moneybird_id(issues, push, "expenseLedgerAccountId");
-                    out.insert("expenseLedgerAccountId".to_owned(), id);
-                }
-                let overrides = issues
-                    .nested(push, "taxRateOverrides", Presence::Optional, |issues, o| {
-                        let mut out = Map::new();
-                        for key in ["reverseCharge", "outsideEu", "exempt", "noTax"] {
-                            let id = moneybird_id(issues, o, key);
-                            out.insert(key.to_owned(), id);
-                        }
-                        out
-                    })
-                    .into_option()
-                    .unwrap_or_else(|| {
-                        ["reverseCharge", "outsideEu", "exempt", "noTax"]
-                            .into_iter()
-                            .map(|k| (k.to_owned(), Value::Null))
-                            .collect()
-                    });
-                out.insert("taxRateOverrides".to_owned(), Value::Object(overrides));
-                let start = issues
-                    .pattern(push, "startDate", Presence::Nullish, None, None, iso_date, "Use YYYY-MM-DD")
-                    .into_option();
-                out.insert("startDate".to_owned(), json!(start));
-                // `.superRefine(...)`, when the object itself parsed.
-                if issues.count() == before {
-                    let empty = |k: &str| out.get(k).is_none_or(|v| !weldsuite_connect_domain::js::truthy(v));
-                    let path = issues.path_here();
-                    let at = |key: &str| {
-                        let mut p = path.as_array().cloned().unwrap_or_default();
-                        p.push(json!(key));
-                        Value::Array(p)
-                    };
-                    if enabled == Some(true) && empty("revenueLedgerAccountId") {
-                        refinements.push(json!({ "code": "custom", "path": at("revenueLedgerAccountId"), "message": "Pick a revenue ledger account" }));
+            let push = issues.nested(
+                settings,
+                "moneybirdPush",
+                Presence::Nullish,
+                |issues, push| {
+                    let mut out = Map::new();
+                    // The ledgers for invoices and for bills sent to Moneybird.
+                    for key in ["revenueLedgerAccountId", "expenseLedgerAccountId"] {
+                        let id = moneybird_id(issues, push, key);
+                        out.insert(key.to_owned(), id);
                     }
-                    if !empty("financialAccountId") && (empty("feeLedgerAccountId") || empty("payoutLedgerAccountId")) {
-                        refinements.push(json!({ "code": "custom", "path": at("feeLedgerAccountId"), "message": "Pick the fee and transfer ledgers for the Stripe account" }));
-                    }
-                }
-                out
-            });
+                    let overrides = issues
+                        .nested(push, "taxRateOverrides", Presence::Optional, |issues, o| {
+                            let mut out = Map::new();
+                            for key in ["reverseCharge", "outsideEu", "exempt", "noTax"] {
+                                let id = moneybird_id(issues, o, key);
+                                out.insert(key.to_owned(), id);
+                            }
+                            out
+                        })
+                        .into_option()
+                        .unwrap_or_else(|| {
+                            ["reverseCharge", "outsideEu", "exempt", "noTax"]
+                                .into_iter()
+                                .map(|k| (k.to_owned(), Value::Null))
+                                .collect()
+                        });
+                    out.insert("taxRateOverrides".to_owned(), Value::Object(overrides));
+                    out
+                },
+            );
             match push {
                 weldsuite_kit::validation::Field::Set(push) => {
                     out.insert("moneybirdPush".to_owned(), Value::Object(push));
@@ -347,10 +309,10 @@ pub(crate) fn read_settings(
 /// `settingsError(provider, settings)`.
 fn settings_error(provider: &str, settings: Option<&Map<String, Value>>) -> Option<&'static str> {
     let settings = settings?;
-    // Odoo (Rust only, so Global never sees it) reads it as the first day of
-    // sales history to import (`weldsuite_connect_domain::odoo`).
-    if settings.contains_key("importStartDate") && provider != "stripe" && provider != "odoo" {
-        return Some("importStartDate only applies to Stripe connections");
+    // Odoo reads it as the first day of sales history to import
+    // (`weldsuite_connect_domain::odoo`).
+    if settings.contains_key("importStartDate") && provider != "odoo" {
+        return Some("importStartDate only applies to Odoo connections");
     }
     if settings.contains_key("moneybirdPush") && provider != "moneybird" {
         return Some("moneybirdPush only applies to Moneybird connections");
@@ -358,13 +320,24 @@ fn settings_error(provider: &str, settings: Option<&Map<String, Value>>) -> Opti
     None
 }
 
-/// `mergeConnectorSettings(current, patch)`.
+/// `mergeConnectorSettings(current, patch)`. A new `moneybirdPush` keeps the
+/// current `financialAccountId`, which nobody can set any more: the Moneybird
+/// financial account WeldSuite's former Stripe push wrote statements to, whose
+/// lines the import skips
+/// (`weldsuite_connect_domain::sync::skipped_financial_account_ids`). A
+/// `null` `moneybirdPush` drops it.
 fn merge_settings(current: &Value, patch: &Map<String, Value>) -> Value {
     let mut next = current.as_object().cloned().unwrap_or_default();
     for key in ["importStartDate", "moneybirdPush"] {
         if let Some(value) = patch.get(key) {
             next.insert(key.to_owned(), value.clone());
         }
+    }
+    let written = current["moneybirdPush"]["financialAccountId"]
+        .as_str()
+        .filter(|id| !id.is_empty());
+    if let (Some(id), Some(Value::Object(push))) = (written, next.get_mut("moneybirdPush")) {
+        push.insert("financialAccountId".to_owned(), json!(id));
     }
     Value::Object(next)
 }
@@ -447,11 +420,6 @@ fn connect_request_error(connector: &Value, credentials: &Map<String, Value>) ->
             .map(weldsuite_kit::validation::js_trim)
             .filter(|v| !v.is_empty())
     };
-    if connector["provider"] == "stripe" {
-        return trimmed("apiKey")
-            .is_none()
-            .then(|| "Paste a Stripe API key, or use Connect with Stripe".to_owned());
-    }
     let kind = connector["auth"]["kind"].as_str().unwrap_or_default();
     if kind == "oauth2" {
         return Some(format!(
@@ -487,7 +455,6 @@ pub(crate) async fn connect(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let mut refinements = Vec::new();
     let read = validate(&headers, &body, |issues, b| {
         let provider = issues
             .text(b, "provider", Presence::Required, Some(1), Some(100))
@@ -500,10 +467,7 @@ pub(crate) async fn connect(
         let entity = issues
             .text(b, "entityId", Presence::Optional, Some(1), Some(30))
             .into_option();
-        let settings = read_settings(issues, b, &mut refinements);
-        for issue in refinements.drain(..) {
-            issues.push_raw(issue);
-        }
+        let settings = read_settings(issues, b);
         (
             provider.unwrap_or_default(),
             display,
@@ -513,14 +477,14 @@ pub(crate) async fn connect(
             settings,
         )
     });
-    let (provider, display, raw_credentials, syncs, entity, settings) = match read {
+    let (provider, display, mut credentials, syncs, entity, settings) = match read {
         Ok(read) => read,
         Err(refusal) => return refusal.respond("Connector request failed"),
     };
     let Some(connector) = get_connector(&provider) else {
         return ApiError::bad_request(format!("Unknown connector '{provider}'")).into_response();
     };
-    if let Some(message) = connect_request_error(connector, &raw_credentials)
+    if let Some(message) = connect_request_error(connector, &credentials)
         .or_else(|| settings_error(&provider, settings.as_ref()).map(str::to_owned))
     {
         return ApiError::bad_request(message).into_response();
@@ -538,16 +502,6 @@ pub(crate) async fn connect(
             Err(error) => return failed(&error),
         }
     }
-    // `credentialsToStore`: Stripe keeps only its allow-listed keys.
-    let mut credentials: Map<String, Value> = if provider == "stripe" {
-        raw_credentials
-            .iter()
-            .filter(|(k, _)| matches!(k.as_str(), "stripeUserId" | "apiKey" | "entityId"))
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect()
-    } else {
-        raw_credentials.clone()
-    };
     if let Some(id) = &entity {
         credentials.insert("entityId".to_owned(), json!(id));
     }
@@ -698,8 +652,8 @@ pub(crate) async fn authorize(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        if !matches!(provider.as_str(), "woocommerce" | "moneybird" | "stripe") {
-            issues.invalid_discriminator("provider", &["woocommerce", "moneybird", "stripe"]);
+        if !matches!(provider.as_str(), "woocommerce" | "moneybird") {
+            issues.invalid_discriminator("provider", &["woocommerce", "moneybird"]);
             return None;
         }
         let store = (provider == "woocommerce")
@@ -731,21 +685,6 @@ pub(crate) async fn authorize(
                     .into_option()
             })
             .flatten();
-        let start = (provider == "stripe")
-            .then(|| {
-                issues
-                    .pattern(
-                        b,
-                        "importStartDate",
-                        Presence::Optional,
-                        None,
-                        None,
-                        iso_date,
-                        "Invalid",
-                    )
-                    .into_option()
-            })
-            .flatten();
         Some((
             provider,
             store,
@@ -753,10 +692,9 @@ pub(crate) async fn authorize(
             syncs,
             return_url.unwrap_or_default(),
             entity,
-            start,
         ))
     });
-    let (provider, store, display, syncs, return_url, entity, start) = match read {
+    let (provider, store, display, syncs, return_url, entity) = match read {
         Ok(Some(read)) => read,
         Ok(None) => return ApiError::internal().into_response(),
         Err(refusal) => return refusal.respond("Connector request failed"),
@@ -780,50 +718,34 @@ pub(crate) async fn authorize(
             Err(error) => return failed(&error),
         }
     }
-    let result = match provider.as_str() {
-        "stripe" => {
-            start_stripe_oauth(
-                &env,
-                &caller.clerk_org_id,
-                &caller.user_id,
-                &enabled,
-                display.as_deref(),
-                &return_url,
-                entity.as_deref(),
-                start.as_deref(),
-            )
-            .await
-        }
-        "moneybird" => {
-            start_moneybird_oauth(
-                &env,
-                &caller.clerk_org_id,
-                &caller.user_id,
-                &enabled,
-                display.as_deref(),
-                &return_url,
-                entity.as_deref(),
-            )
-            .await
-        }
-        _ => {
-            // The callback path's owner comes from api-modules (connect, this
-            // module); the request's own origin is where it is served
-            // (`originForPathFrom`).
-            let origin = request_origin(&headers, &uri);
-            start_woo_app_auth(
-                &caller.db,
-                &env,
-                &caller.clerk_org_id,
-                &caller.user_id,
-                store.as_deref().unwrap_or_default(),
-                &enabled,
-                display.as_deref(),
-                &return_url,
-                origin.as_deref(),
-            )
-            .await
-        }
+    let result = if provider == "moneybird" {
+        start_moneybird_oauth(
+            &env,
+            &caller.clerk_org_id,
+            &caller.user_id,
+            &enabled,
+            display.as_deref(),
+            &return_url,
+            entity.as_deref(),
+        )
+        .await
+    } else {
+        // The callback path's owner comes from api-modules (connect, this
+        // module); the request's own origin is where it is served
+        // (`originForPathFrom`).
+        let origin = request_origin(&headers, &uri);
+        start_woo_app_auth(
+            &caller.db,
+            &env,
+            &caller.clerk_org_id,
+            &caller.user_id,
+            store.as_deref().unwrap_or_default(),
+            &enabled,
+            display.as_deref(),
+            &return_url,
+            origin.as_deref(),
+        )
+        .await
     };
     match result {
         Ok(value) => Data(value).into_response(),
@@ -891,7 +813,7 @@ pub(crate) async fn oauth_callback(
 ) -> Response {
     let read = validate(&headers, &body, |issues, b| {
         let provider = issues
-            .choice(b, "provider", Presence::Required, &["moneybird", "stripe"])
+            .choice(b, "provider", Presence::Required, &["moneybird"])
             .into_option();
         let code = issues
             .text(b, "code", Presence::Required, Some(1), None)
@@ -914,12 +836,7 @@ pub(crate) async fn oauth_callback(
     }
     let env = auth_env(&caller.overrides, &state);
     let resolve = |org: String| tenant_for(&state, &caller, org);
-    let result = if provider == "stripe" {
-        complete_stripe_oauth(&env, &code, &oauth_state, resolve).await
-    } else {
-        complete_moneybird_oauth(&env, &code, &oauth_state, resolve).await
-    };
-    match result {
+    match complete_moneybird_oauth(&env, &code, &oauth_state, resolve).await {
         Ok(value) => Data(value).into_response(),
         Err(error) => auth_failure(error),
     }
@@ -982,7 +899,6 @@ pub(crate) async fn patch_connection(
     body: Bytes,
 ) -> Response {
     const DIRECTIONS: [&str; 3] = ["inbound", "outbound", "bidirectional"];
-    let mut refinements = Vec::new();
     let read = validate(&headers, &body, |issues, b| {
         let display = issues
             .text(b, "displayName", Presence::Optional, Some(1), Some(255))
@@ -1006,10 +922,7 @@ pub(crate) async fn patch_connection(
             });
         let credentials = credentials_record(issues, b, Presence::Optional);
         let entity = issues.text(b, "entityId", Presence::Nullish, Some(1), Some(30));
-        let settings = read_settings(issues, b, &mut refinements);
-        for issue in refinements.drain(..) {
-            issues.push_raw(issue);
-        }
+        let settings = read_settings(issues, b);
         (
             display,
             syncs,
@@ -1063,21 +976,6 @@ pub(crate) async fn patch_connection(
         // EU the workspace has switched off (ADR OPS-026).
         if let Err(refusal) = outside_eu(&db, &provider).await {
             return refusal;
-        }
-        if provider == "stripe" {
-            if existing
-                .get("apiKey")
-                .is_none_or(|k| !weldsuite_connect_domain::js::truthy(k))
-            {
-                return ApiError::bad_request(
-                    "Connect Stripe again to change the account of this connection",
-                )
-                .into_response();
-            }
-            if patch.keys().any(|k| k != "apiKey") {
-                return ApiError::bad_request("Only the Stripe API key can be changed")
-                    .into_response();
-            }
         }
         let mut merged = existing.clone();
         for (k, v) in patch {
@@ -1139,7 +1037,7 @@ pub(crate) async fn patch_connection(
         updated
     };
     if !caller.clerk_org_id.is_empty() && settings.is_some() {
-        after_settings_change(&state, &caller, &env, &db, &row, &updated);
+        after_settings_change(&state, &caller, &db, &updated);
     }
     let directions_changed = row["direction"] != updated["direction"]
         || row["object_sync_directions"] != updated["object_sync_directions"]
@@ -1169,37 +1067,15 @@ pub(crate) async fn patch_connection(
     Data(sanitized).into_response()
 }
 
-/// `afterSettingsChange(...)`: re-read Stripe from a new start date, send to
-/// Moneybird once enabled.
+/// `afterSettingsChange(...)`: a Moneybird connection that sends anything
+/// to Moneybird (ADR INT-013) is sent to with its new settings.
 fn after_settings_change(
     state: &IntegrationsState,
     caller: &Caller,
-    env: &AuthEnv,
     db: &weldsuite_db::PgPool,
-    before: &Value,
     after: &Value,
 ) {
-    let start = |row: &Value| row["settings"]["importStartDate"].clone();
-    if after["provider"] == "stripe" && start(before) != start(after) {
-        spawn_sync(
-            state,
-            Background {
-                db: db.clone(),
-                env: env.sync.clone(),
-                connection: after.clone(),
-                owner_id: caller.user_id.clone(),
-                workspace_id: caller.clerk_org_id.clone(),
-                trigger: Trigger::Manual,
-                full: true,
-                syncs: None,
-            },
-            "re-sync after start date change",
-        );
-    }
-    if after["provider"] == "moneybird"
-        && (weldsuite_connect_domain::js::truthy(&after["settings"]["moneybirdPush"]["enabled"])
-            || !two_way::outbound_objects(after).is_empty())
-    {
+    if after["provider"] == "moneybird" && !two_way::outbound_objects(after).is_empty() {
         crate::connector_push::spawn_push(
             state,
             db.clone(),
@@ -1237,53 +1113,6 @@ pub(crate) async fn delete_connection(
         // `env.WORKSPACE_CACHE.delete(...)` without the binding throws.
         return ApiError::internal().into_response();
     };
-    if row["provider"] == "stripe" {
-        // `disconnectStripeAccount`: revoke unless another workspace still uses it.
-        let account = credentials
-            .get("stripeUserId")
-            .and_then(Value::as_str)
-            .filter(|a| !a.is_empty());
-        let api_key = credentials
-            .get("apiKey")
-            .is_some_and(weldsuite_connect_domain::js::truthy);
-        if let Some(account) = account
-            && !api_key
-        {
-            if let Err(error) = delete_stripe_account_mapping(&cache, account, &id).await {
-                tracing::error!(%error, "[app-api/connectors] unregister webhooks failed");
-            } else {
-                let still_used = cache
-                    .get_boxed(&stripe_account_kv_key(account))
-                    .await
-                    .ok()
-                    .flatten()
-                    .is_some_and(|v| !v.is_empty());
-                let client_id = env
-                    .stripe_connect_client_id
-                    .as_deref()
-                    .map(weldsuite_kit::validation::js_trim)
-                    .filter(|c| !c.is_empty());
-                let secret = env
-                    .sync
-                    .stripe_secret_key
-                    .as_deref()
-                    .map(weldsuite_kit::validation::js_trim)
-                    .filter(|c| !c.is_empty());
-                if let (false, Some(client_id), Some(secret), true) =
-                    (still_used, client_id, secret, reachable)
-                    && let Err(error) = weldsuite_connect_domain::stripe::deauthorize(
-                        env.sync.http.as_ref(),
-                        secret,
-                        client_id,
-                        account,
-                    )
-                    .await
-                {
-                    tracing::error!(error = %error.message, "[app-api/connectors] unregister webhooks failed");
-                }
-            }
-        }
-    }
     if let Err(error) = delete_webhook_mapping(&cache, &id).await {
         return failed(&error);
     }
@@ -1297,4 +1126,59 @@ pub(crate) async fn delete_connection(
         &json!({ "id": id, "provider": row["provider"] }),
     );
     Data(json!({ "id": id, "disconnected": true })).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Value, json};
+
+    use super::merge_settings;
+
+    fn patch(value: Value) -> serde_json::Map<String, Value> {
+        match value {
+            Value::Object(map) => map,
+            _ => serde_json::Map::new(),
+        }
+    }
+
+    #[test]
+    fn saving_the_push_settings_keeps_the_former_push_account() {
+        let current = json!({
+            "importStartDate": null,
+            "moneybirdPush": { "enabled": true, "financialAccountId": "fa_1", "revenueLedgerAccountId": "1" },
+        });
+        let next = merge_settings(
+            &current,
+            &patch(json!({ "moneybirdPush": { "revenueLedgerAccountId": "2" } })),
+        );
+        assert_eq!(
+            next["moneybirdPush"],
+            json!({ "revenueLedgerAccountId": "2", "financialAccountId": "fa_1" })
+        );
+        // Another setting leaves the push settings as they were.
+        let next = merge_settings(&current, &patch(json!({ "importStartDate": "2026-01-01" })));
+        assert_eq!(next["moneybirdPush"], current["moneybirdPush"]);
+        // Clearing them drops it.
+        let next = merge_settings(&current, &patch(json!({ "moneybirdPush": null })));
+        assert_eq!(next["moneybirdPush"], Value::Null);
+    }
+
+    #[test]
+    fn nothing_is_carried_without_a_former_push_account() {
+        for current in [
+            json!({}),
+            json!({ "moneybirdPush": null }),
+            json!({ "moneybirdPush": { "financialAccountId": "" } }),
+        ] {
+            let next = merge_settings(
+                &current,
+                &patch(json!({ "moneybirdPush": { "revenueLedgerAccountId": "2" } })),
+            );
+            assert_eq!(
+                next["moneybirdPush"],
+                json!({ "revenueLedgerAccountId": "2" }),
+                "{current}"
+            );
+        }
+    }
 }

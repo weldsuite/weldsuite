@@ -14,22 +14,13 @@ import type {
   BankFeedProviderOption,
 } from '@/lib/api/domains/weldbooks-bank-feeds';
 
-export const PLAID_CAPABILITIES: BankFeedCapabilities = {
-  regions: ['US'],
+/** A provider that reports pending lines and refreshes on demand. */
+export const FULL_CAPABILITIES: BankFeedCapabilities = {
+  regions: ['NL'],
   changeCursor: true,
   webhooks: true,
   pendingTransactions: true,
-  maxHistoryDays: 730,
-  onDemandRefresh: true,
-  accountTypes: ['depository', 'credit'],
-};
-
-export const STRIPE_CAPABILITIES: BankFeedCapabilities = {
-  regions: ['US'],
-  changeCursor: true,
-  webhooks: true,
-  pendingTransactions: true,
-  maxHistoryDays: 180,
+  maxHistoryDays: 540,
   onDemandRefresh: true,
   accountTypes: ['depository', 'credit'],
 };
@@ -39,10 +30,21 @@ export const PONTO_CAPABILITIES: BankFeedCapabilities = {
   changeCursor: false,
   webhooks: false,
   pendingTransactions: false,
-  maxHistoryDays: 90,
-  onDemandRefresh: false,
+  maxHistoryDays: 540,
+  onDemandRefresh: true,
   consentTtlDays: 180,
   accountTypes: ['depository'],
+};
+
+export const ENABLE_BANKING_CAPABILITIES: BankFeedCapabilities = {
+  regions: ['NL', 'BE', 'DE'],
+  changeCursor: false,
+  webhooks: false,
+  pendingTransactions: false,
+  maxHistoryDays: 730,
+  onDemandRefresh: false,
+  consentTtlDays: 180,
+  accountTypes: ['depository', 'credit'],
 };
 
 export function makeProvider(
@@ -54,7 +56,7 @@ export function makeProvider(
     id,
     kind,
     requiresInstitution: false,
-    capabilities: id === 'stripe_fc' ? STRIPE_CAPABILITIES : id === 'ponto' ? PONTO_CAPABILITIES : PLAID_CAPABILITIES,
+    capabilities: id === 'enable_banking' ? ENABLE_BANKING_CAPABILITIES : PONTO_CAPABILITIES,
     ...overrides,
   };
 }
@@ -79,16 +81,16 @@ export function makeConnection(overrides: Partial<BankFeedConnection> = {}): Ban
   return {
     id: 'bkc_1',
     entityId: 'ent_1',
-    provider: 'plaid',
+    provider: 'ponto',
     institutionId: 'ins_1',
     institutionName: 'First Platypus Bank',
     status: 'active',
     lastSyncedAt: null,
     lastError: null,
     consentExpiresAt: null,
-    historyDays: 730,
+    historyDays: 540,
     createdAt: '2026-10-01T09:00:00.000Z',
-    capabilities: PLAID_CAPABILITIES,
+    capabilities: FULL_CAPABILITIES,
     accounts: [makeAccount()],
     warnings: [],
     ...overrides,

@@ -16,8 +16,6 @@ import type {
 
 export interface EngineFormValues {
   engine: SalesTaxEngineId;
-  /** Stripe Tax. */
-  apiKey: string;
   /** Avalara. */
   accountId: string;
   licenseKey: string;
@@ -29,7 +27,6 @@ export interface EngineFormValues {
 export function settingsToForm(settings: Pick<SalesTaxSettings, 'engine' | 'config'>): EngineFormValues {
   return {
     engine: settings.engine,
-    apiKey: '',
     accountId: '',
     licenseKey: '',
     companyCode: settings.config.companyCode ?? '',
@@ -39,7 +36,7 @@ export function settingsToForm(settings: Pick<SalesTaxSettings, 'engine' | 'conf
 
 /** The same form with the secrets wiped (after a save, or when the engine choice changes). */
 export function withoutSecrets(values: EngineFormValues): EngineFormValues {
-  return { ...values, apiKey: '', accountId: '', licenseKey: '' };
+  return { ...values, accountId: '', licenseKey: '' };
 }
 
 /**
@@ -54,7 +51,7 @@ export function hasStoredCredentialsFor(
   return engine !== 'manual' && settings.hasCredentials && settings.engine === engine;
 }
 
-export type EngineProblem = 'apiKey' | 'accountId' | 'licenseKey' | 'bothCredentials' | 'companyCode';
+export type EngineProblem = 'accountId' | 'licenseKey' | 'bothCredentials' | 'companyCode';
 
 export interface EnginePayload {
   input: UpdateSettingsInput | null;
@@ -65,7 +62,6 @@ export interface EnginePayload {
  * The PUT body for the form, or the fields that are missing.
  *
  * - Manual: just the engine.
- * - Stripe Tax: the API key when typed; required when none is stored.
  * - Avalara: company code and environment; the account ID and license key
  *   together when either is typed, required when none are stored.
  */
@@ -73,13 +69,6 @@ export function buildEnginePayload(values: EngineFormValues, storedForEngine: bo
   if (values.engine === 'manual') return { input: { engine: 'manual' }, problems: [] };
 
   const problems: EngineProblem[] = [];
-
-  if (values.engine === 'stripe_tax') {
-    const apiKey = values.apiKey.trim();
-    if (!apiKey && !storedForEngine) problems.push('apiKey');
-    if (problems.length > 0) return { input: null, problems };
-    return { input: { engine: 'stripe_tax', ...(apiKey ? { credentials: { apiKey } } : {}) }, problems: [] };
-  }
 
   const accountId = values.accountId.trim();
   const licenseKey = values.licenseKey.trim();
@@ -113,7 +102,6 @@ export function isDirty(values: EngineFormValues, settings: Pick<SalesTaxSetting
   const saved = settingsToForm(settings);
   return (
     values.engine !== saved.engine ||
-    values.apiKey !== '' ||
     values.accountId !== '' ||
     values.licenseKey !== '' ||
     (values.engine === 'avalara' && (values.companyCode.trim() !== saved.companyCode || values.environment !== saved.environment))

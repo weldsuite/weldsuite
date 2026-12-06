@@ -27,14 +27,13 @@ import { toastError } from '@/app/social/lib/feedback';
 const settingsSchema = z.object({
   defaultTimezone: z.string().optional(),
   defaultApprovalRequired: z.boolean().optional(),
-  autoScheduleEnabled: z.boolean().optional(),
   hashtagSuggestions: z.boolean().optional(),
   linkShortening: z.boolean().optional(),
 });
 
 type SettingsForm = z.infer<typeof settingsSchema>;
 
-/** WeldSocial's publishing defaults (Settings → Apps → WeldSocial → General). */
+/** WeldSocial's planning defaults (Settings → Apps → WeldSocial → General). */
 export function SocialGeneralSettings() {
   const { t } = useI18n();
   const st = useTranslations();
@@ -50,7 +49,6 @@ export function SocialGeneralSettings() {
     defaultValues: {
       defaultTimezone: '',
       defaultApprovalRequired: false,
-      autoScheduleEnabled: false,
       hashtagSuggestions: false,
       linkShortening: false,
     },
@@ -61,7 +59,6 @@ export function SocialGeneralSettings() {
       reset({
         defaultTimezone: settings.defaultTimezone || '',
         defaultApprovalRequired: settings.defaultApprovalRequired ?? false,
-        autoScheduleEnabled: settings.autoScheduleEnabled ?? false,
         hashtagSuggestions: settings.hashtagSuggestions ?? false,
         linkShortening: settings.linkShortening ?? false,
       });
@@ -115,7 +112,6 @@ export function SocialGeneralSettings() {
             {/* Checkboxes */}
             {[
               { field: 'defaultApprovalRequired' as const, label: t.social.settings.requireApproval },
-              { field: 'autoScheduleEnabled' as const, label: t.social.settings.autoPublish },
               { field: 'hashtagSuggestions' as const, label: st('sweep.miscA.socialSettings.hashtagSuggestions') },
               { field: 'linkShortening' as const, label: st('sweep.miscA.socialSettings.linkShortening') },
             ].map(({ field, label }) => (

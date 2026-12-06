@@ -167,7 +167,6 @@ export const reach = {
     invalidEmail: 'Enter a valid email address.',
     invalidUrl: 'Enter a valid web address.',
     invalid: 'This value is not valid.',
-    localPart: 'Use letters, digits, dots, dashes and underscores only.',
   },
 
   // The module shell: banners and what a blocked workspace sees.
@@ -196,8 +195,7 @@ export const reach = {
     description: 'How your outreach is doing.',
     setupCard: {
       title: 'Set up WeldReach',
-      description:
-        'Add your sender details, a payment method, a domain and your first mailbox. New mailboxes warm up for at least {days} days and need {rate}% inbox placement before they send campaigns.',
+      description: 'Add your sender details. They appear in the footer of every email you send.',
       cta: 'Start setup',
     },
     tiles: {
@@ -232,7 +230,6 @@ export const reach = {
       error: 'Needs attention',
       empty: 'No mailboxes yet.',
       manage: 'Manage mailboxes',
-      addFirst: 'Add a mailbox',
       inboxPlacement: 'Inbox placement',
       inboxPlacementHint:
         'Average share of warmup emails that reached the inbox over the last 3 days, for mailboxes that are warming up or ready to send. Mailboxes need {rate}% to join campaigns.',
@@ -242,18 +239,14 @@ export const reach = {
   // Onboarding wizard (/weldreach/setup).
   setup: {
     title: 'Set up WeldReach',
-    description: 'Five short steps. Mailboxes warm up for at least {days} days after you create them, so start early.',
+    description: 'Add your sender details. After that you can prepare prospects and write your first campaign.',
     stepOf: 'Step {current} of {total}',
     steps: {
       identity: 'Sender',
-      payment: 'Payment',
-      domains: 'Domains',
-      mailboxes: 'Mailboxes',
       done: 'Finish',
     },
     back: 'Back',
     next: 'Continue',
-    skip: 'Skip for now',
     identity: {
       title: 'Who is sending?',
       description:
@@ -267,62 +260,11 @@ export const reach = {
       optOutHint: 'Added to every email. Replying with "stop" adds the person to your suppression list.',
       defaultOptOut: 'If you would rather not hear from me, reply "stop" and I will not email you again.',
     },
-    payment: {
-      title: 'Payment method',
-      description:
-        'Mailboxes cost {price} per mailbox per month, billed to your payment method as soon as you create one. Add a card now so creating mailboxes takes a single click.',
-      priceLabel: 'Price',
-      priceValue: '{price} per mailbox per month',
-      priceNote: 'The same price for Google and shared inboxes. Domains are billed by WeldHost.',
-      onFile: 'A payment method is on file.',
-      missing: 'No payment method yet.',
-      descriptionWithPlan:
-        'Mailboxes cost {price} per mailbox per month excl. VAT, added to your plan\'s monthly charge. A mailbox added during the month is charged for the rest of that month.',
-      paidPlanRequired: 'Mailboxes are billed with your plan. Subscribe to a paid plan first.',
-      add: 'Add payment method',
-      redirecting: 'Taking you to our payment provider…',
-      added: 'Payment method added.',
-      setupFailed: 'We could not open the payment page. Please try again.',
-    },
-    domains: {
-      title: 'Connect a domain',
-      description:
-        'Mailboxes live on domains you own in WeldHost. Use a look-alike domain just for outreach, for example getacme.com, and never your main company domain: if an outreach domain gets flagged, your normal email stays safe.',
-      buy: 'Buy a domain in WeldHost',
-      bring: 'Bring an existing domain',
-      bringHint: 'Transfer it to WeldHost or point its nameservers at WeldHost, then connect it here.',
-      refresh: 'Refresh list',
-      candidatesTitle: 'Your WeldHost domains',
-      candidatesEmpty: 'You have no WeldHost domains yet. Buy or bring one with the buttons above, then refresh this list.',
-      connect: 'Connect',
-      connecting: 'Connecting…',
-      connected: 'Domain connected.',
-      connectedList: 'Connected domains',
-      noneConnected: 'Connect at least one domain to create mailboxes.',
-      limitHint: '{used} of {limit} domains connected.',
-    },
-    mailboxes: {
-      title: 'Create your mailboxes',
-      description:
-        'Each mailbox sends from its own address and its own name. Create a few: the more mailboxes, the more you can send safely. Spread them over several domains: warmup starts once mailboxes span at least {domains} domains. Every mailbox costs {price} per month.',
-      descriptionUnbilled:
-        'Each mailbox sends from its own address and its own name. Create a few: the more mailboxes, the more you can send safely. Spread them over several domains: warmup starts once mailboxes span at least {domains} domains.',
-      noDomains: 'Connect a domain in the previous step first.',
-      created: 'Mailbox created. It starts warming up now.',
-      createdList: 'Your mailboxes',
-      none: 'No mailboxes yet.',
-      another: 'Add another mailbox',
-      needPayment: 'Add a payment method in step 2 first.',
-    },
     done: {
       title: 'You are all set',
-      description:
-        'Your mailboxes are warming up. They can join campaigns after at least {days} days and {rate}% inbox placement, and you can already prepare prospects and write your first campaign.',
+      description: 'Your sender details are saved. You can now prepare prospects and write your first campaign.',
       finish: 'Go to overview',
       finishing: 'Finishing…',
-      summaryMailboxes: '{count} mailboxes created',
-      summaryDomains: '{count} domains connected',
-      noMailboxesWarning: 'You have not created a mailbox yet. You can finish now and add one later in "Mailboxes & domains".',
     },
   },
 
@@ -333,9 +275,7 @@ export const reach = {
     domains: {
       title: 'Domains',
       description: 'WeldHost domains connected to WeldReach. Mailboxes live on these.',
-      connect: 'Connect domain',
       empty: 'No domains connected yet.',
-      emptyHint: 'Connect a WeldHost domain to start creating mailboxes.',
       columns: {
         domain: 'Domain',
         status: 'Status',
@@ -353,46 +293,20 @@ export const reach = {
         unknown: 'Not checked yet',
         checkedAt: 'Checked {time}',
       },
-      refreshDns: 'Check DNS again',
-      refreshed: 'DNS checked.',
       disconnect: 'Disconnect',
       disconnectTitle: 'Disconnect {domain}?',
       disconnectDescription:
-        'The domain stays in WeldHost. Only the mailbox records WeldReach added are removed, and the domain can no longer be used for outreach until you connect it again.',
+        'The domain and its DNS records stay in WeldHost. WeldReach stops using the domain for outreach.',
       disconnected: 'Domain disconnected.',
       hasMailboxes: 'Delete this domain\'s mailboxes first.',
       lastError: 'Last error: {error}',
-      limitHint: '{used} of {limit} domains connected.',
-    },
-    connectDialog: {
-      title: 'Connect a domain',
-      description:
-        'Pick one of your WeldHost domains. Use a look-alike domain for outreach, never your main company domain.',
-      empty: 'You have no WeldHost domains yet.',
-      buy: 'Buy a domain in WeldHost',
-      bring: 'Bring an existing domain',
-      connect: 'Connect',
-      connected: 'Domain connected.',
-      search: 'Search domains',
-    },
-    reasons: {
-      already_connected: 'Already connected to WeldReach.',
-      not_active: 'Not active in WeldHost yet. Wait until its registration or transfer is complete.',
-      not_on_cloudflare: 'WeldHost does not manage this domain\'s DNS yet. Point its nameservers at WeldHost first.',
-      has_mx:
-        'This domain already receives email (it has MX records). Connecting it would break that. Use a separate domain for outreach.',
-      has_website:
-        'This domain has a website. Connecting it would change its DNS records. Use a separate domain for outreach.',
-      limit_reached: 'Your workspace has reached its domain limit. Contact support to raise it.',
     },
     list: {
       title: 'Mailboxes',
       description:
         'Each mailbox sends from its own address. A new mailbox warms up for at least {days} days and needs {rate}% inbox placement before it sends campaigns.',
-      create: 'New mailbox',
       empty: 'No mailboxes yet.',
-      emptyHint: 'Create a mailbox on one of your connected domains.',
-      emptyNoDomain: 'Connect a domain first, then create your first mailbox.',
+      noProvider: 'No mailbox provider is available, so mailboxes cannot be created.',
       columns: {
         mailbox: 'Mailbox',
         type: 'Type',
@@ -405,13 +319,11 @@ export const reach = {
       warmupProgress: 'Day {day} of {total}',
       sentToday: '{sent} of {cap}',
       sentTodayHint: 'Sent today, of the {cap} allowed today (ramping up towards {max} per day)',
-      limitHint: '{used} of {limit} mailboxes created.',
       pausedReason: 'Paused: {reason}',
       errorReason: 'Error: {error}',
     },
     // Warmup figures per mailbox (WeldSuite's own warmup network).
     warmup: {
-      info: "Warmup keeps running alongside your campaigns. WeldSuite's warmup network exchanges automatically generated emails between your mailboxes and other WeldReach mailboxes, opens them and moves them out of spam, so your mailboxes keep a good sending reputation.",
       none: 'No warmup for this mailbox',
       inboxPlacement: 'Inbox placement',
       inboxPlacementHint:
@@ -434,70 +346,15 @@ export const reach = {
         login_error: "We couldn't sign in to this mailbox, so its warmup is on hold.",
       },
     },
-    create: {
-      title: 'New mailbox',
-      description:
-        'The mailbox is created at our mail provider and starts warming up straight away. It warms up for at least {days} days and needs {rate}% inbox placement before it sends campaigns.',
-      domain: 'Domain',
-      domainPlaceholder: 'Choose a domain',
-      localPart: 'Address',
-      localPartPlaceholder: 'anna',
-      firstName: 'First name',
-      lastName: 'Last name',
-      type: 'Inbox type',
-      types: {
-        google: {
-          label: 'Google inbox',
-          description: 'A real Google Workspace inbox. Best reputation with Gmail and Google Workspace recipients.',
-        },
-        shared: {
-          label: 'Shared inbox',
-          description: 'Runs on shared mail servers. Works well for most B2B outreach.',
-        },
-      },
-      signature: 'Signature',
-      signaturePlaceholder: 'Anna de Vries\nAcme B.V.',
-      signatureHint: 'Added below every email from this mailbox.',
-      price: '{price} per month, billed to your payment method. Billing stops when you delete the mailbox.',
-      priceWithPlan:
-        '{price} per month excl. VAT, added to your plan\'s monthly charge. Added mid-month, you pay for the rest of the month; deleted, the next charge has one fewer.',
-      submit: 'Create mailbox',
-      submitting: 'Creating…',
-      created: 'Mailbox created. It starts warming up now.',
-      paymentRequiredTitle: 'Add a payment method first',
-      paymentRequiredDescription:
-        'Mailboxes are billed to your payment method. Add one, then come back and create your mailbox.',
-      addPayment: 'Add payment method',
-      paidPlanRequiredTitle: 'Subscribe to a paid plan first',
-      paidPlanRequiredDescription: 'Mailboxes are billed with your plan. Pick a plan, then come back and create your mailbox.',
-      seePlans: 'See plans',
-      noDomains: 'Connect a domain first.',
-    },
-    edit: {
-      title: 'Edit mailbox',
-      firstName: 'First name',
-      lastName: 'Last name',
-      signature: 'Signature',
-      dailyCap: 'Daily sending limit',
-      dailyCapHint:
-        'At most {max} per day. New mailboxes ramp up on their own (today: {ramp}), so a higher limit only applies once they have warmed up.',
-      save: 'Save changes',
-      saved: 'Mailbox updated.',
-    },
     actions: {
-      edit: 'Edit',
-      pause: 'Pause',
-      resume: 'Resume',
       delete: 'Delete',
-      paused: 'Mailbox paused.',
-      resumed: 'Mailbox resumed.',
     },
     delete: {
       title: 'Delete {email}?',
       description:
         'The mailbox is removed and billing for it stops. Campaigns that use it carry on with their other mailboxes. This cannot be undone.',
       confirm: 'Delete mailbox',
-      deleted: 'Mailbox is being deleted.',
+      deleted: 'Mailbox deleted.',
     },
   },
 
@@ -594,6 +451,7 @@ export const reach = {
       onFile: 'On file',
       notOnFile: 'None yet',
       update: 'Update payment method',
+      seePlans: 'See plans',
       add: 'Add payment method',
       redirecting: 'Taking you to our payment provider…',
       setupFailed: 'We could not open the payment page. Please try again.',

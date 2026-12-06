@@ -45,21 +45,16 @@ export interface MoneybirdPushTaxRateOverrides {
   noTax: string | null;
 }
 
+/** How the two-way sync books what it sends to Moneybird (ADR INT-013). */
 export interface MoneybirdPushSettings {
-  enabled: boolean;
-  sourceConnectionIds: string[];
+  /** Moneybird ledger for invoices sent to Moneybird. */
   revenueLedgerAccountId: string | null;
-  /** Moneybird ledger for bills sent to Moneybird (two-way sync, Rust only). */
+  /** Moneybird ledger for bills sent to Moneybird. */
   expenseLedgerAccountId?: string | null;
-  financialAccountId: string | null;
-  feeLedgerAccountId: string | null;
-  payoutLedgerAccountId: string | null;
   taxRateOverrides: MoneybirdPushTaxRateOverrides;
-  startDate: string | null;
 }
 
 export interface ConnectorConnectionSettings {
-  importStartDate?: string | null;
   moneybirdPush?: MoneybirdPushSettings | null;
 }
 
@@ -220,13 +215,12 @@ function invalidateConnectorQueries(queryClient: ReturnType<typeof useQueryClien
 }
 
 export interface AuthorizeConnectorInput {
-  provider: 'woocommerce' | 'moneybird' | 'stripe';
+  provider: 'woocommerce' | 'moneybird';
   storeUrl?: string;
   displayName?: string;
   enabledSyncs: string[];
   returnUrl: string;
   entityId?: string;
-  importStartDate?: string;
 }
 
 export interface MoneybirdAdministration {
@@ -259,7 +253,7 @@ export function useConnectorOAuthCallback() {
   const { getClient } = useAppApiClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { provider: 'stripe' | 'moneybird'; code: string; state: string }) => {
+    mutationFn: async (input: { provider: 'moneybird'; code: string; state: string }) => {
       const client = await getClient();
       return client.post<{ data: ConnectorOAuthCallbackResult }>('/connectors/oauth/callback', input);
     },
@@ -438,13 +432,6 @@ export interface MoneybirdLedgerAccountOption {
   accountType: string;
 }
 
-export interface MoneybirdFinancialAccountOption {
-  id: string;
-  name: string;
-  type: string;
-  identifier: string;
-}
-
 export interface MoneybirdTaxRateOption {
   id: string;
   name: string;
@@ -452,17 +439,9 @@ export interface MoneybirdTaxRateOption {
   taxRateType: string;
 }
 
-export interface MoneybirdPushSourceConnection {
-  id: string;
-  displayName: string | null;
-  externalAccountId: string | null;
-}
-
 export interface MoneybirdPushOptions {
   ledgerAccounts: MoneybirdLedgerAccountOption[];
-  financialAccounts: MoneybirdFinancialAccountOption[];
   taxRates: MoneybirdTaxRateOption[];
-  stripeConnections: MoneybirdPushSourceConnection[];
 }
 
 export function useMoneybirdPushOptions(connectionId: string | null, enabled = true) {
@@ -493,12 +472,8 @@ export interface MoneybirdPushLastRun {
 }
 
 export interface MoneybirdPushStatus {
-  enabled: boolean;
   pushedInvoices: number;
-  pendingInvoices: number;
   failedInvoices: number;
-  pushedPayouts: number;
-  pendingPayouts: number;
   lastRun: MoneybirdPushLastRun | null;
 }
 

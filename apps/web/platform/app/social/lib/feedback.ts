@@ -9,7 +9,7 @@ export function toastError(message: string, err?: unknown): void {
   toast.error(message, detail ? { description: detail } : undefined);
 }
 
-/** A pasted media link the library can show and PostPeer can fetch: an absolute http(s) URL. */
+/** A pasted media link the library can show: an absolute http(s) URL. */
 export function isMediaUrl(text: string): boolean {
   try {
     const url = new URL(text.trim());

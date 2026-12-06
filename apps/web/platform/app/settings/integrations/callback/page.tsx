@@ -17,9 +17,8 @@ export interface IntegrationsCallbackProps {
 }
 
 /**
- * Where every OAuth flow of Settings → Integrations comes back: store and
- * accounting connectors (Moneybird, Stripe) and the connections workflow
- * steps use (Google, Slack).
+ * Where every OAuth flow of Settings → Integrations comes back: the Moneybird
+ * connector and the connections workflow steps use (Google, Slack).
  */
 export default function IntegrationsCallbackPage({ code, state, error, flow }: Readonly<IntegrationsCallbackProps>) {
   const recorded = useMemo(() => readOAuthFlow(), []);

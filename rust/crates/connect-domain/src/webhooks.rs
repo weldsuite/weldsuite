@@ -1,8 +1,8 @@
 //! Store-pushed connector webhooks (`connectors/webhooks.ts` of
 //! connect-domain and `webhooks.ts` of `@weldsuite/connectors`): the topics
 //! each provider pushes, registering them on connect and removing them on
-//! disconnect, the KV mappings the ingress reads (`connconn:<id>`,
-//! `stripeacct:<account>`), the signatures, and ingesting one delivery.
+//! disconnect, the KV mapping the ingress reads (`connconn:<id>`), the
+//! signatures, and ingesting one delivery.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -22,16 +22,13 @@ use crate::connections::{
     SettingsUpdate, encrypt_webhook_secret, maybe_decrypt_webhook_secret,
     update_connection_settings,
 };
-use crate::ingest::{IngestArgs, MoneybirdFiles, StripeFiles, ingest_records};
+use crate::ingest::{IngestArgs, MoneybirdFiles, ingest_records};
 use crate::moneybird_webhooks::delivery_targets;
 use crate::provider::ProviderClient;
 use crate::sync::{
-    RunEnd, SyncEnv, finish_sync_run, mark_connection_error, skipped_financial_account_ids,
-    start_sync_run, with_runtime_credentials,
+    RunEnd, SyncEnv, finish_sync_run, skipped_financial_account_ids, start_sync_run,
 };
 
-pub const STRIPE_DEAUTHORIZED_EVENT: &str = "account.application.deauthorized";
-pub const STRIPE_CONNECT_VERIFIED_HEADER: &str = "x-weldsuite-stripe-connect";
 const MAPPING_TTL: Duration = Duration::from_hours(24 * 365);
 
 /// `ConnectorWebhookTopic`.
@@ -362,29 +359,11 @@ const PICQER: [Row; 30] = [
     ),
 ];
 
-const ST_I: Option<&str> = Some("stripe-invoices");
-
-const STRIPE: [Row; 7] = [
-    t("invoice.finalized", "invoices", "create", ST_I),
-    t("invoice.updated", "invoices", "update", ST_I),
-    t("invoice.paid", "invoices", "update", ST_I),
-    t("invoice.payment_succeeded", "invoices", "update", ST_I),
-    t("invoice.voided", "invoices", "update", ST_I),
-    t("invoice.marked_uncollectible", "invoices", "update", ST_I),
-    t(
-        "payout.paid",
-        "bankTransactions",
-        "update",
-        Some("stripe-balance-transactions"),
-    ),
-];
-
 fn rows(provider: &str) -> &'static [Row] {
     match provider {
         "woocommerce" => &WOO,
         "shopify" => &SHOPIFY,
         "moneybird" => &MONEYBIRD,
-        "stripe" => &STRIPE,
         "picqer" => &PICQER,
         _ => &[],
     }
@@ -474,11 +453,6 @@ pub fn connection_kv_key(connection_id: &str) -> String {
     format!("connconn:{connection_id}")
 }
 
-/// `stripeAccountKvKey(accountId)`.
-pub fn stripe_account_kv_key(account_id: &str) -> String {
-    format!("stripeacct:{account_id}")
-}
-
 /// `connectorWebhookBaseUrl(env)`.
 pub fn webhook_base_url(explicit: Option<&str>, environment: Option<&str>) -> String {
     if let Some(explicit) = explicit.filter(|e| !e.is_empty()) {
@@ -563,7 +537,7 @@ fn verify_timestamped(secret: &str, body: &str, signature: Option<&str>) -> bool
 pub fn verify(provider: &str, secret: &str, body: &str, signature: Option<&str>) -> bool {
     match provider {
         "shopify" | "woocommerce" | "picqer" => verify_base64(secret, body, signature),
-        "moneybird" | "stripe" => verify_timestamped(secret, body, signature),
+        "moneybird" => verify_timestamped(secret, body, signature),
         _ => false,
     }
 }
@@ -586,7 +560,6 @@ pub fn topic_from_payload(provider: &str, payload: &Value) -> Option<String> {
     let key = match provider {
         "moneybird" => "action",
         "picqer" => "event",
-        "stripe" => "type",
         _ => return None,
     };
     let value = payload.get(key)?.as_str()?;
@@ -599,7 +572,6 @@ pub fn unwrap_payload(provider: &str, payload: &Value) -> Value {
     let inner = match provider {
         "moneybird" => payload.get("entity"),
         "picqer" => payload.get("data"),
-        "stripe" => payload.get("data").and_then(|d| d.get("object")),
         _ => None,
     };
     inner
@@ -615,7 +587,6 @@ pub fn signature_from_headers(provider: &str, headers: &http::HeaderMap) -> Opti
         "shopify" => "x-shopify-hmac-sha256",
         "moneybird" => "moneybird-signature",
         "picqer" => "x-picqer-signature",
-        "stripe" => "stripe-signature",
         _ => return None,
     };
     headers
@@ -626,14 +597,6 @@ pub fn signature_from_headers(provider: &str, headers: &http::HeaderMap) -> Opti
 
 fn text<'a>(row: &'a Value, key: &str) -> Option<&'a str> {
     row.get(key).and_then(Value::as_str)
-}
-
-/// OAuth Stripe connections report through the platform's Connect webhook.
-fn uses_stripe_connect_webhook(connection: &Value, credentials: &Map<String, Value>) -> bool {
-    text(connection, "provider") == Some("stripe")
-        && credentials
-            .get("apiKey")
-            .is_none_or(|k| !crate::js::truthy(k))
 }
 
 /// `enabledConnectorSyncs(connector, enabled)`.
@@ -672,12 +635,6 @@ pub async fn register_connection_webhooks(
     credentials: &Map<String, Value>,
     webhook_secret: &str,
 ) -> Result<Registered, String> {
-    if uses_stripe_connect_webhook(connection, credentials) {
-        return Ok(Registered {
-            registrations: Vec::new(),
-            warning: None,
-        });
-    }
     let id = text(connection, "id").unwrap_or_default();
     let url = delivery_url(base_url, id);
     if url.starts_with("http://") {
@@ -939,7 +896,7 @@ pub async fn ensure_connection_webhooks(
         tracing::error!(%error, "[connectors/webhooks] KV mapping failed");
     }
     let wanted = wanted_topics(connection);
-    if wanted.is_empty() || uses_stripe_connect_webhook(connection, credentials) {
+    if wanted.is_empty() {
         return Ok(None);
     }
     let url = delivery_url(args.base_url, id);
@@ -1020,80 +977,6 @@ pub async fn delete_webhook_mapping(
         .map_err(|error| error.to_string())
 }
 
-async fn read_stripe_account_entry(cache: &Arc<dyn DynCache>, account_id: &str) -> Vec<Value> {
-    let raw = cache
-        .get_boxed(&stripe_account_kv_key(account_id))
-        .await
-        .ok()
-        .flatten();
-    raw.and_then(|r| serde_json::from_str::<Value>(&r).ok())
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default()
-}
-
-/// The `stripeacct:` entries as `JSON.stringify` writes them: each
-/// `{ workspaceId, connectionId }` in that order.
-fn account_entries_json(entries: &[Value]) -> String {
-    let items: Vec<String> = entries
-        .iter()
-        .map(|e| {
-            format!(
-                "{{\"workspaceId\":{},\"connectionId\":{}}}",
-                e.get("workspaceId").cloned().unwrap_or(Value::Null),
-                e.get("connectionId").cloned().unwrap_or(Value::Null)
-            )
-        })
-        .collect();
-    format!("[{}]", items.join(","))
-}
-
-/// `putStripeAccountMapping({ accountId, workspaceId, connectionId })`.
-pub async fn put_stripe_account_mapping(
-    cache: &Arc<dyn DynCache>,
-    account_id: &str,
-    workspace_id: &str,
-    connection_id: &str,
-) -> Result<(), String> {
-    let mut entries: Vec<Value> = read_stripe_account_entry(cache, account_id)
-        .await
-        .into_iter()
-        .filter(|e| e.get("connectionId").and_then(Value::as_str) != Some(connection_id))
-        .collect();
-    entries.push(json!({ "workspaceId": workspace_id, "connectionId": connection_id }));
-    cache
-        .put_boxed(
-            &stripe_account_kv_key(account_id),
-            &account_entries_json(&entries),
-            Some(MAPPING_TTL),
-        )
-        .await
-        .map_err(|error| error.to_string())
-}
-
-/// `deleteStripeAccountMapping(env, accountId, connectionId)`.
-pub async fn delete_stripe_account_mapping(
-    cache: &Arc<dyn DynCache>,
-    account_id: &str,
-    connection_id: &str,
-) -> Result<(), String> {
-    let entries: Vec<Value> = read_stripe_account_entry(cache, account_id)
-        .await
-        .into_iter()
-        .filter(|e| e.get("connectionId").and_then(Value::as_str) != Some(connection_id))
-        .collect();
-    let key = stripe_account_kv_key(account_id);
-    if entries.is_empty() {
-        return cache
-            .delete_boxed(&key)
-            .await
-            .map_err(|error| error.to_string());
-    }
-    cache
-        .put_boxed(&key, &account_entries_json(&entries), Some(MAPPING_TTL))
-        .await
-        .map_err(|error| error.to_string())
-}
-
 /// What a delivery is answered with (`{ ok, status, message }`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebhookResult {
@@ -1126,54 +1009,32 @@ pub async fn process_connector_webhook(
     }
     let provider = text(connection, "provider").unwrap_or_default();
     let id = text(connection, "id").unwrap_or_default();
-    let stored = decrypt_credentials(connection.get("credentials"), &env.keyring);
-    let pre_verified = uses_stripe_connect_webhook(connection, &stored)
-        && headers
-            .get(STRIPE_CONNECT_VERIFIED_HEADER)
-            .and_then(|v| v.to_str().ok())
-            == Some("verified");
-    if !pre_verified {
-        let decrypted =
-            maybe_decrypt_webhook_secret(text(connection, "webhook_secret"), &env.keyring);
-        let secret = if provider == "shopify" {
-            stored
-                .get("apiSecret")
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-                .map(str::to_owned)
-                .or(decrypted)
-        } else {
-            decrypted
-        };
-        let Some(secret) = secret.filter(|s| !s.is_empty()) else {
-            return Ok(result(false, 401, "missing webhook secret"));
-        };
-        if !verify(
-            provider,
-            &secret,
-            raw_body,
-            signature_from_headers(provider, headers).as_deref(),
-        ) {
-            return Ok(result(false, 401, "invalid webhook signature"));
-        }
+    let credentials = decrypt_credentials(connection.get("credentials"), &env.keyring);
+    let decrypted = maybe_decrypt_webhook_secret(text(connection, "webhook_secret"), &env.keyring);
+    let secret = if provider == "shopify" {
+        credentials
+            .get("apiSecret")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .or(decrypted)
+    } else {
+        decrypted
+    };
+    let Some(secret) = secret.filter(|s| !s.is_empty()) else {
+        return Ok(result(false, 401, "missing webhook secret"));
+    };
+    if !verify(
+        provider,
+        &secret,
+        raw_body,
+        signature_from_headers(provider, headers).as_deref(),
+    ) {
+        return Ok(result(false, 401, "invalid webhook signature"));
     }
-    let credentials =
-        with_runtime_credentials(connection, stored, env.stripe_secret_key.as_deref());
     let Ok(payload) = serde_json::from_str::<Value>(raw_body) else {
         return Ok(result(false, 400, "invalid JSON body"));
     };
-    if provider == "stripe"
-        && payload.get("type").and_then(Value::as_str) == Some(STRIPE_DEAUTHORIZED_EVENT)
-    {
-        mark_connection_error(
-            db,
-            id,
-            "auth_error",
-            "The Stripe account disconnected WeldSuite. Connect it again to resume the import.",
-        )
-        .await?;
-        return Ok(result(true, 200, "deauthorized"));
-    }
     // The topic and the sync it feeds.
     let Some(topic_name) =
         topic_from_headers(provider, headers).or_else(|| topic_from_payload(provider, &payload))
@@ -1217,7 +1078,7 @@ pub async fn process_connector_webhook(
         &delivery,
         &client,
         &sync,
-        Records::Hydrate(record),
+        vec![record],
         topic.kind == "delete",
     )
     .await
@@ -1289,9 +1150,7 @@ pub async fn import_records(
 ) -> Result<WebhookResult, DbErr> {
     let provider = text(connection, "provider").unwrap_or_default();
     let id = text(connection, "id").unwrap_or_default();
-    let stored = decrypt_credentials(connection.get("credentials"), &env.keyring);
-    let credentials =
-        with_runtime_credentials(connection, stored, env.stripe_secret_key.as_deref());
+    let credentials = decrypt_credentials(connection.get("credentials"), &env.keyring);
     let sync = match inbound_sync(connection, provider, Some(sync_name), "") {
         Ok(sync) => sync,
         Err(answer) => return Ok(answer),
@@ -1312,11 +1171,7 @@ pub async fn import_records(
         id,
         credentials: &credentials,
     };
-    // Without `ingest_delivery`'s Stripe follow-up: a Moneybird import never
-    // starts one, and the push this comes from must not start itself.
-    ingest_run(&delivery, &client, &sync, Records::Ready(records), false)
-        .await
-        .map(|(answer, _)| answer)
+    ingest_delivery(&delivery, &client, &sync, records, false).await
 }
 
 /// One delivery being processed: what each of its sync runs needs.
@@ -1330,13 +1185,6 @@ struct Delivery<'a> {
     provider: &'a str,
     id: &'a str,
     credentials: &'a Map<String, Value>,
-}
-
-/// The records a sync run imports: read already, or the delivered record
-/// for the client to hydrate (`client.hydrateWebhookRecords`).
-enum Records {
-    Ready(Vec<Value>),
-    Hydrate(Value),
 }
 
 /// `inboundSync(connection, pick)`: the sync a delivery feeds (by name, else
@@ -1428,14 +1276,8 @@ async fn process_routed_moneybird(
         let Ok(sync) = inbound_sync(d.connection, d.provider, Some(target.sync_name), "") else {
             continue;
         };
-        let answer = ingest_delivery(
-            d,
-            &client,
-            &sync,
-            Records::Ready(target.records),
-            target.force_deleted,
-        )
-        .await?;
+        let answer =
+            ingest_delivery(d, &client, &sync, target.records, target.force_deleted).await?;
         if !answer.ok {
             return Ok(answer);
         }
@@ -1444,30 +1286,14 @@ async fn process_routed_moneybird(
 }
 
 /// `ingestDelivery(...)`: one sync run, the delivery's records imported into
-/// `sync`; Stripe sales that came in go on to Moneybird.
+/// `sync`.
 async fn ingest_delivery(
     d: &Delivery<'_>,
     client: &Result<ProviderClient, String>,
     sync: &Value,
-    records: Records,
+    records: Vec<Value>,
     force_deleted: bool,
 ) -> Result<WebhookResult, DbErr> {
-    let (answer, changed) = ingest_run(d, client, sync, records, force_deleted).await?;
-    if d.provider == "stripe" && changed {
-        crate::moneybird_push::push_after_stripe_ingest(d.db, d.env, d.id).await;
-    }
-    Ok(answer)
-}
-
-/// [`ingest_delivery`]'s sync run, and whether it created or changed
-/// anything.
-async fn ingest_run(
-    d: &Delivery<'_>,
-    client: &Result<ProviderClient, String>,
-    sync: &Value,
-    records: Records,
-    force_deleted: bool,
-) -> Result<(WebhookResult, bool), DbErr> {
     let Delivery {
         db,
         env,
@@ -1490,17 +1316,6 @@ async fn ingest_run(
     .await?;
     let outcome: Result<crate::ingest::IngestResult, String> = async {
         let client = client.as_ref().map_err(Clone::clone)?;
-        let records = match records {
-            Records::Ready(records) => records,
-            Records::Hydrate(record) => match client
-                .hydrate_webhook_records(env.http.as_ref(), sync, &record)
-                .await
-            {
-                Some(Ok(records)) => records,
-                Some(Err(error)) => return Err(error.message),
-                None => vec![record],
-            },
-        };
         let moneybird_files = match (client, &env.storage) {
             (ProviderClient::Moneybird(mb), Some(storage)) => Some(MoneybirdFiles {
                 client: mb.clone(),
@@ -1512,24 +1327,13 @@ async fn ingest_run(
             }),
             _ => None,
         };
-        let stripe_files = match (client, &env.storage) {
-            (ProviderClient::Stripe(stripe), Some(storage)) => Some(StripeFiles {
-                client: stripe.clone(),
-                storage: Arc::clone(storage),
-                workspace_id: workspace_id.to_owned(),
-                budget: Arc::new(std::sync::atomic::AtomicI64::new(
-                    crate::ingest::STRIPE_PDF_DOWNLOAD_BUDGET,
-                )),
-            }),
-            _ => None,
-        };
-        let skip = skipped_financial_account_ids(connection);
         let entity_id = credentials
             .get("entityId")
             .and_then(Value::as_str)
             .map(|e| weldsuite_kit::validation::js_trim(e).to_owned())
             .filter(|e| !e.is_empty());
         let store_url = client.store_url();
+        let skip = skipped_financial_account_ids(connection);
         ingest_records(&IngestArgs {
             db,
             http: env.http.as_ref(),
@@ -1545,7 +1349,6 @@ async fn ingest_run(
             entity_id: entity_id.as_deref(),
             force_deleted,
             moneybird_files: moneybird_files.as_ref(),
-            stripe_files: stripe_files.as_ref(),
             skip_financial_account_ids: &skip,
         })
         .await
@@ -1576,10 +1379,7 @@ async fn ingest_run(
                 },
             )
             .await?;
-            Ok((
-                result(true, 200, "ingested"),
-                ingested.created + ingested.modified > 0,
-            ))
+            Ok(result(true, 200, "ingested"))
         }
         Err(message) => {
             finish_sync_run(
@@ -1594,7 +1394,7 @@ async fn ingest_run(
                 },
             )
             .await?;
-            Ok((result(false, 500, message), false))
+            Ok(result(false, 500, message))
         }
     }
 }
@@ -1626,7 +1426,7 @@ mod tests {
         let now = (crate::js::now_ms() / 1000.0).floor();
         let digest = hex::encode(hmac("s", &format!("{now}.{body}")));
         assert!(verify(
-            "stripe",
+            "moneybird",
             "s",
             body,
             Some(&format!("t={now},v1={digest}"))
