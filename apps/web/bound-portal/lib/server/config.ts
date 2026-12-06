@@ -13,7 +13,7 @@ function env(name: string): string | undefined {
 /** The value without trailing slashes (a linear scan: a `/\/+$/` regex backtracks quadratically on a long run of slashes). */
 function stripTrailingSlashes(value: string): string {
   let end = value.length
-  while (end > 0 && value.charCodeAt(end - 1) === 47) end--
+  while (end > 0 && value.endsWith('/', end)) end--
   return value.slice(0, end)
 }
 

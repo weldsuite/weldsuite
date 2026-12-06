@@ -106,7 +106,7 @@ class CsvReader {
  * counts. An unterminated quote takes the rest of the text as one cell.
  */
 export function parseCsv(input: string, delimiter: CsvDelimiter = detectDelimiter(input)): string[][] {
-  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  const text = input.startsWith('﻿') ? input.slice(1) : input;
   const reader = new CsvReader(delimiter);
   for (let i = 0; i < text.length; ) i += reader.read(text.charAt(i), text.charAt(i + 1));
   return reader.finish();

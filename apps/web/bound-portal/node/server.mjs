@@ -50,7 +50,7 @@ function backendBaseUrl() {
   const value = process.env.BOUND_PORTAL_BACKEND_URL?.trim()
   if (!value) return null
   let end = value.length
-  while (end > 0 && value.charCodeAt(end - 1) === 47) end--
+  while (end > 0 && value.endsWith('/', end)) end--
   return value.slice(0, end)
 }
 
