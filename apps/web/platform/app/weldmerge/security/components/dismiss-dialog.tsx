@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import {
   MERGE_FINDING_RESOLUTIONS,
+  type MergeFindingKind,
   type MergeFindingResolution,
 } from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { useI18n } from '@/lib/i18n/provider';
@@ -44,12 +45,15 @@ export function DismissDialog({
   onOpenChange,
   count = 1,
   defaultResolution,
+  kinds,
   onSubmit,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
   count?: number;
   defaultResolution?: MergeFindingResolution;
+  /** The kinds of the finding(s) being dismissed; `revoked` is offered only when all are secrets. */
+  kinds: readonly MergeFindingKind[];
   onSubmit: (values: DismissValues) => Promise<void>;
 }>) {
   const { t } = useI18n();
@@ -64,6 +68,11 @@ export function DismissDialog({
         until: z.date().optional(),
       }),
     [td.resolutionRequired],
+  );
+
+  const resolutions = useMemo(
+    () => MERGE_FINDING_RESOLUTIONS.filter((resolution) => resolution !== 'revoked' || (kinds.length > 0 && kinds.every((kind) => kind === 'secret'))),
+    [kinds],
   );
 
   const form = useForm<FormValues>({
@@ -116,7 +125,7 @@ export function DismissDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {MERGE_FINDING_RESOLUTIONS.map((resolution) => (
+                      {resolutions.map((resolution) => (
                         <SelectItem key={resolution} value={resolution}>
                           {tr.resolution[resolution]}
                         </SelectItem>

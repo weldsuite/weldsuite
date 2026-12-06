@@ -572,6 +572,10 @@ pub(crate) async fn persist_findings(db: &PgPool, input: &Input<'_>) -> Result<P
         }
     }
 
+    // Only the rows this insert wrote count: a concurrent scan may have
+    // inserted the same fingerprint first (`DO NOTHING`), and that row is not
+    // ours to announce.
+    let mut inserted_ids: HashSet<String> = HashSet::new();
     for chunk in inserts.chunks(CHUNK) {
         let rows: Vec<merge_findings::ActiveModel> = chunk
             .iter()
@@ -584,17 +588,18 @@ pub(crate) async fn persist_findings(db: &PgPool, input: &Input<'_>) -> Result<P
                 )
             })
             .collect();
-        merge_findings::Entity::insert_many(rows)
+        let written = merge_findings::Entity::insert_many(rows)
             .on_conflict(
                 OnConflict::columns([Column::RepositoryId, Column::Fingerprint])
                     .target_and_where(Expr::col(Column::DeletedAt).is_null())
                     .do_nothing()
                     .to_owned(),
             )
-            .exec_without_returning(&conn)
+            .exec_with_returning_keys(&conn)
             .await?;
+        inserted_ids.extend(written);
     }
-    for (id, candidate) in &inserts {
+    for (id, candidate) in keep_inserted(&inserts, &inserted_ids) {
         out.created += 1;
         push_limited(&mut out.opened, id);
         out.events.push(finding_event(
@@ -650,6 +655,14 @@ pub(crate) async fn persist_findings(db: &PgPool, input: &Input<'_>) -> Result<P
     Ok(out)
 }
 
+/// The planned inserts the database actually wrote.
+fn keep_inserted<'a, T>(
+    planned: &'a [(String, T)],
+    inserted: &HashSet<String>,
+) -> impl Iterator<Item = &'a (String, T)> {
+    planned.iter().filter(|(id, _)| inserted.contains(id))
+}
+
 // ── Dependencies ────────────────────────────────────────────────────────────
 
 /// A package of the inventory with the licences it ended up with.
@@ -673,13 +686,15 @@ pub(crate) fn dependency_key(manifest_path: &str, purl: &str) -> String {
 }
 
 /// Replaces a repository's inventory with this scan's: upserts by key and
-/// removes what the scan no longer lists. Answers `dependency_key` to id.
+/// removes what the scan no longer lists, unless `prune` is off (a scan that
+/// left files out does not know what is gone). Answers `dependency_key` to id.
 pub(crate) async fn replace_dependencies(
     db: &PgPool,
     repository_id: &str,
     scan_id: &str,
     now: OffsetDateTime,
     rows: &[DependencyRow],
+    prune: bool,
 ) -> Result<HashMap<String, String>, DbErr> {
     use merge_dependencies::Column;
     let conn = orm(db);
@@ -733,11 +748,13 @@ pub(crate) async fn replace_dependencies(
             .exec_without_returning(&conn)
             .await?;
     }
-    merge_dependencies::Entity::delete_many()
-        .filter(Column::RepositoryId.eq(repository_id))
-        .filter(Column::LastSeenScanId.ne(scan_id))
-        .exec(&conn)
-        .await?;
+    if prune {
+        merge_dependencies::Entity::delete_many()
+            .filter(Column::RepositoryId.eq(repository_id))
+            .filter(Column::LastSeenScanId.ne(scan_id))
+            .exec(&conn)
+            .await?;
+    }
     let keys: Vec<(String, String)> = merge_dependencies::Entity::find()
         .select_only()
         .columns([Column::DependencyKey, Column::Id])
@@ -820,18 +837,101 @@ pub(crate) async fn finish_scan(
     Ok(())
 }
 
-/// Points a repository at its latest finished default-branch scan.
-pub(crate) async fn mark_repository_scanned(
+/// Whether the scan a repository points at was queued later than this one
+/// (ties go by id, which sorts by creation too).
+pub(crate) fn pointed_is_newer(
+    pointed: (OffsetDateTime, &str),
+    this: (OffsetDateTime, &str),
+) -> bool {
+    pointed.0 > this.0 || (pointed.0 == this.0 && pointed.1 > this.1)
+}
+
+/// What [`claim_repository`] found.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Claim {
+    /// The repository now points at this scan; `previous` is what it
+    /// pointed at before.
+    Taken { previous: Option<String> },
+    /// The repository points at a full scan queued later than this one:
+    /// persisting this scan would put older data over newer.
+    Superseded,
+}
+
+/// Points a repository at this full default-branch scan before its results
+/// are persisted, unless it already points at one queued later. The swap is
+/// conditional on the pointer being what was read, so two scans that finish
+/// together cannot both pass: the older one is refused or the newer one
+/// takes over.
+pub(crate) async fn claim_repository(
+    db: &PgPool,
+    repository_id: &str,
+    scan: (OffsetDateTime, &str),
+    now: OffsetDateTime,
+) -> Result<Claim, DbErr> {
+    let conn = orm(db);
+    for _ in 0..4 {
+        let found: Option<Option<String>> = merge_repositories::Entity::find()
+            .select_only()
+            .column(merge_repositories::Column::SecurityLastScanId)
+            .filter(merge_repositories::Column::Id.eq(repository_id))
+            .into_tuple()
+            .one(&conn)
+            .await?;
+        let Some(previous) = found else {
+            return Err(DbErr::RecordNotFound("merge_repositories".to_owned()));
+        };
+        if let Some(pointed) = previous.as_deref().filter(|pointed| *pointed != scan.1) {
+            let created: Option<OffsetDateTime> = merge_scans::Entity::find()
+                .select_only()
+                .column(merge_scans::Column::CreatedAt)
+                .filter(merge_scans::Column::Id.eq(pointed))
+                .into_tuple()
+                .one(&conn)
+                .await?;
+            if created.is_some_and(|created| pointed_is_newer((created, pointed), scan)) {
+                return Ok(Claim::Superseded);
+            }
+        }
+        let mut update = merge_repositories::Entity::update_many()
+            .col_expr(
+                merge_repositories::Column::SecurityLastScanId,
+                Expr::value(scan.1),
+            )
+            .col_expr(
+                merge_repositories::Column::SecurityScannedAt,
+                Expr::value(now),
+            )
+            .filter(merge_repositories::Column::Id.eq(repository_id));
+        update = match &previous {
+            Some(pointed) => {
+                update.filter(merge_repositories::Column::SecurityLastScanId.eq(pointed.as_str()))
+            }
+            None => update.filter(merge_repositories::Column::SecurityLastScanId.is_null()),
+        };
+        if update.exec(&conn).await?.rows_affected == 1 {
+            return Ok(Claim::Taken { previous });
+        }
+    }
+    Err(DbErr::Custom(
+        "merge_repositories.security_last_scan_id kept changing".to_owned(),
+    ))
+}
+
+/// Gives the pointer back after a claimed scan failed to persist, unless a
+/// newer scan has taken it since.
+pub(crate) async fn release_repository(
     db: &PgPool,
     repository_id: &str,
     scan_id: &str,
-    now: OffsetDateTime,
+    previous: Option<String>,
 ) -> Result<(), DbErr> {
-    use merge_repositories::Column;
     merge_repositories::Entity::update_many()
-        .col_expr(Column::SecurityLastScanId, Expr::value(scan_id))
-        .col_expr(Column::SecurityScannedAt, Expr::value(now))
-        .filter(Column::Id.eq(repository_id))
+        .col_expr(
+            merge_repositories::Column::SecurityLastScanId,
+            Expr::value(previous),
+        )
+        .filter(merge_repositories::Column::Id.eq(repository_id))
+        .filter(merge_repositories::Column::SecurityLastScanId.eq(scan_id))
         .exec(&orm(db))
         .await?;
     Ok(())
@@ -903,6 +1003,32 @@ mod tests {
             mark_fixed,
             fix_kinds: &[Kind::Dependency, Kind::Code, Kind::Secret],
         }
+    }
+
+    #[test]
+    fn only_inserted_rows_are_kept() {
+        let planned = vec![
+            ("a".to_owned(), 1),
+            ("b".to_owned(), 2),
+            ("c".to_owned(), 3),
+        ];
+        let inserted: HashSet<String> = ["a".to_owned(), "c".to_owned()].into();
+        let kept: Vec<&str> = keep_inserted(&planned, &inserted)
+            .map(|(id, _)| id.as_str())
+            .collect();
+        assert_eq!(kept, ["a", "c"]);
+        assert_eq!(keep_inserted(&planned, &HashSet::new()).count(), 0);
+    }
+
+    #[test]
+    fn an_older_scan_does_not_replace_a_newer_pointer() {
+        let early = now();
+        let late = now() + time::Duration::minutes(5);
+        assert!(pointed_is_newer((late, "mscn_2"), (early, "mscn_1")));
+        assert!(!pointed_is_newer((early, "mscn_1"), (late, "mscn_2")));
+        // The same instant: the later id wins, a scan never beats itself.
+        assert!(pointed_is_newer((early, "mscn_2"), (early, "mscn_1")));
+        assert!(!pointed_is_newer((early, "mscn_1"), (early, "mscn_1")));
     }
 
     #[test]

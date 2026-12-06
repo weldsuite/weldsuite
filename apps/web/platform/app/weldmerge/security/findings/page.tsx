@@ -109,6 +109,10 @@ function FindingsList() {
   };
 
   const selectedIds = [...selected];
+  const selectedKinds = useMemo(
+    () => (findings.data?.findings ?? []).filter((finding) => selected.has(finding.id)).map((finding) => finding.kind),
+    [findings.data?.findings, selected],
+  );
   const showingOpen = (filters.status ?? 'open') === 'open';
   const repositoryOptions = (overview.data?.repositories ?? []).map((row) => ({ value: row.repository.id, label: row.repository.fullName }));
 
@@ -374,7 +378,7 @@ function FindingsList() {
 
       <div className="min-h-0 flex-1 overflow-y-auto">{content}</div>
 
-      <DismissDialog open={dismissing} onOpenChange={setDismissing} count={selected.size} onSubmit={dismissSelected} />
+      <DismissDialog open={dismissing} onOpenChange={setDismissing} count={selected.size} kinds={selectedKinds} onSubmit={dismissSelected} />
     </div>
   );
 }

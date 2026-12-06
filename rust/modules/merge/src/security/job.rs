@@ -453,14 +453,17 @@ async fn pipeline(env: &Env, ctx: &dyn JobContext) -> Result<(), Ending> {
         (SCAN_WAIT, SCAN_WAITS)
     };
     let mut tries = 0u32;
-    let diff_missing = loop {
+    let (diff_missing, trimmed) = loop {
         let name = format!("scan-{tries}");
         let outcome: PodOutcome = step(ctx, &name, pod_retry(), || async move {
             scan(env, loaded, resolved).await
         })
         .await?;
         match outcome {
-            PodOutcome::Done { diff_missing } => break diff_missing,
+            PodOutcome::Done {
+                diff_missing,
+                trimmed,
+            } => break (diff_missing, trimmed),
             PodOutcome::Stop { code, message } => return Err(Ending::Stop { code, message }),
             PodOutcome::Busy => {
                 tries += 1;
@@ -476,7 +479,7 @@ async fn pipeline(env: &Env, ctx: &dyn JobContext) -> Result<(), Ending> {
     };
 
     step(ctx, "analyse", database_retry(), || async move {
-        analyse(env).await
+        analyse(env, trimmed).await
     })
     .await?
     .proceed()?;
@@ -737,7 +740,10 @@ async fn scan(env: &Env, loaded: &Loaded, resolved: &Resolved) -> Result<PodOutc
 }
 
 /// The pod's results validated and turned into candidates.
-async fn analyse(env: &Env) -> Result<Flow<()>, JobError> {
+///
+/// `trimmed`: the manifests-only snapshot left files out, so the results are
+/// marked truncated and nothing is marked fixed on their account.
+async fn analyse(env: &Env, trimmed: bool) -> Result<Flow<()>, JobError> {
     let files = env.files()?;
     let (workspace, scan_id) = (env.workspace(), env.scan_id.as_str());
     let request = get_temp::<ScanRequest>(files, workspace, scan_id, TEMP_REQUEST)
@@ -758,7 +764,9 @@ async fn analyse(env: &Env) -> Result<Flow<()>, JobError> {
             ));
         }
     };
-    park_analysis(env, &Analysis::from_results(&validated, &request)).await?;
+    let mut analysis = Analysis::from_results(&validated, &request);
+    analysis.truncated |= trimmed;
+    park_analysis(env, &analysis).await?;
     Ok(Flow::Go(()))
 }
 
@@ -845,7 +853,49 @@ fn i32_of(value: u64) -> i32 {
 
 /// A full scan: inventory, findings, SBOM and the scan row, then the
 /// automatic issues and the housekeeping.
+///
+/// A full default-branch scan first takes the repository's scan pointer, and
+/// ends as skipped (`superseded`) when the repository already points at a
+/// full scan queued later: two scans of one repository can run at once, and
+/// the older one finishing last must not put its inventory back, mark the
+/// newer scan's findings fixed or reopen ones it fixed.
 async fn persist_step(
+    env: &Env,
+    loaded: &Loaded,
+    resolved: &Resolved,
+) -> Result<Flow<()>, JobError> {
+    if !loaded.trigger().is_full_default_branch() {
+        return persist_claimed(env, loaded, resolved).await;
+    }
+    let db = env.db();
+    let Some(scan) = scan_model(db, &env.scan_id).await? else {
+        return Ok(Flow::skip("scan_missing"));
+    };
+    let (_, now) = now_at();
+    let claim = persist::claim_repository(
+        db,
+        &loaded.repository_id,
+        (scan.created_at, env.scan_id.as_str()),
+        now,
+    )
+    .await
+    .map_err(JobError::failed)?;
+    let persist::Claim::Taken { previous } = claim else {
+        return Ok(Flow::skip("superseded"));
+    };
+    let outcome = persist_claimed(env, loaded, resolved).await;
+    if !matches!(outcome, Ok(Flow::Go(()))) {
+        // Not persisted: the repository goes back to the scan it showed.
+        if let Err(error) =
+            persist::release_repository(db, &loaded.repository_id, &env.scan_id, previous).await
+        {
+            tracing::warn!(?error, "merge security: the scan pointer was not released");
+        }
+    }
+    outcome
+}
+
+async fn persist_claimed(
     env: &Env,
     loaded: &Loaded,
     resolved: &Resolved,
@@ -866,9 +916,16 @@ async fn persist_step(
     let (_, now) = now_at();
 
     let dependency_ids = if analysis.sbom.is_some() {
-        persist::replace_dependencies(db, &loaded.repository_id, scan_id, now, &analysis.rows)
-            .await
-            .map_err(JobError::failed)?
+        persist::replace_dependencies(
+            db,
+            &loaded.repository_id,
+            scan_id,
+            now,
+            &analysis.rows,
+            !analysis.truncated,
+        )
+        .await
+        .map_err(JobError::failed)?
     } else {
         HashMap::new()
     };
@@ -935,11 +992,6 @@ async fn persist_step(
     )
     .await
     .map_err(JobError::failed)?;
-    if trigger.is_full_default_branch() {
-        persist::mark_repository_scanned(db, &loaded.repository_id, scan_id, now)
-            .await
-            .map_err(JobError::failed)?;
-    }
 
     let mut events = persisted.events;
     if let Some(row) = find_scan(db, scan_id).await.map_err(JobError::failed)? {

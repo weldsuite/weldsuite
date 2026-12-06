@@ -152,7 +152,7 @@ describe('WeldMergeDependenciesPage', () => {
     expect(screen.getByText('4.17.20')).toBeTruthy();
     expect(screen.getByText(/Version from a range/)).toBeTruthy();
     expect(screen.getByText('MIT, ISC')).toBeTruthy();
-    expect(screen.getByText(td.licenceUnknown)).toBeTruthy();
+    expect(screen.getAllByText(td.licenceUnknown).length).toBeGreaterThan(0);
     expect(screen.getByText(`${ts.scope.runtime} · ${td.direct}`)).toBeTruthy();
     expect(screen.getByText(`${ts.scope.development} · ${td.transitive}`)).toBeTruthy();
     // an unknown scope is shown as it came, and a null `direct` counts as direct
@@ -191,7 +191,7 @@ describe('WeldMergeDependenciesPage', () => {
     expect(screen.getByText(td.empty)).toBeTruthy();
     unmount();
 
-    state.search = 'scope=test';
+    state.search = 'scope=unknown';
     render(<WeldMergeDependenciesPage />);
     expect(screen.getByText(td.emptyFiltered)).toBeTruthy();
   });
@@ -228,8 +228,11 @@ describe('WeldMergeDependenciesPage', () => {
     expect(screen.getByRole('option', { name: 'cargo' })).toBeTruthy();
     fireEvent.change(screen.getByLabelText(td.filters.ecosystem), { target: { value: 'cargo' } });
     expect(state.replace).toHaveBeenLastCalledWith('/weldmerge/security/repositories/mrp_1?ecosystem=cargo&direct=true&q=lod');
-    fireEvent.change(screen.getByLabelText(td.filters.scope), { target: { value: 'test' } });
-    expect(state.replace).toHaveBeenLastCalledWith('/weldmerge/security/repositories/mrp_1?scope=test&direct=true&q=lod');
+    fireEvent.change(screen.getByLabelText(td.filters.scope), { target: { value: 'unknown' } });
+    expect(state.replace).toHaveBeenLastCalledWith('/weldmerge/security/repositories/mrp_1?scope=unknown&direct=true&q=lod');
+    expect(screen.getByRole('option', { name: ts.scope.unknown })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Optional' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Test' })).toBeNull();
   });
 
   it('clears a filter back to the bare path', () => {

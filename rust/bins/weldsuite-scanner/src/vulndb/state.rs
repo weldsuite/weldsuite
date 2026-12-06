@@ -61,6 +61,15 @@ impl Shared {
         self.current.read().ok().and_then(|guard| guard.clone())
     }
 
+    /// Makes an already stored snapshot the live one, as a rollback does.
+    pub(super) fn set_current(&self, snapshot: Arc<Snapshot>) {
+        let sources = snapshot.manifest.sources.clone();
+        if let Ok(mut guard) = self.current.write() {
+            *guard = Some(snapshot);
+        }
+        self.set_sources(sources);
+    }
+
     pub(super) fn set_sources(&self, sources: Vec<SourceStatus>) {
         if let Ok(mut guard) = self.last_sources.lock() {
             *guard = Some(sources);

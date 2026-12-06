@@ -208,6 +208,7 @@ pub(super) async fn import_file(shared: &Shared, path: &Path) -> Result<String, 
             .store
             .switch(&manifest.version)
             .map_err(ImportError::Failed)?;
+        shared.set_current(existing);
         return Ok(manifest.version);
     }
     let version = manifest.version.clone();
@@ -319,6 +320,7 @@ mod tests {
 
     use super::*;
     use crate::vulndb::config::Config;
+    use crate::vulndb::store::{FileEntry, Manifest, Snapshot};
     use crate::vulndb::util::TestDir;
 
     fn shared(dir: &Path, token: Option<&str>) -> Arc<Shared> {
@@ -453,5 +455,58 @@ mod tests {
             .expect("staging")
             .count();
         assert_eq!(leftovers, 0);
+    }
+
+    /// Commits a one-database snapshot straight into the store.
+    fn commit_snapshot(shared: &Shared, version: &str) -> Arc<Snapshot> {
+        let staging = shared.store.new_staging().expect("staging");
+        let rel = crate::vulndb::store::osv_zip_path("crates.io");
+        let bytes = version.as_bytes();
+        let full = staging.join(&rel);
+        std::fs::create_dir_all(full.parent().expect("parent")).expect("dirs");
+        std::fs::write(&full, bytes).expect("write");
+        let mut digests = crate::vulndb::util::Digests::new();
+        digests.update(bytes);
+        let manifest = Manifest {
+            format: crate::vulndb::store::FORMAT,
+            version: version.to_owned(),
+            created_at: "2026-12-05T00:00:00Z".to_owned(),
+            ecosystems: vec!["crates.io".to_owned()],
+            sources: Vec::new(),
+            files: vec![FileEntry {
+                path: rel,
+                size: bytes.len() as u64,
+                sha256: digests.finish().sha256,
+                upstream_md5: None,
+            }],
+            licence_bundle: None,
+        };
+        shared.store.commit(&staging, &manifest).expect("commit")
+    }
+
+    /// A rollback: importing a bundle of the snapshot that is already on disk
+    /// (not the live one) switches the files and the live snapshot together.
+    #[tokio::test]
+    async fn re_importing_a_stored_snapshot_makes_it_live() {
+        let dir = TestDir::new();
+        let shared = shared(&dir.0, Some("t"));
+        let first = commit_snapshot(&shared, "v1");
+        let second = commit_snapshot(&shared, "v2");
+        shared.store.switch("v1").expect("switch");
+        shared.store.switch("v2").expect("switch");
+        shared.set_current(Arc::clone(&second));
+        assert_eq!(shared.current().expect("live").version(), "v2");
+
+        let bundle = dir.0.join("rollback.tar.gz");
+        crate::vulndb::bundle::export(&first, &bundle).expect("export");
+        let version = import_file(&shared, &bundle)
+            .await
+            .unwrap_or_else(|_| panic!("import"));
+
+        assert_eq!(version, "v1");
+        assert_eq!(shared.current().expect("live").version(), "v1");
+        assert_eq!(shared.status().version.as_deref(), Some("v1"));
+        let on_disk = std::fs::read_to_string(dir.0.join("current")).expect("current");
+        assert_eq!(on_disk.trim(), "v1");
     }
 }

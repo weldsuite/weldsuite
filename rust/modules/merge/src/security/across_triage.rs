@@ -1,20 +1,22 @@
 //! Triage of one finding for the surfaces that are not the member routes:
 //! WeldConnect's `merge.update_finding` and WeldAgent's
-//! `merge_update_finding`. Same rules as `PATCH /security/findings/:id`:
-//! `open` or `dismissed` only (`fixed` is a scan's verdict), a dismissal needs
-//! a resolution, and reopening clears resolution, note and expiry.
+//! `merge_update_finding`. The same rules as `PATCH /security/findings/:id`,
+//! which `findings.rs` owns and this calls: `open` or `dismissed` only
+//! (`fixed` is a scan's verdict), a dismissal needs a resolution that fits
+//! the kind, an expiry must be in the future, reopening clears resolution,
+//! note and expiry.
 //!
 //! The caller checks `merge_security:triage` for the member it acts for.
 
-use sea_orm::ActiveValue::Set;
-use sea_orm::{ActiveModelTrait, DbErr, EntityTrait};
+use sea_orm::{DbErr, EntityTrait};
 use serde_json::{Map, Value, json};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_kit::validation::{Field, Format, Issues, Presence, Text};
 use weldsuite_schema::tenant::merge_findings;
 
+use super::findings::{Triage, apply, dismissal, future_instant};
 use crate::PendingEvent;
-use crate::db::{instant_opt, now_at};
+use crate::db::now_at;
 
 /// `Resolution` of the contract.
 pub(crate) const RESOLUTIONS: [&str; 5] = [
@@ -103,93 +105,61 @@ pub(crate) fn finding_event_data(finding: &merge_findings::Model) -> Value {
     })
 }
 
-/// The event action a status change publishes.
-pub(crate) fn action_for(before: &str, after: &str) -> &'static str {
-    match (before, after) {
-        (b, "dismissed") if b != "dismissed" => "dismissed",
-        (b, "open") if b != "open" => "reopened",
-        _ => "updated",
-    }
-}
-
-/// Triages a finding: the row after, and the event to publish.
+/// Triages a finding: the row after, and the events to publish (none when
+/// the finding was already in the requested state). The rules and the write
+/// are the route's (`findings::dismissal`, `findings::apply`): a resolution
+/// that fits the kind, a `dismissedUntil` in the future, `fixed_at` cleared
+/// by a dismissal, the SLA date set by a reopening.
 pub(crate) async fn triage(
     db: &PgPool,
     input: &TriageInput,
     user_id: &str,
-) -> Result<Result<(merge_findings::Model, PendingEvent), TriageRefusal>, DbErr> {
-    let Some(before) = merge_findings::Entity::find_by_id(input.finding_id.clone())
-        .one(&orm(db))
-        .await?
-        .filter(|finding| finding.deleted_at.is_none())
-    else {
+) -> Result<Result<(merge_findings::Model, Vec<PendingEvent>), TriageRefusal>, DbErr> {
+    let Some(before) = find_model(db, &input.finding_id).await? else {
         return Ok(Err(TriageRefusal::NotFound));
     };
-    let (resolution, note, until) = match input.status.as_str() {
+    let (_, now) = now_at();
+    let plan = match input.status.as_str() {
         "dismissed" => {
-            let Some(resolution) = input.resolution.clone() else {
-                return Ok(Err(TriageRefusal::Invalid(
-                    "A dismissed finding needs a resolution",
-                )));
+            let until = match input
+                .dismissed_until
+                .as_deref()
+                .map(|iso| future_instant(iso, now))
+            {
+                None => None,
+                Some(Ok(at)) => Some(at),
+                Some(Err(message)) => return Ok(Err(TriageRefusal::Invalid(message))),
             };
-            let until = instant_opt(input.dismissed_until.as_deref())?;
-            (Some(resolution), input.note.clone(), until)
+            dismissal(
+                &before.kind,
+                input.resolution.clone(),
+                input.note.clone(),
+                until,
+            )
         }
-        "open" => (None, None, None),
-        _ => {
-            return Ok(Err(TriageRefusal::Invalid(
-                "The status must be open or dismissed",
-            )));
-        }
+        "open" => Ok(Triage::Reopen),
+        _ => Err("The status must be open or dismissed"),
     };
-    let (_, at) = now_at();
-    let after = merge_findings::ActiveModel {
-        id: sea_orm::ActiveValue::Unchanged(before.id.clone()),
-        status: Set(input.status.clone()),
-        resolution: Set(resolution),
-        resolution_note: Set(note),
-        dismissed_until: Set(until),
-        triaged_by_user_id: Set(Some(user_id.to_owned())),
-        triaged_at: Set(Some(at)),
-        // Reopened by hand: not fixed any more.
-        fixed_at: Set(if input.status == "open" {
-            None
-        } else {
-            before.fixed_at
-        }),
-        updated_at: Set(at),
-        ..Default::default()
-    }
-    .update(&orm(db))
-    .await?;
-    let action = action_for(&before.status, &after.status);
-    let mut changes = Map::new();
-    changes.insert(
-        "status".to_owned(),
-        json!({ "old": before.status, "new": after.status }),
-    );
-    let event = PendingEvent::new(
-        "merge_finding",
-        action,
-        &after.id,
-        finding_event_data(&after),
-    )
-    .with_changes(Some(changes));
-    Ok(Ok((after, event)))
+    let plan = match plan {
+        Ok(plan) => plan,
+        Err(message) => return Ok(Err(TriageRefusal::Invalid(message))),
+    };
+    let (_, events) = apply(db, user_id, std::slice::from_ref(&before.id), &plan).await?;
+    // Already in that state: the finding as it is.
+    let after = find_model(db, &before.id).await?.unwrap_or(before);
+    Ok(Ok((after, events)))
+}
+
+async fn find_model(db: &PgPool, id: &str) -> Result<Option<merge_findings::Model>, DbErr> {
+    Ok(merge_findings::Entity::find_by_id(id.to_owned())
+        .one(&orm(db))
+        .await?
+        .filter(|finding| finding.deleted_at.is_none()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_action_follows_the_status() {
-        assert_eq!(action_for("open", "dismissed"), "dismissed");
-        assert_eq!(action_for("dismissed", "open"), "reopened");
-        assert_eq!(action_for("fixed", "open"), "reopened");
-        assert_eq!(action_for("open", "open"), "updated");
-        assert_eq!(action_for("dismissed", "dismissed"), "updated");
-    }
 
     #[test]
     fn the_input_needs_a_finding_and_a_status() {
@@ -211,5 +181,21 @@ mod tests {
         let mut issues = Issues::default();
         read_triage_input(&mut issues, &Map::new());
         assert!(issues.finish().is_err());
+    }
+
+    #[test]
+    fn a_dismissal_follows_the_routes_rules() {
+        // `revoked` is for secrets only.
+        assert!(dismissal("dependency", Some("revoked".to_owned()), None, None).is_err());
+        assert!(dismissal("secret", Some("revoked".to_owned()), None, None).is_ok());
+        assert!(dismissal("code", None, None, None).is_err());
+    }
+
+    #[test]
+    fn an_expiry_in_the_past_is_refused() {
+        let now = time::OffsetDateTime::UNIX_EPOCH + time::Duration::days(100);
+        assert!(future_instant("1970-01-02T00:00:00Z", now).is_err());
+        assert!(future_instant("2030-01-01T00:00:00Z", now).is_ok());
+        assert!(future_instant("not a date", now).is_err());
     }
 }

@@ -40,15 +40,18 @@ vi.mock('../../components/dismiss-dialog', () => ({
   DismissDialog: ({
     open,
     defaultResolution,
+    kinds,
     onSubmit,
   }: {
     open: boolean;
+    kinds: string[];
     defaultResolution?: string;
     onSubmit: (values: { resolution: 'accepted_risk'; note: string | null; dismissedUntil: string | null }) => Promise<void>;
   }) =>
     open ? (
       <div role="dialog" aria-label="dismiss dialog">
         <span>default resolution {defaultResolution ?? 'none'}</span>
+        <span>dialog kinds {kinds.join(',')}</span>
         <button onClick={() => void onSubmit({ resolution: 'accepted_risk', note: null, dismissedUntil: null }).catch(() => undefined)}>
           submit dismiss
         </button>
@@ -248,6 +251,7 @@ describe('WeldMergeFindingPage', () => {
 
     fireEvent.click(screen.getByText(td.markRevoked));
     expect(screen.getByText('default resolution revoked')).toBeTruthy();
+    expect(screen.getByText('dialog kinds secret')).toBeTruthy();
     fireEvent.click(screen.getByText('submit dismiss'));
     await waitFor(() =>
       expect(state.update.mutateAsync).toHaveBeenCalledWith({

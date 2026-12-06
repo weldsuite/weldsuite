@@ -265,14 +265,14 @@ pub(crate) fn read_finding_ref(issues: &mut Issues, fields: &Map<String, Value>)
 }
 
 /// A triage done for a tool or an action: the finding as it is now and the
-/// event to publish, or why not.
+/// events to publish, or why not.
 pub(crate) async fn update_finding(
     db: &PgPool,
     input: &TriageInput,
     user_id: &str,
-) -> Result<Result<(Value, PendingEvent), String>, DbErr> {
+) -> Result<Result<(Value, Vec<PendingEvent>), String>, DbErr> {
     Ok(match triage(db, input, user_id).await? {
-        Ok((finding, event)) => Ok((finding_dto(&finding), event)),
+        Ok((finding, events)) => Ok((finding_dto(&finding), events)),
         Err(TriageRefusal::NotFound) => Err(format!("Finding {} was not found", input.finding_id)),
         Err(TriageRefusal::Invalid(message)) => Err(message.to_owned()),
     })

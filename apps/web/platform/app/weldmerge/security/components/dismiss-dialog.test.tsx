@@ -19,20 +19,20 @@ describe('endOfDayIso', () => {
 
 describe('DismissDialog', () => {
   it('titles a single finding and a selection', () => {
-    const { rerender } = render(<DismissDialog open onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
+    const { rerender } = render(<DismissDialog kinds={['dependency']} open onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
     expect(screen.getByText(td.title)).toBeTruthy();
-    rerender(<DismissDialog open onOpenChange={vi.fn()} count={3} onSubmit={vi.fn()} />);
+    rerender(<DismissDialog kinds={['dependency']} open onOpenChange={vi.fn()} count={3} onSubmit={vi.fn()} />);
     expect(screen.getByText(td.titleBulk.replace('{count}', '3'))).toBeTruthy();
   });
 
   it('shows nothing while closed', () => {
-    render(<DismissDialog open={false} onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
+    render(<DismissDialog kinds={['dependency']} open={false} onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
     expect(screen.queryByText(td.title)).toBeNull();
   });
 
   it('asks for a reason when submitted without one', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    render(<DismissDialog open onOpenChange={vi.fn()} onSubmit={onSubmit} />);
+    render(<DismissDialog kinds={['dependency']} open onOpenChange={vi.fn()} onSubmit={onSubmit} />);
     fireEvent.click(screen.getByRole('button', { name: td.submit }));
     expect(await screen.findByText(td.resolutionRequired)).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe('DismissDialog', () => {
   it('submits the reason with no note and no date as nulls, then closes', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const onOpenChange = vi.fn();
-    render(<DismissDialog open onOpenChange={onOpenChange} defaultResolution="false_positive" onSubmit={onSubmit} />);
+    render(<DismissDialog kinds={['dependency']} open onOpenChange={onOpenChange} defaultResolution="false_positive" onSubmit={onSubmit} />);
     expect(screen.getByText(tr.resolutionHint.false_positive)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: td.submit }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -51,7 +51,7 @@ describe('DismissDialog', () => {
 
   it('trims the note and sends the end of the picked day', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    render(<DismissDialog open onOpenChange={vi.fn()} defaultResolution="accepted_risk" onSubmit={onSubmit} />);
+    render(<DismissDialog kinds={['dependency']} open onOpenChange={vi.fn()} defaultResolution="accepted_risk" onSubmit={onSubmit} />);
     fireEvent.change(screen.getByPlaceholderText(td.notePlaceholder), { target: { value: '  waiting on the vendor  ' } });
 
     // Open the calendar and pick the first day that can be picked (tomorrow or later).
@@ -74,7 +74,7 @@ describe('DismissDialog', () => {
   it('keeps the dialog open and the note when onSubmit rejects', async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('refused'));
     const onOpenChange = vi.fn();
-    render(<DismissDialog open onOpenChange={onOpenChange} defaultResolution="wont_fix" onSubmit={onSubmit} />);
+    render(<DismissDialog kinds={['dependency']} open onOpenChange={onOpenChange} defaultResolution="wont_fix" onSubmit={onSubmit} />);
     const note = screen.getByPlaceholderText(td.notePlaceholder) as HTMLTextAreaElement;
     fireEvent.change(note, { target: { value: 'later' } });
     fireEvent.click(screen.getByRole('button', { name: td.submit }));
@@ -86,8 +86,28 @@ describe('DismissDialog', () => {
 
   it('closes from cancel', () => {
     const onOpenChange = vi.fn();
-    render(<DismissDialog open onOpenChange={onOpenChange} onSubmit={vi.fn()} />);
+    render(<DismissDialog kinds={['dependency']} open onOpenChange={onOpenChange} onSubmit={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: td.cancel }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("offers revoked only when every target is a secret", () => {
+    const options = () => screen.getAllByRole("option").map((option) => option.textContent);
+    const open = () => fireEvent.click(screen.getByRole("combobox"));
+
+    const dependency = render(<DismissDialog open onOpenChange={vi.fn()} kinds={["dependency"]} onSubmit={vi.fn()} />);
+    open();
+    expect(options()).not.toContain(tr.resolution.revoked);
+    expect(options()).toContain(tr.resolution.false_positive);
+    dependency.unmount();
+
+    const mixed = render(<DismissDialog open onOpenChange={vi.fn()} kinds={["secret", "code"]} onSubmit={vi.fn()} />);
+    open();
+    expect(options()).not.toContain(tr.resolution.revoked);
+    mixed.unmount();
+
+    render(<DismissDialog open onOpenChange={vi.fn()} kinds={["secret", "secret"]} onSubmit={vi.fn()} />);
+    open();
+    expect(options()).toContain(tr.resolution.revoked);
   });
 });

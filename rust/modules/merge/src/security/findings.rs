@@ -89,6 +89,46 @@ pub(crate) fn resolution_fits(resolution: &str, kind: &str) -> bool {
     resolution != resolution::REVOKED || kind == Kind::Secret.as_str()
 }
 
+/// Why a dismissal was refused: the route answers 400 with it, the agent and
+/// workflow surfaces hand it back as the refusal text.
+pub(crate) const NEEDS_RESOLUTION: &str = "A dismissal needs a resolution";
+pub(crate) const REVOKED_FOR_SECRETS: &str = "The resolution \"revoked\" is for secrets only";
+pub(crate) const UNTIL_IN_THE_PAST: &str = "dismissedUntil must be in the future";
+pub(crate) const UNTIL_NOT_A_DATE: &str = "dismissedUntil must be an ISO date and time";
+
+/// Reads a `dismissedUntil`: an ISO time after `now`.
+pub(crate) fn future_instant(
+    iso: &str,
+    now: OffsetDateTime,
+) -> Result<OffsetDateTime, &'static str> {
+    match instant(iso) {
+        Ok(at) if at > now => Ok(at),
+        Ok(_) => Err(UNTIL_IN_THE_PAST),
+        Err(_) => Err(UNTIL_NOT_A_DATE),
+    }
+}
+
+/// A dismissal of a finding of `kind`: the resolution is required and has to
+/// fit the kind. Shared by the route and the agent and workflow surfaces.
+pub(crate) fn dismissal(
+    kind: &str,
+    resolution: Option<String>,
+    note: Option<String>,
+    until: Option<OffsetDateTime>,
+) -> Result<Triage, &'static str> {
+    let Some(resolution) = resolution else {
+        return Err(NEEDS_RESOLUTION);
+    };
+    if !resolution_fits(&resolution, kind) {
+        return Err(REVOKED_FOR_SECRETS);
+    }
+    Ok(Triage::Dismiss {
+        resolution,
+        note,
+        until,
+    })
+}
+
 /// The event a triage causes, from the state before and after.
 pub(crate) fn triage_event_action(
     before_status: &str,
@@ -121,17 +161,10 @@ fn dismissed_until(
     match raw {
         Field::Absent => Field::Absent,
         Field::Null => Field::Null,
-        Field::Set(iso) => match instant(&iso) {
-            Ok(at) if at > now => Field::Set(at),
-            Ok(_) => {
-                issues.custom("dismissedUntil", "dismissedUntil must be in the future");
-                Field::Absent
-            }
-            Err(_) => {
-                issues.custom(
-                    "dismissedUntil",
-                    "dismissedUntil must be an ISO date and time",
-                );
+        Field::Set(iso) => match future_instant(&iso, now) {
+            Ok(at) => Field::Set(at),
+            Err(message) => {
+                issues.custom("dismissedUntil", message);
                 Field::Absent
             }
         },
@@ -395,13 +428,13 @@ async fn detail(caller: Caller, Path(id): Path<String>) -> Answer {
 
 /// Applies `triage` to the findings `ids`: the rows that change, the events.
 /// Rows already in the requested state are left alone.
-async fn apply(
-    caller: &Caller,
+pub(crate) async fn apply(
+    db: &PgPool,
+    user_id: &str,
     ids: &[String],
     triage: &Triage,
 ) -> Result<(Vec<Row>, Vec<PendingEvent>), DbErr> {
     use merge_findings::Column;
-    let db = &caller.db;
     let conn = orm(db);
     let before: Vec<merge_findings::Model> = merge_findings::Entity::find()
         .filter(Column::Id.is_in(ids.iter().cloned()))
@@ -418,7 +451,7 @@ async fn apply(
             continue;
         };
         let mut update = merge_findings::Entity::update_many()
-            .col_expr(Column::TriagedByUserId, Expr::value(caller.user_id.clone()))
+            .col_expr(Column::TriagedByUserId, Expr::value(user_id.to_owned()))
             .col_expr(Column::TriagedAt, Expr::value(now))
             .col_expr(Column::UpdatedAt, Expr::value(now));
         let status = match triage {
@@ -501,24 +534,16 @@ async fn update(
         return Err(Refusal::not_found("Finding", Some(&id)));
     };
     let triage = match status.into_option().as_deref() {
-        Some("dismissed") => {
-            let Some(resolution) = resolution.into_option() else {
-                return Err(Refusal::bad_request("A dismissal needs a resolution"));
-            };
-            if !resolution_fits(&resolution, text(&existing, "kind")) {
-                return Err(Refusal::bad_request(
-                    "The resolution \"revoked\" is for secrets only",
-                ));
-            }
-            Triage::Dismiss {
-                resolution,
-                note: note.into_option(),
-                until: until.into_option(),
-            }
-        }
+        Some("dismissed") => dismissal(
+            text(&existing, "kind"),
+            resolution.into_option(),
+            note.into_option(),
+            until.into_option(),
+        )
+        .map_err(Refusal::bad_request)?,
         _ => Triage::Reopen,
     };
-    let (rows, events) = apply(&caller, std::slice::from_ref(&id), &triage).await?;
+    let (rows, events) = apply(db, &caller.user_id, std::slice::from_ref(&id), &triage).await?;
     publish(&state, &caller.events, events);
     let row = match rows.into_iter().next() {
         Some(row) => row,
@@ -593,7 +618,7 @@ async fn bulk(
         }
         _ => Triage::Reopen,
     };
-    let (rows, events) = apply(&caller, &ids, &triage).await?;
+    let (rows, events) = apply(&caller.db, &caller.user_id, &ids, &triage).await?;
     publish(&state, &caller.events, events);
     Ok(Data(json!({ "updated": rows.len() })).into_response())
 }

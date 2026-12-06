@@ -109,6 +109,11 @@ fn finding_json(
     let mut value = serde_json::to_value(finding).unwrap_or(Value::Null);
     if let Some(fields) = value.as_object_mut() {
         fields.remove("secretHmac");
+        // API clients and LLMs get no part of a leaked secret.
+        if finding.kind == "secret" {
+            fields.remove("secretPreview");
+            fields.remove("snippet");
+        }
         fields.insert(
             "repository".to_owned(),
             repository.map_or(Value::Null, repository_ref),
@@ -689,6 +694,22 @@ mod tests {
         assert!(value.get("secretHmac").is_none());
         assert_eq!(value["repository"], Value::Null);
         assert_eq!(value["id"], "mfd_1");
+    }
+
+    #[test]
+    fn a_secret_finding_keeps_no_part_of_the_secret() {
+        let mut secret = finding("mfd_1", true);
+        secret.secret_preview = Some("ghp_ab****".to_owned());
+        secret.snippet = Some("token = ghp_abcdef".to_owned());
+        let value = finding_json(&secret, None);
+        for key in ["secretHmac", "secretPreview", "snippet"] {
+            assert!(value.get(key).is_none(), "{key}");
+        }
+
+        // A dependency finding keeps its snippet.
+        let mut other = finding("mfd_2", false);
+        other.snippet = Some("lodash".to_owned());
+        assert_eq!(finding_json(&other, None)["snippet"], "lodash");
     }
 
     #[test]

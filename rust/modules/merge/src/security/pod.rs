@@ -74,13 +74,22 @@ pub(crate) enum PodOutcome {
     Busy,
     /// The results are in the private store. `diff_missing`: a diff was
     /// wanted and could not be read.
-    Done { diff_missing: bool },
+    Done {
+        diff_missing: bool,
+        /// A manifests-only snapshot left out manifests or lockfiles (too
+        /// big, too many, over the budget): the inventory is incomplete, so
+        /// the scan must not mark what it no longer sees as fixed.
+        #[serde(default)]
+        trimmed: bool,
+    },
     /// The scan cannot run, and trying again won't help.
     Stop { code: String, message: String },
 }
 
 enum Attempt {
-    Done,
+    Done {
+        trimmed: bool,
+    },
     /// The snapshot is over the caps (or the provider said 413).
     TooLarge,
     Stop(&'static str, String),
@@ -235,25 +244,35 @@ pub(crate) async fn poll(
 }
 
 /// The manifests and lockfiles of a tree, at most [`MAX_MANIFESTS`] of at
-/// most [`MAX_MANIFEST_BYTES`] each.
-pub(crate) fn manifest_paths(tree: &[TreeEntry]) -> Vec<&TreeEntry> {
-    tree.iter()
+/// most [`MAX_MANIFEST_BYTES`] each, and whether any were left out.
+pub(crate) fn manifest_paths(tree: &[TreeEntry]) -> (Vec<&TreeEntry>, bool) {
+    let all: Vec<&TreeEntry> = tree
+        .iter()
         .filter(|entry| is_lockfile(&entry.path) || is_manifest(&entry.path))
+        .collect();
+    let total = all.len();
+    let kept: Vec<&TreeEntry> = all
+        .into_iter()
         .filter(|entry| entry.size.is_none_or(|size| size <= MAX_MANIFEST_BYTES))
         .take(MAX_MANIFESTS)
-        .collect()
+        .collect();
+    let left_out = kept.len() < total;
+    (kept, left_out)
 }
 
 /// A tar of the repository's manifests and lockfiles, for one too large to
 /// snapshot.
-async fn manifests_archive(job: &PodJob<'_>) -> Result<Result<Vec<u8>, Attempt>, JobError> {
+/// The second answer is whether files were left out: too big, too many, or
+/// past the archive budget.
+async fn manifests_archive(job: &PodJob<'_>) -> Result<Result<(Vec<u8>, bool), Attempt>, JobError> {
     let tree = match source::tree(job.ctx, job.repository, job.sha).await {
         Ok(tree) => tree,
         Err(error) => return provider_error(&error).map(Err),
     };
     let budget = usize::try_from(job.security.limits.max_archive_bytes).unwrap_or(usize::MAX);
     let mut archive: Vec<u8> = Vec::new();
-    for entry in manifest_paths(&tree) {
+    let (paths, mut trimmed) = manifest_paths(&tree);
+    for entry in paths {
         let bytes = match source::file(
             job.ctx,
             job.repository,
@@ -269,19 +288,21 @@ async fn manifests_archive(job: &PodJob<'_>) -> Result<Result<Vec<u8>, Attempt>,
             Err(error) => return provider_error(&error).map(Err),
         };
         if archive.len() + bytes.len() + 2048 > budget {
+            trimmed = true;
             break;
         }
         archive.extend_from_slice(&tar::file_entry(&entry.path, &bytes));
     }
     archive.extend_from_slice(&tar::END);
-    Ok(Ok(archive))
+    Ok(Ok((archive, trimmed)))
 }
 
 async fn upload_snapshot(
     job: &PodJob<'_>,
     session: &dyn ScannerSession,
     mode: ScanMode,
-) -> Result<Option<Attempt>, JobError> {
+) -> Result<Result<bool, Attempt>, JobError> {
+    let mut trimmed = false;
     let uploaded = match mode {
         ScanMode::Full => {
             let snapshot = match source::snapshot_on_branch(
@@ -294,8 +315,8 @@ async fn upload_snapshot(
             .await
             {
                 Ok(snapshot) => snapshot,
-                Err(error) if provider_too_large(&error) => return Ok(Some(Attempt::TooLarge)),
-                Err(error) => return provider_error(&error).map(Some),
+                Err(error) if provider_too_large(&error) => return Ok(Err(Attempt::TooLarge)),
+                Err(error) => return provider_error(&error).map(Err),
             };
             session
                 .upload_snapshot(snapshot.format, snapshot.body, snapshot.length)
@@ -303,8 +324,11 @@ async fn upload_snapshot(
         }
         ScanMode::ManifestsOnly => {
             let archive = match manifests_archive(job).await? {
-                Ok(archive) => archive,
-                Err(stop) => return Ok(Some(stop)),
+                Ok((archive, left_out)) => {
+                    trimmed = left_out;
+                    archive
+                }
+                Err(stop) => return Ok(Err(stop)),
             };
             let length = u64::try_from(archive.len()).unwrap_or(u64::MAX);
             session
@@ -313,8 +337,8 @@ async fn upload_snapshot(
         }
     };
     match uploaded {
-        Ok(_) => Ok(None),
-        Err(error) => upload_error(error).map(Some),
+        Ok(_) => Ok(Ok(trimmed)),
+        Err(error) => upload_error(error).map(Err),
     }
 }
 
@@ -326,9 +350,10 @@ async fn drive(
     diff: Option<&[u8]>,
     targets: Option<Vec<String>>,
 ) -> Result<Attempt, JobError> {
-    if let Some(ended) = upload_snapshot(job, session, mode).await? {
-        return Ok(ended);
-    }
+    let trimmed = match upload_snapshot(job, session, mode).await? {
+        Ok(trimmed) => trimmed,
+        Err(ended) => return Ok(ended),
+    };
     if let Some(diff) = diff
         && let Err(error) = session.upload_diff(diff.to_vec()).await
     {
@@ -356,7 +381,7 @@ async fn drive(
             put_temp_bytes(job.files, job.workspace_id, job.scan_id, TEMP_POD, bytes)
                 .await
                 .map_err(JobError::failed)?;
-            Ok(Attempt::Done)
+            Ok(Attempt::Done { trimmed })
         }
         Polled::TimedOut => Ok(Attempt::Stop(
             "scan_timeout",
@@ -423,7 +448,12 @@ pub(crate) async fn run(job: &PodJob<'_>) -> Result<PodOutcome, JobError> {
         .await?;
         match held {
             Held::Busy => return Ok(PodOutcome::Busy),
-            Held::Ran(Attempt::Done) => return Ok(PodOutcome::Done { diff_missing }),
+            Held::Ran(Attempt::Done { trimmed }) => {
+                return Ok(PodOutcome::Done {
+                    diff_missing,
+                    trimmed,
+                });
+            }
             Held::Ran(Attempt::TooLarge) => {}
             Held::Ran(Attempt::Stop(code, message)) => {
                 return Ok(PodOutcome::Stop {
@@ -620,11 +650,36 @@ mod tests {
             entry("Cargo.lock", Some(MAX_MANIFEST_BYTES + 1)),
             entry("README.md", Some(5)),
         ];
-        let paths: Vec<&str> = manifest_paths(&tree)
-            .into_iter()
-            .map(|entry| entry.path.as_str())
-            .collect();
+        let (kept, left_out) = manifest_paths(&tree);
+        // The lockfile over the size cap is dropped, and that is reported.
+        assert!(left_out);
+        let paths: Vec<&str> = kept.into_iter().map(|entry| entry.path.as_str()).collect();
         assert_eq!(paths, ["package-lock.json", "web/package.json"]);
+    }
+
+    #[test]
+    fn nothing_is_reported_left_out_when_everything_fits() {
+        let entry = |path: &str| TreeEntry {
+            path: path.to_owned(),
+            size: Some(10),
+        };
+        let tree = [entry("package-lock.json"), entry("src/main.rs")];
+        let (kept, left_out) = manifest_paths(&tree);
+        assert_eq!(kept.len(), 1);
+        assert!(!left_out);
+    }
+
+    #[test]
+    fn manifests_past_the_cap_are_reported_left_out() {
+        let tree: Vec<TreeEntry> = (0..=MAX_MANIFESTS)
+            .map(|n| TreeEntry {
+                path: format!("pkg{n}/package.json"),
+                size: Some(10),
+            })
+            .collect();
+        let (kept, left_out) = manifest_paths(&tree);
+        assert_eq!(kept.len(), MAX_MANIFESTS);
+        assert!(left_out);
     }
 
     #[test]

@@ -99,7 +99,21 @@ struct Scope {
     overrides: Overrides,
 }
 
+/// What an agent or workflow sees when `weldmerge-security` is off for the
+/// workspace (the routes answer 404).
+const SECURITY_OFF: &str = "Security scanning is not available in this workspace";
+
 impl Scope {
+    /// Whether the `weldmerge-security` flag is on for the workspace: the
+    /// finding tools and action stay behind it like the routes. An install
+    /// without the security services has no findings to show.
+    async fn security_on(&self) -> bool {
+        match &self.state.security {
+            Some(security) => security.flag_on(&self.workspace_id).await,
+            None => false,
+        }
+    }
+
     fn hook_context(&self, actor: &Actor) -> HookContext {
         HookContext {
             db: self.db.clone(),
@@ -377,8 +391,8 @@ async fn update_finding_as(
 ) -> Result<Result<Value, String>, MergeError> {
     Ok(
         match update_finding(&scope.db, input, &actor.user_id).await? {
-            Ok((finding, event)) => {
-                scope.publish(actor, vec![event]).await;
+            Ok((finding, events)) => {
+                scope.publish(actor, events).await;
                 Ok(finding)
             }
             Err(message) => Err(message),
@@ -582,6 +596,9 @@ async fn run_action(
             )
         }
         "merge.update_finding" => {
+            if !scope.security_on().await {
+                return Ok(action_refused(SECURITY_OFF.to_owned()));
+            }
             let parsed = match parse(&input, read_update_input) {
                 Ok(parsed) => parsed,
                 Err(error) => return Ok(action_refused(error)),
@@ -994,6 +1011,11 @@ async fn run_tool(
                     None => tool_refused(format!("Pull request {id} was not found")),
                 },
             )
+        }
+        "merge_list_findings" | "merge_get_finding" | "merge_update_finding"
+            if !scope.security_on().await =>
+        {
+            Ok(tool_refused(SECURITY_OFF.to_owned()))
         }
         "merge_list_findings" => {
             let query = match parse(input, read_list_input) {

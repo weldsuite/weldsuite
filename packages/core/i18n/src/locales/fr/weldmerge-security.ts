@@ -75,8 +75,6 @@ export const weldmergeSecurity = {
   scope: {
     runtime: 'Exécution',
     development: 'Développement',
-    optional: 'Optionnelle',
-    test: 'Test',
     unknown: 'Inconnu',
   },
 

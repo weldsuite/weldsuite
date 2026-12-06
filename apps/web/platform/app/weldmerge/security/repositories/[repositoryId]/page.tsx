@@ -28,7 +28,7 @@ import { fill } from '../../../lib/format';
 import { SecurityGate } from '../../components/security-gate';
 import { SECURITY_PATH, findingsHref } from '../../lib/security';
 
-const SCOPES = ['runtime', 'development', 'optional', 'test'] as const;
+const SCOPES = ['runtime', 'development', 'unknown'] as const;
 
 /** A repository's dependency inventory from its last full scan, with licences and SBOM and VEX export. */
 export default function WeldMergeDependenciesPage() {

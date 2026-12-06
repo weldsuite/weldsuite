@@ -70,15 +70,18 @@ vi.mock('../components/dismiss-dialog', () => ({
   DismissDialog: ({
     open,
     count,
+    kinds,
     onSubmit,
   }: {
     open: boolean;
     count: number;
+    kinds: string[];
     onSubmit: (values: { resolution: 'false_positive'; note: string | null; dismissedUntil: string | null }) => Promise<void>;
   }) =>
     open ? (
       <div role="dialog" aria-label="dismiss dialog">
         <span>dialog count {count}</span>
+        <span>dialog kinds {kinds.join(',')}</span>
         <button onClick={() => void onSubmit({ resolution: 'false_positive', note: 'n', dismissedUntil: null }).catch(() => undefined)}>
           submit dismiss
         </button>
@@ -284,6 +287,14 @@ describe('WeldMergeFindingsPage', () => {
     setList([finding('a')]);
     render(<WeldMergeFindingsPage />);
     expect(screen.queryByLabelText(tf.selectAll)).toBeNull();
+  });
+
+  it("hands the kinds of the selected findings to the dismiss dialog", () => {
+    setList([finding("a", { kind: "secret" }), finding("b", { kind: "code" })]);
+    render(<WeldMergeFindingsPage />);
+    fireEvent.click(screen.getByLabelText("Select Title a"));
+    fireEvent.click(screen.getByText(tf.dismissSelected));
+    expect(screen.getByText("dialog kinds secret")).toBeTruthy();
   });
 
   it('selects all, bulk dismisses through the dialog and clears the selection', async () => {

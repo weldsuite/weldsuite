@@ -193,15 +193,19 @@ impl std::fmt::Debug for ScannerAgent {
 /// The longest refusal kept from the agent, in characters.
 const MAX_REFUSAL: usize = 300;
 
-/// The agent's `{ "error": "…" }` (its first [`MAX_REFUSAL`] characters:
-/// the pod is not trusted), or a generic sentence.
+/// The agent's `{ "error": { "code", "message" } }` (a plain string is read
+/// too), cut to [`MAX_REFUSAL`] characters because the pod is not trusted, or
+/// a generic sentence.
 fn refusal(status: u16, body: &[u8]) -> SandboxError {
     let message = serde_json::from_slice::<Value>(body)
         .ok()
         .and_then(|body| {
-            body.get("error")
-                .and_then(Value::as_str)
-                .map(|error| error.chars().take(MAX_REFUSAL).collect())
+            let error = body.get("error")?;
+            error
+                .get("message")
+                .unwrap_or(error)
+                .as_str()
+                .map(|message| message.chars().take(MAX_REFUSAL).collect())
         })
         .unwrap_or_else(|| format!("The scanner answered {status}."));
     SandboxError::Agent(status, message)
@@ -1120,7 +1124,10 @@ mod tests {
     async fn agent_refusals_keep_their_status() {
         let (agent, _) = agent_with(|request| {
             if request.url.contains("/v1/snapshot") {
-                (413, json!({ "error": "archive over the cap" }))
+                (
+                    413,
+                    json!({ "error": { "code": "too_large", "message": "archive over the cap" } }),
+                )
             } else {
                 (409, json!({}))
             }
@@ -1135,6 +1142,24 @@ mod tests {
         );
         let again = agent.start(&request()).await.expect_err("conflict");
         assert!(matches!(again, SandboxError::Agent(409, _)));
+    }
+
+    #[test]
+    fn a_refusal_reads_the_message_and_caps_it() {
+        let body = json!({ "error": { "code": "x", "message": "a".repeat(MAX_REFUSAL + 50) } });
+        assert_eq!(
+            refusal(400, body.to_string().as_bytes()),
+            SandboxError::Agent(400, "a".repeat(MAX_REFUSAL))
+        );
+        // A plain string is read too, anything else is the generic sentence.
+        assert_eq!(
+            refusal(409, br#"{"error":"busy"}"#),
+            SandboxError::Agent(409, "busy".to_owned())
+        );
+        assert_eq!(
+            refusal(502, br#"{"error":{"code":"x"}}"#),
+            SandboxError::Agent(502, "The scanner answered 502.".to_owned())
+        );
     }
 
     /// The pod is hostile: an answer without end is cut, not read.

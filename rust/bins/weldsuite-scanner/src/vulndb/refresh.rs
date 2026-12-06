@@ -119,28 +119,41 @@ async fn refresh_locked(shared: &Shared) -> Result<Outcome, String> {
         p.manifest.content_key() == built.manifest.content_key()
             && p.manifest.ecosystems == built.manifest.ecosystems
     });
-    let mut state = shared.store.read_state();
-    state.euvd_cursor = built.euvd_cursor.clone().or(state.euvd_cursor);
-    state.licence_etag = built.licence_etag.clone();
+    let euvd_cursor = built.euvd_cursor;
+    let licence_etag = built.licence_etag;
     if unchanged {
         let _ = fs::remove_dir_all(&staging);
-        shared.store.write_state(&state)?;
+        save_fetch_state(shared, euvd_cursor, licence_etag)?;
         tracing::info!("refresh: nothing changed");
         return Ok(Outcome::Unchanged);
     }
-    // Saved before the switch: a crash in between only repeats a day of EUVD.
-    shared.store.write_state(&state)?;
     let snapshot = shared
         .activate(staging.clone(), built.manifest)
         .await
         .inspect_err(|_| {
             let _ = fs::remove_dir_all(&staging);
         })?;
+    // Saved only once the snapshot is live: when activation fails the EUVD
+    // days and the licence bundle are fetched again, not skipped (a 304 on the
+    // new ETag would keep stale licences).
+    save_fetch_state(shared, euvd_cursor, licence_etag)?;
     tracing::info!(
         version = snapshot.version(),
         "refresh: new snapshot is live"
     );
     Ok(Outcome::Switched(snapshot.version().to_owned()))
+}
+
+/// Remembers how far EUVD was read and the licence bundle `ETag`.
+fn save_fetch_state(
+    shared: &Shared,
+    euvd_cursor: Option<String>,
+    licence_etag: Option<String>,
+) -> Result<(), String> {
+    let mut state = shared.store.read_state();
+    state.euvd_cursor = euvd_cursor.or(state.euvd_cursor);
+    state.licence_etag = licence_etag;
+    shared.store.write_state(&state)
 }
 
 #[allow(

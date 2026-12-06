@@ -149,6 +149,7 @@ function Actions({ finding }: Readonly<{ finding: MergeFindingDetail }>) {
       <DismissDialog
         open={dismissing !== null}
         onOpenChange={(open) => setDismissing(open ? (dismissing ?? 'any') : null)}
+        kinds={[finding.kind]}
         defaultResolution={dismissing === 'revoked' ? 'revoked' : undefined}
         onSubmit={dismiss}
       />

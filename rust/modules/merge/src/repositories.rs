@@ -284,6 +284,12 @@ async fn remove_security_data(
     Ok(())
 }
 
+/// The scanning state a PATCH asks to change to: `None` when the body leaves
+/// it out or asks for what the repository already has.
+fn scan_change(requested: Option<bool>, current: bool) -> Option<bool> {
+    requested.filter(|on| *on != current)
+}
+
 /// `securityScan` in a PATCH: needs the flag and `merge_security:manage`;
 /// on starts the first scan (the cap, the push hook, the due index), off
 /// skips the queued scans.
@@ -509,9 +515,8 @@ pub(crate) async fn update(
     };
     // Turning scanning on checks the cap and the provider first: a refusal
     // leaves the other fields as they were.
-    if let Some(on) = security_scan.into_option()
-        && on != flag_of(&before)
-    {
+    let scan_change = scan_change(security_scan.into_option(), flag_of(&before));
+    if let Some(on) = scan_change {
         toggle_security(&state, &caller, &flag, &before, on).await?;
     }
     let mut change = merge_repositories::Entity::update_many().col_expr(
@@ -529,6 +534,12 @@ pub(crate) async fn update(
             merge_repositories::Column::IssueSync,
             Expr::value(issue_sync),
         );
+    }
+    // Written in both directions: turning scanning off must clear the column
+    // (`turn_off` only skips the queued scans), and on re-asserts what
+    // `turn_on` wrote.
+    if let Some(on) = scan_change {
+        change = change.col_expr(merge_repositories::Column::SecurityScan, Expr::value(on));
     }
     let repository = returned(
         change
@@ -626,4 +637,22 @@ pub(crate) async fn sync(
         "linksCreated": summary.links_created,
     }))
     .into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::scan_change;
+
+    #[test]
+    fn scanning_off_is_a_change_to_write() {
+        assert_eq!(scan_change(Some(false), true), Some(false));
+        assert_eq!(scan_change(Some(true), false), Some(true));
+    }
+
+    #[test]
+    fn unchanged_or_absent_writes_nothing() {
+        assert_eq!(scan_change(Some(true), true), None);
+        assert_eq!(scan_change(Some(false), false), None);
+        assert_eq!(scan_change(None, true), None);
+    }
 }
