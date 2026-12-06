@@ -796,8 +796,6 @@ export const boundDomainSchema = z.object({
   records: z.array(boundDomainRecordSchema),
 });
 
-export const addBoundDomainSchema = z.object({ domain: z.string().min(1).max(255) });
-
 export const boundSendingStatusSchema = z.object({
   tier: boundSendingTierSchema,
   dailyLimit: z.number().nullable(),
@@ -828,7 +826,6 @@ export const createBoundPublishableKeySchema = z.object({
 
 export type BoundDomainRecord = z.infer<typeof boundDomainRecordSchema>;
 export type BoundDomain = z.infer<typeof boundDomainSchema>;
-export type AddBoundDomainInput = z.infer<typeof addBoundDomainSchema>;
 export type BoundSendingStatus = z.infer<typeof boundSendingStatusSchema>;
 export type BoundPublishableKey = z.infer<typeof boundPublishableKeySchema>;
 export type CreateBoundPublishableKeyInput = z.infer<typeof createBoundPublishableKeySchema>;

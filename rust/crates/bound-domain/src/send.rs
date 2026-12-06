@@ -15,21 +15,23 @@
 //! by one conditional update before the message is built, and marked
 //! `submitted` after the MTA took it. A crash in between leaves
 //! `submitting`, which is never sent again; it becomes `unknown` when the
-//! campaign finishes.
+//! campaign finishes. One tick runs per workspace at a time (an advisory
+//! lock on the master database), so the limits are never spent twice and a
+//! `submitting` row at the finish is always one a crashed tick left.
 
 use std::collections::HashMap;
 use std::time::{Duration as StdDuration, Instant};
 
-use sea_orm::sea_query::{Expr, OnConflict};
+use sea_orm::sea_query::{Alias, Expr, Func, OnConflict, Query};
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, Condition, DbErr, EntityTrait, ExprTrait as _, PaginatorTrait,
-    QueryFilter, QueryOrder, QuerySelect,
+    ActiveValue::Set, ColumnTrait, Condition, ConnectionTrait, DbErr, EntityTrait, ExprTrait as _,
+    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use serde_json::Value;
 use time::{Duration, OffsetDateTime};
 use weldsuite_catalogs::entity_events::{BOUND_CAMPAIGN_PAUSED, BOUND_CAMPAIGN_SENT};
 use weldsuite_db::due_index;
-use weldsuite_db::{PgPool, orm};
+use weldsuite_db::{OrmConn, PgPool, orm, orm_error};
 use weldsuite_events::{EntityEventPublisher, EventContext, publish_entity_event};
 use weldsuite_kit::generate_id;
 use weldsuite_schema::master::workspaces;
@@ -65,8 +67,11 @@ pub const SEND_CONSUMER: &str = "bound-send";
 pub const BATCH: i64 = 50;
 /// Audience rows frozen per insert.
 const FREEZE_PAGE: u64 = 1_000;
-/// A `submitting` send this old is `unknown` when its campaign finishes.
-const STALE_SUBMITTING: Duration = Duration::minutes(15);
+/// The advisory-lock class of a workspace's tick; the second key is the
+/// hash of the workspace id.
+const TICK_LOCK_CLASS: i32 = 0x0B0D_5E4D;
+/// When another tick of the workspace holds the lock: look again shortly.
+const LOCKED_RECHECK: Duration = Duration::minutes(1);
 /// Retry delay when the MTA cannot be reached.
 const UNAVAILABLE_RETRY: Duration = Duration::minutes(5);
 /// The recheck when sending is switched off.
@@ -239,6 +244,7 @@ pub async fn pause(db: &PgPool, campaign_id: &str) -> Result<campaigns::Model, S
 ///
 /// # Errors
 /// [`StateError::Wrong`] unless paused, [`StateError::NeedsStaff`],
+/// [`StateError::ChecksFailed`] when the sender's checks fail,
 /// [`StateError::Suspended`].
 pub async fn resume(
     db: &PgPool,
@@ -254,6 +260,16 @@ pub async fn resume(
     let auto = policy::is_auto_pause(campaign.pause_reason.as_deref());
     if auto && !staff && campaign.resume_count >= policy::MEMBER_RESUMES {
         return Err(StateError::NeedsStaff);
+    }
+    // The sender may have changed while the campaign was paused (its own
+    // fields, or the settings it falls back to): check it again.
+    let settings = weldsuite_schema::tenant::bound_settings::Entity::find()
+        .one(&orm(db))
+        .await?;
+    let sender = checks::sender_of(&campaign, settings.as_ref());
+    let sender_checks = checks::sender_checks(db, sender.as_ref()).await?;
+    if sender_checks.iter().any(|check| !check.ok) {
+        return Err(StateError::ChecksFailed(CheckReport::new(sender_checks)));
     }
     let row = policy::load(master, workspace_id).await?;
     if Tier::of_row(&row.tier) == Tier::Suspended {
@@ -608,11 +624,48 @@ pub async fn workspace_name(master: &PgPool, workspace_id: &str) -> Result<Strin
 }
 
 /// One workspace's tick: start the due campaigns and submit what the limits
-/// allow.
+/// allow. Only one tick of a workspace runs at a time: each spends from its
+/// own reading of the daily limit and the allowance, so two at once could
+/// send up to twice as much. A tick that finds the workspace's lock taken
+/// does nothing and looks again in a minute.
 ///
 /// # Errors
 /// A database failed (the queue retries the message; nothing is sent twice).
 pub async fn run_workspace(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
+    let mut lock = deps.master.begin().await.map_err(orm_error)?;
+    if !try_tick_lock(&OrmConn::new(&mut lock), deps.workspace_id).await? {
+        return Ok(Tick {
+            next_due: Some(deps.now + LOCKED_RECHECK),
+            ..Tick::default()
+        });
+    }
+    let result = run_locked(deps).await;
+    // Nothing was written in the lock's transaction; ending it frees the lock.
+    if let Err(error) = lock.rollback().await {
+        tracing::warn!(%error, workspace_id = deps.workspace_id, "[bound-send] could not end the tick's lock");
+    }
+    result
+}
+
+/// `select pg_try_advisory_xact_lock(TICK_LOCK_CLASS, hashtext(workspace))`:
+/// whether this transaction got the workspace's tick lock (held until it
+/// ends).
+async fn try_tick_lock(db: &OrmConn<'_>, workspace_id: &str) -> Result<bool, DbErr> {
+    let mut select = Query::select();
+    select.expr_as(
+        Func::cust("pg_try_advisory_xact_lock")
+            .arg(TICK_LOCK_CLASS)
+            .arg(Func::cust("hashtext").arg(workspace_id)),
+        Alias::new("mine"),
+    );
+    let row = db
+        .query_one(&select)
+        .await?
+        .ok_or_else(|| DbErr::RecordNotFound("pg_try_advisory_xact_lock".to_owned()))?;
+    row.try_get("", "mine")
+}
+
+async fn run_locked(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
     let now = deps.now;
     let mut tick = Tick::default();
     let (Some(transport), Some(link_domain), Some(key)) = (
@@ -662,7 +715,8 @@ pub async fn run_workspace(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
         .all(&conn)
         .await?;
     let mut wake: Option<OffsetDateTime> = None;
-    for campaign in due {
+    let mut due = due.into_iter();
+    while let Some(campaign) = due.next() {
         let flow = send_campaign(&run, campaign, &mut limits, &mut tick).await?;
         match flow {
             Flow::Done => {}
@@ -670,7 +724,16 @@ pub async fn run_workspace(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
                 wake = Some(tomorrow(now));
                 break;
             }
-            Flow::QuotaOut => break,
+            Flow::QuotaOut => {
+                // The allowance is the workspace's: every other campaign that
+                // is due waits for it too, paused with the same reason (a
+                // member resumes it next month), instead of hanging on in
+                // `scheduled` or `sending`.
+                for rest in due.by_ref() {
+                    pause_campaign(deps, &rest.id, policy::QUOTA_PAUSE).await?;
+                }
+                break;
+            }
             Flow::Unavailable => {
                 wake = Some(now + UNAVAILABLE_RETRY);
                 break;
@@ -693,6 +756,56 @@ pub async fn run_workspace(deps: &TickDeps<'_>) -> Result<Tick, DbErr> {
         .await?;
     tick.next_due = [wake, later.flatten()].into_iter().flatten().min();
     Ok(tick)
+}
+
+/// What a sending campaign needs before its first batch: a sender that still
+/// passes, the frozen audience and the stored message. `None` when the
+/// campaign was paused or failed instead.
+async fn ready_to_send(
+    deps: &TickDeps<'_>,
+    campaign: &campaigns::Model,
+) -> Result<Option<(Sender, Rendered, Personalizer)>, DbErr> {
+    let settings = weldsuite_schema::tenant::bound_settings::Entity::find()
+        .one(&orm(deps.tenant))
+        .await?;
+    let Some(sender) = checks::sender_of(campaign, settings.as_ref()) else {
+        fail_campaign(deps, &campaign.id, policy::FAILURE_NO_SENDER).await?;
+        return Ok(None);
+    };
+    // The sender may have changed since the checks ran (the campaign while
+    // paused, or the settings it falls back to): its domain must still be
+    // this workspace's and ready for campaigns, or the campaign pauses.
+    let sender_ready = checks::sender_checks(deps.tenant, Some(&sender))
+        .await?
+        .iter()
+        .filter(|check| check.key != "dmarc")
+        .all(|check| check.ok);
+    if !sender_ready {
+        pause_campaign(deps, &campaign.id, policy::SENDER_PAUSE).await?;
+        return Ok(None);
+    }
+    if campaign.recipients_total == 0 {
+        match freeze(deps.tenant, campaign).await {
+            Ok(()) => {}
+            // A list deleted, or rules that no longer hold, since scheduling.
+            Err(DbErr::Custom(detail)) => {
+                fail_campaign(deps, &campaign.id, &policy::failure_audience(&detail)).await?;
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    let Some(rendered) = snapshot(deps.tenant, campaign).await? else {
+        fail_campaign(deps, &campaign.id, policy::FAILURE_NO_MESSAGE).await?;
+        return Ok(None);
+    };
+    match Personalizer::new(&rendered) {
+        Ok(personalizer) => Ok(Some((sender, rendered, personalizer))),
+        Err(error) => {
+            fail_campaign(deps, &campaign.id, &policy::failure_personalize(&error.0)).await?;
+            Ok(None)
+        }
+    }
 }
 
 async fn send_campaign(
@@ -726,25 +839,7 @@ async fn send_campaign(
     if campaign.status != "sending" {
         return Ok(Flow::Done);
     }
-    if campaign.recipients_total == 0 {
-        freeze(deps.tenant, &campaign).await?;
-    }
-    let Some(rendered) = snapshot(deps.tenant, &campaign).await? else {
-        fail_campaign(deps, &campaign.id, policy::FAILURE_NO_MESSAGE).await?;
-        return Ok(Flow::Done);
-    };
-    let personalizer = match Personalizer::new(&rendered) {
-        Ok(personalizer) => personalizer,
-        Err(error) => {
-            fail_campaign(deps, &campaign.id, &policy::failure_personalize(&error.0)).await?;
-            return Ok(Flow::Done);
-        }
-    };
-    let settings = weldsuite_schema::tenant::bound_settings::Entity::find()
-        .one(&conn)
-        .await?;
-    let Some(sender) = checks::sender_of(&campaign, settings.as_ref()) else {
-        fail_campaign(deps, &campaign.id, policy::FAILURE_NO_SENDER).await?;
+    let Some((sender, rendered, personalizer)) = ready_to_send(deps, &campaign).await? else {
         return Ok(Flow::Done);
     };
     loop {
@@ -774,7 +869,7 @@ async fn send_campaign(
         }
         if fetch == 0 {
             if limits.quota == Some(0) {
-                pause_for_quota(deps, &campaign.id).await?;
+                pause_campaign(deps, &campaign.id, policy::QUOTA_PAUSE).await?;
                 return Ok(Flow::QuotaOut);
             }
             return Ok(Flow::DayLimit);
@@ -1114,19 +1209,18 @@ async fn fail_campaign(deps: &TickDeps<'_>, campaign_id: &str, reason: &str) -> 
     Ok(())
 }
 
-async fn pause_for_quota(deps: &TickDeps<'_>, campaign_id: &str) -> Result<(), DbErr> {
+/// The worker's pause of a scheduled or sending campaign, with a stored
+/// reason code (`policy::QUOTA_PAUSE`, `policy::SENDER_PAUSE`).
+async fn pause_campaign(deps: &TickDeps<'_>, campaign_id: &str, reason: &str) -> Result<(), DbErr> {
     let now = OffsetDateTime::now_utc();
     let conn = orm(deps.tenant);
     let moved = campaigns::Entity::update_many()
         .col_expr(campaigns::Column::Status, Expr::value("paused"))
         .col_expr(campaigns::Column::PausedAt, Expr::value(now))
-        .col_expr(
-            campaigns::Column::PauseReason,
-            Expr::value(policy::QUOTA_PAUSE),
-        )
+        .col_expr(campaigns::Column::PauseReason, Expr::value(reason))
         .col_expr(campaigns::Column::UpdatedAt, Expr::value(now))
         .filter(campaigns::Column::Id.eq(campaign_id))
-        .filter(campaigns::Column::Status.eq("sending"))
+        .filter(campaigns::Column::Status.is_in(["scheduled", "sending"]))
         .exec(&conn)
         .await?;
     if moved.rows_affected > 0
@@ -1146,7 +1240,10 @@ async fn pause_for_quota(deps: &TickDeps<'_>, campaign_id: &str) -> Result<(), D
 }
 
 /// Everything is submitted: the campaign is `sent`, its leftovers settle,
-/// and the policy's bookkeeping runs.
+/// and the policy's bookkeeping runs. A send still `submitting` here was
+/// claimed by a tick that stopped before it recorded the outcome (this tick
+/// holds the workspace's lock, and records each of its own), so it becomes
+/// `unknown`, however recent.
 async fn finish(deps: &TickDeps<'_>, campaign_id: &str) -> Result<(), DbErr> {
     let conn = orm(deps.tenant);
     let now = OffsetDateTime::now_utc();
@@ -1155,7 +1252,6 @@ async fn finish(deps: &TickDeps<'_>, campaign_id: &str) -> Result<(), DbErr> {
         .col_expr(sends::Column::UpdatedAt, Expr::value(now))
         .filter(sends::Column::CampaignId.eq(campaign_id))
         .filter(sends::Column::Status.eq("submitting"))
-        .filter(sends::Column::UpdatedAt.lt(now - STALE_SUBMITTING))
         .exec(&conn)
         .await?;
     let moved = campaigns::Entity::update_many()

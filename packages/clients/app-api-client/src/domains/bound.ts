@@ -9,7 +9,6 @@
 import type { ClientApi, DataResponse, ListResponse } from '../types';
 import { buildQueryString } from '../types';
 import type {
-  AddBoundDomainInput,
   AddBoundImportRowsInput,
   AddBoundSubscriptionInput,
   BoundAsset,
@@ -225,12 +224,6 @@ export function createBoundApi(api: ClientApi) {
     // ── Sending domains ────────────────────────────────────────────────
     listDomains(): Promise<ListResponse<BoundDomain>> {
       return api.get(`${base}/domains`);
-    },
-    addDomain(input: AddBoundDomainInput): Promise<DataResponse<BoundDomain>> {
-      return api.post(`${base}/domains`, input);
-    },
-    verifyDomain(id: string): Promise<DataResponse<BoundDomain>> {
-      return api.post(`${base}/domains/${id}/verify`, {});
     },
     /** Registers the domain with the MTA for the marketing pool. */
     enableDomain(id: string): Promise<DataResponse<BoundDomain>> {

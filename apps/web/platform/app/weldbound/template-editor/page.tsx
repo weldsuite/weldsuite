@@ -63,7 +63,10 @@ export default function WeldBoundTemplateEditorPage() {
       return;
     }
     try {
-      await update.mutateAsync({ id: template.id, input: { name: name.trim(), document: doc } });
+      const sentDoc = doc;
+      const res = await update.mutateAsync({ id: template.id, input: { name: name.trim(), document: doc } });
+      // Take the server's version of the document unless more was typed while saving.
+      setDoc((current) => (current && documentsEqual(current, sentDoc) ? res.data.document : current));
       toast.success(t('weldbound.templates.saved'));
     } catch (error) {
       toast.error(error instanceof Error && error.message ? error.message : t('weldbound.templates.saveFailed'));

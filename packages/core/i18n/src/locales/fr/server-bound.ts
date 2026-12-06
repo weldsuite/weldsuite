@@ -49,6 +49,7 @@ export const serverStrings = {
     quotaUsedUp: 'Le quota de ce mois est épuisé',
     mergeSubject: 'Objet : {problem}',
     mergePreheader: 'Texte d’aperçu : {problem}',
+    mergeBody: 'Contenu : {problem}',
     mergeEmpty: 'Balise de fusion vide : {{ }}',
     mergeOnlyTags:
       "Seules les {{ balises de fusion }} sont prises en charge ; retirez le '{%' ou le '{#' du texte",
@@ -67,6 +68,8 @@ export const serverStrings = {
   pause: {
     manual: 'Mise en pause par un membre de l’équipe',
     quota: 'Le quota d’envoi de ce mois est épuisé',
+    sender:
+      'Le domaine de l’expéditeur n’est plus prêt pour les campagnes : vérifiez-le dans les paramètres d’envoi, puis reprenez',
     autoHardBounce: 'Trop de rebonds permanents : {rate} % des e-mails ont rebondi définitivement',
     autoComplaint: 'Trop de plaintes : {rate} % des e-mails distribués ont été signalés comme spam',
   },
@@ -74,5 +77,6 @@ export const serverStrings = {
     noMessage: 'La campagne n’a pas de message généré',
     noSender: 'La campagne n’a pas d’adresse d’expéditeur',
     personalize: 'Le message n’a pas pu être personnalisé : {detail}',
+    audience: 'L’audience n’a pas pu être déterminée : {detail}',
   },
 };

@@ -14,6 +14,7 @@ import type {
   CreateBoundCampaignInput,
   UpdateBoundCampaignInput,
 } from '@weldsuite/app-api-client/schemas/bound';
+import { canonicalJson } from '../../editor/canonical';
 
 export interface CampaignForm {
   name: string;
@@ -112,7 +113,7 @@ export function toUpdateInput(form: CampaignForm, status: BoundCampaignStatus): 
 }
 
 export function formsEqual(a: CampaignForm, b: CampaignForm): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return canonicalJson(a) === canonicalJson(b);
 }
 
 /** Splits an address into the part before `@` and the domain ("" for either when missing). */

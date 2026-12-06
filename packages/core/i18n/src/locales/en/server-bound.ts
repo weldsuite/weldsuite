@@ -15,7 +15,7 @@ export const serverStrings = {
   /**
    * What the checks before a campaign is scheduled say about a failing check
    * (`bound-domain` `checks.rs`, `merge.rs`), in the language of the request.
-   * A merge problem is wrapped in `mergeSubject` / `mergePreheader`;
+   * A merge problem is wrapped in `mergeSubject`, `mergePreheader` or `mergeBody`;
    * `{kind}` and `{detail}` are the template engine's, renderer's and document
    * validator's own wording and stay English.
    */
@@ -55,6 +55,7 @@ export const serverStrings = {
     quotaUsedUp: "This month's allowance is used up",
     mergeSubject: 'Subject: {problem}',
     mergePreheader: 'Preheader: {problem}',
+    mergeBody: 'Content: {problem}',
     mergeEmpty: 'Empty merge tag: {{ }}',
     mergeOnlyTags: "Only {{ merge tags }} are supported; remove the '{%' or '{#' in the text",
     mergeNotClosed: "A merge tag is not closed: every '{{' needs a matching '}}'",
@@ -77,6 +78,8 @@ export const serverStrings = {
   pause: {
     manual: 'Paused by a team member',
     quota: "This month's sending allowance is used up",
+    sender:
+      "The sender's domain is no longer ready for campaigns: check it in the sending settings, then resume",
     autoHardBounce: 'Too many hard bounces: {rate}% of the emails bounced for good',
     autoComplaint: 'Too many complaints: {rate}% of the delivered emails were marked as spam',
   },
@@ -85,5 +88,6 @@ export const serverStrings = {
     noMessage: 'The campaign has no rendered message',
     noSender: 'The campaign has no sender address',
     personalize: 'The message could not be personalised: {detail}',
+    audience: 'The audience could not be built: {detail}',
   },
 };

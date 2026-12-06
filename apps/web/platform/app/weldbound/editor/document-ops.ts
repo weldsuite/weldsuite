@@ -16,6 +16,7 @@ import {
   type BoundDocumentSettings,
   type BoundNestedBlock,
 } from '@weldsuite/app-api-client/schemas/bound';
+import { canonicalJson } from './canonical';
 
 export { BOUND_MAX_BLOCKS };
 
@@ -364,5 +365,5 @@ export function blockIdOfIssue(doc: BoundDocument, issue: DocumentIssue): string
 }
 
 export function documentsEqual(a: BoundDocument, b: BoundDocument): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return canonicalJson(a) === canonicalJson(b);
 }

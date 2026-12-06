@@ -34,7 +34,7 @@ use weldsuite_kit::like::escape_like;
 use weldsuite_kit::pagination::{DEFAULT_LIMIT, MAX_LIMIT};
 use weldsuite_kit::validation::{Field, Issues, Number, Presence, Text};
 use weldsuite_kit::{ApiError, Created, Data, List, NoContent, Pagination, generate_id};
-use weldsuite_permissions::{PermissionGate, PermissionQueries};
+use weldsuite_permissions::{PermissionGate, PermissionQueries, Permissions};
 use weldsuite_ports::PutOptions;
 use weldsuite_schema::master::workspaces;
 use weldsuite_schema::tenant::{
@@ -508,10 +508,14 @@ async fn workspace_name(state: &BoundState, caller: &Caller, fallback: &str) -> 
 async fn preview(
     State(state): State<BoundState>,
     caller: Caller,
+    permissions: Permissions,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    answer(preview_inner(&state, &caller, &headers, &body).await)
+    // A preview for a real person shows their name, address and company:
+    // that needs the contacts permission, not only the templates one.
+    let reads_contacts = permissions.has_any(&[perm::BOUND_CONTACTS_READ]);
+    answer(preview_inner(&state, &caller, reads_contacts, &headers, &body).await)
 }
 
 struct PreviewBody {
@@ -524,6 +528,7 @@ struct PreviewBody {
 async fn preview_inner(
     state: &BoundState,
     caller: &Caller,
+    reads_contacts: bool,
     headers: &HeaderMap,
     body: &Bytes,
 ) -> Result<Response, Refusal> {
@@ -604,6 +609,9 @@ async fn preview_inner(
 
     let mut context = MergeContext::sample(&workspace, &input.subject);
     if let Some(person_id) = &input.person_id {
+        if !reads_contacts {
+            return Err(ApiError::forbidden().into());
+        }
         let contact = person_vars(&caller.db, person_id)
             .await?
             .ok_or_else(|| Refusal::not_found("Person", person_id))?;

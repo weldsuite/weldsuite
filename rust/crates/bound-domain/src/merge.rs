@@ -120,9 +120,12 @@ fn default_filter(value: &Value, args: Rest<Value>) -> Value {
 }
 
 /// The environment rendering and validating share: strict undefined, HTML
-/// escaping for every template except those named `*.txt`.
+/// escaping for every template except those named `*.txt`, and only the
+/// [`ALLOWED_FILTERS`]. It starts empty, so none of minijinja's other
+/// built-ins is there: no `safe` to skip the escaping, no `range` to loop
+/// over.
 pub(crate) fn environment() -> Environment<'static> {
-    let mut env = Environment::new();
+    let mut env = Environment::empty();
     env.set_undefined_behavior(UndefinedBehavior::Strict);
     env.set_auto_escape_callback(|name| {
         if std::path::Path::new(name)
@@ -135,6 +138,9 @@ pub(crate) fn environment() -> Environment<'static> {
         }
     });
     env.add_filter("default", default_filter);
+    env.add_filter("upper", minijinja::filters::upper);
+    env.add_filter("lower", minijinja::filters::lower);
+    env.add_filter("title", minijinja::filters::title);
     env
 }
 
@@ -260,23 +266,34 @@ pub fn validate_template(template: &str) -> Result<(), Vec<String>> {
 /// an invalid-tag or invalid-template message).
 #[must_use]
 pub fn template_problems(template: &str) -> Vec<Msg> {
-    let mut errors = Vec::new();
-    if template.contains("{%") || template.contains("{#") {
-        errors.push(Msg::new("checks.mergeOnlyTags"));
-    }
-    let env = environment();
-    let mut found = 0;
-    for captures in EXPRESSION.captures_iter(template) {
-        found += 1;
-        check_expression(&captures[1], &env, &mut errors);
-    }
+    let mut errors = body_problems(template);
+    let found = EXPRESSION.find_iter(template).count();
     if template.matches("{{").count() != found || template.matches("}}").count() != found {
         errors.push(Msg::new("checks.mergeNotClosed"));
     }
     if errors.is_empty()
-        && let Err(err) = env.template_from_str(template)
+        && let Err(err) = environment().template_from_str(template)
     {
         errors.push(Msg::new("checks.mergeTemplate").arg("kind", &err.kind()));
+    }
+    errors.dedup();
+    errors
+}
+
+/// The problems of a rendered body (its HTML or its text): a statement or a
+/// comment, and every `{{ }}` tag checked as [`template_problems`] does.
+/// Rendering refuses a body with any of them, so a document can neither
+/// loop nor reach past the allowed variables and filters. The `{{` and `}}`
+/// are not counted here: the generated CSS has `}}` of its own.
+#[must_use]
+pub fn body_problems(body: &str) -> Vec<Msg> {
+    let mut errors = Vec::new();
+    if body.contains("{%") || body.contains("{#") {
+        errors.push(Msg::new("checks.mergeOnlyTags"));
+    }
+    let env = environment();
+    for captures in EXPRESSION.captures_iter(body) {
+        check_expression(&captures[1], &env, &mut errors);
     }
     errors.dedup();
     errors

@@ -56,8 +56,8 @@ WeldBound checks every campaign before it can be sent or scheduled. A failed che
 | **Audience** | Nobody would receive the campaign. | Choose another topic, or change the lists. |
 | **Subject** | The subject is empty. | Write one in **Content**. |
 | **Sender** | The from name or address is missing, or the address is not on a domain that is ready for marketing. | Fill them in under **Settings**. |
-| **Sending domain** | The domain of the from address is not verified, or not enabled for marketing. | On the **Sender domains** tab, **Verify** the domain, then **Enable for marketing**. |
-| **DMARC** | The domain has no DMARC record. | Add a DMARC record at your DNS provider, then verify the domain again. |
+| **Sending domain** | The domain of the from address is not verified, or not enabled for marketing. | Verify the domain in WeldMail (**Settings → Apps → WeldMail → Domains**), then click **Enable for marketing** on the **Sender domains** tab. |
+| **DMARC** | The domain has no DMARC record. | Add a DMARC record at your DNS provider, then check the domain again in WeldMail. |
 | **Postal address** | Your postal address is not set. | Add it on the **General** tab of the settings. |
 | **Content** | The email is empty, or a block has a problem. | Fix it in **Content**. |
 | **Merge tags** | The subject or the email uses a merge tag or filter that does not exist. | Correct it, see [the list of merge tags](/weldbound/templates-and-editor#merge-tags). |

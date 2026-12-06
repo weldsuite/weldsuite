@@ -161,9 +161,16 @@ impl Personalizer {
     ///
     /// # Errors
     ///
-    /// When the template does not compile (merge tags are checked at schedule
-    /// time with [`merge::validate_template`], so this is a safety net).
+    /// When a body has a statement or a tag beyond the allowed variables and
+    /// filters ([`merge::body_problems`]), or does not compile. The checks
+    /// before scheduling find the same, so for a scheduled campaign this is a
+    /// safety net; for a preview it is the guard.
     pub fn new(rendered: &Rendered) -> Result<Self, PersonalizeError> {
+        for body in [&rendered.html, &rendered.text] {
+            if let Some(problem) = merge::body_problems(body).first() {
+                return Err(PersonalizeError(problem.english()));
+            }
+        }
         let mut env = merge::environment();
         env.add_template_owned("body.html", rendered.html.clone())?;
         env.add_template_owned("body.txt", rendered.text.clone())?;
@@ -319,6 +326,64 @@ mod tests {
         without.open_pixel = None;
         let (html, _) = personalize(&rendered, &ctx, &without).unwrap();
         assert!(!html.contains("bound/o/"));
+    }
+
+    fn rendered_text(html: &str) -> Rendered {
+        let document = Document {
+            blocks: vec![Block::new(
+                "t",
+                BlockKind::Text(TextProps {
+                    html: html.into(),
+                    align: Align::Left,
+                }),
+            )],
+            ..Document::default()
+        };
+        let mut input = RenderInput::new(&document);
+        input.footer.postal_address = "Main street 1".into();
+        render(&input).unwrap()
+    }
+
+    #[test]
+    fn a_body_may_not_loop_or_skip_the_escaping() {
+        for html in [
+            "<p>{% for a in range(100000) %}{% for b in range(100000) %}x{% endfor %}{% endfor %}</p>",
+            "<p>{# a comment #}</p>",
+            r#"<p>{{ "<a href=javascript:alert(1)>x</a>" | safe }}</p>"#,
+            "<p>{{ contact.first_name | safe }}</p>",
+            "<p>{{ contact.first_name ~ contact.email }}</p>",
+        ] {
+            let rendered = rendered_text(html);
+            assert!(Personalizer::new(&rendered).is_err(), "{html}");
+        }
+        assert!(
+            Personalizer::new(&rendered_text("<p>{{ contact.first_name | upper }}</p>")).is_ok()
+        );
+    }
+
+    #[test]
+    fn the_environment_has_only_the_allowed_filters() {
+        let env = merge::environment();
+        let ctx = MergeContext::sample("Acme", "S").to_value(Value::UNDEFINED);
+        for template in [
+            "{{ contact.first_name | safe }}",
+            "{{ range(3) }}",
+            "{{ contact.first_name | escape }}",
+        ] {
+            assert!(
+                env.render_named_str("t.html", template, ctx.clone())
+                    .is_err(),
+                "{template}"
+            );
+        }
+        let out = env
+            .render_named_str(
+                "t.html",
+                "{{ contact.first_name | upper }} {{ contact.last_name | lower }} {{ workspace.name | title }}",
+                ctx,
+            )
+            .unwrap();
+        assert_eq!(out, "ALEX example Acme");
     }
 
     #[test]

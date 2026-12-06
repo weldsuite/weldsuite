@@ -356,14 +356,29 @@ pub async fn ensure_defaults(
     Ok((settings, topic))
 }
 
+/// Whether subscribing a row that was `previous` needs a fresh double
+/// opt-in, whatever the request says: after a complaint always, after an
+/// unsubscribe or a hard bounce unless the person asks on their own
+/// preference page (its signed link shows the mailbox is theirs).
+#[must_use]
+pub fn needs_reconfirmation(previous: Option<&str>, source: Source) -> bool {
+    match previous {
+        Some(COMPLAINED) => true,
+        Some(UNSUBSCRIBED | CLEANED) => source != Source::PreferenceCentre,
+        _ => false,
+    }
+}
+
 // ── subscribe ───────────────────────────────────────────────────────────────
 
 /// Subscribe a person to a topic, with the proof of how they agreed.
 ///
 /// A new row is `subscribed`, or `pending` with a confirmation token when
-/// `double_opt_in`. A row that was unsubscribed, cleaned or complained is
-/// subscribed again by this fresh consent act, except that a complained row
-/// needs double opt-in again whatever the request says. A subscribed row is
+/// `double_opt_in`. A row that was unsubscribed, cleaned or complained needs
+/// double opt-in again whatever the request says ([`needs_reconfirmation`]),
+/// so a workflow, an API sync or a member cannot put someone who opted out
+/// back in the audience; only the person, on their own preference page, may
+/// subscribe again without it (unless they complained). A subscribed row is
 /// left alone; a pending one gets a new token (the link is sent again) or,
 /// without double opt-in, is confirmed. An address on the suppression list
 /// writes nothing.
@@ -406,9 +421,10 @@ async fn subscribe_on(
         return Ok(SubscribeOutcome::AlreadySubscribed(row.clone()));
     }
     let previous = existing.as_ref().map(|row| row.status.clone());
-    let double = request.double_opt_in || previous.as_deref() == Some(COMPLAINED);
-    let now = OffsetDateTime::now_utc();
     let evidence = request.evidence;
+    let double =
+        request.double_opt_in || needs_reconfirmation(previous.as_deref(), evidence.source);
+    let now = OffsetDateTime::now_utc();
 
     let token = if double {
         let (token, hash) = match request.confirm_token {
@@ -526,8 +542,10 @@ async fn subscribe_on(
 ///
 /// `token` is the whole `<workspace id>.<32 random>` of the link. Every
 /// pending, unexpired row of the mail's topics is confirmed; one whose
-/// address went on the suppression list since is left pending. Following the
-/// link again after it worked is `Confirmed` with no rows.
+/// address went on the suppression list since is left pending. A row asked
+/// for again since holds the newer mail's token and is confirmed by that
+/// link; this one still confirms the mail's other rows. Following the link
+/// again after it worked is `Confirmed` with no rows.
 ///
 /// # Errors
 /// A failed statement.
@@ -551,10 +569,32 @@ async fn confirm_on(
     hash: &str,
     evidence: &Evidence,
 ) -> Result<ConfirmOutcome, DbErr> {
-    let primary = bound_subscriptions::Entity::find()
+    let lookup = OrmConn::new(&mut *conn);
+    let mut primary = bound_subscriptions::Entity::find()
         .filter(bound_subscriptions::Column::ConfirmTokenHash.eq(hash))
-        .one(&OrmConn::new(&mut *conn))
+        .one(&lookup)
         .await?;
+    if primary.is_none() {
+        // A later request for one of this mail's topics replaced the row
+        // that held the token's own hash (it now holds the newer mail's).
+        // The mail's other topics still hold `derived_hash(token, topic)`.
+        let topic_ids: Vec<String> = bound_topics::Entity::find()
+            .select_only()
+            .column(bound_topics::Column::Id)
+            .into_tuple()
+            .all(&lookup)
+            .await?;
+        let derived: Vec<String> = topic_ids
+            .iter()
+            .map(|topic_id| derived_hash(token, topic_id))
+            .collect();
+        if !derived.is_empty() {
+            primary = bound_subscriptions::Entity::find()
+                .filter(bound_subscriptions::Column::ConfirmTokenHash.is_in(derived))
+                .one(&lookup)
+                .await?;
+        }
+    }
     let Some(primary) = primary else {
         return Ok(ConfirmOutcome::Invalid);
     };
@@ -860,6 +900,33 @@ pub async fn erase(db: &PgPool, person_id: &str, evidence: &Evidence) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_opt_out_is_only_undone_by_a_fresh_confirmation() {
+        for source in [Source::Api, Source::Connect, Source::Manual, Source::Form] {
+            for previous in [UNSUBSCRIBED, CLEANED, COMPLAINED] {
+                assert!(
+                    needs_reconfirmation(Some(previous), source),
+                    "{previous} {source:?}"
+                );
+            }
+            assert!(!needs_reconfirmation(None, source));
+            assert!(!needs_reconfirmation(Some(PENDING), source));
+        }
+        // The person on their own preference page.
+        assert!(!needs_reconfirmation(
+            Some(UNSUBSCRIBED),
+            Source::PreferenceCentre
+        ));
+        assert!(!needs_reconfirmation(
+            Some(CLEANED),
+            Source::PreferenceCentre
+        ));
+        assert!(needs_reconfirmation(
+            Some(COMPLAINED),
+            Source::PreferenceCentre
+        ));
+    }
 
     fn row() -> bound_subscriptions::Model {
         let at = OffsetDateTime::UNIX_EPOCH;

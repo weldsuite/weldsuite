@@ -61,14 +61,14 @@ Keep topics few and clear. People unsubscribe from one topic rather than from ev
 
 ## Sender domain
 
-Marketing email is sent from a domain you own, signed with its own DKIM key. Set it up on the **Sender domains** tab:
+Marketing email is sent from a domain you own, signed with its own DKIM key. Domains are added and verified in WeldMail, and enabled for marketing in WeldBound:
 
-1. Click **Add domain** and enter it, for example `example.com`.
-2. Click **Show DNS records** and add them at your DNS provider. Is the domain in WeldHost? Then add them there, see [Add DNS records](/weldhost/manage-dns-records).
-3. Click **Verify**. DNS changes can take a while to show; if the records are not visible yet, try again in a few minutes.
-4. Click **Enable for marketing**. This registers the domain with WeldBound's marketing mail servers.
+1. Go to **Settings → Apps → WeldMail → Domains** (the **Open WeldMail domains** button on the WeldBound tab takes you there) and add the domain, for example `example.com`.
+2. Add the DNS records it shows at your DNS provider. Is the domain in WeldHost? Then add them there, see [Add DNS records](/weldhost/manage-dns-records).
+3. Verify the domain in WeldMail. DNS changes can take a while to show; if the records are not visible yet, try again in a few minutes.
+4. Back on the **Sender domains** tab of WeldBound, click **Enable for marketing**. This registers the domain with WeldBound's marketing mail servers.
 
-For each domain the tab shows **Domain verified**, **DKIM**, **DMARC** and **Enabled for marketing**. Add a DMARC record as well: without one, many mailbox providers send your email to spam, and a campaign does not pass its checks.
+For each domain the **Sender domains** tab shows **Domain verified**, **DKIM**, **DMARC** and **Enabled for marketing**. Add a DMARC record as well: without one, many mailbox providers send your email to spam, and a campaign does not pass its checks.
 
 The **From email** of your campaigns must be an address on a domain that is enabled for marketing.
 

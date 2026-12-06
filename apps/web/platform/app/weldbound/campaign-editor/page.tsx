@@ -135,7 +135,10 @@ export default function WeldBoundCampaignEditorPage() {
         toast.success(t('weldbound.campaigns.created'));
         router.replace(campaignPath(res.data.id, nextStep));
       } else if (campaign) {
-        await update.mutateAsync({ id: campaign.id, input: toUpdateInput(form, campaign.status) });
+        const sent = form;
+        const res = await update.mutateAsync({ id: campaign.id, input: toUpdateInput(form, campaign.status) });
+        // Take the server's version (key order, sanitised HTML) unless more was typed while saving.
+        setForm((current) => (current && formsEqual(current, sent) ? formFromCampaign(res.data) : current));
         toast.success(t('weldbound.campaigns.saved'));
       }
       return true;

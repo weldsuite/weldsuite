@@ -82,3 +82,12 @@ describe('stepForCheck', () => {
     expect(stepForCheck('dmarc')).toBeNull();
   });
 });
+
+describe('formsEqual key order', () => {
+  it('ignores the key order of the document', () => {
+    const a = defaultForm(undefined);
+    const doc = { version: 1, settings: {}, blocks: [{ id: 'b', type: 'heading', props: { text: 'x', level: 2 } }] };
+    const reordered = { blocks: [{ props: { level: 2, text: 'x' }, type: 'heading', id: 'b' }], settings: {}, version: 1 };
+    expect(formsEqual({ ...a, document: doc as never }, { ...a, document: reordered as never })).toBe(true);
+  });
+});

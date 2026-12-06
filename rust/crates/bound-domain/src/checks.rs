@@ -78,7 +78,7 @@ pub struct CheckReport {
 }
 
 impl CheckReport {
-    fn new(checks: Vec<Check>) -> Self {
+    pub(crate) fn new(checks: Vec<Check>) -> Self {
         Self {
             ok: checks.iter().all(|check| check.ok),
             checks,
@@ -231,10 +231,11 @@ pub fn has_placeholder_image(text: &str) -> bool {
     PLACEHOLDER_HOSTS.iter().any(|host| text.contains(host))
 }
 
-/// The merge-tag problems of a message: the subject, the preheader, and the
-/// rendered body compiled and rendered with sample values (an undefined
-/// variable fails). The template engine's own wording inside a problem
-/// (`kind`, `detail`) stays English.
+/// The merge-tag problems of a message: the subject, the preheader, the
+/// rendered body's tags ([`merge::body_problems`]: no statements, only the
+/// allowed variables and filters), and the body rendered with sample values
+/// (an undefined variable fails). The template engine's own wording inside a
+/// problem (`kind`, `detail`) stays English.
 #[must_use]
 pub fn merge_problems(
     subject: &str,
@@ -254,6 +255,16 @@ pub fn merge_problems(
                 .into_iter()
                 .map(|problem| Msg::new("checks.mergePreheader").nested("problem", problem)),
         );
+    }
+    let mut body = merge::body_problems(&rendered.html);
+    body.extend(merge::body_problems(&rendered.text));
+    body.dedup();
+    if !body.is_empty() {
+        problems.extend(
+            body.into_iter()
+                .map(|problem| Msg::new("checks.mergeBody").nested("problem", problem)),
+        );
+        return problems;
     }
     let render_problem = |detail: &str| Msg::new("checks.mergeRender").arg("detail", &detail);
     match Personalizer::new(rendered) {
@@ -344,6 +355,51 @@ fn content_checks(
     }
 }
 
+/// The checks on the sender (`sender`, `domain`, `dmarc`): a plausible
+/// address whose domain is in this tenant's `mail_domains`, verified, signed
+/// and enabled for campaigns, with DMARC. Scheduling runs them with the rest;
+/// resuming runs them again, and the worker checks the first two before it
+/// sends, so a sender changed after scheduling is never trusted unchecked.
+///
+/// # Errors
+/// A failed statement.
+pub async fn sender_checks(tenant: &PgPool, sender: Option<&Sender>) -> Result<Vec<Check>, DbErr> {
+    let mut checks = Vec::with_capacity(3);
+    checks.push(match sender {
+        None => fail("sender", Msg::new("checks.senderMissing")),
+        Some(sender) if !is_plausible_email(&sender.email) => {
+            fail("sender", Msg::new("checks.senderInvalid"))
+        }
+        Some(_) => pass("sender"),
+    });
+    let domain_row = match sender.and_then(|s| domain_of(&s.email)) {
+        None => None,
+        Some(domain) => {
+            mail_domains::Entity::find()
+                .filter(mail_domains::Column::DomainName.eq(domain))
+                .filter(mail_domains::Column::DeletedAt.is_null())
+                .one(&orm(tenant))
+                .await?
+        }
+    };
+    checks.push(match &domain_row {
+        None => fail("domain", Msg::new("checks.domainMissing")),
+        Some(row) if row.dns_status != Some(MailDomainDnsStatus::Verified) => {
+            fail("domain", Msg::new("checks.domainUnverified"))
+        }
+        Some(row) if row.dkim_verified != Some(true) => {
+            fail("domain", Msg::new("checks.domainNoDkim"))
+        }
+        Some(row) if !marketing_ready(row) => fail("domain", Msg::new("checks.domainNotEnabled")),
+        Some(_) => pass("domain"),
+    });
+    checks.push(match &domain_row {
+        Some(row) if row.dmarc_verified == Some(true) => pass("dmarc"),
+        _ => fail("dmarc", Msg::new("checks.dmarcMissing")),
+    });
+    Ok(checks)
+}
+
 /// Runs every check on the campaign.
 ///
 /// # Errors
@@ -403,42 +459,9 @@ pub async fn run(ctx: &CheckContext<'_>, campaign: &campaigns::Model) -> Result<
         pass("subject")
     });
 
-    // sender
+    // sender, domain and dmarc
     let sender = sender_of(campaign, settings);
-    checks.push(match &sender {
-        None => fail("sender", Msg::new("checks.senderMissing")),
-        Some(sender) if !is_plausible_email(&sender.email) => {
-            fail("sender", Msg::new("checks.senderInvalid"))
-        }
-        Some(_) => pass("sender"),
-    });
-
-    // domain and dmarc
-    let domain_row = match sender.as_ref().and_then(|s| domain_of(&s.email)) {
-        None => None,
-        Some(domain) => {
-            mail_domains::Entity::find()
-                .filter(mail_domains::Column::DomainName.eq(domain))
-                .filter(mail_domains::Column::DeletedAt.is_null())
-                .one(&tenant)
-                .await?
-        }
-    };
-    checks.push(match &domain_row {
-        None => fail("domain", Msg::new("checks.domainMissing")),
-        Some(row) if row.dns_status != Some(MailDomainDnsStatus::Verified) => {
-            fail("domain", Msg::new("checks.domainUnverified"))
-        }
-        Some(row) if row.dkim_verified != Some(true) => {
-            fail("domain", Msg::new("checks.domainNoDkim"))
-        }
-        Some(row) if !marketing_ready(row) => fail("domain", Msg::new("checks.domainNotEnabled")),
-        Some(_) => pass("domain"),
-    });
-    checks.push(match &domain_row {
-        Some(row) if row.dmarc_verified == Some(true) => pass("dmarc"),
-        _ => fail("dmarc", Msg::new("checks.dmarcMissing")),
-    });
+    checks.extend(sender_checks(ctx.tenant, sender.as_ref()).await?);
 
     // address
     checks.push(
@@ -622,6 +645,20 @@ mod tests {
         );
         assert_ne!(
             merge_problems("Hello {{ nope", None, &good, "Acme"),
+            Vec::<Msg>::new()
+        );
+        let looping = rendered("<p>{% for a in range(9) %}x{% endfor %}</p>");
+        let problems = merge_problems("Hello", None, &looping, "Acme");
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(
+            problems[0]
+                .render(Locale::EN)
+                .starts_with("Content: Only {{ merge tags }}"),
+            "{problems:?}"
+        );
+        let unsafe_filter = rendered("<p>{{ contact.first_name | safe }}</p>");
+        assert_ne!(
+            merge_problems("Hello", None, &unsafe_filter, "Acme"),
             Vec::<Msg>::new()
         );
     }

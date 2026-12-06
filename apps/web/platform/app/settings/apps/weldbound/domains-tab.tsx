@@ -1,45 +1,28 @@
-import { useEffect, useId, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, ChevronDown, Globe, Loader2, Plus, XCircle } from 'lucide-react';
+import { useId, useState } from 'react';
+import { CheckCircle2, ChevronDown, Globe, Loader2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import type { BoundDomain } from '@weldsuite/app-api-client/schemas/bound';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
 import { CopyButton } from '@weldsuite/ui/components/copy-button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@weldsuite/ui/components/dialog';
 import { EmptyState } from '@weldsuite/ui/components/empty-state';
 import { ErrorState } from '@weldsuite/ui/components/error-banner';
-import { FormField } from '@weldsuite/ui/components/form-field';
 import { InfoBanner } from '@weldsuite/ui/components/info-banner';
-import { Input } from '@weldsuite/ui/components/input';
 import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { SoftBadge } from '@weldsuite/ui/components/soft-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@weldsuite/ui/components/table';
-import {
-  useAddBoundDomain,
-  useBoundDomains,
-  useEnableBoundDomain,
-  useVerifyBoundDomain,
-} from '@/hooks/queries/use-bound-queries';
+import { useBoundDomains, useEnableBoundDomain } from '@/hooks/queries/use-bound-queries';
 import { boundErrorMessage } from '@/app/weldbound/lib/format';
 import { useI18n } from '@/lib/i18n/provider';
+import { Link } from '@/lib/router';
 
-/** Sender domains: add, set the DNS records, verify, then enable for the marketing mail servers. */
+/** Where WeldMail adds and verifies a sender domain; WeldBound only lists them and enables one for marketing. */
+const MAIL_DOMAINS_HREF = '/settings/apps/weldmail?tab=domains';
+/** Sender domains: the ones WeldMail verified, with their DNS state, to enable for the marketing mail servers. */
 export function DomainsTab() {
   const { t } = useI18n();
   const td = t.weldbound.settings.domains;
-  const canCreate = useCan('bound_settings:create');
   const domains = useBoundDomains();
-  const [addOpen, setAddOpen] = useState(false);
 
   return (
     <section aria-labelledby="bound-domains-title" className="space-y-4">
@@ -49,13 +32,11 @@ export function DomainsTab() {
             {td.title}
           </h2>
           <p className="max-w-3xl text-sm text-muted-foreground">{td.description}</p>
+          <p className="max-w-3xl text-sm text-muted-foreground">{td.manage}</p>
         </div>
-        {canCreate && (
-          <Button size="sm" onClick={() => setAddOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            {td.add}
-          </Button>
-        )}
+        <Button asChild size="sm" variant="outline">
+          <Link href={MAIL_DOMAINS_HREF}>{td.manageLink}</Link>
+        </Button>
       </div>
 
       {domains.isPending && <PageLoader />}
@@ -74,8 +55,6 @@ export function DomainsTab() {
           ))}
         </ul>
       )}
-
-      <AddDomainDialog open={addOpen} onOpenChange={setAddOpen} />
     </section>
   );
 }
@@ -106,19 +85,9 @@ function DomainCard({ domain }: Readonly<{ domain: BoundDomain }>) {
   const { t } = useI18n();
   const td = t.weldbound.settings.domains;
   const canUpdate = useCan('bound_settings:update');
-  const verify = useVerifyBoundDomain();
   const enable = useEnableBoundDomain();
   const [showRecords, setShowRecords] = useState(!domain.verified);
   const recordsId = useId();
-
-  const runVerify = async () => {
-    try {
-      const res = await verify.mutateAsync(domain.id);
-      toast[res.data.verified ? 'success' : 'info'](res.data.verified ? td.verifyDone : td.verifyPending);
-    } catch (error) {
-      toast.error(boundErrorMessage(error, t.common.labels.error));
-    }
-  };
 
   const runEnable = async () => {
     try {
@@ -143,12 +112,6 @@ function DomainCard({ domain }: Readonly<{ domain: BoundDomain }>) {
         </div>
         {canUpdate && (
           <div className="flex flex-wrap gap-2">
-            {!domain.verified && (
-              <Button variant="outline" size="sm" disabled={verify.isPending} onClick={() => void runVerify()}>
-                {verify.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {td.verify}
-              </Button>
-            )}
             {domain.verified && !domain.marketingReady && (
               <Button size="sm" disabled={enable.isPending} onClick={() => void runEnable()}>
                 {enable.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -215,76 +178,5 @@ function DomainCard({ domain }: Readonly<{ domain: BoundDomain }>) {
         </div>
       )}
     </div>
-  );
-}
-
-function AddDomainDialog({
-  open,
-  onOpenChange,
-}: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void }>) {
-  const { t } = useI18n();
-  const td = t.weldbound.settings.domains;
-  const ids = useId();
-  const add = useAddBoundDomain();
-  const schema = useMemo(
-    () =>
-      z.object({
-        domain: z
-          .string()
-          .trim()
-          .toLowerCase()
-          .regex(/^(?=.{3,255}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/, td.validation.domain),
-      }),
-    [td],
-  );
-  const form = useForm<{ domain: string }>({ resolver: zodResolver(schema), defaultValues: { domain: '' } });
-  const { reset } = form;
-
-  useEffect(() => {
-    if (open) reset({ domain: '' });
-  }, [open, reset]);
-
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await add.mutateAsync({ domain: values.domain.trim().toLowerCase() });
-      toast.success(td.added);
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(boundErrorMessage(error, t.common.labels.error));
-    }
-  });
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => (add.isPending ? undefined : onOpenChange(next))}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{td.addTitle}</DialogTitle>
-          <DialogDescription>{td.addDescription}</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="space-y-4">
-          <FormField label={td.domain} htmlFor={`${ids}-domain`} error={form.formState.errors.domain?.message} required>
-            <Input
-              id={`${ids}-domain`}
-              inputMode="url"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder={td.domainPlaceholder}
-              aria-invalid={Boolean(form.formState.errors.domain)}
-              {...form.register('domain')}
-            />
-          </FormField>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={add.isPending} onClick={() => onOpenChange(false)}>
-              {t.common.actions.cancel}
-            </Button>
-            <Button type="submit" disabled={add.isPending}>
-              {add.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {td.add}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

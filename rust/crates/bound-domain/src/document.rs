@@ -448,8 +448,17 @@ fn clean_url_chars(url: &str) -> bool {
     url.len() <= 2048 && !url.chars().any(|c| c.is_control() || c.is_whitespace())
 }
 
+/// Whether a URL holds a merge tag (or a statement). Only a special link may:
+/// a tracked link is stored as written, so a tag inside it would never be
+/// filled in.
+fn has_merge_tag(url: &str) -> bool {
+    ["{{", "}}", "{%", "{#"]
+        .iter()
+        .any(|mark| url.contains(mark))
+}
+
 /// Whether `href` may be a link target: `http`, `https`, `mailto`, `tel`, or
-/// one of the special merge links.
+/// one of the special merge links. No other link may hold a merge tag.
 #[must_use]
 pub fn is_allowed_href(href: &str) -> bool {
     if is_special_link(href) {
@@ -457,15 +466,18 @@ pub fn is_allowed_href(href: &str) -> bool {
     }
     let href = href.trim();
     clean_url_chars(href)
+        && !has_merge_tag(href)
         && has_scheme(href, &["http://", "https://", "mailto:", "tel:"])
         && (!has_scheme(href, &["http://", "https://"]) || url::Url::parse(href).is_ok())
 }
 
-/// Whether `src` may be an image or social URL: `http` or `https` only.
+/// Whether `src` may be an image or social URL: `http` or `https` only, and
+/// no merge tag.
 #[must_use]
 pub fn is_allowed_web_url(src: &str) -> bool {
     let src = src.trim();
     clean_url_chars(src)
+        && !has_merge_tag(src)
         && has_scheme(src, &["http://", "https://"])
         && url::Url::parse(src).is_ok_and(|url| url.host_str().is_some())
 }
@@ -650,8 +662,21 @@ impl Checker {
     fn optional_href(&mut self, path: &str, href: Option<&String>) {
         if let Some(href) = href
             && !href.trim().is_empty()
-            && !is_allowed_href(href)
         {
+            self.href(path, href);
+        }
+    }
+
+    fn href(&mut self, path: &str, href: &str) {
+        if is_allowed_href(href) {
+            return;
+        }
+        if has_merge_tag(href) {
+            self.issue(
+                path,
+                "A link cannot hold a merge tag: only {{ links.unsubscribe }}, {{ links.preferences }} and {{ links.web_view }} can be a whole link",
+            );
+        } else {
             self.issue(
                 path,
                 "Links must start with http://, https://, mailto: or tel:",
@@ -733,12 +758,7 @@ fn check_block(c: &mut Checker, block: &Block, path: &str, in_column: bool) {
                 c.issue(&format!("{props}.label"), "The button needs a label");
             }
             c.text_len(&format!("{props}.label"), &p.label, 100, "The label");
-            if !is_allowed_href(&p.href) {
-                c.issue(
-                    &format!("{props}.href"),
-                    "Links must start with http://, https://, mailto: or tel:",
-                );
-            }
+            c.href(&format!("{props}.href"), &p.href);
             c.color(&format!("{props}.backgroundColor"), &p.background_color);
             c.color(&format!("{props}.textColor"), &p.text_color);
             c.range(&format!("{props}.radius"), p.radius, 0, 50, "The radius");
@@ -925,6 +945,33 @@ mod tests {
             let document = parse(json!({ "blocks": [ button("b1", href) ] }));
             assert!(validate(&document).is_ok(), "{href}");
         }
+    }
+
+    #[test]
+    fn a_link_may_not_hold_a_merge_tag() {
+        for href in [
+            "https://shop.example/?e={{contact.email}}",
+            "https://shop.example/{{ contact.first_name }}",
+            "mailto:{{contact.email}}",
+            "https://shop.example/{%x%}",
+        ] {
+            assert!(!is_allowed_href(href), "{href}");
+            let document = parse(json!({ "blocks": [ button("b1", href) ] }));
+            let issues = validate(&document).unwrap_err();
+            assert!(
+                issues
+                    .iter()
+                    .any(|i| i.path == "blocks[0].props.href" && i.message.contains("merge tag")),
+                "{href}: {issues:?}"
+            );
+        }
+        let clean =
+            sanitize_inline_html(r#"<a href="https://shop.example/?e={{contact.email}}">x</a>"#);
+        assert!(!clean.contains("href"), "{clean}");
+        assert!(!is_allowed_web_url(
+            "https://img.example/{{contact.email}}.png"
+        ));
+        assert!(is_allowed_href("{{links.unsubscribe}}"));
     }
 
     #[test]

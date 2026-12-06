@@ -14,7 +14,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useAppApi } from '@/lib/api/use-app-api';
 import type {
-  AddBoundDomainInput,
   AddBoundImportRowsInput,
   AddBoundSubscriptionInput,
   BoundAudienceCountInput,
@@ -556,24 +555,6 @@ export function useBoundDomains(enabled = true) {
 }
 
 const invalidateAfterDomain = (qc: QueryClient) => invalidate(qc, boundKeys.domains(), boundKeys.sending());
-
-export function useAddBoundDomain() {
-  const { bound } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (input: AddBoundDomainInput) => bound.addDomain(input),
-    onSuccess: () => invalidateAfterDomain(qc),
-  });
-}
-
-export function useVerifyBoundDomain() {
-  const { bound } = useAppApi();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => bound.verifyDomain(id),
-    onSuccess: () => invalidateAfterDomain(qc),
-  });
-}
 
 /** Registers the domain with the MTA for the marketing pool. */
 export function useEnableBoundDomain() {

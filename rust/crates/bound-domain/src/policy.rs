@@ -55,6 +55,9 @@ pub const AUTO_PAUSE_PREFIX: &str = "auto:";
 pub const MANUAL_PAUSE: &str = "manual";
 /// `pause_reason` of a campaign paused because the month's allowance ran out.
 pub const QUOTA_PAUSE: &str = "quota";
+/// `pause_reason` of a campaign whose sender's domain stopped being ready
+/// for campaigns (deleted, unverified or no longer enabled) before it went.
+pub const SENDER_PAUSE: &str = "sender";
 /// The start of the `pause_reason` of a campaign that failed
 /// (`error:noSender`).
 pub const FAILURE_PREFIX: &str = "error:";
@@ -70,6 +73,14 @@ pub fn failure_personalize(detail: &str) -> String {
     format!("{FAILURE_PREFIX}personalize:{detail}")
 }
 
+/// The failure reason for an audience that can no longer be built (a list
+/// deleted, a rule that no longer holds); `detail` is the audience's own
+/// (English) text.
+#[must_use]
+pub fn failure_audience(detail: &str) -> String {
+    format!("{FAILURE_PREFIX}audience:{detail}")
+}
+
 /// A stored `pause_reason` (a code from this module) in the reader's language.
 /// Anything not recognised (staff's words, a reason from before the codes) is
 /// returned as stored.
@@ -79,6 +90,8 @@ pub fn reason_text(locale: Locale, stored: &str) -> String {
         Msg::new("pause.manual")
     } else if stored == QUOTA_PAUSE {
         Msg::new("pause.quota")
+    } else if stored == SENDER_PAUSE {
+        Msg::new("pause.sender")
     } else if let Some(auto) = stored.strip_prefix(AUTO_PAUSE_PREFIX) {
         match auto.split_once(':') {
             Some(("hardBounceRate", rate)) => Msg::new("pause.autoHardBounce").arg("rate", &rate),
@@ -89,10 +102,15 @@ pub fn reason_text(locale: Locale, stored: &str) -> String {
         match failure {
             "noMessage" => Msg::new("failure.noMessage"),
             "noSender" => Msg::new("failure.noSender"),
-            other => match other.strip_prefix("personalize:") {
-                Some(detail) => Msg::new("failure.personalize").arg("detail", &detail),
-                None => return stored.to_owned(),
-            },
+            other => {
+                if let Some(detail) = other.strip_prefix("personalize:") {
+                    Msg::new("failure.personalize").arg("detail", &detail)
+                } else if let Some(detail) = other.strip_prefix("audience:") {
+                    Msg::new("failure.audience").arg("detail", &detail)
+                } else {
+                    return stored.to_owned();
+                }
+            }
         }
     } else {
         return stored.to_owned();
@@ -598,6 +616,12 @@ mod tests {
             reason_text(Locale::EN, &failure_personalize("undefined value"))
                 .ends_with("undefined value")
         );
+        assert_eq!(
+            reason_text(Locale::EN, &failure_audience("The list no longer exists")),
+            "The audience could not be built: The list no longer exists"
+        );
+        assert!(reason_text(locale("nl"), SENDER_PAUSE).contains("afzender"));
+        assert!(!is_auto_pause(Some(SENDER_PAUSE)));
     }
 
     #[test]

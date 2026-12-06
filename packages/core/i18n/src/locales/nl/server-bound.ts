@@ -46,6 +46,7 @@ export const serverStrings = {
     quotaUsedUp: 'Je maandruimte is op',
     mergeSubject: 'Onderwerpregel: {problem}',
     mergePreheader: 'Voorbeeldtekst: {problem}',
+    mergeBody: 'Inhoud: {problem}',
     mergeEmpty: 'Leeg samenvoegveld: {{ }}',
     mergeOnlyTags:
       "Alleen {{ samenvoegvelden }} worden ondersteund; verwijder de '{%' of '{#' uit de tekst",
@@ -64,6 +65,8 @@ export const serverStrings = {
   pause: {
     manual: 'Gepauzeerd door een teamlid',
     quota: 'De verzendruimte van deze maand is op',
+    sender:
+      'Het domein van de afzender is niet meer klaar voor campagnes: controleer het bij de verzendinstellingen en hervat daarna',
     autoHardBounce: 'Te veel harde bounces: {rate}% van de e-mails kwam definitief niet aan',
     autoComplaint: 'Te veel klachten: {rate}% van de bezorgde e-mails is als spam gemarkeerd',
   },
@@ -71,5 +74,6 @@ export const serverStrings = {
     noMessage: 'De campagne heeft geen opgebouwd bericht',
     noSender: 'De campagne heeft geen afzenderadres',
     personalize: 'Het bericht kon niet worden gepersonaliseerd: {detail}',
+    audience: 'De ontvangers konden niet worden bepaald: {detail}',
   },
 };
