@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Progress } from '@weldsuite/ui/components/progress';
 import { EmptyText } from '@weldsuite/ui/components/empty-state';
 import { InlineSpinner } from '@weldsuite/ui/components/page-loader';
@@ -44,6 +45,31 @@ export function UsageMetersSection({ meters, period, allowances, loading = false
   const ts = t.settings.billing.usageMeters;
   const intl = getIntlLocale(language);
 
+  let body: ReactNode;
+  if (loading) {
+    body = (
+      <div className="flex justify-center py-6">
+        <InlineSpinner />
+      </div>
+    );
+  } else if (!meters || meters.length === 0) {
+    body = (
+      <div className="border rounded-xl">
+        <EmptyText>{ts.empty}</EmptyText>
+      </div>
+    );
+  } else {
+    body = (
+      <ul className="border rounded-xl divide-y">
+        {meters.map((usage) => (
+          <li key={usage.meter}>
+            <MeterRow usage={usage} allowances={allowances} ts={ts} intl={intl} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <section aria-labelledby="usage-meters-title">
       <h2 id="usage-meters-title" className="text-base font-semibold mb-1">
@@ -58,23 +84,7 @@ export function UsageMetersSection({ meters, period, allowances, loading = false
           : ts.description}
       </p>
 
-      {loading ? (
-        <div className="flex justify-center py-6">
-          <InlineSpinner />
-        </div>
-      ) : !meters || meters.length === 0 ? (
-        <div className="border rounded-xl">
-          <EmptyText>{ts.empty}</EmptyText>
-        </div>
-      ) : (
-        <ul className="border rounded-xl divide-y">
-          {meters.map((usage) => (
-            <li key={usage.meter}>
-              <MeterRow usage={usage} allowances={allowances} ts={ts} intl={intl} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {body}
     </section>
   );
 }
