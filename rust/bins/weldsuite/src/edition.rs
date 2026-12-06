@@ -872,6 +872,8 @@ mod tests {
             KVK_DIGIPOORT_FEATURE,
             // Self-hosted: the operator decides about services outside the EU.
             OUTSIDE_EU_SERVICES_FEATURE,
+            // No DIDWW account configured.
+            PHONE_NUMBER_PURCHASE_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
         // A blank list is no service.
