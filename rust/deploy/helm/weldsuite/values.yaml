@@ -1963,6 +1963,14 @@ cron:
       enabled: true
       schedule: "0 * * * *"
       activeDeadlineSeconds: 3000
+    # WeldMerge security scanning: the daily rematch of stored SBOMs against a
+    # newer merge-vulndb snapshot and the rescan after a scanner image change,
+    # for the workspaces the merge_security due index lists. Runs whenever
+    # scanner.enabled is on, whatever this says.
+    merge-security-sweep:
+      enabled: false
+      schedule: "20 * * * *"
+      activeDeadlineSeconds: 1500
     # WeldStash: the nightly replenishment planning runs, for the workspaces
     # the stash_replenishment due index lists (each at its own UTC run hour).
     # With Restate the runs are jobs in serve; without it they run in this
@@ -2006,8 +2014,9 @@ cron:
       enabled: true
       schedule: "17 * * * *"
       activeDeadlineSeconds: 240
-    # WeldAgent's sandbox: deletes finished, expired and stuck sandbox pods.
-    # Runs whenever sandbox.enabled is on, whatever this says.
+    # WeldAgent's sandbox and WeldMerge's scanner: deletes finished, expired
+    # and stuck sandbox and scanner pods. Runs whenever sandbox.enabled or
+    # scanner.enabled is on, whatever this says.
     sandbox-cleanup:
       enabled: false
       schedule: "*/5 * * * *"
@@ -2316,3 +2325,111 @@ searxng:
       memory: 128Mi
     limits:
       memory: 512Mi
+
+# WeldMerge security scanning (ADRs MERGE-007 and MERGE-008, rust/crates/sandbox
+# scanner.rs, rust/bins/weldsuite-scanner): SBOMs, dependency vulnerabilities,
+# secrets and code findings for the repositories a workspace connects. Without
+# it WeldMerge works as before and a scan fails with scanner_unavailable.
+#
+# Two parts, both on the scanner image (a different image than the server's,
+# pinned by digest):
+# - the scanner pods: one per scan, in the scanner namespace, under gVisor,
+#   with no service-account token, a read-only root filesystem and no network
+#   egress at all (a NetworkPolicy with no egress rule, not even DNS). The
+#   server uploads the repository's snapshot to the pod and reads the result
+#   back; only the server's pods reach it, on 8080. An admission policy there
+#   admits nothing but pods of the scanner's shape and image digest. Before a
+#   pod is used the server checks from inside it that nothing is reachable, and
+#   refuses while it is (requireIsolation).
+# - merge-vulndb: the mirror of OSV, EPSS, KEV and ENISA's EUVD that scans are
+#   matched against, refreshed hourly. It is the only part with internet
+#   access (443, public addresses only). An air-gapped install turns the
+#   refresh off and loads bundles with \`weldsuite admin merge-vulndb import\`.
+#
+# The server, consume and the merge cron jobs get their pod's service-account
+# token (a Role allows pods get/list/create/delete in the scanner namespace
+# only). The NetworkPolicy needs a CNI that enforces it (Flannel alone doesn't;
+# rust/deploy/hetzner/README.md). The keys MERGE_SCANNER_TOKEN_SECRET,
+# MERGE_SECRET_FINGERPRINT_KEY and MERGE_VULNDB_TOKEN are generated into the
+# Secret (secret.generate) and kept.
+scanner:
+  enabled: false
+  # The namespace the pods run in. Pod Security \`restricted\` there; create it
+  # with the chart (createNamespace) or beforehand (the Flux clusters).
+  namespace: weldsuite-scanner
+  createNamespace: false
+  image:
+    repository: ghcr.io/weldsuite/weldsuite-scanner
+    # Defaults to the chart's appVersion.
+    tag: ""
+    # Required (sha256:...): the admission policy admits the image by digest.
+    digest: ""
+  # A pull secret in the scanner namespace, for a private registry.
+  imagePullSecret: ""
+  runtimeClass:
+    # The RuntimeClass the pods run under; empty: the node's default runtime
+    # (a development cluster without gVisor only).
+    name: gvisor
+    # Create it (cluster-scoped). Leave off when sandbox.runtimeClass.create
+    # already makes the same class.
+    create: false
+    handler: runsc
+  resources:
+    cpu: "2"
+    cpuRequest: 500m
+    memory: 2Gi
+    # The /scratch volume (the snapshot and what the scanners write).
+    disk: 8Gi
+  # The agent in a pod exits after this long without a call, and the pod ends.
+  idleTimeoutSeconds: 300
+  # Kubernetes stops a pod this long after it started, whatever it does.
+  maxLifetimeSeconds: 1200
+  # How long a new pod may take to answer its health check.
+  startTimeoutSeconds: 120
+  maxPerWorkspace: 2
+  maxTotal: 8
+  # The size of one repository snapshot (the archive, what it holds unpacked,
+  # the number of files).
+  limits:
+    maxArchiveBytes: 1073741824
+    maxExtractedBytes: 4294967296
+    maxFiles: 300000
+  # More host:port the isolation check must find unreachable, besides the
+  # metadata service, the Kubernetes API and public resolvers.
+  egressProbes: []
+  # The admission policy that admits only pods of the scanner's shape in the
+  # namespace (ValidatingAdmissionPolicy, Kubernetes 1.30+).
+  admissionPolicy:
+    enabled: true
+  # Run the pods on these nodes only (a pool of their own keeps scans off the
+  # database and mail nodes): MERGE_SCANNER_NODE_SELECTOR and
+  # MERGE_SCANNER_TOLERATIONS.
+  nodeSelector: {}
+  tolerations: []
+  # Development clusters only: hand out scanner pods without the isolation
+  # check.
+  requireIsolation: true
+  vulndb:
+    # Fetch OSV, EPSS, KEV and EUVD every hour; false for an air-gapped install.
+    refresh: true
+    # Declared licences of packages: a gzip JSON lines bundle, optional.
+    licenceBundleUrl: ""
+    persistence:
+      size: 5Gi
+      storageClass: ""
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1536Mi
+      limits:
+        cpu: "1"
+        memory: 1536Mi
+    # The cluster's DNS, which the pod needs to resolve its sources (the one
+    # egress to a cluster address; everything else is public addresses on 443).
+    clusterDns:
+      namespace: kube-system
+      podLabels:
+        k8s-app: kube-dns
+    # merge-vulndb runs in the release's namespace; these apply to its pod.
+    nodeSelector: {}
+    tolerations: []

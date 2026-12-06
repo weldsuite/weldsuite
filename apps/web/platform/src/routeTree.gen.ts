@@ -328,6 +328,7 @@ import { Route as WeldmergePullRequestsIndexRouteImport } from './routes/weldmer
 import { Route as WeldmergePullRequestsPullRequestIdRouteImport } from './routes/weldmerge/pull-requests/$pullRequestId'
 import { Route as WeldmergeReleasesIndexRouteImport } from './routes/weldmerge/releases/index'
 import { Route as WeldmergeReleasesReleaseIdRouteImport } from './routes/weldmerge/releases/$releaseId'
+import { Route as WeldmergeSecurityIndexRouteImport } from './routes/weldmerge/security/index'
 import { Route as WeldpanelAlertsIndexRouteImport } from './routes/weldpanel/alerts/index'
 import { Route as WeldpanelCohortsIndexRouteImport } from './routes/weldpanel/cohorts/index'
 import { Route as WeldpanelDashboardsIndexRouteImport } from './routes/weldpanel/dashboards/index'
@@ -537,6 +538,9 @@ import { Route as WeldmailAiSmartReplyIndexRouteImport } from './routes/weldmail
 import { Route as WeldmailAiSummaryIndexRouteImport } from './routes/weldmail/ai/summary/index'
 import { Route as WeldmailInboxComposeIndexRouteImport } from './routes/weldmail/inbox/compose/index'
 import { Route as WeldmailUnifiedLabelSlugIndexRouteImport } from './routes/weldmail/unified/$labelSlug/index'
+import { Route as WeldmergeSecurityFindingsIndexRouteImport } from './routes/weldmerge/security/findings/index'
+import { Route as WeldmergeSecurityFindingsFindingIdRouteImport } from './routes/weldmerge/security/findings/$findingId'
+import { Route as WeldmergeSecurityRepositoriesRepositoryIdRouteImport } from './routes/weldmerge/security/repositories/$repositoryId'
 import { Route as WeldpanelDashboardsDashboardIdIndexRouteImport } from './routes/weldpanel/dashboards/$dashboardId/index'
 import { Route as WeldpanelHeatmapsPageIdIndexRouteImport } from './routes/weldpanel/heatmaps/$pageId/index'
 import { Route as WeldpanelMetricTreesTreeIdIndexRouteImport } from './routes/weldpanel/metric-trees/$treeId/index'
@@ -2325,6 +2329,11 @@ const WeldmergeReleasesReleaseIdRoute =
     path: '/releases/$releaseId',
     getParentRoute: () => WeldmergeRouteRoute,
   } as any)
+const WeldmergeSecurityIndexRoute = WeldmergeSecurityIndexRouteImport.update({
+  id: '/security/',
+  path: '/security/',
+  getParentRoute: () => WeldmergeRouteRoute,
+} as any)
 const WeldpanelAlertsIndexRoute = WeldpanelAlertsIndexRouteImport.update({
   id: '/alerts/',
   path: '/alerts/',
@@ -3516,6 +3525,24 @@ const WeldmailUnifiedLabelSlugIndexRoute =
     path: '/',
     getParentRoute: () => WeldmailUnifiedLabelSlugRouteRoute,
   } as any)
+const WeldmergeSecurityFindingsIndexRoute =
+  WeldmergeSecurityFindingsIndexRouteImport.update({
+    id: '/security/findings/',
+    path: '/security/findings/',
+    getParentRoute: () => WeldmergeRouteRoute,
+  } as any)
+const WeldmergeSecurityFindingsFindingIdRoute =
+  WeldmergeSecurityFindingsFindingIdRouteImport.update({
+    id: '/security/findings/$findingId',
+    path: '/security/findings/$findingId',
+    getParentRoute: () => WeldmergeRouteRoute,
+  } as any)
+const WeldmergeSecurityRepositoriesRepositoryIdRoute =
+  WeldmergeSecurityRepositoriesRepositoryIdRouteImport.update({
+    id: '/security/repositories/$repositoryId',
+    path: '/security/repositories/$repositoryId',
+    getParentRoute: () => WeldmergeRouteRoute,
+  } as any)
 const WeldpanelDashboardsDashboardIdIndexRoute =
   WeldpanelDashboardsDashboardIdIndexRouteImport.update({
     id: '/dashboards/$dashboardId/',
@@ -4693,6 +4720,7 @@ export interface FileRoutesByFullPath {
   '/weldmerge/issues/': typeof WeldmergeIssuesIndexRoute
   '/weldmerge/pull-requests/': typeof WeldmergePullRequestsIndexRoute
   '/weldmerge/releases/': typeof WeldmergeReleasesIndexRoute
+  '/weldmerge/security/': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts/': typeof WeldpanelAlertsIndexRoute
   '/weldpanel/cohorts/': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards/': typeof WeldpanelDashboardsIndexRoute
@@ -4765,6 +4793,8 @@ export interface FileRoutesByFullPath {
   '/weldcommerce/online-store/$siteId/editor': typeof WeldcommerceOnlineStoreSiteIdEditorRoute
   '/welddesk/reports/custom/$id': typeof WelddeskReportsCustomIdRoute
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
+  '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
+  '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
@@ -4899,6 +4929,7 @@ export interface FileRoutesByFullPath {
   '/weldmail/ai/summary/': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug/': typeof WeldmailUnifiedLabelSlugIndexRoute
+  '/weldmerge/security/findings/': typeof WeldmergeSecurityFindingsIndexRoute
   '/weldpanel/dashboards/$dashboardId/': typeof WeldpanelDashboardsDashboardIdIndexRoute
   '/weldpanel/heatmaps/$pageId/': typeof WeldpanelHeatmapsPageIdIndexRoute
   '/weldpanel/metric-trees/$treeId/': typeof WeldpanelMetricTreesTreeIdIndexRoute
@@ -5310,6 +5341,7 @@ export interface FileRoutesByTo {
   '/weldmerge/issues': typeof WeldmergeIssuesIndexRoute
   '/weldmerge/pull-requests': typeof WeldmergePullRequestsIndexRoute
   '/weldmerge/releases': typeof WeldmergeReleasesIndexRoute
+  '/weldmerge/security': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts': typeof WeldpanelAlertsIndexRoute
   '/weldpanel/cohorts': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards': typeof WeldpanelDashboardsIndexRoute
@@ -5375,6 +5407,8 @@ export interface FileRoutesByTo {
   '/weldcommerce/online-store/$siteId/editor': typeof WeldcommerceOnlineStoreSiteIdEditorRoute
   '/welddesk/reports/custom/$id': typeof WelddeskReportsCustomIdRoute
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
+  '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
+  '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/appstore/$code': typeof PreviewAppstoreCodeIndexRoute
   '/preview/settings/team': typeof PreviewSettingsTeamIndexRoute
@@ -5509,6 +5543,7 @@ export interface FileRoutesByTo {
   '/weldmail/ai/summary': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug': typeof WeldmailUnifiedLabelSlugIndexRoute
+  '/weldmerge/security/findings': typeof WeldmergeSecurityFindingsIndexRoute
   '/weldpanel/dashboards/$dashboardId': typeof WeldpanelDashboardsDashboardIdIndexRoute
   '/weldpanel/heatmaps/$pageId': typeof WeldpanelHeatmapsPageIdIndexRoute
   '/weldpanel/metric-trees/$treeId': typeof WeldpanelMetricTreesTreeIdIndexRoute
@@ -5975,6 +6010,7 @@ export interface FileRoutesById {
   '/weldmerge/issues/': typeof WeldmergeIssuesIndexRoute
   '/weldmerge/pull-requests/': typeof WeldmergePullRequestsIndexRoute
   '/weldmerge/releases/': typeof WeldmergeReleasesIndexRoute
+  '/weldmerge/security/': typeof WeldmergeSecurityIndexRoute
   '/weldpanel/alerts/': typeof WeldpanelAlertsIndexRoute
   '/weldpanel/cohorts/': typeof WeldpanelCohortsIndexRoute
   '/weldpanel/dashboards/': typeof WeldpanelDashboardsIndexRoute
@@ -6047,6 +6083,8 @@ export interface FileRoutesById {
   '/weldcommerce_/online-store/$siteId/editor': typeof WeldcommerceOnlineStoreSiteIdEditorRoute
   '/welddesk/reports/custom/$id': typeof WelddeskReportsCustomIdRoute
   '/welddesk/reports/custom/builder': typeof WelddeskReportsCustomBuilderRoute
+  '/weldmerge/security/findings/$findingId': typeof WeldmergeSecurityFindingsFindingIdRoute
+  '/weldmerge/security/repositories/$repositoryId': typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
   '/weldslides/$presentationId/shows/$showId': typeof WeldslidesPresentationIdShowsShowIdRoute
   '/preview/appstore/$code/': typeof PreviewAppstoreCodeIndexRoute
   '/preview/settings/team/': typeof PreviewSettingsTeamIndexRoute
@@ -6181,6 +6219,7 @@ export interface FileRoutesById {
   '/weldmail/ai/summary/': typeof WeldmailAiSummaryIndexRoute
   '/weldmail/inbox/compose/': typeof WeldmailInboxComposeIndexRoute
   '/weldmail/unified/$labelSlug/': typeof WeldmailUnifiedLabelSlugIndexRoute
+  '/weldmerge/security/findings/': typeof WeldmergeSecurityFindingsIndexRoute
   '/weldpanel/dashboards/$dashboardId/': typeof WeldpanelDashboardsDashboardIdIndexRoute
   '/weldpanel/heatmaps/$pageId/': typeof WeldpanelHeatmapsPageIdIndexRoute
   '/weldpanel/metric-trees/$treeId/': typeof WeldpanelMetricTreesTreeIdIndexRoute
@@ -6649,6 +6688,7 @@ export interface FileRouteTypes {
     | '/weldmerge/issues/'
     | '/weldmerge/pull-requests/'
     | '/weldmerge/releases/'
+    | '/weldmerge/security/'
     | '/weldpanel/alerts/'
     | '/weldpanel/cohorts/'
     | '/weldpanel/dashboards/'
@@ -6721,6 +6761,8 @@ export interface FileRouteTypes {
     | '/weldcommerce/online-store/$siteId/editor'
     | '/welddesk/reports/custom/$id'
     | '/welddesk/reports/custom/builder'
+    | '/weldmerge/security/findings/$findingId'
+    | '/weldmerge/security/repositories/$repositoryId'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/appstore/$code/'
     | '/preview/settings/team/'
@@ -6855,6 +6897,7 @@ export interface FileRouteTypes {
     | '/weldmail/ai/summary/'
     | '/weldmail/inbox/compose/'
     | '/weldmail/unified/$labelSlug/'
+    | '/weldmerge/security/findings/'
     | '/weldpanel/dashboards/$dashboardId/'
     | '/weldpanel/heatmaps/$pageId/'
     | '/weldpanel/metric-trees/$treeId/'
@@ -7266,6 +7309,7 @@ export interface FileRouteTypes {
     | '/weldmerge/issues'
     | '/weldmerge/pull-requests'
     | '/weldmerge/releases'
+    | '/weldmerge/security'
     | '/weldpanel/alerts'
     | '/weldpanel/cohorts'
     | '/weldpanel/dashboards'
@@ -7331,6 +7375,8 @@ export interface FileRouteTypes {
     | '/weldcommerce/online-store/$siteId/editor'
     | '/welddesk/reports/custom/$id'
     | '/welddesk/reports/custom/builder'
+    | '/weldmerge/security/findings/$findingId'
+    | '/weldmerge/security/repositories/$repositoryId'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/appstore/$code'
     | '/preview/settings/team'
@@ -7465,6 +7511,7 @@ export interface FileRouteTypes {
     | '/weldmail/ai/summary'
     | '/weldmail/inbox/compose'
     | '/weldmail/unified/$labelSlug'
+    | '/weldmerge/security/findings'
     | '/weldpanel/dashboards/$dashboardId'
     | '/weldpanel/heatmaps/$pageId'
     | '/weldpanel/metric-trees/$treeId'
@@ -7930,6 +7977,7 @@ export interface FileRouteTypes {
     | '/weldmerge/issues/'
     | '/weldmerge/pull-requests/'
     | '/weldmerge/releases/'
+    | '/weldmerge/security/'
     | '/weldpanel/alerts/'
     | '/weldpanel/cohorts/'
     | '/weldpanel/dashboards/'
@@ -8002,6 +8050,8 @@ export interface FileRouteTypes {
     | '/weldcommerce_/online-store/$siteId/editor'
     | '/welddesk/reports/custom/$id'
     | '/welddesk/reports/custom/builder'
+    | '/weldmerge/security/findings/$findingId'
+    | '/weldmerge/security/repositories/$repositoryId'
     | '/weldslides/$presentationId/shows/$showId'
     | '/preview/appstore/$code/'
     | '/preview/settings/team/'
@@ -8136,6 +8186,7 @@ export interface FileRouteTypes {
     | '/weldmail/ai/summary/'
     | '/weldmail/inbox/compose/'
     | '/weldmail/unified/$labelSlug/'
+    | '/weldmerge/security/findings/'
     | '/weldpanel/dashboards/$dashboardId/'
     | '/weldpanel/heatmaps/$pageId/'
     | '/weldpanel/metric-trees/$treeId/'
@@ -10587,6 +10638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldmergeReleasesReleaseIdRouteImport
       parentRoute: typeof WeldmergeRouteRoute
     }
+    '/weldmerge/security/': {
+      id: '/weldmerge/security/'
+      path: '/security'
+      fullPath: '/weldmerge/security/'
+      preLoaderRoute: typeof WeldmergeSecurityIndexRouteImport
+      parentRoute: typeof WeldmergeRouteRoute
+    }
     '/weldpanel/alerts/': {
       id: '/weldpanel/alerts/'
       path: '/alerts'
@@ -12049,6 +12107,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldmail/unified/$labelSlug/'
       preLoaderRoute: typeof WeldmailUnifiedLabelSlugIndexRouteImport
       parentRoute: typeof WeldmailUnifiedLabelSlugRouteRoute
+    }
+    '/weldmerge/security/findings/': {
+      id: '/weldmerge/security/findings/'
+      path: '/security/findings'
+      fullPath: '/weldmerge/security/findings/'
+      preLoaderRoute: typeof WeldmergeSecurityFindingsIndexRouteImport
+      parentRoute: typeof WeldmergeRouteRoute
+    }
+    '/weldmerge/security/findings/$findingId': {
+      id: '/weldmerge/security/findings/$findingId'
+      path: '/security/findings/$findingId'
+      fullPath: '/weldmerge/security/findings/$findingId'
+      preLoaderRoute: typeof WeldmergeSecurityFindingsFindingIdRouteImport
+      parentRoute: typeof WeldmergeRouteRoute
+    }
+    '/weldmerge/security/repositories/$repositoryId': {
+      id: '/weldmerge/security/repositories/$repositoryId'
+      path: '/security/repositories/$repositoryId'
+      fullPath: '/weldmerge/security/repositories/$repositoryId'
+      preLoaderRoute: typeof WeldmergeSecurityRepositoriesRepositoryIdRouteImport
+      parentRoute: typeof WeldmergeRouteRoute
     }
     '/weldpanel/dashboards/$dashboardId/': {
       id: '/weldpanel/dashboards/$dashboardId/'
@@ -14546,6 +14625,10 @@ interface WeldmergeRouteRouteChildren {
   WeldmergeIssuesIndexRoute: typeof WeldmergeIssuesIndexRoute
   WeldmergePullRequestsIndexRoute: typeof WeldmergePullRequestsIndexRoute
   WeldmergeReleasesIndexRoute: typeof WeldmergeReleasesIndexRoute
+  WeldmergeSecurityIndexRoute: typeof WeldmergeSecurityIndexRoute
+  WeldmergeSecurityFindingsFindingIdRoute: typeof WeldmergeSecurityFindingsFindingIdRoute
+  WeldmergeSecurityRepositoriesRepositoryIdRoute: typeof WeldmergeSecurityRepositoriesRepositoryIdRoute
+  WeldmergeSecurityFindingsIndexRoute: typeof WeldmergeSecurityFindingsIndexRoute
 }
 
 const WeldmergeRouteRouteChildren: WeldmergeRouteRouteChildren = {
@@ -14559,6 +14642,12 @@ const WeldmergeRouteRouteChildren: WeldmergeRouteRouteChildren = {
   WeldmergeIssuesIndexRoute: WeldmergeIssuesIndexRoute,
   WeldmergePullRequestsIndexRoute: WeldmergePullRequestsIndexRoute,
   WeldmergeReleasesIndexRoute: WeldmergeReleasesIndexRoute,
+  WeldmergeSecurityIndexRoute: WeldmergeSecurityIndexRoute,
+  WeldmergeSecurityFindingsFindingIdRoute:
+    WeldmergeSecurityFindingsFindingIdRoute,
+  WeldmergeSecurityRepositoriesRepositoryIdRoute:
+    WeldmergeSecurityRepositoriesRepositoryIdRoute,
+  WeldmergeSecurityFindingsIndexRoute: WeldmergeSecurityFindingsIndexRoute,
 }
 
 const WeldmergeRouteRouteWithChildren = WeldmergeRouteRoute._addFileChildren(

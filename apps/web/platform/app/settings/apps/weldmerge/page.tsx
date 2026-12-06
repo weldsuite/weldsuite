@@ -8,16 +8,18 @@ import { AccountsSection } from '@/app/weldmerge/settings/accounts-section';
 import { LabelsSection } from '@/app/weldmerge/settings/labels-section';
 import { NotificationsSection } from '@/app/weldmerge/settings/notifications-section';
 import { ProvidersSection } from '@/app/weldmerge/settings/providers-section';
+import { SecuritySection } from '@/app/weldmerge/settings/security-section';
 import { TeamsSection } from '@/app/weldmerge/settings/teams-section';
+import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
 import { useAppAccess } from '@/hooks/use-app-access';
 import { useI18n } from '@/lib/i18n/provider';
 import { useSearchParams } from '@/lib/router';
 import { OutsideEuNotice } from '@/components/outside-eu/outside-eu-notice';
 
-type SettingsTab = 'providers' | 'teams' | 'labels' | 'accounts' | 'notifications';
+type SettingsTab = 'providers' | 'teams' | 'labels' | 'accounts' | 'notifications' | 'security';
 
 const isSettingsTab = (value: string | null): value is SettingsTab =>
-  value === 'providers' || value === 'teams' || value === 'labels' || value === 'accounts' || value === 'notifications';
+  value === 'providers' || value === 'teams' || value === 'labels' || value === 'accounts' || value === 'notifications' || value === 'security';
 
 /**
  * Settings → Apps → WeldMerge: git providers and their repositories, teams,
@@ -48,6 +50,8 @@ function WeldMergeSettings() {
   const canManageTeams = useCan('merge_teams:manage');
   const canReadConnections = useCan('merge_connections:read');
   const canReadTeams = useCan('merge_teams:read');
+  const securityOn = useFeatureFlag('weldmerge-security');
+  const canReadSecurity = useCan('merge_security:read');
   const requestedTab = search.get('tab');
   const [tab, setTab] = useState<SettingsTab | null>(isSettingsTab(requestedTab) ? requestedTab : null);
 
@@ -56,6 +60,7 @@ function WeldMergeSettings() {
     ...(canReadTeams ? [{ id: 'teams', label: tm.settings.sections.teams }] : []),
     ...(canReadTeams ? [{ id: 'labels', label: tm.settings.sections.labels }] : []),
     { id: 'accounts', label: tm.settings.sections.accounts },
+    ...(securityOn && canReadSecurity ? [{ id: 'security', label: tm.security.settings.title }] : []),
     ...(canManageTeams ? [{ id: 'notifications', label: tm.across.notifications.tab }] : []),
   ];
   const active = (tab && tabs.some((item) => item.id === tab) ? tab : (tabs[0]?.id as SettingsTab)) ?? 'accounts';
@@ -78,6 +83,7 @@ function WeldMergeSettings() {
       {active === 'teams' && <TeamsSection />}
       {active === 'labels' && <LabelsSection />}
       {active === 'accounts' && <AccountsSection />}
+      {active === 'security' && <SecuritySection />}
       {active === 'notifications' && <NotificationsSection />}
     </div>
   );

@@ -1,3 +1,5 @@
+import { weldmergeSecurity } from './weldmerge-security';
+
 export const weldmerge = {
   title: 'WeldMerge',
   breadcrumb: {
@@ -69,6 +71,7 @@ export const weldmerge = {
       changes_requested: 'Cambios solicitados',
       assigned: 'Asignada a ti',
       merged: 'Fusionado',
+      security_introduced: 'Seguridad',
     },
     why: {
       review_requested: 'Te pidieron revisar este pull request.',
@@ -76,6 +79,7 @@ export const weldmerge = {
       changes_requested: 'Un revisor ha solicitado cambios en tu pull request.',
       assigned: 'Esta incidencia está asignada a ti.',
       merged: 'Tu pull request se ha fusionado.',
+      security_introduced: 'Tu pull request introdujo hallazgos de seguridad.',
     },
     whyTitle: 'Por qué esto está en tu bandeja de entrada',
     emptyTitle: 'Nada requiere tu atención',
@@ -904,6 +908,7 @@ export const weldmerge = {
         issue_done: 'Incidencia hecha',
         release_shipped: 'Versión publicada',
         daily_digest: 'Resumen diario',
+        vulnerability_found: 'Nueva vulnerabilidad encontrada',
         shared_issue: 'Incidencia',
         shared_pull_request: 'Pull request',
       },
@@ -951,6 +956,7 @@ export const weldmerge = {
         issue_done: 'Incidencia hecha',
         release_shipped: 'Versión publicada',
         daily_digest: 'Resumen diario',
+        vulnerability_found: 'Nueva vulnerabilidad encontrada',
       },
       digestHour: 'Hora del resumen (UTC)',
       digestHourValue: '{hour}:00 UTC',
@@ -993,6 +999,17 @@ export const weldmerge = {
       variablesHint: 'Se ejecuta como el propietario del flujo de trabajo, que necesita permiso de WeldMerge para esta acción.',
       assignee: 'Responsable',
       assigneePlaceholder: 'ID de usuario (opcional)',
+      finding: 'Hallazgo',
+      findingPlaceholder: '{{trigger.record.id}} o un ID de hallazgo',
+      findingDesc: 'El ID del hallazgo de seguridad. Se permiten variables.',
+      findingAction: 'Acción',
+      findingNote: 'Nota',
+      findingNotePlaceholder: '¿Por qué es seguro descartarlo? (opcional)',
+      findingUntil: 'Reabrir el',
+      findingUntilPlaceholder: '2026-12-31 (opcional)',
+      findingUntilDesc: 'Una fecha ISO. El hallazgo se reabre entonces.',
+      selectReason: 'Elige un motivo',
     },
   },
+  security: weldmergeSecurity,
 };

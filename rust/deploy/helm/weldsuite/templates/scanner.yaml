@@ -1,0 +1,395 @@
+{{- if .Values.scanner.enabled }}
+{{- /*
+WeldMerge security scanning (ADRs MERGE-007 and MERGE-008): the scanner
+namespace and merge-vulndb. The pods' own shape is in
+rust/crates/sandbox/src/scanner.rs (scanner_pod_manifest); the admission
+policy below checks the same fields: keep them in step.
+*/}}
+{{- $ns := .Values.scanner.namespace }}
+{{- $image := include "weldsuite.scanner.image" . }}
+{{- $selector := dict "app.kubernetes.io/name" "weldsuite-scanner" "app.kubernetes.io/managed-by" "weldsuite" }}
+{{- if eq $ns .Release.Namespace }}
+{{- fail "scanner.namespace must be a namespace of its own, not the release's" }}
+{{- end }}
+{{- if and .Values.sandbox.enabled (eq $ns .Values.sandbox.namespace) }}
+{{- fail "scanner.namespace must differ from sandbox.namespace: the scanner pods have no egress at all" }}
+{{- end }}
+{{- if .Values.scanner.createNamespace }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+{{- end }}
+{{- if .Values.scanner.runtimeClass.create }}
+{{- with .Values.scanner.runtimeClass.name }}
+# gVisor: the pods' system calls go to a kernel in user space (runsc), not to
+# the node's.
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: {{ . }}
+  labels:
+    {{- include "weldsuite.labels" $ | nindent 4 }}
+handler: {{ $.Values.scanner.runtimeClass.handler }}
+---
+{{- end }}
+{{- end }}
+# The server's service account may start, read and delete pods in the scanner
+# namespace, and nothing else there (no exec, no secrets, no patch).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-scanner
+  namespace: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-scanner
+  namespace: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "weldsuite.fullname" . }}-scanner
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "weldsuite.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# Nothing in the namespace talks to anything unless a policy below allows it,
+# and no policy here allows any egress: a scanner pod reaches nothing, not even
+# DNS. The repository comes in through the server's upload, the findings go out
+# in the server's read.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# The scanner pods: the server's pods (serve, consume, the cron jobs) call the
+# agent on 8080. Egress stays closed by default-deny.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scanner
+  namespace: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- toYaml $selector | nindent 6 }}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Release.Namespace }}
+          podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values: [{{ .Release.Name | quote }}]
+              - key: app.kubernetes.io/component
+                operator: In
+                values: ["api", "consume", "cron"]
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# At most maxTotal pods in the namespace, whatever asks.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: scanner
+  namespace: {{ $ns }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  hard:
+    pods: {{ .Values.scanner.maxTotal | quote }}
+{{- if .Values.scanner.admissionPolicy.enabled }}
+---
+# Only pods of the scanner's shape are admitted to the namespace, so a server
+# that is taken over can start scanners and nothing else: gVisor, the scanner
+# image by digest, no service-account token, no host namespaces or paths, no
+# privilege, a read-only root, a hard lifetime and no usable DNS.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-scanner-pods
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: containers
+      expression: "object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []) + (has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : [])"
+  validations:
+    {{- with .Values.scanner.runtimeClass.name }}
+    - expression: "has(object.spec.runtimeClassName) && object.spec.runtimeClassName == {{ . | squote }}"
+      message: "scanner pods run under the {{ . }} RuntimeClass"
+    {{- end }}
+    - expression: "has(object.spec.automountServiceAccountToken) && object.spec.automountServiceAccountToken == false"
+      message: "scanner pods get no service-account token"
+    - expression: "!has(object.spec.serviceAccountName) || object.spec.serviceAccountName == 'default'"
+      message: "scanner pods run as the namespace's default service account"
+    - expression: "!(has(object.spec.hostNetwork) && object.spec.hostNetwork) && !(has(object.spec.hostPID) && object.spec.hostPID) && !(has(object.spec.hostIPC) && object.spec.hostIPC)"
+      message: "scanner pods share no host namespace"
+    - expression: "!has(object.spec.volumes) || object.spec.volumes.all(v, has(v.emptyDir))"
+      message: "scanner pods have emptyDir volumes only"
+    - expression: "variables.containers.all(c, c.image == {{ $image | squote }})"
+      message: "scanner pods run the scanner image, by its digest, only"
+    - expression: "variables.containers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged) || c.securityContext.privileged == false)"
+      message: "scanner pods are not privileged"
+    - expression: "variables.containers.all(c, has(c.securityContext) && has(c.securityContext.readOnlyRootFilesystem) && c.securityContext.readOnlyRootFilesystem == true)"
+      message: "scanner pods have a read-only root filesystem"
+    - expression: "variables.containers.all(c, !has(c.ports) || c.ports.all(p, !has(p.hostPort) || p.hostPort == 0))"
+      message: "scanner pods use no host ports"
+    - expression: "has(object.spec.activeDeadlineSeconds) && object.spec.activeDeadlineSeconds <= {{ .Values.scanner.maxLifetimeSeconds }}"
+      message: "scanner pods have a hard lifetime of at most {{ .Values.scanner.maxLifetimeSeconds }} seconds"
+    - expression: "has(object.spec.dnsPolicy) && object.spec.dnsPolicy == 'None'"
+      message: "scanner pods do not use the cluster's DNS"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "weldsuite.fullname" . }}-scanner-pods
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  policyName: {{ include "weldsuite.fullname" . }}-scanner-pods
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ $ns }}
+{{- end }}
+---
+{{- /* merge-vulndb: the advisory mirror, in the release's namespace. */}}
+{{- $name := include "weldsuite.vulndb.fullname" . }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.scanner.vulndb.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.scanner.vulndb.persistence.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # One writer on the volume: the old pod ends before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "weldsuite.vulndb.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ printf "%v%v%v%v" $image .Values.scanner.vulndb.refresh .Values.scanner.vulndb.licenceBundleUrl .Values.scanner.vulndb.resources | sha256sum }}
+      labels:
+        {{- include "weldsuite.vulndb.selectorLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vulndb
+          image: {{ $image | quote }}
+          imagePullPolicy: IfNotPresent
+          args: ["vulndb", "serve"]
+          env:
+            - name: MERGE_VULNDB_DATA_DIR
+              value: /data
+            - name: MERGE_VULNDB_REFRESH
+              value: {{ .Values.scanner.vulndb.refresh | toString | quote }}
+            {{- with .Values.scanner.vulndb.licenceBundleUrl }}
+            - name: MERGE_VULNDB_LICENCE_BUNDLE_URL
+              value: {{ . | quote }}
+            {{- end }}
+            - name: MERGE_VULNDB_TOKEN
+              valueFrom:
+                {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "MERGE_VULNDB_TOKEN") | nindent 16 }}
+            - name: HOME
+              value: /tmp
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 6
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.scanner.vulndb.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
+      {{- with .Values.scanner.vulndb.nodeSelector | default .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.scanner.vulndb.tolerations | default .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "weldsuite.vulndb.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+---
+# merge-vulndb: the server's pods (serve, consume, the cron jobs and the doctor
+# test) ask it; it reaches the public internet on 443 (the advisory sources)
+# and the cluster's DNS to resolve them, never the cluster's pods and
+# services, the nodes, the metadata service or any private or reserved range.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "weldsuite.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "weldsuite.vulndb.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values: [{{ .Release.Name | quote }}]
+              - key: app.kubernetes.io/component
+                operator: In
+                values: ["api", "consume", "cron", "migrate"]
+      ports:
+        - port: http
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.scanner.vulndb.clusterDns.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.scanner.vulndb.clusterDns.podLabels | nindent 14 }}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.0.0.0/24
+              - 192.0.2.0/24
+              - 192.168.0.0/16
+              - 198.18.0.0/15
+              - 198.51.100.0/24
+              - 203.0.113.0/24
+              - 224.0.0.0/4
+              - 240.0.0.0/4
+        - ipBlock:
+            cidr: ::/0
+            except:
+              - ::/128
+              - ::1/128
+              - 64:ff9b::/96
+              - 100::/64
+              - 2001:db8::/32
+              - fc00::/7
+              - fe80::/10
+              - ff00::/8
+      ports:
+        - port: 443
+          protocol: TCP
+{{- end }}

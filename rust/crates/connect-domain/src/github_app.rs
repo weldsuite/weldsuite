@@ -174,6 +174,82 @@ pub async fn installation_token_as(
     Ok(token)
 }
 
+/// A token cut down to some repositories and permissions
+/// ([`scoped_installation_token`]).
+#[derive(Clone, PartialEq, Eq)]
+pub struct ScopedToken {
+    pub token: String,
+    /// GitHub's `expires_at` (an hour after the mint), as it sent it.
+    pub expires_at: Option<String>,
+}
+
+impl std::fmt::Debug for ScopedToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ScopedToken")
+            .field("expires_at", &self.expires_at)
+            .finish_non_exhaustive()
+    }
+}
+
+/// An installation token limited to `repository_ids` and `permissions`
+/// (`POST /app/installations/{id}/access_tokens` with
+/// `{"repository_ids": …, "permissions": …}`), for a caller that hands the
+/// token to something less trusted than the server, or just wants the least
+/// it needs (WeldMerge's snapshot download: one repository, `contents: read`).
+///
+/// Never reads or writes the process's token cache: that holds the full
+/// installation token under `(app id, installation id)`, and a cut-down token
+/// must not be served to a caller that expects the full one, nor the other
+/// way round. Each call mints a token.
+///
+/// # Errors
+///
+/// The key does not import, the id is not a positive safe integer, GitHub
+/// cannot be reached or refuses the exchange; the text is the worker's error.
+pub async fn scoped_installation_token(
+    http: &OutboundHttp,
+    creds: &AppCredentials,
+    installation_id: i64,
+    repository_ids: &[i64],
+    permissions: &Value,
+    agent: &str,
+) -> Result<ScopedToken, String> {
+    let jwt = app_jwt(creds)?;
+    if installation_id <= 0 || installation_id > 9_007_199_254_740_991 {
+        return Err(format!("Invalid GitHub installation id: {installation_id}"));
+    }
+    let response = http
+        .send(
+            HttpRequest::json(
+                "POST",
+                format!("https://api.github.com/app/installations/{installation_id}/access_tokens"),
+                &json!({ "repository_ids": repository_ids, "permissions": permissions }),
+            )
+            .header("Authorization", format!("Bearer {jwt}"))
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", agent),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    if !response.ok() {
+        return Err(format!(
+            "GitHub installation token exchange failed ({}): {}",
+            response.status,
+            response.text()
+        ));
+    }
+    let body: Value = serde_json::from_slice(&response.body).map_err(|error| error.to_string())?;
+    let token = body["token"].as_str().unwrap_or_default().to_owned();
+    if token.is_empty() {
+        return Err("GitHub installation token exchange returned no token".to_owned());
+    }
+    Ok(ScopedToken {
+        token,
+        expires_at: body["expires_at"].as_str().map(str::to_owned),
+    })
+}
+
 /// `GithubInstallationMeta`: an installation's account and App slug.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstallationMeta {
@@ -237,6 +313,48 @@ pub async fn fetch_installation_meta(
         account_login: text(&account["login"]),
         repository_selection: text(&data["repository_selection"]),
     })
+}
+
+/// The permissions an installation has granted the App
+/// (`GET /app/installations/{id}`, read with the App JWT): the `permissions`
+/// object, e.g. `{"checks": "write", "contents": "read"}`. An installation
+/// that hasn't approved a permission the App added later lacks it.
+///
+/// # Errors
+///
+/// The key does not import, the id is not a positive safe integer, GitHub
+/// cannot be reached or refuses; the text is the worker's error.
+pub async fn fetch_installation_permissions(
+    http: &OutboundHttp,
+    creds: &AppCredentials,
+    installation_id: i64,
+) -> Result<Value, String> {
+    let jwt = app_jwt(creds)?;
+    if installation_id <= 0 || installation_id > 9_007_199_254_740_991 {
+        return Err(format!("Invalid GitHub installation id: {installation_id}"));
+    }
+    let response = http
+        .send(
+            HttpRequest::empty(
+                "GET",
+                format!("https://api.github.com/app/installations/{installation_id}"),
+            )
+            .header("Authorization", format!("Bearer {jwt}"))
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "WeldSuite-WeldMerge"),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+    if !response.ok() {
+        return Err(format!(
+            "Failed to fetch installation permissions ({}): {}",
+            response.status,
+            response.text()
+        ));
+    }
+    let data: Value = serde_json::from_slice(&response.body).map_err(|error| error.to_string())?;
+    Ok(data["permissions"].clone())
 }
 
 /// GitHub's REST headers with a bearer token (connect-api's

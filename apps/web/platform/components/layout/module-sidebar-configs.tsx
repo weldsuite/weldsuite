@@ -77,6 +77,7 @@ import {
   ClipboardCheck,
   UserRound,
   Percent,
+  ShieldAlert,
   ShieldCheck,
   Radar,
   CalendarClock,
@@ -359,6 +360,8 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
           { title: t.navigation.moduleSidebar.weldmerge.issues, href: '/weldmerge/issues', icon: CircleDot, permission: 'merge_issues:read' },
           { title: t.navigation.moduleSidebar.weldmerge.cycles, href: '/weldmerge/cycles', icon: Repeat, permission: 'merge_issues:read' },
           { title: t.navigation.moduleSidebar.weldmerge.releases, href: '/weldmerge/releases', icon: Rocket, permission: 'merge_releases:read' },
+          // Hidden until the weldmerge-security flag is on (see useWeldmergeSidebarItems).
+          { title: t.navigation.moduleSidebar.weldmerge.security, href: '/weldmerge/security', icon: ShieldAlert, permission: 'merge_security:read' },
         ],
       },
     ],

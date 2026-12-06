@@ -51,7 +51,7 @@ import {
   TooltipTrigger,
 } from '@weldsuite/ui/components/tooltip';
 import { VariableInput } from './localized-variable-input';
-import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateIssueForm } from './merge-action-forms';
+import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateFindingForm, MergeUpdateIssueForm } from './merge-action-forms';
 import { FormFieldIdProvider, useFormFieldId, useTriggerRecordFields } from '../lib/editor-field-context';
 import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
 import { EntityTypeSelect } from '@weldsuite/ui/components/workflow-canvas/parts/entity-type-select';
@@ -4536,6 +4536,7 @@ const VARIABLE_STEP_FORMS = new Map<string, ComponentType<VariableStepFormProps>
   // WeldMerge
   ['merge.create_issue', MergeCreateIssueForm],
   ['merge.update_issue', MergeUpdateIssueForm],
+  ['merge.update_finding', MergeUpdateFindingForm],
   ['merge.comment_on_issue', MergeCommentForm],
   // Re-enabled AI action types (see apps/workers/workflow-worker/src/engine/actions/ai.ts).
   // Only these two — ai_extract/ai_summarize/ai_auto_reply/ai_agent stay unavailable.

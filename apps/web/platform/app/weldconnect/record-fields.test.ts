@@ -4,6 +4,17 @@ import { nl } from '@weldsuite/i18n/locales/nl';
 import { getRecordFields } from './record-fields';
 
 describe('WeldMerge record fields', () => {
+  it('catalogues the payload of a security finding and scan event', () => {
+    expect(getRecordFields('merge_finding', 'created')?.map((field) => field.path)).toEqual([
+      'id', 'repositoryId', 'kind', 'severity', 'status', 'ruleId', 'title', 'scanId', 'packageName', 'knownExploited',
+    ]);
+    const completed = getRecordFields('merge_scan', 'completed')?.map((field) => field.path);
+    const failed = getRecordFields('merge_scan', 'failed')?.map((field) => field.path);
+    expect(completed).toContain('conclusion');
+    expect(completed).not.toContain('errorCode');
+    expect(failed).toContain('errorCode');
+  });
+
   it('catalogues the payload of an issue event', () => {
     const paths = getRecordFields('merge_issue', 'status_changed')?.map((field) => field.path);
     expect(paths).toEqual(['id', 'key', 'title', 'status', 'priority', 'teamId', 'assigneeUserId']);

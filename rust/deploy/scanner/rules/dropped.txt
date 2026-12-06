@@ -1,0 +1,5 @@
+# Rule files Opengrep v2.1.0 cannot parse; build.sh drops them and fails when this list changes.
+# gitlab-sast-rules: the C# pattern "(...) => true;" is invalid for Opengrep.
+# elttam: the JSP rule has no Opengrep grammar.
+gitlab-sast-rules/csharp/crypto/rule-CertificateValidationDisabled.yml
+elttam/rules/generic/jsp-likely-xss.yaml

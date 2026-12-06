@@ -1,0 +1,9 @@
+# Rules that fail their own test file under Opengrep v2.1.0 (rule file, check id).
+# They are maintained against Semgrep: each reports the same lines but for one
+# or two (a different line for a multi-line match, one extra or one missed
+# match in a long test file). They stay in the pack; test.sh fails on any other
+# failure, and when one of these starts to pass.
+gitlab-sast-rules/go/injection/rule-ssrf.yml go_injection_rule-ssrf
+gitlab-sast-rules/scala/endpoint/rule-JaxRsEndpoint.yml scala_endpoint_rule-JaxRsEndpoint
+gitlab-sast-rules/scala/endpoint/rule-JaxWsEndpoint.yml scala_endpoint_rule-JaxWsEndpoint
+gitlab-sast-rules/scala/inject/rule-CustomInjectionSQLString.yml scala_inject_rule-CustomInjectionSQLString

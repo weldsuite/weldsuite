@@ -18761,6 +18761,201 @@
      "taskSupport": "forbidden"
     }
    }
+  },
+  {
+   "name": "merge_list_findings",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/findings",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "merge_list_findings",
+    "title": "Merge list findings",
+    "description": "List WeldMerge security findings (open by default), newest first: vulnerable dependencies, exposed secrets, code and infrastructure issues and licence problems. Filter by repository, kind, severity (comma lists), status, known-exploited or text. Cursor-paginated. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "repositoryId": {
+       "type": "string",
+       "description": "Only this repository"
+      },
+      "kind": {
+       "type": "string",
+       "description": "Comma list of dependency, secret, code, config, licence"
+      },
+      "severity": {
+       "type": "string",
+       "description": "Comma list of critical, high, medium, low, unknown"
+      },
+      "status": {
+       "type": "string",
+       "description": "Comma list of open, fixed, dismissed (default open)"
+      },
+      "knownExploited": {
+       "type": "boolean"
+      },
+      "q": {
+       "type": "string",
+       "description": "Part of the title, package, rule or file path"
+      },
+      "cursor": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge list findings",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_get_finding",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/findings/:id",
+   "pathParams": [
+    [
+     "id",
+     "findingId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "merge_get_finding",
+    "title": "Merge get finding",
+    "description": "Get one WeldMerge security finding: advisory, package and versions, location, status and SLA. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "findingId": {
+       "type": "string",
+       "description": "The finding id from an earlier list"
+      }
+     },
+     "required": [
+      "findingId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge get finding",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_list_scans",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/scans",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "merge_list_scans",
+    "title": "Merge list scans",
+    "description": "List WeldMerge security scans, newest first, optionally of one repository or pull request or in one status. Cursor-paginated. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "repositoryId": {
+       "type": "string"
+      },
+      "pullRequestId": {
+       "type": "string"
+      },
+      "status": {
+       "type": "string",
+       "description": "Comma list of queued, running, succeeded, partial, failed, skipped, canceled"
+      },
+      "cursor": {
+       "type": "string"
+      },
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge list scans",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
+   "name": "merge_get_scan",
+   "scope": "merge_security:read",
+   "method": "GET",
+   "path": "/v1/merge/scans/:id",
+   "pathParams": [
+    [
+     "id",
+     "scanId"
+    ]
+   ],
+   "exactId": true,
+   "definition": {
+    "name": "merge_get_scan",
+    "title": "Merge get scan",
+    "description": "Get one WeldMerge security scan: status, scanners, counts per kind and severity, and for a pull request scan the findings it introduced. Needs WeldMerge security access.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "scanId": {
+       "type": "string",
+       "description": "The scan id from an earlier list"
+      }
+     },
+     "required": [
+      "scanId"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Merge get scan",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
   }
  ],
  "apiRoutes": [
@@ -22439,6 +22634,30 @@
   [
    "PATCH",
    "/v1/presentations/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/findings"
+  ],
+  [
+   "GET",
+   "/v1/merge/findings/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/scans"
+  ],
+  [
+   "GET",
+   "/v1/merge/scans/:id"
+  ],
+  [
+   "GET",
+   "/v1/merge/repositories/:id/sbom"
+  ],
+  [
+   "GET",
+   "/v1/merge/repositories/:id/vex"
   ]
  ]
 }

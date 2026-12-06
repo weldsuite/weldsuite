@@ -1,0 +1,11 @@
+# The rule pack's sources (MERGE-009), read by build.sh. One per line:
+#   name | git url | pinned commit (full sha) | SPDX id | sha256 of the repository's LICENSE | folders to take
+# Only what is permissively licensed. Never: GitLab's c/ (GPL-2.0),
+# rules/ (Commons Clause, LGPL-3.0, GitLab EE), dist/ and the release zip;
+# Semgrep's registry rules; opengrep/opengrep-rules; Trail of Bits (AGPL-3.0);
+# Decurity (non-commercial). Updating a pin is a reviewed change: a new
+# commit, a new THIRD_PARTY_RULES.md and a fresh dropped.txt.
+gitlab-sast-rules | https://gitlab.com/gitlab-org/security-products/sast-rules.git | 83144bd2ec7d3200cda96347fa923f81c8ad8413 | MIT AND Apache-2.0 | 33acf42afdd03163d75fe856cb431e70710e0b5deede3362e6d1c4697cfe1c6a | csharp go java javascript python scala
+elttam | https://github.com/elttam/semgrep-rules.git | 244268562cc92d33f54b8a60a187df5520f91b26 | MIT | 95dd948e1f028656671830bc15534102ade7394fe0fd251c9b6438839a34560f | rules
+0xdea | https://github.com/0xdea/semgrep-rules.git | 813911896cd6fc31f8fc0c812246bd2591245867 | MIT | 1f9dca8eb03ff3c87d77694e09b36a06485158a161c3614b0d45277bc6ddd767 | rules
+aikido | https://github.com/AikidoSec/opengrep-rules.git | 7ac79affecf709eb7263a243b518a417cd7e0ab2 | MIT | 3053445ee21294dbf1c714f45c0808aa3bb29ee60e0737efde63bcbb523ac8c8 | rules

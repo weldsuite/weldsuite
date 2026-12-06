@@ -5,8 +5,10 @@
 //!   GET    /          → tracked repositories (merge_connections:read)
 //!   POST   /          → add one: look it up through the connection's provider (GitLab, Bitbucket and Azure DevOps
 //!                       also register their webhook and index its key), then load its open and recently merged pull requests
-//!   PATCH  /:id       → team, prSync; issueSync accepts off|import|two_way on GitHub and GitLab, only off elsewhere (422)
-//!   DELETE /:id       → stop tracking (soft delete); a provider hook and its index row are deleted first
+//!   PATCH  /:id       → team, prSync; issueSync accepts off|import|two_way on GitHub and GitLab, only off elsewhere (422);
+//!                       securityScan turns security scanning on or off (merge_security:manage, flag `weldmerge-security`)
+//!   DELETE /:id       → stop tracking (soft delete); a provider hook and its index row are deleted first, and its
+//!                       security scans, dependencies, findings and SBOMs go with it
 //!   POST   /:id/sync  → read the pull requests again (Refresh)
 //! ```
 //!
@@ -16,19 +18,25 @@
 use std::collections::HashMap;
 
 use axum::body::Bytes;
-use axum::extract::{Path, State};
+use axum::extract::{FromRequestParts, Path, State};
 use axum::response::IntoResponse;
 use http::HeaderMap;
+use http::request::Parts;
 use sea_orm::sea_query::{Asterisk, Expr, Func};
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, DbErr, EntityTrait, JoinType, QueryFilter, QueryOrder,
     QuerySelect, RelationDef,
 };
 use serde_json::{Value, json};
+use weldsuite_catalogs::flags::WELDMERGE_SECURITY;
+use weldsuite_catalogs::permission_keys::MERGE_SECURITY_MANAGE;
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_kit::validation::{Field, Presence};
 use weldsuite_kit::{Created, Data, NoContent, generate_id};
-use weldsuite_schema::tenant::{merge_connections, merge_pull_requests, merge_repositories};
+use weldsuite_schema::tenant::{
+    merge_connections, merge_dependencies, merge_findings, merge_pull_requests, merge_repositories,
+    merge_scans,
+};
 
 use crate::connections::find_connection;
 use crate::credentials::adapter_context;
@@ -38,6 +46,9 @@ use crate::mappers::{repository_dto, repository_event_data};
 use crate::pr_sync::{UpsertStatus, upsert_mirror};
 use crate::providers::{self, AdapterContext, RepositoryRef, issue_sync_modes, registers_webhooks};
 use crate::schemas::{ISSUE_SYNC_MODES, nothing_to_update};
+use crate::security::policy::Policy;
+use crate::security::sbom_store;
+use crate::security::scans::{self, TurnOnError};
 use crate::teams::find_team;
 use crate::webhooks::{register_repository_webhook, unregister_repository_webhook};
 use crate::{
@@ -75,10 +86,22 @@ async fn open_pull_request_counts(
     Ok(rows.into_iter().collect())
 }
 
+/// The repository's answer: `repositoryDto` plus what security scanning
+/// says about it (`securityScan`, `securityLastScanId`, `securityScannedAt`).
+fn with_security(row: &Row, open_pull_requests: i64) -> Value {
+    let mut dto = repository_dto(row, open_pull_requests);
+    if let Some(fields) = dto.as_object_mut() {
+        for key in ["securityScan", "securityLastScanId", "securityScannedAt"] {
+            fields.insert(key.to_owned(), crate::db::col(row, key));
+        }
+    }
+    dto
+}
+
 async fn dto(db: &PgPool, row: &Row) -> Result<Value, DbErr> {
     let id = text(row, "id").to_owned();
     let counts = open_pull_request_counts(db, std::slice::from_ref(&id)).await?;
-    Ok(repository_dto(row, counts.get(&id).copied().unwrap_or(0)))
+    Ok(with_security(row, counts.get(&id).copied().unwrap_or(0)))
 }
 
 pub(crate) async fn find_repository(db: &PgPool, id: &str) -> Result<Option<Row>, DbErr> {
@@ -90,7 +113,7 @@ pub(crate) async fn find_repository(db: &PgPool, id: &str) -> Result<Option<Row>
         .transpose()
 }
 
-fn repository_event(row: &Row, action: &'static str) -> PendingEvent {
+pub(crate) fn repository_event(row: &Row, action: &'static str) -> PendingEvent {
     PendingEvent::new(
         "merge_repository",
         action,
@@ -119,7 +142,7 @@ pub(crate) async fn list(caller: Caller) -> Answer {
     let counts = open_pull_request_counts(&caller.db, &ids).await?;
     Ok(all(rows
         .iter()
-        .map(|row| repository_dto(row, counts.get(text(row, "id")).copied().unwrap_or(0)))
+        .map(|row| with_security(row, counts.get(text(row, "id")).copied().unwrap_or(0)))
         .collect()))
 }
 
@@ -169,9 +192,138 @@ async fn touch_synced(db: &PgPool, id: &str) -> Result<Row, DbErr> {
     )
 }
 
+/// The request's flag evaluator, for the fields that sit behind
+/// `weldmerge-security`.
+pub(crate) struct SecurityFlag(Option<weldsuite_pipeline::Flags>);
+
+impl SecurityFlag {
+    async fn on(&self) -> bool {
+        match &self.0 {
+            Some(flags) => flags.is_on(WELDMERGE_SECURITY).await,
+            None => false,
+        }
+    }
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for SecurityFlag {
+    type Rejection = std::convert::Infallible;
+
+    fn from_request_parts(
+        parts: &mut Parts,
+        _state: &S,
+    ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send {
+        std::future::ready(Ok(Self(
+            parts.extensions.get::<weldsuite_pipeline::Flags>().cloned(),
+        )))
+    }
+}
+
+/// "Scan every repository" is on: a repository added now is scanned too.
+/// Best effort: a repository that cannot be switched on stays as it is.
+async fn scan_when_all(
+    state: &MergeState,
+    caller: &Caller,
+    flag: &SecurityFlag,
+    repository: Row,
+) -> (Row, Option<PendingEvent>) {
+    if state.security.is_none() || !flag.on().await {
+        return (repository, None);
+    }
+    match Policy::load(&caller.db).await {
+        Ok(policy) if policy.all_repositories => {}
+        _ => return (repository, None),
+    }
+    match scans::turn_on(state, caller, &repository).await {
+        Ok(updated) => {
+            let event = repository_event(&updated, "updated");
+            (updated, Some(event))
+        }
+        Err(error) => {
+            tracing::warn!(?error, "merge security: a new repository was not scanned");
+            (repository, None)
+        }
+    }
+}
+
+/// What removing a repository takes with it: its security scans,
+/// dependencies and findings (soft delete) and the SBOMs in the private
+/// bucket.
+async fn remove_security_data(
+    state: &MergeState,
+    caller: &Caller,
+    repository_id: &str,
+) -> Result<(), DbErr> {
+    let db = &caller.db;
+    if let Some(files) = state.security.as_ref().and_then(|s| s.files.as_ref()) {
+        sbom_store::delete_repository(db, files, &caller.workspace_id, repository_id).await?;
+    }
+    let at = utc_now().assume_utc();
+    let conn = orm(db);
+    merge_findings::Entity::update_many()
+        .col_expr(merge_findings::Column::DeletedAt, Expr::value(at))
+        .col_expr(merge_findings::Column::UpdatedAt, Expr::value(at))
+        .filter(merge_findings::Column::RepositoryId.eq(repository_id))
+        .filter(merge_findings::Column::DeletedAt.is_null())
+        .exec(&conn)
+        .await?;
+    merge_dependencies::Entity::update_many()
+        .col_expr(merge_dependencies::Column::DeletedAt, Expr::value(at))
+        .col_expr(merge_dependencies::Column::UpdatedAt, Expr::value(at))
+        .filter(merge_dependencies::Column::RepositoryId.eq(repository_id))
+        .filter(merge_dependencies::Column::DeletedAt.is_null())
+        .exec(&conn)
+        .await?;
+    merge_scans::Entity::update_many()
+        .col_expr(merge_scans::Column::DeletedAt, Expr::value(at))
+        .col_expr(merge_scans::Column::UpdatedAt, Expr::value(at))
+        .col_expr(merge_scans::Column::SbomFileId, Expr::value(None::<String>))
+        .filter(merge_scans::Column::RepositoryId.eq(repository_id))
+        .filter(merge_scans::Column::DeletedAt.is_null())
+        .exec(&conn)
+        .await?;
+    Ok(())
+}
+
+/// The scanning state a PATCH asks to change to: `None` when the body leaves
+/// it out or asks for what the repository already has.
+fn scan_change(requested: Option<bool>, current: bool) -> Option<bool> {
+    requested.filter(|on| *on != current)
+}
+
+/// `securityScan` in a PATCH: needs the flag and `merge_security:manage`;
+/// on starts the first scan (the cap, the push hook, the due index), off
+/// skips the queued scans.
+async fn toggle_security(
+    state: &MergeState,
+    caller: &Caller,
+    flag: &SecurityFlag,
+    before: &Row,
+    on: bool,
+) -> Result<(), Refusal> {
+    if !flag.on().await {
+        return Err(Refusal::not_found("Route", None));
+    }
+    if !caller.can(MERGE_SECURITY_MANAGE) {
+        return Err(Refusal::forbidden(
+            "Turning security scanning on or off needs the merge_security:manage permission",
+        ));
+    }
+    if on {
+        return match scans::turn_on(state, caller, before).await {
+            Ok(_) => Ok(()),
+            Err(TurnOnError::Unavailable) => Err(scans::unavailable()),
+            Err(TurnOnError::LimitReached(max)) => Err(scans::limit_reached(max)),
+            Err(TurnOnError::Failed(error)) => Err(error.into()),
+        };
+    }
+    scans::turn_off(&caller.db, text(before, "id")).await?;
+    Ok(())
+}
+
 pub(crate) async fn add(
     State(state): State<MergeState>,
     caller: Caller,
+    flag: SecurityFlag,
     headers: HeaderMap,
     body: Bytes,
 ) -> Answer {
@@ -300,7 +452,9 @@ pub(crate) async fn add(
             (nothing, repository)
         }
     };
+    let (repository, scanning) = scan_when_all(&state, &caller, &flag, repository).await;
     let mut events = vec![repository_event(&repository, "created")];
+    events.extend(scanning);
     events.extend(sync.events);
     publish(&state, &caller.events, events);
     Ok(Created(json!({
@@ -314,20 +468,28 @@ pub(crate) async fn add(
 pub(crate) async fn update(
     State(state): State<MergeState>,
     caller: Caller,
+    flag: SecurityFlag,
     Path(id): Path<String>,
     headers: HeaderMap,
     body: Bytes,
 ) -> Answer {
-    let (team_id, pr_sync, issue_sync) = validate(&headers, &body, |issues, fields| {
-        let start = issues.count();
-        let read = (
-            issues.text(fields, "teamId", Presence::Nullish, None, None),
-            issues.boolean(fields, "prSync", Presence::Optional),
-            issues.choice(fields, "issueSync", Presence::Optional, &ISSUE_SYNC_MODES),
-        );
-        nothing_to_update(issues, start, fields, &["teamId", "prSync", "issueSync"]);
-        read
-    })?;
+    let (team_id, pr_sync, issue_sync, security_scan) =
+        validate(&headers, &body, |issues, fields| {
+            let start = issues.count();
+            let read = (
+                issues.text(fields, "teamId", Presence::Nullish, None, None),
+                issues.boolean(fields, "prSync", Presence::Optional),
+                issues.choice(fields, "issueSync", Presence::Optional, &ISSUE_SYNC_MODES),
+                issues.boolean(fields, "securityScan", Presence::Optional),
+            );
+            nothing_to_update(
+                issues,
+                start,
+                fields,
+                &["teamId", "prSync", "issueSync", "securityScan"],
+            );
+            read
+        })?;
     let db = &caller.db;
     let Some(before) = find_repository(db, &id).await? else {
         return Err(Refusal::not_found("Repository", Some(&id)));
@@ -351,6 +513,12 @@ pub(crate) async fn update(
         Field::Null => (true, None),
         Field::Set(team) => (true, Some(team)),
     };
+    // Turning scanning on checks the cap and the provider first: a refusal
+    // leaves the other fields as they were.
+    let scan_change = scan_change(security_scan.into_option(), flag_of(&before));
+    if let Some(on) = scan_change {
+        toggle_security(&state, &caller, &flag, &before, on).await?;
+    }
     let mut change = merge_repositories::Entity::update_many().col_expr(
         merge_repositories::Column::UpdatedAt,
         Expr::value(utc_now().assume_utc()),
@@ -367,13 +535,23 @@ pub(crate) async fn update(
             Expr::value(issue_sync),
         );
     }
+    // Written in both directions: turning scanning off must clear the column
+    // (`turn_off` only skips the queued scans), and on re-asserts what
+    // `turn_on` wrote.
+    if let Some(on) = scan_change {
+        change = change.col_expr(merge_repositories::Column::SecurityScan, Expr::value(on));
+    }
     let repository = returned(
         change
             .filter(merge_repositories::Column::Id.eq(&id))
             .exec_with_returning(&orm(db))
             .await?,
     )?;
-    let changes = diff_fields(&before, &repository, &["teamId", "prSync", "issueSync"]);
+    let changes = diff_fields(
+        &before,
+        &repository,
+        &["teamId", "prSync", "issueSync", "securityScan"],
+    );
     publish(
         &state,
         &caller.events,
@@ -418,12 +596,18 @@ pub(crate) async fn remove(
         return Err(Refusal::not_found("Repository", Some(&id)));
     };
     let repository = json_row(serde_json::to_value(repository))?;
+    remove_security_data(&state, &caller, &id).await?;
     publish(
         &state,
         &caller.events,
         vec![repository_event(&repository, "deleted")],
     );
     Ok(NoContent.into_response())
+}
+
+/// `securityScan` of a repository row.
+fn flag_of(row: &Row) -> bool {
+    crate::db::flag(row, "securityScan")
 }
 
 /// `POST /:id/sync`: reads the pull requests again (Refresh).
@@ -453,4 +637,22 @@ pub(crate) async fn sync(
         "linksCreated": summary.links_created,
     }))
     .into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::scan_change;
+
+    #[test]
+    fn scanning_off_is_a_change_to_write() {
+        assert_eq!(scan_change(Some(false), true), Some(false));
+        assert_eq!(scan_change(Some(true), false), Some(true));
+    }
+
+    #[test]
+    fn unchanged_or_absent_writes_nothing() {
+        assert_eq!(scan_change(Some(true), true), None);
+        assert_eq!(scan_change(Some(false), false), None);
+        assert_eq!(scan_change(None, true), None);
+    }
 }

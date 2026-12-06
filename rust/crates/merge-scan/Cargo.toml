@@ -1,0 +1,19 @@
+[package]
+name = "weldsuite-merge-scan"
+description = "WeldMerge security scanning's shared contract (ADRs MERGE-007 to MERGE-010): what the server asks a scanner pod, what the pod answers and how the server validates it, the canonical SBOM, the merge-vulndb match API, fingerprints, severities and paths. Shared by rust/modules/merge and the scanner image's binary (rust/bins/weldsuite-scanner); pure, no I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex = { workspace = true }
+hmac = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[lints]
+workspace = true

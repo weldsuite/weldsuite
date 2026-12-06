@@ -708,6 +708,10 @@ export const platformSyncMap: EntitySyncMap = {
   merge_release: inv(['weldmerge']),
   merge_record_link: inv(['weldmerge']),
   merge_chat_subscription: inv(['weldmerge']),
+  // Security scanning: use-merge-security-queries.ts keys sit under the same root.
+  merge_scan: inv(['weldmerge']),
+  merge_finding: inv(['weldmerge']),
+  merge_security_settings: inv(['weldmerge']),
 
   // =========================================================================
   // WeldKnow — Workspace knowledge base / wiki

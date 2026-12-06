@@ -321,6 +321,10 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
         "weldpanel_get_person" => Some(&Z::Obj(&[("distinctId", Z::Str(&[])), ("projectId", Z::Str(&[]))], Keys::Strip)),
         "weldpanel_list_groups" => Some(&Z::Obj(&[("projectId", Z::Str(&[])), ("type", Z::Str(&[])), ("search", Z::Opt(&Z::Str(&[S::Max(200, None)]))), ("cursor", Z::Opt(&Z::Str(&[])))], Keys::Strip)),
         "weldpanel_get_group" => Some(&Z::Obj(&[("type", Z::Str(&[])), ("key", Z::Str(&[])), ("projectId", Z::Str(&[]))], Keys::Strip)),
+        "merge_list_findings" => Some(&Z::Obj(&[("repositoryId", Z::Opt(&Z::Str(&[]))), ("kind", Z::Opt(&Z::Str(&[]))), ("severity", Z::Opt(&Z::Str(&[]))), ("status", Z::Opt(&Z::Str(&[]))), ("knownExploited", Z::Opt(&Z::CoerceBool)), ("q", Z::Opt(&Z::Str(&[S::Max(200, None)]))), ("cursor", Z::Opt(&Z::Str(&[]))), ("limit", Z::Def(&Z::CoerceNum(&[N::Min(1.0, true, None), N::Max(100.0, true, None)]), "25"))], Keys::Strip)),
+        "merge_get_finding" => Some(&Z::Obj(&[("findingId", Z::Str(&[]))], Keys::Strip)),
+        "merge_list_scans" => Some(&Z::Obj(&[("repositoryId", Z::Opt(&Z::Str(&[]))), ("pullRequestId", Z::Opt(&Z::Str(&[]))), ("status", Z::Opt(&Z::Str(&[]))), ("cursor", Z::Opt(&Z::Str(&[]))), ("limit", Z::Def(&Z::CoerceNum(&[N::Min(1.0, true, None), N::Max(100.0, true, None)]), "25"))], Keys::Strip)),
+        "merge_get_scan" => Some(&Z::Obj(&[("scanId", Z::Str(&[]))], Keys::Strip)),
         _ => None,
     }
 }

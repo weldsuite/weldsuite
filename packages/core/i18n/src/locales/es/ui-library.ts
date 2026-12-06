@@ -386,6 +386,7 @@ export const uiLibrary = {
         issueId: 'ID de la incidencia',
         issueKey: 'Clave de la incidencia',
         commentId: 'ID del comentario',
+        findingId: 'ID del hallazgo',
         conversationId: 'ID de la conversación',
         conversationNumber: 'Número de la conversación',
         state: 'Estado',

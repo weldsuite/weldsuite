@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
-import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateIssueForm } from './merge-action-forms';
+import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateFindingForm, MergeUpdateIssueForm } from './merge-action-forms';
 
 const state = vi.hoisted(() => ({
   teams: { isSuccess: true, data: [{ id: 'mtm_1', name: 'Platform', key: 'PLAT' }] as unknown[] },
@@ -68,6 +68,29 @@ describe('MergeUpdateIssueForm', () => {
     expect(onChange).toHaveBeenLastCalledWith({ issue: 'PLAT-209', assigneeUserId: 'user_1' });
     fireEvent.change(screen.getByPlaceholderText(tc.assigneePlaceholder), { target: { value: '' } });
     expect(onChange).toHaveBeenLastCalledWith({ issue: 'PLAT-209', title: 'Old' });
+  });
+});
+
+describe('MergeUpdateFindingForm', () => {
+  it('takes the finding id, which may be a variable', () => {
+    const onChange = vi.fn();
+    render(<MergeUpdateFindingForm config={{ status: 'dismissed' }} onChange={onChange} />);
+    fireEvent.change(screen.getByPlaceholderText(tc.findingPlaceholder), { target: { value: '{{trigger.record.id}}' } });
+    expect(onChange).toHaveBeenCalledWith({ status: 'dismissed', findingId: '{{trigger.record.id}}' });
+  });
+
+  it('asks for a reason only while dismissing', () => {
+    const { rerender } = render(<MergeUpdateFindingForm config={{ findingId: 'mfd_1', status: 'dismissed' }} onChange={vi.fn()} />);
+    expect(screen.getByPlaceholderText(tc.findingUntilPlaceholder)).toBeTruthy();
+    rerender(<MergeUpdateFindingForm config={{ findingId: 'mfd_1', status: 'open' }} onChange={vi.fn()} />);
+    expect(screen.queryByPlaceholderText(tc.findingUntilPlaceholder)).toBeNull();
+  });
+
+  it('removes a cleared note instead of storing an empty string', () => {
+    const onChange = vi.fn();
+    render(<MergeUpdateFindingForm config={{ findingId: 'mfd_1', status: 'open', note: 'old' }} onChange={onChange} />);
+    fireEvent.change(screen.getByPlaceholderText(tc.findingNotePlaceholder), { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith({ findingId: 'mfd_1', status: 'open' });
   });
 });
 

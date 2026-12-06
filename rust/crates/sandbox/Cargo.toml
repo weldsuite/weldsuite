@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+weldsuite-merge-scan = { workspace = true }
 weldsuite-ports = { workspace = true }
 base64 = { workspace = true }
 form_urlencoded = { workspace = true }
