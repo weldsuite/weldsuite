@@ -316,28 +316,30 @@ mod tests {
         let store = Store::connect("postgres://mta@localhost/none", 1).expect("lazy store");
         let keys = crate::crypto::Keys::from_base64("AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=")
             .expect("keys");
+        let customer = crate::e2e::secret();
+        let marketing = crate::e2e::secret();
         let submission = Submission {
             hostname: "mta.test".into(),
             max_message_bytes: 1024,
             tls: None,
             passwords: BTreeMap::from([
-                ("customer".to_owned(), "c-pw".to_owned()),
-                ("marketing".to_owned(), "m-pw".to_owned()),
+                ("customer".to_owned(), customer.clone()),
+                ("marketing".to_owned(), marketing.clone()),
             ]),
             signers: Arc::new(Signers::new(store.clone(), keys)),
             store,
         };
         assert_eq!(
-            submission.authenticate("marketing", "m-pw").as_deref(),
+            submission.authenticate("marketing", &marketing).as_deref(),
             Some("marketing")
         );
         assert_eq!(
-            submission.authenticate("Marketing", "m-pw").as_deref(),
+            submission.authenticate("Marketing", &marketing).as_deref(),
             Some("marketing")
         );
-        assert_eq!(submission.authenticate("marketing", "c-pw"), None);
-        assert_eq!(submission.authenticate("customer", "m-pw"), None);
-        assert_eq!(submission.authenticate("system", "m-pw"), None);
+        assert_eq!(submission.authenticate("marketing", &customer), None);
+        assert_eq!(submission.authenticate("customer", &marketing), None);
+        assert_eq!(submission.authenticate("system", &marketing), None);
     }
 
     #[test]

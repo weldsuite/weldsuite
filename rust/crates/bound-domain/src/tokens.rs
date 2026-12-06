@@ -338,12 +338,19 @@ impl Urls {
 mod tests {
     use super::*;
 
-    const KEY: &[u8] = b"test-key-of-some-length";
+    /// A key made at run time: the code scan's hard-coded credential check flags a
+    /// literal key, in a test too.
+    fn random_key() -> [u8; 32] {
+        let mut key = [0u8; 32];
+        getrandom::fill(&mut key).unwrap();
+        key
+    }
 
     #[test]
     fn click_token_round_trips() {
-        let token = sign(KEY, TokenKind::Click, "ws_abc", "bsnd_123", Some(7));
-        let parts = verify(KEY, TokenKind::Click, &token).unwrap();
+        let key = random_key();
+        let token = sign(&key, TokenKind::Click, "ws_abc", "bsnd_123", Some(7));
+        let parts = verify(&key, TokenKind::Click, &token).unwrap();
         assert_eq!(
             parts,
             TokenParts {
@@ -358,15 +365,16 @@ mod tests {
 
     #[test]
     fn other_kinds_round_trip_without_index() {
+        let key = random_key();
         for kind in [
             TokenKind::Open,
             TokenKind::Unsubscribe,
             TokenKind::Preferences,
             TokenKind::WebView,
         ] {
-            let token = sign(KEY, kind, "ws_abc", "bsnd_123", Some(3));
+            let token = sign(&key, kind, "ws_abc", "bsnd_123", Some(3));
             assert_eq!(token.matches('.').count(), 2, "idx ignored for {kind:?}");
-            let parts = verify(KEY, kind, &token).unwrap();
+            let parts = verify(&key, kind, &token).unwrap();
             assert_eq!(parts.id, "bsnd_123");
             assert_eq!(parts.idx, None);
         }
@@ -374,43 +382,46 @@ mod tests {
 
     #[test]
     fn tampering_is_rejected() {
-        let token = sign(KEY, TokenKind::Click, "ws_abc", "bsnd_123", Some(7));
+        let key = random_key();
+        let token = sign(&key, TokenKind::Click, "ws_abc", "bsnd_123", Some(7));
         let edited_idx = token.replace(".7.", ".8.");
         assert_eq!(
-            verify(KEY, TokenKind::Click, &edited_idx),
+            verify(&key, TokenKind::Click, &edited_idx),
             Err(TokenError::BadSignature)
         );
         let edited_id = token.replace("bsnd_123", "bsnd_124");
         assert_eq!(
-            verify(KEY, TokenKind::Click, &edited_id),
+            verify(&key, TokenKind::Click, &edited_id),
             Err(TokenError::BadSignature)
         );
         let edited_ws = token.replace("ws_abc", "ws_abd");
         assert_eq!(
-            verify(KEY, TokenKind::Click, &edited_ws),
+            verify(&key, TokenKind::Click, &edited_ws),
             Err(TokenError::BadSignature)
         );
         assert_eq!(
-            verify(b"another-key", TokenKind::Click, &token),
+            verify(&random_key(), TokenKind::Click, &token),
             Err(TokenError::BadSignature)
         );
     }
 
     #[test]
     fn a_token_is_only_valid_for_its_kind() {
-        let open = sign(KEY, TokenKind::Open, "ws_abc", "bsnd_123", None);
+        let key = random_key();
+        let open = sign(&key, TokenKind::Open, "ws_abc", "bsnd_123", None);
         assert_eq!(
-            verify(KEY, TokenKind::Unsubscribe, &open),
+            verify(&key, TokenKind::Unsubscribe, &open),
             Err(TokenError::BadSignature)
         );
         assert_eq!(
-            verify(KEY, TokenKind::Click, &open),
+            verify(&key, TokenKind::Click, &open),
             Err(TokenError::Malformed)
         );
     }
 
     #[test]
     fn malformed_tokens_are_rejected() {
+        let key = random_key();
         for bad in [
             "",
             "a",
@@ -420,17 +431,17 @@ mod tests {
             "ws abc.bsnd_1.0123456789012345678901",
             "..",
         ] {
-            assert!(verify(KEY, TokenKind::Open, bad).is_err(), "{bad}");
+            assert!(verify(&key, TokenKind::Open, bad).is_err(), "{bad}");
         }
         assert!(
             verify(
-                KEY,
+                &key,
                 TokenKind::Click,
                 "ws_abc.bsnd_1.x.0123456789012345678901"
             )
             .is_err()
         );
-        assert!(verify(KEY, TokenKind::Open, &"a".repeat(300)).is_err());
+        assert!(verify(&key, TokenKind::Open, &"a".repeat(300)).is_err());
     }
 
     #[test]

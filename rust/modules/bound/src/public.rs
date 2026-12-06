@@ -642,36 +642,43 @@ async fn asset_inner(
 mod tests {
     use super::*;
 
-    const KEY: &str = "test-link-key";
+    /// A link key made at run time: the code scan's hard-coded credential check
+    /// flags a literal key, in a test too.
+    fn random_key() -> String {
+        let mut bytes = [0u8; 24];
+        getrandom::fill(&mut bytes).unwrap();
+        bytes.iter().map(|b| char::from(b'a' + b % 26)).collect()
+    }
 
     #[test]
     fn a_token_must_be_ours_and_of_the_right_kind() {
-        let click = tokens::sign(KEY.as_bytes(), TokenKind::Click, "ws_1", "bsnd_1", Some(3));
+        let key = random_key();
+        let click = tokens::sign(key.as_bytes(), TokenKind::Click, "ws_1", "bsnd_1", Some(3));
         let unsubscribe = tokens::sign(
-            KEY.as_bytes(),
+            key.as_bytes(),
             TokenKind::Unsubscribe,
             "ws_1",
             "bsnd_1",
             None,
         );
-        let parts = parse_token(Some(KEY), TokenKind::Click, &click).unwrap();
+        let parts = parse_token(Some(key.as_str()), TokenKind::Click, &click).unwrap();
         assert_eq!(parts.workspace_id, "ws_1");
         assert_eq!(parts.id, "bsnd_1");
         assert_eq!(parts.idx, Some(3));
         // another kind, another key, an edit and no key are all refused
-        assert!(parse_token(Some(KEY), TokenKind::Unsubscribe, &click).is_none());
-        assert!(parse_token(Some(KEY), TokenKind::Click, &unsubscribe).is_none());
-        assert!(parse_token(Some("other"), TokenKind::Click, &click).is_none());
+        assert!(parse_token(Some(key.as_str()), TokenKind::Unsubscribe, &click).is_none());
+        assert!(parse_token(Some(key.as_str()), TokenKind::Click, &unsubscribe).is_none());
+        assert!(parse_token(Some(random_key().as_str()), TokenKind::Click, &click).is_none());
         assert!(
             parse_token(
-                Some(KEY),
+                Some(key.as_str()),
                 TokenKind::Click,
                 &click.replace("bsnd_1", "bsnd_2")
             )
             .is_none()
         );
         assert!(parse_token(None, TokenKind::Click, &click).is_none());
-        assert!(parse_token(Some(KEY), TokenKind::Click, "garbage").is_none());
+        assert!(parse_token(Some(key.as_str()), TokenKind::Click, "garbage").is_none());
     }
 
     #[test]
@@ -710,6 +717,7 @@ mod tests {
 
     #[test]
     fn recipient_links_follow_the_link_indexes() {
+        let key = random_key();
         let urls = Urls::new("links.example.eu");
         let links = vec![
             bound_links::Model {
@@ -730,7 +738,7 @@ mod tests {
             },
         ];
         let tracked = recipient_links(
-            KEY,
+            &key,
             &urls,
             "ws_1",
             "bsnd_1",
@@ -748,7 +756,7 @@ mod tests {
                 .unsubscribe
                 .starts_with("https://links.example.eu/unsubscribe/ws_1.bsnd_1.")
         );
-        let untracked = recipient_links(KEY, &urls, "ws_1", "bsnd_1", &links, false, None, "t");
+        let untracked = recipient_links(&key, &urls, "ws_1", "bsnd_1", &links, false, None, "t");
         assert_eq!(
             untracked.clicks,
             vec!["https://a.example/", "https://b.example/"]

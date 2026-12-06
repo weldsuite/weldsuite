@@ -9324,6 +9324,7 @@ name = "weldsuite-bound"
 version = "0.0.0"
 dependencies = [
  "axum",
+ "getrandom 0.4.3",
  "http",
  "sea-orm",
  "serde",
@@ -10919,6 +10920,7 @@ dependencies = [
  "bytes",
  "flate2",
  "futures-util",
+ "getrandom 0.4.3",
  "metrics",
  "reqwest 0.13.5",
  "rustls",
