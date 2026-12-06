@@ -89,4 +89,3 @@ pub const DDL: Table = Table {
     }],
     checks: &[],
 };
-
