@@ -1,6 +1,6 @@
 //! The ordered steps of `ProcessResponse` (`workflows/steps/index.ts`): one
 //! idempotent step per enabled integration, then the people (followers, the
-//! respondent's copy, the quota notices).
+//! respondent's copy).
 //!
 //! Adding a step is one file: implement [`ProcessStep`] in its own module
 //! here and list it in [`all`]. The job runs each as its own durable step and
@@ -14,7 +14,6 @@ mod crm;
 mod desk;
 mod flow;
 mod notify;
-mod quota;
 mod receipt;
 
 /// `PROCESS_STEPS`, in order.
@@ -24,9 +23,8 @@ pub(crate) fn all() -> Vec<Arc<dyn ProcessStep>> {
         Arc::new(crm::CrmStep),
         Arc::new(desk::DeskStep),
         Arc::new(flow::FlowStep),
-        // Then the people: followers, the respondent's copy, the quota notices.
+        // Then the people: followers and the respondent's copy.
         Arc::new(notify::NotifyStep),
         Arc::new(receipt::ReceiptStep),
-        Arc::new(quota::QuotaStep),
     ]
 }

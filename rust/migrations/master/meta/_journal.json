@@ -575,6 +575,13 @@
       "when": 1796490155253,
       "tag": "0081_wallet_auto_top_up",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796559835215,
+      "tag": "0082_usage_meters",
+      "breakpoints": true
     }
   ]
 }

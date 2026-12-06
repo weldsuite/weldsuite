@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
 use weldsuite_core_domain::js::{Js, as_text};
+use weldsuite_core_domain::meters::{self, Meter, MeterContext};
 use weldsuite_db::{PgPool, orm, utc_now};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::generate_id;
@@ -114,11 +115,15 @@ pub enum RunGate {
 pub const STOP_SEQUENCE_DELETED: &str = "Sequence not found";
 /// Why a run stops because the enrolled person was deleted.
 pub const STOP_PERSON_DELETED: &str = "Person deleted";
+/// Why a run stops because the plan's monthly allowance of workflow runs is
+/// used (the meter engine, ADR BILL-017).
+pub const STOP_USAGE_LIMIT: &str = "Monthly allowance of workflow runs reached";
 
 /// Whether a run stopped for `reason` also ends its enrollment: the sequence
-/// or the person is gone, so the enrollment can never run again.
+/// or the person is gone, so the enrollment can never run again; or the
+/// allowance is used, and the person can be enrolled again later.
 pub fn stop_ends_enrollment(reason: &str) -> bool {
-    reason == STOP_SEQUENCE_DELETED || reason == STOP_PERSON_DELETED
+    reason == STOP_SEQUENCE_DELETED || reason == STOP_PERSON_DELETED || reason == STOP_USAGE_LIMIT
 }
 
 /// `readRunGate(db, params)`. A sequence that is paused holds every run; an
@@ -1854,6 +1859,23 @@ impl ExecuteSequenceJob {
         .await
     }
 
+    /// Whether the plan's `workflow_runs` meter takes this run; counted once
+    /// per run (`run_key`, the job's key). Without the master database the
+    /// run is allowed, uncounted.
+    async fn check_limits(&self, params: &ExecuteSequenceParams, run_key: &str) -> bool {
+        let Some(master) = self.master.as_ref() else {
+            return true;
+        };
+        let decision = meters::record_use_by_ref(
+            MeterContext::new(master, self.cache.as_ref()),
+            &params.workspace_id,
+            Meter::WorkflowRuns,
+            &format!("workflow_runs:sequence:{run_key}"),
+        )
+        .await;
+        !decision.is_refused()
+    }
+
     /// A run that stops before it starts because its sequence or person is
     /// gone ends its enrollment (`end-enrollment`).
     async fn end_enrollment_step(
@@ -2120,7 +2142,6 @@ impl ExecuteSequenceJob {
             }
             return Ok(());
         }
-        // Step 1 (`check-limits`, the `workflow_runs` meter) is not ported.
         let loaded: Loaded = step(ctx, "load-sequence", StepRetry::default(), || {
             self.load(params)
         })
@@ -2160,6 +2181,16 @@ impl ExecuteSequenceJob {
             contact,
             trigger,
         };
+        // `check-limits`: the run counts on the plan's monthly allowance of
+        // workflow runs (the meter engine, ADR BILL-017). Refused, it stops
+        // and its enrollment ends, so the person can be enrolled again.
+        let allowed: bool = step(ctx, "check-limits", StepRetry::default(), || async {
+            Ok(self.check_limits(params, &instance_id).await)
+        })
+        .await?;
+        if !allowed {
+            return self.stop_run(ctx, &run, STOP_USAGE_LIMIT, None).await;
+        }
         let started_ms = now_ms();
         let mut results = Map::new();
 

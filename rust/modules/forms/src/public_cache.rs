@@ -50,7 +50,8 @@ pub(crate) struct PublicCacheEntry {
     pub(crate) branding: Branding,
     /// The form's own response limit has been reached.
     pub(crate) limit_reached: bool,
-    /// `YYYY-MM` of the month the workspace was over its quota.
+    /// `YYYY-MM` of the month the workspace was over its plan's allowance
+    /// (the meter engine would refuse the next response).
     pub(crate) over_quota_month: Option<String>,
 }
 

@@ -1812,6 +1812,17 @@ live rules would have granted and expired. Under `live` a paid plan grants
 in a period), the plan tokens left expire first, and an unpaid plan gets its
 tokens per member on the wallet's first use in each calendar month, with no
 job iterating workspaces.
+`METERS_ENFORCE` (chart `config.billing.metersEnforce`) is the usage meters'
+switch (ADR BILL-017, `crates/core-domain/src/meters.rs`): workflow runs (CRM
+sequences included), signature requests, emails and form responses count per
+workspace and calendar month in master's `usage_meters`, against the plan's
+`limits.meters`. Empty or `false` (the default) only counts; WeldForms keeps
+refusing responses where the plan stops. `true` enforces every meter, or a
+comma-separated list of meter keys some of them: past the allowance a plan
+that spends prepays each block of use from the wallet (plan tokens first),
+and one that stops refuses with 402 `USAGE_LIMIT_REACHED`. The renewal job
+emails the billing owners at 80% and 100% of an enforced allowance, once a
+month. A meter that can't read master or Valkey lets the use through.
 `BILLING_PROVIDER=mollie` with one missing stops the start. Chart:
 `config.billing` and `cron.jobs.billing-renewals`. Credit top-ups join plan
 billing: a package's price is before VAT, so `POST /api/credits/checkout`

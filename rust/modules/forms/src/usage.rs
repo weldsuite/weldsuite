@@ -1,26 +1,15 @@
-//! The plan quota (`services/usage.ts`): completed responses per UTC
-//! calendar month against what the workspace's plan allows, counted from
-//! `form_responses.submitted_at`.
+//! The month's responses against the plan's allowance (`services/usage.ts`),
+//! on the meter engine (ADR BILL-017): every completed response counts on
+//! the `form_responses` meter in master, and the engine decides whether the
+//! next one is taken. Until the install enforces the meter, only a plan that
+//! stops (Free) stops at its allowance, as WeldForms' own quota did.
 
-use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
-use weldsuite_core_domain::plan_limits::{
-    PlanLimitTable, WorkspacePlan, load_workspace_plan, plan_limit, utc_month_range,
-};
-use weldsuite_db::orm;
-use weldsuite_schema::tenant::form_responses;
+use weldsuite_core_domain::meters::{self, LimitReached, Meter, MeterContext, MeterUse};
+use weldsuite_core_domain::plan_limits::{WorkspacePlan, load_workspace_plan, utc_month_range};
 
 use crate::common::{Ctx, FormsResult, iso};
-
-/// `FORM_RESPONSE_QUOTAS`: completed responses per month by plan slug.
-pub(crate) const FORM_RESPONSE_QUOTAS: &PlanLimitTable = &[
-    ("free", Some(100)),
-    ("starter", Some(1_000)),
-    ("pro", Some(10_000)),
-    ("business", None),
-    ("enterprise", None),
-];
 
 /// `Usage`: `FormsUsage` and the plan it was read from.
 #[derive(Debug, Clone)]
@@ -28,8 +17,11 @@ pub(crate) struct Usage {
     pub(crate) period_start: String,
     pub(crate) period_end: String,
     pub(crate) used: i64,
+    /// The plan's monthly allowance; `None` is unlimited.
     pub(crate) limit: Option<i64>,
     pub(crate) workspace_plan: WorkspacePlan,
+    /// What the next response would meet, when the engine would refuse it.
+    pub(crate) refusal: Option<LimitReached>,
 }
 
 impl Usage {
@@ -44,9 +36,10 @@ impl Usage {
         })
     }
 
-    /// `overQuota(usage)`: a finite limit has been reached.
+    /// The workspace takes no more responses this month: the plan stops at
+    /// its allowance, or the wallet can't pay the next block.
     pub(crate) fn over_quota(&self) -> bool {
-        self.limit.is_some_and(|limit| self.used >= limit)
+        self.refusal.is_some()
     }
 }
 
@@ -59,22 +52,55 @@ fn ms_of(at: OffsetDateTime) -> i64 {
     i64::try_from(at.unix_timestamp_nanos() / 1_000_000).unwrap_or_default()
 }
 
+/// The meter engine's view of this workspace.
+pub(crate) fn meter_ctx(ctx: &Ctx) -> FormsResult<MeterContext<'_>> {
+    Ok(MeterContext::new(ctx.master()?, Some(&ctx.svc.cache)))
+}
+
 /// `loadUsage(ctx, now)`.
 pub(crate) async fn load_usage(ctx: &Ctx, now_ms: i64) -> FormsResult<Usage> {
-    let (start, end) = utc_month_range(at(now_ms));
-    let (start_ms, end_ms) = (ms_of(start), ms_of(end));
+    let now = at(now_ms);
+    let (start, end) = utc_month_range(now);
     let plan = load_workspace_plan(ctx.master()?, &ctx.workspace_id).await?;
-    let used = form_responses::Entity::find()
-        .filter(form_responses::Column::Status.eq("completed"))
-        .filter(form_responses::Column::SubmittedAt.gte(at(start_ms)))
-        .filter(form_responses::Column::SubmittedAt.lt(at(end_ms)))
-        .count(&orm(&ctx.db))
-        .await?;
+    let mode = meters::meters_enforce().mode(Meter::FormResponses);
+    let status = meters::meter_status_as(
+        meter_ctx(ctx)?,
+        &ctx.workspace_id,
+        Meter::FormResponses,
+        mode,
+        now,
+    )
+    .await?;
     Ok(Usage {
-        limit: plan_limit(FORM_RESPONSE_QUOTAS, &plan),
-        period_start: iso(start_ms),
-        period_end: iso(end_ms),
-        used: i64::try_from(used).unwrap_or(i64::MAX),
+        limit: status.allowance,
+        period_start: iso(ms_of(start)),
+        period_end: iso(ms_of(end)),
+        used: status.used,
         workspace_plan: plan,
+        refusal: status.refusal,
     })
+}
+
+/// Counts a completed response on the `form_responses` meter, once per
+/// response. The response is stored already, so it is never refused; past
+/// the allowance its block takes what the wallet holds (ADR BILL-019).
+pub(crate) async fn count_response(ctx: &Ctx, response_id: &str) {
+    let Ok(meter_ctx) = meter_ctx(ctx) else {
+        tracing::warn!(
+            response = response_id,
+            "forms: no master database; response not counted"
+        );
+        return;
+    };
+    let key = format!("form_responses:{response_id}");
+    meters::record_done(
+        meter_ctx,
+        MeterUse {
+            workspace_id: &ctx.workspace_id,
+            meter: Meter::FormResponses,
+            quantity: 1,
+            idempotency_key: &key,
+        },
+    )
+    .await;
 }

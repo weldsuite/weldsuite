@@ -5,10 +5,11 @@ import { PageLoader } from '@weldsuite/ui/components/page-loader';
 import { usePermissions } from '@weldsuite/permissions/react';
 import { useTranslations } from '@weldsuite/i18n/client';
 import { AccessDeniedEmptyState } from '@/components/access-denied-empty-state';
-import { useCreditsBalance, useBuyCredits } from '@/hooks/queries/use-billing-queries';
+import { useCreditsBalance, useBuyCredits, usePlanLimits } from '@/hooks/queries/use-billing-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { BuyCreditsDialog } from './buy-credits-dialog';
 import { useCreditCheckoutReturn } from './credit-checkout-return';
+import { UsageMetersSection } from './usage-meters-section';
 import { getIntlLocale } from '@/lib/i18n/date-locale';
 import { getLocale } from '@weldsuite/i18n';
 
@@ -27,6 +28,8 @@ export function CreditsWalletSettings() {
 
   const { data: balanceData, isLoading } = useCreditsBalance();
   const buyCredits = useBuyCredits();
+  const { data: limitsData, isLoading: limitsLoading } = usePlanLimits();
+  const limits = limitsData?.data ?? null;
   const [buyOpen, setBuyOpen] = useState(false);
   useCreditCheckoutReturn(ts);
 
@@ -82,6 +85,13 @@ export function CreditsWalletSettings() {
         )}
         {canManageBilling && <p className="text-xs text-muted-foreground mt-3">{ts.paidThroughMollie}</p>}
       </div>
+
+      <UsageMetersSection
+        meters={limits?.meters}
+        period={limits?.usagePeriod}
+        allowances={limits?.allowances}
+        loading={limitsLoading}
+      />
 
       <BuyCreditsDialog
         open={buyOpen}

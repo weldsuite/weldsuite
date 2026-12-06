@@ -151,6 +151,36 @@
     "vatReverse": "Inversión del sujeto pasivo",
     "workspace": "Espacio de trabajo"
   },
+  "billingUsage": {
+    "button": "Ver el uso",
+    "full": {
+      "heading": "Asignación mensual agotada",
+      "preview": "Se ha agotado la asignación de {allowance} {meter} de este mes.",
+      "spends": "{workspace} ha agotado su asignación mensual de {allowance} {meter}. Hasta que se reinicie el {date}, el uso adicional cuesta créditos y se detiene cuando se agoten.",
+      "stops": "{workspace} ha agotado su asignación mensual de {allowance} {meter}, así que este uso se detiene hasta que se reinicie el {date}. Mejora el plan para seguir antes.",
+      "subject": "\"{workspace}\" ha agotado su asignación mensual de {meter}"
+    },
+    "kicker": "Uso",
+    "meters": {
+      "campaign_emails": "correos de campaña",
+      "emails": "correos",
+      "form_responses": "respuestas de formularios",
+      "sign_requests": "solicitudes de firma",
+      "workflow_runs": "ejecuciones de flujos de trabajo"
+    },
+    "near": {
+      "heading": "Asignación mensual casi agotada",
+      "preview": "Uso de este mes: {used} de {allowance} {meter}.",
+      "spends": "{workspace} ha usado {used} de su asignación mensual de {allowance} {meter}. Por encima de la asignación, el uso adicional cuesta créditos hasta que se reinicie el {date}.",
+      "stops": "{workspace} ha usado {used} de su asignación mensual de {allowance} {meter}. Cuando se agote, este uso se detiene hasta que se reinicie el {date}, salvo que mejores el plan.",
+      "subject": "\"{workspace}\" ha usado el 80 % de su asignación mensual de {meter}"
+    },
+    "note": "Recibes este correo porque gestionas la facturación del espacio de trabajo.",
+    "resetsOn": "La asignación se reinicia el",
+    "used": "Usado este mes",
+    "usedOf": "{used} de {allowance} {meter}",
+    "workspace": "Espacio de trabajo"
+  },
   "billingWallet": {
     "autoTopUpFailed": {
       "body": "No hemos podido cobrar la recarga automática de {credits} créditos de {workspace} en su método de pago, así que la recarga automática se ha desactivado.",

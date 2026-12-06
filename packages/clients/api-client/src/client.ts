@@ -7,6 +7,7 @@
 
 import type { ClientApi, ClientApiOptions } from './types.js';
 import { sendWithStepUp } from './step-up.js';
+import { reportUsageLimit } from './usage-limit.js';
 import { asText } from '@weldsuite/text';
 
 /**
@@ -138,14 +139,17 @@ function acceptLanguage(language: string | null | undefined): string | undefined
 }
 
 export function createClientApi(options: ClientApiOptions): ClientApi {
-  const { getToken, baseUrl, apiPrefix = '/api', getExtraHeaders, onStepUp, getLanguage } = options;
+  const { getToken, baseUrl, apiPrefix = '/api', getExtraHeaders, onStepUp, onUsageLimit, getLanguage } = options;
 
   /** One request, sent once more after the user confirms a step-up the API asked for. */
-  const send = (init: () => Promise<{ path: string; init: RequestInit }>) =>
-    sendWithStepUp(async () => {
+  const send = async (init: () => Promise<{ path: string; init: RequestInit }>) => {
+    const response = await sendWithStepUp(async () => {
       const request = await init();
       return safeFetch(url(request.path), request.init);
     }, onStepUp);
+    await reportUsageLimit(response, onUsageLimit);
+    return response;
+  };
 
   const withBody = (method: string, path: string, data?: unknown) =>
     send(async () => ({

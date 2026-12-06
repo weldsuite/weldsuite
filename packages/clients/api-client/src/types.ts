@@ -3,6 +3,7 @@
  */
 
 import type { StepUpHandler } from './step-up.js';
+import type { UsageLimitHandler } from './usage-limit.js';
 
 export interface ClientApiOptions {
   getToken: () => Promise<string | null>;
@@ -26,6 +27,12 @@ export interface ClientApiOptions {
    * `getToken`; without it, or on `false`, the refusal is thrown as usual.
    */
   onStepUp?: StepUpHandler;
+  /**
+   * Told when the API refuses a metered action with 402
+   * `USAGE_LIMIT_REACHED` (`usage-limit.ts`); gets the error's `details`,
+   * unparsed. The request still rejects as usual.
+   */
+  onUsageLimit?: UsageLimitHandler;
   /**
    * The UI language (`nl`, `en`, …) sent as `Accept-Language`, so the API
    * answers its error messages in it. Defaults to the `locale` cookie the

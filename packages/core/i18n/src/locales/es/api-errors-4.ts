@@ -335,7 +335,6 @@ export const apiErrors: Record<string, string> = {
   "This workspace is not licensed for {0}.": "Este espacio de trabajo no tiene licencia para {0}.",
   "This workspace is read-only": "Este espacio de trabajo es de solo lectura",
   "This workspace is suspended": "Este espacio de trabajo está suspendido",
-  "This workspace used its monthly response quota, so the form is not accepting responses.": "Este espacio de trabajo ha agotado su cuota mensual de respuestas, por lo que el formulario no acepta respuestas.",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "El límite de miembros de este espacio de trabajo impide añadir a este invitado. Mejora tu plan o quita a un miembro o una invitación pendiente, y vuelve a intentarlo.",
   "This zone is not managed by {0}.": "{0} no gestiona esta zona.",
   "Thread": "Hilo",

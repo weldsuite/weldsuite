@@ -335,7 +335,6 @@ export const apiErrors: Record<string, string> = {
   "This workspace is not licensed for {0}.": "Deze werkruimte heeft geen licentie voor {0}.",
   "This workspace is read-only": "Deze werkruimte is alleen-lezen",
   "This workspace is suspended": "Deze werkruimte is opgeschort",
-  "This workspace used its monthly response quota, so the form is not accepting responses.": "Deze werkruimte heeft haar maandelijkse antwoordquotum verbruikt, dus het formulier accepteert geen antwoorden.",
   "This workspace's member limit prevents adding this guest. Upgrade your plan or remove a member or pending invitation, then try again.": "Door de ledenlimiet van deze werkruimte kan deze gast niet worden toegevoegd. Upgrade je plan of verwijder een lid of openstaande uitnodiging en probeer het opnieuw.",
   "This zone is not managed by {0}.": "Deze zone wordt niet beheerd door {0}.",
   "Thread": "Thread",

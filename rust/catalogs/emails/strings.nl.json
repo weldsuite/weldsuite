@@ -151,6 +151,36 @@
     "vatReverse": "Verlegd",
     "workspace": "Werkruimte"
   },
+  "billingUsage": {
+    "button": "Gebruik bekijken",
+    "full": {
+      "heading": "Maandbundel op",
+      "preview": "De bundel van {allowance} {meter} voor deze maand is op.",
+      "spends": "{workspace} heeft alle {allowance} {meter} in het abonnement van deze maand gebruikt. Tot de bundel op {date} opnieuw begint, kost meer gebruik credits; zijn die op, dan stopt het.",
+      "stops": "{workspace} heeft alle {allowance} {meter} in het abonnement van deze maand gebruikt, dus dit gebruik stopt tot de bundel op {date} opnieuw begint. Upgrade het abonnement om eerder verder te gaan.",
+      "subject": "\"{workspace}\" heeft de maandbundel {meter} opgebruikt"
+    },
+    "kicker": "Gebruik",
+    "meters": {
+      "campaign_emails": "campagne-e-mails",
+      "emails": "e-mails",
+      "form_responses": "formulierreacties",
+      "sign_requests": "handtekeningverzoeken",
+      "workflow_runs": "workflowuitvoeringen"
+    },
+    "near": {
+      "heading": "Maandbundel bijna op",
+      "preview": "Deze maand {used} van {allowance} {meter} gebruikt.",
+      "spends": "{workspace} heeft deze maand {used} van de {allowance} {meter} in het abonnement gebruikt. Boven de bundel kost meer gebruik credits, tot de bundel op {date} opnieuw begint.",
+      "stops": "{workspace} heeft deze maand {used} van de {allowance} {meter} in het abonnement gebruikt. Is de bundel op, dan stopt dit gebruik tot de bundel op {date} opnieuw begint, tenzij je het abonnement upgradet.",
+      "subject": "\"{workspace}\" heeft 80% van de maandbundel {meter} gebruikt"
+    },
+    "note": "Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+    "resetsOn": "Bundel begint opnieuw op",
+    "used": "Gebruikt deze maand",
+    "usedOf": "{used} van {allowance} {meter}",
+    "workspace": "Werkruimte"
+  },
   "billingWallet": {
     "autoTopUpFailed": {
       "body": "We konden de automatische aankoop van {credits} credits voor {workspace} niet afschrijven van de betaalmethode, dus automatisch aanvullen staat nu uit.",

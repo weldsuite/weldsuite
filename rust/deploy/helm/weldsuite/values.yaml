@@ -446,6 +446,13 @@ config:
     # done; live grants included tokens per seat, expires the plan tokens
     # left at each grant and gives an unpaid plan its tokens each month.
     walletRules: shadow
+    # METERS_ENFORCE (ADR BILL-017): the usage meters (workflow runs, signature
+    # requests, emails, form responses) that charge and refuse past a plan's
+    # monthly allowance. Empty or false: every meter only counts (shadow), and
+    # WeldForms keeps stopping a plan that stops; true: all of them; or a
+    # comma-separated list of meter keys (emails,sign_requests). Load the
+    # plans' meters (scripts/pricing/2026-12-eu-meters.sql) first.
+    metersEnforce: ""
   # The identity provider's management API (Zitadel, ADR SEC-012):
   # onboarding creates a workspace's organization through it, the team
   # routes change members, and the identity-sync cron reads its changes.

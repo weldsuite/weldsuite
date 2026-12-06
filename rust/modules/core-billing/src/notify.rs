@@ -2,7 +2,8 @@
 //! a pay link; a reminder halfway through the grace period; the plan ended),
 //! the notice before the renewal of a plan without a payment method, the
 //! invoice of every paid charge (decision 5), and the credit wallet's alerts
-//! and failed auto top-ups (ADR BILL-018, `crate::wallet`). The binary sends them
+//! and failed auto top-ups (ADR BILL-018, `crate::wallet`), and the usage
+//! meters' 80% and 100% warnings (ADR BILL-017, `crate::usage`). The binary sends them
 //! as system mail through the EU MTA (`BillingMailer`); without a mailer a
 //! dunning email is logged and skipped, and an invoice email waits for one.
 //!
@@ -129,6 +130,40 @@ pub struct WalletMail {
     pub billing_url: String,
 }
 
+/// A usage meter's warning to the billing owners (ADR BILL-017): it reached
+/// 80% (`full` false) or 100% of what the plan includes this month.
+#[derive(Debug, Clone)]
+pub struct UsageMail {
+    pub workspace_id: String,
+    pub workspace_name: String,
+    pub recipients: Vec<String>,
+    pub language: Language,
+    /// The meter's key (`emails`): the mailer names it in the language.
+    pub meter: String,
+    /// The allowance is used up; otherwise 80% of it is.
+    pub full: bool,
+    /// The plan stops at the allowance; otherwise use past it costs credits.
+    pub stops: bool,
+    /// Used this month, formatted (`800`).
+    pub used: String,
+    /// What the plan includes this month, formatted (`1.000`).
+    pub allowance: String,
+    /// When the allowance starts again, formatted (`1 januari 2027`).
+    pub resets_on: String,
+    /// The billing page, where the usage is listed.
+    pub billing_url: String,
+}
+
+impl UsageMail {
+    pub fn kind(&self) -> &'static str {
+        if self.full {
+            "billing.usage.full"
+        } else {
+            "billing.usage.near"
+        }
+    }
+}
+
 /// Sends billing emails (the binary's system mail).
 pub trait BillingMailer: Send + Sync {
     fn send<'a>(&'a self, mail: &'a BillingMail) -> BoxFuture<'a, Result<(), String>>;
@@ -141,6 +176,10 @@ pub trait BillingMailer: Send + Sync {
     /// Sends a credit wallet email to each recipient. `Err` only when none
     /// of them took it.
     fn send_wallet<'a>(&'a self, mail: &'a WalletMail) -> BoxFuture<'a, Result<(), String>>;
+
+    /// Sends a usage meter's warning to each recipient. `Err` only when none
+    /// of them took it.
+    fn send_usage<'a>(&'a self, mail: &'a UsageMail) -> BoxFuture<'a, Result<(), String>>;
 }
 
 /// The billing owners' addresses.
@@ -198,7 +237,12 @@ pub(crate) fn rate_text(rate_bps: u32, language: Language) -> String {
 
 /// A number of credits: `5.000` (Dutch) or `5,000` (English).
 pub(crate) fn credits_text(credits: i64, language: Language) -> String {
-    weldsuite_i18n::format::integer(language.locale(), credits)
+    count_text(credits, language)
+}
+
+/// A count: `1.000` (Dutch) or `1,000` (English).
+pub(crate) fn count_text(count: i64, language: Language) -> String {
+    weldsuite_i18n::format::integer(language.locale(), count)
 }
 
 /// `14 november 2026` / `14 November 2026`.
@@ -245,6 +289,29 @@ pub(crate) async fn send_wallet(
         Ok(()) => true,
         Err(error) => {
             tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind.as_str(), "billing: email not sent");
+            false
+        }
+    }
+}
+
+/// Sends a usage warning when a mailer is configured: `true` when someone
+/// took it; a failure is logged.
+pub(crate) async fn send_usage(
+    mailer: Option<&std::sync::Arc<dyn BillingMailer>>,
+    mail: &UsageMail,
+) -> bool {
+    if mail.recipients.is_empty() {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind(), "billing: no billing owner to email");
+        return false;
+    }
+    let Some(mailer) = mailer else {
+        tracing::warn!(workspace = %mail.workspace_id, kind = mail.kind(), "billing: no mailer, email skipped");
+        return false;
+    };
+    match mailer.send_usage(mail).await {
+        Ok(()) => true,
+        Err(error) => {
+            tracing::error!(%error, workspace = %mail.workspace_id, kind = mail.kind(), "billing: email not sent");
             false
         }
     }

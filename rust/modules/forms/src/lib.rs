@@ -18,7 +18,8 @@
 //!   reports, progress, uploads and submit, and ALTCHA's challenge.
 //! - [`ProcessResponseJob`]: `ProcessResponseWorkflow` on the jobs port, with
 //!   its steps ([`process_steps`]): CRM, Desk and Flow per integration, then
-//!   the notifications, the receipt and the quota notices.
+//!   the notifications and the receipt. Each new response counts on the
+//!   plan's `form_responses` meter (the meter engine, ADR BILL-017).
 //! - [`run_reminders_sweep`], [`run_digest_sweep`]: `weldsuite cron
 //!   forms-reminders` / `forms-digest` on the master due index.
 //!
