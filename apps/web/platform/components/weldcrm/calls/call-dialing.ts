@@ -122,6 +122,9 @@ function callRecordErrorMessage(err: unknown, t: TranslateFn): string {
   if (message.toLowerCase().includes('insufficient credits')) {
     return t('sweep.weldcrm.globalCallPanel.notEnoughCredits');
   }
+  if ((err as { code?: string } | null)?.code === 'PHONE_NUMBER_PAUSED') {
+    return t('sweep.weldcrm.globalCallPanel.numberPaused');
+  }
   switch ((err as { status?: number } | null)?.status) {
     case 422:
       return t('sweep.weldcrm.globalCallPanel.destinationNotAllowed');

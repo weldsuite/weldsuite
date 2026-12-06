@@ -88,6 +88,20 @@ export interface VoipPhoneNumber {
   /** The customer's own phone system the number lives on (provider `sip_trunk`). */
   sipTrunkId?: string | null;
   callerIdVerifiedAt?: string | null;
+  /** DIDWW numbers: the order, the regulatory verification, emergency calling and billing. */
+  providerOrderId?: string | null;
+  providerRequirementId?: string | null;
+  registrationIdentityId?: string | null;
+  registrationAddressId?: string | null;
+  verificationStatus?: 'pending' | 'approved' | 'rejected' | null;
+  verificationRejectReasons?: string[] | null;
+  verificationRejectComment?: string | null;
+  verificationSubmittedAt?: string | null;
+  emergencyStatus?: 'pending' | 'approved' | 'rejected' | null;
+  monthlyPriceTokens?: number | null;
+  paidUntil?: string | null;
+  /** Set while the month is unpaid: no calls until a top-up pays it. */
+  pausedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
