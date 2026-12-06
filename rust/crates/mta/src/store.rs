@@ -580,15 +580,19 @@ impl Store {
         delay: Duration,
     ) -> Result<bool> {
         // `first`: this is the recipient's first deferral (one `deferred`
-        // event per recipient, as Cloudflare sends).
+        // event per recipient, as Cloudflare sends). The value before the
+        // update is read in FROM, ahead of it: a CTE read only in RETURNING
+        // runs after the update, and its FOR UPDATE then skips the row this
+        // statement changed, so it came back NULL.
         let first: Option<bool> = sqlx::query_scalar(
-            "WITH before AS (
-                 SELECT deferred_reported FROM mta_recipients WHERE id = $1 FOR UPDATE)
-             UPDATE mta_recipients SET attempts = attempts + 1, last_response = $3,
+            "UPDATE mta_recipients AS r
+                SET attempts = r.attempts + 1, last_response = $3,
                     next_attempt_at = now() + make_interval(secs => $4),
                     lease_owner = NULL, lease_until = NULL, deferred_reported = true
-              WHERE id = $1 AND lease_owner = $2 AND status = 'queued'
-          RETURNING NOT (SELECT deferred_reported FROM before)",
+               FROM (SELECT deferred_reported AS was FROM mta_recipients
+                      WHERE id = $1 FOR UPDATE) AS before
+              WHERE r.id = $1 AND r.lease_owner = $2 AND r.status = 'queued'
+          RETURNING NOT before.was",
         )
         .bind(&claimed.id)
         .bind(owner)
