@@ -79,7 +79,10 @@ function Dependencies() {
 
   const loaded = dependencies.data?.dependencies;
   const rows = useMemo(() => loaded ?? [], [loaded]);
-  const ecosystems = useMemo(() => [...new Set(rows.map((row) => row.ecosystem))].sort(), [rows]);
+  const ecosystems = useMemo(
+    () => [...new Set(rows.map((row) => row.ecosystem))].sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
 
   const runExport = (what: MergeSecurityExport) => {
     if (!repository) return;
