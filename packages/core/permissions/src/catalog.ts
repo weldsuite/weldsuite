@@ -557,6 +557,29 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
       },
     ],
   },
+  // Security scanning: a findings list is a map of exploitable weaknesses, so
+  // viewers get none of it (weldsuite-documentation/plans/weldmerge-security-scanning.md).
+  {
+    key: 'merge_security',
+    label: 'Security scanning (WeldMerge)',
+    permissions: [
+      {
+        key: 'merge_security:read',
+        label: 'View security findings, scans and dependencies',
+        description: 'Includes the SBOM export and asking AI to explain a finding (billed).',
+      },
+      {
+        key: 'merge_security:triage',
+        label: 'Triage security findings',
+        description: 'Dismiss and reopen findings and create issues from them.',
+      },
+      {
+        key: 'merge_security:manage',
+        label: 'Manage security scanning',
+        description: 'Turn scanning on per repository, start scans and change the security policy.',
+      },
+    ],
+  },
 
   // ── Parcel ────────────────────────────────────────────────────────────
   objectPermissions('parcels',       'Parcels'),
@@ -1032,6 +1055,7 @@ const LEGACY_ADMIN_PERMISSIONS: string[] = [
   'merge_releases:read', 'merge_releases:manage',
   'merge_teams:read', 'merge_teams:manage',
   'merge_connections:read', 'merge_connections:manage',
+  'merge_security:read', 'merge_security:triage', 'merge_security:manage',
   // WeldReach — admins also run mailboxes (billed) and settings
   'reach_campaigns:read', 'reach_campaigns:create', 'reach_campaigns:update', 'reach_campaigns:delete',
   'reach_prospects:read', 'reach_prospects:create', 'reach_prospects:update', 'reach_prospects:delete',
@@ -1186,6 +1210,8 @@ const LEGACY_MEMBER_PERMISSIONS: string[] = [
   'merge_issues:read', 'merge_issues:create', 'merge_issues:update',
   'merge_pull_requests:read', 'merge_pull_requests:review', 'merge_pull_requests:merge',
   'merge_releases:read', 'merge_teams:read', 'merge_connections:read',
+  // WeldMerge security — see and triage findings; the policy is admins'
+  'merge_security:read', 'merge_security:triage',
   // WeldHR — My HR only: their own leave, expenses, sick reports, attendance
   // and payslips. Nobody else's records, no approving. Still needs the WeldHR
   // app assigned and a linked employee record.
@@ -1236,7 +1262,7 @@ const LEGACY_VIEWER_PERMISSIONS: string[] = [
   'forms:read', 'form_responses:read',
   // WeldPanel — shared reports and dashboards only; no recordings or profiles
   'panel_projects:read', 'panel_reports:read',
-  // WeldMerge — read-only
+  // WeldMerge — read-only, and no security findings
   'merge_issues:read', 'merge_pull_requests:read', 'merge_releases:read', 'merge_teams:read', 'merge_connections:read',
   // WeldReach — read-only
   'reach_campaigns:read', 'reach_prospects:read', 'reach_inbox:read', 'reach_mailboxes:read',

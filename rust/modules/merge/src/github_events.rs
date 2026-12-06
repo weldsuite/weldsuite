@@ -36,8 +36,9 @@ use crate::{
 };
 
 /// `MERGE_GITHUB_FORWARDED_EVENTS`.
-pub(crate) const FORWARDED_EVENTS: [&str; 7] = [
+pub(crate) const FORWARDED_EVENTS: [&str; 8] = [
     "pull_request",
+    "push",
     "pull_request_review",
     "check_suite",
     "installation_repositories",
@@ -206,6 +207,14 @@ async fn pull_request(
     if repository.get("prSync") != Some(&Value::Bool(true)) {
         return Ok(ignored("pr_sync_off"));
     }
+    // A scan decision compares the mirror before and after this delivery.
+    let scanning = hooks.is_some_and(|hooks| hooks.state.security.is_some())
+        && repository.get("securityScan") == Some(&Value::Bool(true));
+    let number = pull.get("number").and_then(Value::as_i64);
+    let before = match (scanning, number) {
+        (true, Some(number)) => mirror_by_number(db, text(&repository, "id"), number).await?,
+        _ => None,
+    };
     let outcome = upsert_pull_request(
         db,
         &repository,
@@ -218,7 +227,93 @@ async fn pull_request(
     if outcome.status == UpsertStatus::Stale {
         return Ok(ignored("stale"));
     }
+    if let (true, Some(hooks), Some(number)) = (scanning, hooks, number) {
+        scan_pull_request(db, hooks, &repository, before.as_ref(), number, pull).await;
+    }
     Ok(applied(outcome.events))
+}
+
+/// Whether a pull request's head repository is not its base repository (a
+/// fork, or a head repository that was deleted).
+fn from_fork(pull: &Map<String, Value>) -> bool {
+    let id = |side: &str| {
+        obj(pull.get(side))
+            .and_then(|side| obj(side.get("repo")))
+            .and_then(|repo| id_of(repo.get("id")))
+    };
+    match (id("head"), id("base")) {
+        (Some(head), Some(base)) => head != base,
+        _ => true,
+    }
+}
+
+/// Starts the security scan a pull request delivery calls for, if any. A
+/// scan that can't start is logged, never the delivery's failure.
+async fn scan_pull_request(
+    db: &PgPool,
+    hooks: &HookContext,
+    repository: &Row,
+    before: Option<&Row>,
+    number: i64,
+    pull: &Map<String, Value>,
+) {
+    let after = match mirror_by_number(db, text(repository, "id"), number).await {
+        Ok(Some(after)) => after,
+        Ok(None) => return,
+        Err(error) => {
+            crate::security::triggers::log_failure(&MergeError::from(error), "a pull request");
+            return;
+        }
+    };
+    let base_sha = obj(pull.get("base"))
+        .and_then(|base| base.get("sha"))
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    if let Err(error) = crate::security::triggers::on_pull_request(
+        hooks,
+        repository,
+        None,
+        before,
+        &after,
+        from_fork(pull),
+        base_sha,
+    )
+    .await
+    {
+        crate::security::triggers::log_failure(&error, "a pull request");
+    }
+}
+
+/// A push to the default branch of a scanned repository starts a scan of the
+/// new head.
+async fn push(
+    db: &PgPool,
+    payload: &Map<String, Value>,
+    hooks: Option<&HookContext>,
+) -> Result<Outcome, MergeError> {
+    let Some(hooks) = hooks else {
+        return Ok(ignored("no_hooks"));
+    };
+    let Some(repository) = tracked_repository(db, payload).await? else {
+        return Ok(ignored("untracked_repository"));
+    };
+    let git_ref = payload
+        .get("ref")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let after = payload
+        .get("after")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let before = payload.get("before").and_then(Value::as_str);
+    match crate::security::triggers::on_push(hooks, &repository, git_ref, before, after).await {
+        Ok(Some(_)) => Ok(applied(Vec::new())),
+        Ok(None) => Ok(ignored("not_scanned")),
+        Err(error) => {
+            crate::security::triggers::log_failure(&error, "a push");
+            Ok(ignored("scan_not_started"))
+        }
+    }
 }
 
 /// `updateEvent(db, pr)`: `merge_pull_request:updated` with its issues.
@@ -363,6 +458,7 @@ async fn handle(
     }
     match event {
         "pull_request" => pull_request(db, payload, hooks).await,
+        "push" => push(db, payload, hooks).await,
         "pull_request_review" => match installation_of(payload) {
             Some(installation) => review(db, payload, &client_for(&installation), hooks).await,
             None => Ok(ignored("no_installation")),

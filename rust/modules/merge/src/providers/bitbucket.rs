@@ -21,8 +21,8 @@ use weldsuite_ports::OutboundHttp;
 
 use super::http::{ApiClient, Body, bearer, credentials_from_token, request_json};
 use super::shared::{
-    constant_time_equal, header, hmac_sha256_hex, id_string, lower_login, obj, parse_provider_date,
-    str_of,
+    arr, constant_time_equal, header, hmac_sha256_hex, id_string, lower_login, obj,
+    parse_provider_date, str_of,
 };
 use super::{
     AdapterContext, OAuthUser, RemoteRepository, RepositoryRef, WebhookEvent, WebhookTarget,
@@ -32,13 +32,13 @@ use crate::credentials::StoredCredentials;
 use crate::github::MirrorFields;
 use crate::github_client::encode_uri_component as encode;
 
-const API: &str = "https://api.bitbucket.org/2.0";
+pub(super) const API: &str = "https://api.bitbucket.org/2.0";
 const PAGE: usize = 50;
 const PAGES: usize = 6;
 const BACKFILL_DAYS: f64 = 30.0;
 const BACKFILL_CAP: usize = 300;
 
-fn client(ctx: &AdapterContext) -> ApiClient<'_> {
+pub(super) fn client(ctx: &AdapterContext) -> ApiClient<'_> {
     ApiClient {
         ctx,
         provider: "bitbucket",
@@ -46,7 +46,7 @@ fn client(ctx: &AdapterContext) -> ApiClient<'_> {
     }
 }
 
-fn repo_path(repository: &RepositoryRef) -> String {
+pub(super) fn repo_path(repository: &RepositoryRef) -> String {
     format!("/repositories/{}", repository.full_name)
 }
 
@@ -266,6 +266,34 @@ const REVIEW_EVENTS: [&str; 4] = [
     "pullrequest:changes_request_removed",
 ];
 
+/// A `repo:push` delivery: one change per branch or tag. A branch is a
+/// change whose `new.type` is `branch`; a deleted branch has no `new`.
+fn push_events(payload: &Map<String, Value>, repository: &str) -> Vec<WebhookEvent> {
+    let changes = arr(obj(payload.get("push")).and_then(|p| p.get("changes")));
+    changes
+        .iter()
+        .filter_map(|change| {
+            let new = obj(change.get("new"))?;
+            if str_of(new.get("type")).as_deref() != Some("branch") {
+                return None;
+            }
+            let name = str_of(new.get("name"))?;
+            let after = str_of(obj(new.get("target")).and_then(|t| t.get("hash")))?;
+            let before = str_of(
+                obj(change.get("old"))
+                    .and_then(|o| obj(o.get("target")))
+                    .and_then(|t| t.get("hash")),
+            );
+            super::shared::push_event(
+                repository,
+                &format!("refs/heads/{name}"),
+                before.as_deref(),
+                &after,
+            )
+        })
+        .collect()
+}
+
 /// `parseBitbucketWebhook(headers, body)`: `X-Event-Key` names the event.
 pub(crate) fn parse_webhook(headers: &Map<String, Value>, body: &Value) -> Vec<WebhookEvent> {
     let (Some(payload), Some(event_key)) = (
@@ -290,9 +318,23 @@ pub(crate) fn parse_webhook(headers: &Map<String, Value>, body: &Value) -> Vec<W
         };
         let pull_request = map_pull_request(&Value::Object(raw.clone()));
         let number = pull_request.number.as_i64().unwrap_or_default();
+        let repo_uuid = |side: &str| {
+            id_string(
+                obj(raw.get(side))
+                    .and_then(|s| obj(s.get("repository")))
+                    .and_then(|r| r.get("uuid")),
+            )
+        };
+        let fork = match (repo_uuid("source"), repo_uuid("destination")) {
+            (Some(source), Some(target)) => source != target,
+            // A deleted fork has no source repository.
+            (None, Some(_)) => true,
+            _ => false,
+        };
         let mut events = vec![WebhookEvent::PullRequest {
             repository: repository.clone(),
             pull_request: Box::new(pull_request),
+            fork,
         }];
         if REVIEW_EVENTS.contains(&event_key) {
             // The hook's participant list is not always complete: re-read the decision.
@@ -303,6 +345,9 @@ pub(crate) fn parse_webhook(headers: &Map<String, Value>, body: &Value) -> Vec<W
             });
         }
         return events;
+    }
+    if event_key == "repo:push" {
+        return push_events(payload, &repository);
     }
     if event_key == "repo:commit_status_created" || event_key == "repo:commit_status_updated" {
         let status = obj(payload.get("commit_status"));
@@ -475,6 +520,18 @@ pub(crate) async fn checks_status(
 
 // ── Repository hooks ───────────────────────────────────────────────────────
 
+/// The hook's events: the pull request ones, and `repo:push` when security
+/// scanning is on.
+pub(super) fn hook_events(security_scan: bool) -> Vec<&'static str> {
+    let mut events = HOOK_EVENTS.to_vec();
+    if security_scan {
+        events.push(PUSH_EVENT);
+    }
+    events
+}
+
+const PUSH_EVENT: &str = "repo:push";
+
 /// `BITBUCKET_HOOK_EVENTS`.
 const HOOK_EVENTS: [&str; 10] = [
     "pullrequest:created",
@@ -503,7 +560,7 @@ pub(crate) async fn register_webhook(
                 "url": target.url,
                 "active": true,
                 "secret": target.secret,
-                "events": HOOK_EVENTS,
+                "events": hook_events(repository.security_scan),
             })),
         )
         .await?;

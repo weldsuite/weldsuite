@@ -154,17 +154,66 @@ pub trait PodApi: Send + Sync {
     fn delete<'a>(&'a self, name: &'a str) -> BoxFuture<'a, Result<(), SandboxError>>;
 }
 
-/// The pod a sandbox runs as. Everything about its isolation is here, and the
-/// namespace's admission policy checks the same fields (`rust/deploy/helm/
-/// weldsuite/templates/sandbox.yaml`): keep them in step.
-pub fn pod_manifest(
-    config: &SandboxConfig,
-    key: &SessionKey,
-    token_digest: &str,
-    now: OffsetDateTime,
-) -> Value {
-    let lifetime = config.max_lifetime.as_secs();
-    let expires = now + time::Duration::seconds(i64::try_from(lifetime).unwrap_or(i64::MAX / 2));
+/// What distinguishes one kind of pod from another (a sandbox, a scanner
+/// pod): the rest of the pod's isolation is the same and is written once, by
+/// [`build_pod`].
+#[derive(Debug, Clone)]
+pub struct PodProfile<'a> {
+    pub name: String,
+    pub namespace: &'a str,
+    pub image: &'a str,
+    /// The container's name.
+    pub container: &'a str,
+    pub env: Vec<(&'a str, String)>,
+    pub labels: BTreeMap<String, String>,
+    pub annotations: BTreeMap<String, String>,
+    pub cpu: &'a str,
+    pub cpu_request: &'a str,
+    pub memory: &'a str,
+    /// `ephemeral-storage`: requested, and the limit (the volumes' sizes and
+    /// the container's own writes).
+    pub ephemeral_request: &'a str,
+    pub ephemeral_limit: &'a str,
+    /// `activeDeadlineSeconds`: Kubernetes stops the pod then.
+    pub lifetime: Duration,
+    /// The resolvers (`dnsConfig`); the pod never asks the cluster's DNS.
+    pub dns: &'a [String],
+    /// Volume name, mount path and the volume's source (`emptyDir`).
+    pub volumes: Vec<(&'a str, &'a str, Value)>,
+    pub runtime_class: Option<&'a str>,
+    pub node_selector: &'a BTreeMap<String, String>,
+    pub tolerations: &'a Value,
+    pub image_pull_secret: Option<&'a str>,
+}
+
+/// The pod of a profile. Everything about its isolation is here (no
+/// service-account token, no host access, read-only root, uid 1000, all
+/// capabilities dropped, gVisor), and the namespaces' admission policies
+/// check the same fields (`rust/deploy/helm/weldsuite/templates/sandbox.yaml`
+/// and `scanner.yaml`): keep them in step.
+pub fn build_pod(profile: &PodProfile<'_>) -> Value {
+    let lifetime = profile.lifetime.as_secs();
+    let mounts: Vec<Value> = profile
+        .volumes
+        .iter()
+        .map(|(name, path, _)| json!({ "name": name, "mountPath": path }))
+        .collect();
+    let volumes: Vec<Value> = profile
+        .volumes
+        .iter()
+        .map(|(name, _, source)| {
+            let mut volume = json!({ "name": name });
+            if let (Some(volume), Some(source)) = (volume.as_object_mut(), source.as_object()) {
+                volume.extend(source.clone());
+            }
+            volume
+        })
+        .collect();
+    let env: Vec<Value> = profile
+        .env
+        .iter()
+        .map(|(name, value)| json!({ "name": name, "value": value }))
+        .collect();
     let mut spec = json!({
         "automountServiceAccountToken": false,
         "enableServiceLinks": false,
@@ -173,7 +222,7 @@ pub fn pod_manifest(
         "terminationGracePeriodSeconds": 5,
         "dnsPolicy": "None",
         "dnsConfig": {
-            "nameservers": config.dns,
+            "nameservers": profile.dns,
             "options": [{ "name": "ndots", "value": "1" }],
         },
         "securityContext": {
@@ -184,24 +233,21 @@ pub fn pod_manifest(
             "seccompProfile": { "type": "RuntimeDefault" },
         },
         "containers": [{
-            "name": "sandbox",
-            "image": config.image,
+            "name": profile.container,
+            "image": profile.image,
             "imagePullPolicy": "IfNotPresent",
             "ports": [{ "name": "agent", "containerPort": AGENT_PORT, "protocol": "TCP" }],
-            "env": [
-                { "name": "SANDBOX_TOKEN_SHA256", "value": token_digest },
-                { "name": "SANDBOX_IDLE_TIMEOUT_SECONDS", "value": config.idle_timeout.as_secs().to_string() },
-            ],
+            "env": env,
             "resources": {
                 "requests": {
-                    "cpu": config.limits.cpu_request,
-                    "memory": config.limits.memory,
-                    "ephemeral-storage": "256Mi",
+                    "cpu": profile.cpu_request,
+                    "memory": profile.memory,
+                    "ephemeral-storage": profile.ephemeral_request,
                 },
                 "limits": {
-                    "cpu": config.limits.cpu,
-                    "memory": config.limits.memory,
-                    "ephemeral-storage": config.limits.disk,
+                    "cpu": profile.cpu,
+                    "memory": profile.memory,
+                    "ephemeral-storage": profile.ephemeral_limit,
                 },
             },
             "securityContext": {
@@ -210,31 +256,25 @@ pub fn pod_manifest(
                 "privileged": false,
                 "capabilities": { "drop": ["ALL"] },
             },
-            "volumeMounts": [
-                { "name": "workspace", "mountPath": "/workspace" },
-                { "name": "home", "mountPath": "/home/sandbox" },
-                { "name": "tmp", "mountPath": "/tmp" },
-                { "name": "shm", "mountPath": "/dev/shm" },
-            ],
+            "volumeMounts": mounts,
         }],
-        "volumes": [
-            { "name": "workspace", "emptyDir": { "sizeLimit": config.limits.disk } },
-            { "name": "home", "emptyDir": { "sizeLimit": "1Gi" } },
-            { "name": "tmp", "emptyDir": { "sizeLimit": "1Gi" } },
-            { "name": "shm", "emptyDir": { "medium": "Memory", "sizeLimit": "256Mi" } },
-        ],
+        "volumes": volumes,
     });
     if let Some(map) = spec.as_object_mut() {
-        if let Some(class) = &config.runtime_class {
+        if let Some(class) = profile.runtime_class {
             map.insert("runtimeClassName".to_owned(), json!(class));
         }
-        if !config.node_selector.is_empty() {
-            map.insert("nodeSelector".to_owned(), json!(config.node_selector));
+        if !profile.node_selector.is_empty() {
+            map.insert("nodeSelector".to_owned(), json!(profile.node_selector));
         }
-        if config.tolerations.as_array().is_some_and(|t| !t.is_empty()) {
-            map.insert("tolerations".to_owned(), config.tolerations.clone());
+        if profile
+            .tolerations
+            .as_array()
+            .is_some_and(|t| !t.is_empty())
+        {
+            map.insert("tolerations".to_owned(), profile.tolerations.clone());
         }
-        if let Some(secret) = &config.image_pull_secret {
+        if let Some(secret) = profile.image_pull_secret {
             map.insert("imagePullSecrets".to_owned(), json!([{ "name": secret }]));
         }
     }
@@ -242,22 +282,95 @@ pub fn pod_manifest(
         "apiVersion": "v1",
         "kind": "Pod",
         "metadata": {
-            "name": key.pod_name(),
-            "namespace": config.namespace,
-            "labels": {
-                LABEL_NAME: NAME,
-                LABEL_MANAGED_BY: MANAGER,
-                LABEL_WORKSPACE: key.workspace_label(),
-                LABEL_SESSION: key.session_label(),
-            },
-            "annotations": {
-                "weldsuite.org/workspace-id": key.workspace_id,
-                "weldsuite.org/agent-id": key.agent_id,
-                "weldsuite.org/session-id": key.session_id,
-                "weldsuite.org/expires-at": expires.format(&Rfc3339).unwrap_or_default(),
-            },
+            "name": profile.name,
+            "namespace": profile.namespace,
+            "labels": profile.labels,
+            "annotations": profile.annotations,
         },
         "spec": spec,
+    })
+}
+
+/// When a pod started at `now` is stopped (the `weldsuite.org/expires-at`
+/// annotation).
+pub(crate) fn expires_at(now: OffsetDateTime, lifetime: Duration) -> String {
+    let seconds = i64::try_from(lifetime.as_secs()).unwrap_or(i64::MAX / 2);
+    (now + time::Duration::seconds(seconds))
+        .format(&Rfc3339)
+        .unwrap_or_default()
+}
+
+/// The pod a sandbox runs as.
+pub fn pod_manifest(
+    config: &SandboxConfig,
+    key: &SessionKey,
+    token_digest: &str,
+    now: OffsetDateTime,
+) -> Value {
+    let labels = BTreeMap::from([
+        (LABEL_NAME.to_owned(), NAME.to_owned()),
+        (LABEL_MANAGED_BY.to_owned(), MANAGER.to_owned()),
+        (LABEL_WORKSPACE.to_owned(), key.workspace_label()),
+        (LABEL_SESSION.to_owned(), key.session_label()),
+    ]);
+    let annotations = BTreeMap::from([
+        (
+            "weldsuite.org/workspace-id".to_owned(),
+            key.workspace_id.clone(),
+        ),
+        ("weldsuite.org/agent-id".to_owned(), key.agent_id.clone()),
+        (
+            "weldsuite.org/session-id".to_owned(),
+            key.session_id.clone(),
+        ),
+        (
+            "weldsuite.org/expires-at".to_owned(),
+            expires_at(now, config.max_lifetime),
+        ),
+    ]);
+    build_pod(&PodProfile {
+        name: key.pod_name(),
+        namespace: &config.namespace,
+        image: &config.image,
+        container: "sandbox",
+        env: vec![
+            ("SANDBOX_TOKEN_SHA256", token_digest.to_owned()),
+            (
+                "SANDBOX_IDLE_TIMEOUT_SECONDS",
+                config.idle_timeout.as_secs().to_string(),
+            ),
+        ],
+        labels,
+        annotations,
+        cpu: &config.limits.cpu,
+        cpu_request: &config.limits.cpu_request,
+        memory: &config.limits.memory,
+        ephemeral_request: "256Mi",
+        ephemeral_limit: &config.limits.disk,
+        lifetime: config.max_lifetime,
+        dns: &config.dns,
+        volumes: vec![
+            (
+                "workspace",
+                "/workspace",
+                json!({ "emptyDir": { "sizeLimit": config.limits.disk } }),
+            ),
+            (
+                "home",
+                "/home/sandbox",
+                json!({ "emptyDir": { "sizeLimit": "1Gi" } }),
+            ),
+            ("tmp", "/tmp", json!({ "emptyDir": { "sizeLimit": "1Gi" } })),
+            (
+                "shm",
+                "/dev/shm",
+                json!({ "emptyDir": { "medium": "Memory", "sizeLimit": "256Mi" } }),
+            ),
+        ],
+        runtime_class: config.runtime_class.as_deref(),
+        node_selector: &config.node_selector,
+        tolerations: &config.tolerations,
+        image_pull_secret: config.image_pull_secret.as_deref(),
     })
 }
 

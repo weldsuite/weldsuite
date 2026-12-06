@@ -152,6 +152,7 @@
     "./schemas/weldmerge-providers": "./src/schemas/weldmerge-providers.ts",
     "./schemas/weldmerge-review": "./src/schemas/weldmerge-review.ts",
     "./schemas/weldmerge-across": "./src/schemas/weldmerge-across.ts",
+    "./schemas/weldmerge-security": "./src/schemas/weldmerge-security.ts",
     "./schemas/bank-connection-billing": "./src/schemas/bank-connection-billing.ts",
     "./schemas/sso": "./src/schemas/sso.ts",
     "./schemas/outbound-mail": "./src/schemas/outbound-mail.ts",

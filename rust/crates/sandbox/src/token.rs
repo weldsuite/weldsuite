@@ -15,8 +15,19 @@ use sha2::{Digest, Sha256};
 ///
 /// Never: HMAC takes a key of any length.
 pub fn pod_token(secret: &str, pod_name: &str) -> String {
+    derive(secret, b"weldsuite-sandbox:", pod_name)
+}
+
+/// The bearer token for the scanner pod `pod_name`: derived like a
+/// sandbox's, under a domain of its own, so a sandbox's token never opens a
+/// scanner pod even when both install secrets are the same.
+pub fn scanner_token(secret: &str, pod_name: &str) -> String {
+    derive(secret, b"weldsuite-scanner:", pod_name)
+}
+
+fn derive(secret: &str, domain: &[u8], pod_name: &str) -> String {
     let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("any key length");
-    mac.update(b"weldsuite-sandbox:");
+    mac.update(domain);
     mac.update(pod_name.as_bytes());
     hex::encode(mac.finalize().into_bytes())
 }
@@ -55,6 +66,7 @@ mod tests {
         assert_eq!(a.len(), 64);
         assert_eq!(a, pod_token(&secret, "sbx-a"));
         assert_ne!(a, pod_token(&other, "sbx-a"));
+        assert_ne!(scanner_token(&secret, "sbx-a"), a);
         let digest = token_digest(&a);
         assert_eq!(digest.len(), 64);
         assert_ne!(digest, a);

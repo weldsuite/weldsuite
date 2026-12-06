@@ -502,6 +502,8 @@ jobs:
         run: |
           helm lint rust/deploy/helm/weldsuite -f rust/deploy/helm/weldsuite/ci/test-values.yaml
           helm template smoke rust/deploy/helm/weldsuite -f rust/deploy/helm/weldsuite/ci/test-values.yaml > /dev/null
+          helm lint rust/deploy/helm/weldsuite -f rust/deploy/helm/weldsuite/ci/test-values.yaml -f rust/deploy/helm/weldsuite/ci/scanner-values.yaml
+          helm template smoke rust/deploy/helm/weldsuite -f rust/deploy/helm/weldsuite/ci/test-values.yaml -f rust/deploy/helm/weldsuite/ci/scanner-values.yaml > /dev/null
       - uses: ./.github/actions/setup-monorepo
       - uses: helm/kind-action@v1
         with:

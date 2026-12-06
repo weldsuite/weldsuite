@@ -49,7 +49,7 @@ pub(crate) fn base(host: Option<&str>) -> String {
     trim_trailing_slashes(host).to_owned()
 }
 
-fn client(ctx: &AdapterContext) -> ApiClient<'_> {
+pub(super) fn client(ctx: &AdapterContext) -> ApiClient<'_> {
     ApiClient {
         ctx,
         provider: "gitlab",
@@ -57,7 +57,7 @@ fn client(ctx: &AdapterContext) -> ApiClient<'_> {
     }
 }
 
-fn project_path(repository: &RepositoryRef) -> String {
+pub(super) fn project_path(repository: &RepositoryRef) -> String {
     format!("/projects/{}", encode(&repository.external_id))
 }
 
@@ -346,9 +346,18 @@ fn merge_request_events(payload: &Map<String, Value>, repository: &str) -> Vec<W
     let raw = str_of(obj(payload.get("object_attributes")).and_then(|a| a.get("action")))
         .unwrap_or_else(|| "update".to_owned());
     let number = pull_request.number.as_i64().unwrap_or_default();
+    let attrs = obj(payload.get("object_attributes"));
+    let fork = match (
+        id_string(attrs.and_then(|a| a.get("source_project_id"))),
+        id_string(attrs.and_then(|a| a.get("target_project_id"))),
+    ) {
+        (Some(source), Some(target)) => source != target,
+        _ => false,
+    };
     let mut events = vec![WebhookEvent::PullRequest {
         repository: repository.to_owned(),
         pull_request: Box::new(pull_request),
+        fork,
     }];
     if matches!(
         raw.as_str(),
@@ -362,6 +371,23 @@ fn merge_request_events(payload: &Map<String, Value>, repository: &str) -> Vec<W
         });
     }
     events
+}
+
+/// A push hook: `ref`, `before` and `after` (all zeros when a branch is
+/// created or deleted). Tags are left out.
+fn push_events(payload: &Map<String, Value>, repository: &str) -> Vec<WebhookEvent> {
+    let (Some(git_ref), Some(after)) = (str_of(payload.get("ref")), str_of(payload.get("after")))
+    else {
+        return Vec::new();
+    };
+    super::shared::push_event(
+        repository,
+        &git_ref,
+        str_of(payload.get("before")).as_deref(),
+        &after,
+    )
+    .into_iter()
+    .collect()
 }
 
 fn pipeline_events(payload: &Map<String, Value>, repository: &str) -> Vec<WebhookEvent> {
@@ -492,6 +518,7 @@ pub(crate) fn parse_webhook(headers: &Map<String, Value>, body: &Value) -> Vec<W
     };
     match kind.as_deref() {
         Some("merge_request") => merge_request_events(payload, &project),
+        Some("push") => push_events(payload, &project),
         Some("pipeline") => pipeline_events(payload, &project),
         Some("issue") => issue_events(payload, &project),
         Some("note") => note_events(payload, &project),
@@ -715,7 +742,7 @@ pub(crate) async fn register_webhook(
                 "issues_events": true,
                 "note_events": true,
                 "pipeline_events": true,
-                "push_events": false,
+                "push_events": repository.security_scan,
                 "enable_ssl_verification": true,
             })),
         )
@@ -858,6 +885,46 @@ pub(crate) async fn current_user(
             .and_then(Value::as_str)
             .map(str::to_owned),
     })
+}
+
+/// The scopes of a personal access token, from `personal_access_tokens/self`;
+/// `None` when GitLab can't say (an older version, a token of another kind),
+/// which is not a refusal.
+pub(crate) async fn token_scopes(
+    http: &OutboundHttp,
+    host: Option<&str>,
+    access_token: &str,
+) -> Result<Option<Vec<String>>, MergeError> {
+    let body = match request_json(
+        http,
+        "gitlab",
+        "GET",
+        &format!("{}/api/v4/personal_access_tokens/self", base(host)),
+        &bearer(access_token),
+        Body::None,
+    )
+    .await
+    {
+        Ok(body) => body,
+        Err(error) if error.is_status(&[401, 403, 404]) => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    Ok(body
+        .as_ref()
+        .and_then(|body| body.get("scopes"))
+        .and_then(Value::as_array)
+        .map(|scopes| {
+            scopes
+                .iter()
+                .filter_map(|scope| scope.as_str().map(str::to_owned))
+                .collect()
+        }))
+}
+
+/// Whether a token's scopes let WeldMerge work: reading is not enough, it
+/// registers hooks and posts statuses and comments, which take `api`.
+pub(crate) fn scopes_allow_scanning(scopes: &[String]) -> bool {
+    scopes.iter().any(|scope| scope == "api")
 }
 
 // ── Issue adapter ──────────────────────────────────────────────────────────

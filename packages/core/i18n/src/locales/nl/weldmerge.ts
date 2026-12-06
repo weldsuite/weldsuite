@@ -5,6 +5,7 @@
  * apps/web/platform/app/weldmerge/lib/format.ts).
  */
 import { weldmergeAcross } from './weldmerge-across';
+import { weldmergeSecurity } from './weldmerge-security';
 import { weldmergeReviewing } from './weldmerge-reviewing';
 import { weldmergeSync } from './weldmerge-sync';
 
@@ -81,6 +82,7 @@ export const weldmerge = {
       changes_requested: 'Wijzigingen gevraagd',
       assigned: 'Aan jou toegewezen',
       merged: 'Samengevoegd',
+      security_introduced: 'Beveiliging',
     },
     why: {
       review_requested: 'Je bent gevraagd deze pull request te reviewen.',
@@ -88,6 +90,7 @@ export const weldmerge = {
       changes_requested: 'Een reviewer vroeg om wijzigingen in je pull request.',
       assigned: 'Deze issue is aan jou toegewezen.',
       merged: 'Je pull request is samengevoegd.',
+      security_introduced: 'Je pull request heeft beveiligingsbevindingen toegevoegd.',
     },
     whyTitle: 'Waarom dit in je inbox staat',
     emptyTitle: 'Niets wacht op jou',
@@ -457,4 +460,5 @@ export const weldmerge = {
   sync: weldmergeSync,
   reviewing: weldmergeReviewing,
   across: weldmergeAcross,
+  security: weldmergeSecurity,
 };

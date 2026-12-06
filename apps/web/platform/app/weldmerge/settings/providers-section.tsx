@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, GitBranch, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Download, GitBranch, Plus, RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
 import { Button } from '@weldsuite/ui/components/button';
@@ -28,12 +28,15 @@ import {
   useSyncMergeRepository,
   useUpdateMergeRepository,
 } from '@/hooks/queries/use-weldmerge-queries';
+import { useStartMergeScan, useToggleMergeSecurityScan } from '@/hooks/queries/use-merge-security-queries';
+import { useFeatureFlag } from '@/hooks/queries/use-feature-flags-queries';
 import { useConnectMergeGitlab, useImportMergeIssues } from '@/hooks/queries/use-weldmerge-sync-queries';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
 import { ProviderLogo } from '../components/provider-logo';
 import { fill, relativeTime } from '../lib/format';
 import { ISSUE_SYNC_MODES_BY_PROVIDER, repositoryProjectLabel, supportsIssueSync } from '../lib/issue-sync';
+import { scanErrorMessage } from '../security/lib/security';
 import { AddRepositoriesDialog } from './add-repositories-dialog';
 import { GitlabTokenDialog } from '../components/gitlab-token-dialog';
 import { ProviderCard } from './provider-card';
@@ -77,6 +80,9 @@ export function ProvidersSection({
   const trs = tm.sync.repositories;
   const router = useRouter();
   const canManage = useCan('merge_connections:manage');
+  const securityOn = useFeatureFlag('weldmerge-security');
+  const canManageSecurity = useCan('merge_security:manage');
+  const tsec = tm.security.repository;
 
   const connections = useMergeConnections();
   const repositories = useMergeRepositories();
@@ -89,6 +95,8 @@ export function ProvidersSection({
   const syncRepository = useSyncMergeRepository();
   const importIssues = useImportMergeIssues();
   const removeRepository = useRemoveMergeRepository();
+  const toggleSecurity = useToggleMergeSecurityScan();
+  const startScan = useStartMergeScan();
 
   const [starting, setStarting] = useState<MergeProvider | null>(null);
   const [addingTo, setAddingTo] = useState<string | null>(null);
@@ -181,6 +189,27 @@ export function ProvidersSection({
 
   const patchRepository = (id: string, input: { teamId?: string | null; prSync?: boolean; issueSync?: MergeIssueSyncMode }) =>
     updateRepository.mutate({ id, input }, { onError: () => toast.error(tr.updateFailed) });
+
+  const scanMessages = {
+    rateLimited: tsec.rateLimited,
+    scanningOff: tsec.scanningOff,
+    scanningUnavailable: tsec.scanningUnavailable,
+    limitReached: tsec.limitReached,
+    limitReachedUnknown: tsec.limitReachedUnknown,
+    fallback: tsec.updateFailed,
+  };
+
+  const handleToggleSecurity = (repo: MergeRepositoryDto, securityScan: boolean) =>
+    toggleSecurity.mutate(
+      { id: repo.id, securityScan },
+      { onError: (error) => toast.error(scanErrorMessage(error, scanMessages)) },
+    );
+
+  const handleScanNow = (repo: MergeRepositoryDto) =>
+    startScan.mutate(repo.id, {
+      onSuccess: () => toast.success(tsec.scanQueued),
+      onError: (error) => toast.error(scanErrorMessage(error, scanMessages)),
+    });
 
   const confirmRemoveRepository = async () => {
     if (!removing) return;
@@ -286,6 +315,24 @@ export function ProvidersSection({
         />
       ),
     },
+    ...(securityOn
+      ? [
+          {
+            id: 'security',
+            header: tsec.columnTitle,
+            width: 'w-[8rem]',
+            cell: (repo: MergeRepositoryDto) => (
+              <Switch
+                checked={repo.securityScan}
+                disabled={!canManageSecurity || toggleSecurity.isPending}
+                aria-label={`${tsec.toggle}: ${repo.fullName}`}
+                title={canManageSecurity ? tsec.toggleDescription : tsec.needsPermission}
+                onCheckedChange={(checked) => handleToggleSecurity(repo, checked)}
+              />
+            ),
+          } satisfies ListTableColumn<MergeRepositoryDto>,
+        ]
+      : []),
     {
       id: 'lastSynced',
       header: tr.columns.lastSynced,
@@ -298,6 +345,19 @@ export function ProvidersSection({
       ),
     },
   ];
+
+  const securityActions: ListTableAction<MergeRepositoryDto>[] =
+    securityOn && canManageSecurity
+      ? [
+          {
+            id: 'scan',
+            label: tsec.scanNow,
+            icon: ScanSearch,
+            hidden: (repo) => !repo.securityScan,
+            onClick: handleScanNow,
+          },
+        ]
+      : [];
 
   const actions: ListTableAction<MergeRepositoryDto>[] = canManage
     ? [
@@ -314,9 +374,10 @@ export function ProvidersSection({
           hidden: (repo) => !supportsIssueSync(repo.provider),
           onClick: (repo) => void handleImport(repo),
         },
+        ...securityActions,
         { id: 'remove', label: t.common.actions.remove, icon: Trash2, variant: 'destructive', separatorAbove: true, onClick: setRemoving },
       ]
-    : [];
+    : securityActions;
 
   const soleActive = activeConnections.length === 1 ? activeConnections[0] : undefined;
 

@@ -31,24 +31,13 @@ use crate::agent::AgentClient;
 use crate::config::SandboxConfig;
 use crate::error::SandboxError;
 use crate::kube::{LABEL_WORKSPACE, PodApi, PodInfo, all_selector, pod_manifest};
+use crate::pool::{IsolationGate, sweep};
 use crate::search::SearchClient;
 use crate::session::SessionKey;
 use crate::token::{pod_token, token_digest};
 
-/// How long a passed isolation check holds before the next sandbox checks
-/// again.
-const VERIFIED_FOR: Duration = Duration::from_secs(3600);
-/// How long after a failed check no sandbox is handed out.
-const RETRY_AFTER: Duration = Duration::from_secs(300);
 /// How long a deleted pod may take to go.
 const GONE_WITHIN: Duration = Duration::from_secs(30);
-
-#[derive(Debug, Clone)]
-enum Isolation {
-    Unchecked,
-    Verified(Instant),
-    Failed(Instant, Vec<String>),
-}
 
 /// A running sandbox: its pod and the agent in it.
 #[derive(Debug, Clone)]
@@ -84,7 +73,7 @@ struct Inner {
     pods: Arc<dyn PodApi>,
     agent_http: OutboundHttp,
     search: Option<SearchClient>,
-    isolation: Mutex<Isolation>,
+    isolation: IsolationGate,
     /// One start at a time per pod in this process.
     starting: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     poll: Duration,
@@ -123,7 +112,7 @@ impl Sandboxes {
                 pods,
                 agent_http,
                 search,
-                isolation: Mutex::new(Isolation::Unchecked),
+                isolation: IsolationGate::new(),
                 starting: Mutex::default(),
                 poll: Duration::from_millis(500),
             }),
@@ -140,7 +129,7 @@ impl Sandboxes {
                 pods: Arc::clone(&shared.pods),
                 agent_http: shared.agent_http.clone(),
                 search: shared.search.clone(),
-                isolation: Mutex::new(Isolation::Unchecked),
+                isolation: IsolationGate::new(),
                 starting: Mutex::default(),
                 poll,
             }),
@@ -180,22 +169,6 @@ impl Sandboxes {
         Arc::clone(starting.entry(name.to_owned()).or_default())
     }
 
-    fn isolation(&self) -> Isolation {
-        self.inner
-            .isolation
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone()
-    }
-
-    fn set_isolation(&self, state: Isolation) {
-        *self
-            .inner
-            .isolation
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = state;
-    }
-
     /// The session's sandbox, started when it has none.
     ///
     /// # Errors
@@ -203,9 +176,7 @@ impl Sandboxes {
     /// [`SandboxError::NotIsolated`] while the isolation check fails, the
     /// limits, and the API's or the pod's failures.
     pub async fn acquire(&self, key: &SessionKey) -> Result<Sandbox, SandboxError> {
-        if let Isolation::Failed(at, reached) = self.isolation()
-            && at.elapsed() < RETRY_AFTER
-        {
+        if let Some(reached) = self.inner.isolation.refused() {
             return Err(SandboxError::NotIsolated(reached));
         }
         let name = key.pod_name();
@@ -372,9 +343,7 @@ impl Sandboxes {
         if !self.inner.config.require_isolation {
             return Ok(());
         }
-        if let Isolation::Verified(at) = self.isolation()
-            && at.elapsed() < VERIFIED_FOR
-        {
+        if self.inner.isolation.verified() {
             return Ok(());
         }
         let reached = sandbox
@@ -382,12 +351,12 @@ impl Sandboxes {
             .reachable(&self.inner.config.egress_probes)
             .await?;
         if reached.is_empty() {
-            self.set_isolation(Isolation::Verified(Instant::now()));
+            self.inner.isolation.pass();
             return Ok(());
         }
         let error = SandboxError::NotIsolated(reached.clone());
         tracing::error!(%error, "[sandbox] isolation check failed: no sandbox is handed out");
-        self.set_isolation(Isolation::Failed(Instant::now(), reached));
+        self.inner.isolation.fail(reached);
         let _ = self.inner.pods.delete(&sandbox.name).await;
         Err(error)
     }
@@ -421,40 +390,14 @@ impl Sandboxes {
     /// past their lifetime (belt and braces) or never started.
     pub async fn cleanup(&self, now: OffsetDateTime) -> Result<CleanupReport, SandboxError> {
         let config = &self.inner.config;
-        let lifetime = time::Duration::try_from(config.max_lifetime + Duration::from_secs(120))
-            .unwrap_or(time::Duration::MAX);
-        let start =
-            time::Duration::try_from(config.start_timeout * 2).unwrap_or(time::Duration::MAX);
-        let pods = self.inner.pods.list(&all_selector()).await?;
-        let mut report = CleanupReport {
-            checked: pods.len(),
-            ..CleanupReport::default()
-        };
-        for pod in pods {
-            if pod.deleting {
-                continue;
-            }
-            let age = pod
-                .created
-                .map_or(time::Duration::ZERO, |created| now - created);
-            let why = if pod.finished() {
-                "finished"
-            } else if age > lifetime {
-                "expired"
-            } else if pod.stuck().is_some() || (pod.phase == "Pending" && age > start) {
-                "stuck"
-            } else {
-                continue;
-            };
-            match self.inner.pods.delete(&pod.name).await {
-                Ok(()) => report.deleted.push((pod.name, why)),
-                Err(error) => {
-                    tracing::warn!(%error, pod = %pod.name, "[sandbox] cleanup could not delete");
-                    report.failed += 1;
-                }
-            }
-        }
-        Ok(report)
+        sweep(
+            self.inner.pods.as_ref(),
+            &all_selector(),
+            config.max_lifetime,
+            config.start_timeout,
+            now,
+        )
+        .await
     }
 }
 

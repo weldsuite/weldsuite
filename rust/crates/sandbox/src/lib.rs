@@ -19,6 +19,11 @@
 //!   leaves the cluster.
 //! - **The tools** ([`tools`]), which `weldsuite-agent` registers behind the
 //!   existing grants.
+//! - **Scanner pods** ([`scanner`], [`scanner_config`]): WeldMerge's security
+//!   scans run the same way in a namespace of their own
+//!   (`weldsuite-scanner`), with no egress at all and no credentials; the
+//!   pod profile, the isolation check and the janitor are shared with the
+//!   sandbox ([`kube::build_pod`]).
 //! - **Fail closed**: the first sandbox of a process checks that it can't
 //!   reach the cloud metadata service or the Kubernetes API before any
 //!   sandbox is handed out ([`Sandboxes::acquire`]).
@@ -28,7 +33,10 @@ pub mod config;
 pub mod error;
 pub mod fake;
 pub mod kube;
+mod pool;
 pub mod sanitize;
+pub mod scanner;
+pub mod scanner_config;
 pub mod search;
 pub mod service;
 pub mod session;
@@ -38,6 +46,8 @@ pub mod tools;
 pub use config::SandboxConfig;
 pub use error::SandboxError;
 pub use kube::{KubePods, PodApi, PodInfo};
+pub use scanner::{AgentScan, ScannerAgent, ScannerPod, ScannerPods};
+pub use scanner_config::{ScannerConfig, SnapshotCaps};
 pub use service::{CleanupReport, Sandbox, Sandboxes};
 pub use session::SessionKey;
 pub use tools::{Image, SandboxToolSpec, ToolOutput};

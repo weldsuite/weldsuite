@@ -23,7 +23,7 @@ use time::OffsetDateTime;
 use weldsuite_db::due_index::{SweepResult, run_sweep};
 use weldsuite_db::{PgPool, Tenant, orm};
 use weldsuite_schema::tenant::{
-    merge_issues, merge_pull_requests, merge_repositories, merge_teams,
+    merge_findings, merge_issues, merge_pull_requests, merge_repositories, merge_teams,
 };
 
 use crate::chat::post::post_card;
@@ -171,6 +171,65 @@ fn section(heading: &str, lines: &[Line]) -> Option<String> {
     Some(format!("{heading} ({})\n{}", lines.len(), shown.join("\n")))
 }
 
+/// The security section: open critical and high findings and the ones past
+/// their SLA, for the subscription's team or repository. Nothing when no
+/// finding is open, which is also the case while scanning is off.
+async fn security_section(
+    db: &PgPool,
+    sub: &Row,
+    now: OffsetDateTime,
+) -> Result<Option<String>, DbErr> {
+    let mut select = merge_findings::Entity::find()
+        .select_only()
+        .column(merge_findings::Column::Severity)
+        .column(merge_findings::Column::SlaDueAt)
+        .join(
+            JoinType::InnerJoin,
+            merge_findings::Entity::belongs_to(merge_repositories::Entity)
+                .from(merge_findings::Column::RepositoryId)
+                .to(merge_repositories::Column::Id)
+                .into(),
+        )
+        .filter(merge_findings::Column::Status.eq("open"))
+        .filter(merge_findings::Column::DeletedAt.is_null())
+        .filter(merge_repositories::Column::DeletedAt.is_null())
+        .filter(merge_repositories::Column::SecurityScan.eq(true));
+    if let Some(repository_id) = non_empty(sub, "repositoryId") {
+        select = select.filter(merge_findings::Column::RepositoryId.eq(repository_id));
+    }
+    if let Some(team_id) = non_empty(sub, "teamId") {
+        select = select.filter(merge_repositories::Column::TeamId.eq(team_id));
+    }
+    let rows: Vec<(String, Option<OffsetDateTime>)> = select.into_tuple().all(&orm(db)).await?;
+    Ok(security_lines(&rows, now))
+}
+
+/// The security section's text from the open findings' severities and SLA
+/// due times.
+fn security_lines(
+    rows: &[(String, Option<OffsetDateTime>)],
+    now: OffsetDateTime,
+) -> Option<String> {
+    if rows.is_empty() {
+        return None;
+    }
+    let count = |severity: &str| rows.iter().filter(|(s, _)| s == severity).count();
+    let breached = rows
+        .iter()
+        .filter(|(_, due)| due.is_some_and(|due| due < now))
+        .count();
+    let mut lines = vec![format!(
+        "- {} open: {} critical, {} high",
+        rows.len(),
+        count("critical"),
+        count("high")
+    )];
+    if breached > 0 {
+        lines.push(format!("- {breached} past their SLA"));
+    }
+    Some(format!("Security findings\n{}", lines.join("\n")))
+}
+
 /// `buildDigest(db, sub, now)`: the digest's text, or `None` on a quiet day.
 pub(crate) async fn build_digest(
     db: &PgPool,
@@ -180,10 +239,12 @@ pub(crate) async fn build_digest(
     let waiting = open_pull_requests(db, sub, PullRequestList::WaitingForReview).await?;
     let failing = open_pull_requests(db, sub, PullRequestList::ChecksFailing).await?;
     let done = done_issues(db, sub, millis(now - time::Duration::days(1))).await?;
+    let security = security_section(db, sub, now).await?;
     let sections: Vec<String> = [
         section("Waiting for review", &waiting),
         section("Checks failing", &failing),
         section("Done in the last day", &done),
+        security,
     ]
     .into_iter()
     .flatten()
@@ -321,6 +382,23 @@ mod tests {
         let long = section("Checks failing", &lines(12)).unwrap_or_default();
         assert!(long.starts_with("Checks failing (12)\n- acme/web#1 PR 1"));
         assert!(long.ends_with("- acme/web#10 PR 10\n- and 2 more"));
+    }
+
+    #[test]
+    fn the_security_section_counts_open_and_breached() {
+        let now = OffsetDateTime::UNIX_EPOCH + time::Duration::days(10);
+        let past = Some(now - time::Duration::days(1));
+        let future = Some(now + time::Duration::days(1));
+        assert_eq!(security_lines(&[], now), None);
+        let rows = vec![
+            ("critical".to_owned(), past),
+            ("high".to_owned(), future),
+            ("low".to_owned(), None),
+        ];
+        assert_eq!(
+            security_lines(&rows, now).as_deref(),
+            Some("Security findings\n- 3 open: 1 critical, 1 high\n- 1 past their SLA")
+        );
     }
 
     #[test]

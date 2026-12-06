@@ -6,7 +6,9 @@
 //! method and URL, and conformance compares them).
 
 use serde_json::Value;
-use weldsuite_ports::{HttpRequest, HttpResponse, OutboundHttp};
+use weldsuite_ports::{
+    HttpBodyStream, HttpRequest, HttpResponse, HttpStreamResponse, OutboundHttp,
+};
 
 use super::AdapterContext;
 use crate::MergeError;
@@ -252,6 +254,135 @@ impl ApiClient<'_> {
             _ => Vec::new(),
         })
     }
+}
+
+// ── Streaming (the security snapshots and large reads) ─────────────────────
+
+/// Sends a request whose answer is read as it arrives; the status is not
+/// judged (a caller that backs off on 429 reads it first), only an
+/// unreachable host is a 502 `ProviderApiError`.
+pub(crate) async fn send_streaming_raw(
+    http: &OutboundHttp,
+    provider: &str,
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+) -> Result<HttpStreamResponse, MergeError> {
+    let mut all: Vec<(String, String)> =
+        vec![("User-Agent".to_owned(), "WeldSuite-WeldMerge".to_owned())];
+    for (name, value) in headers {
+        all.retain(|(existing, _)| !existing.eq_ignore_ascii_case(name));
+        all.push((name.clone(), value.clone()));
+    }
+    let request = HttpRequest {
+        method: method.to_owned(),
+        url: url.to_owned(),
+        headers: all,
+        body: None,
+    };
+    http.send_streaming(request).await.map_err(|error| {
+        let host = url::Url::parse(url)
+            .ok()
+            .and_then(|parsed| parsed.host_str().map(str::to_owned))
+            .unwrap_or_default();
+        MergeError::provider_api(provider, 502, format!("Could not reach {host}: {error}"))
+    })
+}
+
+/// A non-2xx streamed answer as the `ProviderApiError` [`send_request`]
+/// would have made of it (its body is read for the provider's message).
+pub(crate) async fn ensure_ok(
+    provider: &str,
+    response: HttpStreamResponse,
+) -> Result<HttpStreamResponse, MergeError> {
+    if response.ok() {
+        return Ok(response);
+    }
+    let status = response.status;
+    let text = match response.collect().await {
+        Ok(collected) => collected.text(),
+        Err(_) => String::new(),
+    };
+    Err(MergeError::provider_api(
+        provider,
+        status,
+        failure_message(status, &text),
+    ))
+}
+
+/// The answer's `content-length`, when it has one.
+pub(crate) fn content_length(response: &HttpStreamResponse) -> Option<u64> {
+    response.header("content-length")?.trim().parse().ok()
+}
+
+/// A body the provider says is over `max_bytes` is a 413 `ProviderApiError`.
+pub(crate) fn check_declared_size(
+    provider: &str,
+    declared: Option<u64>,
+    max_bytes: u64,
+) -> Result<(), MergeError> {
+    match declared {
+        Some(size) if size > max_bytes => Err(MergeError::provider_api(
+            provider,
+            413,
+            format!("The archive is {size} bytes, over the {max_bytes} byte limit"),
+        )),
+        _ => Ok(()),
+    }
+}
+
+fn port_failure(error: &weldsuite_ports::PortError, provider: &str) -> MergeError {
+    MergeError::provider_api(provider, 502, format!("The download broke off: {error}"))
+}
+
+/// Reads a whole body; over `max_bytes` is a 413 `ProviderApiError`.
+pub(crate) async fn read_limited(
+    provider: &str,
+    body: &mut dyn HttpBodyStream,
+    max_bytes: u64,
+) -> Result<Vec<u8>, MergeError> {
+    let mut out: Vec<u8> = Vec::new();
+    while let Some(chunk) = body
+        .next_chunk()
+        .await
+        .map_err(|error| port_failure(&error, provider))?
+    {
+        out.extend_from_slice(&chunk);
+        if out.len() as u64 > max_bytes {
+            return Err(MergeError::provider_api(
+                provider,
+                413,
+                format!("The file is over the {max_bytes} byte limit"),
+            ));
+        }
+    }
+    Ok(out)
+}
+
+/// Reads a body up to `max_bytes` and stops there; a body cut short is cut
+/// at its last whole line (a unified diff stays parseable).
+pub(crate) async fn read_prefix(
+    provider: &str,
+    body: &mut dyn HttpBodyStream,
+    max_bytes: u64,
+) -> Result<Vec<u8>, MergeError> {
+    let cap = usize::try_from(max_bytes).unwrap_or(usize::MAX);
+    let mut out: Vec<u8> = Vec::new();
+    while let Some(chunk) = body
+        .next_chunk()
+        .await
+        .map_err(|error| port_failure(&error, provider))?
+    {
+        out.extend_from_slice(&chunk);
+        if out.len() > cap {
+            out.truncate(cap);
+            if let Some(end) = out.iter().rposition(|byte| *byte == b'\n') {
+                out.truncate(end + 1);
+            }
+            break;
+        }
+    }
+    Ok(out)
 }
 
 /// `collectPages(read, maxPages, cap)`: the first pages of a paginated

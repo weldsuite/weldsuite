@@ -1,3 +1,5 @@
+import { weldmergeSecurity } from './weldmerge-security';
+
 export const weldmerge = {
   title: 'WeldMerge',
   breadcrumb: {
@@ -69,6 +71,7 @@ export const weldmerge = {
       changes_requested: 'Modifications demandées',
       assigned: 'Vous est assigné',
       merged: 'Fusionnée',
+      security_introduced: 'Sécurité',
     },
     why: {
       review_requested: 'On vous a demandé de relire cette pull request.',
@@ -76,6 +79,7 @@ export const weldmerge = {
       changes_requested: 'Un relecteur a demandé des modifications sur votre pull request.',
       assigned: 'Ce ticket vous est assigné.',
       merged: 'Votre pull request a été fusionnée.',
+      security_introduced: 'Votre pull request a introduit des constats de sécurité.',
     },
     whyTitle: 'Pourquoi ceci figure dans votre boîte de réception',
     emptyTitle: 'Rien ne vous attend',
@@ -904,6 +908,7 @@ export const weldmerge = {
         issue_done: 'Issue terminée',
         release_shipped: 'Version livrée',
         daily_digest: 'Résumé quotidien',
+        vulnerability_found: 'Nouvelle vulnérabilité trouvée',
         shared_issue: 'Issue',
         shared_pull_request: 'Pull request',
       },
@@ -951,6 +956,7 @@ export const weldmerge = {
         issue_done: 'Issue terminée',
         release_shipped: 'Version livrée',
         daily_digest: 'Résumé quotidien',
+        vulnerability_found: 'Nouvelle vulnérabilité trouvée',
       },
       digestHour: 'Heure du résumé (UTC)',
       digestHourValue: '{hour}:00 UTC',
@@ -993,6 +999,17 @@ export const weldmerge = {
       variablesHint: 'S’exécute en tant que propriétaire du workflow, qui doit avoir l’autorisation WeldMerge pour cette action.',
       assignee: 'Responsable',
       assigneePlaceholder: 'Identifiant d’utilisateur (facultatif)',
+      finding: 'Constat',
+      findingPlaceholder: '{{trigger.record.id}} ou un identifiant de constat',
+      findingDesc: 'L’identifiant du constat de sécurité. Les variables sont autorisées.',
+      findingAction: 'Action',
+      findingNote: 'Note',
+      findingNotePlaceholder: 'Pourquoi peut-on l’écarter sans risque ? (facultatif)',
+      findingUntil: 'Rouvrir le',
+      findingUntilPlaceholder: '2026-12-31 (facultatif)',
+      findingUntilDesc: 'Une date ISO. Le constat se rouvre alors.',
+      selectReason: 'Choisissez un motif',
     },
   },
+  security: weldmergeSecurity,
 };

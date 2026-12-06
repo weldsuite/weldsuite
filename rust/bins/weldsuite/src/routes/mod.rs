@@ -898,10 +898,11 @@ fn merge(router: Router<AppState>, state: &AppState) -> Router<AppState> {
     if !mounts("merge") {
         return router;
     }
-    router.nest(
-        "/merge",
-        weldsuite_merge::router(merge_state(state), &state.permissions),
-    )
+    let merge = merge_state(state);
+    // `merge.scan` and `merge.rematch`, where the jobs adapter calls them: in
+    // this process, or from Restate through this pod's jobs endpoint.
+    weldsuite_merge::security::register_jobs(&state.infra.job_registry, &merge);
+    router.nest("/merge", weldsuite_merge::router(merge, &state.permissions))
 }
 
 /// WeldMerge's handle on the app: GitHub over HTTP with the App's id and key
@@ -936,6 +937,8 @@ pub(crate) fn merge_state(state: &AppState) -> weldsuite_merge::MergeState {
         mail: deployment_outbound(state),
         // A release's notes, written by the install's AI.
         ai: state.ai.clone(),
+        // Security scanning, when a scanner or merge-vulndb is configured.
+        security: state.merge_security.clone(),
     }
 }
 
@@ -3111,7 +3114,14 @@ pub(crate) fn external_api(state: &AppState) -> Router {
         weldsuite_external_api::router::<()>(external.clone(), &mounts),
         state,
     );
+    // Innermost, after `authenticate` has put the tenant and the actor in:
+    // the workspace's feature flags (`weldmerge-security` gates
+    // `/v1/merge/findings` and the rest of the security reads).
     let api = api
+        .layer(axum::middleware::from_fn_with_state(
+            Arc::clone(&state.flags),
+            weldsuite_pipeline::feature_flags,
+        ))
         .layer(axum::middleware::from_fn_with_state(
             external.clone(),
             weldsuite_external_api::rate_limit,
@@ -3155,10 +3165,16 @@ fn with_slides(api: Router, state: &AppState) -> Router {
 /// token is checked by the server's session verifier.
 pub(crate) fn mcp(state: &AppState) -> Router {
     static ENV: OnceLock<Arc<std::collections::HashMap<String, String>>> = OnceLock::new();
+    // The tools call these in process with the tenant and the actor already
+    // in the request (`weldsuite_mcp::call`), so the flags layer can read them.
     let v1 = with_slides(
         weldsuite_external_api::router::<()>(external_api_state(state), &mounts),
         state,
-    );
+    )
+    .layer(axum::middleware::from_fn_with_state(
+        Arc::clone(&state.flags),
+        weldsuite_pipeline::feature_flags,
+    ));
     let env = Arc::clone(ENV.get_or_init(|| Arc::new(weldsuite_mcp::McpState::env_from_process())));
     let issuer = std::env::var("OIDC_ISSUER")
         .ok()

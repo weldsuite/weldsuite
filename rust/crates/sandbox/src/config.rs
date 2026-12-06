@@ -137,7 +137,7 @@ impl std::fmt::Debug for SandboxConfig {
 }
 
 /// A Kubernetes quantity, loosely: digits (with a dot) and an optional unit.
-fn is_quantity(raw: &str) -> bool {
+pub(crate) fn is_quantity(raw: &str) -> bool {
     let digits = raw.trim_end_matches(|c: char| c.is_ascii_alphabetic());
     let unit = &raw[digits.len()..];
     !digits.is_empty()

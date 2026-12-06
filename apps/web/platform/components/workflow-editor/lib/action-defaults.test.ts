@@ -37,6 +37,8 @@ describe('WeldMerge actions', () => {
   it('stores the status and priority the create form displays', () => {
     expect(withActionDefaults('merge.create_issue', { teamId: 'mtm_1' })).toEqual({ teamId: 'mtm_1', status: 'backlog', priority: 0 });
     expect(withActionDefaults('merge.create_issue', { priority: 2 })).toEqual({ status: 'backlog', priority: 2 });
+    expect(withActionDefaults('merge.update_finding', { findingId: 'mfd_1' })).toEqual({ findingId: 'mfd_1', status: 'dismissed' });
+    expect(withActionDefaults('merge.update_finding', { status: 'open' })).toEqual({ status: 'open' });
   });
 
   it('asks for the team and title to create, the issue to update, the issue and text to comment', () => {
@@ -45,6 +47,10 @@ describe('WeldMerge actions', () => {
     expect(getMissingRequiredFields('merge.update_issue', {})).toEqual([{ labelKey: 'mergeIssue' }]);
     expect(getMissingRequiredFields('merge.update_issue', { issue: 'PLAT-1' })).toEqual([]);
     expect(getMissingRequiredFields('merge.comment_on_issue', { issue: 'PLAT-1' })).toEqual([{ labelKey: 'mergeComment' }]);
+    expect(getMissingRequiredFields('merge.update_finding', {})).toEqual([{ labelKey: 'mergeFinding' }, { labelKey: 'mergeFindingAction' }]);
+    expect(getMissingRequiredFields('merge.update_finding', { findingId: 'mfd_1', status: 'dismissed' })).toEqual([{ labelKey: 'mergeFindingReason' }]);
+    expect(getMissingRequiredFields('merge.update_finding', { findingId: 'mfd_1', status: 'dismissed', resolution: 'false_positive' })).toEqual([]);
+    expect(getMissingRequiredFields('merge.update_finding', { findingId: '{{trigger.record.id}}', status: 'open' })).toEqual([]);
     expect(getMissingRequiredFields('merge.comment_on_issue', { issue: 'PLAT-1', body: 'Done' })).toEqual([]);
   });
 });

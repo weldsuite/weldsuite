@@ -108,6 +108,10 @@ pub(crate) struct AppState {
     /// `SANDBOX_ENABLED`: where the agent tools of `computer:use` and
     /// `browser:use` run.
     pub(crate) sandboxes: Option<weldsuite_sandbox::Sandboxes>,
+    /// WeldMerge's security scanning (`crate::merge_security`): the scanner
+    /// pods, `merge-vulndb`, the SBOM store and the caps. `None` when neither
+    /// a scanner nor `merge-vulndb` is configured: scanning answers 503.
+    pub(crate) merge_security: Option<weldsuite_merge::security::SecurityServices>,
     /// WeldPanel's analytics engine (`crate::panel_sql`): DataFusion over the
     /// panel store, `None` without `S3_BUCKET_PANEL`.
     pub(crate) panel_sql: Option<Arc<dyn weldsuite_panel::AnalyticsSql>>,
@@ -670,6 +674,7 @@ mod tests {
             helpdesk_widget_host: None,
             ai: None,
             sandboxes: None,
+            merge_security: None,
             panel_sql: None,
             panel_project_state: None,
             panel_collector_state: None,

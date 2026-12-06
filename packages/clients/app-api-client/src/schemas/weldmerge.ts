@@ -67,6 +67,8 @@ export const MERGE_INBOX_KINDS = [
   'changes_requested',
   'assigned',
   'merged',
+  /** Findings the member's own pull request introduced (security scanning). */
+  'security_introduced',
 ] as const;
 export type MergeInboxKind = (typeof MERGE_INBOX_KINDS)[number];
 
@@ -256,6 +258,8 @@ export const updateMergeRepositorySchema = z
     prSync: z.boolean(),
     /** `two_way` and `import` work for GitHub and GitLab repositories. */
     issueSync: z.enum(MERGE_ISSUE_SYNC_MODES),
+    /** Security scanning on or off; needs `merge_security:manage`. */
+    securityScan: z.boolean(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, nonEmptyPatch);
@@ -501,6 +505,10 @@ export const mergeRepositoryDtoSchema = z.object({
   externalProject: z.string().nullable(),
   openPullRequestCount: z.number(),
   lastSyncedAt: z.string().nullable(),
+  /** Security scanning is on (absent while the backend predates it). */
+  securityScan: z.boolean().default(false),
+  securityLastScanId: z.string().nullable().default(null),
+  securityScannedAt: z.string().nullable().default(null),
   createdAt: z.string(),
 });
 export type MergeRepositoryDto = z.infer<typeof mergeRepositoryDtoSchema>;
@@ -541,6 +549,10 @@ export const mergeInboxItemSchema = z.object({
   read: z.boolean(),
   /** Hidden until this time; null when not snoozed. */
   snoozedUntil: z.string().nullable(),
+  /** `security_introduced` items: what the pull request brings in. */
+  security: z
+    .object({ count: z.number(), highestSeverity: z.enum(['critical', 'high', 'medium', 'low', 'unknown']) })
+    .nullish(),
 });
 export type MergeInboxItem = z.infer<typeof mergeInboxItemSchema>;
 

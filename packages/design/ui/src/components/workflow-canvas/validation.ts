@@ -106,6 +106,12 @@ export const ACTION_REQUIRED_FIELDS: Record<string, RequiredRule[]> = {
     { labelKey: 'title', isMissing: (c) => isBlank(c.title) },
   ],
   'merge.update_issue': [{ labelKey: 'mergeIssue', isMissing: (c) => isBlank(c.issue) }],
+  // A finding is dismissed with a reason; reopening needs none.
+  'merge.update_finding': [
+    { labelKey: 'mergeFinding', isMissing: (c) => isBlank(c.findingId) },
+    { labelKey: 'mergeFindingAction', isMissing: (c) => isBlank(c.status) },
+    { labelKey: 'mergeFindingReason', isMissing: (c) => c.status === 'dismissed' && isBlank(c.resolution) },
+  ],
   'merge.comment_on_issue': [
     { labelKey: 'mergeIssue', isMissing: (c) => isBlank(c.issue) },
     { labelKey: 'mergeComment', isMissing: (c) => isBlank(c.body) },

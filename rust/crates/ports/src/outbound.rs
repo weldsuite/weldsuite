@@ -165,6 +165,12 @@ impl HttpBodyStream for BufferedBody {
     }
 }
 
+/// A body held in memory as a stream of one chunk: for a small request body
+/// handed to [`DynOutboundHttp::send_body_stream`], and for tests.
+pub fn body_from_bytes(bytes: Vec<u8>) -> Box<dyn HttpBodyStream> {
+    Box::new(BufferedBody(Some(bytes)))
+}
+
 impl HttpStreamResponse {
     /// A whole answer as a stream of one chunk.
     pub fn buffered(response: HttpResponse) -> Self {
@@ -217,6 +223,33 @@ pub trait DynOutboundHttp: Send + Sync {
     ) -> BoxFuture<'_, Result<HttpStreamResponse, PortError>> {
         Box::pin(async move { self.send(request).await.map(HttpStreamResponse::buffered) })
     }
+
+    /// Sends a request whose body is read from `body` as it is sent, never
+    /// held whole (a repository archive streamed into a scanner pod).
+    /// `length` is the body's size when it is known: it becomes the
+    /// `content-length`; without it the body goes chunked. `request.body` is
+    /// ignored. The default reads the whole body and calls
+    /// [`send`](Self::send), so every client that can't stream (the test
+    /// doubles, the conformance bridge) still answers.
+    fn send_body_stream(
+        &self,
+        mut request: HttpRequest,
+        mut body: Box<dyn HttpBodyStream>,
+        length: Option<u64>,
+    ) -> BoxFuture<'_, Result<HttpResponse, PortError>> {
+        Box::pin(async move {
+            let mut whole = Vec::with_capacity(
+                length
+                    .and_then(|length| usize::try_from(length).ok())
+                    .map_or(0, |length| length.min(1 << 20)),
+            );
+            while let Some(chunk) = body.next_chunk().await? {
+                whole.extend_from_slice(&chunk);
+            }
+            request.body = Some(whole);
+            self.send(request).await
+        })
+    }
 }
 
 /// The outbound HTTP client a request uses (a request extension in
@@ -242,6 +275,16 @@ impl OutboundHttp {
     ) -> Result<HttpStreamResponse, PortError> {
         self.0.send_streaming(request).await
     }
+
+    /// [`DynOutboundHttp::send_body_stream`].
+    pub async fn send_body_stream(
+        &self,
+        request: HttpRequest,
+        body: Box<dyn HttpBodyStream>,
+        length: Option<u64>,
+    ) -> Result<HttpResponse, PortError> {
+        self.0.send_body_stream(request, body, length).await
+    }
 }
 
 #[cfg(test)]
@@ -258,6 +301,51 @@ mod tests {
                 .push(("content-type".to_owned(), "text/event-stream".to_owned()));
             Box::pin(std::future::ready(Ok(response)))
         }
+    }
+
+    /// Echoes the body it was sent.
+    struct Echo;
+
+    impl DynOutboundHttp for Echo {
+        fn send(&self, request: HttpRequest) -> BoxFuture<'_, Result<HttpResponse, PortError>> {
+            Box::pin(std::future::ready(Ok(HttpResponse::new(
+                200,
+                request.body.unwrap_or_default(),
+            ))))
+        }
+    }
+
+    struct Chunks(Vec<Vec<u8>>);
+
+    impl HttpBodyStream for Chunks {
+        fn next_chunk(&mut self) -> BoxFuture<'_, Result<Option<Vec<u8>>, PortError>> {
+            let next = if self.0.is_empty() {
+                None
+            } else {
+                Some(self.0.remove(0))
+            };
+            Box::pin(std::future::ready(Ok(next)))
+        }
+    }
+
+    #[tokio::test]
+    async fn a_client_that_cant_stream_a_request_collects_it_for_send() {
+        let http = OutboundHttp(Arc::new(Echo));
+        let body = Box::new(Chunks(vec![b"ab".to_vec(), b"cd".to_vec()]));
+        let answer = http
+            .send_body_stream(HttpRequest::empty("PUT", "x"), body, Some(4))
+            .await
+            .expect("answer");
+        assert_eq!(answer.text(), "abcd");
+        let one = http
+            .send_body_stream(
+                HttpRequest::empty("PUT", "x"),
+                body_from_bytes(b"z".to_vec()),
+                None,
+            )
+            .await
+            .expect("answer");
+        assert_eq!(one.text(), "z");
     }
 
     #[tokio::test]

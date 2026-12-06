@@ -19,6 +19,7 @@ vi.mock('@/lib/i18n/provider', async () => {
   return { useI18n: () => ({ t: english, language: 'en' }) };
 });
 vi.mock('@weldsuite/permissions/react', () => ({ useCan: () => state.can }));
+vi.mock('@/hooks/queries/use-feature-flags-queries', () => ({ useFeatureFlag: () => true }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/hooks/queries/use-weldchat-queries', () => ({ useChannels: () => state.channels }));
 vi.mock('@/hooks/queries/use-weldmerge-queries', () => ({

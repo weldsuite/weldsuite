@@ -51,6 +51,7 @@ mod know;
 mod legal_entities;
 mod list;
 mod mail;
+mod merge;
 mod oauth;
 mod odata;
 mod owner;
@@ -264,6 +265,11 @@ where
     };
     let router = if mounts("mail") {
         mail::routes(router)
+    } else {
+        router
+    };
+    let router = if mounts("merge") {
+        merge::routes(router)
     } else {
         router
     };

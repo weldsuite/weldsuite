@@ -14,9 +14,9 @@ use serde_json::{Value, json};
 use weldsuite_ports::BoxFuture;
 
 /// The events WeldMerge mirrors and syncs (`MERGE_GITHUB_FORWARDED_EVENTS`):
-/// pull requests, reviews, checks, issues, issue comments and the
-/// installation lifecycle.
-pub const FORWARDED_EVENTS: [&str; 7] = [
+/// pull requests, reviews, checks, issues, issue comments, the installation
+/// lifecycle, and pushes (security scans of the default branch).
+pub const FORWARDED_EVENTS: [&str; 8] = [
     "pull_request",
     "pull_request_review",
     "check_suite",
@@ -24,6 +24,7 @@ pub const FORWARDED_EVENTS: [&str; 7] = [
     "issues",
     "issue_comment",
     "installation",
+    "push",
 ];
 
 /// `isForwardedToMerge(event)`.
@@ -112,7 +113,7 @@ mod tests {
         assert!(is_forwarded_to_merge("installation"));
         assert!(!is_forwarded_to_merge("projects_v2_item"));
         assert!(!is_forwarded_to_merge("projects_v2"));
-        assert!(!is_forwarded_to_merge("push"));
+        assert!(is_forwarded_to_merge("push"));
         assert!(!is_forwarded_to_merge("ping"));
     }
 

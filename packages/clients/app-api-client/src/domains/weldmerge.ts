@@ -92,6 +92,30 @@ import type {
   UpdateMergeReleaseInput,
 } from '../schemas/weldmerge-across';
 
+import type {
+  BulkMergeFindingsInput,
+  CreateMergeFindingIssueInput,
+  CreateMergeFindingIssuesInput,
+  ExplainMergeFindingInput,
+  ListMergeDependenciesQuery,
+  ListMergeFindingsQuery,
+  ListMergeScansQuery,
+  MergeBulkFindingsResult,
+  MergeDependency,
+  MergeFinding,
+  MergeFindingDetail,
+  MergeFindingExplanation,
+  MergeFindingIssueResult,
+  MergeFindingIssuesResult,
+  MergePullRequestSecurity,
+  MergeSbomFormat,
+  MergeScan,
+  MergeSecurityOverview,
+  MergeSecuritySettings,
+  UpdateMergeFindingInput,
+  UpdateMergeSecuritySettingsInput,
+} from '../schemas/weldmerge-security';
+
 const base = '/merge';
 
 function query(params: Record<string, string | number | undefined | null>): string {
@@ -343,6 +367,30 @@ export function createWeldMergeApi(api: ClientApi) {
       remove(id: string): Promise<void> {
         return api.delete(`${base}/repositories/${id}`);
       },
+      /** *Scan now*: queues a security scan of the default branch (409 `SCAN_RATE_LIMITED` within 5 minutes). */
+      startScan(id: string): Promise<DataResponse<MergeScan>> {
+        return api.post(`${base}/repositories/${id}/scans`, {});
+      },
+      dependencies(id: string, params: ListMergeDependenciesQuery = {}): Promise<ListResponse<MergeDependency>> {
+        return api.get(
+          `${base}/repositories/${id}/dependencies${query({
+            q: params.q,
+            ecosystem: params.ecosystem,
+            scope: params.scope,
+            direct: params.direct === undefined ? undefined : String(params.direct),
+            cursor: params.cursor,
+            limit: params.limit,
+          })}`,
+        );
+      },
+      /** The SBOM file (CycloneDX 1.6 or SPDX 2.3), as the raw response so the caller can save it. */
+      sbom(id: string, format: MergeSbomFormat): Promise<Response> {
+        return api.getRaw(`${base}/repositories/${id}/sbom${query({ format })}`);
+      },
+      /** The CycloneDX VEX from `not_affected` dismissals, as the raw response. */
+      vex(id: string): Promise<Response> {
+        return api.getRaw(`${base}/repositories/${id}/vex`);
+      },
       /** Re-reads open and recently merged pull requests from the provider. */
       sync(id: string): Promise<DataResponse<MergeRepositorySyncResult>> {
         return api.post(`${base}/repositories/${id}/sync`, {});
@@ -414,6 +462,77 @@ export function createWeldMergeApi(api: ClientApi) {
       },
       publish(id: string, input: PublishMergeReleaseInput): Promise<DataResponse<MergePublishReleaseResult>> {
         return api.post(`${base}/releases/${id}/publish`, input);
+      },
+    },
+
+    /** Security scanning (`/merge/security/*`); every route answers 404 while the `weldmerge-security` flag is off. */
+    security: {
+      overview(params: { repositoryId?: string } = {}): Promise<DataResponse<MergeSecurityOverview>> {
+        return api.get(`${base}/security/overview${query({ repositoryId: params.repositoryId })}`);
+      },
+      findings: {
+        list(params: ListMergeFindingsQuery = {}): Promise<ListResponse<MergeFinding>> {
+          return api.get(
+            `${base}/security/findings${query({
+              repositoryId: params.repositoryId,
+              teamId: params.teamId,
+              kind: params.kind?.join(','),
+              severity: params.severity?.join(','),
+              status: params.status?.join(','),
+              q: params.q,
+              knownExploited: params.knownExploited ? 'true' : undefined,
+              cursor: params.cursor,
+              limit: params.limit,
+            })}`,
+          );
+        },
+        get(id: string): Promise<DataResponse<MergeFindingDetail>> {
+          return api.get(`${base}/security/findings/${id}`);
+        },
+        update(id: string, input: UpdateMergeFindingInput): Promise<DataResponse<MergeFinding>> {
+          return api.patch(`${base}/security/findings/${id}`, input);
+        },
+        bulk(input: BulkMergeFindingsInput): Promise<DataResponse<MergeBulkFindingsResult>> {
+          return api.post(`${base}/security/findings/bulk`, input);
+        },
+        createIssue(id: string, input: CreateMergeFindingIssueInput = {}): Promise<DataResponse<MergeFindingIssueResult>> {
+          return api.post(`${base}/security/findings/${id}/issue`, input);
+        },
+        createIssues(input: CreateMergeFindingIssuesInput): Promise<DataResponse<MergeFindingIssuesResult>> {
+          return api.post(`${base}/security/findings/issues`, input);
+        },
+        /** AI answer in Markdown, charged in credits. */
+        explain(id: string, input: ExplainMergeFindingInput): Promise<DataResponse<MergeFindingExplanation>> {
+          return api.post(`${base}/security/findings/${id}/explain`, input);
+        },
+      },
+      scans: {
+        list(params: ListMergeScansQuery = {}): Promise<ListResponse<MergeScan>> {
+          return api.get(
+            `${base}/security/scans${query({
+              repositoryId: params.repositoryId,
+              pullRequestId: params.pullRequestId,
+              status: params.status,
+              cursor: params.cursor,
+              limit: params.limit,
+            })}`,
+          );
+        },
+        get(id: string): Promise<DataResponse<MergeScan>> {
+          return api.get(`${base}/security/scans/${id}`);
+        },
+      },
+      settings: {
+        get(): Promise<DataResponse<MergeSecuritySettings>> {
+          return api.get(`${base}/security/settings`);
+        },
+        update(input: UpdateMergeSecuritySettingsInput): Promise<DataResponse<MergeSecuritySettings>> {
+          return api.put(`${base}/security/settings`, input);
+        },
+      },
+      /** The latest pull request scan: its state, conclusion and the findings it introduced. */
+      pullRequest(pullRequestId: string): Promise<DataResponse<MergePullRequestSecurity>> {
+        return api.get(`${base}/pull-requests/${pullRequestId}/security`);
       },
     },
 

@@ -199,6 +199,8 @@ describe('WeldMerge action summaries', () => {
     expect(getConfigSummary('merge.update_issue', { issue: 'PLAT-209' }, labels)).toBe('PLAT-209');
     expect(getConfigSummary('merge.comment_on_issue', { issue: '{{trigger.record.key}}', body: 'x' }, labels)).toBe('{{trigger.record.key}}');
     expect(getConfigSummary('merge.update_issue', {}, labels)).toBe('');
+    expect(getConfigSummary('merge.update_finding', { findingId: '{{trigger.record.id}}', status: 'open' }, labels)).toBe('{{trigger.record.id}}');
+    expect(getConfigSummary('merge.update_finding', {}, labels)).toBe('');
   });
 });
 

@@ -59,6 +59,9 @@ export const navigation = {
     companies: 'Empresas',
     cycles: 'Ciclos',
     releases: 'Versiones',
+    security: 'Seguridad',
+    findings: 'Hallazgos',
+    dependencies: 'Dependencias',
     connect: 'Connect',
     dashboard: 'Panel',
     declarations: 'Declaraciones',
@@ -223,6 +226,7 @@ export const navigation = {
       issues: 'Incidencias',
       cycles: 'Ciclos',
       releases: 'Versiones',
+      security: 'Seguridad',
       settings: 'Configuración',
     },
     weldslides: {
