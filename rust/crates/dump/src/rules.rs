@@ -126,6 +126,11 @@ pub(crate) const MASTER: &[MasterTable] = &[
     skip("billing_accounts", BILLING),
     skip("billing_invoices", BILLING),
     skip("billing_payments", BILLING),
+    // WeldBound's signup keys go with the workspace, so its forms keep
+    // working; its sending tier and overrides too, like the outbound mail
+    // policies.
+    rows("bound_publishable_keys", Workspace),
+    rows("bound_sending_policies", Workspace),
     rows("commerce_connection_registry", Workspace),
     skip("credit_packages", PRICES),
     rows("credit_transactions", Workspace),

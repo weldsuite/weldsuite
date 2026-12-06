@@ -143,6 +143,14 @@ pub const TABLES: &[Table] = &[
     ),
     stays("billing_invoices", "Mollie invoices: Global has none"),
     stays("billing_payments", "Mollie payments: Global has none"),
+    stays(
+        "bound_publishable_keys",
+        "Global had no WeldBound (ADR BOUND-001 came after the move)",
+    ),
+    stays(
+        "bound_sending_policies",
+        "Global had no WeldBound (ADR BOUND-001 came after the move)",
+    ),
     moves("commerce_connection_registry", WORKSPACE),
     stays("credit_packages", "this install's own credit packages"),
     moves("credit_transactions", WORKSPACE),
