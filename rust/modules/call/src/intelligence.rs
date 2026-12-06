@@ -14,7 +14,9 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::PrimitiveDateTime;
-use weldsuite_catalogs::entity_events::{CALL_CREATED, CALL_DELETED, CALL_UPDATED};
+use weldsuite_catalogs::entity_events::{
+    CALL_CREATED, CALL_DELETED, CALL_UPDATED, VOIP_PHONE_NUMBER_DELETED,
+};
 use weldsuite_db::{orm, utc_now};
 use weldsuite_kit::validation::{Field, Issues, Presence, Text, query_values};
 use weldsuite_kit::{ApiError, Created, Data, NoContent};
@@ -25,6 +27,9 @@ use weldsuite_schema::tenant::{
 };
 
 use crate::calls::{iso_of, query_param};
+use crate::didww_buy;
+use crate::didww_support;
+use crate::registry;
 use crate::sip_trunks::{TRUNK_NUMBER_REFUSAL, TRUNK_PROVIDER};
 use crate::{CallState, Caller, internal, js, validate};
 
@@ -37,7 +42,11 @@ const CALL_DENIED: &str = "You do not have access to this call";
 
 /// `GET /api/call-intelligence/phone-numbers[?status=&provider=]`: the
 /// live numbers, the default first.
-pub(crate) async fn list_numbers(caller: Caller, RawQuery(query): RawQuery) -> Response {
+pub(crate) async fn list_numbers(
+    State(state): State<CallState>,
+    caller: Caller,
+    RawQuery(query): RawQuery,
+) -> Response {
     let query = query_values(query.as_deref());
     let status = query_param(&query, "status").filter(|s| !s.is_empty());
     let provider = query_param(&query, "provider").filter(|p| !p.is_empty());
@@ -52,14 +61,35 @@ pub(crate) async fn list_numbers(caller: Caller, RawQuery(query): RawQuery) -> R
         .order_by(numbers::Column::IsDefault, Order::Desc)
         .order_by(numbers::Column::CreatedAt, Order::Desc)
         .all(&orm(&caller.db))
-        .await
-        .and_then(|found| {
-            found
-                .into_iter()
-                .map(serde_json::to_value)
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(|error| json_error(&error))
-        });
+        .await;
+    // What the registry holds about the bought numbers' billing.
+    let found = match found {
+        Ok(found) => {
+            let ids: Vec<String> = found
+                .iter()
+                .filter(|number| number.provider == didww_support::PROVIDER)
+                .map(|number| number.id.clone())
+                .collect();
+            let reference =
+                registry::reference(caller.clerk_org_id.as_deref(), &caller.workspace_id);
+            let billing = match caller.master(&state) {
+                Some(master) if !ids.is_empty() => {
+                    registry::billing_of(&master, &reference, &ids).await
+                }
+                _ => Ok(std::collections::HashMap::new()),
+            };
+            billing.and_then(|mut billing| {
+                found
+                    .iter()
+                    .map(|number| {
+                        didww_support::number_json(number, billing.remove(&number.id))
+                            .map_err(|error| json_error(&error))
+                    })
+                    .collect::<Result<Vec<_>, _>>()
+            })
+        }
+        Err(error) => Err(error),
+    };
     match found {
         Ok(found) => Data(found).into_response(),
         Err(error) => internal(&error, "Failed to fetch phone numbers"),
@@ -327,6 +357,24 @@ pub(crate) async fn delete_number(
         // system (desk/phone/sip-trunks).
         Ok(Some((provider, _))) if provider == TRUNK_PROVIDER => {
             return ApiError::conflict(TRUNK_NUMBER_REFUSAL).into_response();
+        }
+        // A number bought at DIDWW is ended there (and stops being billed).
+        Ok(Some((provider, _))) if provider == didww_support::PROVIDER => {
+            let model = match didww_support::find_number(&caller.db, &id).await {
+                Ok(Some(model)) => model,
+                Ok(None) => return ApiError::not_found("Phone number", Some(&id)).into_response(),
+                Err(error) => return internal(&error, "Failed to delete phone number"),
+            };
+            if let Err(response) = didww_buy::release(&state, &caller, &model).await {
+                return response;
+            }
+            caller.publish(
+                &state,
+                VOIP_PHONE_NUMBER_DELETED,
+                &id,
+                &json!({ "id": id, "phoneNumber": model.phone_number, "status": "released" }),
+            );
+            return NoContent.into_response();
         }
         Ok(Some(_)) => {}
         Ok(None) => return ApiError::not_found("Phone number", Some(&id)).into_response(),

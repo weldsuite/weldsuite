@@ -503,7 +503,6 @@ export const apiErrors: Record<string, string> = {
   "Person": "Persona",
   "PersonCompany": "Persona y empresa",
   "Phone number": "Número de teléfono",
-  "Phone numbers in {0} require a verified address.": "Los números de teléfono en {0} requieren una dirección verificada.",
   "Phone service is not activated": "El servicio de telefonía no está activado",
   "Phone system": "Sistema telefónico",
   "Pick a list of people.": "Elige una lista de personas.",

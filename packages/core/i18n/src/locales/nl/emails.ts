@@ -333,6 +333,8 @@ export const emails: Strings<typeof en> = {
     workspace: 'Werkruimte',
     renewsOn: 'Abonnementscredits vernieuwen op',
     credits: 'Credits',
+    numbersRenewOn: 'Telefoonnummers vernieuwen op',
+    numbersCredits: 'Benodigde credits',
     empty: {
       subject: '"{workspace}" heeft geen credits meer',
       preview: 'Gebruik dat credits kost stopt tot je nieuwe koopt.',
@@ -356,6 +358,14 @@ export const emails: Strings<typeof en> = {
       body: 'We konden de automatische aankoop van {credits} credits voor {workspace} niet afschrijven van de betaalmethode, dus automatisch aanvullen staat nu uit.',
       note: 'Controleer de betaalmethode op de facturatiepagina en zet automatisch aanvullen daarna weer aan. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.',
       button: 'Naar facturatie',
+    },
+    numbersRenewal: {
+      subject: 'Voeg credits toe om de telefoonnummers van "{workspace}" te houden',
+      preview: 'Je telefoonnummers vernieuwen op {date} en hebben {credits} credits nodig.',
+      heading: 'Je telefoonnummers hebben credits nodig om te vernieuwen',
+      body: 'De telefoonnummers van {workspace} vernieuwen op {date} voor in totaal {credits} credits, en de credits die je hebt gekocht zijn daarvoor niet genoeg. Een nummer dat niet vernieuwd kan worden, wordt gepauzeerd: het ontvangt en maakt geen gesprekken tot de credits er zijn.',
+      note: 'Voeg credits toe vóór {date} om je nummers te laten doorlopen. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.',
+      button: 'Credits kopen',
     },
   },
   billingInvoice: {

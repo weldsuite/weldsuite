@@ -491,15 +491,17 @@ const SPECS: Spec[] = [
   },
   // The credit wallet (ADR BILL-018): no flag, the wallet is empty;
   // `planused`, the plan's credits for the period are used up; `topupfailed`,
-  // an automatic top-up couldn't be charged and is off.
+  // an automatic top-up couldn't be charged and is off; `numbersrenewal`, the
+  // credits bought won't cover the phone numbers' renewal.
   {
     id: 'billing.wallet',
-    flags: ['planused', 'topupfailed'],
+    flags: ['planused', 'topupfailed', 'numbersrenewal'],
     fields: ['workspace_name', 'renews_on', 'credits', 'url'],
-    exclude: (f) => f.has('planused') && f.has('topupfailed'),
+    exclude: (f) => ['planused', 'topupfailed', 'numbersrenewal'].filter((k) => f.has(k)).length > 1,
     props: (f) => {
       let kind = 'empty';
-      if (f.has('topupfailed')) kind = 'autoTopUpFailed';
+      if (f.has('numbersrenewal')) kind = 'numbersRenewal';
+      else if (f.has('topupfailed')) kind = 'autoTopUpFailed';
       else if (f.has('planused')) kind = 'planUsed';
       return {
         kind,

@@ -99,6 +99,9 @@ pub enum WalletMailKind {
     PlanUsed,
     /// An auto top-up couldn't be charged, so auto top-up is off.
     AutoTopUpFailed,
+    /// The credits bought won't cover the monthly renewal of the
+    /// workspace's phone numbers.
+    NumbersRenewal,
 }
 
 impl WalletMailKind {
@@ -107,6 +110,7 @@ impl WalletMailKind {
             Self::Empty => "billing.wallet.empty",
             Self::PlanUsed => "billing.wallet.plan-used",
             Self::AutoTopUpFailed => "billing.wallet.auto-top-up-failed",
+            Self::NumbersRenewal => "billing.wallet.numbers-renewal",
         }
     }
 }
@@ -120,9 +124,10 @@ pub struct WalletMail {
     pub recipients: Vec<String>,
     pub language: Language,
     /// [`WalletMailKind::PlanUsed`]: when the plan's credits renew,
-    /// formatted (`1 januari 2027`).
+    /// [`WalletMailKind::NumbersRenewal`]: when the numbers do, formatted (`1 januari 2027`).
     pub renews_on: Option<String>,
     /// [`WalletMailKind::AutoTopUpFailed`]: the credits it tried to buy,
+    /// [`WalletMailKind::NumbersRenewal`]: the credits the numbers need,
     /// formatted (`5.000`).
     pub credits: Option<String>,
     /// The billing page.

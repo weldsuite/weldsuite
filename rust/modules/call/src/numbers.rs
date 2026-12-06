@@ -1,7 +1,5 @@
-//! Telnyx numbers: available numbers in the shape the purchase UI reads
-//! (`lib/telnyx-available-numbers.ts`), the price list's markup and a
-//! number's customer price (`services/phone-number-pricing.ts`), and the
-//! regulatory requirements of ordering one
+//! The price list's markup (shared with DIDWW numbers) and the regulatory
+//! requirements of ordering a Telnyx number
 //! (`services/phone-number-requirements.ts`).
 
 use sea_orm::prelude::BigDecimal;
@@ -21,119 +19,6 @@ pub(crate) fn as_text(value: &Value) -> String {
     }
 }
 
-/// `regionName(regions, types)`: the trimmed name of the first region of
-/// one of `types`, when not empty.
-fn region_name(regions: &[Value], types: &[&str]) -> Option<String> {
-    let hit = regions.iter().find(|r| {
-        r["region_type"]
-            .as_str()
-            .is_some_and(|t| !t.is_empty() && types.contains(&t))
-    })?;
-    let name = weldsuite_kit::validation::js_trim(hit["region_name"].as_str()?);
-    (!name.is_empty()).then(|| name.to_owned())
-}
-
-/// A string field that is a non-empty string (`typeof x === 'string' && x`).
-fn non_empty(value: &Value) -> Option<&str> {
-    value.as_str().filter(|s| !s.is_empty())
-}
-
-/// `mapTelnyxAvailableNumber(row, fallbackCountry)`; `None` without a
-/// number.
-pub(crate) fn map_available(row: &Value, fallback_country: &str) -> Option<Value> {
-    let phone = row["phone_number"]
-        .as_str()
-        .map(|p| weldsuite_kit::validation::js_trim(p).to_owned())
-        .unwrap_or_default();
-    if phone.is_empty() {
-        return None;
-    }
-    let regions: Vec<Value> = row["region_information"]
-        .as_array()
-        .cloned()
-        .unwrap_or_default();
-    let iso = row["iso_country"]
-        .as_str()
-        .map(|i| weldsuite_kit::validation::js_trim(i).to_owned())
-        .filter(|i| !i.is_empty())
-        .or_else(|| region_name(&regions, &["country_code"]))
-        .unwrap_or_else(|| fallback_country.to_owned());
-    let features: Vec<String> = row["features"]
-        .as_array()
-        .map(|list| {
-            list.iter()
-                .map(|f| match &f["name"] {
-                    Value::Null => String::new(),
-                    name => js::string(name).to_lowercase(),
-                })
-                .filter(|name| !name.is_empty())
-                .collect()
-        })
-        .unwrap_or_default();
-    let mut out = Map::new();
-    out.insert("phone_number".to_owned(), json!(phone));
-    let friendly = row["friendly_name"]
-        .as_str()
-        .map(|f| weldsuite_kit::validation::js_trim(f).to_owned())
-        .filter(|f| !f.is_empty())
-        .unwrap_or_else(|| phone.clone());
-    out.insert("friendly_name".to_owned(), json!(friendly));
-    out.insert("iso_country".to_owned(), json!(iso.to_uppercase()));
-    if let Some(locality) = non_empty(&row["locality"])
-        .map(str::to_owned)
-        .or_else(|| region_name(&regions, &["location", "rate_center"]))
-    {
-        out.insert("locality".to_owned(), json!(locality));
-    }
-    if let Some(region) = non_empty(&row["region"])
-        .map(str::to_owned)
-        .or_else(|| region_name(&regions, &["state"]))
-    {
-        out.insert("region".to_owned(), json!(region));
-    }
-    if let Some(kind) = row.get("phone_number_type") {
-        out.insert("phone_number_type".to_owned(), kind.clone());
-    }
-    out.insert("region_information".to_owned(), Value::Array(regions));
-    let cost = &row["cost_information"];
-    if js::truthy(cost) && (js::truthy(&cost["monthly_cost"]) || js::truthy(&cost["upfront_cost"]))
-    {
-        let text = |value: &Value| match value {
-            Value::Null => "0".to_owned(),
-            other => js::string(other),
-        };
-        let currency = if js::truthy(&cost["currency"]) {
-            cost["currency"].clone()
-        } else {
-            json!("USD")
-        };
-        out.insert(
-            "cost_information".to_owned(),
-            json!({
-                "currency": currency,
-                "monthly_cost": text(&cost["monthly_cost"]),
-                "upfront_cost": text(&cost["upfront_cost"]),
-            }),
-        );
-    }
-    out.insert(
-        "features".to_owned(),
-        Value::Array(
-            features
-                .iter()
-                .map(|name| json!({ "name": name }))
-                .collect(),
-        ),
-    );
-    let has =
-        |name: &str| js::truthy(&row["capabilities"][name]) || features.iter().any(|f| f == name);
-    out.insert(
-        "capabilities".to_owned(),
-        json!({ "voice": has("voice"), "sms": has("sms"), "mms": has("mms") }),
-    );
-    Some(Value::Object(out))
-}
-
 /// `normalizeNumberType(type)`.
 pub(crate) fn normalize_type(kind: &str) -> String {
     weldsuite_kit::validation::js_trim(kind)
@@ -144,15 +29,6 @@ pub(crate) fn normalize_type(kind: &str) -> String {
 /// `isDefaultTelephonyPricing(countryCode, numberType)`: the `*`/`*` row.
 pub(crate) fn is_default_pricing(country: &str, kind: &str) -> bool {
     weldsuite_kit::validation::js_trim(country) == "*" && normalize_type(kind) == "*"
-}
-
-/// `pricingLookupKey(countryCode, numberType)`.
-fn lookup_key(country: &str, kind: &str) -> String {
-    format!(
-        "{}:{}",
-        weldsuite_kit::validation::js_trim(country).to_uppercase(),
-        normalize_type(kind)
-    )
 }
 
 /// An active `telephony_number_pricing` row, numerics as Drizzle reads
@@ -241,19 +117,6 @@ pub(crate) async fn price_list(master: &PgPool, ordered: bool) -> Result<Vec<Pri
         .collect())
 }
 
-/// `resolveTelephonyMarkup(rows, countryCode, numberType)`: the exact row's
-/// markup, else the default row's.
-pub(crate) fn resolve_markup(rows: &[PriceRow], country: &str, kind: &str) -> Option<Markup> {
-    let key = lookup_key(country, kind);
-    rows.iter()
-        .find(|r| lookup_key(&r.country_code, &r.number_type) == key)
-        .or_else(|| {
-            rows.iter()
-                .find(|r| is_default_pricing(&r.country_code, &r.number_type))
-        })
-        .map(|r| r.markup.clone())
-}
-
 /// `applyTelephonyMarkupMajor(wholesaleMajor, markup)`.
 pub(crate) fn apply_markup(wholesale: &str, markup: Option<&Markup>) -> Option<String> {
     let major = js::parse_float(wholesale).filter(|n| n.is_finite())?;
@@ -270,19 +133,6 @@ pub(crate) fn apply_markup(wholesale: &str, markup: Option<&Markup>) -> Option<S
     Some(js::to_fixed2(sell))
 }
 
-/// `applyTelephonyMarkupToCost(cost, markup)`.
-pub(crate) fn apply_markup_to_cost(cost: &Value, markup: Option<&Markup>) -> Value {
-    if !cost.is_object() {
-        return cost.clone();
-    }
-    let text = |key: &str| js::string(&cost[key]);
-    let monthly =
-        apply_markup(&text("monthly_cost"), markup).unwrap_or_else(|| text("monthly_cost"));
-    let upfront =
-        apply_markup(&text("upfront_cost"), markup).unwrap_or_else(|| text("upfront_cost"));
-    json!({ "currency": cost["currency"], "monthly_cost": monthly, "upfront_cost": upfront })
-}
-
 /// `majorToCents(major)`.
 pub(crate) fn major_to_cents(major: &str) -> i64 {
     match js::parse_float(major) {
@@ -290,107 +140,6 @@ pub(crate) fn major_to_cents(major: &str) -> i64 {
         Some(n) if n.is_finite() && n > 0.0 => (n * 100.0 + 0.5).floor() as i64,
         _ => 0,
     }
-}
-
-/// `pickWholesaleMajor(catalog, live)`.
-fn pick_wholesale(catalog: Option<&str>, live: Option<&str>) -> Option<String> {
-    for value in [catalog, live].into_iter().flatten() {
-        if js::parse_float(value).is_some_and(|n| n.is_finite() && n > 0.0) {
-            return Some(value.to_owned());
-        }
-    }
-    None
-}
-
-/// `lookupTelnyxWholesale(env, phoneNumber, countryCode)`: `(monthly,
-/// upfront)` of the number on Telnyx.
-async fn live_wholesale(
-    telnyx: &Telnyx,
-    phone_number: &str,
-    country: &str,
-) -> Result<Option<(String, String, String)>, TelnyxError> {
-    let national = phone_number.strip_prefix('+').unwrap_or(phone_number);
-    let units: Vec<u16> = national.encode_utf16().collect();
-    let tail = String::from_utf16_lossy(&units[units.len().saturating_sub(8)..]);
-    let upper = country.to_uppercase();
-    let params = js::search_params(&[
-        ("filter[country_code]", &upper),
-        ("filter[limit]", "20"),
-        ("filter[features][]", "voice"),
-        ("filter[phone_number][contains]", &tail),
-    ]);
-    let response = telnyx
-        .request("GET", &format!("/available_phone_numbers?{params}"), None)
-        .await?;
-    let mapped: Vec<Value> = response["data"]
-        .as_array()
-        .map(|rows| {
-            rows.iter()
-                .filter_map(|r| map_available(r, country))
-                .collect()
-        })
-        .unwrap_or_default();
-    let hit = mapped
-        .iter()
-        .find(|n| n["phone_number"] == phone_number)
-        .or_else(|| mapped.first());
-    let Some(cost) = hit
-        .map(|h| &h["cost_information"])
-        .filter(|c| c.is_object())
-    else {
-        return Ok(None);
-    };
-    let or = |key: &str, fallback: &str| {
-        cost[key]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .unwrap_or(fallback)
-            .to_owned()
-    };
-    Ok(Some((
-        or("monthly_cost", "0"),
-        or("upfront_cost", "0"),
-        or("currency", "USD"),
-    )))
-}
-
-/// `resolveCustomerPhonePrice(env, args)`: whether the number has a
-/// customer price (catalog wholesale, or Telnyx's live one, plus markup).
-pub(crate) async fn has_customer_price(
-    telnyx: &Telnyx,
-    rows: &[PriceRow],
-    country_code: &str,
-    number_type: &str,
-    phone_number: &str,
-) -> Result<bool, TelnyxError> {
-    let country = country_code.to_uppercase();
-    let kind = normalize_type(number_type);
-    let catalog = rows.iter().find(|r| {
-        r.country_code.to_uppercase() == country && normalize_type(&r.number_type) == kind
-    });
-    let markup = resolve_markup(rows, &country, &kind)
-        .or_else(|| catalog.map(|c| c.markup.clone()))
-        .unwrap_or_default();
-    let mut wholesale = catalog.map(|c| c.monthly_price.clone());
-    // The setup fee only decides whether Telnyx is asked; its price goes to
-    // billing-worker, which is not here.
-    let setup = catalog.map(|c| c.setup_fee.clone());
-    // `!value || parseFloat(value) <= 0`: NaN is not <= 0.
-    let needs_live = |value: &Option<String>| match value.as_deref().filter(|v| !v.is_empty()) {
-        None => true,
-        Some(text) => js::parse_float(text).is_some_and(|n| n <= 0.0),
-    };
-    if (needs_live(&wholesale) || needs_live(&setup))
-        && let Some((monthly, _upfront, _currency)) =
-            live_wholesale(telnyx, phone_number, &country).await?
-    {
-        wholesale = pick_wholesale(wholesale.as_deref(), Some(&monthly));
-    }
-    let Some(wholesale) = wholesale.filter(|w| !w.is_empty()) else {
-        return Ok(false);
-    };
-    let monthly = apply_markup(&wholesale, Some(&markup)).unwrap_or(wholesale);
-    Ok(major_to_cents(&monthly) >= 1)
 }
 
 // ── regulatory requirements ──────────────────────────────────────────────────
@@ -658,50 +407,6 @@ pub(crate) async fn submit_requirements(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn available_numbers_map_like_the_worker() {
-        let row = json!({
-            "phone_number": " +31201234567 ",
-            "region_information": [
-                { "region_type": "country_code", "region_name": "nl" },
-                { "region_type": "rate_center", "region_name": " Amsterdam " },
-            ],
-            "cost_information": { "monthly_cost": "1.00", "upfront_cost": "0.50" },
-            "features": [{ "name": "Voice" }, { "name": "sms" }],
-        });
-        let mapped = map_available(&row, "DE").expect("mapped");
-        assert_eq!(mapped["iso_country"], "NL");
-        assert_eq!(mapped["locality"], "Amsterdam");
-        assert_eq!(mapped["cost_information"]["currency"], "USD");
-        assert_eq!(
-            mapped["capabilities"],
-            json!({ "voice": true, "sms": true, "mms": false })
-        );
-        assert!(mapped.get("region").is_none());
-        assert!(map_available(&json!({ "phone_number": "" }), "NL").is_none());
-    }
-
-    #[test]
-    fn markups_apply_like_the_worker() {
-        let percent = Markup {
-            amount: None,
-            percent: Some("20.00".to_owned()),
-        };
-        let flat = Markup {
-            amount: Some(150),
-            percent: None,
-        };
-        assert_eq!(
-            apply_markup("1.00", Some(&percent)).as_deref(),
-            Some("1.20")
-        );
-        assert_eq!(apply_markup("10", Some(&flat)).as_deref(), Some("11.50"));
-        assert_eq!(apply_markup("abc", Some(&flat)), None);
-        assert_eq!(major_to_cents("1.005"), 100);
-        assert_eq!(major_to_cents("-1"), 0);
-        assert_eq!(normalize_type(" Toll_Free "), "toll-free");
-    }
 
     #[test]
     fn requirements_flatten_like_the_worker() {

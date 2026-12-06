@@ -338,6 +338,8 @@ export const emails: Strings<typeof en> = {
     workspace: 'Espacio de trabajo',
     renewsOn: 'Los créditos del plan se renuevan el',
     credits: 'Créditos',
+    numbersRenewOn: 'Los números de teléfono se renuevan el',
+    numbersCredits: 'Créditos necesarios',
     empty: {
       subject: '"{workspace}" se ha quedado sin créditos',
       preview: 'El uso que cuesta créditos se detiene hasta que compres más.',
@@ -361,6 +363,14 @@ export const emails: Strings<typeof en> = {
       body: 'No hemos podido cobrar la recarga automática de {credits} créditos de {workspace} en su método de pago, así que la recarga automática se ha desactivado.',
       note: 'Revisa el método de pago en la página de facturación y vuelve a activar la recarga automática. Recibes este correo porque gestionas la facturación del espacio de trabajo.',
       button: 'Abrir facturación',
+    },
+    numbersRenewal: {
+      subject: 'Añade créditos para conservar los números de teléfono de "{workspace}"',
+      preview: 'Tus números de teléfono se renuevan el {date} y necesitan {credits} créditos.',
+      heading: 'Tus números de teléfono necesitan créditos para renovarse',
+      body: 'Los números de teléfono de {workspace} se renuevan el {date} por un total de {credits} créditos, y los créditos que compraste no bastan. Un número que no se puede renovar se pausa: no recibe ni hace llamadas hasta que haya créditos.',
+      note: 'Añade créditos antes del {date} para que tus números sigan funcionando. Recibes este correo porque gestionas la facturación del espacio de trabajo.',
+      button: 'Comprar créditos',
     },
   },
   billingInvoice: {

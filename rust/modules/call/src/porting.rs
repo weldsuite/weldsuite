@@ -48,8 +48,6 @@ const MAX_BYTES: usize = 10 * 1024 * 1024;
 
 /// One file of a multipart form (`File`).
 pub(crate) struct FormFile {
-    pub(crate) name: String,
-    pub(crate) content_type: String,
     pub(crate) bytes: Vec<u8>,
 }
 
@@ -82,17 +80,11 @@ pub(crate) async fn read_form_file(
         if field.name() != Some("file") {
             continue;
         }
-        let Some(name) = field.file_name().map(str::to_owned) else {
+        if field.file_name().is_none() {
             return Ok(None);
-        };
-        let content_type = field
-            .content_type()
-            .unwrap_or("application/octet-stream")
-            .to_owned();
+        }
         let bytes = field.bytes().await.map_err(|error| error.to_string())?;
         return Ok(Some(FormFile {
-            name,
-            content_type,
             bytes: bytes.to_vec(),
         }));
     }

@@ -18,6 +18,7 @@
 //!   sandbox (`SANDBOX_ENABLED`); [`PANEL_ANALYTICS_FEATURE`], without
 //!   WeldPanel's store (`S3_BUCKET_PANEL`); [`SSO_CONNECTIONS_FEATURE`],
 //!   unless WeldID is the identity provider (`IDENTITY_PROVIDER=weldid`);
+//!   [`PHONE_NUMBER_PURCHASE_FEATURE`], without DIDWW (`DIDWW_*`);
 //!   and [`OUTSIDE_EU_SERVICES_FEATURE`], unless this is the EU edition.
 //! - `ai`: the install's AI providers, with their region and the key sources
 //!   a workspace may use (`weldsuite_ai::AiConfig::describe`), when it has
@@ -86,10 +87,6 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // by hand and marked as filed (`POST …/filings/:id/submit` answers
     // DIGIPOORT_NOT_CONFIGURED, as the worker without the binding does).
     "payroll-digipoort",
-    // WeldCall: buying a phone number and submitting a number port are Stripe
-    // checkouts through Global's billing-worker (`/api/telephony/phone-numbers/provision`,
-    // `/api/porting/:id/submit`); numbers come from the Telnyx account (sync).
-    "phone-number-purchase",
     // WeldHost: buying and renewing domains charge through Stripe, which
     // stays with Global (`POST /api/domains/checkout` and `/:id/renew` answer
     // "Stripe is not configured", as the worker without the key does).
@@ -192,6 +189,13 @@ pub(crate) const AI_MODULE: &str = "agent";
 /// chart's `collabRooms.enabled: false`) every route that needs a room or an
 /// engine answers 503, so the platform hides the three apps.
 pub(crate) const COLLAB_ROOMS_FEATURE: &str = "collab-rooms";
+
+/// WeldCall: buying a phone number (`/api/telephony/phone-numbers/buy`, ADR
+/// CALL-012) goes through DIDWW. Without its settings (`DIDWW_API_KEY`,
+/// `DIDWW_CALLBACK_SECRET`, `DIDWW_CALLBACK_BASE_URL`, `DIDWW_INBOUND_TRUNK_ID`)
+/// the routes answer 503 `TELEPHONY_UNAVAILABLE`, so the platform hides the
+/// purchase. Whether production offers it is a deploy setting.
+pub(crate) const PHONE_NUMBER_PURCHASE_FEATURE: &str = "phone-number-purchase";
 
 /// WeldChat voice and video calls (`/api/chat-calls`) run on the video
 /// provider (`LiveKit` on Kubernetes). Without one configured
@@ -310,6 +314,9 @@ pub(crate) struct EditionConfig {
     /// by `Config` from `AI_*`; `None` is AI off: [`AI_FEATURES`] are
     /// unavailable and [`AI_MODULE`] isn't offered.
     pub(crate) ai: Option<Value>,
+    /// Phone numbers can be bought at DIDWW (`DIDWW_*`):
+    /// [`PHONE_NUMBER_PURCHASE_FEATURE`].
+    pub(crate) phone_numbers: bool,
     /// Credits can be bought through Mollie: [`CREDIT_TOP_UP_FEATURE`].
     pub(crate) credit_top_up: bool,
     /// Plans are billed through Mollie (`BILLING_PROVIDER=mollie`):
@@ -379,6 +386,7 @@ impl Default for EditionConfig {
             live_editing: false,
             mail: MailOffer::default(),
             ai: None,
+            phone_numbers: false,
             credit_top_up: false,
             plan_billing: false,
             sandbox: false,
@@ -439,6 +447,7 @@ impl EditionConfig {
             credit_top_up,
             plan_billing,
             digipoort,
+            phone_numbers: weldsuite_didww::Settings::from_lookup(lookup).is_some(),
             edition,
             public_env,
             mobile_min_versions,
@@ -536,6 +545,9 @@ impl EditionConfig {
         }
         if self.edition == Edition::Eu {
             features.push(WELDPASS_SYNC_FEATURE);
+        }
+        if !self.phone_numbers {
+            features.push(PHONE_NUMBER_PURCHASE_FEATURE);
         }
         if !self.live_editing {
             features.push(COLLAB_ROOMS_FEATURE);
@@ -683,7 +695,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 14
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 15
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1186,6 +1198,43 @@ mod tests {
     }
 
     #[test]
+    fn phone_number_purchase_follows_the_didww_settings() {
+        let mut problems = Vec::new();
+        let off = EditionConfig::from_lookup(&|_| None, &mut problems);
+        assert!(
+            off.unavailable_features()
+                .contains(&PHONE_NUMBER_PURCHASE_FEATURE)
+        );
+        let configured = |name: &str| {
+            match name {
+                "DIDWW_API_KEY" => Some("key"),
+                "DIDWW_CALLBACK_SECRET" => Some("secret"),
+                "DIDWW_CALLBACK_BASE_URL" => Some("https://api.example.com"),
+                "DIDWW_INBOUND_TRUNK_ID" => Some("trunk"),
+                _ => None,
+            }
+            .map(str::to_owned)
+        };
+        let on = EditionConfig::from_lookup(&configured, &mut problems);
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(
+            !on.unavailable_features()
+                .contains(&PHONE_NUMBER_PURCHASE_FEATURE)
+        );
+        // Half configured is not configured: the callbacks would never verify.
+        let without_secret = |name: &str| {
+            (name != "DIDWW_CALLBACK_SECRET")
+                .then(|| configured(name))
+                .flatten()
+        };
+        let half = EditionConfig::from_lookup(&without_secret, &mut problems);
+        assert!(
+            half.unavailable_features()
+                .contains(&PHONE_NUMBER_PURCHASE_FEATURE)
+        );
+    }
+
+    #[test]
     fn feature_names_are_kebab_case_and_unique() {
         let mut seen = std::collections::BTreeSet::new();
         for feature in UNAVAILABLE_FEATURES.iter().chain(AI_FEATURES).chain([
@@ -1193,6 +1242,7 @@ mod tests {
             &MAIL_FREE_ADDRESSES_FEATURE,
             &MAIL_DMARC_REPORTS_FEATURE,
             &COLLAB_ROOMS_FEATURE,
+            &PHONE_NUMBER_PURCHASE_FEATURE,
             &REACH_BILLING_FEATURE,
             &CHAT_CALLS_FEATURE,
             &SSO_CONNECTIONS_FEATURE,

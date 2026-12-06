@@ -904,6 +904,7 @@ mod tests {
             panel_analytics: true,
             sso_connections: false,
             digipoort: false,
+            phone_numbers: false,
             mobile_min_versions: [("weldpass".to_owned(), "2.0.0".to_owned())]
                 .into_iter()
                 .collect(),

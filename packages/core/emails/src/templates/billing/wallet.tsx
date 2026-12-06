@@ -9,6 +9,9 @@
  *   period; it now comes from bought credits until they renew (`renewsOn`).
  * - `autoTopUpFailed`: an automatic top-up of `credits` credits couldn't be
  *   charged to the payment method, so auto top-up is off.
+ * - `numbersRenewal`: the bought credits won't cover the monthly renewal of
+ *   the workspace's phone numbers (`credits` in total, on `renewsOn`); a number
+ *   that can't be renewed is paused.
  */
 
 import { accentOf } from '../../brand';
@@ -16,14 +19,14 @@ import { Actions, Button, Details, EmailLayout, Heading, Kicker, LinkFallback, P
 import { defineTemplate } from '../../define';
 import { emailStrings, fill } from '../../i18n';
 
-export type BillingWalletKind = 'empty' | 'planUsed' | 'autoTopUpFailed';
+export type BillingWalletKind = 'empty' | 'planUsed' | 'autoTopUpFailed' | 'numbersRenewal';
 
 export interface BillingWalletEmailProps {
   kind: BillingWalletKind;
   workspaceName: string;
-  /** `planUsed`: when the plan's credits renew, formatted by the sender (`1 januari 2027`). */
+  /** `planUsed`: when the plan's credits renew; `numbersRenewal`: when the phone numbers renew. Formatted by the sender (`1 januari 2027`). */
   renewsOn: string;
-  /** `autoTopUpFailed`: the credits it tried to buy, formatted by the sender (`5.000`). */
+  /** `autoTopUpFailed`: the credits it tried to buy; `numbersRenewal`: the credits the numbers need. Formatted by the sender (`5.000`). */
   credits: string;
   /** The billing page. */
   url: string;
@@ -45,6 +48,10 @@ export default defineTemplate<BillingWalletEmailProps>({
       empty: [],
       planUsed: [{ label: t.renewsOn, value: props.renewsOn }],
       autoTopUpFailed: [{ label: t.credits, value: props.credits }],
+      numbersRenewal: [
+        { label: t.numbersRenewOn, value: props.renewsOn },
+        { label: t.numbersCredits, value: props.credits },
+      ],
     }[props.kind];
     const rows = [workspace, ...extra];
     return (
@@ -53,7 +60,7 @@ export default defineTemplate<BillingWalletEmailProps>({
         <Heading>{copy.heading}</Heading>
         <Paragraph>{fill(copy.body, values)}</Paragraph>
         <Details rows={rows} />
-        <Paragraph muted>{copy.note}</Paragraph>
+        <Paragraph muted>{fill(copy.note, values)}</Paragraph>
         <Actions>
           <Button accent={accentOf(brand)} href={props.url}>
             {copy.button}
@@ -89,6 +96,15 @@ export default defineTemplate<BillingWalletEmailProps>({
         workspaceName: 'Acme Studio',
         renewsOn: '',
         credits: '5,000',
+        url: 'https://app.weldsuite.eu/settings/billing',
+      },
+    },
+    numbersRenewal: {
+      props: {
+        kind: 'numbersRenewal',
+        workspaceName: 'Acme Studio',
+        renewsOn: '1 January 2027',
+        credits: '350',
         url: 'https://app.weldsuite.eu/settings/billing',
       },
     },

@@ -80,6 +80,12 @@
 //!   comps that ran out, and invoices the issuer couldn't take yet
 //!   (`weldsuite_core_billing::renewals`). Nothing without
 //!   `BILLING_PROVIDER=mollie`.
+//! - `phone-number-renewals` (hourly, at :10): the month of every bought phone
+//!   number charged from the bought tokens, a number they don't cover paused,
+//!   and from three days before the month turns a reminder to the billing
+//!   owners of the workspaces that are short (`weldsuite_call::renewals`;
+//!   master database only, ADR CALL-012). Reminders need plan billing's
+//!   settings.
 //! - `reach-warmup-sweep` (hourly, at :15): WeldReach's warmup progress
 //!   over the due index (kind `reach_warmup`, `cron/warmup-sweep.ts`).
 //! - `reach-slot-reconciliation` (daily, 03:15 UTC): gives back Mailpool
@@ -255,6 +261,7 @@ const JOBS: &[&str] = &[
     "sandbox-cleanup",
     "present-links",
     "billing-renewals",
+    "phone-number-renewals",
     "panel-usage",
     "panel-maintenance",
     "panel-schedule",
@@ -330,6 +337,7 @@ pub(crate) fn main(job: Option<&str>) -> ExitCode {
             "sandbox-cleanup" => sandbox_cleanup(config).await,
             "present-links" => present_links(config).await,
             "billing-renewals" => Box::pin(billing_renewals(config)).await,
+            "phone-number-renewals" => Box::pin(phone_number_renewals(config)).await,
             "panel-usage" => Box::pin(panel_usage(config)).await,
             "panel-maintenance" => Box::pin(panel_maintenance(config)).await,
             "panel-schedule" => Box::pin(crate::panel_monitor::panel_schedule(config)).await,
@@ -679,6 +687,79 @@ async fn billing_renewals(config: Config) -> Result<(), Box<dyn std::error::Erro
     {
         tracing::warn!("stopped with work still in flight");
     }
+    Ok(())
+}
+
+/// `phone-number-renewals`: the month of every bought phone number from the
+/// bought tokens (`weldsuite_call::renewals`), and, in the last days of a
+/// month, the billing owners of the workspaces whose tokens won't cover the
+/// next one. Master database only; reminders need plan billing's mailer.
+async fn phone_number_renewals(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let master =
+        weldsuite_db::master_pool(&config.master_database_url, config.master_max_connections)?;
+    let now = weldsuite_db::utc_now();
+    let report = weldsuite_call::renewals::charge_due(&master, now).await?;
+    let reminders = weldsuite_call::renewals::reminders_due(&master, now).await?;
+    let mut reminded = 0_u32;
+    let settings =
+        weldsuite_core_billing::BillingSettings::from_lookup(&|name| std::env::var(name).ok())?;
+    if let (Some(settings), false) = (settings, reminders.is_empty()) {
+        let workspaces = Arc::new(Workspaces::new(
+            master.clone(),
+            config.keyring.clone(),
+            config.workspaces.clone(),
+        ));
+        let tracker = weldsuite_events::TaskTracker::new();
+        let infra =
+            crate::infra::connect(&config.infra, &master, &config.keyring, tracker.clone()).await?;
+        let state = crate::billing::build(
+            master.clone(),
+            workspaces,
+            settings,
+            infra.identity.clone(),
+            infra.files.clone(),
+            infra.mail.clone(),
+        );
+        for reminder in &reminders {
+            let sent = weldsuite_core_billing::send_numbers_renewal(
+                &state,
+                &reminder.workspace_id,
+                reminder.tokens,
+                reminder.renews_at.assume_utc(),
+            )
+            .await;
+            match sent {
+                Ok(true) => {
+                    reminded += 1;
+                    if let Err(error) =
+                        weldsuite_call::renewals::mark_reminded(&master, reminder, now).await
+                    {
+                        tracing::error!(%error, "phone-number-renewals: recording a reminder failed");
+                    }
+                }
+                Ok(false) => {}
+                Err(error) => tracing::error!(
+                    ?error,
+                    workspace = %reminder.workspace_id,
+                    "phone-number-renewals: reminder not sent"
+                ),
+            }
+        }
+        tracker.close();
+        if tokio::time::timeout(Duration::from_secs(10), tracker.wait())
+            .await
+            .is_err()
+        {
+            tracing::warn!("stopped with work still in flight");
+        }
+    }
+    println!(
+        "{}",
+        serde_json::json!({
+            "job": "phone-number-renewals",
+            "result": { "numbers": report.to_json(), "reminded": reminded }
+        })
+    );
     Ok(())
 }
 
