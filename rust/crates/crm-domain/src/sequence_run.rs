@@ -2182,14 +2182,17 @@ impl ExecuteSequenceJob {
             trigger,
         };
         // `check-limits`: the run counts on the plan's monthly allowance of
-        // workflow runs (the meter engine, ADR BILL-017). Refused, it stops
-        // and its enrollment ends, so the person can be enrolled again.
-        let allowed: bool = step(ctx, "check-limits", StepRetry::default(), || async {
-            Ok(self.check_limits(params, &instance_id).await)
-        })
-        .await?;
-        if !allowed {
-            return self.stop_run(ctx, &run, STOP_USAGE_LIMIT, None).await;
+        // workflow runs (the meter engine, ADR BILL-017); without the master
+        // database there is nothing to count on. Refused, it stops and its
+        // enrollment ends, so the person can be enrolled again.
+        if self.master.is_some() {
+            let allowed: bool = step(ctx, "check-limits", StepRetry::default(), || async {
+                Ok(self.check_limits(params, &instance_id).await)
+            })
+            .await?;
+            if !allowed {
+                return self.stop_run(ctx, &run, STOP_USAGE_LIMIT, None).await;
+            }
         }
         let started_ms = now_ms();
         let mut results = Map::new();

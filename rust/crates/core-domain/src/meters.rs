@@ -830,7 +830,14 @@ enum Timing {
 /// engine can't count, the use is allowed and logged.
 pub async fn record_use(ctx: MeterContext<'_>, item: MeterUse<'_>) -> MeterDecision {
     let mode = meters_enforce().mode(item.meter);
-    record(ctx, item, mode, OffsetDateTime::now_utc(), Timing::Before).await
+    Box::pin(record(
+        ctx,
+        item,
+        mode,
+        OffsetDateTime::now_utc(),
+        Timing::Before,
+    ))
+    .await
 }
 
 /// [`record_use`] for a caller that holds either id of the workspace (its
@@ -880,7 +887,14 @@ pub async fn record_use_by_ref(
 /// that stops only counts it. Never refuses.
 pub async fn record_done(ctx: MeterContext<'_>, item: MeterUse<'_>) -> MeterDecision {
     let mode = meters_enforce().mode(item.meter);
-    record(ctx, item, mode, OffsetDateTime::now_utc(), Timing::Done).await
+    Box::pin(record(
+        ctx,
+        item,
+        mode,
+        OffsetDateTime::now_utc(),
+        Timing::Done,
+    ))
+    .await
 }
 
 /// [`record_use`] with the mode and the time given.
@@ -890,7 +904,7 @@ pub async fn record_use_as(
     mode: MeterMode,
     now: OffsetDateTime,
 ) -> MeterDecision {
-    record(ctx, item, mode, now, Timing::Before).await
+    Box::pin(record(ctx, item, mode, now, Timing::Before)).await
 }
 
 /// [`record_done`] with the mode and the time given.
@@ -900,14 +914,14 @@ pub async fn record_done_as(
     mode: MeterMode,
     now: OffsetDateTime,
 ) -> MeterDecision {
-    record(ctx, item, mode, now, Timing::Done).await
+    Box::pin(record(ctx, item, mode, now, Timing::Done)).await
 }
 
 /// Takes back a use [`record_use`] allowed that didn't happen after all
 /// (the send failed, a concurrent request won). Blocks it paid for stay
 /// paid: the next uses fill them.
 pub async fn give_back(ctx: MeterContext<'_>, item: MeterUse<'_>) {
-    give_back_at(ctx, item, OffsetDateTime::now_utc()).await;
+    Box::pin(give_back_at(ctx, item, OffsetDateTime::now_utc())).await;
 }
 
 /// [`give_back`] at the time given.

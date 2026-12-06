@@ -443,9 +443,10 @@ pub async fn run_workflow(
 
     let instance_id = ctx.key().to_owned();
     // `check-limits`: a run counts on the plan's monthly allowance of
-    // workflow runs (the meter engine, ADR BILL-017); a test run never does.
+    // workflow runs (the meter engine, ADR BILL-017); a test run never does,
+    // and without the master database there is nothing to count on.
     // Refused, the run is skipped.
-    if params.is_test != Some(true) {
+    if params.is_test != Some(true) && deps.master.is_some() {
         let allowed: bool = step(ctx, "check-limits", StepRetry::default(), || async {
             Ok(run_allowed(deps, params, &instance_id).await)
         })

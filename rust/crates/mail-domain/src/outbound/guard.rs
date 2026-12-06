@@ -527,7 +527,9 @@ pub async fn check_outbound(
     input: &CheckOutboundInput,
 ) -> Result<OutboundReservation, OutboundDenied> {
     let mut reservation = check_and_reserve(guard, db, input).await?;
-    if let Err(denied) = meter_emails(guard, input, &mut reservation).await {
+    // Boxed: the meter engine's future is deep, and inlined into every
+    // sender's it overflows the compiler's layout depth limit.
+    if let Err(denied) = Box::pin(meter_emails(guard, input, &mut reservation)).await {
         release_outbound(guard, &reservation).await;
         return Err(denied);
     }
