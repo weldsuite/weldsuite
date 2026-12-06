@@ -1,0 +1,330 @@
+# Campaigns
+
+A WeldBound campaign is one email sent to the subscribers of a topic. The API reads campaigns and their results, creates and changes drafts, and can schedule a draft. Reads require the `bound_campaigns:read` scope, drafts `bound_campaigns:write`, and scheduling the named-only scope `bound_campaigns:send`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Mail to a whole list is never a side effect of a broad key. `bound_campaigns:write` only creates and changes drafts, which reach nobody. Scheduling needs `bound_campaigns:send`, which neither `*` nor `bound_campaigns:*` grants: a key gets it only when it is named on purpose. The MCP server can create and change drafts and has no tool that schedules or sends.
+</Note>
+
+---
+
+## The campaign model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `bcmp_abc123`).</Property>
+  <Property name="name" type="string">The name members see.</Property>
+  <Property name="status" type="string">`draft`, `scheduled`, `sending`, `paused`, `sent`, `cancelled` or `failed`.</Property>
+  <Property name="topicId" type="string">The topic whose subscribers receive it, or `null` in a draft.</Property>
+  <Property name="subject" type="string">The subject line.</Property>
+  <Property name="preheader" type="string">The preview text, or `null`.</Property>
+  <Property name="fromName" type="string">The sender name, or `null` for the workspace's.</Property>
+  <Property name="fromEmail" type="string">The sender address, or `null` for the workspace's.</Property>
+  <Property name="scheduledAt" type="timestamp">When it goes out, or `null`.</Property>
+  <Property name="startedAt" type="timestamp">When sending began, or `null`.</Property>
+  <Property name="finishedAt" type="timestamp">When it finished, or `null`.</Property>
+  <Property name="recipientsTotal" type="integer">People it is going to, fixed when it starts.</Property>
+  <Property name="submittedCount" type="integer">Messages handed to the mail server.</Property>
+  <Property name="deliveredCount" type="integer">Messages the recipient's server accepted.</Property>
+  <Property name="bouncedCount" type="integer">Hard bounces.</Property>
+  <Property name="openedCount" type="integer">People who opened it.</Property>
+  <Property name="clickedCount" type="integer">People who clicked a link.</Property>
+  <Property name="unsubscribedCount" type="integer">People who unsubscribed from it.</Property>
+  <Property name="complainedCount" type="integer">People who marked it as spam.</Property>
+  <Property name="createdAt" type="timestamp">When the campaign was created.</Property>
+  <Property name="updatedAt" type="timestamp">When it last changed.</Property>
+</Properties>
+
+The list and the detail carry more counters and settings than the table shows (`softBouncedCount`, `failedCount`, `skippedCount`, `openTotal`, `clickTotal`, `machineClickTotal`, `trackOpens`, `trackClicks`, `audience`, `templateId`, `document` and more). Only the detail carries the rendered `html` and `textContent`.
+
+Opens and clicks by mail privacy proxies and security scanners are counted apart (`machineClickTotal`) and are not in the unique counts.
+
+---
+
+## List campaigns {{ tag: 'GET', label: '/v1/bound/campaigns' }}
+
+<Row>
+  <Col>
+
+    A cursor-paginated list, newest first, without the rendered body.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="status" type="string">Only campaigns in this status.</Property>
+      <Property name="limit" type="integer">Items per page. Default 50, max 200.</Property>
+      <Property name="cursor" type="string">Pagination cursor. One that names no campaign answers `400`.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/bound/campaigns">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/bound/campaigns \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -d status=sent \
+      -d limit=10
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "bcmp_abc123",
+          "name": "December update",
+          "status": "sent",
+          "topicId": "btop_abc123",
+          "subject": "What shipped in December",
+          "scheduledAt": "2026-12-01T08:00:00.000Z",
+          "recipientsTotal": 1204,
+          "deliveredCount": 1190,
+          "openedCount": 512,
+          "clickedCount": 96
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a campaign {{ tag: 'GET', label: '/v1/bound/campaigns/:id' }}
+
+<Row>
+  <Col>
+
+    One campaign with all its fields, including the rendered `html` and `textContent` once it was scheduled. Answers `404` for an unknown id.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/bound/campaigns/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/campaigns/bcmp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## Create a draft {{ tag: 'POST', label: '/v1/bound/campaigns' }}
+
+<Row>
+  <Col>
+
+    Creates a campaign as a `draft`. Nothing is sent. Needs `bound_campaigns:write`. Answers `201` with the campaign.
+
+    The topic is the workspace's default topic unless you send `topicId`. The content is the `document` if you send one, else a copy of the template `templateId`. Tracking starts from the workspace's WeldBound settings.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="name" type="string">Max 255 characters.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="topicId" type="string">An id from [List topics](/weldbound#list-topics). A topic that does not exist or is archived answers `400`.</Property>
+      <Property name="audience" type="object">`listIds` and `excludeListIds`, each up to 200 list ids; a key left out means none.</Property>
+      <Property name="subject" type="string">Max 998 characters. May use merge tags.</Property>
+      <Property name="preheader" type="string">The preview text, max 500 characters; `null` clears it.</Property>
+      <Property name="fromName" type="string">The sender name, max 255 characters; `null` uses the workspace's.</Property>
+      <Property name="fromEmail" type="string">The sender address; `null` uses the workspace's. It has to be valid, and a campaign only passes the checks with a verified sender.</Property>
+      <Property name="replyTo" type="string">A reply-to address.</Property>
+      <Property name="templateId" type="string">Start from this template. One that does not exist answers `400`.</Property>
+      <Property name="document" type="object">The email content as a WeldBound block document (`{ "version": 1, "blocks": [...] }`), up to 512 KB. It is sanitised and validated like the editor's; a document with problems answers `400 VALIDATION_ERROR` with the issues.</Property>
+      <Property name="trackOpens" type="boolean">Count opens. Defaults to the workspace setting.</Property>
+      <Property name="trackClicks" type="boolean">Count clicks. Defaults to the workspace setting.</Property>
+      <Property name="utm" type="object">`source`, `medium`, `campaign`, `term` and `content`, added to the links when click tracking is off; `null` clears it.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/bound/campaigns">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X POST https://api.weldsuite.eu/v1/bound/campaigns \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "January update",
+        "subject": "What is new in January",
+        "templateId": "btpl_abc123",
+        "audience": { "listIds": ["list_abc123"] }
+      }'
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## Update a draft {{ tag: 'PATCH', label: '/v1/bound/campaigns/:id' }}
+
+<Row>
+  <Col>
+
+    Changes a campaign that is a `draft`, with the same attributes as creating one, all optional; only the ones you send change. Needs `bound_campaigns:write`. Answers `200` with the campaign, `404` for an unknown id.
+
+    A `paused` campaign keeps its subject and content: changing `subject`, `preheader`, `document` or `templateId` on it answers `409`. A campaign in any other status (`scheduled`, `sending`, `sent`, `cancelled`, `failed`) cannot be changed at all and answers `409`; the same when it was scheduled while you were editing.
+
+    A new `templateId` brings the template's content unless the same request sends a `document`.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PATCH" label="/v1/bound/campaigns/:id">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PATCH https://api.weldsuite.eu/v1/bound/campaigns/bcmp_abc123 \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "subject": "What is new in January", "preheader": "Three changes" }'
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## Schedule a campaign {{ tag: 'POST', label: '/v1/bound/campaigns/:id/schedule' }}
+
+<Row>
+  <Col>
+
+    Runs the same checks as the app (topic, audience, subject, sender, sending domain, content, size, postal address and the workspace's sending setup) and, when they pass, schedules the draft. Needs the named-only scope `bound_campaigns:send`. A personal key can only schedule if its owner may send campaigns in the app (the owner or an admin).
+
+    Scheduling is a commitment: it renders the message and queues it for every subscriber of the audience. Unschedule, pause or cancel it in the app.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="scheduledAt" type="string">An RFC 3339 date and time, such as `2026-12-24T09:00:00Z`. Left out, `null` or in the past, it goes out now.</Property>
+    </Properties>
+
+    Answers `200` with the campaign (without its content) in status `scheduled`.
+
+    - `404` for an unknown id.
+    - `409` unless the campaign is a draft.
+    - `422` with `code: "CHECKS_FAILED"` and the report in `error.details` (`ok` and `checks`, each with a `key`, `ok` and a `message` in the language of `Accept-Language`, English by default) when a check fails. Fix what it names and schedule again.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/bound/campaigns/:id/schedule">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X POST https://api.weldsuite.eu/v1/bound/campaigns/bcmp_abc123/schedule \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "scheduledAt": "2026-12-24T09:00:00Z" }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: '422 Response' }}
+    {
+      "error": {
+        "code": "CHECKS_FAILED",
+        "message": "The campaign is not ready to send",
+        "details": {
+          "ok": false,
+          "checks": [
+            { "key": "subject", "ok": false, "message": "Write a subject line" }
+          ]
+        }
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a campaign report {{ tag: 'GET', label: '/v1/bound/campaigns/:id/report' }}
+
+<Row>
+  <Col>
+
+    The results of a campaign: the counters, the rates, clicks per link, the busiest recipient domains and opens and clicks per hour. The same report the app shows.
+
+    ### Response
+
+    <Properties>
+      <Property name="counters" type="object">`recipientsTotal`, `submittedCount`, `deliveredCount`, `bouncedCount`, `softBouncedCount`, `failedCount`, `skippedCount`, `openedCount`, `openTotal`, `clickedCount`, `clickTotal`, `machineClickTotal`, `unsubscribedCount` and `complainedCount`.</Property>
+      <Property name="rates" type="object">Fractions from 0 to 1. `delivery` and `bounce` are of the messages submitted; `open`, `click`, `unsubscribe` and `complaint` are of the messages delivered. A rate without a base is `0`.</Property>
+      <Property name="links" type="object[]">Each tracked link: `idx`, `url`, `clickTotal` and `clickUnique`.</Property>
+      <Property name="domains" type="object[]">Up to 25 recipient domains, the busiest first: `domain`, `delivered`, `bounced`, `opened` and `clicked`.</Property>
+      <Property name="timeline" type="object[]">Opens and clicks per hour (UTC): `hour`, `opens` and `clicks`, machine opens left out.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/bound/campaigns/:id/report">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/campaigns/bcmp_abc123/report \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "counters": {
+          "recipientsTotal": 1204,
+          "submittedCount": 1204,
+          "deliveredCount": 1190,
+          "bouncedCount": 14,
+          "openedCount": 512,
+          "clickedCount": 96,
+          "unsubscribedCount": 3,
+          "complainedCount": 0
+        },
+        "rates": {
+          "delivery": 0.988,
+          "bounce": 0.012,
+          "open": 0.43,
+          "click": 0.081,
+          "unsubscribe": 0.003,
+          "complaint": 0
+        },
+        "links": [
+          { "idx": 0, "url": "https://example.com/changelog", "clickTotal": 120, "clickUnique": 88 }
+        ],
+        "domains": [
+          { "domain": "gmail.com", "delivered": 410, "bounced": 5, "opened": 190, "clicked": 31 }
+        ],
+        "timeline": [
+          { "hour": "2026-12-01T08:00:00Z", "opens": 140, "clicks": 22 }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>

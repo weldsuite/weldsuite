@@ -2,6 +2,7 @@
   "appCodeAliases": {
     "accounting": "weldbooks",
     "books": "weldbooks",
+    "bound": "weldbound",
     "calendar": "weldcalendar",
     "call": "weldcall",
     "chat": "weldchat",
@@ -141,7 +142,6 @@
         "accounts",
         "messages",
         "templates",
-        "campaigns",
         "companies",
         "people",
         "contacts",
@@ -347,6 +347,17 @@
         "reach_inbox",
         "reach_mailboxes",
         "reach_settings"
+      ]
+    },
+    {
+      "code": "weldbound",
+      "label": "WeldBound",
+      "objects": [
+        "bound_campaigns",
+        "bound_templates",
+        "bound_contacts",
+        "bound_send",
+        "bound_settings"
       ]
     },
     {
@@ -3068,6 +3079,105 @@
       ]
     },
     {
+      "key": "bound_campaigns",
+      "label": "Marketing campaigns",
+      "permissions": [
+        {
+          "key": "bound_campaigns:read",
+          "label": "View marketing campaigns"
+        },
+        {
+          "key": "bound_campaigns:create",
+          "label": "Create marketing campaigns"
+        },
+        {
+          "key": "bound_campaigns:update",
+          "label": "Edit marketing campaigns"
+        },
+        {
+          "key": "bound_campaigns:delete",
+          "label": "Delete marketing campaigns"
+        }
+      ]
+    },
+    {
+      "key": "bound_templates",
+      "label": "Marketing templates",
+      "permissions": [
+        {
+          "key": "bound_templates:read",
+          "label": "View marketing templates"
+        },
+        {
+          "key": "bound_templates:create",
+          "label": "Create marketing templates"
+        },
+        {
+          "key": "bound_templates:update",
+          "label": "Edit marketing templates"
+        },
+        {
+          "key": "bound_templates:delete",
+          "label": "Delete marketing templates"
+        }
+      ]
+    },
+    {
+      "key": "bound_contacts",
+      "label": "Marketing contacts",
+      "permissions": [
+        {
+          "key": "bound_contacts:read",
+          "label": "View marketing contacts"
+        },
+        {
+          "key": "bound_contacts:create",
+          "label": "Create marketing contacts"
+        },
+        {
+          "key": "bound_contacts:update",
+          "label": "Edit marketing contacts"
+        },
+        {
+          "key": "bound_contacts:delete",
+          "label": "Delete marketing contacts"
+        }
+      ]
+    },
+    {
+      "key": "bound_send",
+      "label": "Marketing sending",
+      "permissions": [
+        {
+          "description": "Schedule, send, pause, resume and cancel campaigns to every subscriber in their audience.",
+          "key": "bound_send:create",
+          "label": "Send marketing campaigns"
+        }
+      ]
+    },
+    {
+      "key": "bound_settings",
+      "label": "Marketing settings",
+      "permissions": [
+        {
+          "key": "bound_settings:read",
+          "label": "View marketing settings"
+        },
+        {
+          "key": "bound_settings:create",
+          "label": "Create marketing settings"
+        },
+        {
+          "key": "bound_settings:update",
+          "label": "Edit marketing settings"
+        },
+        {
+          "key": "bound_settings:delete",
+          "label": "Delete marketing settings"
+        }
+      ]
+    },
+    {
       "key": "employees",
       "label": "Employees (WeldHR)",
       "permissions": [
@@ -3811,6 +3921,23 @@
         "reach_mailboxes:delete",
         "reach_settings:read",
         "reach_settings:update",
+        "bound_campaigns:read",
+        "bound_campaigns:create",
+        "bound_campaigns:update",
+        "bound_campaigns:delete",
+        "bound_templates:read",
+        "bound_templates:create",
+        "bound_templates:update",
+        "bound_templates:delete",
+        "bound_contacts:read",
+        "bound_contacts:create",
+        "bound_contacts:update",
+        "bound_contacts:delete",
+        "bound_send:create",
+        "bound_settings:read",
+        "bound_settings:create",
+        "bound_settings:update",
+        "bound_settings:delete",
         "categories:read",
         "categories:create",
         "categories:update",
@@ -3946,7 +4073,6 @@
         "messages:update",
         "messages:delete",
         "templates:read",
-        "campaigns:read",
         "domains:read",
         "dns:read",
         "email:read",
@@ -3990,6 +4116,7 @@
         "posts:read",
         "posts:create",
         "posts:update",
+        "campaigns:read",
         "analytics:read",
         "ad_accounts:read",
         "ad_accounts:update",
@@ -4081,6 +4208,16 @@
         "reach_inbox:reply",
         "reach_mailboxes:read",
         "reach_settings:read",
+        "bound_campaigns:read",
+        "bound_campaigns:create",
+        "bound_campaigns:update",
+        "bound_templates:read",
+        "bound_templates:create",
+        "bound_templates:update",
+        "bound_contacts:read",
+        "bound_contacts:create",
+        "bound_contacts:update",
+        "bound_settings:read",
         "categories:read",
         "categories:create",
         "categories:update",
@@ -4200,6 +4337,10 @@
         "reach_prospects:read",
         "reach_inbox:read",
         "reach_mailboxes:read",
+        "bound_campaigns:read",
+        "bound_templates:read",
+        "bound_contacts:read",
+        "bound_settings:read",
         "categories:read",
         "discounts:read",
         "commerce_channels:read",

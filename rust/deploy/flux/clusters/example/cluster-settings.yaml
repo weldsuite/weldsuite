@@ -52,6 +52,13 @@ data:
   # "true" once present.${DOMAIN} points at the ingress load balancer. Off,
   # the join links and publish links the server hands out don't open.
   PRESENT_PORTAL_ENABLED: "false"
+  # WeldBound's link domain (apps/eu/values/weldsuite.yaml, boundPortal): a
+  # host of its own (links.<another domain>), which the server puts in every
+  # campaign link. Set it and BOUND_PORTAL_ENABLED "true" once the domain is
+  # registered and points at the ingress load balancer. Off, campaigns don't
+  # send.
+  BOUND_PORTAL_ENABLED: "false"
+  BOUND_LINK_DOMAIN: ""
   # The help site (apps/eu/values/weldsuite.yaml, docs): "true" once
   # help.${DOMAIN} points at the ingress load balancer.
   DOCS_ENABLED: "false"

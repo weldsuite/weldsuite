@@ -18,8 +18,9 @@ use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use weldsuite_db::orm;
+use weldsuite_kit::validation::js_trim;
 use weldsuite_schema::tenant::{
-    form_integrations, helpdesk_departments, lists, projects, workspace_members,
+    bound_topics, form_integrations, helpdesk_departments, lists, projects, workspace_members,
 };
 
 use crate::common::{
@@ -27,7 +28,7 @@ use crate::common::{
 };
 use crate::engine::{FormDefinition, RecallKind, find_field, find_field_by_ref, recall_tokens};
 use crate::integration_config::{
-    CrmConfig, DeskConfig, FlowConfig, IntegrationConfig, parse_config,
+    BoundSubscribeConfig, CrmConfig, DeskConfig, FlowConfig, IntegrationConfig, parse_config,
 };
 use crate::members::{bare_ref, member_refs};
 
@@ -358,6 +359,63 @@ async fn check_flow(
     Ok(())
 }
 
+/// WeldBound: the questions fit, the consent box is optional (nobody has to
+/// subscribe to submit the form) and every topic exists and is not archived.
+async fn check_bound(
+    ctx: &Ctx,
+    config: &BoundSubscribeConfig,
+    definition: &FormDefinition,
+    problems: &mut Problems,
+) -> FormsResult<()> {
+    check_field_type(
+        "emailFieldId",
+        definition,
+        Some(&config.email_field_id),
+        &["email", "contact_info"],
+        problems,
+    );
+    for (label, id) in [
+        ("firstNameFieldId", config.first_name_field_id.as_deref()),
+        ("lastNameFieldId", config.last_name_field_id.as_deref()),
+    ] {
+        check_field_type(label, definition, id, &["short_text"], problems);
+    }
+    check_field_type(
+        "consentFieldId",
+        definition,
+        Some(&config.consent_field_id),
+        &["yes_no", "legal"],
+        problems,
+    );
+    if find_field(definition, &config.consent_field_id).is_some_and(|field| field.required) {
+        problems.set(
+            "consentFieldId",
+            "Make this question optional: nobody has to subscribe to submit the form".to_owned(),
+        );
+    }
+    if js_trim(&config.consent_text).is_empty() {
+        problems.set(
+            "consentText",
+            "Write the text the respondent agrees to".to_owned(),
+        );
+    }
+    let found: Vec<String> = bound_topics::Entity::find()
+        .select_only()
+        .column(bound_topics::Column::Id)
+        .filter(bound_topics::Column::Id.is_in(config.topic_ids.clone()))
+        .filter(bound_topics::Column::ArchivedAt.is_null())
+        .into_tuple()
+        .all(&orm(&ctx.db))
+        .await?;
+    if config.topic_ids.iter().any(|id| !found.contains(id)) {
+        problems.set(
+            "topicIds",
+            "A topic does not exist or is archived".to_owned(),
+        );
+    }
+    Ok(())
+}
+
 /// `checkConfig(ctx, kind, raw, definition)`: the settings parsed with their
 /// kind's schema and checked against the draft definition; 422
 /// `INVALID_CONFIG` with `details.fields`.
@@ -395,6 +453,9 @@ pub(crate) async fn check_config(
         }
         IntegrationConfig::Flow(config) => {
             check_flow(ctx, config, definition, &mut problems).await?;
+        }
+        IntegrationConfig::Bound(config) => {
+            check_bound(ctx, config, definition, &mut problems).await?;
         }
     }
     if !problems.0.is_empty() {

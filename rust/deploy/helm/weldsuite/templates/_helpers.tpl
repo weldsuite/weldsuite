@@ -77,6 +77,9 @@ main build's chart is X.Y.Z-main.N (which EU production's watch reads from
 {{- /* And the warmup dispatch for its reach-warmup-send / -engage subscribers. */}}
 - name: REACH_WARMUP_QUEUE
   value: "nats"
+{{- /* WeldBound's campaign send sweep, for the consume role's bound-send subscriber. */}}
+- name: BOUND_SEND_QUEUE
+  value: "nats"
 {{- end }}
 {{- with .Values.config.edition }}
 {{- if not (has . (list "eu" "self-hosted")) }}
@@ -462,6 +465,14 @@ exists, and needs only the databases.
 {{- with .Values.presentPortal.publicUrl }}
 - name: PRESENT_PORTAL_PUBLIC_URL
   value: {{ . | quote }}
+{{- end }}
+{{- /* WeldBound's link domain (the bound portal's host) and the key its link tokens are signed with: without both it refuses to send. */}}
+{{- if .Values.boundPortal.enabled }}
+- name: BOUND_LINK_DOMAIN
+  value: {{ required "boundPortal.enabled needs boundPortal.host: the link domain (links.<domain>)" .Values.boundPortal.host | quote }}
+- name: BOUND_LINK_KEY
+  valueFrom:
+    {{- include "weldsuite.secretKeyRef" (dict "root" . "key" "BOUND_LINK_KEY" "optional" true) | nindent 4 }}
 {{- end }}
 {{- end }}
 
@@ -1105,6 +1116,24 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/part-of: weldsuite
 {{- end }}
 
+{{- define "weldsuite.boundPortal.fullname" -}}
+{{- printf "%s-bound-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "weldsuite.boundPortal.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "weldsuite.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: bound-portal
+{{- end }}
+
+{{- define "weldsuite.boundPortal.labels" -}}
+helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
+{{ include "weldsuite.boundPortal.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.boundPortal.image.tag | default .Chart.AppVersion | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+app.kubernetes.io/part-of: weldsuite
+{{- end }}
+
 {{- define "weldsuite.payPortal.fullname" -}}
 {{- printf "%s-pay-portal" (include "weldsuite.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -1322,6 +1351,10 @@ Called with (list $ "valkey").
 {{- if .Values.storefront.enabled }}
 {{- $keys = append $keys "STOREFRONT_RENDERER_SECRET" }}
 {{- end }}
+{{- /* WeldBound's link tokens, with its link domain. */}}
+{{- if .Values.boundPortal.enabled }}
+{{- $keys = append $keys "BOUND_LINK_KEY" }}
+{{- end }}
 {{- /* WeldMerge security scanning: the scanner pods' token key, the secret fingerprint key and merge-vulndb's bearer token. */}}
 {{- if .Values.scanner.enabled }}
 {{- $keys = concat $keys (list "MERGE_SCANNER_TOKEN_SECRET" "MERGE_SECRET_FINGERPRINT_KEY" "MERGE_VULNDB_TOKEN") }}
@@ -1455,6 +1488,10 @@ app.kubernetes.io/part-of: weldsuite
 
 {{- define "weldsuite.presentPortal.backendUrl" -}}
 {{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.presentPortal.backendUrl }}
+{{- end }}
+
+{{- define "weldsuite.boundPortal.backendUrl" -}}
+{{- default (printf "http://%s.%s.svc:%v" (include "weldsuite.fullname" .) .Release.Namespace .Values.service.port) .Values.boundPortal.backendUrl }}
 {{- end }}
 
 {{- define "weldsuite.payPortal.backendUrl" -}}

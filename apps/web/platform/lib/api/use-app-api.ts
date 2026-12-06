@@ -51,7 +51,6 @@ import { createMailTemplatesApi } from '@weldsuite/app-api-client/domains/mail-t
 import { createMailSignaturesApi } from '@weldsuite/app-api-client/domains/mail-signatures';
 import { createMailGroupsApi } from '@weldsuite/app-api-client/domains/mail-groups';
 import { createMailRulesApi } from '@weldsuite/app-api-client/domains/mail-rules';
-import { createMailCampaignsApi } from '@weldsuite/app-api-client/domains/mail-campaigns';
 import { createMailDomainsApi } from '@weldsuite/app-api-client/domains/mail-domains';
 import { createMailScheduledApi } from '@weldsuite/app-api-client/domains/mail-scheduled';
 import { createMailSnoozeApi } from '@weldsuite/app-api-client/domains/mail-snooze';
@@ -86,6 +85,7 @@ import { createWeldPassApi } from '@weldsuite/app-api-client/domains/weldpass';
 import { createWeldPassPasswordsApi } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import { createWeldPassDevicesApi } from '@weldsuite/app-api-client/domains/weldpass-devices';
 import { createWeldHrApi } from '@weldsuite/app-api-client/domains/weldhr';
+import { createBoundApi } from '@weldsuite/app-api-client/domains/bound';
 import { createReachApi } from '@weldsuite/app-api-client/domains/reach';
 import { createSheetsApi } from '@weldsuite/app-api-client/domains/sheets';
 import { createDocsApi } from '@weldsuite/app-api-client/domains/docs';
@@ -232,7 +232,6 @@ export function useAppApi() {
       mailSignatures: createMailSignaturesApi(lazyClient),
       mailGroups: createMailGroupsApi(lazyClient),
       mailRules: createMailRulesApi(lazyClient),
-      mailCampaigns: createMailCampaignsApi(lazyClient),
       mailDomains: createMailDomainsApi(lazyClient),
       mailScheduled: createMailScheduledApi(lazyClient),
       mailSnooze: createMailSnoozeApi(lazyClient),
@@ -287,6 +286,7 @@ export function useAppApi() {
       weldpassPasswords: createWeldPassPasswordsApi(lazyClient),
       weldpassDevices: createWeldPassDevicesApi(lazyClient),
       // WeldReach (reach-api) and the on-request access flow (app-api).
+      bound: createBoundApi(lazyClient),
       reach: createReachApi(lazyClient),
       // WeldSheets records (sheets-api); a sheet's content goes over its room socket.
       sheets: createSheetsApi(lazyClient),

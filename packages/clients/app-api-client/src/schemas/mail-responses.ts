@@ -357,7 +357,7 @@ export const mailSignatureRowSchema = z
   })
   .passthrough();
 
-// ── templates, rules, campaigns ─────────────────────────────────────────────
+// ── templates, rules ──────────────────────────────────────────────────────
 
 export const mailTemplateRowSchema = z
   .object({
@@ -413,46 +413,6 @@ export const mailRuleRowSchema = z
   .passthrough();
 
 export const mailRulesReorderedSchema = z.object({ updated: z.number() });
-
-/** A Drizzle `numeric` rate column: a string, or a number. */
-const rate = z.union([z.string(), z.number()]).nullable();
-
-export const mailCampaignRowSchema = z
-  .object({
-    id: z.string(),
-    templateId: nullableString,
-    name: z.string(),
-    subject: z.string(),
-    preheader: nullableString,
-    htmlContent: z.string(),
-    textContent: nullableString,
-    recipientList: z.record(z.string(), z.unknown()),
-    totalRecipients: z.number(),
-    fromName: z.string(),
-    fromEmail: z.string(),
-    replyToEmail: nullableString,
-    scheduledAt: nullableString,
-    sentAt: nullableString,
-    status: z.string(),
-    sentCount: nullableNumber,
-    deliveredCount: nullableNumber,
-    bouncedCount: nullableNumber,
-    openedCount: nullableNumber,
-    clickedCount: nullableNumber,
-    unsubscribedCount: nullableNumber,
-    complaintCount: nullableNumber,
-    deliveryRate: rate,
-    openRate: rate,
-    clickRate: rate,
-    bounceRate: rate,
-    unsubscribeRate: rate,
-    isAbTest: nullableBoolean,
-    trackOpens: z.boolean(),
-    trackClicks: z.boolean(),
-    tags: nullableStrings,
-    ...timestamps,
-  })
-  .passthrough();
 
 // ── sync, snooze, scheduled ─────────────────────────────────────────────────
 

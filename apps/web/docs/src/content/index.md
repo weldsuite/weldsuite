@@ -36,6 +36,7 @@ Browse guides written for everyday setup — no technical background needed. {% 
 | [WeldHost](/weldhost) | Domains, DNS, SSL |
 | [WeldCRM](/weldcrm) | Contacts, deals, pipelines |
 | [WeldMail](/weldmail) | Email inbox and sending |
+| [WeldBound](/weldbound) | Newsletters and email campaigns to subscribers |
 | [WeldFlow](/weldflow) | Projects, tasks, planning |
 | [WeldChat](/weldchat) | Team messaging and calls |
 | [WeldCalendar](/weldcalendar) | Events and booking pages |

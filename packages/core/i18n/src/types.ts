@@ -55,12 +55,15 @@ type Join<T extends string[], D extends string = '.'> = T extends []
     : never
   : string;
 
-// Generate all possible translation paths (e.g., "wms.orders.title")
-export type TranslationPath = {
-  [NS in keyof TranslationNamespaces]: Join<PathsToStringProps<TranslationNamespaces[NS]>> extends never
+// The translation paths of the given namespaces (e.g., "wms.orders.title"),
+// every namespace's by default. Generic so the union is only built where it is
+// used: built at its declaration, the paths of every namespace together are
+// more than TypeScript instantiates in one go (TS2589).
+export type TranslationPath<NSs extends keyof TranslationNamespaces = keyof TranslationNamespaces> = {
+  [NS in NSs]: Join<PathsToStringProps<TranslationNamespaces[NS]>> extends never
     ? never
     : `${NS & string}.${Join<PathsToStringProps<TranslationNamespaces[NS]>>}`;
-}[keyof TranslationNamespaces];
+}[NSs];
 
 // Get the value type for a specific namespace and key
 export type GetTranslationValue<

@@ -51,6 +51,7 @@ import {
   TooltipTrigger,
 } from '@weldsuite/ui/components/tooltip';
 import { VariableInput } from './localized-variable-input';
+import { BoundSubscribeForm, BoundUnsubscribeForm } from './bound-action-forms';
 import { MergeCommentForm, MergeCreateIssueForm, MergeUpdateFindingForm, MergeUpdateIssueForm } from './merge-action-forms';
 import { FormFieldIdProvider, useFormFieldId, useTriggerRecordFields } from '../lib/editor-field-context';
 import type { VariableGroup } from '@weldsuite/ui/components/workflow-canvas/parts/variable-picker';
@@ -4533,6 +4534,9 @@ const VARIABLE_STEP_FORMS = new Map<string, ComponentType<VariableStepFormProps>
   ['slack.post_message', SlackPostMessageForm],
   ['create_conversation', CreateConversationForm],
   ['parse_alert', ParseAlertForm],
+  // WeldBound
+  ['bound.subscribe', BoundSubscribeForm],
+  ['bound.unsubscribe', BoundUnsubscribeForm],
   // WeldMerge
   ['merge.create_issue', MergeCreateIssueForm],
   ['merge.update_issue', MergeUpdateIssueForm],

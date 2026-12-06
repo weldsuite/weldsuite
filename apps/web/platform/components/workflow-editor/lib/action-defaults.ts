@@ -16,6 +16,7 @@ export const ACTION_INPUT_DEFAULTS: Readonly<Record<string, Readonly<Record<stri
   create_task: { priority: 'medium' },
   parse_alert: { source: 'auto', defaultPriority: 'medium' },
   'merge.create_issue': { status: 'backlog', priority: 0 },
+  'bound.subscribe': { doubleOptIn: true },
   'merge.update_finding': { status: 'dismissed' },
   send_notification: { category: 'task', severity: 'info' },
 };

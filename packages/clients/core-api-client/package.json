@@ -78,7 +78,6 @@
     "./schemas/mail-templates": "./src/schemas/mail-templates.ts",
     "./schemas/mail-rules": "./src/schemas/mail-rules.ts",
     "./schemas/mail-signatures": "./src/schemas/mail-signatures.ts",
-    "./schemas/mail-campaigns": "./src/schemas/mail-campaigns.ts",
     "./schemas/mail-attachments": "./src/schemas/mail-attachments.ts",
     "./schemas/mail-domains": "./src/schemas/mail-domains.ts",
     "./schemas/accounting-entities": "./src/schemas/accounting-entities.ts",

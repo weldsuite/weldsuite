@@ -335,6 +335,14 @@ export const navigation: Array<NavGroup> = [
     ],
   },
   {
+    title: 'WeldBound',
+    links: [
+      { title: 'Overview', href: '/weldbound' },
+      { title: 'Contacts', href: '/bound-contacts' },
+      { title: 'Campaigns', href: '/bound-campaigns' },
+    ],
+  },
+  {
     title: 'WeldBooks',
     links: WELDBOOKS_NAV_LINKS,
   },

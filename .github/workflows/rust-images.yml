@@ -7,6 +7,7 @@ name: Rust images
 #   ghcr.io/weldsuite/weldsuite-forms-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-pay-portal:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-present-portal:sha-<same>
+#   ghcr.io/weldsuite/weldsuite-bound-portal:sha-<same>  (WeldBound's link domain pages)
 #   ghcr.io/weldsuite/weldsuite-docs:sha-<same>  (the help site, apps/web/docs)
 #   ghcr.io/weldsuite/weldsuite-storefront:sha-<same>
 #   ghcr.io/weldsuite/weldsuite-admin:sha-<same>
@@ -69,6 +70,7 @@ on:
       - 'apps/web/storefront/**'
       - 'apps/web/pay-portal/**'
       - 'apps/web/present-portal/**'
+      - 'apps/web/bound-portal/**'
       - 'apps/web/docs/**'
       - 'apps/web/admin/**'
       - 'apps/web/helpdesk-widget/**'
@@ -104,8 +106,9 @@ env:
   # step with the build steps below, the attest matrix and rust-release.yml.
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
-    weldsuite-pay-portal weldsuite-present-portal weldsuite-docs weldsuite-admin
-    weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner
+    weldsuite-pay-portal weldsuite-present-portal weldsuite-bound-portal
+    weldsuite-docs weldsuite-admin weldsuite-collab-rooms weldsuite-haraka
+    weldsuite-sandbox weldsuite-scanner
 
 jobs:
   # The scanner's rule pack (rust/deploy/scanner/rules): every rule's own test
@@ -134,7 +137,7 @@ jobs:
       - name: Run the rules' tests
         run: docker run --rm scanner-rules:ci /rules-src/test.sh /out/rules-test /rules-src/known-failures.txt
 
-  # One platform's twelve images, pushed by digest (untagged); "publish"
+  # One platform's thirteen images, pushed by digest (untagged); "publish"
   # tags them. The build is the one "Rust · image and chart" in ci.yml runs,
   # and reuses its layer cache.
   images:
@@ -319,6 +322,21 @@ jobs:
           sbom: false
           labels: ${{ env.LABELS }}
           cache-from: type=gha,scope=rust-image
+      # WeldBound's recipient pages on the link domain, which the EU values turn
+      # on with BOUND_PORTAL_ENABLED (boundPortal).
+      - name: Build the bound portal's image
+        id: weldsuite-bound-portal
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: rust/Dockerfile
+          target: bound-portal
+          platforms: ${{ env.PLATFORM }}
+          outputs: type=image,name=${{ env.REGISTRY }}/weldsuite-bound-portal,push-by-digest=true,name-canonical=true,push=true
+          provenance: false
+          sbom: false
+          labels: ${{ env.LABELS }}
+          cache-from: type=gha,scope=rust-image
       # The help site (help.<domain>), which the EU values turn on (docs).
       - name: Build the help site's image
         id: weldsuite-docs
@@ -421,6 +439,7 @@ jobs:
           D_weldsuite_storefront: ${{ steps.weldsuite-storefront.outputs.digest }}
           D_weldsuite_pay_portal: ${{ steps.weldsuite-pay-portal.outputs.digest }}
           D_weldsuite_present_portal: ${{ steps.weldsuite-present-portal.outputs.digest }}
+          D_weldsuite_bound_portal: ${{ steps.weldsuite-bound-portal.outputs.digest }}
           D_weldsuite_docs: ${{ steps.weldsuite-docs.outputs.digest }}
           D_weldsuite_admin: ${{ steps.weldsuite-admin.outputs.digest }}
           D_weldsuite_collab_rooms: ${{ steps.weldsuite-collab-rooms.outputs.digest }}
@@ -617,6 +636,7 @@ jobs:
           - weldsuite-storefront
           - weldsuite-pay-portal
           - weldsuite-present-portal
+          - weldsuite-bound-portal
           - weldsuite-docs
           - weldsuite-admin
           - weldsuite-collab-rooms

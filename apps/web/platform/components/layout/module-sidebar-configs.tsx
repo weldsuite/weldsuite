@@ -437,6 +437,25 @@ export const MODULE_CONFIGS: Record<string, ModuleSidebarConfig> = {
       },
     ],
   },
+  // WeldBound (email marketing to people who opted in). Each section is gated on
+  // the object it reads. Its settings live in workspace Settings (Settings → Apps → WeldBound).
+  weldbound: {
+    appName: 'WeldBound',
+    appIcon: Newspaper,
+    appLogo: getAppLogoConfig('weldbound'),
+    getMenuItems: (t) => [
+      {
+        group: t.navigation.moduleSidebar.groups.general,
+        items: [
+          { title: t.navigation.moduleSidebar.weldbound.overview, href: '/weldbound', icon: LayoutDashboard, permission: 'bound_campaigns:read' },
+          { title: t.navigation.moduleSidebar.weldbound.campaigns, href: '/weldbound/campaigns', icon: Send, permission: 'bound_campaigns:read' },
+          { title: t.navigation.moduleSidebar.weldbound.contacts, href: '/weldbound/contacts', icon: Contact, permission: 'bound_contacts:read' },
+          { title: t.navigation.moduleSidebar.weldbound.imports, href: '/weldbound/imports', icon: Upload, permission: 'bound_contacts:read' },
+          { title: t.navigation.moduleSidebar.weldbound.templates, href: '/weldbound/templates', icon: LayoutTemplate, permission: 'bound_templates:read' },
+        ],
+      },
+    ],
+  },
   weldhr: {
     appName: 'WeldHR',
     appIcon: UsersRound,

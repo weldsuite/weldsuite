@@ -1,0 +1,153 @@
+{{- if .Values.boundPortal.enabled }}
+{{- $host := required "boundPortal.enabled needs boundPortal.host: the link domain (links.<domain>)" .Values.boundPortal.host }}
+# WeldBound's recipient pages on the link domain: TanStack Start's Node build
+# (apps/web/bound-portal), which calls the server's unauthenticated
+# /public/bound/pages/* endpoints and passes /public/bound/* (clicks, opens,
+# one-click unsubscribe, the web view, images, signups) through to it. The
+# link's token is the only credential, so there is no shared secret and
+# nothing to put in the Secret.
+{{- if .Values.serviceAccount.create }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "weldsuite.boundPortal.fullname" . }}
+  labels:
+    {{- include "weldsuite.boundPortal.labels" . | nindent 4 }}
+automountServiceAccountToken: false
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "weldsuite.boundPortal.fullname" . }}
+  labels:
+    {{- include "weldsuite.boundPortal.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.boundPortal.replicaCount }}
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "weldsuite.boundPortal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "weldsuite.boundPortal.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ if .Values.serviceAccount.create }}{{ include "weldsuite.boundPortal.fullname" . }}{{ else }}{{ include "weldsuite.serviceAccountName" . }}{{ end }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: bound-portal
+          image: "{{ .Values.boundPortal.image.repository }}:{{ .Values.boundPortal.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.boundPortal.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: BOUND_PORTAL_BACKEND_URL
+              value: {{ include "weldsuite.boundPortal.backendUrl" . | quote }}
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.boundPortal.resources | nindent 12 }}
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "weldsuite.boundPortal.selectorLabels" . | nindent 14 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "weldsuite.boundPortal.fullname" . }}
+  labels:
+    {{- include "weldsuite.boundPortal.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "weldsuite.boundPortal.selectorLabels" . | nindent 4 }}
+{{- with .Values.boundPortal.ingress }}
+{{- if .enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "weldsuite.boundPortal.fullname" $ }}
+  labels:
+    {{- include "weldsuite.boundPortal.labels" $ | nindent 4 }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .tls }}
+  tls:
+    {{- range . }}
+    - secretName: {{ .secretName | quote }}
+      hosts:
+        {{- range (.hosts | default (list $host)) }}
+        - {{ . | quote }}
+        {{- end }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- /* One host, every path: the pages and /public/bound/* alike (the portal passes the latter on). */}}
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "weldsuite.boundPortal.fullname" $ }}
+                port:
+                  name: http
+{{- end }}
+{{- end }}
+{{- end }}

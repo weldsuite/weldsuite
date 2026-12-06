@@ -1010,6 +1010,7 @@ export const sweep = {
         analyticsProject: 'Crear proyecto de analíticas',
         issue: 'Crear incidencia',
         outreachCampaign: 'Crear campaña de captación',
+        boundCampaign: 'Crear campaña de email',
         adCampaign: 'Crear campaña publicitaria',
         agent: 'Crear agente',
         folder: 'Crear carpeta',
@@ -2275,6 +2276,7 @@ export const sweep = {
       notAvailable: 'No disponible',
       sendScopeHint: 'El envío de correo nunca se incluye en Todos. Marca Envío para que la clave pueda enviar correo electrónico.',
       replyScopeHint: 'Responder a clientes potenciales nunca se incluye en Todos. Marca Respuesta para que la clave pueda enviar respuestas de WeldReach.',
+      sendCampaignScopeHint: 'Programar una campaña nunca se incluye en Todos. Marca Envío para que la clave pueda programar campañas de WeldBound.',
       selectedCount: '{count} permiso(s) seleccionado(s)',
       filters: {
         usage: 'Uso',

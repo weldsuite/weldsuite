@@ -161,7 +161,6 @@
       "/api/mail-accounts",
       "/api/mail-ai",
       "/api/mail-attachments",
-      "/api/mail-campaigns",
       "/api/mail-domains",
       "/api/mail-drafts",
       "/api/mail-folders",
@@ -756,5 +755,20 @@
     "rust": true,
     "rustOnly": true,
     "worker": "slides-api"
+  },
+  {
+    "apps": [
+      "weldbound"
+    ],
+    "binding": "BOUND_API",
+    "devPort": 8830,
+    "id": "bound",
+    "prefixes": [
+      "/api/bound",
+      "/public/bound"
+    ],
+    "rust": true,
+    "rustOnly": true,
+    "worker": "bound-api"
   }
 ]

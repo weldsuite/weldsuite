@@ -56,6 +56,7 @@ export const RESERVED_WORKSPACE_SLUGS: readonly string[] = [
   'weldads',
   'weldboard',
   'weldbooks',
+  'weldbound',
   'weldcalendar',
   'weldcall',
   'weldchat',

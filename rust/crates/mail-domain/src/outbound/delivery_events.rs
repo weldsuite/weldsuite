@@ -9,6 +9,15 @@
 //! On Global the events are Cloudflare Email Sending's, on a queue; on
 //! Kubernetes the relay's webhook maps its payload to the same shape and
 //! publishes it on NATS (ADR MAIL-010), so this parser serves both.
+//!
+//! **Tagged events (`WeldBound`).** A submission may carry `X-WeldSuite-Tag`;
+//! the MTA copies it to `payload.tag` of every event of the message. An
+//! event whose tag starts with [`BOUND_TAG_PREFIX`] (`bound.`, then
+//! `<workspace id>.<send id>`) is not mail of a mailbox: it never goes
+//! through the sender routing above (which would drop it as an unknown
+//! sender). [`handle_sending_events_batch_with`] hands it to the
+//! [`TaggedDeliveryEvents`] the binary registers, or drops it when there is
+//! none.
 
 use std::collections::BTreeMap;
 
@@ -29,17 +38,40 @@ use super::ledger_core::{DeliveryEventType, LedgerSubject};
 use super::review::Delivery;
 use crate::text::{js_trim, utf16_prefix};
 
-/// `ParsedSendingEvent`.
+/// `ParsedSendingEvent`: one delivery event as the MTA (or Cloudflare)
+/// published it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedSendingEvent {
+    /// `Delivered`, `Deferred`, `HardBounce`, `SoftBounce` (a bounce the
+    /// MTA gave up on: retries out, or a 5xx that does not mean the address
+    /// is gone) or `Complained` (a feedback-loop report); `Rejected` and
+    /// `Failed` only come from Cloudflare.
     pub kind: DeliveryEventType,
+    /// The From address, lower case: the mailbox the mail was sent as.
     pub sender: String,
+    /// The recipient address, lower case.
     pub recipient: String,
     /// ms since the epoch.
     pub at_ms: i64,
     /// SMTP response or bounce/complaint type, at most 500 characters.
     pub detail: Option<String>,
+    /// The submission's `X-WeldSuite-Tag` (`payload.tag`), when it had one.
+    pub tag: Option<String>,
 }
+
+impl ParsedSendingEvent {
+    /// Whether the event is `WeldBound`'s: its tag starts with
+    /// [`BOUND_TAG_PREFIX`].
+    #[must_use]
+    pub fn is_bound(&self) -> bool {
+        self.tag
+            .as_deref()
+            .is_some_and(|tag| tag.starts_with(BOUND_TAG_PREFIX))
+    }
+}
+
+/// The start of a `WeldBound` tag: `bound.<workspace id>.<send id>`.
+pub const BOUND_TAG_PREFIX: &str = "bound.";
 
 const PREFIX: &str = "cf.email.sending.message.";
 
@@ -95,12 +127,18 @@ pub fn parse_sending_event(body: &Value) -> Option<ParsedSendingEvent> {
             .flatten()
             .map(|t| format!("complaint: {t}"))
     });
+    let tag = payload
+        .get("tag")
+        .and_then(Value::as_str)
+        .map(|tag| js_trim(tag).to_owned())
+        .filter(|tag| !tag.is_empty());
     Some(ParsedSendingEvent {
         kind,
         sender,
         recipient,
         at_ms,
         detail: detail.map(|d| utf16_prefix(&d, 500).to_owned()),
+        tag,
     })
 }
 
@@ -261,6 +299,23 @@ async fn resolve_sender(master: &PgPool, sender: &str) -> Result<Option<SenderRo
     )
 }
 
+/// Takes the events of tagged messages (`bound.` tags: `WeldBound`'s) that
+/// the sender routing must not see. The binary implements it with
+/// `WeldBound`'s `delivery::apply` and passes it to
+/// [`handle_sending_events_batch_with`]; `weldsuite-mail-domain` knows
+/// nothing of `WeldBound`.
+///
+/// A batch is retried as a whole when [`handle_sending_events_batch_with`]
+/// fails anywhere (the queue redelivers it), so `handle` must be idempotent:
+/// the same event twice changes nothing the second time.
+pub trait TaggedDeliveryEvents: Send + Sync {
+    /// Applies `events` (all of them `is_bound`, in arrival order).
+    /// `Err` is an infrastructure failure (a database that cannot be
+    /// reached): the whole batch is retried. An event that does not belong to
+    /// anything (a send that is gone) is not an error: skip it.
+    fn handle<'a>(&'a self, events: &'a [ParsedSendingEvent]) -> BoxFuture<'a, Result<(), String>>;
+}
+
 /// What applying events needs.
 pub struct DeliveryEventsDeps<'a> {
     pub master: &'a PgPool,
@@ -343,15 +398,46 @@ async fn apply_to_tenant(db: &PgPool, account_id: &str, sender: &str, event: &Pa
 
 /// `handleSendingEventsBatch(batch, env)`: parse and apply; malformed
 /// messages are acked and dropped, an infrastructure failure retries all.
+/// Tagged events with a `bound.` tag are dropped (see
+/// [`handle_sending_events_batch_with`] to take them).
 pub async fn handle_sending_events_batch(
     deps: &DeliveryEventsDeps<'_>,
     bodies: &[Value],
 ) -> Delivery {
-    let parsed: Vec<ParsedSendingEvent> = bodies.iter().filter_map(parse_sending_event).collect();
+    handle_sending_events_batch_with(deps, None, bodies).await
+}
+
+/// [`handle_sending_events_batch`] with a handler for the tagged events:
+/// the events whose tag starts with [`BOUND_TAG_PREFIX`] go to `tagged`
+/// (without one they are dropped, never matched to a mailbox), the rest
+/// through the sender routing. Either failing retries the whole batch.
+pub async fn handle_sending_events_batch_with(
+    deps: &DeliveryEventsDeps<'_>,
+    tagged: Option<&dyn TaggedDeliveryEvents>,
+    bodies: &[Value],
+) -> Delivery {
+    let (bound, parsed): (Vec<ParsedSendingEvent>, Vec<ParsedSendingEvent>) = bodies
+        .iter()
+        .filter_map(parse_sending_event)
+        .partition(ParsedSendingEvent::is_bound);
     if !parsed.is_empty()
         && let Err(error) = apply_sending_events(deps, &parsed).await
     {
         tracing::error!(%error, "[outbound-events] batch failed, retrying");
+        return Delivery::Retry;
+    }
+    if bound.is_empty() {
+        return Delivery::Ack;
+    }
+    let Some(tagged) = tagged else {
+        tracing::warn!(
+            count = bound.len(),
+            "[outbound-events] bound events and no handler registered; dropped"
+        );
+        return Delivery::Ack;
+    };
+    if let Err(error) = tagged.handle(&bound).await {
+        tracing::error!(%error, "[outbound-events] bound events failed, retrying the batch");
         return Delivery::Retry;
     }
     Delivery::Ack
@@ -378,6 +464,8 @@ mod tests {
         assert_eq!(event.sender, "tom@acme.com");
         assert_eq!(event.at_ms, 1_791_883_800_000);
         assert_eq!(event.detail.as_deref(), Some("550 5.1.1 no such user"));
+        assert_eq!(event.tag, None);
+        assert!(!event.is_bound());
 
         let soft = json!({ "type": "cf.email.sending.message.bounced", "payload": { "sender": "a@b.c", "recipient": "d@e.f", "bounce": { "type": "soft" } } });
         assert_eq!(
@@ -397,6 +485,105 @@ mod tests {
         ] {
             assert!(parse_sending_event(&bad).is_none());
         }
+    }
+
+    #[test]
+    fn parses_the_tag() {
+        let event = |tag: Value| {
+            parse_sending_event(&json!({
+                "type": "cf.email.sending.message.delivered",
+                "payload": { "sender": "a@b.c", "recipient": "d@e.f", "tag": tag },
+            }))
+            .expect("event")
+        };
+        let bound = event(json!(" bound.ws_1.bsnd_2 "));
+        assert_eq!(bound.tag.as_deref(), Some("bound.ws_1.bsnd_2"));
+        assert!(bound.is_bound());
+        let other = event(json!("crm.something"));
+        assert_eq!(other.tag.as_deref(), Some("crm.something"));
+        assert!(!other.is_bound());
+        assert_eq!(event(json!("")).tag, None);
+        assert_eq!(event(json!(7)).tag, None);
+    }
+
+    /// Remembers what it was given; fails when told to.
+    struct Recorder {
+        seen: std::sync::Mutex<Vec<ParsedSendingEvent>>,
+        fail: bool,
+    }
+
+    impl TaggedDeliveryEvents for Recorder {
+        fn handle<'a>(
+            &'a self,
+            events: &'a [ParsedSendingEvent],
+        ) -> BoxFuture<'a, Result<(), String>> {
+            Box::pin(async move {
+                self.seen
+                    .lock()
+                    .expect("lock")
+                    .extend(events.iter().cloned());
+                if self.fail {
+                    Err("database down".to_owned())
+                } else {
+                    Ok(())
+                }
+            })
+        }
+    }
+
+    struct NoTenants;
+
+    impl TenantDatabases for NoTenants {
+        fn tenant<'a>(&'a self, _reference: &'a str) -> BoxFuture<'a, Result<PgPool, String>> {
+            Box::pin(async { Err("no tenants in this test".to_owned()) })
+        }
+    }
+
+    /// Events whose tag starts with \`bound.\` never reach the sender routing
+    /// (the master database is never asked: the pool below points nowhere);
+    /// they go to the handler, or are dropped without one.
+    #[tokio::test]
+    async fn bound_events_bypass_mailbox_routing() {
+        let master = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+            .expect("lazy pool");
+        let deps = DeliveryEventsDeps {
+            master: &master,
+            ledger: None,
+            tenants: &NoTenants,
+        };
+        let body = |kind: &str, tag: &str| {
+            json!({
+                "type": format!("cf.email.sending.message.{kind}"),
+                "payload": { "sender": "news@acme.eu", "recipient": "d@e.f", "tag": tag },
+            })
+        };
+        let bodies = [
+            body("delivered", "bound.ws_1.bsnd_1"),
+            body("bounced", "bound.ws_1.bsnd_2"),
+        ];
+        let recorder = Recorder {
+            seen: std::sync::Mutex::default(),
+            fail: false,
+        };
+        let outcome = handle_sending_events_batch_with(&deps, Some(&recorder), &bodies).await;
+        assert!(matches!(outcome, Delivery::Ack));
+        let seen = recorder.seen.lock().expect("lock").clone();
+        assert_eq!(seen.len(), 2);
+        assert_eq!(seen[0].tag.as_deref(), Some("bound.ws_1.bsnd_1"));
+        assert_eq!(seen[1].kind, DeliveryEventType::HardBounce);
+
+        // No handler: dropped, acked, still no mailbox lookup.
+        let outcome = handle_sending_events_batch(&deps, &bodies).await;
+        assert!(matches!(outcome, Delivery::Ack));
+
+        // A handler that cannot reach its database retries the batch.
+        let failing = Recorder {
+            seen: std::sync::Mutex::default(),
+            fail: true,
+        };
+        let outcome = handle_sending_events_batch_with(&deps, Some(&failing), &bodies).await;
+        assert!(matches!(outcome, Delivery::Retry));
     }
 
     #[test]

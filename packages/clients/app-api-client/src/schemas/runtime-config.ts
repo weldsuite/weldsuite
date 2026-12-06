@@ -54,6 +54,7 @@ export const API_MODULE_IDS = [
   'merge',
   'forms',
   'slides',
+  'bound',
 ] as const;
 
 export type ApiModuleId = (typeof API_MODULE_IDS)[number];

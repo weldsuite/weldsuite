@@ -21,6 +21,7 @@ import { Route as SocialRouteRouteImport } from './routes/social/route'
 import { Route as WeldadsRouteRouteImport } from './routes/weldads/route'
 import { Route as WeldboardRouteRouteImport } from './routes/weldboard/route'
 import { Route as WeldbooksRouteRouteImport } from './routes/weldbooks/route'
+import { Route as WeldboundRouteRouteImport } from './routes/weldbound/route'
 import { Route as WeldcalendarRouteRouteImport } from './routes/weldcalendar/route'
 import { Route as WeldcallRouteRouteImport } from './routes/weldcall/route'
 import { Route as WeldchatRouteRouteImport } from './routes/weldchat/route'
@@ -76,6 +77,7 @@ import { Route as WelcomeIndexRouteImport } from './routes/welcome/index'
 import { Route as WeldadsIndexRouteImport } from './routes/weldads/index'
 import { Route as WeldboardIndexRouteImport } from './routes/weldboard/index'
 import { Route as WeldbooksIndexRouteImport } from './routes/weldbooks/index'
+import { Route as WeldboundIndexRouteImport } from './routes/weldbound/index'
 import { Route as WeldcalendarIndexRouteImport } from './routes/weldcalendar/index'
 import { Route as WeldcallIndexRouteImport } from './routes/weldcall/index'
 import { Route as WeldchatIndexRouteImport } from './routes/weldchat/index'
@@ -151,6 +153,7 @@ import { Route as SettingsAiIndexRouteImport } from './routes/settings/ai/index'
 import { Route as SettingsApiKeysIndexRouteImport } from './routes/settings/api-keys/index'
 import { Route as SettingsAppearanceIndexRouteImport } from './routes/settings/appearance/index'
 import { Route as SettingsAppsSocialRouteImport } from './routes/settings/apps/social'
+import { Route as SettingsAppsWeldboundRouteImport } from './routes/settings/apps/weldbound'
 import { Route as SettingsAppsWeldcalendarRouteImport } from './routes/settings/apps/weldcalendar'
 import { Route as SettingsAppsWeldcommerceRouteImport } from './routes/settings/apps/weldcommerce'
 import { Route as SettingsAppsWeldcrmRouteImport } from './routes/settings/apps/weldcrm'
@@ -228,6 +231,14 @@ import { Route as WeldbooksSuppliersIndexRouteImport } from './routes/weldbooks/
 import { Route as WeldbooksTaxCalendarIndexRouteImport } from './routes/weldbooks/tax-calendar/index'
 import { Route as WeldbooksToProcessIndexRouteImport } from './routes/weldbooks/to-process/index'
 import { Route as WeldbooksVatIndexRouteImport } from './routes/weldbooks/vat/index'
+import { Route as WeldboundCampaignsIndexRouteImport } from './routes/weldbound/campaigns/index'
+import { Route as WeldboundCampaignsNewRouteImport } from './routes/weldbound/campaigns/new'
+import { Route as WeldboundContactsIndexRouteImport } from './routes/weldbound/contacts/index'
+import { Route as WeldboundContactsPersonIdRouteImport } from './routes/weldbound/contacts/$personId'
+import { Route as WeldboundImportsIndexRouteImport } from './routes/weldbound/imports/index'
+import { Route as WeldboundImportsNewRouteImport } from './routes/weldbound/imports/new'
+import { Route as WeldboundTemplatesIndexRouteImport } from './routes/weldbound/templates/index'
+import { Route as WeldboundTemplatesTemplateIdRouteImport } from './routes/weldbound/templates/$templateId'
 import { Route as WeldcalendarEventsIndexRouteImport } from './routes/weldcalendar/events/index'
 import { Route as WeldcalendarSchedulingIndexRouteImport } from './routes/weldcalendar/scheduling/index'
 import { Route as WeldcallCallIdIndexRouteImport } from './routes/weldcall/$callId/index'
@@ -480,6 +491,8 @@ import { Route as WeldbooksSalesTaxReportsIndexRouteImport } from './routes/weld
 import { Route as WeldbooksSalesTaxReturnsIndexRouteImport } from './routes/weldbooks/sales-tax/returns/index'
 import { Route as WeldbooksTimeUnbilledIndexRouteImport } from './routes/weldbooks/time/unbilled/index'
 import { Route as WeldbooksVatIdIndexRouteImport } from './routes/weldbooks/vat/$id/index'
+import { Route as WeldboundCampaignsCampaignIdIndexRouteImport } from './routes/weldbound/campaigns/$campaignId/index'
+import { Route as WeldboundCampaignsCampaignIdReportRouteImport } from './routes/weldbound/campaigns/$campaignId/report'
 import { Route as WeldcalendarSchedulingIdIndexRouteImport } from './routes/weldcalendar/scheduling/$id/index'
 import { Route as WeldcalendarSchedulingNewIndexRouteImport } from './routes/weldcalendar/scheduling/new/index'
 import { Route as WeldchatChannelIdThreadMessageIdRouteImport } from './routes/weldchat/$channelId/thread/$messageId'
@@ -741,6 +754,11 @@ const WeldboardRouteRoute = WeldboardRouteRouteImport.update({
 const WeldbooksRouteRoute = WeldbooksRouteRouteImport.update({
   id: '/weldbooks',
   path: '/weldbooks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeldboundRouteRoute = WeldboundRouteRouteImport.update({
+  id: '/weldbound',
+  path: '/weldbound',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WeldcalendarRouteRoute = WeldcalendarRouteRouteImport.update({
@@ -1018,6 +1036,11 @@ const WeldbooksIndexRoute = WeldbooksIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => WeldbooksRouteRoute,
+} as any)
+const WeldboundIndexRoute = WeldboundIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WeldboundRouteRoute,
 } as any)
 const WeldcalendarIndexRoute = WeldcalendarIndexRouteImport.update({
   id: '/',
@@ -1396,6 +1419,11 @@ const SettingsAppearanceIndexRoute = SettingsAppearanceIndexRouteImport.update({
 const SettingsAppsSocialRoute = SettingsAppsSocialRouteImport.update({
   id: '/apps/social',
   path: '/apps/social',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsAppsWeldboundRoute = SettingsAppsWeldboundRouteImport.update({
+  id: '/apps/weldbound',
+  path: '/apps/weldbound',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsAppsWeldcalendarRoute =
@@ -1801,6 +1829,48 @@ const WeldbooksVatIndexRoute = WeldbooksVatIndexRouteImport.update({
   path: '/vat/',
   getParentRoute: () => WeldbooksRouteRoute,
 } as any)
+const WeldboundCampaignsIndexRoute = WeldboundCampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundCampaignsNewRoute = WeldboundCampaignsNewRouteImport.update({
+  id: '/campaigns/new',
+  path: '/campaigns/new',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundContactsIndexRoute = WeldboundContactsIndexRouteImport.update({
+  id: '/contacts/',
+  path: '/contacts/',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundContactsPersonIdRoute =
+  WeldboundContactsPersonIdRouteImport.update({
+    id: '/contacts/$personId',
+    path: '/contacts/$personId',
+    getParentRoute: () => WeldboundRouteRoute,
+  } as any)
+const WeldboundImportsIndexRoute = WeldboundImportsIndexRouteImport.update({
+  id: '/imports/',
+  path: '/imports/',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundImportsNewRoute = WeldboundImportsNewRouteImport.update({
+  id: '/imports/new',
+  path: '/imports/new',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundTemplatesIndexRoute = WeldboundTemplatesIndexRouteImport.update({
+  id: '/templates/',
+  path: '/templates/',
+  getParentRoute: () => WeldboundRouteRoute,
+} as any)
+const WeldboundTemplatesTemplateIdRoute =
+  WeldboundTemplatesTemplateIdRouteImport.update({
+    id: '/templates/$templateId',
+    path: '/templates/$templateId',
+    getParentRoute: () => WeldboundRouteRoute,
+  } as any)
 const WeldcalendarEventsIndexRoute = WeldcalendarEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -3195,6 +3265,18 @@ const WeldbooksVatIdIndexRoute = WeldbooksVatIdIndexRouteImport.update({
   path: '/vat/$id/',
   getParentRoute: () => WeldbooksRouteRoute,
 } as any)
+const WeldboundCampaignsCampaignIdIndexRoute =
+  WeldboundCampaignsCampaignIdIndexRouteImport.update({
+    id: '/campaigns/$campaignId/',
+    path: '/campaigns/$campaignId/',
+    getParentRoute: () => WeldboundRouteRoute,
+  } as any)
+const WeldboundCampaignsCampaignIdReportRoute =
+  WeldboundCampaignsCampaignIdReportRouteImport.update({
+    id: '/campaigns/$campaignId/report',
+    path: '/campaigns/$campaignId/report',
+    getParentRoute: () => WeldboundRouteRoute,
+  } as any)
 const WeldcalendarSchedulingIdIndexRoute =
   WeldcalendarSchedulingIdIndexRouteImport.update({
     id: '/scheduling/$id/',
@@ -4399,6 +4481,7 @@ export interface FileRoutesByFullPath {
   '/weldads': typeof WeldadsRouteRouteWithChildren
   '/weldboard': typeof WeldboardRouteRouteWithChildren
   '/weldbooks': typeof WeldbooksRouteRouteWithChildren
+  '/weldbound': typeof WeldboundRouteRouteWithChildren
   '/weldcalendar': typeof WeldcalendarRouteRouteWithChildren
   '/weldcall': typeof WeldcallRouteRouteWithChildren
   '/weldchat': typeof WeldchatRouteRouteWithChildren
@@ -4470,6 +4553,7 @@ export interface FileRoutesByFullPath {
   '/weldads/': typeof WeldadsIndexRoute
   '/weldboard/': typeof WeldboardIndexRoute
   '/weldbooks/': typeof WeldbooksIndexRoute
+  '/weldbound/': typeof WeldboundIndexRoute
   '/weldcalendar/': typeof WeldcalendarIndexRoute
   '/weldcall/': typeof WeldcallIndexRoute
   '/weldchat/': typeof WeldchatIndexRoute
@@ -4509,6 +4593,7 @@ export interface FileRoutesByFullPath {
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
+  '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
@@ -4523,6 +4608,10 @@ export interface FileRoutesByFullPath {
   '/settings/apps/weldstash': typeof SettingsAppsWeldstashRoute
   '/settings/custom-objects/$objectId': typeof SettingsCustomObjectsObjectIdRoute
   '/settings/integrations/callback': typeof SettingsIntegrationsCallbackRoute
+  '/weldbound/campaigns/new': typeof WeldboundCampaignsNewRoute
+  '/weldbound/contacts/$personId': typeof WeldboundContactsPersonIdRoute
+  '/weldbound/imports/new': typeof WeldboundImportsNewRoute
+  '/weldbound/templates/$templateId': typeof WeldboundTemplatesTemplateIdRoute
   '/weldchat/dm/$userId': typeof WeldchatDmUserIdRoute
   '/weldcommerce/orders/new': typeof WeldcommerceOrdersNewRoute
   '/weldconnect/connectors/callback': typeof WeldconnectConnectorsCallbackRoute
@@ -4638,6 +4727,10 @@ export interface FileRoutesByFullPath {
   '/weldbooks/tax-calendar/': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process/': typeof WeldbooksToProcessIndexRoute
   '/weldbooks/vat/': typeof WeldbooksVatIndexRoute
+  '/weldbound/campaigns/': typeof WeldboundCampaignsIndexRoute
+  '/weldbound/contacts/': typeof WeldboundContactsIndexRoute
+  '/weldbound/imports/': typeof WeldboundImportsIndexRoute
+  '/weldbound/templates/': typeof WeldboundTemplatesIndexRoute
   '/weldcalendar/events/': typeof WeldcalendarEventsIndexRoute
   '/weldcalendar/scheduling/': typeof WeldcalendarSchedulingIndexRoute
   '/weldcall/$callId/': typeof WeldcallCallIdIndexRoute
@@ -4778,6 +4871,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
   '/weldcommerce/online-store/$siteId/menus': typeof WeldcommerceOnlineStoreSiteIdMenusRoute
@@ -4877,6 +4971,7 @@ export interface FileRoutesByFullPath {
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
+  '/weldbound/campaigns/$campaignId/': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id/': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new/': typeof WeldcalendarSchedulingNewIndexRoute
   '/weldconnect/executions/$id/': typeof WeldconnectExecutionsIdIndexRoute
@@ -5096,6 +5191,7 @@ export interface FileRoutesByTo {
   '/weldads': typeof WeldadsIndexRoute
   '/weldboard': typeof WeldboardIndexRoute
   '/weldbooks': typeof WeldbooksIndexRoute
+  '/weldbound': typeof WeldboundIndexRoute
   '/weldcalendar': typeof WeldcalendarIndexRoute
   '/weldcall': typeof WeldcallIndexRoute
   '/weldchat': typeof WeldchatIndexRoute
@@ -5129,6 +5225,7 @@ export interface FileRoutesByTo {
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
+  '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
@@ -5143,6 +5240,10 @@ export interface FileRoutesByTo {
   '/settings/apps/weldstash': typeof SettingsAppsWeldstashRoute
   '/settings/custom-objects/$objectId': typeof SettingsCustomObjectsObjectIdRoute
   '/settings/integrations/callback': typeof SettingsIntegrationsCallbackRoute
+  '/weldbound/campaigns/new': typeof WeldboundCampaignsNewRoute
+  '/weldbound/contacts/$personId': typeof WeldboundContactsPersonIdRoute
+  '/weldbound/imports/new': typeof WeldboundImportsNewRoute
+  '/weldbound/templates/$templateId': typeof WeldboundTemplatesTemplateIdRoute
   '/weldchat/dm/$userId': typeof WeldchatDmUserIdRoute
   '/weldcommerce/orders/new': typeof WeldcommerceOrdersNewRoute
   '/weldconnect/connectors/callback': typeof WeldconnectConnectorsCallbackRoute
@@ -5258,6 +5359,10 @@ export interface FileRoutesByTo {
   '/weldbooks/tax-calendar': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process': typeof WeldbooksToProcessIndexRoute
   '/weldbooks/vat': typeof WeldbooksVatIndexRoute
+  '/weldbound/campaigns': typeof WeldboundCampaignsIndexRoute
+  '/weldbound/contacts': typeof WeldboundContactsIndexRoute
+  '/weldbound/imports': typeof WeldboundImportsIndexRoute
+  '/weldbound/templates': typeof WeldboundTemplatesIndexRoute
   '/weldcalendar/events': typeof WeldcalendarEventsIndexRoute
   '/weldcalendar/scheduling': typeof WeldcalendarSchedulingIndexRoute
   '/weldcall/$callId': typeof WeldcallCallIdIndexRoute
@@ -5391,6 +5496,7 @@ export interface FileRoutesByTo {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
   '/weldcommerce/online-store/$siteId/menus': typeof WeldcommerceOnlineStoreSiteIdMenusRoute
@@ -5490,6 +5596,7 @@ export interface FileRoutesByTo {
   '/weldbooks/sales-tax/returns': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id': typeof WeldbooksVatIdIndexRoute
+  '/weldbound/campaigns/$campaignId': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new': typeof WeldcalendarSchedulingNewIndexRoute
   '/weldconnect/executions/$id': typeof WeldconnectExecutionsIdIndexRoute
@@ -5687,6 +5794,7 @@ export interface FileRoutesById {
   '/weldads': typeof WeldadsRouteRouteWithChildren
   '/weldboard': typeof WeldboardRouteRouteWithChildren
   '/weldbooks': typeof WeldbooksRouteRouteWithChildren
+  '/weldbound': typeof WeldboundRouteRouteWithChildren
   '/weldcalendar': typeof WeldcalendarRouteRouteWithChildren
   '/weldcall': typeof WeldcallRouteRouteWithChildren
   '/weldchat': typeof WeldchatRouteRouteWithChildren
@@ -5758,6 +5866,7 @@ export interface FileRoutesById {
   '/weldads/': typeof WeldadsIndexRoute
   '/weldboard/': typeof WeldboardIndexRoute
   '/weldbooks/': typeof WeldbooksIndexRoute
+  '/weldbound/': typeof WeldboundIndexRoute
   '/weldcalendar/': typeof WeldcalendarIndexRoute
   '/weldcall/': typeof WeldcallIndexRoute
   '/weldchat/': typeof WeldchatIndexRoute
@@ -5797,6 +5906,7 @@ export interface FileRoutesById {
   '/objects/$slug/$recordId': typeof ObjectsSlugRecordIdRoute
   '/s/panel/$token': typeof SPanelTokenRoute
   '/settings/apps/social': typeof SettingsAppsSocialRoute
+  '/settings/apps/weldbound': typeof SettingsAppsWeldboundRoute
   '/settings/apps/weldcalendar': typeof SettingsAppsWeldcalendarRoute
   '/settings/apps/weldcommerce': typeof SettingsAppsWeldcommerceRoute
   '/settings/apps/weldcrm': typeof SettingsAppsWeldcrmRoute
@@ -5811,6 +5921,10 @@ export interface FileRoutesById {
   '/settings/apps/weldstash': typeof SettingsAppsWeldstashRoute
   '/settings/custom-objects/$objectId': typeof SettingsCustomObjectsObjectIdRoute
   '/settings/integrations/callback': typeof SettingsIntegrationsCallbackRoute
+  '/weldbound/campaigns/new': typeof WeldboundCampaignsNewRoute
+  '/weldbound/contacts/$personId': typeof WeldboundContactsPersonIdRoute
+  '/weldbound/imports/new': typeof WeldboundImportsNewRoute
+  '/weldbound/templates/$templateId': typeof WeldboundTemplatesTemplateIdRoute
   '/weldchat/dm/$userId': typeof WeldchatDmUserIdRoute
   '/weldcommerce/orders/new': typeof WeldcommerceOrdersNewRoute
   '/weldconnect_/connectors/callback': typeof WeldconnectConnectorsCallbackRoute
@@ -5926,6 +6040,10 @@ export interface FileRoutesById {
   '/weldbooks/tax-calendar/': typeof WeldbooksTaxCalendarIndexRoute
   '/weldbooks/to-process/': typeof WeldbooksToProcessIndexRoute
   '/weldbooks/vat/': typeof WeldbooksVatIndexRoute
+  '/weldbound/campaigns/': typeof WeldboundCampaignsIndexRoute
+  '/weldbound/contacts/': typeof WeldboundContactsIndexRoute
+  '/weldbound/imports/': typeof WeldboundImportsIndexRoute
+  '/weldbound/templates/': typeof WeldboundTemplatesIndexRoute
   '/weldcalendar/events/': typeof WeldcalendarEventsIndexRoute
   '/weldcalendar/scheduling/': typeof WeldcalendarSchedulingIndexRoute
   '/weldcall/$callId/': typeof WeldcallCallIdIndexRoute
@@ -6066,6 +6184,7 @@ export interface FileRoutesById {
   '/settings/integrations/attio/callback': typeof SettingsIntegrationsAttioCallbackRoute
   '/settings/integrations/google-calendar/callback': typeof SettingsIntegrationsGoogleCalendarCallbackRoute
   '/settings/integrations/hubspot/callback': typeof SettingsIntegrationsHubspotCallbackRoute
+  '/weldbound/campaigns/$campaignId/report': typeof WeldboundCampaignsCampaignIdReportRoute
   '/weldchat/$channelId/thread/$messageId': typeof WeldchatChannelIdThreadMessageIdRoute
   '/weldchat/dm/group/$channelId': typeof WeldchatDmGroupChannelIdRoute
   '/weldcommerce/online-store/$siteId/menus': typeof WeldcommerceOnlineStoreSiteIdMenusRoute
@@ -6165,6 +6284,7 @@ export interface FileRoutesById {
   '/weldbooks/sales-tax/returns/': typeof WeldbooksSalesTaxReturnsIndexRoute
   '/weldbooks/time/unbilled/': typeof WeldbooksTimeUnbilledIndexRoute
   '/weldbooks/vat/$id/': typeof WeldbooksVatIdIndexRoute
+  '/weldbound/campaigns/$campaignId/': typeof WeldboundCampaignsCampaignIdIndexRoute
   '/weldcalendar/scheduling/$id/': typeof WeldcalendarSchedulingIdIndexRoute
   '/weldcalendar/scheduling/new/': typeof WeldcalendarSchedulingNewIndexRoute
   '/weldconnect/executions/$id/': typeof WeldconnectExecutionsIdIndexRoute
@@ -6364,6 +6484,7 @@ export interface FileRouteTypes {
     | '/weldads'
     | '/weldboard'
     | '/weldbooks'
+    | '/weldbound'
     | '/weldcalendar'
     | '/weldcall'
     | '/weldchat'
@@ -6435,6 +6556,7 @@ export interface FileRouteTypes {
     | '/weldads/'
     | '/weldboard/'
     | '/weldbooks/'
+    | '/weldbound/'
     | '/weldcalendar/'
     | '/weldcall/'
     | '/weldchat/'
@@ -6474,6 +6596,7 @@ export interface FileRouteTypes {
     | '/objects/$slug/$recordId'
     | '/s/panel/$token'
     | '/settings/apps/social'
+    | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
@@ -6488,6 +6611,10 @@ export interface FileRouteTypes {
     | '/settings/apps/weldstash'
     | '/settings/custom-objects/$objectId'
     | '/settings/integrations/callback'
+    | '/weldbound/campaigns/new'
+    | '/weldbound/contacts/$personId'
+    | '/weldbound/imports/new'
+    | '/weldbound/templates/$templateId'
     | '/weldchat/dm/$userId'
     | '/weldcommerce/orders/new'
     | '/weldconnect/connectors/callback'
@@ -6603,6 +6730,10 @@ export interface FileRouteTypes {
     | '/weldbooks/tax-calendar/'
     | '/weldbooks/to-process/'
     | '/weldbooks/vat/'
+    | '/weldbound/campaigns/'
+    | '/weldbound/contacts/'
+    | '/weldbound/imports/'
+    | '/weldbound/templates/'
     | '/weldcalendar/events/'
     | '/weldcalendar/scheduling/'
     | '/weldcall/$callId/'
@@ -6743,6 +6874,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
     | '/weldcommerce/online-store/$siteId/menus'
@@ -6842,6 +6974,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
     | '/weldbooks/vat/$id/'
+    | '/weldbound/campaigns/$campaignId/'
     | '/weldcalendar/scheduling/$id/'
     | '/weldcalendar/scheduling/new/'
     | '/weldconnect/executions/$id/'
@@ -7061,6 +7194,7 @@ export interface FileRouteTypes {
     | '/weldads'
     | '/weldboard'
     | '/weldbooks'
+    | '/weldbound'
     | '/weldcalendar'
     | '/weldcall'
     | '/weldchat'
@@ -7094,6 +7228,7 @@ export interface FileRouteTypes {
     | '/objects/$slug/$recordId'
     | '/s/panel/$token'
     | '/settings/apps/social'
+    | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
@@ -7108,6 +7243,10 @@ export interface FileRouteTypes {
     | '/settings/apps/weldstash'
     | '/settings/custom-objects/$objectId'
     | '/settings/integrations/callback'
+    | '/weldbound/campaigns/new'
+    | '/weldbound/contacts/$personId'
+    | '/weldbound/imports/new'
+    | '/weldbound/templates/$templateId'
     | '/weldchat/dm/$userId'
     | '/weldcommerce/orders/new'
     | '/weldconnect/connectors/callback'
@@ -7223,6 +7362,10 @@ export interface FileRouteTypes {
     | '/weldbooks/tax-calendar'
     | '/weldbooks/to-process'
     | '/weldbooks/vat'
+    | '/weldbound/campaigns'
+    | '/weldbound/contacts'
+    | '/weldbound/imports'
+    | '/weldbound/templates'
     | '/weldcalendar/events'
     | '/weldcalendar/scheduling'
     | '/weldcall/$callId'
@@ -7356,6 +7499,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
     | '/weldcommerce/online-store/$siteId/menus'
@@ -7455,6 +7599,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns'
     | '/weldbooks/time/unbilled'
     | '/weldbooks/vat/$id'
+    | '/weldbound/campaigns/$campaignId'
     | '/weldcalendar/scheduling/$id'
     | '/weldcalendar/scheduling/new'
     | '/weldconnect/executions/$id'
@@ -7651,6 +7796,7 @@ export interface FileRouteTypes {
     | '/weldads'
     | '/weldboard'
     | '/weldbooks'
+    | '/weldbound'
     | '/weldcalendar'
     | '/weldcall'
     | '/weldchat'
@@ -7722,6 +7868,7 @@ export interface FileRouteTypes {
     | '/weldads/'
     | '/weldboard/'
     | '/weldbooks/'
+    | '/weldbound/'
     | '/weldcalendar/'
     | '/weldcall/'
     | '/weldchat/'
@@ -7761,6 +7908,7 @@ export interface FileRouteTypes {
     | '/objects/$slug/$recordId'
     | '/s/panel/$token'
     | '/settings/apps/social'
+    | '/settings/apps/weldbound'
     | '/settings/apps/weldcalendar'
     | '/settings/apps/weldcommerce'
     | '/settings/apps/weldcrm'
@@ -7775,6 +7923,10 @@ export interface FileRouteTypes {
     | '/settings/apps/weldstash'
     | '/settings/custom-objects/$objectId'
     | '/settings/integrations/callback'
+    | '/weldbound/campaigns/new'
+    | '/weldbound/contacts/$personId'
+    | '/weldbound/imports/new'
+    | '/weldbound/templates/$templateId'
     | '/weldchat/dm/$userId'
     | '/weldcommerce/orders/new'
     | '/weldconnect_/connectors/callback'
@@ -7890,6 +8042,10 @@ export interface FileRouteTypes {
     | '/weldbooks/tax-calendar/'
     | '/weldbooks/to-process/'
     | '/weldbooks/vat/'
+    | '/weldbound/campaigns/'
+    | '/weldbound/contacts/'
+    | '/weldbound/imports/'
+    | '/weldbound/templates/'
     | '/weldcalendar/events/'
     | '/weldcalendar/scheduling/'
     | '/weldcall/$callId/'
@@ -8030,6 +8186,7 @@ export interface FileRouteTypes {
     | '/settings/integrations/attio/callback'
     | '/settings/integrations/google-calendar/callback'
     | '/settings/integrations/hubspot/callback'
+    | '/weldbound/campaigns/$campaignId/report'
     | '/weldchat/$channelId/thread/$messageId'
     | '/weldchat/dm/group/$channelId'
     | '/weldcommerce/online-store/$siteId/menus'
@@ -8129,6 +8286,7 @@ export interface FileRouteTypes {
     | '/weldbooks/sales-tax/returns/'
     | '/weldbooks/time/unbilled/'
     | '/weldbooks/vat/$id/'
+    | '/weldbound/campaigns/$campaignId/'
     | '/weldcalendar/scheduling/$id/'
     | '/weldcalendar/scheduling/new/'
     | '/weldconnect/executions/$id/'
@@ -8327,6 +8485,7 @@ export interface RootRouteChildren {
   WeldadsRouteRoute: typeof WeldadsRouteRouteWithChildren
   WeldboardRouteRoute: typeof WeldboardRouteRouteWithChildren
   WeldbooksRouteRoute: typeof WeldbooksRouteRouteWithChildren
+  WeldboundRouteRoute: typeof WeldboundRouteRouteWithChildren
   WeldcalendarRouteRoute: typeof WeldcalendarRouteRouteWithChildren
   WeldcallRouteRoute: typeof WeldcallRouteRouteWithChildren
   WeldchatRouteRoute: typeof WeldchatRouteRouteWithChildren
@@ -8474,6 +8633,13 @@ declare module '@tanstack/react-router' {
       path: '/weldbooks'
       fullPath: '/weldbooks'
       preLoaderRoute: typeof WeldbooksRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weldbound': {
+      id: '/weldbound'
+      path: '/weldbound'
+      fullPath: '/weldbound'
+      preLoaderRoute: typeof WeldboundRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/weldcalendar': {
@@ -8860,6 +9026,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldbooks/'
       preLoaderRoute: typeof WeldbooksIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
+    }
+    '/weldbound/': {
+      id: '/weldbound/'
+      path: '/'
+      fullPath: '/weldbound/'
+      preLoaderRoute: typeof WeldboundIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
     }
     '/weldcalendar/': {
       id: '/weldcalendar/'
@@ -9384,6 +9557,13 @@ declare module '@tanstack/react-router' {
       path: '/apps/social'
       fullPath: '/settings/apps/social'
       preLoaderRoute: typeof SettingsAppsSocialRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/apps/weldbound': {
+      id: '/settings/apps/weldbound'
+      path: '/apps/weldbound'
+      fullPath: '/settings/apps/weldbound'
+      preLoaderRoute: typeof SettingsAppsWeldboundRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/apps/weldcalendar': {
@@ -9924,6 +10104,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/weldbooks/vat/'
       preLoaderRoute: typeof WeldbooksVatIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
+    }
+    '/weldbound/campaigns/': {
+      id: '/weldbound/campaigns/'
+      path: '/campaigns'
+      fullPath: '/weldbound/campaigns/'
+      preLoaderRoute: typeof WeldboundCampaignsIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/campaigns/new': {
+      id: '/weldbound/campaigns/new'
+      path: '/campaigns/new'
+      fullPath: '/weldbound/campaigns/new'
+      preLoaderRoute: typeof WeldboundCampaignsNewRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/contacts/': {
+      id: '/weldbound/contacts/'
+      path: '/contacts'
+      fullPath: '/weldbound/contacts/'
+      preLoaderRoute: typeof WeldboundContactsIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/contacts/$personId': {
+      id: '/weldbound/contacts/$personId'
+      path: '/contacts/$personId'
+      fullPath: '/weldbound/contacts/$personId'
+      preLoaderRoute: typeof WeldboundContactsPersonIdRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/imports/': {
+      id: '/weldbound/imports/'
+      path: '/imports'
+      fullPath: '/weldbound/imports/'
+      preLoaderRoute: typeof WeldboundImportsIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/imports/new': {
+      id: '/weldbound/imports/new'
+      path: '/imports/new'
+      fullPath: '/weldbound/imports/new'
+      preLoaderRoute: typeof WeldboundImportsNewRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/templates/': {
+      id: '/weldbound/templates/'
+      path: '/templates'
+      fullPath: '/weldbound/templates/'
+      preLoaderRoute: typeof WeldboundTemplatesIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/templates/$templateId': {
+      id: '/weldbound/templates/$templateId'
+      path: '/templates/$templateId'
+      fullPath: '/weldbound/templates/$templateId'
+      preLoaderRoute: typeof WeldboundTemplatesTemplateIdRouteImport
+      parentRoute: typeof WeldboundRouteRoute
     }
     '/weldcalendar/events/': {
       id: '/weldcalendar/events/'
@@ -11689,6 +11925,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeldbooksVatIdIndexRouteImport
       parentRoute: typeof WeldbooksRouteRoute
     }
+    '/weldbound/campaigns/$campaignId/': {
+      id: '/weldbound/campaigns/$campaignId/'
+      path: '/campaigns/$campaignId'
+      fullPath: '/weldbound/campaigns/$campaignId/'
+      preLoaderRoute: typeof WeldboundCampaignsCampaignIdIndexRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
+    '/weldbound/campaigns/$campaignId/report': {
+      id: '/weldbound/campaigns/$campaignId/report'
+      path: '/campaigns/$campaignId/report'
+      fullPath: '/weldbound/campaigns/$campaignId/report'
+      preLoaderRoute: typeof WeldboundCampaignsCampaignIdReportRouteImport
+      parentRoute: typeof WeldboundRouteRoute
+    }
     '/weldcalendar/scheduling/$id/': {
       id: '/weldcalendar/scheduling/$id/'
       path: '/scheduling/$id'
@@ -13221,6 +13471,7 @@ interface SettingsRouteRouteChildren {
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsAppsWelddeskRouteRoute: typeof SettingsAppsWelddeskRouteRouteWithChildren
   SettingsAppsSocialRoute: typeof SettingsAppsSocialRoute
+  SettingsAppsWeldboundRoute: typeof SettingsAppsWeldboundRoute
   SettingsAppsWeldcalendarRoute: typeof SettingsAppsWeldcalendarRoute
   SettingsAppsWeldcommerceRoute: typeof SettingsAppsWeldcommerceRoute
   SettingsAppsWeldcrmRoute: typeof SettingsAppsWeldcrmRoute
@@ -13299,6 +13550,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsAppsWelddeskRouteRoute: SettingsAppsWelddeskRouteRouteWithChildren,
   SettingsAppsSocialRoute: SettingsAppsSocialRoute,
+  SettingsAppsWeldboundRoute: SettingsAppsWeldboundRoute,
   SettingsAppsWeldcalendarRoute: SettingsAppsWeldcalendarRoute,
   SettingsAppsWeldcommerceRoute: SettingsAppsWeldcommerceRoute,
   SettingsAppsWeldcrmRoute: SettingsAppsWeldcrmRoute,
@@ -13684,6 +13936,40 @@ const WeldbooksRouteRouteChildren: WeldbooksRouteRouteChildren = {
 
 const WeldbooksRouteRouteWithChildren = WeldbooksRouteRoute._addFileChildren(
   WeldbooksRouteRouteChildren,
+)
+
+interface WeldboundRouteRouteChildren {
+  WeldboundIndexRoute: typeof WeldboundIndexRoute
+  WeldboundCampaignsNewRoute: typeof WeldboundCampaignsNewRoute
+  WeldboundContactsPersonIdRoute: typeof WeldboundContactsPersonIdRoute
+  WeldboundImportsNewRoute: typeof WeldboundImportsNewRoute
+  WeldboundTemplatesTemplateIdRoute: typeof WeldboundTemplatesTemplateIdRoute
+  WeldboundCampaignsIndexRoute: typeof WeldboundCampaignsIndexRoute
+  WeldboundContactsIndexRoute: typeof WeldboundContactsIndexRoute
+  WeldboundImportsIndexRoute: typeof WeldboundImportsIndexRoute
+  WeldboundTemplatesIndexRoute: typeof WeldboundTemplatesIndexRoute
+  WeldboundCampaignsCampaignIdReportRoute: typeof WeldboundCampaignsCampaignIdReportRoute
+  WeldboundCampaignsCampaignIdIndexRoute: typeof WeldboundCampaignsCampaignIdIndexRoute
+}
+
+const WeldboundRouteRouteChildren: WeldboundRouteRouteChildren = {
+  WeldboundIndexRoute: WeldboundIndexRoute,
+  WeldboundCampaignsNewRoute: WeldboundCampaignsNewRoute,
+  WeldboundContactsPersonIdRoute: WeldboundContactsPersonIdRoute,
+  WeldboundImportsNewRoute: WeldboundImportsNewRoute,
+  WeldboundTemplatesTemplateIdRoute: WeldboundTemplatesTemplateIdRoute,
+  WeldboundCampaignsIndexRoute: WeldboundCampaignsIndexRoute,
+  WeldboundContactsIndexRoute: WeldboundContactsIndexRoute,
+  WeldboundImportsIndexRoute: WeldboundImportsIndexRoute,
+  WeldboundTemplatesIndexRoute: WeldboundTemplatesIndexRoute,
+  WeldboundCampaignsCampaignIdReportRoute:
+    WeldboundCampaignsCampaignIdReportRoute,
+  WeldboundCampaignsCampaignIdIndexRoute:
+    WeldboundCampaignsCampaignIdIndexRoute,
+}
+
+const WeldboundRouteRouteWithChildren = WeldboundRouteRoute._addFileChildren(
+  WeldboundRouteRouteChildren,
 )
 
 interface WeldcalendarRouteRouteChildren {
@@ -15205,6 +15491,7 @@ const rootRouteChildren: RootRouteChildren = {
   WeldadsRouteRoute: WeldadsRouteRouteWithChildren,
   WeldboardRouteRoute: WeldboardRouteRouteWithChildren,
   WeldbooksRouteRoute: WeldbooksRouteRouteWithChildren,
+  WeldboundRouteRoute: WeldboundRouteRouteWithChildren,
   WeldcalendarRouteRoute: WeldcalendarRouteRouteWithChildren,
   WeldcallRouteRoute: WeldcallRouteRouteWithChildren,
   WeldchatRouteRoute: WeldchatRouteRouteWithChildren,

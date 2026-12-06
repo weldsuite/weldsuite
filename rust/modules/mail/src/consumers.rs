@@ -19,7 +19,7 @@ use weldsuite_db::PgPool;
 use weldsuite_mail_domain::outbound::OutboundLedger;
 use weldsuite_mail_domain::outbound::OutboundReviewMessage;
 use weldsuite_mail_domain::outbound::delivery_events::{
-    DeliveryEventsDeps, TenantDatabases, handle_sending_events_batch,
+    DeliveryEventsDeps, TaggedDeliveryEvents, TenantDatabases, handle_sending_events_batch_with,
 };
 use weldsuite_mail_domain::outbound::review::{
     Delivery, TemplateClassifier, handle_outbound_review_batch,
@@ -61,13 +61,14 @@ pub async fn sending_events_batch(
     master: &PgPool,
     ledger: Option<&dyn OutboundLedger>,
     tenants: &dyn TenantDatabases,
+    tagged: Option<&dyn TaggedDeliveryEvents>,
 ) -> Delivery {
     let deps = DeliveryEventsDeps {
         master,
         ledger,
         tenants,
     };
-    handle_sending_events_batch(&deps, bodies).await
+    handle_sending_events_batch_with(&deps, tagged, bodies).await
 }
 
 /// Tenant databases by workspace reference, as [`crate::scheduled`] takes
@@ -89,6 +90,7 @@ pub struct SendingEventsSubscriber {
     master: PgPool,
     ledger: Option<Arc<dyn OutboundLedger>>,
     tenants: Arc<dyn TenantDatabases>,
+    tagged: Option<Arc<dyn TaggedDeliveryEvents>>,
 }
 
 impl SendingEventsSubscriber {
@@ -101,7 +103,16 @@ impl SendingEventsSubscriber {
             master,
             ledger,
             tenants,
+            tagged: None,
         }
+    }
+
+    /// Hands the events tagged `bound.` (`WeldBound`'s campaign mail) to `tagged`
+    /// instead of dropping them.
+    #[must_use]
+    pub fn with_tagged(mut self, tagged: Arc<dyn TaggedDeliveryEvents>) -> Self {
+        self.tagged = Some(tagged);
+        self
     }
 }
 
@@ -117,6 +128,7 @@ impl BatchHandler for SendingEventsSubscriber {
                 &self.master,
                 self.ledger.as_deref(),
                 self.tenants.as_ref(),
+                self.tagged.as_deref(),
             )
             .await;
             let disposition = match outcome {

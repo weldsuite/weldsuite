@@ -25,6 +25,7 @@
 //! | `VALKEY_LEDGER_PREFIX` | with `VALKEY_URL`: the outbound ledgers' keys (default `weldsuite:outbound:`, as for `serve`), where delivery events count bounces and complaints; without Valkey they only reach the tenant databases |
 //! | `MAIL_DMARC_REPORTS_ADDRESS`, `MAIL_DMARC_OPERATOR_DOMAINS` | DMARC aggregate reports at the report address go to `weldsuite_mail_inbound::dmarc` instead of a mailbox (ADR MAIL-015); WeldSuite's own domains are counted for the operator. With `MTA_API_URL`/`MTA_API_SECRET`, rows from the MTA's addresses are tagged with their pool |
 //! | `REACH_SEND_QUEUE` | `nats`: the WeldReach send sweep publishes to NATS, and the `reach-send` subscriber runs by default (stream `REACH_SEND` on `reach.send`) |
+//! | `BOUND_SEND_QUEUE` | `nats`: the `bound-send` subscriber runs by default (stream `BOUND_SEND` on `bound.send`; the sweep is `weldsuite cron bound-send-sweep`); it also needs `BOUND_LINK_DOMAIN`, `BOUND_LINK_KEY` and `MAIL_MARKETING_SMTP_URL` to send |
 //! | `REACH_WARMUP_QUEUE` | `nats`: the WeldReach warmup dispatch publishes to NATS, and the `reach-warmup-send` and `reach-warmup-engage` subscribers run by default (stream `REACH_WARMUP` on `reach.warmup.send` / `reach.warmup.engage`; they need `WELDREACH_WARMUP_KEY`) |
 //! | `FEATURE_FLAGS`, `FEATURE_FLAGS_REFRESH_SECONDS` | as for `serve`: where `reach-send` reads the `weldreach-sending` kill switch, and the warmup subscribers `weldreach-warmup` |
 //! | `PORT`, `HOST`, `ENVIRONMENT`, `LOG_FORMAT`, `RUST_LOG` | probes (`/livez`, `/readyz`, `/health`) and logs |
@@ -72,6 +73,10 @@ pub(crate) const MAIL_SENDING_EVENTS: &str = "mail-sending-events";
 /// The WeldReach send queue's subscriber: not on the hub but on the
 /// `REACH_SEND` stream, which `weldsuite cron reach-send-sweep` publishes to.
 pub(crate) const REACH_SEND: &str = "reach-send";
+
+/// WeldBound's send queue subscriber: on the `BOUND_SEND` stream, which
+/// `weldsuite cron bound-send-sweep` publishes to.
+pub(crate) const BOUND_SEND: &str = "bound-send";
 
 /// The WeldReach warmup network's two queues (`REACH_WARMUP`), which
 /// `weldsuite cron reach-warmup-dispatch` publishes to.
@@ -552,6 +557,14 @@ impl ConsumeConfig {
                 false
             }
         };
+        let bound_send = match lookup("BOUND_SEND_QUEUE").as_deref() {
+            None | Some("") => false,
+            Some("nats") => true,
+            Some(_) => {
+                problems.push("BOUND_SEND_QUEUE must be nats".to_owned());
+                false
+            }
+        };
         let reach_warmup = match lookup("REACH_WARMUP_QUEUE").as_deref() {
             None | Some("inline") => false,
             Some("nats") => true,
@@ -569,6 +582,7 @@ impl ConsumeConfig {
                 .chain(core_served().then_some(MONEYBIRD_SYNC))
                 .chain(books_served().then_some(BOOKS_OCR))
                 .chain(reach_send.then_some(REACH_SEND))
+                .chain(bound_send.then_some(BOUND_SEND))
                 .chain(reach_warmup.then_some(REACH_WARMUP_SEND))
                 .chain(reach_warmup.then_some(REACH_WARMUP_ENGAGE))
                 .chain(panel.is_some().then_some(PANEL_WRITER))
@@ -605,6 +619,7 @@ impl ConsumeConfig {
                 || id == MONEYBIRD_SYNC
                 || id == BOOKS_OCR
                 || id == REACH_SEND
+                || id == BOUND_SEND
                 || id == REACH_WARMUP_SEND
                 || id == REACH_WARMUP_ENGAGE
             {

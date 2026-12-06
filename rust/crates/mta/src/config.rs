@@ -428,6 +428,26 @@ mod tests {
     }
 
     #[test]
+    fn a_third_pool_is_a_password_and_a_name() {
+        let mut vars = minimal();
+        vars.retain(|(k, _)| *k != "MTA_POOLS");
+        vars.push(("MTA_SUBMISSION_PASSWORD_MARKETING", "m"));
+        vars.push(("MTA_POOLS", "marketing"));
+        let config = env(&vars).expect("config");
+        assert_eq!(config.pools, vec!["marketing"]);
+        assert_eq!(config.pool_passwords.len(), 3);
+        assert_eq!(config.pool_passwords["marketing"], "m");
+        // Strict warm-up: the pool is soft only when it is named there.
+        assert_eq!(config.warmup_soft_pools, Vec::<String>::new());
+
+        // A node of the pool without its password is refused, as for any pool.
+        let mut vars = minimal();
+        vars.retain(|(k, _)| *k != "MTA_POOLS");
+        vars.push(("MTA_POOLS", "marketing"));
+        assert!(env(&vars).is_err());
+    }
+
+    #[test]
     fn checks_pools_and_the_bounce_domain() {
         let mut vars = minimal();
         vars.retain(|(k, _)| *k != "MTA_POOLS");

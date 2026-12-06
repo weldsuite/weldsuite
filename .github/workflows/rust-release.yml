@@ -13,13 +13,14 @@ name: Rust release
 #     linux/arm64 and carries the "Rust images" workflow's cosign signature
 #     (a build from before signing, or one whose arm64 leg failed, can't be
 #     released);
-#   - copies the eleven images to the version's tag, digest for digest:
+#   - copies the thirteen images to the version's tag, digest for digest:
 #       ghcr.io/weldsuite/weldsuite:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-sign-portal:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-forms-portal:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-storefront:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-pay-portal:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-present-portal:X.Y.Z
+#       ghcr.io/weldsuite/weldsuite-bound-portal:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-docs:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-admin:X.Y.Z
 #       ghcr.io/weldsuite/weldsuite-collab-rooms:X.Y.Z
@@ -89,7 +90,7 @@ env:
   # Every image the chart can install (rust-images.yml builds the same list).
   IMAGES: >-
     weldsuite weldsuite-sign-portal weldsuite-forms-portal weldsuite-storefront
-    weldsuite-pay-portal weldsuite-present-portal weldsuite-docs weldsuite-admin
+    weldsuite-pay-portal weldsuite-present-portal weldsuite-bound-portal weldsuite-docs weldsuite-admin
     weldsuite-collab-rooms weldsuite-haraka weldsuite-sandbox weldsuite-scanner
   PLATFORMS: linux/amd64 linux/arm64
   # How long each channel's release gets fixes, in months.

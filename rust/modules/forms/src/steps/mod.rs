@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use crate::process::ProcessStep;
 
+mod bound;
 mod crm;
 mod desk;
 mod flow;
@@ -23,6 +24,7 @@ pub(crate) fn all() -> Vec<Arc<dyn ProcessStep>> {
         Arc::new(crm::CrmStep),
         Arc::new(desk::DeskStep),
         Arc::new(flow::FlowStep),
+        Arc::new(bound::BoundStep),
         // Then the people: followers and the respondent's copy.
         Arc::new(notify::NotifyStep),
         Arc::new(receipt::ReceiptStep),

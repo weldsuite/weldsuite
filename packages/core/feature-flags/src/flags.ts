@@ -46,6 +46,11 @@ export const FLAGS = {
   // Off stops all warmup sends and engagements; mailboxes keep their ramp day
   // and continue when it is back on. Separate from weldreach-sending.
   'weldreach-warmup': { type: 'boolean', default: true },
+  // WeldBound global kill switch (weldsuite-documentation/plans/weldbound.md). On by default;
+  // turning it off stops every campaign send across all workspaces at the
+  // next send sweep. Campaigns keep their place and continue when it is back
+  // on. Per-workspace pausing is the sending policy in the admin console.
+  'weldbound-sending': { type: 'boolean', default: true },
   // Outbound mail guard (weldsuite-documentation/plans/weldmail-outbound-abuse.md): `off` skips
   // the per-workspace ledger, `shadow` decides and logs but never blocks,
   // `enforce` blocks. Sender ownership and complaint suppressions are enforced

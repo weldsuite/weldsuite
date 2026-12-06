@@ -30,6 +30,7 @@ import {
   ChartSpline,
   GitPullRequest,
   ClipboardList,
+  Newspaper,
   type LucideIcon,
 } from 'lucide-react';
 import { getPermissionApp, normalizeAppCode } from '@weldsuite/permissions';
@@ -244,6 +245,17 @@ export const APP_REGISTRY: Record<string, AppAssets> = {
     },
     sidebarIconClass: 'h-6 w-6 object-contain',
     hideFromOnboarding: true,
+  },
+  // WeldBound (email marketing to people who opted in). Icon-only logo like
+  // WeldDocs: a filled rounded square with an envelope cut out.
+  weldbound: {
+    lucideIcon: Newspaper,
+    icon: '/assets/images/weldbound/icon.svg?v=1',
+    logo: {
+      iconLight: '/assets/images/weldbound/logo-light.svg?v=1',
+      iconDark: '/assets/images/weldbound/logo-dark.svg?v=1',
+    },
+    sidebarIconClass: 'h-6 w-6 object-contain',
   },
   // WeldHR. Icon-only logo, same as WeldPass.
   // `?v=2`: same immutable /assets/* caching as WeldBooks below, the redrawn

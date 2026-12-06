@@ -47,8 +47,9 @@ const ro = (object: string) => [{ id: `${object}:read` }];
 // Scopes the external API only grants by name: `*` and `<object>:*` never
 // include them (external-api `NAMED_ONLY_SCOPES`). The bulk "All" buttons skip
 // them too, so a key can only send mail (or answer WeldReach prospects) when
-// someone ticked Send or Reply on purpose.
-const NAMED_ONLY_SCOPES = ['mail_messages:send', 'reach_inbox:reply'];
+// someone ticked Send or Reply on purpose. WeldBound's Send schedules a campaign
+// (`bound_campaigns:send`), which reaches every subscriber of the topic.
+const NAMED_ONLY_SCOPES = ['mail_messages:send', 'reach_inbox:reply', 'bound_campaigns:send'];
 
 const PERMISSION_ENTITIES = [
   // CRM
@@ -104,6 +105,11 @@ const PERMISSION_ENTITIES = [
   { entityKey: 'reachSettings', group: 'weldreach', scopes: rw('reach_settings') },
   { entityKey: 'reachInbox', group: 'weldreach', scopes: [...ro('reach_inbox'), { id: 'reach_inbox:reply' }] },
   { entityKey: 'reachMailboxes', group: 'weldreach', scopes: ro('reach_mailboxes') },
+  // WeldBound (email marketing to opted-in contacts). Contacts are subscribers; campaigns can be drafted
+  // and read through the API, and scheduling one needs the named-only Send scope. Topics read with settings.
+  { entityKey: 'boundContacts', group: 'weldbound', scopes: rw('bound_contacts') },
+  { entityKey: 'boundCampaigns', group: 'weldbound', scopes: [...rw('bound_campaigns'), { id: 'bound_campaigns:send' }] },
+  { entityKey: 'boundSettings', group: 'weldbound', scopes: ro('bound_settings') },
   // Chat
   { entityKey: 'channels', group: 'chat', scopes: rw('channels') },
   { entityKey: 'channelMembers', group: 'chat', scopes: rw('channel_members') },
@@ -169,6 +175,9 @@ const NAMED_ONLY_HINT_KEYS: Record<(typeof NAMED_ONLY_ACTIONS)[number], string> 
   reply: 'sweep.settings.apiKeys.replyScopeHint',
 };
 
+// WeldBound's Send schedules a campaign, not an email: its own hint.
+const BOUND_SEND_HINT_KEY = 'sweep.settings.apiKeys.sendCampaignScopeHint';
+
 // Module logo per permission group
 const GROUP_LOGOS: Record<string, string> = {
   crm: '/assets/images/weldcrm/icon.svg',
@@ -178,6 +187,7 @@ const GROUP_LOGOS: Record<string, string> = {
   calendar: '/assets/images/weldcalendar/icon.svg',
   weldmail: '/assets/images/weldmail/icon.svg',
   weldreach: '/assets/images/weldreach/icon.svg',
+  weldbound: '/assets/images/weldbound/icon.svg',
   chat: '/assets/images/weldchat/icon.svg',
   host: '/assets/images/weldhost/icon.svg',
   automation: '/assets/images/weldconnect/icon.svg?v=2',
@@ -229,7 +239,7 @@ function PermissionGroupTable({
   const { t: i18n } = useI18n();
   const tp = i18n.settings.apiKeyPermissions;
   const groupLogo = GROUP_LOGOS[group];
-  // A Send or Reply column only for groups that have such a scope (WeldMail, WeldReach).
+  // A Send or Reply column only for groups that have such a scope (WeldMail, WeldReach, WeldBound).
   const namedOnlyActions = NAMED_ONLY_ACTIONS.filter((action) =>
     entities.some((e) => e.scopes.some((s) => s.id.endsWith(`:${action}`))),
   );
@@ -280,7 +290,7 @@ function PermissionGroupTable({
       </table>
       {namedOnlyActions.map((action) => (
         <p key={action} className="border-t border-border/40 bg-background px-3 py-2 text-xs text-muted-foreground">
-          {t(NAMED_ONLY_HINT_KEYS[action])}
+          {t(action === 'send' && group === 'weldbound' ? BOUND_SEND_HINT_KEY : NAMED_ONLY_HINT_KEYS[action])}
         </p>
       ))}
     </div>

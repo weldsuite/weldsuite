@@ -54,3 +54,17 @@ describe('WeldMerge actions', () => {
     expect(getMissingRequiredFields('merge.comment_on_issue', { issue: 'PLAT-1', body: 'Done' })).toEqual([]);
   });
 });
+
+describe('WeldBound actions', () => {
+  it('stores the double opt-in the subscribe form displays as on', () => {
+    expect(withActionDefaults('bound.subscribe', { email: 'a@b.eu' })).toEqual({ email: 'a@b.eu', doubleOptIn: true });
+    expect(withActionDefaults('bound.subscribe', { doubleOptIn: false })).toEqual({ doubleOptIn: false });
+  });
+
+  it('asks for the address and the consent note to subscribe, the address to unsubscribe', () => {
+    expect(getMissingRequiredFields('bound.subscribe', {})).toEqual([{ labelKey: 'boundEmail' }, { labelKey: 'boundConsentNote' }]);
+    expect(getMissingRequiredFields('bound.subscribe', { email: 'a@b.eu', consentNote: 'Trade fair' })).toEqual([]);
+    expect(getMissingRequiredFields('bound.unsubscribe', {})).toEqual([{ labelKey: 'boundEmail' }]);
+    expect(getMissingRequiredFields('bound.unsubscribe', { email: 'a@b.eu' })).toEqual([]);
+  });
+});

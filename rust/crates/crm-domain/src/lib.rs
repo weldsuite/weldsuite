@@ -14,6 +14,7 @@ pub mod company_attributes;
 pub mod events;
 pub use weldsuite_core_domain::js;
 pub mod leads;
+pub mod list_filters;
 pub mod opportunities;
 pub mod people;
 pub mod sequence_run;

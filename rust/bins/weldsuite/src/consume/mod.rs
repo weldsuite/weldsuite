@@ -24,6 +24,11 @@
 //!   one message per workspace with outreach due; the `reach-send`
 //!   subscriber runs that workspace's send tick (the reach-send queue).
 //!   Dead letters go to `REACH_SEND_DLQ`.
+//! - **WeldBound sends** `BOUND_SEND` (`bound.send`), with
+//!   `BOUND_SEND_QUEUE=nats`: `weldsuite cron bound-send-sweep` publishes
+//!   one message per workspace with campaigns due; the `bound-send`
+//!   subscriber runs that workspace's send tick. Dead letters go to
+//!   `BOUND_SEND_DLQ`.
 //! - **The WeldReach warmup network** `REACH_WARMUP` (`reach.warmup.send`,
 //!   `reach.warmup.engage`), with `REACH_WARMUP_QUEUE=nats`:
 //!   `weldsuite cron reach-warmup-dispatch` publishes the warmup messages
@@ -94,8 +99,9 @@ use weldsuite_subscribers::{
 };
 
 use config::{
-    BOOKS_OCR, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC, MailSendingEventsConfig,
-    PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE, REACH_WARMUP_SEND,
+    BOOKS_OCR, BOUND_SEND, MAIL_INBOUND, MAIL_SENDING_EVENTS, MONEYBIRD_SYNC,
+    MailSendingEventsConfig, PANEL_STATE, PANEL_WRITER, REACH_SEND, REACH_WARMUP_ENGAGE,
+    REACH_WARMUP_SEND,
 };
 pub(crate) use config::{ConsumeConfig, MailInboundConfig};
 
@@ -508,6 +514,7 @@ fn mail_sending_events_handler(
     config: &ConsumeConfig,
     master: &PgPool,
     workspaces: &Arc<Workspaces>,
+    bus: &JetStreamEventBus,
 ) -> Result<Arc<dyn BatchHandler>, Error> {
     use weldsuite_mail_domain::outbound::{LedgerDeps, OutboundLedger, StoreLedger, clock};
     let ledger: Option<Arc<dyn OutboundLedger>> = if let Some(url) = &config.valkey_url {
@@ -538,12 +545,25 @@ fn mail_sending_events_handler(
                 .map_err(|error| error.to_string())
         })
     });
+    // WeldBound's events (tag `bound.<workspace>.<send>`) go to its own
+    // handler: the mail module knows nothing of campaigns.
+    let events_bus: Arc<dyn weldsuite_ports::DynEventBus> = Arc::new(bus.clone());
+    let bound = crate::bound::BoundEvents {
+        master: master.clone(),
+        workspaces: Arc::clone(workspaces),
+        events: weldsuite_events::EntityEventPublisher::new(
+            Some(events_bus),
+            weldsuite_events::TaskTracker::new(),
+        )
+        .with_subject_prefix(&config.subject_prefix),
+    };
     Ok(Arc::new(
         weldsuite_mail::consumers::SendingEventsSubscriber::new(
             master.clone(),
             ledger,
             Arc::new(weldsuite_mail::consumers::ClosureTenants(tenants)),
-        ),
+        )
+        .with_tagged(Arc::new(bound)),
     ))
 }
 
@@ -919,6 +939,14 @@ async fn ensure_queue_streams(
             config.stream_replicas,
         ));
     }
+    if runs(&[BOUND_SEND]) {
+        streams.push(crate::bound::send_stream_config(config.stream_replicas));
+        streams.push(dead_letter_stream_config(
+            crate::bound::SEND_DLQ_STREAM,
+            crate::bound::SEND_DLQ_SUBJECT,
+            config.stream_replicas,
+        ));
+    }
     if runs(&[REACH_WARMUP_SEND, REACH_WARMUP_ENGAGE]) {
         streams.push(crate::reach::warmup_stream_config(config.stream_replicas));
         streams.push(dead_letter_stream_config(
@@ -1098,7 +1126,7 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
     let mail_sending_events = if config.subscribers.iter().any(|s| s == MAIL_SENDING_EVENTS) {
         Some((
             mail_sending_events_spec(&config.mail_sending_events),
-            mail_sending_events_handler(&config, &master, &workspaces)?,
+            mail_sending_events_handler(&config, &master, &workspaces, &services.bus)?,
         ))
     } else {
         None
@@ -1121,6 +1149,26 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
         let handler: Arc<dyn BatchHandler> =
             Arc::new(weldsuite_reach::send::ReachSendSubscriber::new(engine));
         Some((crate::reach::send_spec(), handler))
+    } else {
+        None
+    };
+    let bound_send = if config.subscribers.iter().any(|s| s == BOUND_SEND) {
+        let bus: Arc<dyn weldsuite_ports::DynEventBus> = Arc::new(services.bus.clone());
+        let events = weldsuite_events::EntityEventPublisher::new(
+            Some(bus),
+            weldsuite_events::TaskTracker::new(),
+        )
+        .with_subject_prefix(&config.subject_prefix);
+        let engine = crate::bound::SendEngine {
+            master: master.clone(),
+            workspaces: Arc::clone(&workspaces),
+            events,
+            flags: flag_source(&config, &master),
+            config: weldsuite_bound::BoundConfig::from_env(),
+        };
+        let handler: Arc<dyn BatchHandler> =
+            Arc::new(crate::bound::BoundSendSubscriber::new(engine));
+        Some((crate::bound::send_spec(), handler))
     } else {
         None
     };
@@ -1254,6 +1302,24 @@ async fn consume(config: ConsumeConfig) -> Result<(), Error> {
             "consume: consuming"
         );
         names.push(MAIL_SENDING_EVENTS.to_owned());
+        tasks.push(tokio::spawn(run_consumer(
+            bus.context().clone(),
+            consumer,
+            Arc::new(spec),
+            handler,
+            stopping.clone(),
+        )));
+    }
+    if let Some((spec, handler)) = bound_send {
+        let consumer = ensure_consumer(bus.context(), &spec).await?;
+        tracing::info!(
+            consumer = spec.durable,
+            filter = spec.filter_subject,
+            max_deliver = spec.max_deliver(),
+            workers = spec.workers,
+            "consume: consuming"
+        );
+        names.push(BOUND_SEND.to_owned());
         tasks.push(tokio::spawn(run_consumer(
             bus.context().clone(),
             consumer,

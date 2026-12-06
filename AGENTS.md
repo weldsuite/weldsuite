@@ -117,7 +117,10 @@ without a carrier. The rebuild goes into `rust/modules/commerce`.
   host through the Rust server's storefront edge) and `pay-portal` (3033,
   WeldBooks' public page for invoices and quotes at `pay.<domain>`: a
   customer views, downloads, pays (Mollie) and accepts, by the token in the
-  link from the e-mail; ADR BOOKS-014) and `docs` (3010, the help site at
+  link from the e-mail; ADR BOOKS-014), `bound-portal` (3034, WeldBound's
+  pages on the link domain: unsubscribe, email preferences and the double
+  opt-in confirmation, by the token in the campaign link; it passes
+  `/public/bound/*` on to the server) and `docs` (3010, the help site at
   `help.<domain>` (help.weldsuite.eu): Markdoc guides under
   `src/content`, compiled at build time).
 - Next.js: `api-docs` (3009),

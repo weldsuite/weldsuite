@@ -1,0 +1,38 @@
+[package]
+name = "weldsuite-bound"
+description = "WeldBound (email marketing to opted-in contacts): /api/bound and the public link-domain routes at /public/bound"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-adapters-oss = { workspace = true }
+weldsuite-auth = { workspace = true }
+weldsuite-bound-domain = { workspace = true }
+weldsuite-catalogs = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-events = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-mail-domain = { workspace = true }
+weldsuite-permissions = { workspace = true }
+weldsuite-pipeline = { workspace = true }
+weldsuite-ports = { workspace = true }
+weldsuite-schema = { workspace = true }
+axum = { workspace = true, features = ["json", "query", "multipart"] }
+http = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+time = { workspace = true, features = ["parsing", "formatting"] }
+tokio = { workspace = true, features = ["rt", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

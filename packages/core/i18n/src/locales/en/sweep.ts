@@ -1012,6 +1012,7 @@ export const sweep = {
         "analyticsProject": "Create analytics project",
         "issue": "Create issue",
         "outreachCampaign": "Create outreach campaign",
+        "boundCampaign": "Create email campaign",
         "adCampaign": "Create ad campaign",
         "agent": "Create agent",
         "folder": "Create folder",
@@ -2277,6 +2278,7 @@ export const sweep = {
       "notAvailable": "Not available",
       "sendScopeHint": "Sending mail is never included in All. Tick Send for the key to send email.",
       "replyScopeHint": "Answering prospects is never included in All. Tick Reply for the key to send WeldReach replies.",
+      "sendCampaignScopeHint": "Scheduling a campaign is never included in All. Tick Send for the key to schedule WeldBound campaigns.",
       "selectedCount": "{count} permission(s) selected",
       "filters": {
         "usage": "Usage",

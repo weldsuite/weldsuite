@@ -1,0 +1,210 @@
+# Contacts
+
+A WeldBound contact is an email address with its subscriptions: one per topic, each with a status and the proof of consent. These endpoints subscribe an address, read its subscriptions and unsubscribe it. Reads require the `bound_contacts:read` scope; subscribing and unsubscribing require `bound_contacts:write`. {{ className: 'lead' }}
+
+<ResourceVersionBanner />
+
+<Note>
+  Only subscribe people who agreed to receive marketing email, and say how in `consentText`. It is kept with the subscription as proof, together with the key that made the request.
+</Note>
+
+---
+
+## The subscription model
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">Unique identifier (e.g. `bsub_abc123`).</Property>
+  <Property name="topicId" type="string">The topic.</Property>
+  <Property name="topicName" type="string">The topic's name.</Property>
+  <Property name="status" type="string">`pending` (waiting for the confirmation click), `subscribed`, `unsubscribed`, `cleaned` (the address bounced for good) or `complained`. Only `subscribed` receives campaigns.</Property>
+  <Property name="source" type="string">How the person came in: `form`, `api`, `import`, `checkout`, `manual`, `preference_centre` or `connect`.</Property>
+  <Property name="requestedAt" type="timestamp">When the subscription was asked for.</Property>
+  <Property name="confirmedAt" type="timestamp">When it became active, or `null`.</Property>
+  <Property name="unsubscribedAt" type="timestamp">When the person left, or `null`.</Property>
+  <Property name="unsubscribeReason" type="string">Why they left, if given, or `null`.</Property>
+  <Property name="lastSentAt" type="timestamp">The last campaign sent to them, or `null`.</Property>
+  <Property name="lastOpenedAt" type="timestamp">The last time they opened one, or `null`.</Property>
+  <Property name="lastClickedAt" type="timestamp">The last time they clicked a link, or `null`.</Property>
+</Properties>
+
+---
+
+## Subscribe a contact {{ tag: 'POST', label: '/v1/bound/contacts' }}
+
+<Row>
+  <Col>
+
+    Subscribe one address to one or more topics. A person who is not known yet is created. With double opt-in (the default) each subscription is `pending` and WeldBound emails the person a confirmation link, once for all the topics; they are `subscribed` after they click it. With `doubleOptIn: false` the subscription is `subscribed` at once, which is only right when you hold proof that the person agreed.
+
+    Returns `201` when something new was written, and `200` when the address was subscribed to every topic already. An address that was erased or blocked is not subscribed: the answer is `200` with `suppressed: true` and no subscriptions.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="email" type="string">The address, up to 320 characters. Stored in lower case.</Property>
+      <Property name="consentText" type="string">How and when the person agreed, 1 to 2,000 characters. For example `Ticked the newsletter box on the pricing page, 2026-12-01`.</Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="firstName" type="string">Up to 100 characters. Fills an empty name; never overwrites one.</Property>
+      <Property name="lastName" type="string">Up to 100 characters.</Property>
+      <Property name="topicIds" type="string[]">Up to 50 topic ids from [List topics](/weldbound#list-topics). Empty or left out means the default topic.</Property>
+      <Property name="doubleOptIn" type="boolean">Send a confirmation email first. Default `true`.</Property>
+    </Properties>
+
+    ### Response
+
+    <Properties>
+      <Property name="email" type="string">The address, in lower case.</Property>
+      <Property name="personId" type="string">The person in WeldSuite, or `null` when suppressed.</Property>
+      <Property name="suppressed" type="boolean">`true` when nothing was written because the address is blocked.</Property>
+      <Property name="confirmationSent" type="boolean">Whether the confirmation email went out. `false` when the install cannot send it; the subscriptions stay `pending`.</Property>
+      <Property name="subscriptions" type="object[]">One [subscription](#the-subscription-model) per topic asked for.</Property>
+    </Properties>
+
+    Each new `subscribed` subscription publishes a `bound_subscription.subscribed` event; a `pending` one publishes it once confirmed.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/bound/contacts">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/contacts \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "topicIds": ["btop_abc123"],
+        "consentText": "Ticked the newsletter box on the pricing page, 2026-12-01"
+      }'
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response (201)' }}
+    {
+      "data": {
+        "email": "ada@example.com",
+        "personId": "per_abc123",
+        "suppressed": false,
+        "confirmationSent": true,
+        "subscriptions": [
+          {
+            "id": "bsub_abc123",
+            "topicId": "btop_abc123",
+            "status": "pending",
+            "source": "api",
+            "requestedAt": "2026-12-01T09:30:00.000Z",
+            "confirmedAt": null,
+            "unsubscribedAt": null,
+            "unsubscribeReason": null,
+            "lastSentAt": null,
+            "lastOpenedAt": null,
+            "lastClickedAt": null,
+            "topicName": "Newsletter"
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Get a contact {{ tag: 'GET', label: '/v1/bound/contacts/:email' }}
+
+<Row>
+  <Col>
+
+    An address's subscriptions. The address goes in the path, URL-encoded (`ada%40example.com`). Answers `404` when the address has no subscription.
+
+    ### Response
+
+    <Properties>
+      <Property name="email" type="string">The address, in lower case.</Property>
+      <Property name="personId" type="string">The person in WeldSuite.</Property>
+      <Property name="subscriptions" type="object[]">Every [subscription](#the-subscription-model) of the address, oldest first.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/bound/contacts/:email">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/contacts/ada%40example.com \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "email": "ada@example.com",
+        "personId": "per_abc123",
+        "subscriptions": [
+          {
+            "id": "bsub_abc123",
+            "topicId": "btop_abc123",
+            "status": "subscribed",
+            "source": "api",
+            "requestedAt": "2026-12-01T09:30:00.000Z",
+            "confirmedAt": "2026-12-01T09:41:12.000Z",
+            "unsubscribedAt": null,
+            "unsubscribeReason": null,
+            "lastSentAt": null,
+            "lastOpenedAt": null,
+            "lastClickedAt": null,
+            "topicName": "Newsletter"
+          }
+        ]
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Unsubscribe a contact {{ tag: 'POST', label: '/v1/bound/contacts/:email/unsubscribe' }}
+
+<Row>
+  <Col>
+
+    Unsubscribe an address from one topic, or from every topic when `topicId` is left out. Subscriptions that are `subscribed` or `pending` become `unsubscribed`; the rest stay as they are. The body is optional. Answers `404` when the address has no subscription, or none for the `topicId`.
+
+    The answer is the address's subscriptions after the change, as in [Get a contact](#get-a-contact). Each subscription that changed publishes a `bound_subscription.unsubscribed` event.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="topicId" type="string">The topic to leave. Left out: every topic.</Property>
+      <Property name="reason" type="string">Why, up to 255 characters.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="POST" label="/v1/bound/contacts/:email/unsubscribe">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/bound/contacts/ada%40example.com/unsubscribe \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      -H "Content-Type: application/json" \
+      -d '{ "topicId": "btop_abc123", "reason": "Asked by email" }'
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>

@@ -1,6 +1,6 @@
 ---
 title: Sending limits
-description: How many people your workspace can email with WeldMail, what happens when you reach a limit, and where outreach campaigns belong.
+description: How many people your workspace can email with WeldMail, what happens when you reach a limit, and where outreach campaigns and newsletters belong.
 ---
 
 WeldMail is for one-to-one business email. To keep your mail out of spam folders, every workspace has limits on how many people it can email. {% .lead %}
@@ -99,6 +99,8 @@ People in a WeldCRM sequence show **Paused: sending limit** while their emails a
 ## Outreach campaigns
 
 WeldMail is not built for emailing people who do not know you. For campaigns to prospects, use [WeldReach](/weldreach). It sends from separate outreach mailboxes and domains, so a campaign never affects your normal email. WeldReach is available on request: an owner or admin can ask for access in the **App Store**.
+
+Newsletters and campaigns to people who signed up belong in [WeldBound](/weldbound). It sends from its own mail servers with a one-click unsubscribe in every message, so they never count toward your WeldMail limits.
 
 ---
 

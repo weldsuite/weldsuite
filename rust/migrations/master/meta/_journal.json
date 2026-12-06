@@ -582,6 +582,13 @@
       "when": 1796559835215,
       "tag": "0082_usage_meters",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796571642801,
+      "tag": "0083_weldbound",
+      "breakpoints": true
     }
   ]
 }

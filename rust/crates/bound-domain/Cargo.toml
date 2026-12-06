@@ -1,0 +1,45 @@
+[package]
+name = "weldsuite-bound-domain"
+description = "WeldBound's shared logic (ADR BOUND): the block document and renderer, merge tags, tokens, starters, consent, the send pipeline, delivery events and engagement"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+weldsuite-catalogs = { workspace = true }
+weldsuite-core-domain = { workspace = true }
+weldsuite-crm-domain = { workspace = true }
+weldsuite-db = { workspace = true }
+weldsuite-events = { workspace = true }
+weldsuite-i18n = { workspace = true }
+weldsuite-kit = { workspace = true }
+weldsuite-mail-domain = { workspace = true }
+weldsuite-ports = { workspace = true }
+weldsuite-schema = { workspace = true }
+ammonia = { workspace = true }
+base64 = { workspace = true }
+getrandom = { workspace = true }
+hex = { workspace = true }
+hmac = { workspace = true }
+minijinja = { workspace = true }
+mrml = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+url = { workspace = true }
+lettre = { workspace = true }
+sea-orm = { workspace = true }
+sqlx = { workspace = true }
+time = { workspace = true, features = ["parsing", "formatting", "macros"] }
+tokio = { workspace = true, features = ["rt", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

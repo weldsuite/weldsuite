@@ -34,6 +34,9 @@ const SCOPE_OBJECTS: &[(&str, &str, Option<&str>)] = &[
     ("bank_accounts", "banking", Some("weldbooks")),
     ("bank_transactions", "banking", Some("weldbooks")),
     ("bills", "bills", Some("weldbooks")),
+    ("bound_campaigns", "bound_campaigns", Some("weldbound")),
+    ("bound_contacts", "bound_contacts", Some("weldbound")),
+    ("bound_settings", "bound_settings", Some("weldbound")),
     ("calendar_events", "events", Some("weldcalendar")),
     ("calendars", "calendars", Some("weldcalendar")),
     ("channel_members", "channels", Some("weldchat")),
@@ -121,7 +124,7 @@ pub fn route_permission(method: &Method, route: Option<&str>) -> Option<&'static
 }
 
 /// `ROUTE_PERMISSIONS`: method, route, the permission it pins.
-const ROUTE_PERMISSIONS: [(&str, &str, &str); 19] = [
+const ROUTE_PERMISSIONS: [(&str, &str, &str); 20] = [
     ("POST", "/v1/reach/campaigns", "reach_campaigns:create"),
     (
         "POST",
@@ -179,6 +182,15 @@ const ROUTE_PERMISSIONS: [(&str, &str, &str); 19] = [
     ("GET", "/v1/panel/people/:distinctId", "panel_people:read"),
     ("GET", "/v1/panel/groups", "panel_people:read"),
     ("GET", "/v1/panel/groups/:type/:key", "panel_people:read"),
+    // WeldBound: scheduling a campaign is what `bound_send:create` allows in
+    // the app (OWNER and ADMIN), not what creating a campaign does (ADR
+    // BOUND-008). The `bound_campaigns:send` scope has no permission key of
+    // its own.
+    (
+        "POST",
+        "/v1/bound/campaigns/:id/schedule",
+        "bound_send:create",
+    ),
 ];
 
 /// The catalog object and app a scope's namespace acts on.
@@ -291,6 +303,74 @@ mod tests {
                 "{namespace} maps to {object}, which the catalog does not have"
             );
         }
+    }
+
+    #[test]
+    fn every_pinned_route_names_a_catalog_permission() {
+        for (_, route, permission) in ROUTE_PERMISSIONS {
+            assert!(
+                all_permission_keys().any(|key| key == permission),
+                "{route} pins {permission}, which the catalog does not have"
+            );
+        }
+    }
+
+    /// ADR BOUND-008: a personal key that holds the named scope still needs
+    /// what its owner may do in the app (`bound_send:create`: OWNER and
+    /// ADMIN).
+    #[test]
+    fn scheduling_a_bound_campaign_needs_the_send_permission() {
+        const SCHEDULE: &str = "/v1/bound/campaigns/:id/schedule";
+        let scopes = ["bound_campaigns:write", "bound_campaigns:send"];
+        let member = rule(
+            &scopes,
+            &["bound_campaigns:create", "bound_campaigns:update"],
+        );
+        // A member may draft...
+        assert!(
+            member
+                .require(
+                    "bound_campaigns:write",
+                    &Method::POST,
+                    Some("/v1/bound/campaigns")
+                )
+                .is_ok()
+        );
+        assert!(
+            member
+                .require(
+                    "bound_campaigns:write",
+                    &Method::PATCH,
+                    Some("/v1/bound/campaigns/:id")
+                )
+                .is_ok()
+        );
+        // ...but the named scope on their key does not let them schedule.
+        assert_eq!(
+            member.require("bound_campaigns:send", &Method::POST, Some(SCHEDULE)),
+            Err("Missing required permission for: bound_send:create".to_owned())
+        );
+        let admin = rule(&scopes, &["bound_send:create"]);
+        assert!(
+            admin
+                .require("bound_campaigns:send", &Method::POST, Some(SCHEDULE))
+                .is_ok()
+        );
+        // The permission alone is not enough: the key must hold the scope.
+        let unnamed = rule(&["*", "bound_campaigns:write"], &["bound_send:create"]);
+        assert_eq!(
+            unnamed.require("bound_campaigns:send", &Method::POST, Some(SCHEDULE)),
+            Err("Missing required scope: bound_campaigns:send".to_owned())
+        );
+        // The pin is for the schedule route only.
+        assert_eq!(
+            route_permission(&Method::POST, Some(SCHEDULE)),
+            Some("bound_send:create")
+        );
+        assert_eq!(
+            route_permission(&Method::POST, Some("/v1/bound/campaigns")),
+            None
+        );
     }
 
     #[test]

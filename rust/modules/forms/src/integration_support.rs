@@ -173,6 +173,11 @@ pub(crate) fn answer_text(
     js_trim(&display_answer(field, raw)).to_owned()
 }
 
+/// Whether a yes/no or legal question was answered "yes" (a ticked box).
+pub(crate) fn consent_ticked(answers: &Value, block_id: &str) -> bool {
+    answers.get(block_id) == Some(&Value::Bool(true))
+}
+
 /// `emailAnswer(definition, response, blockId)`: the email of a response
 /// through an email or contact-info question, lowercased.
 pub(crate) fn email_answer(definition: &FormDefinition, answers: &Value, block_id: &str) -> String {
@@ -360,6 +365,15 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn only_a_ticked_box_consents() {
+        let answers = json!({ "b_ok": true, "b_no": false, "b_text": "yes" });
+        assert!(consent_ticked(&answers, "b_ok"));
+        assert!(!consent_ticked(&answers, "b_no"));
+        assert!(!consent_ticked(&answers, "b_text"));
+        assert!(!consent_ticked(&answers, "b_missing"));
+    }
 
     #[test]
     fn file_names_keep_what_a_key_may_hold() {

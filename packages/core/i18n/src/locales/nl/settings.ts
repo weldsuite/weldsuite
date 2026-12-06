@@ -3224,6 +3224,7 @@ export const settings = {
         calendar: 'WeldCalendar',
         weldmail: 'WeldMail',
         weldreach: 'WeldReach',
+        weldbound: 'WeldBound',
         chat: 'WeldChat',
         host: 'WeldHost',
         automation: 'WeldConnect',
@@ -3403,6 +3404,18 @@ export const settings = {
         reachMailboxes: {
           name: 'Mailboxen',
           description: 'Verzendende mailboxen en domeinen, warmupstatus (zonder inloggegevens)',
+        },
+        boundContacts: {
+          name: 'Abonnees',
+          description: 'Abonnees, hun onderwerpen en hun toestemming',
+        },
+        boundCampaigns: {
+          name: 'E-mailcampagnes',
+          description: 'Campagneconcepten en rapporten; Verzenden plant een campagne in',
+        },
+        boundSettings: {
+          name: 'Onderwerpen',
+          description: 'De onderwerpen waarop mensen zich kunnen abonneren',
         },
         channels: {
           name: 'Kanalen',

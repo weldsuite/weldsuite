@@ -85,8 +85,7 @@ describe('platformSyncMap — WeldFlow tasks + WeldMail', () => {
     expect(platformSyncMap.mail_draft?.invalidate).toEqual([['mail', 'drafts']]);
   });
 
-  it('Phase 7 leftovers invalidate mailKeys campaign/signature/rule/template prefixes', () => {
-    expect(platformSyncMap.mail_campaign?.invalidate).toEqual([['mail', 'campaigns']]);
+  it('Phase 7 leftovers invalidate mailKeys signature/rule/template prefixes', () => {
     expect(platformSyncMap.mail_signature?.invalidate).toEqual([['mail', 'signatures']]);
     expect(platformSyncMap.email_rule?.invalidate).toEqual([['mail', 'rules']]);
     expect(platformSyncMap.email_template?.invalidate).toEqual([['mail', 'templates']]);
@@ -617,7 +616,6 @@ describe('platformSyncMap — WeldApps', () => {
 
 describe('platformSyncMap — WeldMail Phase 7 leftovers', () => {
   const MAIL_LEFTOVERS = [
-    'mail_campaign',
     'mail_signature',
     'email_rule',
     'email_template',
@@ -629,11 +627,45 @@ describe('platformSyncMap — WeldMail Phase 7 leftovers', () => {
     }
   });
 
-  it('covers campaign/signature/rule/template with mailKeys prefixes', () => {
-    expect(platformSyncMap.mail_campaign?.invalidate).toEqual([['mail', 'campaigns']]);
+  it('covers signature/rule/template with mailKeys prefixes', () => {
     expect(platformSyncMap.mail_signature?.invalidate).toEqual([['mail', 'signatures']]);
     expect(platformSyncMap.email_rule?.invalidate).toEqual([['mail', 'rules']]);
     expect(platformSyncMap.email_template?.invalidate).toEqual([['mail', 'templates']]);
+  });
+});
+
+describe('platformSyncMap — WeldBound', () => {
+  it('campaigns refresh their list and the overview', () => {
+    expect(platformSyncMap.bound_campaign?.invalidate).toEqual([
+      ['bound', 'campaigns'],
+      ['bound', 'overview'],
+    ]);
+  });
+
+  it('subscriptions refresh contacts, topic counts and the overview', () => {
+    expect(platformSyncMap.bound_subscription?.invalidate).toEqual([
+      ['bound', 'contacts'],
+      ['bound', 'topics'],
+      ['bound', 'overview'],
+    ]);
+  });
+
+  it('topics, templates and imports refresh their own lists', () => {
+    expect(platformSyncMap.bound_topic?.invalidate).toEqual([['bound', 'topics']]);
+    expect(platformSyncMap.bound_template?.invalidate).toEqual([['bound', 'templates']]);
+    expect(platformSyncMap.bound_import?.invalidate).toEqual([['bound', 'imports']]);
+  });
+
+  it('settings, suppressions and keys refresh what shows them', () => {
+    expect(platformSyncMap.bound_settings?.invalidate).toEqual([
+      ['bound', 'settings'],
+      ['bound', 'sending'],
+    ]);
+    expect(platformSyncMap.bound_suppression?.invalidate).toEqual([
+      ['bound', 'suppressions'],
+      ['bound', 'contacts'],
+    ]);
+    expect(platformSyncMap.bound_publishable_key?.invalidate).toEqual([['bound', 'keys']]);
   });
 });
 
