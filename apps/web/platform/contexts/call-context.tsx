@@ -823,14 +823,16 @@ export function CallProvider({ children }: Readonly<{ children: ReactNode }>) {
   const sendDigits = useCallback((digits: string) => {
     const session = liveKitCall.current?.session;
     if (session) {
-      // One digit at a time, in order.
-      void (async () => {
-        for (const digit of digits) {
-          await session.sendDigit(digit).catch((error: unknown) => {
-            console.error('[LiveKit] Could not send a digit:', error);
-          });
-        }
-      })();
+      // One digit at a time, in order: each waits for the one before it.
+      void [...digits].reduce<Promise<void>>(
+        (previous, digit) =>
+          previous.then(() =>
+            session.sendDigit(digit).catch((error: unknown) => {
+              console.error('[LiveKit] Could not send a digit:', error);
+            }),
+          ),
+        Promise.resolve(),
+      );
       return;
     }
     if (activeCall.current) {
