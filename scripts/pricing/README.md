@@ -7,6 +7,28 @@ The EU edition has its own master database: `eu-free-plan.sql` sets Free to
 2 members there (adding the row if it is missing) and moves the workspaces
 made without a plan onto it. How to run it is in the file's header.
 
+## Run order — usage meters (2026-12, EU)
+
+The meter engine (`rust/crates/core-domain/src/meters.rs`) counts workflow
+runs (CRM sequence runs included), signature requests, emails WeldSuite
+delivers and form responses per workspace and month, in the master table
+`usage_meters`. Settings → Billing shows each meter's use.
+
+1. **Deploy the code.** Every meter starts in shadow mode: it counts and logs
+   what it would charge or refuse, and does neither. WeldForms keeps its old
+   behaviour on Free (stop at 100 responses a month); paid plans, where
+   WeldForms used to stop at its quota, only count until the meter is
+   enforced. Counting starts at 0 in the month of the deploy.
+2. **Run `2026-12-eu-meters.sql`** against the EU master, after
+   `2026-12-eu-plan-limits.sql` (command in its header). It writes the
+   pricing sheet's allowances into `limits.meters` on the four plan rows.
+3. **Enforce a meter** once its numbers have been watched for a while and
+   customers have been told: list it in `config.billing.metersEnforce` in
+   the cluster's values (`METERS_ENFORCE`, e.g. `sign_requests,workflow_runs`,
+   or `true` for all). Then past an allowance a paid plan prepays the next
+   block from the wallet, Free stops, and billing owners get an email at 80%
+   and 100%.
+
 ## Run order — SSO / SAML in Business (2026-11)
 
 SSO used to be included in Enterprise only, with a €100/month add-on for

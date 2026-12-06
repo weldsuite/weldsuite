@@ -38,7 +38,8 @@ use sea_orm::{
 };
 use serde_json::{Map, Value, json};
 use time::{OffsetDateTime, PrimitiveDateTime};
-use weldsuite_core_domain::plan_catalogue;
+use weldsuite_core_domain::plan_limits::utc_month_range;
+use weldsuite_core_domain::{meters, plan_catalogue};
 use weldsuite_db::{OrmConn, orm};
 use weldsuite_kit::validation::Presence;
 use weldsuite_kit::{ApiError, Data};
@@ -368,8 +369,8 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
             };
             let features = plan.as_ref().map_or_else(|| json!({}), Plan::features);
             let members = workspace::active_members(&master, &workspace.id).await?;
-            // The plan catalogue (ADR BILL-017). Usage per meter fills
-            // `meters` once the meter engine counts it.
+            // The plan catalogue (ADR BILL-017), and this month's use of
+            // each meter the engine counts.
             let (catalogue_plan, allowances) =
                 plan_catalogue::load_plan_allowances(&master, &workspace.id).await?;
             let seats = plan_catalogue::pooled_seats(
@@ -377,6 +378,10 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
                 i64::from(workspace.purchased_seats),
                 members,
             );
+            let at = now();
+            let usage = meters::usage_this_month(&master, &workspace.id, at).await?;
+            let meter_rows = meter_usage_json(&allowances, seats, &usage);
+            let (period_start, period_end) = utc_month_range(at);
             let db = orm(&master);
             let usage: Option<(i32, i32)> = workspace_usage::Entity::find()
                 .select_only()
@@ -418,11 +423,41 @@ async fn limits(State(state): State<BillingState>, caller: Caller) -> Response {
                     "creditsMonthlyAllocation": credits.map_or(0, |c| c.1),
                 },
                 "allowances": allowances.json(seats),
-                "meters": [],
+                "meters": meter_rows,
+                "usagePeriod": { "start": iso(period_start), "end": iso(period_end) },
             })))
         }
         .await,
     )
+}
+
+/// `meters` in `GET /limits` (`planMeterUsageSchema`): each meter the engine
+/// counts, in the catalogue's order, with this month's use, the pooled
+/// allowance (`null`: unlimited), the blocks and tokens paid past it, and how
+/// this install runs the meter (`shadow`, `stop` or `enforce`).
+fn meter_usage_json(
+    allowances: &plan_catalogue::PlanAllowances,
+    seats: i64,
+    usage: &[meters::MeterUsage],
+) -> Vec<Value> {
+    let enforce = meters::meters_enforce();
+    let spends = allowances.past_allowance == plan_catalogue::PastAllowance::Spend;
+    meters::Meter::ALL
+        .into_iter()
+        .filter(|meter| meter.counted())
+        .map(|meter| {
+            let row = usage.iter().find(|row| row.meter == meter.key());
+            let mode = enforce.mode(meter).for_plan(spends).as_str();
+            json!({
+                "meter": meter.key(),
+                "used": row.map_or(0, |row| row.used),
+                "allowance": allowances.meters.get(meter.key()).map(|limit| limit.pooled(seats)),
+                "blocksCharged": row.map_or(0, |row| row.blocks_charged),
+                "tokensCharged": row.map_or(0, |row| row.tokens_charged),
+                "mode": mode,
+            })
+        })
+        .collect()
 }
 
 /// Phone numbers and domains aren't bought through billing on the EU

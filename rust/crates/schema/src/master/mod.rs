@@ -74,6 +74,7 @@ pub mod system_settings;
 pub mod telephony_number_pricing;
 pub mod telephony_service_rates;
 pub mod telnyx_porting_order_index;
+pub mod usage_meters;
 pub mod user_app_dev_sessions;
 pub mod user_app_installs;
 pub mod user_app_oauth_clients;
@@ -185,6 +186,7 @@ pub fn tables() -> Vec<crate::snapshot::TableSchema> {
         crate::snapshot::table::<telnyx_porting_order_index::Entity>(
             &telnyx_porting_order_index::DDL,
         ),
+        crate::snapshot::table::<usage_meters::Entity>(&usage_meters::DDL),
         crate::snapshot::table::<user_app_dev_sessions::Entity>(&user_app_dev_sessions::DDL),
         crate::snapshot::table::<user_app_installs::Entity>(&user_app_installs::DDL),
         crate::snapshot::table::<user_app_oauth_clients::Entity>(&user_app_oauth_clients::DDL),
@@ -387,6 +389,7 @@ pub async fn rows_json<C: sea_orm::ConnectionTrait>(
         "telnyx_porting_order_index" => {
             json(Box::pin(telnyx_porting_order_index::Entity::find().all(db)).await?)
         }
+        "usage_meters" => json(Box::pin(usage_meters::Entity::find().all(db)).await?),
         "user_app_dev_sessions" => {
             json(Box::pin(user_app_dev_sessions::Entity::find().all(db)).await?)
         }

@@ -28,6 +28,7 @@ import { platformSyncMap } from '@/lib/realtime/sync-map';
 import { createBrowserCursorStore } from '@/lib/realtime/cursor-store';
 import { DesktopSourcePicker } from '@/components/desktop/desktop-source-picker';
 import { StepUpDialogHost } from '@/components/auth/step-up-dialog';
+import { UsageLimitDialogHost } from '@/components/billing/usage-limit-dialog';
 // Side-effect import: registers every object panel with the registry. Must
 // run before <ObjectPanelHost /> (mounted inside AppShellClient) renders.
 import '@/components/objects';
@@ -138,6 +139,8 @@ function RootComponent() {
                               <Toaster />
                               {/* "Confirm it's you" before sensitive actions. */}
                               <StepUpDialogHost />
+                              {/* "Monthly allowance reached" when a metered action answers 402. */}
+                              <UsageLimitDialogHost />
                             </TeamMemberPanelProvider>
                           </PresenceProvider>
                         </PlatformPermissionProvider>

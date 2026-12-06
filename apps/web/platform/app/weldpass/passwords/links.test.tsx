@@ -2,7 +2,8 @@
  * The password manager's links: the list lives at `/weldpass`, vaults at
  * `/weldpass/vaults[/{vaultId}]` and the health report at `/weldpass/health`.
  * Each page's breadcrumbs, row clicks and buttons must point there, not at the
- * old `/weldpass/passwords/…` paths.
+ * old `/weldpass/passwords/…` paths, and a row opens its item on the page it
+ * was clicked on.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,15 +40,17 @@ vi.mock('../components/page-kit', () => ({
   usePassBreadcrumbs: (...segments: unknown[]) => breadcrumbs(segments.filter(Boolean)),
 }));
 
-// Every row is a button that opens it; columns are left out.
+// Every row is a button that opens it, followed by its cells.
 vi.mock('@/components/panel-entity-list', () => ({
   PanelEntityList: ({
     items,
+    columns,
     onRowClick,
     leftActionButtons,
     actionButtons,
   }: {
     items: { id: string }[];
+    columns: { id: string; render: (item: { id: string }) => ReactNode }[];
     onRowClick?: (item: { id: string }) => void;
     leftActionButtons?: ReactNode;
     actionButtons?: ReactNode;
@@ -56,9 +59,16 @@ vi.mock('@/components/panel-entity-list', () => ({
       {leftActionButtons}
       {actionButtons}
       {items.map((item) => (
-        <button key={item.id} type="button" onClick={() => onRowClick?.(item)}>
-          {`open ${item.id}`}
-        </button>
+        <div key={item.id} data-testid={`row ${item.id}`}>
+          <button type="button" onClick={() => onRowClick?.(item)}>
+            {`open ${item.id}`}
+          </button>
+          {columns.map((column) => (
+            <span key={column.id} data-testid={`${column.id} ${item.id}`}>
+              {column.render(item)}
+            </span>
+          ))}
+        </div>
       ))}
     </div>
   ),
@@ -98,7 +108,13 @@ vi.mock('@/hooks/queries/use-weldpass-passwords-queries', () => ({
 }));
 
 vi.mock('./components/import-dialog', () => ({ ImportDialog: () => null }));
-vi.mock('./components/item-detail-dialog', () => ({ ItemDetailDialog: () => null }));
+vi.mock('./components/item-detail-dialog', () => ({
+  ItemDetailDialog: ({ item, onClose }: { item: { id: string }; onClose: () => void }) => (
+    <button type="button" data-testid="item-detail" onClick={onClose}>
+      {item.id}
+    </button>
+  ),
+}));
 vi.mock('./components/item-form-dialog', () => ({ ItemFormDialog: () => null }));
 vi.mock('./components/move-item-dialog', () => ({ MoveItemDialog: () => null }));
 vi.mock('./components/create-vault-dialog', () => ({ CreateVaultDialog: () => null }));
@@ -134,6 +150,16 @@ describe('the password list (/weldpass)', () => {
     const call = navigate.mock.lastCall?.[0] as { to: string; search: (prev: object) => object };
     expect(call.to).toBe('/weldpass');
     expect(call.search({ vault: 'pvt_1' })).toEqual({ vault: 'pvt_1', item: 'pit_1' });
+  });
+
+  it('closes the opened item back to the list', () => {
+    search = { item: 'pit_1' };
+    render(<PasswordsList />);
+
+    fireEvent.click(screen.getByTestId('item-detail'));
+    const call = navigate.mock.lastCall?.[0] as { to: string; search: (prev: object) => object };
+    expect(call.to).toBe('/weldpass');
+    expect(call.search({ item: 'pit_1' })).toEqual({ item: undefined });
   });
 });
 
@@ -178,7 +204,7 @@ describe('the vaults page (/weldpass/vaults)', () => {
 });
 
 describe('the health report (/weldpass/health)', () => {
-  it('opens an item on the password list', () => {
+  it('opens an item on the report itself, not on the password list', () => {
     render(<WeldPassPasswordHealthPage />);
     expect(lastTrail()).toEqual([
       ['weldpass.passwords.title', '/weldpass'],
@@ -188,7 +214,40 @@ describe('the health report (/weldpass/health)', () => {
       '/weldpass',
     );
 
+    expect(screen.getByTestId('vault pit_1').textContent).toBe('Engineering');
+    expect(screen.queryByTestId('item-detail')).toBeNull();
     fireEvent.click(screen.getByText('open pit_1'));
-    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass', search: { item: 'pit_1' } });
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/weldpass/health',
+      search: { item: 'pit_1' },
+      replace: false,
+    });
+  });
+
+  it('shows the opened item and closes it back to the report', () => {
+    search = { item: 'pit_1' };
+    render(<WeldPassPasswordHealthPage />);
+
+    fireEvent.click(screen.getByTestId('item-detail'));
+    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass/health', search: {}, replace: true });
+  });
+
+  it('names a personal vault by its label, and a vault it cannot see by a dash', () => {
+    vaults = [{ ...vault, kind: 'personal' }];
+    render(<WeldPassPasswordHealthPage />);
+    expect(screen.getByTestId('vault pit_1').textContent).toBe('weldpass.passwords.vaults.personal');
+    cleanup();
+
+    vaults = [];
+    render(<WeldPassPasswordHealthPage />);
+    expect(screen.getByTestId('vault pit_1').textContent).toBe('—');
+  });
+
+  it('drops an ?item= the caller cannot see', () => {
+    search = { item: 'pit_gone' };
+    render(<WeldPassPasswordHealthPage />);
+
+    expect(screen.queryByTestId('item-detail')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith({ to: '/weldpass/health', search: {}, replace: true });
   });
 });

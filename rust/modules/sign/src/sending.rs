@@ -8,12 +8,14 @@
 
 use std::collections::HashMap;
 
+use axum::response::IntoResponse;
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::Expr;
 use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
+use weldsuite_core_domain::meters::{self, Meter, MeterContext, MeterDecision, MeterUse};
 use weldsuite_db::{PgPool, orm};
 use weldsuite_events::iso_timestamp;
 use weldsuite_kit::generate_id;
@@ -244,10 +246,10 @@ async fn email_group(
 /// and emails the first signing group; a refusal by the outbound guard
 /// changes nothing.
 ///
-/// Global also counts the request against the plan's monthly allowance
-/// (`meterUsage`, the `USAGE_METER` Durable Object). The Kubernetes editions
-/// have no billing yet, so this behaves as the workers do without that
-/// binding: allowed, uncounted.
+/// The request counts against the plan's monthly allowance of signature
+/// requests (the meter engine, ADR BILL-017) before anyone is emailed: past
+/// it the route answers 402 `USAGE_LIMIT_REACHED`, and a request that
+/// doesn't go out after all is given back.
 #[allow(
     clippy::too_many_lines,
     reason = "one send, in order: checks, the eIDAS charge and its give-backs, mail, the status flip"
@@ -289,14 +291,46 @@ pub(crate) async fn send_envelope(
     envelope["expiresAt"] = expiry_text.clone().map_or(Value::Null, Value::from);
     let signing_order = draft["signingOrderEnabled"].as_bool().unwrap_or(false);
 
+    // The plan's allowance of signature requests, counted once per envelope.
+    let meter_ctx = MeterContext::new(&ctx.master, ctx.services.cache.as_ref());
+    let meter_key = format!("sign_requests:{id}");
+    let metered = MeterUse {
+        workspace_id: &ctx.workspace_id,
+        meter: Meter::SignRequests,
+        quantity: 1,
+        idempotency_key: &meter_key,
+    };
+    let counted = match meters::record_use(meter_ctx, metered).await {
+        MeterDecision::LimitReached(limit) => {
+            return Err(SignError::Response(Box::new(limit.error().into_response())));
+        }
+        decision => decision.counted(),
+    };
+    let give_back_use = || async {
+        if counted {
+            meters::give_back(meter_ctx, metered).await;
+        }
+    };
+
     // AES/QES signers (plan weldsign-eidas): the prepared PDF and the credits,
     // before anyone is emailed; given back if the emails don't go out.
-    let prepared = crate::eidas::prepare_for_send(ctx, draft, &recipients).await?;
-    let give_back = || async {
+    let prepared = match crate::eidas::prepare_for_send(ctx, draft, &recipients).await {
+        Ok(prepared) => prepared,
+        Err(error) => {
+            give_back_use().await;
+            return Err(error);
+        }
+    };
+    let give_back_credits = || async {
         if let Some(prepared) = &prepared {
             crate::eidas::give_back(ctx, id, prepared.credits, prepared.ledger_key.as_deref())
                 .await;
         }
+    };
+    // The request didn't go out: its credits and its use.
+    let give_back = || async {
+        give_back_credits().await;
+        give_back_use().await;
     };
 
     let group = next_group(signing_order, &recipients);
@@ -376,7 +410,8 @@ pub(crate) async fn send_envelope(
             envelope_id = id,
             "sign: the prepared event was not written; credits given back"
         );
-        give_back().await;
+        // The request went out: it stays counted.
+        give_back_credits().await;
     }
     schedule_lifecycle(ctx).await;
     match sent {

@@ -656,7 +656,11 @@ async fn submit_once(ctx: &Ctx, args: &SubmitArgs<'_>) -> FormsResult<Option<Sub
         });
     }
 
-    // 5. Side effects.
+    // 5. Side effects. A new response counts on the plan's monthly allowance
+    // (the meter engine), before the public cache is refreshed below.
+    if !edited {
+        crate::usage::count_response(ctx, args.response_id).await;
+    }
     let event = json!({
         "id": args.response_id,
         "formId": form_id,

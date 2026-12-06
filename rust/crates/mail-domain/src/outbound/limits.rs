@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use weldsuite_core_domain::meters::{LimitReached, LimitReason};
 
 // ---------------------------------------------------------------------------
 // Trust levels, states, modes, sources, kinds
@@ -413,6 +414,9 @@ pub enum DenialCode {
     TooManyRecipients,
     RecipientSuppressed,
     PlatformLimited,
+    /// The plan's monthly allowance of emails (the meter engine, ADR
+    /// BILL-017): 402, as every metered action.
+    UsageLimitReached,
 }
 
 impl DenialCode {
@@ -426,6 +430,7 @@ impl DenialCode {
             Self::TooManyRecipients => "TOO_MANY_RECIPIENTS",
             Self::RecipientSuppressed => "RECIPIENT_SUPPRESSED",
             Self::PlatformLimited => "PLATFORM_LIMITED",
+            Self::UsageLimitReached => "USAGE_LIMIT_REACHED",
         }
     }
 
@@ -439,6 +444,7 @@ impl DenialCode {
             "TOO_MANY_RECIPIENTS" => Self::TooManyRecipients,
             "RECIPIENT_SUPPRESSED" => Self::RecipientSuppressed,
             "PLATFORM_LIMITED" => Self::PlatformLimited,
+            "USAGE_LIMIT_REACHED" => Self::UsageLimitReached,
             _ => return None,
         })
     }
@@ -448,6 +454,7 @@ impl DenialCode {
         match self {
             Self::SenderNotOwned | Self::SendingSuspended | Self::SendingOnHold => 403,
             Self::TooManyRecipients | Self::RecipientSuppressed => 422,
+            Self::UsageLimitReached => 402,
             _ => 429,
         }
     }
@@ -472,6 +479,21 @@ pub struct DenialDetails {
     pub suggest_weld_reach: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recipients: Option<Vec<String>>,
+    /// `USAGE_LIMIT_REACHED`: the meter engine's details next to `used` and
+    /// `reason` (`plan_stops` | `wallet_empty`), as every metered 402 has
+    /// them (`usageLimitReachedSchema`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meter: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowance: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub period: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resets_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub top_up: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upgrade: Option<bool>,
 }
 
 impl DenialDetails {
@@ -485,6 +507,27 @@ impl DenialDetails {
             reason: None,
             suggest_weld_reach: None,
             recipients: None,
+            meter: None,
+            allowance: None,
+            period: None,
+            resets_at: None,
+            top_up: None,
+            upgrade: None,
+        }
+    }
+
+    /// The meter engine refused the send (`USAGE_LIMIT_REACHED`).
+    pub fn usage_limit(reached: &LimitReached) -> Self {
+        Self {
+            used: Some(reached.used),
+            reason: Some(reached.reason.as_str().to_owned()),
+            meter: Some(reached.meter.key().to_owned()),
+            allowance: Some(reached.allowance),
+            period: Some(reached.period.clone()),
+            resets_at: Some(reached.resets_at_iso()),
+            top_up: Some(reached.top_up_helps()),
+            upgrade: Some(reached.upgrade_helps()),
+            ..Self::new(DenialCode::UsageLimitReached)
         }
     }
 
@@ -566,6 +609,13 @@ pub fn denial_message(details: &DenialDetails) -> String {
         DenialCode::PlatformLimited => {
             "Mail to new recipients is paused for today. Try again tomorrow.".to_owned()
         }
+        DenialCode::UsageLimitReached => details
+            .reason
+            .as_deref()
+            .and_then(LimitReason::parse)
+            .unwrap_or(LimitReason::PlanStops)
+            .message()
+            .to_owned(),
     }
 }
 

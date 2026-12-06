@@ -128,3 +128,45 @@ export const planAllowancesSchema = z.object({
   counts: z.array(z.object({ count: z.enum(PLAN_COUNTS), limit: z.number().int() })),
 });
 export type PlanAllowances = z.infer<typeof planAllowancesSchema>;
+
+/**
+ * How an install runs a meter (`METERS_ENFORCE`, ADR BILL-017): `shadow`
+ * counts and never charges or refuses; `stop` refuses at the allowance and
+ * never charges (WeldForms' quota until its meter is enforced); `enforce`
+ * applies the plan's rules.
+ */
+export const METER_MODES = ['shadow', 'stop', 'enforce'] as const;
+export type MeterMode = (typeof METER_MODES)[number];
+
+/** One meter in `meters` of `GET /api/billing/limits`: this month's use of a meter the engine counts. */
+export const planMeterUsageSchema = z.object({
+  meter: z.enum(PLAN_METERS),
+  /** Uses counted this UTC calendar month. */
+  used: z.number().int(),
+  /** The pooled allowance this month; `null` is unlimited. */
+  allowance: z.number().int().nullable(),
+  /** Blocks paid past the allowance this month. */
+  blocksCharged: z.number().int(),
+  /** The tokens those blocks cost. */
+  tokensCharged: z.number().int(),
+  mode: z.enum(METER_MODES),
+});
+export type PlanMeterUsage = z.infer<typeof planMeterUsageSchema>;
+
+/**
+ * The 402 `USAGE_LIMIT_REACHED` a metered action answers past its allowance:
+ * `error.details`. `topUp` and `upgrade` say which would let it through.
+ */
+export const usageLimitReachedSchema = z.object({
+  meter: z.enum(PLAN_METERS),
+  used: z.number().int(),
+  allowance: z.number().int(),
+  reason: z.enum(['plan_stops', 'wallet_empty']),
+  /** The month, `2026-12`. */
+  period: z.string(),
+  /** When the allowance starts again (ISO). */
+  resetsAt: z.string(),
+  topUp: z.boolean(),
+  upgrade: z.boolean(),
+});
+export type UsageLimitReached = z.infer<typeof usageLimitReachedSchema>;

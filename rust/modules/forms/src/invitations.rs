@@ -445,12 +445,10 @@ pub(crate) async fn create_invitations(
 ) -> FormsResult<CreatedInvitations> {
     let now = ctx.now_ms();
     assert_invitable(form, now)?;
-    if load_usage(ctx, now).await?.over_quota() {
-        return Err(forms_error(
-            409,
-            "OVER_QUOTA",
-            "This workspace used its monthly response quota, so the form is not accepting responses.",
-        ));
+    // Past the plan's monthly allowance with nothing to pay for more: 402
+    // `USAGE_LIMIT_REACHED` from the meter engine, as every metered action.
+    if let Some(refusal) = load_usage(ctx, now).await?.refusal {
+        return Err(refusal.error().into());
     }
     let (candidates, mut skipped) = resolve_recipients(ctx, &input.recipients).await?;
     if candidates.len() + skipped.len() > MAX_INVITATIONS_PER_BATCH {

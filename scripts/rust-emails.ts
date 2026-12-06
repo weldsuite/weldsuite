@@ -510,6 +510,25 @@ const SPECS: Spec[] = [
       };
     },
   },
+  // A usage meter at 80% (none) or 100% (`full`) of the plan's monthly
+  // allowance (ADR BILL-017); `stops` when the plan stops there instead of
+  // charging credits. The meter's name is filled in by Rust from
+  // `billingUsage.meters`.
+  {
+    id: 'billing.usage',
+    flags: ['full', 'stops'],
+    fields: ['workspace_name', 'meter', 'used', 'allowance', 'resets_on', 'url'],
+    props: (f) => ({
+      full: f.has('full'),
+      stops: f.has('stops'),
+      workspaceName: S('workspace_name'),
+      meter: S('meter'),
+      used: S('used'),
+      allowance: S('allowance'),
+      resetsOn: S('resets_on'),
+      url: S('url'),
+    }),
+  },
   // The invoice of a paid charge (ADR BILL-014, decision 5). The VAT line is
   // a flag per treatment: none is VAT charged at a rate (domestic or OSS),
   // `reverse` a reverse charge, `outside` a customer outside the EU.
