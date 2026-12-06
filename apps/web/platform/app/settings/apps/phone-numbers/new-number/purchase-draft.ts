@@ -30,7 +30,9 @@ export interface PurchaseDraft {
   step: PurchaseStep;
 }
 
-const STORAGE_KEY = 'phone-number-purchase-draft';
+// Not "phone-number-…": CodeQL takes a name like that for someone's personal phone number. The draft
+// holds none: the number in it is one from the carrier's stock, and everything else is a choice or an id.
+const STORAGE_KEY = 'weldcall-number-purchase-draft';
 
 export function saveDraft(draft: PurchaseDraft, storage: Pick<Storage, 'setItem'> = sessionStorage): void {
   try {

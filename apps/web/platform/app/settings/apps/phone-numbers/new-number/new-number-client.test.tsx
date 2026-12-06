@@ -155,7 +155,7 @@ import { NewNumberClient } from './new-number-client';
 import { loadDraft, saveDraft, type PurchaseDraft } from './purchase-draft';
 
 const t = en.settings.phoneNumbers.newNumber;
-const DRAFT_KEY = 'phone-number-purchase-draft';
+const DRAFT_KEY = 'weldcall-number-purchase-draft';
 const FUTURE = '2099-01-01T12:00:00Z';
 const PAST = '2020-01-01T12:00:00Z';
 

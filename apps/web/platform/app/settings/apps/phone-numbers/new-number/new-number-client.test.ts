@@ -113,9 +113,9 @@ describe('purchase draft', () => {
     clearDraft(storage);
     expect(loadDraft(storage)).toBeNull();
 
-    storage.setItem('phone-number-purchase-draft', '{not json');
+    storage.setItem('weldcall-number-purchase-draft', '{not json');
     expect(loadDraft(storage)).toBeNull();
-    storage.setItem('phone-number-purchase-draft', JSON.stringify({ country: 'NL' }));
+    storage.setItem('weldcall-number-purchase-draft', JSON.stringify({ country: 'NL' }));
     expect(loadDraft(storage)).toBeNull();
   });
 });
