@@ -190,6 +190,7 @@ pub(crate) const MASTER: &[MasterTable] = &[
     skip("telephony_number_pricing", PRICES),
     skip("telephony_service_rates", PRICES),
     rows("telnyx_porting_order_index", Org),
+    rows("usage_meters", Workspace),
     skip(
         "user_app_dev_sessions",
         "`weld app dev` sessions: the developer starts one again",

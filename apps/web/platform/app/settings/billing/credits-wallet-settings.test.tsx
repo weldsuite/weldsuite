@@ -18,6 +18,7 @@ vi.mock('sonner', () => ({
 vi.mock('@/hooks/queries/use-billing-queries', () => ({
   useCreditsBalance: () => ({ data: { data: { currentBalance: 40, isLow: true } }, isLoading: false }),
   useBuyCredits: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
+  usePlanLimits: () => ({ data: { data: { meters: [] } }, isLoading: false }),
 }));
 vi.mock('@/lib/api/use-app-api', () => ({
   useAppApiClient: () => ({ getClient: async () => ({ get: mocks.get }) }),

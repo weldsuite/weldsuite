@@ -61,6 +61,7 @@ pub mod settings;
 pub mod settle;
 mod store;
 pub mod top_up;
+mod usage;
 pub mod vat;
 mod wallet;
 mod workspace;
@@ -80,7 +81,7 @@ pub use buyer::BillingDetails;
 pub use lines::{Charge, Line, LineKind};
 pub use moved::MovedAccount;
 pub use notify::{
-    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, WalletMail, WalletMailKind,
+    BillingMail, BillingMailKind, BillingMailer, InvoiceMail, UsageMail, WalletMail, WalletMailKind,
 };
 pub use settings::{BillingSettings, WEBHOOK_PATH};
 pub use settle::{Settled, settle_payment};

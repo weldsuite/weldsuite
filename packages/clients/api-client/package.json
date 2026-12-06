@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
     "./step-up": "./src/step-up.ts",
+    "./usage-limit": "./src/usage-limit.ts",
     "./types": "./src/types.ts"
   },
   "dependencies": {
