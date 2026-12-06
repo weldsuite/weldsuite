@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import type { MergeFinding } from '@weldsuite/app-api-client/schemas/weldmerge-security';
 import { toast } from 'sonner';
@@ -396,6 +396,6 @@ describe('WeldMergeFindingsPage', () => {
     render(<WeldMergeFindingsPage />);
     fireEvent.click(screen.getByLabelText(tf.selectAll));
     expect(screen.queryByText(tf.createIssues)).toBeNull();
-    expect(within(screen.getByRole('region')).getByText(tf.dismissSelected)).toBeTruthy();
+    expect(screen.getByText(tf.dismissSelected)).toBeTruthy();
   });
 });

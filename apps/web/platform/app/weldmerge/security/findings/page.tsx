@@ -218,7 +218,7 @@ function FindingsList() {
       className: 'hidden xl:flex',
       cell: (group) => {
         const first = group.findings[0];
-        if (!first || first.status !== 'open' || !first.slaDueAt) return <span className="text-xs text-muted-foreground">{tf.noDeadline}</span>;
+        if (first?.status !== 'open' || !first.slaDueAt) return <span className="text-xs text-muted-foreground">{tf.noDeadline}</span>;
         const overdue = slaState(first) === 'overdue';
         return (
           <span className={overdue ? 'text-xs font-medium text-destructive' : 'text-xs text-muted-foreground'}>
@@ -353,7 +353,7 @@ function FindingsList() {
         </search>
 
         {selected.size > 0 && (
-          <div role="region" aria-label={fill(tf.selected, { count: selected.size })} className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
             <span className="text-sm font-medium">{fill(tf.selected, { count: selected.size })}</span>
             {showingOpen ? (
               <Button size="sm" variant="outline" onClick={() => setDismissing(true)}>
