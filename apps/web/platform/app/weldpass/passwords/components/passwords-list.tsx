@@ -22,7 +22,6 @@ import { ErrorState } from '@weldsuite/ui/components/error-banner';
 import { useTranslations } from '@weldsuite/i18n/client';
 import type {
   WeldPassItem,
-  WeldPassRevealedItem,
   WeldPassVault,
 } from '@weldsuite/app-api-client/domains/weldpass-passwords';
 import {
@@ -40,10 +39,9 @@ import { formatDateTime } from '@/lib/utils';
 import { emptyIcon, usePassBreadcrumbs } from '../../components/page-kit';
 import { errorMessage, isKeyUnavailable } from '../../components/shared';
 import { ImportDialog } from './import-dialog';
-import { ItemDetailDialog } from './item-detail-dialog';
 import { ItemFormDialog } from './item-form-dialog';
 import { ItemIcon } from './item-type-icon';
-import { MoveItemDialog } from './move-item-dialog';
+import { OpenItemDialogs } from './open-item-dialogs';
 import {
   templateIconOf,
   type TemplateChoice,
@@ -58,7 +56,6 @@ import {
   filterItems,
   isFiltering,
   isNonMemberView,
-  moveTargets,
   sortVaults,
   vaultIdFromPills,
   withVaultPill,
@@ -68,12 +65,8 @@ import {
 import { usePasswordsT, type PasswordsT } from '../lib/use-passwords-t';
 import { useTemplateChoices } from '../lib/use-template-choices';
 
-type Dialog =
-  | { kind: 'create' }
-  | { kind: 'edit'; item: WeldPassRevealedItem }
-  | { kind: 'move'; item: WeldPassItem }
-  | { kind: 'import' }
-  | null;
+/** The list's own dialogs; an opened item's are `OpenItemDialogs`. */
+type Dialog = { kind: 'create' } | { kind: 'import' } | null;
 
 type PasswordsSearch = { vault?: string; item?: string };
 
@@ -276,7 +269,6 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
   const visibleItems = useMemo(() => filterItems(items, filter), [items, filter]);
 
   const openItem = search.item ? items.find((item) => item.id === search.item) : undefined;
-  const openItemVault = openItem ? vaultsById.get(openItem.vaultId) : undefined;
 
   // A link to an item that no longer exists (moved, deleted, no access) should
   // not leave a dead `?item=` behind.
@@ -425,23 +417,12 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
         emptyState={emptyState}
       />
 
-      {openItem && dialog === null && (
-        <ItemDetailDialog
-          item={openItem}
-          vaultName={openItemVault ? vaultLabel(openItemVault) : ''}
-          canEdit={canEditVault(openItemVault)}
-          onClose={() => setSearch({ item: undefined })}
-          onEdit={(revealed) => {
-            setSearch({ item: undefined });
-            setDialog({ kind: 'edit', item: revealed });
-          }}
-          onMove={(item) => {
-            setSearch({ item: undefined });
-            setDialog({ kind: 'move', item });
-          }}
-          onRestored={() => toast.success(tp('history.restored'))}
-        />
-      )}
+      <OpenItemDialogs
+        item={dialog === null ? openItem : undefined}
+        vaults={vaults}
+        vaultLabel={vaultLabel}
+        onClose={() => setSearch({ item: undefined })}
+      />
 
       {dialog?.kind === 'create' && createVaultId && (
         <ItemFormDialog
@@ -452,33 +433,6 @@ export function PasswordsList({ vaultId: scopedVaultId }: Readonly<{ vaultId?: s
           onSaved={() => {
             setDialog(null);
             toast.success(tp('form.saved'));
-          }}
-        />
-      )}
-
-      {dialog?.kind === 'edit' && (
-        <ItemFormDialog
-          vaults={writable}
-          vaultLabel={vaultLabel}
-          defaultVaultId={dialog.item.vaultId}
-          item={dialog.item}
-          onClose={() => setDialog(null)}
-          onSaved={() => {
-            setDialog(null);
-            toast.success(tp('form.saved'));
-          }}
-        />
-      )}
-
-      {dialog?.kind === 'move' && (
-        <MoveItemDialog
-          item={dialog.item}
-          targets={moveTargets(vaults, dialog.item.vaultId)}
-          vaultLabel={vaultLabel}
-          onClose={() => setDialog(null)}
-          onMoved={() => {
-            setDialog(null);
-            toast.success(tp('move.moved'));
           }}
         />
       )}

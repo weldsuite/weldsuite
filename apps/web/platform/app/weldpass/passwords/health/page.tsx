@@ -2,11 +2,13 @@
  * Password health: weak, reused and old logins across the caller's vaults.
  *
  * The API opens the logins in memory to compare them and returns verdicts only,
- * so nothing on this page is a secret. Each flagged row links to the item.
+ * so nothing on this page is a secret. A flagged row opens its item right here
+ * (`?item=`), so closing it, or saving a new password, leaves the person on the
+ * report to work through the next one.
  */
 
-import { useMemo } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { SearchX, ShieldCheck } from 'lucide-react';
 import { Badge } from '@weldsuite/ui/components/badge';
 import { Button } from '@weldsuite/ui/components/button';
@@ -23,11 +25,14 @@ import {
 } from '@/components/panel-entity-list';
 import {
   useWeldPassHealth,
+  useWeldPassItems,
   useWeldPassVaults,
 } from '@/hooks/queries/use-weldpass-passwords-queries';
 import { formatDateTime } from '@/lib/utils';
+import { sortVaults } from '@weldsuite/app-api-client/schemas/weldpass-items';
 import { errorMessage } from '../../components/shared';
 import { emptyIcon, usePassBreadcrumbs } from '../../components/page-kit';
+import { OpenItemDialogs } from '../components/open-item-dialogs';
 import { PasswordsGate } from '../components/passwords-gate';
 import { usePasswordsT } from '../lib/use-passwords-t';
 import { ErrorBanner } from '@weldsuite/ui/components/error-banner';
@@ -61,19 +66,51 @@ function HealthReport() {
   );
 
   const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as { item?: string };
   const { data: report, isLoading, error, refetch } = useWeldPassHealth();
-  const { data: vaults } = useWeldPassVaults();
+  const { data: vaultList } = useWeldPassVaults();
+  // The opened item is looked up among all items, not only the flagged ones,
+  // so it stays open when a restore from its history makes it healthy.
+  const itemsQuery = useWeldPassItems();
 
+  const vaults = useMemo(() => sortVaults(vaultList ?? []), [vaultList]);
   const vaultsById = useMemo(
-    () => new Map<string, WeldPassVault>((vaults ?? []).map((vault) => [vault.id, vault])),
+    () => new Map<string, WeldPassVault>(vaults.map((vault) => [vault.id, vault])),
     [vaults],
+  );
+
+  // A personal vault is shown by a translated label, never its stored name.
+  const personalLabel = tp('vaults.personal');
+  const vaultLabel = useCallback(
+    (vault: WeldPassVault) => (vault.kind === 'personal' ? personalLabel : vault.name),
+    [personalLabel],
   );
 
   function vaultName(vaultId: string) {
     const vault = vaultsById.get(vaultId);
-    if (!vault) return '';
-    return vault.kind === 'personal' ? tp('vaults.personal') : vault.name;
+    return vault ? vaultLabel(vault) : '';
   }
+
+  const openItem = search.item
+    ? itemsQuery.data?.find((item) => item.id === search.item)
+    : undefined;
+
+  // Opening an item adds a history entry, so Back closes it; closing replaces.
+  const setOpenItem = useCallback(
+    (itemId: string | undefined) =>
+      void navigate({
+        to: '/weldpass/health',
+        search: itemId ? { item: itemId } : {},
+        replace: !itemId,
+      }),
+    [navigate],
+  );
+
+  // A link to an item that no longer exists (moved away, deleted, no access)
+  // should not leave a dead `?item=` behind.
+  useEffect(() => {
+    if (search.item && itemsQuery.isSuccess && !openItem) setOpenItem(undefined);
+  }, [search.item, itemsQuery.isSuccess, openItem, setOpenItem]);
 
   const columns: ColumnDef<WeldPassHealthEntry>[] = [
     {
@@ -164,28 +201,37 @@ function HealthReport() {
   }
 
   return (
-    <PanelEntityList<WeldPassHealthEntry>
-      items={report.items}
-      isLoading={false}
-      columns={columns}
-      groups={groups}
-      onRowClick={(entry) =>
-        void navigate({ to: '/weldpass', search: { item: entry.id } })
-      }
-      searchFields={['title']}
-      searchPlaceholder={tp('toolbar.search')}
-      leftActionButtons={<span className="text-sm font-medium">{tp('health.attentionTitle')}</span>}
-      actionButtons={
-        <Button asChild variant="outline" size="sm" className="h-8">
-          <Link to="/weldpass">{tp('health.goToPasswords')}</Link>
-        </Button>
-      }
-      emptyState={emptyState}
-      noResultsState={{
-        icon: emptyIcon(SearchX),
-        title: tp('empty.noResultsTitle'),
-        description: tp('empty.noResultsDescription'),
-      }}
-    />
+    <>
+      <PanelEntityList<WeldPassHealthEntry>
+        items={report.items}
+        isLoading={false}
+        columns={columns}
+        groups={groups}
+        onRowClick={(entry) => setOpenItem(entry.id)}
+        searchFields={['title']}
+        searchPlaceholder={tp('toolbar.search')}
+        leftActionButtons={
+          <span className="text-sm font-medium">{tp('health.attentionTitle')}</span>
+        }
+        actionButtons={
+          <Button asChild variant="outline" size="sm" className="h-8">
+            <Link to="/weldpass">{tp('health.goToPasswords')}</Link>
+          </Button>
+        }
+        emptyState={emptyState}
+        noResultsState={{
+          icon: emptyIcon(SearchX),
+          title: tp('empty.noResultsTitle'),
+          description: tp('empty.noResultsDescription'),
+        }}
+      />
+
+      <OpenItemDialogs
+        item={openItem}
+        vaults={vaults}
+        vaultLabel={vaultLabel}
+        onClose={() => setOpenItem(undefined)}
+      />
+    </>
   );
 }
